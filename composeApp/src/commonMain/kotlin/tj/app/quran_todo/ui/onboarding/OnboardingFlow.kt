@@ -28,6 +28,10 @@ data class FlowPosition(val step: OnboardingStep) {
             OnboardingStep.Ready -> "ready"
         }
 
+    /** The `screen_name` of the step's `screen_view`: `onboarding_` and the step name (all of them are listed in `AnalyticsScreens`). */
+    val screenName: String
+        get() = "onboarding_$analyticsName"
+
     companion object {
         val First = FlowPosition(OnboardingStep.Language)
     }

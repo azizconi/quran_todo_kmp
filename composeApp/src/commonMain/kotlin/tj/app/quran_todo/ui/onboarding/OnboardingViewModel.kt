@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import org.koin.core.parameter.parametersOf
@@ -311,7 +313,9 @@ class OnboardingViewModel(
     }
 
     private fun logStep(position: FlowPosition) {
-        AppTelemetry.logEvent("onboarding_step", mapOf("step" to position.analyticsName))
+        // The old event stays (the funnel built on it keeps working); the screen_view puts each step in the screens report.
+        AppTelemetry.logEvent(AnalyticsEvents.ONBOARDING_STEP, mapOf(AnalyticsParams.STEP to position.analyticsName))
+        AppTelemetry.logScreen(position.screenName)
     }
 
     private suspend fun estimate(range: AyahRange): Int? = try {

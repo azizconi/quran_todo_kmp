@@ -56,7 +56,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
+import tj.app.quran_todo.common.analytics.AnalyticsScreens
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.TelemetryUserProperties
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -219,6 +221,8 @@ fun QuranHifzApp() {
     LaunchedEffect(Unit) {
         AppTelemetry.logEvent("app_opened")
     }
+    // The state of the person as user properties (app language, theme, reading mode, reminder, onboarding): at the start and on every change.
+    TelemetryUserProperties(uiPrefs, language, themeMode, followsSystem)
 
     // Back from the background the day may have changed (midnight passed while the process slept, or the
     // date / time zone was changed): the lesson card follows the day without a restart.
@@ -411,8 +415,10 @@ private fun AppNavigation() {
     val currentEntry by navController.currentBackStackEntryAsState()
     val atHomeDestination = currentEntry?.destination?.hasRoute<Dest.Home>() == true
     val screenName = if (atHomeDestination) selectedTab.screenName else currentEntry?.destination?.screenName()
+    // The one place that reports screens. The onboarding reports its own steps (onboarding_language ...) from its view model, so the
+    // container screen is skipped here: it would only overwrite the step as "the current screen". Repeats are dropped by the gate.
     LaunchedEffect(screenName) {
-        if (screenName != null) AppTelemetry.logScreen(screenName)
+        if (screenName != null && screenName != AnalyticsScreens.ONBOARDING) AppTelemetry.logScreen(screenName)
     }
 
     // A tap on the daily reminder: the lesson or the reader opens over Home, and back goes to Home.
@@ -759,25 +765,25 @@ private fun NavController.openFromReminder(target: ReminderTarget, uiPrefs: UiPr
 }
 
 private fun NavDestination.screenName(): String? = when {
-    hasRoute<Dest.Onboarding>() -> "onboarding"
-    hasRoute<Dest.Home>() -> "home"
-    hasRoute<Dest.Reader>() -> "reader"
-    hasRoute<Dest.Mushaf>() -> "mushaf"
-    hasRoute<Dest.Lesson>() -> "lesson"
-    hasRoute<Dest.Plan>() -> "plan"
-    hasRoute<Dest.Quiz>() -> "quiz"
-    hasRoute<Dest.TellApart>() -> "tell_apart"
-    hasRoute<Dest.Progress>() -> "progress"
-    hasRoute<Dest.Khatm>() -> "khatm"
-    hasRoute<Dest.ProgressDetails>() -> "progress_details"
-    hasRoute<Dest.Notes>() -> "notes"
-    hasRoute<Dest.HardDrill>() -> "hard_drill"
-    hasRoute<Dest.Settings>() -> "settings"
-    hasRoute<Dest.Downloads>() -> "downloads"
-    hasRoute<Dest.Privacy>() -> "privacy"
-    hasRoute<Dest.Sources>() -> "sources"
-    hasRoute<Dest.Tafsir>() -> "tafsir"
-    hasRoute<Dest.Catalog>() -> "catalog"
+    hasRoute<Dest.Onboarding>() -> AnalyticsScreens.ONBOARDING
+    hasRoute<Dest.Home>() -> AnalyticsScreens.TAB_LESSON
+    hasRoute<Dest.Reader>() -> AnalyticsScreens.READER
+    hasRoute<Dest.Mushaf>() -> AnalyticsScreens.MUSHAF
+    hasRoute<Dest.Lesson>() -> AnalyticsScreens.LESSON
+    hasRoute<Dest.Plan>() -> AnalyticsScreens.PLAN
+    hasRoute<Dest.Quiz>() -> AnalyticsScreens.QUIZ
+    hasRoute<Dest.TellApart>() -> AnalyticsScreens.TELL_APART
+    hasRoute<Dest.Progress>() -> AnalyticsScreens.TAB_PROGRESS
+    hasRoute<Dest.Khatm>() -> AnalyticsScreens.KHATM
+    hasRoute<Dest.ProgressDetails>() -> AnalyticsScreens.PROGRESS_DETAILS
+    hasRoute<Dest.Notes>() -> AnalyticsScreens.NOTES
+    hasRoute<Dest.HardDrill>() -> AnalyticsScreens.HARD_DRILL
+    hasRoute<Dest.Settings>() -> AnalyticsScreens.SETTINGS
+    hasRoute<Dest.Downloads>() -> AnalyticsScreens.DOWNLOADS
+    hasRoute<Dest.Privacy>() -> AnalyticsScreens.PRIVACY
+    hasRoute<Dest.Sources>() -> AnalyticsScreens.SOURCES
+    hasRoute<Dest.Tafsir>() -> AnalyticsScreens.TAFSIR
+    hasRoute<Dest.Catalog>() -> AnalyticsScreens.CATALOG
     else -> null
 }
 

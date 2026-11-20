@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.common.analytics.AnalyticsScreens
+
 /**
  * The three top-level tabs of the bottom bar (UX task U14), all living in the one destination [Dest.Home]. The order is the
  * order of the bar: the Quran is home, the lesson of the day is the second tab (and a compact card on top of the Quran tab).
@@ -8,9 +10,10 @@ enum class MainTab(
     /** The `logScreen` name while the tab is on screen. */
     val screenName: String,
 ) {
-    Quran("quran"),
-    Lesson("home"),
-    Progress("progress"),
+    // The names are the old ones, kept for the reports (the lesson tab is "home"); renaming them is the owner's open decision.
+    Quran(AnalyticsScreens.TAB_QUARAN),
+    Lesson(AnalyticsScreens.TAB_LESSON),
+    Progress(AnalyticsScreens.TAB_PROGRESS),
     ;
 
     companion object {

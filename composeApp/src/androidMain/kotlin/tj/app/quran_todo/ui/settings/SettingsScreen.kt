@@ -79,6 +79,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -206,7 +207,7 @@ fun SettingsScreen(
                 }
                 override fun updateReader(change: (SurahReaderPreferences) -> SurahReaderPreferences) =
                     viewModel.updateReaderPreferences(change)
-                override fun setReaderLayout(layout: ReaderLayout) = viewModel.setReaderLayout(layout)
+                override fun setReaderLayout(layout: ReaderLayout) = viewModel.setReaderLayout(layout, AnalyticsValues.SOURCE_RESTORE)
                 override fun setKeepScreenOn(value: Boolean) = viewModel.setKeepScreenOn(value)
                 override fun setReciter(reciter: Reciter) = viewModel.setReciter(reciter)
                 override fun setHifzHintMode(mode: HifzHintMode) = viewModel.setHifzHintMode(mode)

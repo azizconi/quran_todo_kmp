@@ -79,6 +79,10 @@ actual object AppTelemetry {
         pending.submit { gate.logEvent(name, params) }
     }
 
+    actual fun setUserProperty(name: String, value: String?) {
+        pending.submit { gate.setUserProperty(name, value) }
+    }
+
     actual fun logError(
         throwable: Throwable,
         context: String?,
@@ -104,7 +108,11 @@ private class LogcatTelemetrySink : TelemetrySink {
     }
 
     override fun logScreen(screenName: String, params: Map<String, String>) {
-        Log.d(TAG, "screen $screenName $params")
+        Log.d(TAG, "screen $screenName class=${analyticsScreenClass(screenName)} $params")
+    }
+
+    override fun setUserProperty(name: String, value: String?) {
+        Log.d(TAG, "userprop $name=$value")
     }
 
     override fun recordError(throwable: Throwable, context: String?, params: Map<String, String>) {
@@ -141,10 +149,15 @@ private class FirebaseTelemetrySink : TelemetrySink {
         runCatching {
             val bundle = bundleOf(params).apply {
                 putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
-                putString(FirebaseAnalytics.Param.SCREEN_CLASS, "Compose")
+                putString(FirebaseAnalytics.Param.SCREEN_CLASS, analyticsScreenClass(screenName))
             }
             analytics()?.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle)
         }.onFailure { error -> Log.e(TAG, "Screen event failed: $screenName", error) }
+    }
+
+    override fun setUserProperty(name: String, value: String?) {
+        runCatching { analytics()?.setUserProperty(name, value) }
+            .onFailure { error -> Log.e(TAG, "User property failed: $name", error) }
     }
 
     override fun recordError(throwable: Throwable, context: String?, params: Map<String, String>) {
