@@ -26,8 +26,12 @@ val ReaderLayout.analyticsName: String
     }
 
 /**
- * How much of a hidden ayah the "Recall" step leaves on screen (task F2a). Stored by name; the names also travel in the backup file
- * (`BackupSettingsRules.HINT_MODES` keeps the two lists equal).
+ * How much of a hidden ayah the "Recall" step leaves on screen (task F2a). Stored by name; the names also travel in the backup file.
+ *
+ * Three levels are on offer since stage 2: [NONE], [FIRST_WORD], [FIRST_LETTERS] ([Offered]). [EVERY_OTHER] and [PROGRESSIVE] are
+ * retired: they stay in the enum only so that the iOS app (which still lists them, and maps the Kotlin names in Swift) and old
+ * backups keep working, and every way in turns them into [FIRST_LETTERS] ([normalized], [fromStoredName], `UiPrefs.setHifzHintMode`),
+ * so nothing but the three is read, written or drawn. `BackupSettingsRules.HINT_MODES` still accepts all five names.
  */
 enum class HifzHintMode {
     /** The ayah is hidden entirely. */
@@ -39,11 +43,28 @@ enum class HifzHintMode {
     /** Every word is hidden, with its first letter in its place. */
     FIRST_LETTERS,
 
-    /** The 1st, 3rd, 5th... words stay sharp, the rest is hidden. */
+    /** Retired: reads as [FIRST_LETTERS]. */
     EVERY_OTHER,
 
-    /** The ayah starts whole and the person hides it by quarters from the end ("Hide more"). */
+    /** Retired: reads as [FIRST_LETTERS]. */
     PROGRESSIVE,
+    ;
+
+    /** The level this one stands for now: the two retired levels are [FIRST_LETTERS]. */
+    val normalized: HifzHintMode
+        get() = when (this) {
+            EVERY_OTHER, PROGRESSIVE -> FIRST_LETTERS
+            else -> this
+        }
+
+    companion object {
+        /** The three levels a person can pick, in the order of the sheet: from the hardest to the gentlest. */
+        val Offered: List<HifzHintMode> = listOf(NONE, FIRST_WORD, FIRST_LETTERS)
+
+        /** The level a stored (or restored) [name] stands for, normalized; null for a name nobody knows. */
+        fun fromStoredName(name: String?): HifzHintMode? =
+            entries.firstOrNull { it.name == name }?.normalized
+    }
 }
 
 /** Values of [UiPrefs.onboardingGoals]. */
@@ -326,14 +347,15 @@ class UiPrefs(private val prefs: KeyValueStore) {
 
     private val _hifzHintMode = MutableStateFlow(
         prefs.getString(KEY_HIFZ_HINT_MODE, null)
-            ?.let { name -> HifzHintMode.entries.firstOrNull { it.name == name } }
+            .let(HifzHintMode::fromStoredName)
             ?: HifzHintMode.NONE,
     )
     val hifzHintMode: StateFlow<HifzHintMode> = _hifzHintMode.asStateFlow()
 
     fun setHifzHintMode(value: HifzHintMode) {
-        prefs.putString(KEY_HIFZ_HINT_MODE, value.name)
-        _hifzHintMode.value = value
+        val level = value.normalized
+        prefs.putString(KEY_HIFZ_HINT_MODE, level.name)
+        _hifzHintMode.value = level
     }
 
     /** "Listen" phase of the lesson: how many times every ayah of the new passage sounds (1..5, default 3). */

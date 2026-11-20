@@ -156,7 +156,10 @@ class TransferLogicTest {
     @Test
     fun namesInTheFileRulesMatchTheEnumsOfTheApp() {
         assertEquals(ReaderLayout.entries.map { it.name }.toSet(), BackupSettingsRules.READER_LAYOUTS)
+        // The file knows every level of the enum, and the two retired names an old copy may carry.
         assertEquals(HifzHintMode.entries.map { it.name }.toSet(), BackupSettingsRules.HINT_MODES)
+        assertEquals(setOf("EVERY_OTHER", "PROGRESSIVE"), HifzHintMode.entries.map { it.name }.toSet() - HifzHintMode.Offered.map { it.name }.toSet())
+        assertTrue(HifzHintMode.Offered.all { it.name in BackupSettingsRules.HINT_MODES })
         // The speeds and repeats of the reader are the ones the settings screen offers.
         assertEquals(setOf(0.75f, 1f, 1.25f, 1.5f, 2f), BackupSettingsRules.PLAYBACK_SPEEDS)
         assertEquals(setOf(1, 3, 5, SurahReaderPreferences.RepeatForever), BackupSettingsRules.REPEAT_COUNTS)
@@ -253,6 +256,23 @@ class TransferLogicTest {
             ),
             target.reader,
         )
+    }
+
+    @Test
+    fun aRetiredHintLevelOfAnOldCopyIsRestoredAsFirstLetters() {
+        listOf("EVERY_OTHER", "PROGRESSIVE").forEach { retired ->
+            val target = Recorder()
+            BackupSettings(hifzHint = retired).applyTo(target)
+            assertEquals(listOf("hint=FIRST_LETTERS"), target.calls, retired)
+        }
+        listOf("NONE", "FIRST_WORD", "FIRST_LETTERS").forEach { level ->
+            val target = Recorder()
+            BackupSettings(hifzHint = level).applyTo(target)
+            assertEquals(listOf("hint=$level"), target.calls, level)
+        }
+        val unknown = Recorder()
+        BackupSettings(hifzHint = "SECOND_HALF").applyTo(unknown)
+        assertEquals(emptyList(), unknown.calls, "an unknown name changes nothing")
     }
 
     @Test

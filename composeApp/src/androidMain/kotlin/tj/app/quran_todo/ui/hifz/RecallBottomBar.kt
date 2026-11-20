@@ -163,17 +163,10 @@ private fun RevealBar(host: RecallHost, session: HifzSession) {
     val item = session.current
     val mode = host.hintMode
     val words = item?.let { host.words(it.inSurah) }
-    val step = item?.hideStep ?: 0
-    // The progressive hint: "Hide more" takes the place of "Reveal" until the ayah is hidden entirely, and the answers are on offer from
-    // the first hidden quarter on (as under the ayah in the reader).
-    val hidesMore = mode == HifzHintMode.PROGRESSIVE && words != null && RecallHints.canHideMore(words.wordCount, step)
     var hintOpen by remember { mutableStateOf(false) }
 
     if (session.markedCount == 0) {
         Text(text = copy.peekHint, style = QhTheme.type.label, color = colors.inkSecondary)
-    }
-    if (mode == HifzHintMode.PROGRESSIVE && step > 0) {
-        Text(text = copy.hiddenShare(RecallHints.percentAt(step)), style = QhTheme.type.label, color = colors.inkSecondary)
     }
     if (item != null && item.suggestsHard) {
         Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = colors.inkSecondary)
@@ -192,26 +185,13 @@ private fun RevealBar(host: RecallHost, session: HifzSession) {
             modifier = Modifier.weight(1f),
         )
     }
-    if (hidesMore) {
-        QhButton(
-            text = copy.hideMore,
-            onClick = { host.hideMore(session.index) },
-            modifier = Modifier.fillMaxWidth(),
-            size = QhButtonSize.L,
-            icon = Icons.Rounded.VisibilityOff,
-        )
-        if (step > 0 && item != null) {
-            AnswerPills(host = host, item = item, position = session.index, early = true)
-        }
-    } else {
-        QhButton(
-            text = copy.reveal,
-            onClick = host::reveal,
-            modifier = Modifier.fillMaxWidth(),
-            size = QhButtonSize.L,
-            icon = Icons.Rounded.Visibility,
-        )
-    }
+    QhButton(
+        text = copy.reveal,
+        onClick = host::reveal,
+        modifier = Modifier.fillMaxWidth(),
+        size = QhButtonSize.L,
+        icon = Icons.Rounded.Visibility,
+    )
     if (hintOpen) {
         HintSheet(copy = copy, current = mode, ayah = words, onPick = host::setHintMode, onDismiss = { hintOpen = false })
     }

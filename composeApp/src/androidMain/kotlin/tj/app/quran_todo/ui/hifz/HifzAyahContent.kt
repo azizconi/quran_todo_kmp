@@ -118,8 +118,8 @@ fun Modifier.hifzRow(state: HifzRowState?): Modifier {
  * its turn is hidden behind a blur (Android 12+) or rounded bars; the blur melts in 320 ms when it is revealed,
  * and holding the ayah being recalled peeks at it (it counts as two peeks).
  *
- * The hint level ([HifzRowState.hintMode], task F2a) decides which words stay sharp: the first word, every other word,
- * all but the last quarters of the progressive level; at the "first letters" level the first letter of every hidden word
+ * The hint level ([HifzRowState.hintMode], task F2a) decides which words stay sharp: none or the first word;
+ * at the "first letters" level the first letter of every hidden word
  * is drawn in its place. A tap on a hidden word opens only that word until the ayah is answered; it gets a thin underline
  * and counts as one peek ([HifzRowState.host]). A rated ayah and an ayah outside the session show their text as usual.
  *
@@ -165,15 +165,13 @@ fun HifzAyahContent(
     }
 
     // The words that stay sharp. The layers below keep their shape for as long as the ayah is part of what is still to be recalled,
-    // also while it melts open, so a word never changes from sharp to blurred in between. A waiting ayah of the progressive level is
-    // hidden whole (the quarters are for the ayah being recalled).
+    // also while it melts open, so a word never changes from sharp to blurred in between.
     val inSession = state.phase == HifzPhase.Current || state.phase == HifzPhase.Upcoming
-    val step = if (state.phase == HifzPhase.Upcoming) RecallHints.ProgressiveSteps else state.hideStep
-    val keep: Set<Int> = remember(inSession, state.hintMode, step, state.peeked, words.wordCount) {
+    val keep: Set<Int> = remember(inSession, state.hintMode, state.peeked, words.wordCount) {
         if (!inSession) {
             emptySet()
         } else {
-            RecallHints.shownWords(state.hintMode, words.wordCount, step) + state.peeked.filter { it < words.wordCount }
+            RecallHints.shownWords(state.hintMode, words.wordCount) + state.peeked.filter { it < words.wordCount }
         }
     }
     val shown = remember { ShownWords(keep) }

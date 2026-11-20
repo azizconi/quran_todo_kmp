@@ -49,8 +49,6 @@ data class HifzRowState(
     val justMarked: Boolean,
     /** How much of the hidden ayah stays on screen (task F2a). */
     val hintMode: HifzHintMode,
-    /** The step of "Hide more" of this ayah (the progressive hint), 0 = the whole ayah. */
-    val hideStep: Int,
     /** The words (indices of `displayWords`) a tap opened in the ayah being recalled. */
     val peeked: Set<Int>,
     /** The mode has only just started: the rows on screen melt into their veil instead of appearing veiled. */
@@ -101,11 +99,6 @@ class HifzMode internal constructor(
         surah.ayahs.firstOrNull { it.numberInSurah == inSurah }?.let { displayWords(it.surahNumber, it.numberInSurah, it.text) }
     }
 
-    override fun hideMore(position: Int) {
-        val inSurah = session?.items?.getOrNull(position)?.inSurah ?: return
-        viewModel.hideMore(position, words(inSurah)?.wordCount ?: return)
-    }
-
     override fun peekWord(position: Int, word: Int) = viewModel.peekWord(position, word)
 
     override fun peekAyah(position: Int) = viewModel.peekAyah(position)
@@ -139,7 +132,6 @@ class HifzMode internal constructor(
             mark = if (phase == HifzPhase.Done) item?.mark else null,
             justMarked = phase == HifzPhase.Done && session.items.getOrNull(session.index - 1)?.inSurah == inSurah,
             hintMode = hintState.value,
-            hideStep = item?.hideStep ?: 0,
             peeked = if (phase == HifzPhase.Current) item?.peeked.orEmpty() else emptySet(),
             animateIn = SystemClock.uptimeMillis() - startedAt[0] < EnterWindowMillis,
             copy = copy,

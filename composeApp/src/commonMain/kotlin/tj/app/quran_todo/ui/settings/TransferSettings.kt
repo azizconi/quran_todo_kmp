@@ -155,7 +155,7 @@ fun BackupSettings.applyTo(target: TransferSettingsTarget) {
     readerLayout?.let { name -> ReaderLayout.entries.firstOrNull { it.name == name } }?.let(target::setReaderLayout)
     keepScreenOn?.let(target::setKeepScreenOn)
     reciter?.let { id -> Reciters.all.firstOrNull { it.id == id } }?.let(target::setReciter)
-    hifzHint?.let { name -> HifzHintMode.entries.firstOrNull { it.name == name } }?.let(target::setHifzHintMode)
+    hifzHint?.let(HifzHintMode::fromStoredName)?.let(target::setHifzHintMode)
     lessonAyahRepeats?.let(target::setLessonAyahRepeats)
     lessonPassageRepeats?.let(target::setLessonPassageRepeats)
     hapticsEnabled?.let(target::setHapticsEnabled)

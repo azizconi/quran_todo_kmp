@@ -97,7 +97,6 @@ class SettingsViewModel(
     val keepScreenOn: StateFlow<Boolean> = uiPrefs.keepScreenOn
     val hapticsEnabled: StateFlow<Boolean> = uiPrefs.hapticsEnabled
     val reduceMotion: StateFlow<Boolean> = uiPrefs.reduceMotion
-    val hifzHintMode: StateFlow<HifzHintMode> = uiPrefs.hifzHintMode
     val themeFollowsSystem: StateFlow<Boolean> = uiPrefs.themeFollowsSystem
     val analyticsEnabled: StateFlow<Boolean> = uiPrefs.analyticsEnabled
 

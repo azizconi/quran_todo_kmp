@@ -39,22 +39,16 @@ import tj.app.quran_todo.ui.reader.AyahWords
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The five levels in the order the sheet lists them: from the hardest to the gentlest, then the one that goes by steps. */
-internal val HintLevels = listOf(
-    HifzHintMode.NONE,
-    HifzHintMode.FIRST_WORD,
-    HifzHintMode.FIRST_LETTERS,
-    HifzHintMode.EVERY_OTHER,
-    HifzHintMode.PROGRESSIVE,
-)
+/** The three levels in the order the sheet lists them: from the hardest to the gentlest. */
+internal val HintLevels = HifzHintMode.Offered
 
-/** The ayah the examples of the sheet are drawn on when there is none being recalled (the settings open the sheet too): 112:1. */
+/** The ayah the examples of the sheet are drawn on when there is none being recalled: 112:1. */
 private val SampleWords = listOf("قُلْ", "هُوَ", "ٱللَّهُ", "أَحَدٌ")
 
 /**
- * The small sheet of the hint levels (task F2a): the five levels, each with a line that says what it leaves and an example on the
- * ayah being recalled ([ayah], its words; Al-Ikhlas 1 when there is none, as in the settings). [current] is the level in force;
- * [onPick] gets the choice, which works at once (the screens keep it in the settings of the app).
+ * The small sheet of the hint levels (task F2a): the three levels, each with a line that says what it leaves and an example on the
+ * ayah being recalled ([ayah], its words; Al-Ikhlas 1 when there is none). [current] is the level in force;
+ * [onPick] gets the choice, which works at once (the screens keep it in the settings of the app, and it is the only place to choose a level).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

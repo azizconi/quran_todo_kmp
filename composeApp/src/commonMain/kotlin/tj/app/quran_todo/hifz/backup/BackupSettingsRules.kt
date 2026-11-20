@@ -21,7 +21,11 @@ object BackupSettingsRules {
     val TAFSIR_SOURCES: Set<String> = TafsirSource.entries.mapTo(LinkedHashSet()) { it.key }
     val RECITERS: Set<String> = Reciters.all.mapTo(LinkedHashSet()) { it.id }
 
-    /** The names of `ui.state.ReaderLayout` (android) and `HifzHintMode`; the unit tests keep them equal to the enums. */
+    /**
+     * The names of `ui.state.ReaderLayout` (android) and `HifzHintMode`; the unit tests keep them equal to the enums. The hint modes
+     * also keep the two retired names (EVERY_OTHER, PROGRESSIVE) so that an old copy restores: `HifzHintMode.fromStoredName` turns
+     * them into FIRST_LETTERS.
+     */
     val READER_LAYOUTS: Set<String> = setOf("LIST", "MUSHAF")
     val HINT_MODES: Set<String> = setOf("NONE", "FIRST_WORD", "FIRST_LETTERS", "EVERY_OTHER", "PROGRESSIVE")
 

@@ -172,11 +172,6 @@ private class DrillHost(
 
     override fun markEarly(mark: AyahMark, position: Int) = viewModel.mark(mark, position, early = true)
 
-    override fun hideMore(position: Int) {
-        val inSurah = session?.items?.getOrNull(position)?.inSurah ?: return
-        viewModel.hideMore(position, words(inSurah)?.wordCount ?: return)
-    }
-
     override fun peekWord(position: Int, word: Int) = viewModel.peekWord(position, word)
 
     override fun peekAyah(position: Int) = viewModel.peekAyah(position)

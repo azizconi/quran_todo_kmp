@@ -92,25 +92,30 @@ class RecallHintsTest {
     }
 
     @Test
-    fun theEveryOtherLevelShowsTheFirstThirdFifthWords() {
-        assertEquals(setOf(0, 2, 4, 6), RecallHints.shownWords(HifzHintMode.EVERY_OTHER, 7))
-        assertEquals(setOf(0, 2, 4), RecallHints.shownWords(HifzHintMode.EVERY_OTHER, 6))
-        assertEquals(setOf(0), RecallHints.shownWords(HifzHintMode.EVERY_OTHER, 2))
-        assertEquals(emptySet(), RecallHints.shownWords(HifzHintMode.EVERY_OTHER, 1))
-        // Ayat al-Kursi: 25 of its 50 words.
-        assertEquals(25, RecallHints.shownWords(HifzHintMode.EVERY_OTHER, words(2, 255).size).size)
+    fun theRetiredLevelsReadAsFirstLettersEverywhere() {
+        listOf(HifzHintMode.EVERY_OTHER, HifzHintMode.PROGRESSIVE).forEach { retired ->
+            assertEquals(HifzHintMode.FIRST_LETTERS, retired.normalized)
+            assertEquals(emptySet(), RecallHints.shownWords(retired, 8))
+            assertTrue(RecallHints.showsLetters(retired))
+            assertEquals(
+                RecallHints.preview(HifzHintMode.FIRST_LETTERS, words(2, 255)),
+                RecallHints.preview(retired, words(2, 255)),
+            )
+        }
+        listOf(HifzHintMode.NONE, HifzHintMode.FIRST_WORD, HifzHintMode.FIRST_LETTERS).forEach { assertEquals(it, it.normalized) }
+        assertEquals(listOf(HifzHintMode.NONE, HifzHintMode.FIRST_WORD, HifzHintMode.FIRST_LETTERS), HifzHintMode.Offered)
     }
 
     @Test
-    fun theProgressiveLevelHidesQuartersFromTheEnd() {
-        val shown = (0..4).map { step -> RecallHints.shownWords(HifzHintMode.PROGRESSIVE, 8, step) }
-        assertEquals((0 until 8).toSet(), shown[0])
-        assertEquals((0 until 6).toSet(), shown[1])
-        assertEquals((0 until 4).toSet(), shown[2])
-        assertEquals((0 until 2).toSet(), shown[3])
-        assertEquals(emptySet(), shown[4])
-        assertEquals(listOf(0, 2, 4, 6, 8), (0..4).map { RecallHints.hiddenCount(8, it) })
-        assertEquals(listOf(0, 25, 50, 75, 100), (0..4).map { RecallHints.percentAt(it) })
+    fun aStoredNameIsNormalizedAndAnUnknownOneIsNull() {
+        assertEquals(HifzHintMode.NONE, HifzHintMode.fromStoredName("NONE"))
+        assertEquals(HifzHintMode.FIRST_WORD, HifzHintMode.fromStoredName("FIRST_WORD"))
+        assertEquals(HifzHintMode.FIRST_LETTERS, HifzHintMode.fromStoredName("FIRST_LETTERS"))
+        assertEquals(HifzHintMode.FIRST_LETTERS, HifzHintMode.fromStoredName("EVERY_OTHER"))
+        assertEquals(HifzHintMode.FIRST_LETTERS, HifzHintMode.fromStoredName("PROGRESSIVE"))
+        assertEquals(null, HifzHintMode.fromStoredName("first_word"))
+        assertEquals(null, HifzHintMode.fromStoredName(""))
+        assertEquals(null, HifzHintMode.fromStoredName(null))
     }
 
     @Test
@@ -135,13 +140,11 @@ class RecallHintsTest {
         assertEquals(4, RecallHints.nextStep(3, 2))
         // One word: whole, then hidden.
         assertEquals(4, RecallHints.nextStep(1, 0))
-        assertTrue(RecallHints.canHideMore(10, 3))
-        assertEquals(false, RecallHints.canHideMore(10, 4))
     }
 
     @Test
-    fun everyLevelOnEveryRealAyahLeavesSomethingHiddenExceptTheProgressiveStart() {
-        listOf(HifzHintMode.NONE, HifzHintMode.FIRST_WORD, HifzHintMode.FIRST_LETTERS, HifzHintMode.EVERY_OTHER).forEach { mode ->
+    fun everyLevelOnEveryRealAyahLeavesSomethingHidden() {
+        HifzHintMode.Offered.forEach { mode ->
             ayahs.forEach { ayah ->
                 val count = displayWords(ayah.surahNumber, ayah.numberInSurah, ayah.text).wordCount
                 assertTrue(RecallHints.shownWords(mode, count).size < count, "$mode leaves ${ayah.surahNumber}:${ayah.numberInSurah} whole")
@@ -169,9 +172,6 @@ class RecallHintsTest {
         assertEquals("··· ··· ··· ··· ··· ···", RecallHints.preview(HifzHintMode.NONE, kursi))
         assertEquals("${head[0]} ··· ··· ··· ··· ···", RecallHints.preview(HifzHintMode.FIRST_WORD, kursi))
         assertEquals("ا ل إ إ ه ···", RecallHints.preview(HifzHintMode.FIRST_LETTERS, kursi))
-        assertEquals("${head[0]} ··· ${head[2]} ··· ${head[4]} ···", RecallHints.preview(HifzHintMode.EVERY_OTHER, kursi))
-        // Progressive is drawn at half of the words that are shown: the end of the line is gone.
-        assertEquals("${head[0]} ${head[1]} ··· ··· ··· ···", RecallHints.preview(HifzHintMode.PROGRESSIVE, kursi))
     }
 
     @Test
