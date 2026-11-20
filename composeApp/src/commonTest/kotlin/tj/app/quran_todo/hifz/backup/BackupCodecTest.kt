@@ -327,7 +327,7 @@ class BackupCodecTest {
 
     @Test
     fun everyHintLevelTravelsByNameAndAnUnknownOneIsDropped() {
-        // F2a: the five levels of the "Recall" hint are kept by name; a name this app does not know is dropped, the rest of the file stays.
+        // F2a: the three levels of the "Recall" hint, and the two retired ones of older copies (restored as FIRST_LETTERS), are kept by name; a name this app does not know is dropped, the rest of the file stays.
         listOf("NONE", "FIRST_WORD", "FIRST_LETTERS", "EVERY_OTHER", "PROGRESSIVE").forEach { name ->
             assertEquals(name, verified(file.copy(settings = BackupSettings(hifzHint = name))).settings.hifzHint, name)
         }

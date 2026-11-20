@@ -68,11 +68,6 @@ internal class LessonRecallHost(
 
     override fun markEarly(mark: AyahMark, position: Int) = viewModel.markEarly(key, mark, position)
 
-    override fun hideMore(position: Int) {
-        val inSurah = session?.items?.getOrNull(position)?.inSurah ?: return
-        viewModel.hideMore(key, position, words(inSurah)?.wordCount ?: return)
-    }
-
     override fun peekWord(position: Int, word: Int) = viewModel.peekWord(key, position, word)
 
     override fun peekAyah(position: Int) = viewModel.peekAyah(key, position)

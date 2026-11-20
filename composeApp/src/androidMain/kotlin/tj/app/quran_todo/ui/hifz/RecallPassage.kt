@@ -106,7 +106,6 @@ internal fun rowStateOf(session: HifzSession, inSurah: Int, hintMode: HifzHintMo
         mark = if (phase == HifzPhase.Done) item?.mark else null,
         justMarked = phase == HifzPhase.Done && session.items.getOrNull(session.index - 1)?.inSurah == inSurah,
         hintMode = hintMode,
-        hideStep = item?.hideStep ?: 0,
         peeked = if (phase == HifzPhase.Current) item?.peeked.orEmpty() else emptySet(),
         animateIn = false,
         copy = host.copy,

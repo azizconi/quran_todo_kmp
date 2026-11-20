@@ -48,7 +48,6 @@ data class SettingsCopy(
     val reciterName: String,
     /** The row that opens "My plan" (its title is the title of the plan screen). */
     val myPlanDescription: String,
-    /** The row that opens the sheet of the hint levels of "Recall": "Hint in Recall: First word". */
     val decrease: String,
     val increase: String,
     val language: String,
@@ -67,9 +66,7 @@ data class SettingsCopy(
     val rateAppDescription: String,
     val storeUnavailable: String,
     val linkUnavailable: String,
-) {
-    /** "Hint in Recall: First word": the row of the memorization section; [level] is the name of the level in force. */
-}
+)
 
 @Composable
 fun rememberSettingsCopy(language: AppLanguage = LocalAppLanguage.current): SettingsCopy =

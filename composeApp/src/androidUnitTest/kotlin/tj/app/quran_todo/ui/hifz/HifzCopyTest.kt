@@ -74,12 +74,12 @@ class HifzCopyTest {
     }
 
     @Test
-    fun theFiveHintLevelsHaveAFilledNameAndLineInEveryLanguage() {
+    fun theThreeHintLevelsHaveAFilledNameAndLineInEveryLanguage() {
         val stars = listOf('★', '☆', '✦', '✧', '✩', '✪', '⭐', '۞', '✶', '✷')
         AppLanguage.entries.forEach { language ->
             val copy = hifzCopy(language)
             val names = HintLevels.map { copy.hintName(it) }
-            assertEquals(5, names.toSet().size, "$language: the five levels are told apart: $names")
+            assertEquals(3, names.toSet().size, "$language: the three levels are told apart: $names")
             HintLevels.forEach { mode ->
                 assertTrue(copy.hintName(mode).isNotBlank() && copy.hintDescription(mode).isNotBlank(), "$language $mode")
                 assertTrue(stars.none { it in copy.hintDescription(mode) }, "$language $mode has a star")
@@ -95,7 +95,7 @@ class HifzCopyTest {
     fun theLevelsAreNamedAsTheBriefNamesThemInRussian() {
         val ru = hifzCopy(AppLanguage.RU)
         assertEquals(
-            listOf("Нет", "Первое слово", "Первые буквы", "Каждое второе слово", "Постепенно скрывать"),
+            listOf("Нет", "Первое слово", "Первые буквы"),
             HintLevels.map { ru.hintName(it) },
         )
         assertEquals("Подсказка: Первое слово", ru.hintChip(HifzHintMode.FIRST_WORD))

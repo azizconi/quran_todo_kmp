@@ -96,9 +96,6 @@ interface RecallHost {
     /** Answers the ayah at [position] without the reveal first: the progressive hint offers the answers while the ayah is still partly shown. */
     fun markEarly(mark: AyahMark, position: Int)
 
-    /** "Hide more" of the progressive hint: the next quarter of the words of the ayah at [position]. */
-    fun hideMore(position: Int)
-
     /** A tap on the hidden word [word] of the ayah at [position]: it opens and counts as one peek. */
     fun peekWord(position: Int, word: Int)
 
@@ -190,10 +187,6 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
     val item = session.current
     val mode = host.hintMode
     val words = item?.let { host.words(it.inSurah) }
-    // The progressive hint: "Hide more" takes the place of "Reveal" until the ayah is hidden entirely, and the answers are on offer
-    // from the first hidden quarter on.
-    val step = item?.hideStep ?: 0
-    val hidesMore = mode == HifzHintMode.PROGRESSIVE && words != null && RecallHints.canHideMore(words.wordCount, step)
     var hintOpen by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -204,13 +197,7 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
                 maxWidth >= WideRevealMinWidth -> RevealLayout.Wide
                 else -> RevealLayout.Narrow
             }
-            val action: @Composable (Modifier) -> Unit = { modifier ->
-                if (hidesMore) {
-                    HideMoreButton(copy, host, session.index, modifier)
-                } else {
-                    RevealButton(copy, host, modifier)
-                }
-            }
+            val action: @Composable (Modifier) -> Unit = { modifier -> RevealButton(copy, host, modifier) }
             when (layout) {
                 RevealLayout.Stacked -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     action(Modifier.fillMaxWidth())
@@ -234,23 +221,12 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
                 }
             }
         }
-        if (hidesMore && step > 0) {
-            AnswerPills(host = host, item = item, position = session.index, early = true)
-        }
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             HintChip(label = copy.hintChip(mode), onClick = { hintOpen = true }, modifier = Modifier.align(Alignment.CenterVertically))
-            if (mode == HifzHintMode.PROGRESSIVE && step > 0) {
-                Text(
-                    text = copy.hiddenShare(RecallHints.percentAt(step)),
-                    style = QhTheme.type.label,
-                    color = colors.inkSecondary,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-            }
         }
         if (firstAyah) {
             Text(text = copy.peekHint, style = QhTheme.type.label, color = colors.inkSecondary)
@@ -278,18 +254,7 @@ private fun RevealButton(copy: HifzCopy, host: RecallHost, modifier: Modifier = 
     )
 }
 
-@Composable
-private fun HideMoreButton(copy: HifzCopy, host: RecallHost, position: Int, modifier: Modifier = Modifier) {
-    QhButton(
-        text = copy.hideMore,
-        onClick = { host.hideMore(position) },
-        modifier = modifier,
-        size = QhButtonSize.L,
-        icon = Icons.Rounded.VisibilityOff,
-    )
-}
-
-/** "Hint: First word": the level that is in force; a tap opens the sheet of the five levels. */
+/** "Hint: First word": the level that is in force; a tap opens the sheet of the three levels. */
 @Composable
 internal fun HintChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
