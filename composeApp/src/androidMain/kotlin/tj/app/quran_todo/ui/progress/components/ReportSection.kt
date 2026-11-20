@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.progress.components
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.PaddingValues
+import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhRowDivider
 import androidx.compose.material.icons.rounded.BarChart
@@ -60,14 +61,17 @@ internal fun ReportSection(
 ) {
     QhCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
         Column {
-            QhNavRow(
-                title = analytics.detailsTitle,
-                description = analytics.detailsBody,
-                onClick = onOpenDetails,
-                icon = Icons.Rounded.BarChart,
-                iconTint = QhTheme.colors.primary,
-            )
-            QhRowDivider()
+            // Hidden by Features.PROGRESS_DETAILS: the row, the route and the data stay.
+            if (Features.PROGRESS_DETAILS) {
+                QhNavRow(
+                    title = analytics.detailsTitle,
+                    description = analytics.detailsBody,
+                    onClick = onOpenDetails,
+                    icon = Icons.Rounded.BarChart,
+                    iconTint = QhTheme.colors.primary,
+                )
+                QhRowDivider()
+            }
             QhNavRow(
                 title = copy.reportAction,
                 description = copy.reportRowBody,
