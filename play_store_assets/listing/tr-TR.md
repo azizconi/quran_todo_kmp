@@ -57,9 +57,7 @@ DÜRÜST İLERLEME
 «İlerleme» bölümünde planınız ve bitiş tarihiniz. Gün serisi, son 30 günün etkinliği, tüm Kur’an haritası ve cüzlere göre ilerleme. «Ayrıntılı» bölümünde: her sureyi ve cüzü ne kadar hatırladığınız, yıl takvimi, plandaki sureler için tahmin ve en zor yerler.
 Hocanız için hafta, ay ya da istediğiniz dönemin raporu: resim, PDF veya metin olarak. Tüm notlarınız tek listede.
 
-HATİM, RAMAZAN VE WİDGET
-• Kur’an’ı 30 günde ya da istediğiniz tarihe kadar okuma planı, günlük pay sayfa olarak.
-• Ramazan’da: bir aylık hatim tek dokunuşla ve teravih için «Gecenin cüzü».
+WİDGET
 • Ana ekrandaki widget bugünün dersini ve serinizi gösterir.
 
 VERİLERİNİZ SİZİN
@@ -80,4 +78,4 @@ Quran Hifz 2.0 — büyük güncelleme
 • Mushaf sayfaları, renkli tecvid ve kelime vurgulu 12 kâri
 • Ayetin altında: «Dinle», «Tekrar» ve «Diğer»; istediğiniz ayete gidin
 • Test, benzer ayetler ve kendi kıraatinizin kaydı
-• Plana göre ilerleme, hocanız için rapor, Ramazan hatmi ve widget
+• Plana göre ilerleme, hocanız için rapor ve widget

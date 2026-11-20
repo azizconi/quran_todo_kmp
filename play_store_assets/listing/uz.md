@@ -57,9 +57,7 @@ HALOL NATIJA
 «Natija» bo‘limida rejangiz: qancha o‘tilgani va qachon tugatishingiz. Kunlar seriyasi, oxirgi 30 kundagi faollik, butun Qur’on xaritasi va juzlar bo‘yicha natija. «Batafsil» bo‘limida: har bir sura va juzni qanchalik eslab qolganingiz, yil kalendari, reja suralari bo‘yicha prognoz va eng qiyin joylar.
 Ustoz uchun hafta, oy yoki o‘zingiz tanlagan davr hisoboti: rasm, PDF yoki matn ko‘rinishida.
 
-XATM, RAMAZON VA VIDJET
-• Qur’onni 30 kunda yoki kerakli sanagacha o‘qish rejasi, kunlik ulush sahifalarda.
-• Ramazonda: bir oylik xatm bir bosishda va taroveh uchun «Tun juzi».
+VIDJET
 • Asosiy ekrandagi vidjet bugungi dars va seriyani ko‘rsatadi.
 
 MA’LUMOTLARINGIZ — O‘ZINGIZNIKI
@@ -80,4 +78,4 @@ Quran Hifz 2.0 — katta yangilanish
 • Mushaf sahifalari, tajvid ranglari va so‘zlari ajraladigan 12 qori
 • Oyat ostida: «Tinglash», «Takror» va «Yana»; istalgan oyatga o‘tish
 • Test, o‘xshash oyatlar va o‘z qiroatingizni yozib olish
-• Reja bo‘yicha natija, ustoz uchun hisobot, Ramazon xatmi va vidjet
+• Reja bo‘yicha natija, ustoz uchun hisobot va vidjet
