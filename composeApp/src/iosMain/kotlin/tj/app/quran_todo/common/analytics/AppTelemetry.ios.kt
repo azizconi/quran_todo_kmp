@@ -8,6 +8,8 @@ actual object AppTelemetry {
 
     actual fun logEvent(name: String, params: Map<String, String>) = Unit
 
+    actual fun setUserProperty(name: String, value: String?) = Unit
+
     actual fun logError(
         throwable: Throwable,
         context: String?,

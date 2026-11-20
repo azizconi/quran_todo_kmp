@@ -66,6 +66,7 @@ import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
@@ -354,7 +355,7 @@ fun MushafScreen(
                     }
                 },
                 onText = {
-                    uiPrefs.setReaderLayout(ReaderLayout.LIST)
+                    uiPrefs.setReaderLayout(ReaderLayout.LIST, AnalyticsValues.SOURCE_MUSHAF_SWITCH)
                     onOpenText(ReaderRouting.textFor(currentPage))
                 },
             )

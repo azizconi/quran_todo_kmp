@@ -40,6 +40,11 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${crashlyticsEnabled}" />
+        <!-- The only screen_view events are the ones AppNavigation sends (with a real screen_class); Firebase's own
+             "MainActivity" screens would be extra rows in the reports. -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
         <!-- Firebase never reads or collects the advertising ID, and never personalizes ads. -->
         <meta-data
             android:name="google_analytics_adid_collection_enabled"

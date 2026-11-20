@@ -3,6 +3,10 @@ package tj.app.quran_todo.ui.state
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsUserProps
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.Reciters
@@ -13,6 +17,13 @@ import tj.app.quran_todo.ui.lesson.LessonStopwatch
 import tj.app.quran_todo.ui.platform.KeyValueStore
 
 enum class ReaderLayout { LIST, MUSHAF }
+
+/** The name of the reading mode in the telemetry (`reader_mode`, `reading_mode_set`): it does not change when the enum is renamed. */
+val ReaderLayout.analyticsName: String
+    get() = when (this) {
+        ReaderLayout.LIST -> AnalyticsValues.MODE_SCROLL
+        ReaderLayout.MUSHAF -> AnalyticsValues.MODE_BOOK
+    }
 
 /**
  * How much of a hidden ayah the "Recall" step leaves on screen (task F2a). Stored by name; the names also travel in the backup file
@@ -106,9 +117,28 @@ class UiPrefs(private val prefs: KeyValueStore) {
     )
     val readerLayout: StateFlow<ReaderLayout> = _readerLayout.asStateFlow()
 
-    fun setReaderLayout(value: ReaderLayout) {
+    /** For callers that do not say where the change comes from (the iOS app); the Android screens pass their own source. */
+    fun setReaderLayout(value: ReaderLayout) = setReaderLayout(value, AnalyticsValues.SOURCE_UNKNOWN)
+
+    /**
+     * Stores the reading mode. A real change is reported as `reading_mode_set{mode, from, source}`; [source] is one of the
+     * `SOURCE_*` values of [AnalyticsValues] (`reader_button`, `mushaf_switch`, `settings`, `restore`). The `reader_mode` user
+     * property follows [readerLayout] (the app shell sets it at the start and on every change).
+     */
+    fun setReaderLayout(value: ReaderLayout, source: String) {
+        val previous = _readerLayout.value
         prefs.putString(KEY_READER_LAYOUT, value.name)
         _readerLayout.value = value
+        if (previous != value) {
+            AppTelemetry.logEvent(
+                name = AnalyticsEvents.READING_MODE_SET,
+                params = mapOf(
+                    AnalyticsParams.MODE to value.analyticsName,
+                    AnalyticsParams.FROM to previous.analyticsName,
+                    AnalyticsParams.SOURCE to source,
+                ),
+            )
+        }
     }
 
     private val _keepScreenOn = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SCREEN_ON, true))
@@ -279,11 +309,14 @@ class UiPrefs(private val prefs: KeyValueStore) {
      */
     fun setOnboardingCompleted() {
         prefs.putBoolean(KEY_ONBOARDING_COMPLETED, true)
+        AppTelemetry.setUserProperty(AnalyticsUserProps.ONB_STATE, AnalyticsValues.ONB_DONE)
     }
 
     /** The onboarding v2 was shown at least once: from now on this is not an existing user who only updated the app. */
     fun markOnboardingStarted() {
         if (!prefs.getBoolean(KEY_ONBOARDING_V2_STARTED, false)) prefs.putBoolean(KEY_ONBOARDING_V2_STARTED, true)
+        // Also on a relaunch in the middle of the onboarding: the property is set again, the gate sends it once per value.
+        AppTelemetry.setUserProperty(AnalyticsUserProps.ONB_STATE, AnalyticsValues.ONB_IN_PROGRESS)
     }
 
     /** The one-time "What's new: the lesson of the day" sheet for people who updated from an older version was shown. */

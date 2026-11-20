@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.ui.reader.components.AyahActionRow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -208,7 +209,7 @@ fun ReaderScreen(
             onReplaceReader = onReplaceReader,
             onOpenPages = { surah, ayah ->
                 // The choice is remembered: the entrances of the app open the pages from now on.
-                uiPrefs.setReaderLayout(ReaderLayout.MUSHAF)
+                uiPrefs.setReaderLayout(ReaderLayout.MUSHAF, AnalyticsValues.SOURCE_READER_BUTTON)
                 onOpenPages(surah, ayah)
             },
         )

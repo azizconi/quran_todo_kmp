@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.settings.SettingsChangeNotifier
@@ -169,7 +170,8 @@ class SettingsViewModel(
     /** Stores the choice and applies it to Firebase right away (see [UiPrefs.setAnalyticsEnabled]). */
     fun setAnalyticsEnabled(value: Boolean) = uiPrefs.setAnalyticsEnabled(value)
 
-    fun setReaderLayout(value: ReaderLayout) = uiPrefs.setReaderLayout(value)
+    /** [source] is the `source` of `reading_mode_set`: the settings by default, `restore` when a backup brings the choice back. */
+    fun setReaderLayout(value: ReaderLayout, source: String = AnalyticsValues.SOURCE_SETTINGS) = uiPrefs.setReaderLayout(value, source)
 
     fun setReciter(value: Reciter) = uiPrefs.setReciter(value)
 

@@ -12,6 +12,9 @@ internal interface TelemetrySink {
 
     fun logScreen(screenName: String, params: Map<String, String>)
 
+    /** Sets a user property; a null [value] clears it. */
+    fun setUserProperty(name: String, value: String?)
+
     fun recordError(throwable: Throwable, context: String?, params: Map<String, String>)
 }
 
@@ -28,18 +31,38 @@ internal class TelemetryGate(
     var enabled: Boolean = initiallyEnabled
         private set
 
+    private val lock = Any()
+
+    // The last screen that was reported: the same screen twice in a row is one screen_view (a repeated composition, a restore).
+    private var lastScreen: String? = null
+
+    // The user properties the app wants (kept in memory only, never sent while the choice is off) and what the SDK has been given.
+    // Turning the choice off clears the SDK's stored data, user properties included, so turning it on again sends them anew.
+    private val wantedProps = LinkedHashMap<String, String?>()
+    private val sentProps = HashMap<String, String?>()
+
     /** Applies the person's choice to the gate and to the SDKs behind the sink. */
     fun setEnabled(value: Boolean) {
-        val wasEnabled = enabled
-        enabled = value
-        sink.setCollectionEnabled(value)
-        if (wasEnabled && !value) sink.clearStoredData()
+        synchronized(lock) {
+            val wasEnabled = enabled
+            enabled = value
+            sink.setCollectionEnabled(value)
+            if (wasEnabled && !value) {
+                sink.clearStoredData()
+                sentProps.clear()
+                lastScreen = null
+            }
+            if (!wasEnabled && value) sendWantedProps()
+        }
     }
 
     /** Takes the stored choice at app start: applied to the SDKs, but not a change, so nothing is cleared. */
     fun restore(value: Boolean) {
-        enabled = value
-        sink.setCollectionEnabled(value)
+        synchronized(lock) {
+            enabled = value
+            sink.setCollectionEnabled(value)
+            if (value) sendWantedProps()
+        }
     }
 
     fun logEvent(name: String, params: Map<String, String> = emptyMap()) {
@@ -49,7 +72,35 @@ internal class TelemetryGate(
 
     fun logScreen(screenName: String, params: Map<String, String> = emptyMap()) {
         if (!enabled) return
-        sink.logScreen(normalizeTelemetryName(screenName, fallback = "screen"), sanitizeTelemetryParams(params))
+        val name = normalizeTelemetryName(screenName, fallback = "screen")
+        synchronized(lock) {
+            if (name == lastScreen) return
+            lastScreen = name
+        }
+        sink.logScreen(name, sanitizeTelemetryParams(params))
+    }
+
+    /**
+     * A user property (the app language, the reading mode ...). Same gate as the events: while the choice is off nothing reaches the
+     * SDK, and what the app set meanwhile is sent when the choice turns on. Name and value are cleaned and cut to the Firebase limits
+     * ([MaxUserPropertyNameLength], [MaxUserPropertyValueLength]); the same value twice is not sent twice.
+     */
+    fun setUserProperty(name: String, value: String?) {
+        val key = normalizeTelemetryName(name, fallback = "property", maxLength = MaxUserPropertyNameLength)
+        val clean = value?.trim()?.take(MaxUserPropertyValueLength)?.takeIf { it.isNotEmpty() }
+        synchronized(lock) {
+            wantedProps[key] = clean
+            if (enabled) sendWantedProps()
+        }
+    }
+
+    // Caller holds [lock] and the choice is on.
+    private fun sendWantedProps() {
+        for ((key, value) in wantedProps) {
+            if (sentProps.containsKey(key) && sentProps[key] == value) continue
+            sink.setUserProperty(key, value)
+            sentProps[key] = value
+        }
     }
 
     fun logError(throwable: Throwable, context: String? = null, params: Map<String, String> = emptyMap()) {
@@ -65,6 +116,10 @@ internal class TelemetryGate(
 internal const val MaxTelemetryNameLength = 40
 internal const val MaxTelemetryParamValueLength = 100
 internal const val MaxTelemetryParams = 25
+
+/** Firebase: a user property name is at most 24 characters, a value at most 36. */
+internal const val MaxUserPropertyNameLength = 24
+internal const val MaxUserPropertyValueLength = 36
 
 /**
  * Parameter keys that carry free text: error messages, notes, search input. Their values never leave
@@ -91,7 +146,7 @@ private val InvalidNameRegex = Regex("[^a-zA-Z0-9_]")
 private val RepeatedUnderscoreRegex = Regex("_+")
 
 /** Firebase names: letters, digits and underscores, not starting with a digit, at most 40 characters. */
-internal fun normalizeTelemetryName(raw: String, fallback: String): String {
+internal fun normalizeTelemetryName(raw: String, fallback: String, maxLength: Int = MaxTelemetryNameLength): String {
     val cleaned = raw
         .trim()
         .lowercase()
@@ -100,5 +155,5 @@ internal fun normalizeTelemetryName(raw: String, fallback: String): String {
         .trim('_')
         .ifBlank { fallback }
     val withPrefix = if (cleaned.first().isDigit()) "e_$cleaned" else cleaned
-    return withPrefix.take(MaxTelemetryNameLength)
+    return withPrefix.take(maxLength)
 }

@@ -1,0 +1,156 @@
+package tj.app.quran_todo.common.analytics
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import tj.app.quran_todo.ui.navigation.MainTab
+import tj.app.quran_todo.ui.onboarding.FlowPosition
+import tj.app.quran_todo.ui.onboarding.OnboardingStep
+import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.ui.state.analyticsName
+
+/** The names in [AnalyticsCatalog.kt][AnalyticsScreens] obey the Firebase rules, so a bad name fails here and not in production. */
+class AnalyticsCatalogTest {
+    private val snakeCase = Regex("^[a-z][a-z0-9_]*$")
+
+    // Names Firebase reserves for its automatic events (screen_view is allowed: the app writes it itself).
+    private val reservedEvents = setOf(
+        "ad_activeview", "ad_click", "ad_exposure", "ad_impression", "ad_query", "ad_reward", "adunit_exposure", "app_background",
+        "app_clear_data", "app_exception", "app_remove", "app_store_refund", "app_store_subscription_cancel",
+        "app_store_subscription_convert", "app_store_subscription_renew", "app_update", "app_upgrade", "dynamic_link_app_open",
+        "dynamic_link_first_open", "error", "first_open", "first_visit", "in_app_purchase", "notification_dismiss",
+        "notification_foreground", "notification_open", "notification_receive", "os_update", "session_start", "session_start_with_rt",
+        "user_engagement",
+    )
+
+    // Parameter names with a meaning of their own in GA4 (revenue, items, search ...) or that the gate strips as free text.
+    private val reservedParams = setOf(
+        "value", "currency", "items", "level", "score", "method", "content_type", "item_id", "search_term", "title", "text", "query",
+        "price", "quantity", "transaction_id", "coupon", "affiliation",
+    )
+
+    private val reservedUserProps = setOf(
+        "first_open_time", "first_open_after_install", "last_deep_link_referrer", "user_id", "first_visit_time", "ga_session_id",
+    )
+
+    private val reservedPrefixes = listOf("firebase_", "google_", "ga_")
+
+    private fun assertNoDuplicates(kind: String, names: List<String>) {
+        val duplicates = names.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        assertTrue(duplicates.isEmpty(), "$kind has duplicates: $duplicates")
+    }
+
+    private fun assertWellFormed(kind: String, names: List<String>, maxLength: Int) {
+        for (name in names) {
+            assertTrue(snakeCase.matches(name), "$kind '$name' is not snake_case")
+            assertTrue(name.length <= maxLength, "$kind '$name' is longer than $maxLength characters")
+            assertTrue(reservedPrefixes.none { name.startsWith(it) }, "$kind '$name' starts with a reserved prefix")
+            // The gate cleans every name; a catalog name it would change is a name that never reaches Firebase as written.
+            assertEquals(name, normalizeTelemetryName(name, fallback = "x", maxLength = maxLength), "$kind '$name' is changed by the gate")
+        }
+    }
+
+    @Test
+    fun screensAreWellFormedAndUnique() {
+        assertNoDuplicates("screens", AnalyticsScreens.all)
+        assertWellFormed("screen", AnalyticsScreens.all, MaxTelemetryNameLength)
+    }
+
+    @Test
+    fun eventsAreWellFormedUniqueAndNotReserved() {
+        val names = AnalyticsEvents.all.map { it.name }
+        assertNoDuplicates("events", names)
+        assertWellFormed("event", names, MaxTelemetryNameLength)
+        assertTrue(names.none { it in reservedEvents }, "reserved event names: ${names.filter { it in reservedEvents }}")
+    }
+
+    @Test
+    fun eventBudgetIsKept() {
+        // Firebase allows 500 event names per app; the plan keeps the catalog far below it (about 70 after the clean-up).
+        assertTrue(AnalyticsEvents.all.size <= 120, "too many events: ${AnalyticsEvents.all.size}")
+        for (event in AnalyticsEvents.all) {
+            assertTrue(event.params.size <= MaxTelemetryParams, "event '${event.name}' has ${event.params.size} parameters")
+            assertNoDuplicates("parameters of '${event.name}'", event.params)
+        }
+    }
+
+    @Test
+    fun parametersAreWellFormedUniqueAndNotReserved() {
+        val params = AnalyticsParams.all
+        assertNoDuplicates("parameters", params)
+        assertWellFormed("parameter", params, MaxTelemetryNameLength)
+        assertTrue(params.none { it in reservedParams }, "reserved parameter names: ${params.filter { it in reservedParams }}")
+        assertTrue(params.none { it in FreeTextTelemetryKeys }, "parameters that the gate strips as free text")
+        // Firebase allows 25 parameters per event, and 25 event-scoped custom dimensions in a free GA4 property.
+        assertTrue(params.size <= 60, "too many distinct parameters: ${params.size}")
+    }
+
+    @Test
+    fun everyParameterOfAnEventIsInTheParameterList() {
+        val known = AnalyticsParams.all.toSet()
+        for (event in AnalyticsEvents.all) {
+            for (param in event.params) assertTrue(param in known, "event '${event.name}' uses an unlisted parameter '$param'")
+        }
+    }
+
+    @Test
+    fun userPropertiesFitFirebaseLimits() {
+        val props = AnalyticsUserProps.all
+        assertNoDuplicates("user properties", props)
+        assertWellFormed("user property", props, MaxUserPropertyNameLength)
+        assertTrue(props.none { it in reservedUserProps }, "reserved user property names")
+        assertTrue(props.size <= 25, "too many user properties: ${props.size}")
+    }
+
+    @Test
+    fun valuesAreShortSnakeCaseAndUnique() {
+        assertNoDuplicates("values", AnalyticsValues.all)
+        // A user property value is at most 36 characters, a parameter value at most 100: the shorter limit holds for both.
+        assertWellFormed("value", AnalyticsValues.all, MaxUserPropertyValueLength)
+        assertTrue(AnalyticsValues.all.none { it.length > MaxTelemetryParamValueLength })
+    }
+
+    @Test
+    fun noNameIsSharedBetweenKindsThatMustStayApart() {
+        // A parameter named like an event, or a user property named like a parameter, would be confusing in the reports.
+        val events = AnalyticsEvents.all.map { it.name }.toSet()
+        assertTrue(AnalyticsParams.all.none { it in events })
+        assertTrue(AnalyticsUserProps.all.none { it in events })
+    }
+
+    @Test
+    fun everyOnboardingStepHasItsScreenInTheCatalog() {
+        val positions = OnboardingStep.entries.map { FlowPosition(it) }
+        assertEquals(4, positions.size)
+        for (position in positions) {
+            assertTrue(position.screenName in AnalyticsScreens.all, "'${position.screenName}' is not in the catalog")
+        }
+        assertEquals("onboarding_language", FlowPosition.First.screenName)
+    }
+
+    @Test
+    fun tabNamesAreTheHistoricOnes() {
+        // Renaming the tabs is the owner's open decision: the names stay as the old reports know them.
+        assertEquals(listOf("quran", "home", "progress"), MainTab.entries.map { it.screenName })
+        assertTrue(MainTab.entries.all { it.screenName in AnalyticsScreens.all })
+    }
+
+    @Test
+    fun readingModesHaveDistinctAnalyticNames() {
+        assertEquals("scroll", ReaderLayout.LIST.analyticsName)
+        assertEquals("book", ReaderLayout.MUSHAF.analyticsName)
+        val names = ReaderLayout.entries.map { it.analyticsName }
+        assertEquals(names.size, names.toSet().size)
+        assertTrue(names.all { it in AnalyticsValues.all })
+    }
+
+    @Test
+    fun screenClassIsPascalCaseNotCompose() {
+        assertEquals("ReaderScreen", analyticsScreenClass("reader"))
+        assertEquals("TellApartScreen", analyticsScreenClass("tell_apart"))
+        assertEquals("OnboardingLanguageScreen", analyticsScreenClass("onboarding_language"))
+        for (screen in AnalyticsScreens.all) {
+            assertTrue(analyticsScreenClass(screen).length <= MaxTelemetryParamValueLength)
+        }
+    }
+}
