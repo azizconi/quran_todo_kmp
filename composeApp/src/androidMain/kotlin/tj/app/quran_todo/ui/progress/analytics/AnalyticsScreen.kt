@@ -73,6 +73,7 @@ import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
@@ -627,7 +628,7 @@ private fun HardPlacesSection(
                 }
             }
         }
-        if (ui.hardPlaces.any { it.current }) {
+        if (Features.HARD_DRILL_FROM_ANALYTICS && ui.hardPlaces.any { it.current }) {
             Spacer(Modifier.height(QhSpacing.x3))
             QhButton(
                 text = copy.hardPlacesTrain,

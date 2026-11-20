@@ -45,6 +45,7 @@ import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.OrnamentDivider
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.i18n.rememberDrillCopy
 import tj.app.quran_todo.ui.motion.CelebrationBurst
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -176,14 +177,16 @@ internal fun LessonSummary(
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (hardCount > 0 || quizReady) {
+            // The drill of the hard ayahs is offered from the progress screen only (Features.HARD_DRILL_FROM_LESSON).
+            val showDrill = Features.HARD_DRILL_FROM_LESSON && hardCount > 0
+            if (showDrill || quizReady) {
                 // Secondary ways to go on, as text links above the one primary button.
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (hardCount > 0) {
+                    if (showDrill) {
                         // The difficult ayahs have a drill of their own (task F2a).
                         QhButton(
                             text = drillCopy.train(hardCount),
