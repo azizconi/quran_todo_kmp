@@ -54,9 +54,7 @@ HONEST PROGRESS
 Progress shows your plan: what is covered and when you finish. Day streak, 30-day activity, a map of the whole Quran and progress by juz. In the "In detail" section: how well you remember each surah and juz, a calendar of the year, a forecast for the surahs of your plan and your hardest places.
 A report for your teacher (ustaz) for a week, a month or your own period: as a picture, a PDF or text.
 
-KHATM, RAMADAN AND WIDGET
-• A reading plan for the whole Quran in 30 days or by a date you choose, with a daily portion in pages.
-• In Ramadan: a one-month khatm in one tap, and the "Juz of the night" for taraweeh.
+WIDGET
 • A home screen widget shows today's lesson and your streak.
 
 YOUR DATA IS YOURS
@@ -77,4 +75,4 @@ Quran Hifz 2.0 — a big update
 • Mushaf pages, tajweed colours and 12 reciters with word highlighting
 • Under the ayah: Listen, Repeat and More; go to any ayah
 • Test and similar ayahs
-• Progress by plan, a report for your teacher, Ramadan khatm and a widget
+• Progress by plan, a report for your teacher and a widget

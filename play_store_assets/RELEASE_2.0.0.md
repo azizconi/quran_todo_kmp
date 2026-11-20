@@ -21,7 +21,7 @@ Quran Hifz 2.0 — большое обновление
 • Страницы мусхафа, таджвид в цвете и 12 чтецов с подсветкой слов
 • Под аятом: «Слушать», «Повтор» и «Ещё»; переход к любому аяту
 • Тест и похожие аяты
-• Прогресс по плану, отчёт для устаза, хатм в Рамадан и виджет
+• Прогресс по плану, отчёт для устаза и виджет
 </ru-RU>
 <en-US>
 Quran Hifz 2.0 — a big update
@@ -30,7 +30,7 @@ Quran Hifz 2.0 — a big update
 • Mushaf pages, tajweed colours and 12 reciters with word highlighting
 • Under the ayah: Listen, Repeat and More; go to any ayah
 • Test and similar ayahs
-• Progress by plan, a report for your teacher, Ramadan khatm and a widget
+• Progress by plan, a report for your teacher and a widget
 </en-US>
 <tg>
 Quran Hifz 2.0 — навсозии калон
@@ -39,7 +39,7 @@ Quran Hifz 2.0 — навсозии калон
 • Саҳифаҳои мусҳаф, рангҳои таҷвид ва 12 қорӣ бо ранги калимаҳо
 • Дар зери оят: «Шунидан», «Такрор» ва «Бештар»; гузаштан ба ҳар оят
 • Тест, оятҳои монанд ва сабти қироати худ
-• Пешрафт аз рӯи нақша, ҳисобот барои устод, хатм дар Рамазон ва виджет
+• Пешрафт аз рӯи нақша, ҳисобот барои устод ва виджет
 </tg>
 <uz>
 Quran Hifz 2.0 — katta yangilanish
@@ -48,7 +48,7 @@ Quran Hifz 2.0 — katta yangilanish
 • Mushaf sahifalari, tajvid ranglari va so‘zlari ajraladigan 12 qori
 • Oyat ostida: «Tinglash», «Takror» va «Yana»; istalgan oyatga o‘tish
 • Test, o‘xshash oyatlar va o‘z qiroatingizni yozib olish
-• Reja bo‘yicha natija, ustoz uchun hisobot, Ramazon xatmi va vidjet
+• Reja bo‘yicha natija, ustoz uchun hisobot va vidjet
 </uz>
 <tr-TR>
 Quran Hifz 2.0 — büyük güncelleme
@@ -57,7 +57,7 @@ Quran Hifz 2.0 — büyük güncelleme
 • Mushaf sayfaları, renkli tecvid ve kelime vurgulu 12 kâri
 • Ayetin altında: «Dinle», «Tekrar» ve «Diğer»; istediğiniz ayete gidin
 • Test, benzer ayetler ve kendi kıraatinizin kaydı
-• Plana göre ilerleme, hocanız için rapor, Ramazan hatmi ve widget
+• Plana göre ilerleme, hocanız için rapor ve widget
 </tr-TR>
 ```
 

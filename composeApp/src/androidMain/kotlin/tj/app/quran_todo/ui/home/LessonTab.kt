@@ -42,6 +42,7 @@ import tj.app.quran_todo.ui.home.components.SettingsAction
 import tj.app.quran_todo.ui.home.components.listBottomPadding
 import tj.app.quran_todo.ui.i18n.homeCopy
 import tj.app.quran_todo.ui.i18n.pauseCopy
+import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.khatm.KhatmHomeCards
 import tj.app.quran_todo.ui.listen.ListenOldSheet
 import tj.app.quran_todo.ui.motion.rememberStaggerState
@@ -169,15 +170,18 @@ fun LessonTab(
                     }
                     // The reading plan (khatm) and Ramadan (task F5b): each card shows only when there is something to say; with no
                     // reading plan the last thing on the tab is the quiet row "Reading plan".
-                    KhatmHomeCards(
-                        onOpenKhatm = onOpenKhatm,
-                        onOpenKhatmPicker = onOpenKhatmPicker,
-                        onOpenMushaf = onOpenMushaf,
-                        modifier = Modifier
-                            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
-                            .staggeredEnter(3, stagger),
-                        showReadingPlanEntry = true,
-                    )
+                    // Hidden by Features.READING_PLAN (stage 1 of "simpler"): the cards, the quiet row, the route and the data stay.
+                    if (Features.READING_PLAN) {
+                        KhatmHomeCards(
+                            onOpenKhatm = onOpenKhatm,
+                            onOpenKhatmPicker = onOpenKhatmPicker,
+                            onOpenMushaf = onOpenMushaf,
+                            modifier = Modifier
+                                .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
+                                .staggeredEnter(3, stagger),
+                            showReadingPlanEntry = true,
+                        )
+                    }
                 }
             }
         }
