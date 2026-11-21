@@ -121,11 +121,25 @@ class AnalyticsCatalogTest {
     @Test
     fun everyOnboardingStepHasItsScreenInTheCatalog() {
         val positions = OnboardingStep.entries.map { FlowPosition(it) }
-        assertEquals(4, positions.size)
+        assertEquals(5, positions.size)
         for (position in positions) {
             assertTrue(position.screenName in AnalyticsScreens.all, "'${position.screenName}' is not in the catalog")
         }
         assertEquals("onboarding_language", FlowPosition.First.screenName)
+        assertEquals("onboarding_reading_mode", FlowPosition(OnboardingStep.ReadingMode).screenName)
+    }
+
+    @Test
+    fun theReadingModeStepIsMeasured() {
+        val events = AnalyticsEvents.all.associate { it.name to it.params }
+        assertEquals(listOf("mode"), events.getValue("reading_mode_shown"))
+        assertTrue("reader" in events.getValue("onboarding_completed"))
+        assertTrue(events.getValue("onboarding_completed").size <= MaxTelemetryParams)
+        assertTrue("reader" in AnalyticsParams.all)
+        assertTrue(AnalyticsValues.SOURCE_ONBOARDING in AnalyticsValues.all)
+        assertEquals("onboarding", AnalyticsValues.SOURCE_ONBOARDING)
+        // The `reader` parameter carries the same names as the `reader_mode` user property.
+        assertEquals(setOf("book", "scroll"), ReaderLayout.entries.map { it.analyticsName }.toSet())
     }
 
     @Test
