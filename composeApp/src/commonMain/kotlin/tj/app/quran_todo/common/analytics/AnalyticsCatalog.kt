@@ -20,6 +20,12 @@ private fun <T> MutableList<T>.register(item: T): T {
     return item
 }
 
+/** For a value that the same word means in several lists (`done`, `new`): it is registered the first time only. */
+private fun MutableList<String>.registerOnce(item: String): String {
+    if (item !in this) add(item)
+    return item
+}
+
 /** The `screen_name` values of `screen_view`. The names of the tabs are as they were: renaming them is the owner's open decision. */
 object AnalyticsScreens {
     private val registered = mutableListOf<String>()
@@ -105,6 +111,17 @@ object AnalyticsParams {
 
     /** The way of reading the person ended up with (`book` or `scroll`, see [AnalyticsValues]). */
     val READER = registered.register("reader")
+
+    // Wave C1 (the funnels that were blind spots): a state of a card, the plan.
+    /** The face of a card: the lesson card of the lesson tab (`lesson_card_tap`). */
+    val STATE = registered.register("state")
+    val SCOPE = registered.register("scope")
+    val PER_DAY = registered.register("per_day")
+    val PACE_MODE = registered.register("pace_mode")
+    val IS_NEW = registered.register("is_new")
+
+    /** How far the card in hand had got when the lesson was left: [AnalyticsValues.PHASE_BEFORE_RECALL] or `recall` (`lesson_abandoned`). */
+    val PHASE = registered.register("phase")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -156,7 +173,7 @@ object AnalyticsEvents {
     val CHECK_COMPLETED = event("check_completed", AnalyticsParams.GRADE)
     val PLAN_PAUSED = event("plan_paused", AnalyticsParams.DAYS)
     val PLAN_RESUMED_EARLY = event("plan_resumed_early")
-    val QUIZ_COMPLETED = event("quiz_completed", AnalyticsParams.TYPES)
+    val QUIZ_COMPLETED = event("quiz_completed", AnalyticsParams.KNOWN, AnalyticsParams.TYPES)
     val DRILL_COMPLETED = event("drill_completed", AnalyticsParams.COUNT_BUCKET)
     val RAMADAN_JUZ_LISTEN = event("ramadan_juz_listen", AnalyticsParams.JUZ)
 
@@ -184,6 +201,33 @@ object AnalyticsEvents {
     val WHATS_NEW_SHOWN = event("whats_new_shown")
     val WHATS_NEW_ACTION = event("whats_new_action", AnalyticsParams.ACTION)
     val TRANSLATION_OFFER_ANSWER = event("translation_offer_answer", AnalyticsParams.ANSWER)
+
+    // Wave C1: the funnel events (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.5). All values come from the closed lists of
+    // [AnalyticsValues] or from a bucket helper; never an ayah, a surah, a note or an id.
+
+    /** The person left the unfinished lesson (exit sheet or plain back); `step` is the block of the card in hand, `phase` how far it had got. */
+    val LESSON_ABANDONED = event("lesson_abandoned", AnalyticsParams.STEP, AnalyticsParams.PHASE)
+
+    /** A tap on the main card of the lesson tab; `state` is the face of the card at the moment of the tap. */
+    val LESSON_CARD_TAP = event("lesson_card_tap", AnalyticsParams.STATE)
+
+    /** "Check yourself" began / ended without a result; `from` is where it was started. `check_completed` is above. */
+    val CHECK_STARTED = event("check_started", AnalyticsParams.FROM)
+    val CHECK_ABANDONED = event("check_abandoned", AnalyticsParams.FROM)
+
+    /** The plan was saved; `per_day` is a bucket (`1`..`10`, `11+`), `is_new` is `yes` for the first plan. */
+    val PLAN_SAVED = event(
+        "plan_saved",
+        AnalyticsParams.SCOPE, AnalyticsParams.PER_DAY, AnalyticsParams.PACE_MODE, AnalyticsParams.IS_NEW,
+    )
+    val PLAN_CLEARED = event("plan_cleared")
+
+    val QUIZ_STARTED = event("quiz_started", AnalyticsParams.MODE)
+    val DRILL_STARTED = event("drill_started", AnalyticsParams.COUNT_BUCKET)
+
+    val KHATM_CREATED = event("khatm_created", AnalyticsParams.MODE)
+    val KHATM_PROGRESS_MARKED = event("khatm_progress_marked", AnalyticsParams.VIA)
+    val KHATM_DELETED = event("khatm_deleted")
 }
 
 /**
@@ -208,6 +252,15 @@ object AnalyticsUserProps {
 
     /** The daily reminder: `on` or `off`. */
     val REMINDER = registered.register("reminder")
+
+    /** How many days the person did a lesson: a bucket `0`, `1-3`, `4-9`, `10-29`, `30+` ([AnalyticsBuckets.lessonsDone]). */
+    val LESSONS_DONE = registered.register("lessons_done")
+
+    /** The plan: `none`, `active`, `paused` or `done`. */
+    val PLAN_STATE = registered.register("plan_state")
+
+    /** New ayahs a day of the plan: `1`..`10` or `11+` ([AnalyticsBuckets.perDay]); cleared without a plan. */
+    val PLAN_PACE = registered.register("plan_pace")
 }
 
 /** The closed lists of values that parameters and user properties take. A value is at most 36 characters, in snake_case. */
@@ -254,6 +307,73 @@ object AnalyticsValues {
     // On and off.
     val ON = registered.register("on")
     val OFF = registered.register("off")
+    val YES = registered.registerOnce("yes")
+    val NO = registered.registerOnce("no")
+
+    // The step a lesson was left in (`lesson_abandoned`): the blocks of the lesson in the order they are done. A finished lesson (the
+    // summary) is never "abandoned", so there is no value for it.
+    val STEP_NEW = registered.registerOnce("new")
+    val STEP_RECENT = registered.registerOnce("recent")
+    val STEP_OLD = registered.registerOnce("old")
+
+    // How far the card had got when the lesson was left (`lesson_abandoned.phase`): Listen / Read / Intro, or Recall.
+    val PHASE_BEFORE_RECALL = registered.registerOnce("before_recall")
+    val PHASE_RECALL = registered.registerOnce("recall")
+
+    // The face of the lesson card (`lesson_card_tap`).
+    val CARD_START = registered.registerOnce("start")
+    val CARD_CONTINUE = registered.registerOnce("continue")
+    val CARD_DONE = registered.registerOnce("done")
+    val CARD_RETURNING = registered.registerOnce("returning")
+    val CARD_NO_PLAN = registered.registerOnce("no_plan")
+    val CARD_PAUSED = registered.registerOnce("paused")
+    val CARD_PLAN_FINISHED = registered.registerOnce("plan_finished")
+
+    // Where a check was started (`check_started`, `check_abandoned`).
+    val FROM_LESSON = registered.registerOnce("lesson")
+    val FROM_READER = registered.registerOnce("reader")
+    val FROM_MUSHAF = registered.registerOnce("mushaf")
+
+    // The plan: the scope and the way of setting the pace (`plan_saved`).
+    val SCOPE_JUZ_30 = registered.registerOnce("juz_30")
+    val SCOPE_JUZ_29 = registered.registerOnce("juz_29")
+    val SCOPE_FROM_START = registered.registerOnce("from_start")
+    val SCOPE_CUSTOM = registered.registerOnce("custom")
+    val PACE_PER_DAY = registered.registerOnce("per_day")
+    val PACE_BY_DATE = registered.registerOnce("by_date")
+
+    // The state of the plan (the `plan_state` user property).
+    val PLAN_NONE = registered.registerOnce("none")
+    val PLAN_ACTIVE = registered.registerOnce("active")
+    val PLAN_PAUSED = registered.registerOnce("paused")
+    val PLAN_DONE = registered.registerOnce("done")
+
+    // The kind of a quiz (`quiz_started`) and of a reading plan (`khatm_created`, `khatm_progress_marked`).
+    val QUIZ_CHECK = registered.registerOnce("check")
+    val QUIZ_TELL_APART = registered.registerOnce("tell_apart")
+    val KHATM_PRESET = registered.registerOnce("preset")
+    val KHATM_DATE = registered.registerOnce("date")
+    val KHATM_RAMADAN_MONTH = registered.registerOnce("ramadan_month")
+    val VIA_PORTION = registered.registerOnce("portion")
+    val VIA_UP_TO = registered.registerOnce("up_to")
+}
+
+/**
+ * The buckets of the numbers that go to analytics as strings (a number is never sent as it is). The values are not in
+ * [AnalyticsValues]: `1-3` and `11+` are not snake_case, and they are produced here, so the test of this file is their list.
+ */
+object AnalyticsBuckets {
+    /** Days with a lesson so far: `0`, `1-3`, `4-9`, `10-29`, `30+`. */
+    fun lessonsDone(days: Int): String = when {
+        days <= 0 -> "0"
+        days <= 3 -> "1-3"
+        days <= 9 -> "4-9"
+        days <= 29 -> "10-29"
+        else -> "30+"
+    }
+
+    /** New ayahs a day: the number itself up to 10 (a small closed list), `11+` above. */
+    fun perDay(count: Int): String = if (count > 10) "11+" else count.coerceAtLeast(1).toString()
 }
 
 /** The name of a screen class for `screen_view`: the screen name in PascalCase plus `Screen` (`tell_apart` gives `TellApartScreen`). */

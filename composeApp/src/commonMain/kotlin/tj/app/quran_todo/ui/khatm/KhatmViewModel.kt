@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
@@ -100,14 +103,15 @@ class KhatmViewModel(
             targetEpochDay != null -> KhatmMath.planToDate(targetEpochDay, day, fromPage)
             else -> return
         }
-        save(plan, keepProgress = false, event = KhatmEvent.Created)
+        val mode = if (days != null) AnalyticsValues.KHATM_PRESET else AnalyticsValues.KHATM_DATE
+        save(plan, keepProgress = false, event = KhatmEvent.Created, created = mode)
     }
 
     /** The plan of the whole mushaf for the month of Ramadan, from today to its last day. */
     fun createMonthPlan() {
         val status = ui.value.ramadan
         val plan = RamadanCalendar.monthPlan(status, today.value) ?: return
-        save(plan, keepProgress = false, event = KhatmEvent.MonthPlanCreated)
+        save(plan, keepProgress = false, event = KhatmEvent.MonthPlanCreated, created = AnalyticsValues.KHATM_RAMADAN_MONTH)
     }
 
     /** Another end day for the plan: what is read stays, the daily portion is worked out again. */
@@ -116,11 +120,15 @@ class KhatmViewModel(
         save(KhatmMath.withTarget(current.plan, targetEpochDay, today.value), keepProgress = true, event = null)
     }
 
-    fun markPortionRead() = run(KhatmEvent.Marked) { hifz.markKhatmPortionRead(today.value) }
+    fun markPortionRead() = run(KhatmEvent.Marked, logged = {
+        AppTelemetry.logEvent(AnalyticsEvents.KHATM_PROGRESS_MARKED, mapOf(AnalyticsParams.VIA to AnalyticsValues.VIA_PORTION))
+    }) { hifz.markKhatmPortionRead(today.value) }
 
-    fun markUpTo(page: Int) = run(KhatmEvent.Marked) { hifz.markKhatmUpTo(page, today.value) }
+    fun markUpTo(page: Int) = run(KhatmEvent.Marked, logged = {
+        AppTelemetry.logEvent(AnalyticsEvents.KHATM_PROGRESS_MARKED, mapOf(AnalyticsParams.VIA to AnalyticsValues.VIA_UP_TO))
+    }) { hifz.markKhatmUpTo(page, today.value) }
 
-    fun delete() = run(KhatmEvent.Deleted) { hifz.clearKhatm() }
+    fun delete() = run(KhatmEvent.Deleted, logged = { AppTelemetry.logEvent(AnalyticsEvents.KHATM_DELETED) }) { hifz.clearKhatm() }
 
     /** "Listen to the juz": the juz of the night as a queue by surah; the notification shows the surah and the ayah. */
     fun listenJuz(juz: Int) {
@@ -138,16 +146,21 @@ class KhatmViewModel(
             prefs = SurahReaderPreferences.load(),
             echo = false,
         )
-        AppTelemetry.logEvent("ramadan_juz_listen", mapOf("juz" to juz.toString()))
+        AppTelemetry.logEvent(AnalyticsEvents.RAMADAN_JUZ_LISTEN, mapOf(AnalyticsParams.JUZ to juz.toString()))
     }
 
-    private fun save(plan: KhatmPlan, keepProgress: Boolean, event: KhatmEvent?) =
-        run(event) { hifz.saveKhatm(plan, keepProgress) }
+    /** [created] is the `mode` of `khatm_created` for a new plan; null for a change of the end day (the plan already existed). */
+    private fun save(plan: KhatmPlan, keepProgress: Boolean, event: KhatmEvent?, created: String? = null) =
+        run(event, logged = created?.let { mode ->
+            { AppTelemetry.logEvent(AnalyticsEvents.KHATM_CREATED, mapOf(AnalyticsParams.MODE to mode)) }
+        }) { hifz.saveKhatm(plan, keepProgress) }
 
-    private fun run(success: KhatmEvent?, block: suspend () -> Unit) {
+    /** Runs a write; [logged] (the event of the action) runs only after the write succeeded, so a failed write is not counted. */
+    private fun run(success: KhatmEvent?, logged: (() -> Unit)? = null, block: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 block()
+                logged?.invoke()
                 if (success != null) events.trySend(success)
             } catch (cancelled: CancellationException) {
                 throw cancelled

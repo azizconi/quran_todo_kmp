@@ -234,6 +234,7 @@ fun LessonScreen(
         if (showExit) {
             ExitSheet(copy = copy, onStay = { showExit = false }, onLeave = {
                 showExit = false
+                viewModel.onLeaveConfirmed()
                 onBack()
             })
         }

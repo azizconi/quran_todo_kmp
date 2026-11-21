@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -42,6 +44,8 @@ import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.presentation.home.HomeUiState
 import tj.app.quran_todo.presentation.home.HomeViewModel
 import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.lesson.LessonTelemetry
+import tj.app.quran_todo.ui.plan.PlanTelemetry
 import tj.app.quran_todo.ui.playback.NowPlaying
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.state.LastReadPosition
@@ -192,6 +196,38 @@ class HomeUiViewModel internal constructor(
 
     init {
         home.loadChapterNames(language.value)
+        publishPersonState()
+    }
+
+    /**
+     * The user properties that say where the person is with the plan and the lessons (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.7):
+     * `plan_state` and `plan_pace` follow the stored plan and the face of the lesson card, so they are set at the start and again after
+     * every save, clear, pause and resume of the plan (each of them changes one of the two); `lessons_done` is read once here and
+     * again when a lesson is completed ([LessonViewModel]). Nothing is read on the main thread: the repository flows and the one
+     * read of the review log run on the database dispatcher. The gate sends a value only when it changed.
+     */
+    private fun publishPersonState() {
+        viewModelScope.launch {
+            combine(
+                hifz.plan().orFallback(null),
+                base.map { it.lesson?.state }.distinctUntilChanged(),
+            ) { plan, card -> plan to card }
+                .collect { (plan, card) ->
+                    when {
+                        plan == null -> PlanTelemetry.publish(PlanTelemetry.stateName(hasPlan = false, paused = false, finished = false), null)
+                        // The card tells a paused or a finished plan; until it is known the state is not guessed.
+                        card != null -> PlanTelemetry.publish(
+                            state = PlanTelemetry.stateName(
+                                hasPlan = true,
+                                paused = card == LessonCardState.Paused,
+                                finished = card == LessonCardState.PlanFinished,
+                            ),
+                            perDay = plan.dailyNewAyahs,
+                        )
+                    }
+                }
+        }
+        viewModelScope.launch { LessonTelemetry.publishLessonsDone(hifz, ticker.day.value) }
     }
 
     // -- Inputs from the screen ---------------------------------------------------------------
@@ -216,6 +252,28 @@ class HomeUiViewModel internal constructor(
         resumeTick.value += 1
     }
 
+    /**
+     * A tap on the lesson card that opens the lesson: the card body, "Start" / "Continue", "Lesson summary" (the faces Start, Continue,
+     * Done and Returning). One event per tap; the state is the face the card shows now.
+     */
+    fun onLessonCardTap() {
+        val card = ui.value.lesson ?: return
+        logCardTap(card.state)
+    }
+
+    /**
+     * A tap on the lesson card that opens "My plan": the button of the faces without a lesson (no plan, paused, plan finished). On a face
+     * with a lesson the same route is the long press of the card, which is not a tap on it and logs nothing.
+     */
+    fun onLessonCardPlanTap() {
+        val card = ui.value.lesson ?: return
+        if (HomeTelemetry.opensPlanAsCardTap(card.state)) logCardTap(card.state)
+    }
+
+    private fun logCardTap(state: LessonCardState) {
+        AppTelemetry.logEvent(AnalyticsEvents.LESSON_CARD_TAP, mapOf(AnalyticsParams.STATE to HomeTelemetry.cardStateName(state)))
+    }
+
     // -- Commands ----------------------------------------------------------------------------
 
     /** The Quran failed to load (or the person wants to try again): reload it from the network. */
@@ -228,7 +286,7 @@ class HomeUiViewModel internal constructor(
         viewModelScope.launch {
             try {
                 hifz.resumePlan(ticker.day.value)
-                AppTelemetry.logEvent("plan_resumed_early")
+                AppTelemetry.logEvent(AnalyticsEvents.PLAN_RESUMED_EARLY)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {

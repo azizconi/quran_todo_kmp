@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
@@ -164,20 +166,20 @@ class LessonViewModel(
         .onEach { ui ->
             if (ui != null && !welcomeShownLogged) {
                 welcomeShownLogged = true
-                AppTelemetry.logEvent("welcome_back_shown", mapOf("missed_days" to ui.missedDays.toString()))
+                AppTelemetry.logEvent(AnalyticsEvents.WELCOME_BACK_SHOWN, mapOf(AnalyticsParams.MISSED_DAYS to ui.missedDays.toString()))
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** "Catch up over a few days": the lesson goes on as it is built. */
     fun chooseCatchUp() {
-        AppTelemetry.logEvent("welcome_back_choice", mapOf("choice" to "catch_up"))
+        AppTelemetry.logEvent(AnalyticsEvents.WELCOME_BACK_CHOICE, mapOf(AnalyticsParams.CHOICE to "catch_up"))
         uiPrefs.setWelcomeBackAnswered(ticker.day.value)
     }
 
     /** "A lighter week": half the new amount for 7 days from today; the lesson of today is rebuilt by the repository flow. */
     fun chooseLighter() {
-        AppTelemetry.logEvent("welcome_back_choice", mapOf("choice" to "lighter"))
+        AppTelemetry.logEvent(AnalyticsEvents.WELCOME_BACK_CHOICE, mapOf(AnalyticsParams.CHOICE to "lighter"))
         val today = ticker.day.value
         viewModelScope.launch {
             try {
@@ -403,6 +405,29 @@ class LessonViewModel(
     private var previousComplete = false
     private var previousBlocks: Set<LessonBlock> = emptySet()
 
+    private var abandonedLogged = false
+
+    /**
+     * `lesson_abandoned{step, phase}`: the lesson is left without being finished. The one guarded place; it is reached by
+     * [onLeaveConfirmed] ("Leave" of the exit sheet) and by [onCleared], which runs when the lesson's screen is popped off the back
+     * stack, however it was left (top bar, system back, the exit sheet). A rotation keeps this view model and a process death
+     * creates a new one, so neither gets here. The flag makes it one event per lesson visit. Nothing is logged for a finished lesson
+     * (the summary has no step), for the "Welcome back" screen (it has its own events) or for a state with no card.
+     */
+    private fun logAbandoned() {
+        if (abandonedLogged) return
+        if (welcomeBack.value != null) return
+        val exit = LessonTelemetry.abandoned(ui.value) ?: return
+        abandonedLogged = true
+        AppTelemetry.logEvent(
+            AnalyticsEvents.LESSON_ABANDONED,
+            mapOf(AnalyticsParams.STEP to exit.step, AnalyticsParams.PHASE to exit.phase),
+        )
+    }
+
+    /** "Leave" of the exit sheet. The navigation that follows pops the screen, and [onCleared] would log the same exit: the flag keeps it single. */
+    fun onLeaveConfirmed() = logAbandoned()
+
     // -- Real lesson time (task U3) ---------------------------------------------------------------------
 
     private val stopwatch = LessonStopwatch { kotlinx.datetime.Clock.System.now().toEpochMilliseconds() }.also {
@@ -459,12 +484,12 @@ class LessonViewModel(
                 plan.newBlock?.state != LessonNewState.DONE
             if (!plan.isEmpty && !plan.isComplete && nothingDone && !startedLogged) {
                 startedLogged = true
-                AppTelemetry.logEvent("lesson_started")
+                AppTelemetry.logEvent(AnalyticsEvents.LESSON_STARTED)
             }
             return
         }
         (blocks - previousBlocks).forEach { block ->
-            AppTelemetry.logEvent("lesson_block_done", mapOf("block" to block.name.lowercase()))
+            AppTelemetry.logEvent(AnalyticsEvents.LESSON_BLOCK_DONE, mapOf(AnalyticsParams.BLOCK to block.name.lowercase()))
         }
         if (!previousComplete && plan.isComplete) {
             celebrating.value = true
@@ -473,12 +498,14 @@ class LessonViewModel(
             val seconds = (elapsedMs / 1000L).toInt()
             uiPrefs.addLessonDuration(seconds)
             AppTelemetry.logEvent(
-                "lesson_completed",
+                AnalyticsEvents.LESSON_COMPLETED,
                 mapOf(
-                    "minutes_bucket" to LessonCards.minutesBucket(plan.totalMinutes),
-                    "minutes" to LessonDurations.minutesOf(elapsedMs).toString(),
+                    AnalyticsParams.MINUTES_BUCKET to LessonCards.minutesBucket(plan.totalMinutes),
+                    AnalyticsParams.MINUTES to LessonDurations.minutesOf(elapsedMs).toString(),
                 ),
             )
+            // The count of lesson days grew by this lesson: the user property follows (the log is read in the background).
+            viewModelScope.launch { LessonTelemetry.publishLessonsDone(hifz, ticker.day.value) }
         }
         previousComplete = plan.isComplete
         previousBlocks = blocks
@@ -593,6 +620,7 @@ class LessonViewModel(
     }
 
     override fun onCleared() {
+        logAbandoned()
         stopAudio()
         super.onCleared()
     }

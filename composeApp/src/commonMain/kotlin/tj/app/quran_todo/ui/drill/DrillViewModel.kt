@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.bundled.QuranFacts
@@ -145,6 +147,10 @@ class DrillViewModel(
             val first = DrillState(queue)
             session.value = first.current?.let(::sessionOf)
             state.value = first
+            // Once per view model (this init); an empty drill is not a drill that started. Same bucket as `drill_completed`.
+            if (first.total > 0) {
+                AppTelemetry.logEvent(AnalyticsEvents.DRILL_STARTED, mapOf(AnalyticsParams.COUNT_BUCKET to DrillQueues.countBucket(first.total)))
+            }
         }
     }
 
@@ -189,7 +195,10 @@ class DrillViewModel(
         session.value = step.state.current?.let(::sessionOf)
         step.write?.let(::write)
         if (step.state.finished) {
-            AppTelemetry.logEvent("drill_completed", mapOf("count_bucket" to DrillQueues.countBucket(step.state.total)))
+            AppTelemetry.logEvent(
+                AnalyticsEvents.DRILL_COMPLETED,
+                mapOf(AnalyticsParams.COUNT_BUCKET to DrillQueues.countBucket(step.state.total)),
+            )
         }
     }
 
