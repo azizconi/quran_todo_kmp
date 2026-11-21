@@ -22,7 +22,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.ReadingSessionTracker
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.mushaf.AyahKey
@@ -51,9 +54,12 @@ import tj.app.quran_todo.ui.mushaf.data.MushafPageProvider
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.reader.AyahSchedule
+import tj.app.quran_todo.ui.reader.GoToTarget
 import tj.app.quran_todo.ui.reader.components.AyahSheetModel
 import tj.app.quran_todo.ui.reader.splitBismillah
+import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.analyticsName
 
 /** What a page of the pager shows: the quiet skeleton while it loads, the page, or the placeholder when it cannot be had. */
 sealed interface PageLoad {
@@ -126,15 +132,43 @@ class MushafViewModel(
     private val settled = MutableStateFlow(initialPage)
     private var prefetchJob: Job? = null
 
+    /**
+     * What this visit was, for the one `reader_closed` event ([ReadingTelemetry]). The view model lives as long as the back stack entry,
+     * so a rotation, a sheet or a page turn never ends it; it is sent from [onCleared], when the person left (back, or the text reader
+     * replaced this screen). A process that is killed while the pages are open sends nothing. The ayahs are those of the pages that
+     * came to rest on screen.
+     */
+    private val visit = ReadingSessionTracker(readingMode = ReaderLayout.MUSHAF.analyticsName)
+
+    /** The screen is in the foreground (resumed): its time counts. Wired to the lifecycle of the back stack entry. */
+    fun onScreenResumed() = visit.onForeground()
+
+    /** The screen left the foreground (another screen on top, the app in the background, a rotation): its time stops. */
+    fun onScreenPaused() = visit.onBackground()
+
+    private fun markPageShown(page: Int) {
+        val ayahs = MushafPages.ayahNumbersOf(page)
+        visit.markAyahs(ayahs.first, ayahs.last)
+    }
+
     init {
         // The place the screen opened on is already the reading position (Home's "Continue" must not wait for a page turn).
         commitPage(initialPage)
+        markPageShown(initialPage)
         viewModelScope.launch { settled.debounce(READING_POSITION_DELAY_MS).collect { commitPage(it) } }
+        viewModelScope.launch {
+            // Audio sounded during the visit (the page follows it): `played_audio`.
+            playback.state
+                .map { it.isPlaying }
+                .distinctUntilChanged()
+                .collect { playing -> if (playing && playback.nowPlaying.value != null) visit.onAudioPlayed() }
+        }
     }
 
     /** The pager came to rest on [page]: the pages near it are fetched quietly, the far ones leave the state, the position is kept. */
     fun onPageSettled(page: Int) {
         settled.value = page
+        markPageShown(page)
         _loads.update { map -> map.filterKeys { kotlin.math.abs(it - page) <= KEEP_PAGES } }
         prefetchJob?.cancel()
         prefetchJob = viewModelScope.launch { store.prefetch(listOf(page + 1, page - 1, page + 2, page - 2)) }
@@ -258,7 +292,14 @@ class MushafViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), playback.state.value.isPlaying)
 
-    fun togglePlayback() = playback.toggle()
+    /** The play button of the mini player (the same pill as on the home screen). */
+    fun togglePlayback() {
+        val now = playback.nowPlaying.value
+        if (now != null && !playback.isSoundOn(now.surahNumber)) {
+            ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_MINIPLAYER)
+        }
+        playback.toggle()
+    }
 
     fun stopPlayback() = playback.stop()
 
@@ -277,11 +318,15 @@ class MushafViewModel(
     }
 
     /** "Listen from here" in the sheet of an ayah. */
-    fun listenFrom(key: AyahKey) = startAt(key)
+    fun listenFrom(key: AyahKey) {
+        logAyahAction(AnalyticsValues.AYAH_LISTEN_FROM_HERE)
+        startAt(key)
+    }
 
     /** "Repeat this ayah": a passage of that one ayah, repeated with the repeat count the person chose (3 when it was 1), the way the reader does. */
     fun repeatAyah(key: AyahKey) {
         val surah = surahOf(key.surah) ?: return
+        logAyahAction(AnalyticsValues.AYAH_REPEAT)
         val count = surah.ayahs.size
         val chosen = ReaderPracticeSettings.load(key.surah, count).rangeRepeatCount.takeIf { it != 1 } ?: 3
         val practice = ReaderPracticeSettings.load(key.surah, count)
@@ -307,6 +352,9 @@ class MushafViewModel(
     ) {
         val sorted = surah.ayahs.sortedBy { it.numberInSurah }
         val index = sorted.indexOfFirst { it.numberInSurah == key.ayah }.coerceAtLeast(0)
+        // The person started a listening (the play button of the top bar, "Listen from here", "Repeat"); a sound that already plays
+        // in this surah only moves on, which is not a new listening.
+        if (!playback.isSoundOn(surah.surah.number)) ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.PLACE_MUSHAF)
         playback.start(surah.copy(ayahs = sorted), prefs, practice, index, autoplay = true)
     }
 
@@ -368,6 +416,7 @@ class MushafViewModel(
 
     /** "I know this ayah": the ayah becomes an OLD passage of its own (or joins the neighbours). */
     fun markAyahKnown(key: AyahKey) {
+        logAyahAction(AnalyticsValues.AYAH_MARK_KNOWN)
         viewModelScope.launch {
             try {
                 hifz.markKnown(key.surah, key.ayah, key.ayah, ticker.day.value)
@@ -381,6 +430,7 @@ class MushafViewModel(
 
     /** "Remove from learned": the ayah leaves its passage. */
     fun forgetAyah(key: AyahKey) {
+        logAyahAction(AnalyticsValues.AYAH_FORGET)
         viewModelScope.launch {
             try {
                 hifz.forget(key.surah, key.ayah, key.ayah)
@@ -393,9 +443,20 @@ class MushafViewModel(
     }
 
     fun saveNote(key: AyahKey, note: String) {
+        // Removing a note (a blank text) is not "note saved"; the text itself never goes to the telemetry.
+        if (note.isNotBlank()) logAyahAction(AnalyticsValues.AYAH_NOTE_SAVED)
         val ayah = surahOf(key.surah)?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: return
         surahViewModel.upsertNote(ayah.number, key.surah, note)
     }
+
+    // -- Telemetry of the ayah sheet and the sheet "Go to" -------------------------------------------------------
+
+    /** An action of the ayah sheet ([AnalyticsValues.AYAH_COPY] ...): the ones that happen in the screen call this; the others are logged here. */
+    fun logAyahAction(action: String) = ReadingTelemetry.logAyahAction(action, AnalyticsValues.PLACE_MUSHAF)
+
+    /** The sheet "Go to" took the person to [target] from the pages ([currentPage] is the page on screen). */
+    fun logGoTo(target: GoToTarget, currentPage: Int) =
+        ReadingTelemetry.logGoto(ReadingTelemetry.gotoKind(MushafPages.firstAyahOf(currentPage).surah, target.surah, target.ayah))
 
     // -- "Check yourself" on the page --------------------------------------------------------------------------------
 
@@ -487,6 +548,8 @@ class MushafViewModel(
 
     override fun onCleared() {
         flushReadingPosition()
+        // The person left the pages: the one `reader_closed` of this visit (nothing when it was under 3 seconds).
+        visit.finishAndLog()
         super.onCleared()
     }
 

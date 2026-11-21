@@ -88,6 +88,9 @@ fun AyahSheet(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onDismiss: () -> Unit,
+    /** The commentary / the similar ayahs were opened from the sheet (the telemetry only: the sheet opens them itself). */
+    onTafsir: () -> Unit = {},
+    onSimilar: () -> Unit = {},
 ) {
     val colors = QhTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -149,6 +152,7 @@ fun AyahSheet(
             val openTafsir = LocalTafsirOpener.current
             if (openTafsir != null) {
                 SheetActionRow(Icons.AutoMirrored.Rounded.MenuBook, rememberTafsirCopy().sheetRow) {
+                    onTafsir()
                     openTafsir(model.ayah.surahNumber, number)
                     close()
                 }
@@ -160,6 +164,7 @@ fun AyahSheet(
             val similarCount = similarIndex?.count(AyahKey(model.ayah.surahNumber, number)) ?: 0
             if (similarCount > 0) {
                 SheetActionRow(SimilarIcon, rememberSimilarCopy().sheetRow(similarCount)) {
+                    onSimilar()
                     similarStore.openSheet(AyahKey(model.ayah.surahNumber, number))
                     close()
                 }

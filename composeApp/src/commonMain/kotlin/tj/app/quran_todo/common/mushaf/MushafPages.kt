@@ -134,6 +134,14 @@ object MushafPages {
         return AyahKey(surah, number - QuranFacts.firstAyahNumber(surah) + 1)
     }
 
+    /** The numbers (in the whole Quran, 1..6236) of the first and the last ayah that start on [page] (1..604). */
+    fun ayahNumbersOf(page: Int): IntRange {
+        val index = page.coerceIn(1, COUNT) - 1
+        val first = firstAyahNumber[index]
+        val next = if (index + 1 < COUNT) firstAyahNumber[index + 1] else QuranFacts.AYAH_COUNT + 1
+        return first until next
+    }
+
     /** The juz (1..30) of [page]. */
     fun juzOf(page: Int): Int {
         val p = page.coerceIn(1, COUNT)

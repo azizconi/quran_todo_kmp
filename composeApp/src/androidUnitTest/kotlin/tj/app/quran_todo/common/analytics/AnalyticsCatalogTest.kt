@@ -145,6 +145,44 @@ class AnalyticsCatalogTest {
     }
 
     @Test
+    fun readingAndAudioEventsAreDeclaredWithTheirParameters() {
+        val events = AnalyticsEvents.all.associate { it.name to it.params }
+        assertEquals(listOf("reading_mode", "duration_bucket", "ayahs_bucket", "played_audio"), events.getValue("reader_closed"))
+        assertEquals(listOf("action", "from"), events.getValue("ayah_action"))
+        assertEquals(listOf("kind"), events.getValue("reader_goto"))
+        assertEquals(listOf("source"), events.getValue("audio_play_started"))
+        assertEquals(listOf("option", "setting_value"), events.getValue("audio_option_changed"))
+        assertEquals(listOf("feature"), events.getValue("feature_used"))
+        // The names the plan fixed (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.5) and none that GA4 reserves or the gate strips.
+        for (param in listOf("reading_mode", "duration_bucket", "ayahs_bucket", "played_audio", "option", "setting_value", "feature")) {
+            assertTrue(param in AnalyticsParams.all, "'$param' is not registered")
+            assertTrue(param !in reservedParams && param !in FreeTextTelemetryKeys)
+        }
+    }
+
+    @Test
+    fun readingAndAudioValuesAreClosedLists() {
+        val known = AnalyticsValues.all.toSet()
+        val lists = mapOf(
+            "ayah actions" to listOf(
+                "listen_from_here", "repeat", "check_from_here", "mark_known", "forget", "note_saved", "copy", "share", "tafsir", "similar",
+            ),
+            "places" to listOf("reader", "mushaf"),
+            "audio sources" to listOf("reader", "mushaf", "lesson", "listen_old", "quran_tab", "khatm", "miniplayer"),
+            "goto kinds" to listOf("surah", "ayah", "juz", "page"),
+            "audio options" to listOf("repeat_mode", "repeat_count", "speed", "sleep_timer", "auto_advance", "pause", "echo"),
+            "features" to listOf("word_meaning", "translation_search", "tajweed_open"),
+            "buckets" to listOf("le1m", "le5m", "le15m", "gt15m", "le5", "le20", "le50", "gt50", "yes", "no"),
+        )
+        for ((name, values) in lists) {
+            for (value in values) assertTrue(value in known, "$name: '$value' is not in the catalog")
+        }
+        // The reading mode of `reader_closed` is the one of the `reader_mode` user property.
+        assertEquals("scroll", ReaderLayout.LIST.analyticsName)
+        assertEquals("book", ReaderLayout.MUSHAF.analyticsName)
+    }
+
+    @Test
     fun tabNamesAreTheHistoricOnes() {
         // Renaming the tabs is the owner's open decision: the names stay as the old reports know them.
         assertEquals(listOf("quran", "home", "progress"), MainTab.entries.map { it.screenName })

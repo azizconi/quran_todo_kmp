@@ -17,6 +17,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.hifz.EpochDayTicker
@@ -146,6 +147,7 @@ class KhatmViewModel(
             prefs = SurahReaderPreferences.load(),
             echo = false,
         )
+        ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_KHATM)
         AppTelemetry.logEvent(AnalyticsEvents.RAMADAN_JUZ_LISTEN, mapOf(AnalyticsParams.JUZ to juz.toString()))
     }
 

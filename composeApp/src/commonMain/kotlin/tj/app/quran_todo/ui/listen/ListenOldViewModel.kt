@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
@@ -198,6 +200,8 @@ class ListenOldViewModel(
         val rows = ui.value.rows
         if (rows.isEmpty()) return
         val items = rows.map { ListenItem(it.passageId, it.surah, it.startAyah, it.endAyah) }
+        // The person started a listening queue ("Listen to the old"): the big button or a tap on a passage with no queue running.
+        ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_LISTEN_OLD)
         playback.startListenQueue(
             items = items,
             loadSurah = ::surahOf,
@@ -210,7 +214,18 @@ class ListenOldViewModel(
 
     /** The big button: starts the queue, or pauses and resumes the one that runs. */
     fun toggle() {
-        if (playback.listenQueue.value == null) start() else playback.toggle()
+        if (playback.listenQueue.value == null) {
+            start()
+        } else {
+            // A queue that was over (or ended with "Done") plays again from its last passage: that is a new listening, a pause and a
+            // resume are not.
+            val queue = playback.listenQueue.value
+            val audio = playback.state.value
+            if (queue?.finished == true && !audio.isPlaying && !audio.canResume) {
+                ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_LISTEN_OLD)
+            }
+            playback.toggle()
+        }
     }
 
     fun next() = playback.nextListenItem()

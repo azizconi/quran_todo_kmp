@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -351,6 +353,8 @@ class HomeUiViewModel internal constructor(
      */
     fun listen(surah: Int, readAyah: Int) {
         if (playback.isActiveFor(surah)) {
+            // Pause and resume only go on; a press on a finished or idle session starts a listening again.
+            if (!playback.isSoundOn(surah)) ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_QURAN_TAB)
             playback.toggle()
             return
         }
@@ -369,9 +373,16 @@ class HomeUiViewModel internal constructor(
             practice = ReaderPracticeSettings.load(surah, ayahs.size),
             fromIndex = index,
         )
+        ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_QURAN_TAB)
     }
 
-    fun togglePlayback() = playback.toggle()
+    fun togglePlayback() {
+        val playing = playback.nowPlaying.value
+        if (playing != null && !playback.isSoundOn(playing.surahNumber)) {
+            ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_MINIPLAYER)
+        }
+        playback.toggle()
+    }
 
     fun stopPlayback() = playback.stop()
 

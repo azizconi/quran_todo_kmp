@@ -122,6 +122,22 @@ object AnalyticsParams {
 
     /** How far the card in hand had got when the lesson was left: [AnalyticsValues.PHASE_BEFORE_RECALL] or `recall` (`lesson_abandoned`). */
     val PHASE = registered.register("phase")
+
+    // Reading, listening and the ayah sheet (wave C2). The names are new; none of them is `value`, `title`, `text` or `query`.
+    /** `scroll` or `book` ([AnalyticsValues.MODE_SCROLL], [AnalyticsValues.MODE_BOOK]) of the screen that was left. */
+    val READING_MODE = registered.register("reading_mode")
+    val DURATION_BUCKET = registered.register("duration_bucket")
+    val AYAHS_BUCKET = registered.register("ayahs_bucket")
+
+    /** `yes` or `no`. */
+    val PLAYED_AUDIO = registered.register("played_audio")
+
+    /** Which setting of the player dock changed (the `option` of `audio_option_changed`). */
+    val OPTION = registered.register("option")
+
+    /** What the setting was changed to: a word from a closed list or a small number as text. Not `value` (reserved by GA4). */
+    val SETTING_VALUE = registered.register("setting_value")
+    val FEATURE = registered.register("feature")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -228,6 +244,29 @@ object AnalyticsEvents {
     val KHATM_CREATED = event("khatm_created", AnalyticsParams.MODE)
     val KHATM_PROGRESS_MARKED = event("khatm_progress_marked", AnalyticsParams.VIA)
     val KHATM_DELETED = event("khatm_deleted")
+
+    // Reading, mushaf and audio (wave C2). The values of the parameters are in [AnalyticsValues]; never an ayah number, a note or a query.
+
+    /** The person left the reader or the mushaf (once per exit, never under 3 seconds). See `ReadingSessionTracker`. */
+    val READER_CLOSED = event(
+        "reader_closed",
+        AnalyticsParams.READING_MODE, AnalyticsParams.DURATION_BUCKET, AnalyticsParams.AYAHS_BUCKET, AnalyticsParams.PLAYED_AUDIO,
+    )
+
+    /** An action of the ayah sheet (and of the row under a tapped ayah): `action` and `from` are `AnalyticsValues.AYAH_*` and `PLACE_*`. */
+    val AYAH_ACTION = event("ayah_action", AnalyticsParams.ACTION, AnalyticsParams.FROM)
+
+    /** The sheet "Go to": `kind` is surah, ayah, juz or page. */
+    val READER_GOTO = event("reader_goto", AnalyticsParams.KIND)
+
+    /** The person started a listening session; `source` says where from (`AUDIO_SOURCE_*`, `PLACE_*`). */
+    val AUDIO_PLAY_STARTED = event("audio_play_started", AnalyticsParams.SOURCE)
+
+    /** The person changed a setting of the player dock: `option` (`AUDIO_OPTION_*`) and its new `setting_value`. */
+    val AUDIO_OPTION_CHANGED = event("audio_option_changed", AnalyticsParams.OPTION, AnalyticsParams.SETTING_VALUE)
+
+    /** A small feature without an event of its own (`FEATURE_*`). */
+    val FEATURE_USED = event("feature_used", AnalyticsParams.FEATURE)
 }
 
 /**
@@ -356,6 +395,72 @@ object AnalyticsValues {
     val KHATM_RAMADAN_MONTH = registered.registerOnce("ramadan_month")
     val VIA_PORTION = registered.registerOnce("portion")
     val VIA_UP_TO = registered.registerOnce("up_to")
+
+    // Reading, listening and the ayah sheet (wave C2).
+
+    // Time on screen (`duration_bucket`): at most a minute, 5, 15 minutes, or longer.
+    val DURATION_LE_1M = registered.registerOnce("le1m")
+    val DURATION_LE_5M = registered.registerOnce("le5m")
+    val DURATION_LE_15M = registered.registerOnce("le15m")
+    val DURATION_GT_15M = registered.registerOnce("gt15m")
+
+    // Ayahs shown (`ayahs_bucket`).
+    val AYAHS_LE_5 = registered.registerOnce("le5")
+    val AYAHS_LE_20 = registered.registerOnce("le20")
+    val AYAHS_LE_50 = registered.registerOnce("le50")
+    val AYAHS_GT_50 = registered.registerOnce("gt50")
+
+    // The screens that the `from` of `ayah_action` and the `source` of `audio_play_started` name.
+    /** The text reader. */
+    val PLACE_READER = registered.registerOnce("reader")
+
+    /** The pages of the Mushaf. */
+    val PLACE_MUSHAF = registered.registerOnce("mushaf")
+
+    // `action` of `ayah_action`.
+    val AYAH_LISTEN_FROM_HERE = registered.registerOnce("listen_from_here")
+    val AYAH_REPEAT = registered.registerOnce("repeat")
+    val AYAH_CHECK_FROM_HERE = registered.registerOnce("check_from_here")
+    val AYAH_MARK_KNOWN = registered.registerOnce("mark_known")
+    val AYAH_FORGET = registered.registerOnce("forget")
+    val AYAH_NOTE_SAVED = registered.registerOnce("note_saved")
+    val AYAH_COPY = registered.registerOnce("copy")
+    val AYAH_SHARE = registered.registerOnce("share")
+    val AYAH_TAFSIR = registered.registerOnce("tafsir")
+    val AYAH_SIMILAR = registered.registerOnce("similar")
+
+    // `kind` of `reader_goto` (`ayah` is also the repeat mode "every ayah").
+    val GOTO_SURAH = registered.registerOnce("surah")
+    val GOTO_AYAH = registered.registerOnce("ayah")
+    val GOTO_JUZ = registered.registerOnce("juz")
+    val GOTO_PAGE = registered.registerOnce("page")
+
+    // `source` of `audio_play_started` besides [PLACE_READER] and [PLACE_MUSHAF].
+    val AUDIO_SOURCE_LESSON = registered.registerOnce("lesson")
+    val AUDIO_SOURCE_LISTEN_OLD = registered.registerOnce("listen_old")
+    val AUDIO_SOURCE_QURAN_TAB = registered.registerOnce("quran_tab")
+    val AUDIO_SOURCE_KHATM = registered.registerOnce("khatm")
+    val AUDIO_SOURCE_MINIPLAYER = registered.registerOnce("miniplayer")
+
+    // `option` of `audio_option_changed`.
+    val OPTION_REPEAT_MODE = registered.registerOnce("repeat_mode")
+    val OPTION_REPEAT_COUNT = registered.registerOnce("repeat_count")
+    val OPTION_SPEED = registered.registerOnce("speed")
+    val OPTION_SLEEP_TIMER = registered.registerOnce("sleep_timer")
+    val OPTION_AUTO_ADVANCE = registered.registerOnce("auto_advance")
+    val OPTION_PAUSE = registered.registerOnce("pause")
+    val OPTION_ECHO = registered.registerOnce("echo")
+
+    // Words of the `setting_value` of those options (the rest are small numbers as text: "1.25", "3", "15"; `on` and `off` are above).
+    val SETTING_NONE = registered.registerOnce("none")
+    val SETTING_PASSAGE = registered.registerOnce("passage")
+    val SETTING_FOREVER = registered.registerOnce("forever")
+    val SETTING_END_OF_SURAH = registered.registerOnce("end_of_surah")
+
+    // `feature` of `feature_used`.
+    val FEATURE_WORD_MEANING = registered.registerOnce("word_meaning")
+    val FEATURE_TRANSLATION_SEARCH = registered.registerOnce("translation_search")
+    val FEATURE_TAJWEED_OPEN = registered.registerOnce("tajweed_open")
 }
 
 /**

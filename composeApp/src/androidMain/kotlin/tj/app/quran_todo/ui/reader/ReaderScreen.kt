@@ -183,9 +183,12 @@ fun ReaderScreen(
     // Settings may have changed the player preferences, and another reader may have replaced the shared
     // translations while this one was behind it.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onScreenResumed()
         viewModel.reloadPrefs()
         viewModel.ensureTranslations()
     }
+    // The time on screen (reader_closed) counts only while the screen is resumed: not under another screen, not in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onScreenPaused() }
     DisposableEffect(viewModel) {
         onDispose { viewModel.flushReadingPosition() }
     }
@@ -748,6 +751,7 @@ private fun ReaderContent(
                 currentSurah = surahNumber,
                 copy = goToText,
                 onGoTo = { target ->
+                    viewModel.logGoTo(target)
                     if (target.surah == surahNumber) {
                         val index = (target.ayah - 1).coerceIn(0, total - 1)
                         flashIndex = index
@@ -802,7 +806,10 @@ private fun ReaderContent(
                             following = true
                             viewModel.repeatAyah(open.index)
                         },
-                        onCheckFromHere = { hifz.startAt(open.index) },
+                        onCheckFromHere = {
+                            viewModel.logAyahAction(AnalyticsValues.AYAH_CHECK_FROM_HERE)
+                            hifz.startAt(open.index)
+                        },
                         onMarkKnown = { viewModel.markAyahKnown(ayah) },
                         onForget = { viewModel.forgetAyah(ayah) },
                         onSaveNote = { text ->
@@ -810,10 +817,16 @@ private fun ReaderContent(
                             toaster.show(if (text.isBlank()) copy.noteRemoved else copy.noteSaved, ToastKind.Success)
                         },
                         onCopy = {
+                            viewModel.logAyahAction(AnalyticsValues.AYAH_COPY)
                             context.copyToClipboard(shareText)
                             toaster.show(copy.copied, ToastKind.Success)
                         },
-                        onShare = { context.shareText(shareText) },
+                        onShare = {
+                            viewModel.logAyahAction(AnalyticsValues.AYAH_SHARE)
+                            context.shareText(shareText)
+                        },
+                        onTafsir = { viewModel.logAyahAction(AnalyticsValues.AYAH_TAFSIR) },
+                        onSimilar = { viewModel.logAyahAction(AnalyticsValues.AYAH_SIMILAR) },
                         onDismiss = { sheet = null },
                     )
                 } else {

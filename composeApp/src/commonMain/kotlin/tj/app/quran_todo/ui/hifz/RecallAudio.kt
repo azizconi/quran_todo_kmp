@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
@@ -51,6 +53,8 @@ class RecallAudio(
     private val playback: PlaybackController,
     private val surahNumber: Int,
     scope: CoroutineScope,
+    /** The `source` of `audio_play_started` for a sound this object starts: the lesson unless the screen says otherwise. */
+    private val source: String = AnalyticsValues.AUDIO_SOURCE_LESSON,
 ) {
     private class Original(val prefs: SurahReaderPreferences, val practice: ReaderPracticeSettings)
 
@@ -124,6 +128,9 @@ class RecallAudio(
             SurahReaderPreferences.load(),
             ReaderPracticeSettings.load(surahNumber, ayahs.size),
         )
+        // Every sequence the person asks for ("Listen", "Listen again", the echo) is a listening; pausing and resuming is not (it never
+        // comes here), and the end of one sequence is not the start of another.
+        ReadingTelemetry.logAudioPlayStarted(source)
         playback.playSequence(surah, indices, saved.prefs, echo = echo)
         // Set only now: while the sequence starts the audio state passes through "idle" and would look like the end.
         ours.value = saved

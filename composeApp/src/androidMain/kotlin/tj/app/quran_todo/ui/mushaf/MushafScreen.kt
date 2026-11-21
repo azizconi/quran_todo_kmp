@@ -57,6 +57,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -151,6 +153,9 @@ fun MushafScreen(
 
     LaunchedEffect(language) { viewModel.onLanguage(language) }
     DisposableEffect(viewModel) { onDispose { viewModel.flushReadingPosition() } }
+    // The time on screen (reader_closed) counts only while the screen is resumed: not under another screen, not in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onScreenResumed() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onScreenPaused() }
 
     val loads by viewModel.loads.collectAsState()
     val names by viewModel.names.collectAsState()
@@ -420,6 +425,7 @@ fun MushafScreen(
             currentSurah = MushafPages.firstAyahOf(currentPage).surah,
             copy = goToText,
             onGoTo = { target ->
+                viewModel.logGoTo(target, currentPage)
                 val page = MushafPages.pageOf(target.surah, target.ayah)
                 val mark = AyahKey(target.surah, target.ayah)
                 selectedText = null
@@ -454,6 +460,7 @@ fun MushafScreen(
             onListenFromHere = { viewModel.listenFrom(key) },
             onRepeat = { viewModel.repeatAyah(key) },
             onCheckFromHere = {
+                viewModel.logAyahAction(AnalyticsValues.AYAH_CHECK_FROM_HERE)
                 (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
                     selectedText = null
                     viewModel.startCheck(page, key)
@@ -466,10 +473,16 @@ fun MushafScreen(
                 toaster.show(if (text.isBlank()) reader.noteRemoved else reader.noteSaved, ToastKind.Success)
             },
             onCopy = {
+                viewModel.logAyahAction(AnalyticsValues.AYAH_COPY)
                 context.copyToClipboard(shareText)
                 toaster.show(reader.copied, ToastKind.Success)
             },
-            onShare = { context.shareText(shareText) },
+            onShare = {
+                viewModel.logAyahAction(AnalyticsValues.AYAH_SHARE)
+                context.shareText(shareText)
+            },
+            onTafsir = { viewModel.logAyahAction(AnalyticsValues.AYAH_TAFSIR) },
+            onSimilar = { viewModel.logAyahAction(AnalyticsValues.AYAH_SIMILAR) },
             onDismiss = viewModel::closeSheet,
         )
     }
