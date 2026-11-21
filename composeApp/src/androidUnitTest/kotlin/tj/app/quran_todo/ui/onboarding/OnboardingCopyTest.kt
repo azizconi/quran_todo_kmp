@@ -32,6 +32,24 @@ class OnboardingCopyTest {
     }
 
     @Test
+    fun theReadingModeStepIsWrittenInEveryLanguage() {
+        for (language in AppLanguage.entries) {
+            val copy = onboardingCopy(language)
+            val texts = listOf(
+                copy.readingModeTitle, copy.readingModeSubtitle, copy.readingModeBookTitle, copy.readingModeBookBody,
+                copy.readingModeTextTitle, copy.readingModeTextBody, copy.readingModeFooter,
+            )
+            texts.forEach { assertTrue(it.isNotBlank(), "$language has an empty reading-mode text") }
+            assertTrue(copy.readingModeBookTitle != copy.readingModeTextTitle, "$language: the two cards have one title")
+            // The owner's rule on the store texts holds here too: no "free" / "no ads" line.
+            texts.forEach { text -> assertFalse(Regex("(?i)free|no ads|бесплатно|без рекламы").containsMatchIn(text), "$language: $text") }
+        }
+        assertEquals("Как вам удобнее читать?", russian.readingModeTitle)
+        assertEquals("Книга", russian.readingModeBookTitle)
+        assertEquals("Текст по сурам", russian.readingModeTextTitle)
+    }
+
+    @Test
     fun patternsKeepTheSamePlaceholdersInEveryLanguage() {
         val english = strings(onboardingCopy(AppLanguage.EN))
         val placeholder = Regex("\\{[a-z]+}")

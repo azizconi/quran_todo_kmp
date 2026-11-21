@@ -66,6 +66,7 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
+                    case .readingMode: EmptyView() // Android-only step: the iOS path (OnboardingViewModel default) never reaches it
                     case .preset: PresetStep(model: model, ui: ui)
                     case .known: KnownStep(model: model, ui: ui)
                     case .ready: ReadyStep(model: model, ui: ui)
@@ -141,6 +142,8 @@ struct OnboardingView: View {
         switch step {
         case .language:
             primary = c.start
+        case .readingMode:
+            break // Android-only step: never reached on iOS
         case .preset:
             enabled = sel.preset != nil && !sel.queue.isEmpty && !ui.finishing
         case .known:

@@ -28,6 +28,7 @@ object AnalyticsScreens {
     // The onboarding: one screen_view per step (the container below is not logged: the steps say where the person is).
     val ONBOARDING = registered.register("onboarding")
     val ONBOARDING_LANGUAGE = registered.register("onboarding_language")
+    val ONBOARDING_READING_MODE = registered.register("onboarding_reading_mode")
     val ONBOARDING_PRESET = registered.register("onboarding_preset")
     val ONBOARDING_KNOWN = registered.register("onboarding_known")
     val ONBOARDING_READY = registered.register("onboarding_ready")
@@ -101,6 +102,9 @@ object AnalyticsParams {
     val CONTEXT = registered.register("context")
     val LESSON_DAYS = registered.register("lesson_days")
     val COUNT = registered.register("count")
+
+    /** The way of reading the person ended up with (`book` or `scroll`, see [AnalyticsValues]). */
+    val READER = registered.register("reader")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -126,8 +130,11 @@ object AnalyticsEvents {
     val ONBOARDING_COMPLETED = event(
         "onboarding_completed",
         AnalyticsParams.GOAL, AnalyticsParams.PRESET, AnalyticsParams.PACE, AnalyticsParams.KNOWN,
-        AnalyticsParams.REMINDER, AnalyticsParams.ACTION,
+        AnalyticsParams.REMINDER, AnalyticsParams.ACTION, AnalyticsParams.READER,
     )
+
+    /** The onboarding step "How do you want to read?" came on screen; `mode` is the preselected way of reading. Once per entry. */
+    val READING_MODE_SHOWN = event("reading_mode_shown", AnalyticsParams.MODE)
 
     /** The reader changed the way of reading. [AnalyticsValues] has the modes and the sources. */
     val READING_MODE_SET = event("reading_mode_set", AnalyticsParams.MODE, AnalyticsParams.FROM, AnalyticsParams.SOURCE)
@@ -227,6 +234,9 @@ object AnalyticsValues {
 
     /** A backup restored the settings. */
     val SOURCE_RESTORE = registered.register("restore")
+
+    /** The onboarding step "How do you want to read?", written by the last screen of the onboarding. */
+    val SOURCE_ONBOARDING = registered.register("onboarding")
 
     /** A caller that does not say where it comes from (the iOS app's own calls until it sends the source). */
     val SOURCE_UNKNOWN = registered.register("unknown")
