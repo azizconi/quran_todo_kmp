@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ fun RecallGradeSheet(
     val suggested = RecallGrading.suggest(session.size, hard.size)
     val grade = picked ?: suggested
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_RECALL_GRADE) {
         // The button stays in view (landscape, large text); the rest of the sheet scrolls above it.
         Column(Modifier.fillMaxWidth().heightIn(max = 640.dp)) {
             Column(

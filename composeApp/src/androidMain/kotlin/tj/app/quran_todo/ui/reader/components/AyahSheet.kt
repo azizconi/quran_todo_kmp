@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -97,7 +98,7 @@ fun AyahSheet(
     val close = rememberSheetCloser(sheetState, onDismiss)
     val number = model.ayah.numberInSurah
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_AYAH_ACTIONS) {
         Column(
             Modifier
                 .heightIn(max = 640.dp)

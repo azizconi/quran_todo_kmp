@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ fun GoToSheet(
     val shownSurah = target?.surah ?: surah
     val byNumber = remember(surahs) { surahs.associateBy { it.number } }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_GO_TO) {
         Column(Modifier.imePadding()) {
             if (picking) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

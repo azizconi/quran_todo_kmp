@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,7 +121,7 @@ fun AppearanceSheet(
     // The thumb follows the finger directly; the app-wide setting is written whenever the whole number changes.
     var sliderValue by remember { mutableFloatStateOf(size.toFloat()) }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_APPEARANCE) {
         Column(
             Modifier
                 // The sheet is its own window: the root never sees the finger that hits the theme control.

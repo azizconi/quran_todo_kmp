@@ -56,7 +56,7 @@ fun TajweedLegendSheet(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { ReadingTelemetry.logFeature(AnalyticsValues.FEATURE_TAJWEED_OPEN) }
     val copy = rememberTajweedCopy()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TAJWEED_LEGEND) {
         Column(
             Modifier
                 .padding(top = QhSpacing.x1)

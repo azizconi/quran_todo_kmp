@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.whatsnew
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -103,6 +104,7 @@ private fun WhatsNewSheet(
     }
 
     QhSheet(
+        analyticsName = AnalyticsValues.SHEET_WHATS_NEW,
         onDismiss = {
             if (!answered) {
                 answered = true

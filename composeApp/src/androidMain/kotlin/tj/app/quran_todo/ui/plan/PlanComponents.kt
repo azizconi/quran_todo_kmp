@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -332,7 +333,7 @@ internal fun AddSurahSheet(
     val byNumber = remember(catalog) { catalog.associateBy { it.number } }
     val results = remember(index, byNumber, query) { index.search(query).mapNotNull { byNumber[it] } }
 
-    QhSheet(onDismiss = onDismiss) {
+    QhSheet(onDismiss = onDismiss, analyticsName = AnalyticsValues.SHEET_ADD_SURAH) {
         Column(Modifier.imePadding()) {
             Text(copy.addTitle, style = type.title1, color = colors.ink)
             Spacer(Modifier.height(QhSpacing.x3))

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -134,7 +135,11 @@ private fun ReciterSheet(
     LaunchedEffect(preview) {
         preview.failures.collect { toaster.show(copy.sampleFailed, ToastKind.Error) }
     }
-    QhSheet(onDismiss = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    QhSheet(
+        onDismiss = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        analyticsName = AnalyticsValues.SHEET_RECITER_PICKER,
+    ) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),

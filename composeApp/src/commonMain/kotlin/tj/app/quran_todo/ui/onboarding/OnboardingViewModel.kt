@@ -29,6 +29,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
@@ -220,7 +221,8 @@ class OnboardingViewModel(
     /** "System" in the theme control; light and dark go through the root's mode setter. */
     val themeFollowsSystem: StateFlow<Boolean> = uiPrefs.themeFollowsSystem
 
-    fun setThemeFollowsSystem(value: Boolean) = uiPrefs.setThemeFollowsSystem(value)
+    /** Quiet: the onboarding is not a change of a setting (`setting_changed` is for the settings of a person who is in the app). */
+    fun setThemeFollowsSystem(value: Boolean) = SettingTelemetry.quietly { uiPrefs.setThemeFollowsSystem(value) }
 
     /** The "anonymous statistics" switch of the last screen (the same switch as in the settings). */
     val analyticsEnabled: StateFlow<Boolean> = uiPrefs.analyticsEnabled

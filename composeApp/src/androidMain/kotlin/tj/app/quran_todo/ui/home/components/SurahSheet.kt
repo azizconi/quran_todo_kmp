@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -131,7 +132,7 @@ internal fun SurahSheet(
         if (lost > 0) confirm = Confirm(target, lost) else commit(target)
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4),

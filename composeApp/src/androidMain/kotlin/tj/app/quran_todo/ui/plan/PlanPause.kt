@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -181,7 +182,7 @@ internal fun PauseSheet(
     val resumeDate = formatDay(PauseSheetMath.resumeDay(today, days), language)
     val shift = PauseSheetMath.shiftDays(pause, today, days)
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_PAUSE_PLAN) {
         Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
             Text(
                 text = if (extending) copy.extendTitle else copy.sheetTitle,
