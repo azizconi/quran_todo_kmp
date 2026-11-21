@@ -12,16 +12,24 @@ import tj.app.quran_todo.hifz.model.ReviewLogEntry
 
 /** The names that the lesson events carry. Pure, so they are unit tested. */
 object LessonTelemetry {
+    /** The two parameters of `lesson_abandoned`. */
+    data class Exit(val step: String, val phase: String)
+
     /**
-     * The `step` of `lesson_abandoned`: the block of the card the person was working on ([AnalyticsValues.STEP_NEW], `recent` or
-     * `old`). Null for everything that is not an unfinished lesson: the summary (the lesson is done), no plan, nothing today, loading.
+     * What `lesson_abandoned` says about a lesson that is left now: the `step` is the block of the card the person was working on
+     * ([AnalyticsValues.STEP_NEW], `recent` or `old`) and the `phase` is `recall` once the card's Recall has started, `before_recall`
+     * in Listen, Read and Intro. Null for everything that is not an unfinished lesson: the summary (the lesson is done), no plan,
+     * nothing today, loading.
      */
-    fun abandonedStep(ui: LessonUi): String? = when (ui) {
-        is LessonUi.Working -> when (ui.card.block) {
-            LessonBlock.New -> AnalyticsValues.STEP_NEW
-            LessonBlock.Recent -> AnalyticsValues.STEP_RECENT
-            LessonBlock.Old -> AnalyticsValues.STEP_OLD
-        }
+    fun abandoned(ui: LessonUi): Exit? = when (ui) {
+        is LessonUi.Working -> Exit(
+            step = when (ui.card.block) {
+                LessonBlock.New -> AnalyticsValues.STEP_NEW
+                LessonBlock.Recent -> AnalyticsValues.STEP_RECENT
+                LessonBlock.Old -> AnalyticsValues.STEP_OLD
+            },
+            phase = if (ui.progress.phase == CardPhase.Recall) AnalyticsValues.PHASE_RECALL else AnalyticsValues.PHASE_BEFORE_RECALL,
+        )
         is LessonUi.Summary, is LessonUi.NothingToday, LessonUi.NoPlan, LessonUi.Loading -> null
     }
 

@@ -173,7 +173,7 @@ class AnalyticsCatalogTest {
     @Test
     fun theFunnelEventsOfWaveC1AreDeclaredWithClosedParameters() {
         val events = AnalyticsEvents.all.associate { it.name to it.params }
-        assertEquals(listOf("step"), events.getValue("lesson_abandoned"))
+        assertEquals(listOf("step", "phase"), events.getValue("lesson_abandoned"))
         assertEquals(listOf("state"), events.getValue("lesson_card_tap"))
         assertEquals(listOf("from"), events.getValue("check_started"))
         assertEquals(listOf("from"), events.getValue("check_abandoned"))
@@ -200,7 +200,7 @@ class AnalyticsCatalogTest {
     fun theValuesOfWaveC1AreInTheClosedLists() {
         val values = AnalyticsValues.all.toSet()
         val used = listOf(
-            "new", "recent", "old", // lesson_abandoned.step (the blocks of the lesson)
+            "new", "recent", "old", "before_recall", "recall", // lesson_abandoned.step (the blocks) and .phase
             "start", "continue", "done", "returning", "no_plan", "paused", "plan_finished", // lesson_card_tap.state
             "lesson", "reader", "mushaf", // check_started / check_abandoned .from
             "juz_30", "juz_29", "from_start", "custom", "per_day", "by_date", "yes", "no", // plan_saved

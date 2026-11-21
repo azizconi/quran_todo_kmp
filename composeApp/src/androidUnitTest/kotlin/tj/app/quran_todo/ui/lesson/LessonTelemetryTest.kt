@@ -36,23 +36,40 @@ class LessonTelemetryTest {
         block = block, position = 1, total = 2,
     )
 
-    private fun working(card: LessonCard) = LessonUi.Working(plan(), card, CardProgress.first(card), surah = null, ayahs = emptyList())
+    private fun working(card: LessonCard, phase: CardPhase) =
+        LessonUi.Working(plan(), card, CardProgress(card.key, phase), surah = null, ayahs = emptyList())
 
     @Test
     fun theStepIsTheBlockOfTheCardInHand() {
-        assertEquals("new", LessonTelemetry.abandonedStep(working(newCard)))
-        assertEquals("recent", LessonTelemetry.abandonedStep(working(review(LessonBlock.Recent))))
-        assertEquals("old", LessonTelemetry.abandonedStep(working(review(LessonBlock.Old))))
+        assertEquals("new", LessonTelemetry.abandoned(working(newCard, CardPhase.first(newCard)))?.step)
+        assertEquals("recent", LessonTelemetry.abandoned(working(review(LessonBlock.Recent), CardPhase.Intro))?.step)
+        assertEquals("old", LessonTelemetry.abandoned(working(review(LessonBlock.Old), CardPhase.Intro))?.step)
     }
 
     @Test
-    fun aLessonThatIsNotRunningHasNoStep() {
+    fun thePhaseSaysWhetherRecallHadStarted() {
+        for (phase in listOf(CardPhase.Listen, CardPhase.Read, CardPhase.Intro)) {
+            assertEquals("before_recall", LessonTelemetry.abandoned(working(newCard, phase))?.phase, "$phase")
+        }
+        assertEquals("recall", LessonTelemetry.abandoned(working(newCard, CardPhase.Recall))?.phase)
+        assertEquals(
+            LessonTelemetry.Exit("old", "before_recall"),
+            LessonTelemetry.abandoned(working(review(LessonBlock.Old), CardPhase.Intro)),
+        )
+        assertEquals(
+            LessonTelemetry.Exit("recent", "recall"),
+            LessonTelemetry.abandoned(working(review(LessonBlock.Recent), CardPhase.Recall)),
+        )
+    }
+
+    @Test
+    fun aLessonThatIsNotRunningHasNoExit() {
         // The summary is a finished lesson: it is never "abandoned". The other faces have nothing to leave in the middle of.
-        assertNull(LessonTelemetry.abandonedStep(LessonUi.Summary(plan(), closedNow = true)))
-        assertNull(LessonTelemetry.abandonedStep(LessonUi.Summary(plan(), closedNow = false)))
-        assertNull(LessonTelemetry.abandonedStep(LessonUi.NothingToday(plan())))
-        assertNull(LessonTelemetry.abandonedStep(LessonUi.NoPlan))
-        assertNull(LessonTelemetry.abandonedStep(LessonUi.Loading))
+        assertNull(LessonTelemetry.abandoned(LessonUi.Summary(plan(), closedNow = true)))
+        assertNull(LessonTelemetry.abandoned(LessonUi.Summary(plan(), closedNow = false)))
+        assertNull(LessonTelemetry.abandoned(LessonUi.NothingToday(plan())))
+        assertNull(LessonTelemetry.abandoned(LessonUi.NoPlan))
+        assertNull(LessonTelemetry.abandoned(LessonUi.Loading))
     }
 
     private fun entry(day: Int, kind: ReviewKind) = ReviewLogEntry(

@@ -408,17 +408,25 @@ class LessonViewModel(
     private var abandonedLogged = false
 
     /**
-     * The person confirmed "Leave" in the exit sheet of an unfinished lesson: `lesson_abandoned{step}` (the block of the card they
-     * were in). Once per view model: the flag survives a rotation (the view model does), and it is set only by this tap, so
-     * a rotation, a process recreation or the system back with the sheet closed log nothing. Nothing is logged for a finished
-     * lesson (the summary has no step).
+     * `lesson_abandoned{step, phase}`: the lesson is left without being finished. The one guarded place; it is reached by
+     * [onLeaveConfirmed] ("Leave" of the exit sheet) and by [onCleared], which runs when the lesson's screen is popped off the back
+     * stack, however it was left (top bar, system back, the exit sheet). A rotation keeps this view model and a process death
+     * creates a new one, so neither gets here. The flag makes it one event per lesson visit. Nothing is logged for a finished lesson
+     * (the summary has no step), for the "Welcome back" screen (it has its own events) or for a state with no card.
      */
-    fun onLeaveConfirmed() {
+    private fun logAbandoned() {
         if (abandonedLogged) return
-        val step = LessonTelemetry.abandonedStep(ui.value) ?: return
+        if (welcomeBack.value != null) return
+        val exit = LessonTelemetry.abandoned(ui.value) ?: return
         abandonedLogged = true
-        AppTelemetry.logEvent(AnalyticsEvents.LESSON_ABANDONED, mapOf(AnalyticsParams.STEP to step))
+        AppTelemetry.logEvent(
+            AnalyticsEvents.LESSON_ABANDONED,
+            mapOf(AnalyticsParams.STEP to exit.step, AnalyticsParams.PHASE to exit.phase),
+        )
     }
+
+    /** "Leave" of the exit sheet. The navigation that follows pops the screen, and [onCleared] would log the same exit: the flag keeps it single. */
+    fun onLeaveConfirmed() = logAbandoned()
 
     // -- Real lesson time (task U3) ---------------------------------------------------------------------
 
@@ -612,6 +620,7 @@ class LessonViewModel(
     }
 
     override fun onCleared() {
+        logAbandoned()
         stopAudio()
         super.onCleared()
     }

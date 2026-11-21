@@ -119,6 +119,9 @@ object AnalyticsParams {
     val PER_DAY = registered.register("per_day")
     val PACE_MODE = registered.register("pace_mode")
     val IS_NEW = registered.register("is_new")
+
+    /** How far the card in hand had got when the lesson was left: [AnalyticsValues.PHASE_BEFORE_RECALL] or `recall` (`lesson_abandoned`). */
+    val PHASE = registered.register("phase")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -202,8 +205,8 @@ object AnalyticsEvents {
     // Wave C1: the funnel events (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.5). All values come from the closed lists of
     // [AnalyticsValues] or from a bucket helper; never an ayah, a surah, a note or an id.
 
-    /** The person left the lesson through "Leave" of the exit sheet before it was finished; `step` is the block they were in. */
-    val LESSON_ABANDONED = event("lesson_abandoned", AnalyticsParams.STEP)
+    /** The person left the unfinished lesson (exit sheet or plain back); `step` is the block of the card in hand, `phase` how far it had got. */
+    val LESSON_ABANDONED = event("lesson_abandoned", AnalyticsParams.STEP, AnalyticsParams.PHASE)
 
     /** A tap on the main card of the lesson tab; `state` is the face of the card at the moment of the tap. */
     val LESSON_CARD_TAP = event("lesson_card_tap", AnalyticsParams.STATE)
@@ -312,6 +315,10 @@ object AnalyticsValues {
     val STEP_NEW = registered.registerOnce("new")
     val STEP_RECENT = registered.registerOnce("recent")
     val STEP_OLD = registered.registerOnce("old")
+
+    // How far the card had got when the lesson was left (`lesson_abandoned.phase`): Listen / Read / Intro, or Recall.
+    val PHASE_BEFORE_RECALL = registered.registerOnce("before_recall")
+    val PHASE_RECALL = registered.registerOnce("recall")
 
     // The face of the lesson card (`lesson_card_tap`).
     val CARD_START = registered.registerOnce("start")
