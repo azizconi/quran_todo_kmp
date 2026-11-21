@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.PaddingValues
 import tj.app.quran_todo.ui.Features
@@ -134,7 +135,7 @@ internal fun ReportSheet(
         }
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_REPORT) {
         val colors = QhTheme.colors
         Text(
             text = copy.reportAction,

@@ -12,6 +12,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -38,8 +46,20 @@ fun QhSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    analyticsName: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // One `sheet_opened` per opening (not `screen_view`: a sheet does not change the screen). The saved flag keeps a rotation of
+    // the same open sheet from writing it again; a sheet that is closed and opened again is a new composition and writes it.
+    if (analyticsName != null) {
+        var logged by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!logged) {
+                logged = true
+                AppTelemetry.logEvent(AnalyticsEvents.SHEET_OPENED, mapOf(AnalyticsParams.SHEET to analyticsName))
+            }
+        }
+    }
     val colors = QhTheme.colors
     val language = LocalAppLanguage.current
     val a11y = rememberA11yCopy(language)

@@ -8,8 +8,10 @@ import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsUserProps
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.Reciters
+import tj.app.quran_todo.common.tafsir.TafsirSource
 import tj.app.quran_todo.common.settings.UserSettingsStorage
 import tj.app.quran_todo.common.theme.ThemeStorage
 import tj.app.quran_todo.ui.lesson.LessonDurations
@@ -67,6 +69,14 @@ enum class HifzHintMode {
     }
 }
 
+/** The word of the level in the telemetry (the `setting_value` of `hint_mode`); the retired levels are what they read as. */
+val HifzHintMode.analyticsName: String
+    get() = when (normalized) {
+        HifzHintMode.NONE -> AnalyticsValues.SETTING_NONE
+        HifzHintMode.FIRST_WORD -> AnalyticsValues.HINT_FIRST_WORD
+        else -> AnalyticsValues.HINT_FIRST_LETTERS
+    }
+
 /** Values of [UiPrefs.onboardingGoals]. */
 object OnboardingGoal {
     const val READ = "read"
@@ -109,17 +119,25 @@ class UiPrefs(private val prefs: KeyValueStore) {
     )
     val themeFollowsSystem: StateFlow<Boolean> = _themeFollowsSystem.asStateFlow()
 
+    /**
+     * Only "System" being turned on is written as `setting_changed{theme_follows_system}`: turning it off is the side effect of an
+     * explicit light or dark choice, which `theme_mode_changed` already counts.
+     */
     fun setThemeFollowsSystem(value: Boolean) {
+        val previous = _themeFollowsSystem.value
         prefs.putBoolean(KEY_THEME_FOLLOWS_SYSTEM, value)
         _themeFollowsSystem.value = value
+        if (value) SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_THEME_FOLLOWS_SYSTEM, previous, value)
     }
 
     private val _hapticsEnabled = MutableStateFlow(prefs.getBoolean(KEY_HAPTICS, true))
     val hapticsEnabled: StateFlow<Boolean> = _hapticsEnabled.asStateFlow()
 
     fun setHapticsEnabled(value: Boolean) {
+        val previous = _hapticsEnabled.value
         prefs.putBoolean(KEY_HAPTICS, value)
         _hapticsEnabled.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_HAPTICS, previous, value)
     }
 
     /** In-app "Less motion" switch; combined with the system animator scale by the app shell. */
@@ -127,8 +145,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val reduceMotion: StateFlow<Boolean> = _reduceMotion.asStateFlow()
 
     fun setReduceMotion(value: Boolean) {
+        val previous = _reduceMotion.value
         prefs.putBoolean(KEY_REDUCE_MOTION, value)
         _reduceMotion.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_REDUCE_MOTION, previous, value)
     }
 
     private val _readerLayout = MutableStateFlow(
@@ -166,8 +186,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val keepScreenOn: StateFlow<Boolean> = _keepScreenOn.asStateFlow()
 
     fun setKeepScreenOn(value: Boolean) {
+        val previous = _keepScreenOn.value
         prefs.putBoolean(KEY_KEEP_SCREEN_ON, value)
         _keepScreenOn.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_KEEP_SCREEN_ON, previous, value)
     }
 
     /** "Highlight words while listening" (the "Aa" sheet of the reader): the word that sounds is marked in the text. On by default. */
@@ -200,8 +222,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val tajweed: StateFlow<Boolean> = _tajweed.asStateFlow()
 
     fun setTajweed(value: Boolean) {
+        val previous = _tajweed.value
         prefs.putBoolean(KEY_TAJWEED, value)
         _tajweed.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TAJWEED, previous, value)
     }
 
     /**
@@ -212,8 +236,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val wordMeanings: StateFlow<Boolean> = _wordMeanings.asStateFlow()
 
     fun setWordMeanings(value: Boolean) {
+        val previous = _wordMeanings.value
         prefs.putBoolean(KEY_WORD_MEANINGS, value)
         _wordMeanings.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_WORD_MEANINGS, previous, value)
     }
 
     /**
@@ -225,8 +251,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val similarMarks: StateFlow<Boolean> = _similarMarks.asStateFlow()
 
     fun setSimilarMarks(value: Boolean) {
+        val previous = _similarMarks.value
         prefs.putBoolean(KEY_SIMILAR_MARKS, value)
         _similarMarks.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_SIMILAR_MARKS, previous, value)
     }
 
     /**
@@ -237,8 +265,13 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val tafsirSource: StateFlow<String?> = _tafsirSource.asStateFlow()
 
     fun setTafsirSource(key: String?) {
+        val previous = _tafsirSource.value
         if (key == null) prefs.remove(KEY_TAFSIR_SOURCE) else prefs.putString(KEY_TAFSIR_SOURCE, key)
         _tafsirSource.value = key
+        // Only a key the app knows goes out (the value of the event is a closed list, never what was stored).
+        if (key != null && key in TafsirSource.entries.map { it.key }) {
+            SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TAFSIR_SOURCE, previous, key) { it ?: "" }
+        }
     }
 
     /** Up to [MAX_RECENT_SURAHS] surah numbers, the most recently opened first. */
@@ -354,8 +387,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
 
     fun setHifzHintMode(value: HifzHintMode) {
         val level = value.normalized
+        val previous = _hifzHintMode.value
         prefs.putString(KEY_HIFZ_HINT_MODE, level.name)
         _hifzHintMode.value = level
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_HINT_MODE, previous, level) { it.analyticsName }
     }
 
     /** "Listen" phase of the lesson: how many times every ayah of the new passage sounds (1..5, default 3). */
@@ -366,8 +401,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
 
     fun setLessonAyahRepeats(value: Int) {
         val next = value.coerceIn(LESSON_AYAH_REPEATS_RANGE)
+        val previous = _lessonAyahRepeats.value
         prefs.putInt(KEY_LESSON_AYAH_REPEATS, next)
         _lessonAyahRepeats.value = next
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_AYAH_REPEATS, previous, next) { it.toString() }
     }
 
     /** "Listen" phase of the lesson: how many times the whole new passage sounds after that (1..4, default 2). */
@@ -378,8 +415,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
 
     fun setLessonPassageRepeats(value: Int) {
         val next = value.coerceIn(LESSON_PASSAGE_REPEATS_RANGE)
+        val previous = _lessonPassageRepeats.value
         prefs.putInt(KEY_LESSON_PASSAGE_REPEATS, next)
         _lessonPassageRepeats.value = next
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_PASSAGE_REPEATS, previous, next) { it.toString() }
     }
 
     /**
@@ -390,8 +429,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val lessonEcho: StateFlow<Boolean> = _lessonEcho.asStateFlow()
 
     fun setLessonEcho(value: Boolean) {
+        val previous = _lessonEcho.value
         prefs.putBoolean(KEY_LESSON_ECHO, value)
         _lessonEcho.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_ECHO, previous, value)
     }
 
     /** "Translation" chip of "Listen" and "Read" in the lesson (U8): off by default, separate from the reader's own setting. */
@@ -408,8 +449,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val listenEcho: StateFlow<Boolean> = _listenEcho.asStateFlow()
 
     fun setListenEcho(value: Boolean) {
+        val previous = _listenEcho.value
         prefs.putBoolean(KEY_LISTEN_ECHO, value)
         _listenEcho.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LISTEN_ECHO, previous, value)
     }
 
     /** The reciter of the ayah audio. An unknown or missing saved id means the default reciter (Alafasy). */
@@ -417,8 +460,12 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val reciter: StateFlow<Reciter> = _reciter.asStateFlow()
 
     fun setReciter(value: Reciter) {
+        val previous = _reciter.value
         prefs.putString(KEY_RECITER, value.id)
         _reciter.value = value
+        // The id is one of `Reciters.all`: a closed list of short snake_case words.
+        AppTelemetry.setUserProperty(AnalyticsUserProps.RECITER, value.id)
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_RECITER, previous.id, value.id) { it }
     }
 
     /**
@@ -431,9 +478,14 @@ class UiPrefs(private val prefs: KeyValueStore) {
 
     /** Stores the choice and applies it at once: off stops all collection and clears the SDK's local data. */
     fun setAnalyticsEnabled(value: Boolean) {
+        val previous = _analyticsEnabled.value
         prefs.putBoolean(KEY_ANALYTICS_ENABLED, value)
         _analyticsEnabled.value = value
         AppTelemetry.setEnabled(value)
+        // Only the switch ON is written, and after the gate is open: while it is closed the event would be dropped.
+        if (value && !previous) {
+            AppTelemetry.logEvent(AnalyticsEvents.ANALYTICS_CONSENT_CHANGED, mapOf(AnalyticsParams.TO to AnalyticsValues.ON))
+        }
     }
 
     /**
@@ -457,8 +509,11 @@ class UiPrefs(private val prefs: KeyValueStore) {
     val reminderEnabled: StateFlow<Boolean> = _reminderEnabled.asStateFlow()
 
     fun setReminderEnabled(value: Boolean) {
+        val previous = _reminderEnabled.value
         prefs.putBoolean(KEY_REMINDER_ENABLED, value)
         _reminderEnabled.value = value
+        // Turning it on is `reminder_enabled{hour}` (the controller); the switch OFF has no event of its own.
+        if (previous && !value) SettingTelemetry.log(AnalyticsValues.SETTING_KEY_REMINDER_OFF, AnalyticsValues.OFF)
     }
 
     /** When the reminder comes: minutes after midnight (20:00 is 1200), in the time zone of the phone. */

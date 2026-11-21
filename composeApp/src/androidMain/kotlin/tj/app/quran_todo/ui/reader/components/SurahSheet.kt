@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -112,7 +113,7 @@ fun SurahSheet(
     val close = rememberSheetCloser(sheetState, onDismiss)
     var page by remember { mutableStateOf(initialPage) }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS) {
         AnimatedContent(
             targetState = page,
             transitionSpec = {

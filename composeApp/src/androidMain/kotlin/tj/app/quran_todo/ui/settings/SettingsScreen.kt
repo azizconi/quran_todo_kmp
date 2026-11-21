@@ -79,7 +79,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -641,6 +643,7 @@ private fun SettingsContent(
                 title = copy.rateApp,
                 description = copy.rateAppDescription,
                 onClick = {
+                    AppTelemetry.logEvent(AnalyticsEvents.RATE_APP_TAPPED)
                     if (!openStoreListing(context)) toaster.show(copy.storeUnavailable, ToastKind.Error)
                 },
                 icon = Icons.Rounded.ThumbUp,
@@ -652,6 +655,7 @@ private fun SettingsContent(
                 description = copy.showTipsAgainDescription,
                 onClick = {
                     hints.resetAll()
+                    AppTelemetry.logEvent(AnalyticsEvents.TIPS_RESET)
                     toaster.show(copy.tipsWillShowAgain, ToastKind.Success)
                 },
                 icon = Icons.Rounded.Lightbulb,

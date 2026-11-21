@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.settings.SettingsChangeNotifier
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
@@ -124,8 +125,11 @@ class SettingsViewModel(
     /** Applies [transform] to the reader preferences, saves them and tells the reader. */
     fun updateReaderPreferences(transform: (SurahReaderPreferences) -> SurahReaderPreferences) {
         val next = transform(_readerPreferences.value)
-        if (next == _readerPreferences.value) return
+        val previous = _readerPreferences.value
+        if (next == previous) return
         _readerPreferences.value = next
+        // Quiet while a backup is restored (see `applyTo`).
+        SettingTelemetry.logReaderPreferences(previous, next)
         next.save()
         SettingsChangeNotifier.notifyChanged()
     }

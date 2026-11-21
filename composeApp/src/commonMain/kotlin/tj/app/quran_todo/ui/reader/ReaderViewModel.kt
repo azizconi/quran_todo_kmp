@@ -3,6 +3,7 @@ package tj.app.quran_todo.ui.reader
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.ReadingSessionTracker
 import tj.app.quran_todo.common.analytics.ReadingTelemetry
+import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.audio.RepeatMode
 import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
@@ -851,6 +852,7 @@ class ReaderViewModel(
 
     /** Turns the translation under the Arabic text on or off. */
     fun setShowTranslation(show: Boolean) {
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TRANSLATION, _prefs.value.showTranslation, show)
         commitSettings(_prefs.value.copy(showTranslation = show), _practice.value)
         SettingsChangeNotifier.notifyChanged()
         ensureTranslations()

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -478,7 +479,7 @@ private fun ExitSheet(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit)
     fun hideThen(after: () -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion { after() }
     }
-    QhSheet(onDismiss = onStay, sheetState = sheetState) {
+    QhSheet(onDismiss = onStay, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_LESSON_EXIT) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = copy.exitTitle,

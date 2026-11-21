@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +64,7 @@ internal fun HintSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val words = remember(ayah) { ayah?.let { shown -> shown.ranges.map { shown.text.substring(it) } } ?: SampleWords }
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_RECALL_HINT) {
         Column(Modifier.heightIn(max = 640.dp)) {
             Text(
                 text = copy.hintTitle,

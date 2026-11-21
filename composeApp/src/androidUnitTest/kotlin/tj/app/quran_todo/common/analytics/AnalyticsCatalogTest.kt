@@ -250,6 +250,68 @@ class AnalyticsCatalogTest {
     }
 
     @Test
+    fun theSheetsAndSettingsEventsOfWaveC3aAreDeclared() {
+        val events = AnalyticsEvents.all.associate { it.name to it.params }
+        assertEquals(listOf("sheet"), events.getValue("sheet_opened"))
+        assertEquals(listOf("key", "setting_value"), events.getValue("setting_changed"))
+        assertEquals(emptyList(), events.getValue("rate_app_tapped"))
+        assertEquals(listOf("to"), events.getValue("analytics_consent_changed"))
+        assertEquals(emptyList(), events.getValue("tips_reset"))
+        // `key` and `sheet` are not reserved by GA4 and not stripped by the gate as free text.
+        for (param in listOf("key", "sheet", "setting_value")) {
+            assertTrue(param in AnalyticsParams.all, "'$param' is not registered")
+            assertTrue(param !in reservedParams && param !in FreeTextTelemetryKeys, "'$param' is reserved or stripped")
+        }
+        assertTrue("reciter" in AnalyticsUserProps.all)
+    }
+
+    @Test
+    fun sheetNamesAreAClosedSnakeCaseList() {
+        val sheets = listOf(
+            AnalyticsValues.SHEET_SURAH_ACTIONS, AnalyticsValues.SHEET_AYAH_ACTIONS, AnalyticsValues.SHEET_GO_TO,
+            AnalyticsValues.SHEET_APPEARANCE, AnalyticsValues.SHEET_TRANSLATION_PICKER, AnalyticsValues.SHEET_RECITER_PICKER,
+            AnalyticsValues.SHEET_TAJWEED_LEGEND, AnalyticsValues.SHEET_SIMILAR, AnalyticsValues.SHEET_LISTEN_OLD,
+            AnalyticsValues.SHEET_RECALL_HINT, AnalyticsValues.SHEET_RECALL_GRADE, AnalyticsValues.SHEET_LESSON_EXIT,
+            AnalyticsValues.SHEET_REPORT, AnalyticsValues.SHEET_PAUSE_PLAN, AnalyticsValues.SHEET_ADD_SURAH,
+            AnalyticsValues.SHEET_TARGET_DATE, AnalyticsValues.SHEET_WHATS_NEW, AnalyticsValues.SHEET_TYPOGRAPHY,
+            AnalyticsValues.SHEET_LANGUAGE, AnalyticsValues.SHEET_BACKUP, AnalyticsValues.SHEET_REMINDER_TIME,
+        )
+        assertEquals(21, sheets.size)
+        assertNoDuplicates("sheets", sheets)
+        assertWellFormed("sheet", sheets, MaxTelemetryParamValueLength)
+        val known = AnalyticsValues.all.toSet()
+        assertTrue(sheets.all { it in known })
+    }
+
+    @Test
+    fun settingKeysAndTheirValuesAreClosedLists() {
+        val keys = listOf(
+            AnalyticsValues.SETTING_KEY_HAPTICS, AnalyticsValues.SETTING_KEY_REDUCE_MOTION, AnalyticsValues.SETTING_KEY_KEEP_SCREEN_ON,
+            AnalyticsValues.SETTING_KEY_TRANSLATION, AnalyticsValues.SETTING_KEY_HIGHLIGHT_AYAH, AnalyticsValues.SETTING_KEY_AUTOPLAY,
+            AnalyticsValues.SETTING_KEY_TAJWEED, AnalyticsValues.SETTING_KEY_WORD_MEANINGS, AnalyticsValues.SETTING_KEY_SIMILAR_MARKS,
+            AnalyticsValues.SETTING_KEY_TAFSIR_SOURCE, AnalyticsValues.SETTING_KEY_HINT_MODE,
+            AnalyticsValues.SETTING_KEY_LESSON_AYAH_REPEATS, AnalyticsValues.SETTING_KEY_LESSON_PASSAGE_REPEATS,
+            AnalyticsValues.SETTING_KEY_LESSON_ECHO, AnalyticsValues.SETTING_KEY_LISTEN_ECHO,
+            AnalyticsValues.SETTING_KEY_THEME_FOLLOWS_SYSTEM, AnalyticsValues.SETTING_KEY_RECITER, AnalyticsValues.SETTING_KEY_REMINDER_OFF,
+        )
+        assertEquals(18, keys.size)
+        assertNoDuplicates("setting keys", keys)
+        assertWellFormed("setting key", keys, MaxTelemetryParamValueLength)
+        val known = AnalyticsValues.all.toSet()
+        assertTrue(keys.all { it in known })
+        // Every value that a setter can send is a word of the catalog or an id of a closed list, never longer than a user property value.
+        for (tafsir in tj.app.quran_todo.common.tafsir.TafsirSource.entries) {
+            assertTrue(tafsir.key in known, "tafsir source '${tafsir.key}' is not in the catalog")
+        }
+        for (reciter in tj.app.quran_todo.common.audio.Reciters.all) {
+            assertTrue(snakeCase.matches(reciter.id) && reciter.id.length <= MaxUserPropertyValueLength, "reciter id '${reciter.id}'")
+        }
+        for (hint in tj.app.quran_todo.ui.state.HifzHintMode.Offered) {
+            assertTrue(hint.analyticsName in known, "hint mode '${hint.analyticsName}' is not in the catalog")
+        }
+    }
+
+    @Test
     fun quizModesHaveTheirNames() {
         assertEquals("check", quizModeName(QuizMode.Mixed))
         assertEquals("tell_apart", quizModeName(QuizMode.TellApart()))

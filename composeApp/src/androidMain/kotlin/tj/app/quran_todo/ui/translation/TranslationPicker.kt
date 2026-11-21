@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.translation
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -104,7 +105,7 @@ fun TranslationSheet(onDismiss: () -> Unit) {
     var othersOpen by remember { mutableStateOf(chosen.language != language) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TRANSLATION_PICKER) {
         Column(
             Modifier
                 .padding(top = QhSpacing.x1)

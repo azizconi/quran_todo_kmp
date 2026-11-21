@@ -138,6 +138,13 @@ object AnalyticsParams {
     /** What the setting was changed to: a word from a closed list or a small number as text. Not `value` (reserved by GA4). */
     val SETTING_VALUE = registered.register("setting_value")
     val FEATURE = registered.register("feature")
+
+    // Wave C3a: the sheets and the settings.
+    /** Which sheet was opened (`sheet_opened`): a word of [AnalyticsValues] `SHEET_*`. */
+    val SHEET = registered.register("sheet")
+
+    /** Which setting changed (`setting_changed`): a word of [AnalyticsValues] `SETTING_KEY_*`. Not `value`, `title` or `text`. */
+    val KEY = registered.register("key")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -267,6 +274,23 @@ object AnalyticsEvents {
 
     /** A small feature without an event of its own (`FEATURE_*`). */
     val FEATURE_USED = event("feature_used", AnalyticsParams.FEATURE)
+
+    // Wave C3a: the last blind spots (sheets, settings, three small taps).
+
+    /** A sheet came on screen (once per opening): `sheet` is one of `AnalyticsValues.SHEET_*`. It is not a `screen_view`. */
+    val SHEET_OPENED = event("sheet_opened", AnalyticsParams.SHEET)
+
+    /** A setting changed to a new value (never at load, never by a restore of a backup): `key` is `SETTING_KEY_*`, `setting_value` its new value. */
+    val SETTING_CHANGED = event("setting_changed", AnalyticsParams.KEY, AnalyticsParams.SETTING_VALUE)
+
+    /** The "Rate the app" row of the settings was tapped. */
+    val RATE_APP_TAPPED = event("rate_app_tapped")
+
+    /** The person turned the anonymous statistics ON (`to` is `on`). Turning them off is not measurable: nothing is sent any more. */
+    val ANALYTICS_CONSENT_CHANGED = event("analytics_consent_changed", AnalyticsParams.TO)
+
+    /** "Show tips again" was tapped. */
+    val TIPS_RESET = event("tips_reset")
 }
 
 /**
@@ -300,6 +324,9 @@ object AnalyticsUserProps {
 
     /** New ayahs a day of the plan: `1`..`10` or `11+` ([AnalyticsBuckets.perDay]); cleared without a plan. */
     val PLAN_PACE = registered.register("plan_pace")
+
+    /** The reciter: an id of `Reciters.all` (`alafasy`, `husary` ...), at most 36 characters. */
+    val RECITER = registered.register("reciter")
 }
 
 /** The closed lists of values that parameters and user properties take. A value is at most 36 characters, in snake_case. */
@@ -461,6 +488,62 @@ object AnalyticsValues {
     val FEATURE_WORD_MEANING = registered.registerOnce("word_meaning")
     val FEATURE_TRANSLATION_SEARCH = registered.registerOnce("translation_search")
     val FEATURE_TAJWEED_OPEN = registered.registerOnce("tajweed_open")
+
+    // The `sheet` of `sheet_opened` (wave C3a). A word of this list is written only for a sheet that exists.
+    val SHEET_SURAH_ACTIONS = registered.registerOnce("surah_actions")
+    val SHEET_AYAH_ACTIONS = registered.registerOnce("ayah_actions")
+    val SHEET_GO_TO = registered.registerOnce("go_to")
+    val SHEET_APPEARANCE = registered.registerOnce("appearance")
+    val SHEET_TRANSLATION_PICKER = registered.registerOnce("translation_picker")
+    val SHEET_RECITER_PICKER = registered.registerOnce("reciter_picker")
+    val SHEET_TAJWEED_LEGEND = registered.registerOnce("tajweed_legend")
+    val SHEET_SIMILAR = registered.registerOnce("similar")
+    val SHEET_LISTEN_OLD = registered.registerOnce("listen_old")
+    val SHEET_RECALL_HINT = registered.registerOnce("recall_hint")
+    val SHEET_RECALL_GRADE = registered.registerOnce("recall_grade")
+    val SHEET_LESSON_EXIT = registered.registerOnce("lesson_exit")
+    val SHEET_REPORT = registered.registerOnce("report")
+    val SHEET_PAUSE_PLAN = registered.registerOnce("pause_plan")
+    val SHEET_ADD_SURAH = registered.registerOnce("add_surah")
+    val SHEET_TARGET_DATE = registered.registerOnce("target_date")
+    val SHEET_WHATS_NEW = registered.registerOnce("whats_new")
+    val SHEET_TYPOGRAPHY = registered.registerOnce("typography")
+    val SHEET_LANGUAGE = registered.registerOnce("language")
+    val SHEET_BACKUP = registered.registerOnce("backup")
+    val SHEET_REMINDER_TIME = registered.registerOnce("reminder_time")
+
+    // The `key` of `setting_changed` (wave C3a).
+    val SETTING_KEY_HAPTICS = registered.registerOnce("haptics")
+    val SETTING_KEY_REDUCE_MOTION = registered.registerOnce("reduce_motion")
+    val SETTING_KEY_KEEP_SCREEN_ON = registered.registerOnce("keep_screen_on")
+    val SETTING_KEY_TRANSLATION = registered.registerOnce("translation")
+    val SETTING_KEY_HIGHLIGHT_AYAH = registered.registerOnce("highlight_ayah")
+    val SETTING_KEY_AUTOPLAY = registered.registerOnce("autoplay")
+    val SETTING_KEY_TAJWEED = registered.registerOnce("tajweed")
+    val SETTING_KEY_WORD_MEANINGS = registered.registerOnce("word_meanings")
+    val SETTING_KEY_SIMILAR_MARKS = registered.registerOnce("similar_marks")
+    val SETTING_KEY_TAFSIR_SOURCE = registered.registerOnce("tafsir_source")
+    val SETTING_KEY_HINT_MODE = registered.registerOnce("hint_mode")
+    val SETTING_KEY_LESSON_AYAH_REPEATS = registered.registerOnce("lesson_ayah_repeats")
+    val SETTING_KEY_LESSON_PASSAGE_REPEATS = registered.registerOnce("lesson_passage_repeats")
+    val SETTING_KEY_LESSON_ECHO = registered.registerOnce("lesson_echo")
+    val SETTING_KEY_LISTEN_ECHO = registered.registerOnce("listen_echo")
+    val SETTING_KEY_THEME_FOLLOWS_SYSTEM = registered.registerOnce("theme_follows_system")
+    val SETTING_KEY_RECITER = registered.registerOnce("reciter")
+    val SETTING_KEY_REMINDER_OFF = registered.registerOnce("reminder_off")
+
+    // Words of the `setting_value` of `hint_mode`: the three levels a person can pick (`none` is above).
+    val HINT_FIRST_WORD = registered.registerOnce("first_word")
+    val HINT_FIRST_LETTERS = registered.registerOnce("first_letters")
+
+    // Words of the `setting_value` of `tafsir_source`: the keys of `TafsirSource`.
+    val TAFSIR_SAADI_RU = registered.registerOnce("saadi_ru")
+    val TAFSIR_IBN_KATHIR_EN = registered.registerOnce("ibn_kathir_en")
+    val TAFSIR_MUYASSAR_AR = registered.registerOnce("muyassar_ar")
+    val TAFSIR_MOKHTASAR_RU = registered.registerOnce("mokhtasar_ru")
+    val TAFSIR_MOKHTASAR_EN = registered.registerOnce("mokhtasar_en")
+    val TAFSIR_MOKHTASAR_TR = registered.registerOnce("mokhtasar_tr")
+    val TAFSIR_MOKHTASAR_UZ = registered.registerOnce("mokhtasar_uz")
 }
 
 /**

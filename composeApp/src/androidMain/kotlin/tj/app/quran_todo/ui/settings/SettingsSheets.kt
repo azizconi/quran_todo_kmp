@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,7 +66,7 @@ internal fun TypographySheet(
     sheetState: SheetState,
 ) {
     val colors = QhTheme.colors
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TYPOGRAPHY) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
@@ -134,7 +135,7 @@ internal fun LanguageSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState,
 ) {
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_LANGUAGE) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
@@ -239,7 +240,7 @@ internal fun BackupSheet(
 ) {
     val transfer = copy.transfer
     val colors = QhTheme.colors
-    QhSheet(onDismiss = onDismiss) {
+    QhSheet(onDismiss = onDismiss, analyticsName = AnalyticsValues.SHEET_BACKUP) {
         Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
             Text(text = transfer.backupTitle, style = QhTheme.type.title1, color = colors.ink)
             Spacer(Modifier.height(QhSpacing.x2))

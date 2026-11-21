@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.Reciters
 import tj.app.quran_todo.common.i18n.AppLanguage
@@ -130,6 +131,12 @@ interface TransferSettingsTarget {
  * is. [BackupSettings.sanitized] has run already, so every name here exists; a value that does not is skipped all the same.
  */
 fun BackupSettings.applyTo(target: TransferSettingsTarget) {
+    // A restore is not a choice made on the settings screen: no `setting_changed` is written for what it sets (the reader's own
+    // `reading_mode_set{source=restore}` is a separate event and stays).
+    SettingTelemetry.quietly { applyUnlogged(target) }
+}
+
+private fun BackupSettings.applyUnlogged(target: TransferSettingsTarget) {
     language?.let { code -> AppLanguage.entries.firstOrNull { it.code == code } }?.let(target::setLanguage)
     themeMode?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }?.let(target::setThemeMode)
     // After the mode: choosing a mode turns "follow the system" off, the file may turn it on again.

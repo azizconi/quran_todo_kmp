@@ -43,6 +43,11 @@ fun TelemetryUserProperties(
     LaunchedEffect(readerLayout) {
         AppTelemetry.setUserProperty(AnalyticsUserProps.READER_MODE, readerLayout.analyticsName)
     }
+    // The reciter: at the start (the setter writes it on a change, this covers the saved value of an earlier session).
+    val reciter by uiPrefs.reciter.collectAsState()
+    LaunchedEffect(reciter) {
+        AppTelemetry.setUserProperty(AnalyticsUserProps.RECITER, reciter.id)
+    }
     LaunchedEffect(reminderEnabled) {
         AppTelemetry.setUserProperty(AnalyticsUserProps.REMINDER, if (reminderEnabled) AnalyticsValues.ON else AnalyticsValues.OFF)
     }

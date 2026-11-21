@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -127,7 +128,7 @@ private fun SimilarSheet(
     val arabicStyle = remember(type, family, arabicSize) { type.quranBody(family, arabicSize) }
     val accent = colors.primary
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SIMILAR) {
         Column(
             Modifier
                 .heightIn(max = 680.dp)
