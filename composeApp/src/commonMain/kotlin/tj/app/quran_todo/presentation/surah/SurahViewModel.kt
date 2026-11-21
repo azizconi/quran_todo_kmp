@@ -110,13 +110,6 @@ class SurahViewModel(
         onCompleted: () -> Unit = {},
         onError: (String) -> Unit = {},
     ) {
-        AppTelemetry.logEvent(
-            name = "surah_status_changed",
-            params = mapOf(
-                "surah_number" to surahNumber.toString(),
-                "status" to (status?.name?.lowercase() ?: "not_started"),
-            ),
-        )
         viewModelScope.launch {
             val requestId = surahStatusMutationMutex.withLock {
                 (++nextSurahStatusRequestId).also { id ->
@@ -203,14 +196,6 @@ class SurahViewModel(
             if (lastLoaded != request) return@launch
             _ayahTranslations.value = translations
             _translationFailedSurah.value = if (translations.isEmpty()) surahNumber else null
-            AppTelemetry.logEvent(
-                name = "surah_translations_loaded",
-                params = mapOf(
-                    "surah_number" to surahNumber.toString(),
-                    "language" to language.name.lowercase(),
-                    "count" to translations.size.toString()
-                )
-            )
         }
     }
 
@@ -234,14 +219,6 @@ class SurahViewModel(
         weakState: Boolean? = null,
         onCompleted: () -> Unit = {},
     ) {
-        AppTelemetry.logEvent(
-            name = "surah_ayah_status_changed",
-            params = mapOf(
-                "surah_number" to surahNumber.toString(),
-                "ayah_number" to ayahNumber.toString(),
-                "status" to status.name.lowercase()
-            )
-        )
         viewModelScope.launch(Dispatchers.IO) {
             ReviewStateStore.withExclusiveAccess {
                 ayahTodoUpsertUseCase(
@@ -272,13 +249,6 @@ class SurahViewModel(
         totalAyahs: Int,
         onCompleted: () -> Unit = {},
     ) {
-        AppTelemetry.logEvent(
-            name = "surah_ayah_status_cleared",
-            params = mapOf(
-                "surah_number" to surahNumber.toString(),
-                "ayah_number" to ayahNumber.toString()
-            )
-        )
         viewModelScope.launch(Dispatchers.IO) {
             ReviewStateStore.withExclusiveAccess {
                 ayahTodoDeleteByAyahUseCase(ayahNumber)
@@ -291,13 +261,6 @@ class SurahViewModel(
     }
 
     fun upsertNote(ayahNumber: Int, surahNumber: Int, note: String) {
-        AppTelemetry.logEvent(
-            name = if (note.isBlank()) "surah_note_cleared" else "surah_note_saved",
-            params = mapOf(
-                "surah_number" to surahNumber.toString(),
-                "ayah_number" to ayahNumber.toString()
-            )
-        )
         viewModelScope.launch(Dispatchers.IO) {
             if (note.isBlank()) {
                 ayahNoteDao.getByAyahNumber(ayahNumber)?.let { ayahNoteDao.delete(it) }
@@ -320,14 +283,6 @@ class SurahViewModel(
         quality: ReviewQuality = ReviewQuality.GOOD,
         forceWeak: Boolean = false,
     ) {
-        AppTelemetry.logEvent(
-            name = "surah_review_completed",
-            params = mapOf(
-                "surah_number" to surahNumber.toString(),
-                "ayah_number" to ayahNumber.toString(),
-                "quality" to quality.name.lowercase()
-            )
-        )
         viewModelScope.launch(Dispatchers.IO) {
             ReviewStateStore.withExclusiveAccess {
                 val now = getTimeMillis()

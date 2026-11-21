@@ -249,13 +249,6 @@ fun App(
                     onSelected = { language = it },
                     onContinue = {
                         LanguageStorage.saveLanguage(language)
-                        AppTelemetry.logEvent(
-                            name = "onboarding_completed",
-                            params = mapOf(
-                                "step" to "language",
-                                "language" to language.name.lowercase()
-                            )
-                        )
                         requireLanguageOnboarding = false
                     }
                 )
@@ -270,13 +263,6 @@ fun App(
                     onContinue = {
                         ThemeStorage.saveReadingFontStyle(readingFontStyle)
                         UserSettingsStorage.saveReadingFontSize(appSettings.readingFontSize)
-                        AppTelemetry.logEvent(
-                            name = "onboarding_completed",
-                            params = mapOf(
-                                "step" to "font",
-                                "font" to readingFontStyle.name.lowercase()
-                            )
-                        )
                         requireFontOnboarding = false
                     }
                 )
@@ -292,14 +278,6 @@ fun App(
                         UserSettingsStorage.saveTargetEpochDay(next.targetEpochDay)
                         UserSettingsStorage.saveExamModeEnabled(next.examModeEnabled)
                         UserSettingsStorage.saveReadingFontSize(next.readingFontSize)
-                        AppTelemetry.logEvent(
-                            name = "onboarding_completed",
-                            params = mapOf(
-                                "step" to "goals",
-                                "daily_goal" to next.dailyGoal.toString(),
-                                "focus_minutes" to next.focusMinutes.toString()
-                            )
-                        )
                         requireGoalsOnboarding = false
                     }
                 )

@@ -67,7 +67,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
-import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.AppStrings
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -439,10 +438,6 @@ fun HomeScreen(
                             onFilterChange = viewModel::setFilter,
                             onToggleMistakes = {
                                 showMistakesOnly = !showMistakesOnly
-                                AppTelemetry.logEvent(
-                                    name = "home_mistakes_filter_toggled",
-                                    params = mapOf("enabled" to showMistakesOnly.toString())
-                                )
                             }
                         )
                     }
