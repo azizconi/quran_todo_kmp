@@ -147,6 +147,17 @@ class PlaybackController internal constructor(
     fun isActiveFor(surah: Int): Boolean = _nowPlaying.value?.surahNumber == surah
 
     /**
+     * Sound is on in the session of [surah]: it plays, is being prepared or is paused halfway through an ayah. A play press in this state
+     * only goes on; in any other (nothing started, another surah, the end reached) it starts a listening, which is what the telemetry
+     * counts (`audio_play_started`).
+     */
+    fun isSoundOn(surah: Int): Boolean {
+        if (!isActiveFor(surah)) return false
+        val now = session.state.value
+        return now.isPlaying || now.canResume || now.isPreparing
+    }
+
+    /**
      * Binds the session to [surah], positions it on [fromIndex] (0-based index in ayah order) and,
      * when [autoplay] is true, starts playing from there. Calling it for the surah that is already
      * active restarts playback from [fromIndex].

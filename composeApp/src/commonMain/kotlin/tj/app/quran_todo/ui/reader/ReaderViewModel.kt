@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.reader
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingSessionTracker
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.audio.RepeatMode
 import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
@@ -59,7 +62,9 @@ import tj.app.quran_todo.ui.playback.ListenQueue
 import tj.app.quran_todo.ui.playback.NowPlaying
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.playback.SleepTimer
+import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.analyticsName
 
 /**
  * What the player dock and the list know about audio. It deliberately carries no position or duration:
@@ -177,6 +182,19 @@ class ReaderViewModel(
         private set
 
     private val lastReadAtOpen = uiPrefs.lastReadPosition.value
+
+    /**
+     * What this visit was, for the one `reader_closed` event ([ReadingTelemetry]). The view model lives as long as the back stack entry,
+     * so a rotation or a sheet never ends it; it is sent from [onCleared], when the person left (back, or another screen replaced this
+     * one). A process that is killed while the reader is open sends nothing.
+     */
+    private val visit = ReadingSessionTracker(readingMode = ReaderLayout.LIST.analyticsName)
+
+    /** The screen is in the foreground (resumed): its time counts. Wired to the lifecycle of the back stack entry. */
+    fun onScreenResumed() = visit.onForeground()
+
+    /** The screen left the foreground (another screen on top, the app in the background, a rotation): its time stops. */
+    fun onScreenPaused() = visit.onBackground()
 
     val chapterNames: StateFlow<Map<Int, ChapterNameModel>> = surahViewModel.chapterNames
 
@@ -408,6 +426,13 @@ class ReaderViewModel(
             visibleAyah.debounce(400).collect { index -> commitVisibleAyah(index) }
         }
         viewModelScope.launch {
+            // Audio of this surah sounded during the visit (started here, from the mini player or on opening): `played_audio`.
+            playback.state
+                .map { it.isPlaying }
+                .distinctUntilChanged()
+                .collect { playing -> if (playing && isActive()) visit.onAudioPlayed() }
+        }
+        viewModelScope.launch {
             // The word timings of this surah for the reciter are read (or fetched, once) now, so that the highlight is there from the
             // first word when the audio starts. A failure is silent: without timings there is simply no word highlight.
             combine(uiPrefs.highlightWords, uiPrefs.reciter) { on, reciter -> if (on) reciter.recitationId else null }
@@ -486,6 +511,8 @@ class ReaderViewModel(
     /** Index of the first ayah on screen, [HeaderOnTop] while the header covers the top of the list. */
     fun onVisibleAyah(index: Int) {
         visibleAyah.value = index
+        // The ayah on the reading line counts as shown once; a fast fling skips some, so the count is a lower bound.
+        if (index != NotMeasured) visit.markAyah(globalNumber(if (index == HeaderOnTop) 1 else index + 1))
         if (!initialPositionSaved && index != NotMeasured) {
             // The list has just been positioned: the place the reader opened on is already the reading
             // position (Home's "Continue" must not wait for a scroll).
@@ -561,6 +588,7 @@ class ReaderViewModel(
 
     /** "I know this ayah": the ayah becomes an OLD passage of its own (or joins the neighbours). */
     fun markAyahKnown(ayah: AyahEntity) {
+        logAyahAction(AnalyticsValues.AYAH_MARK_KNOWN)
         viewModelScope.launch {
             try {
                 hifz.markKnown(surahNumber, ayah.numberInSurah, ayah.numberInSurah, ticker.day.value)
@@ -574,6 +602,7 @@ class ReaderViewModel(
 
     /** "Remove from learned": the ayah leaves its passage (a passage can be cut in two). */
     fun forgetAyah(ayah: AyahEntity) {
+        logAyahAction(AnalyticsValues.AYAH_FORGET)
         viewModelScope.launch {
             try {
                 hifz.forget(surahNumber, ayah.numberInSurah, ayah.numberInSurah)
@@ -594,8 +623,22 @@ class ReaderViewModel(
     }
 
     fun saveNote(ayah: AyahEntity, note: String) {
+        // Removing a note (a blank text) is not "note saved"; the text itself never goes to the telemetry.
+        if (note.isNotBlank()) logAyahAction(AnalyticsValues.AYAH_NOTE_SAVED)
         surahViewModel.upsertNote(ayah.number, surahNumber, note)
     }
+
+    // -- Telemetry of the ayah sheet and the sheet "Go to" -------------------------------------------------------
+
+    /**
+     * An action of the ayah sheet or of the row under a tapped ayah ([AnalyticsValues.AYAH_COPY] ...): the ones that happen in the screen
+     * (copy, share, commentary, similar ayahs, "check from here") call this; the others are logged where the view model does them.
+     */
+    fun logAyahAction(action: String) = ReadingTelemetry.logAyahAction(action, AnalyticsValues.PLACE_READER)
+
+    /** The sheet "Go to" took the person to [target] (in this surah or in another one). */
+    fun logGoTo(target: GoToTarget) =
+        ReadingTelemetry.logGoto(ReadingTelemetry.gotoKind(surahNumber, target.surah, target.ayah))
 
     // -- Playback -----------------------------------------------------------------------------------------
 
@@ -608,9 +651,19 @@ class ReaderViewModel(
         readyIndex.value = index
     }
 
+    /**
+     * A listening starts here by the person's own action: counted once, when no sound was on in this surah before (a press on play that
+     * only goes on after a pause, a jump to another ayah of a sound that plays, and the audio's own advance are not new listenings). The
+     * "autoplay on opening" preference starts audio by itself and is not counted.
+     */
+    private fun countListeningStart() {
+        if (!playback.isSoundOn(surahNumber)) ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.PLACE_READER)
+    }
+
     /** The play button of the dock. */
     fun togglePlayback() {
         val surah = _surah.value ?: return
+        countListeningStart()
         if (!isActive()) {
             startHere(readyIndex.value, autoplay = true)
             return
@@ -659,7 +712,10 @@ class ReaderViewModel(
                 playback.select(index)
                 if (wasPlaying) playback.toggle()
             }
-            playback.nowPlaying.value != null && state.isPlaying -> startHere(index, autoplay = true)
+            playback.nowPlaying.value != null && state.isPlaying -> {
+                countListeningStart()
+                startHere(index, autoplay = true)
+            }
             else -> readyIndex.value = index
         }
     }
@@ -669,6 +725,7 @@ class ReaderViewModel(
      * the ayah sounds (or is paused halfway) the player moves to the word; in every other case the ayah starts at the word.
      */
     fun onWordTap(index: Int, startMs: Int) {
+        countListeningStart()
         val ms = startMs.toLong()
         selected.value = true
         val state = playback.state.value
@@ -690,6 +747,8 @@ class ReaderViewModel(
 
     /** "Listen from here" in the ayah sheet. */
     fun listenFrom(index: Int) {
+        logAyahAction(AnalyticsValues.AYAH_LISTEN_FROM_HERE)
+        countListeningStart()
         selected.value = true
         if (isActive()) {
             playback.select(index)
@@ -702,6 +761,7 @@ class ReaderViewModel(
     /** "Repeat this ayah": a passage of that one ayah, repeated with the repeat count already chosen. */
     fun repeatAyah(index: Int) {
         val number = _surah.value?.ayahs?.getOrNull(index)?.numberInSurah ?: return
+        logAyahAction(AnalyticsValues.AYAH_REPEAT)
         val count = _practice.value.rangeRepeatCount.takeIf { it != 1 } ?: 3
         applyPassage(from = number, to = number, repeatCount = count)
     }
@@ -709,6 +769,7 @@ class ReaderViewModel(
     /** Repeat the passage [from]..[to] (numbers in the surah) and start playing at its beginning. */
     fun applyPassage(from: Int, to: Int, repeatCount: Int) {
         val surah = _surah.value ?: return
+        countListeningStart()
         // A passage repeat replaces the per-ayah repeat of the preferences.
         val next = RepeatModes.withPassage(RepeatState(_prefs.value.repeatCount, _practice.value), from, to, repeatCount)
         val practice = next.practice.normalized(surah.ayahs.size)
@@ -724,12 +785,28 @@ class ReaderViewModel(
     }
 
     /** The three-way "Repeat" block: [RepeatMode.None] and [RepeatMode.Ayah] apply at once, [RepeatMode.Passage] waits for its start button. */
-    fun selectRepeatMode(mode: RepeatMode) = commitRepeat(RepeatModes.select(repeatState(), mode))
+    fun selectRepeatMode(mode: RepeatMode) {
+        // Compared with the mode the stored values give, so a tap on the tab that is already on is not a change.
+        if (mode != RepeatModes.derive(repeatState())) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_REPEAT_MODE, mode.telemetryValue())
+        }
+        commitRepeat(RepeatModes.select(repeatState(), mode))
+    }
 
     /** Every ayah plays [count] times (1, 3, 5 or -1 for endless); a passage repeat is switched off. */
-    fun setAyahRepeat(count: Int) = commitRepeat(RepeatModes.withAyahCount(repeatState(), count))
+    fun setAyahRepeat(count: Int) {
+        if (count != _prefs.value.repeatCount) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_REPEAT_COUNT, ReadingTelemetry.repeatCountValue(count))
+        }
+        commitRepeat(RepeatModes.withAyahCount(repeatState(), count))
+    }
 
-    fun setAutoAdvance(on: Boolean) = commitSettings(_prefs.value.copy(autoAdvanceAyahs = on), _practice.value)
+    fun setAutoAdvance(on: Boolean) {
+        if (on != _prefs.value.autoAdvanceAyahs) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_AUTO_ADVANCE, ReadingTelemetry.onOff(on))
+        }
+        commitSettings(_prefs.value.copy(autoAdvanceAyahs = on), _practice.value)
+    }
 
     private fun repeatState() = RepeatState(_prefs.value.repeatCount, _practice.value)
 
@@ -745,6 +822,9 @@ class ReaderViewModel(
 
     fun setPauseSeconds(seconds: Int) {
         val surah = _surah.value ?: return
+        if (seconds != _practice.value.pauseSeconds) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_PAUSE, seconds.toString())
+        }
         commitSettings(_prefs.value, _practice.value.copy(pauseSeconds = seconds).normalized(surah.ayahs.size))
     }
 
@@ -754,11 +834,18 @@ class ReaderViewModel(
      */
     fun setEcho(repeats: Int) {
         val surah = _surah.value ?: return
+        val before = if (_practice.value.echo) _practice.value.echoRepeats else 0
+        if (repeats.coerceAtLeast(0) != before) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_ECHO, ReadingTelemetry.echoValue(repeats))
+        }
         val practice = if (repeats <= 0) _practice.value.copy(echo = false) else _practice.value.copy(echo = true, echoRepeats = repeats)
         commitSettings(_prefs.value, practice.normalized(surah.ayahs.size))
     }
 
     fun setPlaybackSpeed(speed: Float) {
+        if (speed != _prefs.value.playbackSpeed) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_SPEED, ReadingTelemetry.speedValue(speed))
+        }
         commitSettings(_prefs.value.copy(playbackSpeed = speed), _practice.value)
     }
 
@@ -769,7 +856,12 @@ class ReaderViewModel(
         ensureTranslations()
     }
 
-    fun setSleepTimer(timer: SleepTimer) = playback.setSleepTimer(timer)
+    fun setSleepTimer(timer: SleepTimer) {
+        if (timer != playback.sleepTimer.value) {
+            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_SLEEP_TIMER, timer.telemetryValue())
+        }
+        playback.setSleepTimer(timer)
+    }
 
     /** "No connection · Retry". */
     fun retry() {
@@ -846,6 +938,8 @@ class ReaderViewModel(
 
     override fun onCleared() {
         flushReadingPosition()
+        // The person left the reader: the one `reader_closed` of this visit (nothing when it was under 3 seconds).
+        visit.finishAndLog()
         super.onCleared()
     }
 }

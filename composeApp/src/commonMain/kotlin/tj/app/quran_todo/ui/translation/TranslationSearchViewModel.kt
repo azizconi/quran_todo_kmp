@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationEdition
@@ -75,13 +77,27 @@ class TranslationSearchViewModel(
         language.value = next
     }
 
+    /** The search of this visit to the tab was already counted (`feature_used`): once per visit, never per key. */
+    private var searchCounted = false
+
     fun setQuery(value: String) {
         query.value = value
+        countSearch()
     }
 
     /** True while the tab is on screen and a search is going on: the text of the edition is kept in memory only then. */
     fun setActive(value: Boolean) {
+        // A new visit to the tab starts a new count.
+        if (value && !active.value) searchCounted = false
         active.value = value
+        countSearch()
+    }
+
+    /** `feature_used{translation_search}`: a searchable query (two letters or more) in the tab, once per visit. The query is never sent. */
+    private fun countSearch() {
+        if (searchCounted || !active.value || !SearchText.isSearchable(query.value)) return
+        searchCounted = true
+        ReadingTelemetry.logFeature(AnalyticsValues.FEATURE_TRANSLATION_SEARCH)
     }
 
     private val edition: Flow<TranslationEdition> =

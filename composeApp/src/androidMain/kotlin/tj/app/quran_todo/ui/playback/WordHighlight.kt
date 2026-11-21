@@ -36,6 +36,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import org.koin.compose.koinInject
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.audio.timing.WordSpan
 import tj.app.quran_todo.common.audio.timing.WordTimings
 import tj.app.quran_todo.common.audio.timing.WordTimingsStore
@@ -283,6 +285,8 @@ private fun FollowedText(
                         if (meaning != null) {
                             up.consume()
                             meaning.word = word
+                            // A tap, not a scroll or a frame: the meaning of a word was asked for (feature_used).
+                            ReadingTelemetry.logFeature(AnalyticsValues.FEATURE_WORD_MEANING)
                             return@awaitEachGesture
                         }
                         val start = startOfWord(spans, word) ?: return@awaitEachGesture
