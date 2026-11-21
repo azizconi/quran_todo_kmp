@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.hifz.EpochDayTicker
@@ -86,6 +89,28 @@ class HifzViewModel(
 
     private var routeHandled = false
 
+    // -- Telemetry: check_started / check_abandoned (`check_completed` is logged by [finish]) --------------------
+
+    /** `from` of the check that is running; null while there is none. It is what makes each check end in exactly one event. */
+    private var checkFrom: String? = null
+
+    /** A route with `hifz = true` is the "Check yourself" of the lesson; every other check starts from a button of the reader. */
+    private val routeCheckFrom: String get() = if (route.hifz) AnalyticsValues.FROM_LESSON else AnalyticsValues.FROM_READER
+
+    /** A check started (the person asked for it: not a restore after a process death). One that was running is ended first. */
+    private fun beginCheck(from: String) {
+        endCheck(completed = false)
+        checkFrom = from
+        AppTelemetry.logEvent(AnalyticsEvents.CHECK_STARTED, mapOf(AnalyticsParams.FROM to from))
+    }
+
+    /** The running check ended: with a result nothing more is logged (`check_completed` was), without one it is `check_abandoned`. */
+    private fun endCheck(completed: Boolean) {
+        val from = checkFrom ?: return
+        checkFrom = null
+        if (!completed) AppTelemetry.logEvent(AnalyticsEvents.CHECK_ABANDONED, mapOf(AnalyticsParams.FROM to from))
+    }
+
     // -- Starting -----------------------------------------------------------------------------------------
 
     /**
@@ -99,15 +124,19 @@ class HifzViewModel(
         if (saved == SavedOff) return
         val restored = HifzSession.decode(saved)?.takeIf { it.surah == surahNumber }
         if (restored != null) {
+            // A session put back after a process death: its start was logged before the death, so only its end can still be logged.
             _session.value = restored
+            checkFrom = routeCheckFrom
             return
         }
         if (!route.hifz || _session.value != null) return
         val ayahs = surah.ayahs.sortedBy { it.numberInSurah }
         val start = route.rangeStart ?: route.ayah ?: 1
         val end = route.rangeEnd ?: start
-        _session.value = HifzSessions.range(surahNumber, ayahs, start, end)
+        val started = HifzSessions.range(surahNumber, ayahs, start, end)
             ?: HifzSessions.fromAyah(surahNumber, ayahs, startIndex = (start - 1).coerceAtLeast(0))
+        _session.value = started
+        if (started != null) beginCheck(routeCheckFrom)
     }
 
     /**
@@ -120,6 +149,7 @@ class HifzViewModel(
         HifzSessions.fromAyah(surahNumber, ayahs, startIndex, rangeEndIndex)?.let {
             audio.endListening()
             _session.value = it
+            beginCheck(AnalyticsValues.FROM_READER)
         }
     }
 
@@ -189,7 +219,8 @@ class HifzViewModel(
                         savedChannel.trySend(CheckSaved.Check)
                     }
                 }
-                AppTelemetry.logEvent("check_completed", mapOf("grade" to grade.name.lowercase()))
+                AppTelemetry.logEvent(AnalyticsEvents.CHECK_COMPLETED, mapOf(AnalyticsParams.GRADE to grade.name.lowercase()))
+                endCheck(completed = true)
                 exit()
             } catch (e: CancellationException) {
                 throw e
@@ -219,6 +250,7 @@ class HifzViewModel(
     }
 
     fun exit() {
+        endCheck(completed = false)
         audio.endListening()
         _exitPrompt.value = false
         _session.value = null
@@ -233,6 +265,8 @@ class HifzViewModel(
     }
 
     override fun onCleared() {
+        // The reader was left with a check still running (not through its own close button): it ended without a result.
+        endCheck(completed = false)
         audio.endListening()
         super.onCleared()
     }

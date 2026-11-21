@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
@@ -61,6 +64,12 @@ sealed interface QuizMode {
     data object Mixed : QuizMode
 
     data class TellApart(val focus: AyahKey? = null) : QuizMode
+}
+
+/** The `mode` of `quiz_started`: the usual quiz is `check`, the one of similar ayahs is `tell_apart`. */
+fun quizModeName(mode: QuizMode): String = when (mode) {
+    QuizMode.Mixed -> AnalyticsValues.QUIZ_CHECK
+    is QuizMode.TellApart -> AnalyticsValues.QUIZ_TELL_APART
 }
 
 /**
@@ -183,6 +192,10 @@ class QuizViewModel(
             asked is QuizMode.TellApart -> QuizUi.NoPairs
             else -> QuizUi.TooLittle
         }
+        // One per quiz that really began (questions on the screen), also for "5 more questions"; `quiz_completed` pairs with it.
+        if (questions.isNotEmpty()) {
+            AppTelemetry.logEvent(AnalyticsEvents.QUIZ_STARTED, mapOf(AnalyticsParams.MODE to quizModeName(asked)))
+        }
     }
 
     /** The words of the two places of a "Tell apart" question side by side, or null while a text is missing. */
@@ -238,8 +251,8 @@ class QuizViewModel(
         if (after.finished && !completedLogged) {
             completedLogged = true
             AppTelemetry.logEvent(
-                "quiz_completed",
-                mapOf("known" to after.known.toString(), "types" to QuizAnswers.types(after.answers).toString()),
+                AnalyticsEvents.QUIZ_COMPLETED,
+                mapOf(AnalyticsParams.KNOWN to after.known.toString(), AnalyticsParams.TYPES to QuizAnswers.types(after.answers).toString()),
             )
         }
     }

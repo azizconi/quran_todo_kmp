@@ -25,6 +25,11 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsBuckets
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsUserProps
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -267,6 +272,18 @@ class PlanViewModel(
                     manzilDays = current.manzilDays,
                     today = ticker.day.value,
                 )
+                // After the write: a plan that failed to save is not a saved plan. No surah, ayah or date goes out.
+                AppTelemetry.logEvent(
+                    AnalyticsEvents.PLAN_SAVED,
+                    mapOf(
+                        AnalyticsParams.SCOPE to PlanTelemetry.scopeName(current.scope),
+                        AnalyticsParams.PER_DAY to AnalyticsBuckets.perDay(state.perDay),
+                        AnalyticsParams.PACE_MODE to PlanTelemetry.paceModeName(current.mode),
+                        AnalyticsParams.IS_NEW to PlanTelemetry.yesNo(!state.hasSavedPlan),
+                    ),
+                )
+                // The plan is running from now on; the card of the lesson tab corrects it to "done" for a plan that is finished.
+                PlanTelemetry.publish(AnalyticsValues.PLAN_ACTIVE, state.perDay)
                 eventChannel.trySend(PlanEvent.Saved)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -288,7 +305,8 @@ class PlanViewModel(
             try {
                 val today = ticker.day.value
                 hifz.pausePlan(days, today)
-                AppTelemetry.logEvent("plan_paused", mapOf("days" to days.toString()))
+                AppTelemetry.logEvent(AnalyticsEvents.PLAN_PAUSED, mapOf(AnalyticsParams.DAYS to days.toString()))
+                AppTelemetry.setUserProperty(AnalyticsUserProps.PLAN_STATE, AnalyticsValues.PLAN_PAUSED)
                 val until = hifz.pause(today).first()?.untilEpochDay ?: (today + days - 1)
                 eventChannel.trySend(PlanEvent.Paused(until))
             } catch (cancelled: CancellationException) {
@@ -305,7 +323,8 @@ class PlanViewModel(
         viewModelScope.launch {
             try {
                 hifz.resumePlan(ticker.day.value)
-                AppTelemetry.logEvent("plan_resumed_early")
+                AppTelemetry.logEvent(AnalyticsEvents.PLAN_RESUMED_EARLY)
+                AppTelemetry.setUserProperty(AnalyticsUserProps.PLAN_STATE, AnalyticsValues.PLAN_ACTIVE)
                 eventChannel.trySend(PlanEvent.Resumed)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -321,6 +340,8 @@ class PlanViewModel(
         viewModelScope.launch {
             try {
                 hifz.clearPlan()
+                AppTelemetry.logEvent(AnalyticsEvents.PLAN_CLEARED)
+                PlanTelemetry.publish(AnalyticsValues.PLAN_NONE, null)
                 eventChannel.trySend(PlanEvent.Cleared)
             } catch (cancelled: CancellationException) {
                 throw cancelled

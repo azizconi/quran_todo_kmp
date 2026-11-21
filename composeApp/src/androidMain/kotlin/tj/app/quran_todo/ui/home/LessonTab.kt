@@ -140,8 +140,15 @@ fun LessonTab(
                     LessonCard(
                         card = card,
                         copy = copy,
-                        onOpenLesson = onOpenLesson,
-                        onOpenPlan = onOpenPlan,
+                        // The model decides what a tap is (lesson_card_tap): the face of the card now, one event per tap.
+                        onOpenLesson = {
+                            viewModel.onLessonCardTap()
+                            onOpenLesson()
+                        },
+                        onOpenPlan = {
+                            viewModel.onLessonCardPlanTap()
+                            onOpenPlan()
+                        },
                         modifier = Modifier
                             .padding(horizontal = QhSpacing.screen)
                             .staggeredEnter(0, stagger),

@@ -6,6 +6,8 @@ import kotlin.test.assertTrue
 import tj.app.quran_todo.ui.navigation.MainTab
 import tj.app.quran_todo.ui.onboarding.FlowPosition
 import tj.app.quran_todo.ui.onboarding.OnboardingStep
+import tj.app.quran_todo.ui.quiz.QuizMode
+import tj.app.quran_todo.ui.quiz.quizModeName
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.analyticsName
 
@@ -166,5 +168,76 @@ class AnalyticsCatalogTest {
         for (screen in AnalyticsScreens.all) {
             assertTrue(analyticsScreenClass(screen).length <= MaxTelemetryParamValueLength)
         }
+    }
+
+    @Test
+    fun theFunnelEventsOfWaveC1AreDeclaredWithClosedParameters() {
+        val events = AnalyticsEvents.all.associate { it.name to it.params }
+        assertEquals(listOf("step"), events.getValue("lesson_abandoned"))
+        assertEquals(listOf("state"), events.getValue("lesson_card_tap"))
+        assertEquals(listOf("from"), events.getValue("check_started"))
+        assertEquals(listOf("from"), events.getValue("check_abandoned"))
+        assertEquals(listOf("scope", "per_day", "pace_mode", "is_new"), events.getValue("plan_saved"))
+        assertEquals(emptyList(), events.getValue("plan_cleared"))
+        assertEquals(listOf("mode"), events.getValue("quiz_started"))
+        assertEquals(listOf("count_bucket"), events.getValue("drill_started"))
+        assertEquals(listOf("mode"), events.getValue("khatm_created"))
+        assertEquals(listOf("via"), events.getValue("khatm_progress_marked"))
+        assertEquals(emptyList(), events.getValue("khatm_deleted"))
+        // The old events keep their names and parameters, so the old reports still match.
+        assertEquals(listOf("grade"), events.getValue("check_completed"))
+        assertEquals(listOf("count_bucket"), events.getValue("drill_completed"))
+        assertEquals(listOf("days"), events.getValue("plan_paused"))
+        assertTrue("plan_resumed_early" in events)
+    }
+
+    @Test
+    fun theUserPropertiesOfWaveC1AreDeclared() {
+        for (name in listOf("lessons_done", "plan_state", "plan_pace")) assertTrue(name in AnalyticsUserProps.all, name)
+    }
+
+    @Test
+    fun theValuesOfWaveC1AreInTheClosedLists() {
+        val values = AnalyticsValues.all.toSet()
+        val used = listOf(
+            "new", "recent", "old", // lesson_abandoned.step (the blocks of the lesson)
+            "start", "continue", "done", "returning", "no_plan", "paused", "plan_finished", // lesson_card_tap.state
+            "lesson", "reader", "mushaf", // check_started / check_abandoned .from
+            "juz_30", "juz_29", "from_start", "custom", "per_day", "by_date", "yes", "no", // plan_saved
+            "none", "active", // plan_state (paused and done are above)
+            "check", "tell_apart", // quiz_started.mode
+            "preset", "date", "ramadan_month", "portion", "up_to", // khatm
+        )
+        for (value in used) assertTrue(value in values, "'$value' is not in AnalyticsValues")
+    }
+
+    @Test
+    fun quizModesHaveTheirNames() {
+        assertEquals("check", quizModeName(QuizMode.Mixed))
+        assertEquals("tell_apart", quizModeName(QuizMode.TellApart()))
+    }
+
+    @Test
+    fun lessonsDoneBuckets() {
+        assertEquals("0", AnalyticsBuckets.lessonsDone(0))
+        assertEquals("0", AnalyticsBuckets.lessonsDone(-5))
+        assertEquals("1-3", AnalyticsBuckets.lessonsDone(1))
+        assertEquals("1-3", AnalyticsBuckets.lessonsDone(3))
+        assertEquals("4-9", AnalyticsBuckets.lessonsDone(4))
+        assertEquals("4-9", AnalyticsBuckets.lessonsDone(9))
+        assertEquals("10-29", AnalyticsBuckets.lessonsDone(10))
+        assertEquals("10-29", AnalyticsBuckets.lessonsDone(29))
+        assertEquals("30+", AnalyticsBuckets.lessonsDone(30))
+        assertEquals("30+", AnalyticsBuckets.lessonsDone(5_000))
+    }
+
+    @Test
+    fun perDayBucketsStayInAShortClosedList() {
+        assertEquals((1..10).map { it.toString() }, (1..10).map(AnalyticsBuckets::perDay))
+        assertEquals("11+", AnalyticsBuckets.perDay(11))
+        assertEquals("11+", AnalyticsBuckets.perDay(20))
+        assertEquals("1", AnalyticsBuckets.perDay(0))
+        // A user property value is at most 36 characters.
+        assertTrue((0..100).all { AnalyticsBuckets.perDay(it).length <= MaxUserPropertyValueLength })
     }
 }
