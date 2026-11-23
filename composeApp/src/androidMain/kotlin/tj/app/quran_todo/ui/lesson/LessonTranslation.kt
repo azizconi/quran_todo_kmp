@@ -43,6 +43,8 @@ import tj.app.quran_todo.ui.theme.QhTheme
 class PassageTranslation(
     /** Translations by global ayah number. */
     val byAyah: Map<Int, String>,
+    /** QuranEnc footnotes by global ayah number (task F4b); empty for the other sources. */
+    val footnotes: Map<Int, String>,
     /** The load failed and nothing is there: the first ayah shows "Translation not loaded · Retry". */
     val missing: Boolean,
     val copy: ReaderCopy,
@@ -54,6 +56,7 @@ class PassageTranslation(
 internal fun rememberPassageTranslation(viewModel: LessonViewModel, work: LessonUi.Working): PassageTranslation? {
     val on by viewModel.translationOn.collectAsState()
     val map by viewModel.translations.collectAsState()
+    val footnotes by viewModel.footnotes.collectAsState()
     val failed by viewModel.translationFailedSurah.collectAsState()
     val language = LocalAppLanguage.current
     val revision by TranslationChoice.store.revision.collectAsState()
@@ -67,6 +70,7 @@ internal fun rememberPassageTranslation(viewModel: LessonViewModel, work: Lesson
     if (!on) return null
     return PassageTranslation(
         byAyah = map,
+        footnotes = footnotes,
         missing = failed == surah && map.isEmpty(),
         copy = copy,
         onRetry = { viewModel.ensureTranslations(work, language, force = true) },

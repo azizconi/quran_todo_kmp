@@ -60,6 +60,14 @@ class SurahViewModel(
     private val _ayahTranslations = MutableStateFlow<Map<Int, String>>(emptyMap())
     val ayahTranslations: StateFlow<Map<Int, String>> = _ayahTranslations.asStateFlow()
 
+    private val _ayahFootnotes = MutableStateFlow<Map<Int, String>>(emptyMap())
+
+    /**
+     * The QuranEnc footnotes of the loaded translation by global ayah number (task F4b): the string of QuranEnc, parsed by
+     * `TranslationFootnotes.parse` where it is shown. It is set before [ayahTranslations], so a screen that sees the text has its notes.
+     */
+    val ayahFootnotes: StateFlow<Map<Int, String>> = _ayahFootnotes.asStateFlow()
+
     private val _translationFailedSurah = MutableStateFlow<Int?>(null)
 
     /**
@@ -181,6 +189,7 @@ class SurahViewModel(
         val sameRequest = lastLoaded == request
         lastLoaded = request
         _ayahTranslations.value = emptyMap()
+        _ayahFootnotes.value = emptyMap()
         // The "failed" mark stays while the same surah is quietly asked for again (the repository answers at
         // once from its memory of failures), so the retry hint does not blink; a new surah or a retry clears it.
         if (force || !sameRequest) _translationFailedSurah.value = null
@@ -194,6 +203,13 @@ class SurahViewModel(
                 force = force,
             )
             if (lastLoaded != request) return@launch
+            val footnotes = if (translations.isEmpty()) {
+                emptyMap()
+            } else {
+                runCatching { getAyahTranslationsUseCase.footnotes(surahNumber, language, expectedCount) }.getOrDefault(emptyMap())
+            }
+            if (lastLoaded != request) return@launch
+            _ayahFootnotes.value = footnotes
             _ayahTranslations.value = translations
             _translationFailedSurah.value = if (translations.isEmpty()) surahNumber else null
         }

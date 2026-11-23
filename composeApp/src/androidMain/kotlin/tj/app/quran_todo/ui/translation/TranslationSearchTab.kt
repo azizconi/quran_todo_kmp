@@ -162,6 +162,7 @@ private fun HitRow(hit: TranslationHit, surahName: String, onClick: () -> Unit) 
 private fun highlighted(hit: TranslationHit, color: Color, background: Color): AnnotatedString =
     buildAnnotatedString {
         append(hit.text)
+        styleFootnoteMarks(hit.text, color)
         hit.ranges.forEach { range ->
             val end = (range.last + 1).coerceAtMost(hit.text.length)
             if (range.first in 0 until end) {

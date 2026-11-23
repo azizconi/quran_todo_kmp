@@ -303,6 +303,7 @@ private fun ReaderContent(
     val weak by viewModel.weakAyahs.collectAsState()
     val coverage by viewModel.coverage.collectAsState()
     val translations by viewModel.translations.collectAsState()
+    val footnotes by viewModel.footnotes.collectAsState()
     val translationMissing by viewModel.translationMissing.collectAsState()
 
     // -- Text ------------------------------------------------------------------------------------------
@@ -570,6 +571,7 @@ private fun ReaderContent(
             notes = notes.keys,
             weak = weak,
             translations = if (prefs.showTranslation) translations else emptyMap(),
+            footnotes = footnotes,
             translationMissing = translationMissing,
             onRetryTranslation = viewModel::retryTranslation,
             markedIndex = if (hifz.active) hifz.currentIndex else player.highlightIndex(prefs.highlightPlayingAyah),
@@ -898,6 +900,7 @@ private fun ReaderList(
     notes: Set<Int>,
     weak: Set<Int>,
     translations: Map<Int, String>,
+    footnotes: Map<Int, String>,
     translationMissing: Boolean,
     onRetryTranslation: () -> Unit,
     markedIndex: Int?,
@@ -960,6 +963,7 @@ private fun ReaderList(
                 index = index,
                 arabic = remember(ayah) { splitBismillah(surahNumber, ayah.numberInSurah, ayah.text) },
                 translation = translations[ayah.number],
+                footnotes = footnotes[ayah.number],
                 status = statuses[ayah.number],
                 weak = ayah.number in weak,
                 hasNote = ayah.number in notes,

@@ -81,6 +81,7 @@ import tj.app.quran_todo.ui.i18n.LessonCopy
 import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
 import tj.app.quran_todo.ui.reader.components.TranslationMissingNote
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.listen.EchoRing
 import tj.app.quran_todo.ui.listen.YourTurnLine
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -483,6 +484,7 @@ internal fun PassageList(
                 follow = if (marked) follow else null,
                 similarHint = if (similarHints) passage else null,
                 translation = translation?.byAyah?.get(ayah.number),
+                footnotes = translation?.footnotes?.get(ayah.number),
                 translationMissing = translation?.takeIf { it.missing && ayah === ayahs.first() },
             )
         }
@@ -498,6 +500,7 @@ private fun PassageRow(
     follow: WordFollow? = null,
     similarHint: Set<AyahKey>? = null,
     translation: String? = null,
+    footnotes: String? = null,
     translationMissing: PassageTranslation? = null,
 ) {
     val colors = QhTheme.colors
@@ -563,7 +566,7 @@ private fun PassageRow(
                 )
             }
             if (!translation.isNullOrBlank()) {
-                Text(text = translation, style = QhTheme.type.callout, color = colors.inkSecondary)
+                FootnoteText(text = translation, footnotes = footnotes, style = QhTheme.type.callout, color = colors.inkSecondary)
             } else if (translationMissing != null) {
                 TranslationMissingNote(copy = translationMissing.copy, onRetry = translationMissing.onRetry)
             }

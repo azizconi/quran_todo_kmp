@@ -230,6 +230,9 @@ class LessonViewModel(
     /** Translations by global ayah number, from the same source and edition as the reader ([SurahViewModel]). */
     val translations: StateFlow<Map<Int, String>> = surahViewModel.ayahTranslations
 
+    /** QuranEnc footnotes of [translations] by global ayah number (task F4b). */
+    val footnotes: StateFlow<Map<Int, String>> = surahViewModel.ayahFootnotes
+
     /** "Translation not loaded · Retry": the chip is on and the translation of [surah] could not be loaded. */
     val translationFailedSurah: StateFlow<Int?> = surahViewModel.translationFailedSurah
 
