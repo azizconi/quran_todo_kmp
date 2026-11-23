@@ -19,9 +19,12 @@ import androidx.sqlite.execSQL
  * `ayah_todo`, `ayah_review`, ...) are neither changed nor dropped, iOS still reads them. The rows of the old
  * tables are turned into passages later, once, by the legacy import (`hifz/legacy`), not by SQL.
  *
+ * Version 12 (task F4b) adds `ayah_translation_note`, the footnotes of QuranEnc editions downloaded into Room. It only creates a
+ * table and an index; every other table is untouched.
+ *
  * How to add the next one:
  * 1. bump `version` in [QuranTodoDatabase], build once so Room writes `schemas/.../<n>.json`, commit it;
- * 2. add `val MIGRATION_11_12 = object : Migration(11, 12) { override fun migrate(connection: SQLiteConnection) { ... } }`
+ * 2. add `val MIGRATION_12_13 = object : Migration(12, 13) { override fun migrate(connection: SQLiteConnection) { ... } }`
  *    with the SQL copied word for word from the `createSql` fields of the new `<n>.json` (the placeholder
  *    TABLE_NAME in them is the name of the table), and list it in [AllMigrations];
  * 3. extend `androidInstrumentedTest/.../MigrationTest.kt` (it creates a database of the previous version from the
@@ -65,4 +68,17 @@ val MIGRATION_10_11: Migration = object : Migration(10, 11) {
     }
 }
 
-val AllMigrations: Array<Migration> = arrayOf(MIGRATION_10_11)
+val MIGRATION_11_12: Migration = object : Migration(11, 12) {
+    override fun migrate(connection: SQLiteConnection) {
+        // Copied from `createSql` in schemas/.../12.json.
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ayah_translation_note` (`editionKey` TEXT NOT NULL, `surahNumber` INTEGER NOT NULL, " +
+                "`ayahNumber` INTEGER NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`editionKey`, `ayahNumber`))",
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_ayah_translation_note_surahNumber` ON `ayah_translation_note` (`surahNumber`)",
+        )
+    }
+}
+
+val AllMigrations: Array<Migration> = arrayOf(MIGRATION_10_11, MIGRATION_11_12)

@@ -90,6 +90,7 @@ struct AyahRowData: Equatable {
     var number: Int
     var ayah: QuranAyahDisplay
     var translation: String?
+    var footnotes: String?
     var status: QhStatus?
     var weak: Bool
     var hasNote: Bool
@@ -151,7 +152,7 @@ struct AyahRowView: View, Equatable {
                 .frame(minHeight: QhSpacing.minTouch)
                 arabic
                 if let t = data.translation, !t.isEmpty {
-                    Text(t).qhText({ $0.body }, color: { $0.inkSecondary }).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
+                    FootnotedText(text: t, footnotes: data.footnotes).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
                 } else if data.translationMissing {
                     HStack(spacing: 0) {
                         Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -219,6 +220,75 @@ struct SimilarMarkButton: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(copy.similar.markDescription)
                 .accessibilityAddTraits(.isButton)
+        }
+    }
+}
+
+// MARK: - Footnote marks (task F4b)
+
+/// A QuranEnc translation with its marks `[2]` drawn small and raised; a tap on a mark opens a sheet with the note. The characters of
+/// the text are never changed, only styled. Text without notes, and a mark without a note, stay as they are.
+/// The split and the notes come from the shared Kotlin code (`TranslationFootnotes`), so both platforms read the marks by one rule.
+/// Known gap: VoiceOver reads a mark as its characters ("[2]"); a per-run spoken label needs a UIKit text view.
+struct FootnotedText: View {
+    @Environment(\.qh) private var qh
+    @Environment(Copy.self) private var copy
+    let text: String
+    let footnotes: String?
+    @State private var opened: Int?
+
+    private var notes: [Int: String] {
+        guard let footnotes, !footnotes.isEmpty else { return [:] }
+        var out: [Int: String] = [:]
+        for (key, value) in TranslationFootnotes.shared.parse(notes: footnotes) { out[key.intValue] = value }
+        return out
+    }
+
+    private func attributed(_ notes: [Int: String]) -> AttributedString {
+        var out = AttributedString()
+        for segment in TranslationFootnotes.shared.split(text: text) {
+            if let marker = segment as? TranslationSegmentMarker {
+                var mark = AttributedString(marker.raw)
+                if notes[Int(marker.number)] != nil {
+                    mark.baselineOffset = 6
+                    mark.font = .caption2.weight(.semibold)
+                    mark.link = URL(string: "footnote://\(marker.number)")
+                }
+                out += mark
+            } else if let plain = segment as? TranslationSegmentPlain {
+                out += AttributedString(plain.text)
+            }
+        }
+        return out
+    }
+
+    var body: some View {
+        let notes = self.notes
+        let sheetShown = Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })
+        Group {
+            if notes.isEmpty || !text.contains("[") {
+                Text(text)
+            } else {
+                Text(attributed(notes))
+                    .tint(qh.colors.primary)
+                    .environment(\.openURL, OpenURLAction { url in
+                        guard url.scheme == "footnote", let host = url.host, let number = Int(host) else { return .systemAction }
+                        opened = number
+                        return .handled
+                    })
+            }
+        }
+        .qhText({ $0.body }, color: { $0.inkSecondary })
+        .sheet(isPresented: sheetShown) {
+            VStack(alignment: .leading, spacing: QhSpacing.x3) {
+                if let number = opened {
+                    Text(copy.footnote.sheetTitle(number: Int32(number))).qhText({ $0.title2 }, color: { $0.primary })
+                    ScrollView { Text(notes[number] ?? "").qhText({ $0.body }, color: { $0.ink }).frame(maxWidth: .infinity, alignment: .leading) }
+                }
+            }
+            .padding(QhSpacing.screen)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .presentationDetents([.medium, .large])
         }
     }
 }

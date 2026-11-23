@@ -64,6 +64,7 @@ import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.settings.nativeName
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.translation.TranslationRowState
 import tj.app.quran_todo.ui.theme.tabular
 
 /** What the buttons of a row do; the screen fills it with calls to the view model. */
@@ -103,15 +104,18 @@ internal fun OptionsCard(
             icon = Icons.Rounded.Wifi,
             iconTint = colors.primary,
         )
-        QhRowDivider()
-        QhSwitchRow(
-            title = copy.withTranslationLabel(language.nativeName()),
-            description = copy.withTranslationHint,
-            checked = ui.withTranslation,
-            onCheckedChange = onWithTranslation,
-            icon = Icons.Rounded.Translate,
-            iconTint = colors.due,
-        )
+        // A bundled edition is already on the phone: there is nothing to download with the audio.
+        if (TranslationRowState.showsWithTranslationSwitch(ui.chosenBundled)) {
+            QhRowDivider()
+            QhSwitchRow(
+                title = copy.withTranslationLabel(language.nativeName()),
+                description = copy.withTranslationHint,
+                checked = ui.withTranslation,
+                onCheckedChange = onWithTranslation,
+                icon = Icons.Rounded.Translate,
+                iconTint = colors.due,
+            )
+        }
     }
 }
 

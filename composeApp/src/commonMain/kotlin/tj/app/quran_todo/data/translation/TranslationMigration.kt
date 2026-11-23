@@ -71,6 +71,7 @@ class TranslationMigration(
             val newer = stored != null && inApp != null && compareVersions(stored, inApp) > 0
             if (!newer) {
                 dao.deleteByLanguage(key)
+                dao.deleteNotesByEdition(key)
                 versions.forget(key)
             }
         }

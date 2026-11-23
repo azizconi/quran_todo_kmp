@@ -312,6 +312,7 @@ private struct ReaderContent: View {
             index: index, number: Int(ayah.numberInSurah),
             ayah: model.display(at: index, tajweed: prefs.tajweed) ?? model.displays[index],
             translation: prefs.shows(model) ? model.translation(ayah) : nil,
+            footnotes: prefs.shows(model) ? model.footnotesOf(ayah) : nil,
             status: rdStatus(model.statusOf(ayah)), weak: model.isWeak(ayah), hasNote: model.hasNote(ayah),
             marked: marked, range: rangePosition(index, range),
             markLine: line, markSpoken: hasLine ? copy.mushaf.markLine(marks: marks!).spoken : "",

@@ -35,6 +35,7 @@ import tj.app.quran_todo.data.database.entity.todo.AyahTodoEntity
 import tj.app.quran_todo.data.database.entity.todo.FocusSessionEntity
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoEntity
 import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
+import tj.app.quran_todo.data.database.entity.translation.AyahTranslationNoteEntity
 
 @Database(
     entities = [
@@ -46,6 +47,7 @@ import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
         ChapterNameEntity::class,
         ChapterNameCacheEntity::class,
         AyahTranslationEntity::class,
+        AyahTranslationNoteEntity::class,
         EditionEntity::class,
         SurahEntity::class,
         AyahEntity::class,
@@ -55,7 +57,7 @@ import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
         ReviewLogEntity::class,
         HifzMetaEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 @TypeConverters(SajdaConverter::class)

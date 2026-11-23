@@ -42,6 +42,7 @@ struct TranslationEditionSheet: View {
     @Environment(Copy.self) private var copy
     @State private var othersOpen: Bool
     @State private var downloaded: Set<String> = []
+    @State private var bundled: Set<String> = []
 
     init() {
         let language = IosUi.shared.language.value
@@ -82,7 +83,10 @@ struct TranslationEditionSheet: View {
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }
         .qhSheetStyle([.large])
-        .task { downloaded = Set((try? await IosReaderBridge.shared.downloadedTranslations()) ?? []) }
+        .task {
+            downloaded = Set((try? await IosReaderBridge.shared.downloadedTranslations()) ?? [])
+            bundled = Set((try? await IosReaderBridge.shared.bundledTranslations()) ?? [])
+        }
     }
 
     private func group(_ editions: [TranslationEdition], chosen: TranslationEdition, language: AppLanguage) -> some View {
@@ -98,7 +102,8 @@ struct TranslationEditionSheet: View {
         let t = copy.translation
         let name = edition.name.of(language: language)
         let author = edition.author.of(language: language)
-        let stored = downloaded.contains(edition.key)
+        let inApp = bundled.contains(edition.key)
+        let stored = downloaded.contains(edition.key) || inApp
         return HStack(spacing: QhSpacing.x3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(edition.scriptDiffersFromInterface ? "\(name) \u{00B7} \(t.cyrillicMark)" : name).qhText({ $0.title2 }).lineLimit(2)
@@ -109,7 +114,7 @@ struct TranslationEditionSheet: View {
                 if stored {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(qh.colors.learned)
-                        Text(t.downloadedBadge).qhText({ $0.callout }, color: { $0.learned })
+                        Text(inApp ? t.onDevice : t.downloadedBadge).qhText({ $0.callout }, color: { $0.learned })
                     }
                 }
             }

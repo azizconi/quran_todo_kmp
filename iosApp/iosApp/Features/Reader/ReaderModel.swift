@@ -25,6 +25,8 @@ final class ReaderModel {
     let weak: FlowState<Set<KotlinInt>>
     let coverage: FlowState<SurahCoverage?>
     let translations: FlowState<[KotlinInt: String]>
+    /// QuranEnc footnotes by global ayah number (task F4b): the string of the API, parsed by `FootnotedText`.
+    let footnotes: FlowState<[KotlinInt: String]>
     let translationMissing: FlowState<KotlinBoolean>
     let anythingPlaying: FlowState<KotlinBoolean>
     let sleepTimer: FlowState<SleepTimer>
@@ -64,6 +66,7 @@ final class ReaderModel {
         weak = FlowState(vm.weakAyahs)
         coverage = FlowState(vm.coverage)
         translations = FlowState(vm.translations)
+        footnotes = FlowState(vm.footnotes)
         translationMissing = FlowState(vm.translationMissing)
         anythingPlaying = FlowState(vm.anythingPlaying)
         sleepTimer = FlowState(vm.sleepTimer)
@@ -137,6 +140,7 @@ final class ReaderModel {
     func hasNote(_ ayah: AyahEntity) -> Bool { notes.value[KotlinInt(int: ayah.number)] != nil }
     func noteText(_ ayah: AyahEntity) -> String { notes.value[KotlinInt(int: ayah.number)]?.note ?? "" }
     func translation(_ ayah: AyahEntity) -> String? { translations.value[KotlinInt(int: ayah.number)] }
+    func footnotesOf(_ ayah: AyahEntity) -> String? { footnotes.value[KotlinInt(int: ayah.number)] }
 
     var learnedFraction: Double {
         let total = max(ayahs.count, 1)

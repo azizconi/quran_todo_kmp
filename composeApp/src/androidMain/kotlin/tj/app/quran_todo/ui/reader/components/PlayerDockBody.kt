@@ -100,6 +100,7 @@ import tj.app.quran_todo.ui.reader.formatAudioTime
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
+import tj.app.quran_todo.ui.translation.FootnoteText
 
 private const val GuideKey = "reader_dock"
 
@@ -175,6 +176,7 @@ private fun NowPlayingCard(
     val fontSize = LocalAppSettings.current.readingFontSize.coerceAtMost(30)
     val arabicStyle = QhTheme.type.quranBody(getQuranFontFamily(), fontSize.sp)
     val translations by viewModel.translations.collectAsState()
+    val footnotes by viewModel.footnotes.collectAsState()
     Column(
         Modifier
             .fillMaxWidth()
@@ -204,8 +206,9 @@ private fun NowPlayingCard(
                     )
                     val translation = if (showTranslation) translations[ayah.number] else null
                     if (!translation.isNullOrBlank()) {
-                        Text(
+                        FootnoteText(
                             text = translation,
+                            footnotes = footnotes[ayah.number],
                             style = QhTheme.type.body,
                             color = colors.inkSecondary,
                             maxLines = 4,

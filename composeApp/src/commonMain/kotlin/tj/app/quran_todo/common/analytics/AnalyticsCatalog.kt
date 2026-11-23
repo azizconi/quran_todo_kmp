@@ -1,5 +1,8 @@
 package tj.app.quran_todo.common.analytics
 
+import kotlin.experimental.ExperimentalObjCName
+import kotlin.native.ObjCName
+
 /**
  * The one place where the names of the telemetry live (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.1 and 3.10): screens, events and
  * their parameters, user properties and the closed lists of values. Code asks this catalog for a name instead of typing a string.
@@ -373,7 +376,12 @@ object AnalyticsValues {
     // On and off.
     val ON = registered.register("on")
     val OFF = registered.register("off")
+    // YES and NO are Objective-C macros: under these names the iOS framework header does not compile.
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName("VALUE_YES")
     val YES = registered.registerOnce("yes")
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName("VALUE_NO")
     val NO = registered.registerOnce("no")
 
     // The step a lesson was left in (`lesson_abandoned`): the blocks of the lesson in the order they are done. A finished lesson (the
