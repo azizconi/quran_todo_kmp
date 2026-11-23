@@ -82,4 +82,13 @@ class TranslationCopyTest {
             }
         }
     }
+
+    @Test
+    fun quranEncLineWithoutVersionNamesOnlyTheSource() {
+        AppLanguage.entries.forEach { language ->
+            val copy = translationCopy(language)
+            assertEquals("QuranEnc.com", copy.quranEnc(null), "$language")
+            assertTrue(copy.quranEnc("1.0.4").contains("1.0.4"), "$language")
+        }
+    }
 }

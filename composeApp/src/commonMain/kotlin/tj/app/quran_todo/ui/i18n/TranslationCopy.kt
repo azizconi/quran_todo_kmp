@@ -67,7 +67,8 @@ data class TranslationCopy(
         return text
     }
 
-    fun quranEnc(version: String?): String = quranEncLine.fill("version" to (version ?: "1"))
+    /** The source line; without a known version only the source (QuranEnc does not list a version for every edition). */
+    fun quranEnc(version: String?): String = if (version.isNullOrBlank()) "QuranEnc.com" else quranEncLine.fill("version" to version)
 
     fun row(name: String): String = rowPattern.fill("name" to name)
 
