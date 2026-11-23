@@ -61,6 +61,7 @@ import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedArabicText
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.words.WordMeaningSelection
 
 /** Where an ayah sits inside the passage that is being repeated (it draws a gold bracket on the right). */
@@ -82,6 +83,8 @@ data class AyahRowModel(
     /** Arabic text without the Bismillah that the header shows on its own line. */
     val arabic: String,
     val translation: String?,
+    /** QuranEnc footnotes of this ayah (task F4b): the string of the API, null when there are none. */
+    val footnotes: String? = null,
     val status: AyahTodoStatus?,
     val weak: Boolean,
     val hasNote: Boolean,
@@ -233,8 +236,9 @@ fun AyahRow(
                     )
                 }
                 if (!model.translation.isNullOrBlank()) {
-                    Text(
+                    FootnoteText(
                         text = model.translation,
+                        footnotes = model.footnotes,
                         style = translationStyle,
                         color = colors.inkSecondary,
                         modifier = Modifier

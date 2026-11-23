@@ -242,6 +242,9 @@ class ReaderViewModel(
     /** Translations by global ayah number; kept across a language change until the new ones arrive. */
     val translations: StateFlow<Map<Int, String>> = _translations
 
+    /** QuranEnc footnotes of the translation above by global ayah number (task F4b); ayahs of other surahs just never match. */
+    val footnotes: StateFlow<Map<Int, String>> get() = surahViewModel.ayahFootnotes
+
     private var language: AppLanguage? = null
 
     // -- Surah status -----------------------------------------------------------------------------------
