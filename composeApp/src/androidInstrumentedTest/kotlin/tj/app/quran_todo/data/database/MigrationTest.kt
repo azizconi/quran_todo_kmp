@@ -79,6 +79,37 @@ class MigrationTest {
         helper.createDatabase(11).close()
     }
 
+    @Test
+    fun theExportedVersion12SchemaCanBeCreated() {
+        helper.createDatabase(12).close()
+    }
+
+    /** Version 12 (task F4b) adds the footnotes table of the QuranEnc editions; the translation rows stay where they are. */
+    @Test
+    fun migrate11To12() {
+        helper.createDatabase(11).use { it.insertUserData() }
+
+        helper.runMigrationsAndValidate(12, AllMigrations.toList()).use { connection ->
+            assertEquals(2L, connection.count("surah_todo"))
+            assertEquals(1L, connection.count("ayah_translation"))
+            assertEquals(0L, connection.count("ayah_translation_note"))
+            connection.execSQL(
+                "INSERT INTO ayah_translation_note (editionKey, surahNumber, ayahNumber, text) VALUES ('qe:x', 2, 9, '[1] a')",
+            )
+            assertEquals(1L, connection.count("ayah_translation_note"))
+        }
+    }
+
+    @Test
+    fun migrate10To12InOneGo() {
+        helper.createDatabase(10).use { it.insertUserData() }
+        helper.runMigrationsAndValidate(12, AllMigrations.toList()).use { connection ->
+            assertEquals(1L, connection.count("ayah_translation"))
+            assertEquals(0L, connection.count("ayah_translation_note"))
+            assertEquals(0L, connection.count("hifz_passage"))
+        }
+    }
+
     private fun SQLiteConnection.count(table: String): Long =
         prepare("SELECT COUNT(*) FROM $table").use { statement ->
             assertTrue(statement.step())

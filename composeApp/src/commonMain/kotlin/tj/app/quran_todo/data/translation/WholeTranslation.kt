@@ -3,6 +3,7 @@ package tj.app.quran_todo.data.translation
 import kotlinx.serialization.Serializable
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
+import tj.app.quran_todo.data.database.entity.translation.AyahTranslationNoteEntity
 import tj.app.quran_todo.data.model.QuranComTranslationText
 
 /** `GET /v1/quran/{edition}` of alquran.cloud: the whole Quran, every surah with its ayahs. */
@@ -41,6 +42,8 @@ data class QuranEncAyah(
     val sura: String = "",
     val aya: String = "",
     val translation: String = "",
+    /** The notes of the ayah as QuranEnc has them (`[2] ...\n[3] ...`); empty or missing when there are none. */
+    val footnotes: String? = null,
 )
 
 /** Turns the answers of the two sources for the whole Quran into rows of `ayah_translation`; a wrong shape is rejected, never shifted. */
@@ -96,7 +99,8 @@ object WholeTranslation {
     }
 
     /**
-     * QuranEnc, one surah: the text goes in unchanged (its terms forbid cleaning it; the footnotes are not shown, never cut). The
+     * QuranEnc, one surah: the text goes in unchanged (its terms forbid cleaning it, the marks `[2]` stay; the notes are stored apart,
+     * see [notesFromQuranEncSurah]). The
      * ayahs must be exactly 1..n of the surah in order.
      */
     fun fromQuranEncSurah(response: QuranEncResponse, surah: Int, key: String): List<AyahTranslationEntity> {
@@ -109,6 +113,16 @@ object WholeTranslation {
                 throw IllegalStateException("quranenc $key $surah: ayah ${verse.sura}:${verse.aya} at position ${index + 1}")
             }
             AyahTranslationEntity(ayahNumber = first + index, surahNumber = surah, languageCode = key, text = verse.translation)
+        }
+    }
+
+    /** The footnotes of the same answer as [fromQuranEncSurah]: a row for every ayah that has some, the string as QuranEnc has it. */
+    fun notesFromQuranEncSurah(response: QuranEncResponse, surah: Int, key: String): List<AyahTranslationNoteEntity> {
+        val first = QuranFacts.firstAyahNumber(surah)
+        return response.result.mapIndexedNotNull { index, verse ->
+            verse.footnotes?.takeIf { it.isNotBlank() }?.let {
+                AyahTranslationNoteEntity(editionKey = key, surahNumber = surah, ayahNumber = first + index, text = it)
+            }
         }
     }
 }

@@ -24,6 +24,7 @@ import tj.app.quran_todo.data.database.dao.ChapterNameDao
 import tj.app.quran_todo.data.database.entity.quran.ChapterNameCacheEntity
 import tj.app.quran_todo.data.database.entity.quran.ChapterNameEntity
 import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
+import tj.app.quran_todo.data.database.entity.translation.AyahTranslationNoteEntity
 import tj.app.quran_todo.data.model.QuranComChaptersResponse
 import tj.app.quran_todo.data.model.QuranComTranslationsResponse
 import tj.app.quran_todo.data.model.SurahEditionResponse
@@ -160,16 +161,7 @@ class QuranReferenceRepositoryImpl(
         force: Boolean,
     ): Map<Int, String> {
         val edition = selection.editionFor(language)
-        val cached = ayahTranslationDao.getBySurahAndLanguage(surahNumber, edition.key)
-        // Uzbek used to be downloaded as Cyrillic (uz.sodik of alquran.cloud) and the interface is Latin:
-        // such a cache is replaced the next time the surah is opened.
-        val legacyScript = edition.key == AppLanguage.UZ.code && cached.any { TranslationText.containsCyrillic(it.text) }
-        if (cached.isNotEmpty() &&
-            !legacyScript &&
-            (cached.size == expectedCount || expectedCount <= 0)
-        ) {
-            return cached.associate { it.ayahNumber to it.text }
-        }
+        cachedSurah(edition, surahNumber, expectedCount)?.let { cached -> return cached.associate { it.ayahNumber to it.text } }
 
         bundledSurah(edition, surahNumber)?.let { return it }
 
@@ -204,6 +196,34 @@ class QuranReferenceRepositoryImpl(
             )
             emptyMap()
         }
+    }
+
+    /** The rows of Room that answer for the whole surah, or null when the cache cannot be used. */
+    private suspend fun cachedSurah(edition: TranslationEdition, surahNumber: Int, expectedCount: Int): List<AyahTranslationEntity>? {
+        val cached = ayahTranslationDao.getBySurahAndLanguage(surahNumber, edition.key)
+        // Uzbek used to be downloaded as Cyrillic (uz.sodik of alquran.cloud) and the interface is Latin:
+        // such a cache is replaced the next time the surah is opened.
+        val legacyScript = edition.key == AppLanguage.UZ.code && cached.any { TranslationText.containsCyrillic(it.text) }
+        return cached.takeIf {
+            it.isNotEmpty() && !legacyScript && (it.size == expectedCount || expectedCount <= 0)
+        }
+    }
+
+    /**
+     * The footnotes (QuranEnc, task F4b) of ONE surah by global ayah number, as the API has them (`[2] ...\n[3] ...`, see
+     * `TranslationFootnotes.parse`); only the ayahs that have some. Taken from the same place as the text: the rows of Room when the
+     * cache answers for the surah, otherwise the bundled file. Nothing is requested from the network (the notes come with the text when
+     * it is downloaded), so call this after [getAyahTranslations]. Empty for an edition without notes, and for rows downloaded before
+     * the notes were kept: the marks then stay plain text.
+     */
+    override suspend fun getAyahFootnotes(surahNumber: Int, language: AppLanguage, expectedCount: Int): Map<Int, String> {
+        val edition = selection.editionFor(language)
+        if (cachedSurah(edition, surahNumber, expectedCount) != null) {
+            return ayahTranslationDao.getNotesBySurah(surahNumber, edition.key).associate { it.ayahNumber to it.text }
+        }
+        bundled.ensureLoaded()
+        if (!bundled.has(edition.key)) return emptyMap()
+        return bundled.surah(edition.key, surahNumber).filter { it.footnotes.isNotEmpty() }.associate { it.ayahNumber to it.footnotes }
     }
 
     /** The surah from the file inside the app; null when [edition] is not bundled (a bundled file that cannot be read is logged and also null). */
@@ -255,14 +275,16 @@ class QuranReferenceRepositoryImpl(
         return WholeTranslation.fromQuranComChapter(response.translations, surahNumber, edition.key)
     }
 
-    /** One surah of QuranEnc: `GET /api/v1/translation/sura/{key}/{sura}`. The text is stored as it comes. */
+    /** One surah of QuranEnc: `GET /api/v1/translation/sura/{key}/{sura}`. The text is stored as it comes; its footnotes go to their table. */
     private suspend fun fetchQuranEncSurah(surahNumber: Int, edition: TranslationEdition): List<AyahTranslationEntity> {
         val httpResponse = client.get(Constants.QURAN_ENC_API_BASE_URL + "translation/sura/${edition.remoteId}/$surahNumber")
         if (!httpResponse.status.isSuccess()) {
             throw IllegalStateException("quranenc ${edition.remoteId} $surahNumber: HTTP ${httpResponse.status.value}")
         }
         val response: QuranEncResponse = httpResponse.body()
-        return WholeTranslation.fromQuranEncSurah(response, surahNumber, edition.key)
+        val rows = WholeTranslation.fromQuranEncSurah(response, surahNumber, edition.key)
+        ayahTranslationDao.insertNotes(WholeTranslation.notesFromQuranEncSurah(response, surahNumber, edition.key))
+        return rows
     }
 
     // -- A whole translation (F4a) ---------------------------------------------------------------------------------------
@@ -323,6 +345,7 @@ class QuranReferenceRepositoryImpl(
     /** QuranEnc has no request for the whole Quran: 114 requests (one per surah), written together at the end, so a stop leaves nothing half. */
     private suspend fun downloadWholeQuranEnc(edition: TranslationEdition): WholeDownloadResult {
         val rows = ArrayList<AyahTranslationEntity>(QuranFacts.AYAH_COUNT)
+        val notes = ArrayList<AyahTranslationNoteEntity>()
         for (surah in 1..QuranFacts.SURAH_COUNT) {
             try {
                 val httpResponse = try {
@@ -336,6 +359,7 @@ class QuranReferenceRepositoryImpl(
                 if (!httpResponse.status.isSuccess()) throw IllegalStateException("${edition.key} $surah: HTTP ${httpResponse.status.value}")
                 val response: QuranEncResponse = httpResponse.body()
                 rows += WholeTranslation.fromQuranEncSurah(response, surah, edition.key)
+                notes += WholeTranslation.notesFromQuranEncSurah(response, surah, edition.key)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -343,12 +367,19 @@ class QuranReferenceRepositoryImpl(
                 return WholeDownloadResult.FAILED
             }
         }
-        return store(edition, rows)
+        return store(edition, rows, notes)
     }
 
-    private suspend fun store(edition: TranslationEdition, rows: List<AyahTranslationEntity>): WholeDownloadResult {
+    private suspend fun store(
+        edition: TranslationEdition,
+        rows: List<AyahTranslationEntity>,
+        notes: List<AyahTranslationNoteEntity> = emptyList(),
+    ): WholeDownloadResult {
         withContext(NonCancellable) {
             rows.chunked(WRITE_CHUNK).forEach { ayahTranslationDao.insertAll(it) }
+            // The notes of the new version replace those of an older download (a note that was dropped must not stay).
+            ayahTranslationDao.deleteNotesByEdition(edition.key)
+            notes.chunked(WRITE_CHUNK).forEach { ayahTranslationDao.insertNotes(it) }
             versions.record(edition)
         }
         _translationChanges.value += 1
@@ -376,6 +407,7 @@ class QuranReferenceRepositoryImpl(
     /** Removes the rows of Room only: a bundled edition cannot be deleted (it falls back to the file inside the app). */
     override suspend fun deleteTranslation(edition: TranslationEdition) {
         ayahTranslationDao.deleteByLanguage(edition.key)
+        ayahTranslationDao.deleteNotesByEdition(edition.key)
         versions.forget(edition.key)
         _translationChanges.value += 1
     }

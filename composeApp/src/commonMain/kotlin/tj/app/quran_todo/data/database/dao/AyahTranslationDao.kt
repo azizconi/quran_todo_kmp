@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
+import tj.app.quran_todo.data.database.entity.translation.AyahTranslationNoteEntity
 
 @Dao
 interface AyahTranslationDao {
@@ -32,6 +33,20 @@ interface AyahTranslationDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<AyahTranslationEntity>)
+
+    // -- Footnotes of QuranEnc editions (task F4b) ------------------------------------------------------------------------
+
+    @Query("SELECT * FROM ayah_translation_note WHERE surahNumber = :surahNumber AND editionKey = :editionKey")
+    suspend fun getNotesBySurah(surahNumber: Int, editionKey: String): List<AyahTranslationNoteEntity>
+
+    @Query("SELECT * FROM ayah_translation_note WHERE editionKey = :editionKey ORDER BY ayahNumber")
+    suspend fun getAllNotes(editionKey: String): List<AyahTranslationNoteEntity>
+
+    @Query("DELETE FROM ayah_translation_note WHERE editionKey = :editionKey")
+    suspend fun deleteNotesByEdition(editionKey: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNotes(items: List<AyahTranslationNoteEntity>)
 }
 
 /** The result of [AyahTranslationDao.countsByEdition]. */

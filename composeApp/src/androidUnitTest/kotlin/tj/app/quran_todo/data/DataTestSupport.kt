@@ -13,6 +13,7 @@ import tj.app.quran_todo.data.database.entity.quran.EditionEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
+import tj.app.quran_todo.data.database.entity.translation.AyahTranslationNoteEntity
 import java.io.File
 
 /** Where the bundled files live in the source tree; local unit tests run with the module directory as the working one. */
@@ -96,7 +97,25 @@ class FakeQuranDao : QuranDao {
 
 class FakeAyahTranslationDao : AyahTranslationDao {
     val rows = mutableListOf<AyahTranslationEntity>()
+    val notes = mutableListOf<AyahTranslationNoteEntity>()
     var insertCalls = 0
+
+    override suspend fun getNotesBySurah(surahNumber: Int, editionKey: String): List<AyahTranslationNoteEntity> =
+        notes.filter { it.surahNumber == surahNumber && it.editionKey == editionKey }
+
+    override suspend fun getAllNotes(editionKey: String): List<AyahTranslationNoteEntity> =
+        notes.filter { it.editionKey == editionKey }.sortedBy { it.ayahNumber }
+
+    override suspend fun deleteNotesByEdition(editionKey: String) {
+        notes.removeAll { it.editionKey == editionKey }
+    }
+
+    override suspend fun insertNotes(items: List<AyahTranslationNoteEntity>) {
+        items.forEach { item ->
+            notes.removeAll { it.editionKey == item.editionKey && it.ayahNumber == item.ayahNumber }
+            notes += item
+        }
+    }
 
     override suspend fun getBySurahAndLanguage(surahNumber: Int, languageCode: String): List<AyahTranslationEntity> =
         rows.filter { it.surahNumber == surahNumber && it.languageCode == languageCode }
