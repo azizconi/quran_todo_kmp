@@ -92,13 +92,19 @@ object TranslationChoice {
 class TranslationVersions(
     private val read: () -> String?,
     private val write: (String) -> Unit,
+    /** The version of a bundled edition (from the manifest of the app), null for one that is not bundled or has none. */
+    private val bundledVersion: (String) -> String? = { null },
 ) {
     private val serializer = MapSerializer(String.serializer(), String.serializer())
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun all(): Map<String, String> = runCatching { json.decodeFromString(serializer, read() ?: "{}") }.getOrDefault(emptyMap())
 
-    fun installed(key: String): String? = all()[key]
+    /** The version on this phone: the downloaded one (it overrides the bundled file), else the one of the bundled file. */
+    fun installed(key: String): String? = all()[key] ?: bundledVersion(key)
+
+    /** The version of the copy in Room (a download), not counting the bundled file; null when nothing was recorded. */
+    fun downloaded(key: String): String? = all()[key]
 
     fun record(edition: TranslationEdition) {
         val version = latest(edition) ?: return
@@ -158,6 +164,7 @@ class TranslationVersions(
         val shared = TranslationVersions(
             read = { UserSettingsStorage.getTranslationVersionsJson() },
             write = { UserSettingsStorage.saveTranslationVersionsJson(it) },
+            bundledVersion = { BundledTranslations.shared.version(it) },
         )
     }
 }

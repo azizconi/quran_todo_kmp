@@ -22,6 +22,7 @@ import tj.app.quran_todo.data.translation.TranslationChoiceStore
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.domain.repository.WholeDownloadResult
 import java.io.IOException
+import tj.app.quran_todo.data.translation.BundledTranslations
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,7 +33,8 @@ class TranslationEditionsRepositoryTest {
     private var respondWith: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { error("unexpected request ${it.url}") }
 
     private val dao = FakeAyahTranslationDao()
-    private var stored: String? = null
+    // What the update leaves for someone who had the app: the old default of every language is pinned as the choice.
+    private var stored: String? = """{"ru":"ru","en":"en","tr":"tr","tg":"tg","uz":"uz"}"""
     private val choice = TranslationChoiceStore(read = { stored }, write = { stored = it })
     private var versionsJson: String? = null
     private val versions = TranslationVersions(read = { versionsJson }, write = { versionsJson = it })
@@ -53,6 +55,7 @@ class TranslationEditionsRepositoryTest {
         failureThrottle = FailureThrottle(windowMs = 30_000, clock = { 0L }),
         selection = choice,
         versions = versions,
+        bundled = BundledTranslations(readBytes = { error("no bundled files in this test") }),
     )
 
     private fun edition(key: String) = TranslationCatalog.byKey(key)!!

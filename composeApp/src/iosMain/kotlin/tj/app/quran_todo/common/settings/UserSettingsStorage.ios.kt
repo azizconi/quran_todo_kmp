@@ -247,6 +247,12 @@ actual object UserSettingsStorage {
         defaults.setObject(value, forKey = "translation_versions_v1")
     }
 
+    actual fun isTranslationMigrationDone(): Boolean = defaults.boolForKey("translation_bundled_migration_v1")
+
+    actual fun saveTranslationMigrationDone(done: Boolean) {
+        defaults.setBool(done, forKey = "translation_bundled_migration_v1")
+    }
+
     actual fun isPlayerGuideSeen(feature: String): Boolean? = defaults.boolForKey("player_guide_v2_$feature")
 
     actual fun savePlayerGuideSeen(seen: Boolean, feature: String) {

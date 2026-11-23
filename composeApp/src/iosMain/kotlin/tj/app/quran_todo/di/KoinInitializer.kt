@@ -1,10 +1,20 @@
 package tj.app.quran_todo.di
 
 import org.koin.core.context.startKoin
+import org.koin.mp.KoinPlatform
+import tj.app.quran_todo.data.database.dao.AyahTranslationDao
+import tj.app.quran_todo.data.translation.TranslationMigrationStartup
+import tj.app.quran_todo.ui.platform.iosPrefs
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.di.sharedUiModule
 
 fun InitKoinIos() {
     startKoin {
         modules(commonModule, iosModule, viewModelModule, iosUiPlatformModule, iosServicesModule, sharedUiModule)
     }
+    // Pins the old default translation of someone who had the app, and drops the cached copies of the bundled editions, once.
+    TranslationMigrationStartup.start(
+        dao = { KoinPlatform.getKoin().get<AyahTranslationDao>() },
+        onboardingCompleted = { iosPrefs(UiPrefs.PREFS_NAME).getBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, false) },
+    )
 }

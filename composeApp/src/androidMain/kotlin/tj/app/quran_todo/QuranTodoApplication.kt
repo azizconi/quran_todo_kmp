@@ -9,6 +9,8 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.audio.AudioCacheStorage
 import tj.app.quran_todo.common.audio.DownloadStorage
 import tj.app.quran_todo.common.platform.AndroidContextHolder
+import tj.app.quran_todo.data.database.dao.AyahTranslationDao
+import tj.app.quran_todo.data.translation.TranslationMigrationStartup
 import tj.app.quran_todo.di.androidModule
 import tj.app.quran_todo.di.commonModule
 import tj.app.quran_todo.di.viewModelModule
@@ -20,6 +22,7 @@ import tj.app.quran_todo.ui.onboarding.OnboardingStartup
 import tj.app.quran_todo.ui.tafsir.TafsirStore
 import tj.app.quran_todo.ui.tajweed.TajweedStore
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.readOnboarding
 import tj.app.quran_todo.ui.widget.LessonWidgetUpdater
 
 class QuranTodoApplication: Application() {
@@ -42,6 +45,12 @@ class QuranTodoApplication: Application() {
         warmUpStores()
 
         HifzStartup.importLegacyInBackground { KoinPlatform.getKoin().get<HifzRepository>() }
+
+        // Pins the old default translation of someone who had the app, and drops the cached copies of the bundled editions, once.
+        TranslationMigrationStartup.start(
+            dao = { KoinPlatform.getKoin().get<AyahTranslationDao>() },
+            onboardingCompleted = { UiPrefs.readOnboarding(this).completed },
+        )
     }
 
     /**
