@@ -77,12 +77,12 @@ class BundledEditionsRepositoryTest {
     private fun fakeFile(path: String): ByteArray = when (path) {
         BundledTranslations.MANIFEST_PATH -> """
             {"editions":[
-              {"key":"$turkish","language":"tr","file":"qe_turkish_rwwad.tsv.gz","version":"1.0.4","ayahs":6236},
-              {"key":"$english","language":"en","file":"qe_english_saheeh.tsv.gz","version":"1.1.2","ayahs":6236}
+              {"key":"$turkish","language":"tr","file":"qe_turkish_rwwad.tsvgz","version":"1.0.4","ayahs":6236},
+              {"key":"$english","language":"en","file":"qe_english_saheeh.tsvgz","version":"1.1.2","ayahs":6236}
             ]}
         """.trimIndent().toByteArray()
-        "files/translations/qe_turkish_rwwad.tsv.gz" -> pack(turkish)
-        "files/translations/qe_english_saheeh.tsv.gz" -> pack(english)
+        "files/translations/qe_turkish_rwwad.tsvgz" -> pack(turkish)
+        "files/translations/qe_english_saheeh.tsvgz" -> pack(english)
         else -> error("no such file $path")
     }
 

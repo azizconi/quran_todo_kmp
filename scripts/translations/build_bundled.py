@@ -4,8 +4,11 @@
 For every edition of EDITIONS it downloads the 114 surahs from QuranEnc
 (https://quranenc.com/api/v1/translation/sura/{key}/{sura}, the same address the app uses), checks them (114 surahs, 6236 ayahs,
 the ayah count of every surah, no empty text) and writes
-composeApp/src/commonMain/composeResources/files/translations/{key with ':' -> '_'}.tsv.gz
+composeApp/src/commonMain/composeResources/files/translations/{key with ':' -> '_'}.tsvgz
 plus the manifest index.json next to the files.
+
+The extension is .tsvgz, not .tsv.gz: the Android Gradle plugin unpacks assets named *.gz while merging them (the app
+would then ship the big text and not find the file).
 
 File format: gzip (level 9, mtime 0) of UTF-8 text, one line per ayah, `\\n` as the line end:
 
@@ -100,7 +103,7 @@ def main():
     for key in wanted:
         raw = fetch_edition(key)
         data = gzip.compress(raw, compresslevel=9, mtime=0)
-        name = key.replace(":", "_") + ".tsv.gz"
+        name = key.replace(":", "_") + ".tsvgz"
         (OUT / name).write_bytes(data)
         manifest[key] = {
             "key": key,

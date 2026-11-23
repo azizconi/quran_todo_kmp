@@ -33,7 +33,7 @@ class BundledTranslationsTest {
     fun theManifestNamesTheFiveEditionsOfTheCatalog() {
         assertEquals(TranslationCatalog.bundledKeys, manifest.keys)
         manifest.values.forEach { entry ->
-            assertEquals(entry.key.replace(':', '_') + ".tsv.gz", entry.file)
+            assertEquals(entry.key.replace(':', '_') + ".tsvgz", entry.file, "not .gz: the Android build unpacks assets with that extension")
             assertTrue(entry.language.isNotBlank() && entry.source.startsWith("https://quranenc.com/"), entry.key)
             assertEquals(TranslationCatalog.byKey(entry.key)?.language?.name?.lowercase(), entry.language, entry.key)
         }
@@ -134,11 +134,11 @@ class BundledTranslationsTest {
         bundled.surah("qe:turkish_rwwad", 1)
         assertEquals(listOf("qe:english_saheeh", "qe:turkish_rwwad"), bundled.cachedKeys())
         // A cached edition is not read again; an evicted one is.
-        val before = reads.count { it.endsWith("qe_english_saheeh.tsv.gz") }
+        val before = reads.count { it.endsWith("qe_english_saheeh.tsvgz") }
         bundled.surah("qe:english_saheeh", 3)
-        assertEquals(before, reads.count { it.endsWith("qe_english_saheeh.tsv.gz") })
+        assertEquals(before, reads.count { it.endsWith("qe_english_saheeh.tsvgz") })
         bundled.surah("qe:tajik_arifi", 1)
-        assertEquals(2, reads.count { it.endsWith("qe_tajik_arifi.tsv.gz") })
+        assertEquals(2, reads.count { it.endsWith("qe_tajik_arifi.tsvgz") })
     }
 
     @Test

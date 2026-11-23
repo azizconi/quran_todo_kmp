@@ -38,7 +38,7 @@ data class BundledAyah(
 )
 
 /**
- * The translations that ship inside the app: `files/translations/{key with ':' as '_'}.tsv.gz` and the manifest `index.json`, built
+ * The translations that ship inside the app: `files/translations/{key with ':' as '_'}.tsvgz` and the manifest `index.json`, built
  * by `scripts/translations/build_bundled.py`. They are read straight from the file, never copied into Room. A line of a file is
  * `surah TAB ayah TAB text TAB footnotes` with `\`, newline, tab and carriage return escaped (see [TsvText]).
  *

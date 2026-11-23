@@ -158,6 +158,10 @@ val hasReleaseSigning = releaseStoreFile != null &&
     releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
+    // The bundled translations (files/translations/*.tsvgz) are gzip already: stored as they are, read as they are.
+    androidResources {
+        noCompress += "tsvgz"
+    }
     // The code and manifest entries of the voice check (src/voiceproto) belong to the debug build only when the module is included.
     if (findProject(":voiceproto") != null) {
         sourceSets.getByName("debug") {

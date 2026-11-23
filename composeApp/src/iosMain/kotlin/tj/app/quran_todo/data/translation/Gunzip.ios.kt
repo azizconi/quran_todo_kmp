@@ -35,7 +35,7 @@ actual fun gunzip(bytes: ByteArray): ByteArray {
             bytes.usePinned { input ->
                 stream.next_in = input.addressOf(0).reinterpret()
                 stream.avail_in = bytes.size.convert()
-                var status: Int
+                var status = Z_OK
                 do {
                     chunk.usePinned { output ->
                         stream.next_out = output.addressOf(0).reinterpret()
