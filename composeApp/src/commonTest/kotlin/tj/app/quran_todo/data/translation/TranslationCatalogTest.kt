@@ -10,18 +10,41 @@ import kotlin.test.assertTrue
 
 class TranslationCatalogTest {
     @Test
-    fun everyLanguageHasExactlyOneDefaultEditionWhoseKeyIsTheOldCacheKey() {
+    fun everyLanguageHasExactlyOneLegacyDefaultEditionWhoseKeyIsTheOldCacheKey() {
         AppLanguage.entries.forEach { language ->
-            val defaults = TranslationCatalog.editionsOf(language).filter { it.isDefault }
-            assertEquals(1, defaults.size, "$language has ${defaults.size} defaults")
+            val defaults = TranslationCatalog.editionsOf(language).filter { it.isLegacyDefault }
+            assertEquals(1, defaults.size, "$language has ${defaults.size} legacy defaults")
             // The cache of everybody who has the app already is under the code of the language: it stays valid.
             assertEquals(language.code, defaults.single().key)
-            assertEquals(defaults.single().key, TranslationCatalog.defaultFor(language).key)
+            assertEquals(defaults.single().key, TranslationCatalog.legacyDefaultFor(language).key)
         }
     }
 
     @Test
-    fun theDefaultsAreTheEditionsTheAppHasAlwaysUsed() {
+    fun theDefaultOfANewInstallIsTheBundledQuranEncEditionOfTheLanguage() {
+        val expected = mapOf(
+            AppLanguage.EN to "qe:english_saheeh",
+            AppLanguage.RU to "qe:russian_rwwad",
+            AppLanguage.TR to "qe:turkish_rwwad",
+            AppLanguage.TG to "qe:tajik_arifi",
+            AppLanguage.UZ to "qe:uzbek_sadiq",
+        )
+        expected.forEach { (language, key) ->
+            val edition = TranslationCatalog.defaultFor(language)
+            assertEquals(key, edition.key)
+            assertEquals(language, edition.language)
+            assertEquals(TranslationOrigin.QURAN_ENC, edition.origin)
+            assertTrue(edition.isDefault)
+            assertEquals(1, TranslationCatalog.editionsOf(language).count { it.isDefault })
+            assertTrue(edition.key in TranslationCatalog.bundledKeys)
+        }
+        assertEquals(expected.values.toSet(), TranslationCatalog.bundledKeys)
+        // The Cyrillic Uzbek edition is marked in the sheet, the legacy Latin one is not.
+        assertEquals(TranslationScript.CYRILLIC, TranslationCatalog.defaultFor(AppLanguage.UZ).script)
+    }
+
+    @Test
+    fun theLegacyDefaultsAreTheEditionsTheAppHasAlwaysUsed() {
         val expected = mapOf(
             AppLanguage.EN to ("en.sahih" to TranslationOrigin.ALQURAN_CLOUD),
             AppLanguage.RU to ("ru.kuliev" to TranslationOrigin.ALQURAN_CLOUD),
@@ -31,7 +54,7 @@ class TranslationCatalogTest {
             AppLanguage.UZ to ("55" to TranslationOrigin.QURAN_COM),
         )
         expected.forEach { (language, pair) ->
-            val edition = TranslationCatalog.defaultFor(language)
+            val edition = TranslationCatalog.legacyDefaultFor(language)
             assertEquals(pair.first, edition.remoteId, "$language")
             assertEquals(pair.second, edition.origin, "$language")
         }
@@ -54,7 +77,7 @@ class TranslationCatalogTest {
 
     @Test
     fun nonDefaultKeysNameTheirSource() {
-        TranslationCatalog.all.filterNot { it.isDefault }.forEach { edition ->
+        TranslationCatalog.all.filterNot { it.isLegacyDefault }.forEach { edition ->
             val expected = when (edition.origin) {
                 TranslationOrigin.ALQURAN_CLOUD -> edition.remoteId
                 TranslationOrigin.QURAN_COM -> "qc:${edition.remoteId}"
@@ -87,14 +110,14 @@ class TranslationCatalogTest {
     }
 
     @Test
-    fun uzbekDefaultIsLatinAndTheCyrillicEditionsAreMarked() {
+    fun uzbekLegacyDefaultIsLatinAndTheCyrillicEditionsAreMarked() {
         val uzbek = TranslationCatalog.editionsOf(AppLanguage.UZ)
-        assertEquals(TranslationScript.LATIN, uzbek.first().script)
-        assertTrue(uzbek.first().isDefault)
+        val legacy = uzbek.single { it.isLegacyDefault }
+        assertEquals(TranslationScript.LATIN, legacy.script)
         val cyrillic = uzbek.filter { it.script == TranslationScript.CYRILLIC }
-        assertEquals(setOf("qe:uzbek_rwwad", "qe:uzbek_mansour"), cyrillic.map { it.key }.toSet())
+        assertEquals(setOf("qe:uzbek_sadiq", "qe:uzbek_rwwad", "qe:uzbek_mansour"), cyrillic.map { it.key }.toSet())
         assertTrue(cyrillic.all { it.scriptDiffersFromInterface }, "the sheet says \"Cyrillic\" next to them")
-        assertTrue(uzbek.first().scriptDiffersFromInterface.not())
+        assertTrue(legacy.scriptDiffersFromInterface.not())
         // quran.com 101 and 127 are Cyrillic too, and 101 is uzbek_mansour of QuranEnc: they are not offered a second time.
         assertNull(TranslationCatalog.byKey("qc:101"))
         assertNull(TranslationCatalog.byKey("qc:127"))
@@ -112,10 +135,18 @@ class TranslationCatalogTest {
     fun quranEncEditionsNameTheirVersionTheOthersHaveNone() {
         val quranEnc = TranslationCatalog.all.filter { it.origin == TranslationOrigin.QURAN_ENC }
         assertEquals(
-            setOf("tajik_arifi", "uzbek_rwwad", "uzbek_mansour", "turkish_rwwad", "turkish_shaban", "turkish_shahin"),
+            setOf(
+                "tajik_arifi", "uzbek_rwwad", "uzbek_mansour", "uzbek_sadiq", "turkish_rwwad", "turkish_shaban", "turkish_shahin",
+                "russian_rwwad", "english_saheeh",
+            ),
             quranEnc.map { it.remoteId }.toSet(),
         )
-        quranEnc.forEach { assertTrue(Regex("\\d+\\.\\d+\\.\\d+").matches(it.version.orEmpty()), "${it.key}: ${it.version}") }
+        // The list of QuranEnc names no version for these two (the label has no number until it does).
+        val unversioned = setOf("russian_rwwad", "uzbek_sadiq")
+        quranEnc.filter { it.remoteId !in unversioned }.forEach {
+            assertTrue(Regex("\\d+\\.\\d+\\.\\d+").matches(it.version.orEmpty()), "${it.key}: ${it.version}")
+        }
+        quranEnc.filter { it.remoteId in unversioned }.forEach { assertNull(it.version, it.key) }
         TranslationCatalog.all.filter { it.origin != TranslationOrigin.QURAN_ENC }.forEach { assertNull(it.version, it.key) }
     }
 
@@ -130,11 +161,12 @@ class TranslationCatalogTest {
 
     @Test
     fun popularEditionsComeFirst() {
-        assertEquals(listOf("ru.kuliev", "ru.abuadel", "ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).take(3).map { it.remoteId })
-        assertEquals(listOf("tr.diyanet", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(2).map { it.remoteId })
-        assertEquals("tg.ayati", TranslationCatalog.editionsOf(AppLanguage.TG).first().remoteId)
-        assertEquals("55", TranslationCatalog.editionsOf(AppLanguage.UZ).first().remoteId)
-        assertEquals(listOf("en.sahih", "85"), TranslationCatalog.editionsOf(AppLanguage.EN).take(2).map { it.remoteId })
+        // The bundled default first, then the editions the app used before, the popular ones first.
+        assertEquals(listOf("russian_rwwad", "ru.kuliev", "ru.abuadel", "ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).take(4).map { it.remoteId })
+        assertEquals(listOf("turkish_rwwad", "tr.diyanet", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(3).map { it.remoteId })
+        assertEquals(listOf("tajik_arifi", "tg.ayati"), TranslationCatalog.editionsOf(AppLanguage.TG).take(2).map { it.remoteId })
+        assertEquals(listOf("uzbek_sadiq", "55"), TranslationCatalog.editionsOf(AppLanguage.UZ).take(2).map { it.remoteId })
+        assertEquals(listOf("english_saheeh", "en.sahih", "85"), TranslationCatalog.editionsOf(AppLanguage.EN).take(3).map { it.remoteId })
     }
 
     @Test

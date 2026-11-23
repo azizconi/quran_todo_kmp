@@ -26,6 +26,9 @@ object BundledFiles {
 
     fun file(name: String): File = File(root, name)
 
+    /** `files/translations`: the bundled QuranEnc editions and their manifest. */
+    fun translationsDir(): File = File(root.parentFile, "translations")
+
     fun quranTsv(): String = file("quran-uthmani.tsv").readText(Charsets.UTF_8)
 
     /** A [BundledQuranSource] that reads the real bundled file from disk (the app reads it through Res). */

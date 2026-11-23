@@ -28,6 +28,7 @@ import tj.app.quran_todo.data.model.QuranComChaptersResponse
 import tj.app.quran_todo.data.model.QuranComTranslationsResponse
 import tj.app.quran_todo.data.model.SurahEditionResponse
 import tj.app.quran_todo.data.remote.DataDebug
+import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.FailureThrottle
 import tj.app.quran_todo.data.translation.QuranEditionResponse
 import tj.app.quran_todo.data.translation.TranslationEdition
@@ -53,6 +54,8 @@ class QuranReferenceRepositoryImpl(
     private val selection: TranslationSelection = TranslationSelection.Defaults,
     /** Where the version of a stored edition is kept (a recorder in tests). */
     private val versions: TranslationVersions = TranslationVersions({ null }, {}),
+    /** The editions that ship inside the app: read before the network, never copied into Room. */
+    private val bundled: BundledTranslations = BundledTranslations(),
 ) : QuranReferenceRepository {
     override suspend fun getChapterNames(language: AppLanguage): Map<Int, ChapterNameModel> {
         if (bundledChapterNames.isBundled(language)) {
@@ -143,10 +146,12 @@ class QuranReferenceRepositoryImpl(
     override val translationChanges: StateFlow<Int> = _translationChanges.asStateFlow()
 
     /**
-     * Translations of ONE surah by global ayah number, in the edition the person chose for [language] ([selection]). The cache
-     * (Room, by the key of the edition) is used when it holds the whole surah; otherwise the surah is downloaded: `GET
-     * /v1/surah/{n}/{edition}` (alquran.cloud) or the chapter from quran.com. A failed request is remembered: the same (surah,
-     * edition) is not requested again for 30 seconds unless [force] is true (the "Retry" button).
+     * Translations of ONE surah by global ayah number, in the edition the person chose for [language] ([selection]). The sources, in
+     * this order: the cache (Room, by the key of the edition) when it holds the whole surah (for a bundled edition these are the
+     * rows of a newer version the person downloaded); the file that ships inside the app ([bundled]); otherwise the surah is
+     * downloaded: `GET /v1/surah/{n}/{edition}` (alquran.cloud) or the chapter from quran.com or QuranEnc. The network is never
+     * asked for a bundled edition. A failed request is remembered: the same (surah, edition) is not requested again for 30 seconds
+     * unless [force] is true (the "Retry" button).
      */
     override suspend fun getAyahTranslations(
         surahNumber: Int,
@@ -165,6 +170,8 @@ class QuranReferenceRepositoryImpl(
         ) {
             return cached.associate { it.ayahNumber to it.text }
         }
+
+        bundledSurah(edition, surahNumber)?.let { return it }
 
         val key = "$surahNumber:${edition.key}"
         if (!force && failureThrottle.isBlocked(key)) {
@@ -197,6 +204,22 @@ class QuranReferenceRepositoryImpl(
             )
             emptyMap()
         }
+    }
+
+    /** The surah from the file inside the app; null when [edition] is not bundled (a bundled file that cannot be read is logged and also null). */
+    private suspend fun bundledSurah(edition: TranslationEdition, surahNumber: Int): Map<Int, String>? {
+        bundled.ensureLoaded()
+        if (!bundled.has(edition.key)) return null
+        val rows = bundled.surah(edition.key, surahNumber)
+        if (rows.isEmpty()) {
+            AppTelemetry.logError(
+                throwable = IllegalStateException("bundled ${edition.key} $surahNumber: no rows"),
+                context = "bundled_translation_failed",
+                params = mapOf("edition" to edition.key, "surah_number" to surahNumber.toString()),
+            )
+            return null
+        }
+        return rows.associate { it.ayahNumber to it.text }
     }
 
     private suspend fun fetchSurahEdition(
@@ -244,8 +267,12 @@ class QuranReferenceRepositoryImpl(
 
     // -- A whole translation (F4a) ---------------------------------------------------------------------------------------
 
-    override suspend fun downloadedTranslations(): Set<String> =
-        ayahTranslationDao.countsByEdition().filter { it.total >= QuranFacts.AYAH_COUNT }.mapTo(HashSet()) { it.editionKey }
+    /** The editions stored whole in Room plus the bundled ones: a bundled edition is "on the device" without a download. */
+    override suspend fun downloadedTranslations(): Set<String> {
+        bundled.ensureLoaded()
+        val stored = ayahTranslationDao.countsByEdition().filter { it.total >= QuranFacts.AYAH_COUNT }.mapTo(HashSet()) { it.editionKey }
+        return stored + bundled.keys
+    }
 
     /**
      * The whole Quran of an edition in ONE request (`GET /v1/quran/{edition}` of alquran.cloud, `GET /quran/translations/{id}` of
@@ -329,6 +356,7 @@ class QuranReferenceRepositoryImpl(
     }
 
     override suspend fun checkTranslationUpdates() {
+        bundled.ensureLoaded()
         val now = getTimeMillis()
         if (!versions.checkIsDue(now)) return
         try {
@@ -345,6 +373,7 @@ class QuranReferenceRepositoryImpl(
         }
     }
 
+    /** Removes the rows of Room only: a bundled edition cannot be deleted (it falls back to the file inside the app). */
     override suspend fun deleteTranslation(edition: TranslationEdition) {
         ayahTranslationDao.deleteByLanguage(edition.key)
         versions.forget(edition.key)
@@ -353,6 +382,11 @@ class QuranReferenceRepositoryImpl(
 
     override suspend fun getStoredTranslation(edition: TranslationEdition): Map<Int, String> {
         val rows = ayahTranslationDao.getAllByLanguage(edition.key)
+        if (rows.size < QuranFacts.AYAH_COUNT) {
+            // Not whole in Room (nothing, or a few surahs cached): the file inside the app is whole.
+            bundled.ensureLoaded()
+            if (bundled.has(edition.key)) bundled.all(edition.key).takeIf { it.isNotEmpty() }?.let { return it }
+        }
         val map = LinkedHashMap<Int, String>(rows.size)
         rows.sortedBy { it.ayahNumber }.forEach { map[it.ayahNumber] = it.text }
         return map

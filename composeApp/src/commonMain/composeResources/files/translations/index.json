@@ -1,0 +1,59 @@
+{
+  "editions": [
+    {
+      "key": "qe:english_saheeh",
+      "language": "en",
+      "file": "qe_english_saheeh.tsvgz",
+      "version": "1.1.2",
+      "ayahs": 6236,
+      "bytes": 354869,
+      "sha256": "64147962a3554adebbe12af22d75afb0fd1f60239aa20b781109a76666cf021c",
+      "fetchedAt": "2026-11-23T11:36:19Z",
+      "source": "https://quranenc.com/en/browse/english_saheeh"
+    },
+    {
+      "key": "qe:russian_rwwad",
+      "language": "ru",
+      "file": "qe_russian_rwwad.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 353642,
+      "sha256": "0da7addba1d5cd8e6e6045a67a8f0d210c964585b95faf126b3394ae98b56bcd",
+      "fetchedAt": "2026-11-23T11:36:50Z",
+      "source": "https://quranenc.com/en/browse/russian_rwwad"
+    },
+    {
+      "key": "qe:turkish_rwwad",
+      "language": "tr",
+      "file": "qe_turkish_rwwad.tsvgz",
+      "version": "1.0.4",
+      "ayahs": 6236,
+      "bytes": 311674,
+      "sha256": "d850f85761fc1f4bdecb3d7fa1d01e25be2e57b919dbfd8fd94edc8da415421e",
+      "fetchedAt": "2026-11-23T11:37:20Z",
+      "source": "https://quranenc.com/en/browse/turkish_rwwad"
+    },
+    {
+      "key": "qe:tajik_arifi",
+      "language": "tg",
+      "file": "qe_tajik_arifi.tsvgz",
+      "version": "1.0.2",
+      "ayahs": 6236,
+      "bytes": 421229,
+      "sha256": "34f80cc0852ff5d8acb7644ac4716910c358e9934bd7fd51a76296c3f484f5fd",
+      "fetchedAt": "2026-11-23T11:37:52Z",
+      "source": "https://quranenc.com/en/browse/tajik_arifi"
+    },
+    {
+      "key": "qe:uzbek_sadiq",
+      "language": "uz",
+      "file": "qe_uzbek_sadiq.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 583188,
+      "sha256": "fd0ca0409d82fdbad353837f7814f70e87611eb8d0e2c6bc8692121129ab091c",
+      "fetchedAt": "2026-11-23T11:38:24Z",
+      "source": "https://quranenc.com/en/browse/uzbek_sadiq"
+    }
+  ]
+}

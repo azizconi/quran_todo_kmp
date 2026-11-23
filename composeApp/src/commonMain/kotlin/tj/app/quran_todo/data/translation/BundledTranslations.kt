@@ -1,0 +1,220 @@
+package tj.app.quran_todo.data.translation
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import qurantodo.composeapp.generated.resources.Res
+import tj.app.quran_todo.data.bundled.QuranFacts
+
+/** One entry of the manifest `files/translations/index.json` (written by `scripts/translations/build_bundled.py`). */
+@Serializable
+data class BundledManifestEntry(
+    val key: String,
+    val language: String = "",
+    val file: String,
+    /** The version of the edition at QuranEnc when the file was built; null where the list of QuranEnc names none. */
+    val version: String? = null,
+    val ayahs: Int = 0,
+    val bytes: Long = 0,
+    val sha256: String = "",
+    val fetchedAt: String = "",
+    val source: String = "",
+)
+
+@Serializable
+private class BundledManifest(val editions: List<BundledManifestEntry> = emptyList())
+
+/** One ayah of a bundled edition: [text] exactly as QuranEnc has it, [footnotes] as QuranEnc has them (empty when there are none). */
+data class BundledAyah(
+    val surah: Int,
+    val ayah: Int,
+    /** The number of the ayah in the whole Quran (1..6236). */
+    val ayahNumber: Int,
+    val text: String,
+    val footnotes: String,
+)
+
+/**
+ * The translations that ship inside the app: `files/translations/{key with ':' as '_'}.tsvgz` and the manifest `index.json`, built
+ * by `scripts/translations/build_bundled.py`. They are read straight from the file, never copied into Room. A line of a file is
+ * `surah TAB ayah TAB text TAB footnotes` with `\`, newline, tab and carriage return escaped (see [TsvText]).
+ *
+ * The manifest has to be read once ([ensureLoaded]) before [has] and [version] answer; [surah], [all] and [footnotes] do that
+ * themselves. A decoded edition (1-3 MB) is kept in memory; at most [CACHED_EDITIONS] of them, the least recently used goes first.
+ * Unpacking and parsing happen on [Dispatchers.Default], never on the main thread.
+ *
+ * [readBytes] and [unzip] are parameters so that the loading can be tested without the resources machinery.
+ */
+class BundledTranslations(
+    private val readBytes: suspend (String) -> ByteArray = { path -> Res.readBytes(path) },
+    private val unzip: (ByteArray) -> ByteArray = ::gunzip,
+) {
+    private val mutex = Mutex()
+    private var manifest: Map<String, BundledManifestEntry>? = null
+    private val decoded = LinkedHashMap<String, Edition>()
+
+    /** The editions of the manifest (empty before the manifest is read). */
+    val keys: Set<String> get() = manifest?.keys.orEmpty()
+
+    /** True when the manifest has [key]. Call [ensureLoaded] first (the repository does). */
+    fun has(key: String): Boolean = manifest?.containsKey(key) == true
+
+    /** The version of [key] named in the manifest: null for an edition that is not bundled or has no version. */
+    fun version(key: String): String? = manifest?.get(key)?.version
+
+    /** The manifest entry of [key]. */
+    fun entry(key: String): BundledManifestEntry? = manifest?.get(key)
+
+    /** Reads the manifest once; a missing or damaged manifest means "nothing is bundled" (the network is used), never a crash. */
+    suspend fun ensureLoaded() {
+        if (manifest != null) return
+        mutex.withLock {
+            if (manifest != null) return
+            manifest = withContext(Dispatchers.Default) {
+                runCatching { parseManifest(readBytes(MANIFEST_PATH).decodeToString()) }.getOrDefault(emptyMap())
+            }
+        }
+    }
+
+    /** The ayahs of surah [number] of [key], in order; empty when [key] is not bundled or its file cannot be read. */
+    suspend fun surah(key: String, number: Int): List<BundledAyah> {
+        val edition = edition(key) ?: return emptyList()
+        val count = QuranFacts.ayahCount(number)
+        if (count == 0) return emptyList()
+        val first = QuranFacts.firstAyahNumber(number)
+        return (0 until count).map { index ->
+            BundledAyah(number, index + 1, first + index, edition.texts[first + index], edition.footnotes[first + index])
+        }
+    }
+
+    /** The whole text of [key] by number of the ayah in the Quran; empty when [key] is not bundled or its file cannot be read. */
+    suspend fun all(key: String): Map<Int, String> {
+        val edition = edition(key) ?: return emptyMap()
+        val map = LinkedHashMap<Int, String>(QuranFacts.AYAH_COUNT)
+        for (number in 1..QuranFacts.AYAH_COUNT) map[number] = edition.texts[number]
+        return map
+    }
+
+    /** The footnotes of [key] by number of the ayah in the Quran; only the ayahs that have some. Not shown yet (stage 3b). */
+    suspend fun footnotes(key: String): Map<Int, String> {
+        val edition = edition(key) ?: return emptyMap()
+        val map = LinkedHashMap<Int, String>()
+        for (number in 1..QuranFacts.AYAH_COUNT) if (edition.footnotes[number].isNotEmpty()) map[number] = edition.footnotes[number]
+        return map
+    }
+
+    internal class Edition(val texts: Array<String>, val footnotes: Array<String>)
+
+    private suspend fun edition(key: String): Edition? {
+        ensureLoaded()
+        val entry = manifest?.get(key) ?: return null
+        return mutex.withLock {
+            decoded.remove(key)?.let { hit ->
+                decoded[key] = hit // most recently used goes last
+                return@withLock hit
+            }
+            val loaded = withContext(Dispatchers.Default) {
+                runCatching { decode(unzip(readBytes(PATH_PREFIX + entry.file)).decodeToString()) }.getOrNull()
+            } ?: return@withLock null
+            decoded[key] = loaded
+            while (decoded.size > CACHED_EDITIONS) decoded.remove(decoded.keys.first())
+            loaded
+        }
+    }
+
+    /** Keys of the editions that are decoded in memory now, the least recently used first (for tests). */
+    internal fun cachedKeys(): List<String> = decoded.keys.toList()
+
+    companion object {
+        const val PATH_PREFIX = "files/translations/"
+        const val MANIFEST_PATH = PATH_PREFIX + "index.json"
+        const val CACHED_EDITIONS = 2
+
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /** Parses the manifest: edition key to its entry. */
+        fun parseManifest(text: String): Map<String, BundledManifestEntry> =
+            json.decodeFromString(BundledManifest.serializer(), text).editions.associateBy { it.key }
+
+        /**
+         * Parses the text of a file: exactly the 6236 ayahs of the Quran in order, each with a non-empty text; anything else is
+         * rejected (a damaged file is never shown).
+         */
+        internal fun decode(text: String): Edition = decodeRows(text).let { Edition(it.first, it.second) }
+
+        private fun decodeRows(text: String): Pair<Array<String>, Array<String>> {
+            val texts = Array(QuranFacts.AYAH_COUNT + 1) { "" }
+            val notes = Array(QuranFacts.AYAH_COUNT + 1) { "" }
+            var expected = 1
+            text.lineSequence().forEach { line ->
+                if (line.isEmpty()) return@forEach
+                val parts = line.split('\t')
+                if (parts.size != 4) throw IllegalStateException("line $expected: ${parts.size} fields")
+                val surah = parts[0].toIntOrNull() ?: throw IllegalStateException("line $expected: surah")
+                val ayah = parts[1].toIntOrNull() ?: throw IllegalStateException("line $expected: ayah")
+                if (expected > QuranFacts.AYAH_COUNT) throw IllegalStateException("more than ${QuranFacts.AYAH_COUNT} ayahs")
+                if (QuranFacts.firstAyahNumber(surah) + ayah - 1 != expected || ayah > QuranFacts.ayahCount(surah)) {
+                    throw IllegalStateException("line $expected: $surah:$ayah out of order")
+                }
+                val body = TsvText.unescape(parts[2])
+                if (body.isBlank()) throw IllegalStateException("$surah:$ayah: empty text")
+                texts[expected] = body
+                notes[expected] = TsvText.unescape(parts[3])
+                expected++
+            }
+            if (expected != QuranFacts.AYAH_COUNT + 1) throw IllegalStateException("${expected - 1} ayahs, expected ${QuranFacts.AYAH_COUNT}")
+            return texts to notes
+        }
+
+        /** The one instance of this phone (the repository and the update check ask the same manifest). */
+        val shared: BundledTranslations by lazy { BundledTranslations() }
+    }
+}
+
+/**
+ * The escaping inside a field of a bundled file: `\` is `\\`, newline is `\n`, tab is `\t`, carriage return is `\r`; nothing else
+ * changes (the text of QuranEnc is kept as it is).
+ */
+object TsvText {
+    fun escape(field: String): String {
+        if (field.none { it == '\\' || it == '\n' || it == '\t' || it == '\r' }) return field
+        val out = StringBuilder(field.length + 8)
+        for (char in field) {
+            when (char) {
+                '\\' -> out.append("\\\\")
+                '\n' -> out.append("\\n")
+                '\t' -> out.append("\\t")
+                '\r' -> out.append("\\r")
+                else -> out.append(char)
+            }
+        }
+        return out.toString()
+    }
+
+    /** The reverse of [escape], read left to right; a backslash before any other character is kept as it is. */
+    fun unescape(field: String): String {
+        if ('\\' !in field) return field
+        val out = StringBuilder(field.length)
+        var index = 0
+        while (index < field.length) {
+            val char = field[index]
+            if (char == '\\' && index + 1 < field.length) {
+                when (val next = field[index + 1]) {
+                    '\\' -> out.append('\\')
+                    'n' -> out.append('\n')
+                    't' -> out.append('\t')
+                    'r' -> out.append('\r')
+                    else -> out.append(char).append(next)
+                }
+                index += 2
+            } else {
+                out.append(char)
+                index++
+            }
+        }
+        return out.toString()
+    }
+}

@@ -16,6 +16,9 @@ import tj.app.quran_todo.data.database.entity.translation.AyahTranslationEntity
 import tj.app.quran_todo.data.remote.createHttpClient
 import tj.app.quran_todo.data.repository.QuranReferenceRepositoryImpl
 import tj.app.quran_todo.data.translation.FailureThrottle
+import tj.app.quran_todo.data.translation.BundledTranslations
+import tj.app.quran_todo.data.translation.TranslationCatalog
+import tj.app.quran_todo.data.translation.TranslationSelection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,6 +50,9 @@ class QuranReferenceRepositoryTest {
             BundledFiles.file(path.removePrefix("files/quran/")).readBytes()
         }),
         failureThrottle = FailureThrottle(windowMs = 30_000, clock = { now }),
+        // These tests are about the network and the cache of the editions the app used before translations were bundled.
+        selection = TranslationSelection { TranslationCatalog.legacyDefaultFor(it) },
+        bundled = BundledTranslations(readBytes = { error("no bundled files in this test") }),
     )
 
     private fun MockRequestHandleScope.json(body: String, status: HttpStatusCode = HttpStatusCode.OK) =

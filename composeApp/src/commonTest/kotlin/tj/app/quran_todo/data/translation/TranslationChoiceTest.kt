@@ -1,6 +1,7 @@
 package tj.app.quran_todo.data.translation
 
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.code
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -27,8 +28,20 @@ class TranslationChoiceTest {
         assertEquals("ru.abuadel", store.editionFor(AppLanguage.RU).key)
         assertEquals("qc:210", store.editionFor(AppLanguage.TR).key)
         // The others are untouched: a change of the language of the interface takes the choice of that language.
-        assertEquals("en", store.editionFor(AppLanguage.EN).key)
-        assertEquals("tg", store.editionFor(AppLanguage.TG).key)
+        assertEquals("qe:english_saheeh", store.editionFor(AppLanguage.EN).key)
+        assertEquals("qe:tajik_arifi", store.editionFor(AppLanguage.TG).key)
+    }
+
+    @Test
+    fun aSavedChoiceOfALegacyDefaultStillMeansTheOldEdition() {
+        // "ru" is the cache key of Kuliev: a choice (or a backup) that names it keeps showing Kuliev, not the bundled edition.
+        stored = """{"ru":"ru","en":"en","tr":"tr","tg":"tg","uz":"uz"}"""
+        AppLanguage.entries.forEach { language ->
+            val edition = store.editionFor(language)
+            assertEquals(language.code, edition.key)
+            assertTrue(edition.isLegacyDefault)
+            assertTrue(!edition.isDefault)
+        }
     }
 
     @Test
@@ -48,11 +61,11 @@ class TranslationChoiceTest {
     @Test
     fun anUnknownOrDamagedChoiceFallsBackToTheDefault() {
         stored = """{"ru":"ru.nobody","tr":"tr.yazir"}"""
-        assertEquals("ru", store.editionFor(AppLanguage.RU).key)
-        // The default edition lives under the code of its language, never under its source id: "tr.yazir" is not a key.
-        assertEquals("tr", store.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:russian_rwwad", store.editionFor(AppLanguage.RU).key)
+        // The old default lives under the code of its language, never under its source id: "tr.yazir" is not a key.
+        assertEquals("qe:turkish_rwwad", store.editionFor(AppLanguage.TR).key)
         val broken = TranslationChoiceStore(read = { "not json" }, write = {})
-        assertEquals("ru", broken.editionFor(AppLanguage.RU).key)
+        assertEquals("qe:russian_rwwad", broken.editionFor(AppLanguage.RU).key)
     }
 
     @Test

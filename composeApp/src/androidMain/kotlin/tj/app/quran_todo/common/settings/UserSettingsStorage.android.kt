@@ -256,6 +256,12 @@ actual object UserSettingsStorage {
         prefs().edit().putString("translation_versions_v1", value).apply()
     }
 
+    actual fun isTranslationMigrationDone(): Boolean = prefs().getBoolean("translation_bundled_migration_v1", false)
+
+    actual fun saveTranslationMigrationDone(done: Boolean) {
+        prefs().edit().putBoolean("translation_bundled_migration_v1", done).commit()
+    }
+
     actual fun isPlayerGuideSeen(feature: String): Boolean? = prefs().getBoolean("player_guide_v2_$feature", false)
 
     actual fun savePlayerGuideSeen(seen: Boolean, feature: String) {

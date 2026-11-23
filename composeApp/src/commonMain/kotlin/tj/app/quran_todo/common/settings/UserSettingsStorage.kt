@@ -55,6 +55,9 @@ expect object UserSettingsStorage {
     /** The version of every translation stored whole (F4a): JSON `{"qe:tajik_arifi":"1.0.2"}`. */
     fun getTranslationVersionsJson(): String?
     fun saveTranslationVersionsJson(value: String)
+    /** True once the one-time step of the update that bundles translations has run (`TranslationMigration`). */
+    fun isTranslationMigrationDone(): Boolean
+    fun saveTranslationMigrationDone(done: Boolean)
     fun isPlayerGuideSeen(feature: String = "all"): Boolean?
     fun savePlayerGuideSeen(seen: Boolean, feature: String = "all")
 }
