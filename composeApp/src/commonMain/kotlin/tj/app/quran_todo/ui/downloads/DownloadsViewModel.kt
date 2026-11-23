@@ -32,12 +32,14 @@ import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.dao.HifzDao
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.TranslationCatalog
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
 import tj.app.quran_todo.domain.repository.QuranRemoteRepository
 import tj.app.quran_todo.ui.i18n.translationCopy
+import tj.app.quran_todo.ui.translation.TranslationRowState
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.TextMetrics
@@ -362,6 +364,7 @@ class DownloadsViewModel(
             reciter = defs.reciter,
             wifiOnly = options.wifiOnly,
             withTranslation = options.withTranslation,
+            chosenBundled = BundledTranslations.shared.has(TranslationChoice.store.editionFor(language.value).key),
             queue = queueUi,
             storage = StorageUi(
                 downloadsBytes = status.files.values.sum(),
@@ -390,8 +393,11 @@ class DownloadsViewModel(
         val chosen = TranslationChoice.store.editionFor(language)
         val queue = status.queue
         val active = queue.active
-        val editions = listOf(chosen) + TranslationCatalog.all.filter { it.key in status.translations && it.key != chosen.key }
-        return editions.map { edition ->
+        val bundled = BundledTranslations.shared
+        val others = TranslationCatalog.all.filter { it.key in status.translations && it.key != chosen.key }.filter {
+            TranslationRowState.listed(bundled.has(it.key), chosen = false, complete = true, updateAvailable = TranslationVersions.shared.updateAvailable(it))
+        }
+        return (listOf(chosen) + others).map { edition ->
             val id = DownloadRequest.translationId(edition.key)
             val rowQueue = when {
                 !queue.contains(id) -> RowQueue.None
@@ -409,6 +415,7 @@ class DownloadsViewModel(
                 updateAvailable = edition.key in status.translations && TranslationVersions.shared.updateAvailable(edition),
                 chosen = edition.key == chosen.key,
                 queue = rowQueue,
+                bundled = bundled.has(edition.key),
             )
         }
     }

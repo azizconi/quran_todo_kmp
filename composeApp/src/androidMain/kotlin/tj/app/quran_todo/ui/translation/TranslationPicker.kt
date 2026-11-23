@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.TranslationCatalog
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationEdition
@@ -97,7 +98,12 @@ fun TranslationSheet(onDismiss: () -> Unit) {
     val repository = koinInject<QuranReferenceRepository>()
     val changes by repository.translationChanges.collectAsState()
     var downloaded by remember { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(changes) { downloaded = repository.downloadedTranslations() }
+    var bundled by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(changes) {
+        downloaded = repository.downloadedTranslations()
+        // The manifest is read by the call above; the bundled editions say "On this device" instead of "Downloaded".
+        bundled = BundledTranslations.shared.keys
+    }
     // QuranEnc asks to keep to its latest versions: the list is asked for quietly, at most once in 7 days.
     LaunchedEffect(Unit) { repository.checkTranslationUpdates() }
 
@@ -120,6 +126,7 @@ fun TranslationSheet(onDismiss: () -> Unit) {
                 uiLanguage = language,
                 chosen = chosen,
                 downloaded = downloaded,
+                bundled = bundled,
                 copy = copy,
                 onPick = { edition ->
                     TranslationChoice.store.select(language, edition)
@@ -148,6 +155,7 @@ fun TranslationSheet(onDismiss: () -> Unit) {
                                 uiLanguage = language,
                                 chosen = chosen,
                                 downloaded = downloaded,
+                                bundled = bundled,
                                 copy = copy,
                                 onPick = { edition ->
                                     TranslationChoice.store.select(language, edition)
@@ -194,6 +202,7 @@ private fun EditionGroup(
     uiLanguage: AppLanguage,
     chosen: TranslationEdition,
     downloaded: Set<String>,
+    bundled: Set<String>,
     copy: TranslationCopy,
     onPick: (TranslationEdition) -> Unit,
 ) {
@@ -205,6 +214,7 @@ private fun EditionGroup(
                 uiLanguage = uiLanguage,
                 selected = edition.key == chosen.key,
                 downloaded = edition.key in downloaded,
+                bundled = edition.key in bundled,
                 copy = copy,
                 onClick = { onPick(edition) },
             )
@@ -218,6 +228,7 @@ private fun EditionRow(
     uiLanguage: AppLanguage,
     selected: Boolean,
     downloaded: Boolean,
+    bundled: Boolean,
     copy: TranslationCopy,
     onClick: () -> Unit,
 ) {
@@ -234,7 +245,7 @@ private fun EditionRow(
                 contentDescription = buildString {
                     append(name)
                     if (author != name) append(", ").append(author)
-                    if (downloaded) append(", ").append(copy.downloadedBadge)
+                    if (bundled) append(", ").append(copy.onDevice) else if (downloaded) append(", ").append(copy.downloadedBadge)
                 }
             }
             .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
@@ -255,7 +266,7 @@ private fun EditionRow(
                 // The terms of QuranEnc: the source and the version are named where the edition is offered.
                 Text(text = copy.quranEnc(edition.version), style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 1)
             }
-            if (downloaded) {
+            if (downloaded || bundled) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
@@ -263,7 +274,12 @@ private fun EditionRow(
                         tint = colors.learned,
                         modifier = Modifier.size(14.dp),
                     )
-                    Text(text = copy.downloadedBadge, style = QhTheme.type.callout, color = colors.learned, maxLines = 1)
+                    Text(
+                        text = if (bundled) copy.onDevice else copy.downloadedBadge,
+                        style = QhTheme.type.callout,
+                        color = colors.learned,
+                        maxLines = 1,
+                    )
                 }
             }
         }

@@ -66,6 +66,15 @@ class TranslationCopyTest {
     }
 
     @Test
+    fun theOnDeviceLabelIsThereInAllLanguages() {
+        assertEquals("На устройстве", translationCopy(AppLanguage.RU).onDevice)
+        assertEquals("On this device", translationCopy(AppLanguage.EN).onDevice)
+        assertEquals("Дар дастгоҳ", translationCopy(AppLanguage.TG).onDevice)
+        assertEquals("Qurilmada", translationCopy(AppLanguage.UZ).onDevice)
+        assertEquals("Cihazda", translationCopy(AppLanguage.TR).onDevice)
+    }
+
+    @Test
     fun noStarSignIsUsed() {
         AppLanguage.entries.forEach { language ->
             translationCopy(language).strings().values.forEach { value ->

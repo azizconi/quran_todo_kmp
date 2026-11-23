@@ -56,9 +56,12 @@ struct DownloadsScreen: View {
                        icon: "waveform", iconTint: qh.colors.gold).card(qh, inset: 0)
             QhSwitchRow(title: d.wifiOnly, isOn: Binding(get: { ui.wifiOnly }, set: { model.vm.setWifiOnly(value: $0) }),
                         description: d.wifiOnlyHint, icon: "wifi", iconTint: qh.colors.primary).card(qh, inset: 0)
-            QhSwitchRow(title: d.withTranslationLabel(languageName: env.language.nativeLabel),
-                        isOn: Binding(get: { ui.withTranslation }, set: { model.vm.setWithTranslation(value: $0) }),
-                        description: d.withTranslationHint, icon: "character.book.closed", iconTint: qh.colors.due).card(qh, inset: 0)
+            // A bundled edition is already on the phone: nothing to download with the audio.
+            if TranslationRowState.shared.showsWithTranslationSwitch(chosenBundled: ui.chosenBundled) {
+                QhSwitchRow(title: d.withTranslationLabel(languageName: env.language.nativeLabel),
+                            isOn: Binding(get: { ui.withTranslation }, set: { model.vm.setWithTranslation(value: $0) }),
+                            description: d.withTranslationHint, icon: "character.book.closed", iconTint: qh.colors.due).card(qh, inset: 0)
+            }
         }
     }
 
@@ -198,8 +201,10 @@ struct DownloadsScreen: View {
         case let .paused(p): status = "\(d.queuePaused) · \(d.rowDownloadingLabel(done: p.done, total: p.total))"
         case .failed: status = t.downloadsFailed
         case .none:
-            status = row.complete ? (row.updateAvailable ? t.updateAvailable : d.rowCompleteLabel(bytes: row.wireBytes))
-                : t.offer(size: d.sizeLabel(bytes: row.wireBytes))
+            if row.updateAvailable && (row.complete || row.bundled) { status = t.updateAvailable }
+            else if row.bundled { status = t.onDevice }
+            else if row.complete { status = d.rowCompleteLabel(bytes: row.wireBytes) }
+            else { status = t.offer(size: d.sizeLabel(bytes: row.wireBytes)) }
         }
         let busy: Bool = { if case .none = onEnum(of: row.queue) { return false } else { return true } }()
         return HStack(spacing: QhSpacing.x3) {
@@ -213,6 +218,13 @@ struct DownloadsScreen: View {
             if busy {
                 QhIconButton(icon: "xmark", label: "\(d.actionCancel): \(row.name)", filled: false, tint: qh.colors.inkSecondary) {
                     model.vm.cancel(rowId: DownloadRequest.Companion.shared.translationId(editionKey: row.key))
+                }
+            } else if row.bundled {
+                // Never deleted; only an update of it can be downloaded.
+                if row.updateAvailable {
+                    QhIconButton(icon: "arrow.down.circle", label: "\(d.actionDownload): \(row.name)", filled: false, tint: qh.colors.primary) {
+                        model.downloadTranslation(row.key)
+                    }
                 }
             } else if row.complete {
                 QhIconButton(icon: "trash", label: "\(d.actionDelete): \(row.name)", filled: false, tint: qh.colors.inkSecondary) {

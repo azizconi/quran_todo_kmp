@@ -44,4 +44,15 @@ object IosReaderBridge {
     } catch (e: Exception) {
         emptySet()
     }
+
+    /** The keys of the editions that ship inside the app ("On this device" in the sheet of editions). Empty on a failure. */
+    suspend fun bundledTranslations(): Set<String> = try {
+        val bundled = tj.app.quran_todo.data.translation.BundledTranslations.shared
+        bundled.ensureLoaded()
+        bundled.keys
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptySet()
+    }
 }

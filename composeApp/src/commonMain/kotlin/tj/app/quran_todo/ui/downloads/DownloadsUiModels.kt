@@ -60,6 +60,8 @@ data class TranslationRowUi(
     val updateAvailable: Boolean = false,
     val chosen: Boolean,
     val queue: RowQueue,
+    /** The edition ships inside the app: no size, no "Download", no "Delete" (only an update can be downloaded). */
+    val bundled: Boolean = false,
 )
 
 /** The queue card: what is downloading and how far, and what is waiting. */
@@ -94,6 +96,8 @@ data class DownloadsUi(
     val reciter: Reciter = Reciters.default,
     val wifiOnly: Boolean = true,
     val withTranslation: Boolean = true,
+    /** The edition chosen for the language of the interface ships inside the app: the switch "with translation" is hidden. */
+    val chosenBundled: Boolean = false,
     val queue: QueueUi? = null,
     val storage: StorageUi = StorageUi(),
     /** "Everything in my plan"; null when there is no plan (the section is hidden). */
