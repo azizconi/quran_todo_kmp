@@ -241,9 +241,9 @@ fun MushafScreen(
     val fonts = remember { PageFonts() }
     val layouts = remember { PageLayouts() }
     val hafs = getQuranFontFamily(ReadingFontStyle.MADINAH_MUSHAF)
-    // The reading font of the settings: the Madinah one is the design of the page fonts, so its pages keep their glyphs.
+    // The reading font of the settings, the Madinah one too: the page is drawn in the very font of the list reader.
     val readingStyle = LocalReadingFontStyle.current
-    val textFont = if (readingStyle == ReadingFontStyle.MADINAH_MUSHAF) null else getQuranFontFamily(readingStyle)
+    val textFont = getQuranFontFamily(readingStyle)
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors

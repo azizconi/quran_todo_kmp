@@ -202,8 +202,31 @@ private fun DrawScope.drawWords(
             else -> 1f
         }
         val y = lineCenter(top, slot, placed.lineNumber) - placed.layout.size.height / 2f
+        if (placed.isMarker) {
+            drawAyahEnd(placed, colors, base, alpha, left, lineCenter(top, slot, placed.lineNumber))
+            continue
+        }
         drawText(placed.layout, color = base.copy(alpha = base.alpha * alpha), topLeft = Offset(left + placed.x, y))
     }
+}
+
+/**
+ * The end of an ayah in a reading font: two thin gold circles, one in the other, and the number in the middle. A plain circle, as
+ * wide as [PlacedWord.width] (a fixed share of the text size), so the justified line and the tap on it stay as measured.
+ */
+private fun DrawScope.drawAyahEnd(placed: PlacedWord, colors: QhColors, ink: Color, alpha: Float, left: Float, centerY: Float) {
+    val radius = placed.width / 2f
+    val center = Offset(left + placed.x + radius, centerY)
+    val outer = 1.dp.toPx().coerceAtMost(radius * 0.12f)
+    val inner = 0.75.dp.toPx().coerceAtMost(radius * 0.09f)
+    drawCircle(colors.goldContainer.copy(alpha = colors.goldContainer.alpha * alpha), radius - outer, center)
+    drawCircle(colors.gold.copy(alpha = alpha), radius - outer / 2f, center, style = Stroke(outer))
+    drawCircle(colors.gold.copy(alpha = 0.7f * alpha), radius * 0.8f, center, style = Stroke(inner))
+    drawText(
+        placed.layout,
+        color = ink.copy(alpha = ink.alpha * alpha),
+        topLeft = Offset(center.x - placed.layout.size.width / 2f, centerY - placed.layout.size.height / 2f),
+    )
 }
 
 /** Without a blur, the words of a hidden ayah are covered by rounded bars, one for each line the ayah is on. */
@@ -234,7 +257,7 @@ private fun DrawScope.drawBismillahs(layout: PageLayout, colors: QhColors, left:
 
 /**
  * The header of a surah: a thin double frame with rounded corners in the gold of the app, a small rhombus between two dots at each
- * end, and the name of the surah in the Hafs font between them. Lines, dots and rhombi only: no stars and no eight-sided figures.
+ * end, and the name of the surah between them in the reading font. Lines, dots and rhombi only: no stars and no eight-sided figures.
  */
 private fun DrawScope.drawHeaders(layout: PageLayout, colors: QhColors, left: Float, top: Float, slot: Float) {
     val outerStroke = 1.5.dp.toPx()

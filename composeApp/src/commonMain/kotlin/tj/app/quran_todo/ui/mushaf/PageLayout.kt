@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -22,6 +23,8 @@ class PlacedWord(
     val layout: TextLayoutResult,
     val x: Float,
     val width: Float,
+    /** The sign of an ayah end drawn as a plain circle round the number ([layout] is the number): [width] is the diameter of the circle. */
+    val isMarker: Boolean = false,
 )
 
 /** A text that stands alone on its line, centred: the name in a header, the Bismillah. */
@@ -107,10 +110,10 @@ class PageLayout(
  * the full lines are spread over the block, the short ones (the end of a surah) and the lines of pages 1 and 2 are centred
  * ([PageGeometry]). [arabicName] gives the name written in a header; [hafs] is the font of the headers and the Bismillah.
  *
- * **The reading font of the settings.** With [textFont] (any font but the Madinah one, whose design the page fonts are) a word is
+ * **The reading font of the settings.** With [textFont] (always given by the Android screen, the Madinah one too) a word is
  * the text [wordText] gives for it, drawn in that font; the lines of the page stay as they are, only the glyphs change. A word
- * without a text (an ayah whose words do not match the layout) and the sign that closes an ayah keep the glyph of the page font.
- * The widths of another font are not those of the page fonts, so the size of the page is then fitted to its widest line.
+ * without a text (an ayah whose words do not match the layout) keeps the glyph of the page font.
+ * The widths of another font are not those of the page fonts, so the size of the page is then fitted to its widest line. The sign that closes an ayah is then a plain circle round the number (drawn by the screen: [PlacedWord.isMarker]), and the names of the headers and the Bismillah are in the same font.
  *
  * Pure of the composition: the caller may run it on any thread (it makes its own [TextMeasurer]).
  */
@@ -134,7 +137,19 @@ fun buildPageLayout(
 
     val glyphs = HashMap<String, TextLayoutResult>()
     val texts = HashMap<String, TextLayoutResult>()
+    val markerStyle = TextStyle(fontWeight = FontWeight.Bold)
+    val markers = HashMap<Int, TextLayoutResult>()
+    // The sign that closes an ayah in text mode: a circle of a fixed width round the number (the same for every ayah of the page).
+    val markerDiameter = glyphSize * MARKER_EM
+    fun measureMarker(number: Int): TextLayoutResult = markers.getOrPut(number) {
+        val size = markerDiameter * if (number >= 100) MARKER_NUMBER_WIDE else MARKER_NUMBER
+        measurer.measure(
+            number.toString(), markerStyle.copy(fontSize = with(density) { size.toSp() }),
+            softWrap = false, maxLines = 1, constraints = unbounded,
+        )
+    }
     fun measureWord(word: MushafWord): TextLayoutResult {
+        if (textStyle != null && word.isAyahEnd) return measureMarker(word.ayah)
         val text = if (textStyle != null && !word.isAyahEnd) wordText(word) else null
         return if (text != null) {
             texts.getOrPut(text) { measurer.measure(text, textStyle!!, softWrap = false, maxLines = 1, constraints = unbounded) }
@@ -150,7 +165,7 @@ fun buildPageLayout(
     val naturalGap = (if (textStyle != null) TEXT_GAP_EM else PageGeometry.NATURAL_GAP_EM) * glyphSize
     val measured = page.wordLines.map { line ->
         val layouts = line.words.map(::measureWord)
-        val widths = FloatArray(layouts.size) { layouts[it].size.width.toFloat() }
+        val widths = FloatArray(layouts.size) { if (textStyle != null && line.words[it].isAyahEnd) markerDiameter else layouts[it].size.width.toFloat() }
         Measured(line, layouts, widths, widths.sum() + naturalGap * (widths.size - 1).coerceAtLeast(0))
     }
     val pageMax = measured.maxOfOrNull { it.natural } ?: 0f
@@ -191,22 +206,38 @@ fun buildPageLayout(
         val full = isFull(item.natural)
         val xs = PageGeometry.place(item.widths, blockWidth, justify = full, centerGap = centerGap)
         item.line.words.forEachIndexed { index, word ->
-            placed += PlacedWord(word, item.line.number, item.layouts[index], xs[index], item.widths[index])
+            placed += PlacedWord(
+                word, item.line.number, item.layouts[index], xs[index], item.widths[index],
+                isMarker = textStyle != null && word.isAyahEnd,
+            )
         }
     }
 
-    val headerStyle = TextStyle(fontFamily = hafs, fontSize = with(density) { (glyphSize * HEADER_NAME_SCALE).toSp() })
-    val bismillahStyle = TextStyle(fontFamily = hafs, fontSize = with(density) { (glyphSize * BISMILLAH_SCALE).toSp() })
+    // With a reading font the names and the Bismillah are drawn in it too; a tall font is fitted to the room it has (the header between
+    // its ornaments, a line of the page).
+    val titleFamily = textFont ?: hafs
+    val titleScale = if (textFont != null) TEXT_FONT_SCALE else 1f
+    fun measureTitle(text: String, scale: Float, maxWidth: Float, maxHeight: Float): TextLayoutResult {
+        fun measure(size: Float) = measurer.measure(
+            text, TextStyle(fontFamily = titleFamily, fontSize = with(density) { size.toSp() }),
+            softWrap = false, maxLines = 1, constraints = unbounded,
+        )
+        val size = glyphSize * scale * titleScale
+        val first = measure(size)
+        if (textFont == null) return first
+        val fit = minOf(1f, maxWidth / first.size.width.coerceAtLeast(1), maxHeight / first.size.height.coerceAtLeast(1))
+        return if (fit < 1f) measure(size * fit) else first
+    }
     val headers = ArrayList<PlacedText>()
     val bismillahs = ArrayList<PlacedText>()
     for (line in page.lines) {
         when (line) {
             is MushafLine.SurahHeader -> {
-                val layout = measurer.measure(arabicName(line.surah), headerStyle, softWrap = false, maxLines = 1, constraints = unbounded)
+                val layout = measureTitle(arabicName(line.surah), HEADER_NAME_SCALE, blockWidth * HEADER_NAME_SHARE, glyphSize * TITLE_HEIGHT_EM)
                 headers += PlacedText(line.number, layout, (blockWidth - layout.size.width) / 2f, layout.size.width.toFloat())
             }
             is MushafLine.Bismillah -> {
-                val layout = measurer.measure(BismillahText, bismillahStyle, softWrap = false, maxLines = 1, constraints = unbounded)
+                val layout = measureTitle(BismillahText, BISMILLAH_SCALE, blockWidth * BISMILLAH_SHARE, glyphSize * TITLE_HEIGHT_EM)
                 bismillahs += PlacedText(line.number, layout, (blockWidth - layout.size.width) / 2f, layout.size.width.toFloat())
             }
             is MushafLine.Words -> Unit
@@ -237,3 +268,15 @@ private const val TEXT_LINE_EM = 1.9f
 /** The name in a surah header and the Bismillah are a little smaller than the glyphs of the page (their font is the plain Hafs). */
 private const val HEADER_NAME_SCALE = 0.95f
 private const val BISMILLAH_SCALE = 0.95f
+
+/** In a reading font the name may take this share of the header (the rest is the ornaments), the Bismillah this share of the line. */
+private const val HEADER_NAME_SHARE = 0.5f
+private const val BISMILLAH_SHARE = 0.92f
+
+/** The tallest line box of a name or a Bismillah in a reading font, in glyph sizes (a line place is at least 1.5). */
+private const val TITLE_HEIGHT_EM = 1.45f
+
+/** The circle of an ayah end in a reading font: its diameter in glyph sizes, and the size of the number in it (as in the rosette of the list). */
+private const val MARKER_EM = 0.78f
+private const val MARKER_NUMBER = 0.34f
+private const val MARKER_NUMBER_WIDE = 0.28f
