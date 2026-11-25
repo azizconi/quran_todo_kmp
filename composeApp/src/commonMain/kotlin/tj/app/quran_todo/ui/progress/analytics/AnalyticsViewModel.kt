@@ -23,7 +23,7 @@ import tj.app.quran_todo.hifz.model.HifzPlan
 import tj.app.quran_todo.hifz.model.PlanPause
 import tj.app.quran_todo.hifz.model.ReviewLogEntry
 import tj.app.quran_todo.hifz.schedule.PlanForecast
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.progress.SurahNameSource
 
 /** What the detailed screen shows, built from the whole review log. */

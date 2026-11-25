@@ -3,7 +3,7 @@ package tj.app.quran_todo.ui.playback
 import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 
 /**
  * What the debug screen of the playback (`Features/Debug/PlaybackDebugView.swift`) calls: plays a surah from the data of the app with

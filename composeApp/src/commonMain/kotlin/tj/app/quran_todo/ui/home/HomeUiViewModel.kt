@@ -43,9 +43,9 @@ import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.PlanForecast
-import tj.app.quran_todo.presentation.home.HomeUiState
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.state.HomeUiState
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.lesson.LessonTelemetry
 import tj.app.quran_todo.ui.plan.PlanTelemetry
 import tj.app.quran_todo.ui.playback.NowPlaying

@@ -1,4 +1,4 @@
-package tj.app.quran_todo.presentation.home
+package tj.app.quran_todo.ui.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +28,6 @@ import tj.app.quran_todo.data.database.dao.AyahNoteDao
 import tj.app.quran_todo.data.database.dao.AyahTodoDao
 import tj.app.quran_todo.data.database.dao.AyahReviewDao
 import tj.app.quran_todo.data.database.dao.FocusSessionDao
-import tj.app.quran_todo.data.database.dao.ProgressRestoreDao
 import tj.app.quran_todo.data.database.dao.SurahTodoDao
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoEntity
@@ -56,8 +55,8 @@ import tj.app.quran_todo.common.settings.ReviewMemoryState
 import tj.app.quran_todo.common.settings.ReviewStateStore
 import tj.app.quran_todo.common.settings.UserSettingsStorage
 import tj.app.quran_todo.domain.model.ChapterNameModel
-import tj.app.quran_todo.presentation.review.ReviewQuality
-import tj.app.quran_todo.presentation.review.Sm2Scheduler
+import tj.app.quran_todo.domain.review.ReviewQuality
+import tj.app.quran_todo.domain.review.Sm2Scheduler
 
 sealed interface QuranLoadState {
     data object Loading : QuranLoadState
@@ -115,7 +114,6 @@ class HomeViewModel(
     private val ayahTodoDeleteBySurahUseCase: AyahTodoDeleteBySurahUseCase,
     private val getChapterNamesUseCase: GetChapterNamesUseCase,
     ayahTodoGetAllUseCase: AyahTodoGetAllUseCase,
-    private val progressRestoreDao: ProgressRestoreDao,
 ): ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())

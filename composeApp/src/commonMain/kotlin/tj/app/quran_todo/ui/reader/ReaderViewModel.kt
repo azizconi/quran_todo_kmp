@@ -50,9 +50,9 @@ import tj.app.quran_todo.hifz.model.PassageStage
 import tj.app.quran_todo.hifz.model.SurahCoverage
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.domain.model.ChapterNameModel
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.home.QuranLoadState
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.QuranLoadState
+import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.home.StatusStep
 import tj.app.quran_todo.ui.home.SurahStatusChange

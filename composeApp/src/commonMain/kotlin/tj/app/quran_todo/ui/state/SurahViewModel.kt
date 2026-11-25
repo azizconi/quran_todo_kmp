@@ -1,4 +1,4 @@
-package tj.app.quran_todo.presentation.surah
+package tj.app.quran_todo.ui.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,8 +40,8 @@ import tj.app.quran_todo.common.settings.addWeakAyah
 import tj.app.quran_todo.common.settings.removeWeakAyah
 import tj.app.quran_todo.common.settings.ReviewStateStore
 import tj.app.quran_todo.domain.model.ChapterNameModel
-import tj.app.quran_todo.presentation.review.ReviewQuality
-import tj.app.quran_todo.presentation.review.Sm2Scheduler
+import tj.app.quran_todo.domain.review.ReviewQuality
+import tj.app.quran_todo.domain.review.Sm2Scheduler
 
 class SurahViewModel(
     private val ayahNoteDao: AyahNoteDao,

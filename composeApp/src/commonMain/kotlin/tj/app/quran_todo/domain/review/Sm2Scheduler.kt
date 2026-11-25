@@ -1,4 +1,4 @@
-package tj.app.quran_todo.presentation.review
+package tj.app.quran_todo.domain.review
 
 import kotlin.math.roundToInt
 import tj.app.quran_todo.common.settings.ReviewMemoryState

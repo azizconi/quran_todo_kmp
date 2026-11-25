@@ -33,8 +33,8 @@ import tj.app.quran_todo.hifz.quiz.QuizAnswer
 import tj.app.quran_todo.hifz.quiz.QuizAnswers
 import tj.app.quran_todo.hifz.quiz.QuizBuilder
 import tj.app.quran_todo.hifz.quiz.QuizQuestion
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.reader.AyahWords
 import tj.app.quran_todo.ui.reader.displayWords

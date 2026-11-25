@@ -10,7 +10,7 @@ import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.hifz.quiz.QuizBuilder
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
-import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.plan.PlanMath
 import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.OnboardingGoal

@@ -29,7 +29,7 @@ import tj.app.quran_todo.khatm.KhatmPlan
 import tj.app.quran_todo.khatm.KhatmState
 import tj.app.quran_todo.khatm.RamadanCalendar
 import tj.app.quran_todo.khatm.RamadanStatus
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.playback.ListenItem
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.state.UiPrefs

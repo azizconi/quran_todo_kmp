@@ -4,7 +4,7 @@ import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
-import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.i18n.mushafCopy
 import kotlin.test.Test

@@ -18,7 +18,7 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.data.database.dao.AyahNoteDao
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.progress.SurahNameSource
 
 /** What "My notes" shows: the notes that match the search, how many there are in all, and the names of the surahs. */
