@@ -75,6 +75,8 @@
 		<string>aref_ruqaa.ttf</string>
 		<string>manrope_variable.ttf</string>
 	</array>
+	<key>RevenueCatAPIKey</key>
+	<string>$(REVENUECAT_API_KEY)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>

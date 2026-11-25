@@ -22,6 +22,7 @@ struct QuranHifzApp: App {
         whatsNewPending = IosStartup.shared.whatsNewPending()
         env = AppEnvironment.shared
         QhHaptics.shared.prepare()
+        HifzPlusStore.shared.start()
     }
 
     var body: some Scene {
