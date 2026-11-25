@@ -115,6 +115,8 @@ fun AppearanceSheet(
     val goTo = rememberGoToCopy()
     val keepScreenOn by uiPrefs.keepScreenOn.collectAsState()
     val highlightWords by uiPrefs.highlightWords.collectAsState()
+    val translationSize by uiPrefs.translationTextSize.collectAsState()
+    var translationSlider by remember { mutableFloatStateOf(translationSize.toFloat()) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val size = settings.readingFontSize.coerceIn(MinFontSize, MaxFontSize)
@@ -196,6 +198,26 @@ fun AppearanceSheet(
                 QhRowDivider(startIndent = QhSpacing.card)
                 // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
                 TranslationEditionRow()
+            }
+
+            // Size of the translation: only while the translation is on.
+            if (prefs.showTranslation) {
+                Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        QhSectionHeader(copy.translationSize, Modifier.weight(1f))
+                        AnimatedCounter(value = translationSize, style = QhTheme.type.title2, color = colors.primary)
+                    }
+                    QhSlider(
+                        value = translationSlider,
+                        onValueChange = { value ->
+                            translationSlider = value
+                            val rounded = value.roundToInt().coerceIn(UiPrefs.MIN_TRANSLATION_TEXT_SIZE, UiPrefs.MAX_TRANSLATION_TEXT_SIZE)
+                            if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded)
+                        },
+                        valueRange = UiPrefs.MIN_TRANSLATION_TEXT_SIZE.toFloat()..UiPrefs.MAX_TRANSLATION_TEXT_SIZE.toFloat(),
+                        steps = UiPrefs.MAX_TRANSLATION_TEXT_SIZE - UiPrefs.MIN_TRANSLATION_TEXT_SIZE - 1,
+                    )
+                }
             }
             } else {
             QhCard(contentPadding = PaddingValues(0.dp)) {

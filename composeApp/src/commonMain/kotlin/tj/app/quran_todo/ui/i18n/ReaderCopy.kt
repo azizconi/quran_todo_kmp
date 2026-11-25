@@ -106,6 +106,7 @@ data class ReaderCopy(
     val quranRef: String,
     // Appearance sheet
     val textSize: String,
+    val translationSize: String,
     val fontStyle: String,
     val translation: String,
     val theme: String,
@@ -214,7 +215,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         inOldCircle = "В круге старого", checkFromHere = "Проверьте себя отсюда",
         knowThisAyah = "Знаю этот аят", removeFromLearned = "Убрать из выученных",
         copyAction = "Копировать", copied = "Скопировано", share = "Поделиться", quranRef = "Коран",
-        textSize = "Размер текста", fontStyle = "Шрифт", translation = "Перевод", theme = "Тема",
+        textSize = "Размер текста", translationSize = "Размер перевода", fontStyle = "Шрифт", translation = "Перевод", theme = "Тема",
         highlightWords = "Подсветка слов при слушании",
         keepScreenOn = "Не гасить экран",
     )
@@ -253,7 +254,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         inOldCircle = "In the review circle", checkFromHere = "Check yourself from here",
         knowThisAyah = "I know this ayah", removeFromLearned = "Remove from memorized",
         copyAction = "Copy", copied = "Copied", share = "Share", quranRef = "Quran",
-        textSize = "Text size", fontStyle = "Font", translation = "Translation", theme = "Theme",
+        textSize = "Text size", translationSize = "Translation size", fontStyle = "Font", translation = "Translation", theme = "Theme",
         highlightWords = "Highlight words while listening",
         keepScreenOn = "Keep screen on",
     )
@@ -292,7 +293,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         inOldCircle = "Дар доираи такрор", checkFromHere = "Аз ин ҷо худро санҷед",
         knowThisAyah = "Ин оятро медонам", removeFromLearned = "Аз оятҳои аз баршуда баровардан",
         copyAction = "Нусха бардоштан", copied = "Нусха бардошта шуд", share = "Мубодила кардан", quranRef = "Қуръон",
-        textSize = "Андозаи матн", fontStyle = "Ҳуруф", translation = "Тарҷума", theme = "Мавзӯъ",
+        textSize = "Андозаи матн", translationSize = "Андозаи тарҷума", fontStyle = "Ҳуруф", translation = "Тарҷума", theme = "Мавзӯъ",
         highlightWords = "Равшан кардани калима ҳангоми шунидан",
         keepScreenOn = "Экранро хомӯш накардан",
     )
@@ -331,7 +332,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         inOldCircle = "Takror doirasida", checkFromHere = "Shu yerdan o‘zingizni tekshiring",
         knowThisAyah = "Bu oyatni bilaman", removeFromLearned = "Yodlanganlardan olib tashlash",
         copyAction = "Nusxalash", copied = "Nusxalandi", share = "Ulashish", quranRef = "Qur’on",
-        textSize = "Matn o‘lchami", fontStyle = "Shrift", translation = "Tarjima", theme = "Mavzu",
+        textSize = "Matn o‘lchami", translationSize = "Tarjima o'lchami", fontStyle = "Shrift", translation = "Tarjima", theme = "Mavzu",
         highlightWords = "Tinglaganda so‘zlarni ajratib ko‘rsatish",
         keepScreenOn = "Ekranni o‘chirmaslik",
     )
@@ -370,7 +371,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         inOldCircle = "Tekrar döngüsünde", checkFromHere = "Buradan kendinizi sınayın",
         knowThisAyah = "Bu ayeti biliyorum", removeFromLearned = "Ezberlenenlerden çıkar",
         copyAction = "Kopyala", copied = "Kopyalandı", share = "Paylaş", quranRef = "Kur’an",
-        textSize = "Metin boyutu", fontStyle = "Yazı tipi", translation = "Çeviri", theme = "Tema",
+        textSize = "Metin boyutu", translationSize = "Çeviri boyutu", fontStyle = "Yazı tipi", translation = "Çeviri", theme = "Tema",
         highlightWords = "Dinlerken kelimeyi vurgula",
         keepScreenOn = "Ekranı açık tut",
     )
