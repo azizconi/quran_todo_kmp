@@ -43,7 +43,7 @@ final class MushafLayout {
     private(set) var bismillahs: [Int] = []
     private(set) var spans: [AyahSpanS] = []
     private var byLine: [Int: [PlacedWordS]] = [:]
-    let hafsFont: String
+    let faceFont: String
     let headerSize: CGFloat
 
     /// Width of the round ayah-end marker, in the text size.
@@ -72,7 +72,7 @@ final class MushafLayout {
         self.page = Int(page.number)
         self.lineCount = Int(page.lineCount)
         self.blockWidth = blockWidth
-        self.hafsFont = (textFace ?? QhQuranFace.madinah).postScriptName
+        self.faceFont = (textFace ?? QhQuranFace.madinah).postScriptName
         var glyphSize = inputGlyph
         let isText = textFace != nil
 
@@ -131,13 +131,17 @@ final class MushafLayout {
         // Tall faces (Nastaliq, Ruqaa) must not grow out of their line.
         var headerSize = glyphSize * 0.95
         if isText, maxLineHeight > 0, let face = textFace {
-            let tall = uifont(face.postScriptName, glyphSize * 0.8).lineHeight
-            if tall > maxLineHeight * 0.95 {
-                glyphSize *= maxLineHeight * 0.95 / tall
-                measured = measure(glyphSize)
+            // The slot actually drawn is at most `maxSlot` glyphs high, so the cap follows the glyph size (a few rounds settle it).
+            func cap(_ glyph: CGFloat) -> CGFloat { min(maxLineHeight, Self.maxSlot * glyph) }
+            for _ in 0..<3 {
+                let tall = uifont(face.postScriptName, glyphSize * 0.8).lineHeight
+                let limit = cap(glyphSize) * 0.95
+                if tall <= limit { break }
+                glyphSize *= limit / tall
             }
+            measured = measure(glyphSize)
             let header = uifont(face.postScriptName, glyphSize * 0.95).lineHeight
-            headerSize = glyphSize * 0.95 * min(1, maxLineHeight * 0.7 / header)
+            headerSize = glyphSize * 0.95 * min(1, cap(glyphSize) * 0.7 / header)
         }
         self.glyphSize = glyphSize
         self.headerSize = headerSize
@@ -234,12 +238,12 @@ enum MushafRenderer {
             if !hidden {
                 for h in layout.headers { drawHeader(h, layout: layout, left: left, top: top, slot: slot, ink: ink, ctx: ctx.cgContext) }
                 for line in layout.bismillahs {
-                    var font = UIFont(name: layout.hafsFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
+                    var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
                     var text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
                     var s = text.size()
                     if s.width > layout.blockWidth * 0.95 {
                         let fit = layout.headerSize * layout.blockWidth * 0.95 / s.width
-                        font = UIFont(name: layout.hafsFont, size: fit) ?? .systemFont(ofSize: fit)
+                        font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
                         text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
                         s = text.size()
                     }
@@ -298,9 +302,16 @@ enum MushafRenderer {
             for dx in [-half * 2.2, half * 2.2] { ctx.fillEllipse(in: CGRect(x: cx + dx - 1.6, y: cy - 1.6, width: 3.2, height: 3.2)) }
         }
         let name = layout.headerNames[h.surah] ?? ""
-        let font = UIFont(name: layout.hafsFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
-        let text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
-        let s = text.size()
+        var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
+        var text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
+        var s = text.size()
+        let room = width - 2 * (inset + half * 2.2 + 6)
+        if s.width > room, room > 0 {
+            let fit = layout.headerSize * room / s.width
+            font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
+            text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
+            s = text.size()
+        }
         text.draw(at: CGPoint(x: left + (width - s.width) / 2, y: cy - s.height / 2))
     }
 }

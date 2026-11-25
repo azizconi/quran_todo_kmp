@@ -61,7 +61,9 @@ struct MushafPageView: View {
         let glyph = MushafLayout.glyphSize(block: block)
         let prefs = ReadingPrefs.shared
         let looksKey = looks.map { "\($0.key.surah):\($0.key.ayah)=\($0.value)" }.sorted().joined()
-        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(looksKey)"
+        // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
+        let textReady = !model.arabicNames.value.isEmpty
+        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(looksKey)"
         let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: layout?.glyphSize ?? glyph, lineCount: Int(data.page.lineCount))
         ZStack(alignment: .topLeading) {
             if let layout {
