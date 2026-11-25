@@ -40,6 +40,8 @@ firebaseCrashlyticsPlugin = "3.0.2"
 playReview = "2.0.2"
 playAppUpdate = "2.1.0"
 onnxruntime = "1.25.1"
+# Offline prayer times. 0.0.5 is the last release built against kotlinx-datetime 0.5-0.6 (0.0.6+ needs datetime 0.7/0.8).
+adhan2 = "0.0.5"
 # SKIE turns StateFlow/Flow into AsyncSequence and sealed classes/enums into exhaustive Swift enums. 0.10.2 supports Kotlin 2.1.21.
 skie = "0.10.2"
 
@@ -97,6 +99,7 @@ firebase-analytics = { module = "com.google.firebase:firebase-analytics-ktx" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics-ktx" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
+adhan2 = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan2" }
 onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 
 [plugins]
