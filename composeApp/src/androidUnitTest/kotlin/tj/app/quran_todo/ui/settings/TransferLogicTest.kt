@@ -6,6 +6,7 @@ import tj.app.quran_todo.common.audio.Reciters
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.common.theme.ReadingFontStyle
+import tj.app.quran_todo.hifz.backup.sanitized
 import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.common.theme.ThemePalette
 import tj.app.quran_todo.hifz.backup.BackupError
