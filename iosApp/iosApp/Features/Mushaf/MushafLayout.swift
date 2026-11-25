@@ -24,6 +24,8 @@ struct PlacedWordS {
     let fontName: String
     let size: CGFloat
     let isEnd: Bool
+    /// The number of an ayah end drawn as a round marker (`text` is then empty); 0 for a word.
+    let marker: Int
 }
 
 struct AyahSpanS { let key: AyahRef; let line: Int; let left: CGFloat; let right: CGFloat }
@@ -44,6 +46,8 @@ final class MushafLayout {
     let hafsFont: String
     let headerSize: CGFloat
 
+    /// Width of the round ayah-end marker, in the text size.
+    static let markerEm: CGFloat = 0.9
     static let maxLineEm: CGFloat = 15.85, fitMargin: CGFloat = 1.015, naturalGapEm: CGFloat = 0.045, centerGapEm: CGFloat = 0.2
     static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.5, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
 
@@ -53,20 +57,22 @@ final class MushafLayout {
         min(max(body / CGFloat(lineCount), minSlot * glyph), maxSlot * glyph)
     }
 
-    /// Measures `data` at `glyphSize` in a block `blockWidth` wide. With `textFace` (any face but the Madinah one, whose design the page
-    /// fonts are) a word is the text `wordTexts` gives for it, drawn in that face; the size is then fitted to the widest line.
+    /// Measures `data` at `glyphSize` in a block `blockWidth` wide. With `textFace` a word is the text `wordTexts` gives for it, drawn in that
+    /// face (the same as the list reader), an ayah end is a round marker; the size is then fitted to the widest line and to `maxLineHeight`
+    /// (the height of a line, 0 for no limit). Ayahs without texts keep the glyphs of the page font.
     static func build(data: MushafPageData, glyphSize: CGFloat, blockWidth: CGFloat, arabicName: (Int) -> String,
-                      textFace: QhQuranFace?, wordTexts: [AyahRef: [String]], fitted: Bool = false) -> MushafLayout {
-        MushafLayout(data: data, glyphSize: glyphSize, blockWidth: blockWidth, arabicName: arabicName, textFace: textFace, wordTexts: wordTexts, fitted: fitted)
+                      textFace: QhQuranFace?, wordTexts: [AyahRef: [String]], maxLineHeight: CGFloat = 0, fitted: Bool = false) -> MushafLayout {
+        MushafLayout(data: data, glyphSize: glyphSize, blockWidth: blockWidth, arabicName: arabicName, textFace: textFace, wordTexts: wordTexts,
+                     maxLineHeight: maxLineHeight, fitted: fitted)
     }
 
     private init(data: MushafPageData, glyphSize inputGlyph: CGFloat, blockWidth: CGFloat, arabicName: (Int) -> String,
-                 textFace: QhQuranFace?, wordTexts: [AyahRef: [String]], fitted: Bool) {
+                 textFace: QhQuranFace?, wordTexts: [AyahRef: [String]], maxLineHeight: CGFloat, fitted: Bool) {
         let page = data.page
         self.page = Int(page.number)
         self.lineCount = Int(page.lineCount)
         self.blockWidth = blockWidth
-        self.hafsFont = QhQuranFace.madinah.postScriptName
+        self.hafsFont = (textFace ?? QhQuranFace.madinah).postScriptName
         var glyphSize = inputGlyph
         let isText = textFace != nil
 
@@ -77,16 +83,19 @@ final class MushafLayout {
         }
 
         // Words as drawn: the glyph of the page font, or the text of the reading face.
-        struct Raw { let word: MushafWord; let text: String; let font: String; let isText: Bool }
+        struct Raw { let word: MushafWord; let text: String; let font: String; let isText: Bool; let isMarker: Bool }
         var lines: [(number: Int, raws: [Raw])] = []
         for line in page.lines {
             if case .words(let w) = onEnum(of: line) {
                 let raws: [Raw] = w.words.map { word in
                     let key = AyahRef(Int(word.surah), Int(word.ayah))
-                    if let face = textFace, !word.isAyahEnd, let texts = wordTexts[key], texts.indices.contains(Int(word.position) - 1) {
-                        return Raw(word: word, text: texts[Int(word.position) - 1], font: face.postScriptName, isText: true)
+                    if let face = textFace, let texts = wordTexts[key] {
+                        if word.isAyahEnd { return Raw(word: word, text: "", font: face.postScriptName, isText: true, isMarker: true) }
+                        if texts.indices.contains(Int(word.position) - 1) {
+                            return Raw(word: word, text: texts[Int(word.position) - 1], font: face.postScriptName, isText: true, isMarker: false)
+                        }
                     }
-                    return Raw(word: word, text: word.glyph, font: data.fontName, isText: false)
+                    return Raw(word: word, text: word.glyph, font: data.fontName, isText: false, isMarker: false)
                 }
                 lines.append((Int(w.number), raws))
             }
@@ -99,6 +108,7 @@ final class MushafLayout {
             for line in lines {
                 let ws = line.raws.map { raw -> CGFloat in
                     let size = raw.isText ? glyph * 0.8 : glyph
+                    if raw.isMarker { return (Self.markerEm * size).rounded(.up) }
                     let key = "\(raw.font)|\(size)|\(raw.text)"
                     if let c = cache[key] { return c }
                     let w = width(raw.text, uifont(raw.font, size)); cache[key] = w; return w
@@ -118,8 +128,19 @@ final class MushafLayout {
             glyphSize *= blockWidth / measured.max * 0.995
             measured = measure(glyphSize)
         }
+        // Tall faces (Nastaliq, Ruqaa) must not grow out of their line.
+        var headerSize = glyphSize * 0.95
+        if isText, maxLineHeight > 0, let face = textFace {
+            let tall = uifont(face.postScriptName, glyphSize * 0.8).lineHeight
+            if tall > maxLineHeight * 0.95 {
+                glyphSize *= maxLineHeight * 0.95 / tall
+                measured = measure(glyphSize)
+            }
+            let header = uifont(face.postScriptName, glyphSize * 0.95).lineHeight
+            headerSize = glyphSize * 0.95 * min(1, maxLineHeight * 0.7 / header)
+        }
         self.glyphSize = glyphSize
-        self.headerSize = glyphSize * 0.95
+        self.headerSize = headerSize
 
         let naturalGap = (isText ? 0.22 : Self.naturalGapEm) * glyphSize
         func isFull(_ natural: CGFloat) -> Bool {
@@ -136,7 +157,8 @@ final class MushafLayout {
             let xs = Self.place(ws, block: blockWidth, justify: isFull(measured.naturals[index]), centerGap: centerGap)
             for (i, raw) in line.raws.enumerated() {
                 placed.append(PlacedWordS(key: AyahRef(Int(raw.word.surah), Int(raw.word.ayah)), line: line.number, x: xs[i], width: ws[i],
-                                          text: raw.text, fontName: raw.font, size: raw.isText ? glyphSize * 0.8 : glyphSize, isEnd: raw.word.isAyahEnd))
+                                          text: raw.text, fontName: raw.font, size: raw.isText ? glyphSize * 0.8 : glyphSize, isEnd: raw.word.isAyahEnd,
+                                          marker: raw.isMarker ? Int(raw.word.ayah) : 0))
             }
         }
         words = placed
@@ -196,8 +218,8 @@ final class MushafLayout {
 // MARK: - Drawing
 
 struct PageInk {
-    let ink: UIColor, primary: UIColor, due: UIColor, gold: UIColor
-    init(_ c: QhColors) { ink = UIColor(c.ink); primary = UIColor(c.primary); due = UIColor(c.due); gold = UIColor(c.gold) }
+    let ink: UIColor, inkSecondary: UIColor, primary: UIColor, due: UIColor, gold: UIColor
+    init(_ c: QhColors) { ink = UIColor(c.ink); inkSecondary = UIColor(c.inkSecondary); primary = UIColor(c.primary); due = UIColor(c.due); gold = UIColor(c.gold) }
 }
 
 enum MushafRenderer {
@@ -212,9 +234,15 @@ enum MushafRenderer {
             if !hidden {
                 for h in layout.headers { drawHeader(h, layout: layout, left: left, top: top, slot: slot, ink: ink, ctx: ctx.cgContext) }
                 for line in layout.bismillahs {
-                    let font = UIFont(name: layout.hafsFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
-                    let text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
-                    let s = text.size()
+                    var font = UIFont(name: layout.hafsFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
+                    var text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
+                    var s = text.size()
+                    if s.width > layout.blockWidth * 0.95 {
+                        let fit = layout.headerSize * layout.blockWidth * 0.95 / s.width
+                        font = UIFont(name: layout.hafsFont, size: fit) ?? .systemFont(ofSize: fit)
+                        text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
+                        s = text.size()
+                    }
                     text.draw(at: CGPoint(x: left + (layout.blockWidth - s.width) / 2, y: center(line) - s.height / 2))
                 }
             }
@@ -225,11 +253,30 @@ enum MushafRenderer {
                 var color = w.isEnd ? ink.primary : (look == .hard ? ink.due : ink.ink)
                 let alpha: CGFloat = look == .dimmed ? 0.4 : (look == .hidden ? 0.5 : (look == .waiting ? 0.4 : 1))
                 color = color.withAlphaComponent(alpha)
+                if w.marker > 0 {
+                    drawMarker(w, cx: left + w.x + w.width / 2, cy: center(w.line), alpha: alpha, ink: ink, ctx: ctx.cgContext)
+                    continue
+                }
                 let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
                 let text = NSAttributedString(string: w.text, attributes: [.font: font, .foregroundColor: color])
                 text.draw(at: CGPoint(x: left + w.x, y: center(w.line) - font.lineHeight / 2))
             }
         }
+    }
+
+    /// The ayah end as in the list (`AyahEndMarker`): two gold rings and the number, a plain circle `w.width` wide.
+    private static func drawMarker(_ w: PlacedWordS, cx: CGFloat, cy: CGFloat, alpha: CGFloat, ink: PageInk, ctx: CGContext) {
+        let d = w.width
+        let ring = CGRect(x: cx - d / 2, y: cy - d / 2, width: d, height: d)
+        ctx.setLineWidth(max(d * 0.046, 0.8)); ctx.setStrokeColor(ink.gold.withAlphaComponent(0.8 * alpha).cgColor)
+        ctx.strokeEllipse(in: ring.insetBy(dx: d * 0.023, dy: d * 0.023))
+        ctx.setLineWidth(max(d * 0.03, 0.6)); ctx.setStrokeColor(ink.gold.withAlphaComponent(0.35 * alpha).cgColor)
+        ctx.strokeEllipse(in: ring.insetBy(dx: d * 0.096, dy: d * 0.096))
+        let size = d * (w.marker >= 100 ? 0.32 : 0.4)
+        let font = UIFont(name: "Manrope-Bold", size: size) ?? .boldSystemFont(ofSize: size)
+        let text = NSAttributedString(string: "\(w.marker)", attributes: [.font: font, .foregroundColor: ink.inkSecondary.withAlphaComponent(alpha)])
+        let s = text.size()
+        text.draw(at: CGPoint(x: cx - s.width / 2, y: cy - s.height / 2))
     }
 
     private static func drawHeader(_ h: (line: Int, surah: Int), layout: MushafLayout, left: CGFloat, top: CGFloat, slot: CGFloat, ink: PageInk, ctx: CGContext) {

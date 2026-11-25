@@ -93,11 +93,10 @@ struct MushafPageView: View {
         let ink = PageInk(qh.colors)
         let scale = UIScreen.main.scale
         var texts: [AyahRef: [String]] = [:]
-        if prefs.face != .madinah {
-            for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
-        }
+        for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
         let built = MushafLayout.build(data: data, glyphSize: glyph, blockWidth: block, arabicName: { model.arabic($0) },
-                                       textFace: prefs.face == .madinah ? nil : prefs.face, wordTexts: texts)
+                                       textFace: prefs.face, wordTexts: texts,
+                                       maxLineHeight: bodyHeight / CGFloat(max(Int(data.page.lineCount), 1)))
         let usedSlot = MushafLayout.slotHeight(body: bodyHeight, glyph: built.glyphSize, lineCount: built.lineCount)
         let imgSize = CGSize(width: size.width, height: bodyHeight)
         let looksCopy = looks
