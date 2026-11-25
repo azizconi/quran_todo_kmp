@@ -108,12 +108,14 @@ class PageLayout(
 /**
  * Measures [page] with its font [pageFont] at [glyphSize] px in a block [blockWidth] px wide and places the words of every line:
  * the full lines are spread over the block, the short ones (the end of a surah) and the lines of pages 1 and 2 are centred
- * ([PageGeometry]). [arabicName] gives the name written in a header; [hafs] is the font of the headers and the Bismillah.
+ * ([PageGeometry]). [arabicName] gives the name written in a header; [hafs] is the font of the headers and the Bismillah when there is no [textFont].
  *
  * **The reading font of the settings.** With [textFont] (always given by the Android screen, the Madinah one too) a word is
  * the text [wordText] gives for it, drawn in that font; the lines of the page stay as they are, only the glyphs change. A word
  * without a text (an ayah whose words do not match the layout) keeps the glyph of the page font.
- * The widths of another font are not those of the page fonts, so the size of the page is then fitted to its widest line. The sign that closes an ayah is then a plain circle round the number (drawn by the screen: [PlacedWord.isMarker]), and the names of the headers and the Bismillah are in the same font.
+ * The widths of another font are not those of the page fonts, so the size of the page is then fitted to its widest line.
+ * The sign that closes an ayah is then a plain circle round the number (drawn by the screen: [PlacedWord.isMarker]) with the digits in [markerStyle], and the names of the headers and the Bismillah are in the same font.
+ * [baseSize] is the glyph size the screen gave (the size of the lines is worked out from it, not from the fitted one).
  *
  * Pure of the composition: the caller may run it on any thread (it makes its own [TextMeasurer]).
  */
@@ -128,7 +130,9 @@ fun buildPageLayout(
     resolver: FontFamily.Resolver,
     textFont: FontFamily? = null,
     wordText: (MushafWord) -> String? = { null },
+    markerStyle: TextStyle = TextStyle(fontWeight = FontWeight.Bold),
     fitted: Boolean = false,
+    baseSize: Float = glyphSize,
 ): PageLayout {
     val measurer = TextMeasurer(resolver, density, LayoutDirection.Ltr, 0)
     val glyphStyle = TextStyle(fontFamily = pageFont, fontSize = with(density) { glyphSize.toSp() })
@@ -137,7 +141,6 @@ fun buildPageLayout(
 
     val glyphs = HashMap<String, TextLayoutResult>()
     val texts = HashMap<String, TextLayoutResult>()
-    val markerStyle = TextStyle(fontWeight = FontWeight.Bold)
     val markers = HashMap<Int, TextLayoutResult>()
     // The sign that closes an ayah in text mode: a circle of a fixed width round the number (the same for every ayah of the page).
     val markerDiameter = glyphSize * MARKER_EM
@@ -173,16 +176,16 @@ fun buildPageLayout(
         // Another font: the page takes the size at which its widest line fills the block (within reason, so a sparse page is not huge).
         // A tall font (the Nastaliq) must also keep within the height the page glyphs take, or its lines run into each other.
         val textHeight = texts.values.maxOf { it.size.height }.toFloat()
-        val heightFit = if (textHeight > 0f) glyphSize * TEXT_LINE_EM / textHeight else MAX_TEXT_FIT
+        val heightFit = if (textHeight > 0f) baseSize * TEXT_LINE_EM / textHeight else MAX_TEXT_FIT
         val fit = minOf(blockWidth / pageMax * SHRINK_MARGIN, heightFit).coerceIn(MIN_TEXT_FIT, MAX_TEXT_FIT)
         return buildPageLayout(
-            page, pageFont, hafs, glyphSize * fit, blockWidth, arabicName, density, resolver, textFont, wordText, fitted = true,
+            page, pageFont, hafs, glyphSize * fit, blockWidth, arabicName, density, resolver, textFont, wordText, markerStyle, fitted = true, baseSize = baseSize,
         )
     }
     if (pageMax > blockWidth && pageMax > 0f && glyphSize > 1f) {
         // A page whose font is drawn for a smaller size (565 and 443): the glyphs shrink until its widest line fits the block.
         val shrunk = glyphSize * (blockWidth / pageMax) * SHRINK_MARGIN
-        return buildPageLayout(page, pageFont, hafs, shrunk, blockWidth, arabicName, density, resolver, textFont, wordText, fitted = true)
+        return buildPageLayout(page, pageFont, hafs, shrunk, blockWidth, arabicName, density, resolver, textFont, wordText, markerStyle, fitted = true, baseSize = baseSize)
     }
 
     // The words of another font are not as even in width as the glyphs drawn for this page, so a full line of it may be well short of the widest one.
@@ -233,11 +236,11 @@ fun buildPageLayout(
     for (line in page.lines) {
         when (line) {
             is MushafLine.SurahHeader -> {
-                val layout = measureTitle(arabicName(line.surah), HEADER_NAME_SCALE, blockWidth * HEADER_NAME_SHARE, glyphSize * TITLE_HEIGHT_EM)
+                val layout = measureTitle(arabicName(line.surah), HEADER_NAME_SCALE, blockWidth * HEADER_NAME_SHARE, baseSize * TITLE_HEIGHT_EM)
                 headers += PlacedText(line.number, layout, (blockWidth - layout.size.width) / 2f, layout.size.width.toFloat())
             }
             is MushafLine.Bismillah -> {
-                val layout = measureTitle(BismillahText, BISMILLAH_SCALE, blockWidth * BISMILLAH_SHARE, glyphSize * TITLE_HEIGHT_EM)
+                val layout = measureTitle(BismillahText, BISMILLAH_SCALE, blockWidth * BISMILLAH_SHARE, baseSize * TITLE_HEIGHT_EM)
                 bismillahs += PlacedText(line.number, layout, (blockWidth - layout.size.width) / 2f, layout.size.width.toFloat())
             }
             is MushafLine.Words -> Unit
@@ -259,13 +262,13 @@ private const val TEXT_GAP_EM = 0.22f
 private const val TEXT_FULL_LINE_SHARE = 0.7f
 
 /** How far fitting a page in another font may grow or shrink it: a page of a few short lines must not become huge. */
-private const val MIN_TEXT_FIT = 0.6f
+private const val MIN_TEXT_FIT = 0.4f
 private const val MAX_TEXT_FIT = 1.3f
 
-/** The tallest line box of a text font, in the size of the page glyphs: about the height of the line box of the page fonts. */
-private const val TEXT_LINE_EM = 1.9f
+/** The tallest line box of a text font, in the size of the page glyphs: the least a line place is (PageGeometry.MIN_SLOT), so lines never touch. */
+private const val TEXT_LINE_EM = PageGeometry.MIN_SLOT
 
-/** The name in a surah header and the Bismillah are a little smaller than the glyphs of the page (their font is the plain Hafs). */
+/** The name in a surah header and the Bismillah are a little smaller than the glyphs of the page (in a reading font they are in it, else the plain Hafs). */
 private const val HEADER_NAME_SCALE = 0.95f
 private const val BISMILLAH_SCALE = 0.95f
 
@@ -273,8 +276,8 @@ private const val BISMILLAH_SCALE = 0.95f
 private const val HEADER_NAME_SHARE = 0.5f
 private const val BISMILLAH_SHARE = 0.92f
 
-/** The tallest line box of a name or a Bismillah in a reading font, in glyph sizes (a line place is at least 1.5). */
-private const val TITLE_HEIGHT_EM = 1.45f
+/** The tallest line box of a name or a Bismillah in a reading font, in screen glyph sizes: a line place is at least 1.5, the frame is 0.84 of it. */
+private const val TITLE_HEIGHT_EM = 1.3f
 
 /** The circle of an ayah end in a reading font: its diameter in glyph sizes, and the size of the number in it (as in the rosette of the list). */
 private const val MARKER_EM = 0.78f
