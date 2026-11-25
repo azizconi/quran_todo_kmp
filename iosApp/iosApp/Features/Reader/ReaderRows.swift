@@ -236,6 +236,8 @@ struct FootnotedText: View {
     let text: String
     let footnotes: String?
     @State private var opened: Int?
+    /// The reader's translation size (13...26, 16 is the old `body` step); the line height keeps the 1.5 ratio of `body`.
+    private var size: CGFloat { CGFloat(ReadingPrefs.shared.translationSize) }
 
     private var notes: [Int: String] {
         guard let footnotes, !footnotes.isEmpty else { return [:] }
@@ -251,7 +253,7 @@ struct FootnotedText: View {
                 var mark = AttributedString(marker.raw)
                 if notes[Int(marker.number)] != nil {
                     mark.baselineOffset = 6
-                    mark.font = .caption2.weight(.semibold)
+                    mark.font = .custom("Manrope-SemiBold", size: size * 0.7, relativeTo: .caption2)
                     mark.link = URL(string: "footnote://\(marker.number)")
                 }
                 out += mark
@@ -278,7 +280,7 @@ struct FootnotedText: View {
                     })
             }
         }
-        .qhText({ $0.body }, color: { $0.inkSecondary })
+        .qhText({ $0.body.sized(size) }, color: { $0.inkSecondary })
         .sheet(isPresented: sheetShown) {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
                 if let number = opened {
