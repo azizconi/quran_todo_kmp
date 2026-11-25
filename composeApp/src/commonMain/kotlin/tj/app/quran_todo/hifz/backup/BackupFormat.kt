@@ -171,6 +171,8 @@ data class BackupSettings(
     /** `ReaderLayout` by name: LIST or MUSHAF. */
     val readerLayout: String? = null,
     val keepScreenOn: Boolean? = null,
+    /** The size of the translation text (13..26); an older copy has none and keeps the phone's size. */
+    val translationTextSize: Int? = null,
     /** `Reciter.id`. */
     val reciter: String? = null,
     /** How many times each ayah sounds in the "Listen" step of the lesson. */

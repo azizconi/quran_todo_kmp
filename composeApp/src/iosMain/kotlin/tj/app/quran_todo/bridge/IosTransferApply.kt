@@ -47,6 +47,7 @@ object IosTransferApply {
                     viewModel.updateReaderPreferences(change)
                 override fun setReaderLayout(layout: ReaderLayout) = viewModel.setReaderLayout(layout, AnalyticsValues.SOURCE_RESTORE)
                 override fun setKeepScreenOn(value: Boolean) = viewModel.setKeepScreenOn(value)
+                override fun setTranslationTextSize(value: Int) = viewModel.setTranslationTextSize(value)
                 override fun setReciter(reciter: Reciter) = viewModel.setReciter(reciter)
                 override fun setHifzHintMode(mode: HifzHintMode) = viewModel.setHifzHintMode(mode)
                 override fun setLessonAyahRepeats(value: Int) = viewModel.setLessonAyahRepeats(value)

@@ -455,6 +455,7 @@ struct AppearanceSheetContent: View {
 
     @State private var tab = 0
     @State private var slider: Double = Double(ReadingPrefs.shared.size)
+    @State private var translationSlider: Double = Double(ReadingPrefs.shared.translationSize)
     @State private var tafsirLegend = false
     @State private var translationSheet = false
 
@@ -488,6 +489,7 @@ struct AppearanceSheetContent: View {
                         QhRowDivider(startIndent: QhSpacing.card)
                         TranslationEditionRow()
                     }
+                    if showTranslation { translationSize(r, prefs) }
                 } else {
                     advanced(r, prefs)
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
@@ -502,6 +504,30 @@ struct AppearanceSheetContent: View {
         }
         .qhSheetStyle([.large])
         .onChange(of: tab) { _, _ in QhHaptics.shared.perform(.segment) }
+    }
+
+    /// "Translation size": counter, slider and the translation of the ayah in view at that size.
+    @ViewBuilder private func translationSize(_ r: ReaderCopy, _ prefs: ReadingPrefs) -> some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            HStack {
+                QhSectionHeader(r.translationSize)
+                AnimatedCounter(value: prefs.translationSize, style: { $0.title2 }, color: qh.colors.primary)
+            }
+            QhSlider(value: Binding(get: { translationSlider }, set: { v in
+                translationSlider = v
+                ReadingPrefs.shared.setTranslationSize(Int(v.rounded()))
+            }), range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), step: 1)
+            if model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
+                FootnotedText(text: text, footnotes: model.footnotesOf(model.ayahs[previewIndex]))
+                    .lineLimit(2).allowsHitTesting(false)
+                    .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(qh.colors.readerBg, in: qh.shapes.mdShape)
+                    .overlay { qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1) }
+                    .padding(.top, QhSpacing.x2)
+                    .animation(nil, value: prefs.translationSize)
+            }
+        }
     }
 
     private var themeIndex: Int {

@@ -56,6 +56,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import tj.app.quran_todo.ui.i18n.readerCopy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -181,6 +182,7 @@ fun SettingsScreen(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> viewModel.importFrom(uri?.toString()) }
 
+    val translationTextSize by viewModel.translationTextSize.collectAsState()
     val importPrompt by viewModel.importPrompt.collectAsState()
 
     // Settings of an imported file come into the root state through its setters (the whole UI follows at once), then are consumed.
@@ -211,6 +213,7 @@ fun SettingsScreen(
                     viewModel.updateReaderPreferences(change)
                 override fun setReaderLayout(layout: ReaderLayout) = viewModel.setReaderLayout(layout, AnalyticsValues.SOURCE_RESTORE)
                 override fun setKeepScreenOn(value: Boolean) = viewModel.setKeepScreenOn(value)
+                override fun setTranslationTextSize(value: Int) = viewModel.setTranslationTextSize(value)
                 override fun setReciter(reciter: Reciter) = viewModel.setReciter(reciter)
                 override fun setHifzHintMode(mode: HifzHintMode) = viewModel.setHifzHintMode(mode)
                 override fun setLessonAyahRepeats(value: Int) = viewModel.setLessonAyahRepeats(value)
@@ -336,6 +339,9 @@ fun SettingsScreen(
                 fontSize = settings.readingFontSize.coerceIn(MinReadingFontSize, MaxReadingFontSize),
                 onFontSelect = setFontStyle,
                 onFontSizeChange = { size -> setSettings(latestSettings.copy(readingFontSize = size)) },
+                translationSizeTitle = readerCopy(language).translationSize,
+                translationSize = translationTextSize,
+                onTranslationSizeChange = viewModel::setTranslationTextSize,
                 onDismiss = { sheet = null },
                 sheetState = sheetState,
             )

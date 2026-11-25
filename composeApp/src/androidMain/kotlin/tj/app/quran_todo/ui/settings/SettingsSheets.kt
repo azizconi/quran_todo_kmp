@@ -42,6 +42,7 @@ import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -62,6 +63,9 @@ internal fun TypographySheet(
     fontSize: Int,
     onFontSelect: (ReadingFontStyle) -> Unit,
     onFontSizeChange: (Int) -> Unit,
+    translationSizeTitle: String,
+    translationSize: Int,
+    onTranslationSizeChange: (Int) -> Unit,
     onDismiss: () -> Unit,
     sheetState: SheetState,
 ) {
@@ -112,6 +116,28 @@ internal fun TypographySheet(
                         color = colors.inkSecondary,
                     )
                 }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = translationSizeTitle,
+                        style = QhTheme.type.title2,
+                        color = colors.ink,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AnimatedCounter(translationSize, style = QhTheme.type.title2, color = colors.primary)
+                }
+                QhSlider(
+                    value = translationSize.toFloat(),
+                    onValueChange = {
+                        onTranslationSizeChange(it.toInt().coerceIn(UiPrefs.MIN_TRANSLATION_TEXT_SIZE, UiPrefs.MAX_TRANSLATION_TEXT_SIZE))
+                    },
+                    valueRange = UiPrefs.MIN_TRANSLATION_TEXT_SIZE.toFloat()..UiPrefs.MAX_TRANSLATION_TEXT_SIZE.toFloat(),
+                    steps = UiPrefs.MAX_TRANSLATION_TEXT_SIZE - UiPrefs.MIN_TRANSLATION_TEXT_SIZE - 1,
+                )
             }
             Text(text = copy.native.font, style = QhTheme.type.title2, color = colors.ink)
             FontCarousel(

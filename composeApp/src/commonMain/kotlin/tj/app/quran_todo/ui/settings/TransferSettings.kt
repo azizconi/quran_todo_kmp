@@ -47,6 +47,7 @@ object TransferSettings {
         repeatCount = reader.repeatCount,
         readerLayout = uiPrefs.readerLayout.value.name,
         keepScreenOn = uiPrefs.keepScreenOn.value,
+        translationTextSize = uiPrefs.translationTextSize.value,
         reciter = uiPrefs.reciter.value.id,
         lessonAyahRepeats = uiPrefs.lessonAyahRepeats.value,
         lessonPassageRepeats = uiPrefs.lessonPassageRepeats.value,
@@ -89,6 +90,8 @@ interface TransferSettingsTarget {
     fun setReaderLayout(layout: ReaderLayout)
 
     fun setKeepScreenOn(value: Boolean)
+
+    fun setTranslationTextSize(value: Int)
 
     fun setReciter(reciter: Reciter)
 
@@ -161,6 +164,7 @@ private fun BackupSettings.applyUnlogged(target: TransferSettingsTarget) {
     }
     readerLayout?.let { name -> ReaderLayout.entries.firstOrNull { it.name == name } }?.let(target::setReaderLayout)
     keepScreenOn?.let(target::setKeepScreenOn)
+    translationTextSize?.let(target::setTranslationTextSize)
     reciter?.let { id -> Reciters.all.firstOrNull { it.id == id } }?.let(target::setReciter)
     hifzHint?.let(HifzHintMode::fromStoredName)?.let(target::setHifzHintMode)
     lessonAyahRepeats?.let(target::setLessonAyahRepeats)

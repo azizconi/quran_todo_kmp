@@ -48,6 +48,9 @@ final class ReadingPrefs {
 
     static let minSize = 22
     static let maxSize = 40
+    /// The translation size (points before Dynamic Type), as in the shared `UiPrefs`.
+    static let minTranslationSize = 13
+    static let maxTranslationSize = 26
 
     private(set) var style: ReadingFontStyle
     private(set) var size: Int
@@ -56,6 +59,7 @@ final class ReadingPrefs {
     private(set) var similarMarks: Bool
     private(set) var highlightWords: Bool
     private(set) var keepScreenOn: Bool
+    private(set) var translationSize: Int
 
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
@@ -68,11 +72,13 @@ final class ReadingPrefs {
         similarMarks = prefs.similarMarks.value.boolValue
         highlightWords = prefs.highlightWords.value.boolValue
         keepScreenOn = prefs.keepScreenOn.value.boolValue
+        translationSize = Int(truncating: prefs.translationTextSize.value)
         follow(prefs.tajweed) { [weak self] in self?.tajweed = $0.boolValue }
         follow(prefs.wordMeanings) { [weak self] in self?.wordMeanings = $0.boolValue }
         follow(prefs.similarMarks) { [weak self] in self?.similarMarks = $0.boolValue }
         follow(prefs.highlightWords) { [weak self] in self?.highlightWords = $0.boolValue }
         follow(prefs.keepScreenOn) { [weak self] in self?.keepScreenOn = $0.boolValue }
+        follow(prefs.translationTextSize) { [weak self] in self?.translationSize = Int(truncating: $0) }
     }
 
     private func follow<S: AsyncSequence>(_ flow: S, _ apply: @escaping @MainActor (S.Element) -> Void) {
@@ -126,6 +132,7 @@ final class ReadingPrefs {
     func setSimilarMarks(_ on: Bool) { IosUi.shared.uiPrefs.setSimilarMarks(value: on) }
     func setHighlightWords(_ on: Bool) { IosUi.shared.uiPrefs.setHighlightWords(value: on) }
     func setKeepScreenOn(_ on: Bool) { IosUi.shared.uiPrefs.setKeepScreenOn(value: on) }
+    func setTranslationSize(_ size: Int) { IosUi.shared.uiPrefs.setTranslationTextSize(value: Int32(size)) }
 }
 
 // MARK: - Small helpers

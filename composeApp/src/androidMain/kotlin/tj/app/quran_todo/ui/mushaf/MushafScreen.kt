@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -109,6 +110,7 @@ import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.tabular
 import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** The page follows the sound only when the person has not turned a page for this long. */
@@ -241,9 +243,9 @@ fun MushafScreen(
     val fonts = remember { PageFonts() }
     val layouts = remember { PageLayouts() }
     val hafs = getQuranFontFamily(ReadingFontStyle.MADINAH_MUSHAF)
-    // The reading font of the settings: the Madinah one is the design of the page fonts, so its pages keep their glyphs.
+    // The reading font of the settings, the Madinah one too: the page is drawn in the very font of the list reader.
     val readingStyle = LocalReadingFontStyle.current
-    val textFont = if (readingStyle == ReadingFontStyle.MADINAH_MUSHAF) null else getQuranFontFamily(readingStyle)
+    val textFont = getQuranFontFamily(readingStyle)
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors
@@ -554,7 +556,7 @@ private fun ReadyPage(
     fonts: PageFonts,
     layouts: PageLayouts,
     hafs: FontFamily,
-    textFont: FontFamily?,
+    textFont: FontFamily,
     textFontName: String,
     wordTexts: (MushafPage) -> Map<AyahKey, List<String>>,
     resolver: FontFamily.Resolver,
@@ -571,13 +573,15 @@ private fun ReadyPage(
     onTapBlank: () -> Unit,
 ) {
     val density = LocalDensity.current
+    // The digits of the ayah-end circle are those of the rosette of the list.
+    val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
     val family = remember(loaded.page.number, loaded.font) { fonts.familyFor(loaded.page.number, loaded.font) }
     // A page that comes back (the pager lets go of the pages away from the one on screen) finds its measured layout again.
-    // The words of the bundled text, for a page in the reading font (empty for the Madinah font, or while the text is loading).
-    val texts = remember(loaded.page, textFont, arabicNames) { if (textFont == null) emptyMap() else wordTexts(loaded.page) }
+    // The words of the bundled text, for a page in the reading font (empty while the text is loading: the page then shows the skeleton).
+    val texts = remember(loaded.page, textFont, arabicNames) { wordTexts(loaded.page) }
     val layoutKey = PageLayouts.Key(
         loaded.page.number, blockWidth, glyphSize, System.identityHashCode(arabicNames), loaded.font.path,
-        textFont = if (textFont == null || texts.isEmpty()) null else textFontName,
+        textFont = textFontName,
     )
     val layout by produceState<PageLayout?>(layouts.get(layoutKey), layoutKey, family) {
         val known = layouts.get(layoutKey)
@@ -592,8 +596,9 @@ private fun ReadyPage(
             withContext(Dispatchers.Default) {
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
-                    textFont = textFont.takeIf { texts.isNotEmpty() },
+                    textFont = textFont,
                     wordText = { word -> texts[word.key]?.getOrNull(word.position - 1) },
+                    markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }
         } catch (cancelled: CancellationException) {
@@ -605,7 +610,8 @@ private fun ReadyPage(
         }
     }
     val ready = layout
-    if (ready == null) {
+    // Until the bundled text is there the page would be drawn in the glyphs of its own font: wait (the skeleton) instead.
+    if (ready == null || arabicNames.isEmpty()) {
         PageSkeleton()
         return
     }
