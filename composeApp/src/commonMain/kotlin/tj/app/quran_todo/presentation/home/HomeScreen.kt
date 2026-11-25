@@ -74,7 +74,6 @@ import tj.app.quran_todo.common.i18n.LocalAppStrings
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
 import tj.app.quran_todo.common.settings.UserSettingsStorage
-import tj.app.quran_todo.common.sync.SettingsSnapshot
 import tj.app.quran_todo.common.theme.extendedColors
 import tj.app.quran_todo.common.theme.faintText
 import tj.app.quran_todo.common.theme.mutedText
@@ -92,13 +91,6 @@ import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.presentation.review.ReviewQuality
 import tj.app.quran_todo.presentation.surah.SurahScreen
 import kotlin.math.ceil
-
-private enum class SyncIndicatorState {
-    UP_TO_DATE,
-    NEEDS_SYNC,
-    CONFLICT,
-    SYNCING,
-}
 
 private data class DailyPlanRecommendation(
     val newAyahs: Int,
@@ -123,8 +115,6 @@ fun HomeScreen(
     var showReviewSession by remember { mutableStateOf(false) }
     var showFocusSession by remember { mutableStateOf(false) }
     var focusPresetMinutes by remember { mutableStateOf(3) }
-    var showRestoreDialog by remember { mutableStateOf(false) }
-    var syncInProgress by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(ModalBottomSheetValue.Hidden)
     val scope = rememberCoroutineScope()
@@ -135,16 +125,6 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         viewModel.refreshDueReviewsNow()
-    }
-
-    LaunchedEffect(uiState.syncStatusMessage) {
-        syncInProgress = false
-    }
-
-    LaunchedEffect(uiState.restoredSettings) {
-        val restored = uiState.restoredSettings ?: return@LaunchedEffect
-        setSettings(mergeSettings(settings, restored))
-        viewModel.consumeRestoredSettings()
     }
 
     val ayahTextByNumber = remember(uiState.completeQuran) {
@@ -227,16 +207,6 @@ fun HomeScreen(
     var dueQueue by remember(uiState.dueReviews) { mutableStateOf(uiState.dueReviews) }
     val duePreview = dueQueue.firstOrNull()
 
-    val syncState = remember(syncInProgress, uiState.syncStatusMessage, uiState.hasCloudSnapshot) {
-        when {
-            syncInProgress -> SyncIndicatorState.SYNCING
-            uiState.syncStatusMessage?.contains("conflict", ignoreCase = true) == true -> SyncIndicatorState.CONFLICT
-            uiState.syncStatusMessage?.contains("failed", ignoreCase = true) == true -> SyncIndicatorState.CONFLICT
-            uiState.hasCloudSnapshot -> SyncIndicatorState.UP_TO_DATE
-            else -> SyncIndicatorState.NEEDS_SYNC
-        }
-    }
-
     val recentSurahs = remember(uiState.ayahTodos) {
         uiState.ayahTodos
             .sortedByDescending { it.updatedAt }
@@ -284,7 +254,6 @@ fun HomeScreen(
                 item {
                     HomeHeader(
                         strings = strings,
-                        syncState = syncState,
                         onQuickJump = {
                             scope.launch { sheetState.show() }
                         }
@@ -395,24 +364,6 @@ fun HomeScreen(
                             total = uiState.offlineDownloadTotal,
                             status = uiState.offlineDownloadStatus,
                             onManage = { viewModel.startOfflinePackage(language) }
-                        )
-                    }
-
-                    item {
-                        CloudSyncCard(
-                            strings = strings,
-                            status = uiState.syncStatusMessage,
-                            providerLabel = uiState.syncProviderLabel,
-                            hasSnapshot = uiState.hasCloudSnapshot,
-                            lastSyncAt = uiState.lastSyncAt,
-                            syncing = syncInProgress,
-                            onSync = {
-                                syncInProgress = true
-                                viewModel.syncProgressToCloud(settings)
-                            },
-                            onRestore = {
-                                showRestoreDialog = true
-                            }
                         )
                     }
 
@@ -541,18 +492,6 @@ fun HomeScreen(
         )
     }
 
-    if (showRestoreDialog) {
-        RestoreConfirmDialog(
-            strings = strings,
-            onDismiss = { showRestoreDialog = false },
-            onConfirm = {
-                showRestoreDialog = false
-                syncInProgress = true
-                viewModel.restoreProgressFromCloud()
-            }
-        )
-    }
-
     uiState.selectedSurah?.let { surah ->
         Dialog(
             onDismissRequest = { viewModel.dismissSurahDetail() },
@@ -569,7 +508,6 @@ fun HomeScreen(
 @Composable
 private fun HomeHeader(
     strings: AppStrings,
-    syncState: SyncIndicatorState,
     onQuickJump: () -> Unit,
 ) {
     Row(
@@ -595,27 +533,8 @@ private fun HomeHeader(
             IconButton(onClick = onQuickJump) {
                 Icon(Icons.Default.Search, contentDescription = strings.quickJumpTitle)
             }
-            SyncDot(state = syncState)
         }
     }
-}
-
-@Composable
-private fun SyncDot(state: SyncIndicatorState) {
-    val color = when (state) {
-        SyncIndicatorState.UP_TO_DATE -> MaterialTheme.extendedColors.success
-        SyncIndicatorState.NEEDS_SYNC -> MaterialTheme.extendedColors.warning
-        SyncIndicatorState.CONFLICT -> MaterialTheme.extendedColors.danger
-        SyncIndicatorState.SYNCING -> MaterialTheme.extendedColors.info
-    }
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = color,
-        modifier = Modifier
-            .padding(start = 4.dp)
-            .width(12.dp)
-            .height(12.dp)
-    ) {}
 }
 
 private enum class BannerKind {
@@ -925,59 +844,6 @@ private fun OfflinePackageCard(
                 onClick = onManage,
                 enabled = !isRunning
             )
-        }
-    }
-}
-
-@Composable
-private fun CloudSyncCard(
-    strings: AppStrings,
-    status: String?,
-    providerLabel: String,
-    hasSnapshot: Boolean,
-    lastSyncAt: Long?,
-    syncing: Boolean,
-    onSync: () -> Unit,
-    onRestore: () -> Unit,
-) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        elevation = 1.dp,
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Cloud, contentDescription = null, tint = MaterialTheme.colors.primary)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(strings.syncCloudTitle, style = MaterialTheme.typography.subtitle1, fontWeight = FontWeight.SemiBold)
-            }
-            Text(providerLabel, style = MaterialTheme.typography.caption, color = MaterialTheme.colors.mutedText)
-            Text(
-                text = if (hasSnapshot) {
-                    lastSyncAt?.let { "${strings.syncUpToDateLabel} • ${localDateFromEpoch(it)}" } ?: strings.syncUpToDateLabel
-                } else {
-                    strings.syncNeedsSyncLabel
-                },
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.mutedText
-            )
-            if (!status.isNullOrBlank()) {
-                Text(status, style = MaterialTheme.typography.caption, color = MaterialTheme.colors.primary)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onSync, enabled = !syncing, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Refresh, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(strings.syncNowLabel)
-                }
-                OutlinedPillButton(
-                    label = strings.syncRestoreLabel,
-                    onClick = onRestore,
-                    enabled = !syncing
-                )
-            }
         }
     }
 }
@@ -1402,40 +1268,6 @@ private fun ReviewSessionDialog(
 }
 
 @Composable
-private fun RestoreConfirmDialog(
-    strings: AppStrings,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    var confirmed by remember { mutableStateOf(false) }
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            elevation = 4.dp,
-            modifier = Modifier.padding(20.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(strings.syncRestoreLabel, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold)
-                Text(strings.syncRestoreWarning, style = MaterialTheme.typography.body2)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = confirmed, onCheckedChange = { confirmed = it })
-                    Text(strings.syncConfirmLabel, style = MaterialTheme.typography.body2)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedPillButton(label = strings.homeDismissLabel, onClick = onDismiss)
-                    Button(onClick = onConfirm, enabled = confirmed) {
-                        Text(strings.syncRestoreConfirmLabel)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun FocusSessionDialog(
     title: String,
     subtitle: String,
@@ -1533,20 +1365,5 @@ private fun recommendDailyPlan(
     return DailyPlanRecommendation(
         newAyahs = newAyahs,
         reviewAyahs = reviewAyahs
-    )
-}
-
-private fun mergeSettings(
-    current: tj.app.quran_todo.common.settings.AppSettings,
-    restored: SettingsSnapshot,
-): tj.app.quran_todo.common.settings.AppSettings {
-    return current.copy(
-        dailyGoal = restored.dailyGoal,
-        focusMinutes = restored.focusMinutes,
-        remindersEnabled = restored.remindersEnabled,
-        targetAyahs = restored.targetAyahs,
-        targetEpochDay = restored.targetEpochDay,
-        examModeEnabled = restored.examModeEnabled,
-        readingFontSize = restored.readingFontSize
     )
 }

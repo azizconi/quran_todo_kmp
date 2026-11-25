@@ -115,20 +115,14 @@ final class ReaderRecall: RecallActions {
     }
     static func kotlinGrade(_ g: ReviewGrade) -> ComposeApp.ReviewGrade { ComposeApp.ReviewGrade.allCases.first { swiftGrade($0) == g }! }
     static func swiftHint(_ h: ComposeApp.HifzHintMode) -> HifzHintMode {
-        switch h.name {
-        case "FIRST_WORD": return .firstWord
-        case "FIRST_LETTERS": return .firstLetters
-        case "EVERY_OTHER": return .everyOther
-        case "PROGRESSIVE": return .progressive
-        default: return .none
-        }
+        HifzHintMode.fromStoredName(h.name)
     }
-    static func kotlinHint(_ h: HifzHintMode) -> ComposeApp.HifzHintMode { ComposeApp.HifzHintMode.allCases.first { swiftHint($0) == h }! }
+    static func kotlinHint(_ h: HifzHintMode) -> ComposeApp.HifzHintMode { ComposeApp.HifzHintMode.allCases.first { swiftHint($0) == h } ?? .firstLetters }
 
     /// The strings of the recall from the Kotlin `HifzCopy` (the five languages).
     static func makeCopy(_ k: HifzCopy, language: AppLanguage) -> RecallCopy {
         var hintNames: [HifzHintMode: String] = [:], hintInfos: [HifzHintMode: String] = [:]
-        for mode in HifzHintMode.allCases {
+        for mode in HifzHintMode.sheetOrder {
             let kotlin = kotlinHint(mode)
             hintNames[mode] = k.hintName(mode: kotlin)
             hintInfos[mode] = k.hintDescription(mode: kotlin)

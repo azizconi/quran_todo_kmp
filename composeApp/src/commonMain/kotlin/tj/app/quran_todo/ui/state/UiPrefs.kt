@@ -469,11 +469,11 @@ class UiPrefs(private val prefs: KeyValueStore) {
     }
 
     /**
-     * "Anonymous statistics and crash reports" (Firebase Analytics and Crashlytics). On by default; the
-     * choice is disclosed in onboarding and can be changed in the settings. The telemetry reads the stored
+     * "Anonymous statistics and crash reports" (Firebase Analytics and Crashlytics). Off until the person agrees (an install that never touched the switch counts as "no"); the
+     * choice is asked in onboarding and can be changed in the settings. The telemetry reads the stored
      * value at app start ([readAnalyticsEnabled]).
      */
-    private val _analyticsEnabled = MutableStateFlow(prefs.getBoolean(KEY_ANALYTICS_ENABLED, true))
+    private val _analyticsEnabled = MutableStateFlow(prefs.getBoolean(KEY_ANALYTICS_ENABLED, false))
     val analyticsEnabled: StateFlow<Boolean> = _analyticsEnabled.asStateFlow()
 
     /** Stores the choice and applies it at once: off stops all collection and clears the SDK's local data. */

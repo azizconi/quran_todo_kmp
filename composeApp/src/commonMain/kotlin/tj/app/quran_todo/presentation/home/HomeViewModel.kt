@@ -17,18 +17,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.settings.AppSettings
 import tj.app.quran_todo.common.audio.AudioCache
 import tj.app.quran_todo.common.audio.ayahAudioCacheKey
-import tj.app.quran_todo.common.sync.CloudSyncStorage
-import tj.app.quran_todo.common.sync.ProgressSnapshot
-import tj.app.quran_todo.common.sync.SettingsSnapshot
-import tj.app.quran_todo.common.sync.SurahTodoSnapshot
-import tj.app.quran_todo.common.sync.AyahTodoSnapshot
-import tj.app.quran_todo.common.sync.AyahReviewSnapshot
-import tj.app.quran_todo.common.sync.AyahNoteSnapshot
 import tj.app.quran_todo.common.utils.Resource
 import tj.app.quran_todo.common.utils.currentLocalDate
 import tj.app.quran_todo.common.utils.parseSurahList
@@ -92,11 +84,6 @@ data class HomeUiState(
     val offlineDownloadDone: Int = 0,
     val offlineDownloadTotal: Int = 0,
     val offlineDownloadStatus: String? = null,
-    val syncProviderLabel: String = "",
-    val syncStatusMessage: String? = null,
-    val lastSyncAt: Long? = null,
-    val hasCloudSnapshot: Boolean = false,
-    val restoredSettings: SettingsSnapshot? = null,
     val currentEpochDay: Int = currentLocalDate().toEpochDays(),
 ) {
     /** Compatibility accessors for legacy screens; [quranLoadState] is the source of truth. */
@@ -142,18 +129,11 @@ class HomeViewModel(
     private val surahStatusMutationMutex = Mutex()
     private val latestSurahStatusRequestIds = mutableMapOf<Int, Long>()
     private var nextSurahStatusRequestId = 0L
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     init {
         val initialWeakAyahKeys = weakAyahKeySet()
-        val initialSyncProviderLabel = CloudSyncStorage.providerLabel()
-        val initialHasCloudSnapshot = CloudSyncStorage.loadSnapshot() != null
         _uiState.update {
-            it.copy(
-                weakAyahKeys = initialWeakAyahKeys,
-                syncProviderLabel = initialSyncProviderLabel,
-                hasCloudSnapshot = initialHasCloudSnapshot
-            )
+            it.copy(weakAyahKeys = initialWeakAyahKeys)
         }
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -397,208 +377,6 @@ class HomeViewModel(
     fun refreshDueReviewsNow() {
         viewModelScope.launch(Dispatchers.IO) {
             refreshDueReviews()
-        }
-    }
-
-    fun consumeRestoredSettings() {
-        _uiState.update { it.copy(restoredSettings = null) }
-    }
-
-    fun syncProgressToCloud(settings: AppSettings) {
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
-                val (weakAyahKeys, ayahReviews) = ReviewStateStore.withExclusiveAccess {
-                    weakAyahKeySet() to ayahReviewDao.getAll().map {
-                        AyahReviewSnapshot(
-                            ayahNumber = it.ayahNumber,
-                            surahNumber = it.surahNumber,
-                            nextReviewAt = it.nextReviewAt,
-                            intervalIndex = it.intervalIndex,
-                            lastReviewedAt = it.lastReviewedAt
-                        )
-                    }
-                }
-                val snapshot = ProgressSnapshot(
-                    createdAt = getTimeMillis(),
-                    settings = SettingsSnapshot(
-                        dailyGoal = settings.dailyGoal,
-                        focusMinutes = settings.focusMinutes,
-                        remindersEnabled = settings.remindersEnabled,
-                        targetAyahs = settings.targetAyahs,
-                        targetEpochDay = settings.targetEpochDay,
-                        examModeEnabled = settings.examModeEnabled,
-                        readingFontSize = settings.readingFontSize
-                    ),
-                    weakAyahKeys = weakAyahKeys,
-                    recitationMetricsJson = UserSettingsStorage.getRecitationMetricsJson(),
-                    surahTodos = _uiState.value.todoSurahs.map {
-                        SurahTodoSnapshot(
-                            surahNumber = it.surahNumber,
-                            status = it.status.name
-                        )
-                    },
-                    ayahTodos = _uiState.value.ayahTodos.map {
-                        AyahTodoSnapshot(
-                            ayahNumber = it.ayahNumber,
-                            surahNumber = it.surahNumber,
-                            status = it.status.name,
-                            updatedAt = it.updatedAt
-                        )
-                    },
-                    ayahReviews = ayahReviews,
-                    ayahNotes = ayahNoteDao.getAll().map {
-                        AyahNoteSnapshot(
-                            ayahNumber = it.ayahNumber,
-                            surahNumber = it.surahNumber,
-                            note = it.note,
-                            updatedAt = it.updatedAt
-                        )
-                    }
-                )
-                CloudSyncStorage.saveSnapshot(json.encodeToString(snapshot))
-                val providerLabel = CloudSyncStorage.providerLabel()
-                _uiState.update {
-                    it.copy(
-                        hasCloudSnapshot = true,
-                        lastSyncAt = snapshot.createdAt,
-                        syncStatusMessage = "Synced to $providerLabel."
-                    )
-                }
-            }.onFailure {
-                _uiState.update {
-                    it.copy(
-                        syncStatusMessage = "Cloud sync failed."
-                    )
-                }
-                AppTelemetry.logError(
-                    throwable = it,
-                    context = "home_cloud_sync_failed",
-                    params = mapOf("provider" to CloudSyncStorage.providerLabel())
-                )
-            }
-        }
-    }
-
-    fun restoreProgressFromCloud() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val raw = CloudSyncStorage.loadSnapshot()
-            if (raw.isNullOrBlank()) {
-                _uiState.update {
-                    it.copy(
-                        hasCloudSnapshot = false,
-                        syncStatusMessage = "No cloud snapshot found."
-                    )
-                }
-                return@launch
-            }
-
-            try {
-                val snapshot = json.decodeFromString<ProgressSnapshot>(raw)
-                val surahTodos = snapshot.surahTodos.mapNotNull { item ->
-                    runCatching {
-                        SurahTodoEntity(
-                            surahNumber = item.surahNumber,
-                            status = SurahTodoStatus.valueOf(item.status)
-                        )
-                    }.getOrNull()
-                }
-                val ayahTodos = snapshot.ayahTodos.mapNotNull { item ->
-                    runCatching {
-                        AyahTodoEntity(
-                            ayahNumber = item.ayahNumber,
-                            surahNumber = item.surahNumber,
-                            status = AyahTodoStatus.valueOf(item.status),
-                            updatedAt = item.updatedAt
-                        )
-                    }.getOrNull()
-                }
-                val ayahReviews = snapshot.ayahReviews.map {
-                    AyahReviewEntity(
-                        ayahNumber = it.ayahNumber,
-                        surahNumber = it.surahNumber,
-                        nextReviewAt = it.nextReviewAt,
-                        intervalIndex = it.intervalIndex,
-                        lastReviewedAt = it.lastReviewedAt
-                    )
-                }
-                val ayahNotes = snapshot.ayahNotes.map {
-                    tj.app.quran_todo.data.database.entity.todo.AyahNoteEntity(
-                        ayahNumber = it.ayahNumber,
-                        surahNumber = it.surahNumber,
-                        note = it.note,
-                        updatedAt = it.updatedAt
-                    )
-                }
-                val now = getTimeMillis()
-                val reviewMemoryStates = ayahReviews.associate { review ->
-                    val daysLeft = ((review.nextReviewAt - now) / dayMillis)
-                        .toInt()
-                        .coerceAtLeast(1)
-                    review.ayahNumber to
-                        tj.app.quran_todo.common.settings.ReviewMemoryState(
-                            repetitions = review.intervalIndex.coerceAtLeast(0),
-                            intervalDays = daysLeft,
-                            easiness = 2.5f
-                        )
-                }
-
-                ReviewStateStore.withExclusiveAccess {
-                    // One database transaction: if anything fails, the previous progress stays as it was
-                    // and the preferences below are not touched.
-                    progressRestoreDao.replaceUserProgress(
-                        surahTodos = surahTodos,
-                        ayahTodos = ayahTodos,
-                        ayahReviews = ayahReviews,
-                        ayahNotes = ayahNotes,
-                    )
-
-                    replaceAll(reviewMemoryStates)
-                    UserSettingsStorage.saveWeakAyahKeys(snapshot.weakAyahKeys)
-                }
-
-                UserSettingsStorage.saveDailyGoal(snapshot.settings.dailyGoal)
-                UserSettingsStorage.saveFocusMinutes(snapshot.settings.focusMinutes)
-                UserSettingsStorage.saveReminderEnabled(snapshot.settings.remindersEnabled)
-                UserSettingsStorage.saveTargetAyahs(snapshot.settings.targetAyahs)
-                UserSettingsStorage.saveTargetEpochDay(snapshot.settings.targetEpochDay)
-                UserSettingsStorage.saveExamModeEnabled(snapshot.settings.examModeEnabled)
-                UserSettingsStorage.saveReadingFontSize(snapshot.settings.readingFontSize)
-                UserSettingsStorage.saveRecitationMetricsJson(snapshot.recitationMetricsJson ?: "")
-
-                val providerLabel = CloudSyncStorage.providerLabel()
-                _uiState.update {
-                    it.copy(
-                        weakAyahKeys = snapshot.weakAyahKeys,
-                        hasCloudSnapshot = true,
-                        lastSyncAt = snapshot.createdAt,
-                        restoredSettings = snapshot.settings,
-                        syncStatusMessage = "Restored from $providerLabel."
-                    )
-                }
-                try {
-                    refreshDueReviews()
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: Exception) {
-                    // The copy itself is restored; only the list of due reviews could not be refreshed.
-                    AppTelemetry.logError(throwable = error, context = "home_cloud_restore_refresh_failed")
-                }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                // Reading, writing to the database and the preferences are all in this try: a damaged copy or a
-                // failed write becomes an error state, never a crash of the app.
-                _uiState.update {
-                    it.copy(
-                        syncStatusMessage = "Cloud restore failed."
-                    )
-                }
-                AppTelemetry.logError(
-                    throwable = error,
-                    context = "home_cloud_restore_failed",
-                    params = mapOf("provider" to CloudSyncStorage.providerLabel())
-                )
-            }
         }
     }
 

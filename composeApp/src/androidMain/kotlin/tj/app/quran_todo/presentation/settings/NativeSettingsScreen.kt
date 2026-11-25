@@ -92,7 +92,6 @@ fun NativeSettingsScreen(
     var readingFontSize by remember { mutableStateOf(UserSettingsStorage.getReadingFontSize()?.coerceIn(24, 34) ?: 28) }
     var fontStyle by remember { mutableStateOf(ThemeStorage.getSavedReadingFontStyle() ?: ReadingFontStyle.MADINAH_MUSHAF) }
     var picker by remember { mutableStateOf<SettingsPicker?>(null) }
-    var confirmsRestore by remember { mutableStateOf(false) }
     val homeViewModel = koinViewModel<HomeViewModel>()
     val homeState by homeViewModel.uiState.collectAsState()
 
@@ -183,38 +182,6 @@ fun NativeSettingsScreen(
                             description = copy.downloadDescription,
                             enabled = !homeState.offlineDownloadRunning,
                         ) { homeViewModel.startOfflinePackage(language) }
-                        SettingsGroupDivider()
-                        SettingsAction(
-                            title = copy.sync,
-                            description = copy.syncDescription,
-                        ) {
-                            homeViewModel.syncProgressToCloud(
-                                AppSettings(
-                                    dailyGoal = 5,
-                                    focusMinutes = 10,
-                                    remindersEnabled = false,
-                                    targetAyahs = 300,
-                                    targetEpochDay = 0,
-                                    examModeEnabled = false,
-                                    readingFontSize = readingFontSize,
-                                ),
-                            )
-                        }
-                        SettingsGroupDivider()
-                        SettingsAction(
-                            title = copy.restoreData,
-                            description = copy.restoreDescription,
-                            destructive = true,
-                        ) { confirmsRestore = true }
-                        homeState.syncStatusMessage?.let { message ->
-                            SettingsGroupDivider()
-                            Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-                            )
-                        }
                     }
                 }
             }
@@ -254,23 +221,6 @@ fun NativeSettingsScreen(
             onRepeat = { value -> savePreferences(readerPreferences.copy(repeatCount = value)) },
         )
         }
-    }
-
-    if (confirmsRestore) {
-        AlertDialog(
-            onDismissRequest = { confirmsRestore = false },
-            title = { Text(copy.restoreTitle) },
-            text = { Text(copy.restoreMessage) },
-            confirmButton = {
-                OutlinedButton(onClick = {
-                    confirmsRestore = false
-                    homeViewModel.restoreProgressFromCloud()
-                }) { Text(copy.restore) }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { confirmsRestore = false }) { Text(copy.cancel) }
-            },
-        )
     }
 }
 

@@ -71,24 +71,6 @@ class NativeSettingsBridge internal constructor(
         homeViewModel.startOfflinePackage(language)
     }
 
-    fun sync() {
-        homeViewModel.syncProgressToCloud(
-            AppSettings(
-                dailyGoal = 5,
-                focusMinutes = 10,
-                remindersEnabled = false,
-                targetAyahs = 300,
-                targetEpochDay = 0,
-                examModeEnabled = false,
-                readingFontSize = UserSettingsStorage.getReadingFontSize()?.coerceIn(24, 34) ?: 28,
-            ),
-        )
-    }
-
-    fun restore() {
-        homeViewModel.restoreProgressFromCloud()
-    }
-
     private fun SurahReaderPreferences.toSnapshot() = NativeSettingsPreferencesSnapshot(
         showTranslation = showTranslation,
         autoplayOnOpen = autoplayOnOpen,

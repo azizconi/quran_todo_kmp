@@ -33,4 +33,4 @@ internal fun UiPrefs.Companion.writeOnboardingCompleted(context: Context) {
 
 /** The stored analytics choice for code that runs before Koin starts (telemetry in Application.onCreate). */
 internal fun UiPrefs.Companion.readAnalyticsEnabled(context: Context): Boolean =
-    uiPrefsFile(context).getBoolean(UiPrefs.KEY_ANALYTICS_ENABLED, true)
+    uiPrefsFile(context).getBoolean(UiPrefs.KEY_ANALYTICS_ENABLED, false)

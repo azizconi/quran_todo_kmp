@@ -12,9 +12,7 @@ extension HifzHintMode {
     init(_ kotlin: ComposeApp.HifzHintMode) {
         switch kotlin {
         case .firstWord: self = .firstWord
-        case .firstLetters: self = .firstLetters
-        case .everyOther: self = .everyOther
-        case .progressive: self = .progressive
+        case .firstLetters, .everyOther, .progressive: self = .firstLetters
         default: self = .none
         }
     }

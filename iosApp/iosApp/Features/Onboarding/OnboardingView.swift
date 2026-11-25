@@ -94,6 +94,7 @@ struct OnboardingView: View {
         case .tg: return "Ба қафо"
         case .uz: return "Orqaga"
         case .tr: return "Geri"
+        case .en: return "Back"
         default: return "Back"
         }
     }
