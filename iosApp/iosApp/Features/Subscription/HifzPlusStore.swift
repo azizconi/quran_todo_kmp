@@ -18,9 +18,25 @@ struct PlanOffer: Equatable, Identifiable {
     let priceText: String
     /// "$4.99" for the yearly plan: its monthly share.
     let perMonthText: String?
-    /// Length of the free trial the person can still get, in days.
-    let trialDays: Int?
+    /// The introductory offer the person can still get (a free trial or a pay-up-front first period), from the store.
+    let intro: Intro?
+    /// The price after the introductory period (the product's own price). Equals `price` when there is no pay-up-front intro.
+    let renewalPrice: Decimal
+    let renewalPriceText: String
     var id: PlanKind { kind }
+
+    enum Intro: Equatable {
+        case freeTrial(days: Int)
+        case payUpFront
+    }
+
+    /// Length of the free trial in days; nil for no intro or a pay-up-front one.
+    var trialDays: Int? {
+        if case let .freeTrial(days) = intro { return days }
+        return nil
+    }
+
+    var isPayUpFront: Bool { intro == .payUpFront }
 }
 
 /// What the paywall shows right now: the plans, and in the Ramadan variant the regular yearly price to cross out.
@@ -29,8 +45,6 @@ struct PaywallOffers: Equatable {
     var month: PlanOffer?
     var lifetime: PlanOffer?
     var isRamadan = false
-    /// The yearly price outside the Ramadan offering (crossed out), when it is higher than the current one.
-    var regularYear: PlanOffer?
 
     func offer(_ kind: PlanKind) -> PlanOffer? {
         switch kind {
@@ -43,17 +57,17 @@ struct PaywallOffers: Equatable {
     /// Preview plans for a build without a RevenueCat key (placeholder prices, never sold).
     static func placeholder(ramadan: Bool) -> PaywallOffers {
         typealias P = PaywallPricing.Placeholder
-        func make(_ kind: PlanKind, _ price: Decimal, trial: Int? = nil) -> PlanOffer {
-            PlanOffer(kind: kind, price: price, currencyCode: P.currencyCode,
-                      priceText: PaywallPricing.format(price, currencyCode: P.currencyCode, locale: Locale(identifier: "en_US")),
-                      perMonthText: kind == .year
-                          ? PaywallPricing.perMonth(ofYearly: price, currencyCode: P.currencyCode, locale: Locale(identifier: "en_US")) : nil,
-                      trialDays: trial)
+        let us = Locale(identifier: "en_US")
+        func text(_ price: Decimal) -> String { PaywallPricing.format(price, currencyCode: P.currencyCode, locale: us) }
+        func make(_ kind: PlanKind, _ price: Decimal, renewal: Decimal? = nil, intro: PlanOffer.Intro? = nil) -> PlanOffer {
+            PlanOffer(kind: kind, price: price, currencyCode: P.currencyCode, priceText: text(price),
+                      perMonthText: kind == .year ? PaywallPricing.perMonth(ofYearly: price, currencyCode: P.currencyCode, locale: us) : nil,
+                      intro: intro, renewalPrice: renewal ?? price, renewalPriceText: text(renewal ?? price))
         }
-        let regular = make(.year, P.year, trial: P.trialDays)
-        return PaywallOffers(year: ramadan ? make(.year, P.ramadanYear, trial: P.trialDays) : regular,
-                             month: make(.month, P.month), lifetime: make(.lifetime, P.lifetime),
-                             isRamadan: ramadan, regularYear: ramadan ? regular : nil)
+        // Ramadan: the first year is paid up front at the lower price (no trial); the regular year has the free trial.
+        let year = ramadan ? make(.year, P.ramadanYear, renewal: P.year, intro: .payUpFront)
+                           : make(.year, P.year, intro: .freeTrial(days: P.trialDays))
+        return PaywallOffers(year: year, month: make(.month, P.month), lifetime: make(.lifetime, P.lifetime), isRamadan: ramadan)
     }
 }
 
@@ -197,18 +211,17 @@ final class HifzPlusStore {
         var result = PaywallOffers(isRamadan: isRamadan)
         for kind in PlanKind.allCases {
             guard let package = found[kind] else { continue }
-            let trial = kind == .year ? await trialDays(of: package.storeProduct) : nil
-            result.set(kind, Self.offer(kind, package.storeProduct, trialDays: trial))
-        }
-        if isRamadan, let regularYear = regular?.annual, let year = result.year, regularYear.storeProduct.price > year.price {
-            result.regularYear = Self.offer(.year, regularYear.storeProduct, trialDays: nil)
+            let intro = kind == .year ? await intro(of: package.storeProduct) : nil
+            result.set(kind, Self.offer(kind, package.storeProduct, intro: intro))
         }
         offers = result
         isLoaded = true
     }
 
-    private func trialDays(of product: StoreProduct) async -> Int? {
-        guard let discount = product.introductoryDiscount, discount.paymentMode == .freeTrial else { return nil }
+    /// The introductory offer the person can still use: a free trial, or a pay-up-front first period.
+    private func intro(of product: StoreProduct) async -> (kind: PlanOffer.Intro, price: Decimal, text: String)? {
+        guard let discount = product.introductoryDiscount,
+              discount.paymentMode == .freeTrial || discount.paymentMode == .payUpFront else { return nil }
         let eligibility = await Purchases.shared.checkTrialOrIntroDiscountEligibility(product: product)
         guard eligibility == .eligible else { return nil }
         let period = discount.subscriptionPeriod
@@ -220,15 +233,21 @@ final class HifzPlusStore {
         case .year: unit = .year
         @unknown default: unit = .day
         }
-        return PaywallPricing.days(value: period.value, unit: unit)
+        if discount.paymentMode == .payUpFront { return (.payUpFront, discount.price, discount.localizedPriceString) }
+        return (.freeTrial(days: PaywallPricing.days(value: period.value, unit: unit)), product.price, product.localizedPriceString)
     }
 
-    private static func offer(_ kind: PlanKind, _ product: StoreProduct, trialDays: Int?) -> PlanOffer {
+    private static func offer(_ kind: PlanKind, _ product: StoreProduct,
+                              intro: (kind: PlanOffer.Intro, price: Decimal, text: String)?) -> PlanOffer {
         let code = product.currencyCode ?? "USD"
         let locale = product.priceFormatter?.locale ?? .current
-        return PlanOffer(kind: kind, price: product.price, currencyCode: code, priceText: product.localizedPriceString,
-                         perMonthText: kind == .year ? PaywallPricing.perMonth(ofYearly: product.price, currencyCode: code, locale: locale) : nil,
-                         trialDays: trialDays)
+        // A pay-up-front intro is what is charged today: it is the big price, the product's own price is what follows.
+        let upFront = intro?.kind == .payUpFront
+        let price = upFront ? (intro?.price ?? product.price) : product.price
+        return PlanOffer(kind: kind, price: price, currencyCode: code,
+                         priceText: upFront ? (intro?.text ?? product.localizedPriceString) : product.localizedPriceString,
+                         perMonthText: kind == .year ? PaywallPricing.perMonth(ofYearly: price, currencyCode: code, locale: locale) : nil,
+                         intro: intro?.kind, renewalPrice: product.price, renewalPriceText: product.localizedPriceString)
     }
 }
 

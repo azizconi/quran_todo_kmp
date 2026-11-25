@@ -47,6 +47,7 @@ struct HifzPlusCopy {
     private let trialDaysFormat: String
     private let legalYearFormat: String
     private let legalYearTrialFormat: String
+    private let legalYearIntroFormat: String
     private let legalMonthFormat: String
     private let buyLifetimeFormat: String
     private let lifetimeLegalFormat: String
@@ -67,8 +68,18 @@ struct HifzPlusCopy {
         if let trialDays { line += " · " + trialDaysFormat.replacingOccurrences(of: "{days}", with: days(trialDays)) }
         return line
     }
-    func legalYear(_ price: String, trial: Bool) -> String {
-        (trial ? legalYearTrialFormat : legalYearFormat).replacingOccurrences(of: "{price}", with: price)
+    /// The renewal disclosure of the yearly plan, chosen by the kind of introductory offer (App Store 3.1.2): after a free trial
+    /// "Then {price}"; after a pay-up-front first year "First year {intro}, then {price}"; without an intro just the price.
+    func legalYear(_ offer: PlanOffer) -> String {
+        switch offer.intro {
+        case .freeTrial:
+            return legalYearTrialFormat.replacingOccurrences(of: "{price}", with: offer.renewalPriceText)
+        case .payUpFront:
+            return legalYearIntroFormat.replacingOccurrences(of: "{intro}", with: offer.priceText)
+                .replacingOccurrences(of: "{price}", with: offer.renewalPriceText)
+        case nil:
+            return legalYearFormat.replacingOccurrences(of: "{price}", with: offer.renewalPriceText)
+        }
     }
     func legalMonth(_ price: String) -> String { legalMonthFormat.replacingOccurrences(of: "{price}", with: price) }
 
@@ -112,6 +123,7 @@ struct HifzPlusCopy {
         tryDaysFormat: "Попробовать {days}", trialDaysFormat: "{days} пробы",
         legalYearFormat: "{price} в год. Продлевается автоматически, пока не отмените в настройках Apple ID",
         legalYearTrialFormat: "Потом {price} в год. Продлевается автоматически, пока не отмените в настройках Apple ID",
+        legalYearIntroFormat: "Первый год {intro}, затем {price} в год. Продлевается автоматически, пока не отмените в настройках Apple ID",
         legalMonthFormat: "{price} в месяц. Продлевается автоматически, пока не отмените в настройках Apple ID",
         buyLifetimeFormat: "Купить за {price}", lifetimeLegalFormat: "Один платёж {price}, без подписки",
         daysForms: ["{n} день", "{n} дня", "{n} дней"],
@@ -149,6 +161,7 @@ struct HifzPlusCopy {
         tryDaysFormat: "Try {days}", trialDaysFormat: "{days} trial",
         legalYearFormat: "{price} per year. Renews automatically until you cancel in your Apple ID settings",
         legalYearTrialFormat: "Then {price} per year. Renews automatically until you cancel in your Apple ID settings",
+        legalYearIntroFormat: "First year {intro}, then {price} per year. Renews automatically until you cancel in your Apple ID settings",
         legalMonthFormat: "{price} per month. Renews automatically until you cancel in your Apple ID settings",
         buyLifetimeFormat: "Buy for {price}", lifetimeLegalFormat: "One payment of {price}, no subscription",
         daysForms: ["{n} day", "{n} days", "{n} days"],
@@ -181,6 +194,7 @@ struct HifzPlusCopy {
         tryDaysFormat: "Санҷидан: {days}", trialDaysFormat: "санҷиш: {days}",
         legalYearFormat: "{price} дар як сол. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
         legalYearTrialFormat: "Баъд {price} дар як сол. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
+        legalYearIntroFormat: "Соли аввал {intro}, баъд {price} дар як сол. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
         legalMonthFormat: "{price} дар як моҳ. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
         buyLifetimeFormat: "Харидан бо {price}", lifetimeLegalFormat: "Як пардохт: {price}, бе обуна",
         daysForms: ["{n} рӯз", "{n} рӯз", "{n} рӯз"],
@@ -213,6 +227,7 @@ struct HifzPlusCopy {
         tryDaysFormat: "{days} sinab ko‘rish", trialDaysFormat: "{days} sinov",
         legalYearFormat: "Yiliga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
         legalYearTrialFormat: "Keyin yiliga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
+        legalYearIntroFormat: "Birinchi yil {intro}, keyin yiliga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
         legalMonthFormat: "Oyiga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
         buyLifetimeFormat: "{price} ga sotib olish", lifetimeLegalFormat: "Bir martalik to‘lov {price}, obunasiz",
         daysForms: ["{n} kun", "{n} kun", "{n} kun"],
@@ -245,6 +260,7 @@ struct HifzPlusCopy {
         tryDaysFormat: "{days} dene", trialDaysFormat: "{days} deneme",
         legalYearFormat: "Yıllık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
         legalYearTrialFormat: "Sonra yıllık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
+        legalYearIntroFormat: "İlk yıl {intro}, sonra yıllık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
         legalMonthFormat: "Aylık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
         buyLifetimeFormat: "{price} karşılığında satın al", lifetimeLegalFormat: "Tek ödeme {price}, abonelik yok",
         daysForms: ["{n} gün", "{n} gün", "{n} gün"],

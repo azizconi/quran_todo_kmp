@@ -1,6 +1,7 @@
 import XCTest
 @testable import Quran_Hifz
 
+@MainActor
 final class PaywallPricingTests: XCTestCase {
     private let us = Locale(identifier: "en_US")
 
@@ -21,11 +22,28 @@ final class PaywallPricingTests: XCTestCase {
         XCTAssertEqual(PaywallPricing.days(value: 1, unit: .week), 7)
     }
 
-    func testPlaceholderOffersAreFullPriceFirst() {
-        let offers = PaywallOffers.placeholder(ramadan: true)
-        XCTAssertEqual(offers.year?.priceText, "$35.99")
-        XCTAssertEqual(offers.regularYear?.priceText, "$59.99")
-        XCTAssertEqual(offers.lifetime?.priceText, "$149.99")
-        XCTAssertNil(PaywallOffers.placeholder(ramadan: false).regularYear)
+    func testPlaceholderOffers() {
+        let regular = PaywallOffers.placeholder(ramadan: false).year
+        XCTAssertEqual(regular?.priceText, "$59.99")
+        XCTAssertEqual(regular?.trialDays, 7)
+        let ramadan = PaywallOffers.placeholder(ramadan: true).year
+        XCTAssertEqual(ramadan?.priceText, "$35.99")
+        XCTAssertEqual(ramadan?.renewalPriceText, "$59.99")
+        XCTAssertTrue(ramadan?.isPayUpFront == true)
+        XCTAssertNil(ramadan?.trialDays)
+        XCTAssertEqual(PaywallOffers.placeholder(ramadan: true).lifetime?.priceText, "$149.99")
+    }
+
+    func testDisclosureSelection() {
+        let t = HifzPlusCopy.of(.en)
+        let trial = PaywallOffers.placeholder(ramadan: false).year!
+        XCTAssertEqual(t.legalYear(trial), "Then $59.99 per year. Renews automatically until you cancel in your Apple ID settings")
+        let upFront = PaywallOffers.placeholder(ramadan: true).year!
+        XCTAssertEqual(t.legalYear(upFront),
+                       "First year $35.99, then $59.99 per year. Renews automatically until you cancel in your Apple ID settings")
+        let none = PlanOffer(kind: .year, price: 59.99, currencyCode: "USD", priceText: "$59.99", perMonthText: "$5.00", intro: nil,
+                             renewalPrice: 59.99, renewalPriceText: "$59.99")
+        XCTAssertEqual(t.legalYear(none), "$59.99 per year. Renews automatically until you cancel in your Apple ID settings")
+        XCTAssertTrue(HifzPlusCopy.of(.ru).legalYear(upFront).hasPrefix("Первый год $35.99, затем $59.99 в год."))
     }
 }

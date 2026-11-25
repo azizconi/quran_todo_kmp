@@ -119,12 +119,12 @@ struct PaywallView: View {
 
     private func cards(_ t: HifzPlusCopy, _ offers: PaywallOffers) -> some View {
         VStack(spacing: QhSpacing.x2) {
-            if let year = offers.year { yearCard(t, year, regular: offers.regularYear) }
+            if let year = offers.year { yearCard(t, year, regular: year.isPayUpFront ? (price: year.renewalPrice, priceText: year.renewalPriceText) : nil) }
             if let month = offers.month { monthCard(t, month) }
         }
     }
 
-    private func yearCard(_ t: HifzPlusCopy, _ year: PlanOffer, regular: PlanOffer?) -> some View {
+    private func yearCard(_ t: HifzPlusCopy, _ year: PlanOffer, regular: (price: Decimal, priceText: String)?) -> some View {
         let isOn = selected == .year
         return planFrame(isOn: isOn, name: t.yearName,
                          subtitle: t.yearSubtitle(perMonth: year.perMonthText ?? "", trialDays: year.trialDays),
@@ -211,7 +211,7 @@ struct PaywallView: View {
     private func legal(_ t: HifzPlusCopy, _ offers: PaywallOffers) -> some View {
         let text: String
         switch selected {
-        case .year: text = t.legalYear(offers.year?.priceText ?? "", trial: offers.year?.trialDays != nil)
+        case .year: text = offers.year.map { t.legalYear($0) } ?? ""
         case .month: text = t.legalMonth(offers.month?.priceText ?? "")
         case .lifetime: text = t.lifetimeLegal(offers.lifetime?.priceText ?? "")
         }
