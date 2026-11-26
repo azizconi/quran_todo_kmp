@@ -3,6 +3,8 @@ package tj.app.quran_todo.bridge
 import kotlinx.coroutines.flow.StateFlow
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.ui.i18n.A11yCopy
+import tj.app.quran_todo.ui.i18n.SeasonCopy
+import tj.app.quran_todo.ui.i18n.seasonCopy
 import tj.app.quran_todo.ui.i18n.AnalyticsCopy
 import tj.app.quran_todo.ui.i18n.AudioCopy
 import tj.app.quran_todo.ui.i18n.AyahActionsCopy
@@ -116,6 +118,7 @@ object IosCopy {
     fun readerCopy(): ReaderCopy = readerCopy(language.value)
     fun reminderCopy(): ReminderCopy = reminderCopy(language.value)
     fun reportCopy(): ReportCopy = reportCopy(language.value)
+    fun seasonCopy(): SeasonCopy = seasonCopy(language.value)
     fun settingsCopy(): SettingsCopy = settingsCopy(language.value)
     fun similarCopy(): SimilarCopy = similarCopy(language.value)
     fun summaryExtrasCopy(): SummaryExtrasCopy = summaryExtrasCopy(language.value)

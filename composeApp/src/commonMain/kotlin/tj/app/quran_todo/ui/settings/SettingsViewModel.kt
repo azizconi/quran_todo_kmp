@@ -102,6 +102,11 @@ class SettingsViewModel(
     val themeFollowsSystem: StateFlow<Boolean> = uiPrefs.themeFollowsSystem
     val analyticsEnabled: StateFlow<Boolean> = uiPrefs.analyticsEnabled
 
+    /** The person's correction of the Hijri date, -2..2 days (task S). */
+    val hijriOffset: StateFlow<Int> = uiPrefs.hijriOffset
+
+    fun setHijriOffset(value: Int) = uiPrefs.setHijriOffset(value)
+
     /** When a copy was last saved or sent (epoch milliseconds); null if never. */
     val lastExportAt: StateFlow<Long?> = uiPrefs.lastExportAt
 

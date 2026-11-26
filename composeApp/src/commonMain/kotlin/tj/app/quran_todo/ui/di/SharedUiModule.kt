@@ -7,6 +7,7 @@ import tj.app.quran_todo.ui.downloads.DownloadsViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
 import tj.app.quran_todo.ui.home.HomeUiViewModel
+import tj.app.quran_todo.season.IslamicCalendar
 import tj.app.quran_todo.ui.khatm.KhatmViewModel
 import tj.app.quran_todo.ui.lesson.LessonViewModel
 import tj.app.quran_todo.ui.listen.ListenOldViewModel
@@ -93,7 +94,7 @@ val sharedUiModule = module {
     factory {
         KhatmViewModel(
             debugDay = MutableStateFlow<Int?>(null),
-            hijri = get(),
+            hijri = get<IslamicCalendar>().asConverter(),
             hifz = get(),
             ticker = get(),
             uiPrefs = get(),

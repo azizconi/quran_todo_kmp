@@ -1,6 +1,7 @@
 package tj.app.quran_todo.khatm
 
 import tj.app.quran_todo.common.mushaf.MushafPages
+import tj.app.quran_todo.season.IslamicCalendar
 
 /** A day of the Hijri calendar: [month] 1..12 (9 is Ramadan). */
 data class HijriDate(val year: Int, val month: Int, val day: Int)
@@ -34,26 +35,30 @@ object RamadanCalendar {
     /** The card appears this many days before Ramadan. */
     const val LEAD_DAYS = 7
 
-    fun status(today: Int, converter: HijriConverter): RamadanStatus {
-        val date = converter.toHijri(today)
+    /** [status] by the plain converter (Umm al-Qura only): kept for callers and tests that have no calendar of the season package. */
+    fun status(today: Int, converter: HijriConverter): RamadanStatus = status(today, IslamicCalendar(converter))
+
+    /** [status] by the effective calendar of the app: Umm al-Qura, the country file and the person's correction. */
+    fun status(today: Int, calendar: IslamicCalendar): RamadanStatus {
+        val date = calendar.hijriDate(today)
         if (date.month == RAMADAN) {
             val first = today - (date.day - 1)
-            return RamadanStatus.Active(date.day, first, lastDayOfMonth(today, converter))
+            return RamadanStatus.Active(date.day, first, lastDayOfMonth(today, calendar))
         }
         for (ahead in 1..LEAD_DAYS) {
-            val later = converter.toHijri(today + ahead)
+            val later = calendar.hijriDate(today + ahead)
             if (later.month == RAMADAN) {
-                return RamadanStatus.Upcoming(ahead, today + ahead - (later.day - 1), lastDayOfMonth(today + ahead, converter))
+                return RamadanStatus.Upcoming(ahead, today + ahead - (later.day - 1), lastDayOfMonth(today + ahead, calendar))
             }
         }
         return RamadanStatus.Outside
     }
 
     /** The last day of the month that [day] is in (a Hijri month has 29 or 30 days). */
-    private fun lastDayOfMonth(day: Int, converter: HijriConverter): Int {
-        val month = converter.toHijri(day).month
+    private fun lastDayOfMonth(day: Int, calendar: IslamicCalendar): Int {
+        val month = calendar.hijriDate(day).month
         var last = day
-        while (last - day < 31 && converter.toHijri(last + 1).month == month) last++
+        while (last - day < 31 && calendar.hijriDate(last + 1).month == month) last++
         return last
     }
 

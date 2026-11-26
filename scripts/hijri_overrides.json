@@ -1,0 +1,4 @@
+{
+  "_comment": "Manual month starts per country, one line each: {\"countries\": {\"TJ\": {\"1448-09\": \"2027-02-09\"}}}. Months not listed keep Umm al-Qura. Each country needs a month start for the months it changes; neighbours must stay 29 or 30 days apart.",
+  "countries": {}
+}

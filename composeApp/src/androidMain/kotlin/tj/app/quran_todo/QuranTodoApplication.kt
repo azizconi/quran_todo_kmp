@@ -15,6 +15,8 @@ import tj.app.quran_todo.di.androidModule
 import tj.app.quran_todo.di.commonModule
 import tj.app.quran_todo.di.viewModelModule
 import tj.app.quran_todo.hifz.HifzRepository
+import tj.app.quran_todo.season.CalendarRepository
+import tj.app.quran_todo.season.refreshAtStart
 import tj.app.quran_todo.ui.components.hints.SharedPreferencesHintStore
 import tj.app.quran_todo.ui.di.uiModules
 import tj.app.quran_todo.ui.downloads.DownloadsManager
@@ -43,6 +45,11 @@ class QuranTodoApplication: Application() {
         // The widget "Lesson of the day" is redrawn when what it shows changes (task F5b); no polling.
         LessonWidgetUpdater.start(this)
         warmUpStores()
+
+        // The season calendar file (task S): a weekly (daily in Shaaban, Ramadan, Dhul Hijjah) plain GET, in the background, failures ignored.
+        Thread({
+            runCatching { kotlinx.coroutines.runBlocking { KoinPlatform.getKoin().get<CalendarRepository>().refreshAtStart() } }
+        }, "season-calendar").start()
 
         HifzStartup.importLegacyInBackground { KoinPlatform.getKoin().get<HifzRepository>() }
 

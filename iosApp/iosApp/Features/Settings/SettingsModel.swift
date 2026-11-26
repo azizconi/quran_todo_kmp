@@ -22,6 +22,7 @@ final class SettingsModel {
     let reminderEnabled: FlowState<KotlinBoolean>
     let reminderMinute: FlowState<KotlinInt>
     let reminderDays: FlowState<KotlinInt>
+    let hijriOffset: FlowState<KotlinInt>
 
     /// The reading font (`ReadingFontStyle.storageValue`) and size, not observable in Kotlin: kept here and written through.
     var fontStorage: String { ReadingPrefs.shared.styleStorage }
@@ -46,6 +47,7 @@ final class SettingsModel {
         reminderEnabled = FlowState(prefs.reminderEnabled)
         reminderMinute = FlowState(prefs.reminderMinuteOfDay)
         reminderDays = FlowState(prefs.reminderDays)
+        hijriOffset = FlowState(prefs.hijriOffset)
     }
 
     /// Toasts for the backup events, the share sheet for "Send a copy", and the settings of an imported file. Call once from the screen.
@@ -113,6 +115,10 @@ final class SettingsModel {
     func setShowTranslation(_ on: Bool) { IosTransferApply.shared.setShowTranslation(viewModel: vm, value: on) }
     func setHighlight(_ on: Bool) { IosTransferApply.shared.setHighlightPlayingAyah(viewModel: vm, value: on) }
     func setAutoplay(_ on: Bool) { IosTransferApply.shared.setAutoplayOnOpen(viewModel: vm, value: on) }
+
+    // MARK: Hijri correction
+
+    func setHijriOffset(_ offset: Int) { vm.setHijriOffset(value: Int32(offset)) }
 
     // MARK: Reminder
 

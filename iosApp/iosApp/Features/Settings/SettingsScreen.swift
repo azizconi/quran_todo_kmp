@@ -40,6 +40,8 @@ struct SettingsScreen: View {
                     QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) {
                         sheet = .language
                     }
+                    QhRowDivider()
+                    HijriOffsetRow(model: model)
                 }
                 .staggeredEnter(index: 5, state: stagger)
                 SettingsSection(title: s.sectionData) {
