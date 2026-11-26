@@ -98,6 +98,13 @@ struct SourcesScreen: View {
             guard group.id == .libraries else { return group }
             var items = group.items.filter { item in !Self.androidOnly.contains { item.title.hasPrefix($0) } }
             items.append(SourceItem(title: "SKIE", author: "Touchlab", provider: nil, url: "https://skie.touchlab.co", license: "Apache 2.0", note: nil))
+            // iOS only (Hifz+): the voice check runs a speech model on the phone; purchases go through RevenueCat.
+            items.append(SourceItem(title: "ONNX Runtime", author: "Microsoft", provider: nil, url: "https://onnxruntime.ai", license: "MIT", note: nil))
+            items.append(SourceItem(title: "Hisnlabs tajweed-v2 (speech model for the voice check, int8)", author: "Hisnlabs",
+                                    provider: "huggingface.co/Hisnlabs/tajweed-v2", url: "https://huggingface.co/Hisnlabs/tajweed-v2",
+                                    license: "Apache 2.0", note: nil))
+            items.append(SourceItem(title: "RevenueCat purchases-ios (subscriptions)", author: "RevenueCat", provider: nil,
+                                    url: "https://github.com/RevenueCat/purchases-ios", license: "MIT", note: nil))
             return SourceGroup(id: group.id, items: items)
         }
     }

@@ -129,6 +129,8 @@ final class HifzPlusStore {
     private(set) var busy = false
     private(set) var appUserID: String?
     var message: HifzPlusMessage?
+    /// The app language, for the text of the trial reminder; the Settings section keeps it current.
+    @ObservationIgnored var language: AppLanguage = .en
 
     /// True when RevenueCat is configured (a key is present).
     let isLive: Bool
@@ -164,6 +166,7 @@ final class HifzPlusStore {
     func start() {
         guard !started else { return }
         started = true
+        Task { await syncTrialReminder() }
         guard let key = Self.apiKey else { isLoaded = true; return }
         Purchases.configure(withAPIKey: key)
         appUserID = Purchases.shared.appUserID
@@ -189,7 +192,14 @@ final class HifzPlusStore {
 
     func purchase(_ kind: PlanKind, force: Bool = false) async {
         guard isLive, let package = packages[kind] else { message = .unavailable; return }
-        if kind == .lifetime, hasActiveSubscription, !force { message = .lifetimeWhileSubscribed; return }
+        if kind == .lifetime {
+            // Either RevenueCat or the device's own StoreKit entitlements saying "subscribed" is enough (works offline too).
+            let local = await StoreKitEntitlements.snapshot()
+            if LifetimeGuard.shouldWarn(revenueCatSubscribed: hasActiveSubscription, storeKit: local, forced: force) {
+                message = .lifetimeWhileSubscribed
+                return
+            }
+        }
         busy = true
         defer { busy = false }
         do {
@@ -232,6 +242,13 @@ final class HifzPlusStore {
         hasActiveSubscription = !info.activeSubscriptions.isEmpty
         expiresAt = entitlement?.expirationDate
         appUserID = Purchases.shared.appUserID
+        Task { await syncTrialReminder() }
+    }
+
+    /// Schedules the reminder two days before a free trial ends, or cancels it (cancelled, ended, no trial). StoreKit gives the date.
+    func syncTrialReminder() async {
+        let snapshot = await StoreKitEntitlements.snapshot()
+        await TrialReminder.reconcile(snapshot, copy: TrialReminderCopy.of(language))
     }
 
     private func load(_ all: Offerings) async {

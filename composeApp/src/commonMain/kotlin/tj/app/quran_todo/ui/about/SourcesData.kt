@@ -35,6 +35,7 @@ private const val QuranCom = "Quran.com"
 private const val GoogleFonts = "Google Fonts"
 private const val Ofl = "SIL OFL 1.1"
 private const val Apache = "Apache 2.0"
+private const val Mit = "MIT"
 
 val SourceGroups: List<SourceGroup> = listOf(
     SourceGroup(
@@ -211,6 +212,8 @@ val SourceGroups: List<SourceGroup> = listOf(
             SourceItem("Firebase SDK (Analytics, Crashlytics)", "Google", url = "https://firebase.google.com", license = "$Apache · Firebase Terms of Service"),
             SourceItem("Calf", "Mohamed Rejeb", url = "https://github.com/MohamedRejeb/Calf", license = Apache),
             SourceItem("Decompose", "Arkadii Ivanov", url = "https://github.com/arkivanov/Decompose", license = Apache),
+            SourceItem("adhan-kotlin (adhan2): prayer times", "Batoul Apps", url = "https://github.com/batoulapps/adhan-kotlin", license = Mit),
+            SourceItem("Hijri calendar data (the dates of Ramadan, Eid and the other seasons)", "Aladhan", url = "https://aladhan.com/islamic-calendar-api", provider = "api.aladhan.com"),
         ),
     ),
 )

@@ -20,7 +20,7 @@ struct PaywallView: View {
                 ScrollView { column(t, shown, pending: pending) }
             }
         }
-        .onAppear { store.start() }
+        .onAppear { store.language = copy.language; store.start() }
         .alert(alertTitle(t), isPresented: alertBinding) {
             alertButtons(t)
         } message: {

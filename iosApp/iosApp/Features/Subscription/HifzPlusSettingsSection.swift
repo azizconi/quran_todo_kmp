@@ -34,6 +34,7 @@ struct HifzPlusSettingsSection: View {
             }
         }
         .task {
+            store.language = copy.language
             store.start()
             #if DEBUG
             // QA and screenshots: `-qhPaywall YES` opens the paywall as soon as Settings shows.

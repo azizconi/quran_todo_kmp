@@ -1,0 +1,194 @@
+{
+  "identifier": "EC7CEADC-0D28-526E-9E43-6B78DED5B499",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "149.99",
+      "familyShareable": true,
+      "internalID": "D72ABBA4-C891-545E-8A32-B846048212C3",
+      "localizations": [
+        {
+          "description": "Voice checking and tools for memorizing",
+          "displayName": "Hifz+ · Lifetime",
+          "locale": "en_US"
+        },
+        {
+          "description": "Проверка голосом и всё для заучивания",
+          "displayName": "Hifz+ · навсегда",
+          "locale": "ru"
+        },
+        {
+          "description": "Sesli kontrol ve ezber araçları",
+          "displayName": "Hifz+ · Ömür boyu",
+          "locale": "tr"
+        },
+        {
+          "description": "Ovozli tekshiruv va yodlash vositalari",
+          "displayName": "Hifz+ · umrbod",
+          "locale": "uz"
+        },
+        {
+          "description": "Санҷиш бо овоз ва асбобҳои ҳифз",
+          "displayName": "Hifz+ · абадӣ",
+          "locale": "tg"
+        }
+      ],
+      "productID": "hifz_plus_lifetime",
+      "referenceName": "Hifz+ Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "DBB107E5-58F9-59A8-B6C6-C0E6B060B472",
+      "localizations": [],
+      "name": "Hifz+",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "59.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "5A387FD3-7DD6-55F5-8306-831D25D31DFF",
+          "localizations": [
+            {
+              "description": "Voice checking and tools for memorizing",
+              "displayName": "Hifz+ · Year",
+              "locale": "en_US"
+            },
+            {
+              "description": "Проверка голосом и всё для заучивания",
+              "displayName": "Hifz+ · год",
+              "locale": "ru"
+            },
+            {
+              "description": "Sesli kontrol ve ezber araçları",
+              "displayName": "Hifz+ · Yıllık",
+              "locale": "tr"
+            },
+            {
+              "description": "Ovozli tekshiruv va yodlash vositalari",
+              "displayName": "Hifz+ · yillik",
+              "locale": "uz"
+            },
+            {
+              "description": "Санҷиш бо овоз ва асбобҳои ҳифз",
+              "displayName": "Hifz+ · солона",
+              "locale": "tg"
+            }
+          ],
+          "productID": "hifz_plus_annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Hifz+ Annual",
+          "subscriptionGroupID": "DBB107E5-58F9-59A8-B6C6-C0E6B060B472",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": {
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W",
+            "internalID": "125BA7D3-3949-52B4-8819-1E27C9163F2C"
+          }
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "1D4EE8B3-F6F7-5923-99AE-C4276076B623",
+          "localizations": [
+            {
+              "description": "Voice checking and tools for memorizing",
+              "displayName": "Hifz+ · Month",
+              "locale": "en_US"
+            },
+            {
+              "description": "Проверка голосом и всё для заучивания",
+              "displayName": "Hifz+ · месяц",
+              "locale": "ru"
+            },
+            {
+              "description": "Sesli kontrol ve ezber araçları",
+              "displayName": "Hifz+ · Aylık",
+              "locale": "tr"
+            },
+            {
+              "description": "Ovozli tekshiruv va yodlash vositalari",
+              "displayName": "Hifz+ · oylik",
+              "locale": "uz"
+            },
+            {
+              "description": "Санҷиш бо овоз ва асбобҳои ҳифз",
+              "displayName": "Hifz+ · моҳона",
+              "locale": "tg"
+            }
+          ],
+          "productID": "hifz_plus_monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Hifz+ Monthly",
+          "subscriptionGroupID": "DBB107E5-58F9-59A8-B6C6-C0E6B060B472",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "59.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "1C7C292C-F76E-53D2-AAE5-66ACFFBBEC8E",
+          "localizations": [
+            {
+              "description": "Voice checking and tools for memorizing",
+              "displayName": "Hifz+ · Ramadan Year",
+              "locale": "en_US"
+            },
+            {
+              "description": "Проверка голосом и всё для заучивания",
+              "displayName": "Hifz+ · год Рамадана",
+              "locale": "ru"
+            },
+            {
+              "description": "Sesli kontrol ve ezber araçları",
+              "displayName": "Hifz+ · Ramazan yılı",
+              "locale": "tr"
+            },
+            {
+              "description": "Ovozli tekshiruv va yodlash vositalari",
+              "displayName": "Hifz+ · Ramazon yili",
+              "locale": "uz"
+            },
+            {
+              "description": "Санҷиш бо овоз ва асбобҳои ҳифз",
+              "displayName": "Hifz+ · соли Рамазон",
+              "locale": "tg"
+            }
+          ],
+          "productID": "annual_ramadan",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Hifz+ Annual Ramadan",
+          "subscriptionGroupID": "DBB107E5-58F9-59A8-B6C6-C0E6B060B472",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": {
+            "displayPrice": "35.99",
+            "paymentMode": "payUpFront",
+            "subscriptionPeriod": "P1Y",
+            "internalID": "34080DE3-30BF-54F0-B838-79696B2D7A9F"
+          }
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
