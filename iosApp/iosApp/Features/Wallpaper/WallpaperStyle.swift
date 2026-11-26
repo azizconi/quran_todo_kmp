@@ -34,19 +34,21 @@ struct WallpaperContent: Equatable {
     /// Footnote marks of QuranEnc (`[2]`, `[2011]`) are references to notes the wallpaper does not carry: dropped from the picture only.
     static func withoutFootnoteMarks(_ text: String) -> String {
         var out = ""
+        var removed = false
         var index = text.startIndex
         while index < text.endIndex {
             if text[index] == "[", let close = text[index...].firstIndex(of: "]") {
                 let digits = text[text.index(after: index)..<close]
                 if (1...5).contains(digits.count), digits.allSatisfy(\.isASCII), digits.allSatisfy(\.isNumber) {
                     index = text.index(after: close)
+                    removed = true
                     continue
                 }
             }
             out.append(text[index])
             index = text.index(after: index)
         }
-        return out.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        return removed ? out.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespacesAndNewlines) : text
     }
 
     /// The ayahs 5-6 of Al-Inshirah: the sample of the gallery, the previews and the tests.

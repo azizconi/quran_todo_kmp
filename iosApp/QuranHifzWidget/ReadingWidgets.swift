@@ -295,7 +295,7 @@ struct AyahWidgetView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(reference).font(.system(size: 12, weight: .bold)).lineLimit(1).widgetAccentable()
             if let translation = day?.translation {
-                Text(translation).font(.system(size: 12)).lineLimit(3)
+                Text(translation).font(.system(size: 12)).lineLimit(3).minimumScaleFactor(0.8)
             } else {
                 Text(day?.arabic ?? "").font(.custom(snapshot.arabicFontName, fixedSize: 15)).lineLimit(2)
                     .environment(\.layoutDirection, .rightToLeft).frame(maxWidth: .infinity, alignment: .trailing)

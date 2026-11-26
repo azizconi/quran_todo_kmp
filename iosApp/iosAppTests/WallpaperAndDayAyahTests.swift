@@ -35,9 +35,15 @@ final class WallpaperAndDayAyahTests: XCTestCase {
         XCTAssertEqual(WallpaperContent.sample.reference(dash: "-"), "94:5-6")
     }
 
-    func testFootnoteMarksAreDroppedFromThePicture() {
-        XCTAssertEqual(WallpaperContent.withoutFootnoteMarks("In the name of Allah[2] the Merciful[3]"), "In the name of Allah the Merciful")
-        XCTAssertEqual(WallpaperContent.withoutFootnoteMarks("Those [who] believe"), "Those [who] believe")
+    func testOnlyNumericFootnoteMarksAreDropped() {
+        // 3:139 of the bundled English edition: the translator's [true] is part of the translation and stays.
+        let verse = "So do not weaken and do not grieve, and you will be superior if you are [true] believers."
+        XCTAssertEqual(WallpaperContent.withoutFootnoteMarks(verse), verse)
+        // 2:255 of the same edition: the marks [98] [99] go, [presently] stays, nothing else changes.
+        let kursi = "the Ever-Living,[98] the Self-Sustaining.[99] He knows what is [presently] before them and what will be after them,[100]"
+        XCTAssertEqual(WallpaperContent.withoutFootnoteMarks(kursi),
+                       "the Ever-Living, the Self-Sustaining. He knows what is [presently] before them and what will be after them,")
+        XCTAssertEqual(WallpaperContent.withoutFootnoteMarks("Those [who] believe (and do good)"), "Those [who] believe (and do good)")
     }
 
     // MARK: Rendering
