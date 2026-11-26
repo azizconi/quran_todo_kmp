@@ -107,11 +107,29 @@ class ValidationTest(unittest.TestCase):
         with self.assertRaises(hc.CalendarError):
             self.build(folder)
 
-    def test_missing_fixture_fails(self):
+    def test_missing_month_of_the_current_year_fails(self):
         folder = self.copy_fixtures()
-        os.remove(os.path.join(folder, "DIYANET_1449_03.json"))
+        os.remove(os.path.join(folder, "DIYANET_1448_03.json"))
         with self.assertRaises(hc.CalendarError):
             self.build(folder)
+
+    def test_next_year_may_stop_early(self):
+        # Aladhan answers 500 for DIYANET from 1449-08 on (the published Turkish tables end there).
+        folder = self.copy_fixtures()
+        for month in range(8, 13):
+            self.edit(folder, "DIYANET_1449_%02d.json" % month, lambda p: p.update(code=500, status="SERVER_ERROR", data="x"))
+        turkey = self.build(folder)["groups"]["TR"]
+        self.assertIn("1449-07", turkey)
+        self.assertNotIn("1449-08", turkey)
+        self.assertNotIn("1449-12", turkey)
+        self.assertIn("1448-12", turkey)
+
+    def test_next_year_keeps_only_the_months_before_a_gap(self):
+        folder = self.copy_fixtures()
+        os.remove(os.path.join(folder, "HJCoSA_1449_03.json"))
+        gulf = self.build(folder)["groups"]["SA"]
+        self.assertIn("1449-02", gulf)
+        self.assertNotIn("1449-04", gulf)
 
     def test_month_of_the_wrong_length_fails(self):
         folder = self.copy_fixtures()

@@ -7,7 +7,8 @@ Source: the Aladhan API `hToGCalendar` (https://aladhan.com/islamic-calendar-api
   UAQ      Umm al-Qura, the default and the reference of the checks
 plus the manual month starts of scripts/hijri_overrides.json (one group per country listed there).
 
-The file is only written when every check passes; otherwise the script exits with a non-zero status and writes nothing, so the
+The months of the current Hijri year are required; the next year may stop early (see fetch_group). The file is only
+written when every check passes; otherwise the script exits with a non-zero status and writes nothing, so the
 app keeps the last published file. Standard library only. Tests: scripts/test_hijri_calendar.py (fixtures, no network).
 
   python3 scripts/hijri_calendar.py --out calendar.json
@@ -128,10 +129,19 @@ def month_key(year, month):
 
 
 def fetch_group(method, years, fixtures_dir):
+    """Every month of the first (current) year, which must all be there; of the later years, the months up to the first one the
+    source cannot give. Some methods are published only some months ahead (DIYANET on Aladhan ends about half a year into the
+    next Hijri year), and the app falls back to its own Umm al-Qura calculation after the last month in the file."""
     starts = {}
-    for year in years:
+    for index, year in enumerate(years):
         for month in range(1, 13):
-            starts[(year, month)] = fetch_month(method, year, month, fixtures_dir)
+            try:
+                starts[(year, month)] = fetch_month(method, year, month, fixtures_dir)
+            except CalendarError as e:
+                if index == 0:
+                    raise
+                print("note: %s stops before %s (%s)" % (method, month_key(year, month), e), file=sys.stderr)
+                return starts
     return starts
 
 
