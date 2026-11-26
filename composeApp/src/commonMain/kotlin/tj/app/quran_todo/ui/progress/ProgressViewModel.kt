@@ -26,7 +26,7 @@ import tj.app.quran_todo.hifz.model.ReviewLogEntry
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.PlanForecast
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.progress.report.ProgressReport
 import tj.app.quran_todo.ui.progress.report.ReportBuilder
 import tj.app.quran_todo.ui.progress.report.ReportComposer

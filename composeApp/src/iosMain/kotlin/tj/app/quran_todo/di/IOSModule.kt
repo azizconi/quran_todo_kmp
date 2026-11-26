@@ -8,9 +8,8 @@ import tj.app.quran_todo.data.database.getRoomDatabase
 import tj.app.quran_todo.data.remote.DataDebug
 import tj.app.quran_todo.data.remote.createHttpClient
 import tj.app.quran_todo.database.getDatabaseBuilder
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.stats.StatsViewModel
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.SurahViewModel
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
 
@@ -32,5 +31,4 @@ val iosModule = module {
 actual val viewModelModule = module {
     singleOf(::HomeViewModel)
     singleOf(::SurahViewModel)
-    singleOf(::StatsViewModel)
 }

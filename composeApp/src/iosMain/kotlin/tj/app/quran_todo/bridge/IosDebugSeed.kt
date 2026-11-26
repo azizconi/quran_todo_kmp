@@ -1,5 +1,7 @@
 package tj.app.quran_todo.bridge
 
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.coroutines.flow.first
 import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.hifz.EpochDays
@@ -14,11 +16,13 @@ import tj.app.quran_todo.ui.state.UiPrefs
 /**
  * DEBUG ONLY (the Swift side calls it behind `#if DEBUG` and the launch argument `-qhSeedDemo`): passes the onboarding and fills a
  * fresh simulator with a believable history, so a screenshot of the plan, the progress, the drill, the quiz and the analytics has
- * something to show. Never reachable in a release build.
+ * something to show. Both functions do nothing in a release binary.
  */
+@OptIn(ExperimentalNativeApi::class)
 object IosDebugSeed {
     /** Marks the onboarding as passed. Call before `IosStartup.resolveGate()`. */
     fun passOnboarding() {
+        if (!Platform.isDebugBinary) return
         iosPrefs(UiPrefs.PREFS_NAME).putBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, true)
         iosPrefs(UiPrefs.PREFS_NAME).putBoolean(UiPrefs.KEY_WHATS_NEW_SHOWN, true)
     }
@@ -28,6 +32,7 @@ object IosDebugSeed {
      * days, reviews over the last weeks, some difficult ayahs. [withKhatm] adds a reading plan too. Skips when a plan already exists.
      */
     suspend fun seed(withKhatm: Boolean) {
+        if (!Platform.isDebugBinary) return
         val koin = KoinPlatform.getKoin()
         val hifz: HifzRepository = koin.get()
         val today = EpochDays.now()

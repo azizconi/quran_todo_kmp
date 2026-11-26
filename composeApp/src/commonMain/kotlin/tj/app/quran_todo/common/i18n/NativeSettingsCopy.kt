@@ -1,5 +1,4 @@
 package tj.app.quran_todo.common.i18n
-
 /**
  * Shared copy for the platform-native settings screens.
  *
@@ -38,18 +37,10 @@ data class NativeSettingsCopy(
     val downloadOffline: String,
     val downloadDescription: String,
     val downloading: String,
-    val sync: String,
-    val syncDescription: String,
-    val restoreData: String,
-    val restoreDescription: String,
-    val restoreTitle: String,
-    val restoreMessage: String,
     val restore: String,
     val cancel: String,
     val done: String,
     val downloadStarted: String,
-    val syncStarted: String,
-    val restoreStarted: String,
     val preview: String,
     val previewDescription: String,
     val size: String,
@@ -68,7 +59,6 @@ data class NativeSettingsCopy(
     val fontNastaliqDescription: String,
     val fontRuqaaDescription: String,
 )
-
 fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (language) {
     AppLanguage.EN -> NativeSettingsCopy(
         settingsTitle = "Settings", back = "Back", applicationSection = "App", language = "Language",
@@ -81,13 +71,11 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         speed = "Speed", repeatAyah = "Ayah repeat", repeatForever = "Forever",
         appearanceSection = "Appearance", appearanceDescription = "The selected font and size apply immediately in the reader.",
         theme = "Theme", lightTheme = "Light", darkTheme = "Dark", quranText = "Quran text",
-        dataSection = "Data & offline", dataDescription = "Download saves audio for active surahs. Sync makes a progress backup.",
+        dataSection = "Data & offline", dataDescription = "Download saves audio for active surahs.",
         downloadOffline = "Download for offline", downloadDescription = "Save audio for reading without a connection.",
-        downloading = "Downloading {done}/{total}", sync = "Sync", syncDescription = "Create a backup of current progress.",
-        restoreData = "Restore data", restoreDescription = "Replace local progress with the saved backup.",
-        restoreTitle = "Restore data?", restoreMessage = "Current local progress will be replaced with the saved backup.",
+        downloading = "Downloading {done}/{total}",
         restore = "Restore", cancel = "Cancel", done = "Done",
-        downloadStarted = "Download started. You can continue reading.", syncStarted = "Sync started.", restoreStarted = "Restore started.",
+        downloadStarted = "Download started. You can continue reading.",
         preview = "Preview", previewDescription = "This ayah updates right away. The same font and size are used in the reader.",
         size = "Size", smaller = "Smaller", larger = "Larger", textSize = "Text size", font = "Font",
         fontsDescription = "All seven options are built into the app and available offline.", ayahPreview = "Ayah preview", selected = "Selected",
@@ -96,7 +84,6 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         fontLateefDescription = "Soft calligraphic Arabic", fontNastaliqDescription = "Nastaliq for a familiar Urdu style",
         fontRuqaaDescription = "Expressive ruqaa for large text",
     )
-
     AppLanguage.RU -> NativeSettingsCopy(
         settingsTitle = "Настройки", back = "Назад", applicationSection = "Приложение", language = "Язык",
         languageDescription = "Язык используется во всей библиотеке, на экране суры и в подсказках.",
@@ -108,13 +95,11 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         speed = "Скорость", repeatAyah = "Повтор аята", repeatForever = "Бесконечно",
         appearanceSection = "Внешний вид", appearanceDescription = "Выбранный шрифт и размер сразу используются на экране суры.",
         theme = "Тема", lightTheme = "Светлая", darkTheme = "Тёмная", quranText = "Текст Корана",
-        dataSection = "Данные и офлайн", dataDescription = "Скачивание сохраняет аудио для активных сур. Синхронизация создаёт резервную копию прогресса.",
+        dataSection = "Данные и офлайн", dataDescription = "Скачивание сохраняет аудио для активных сур.",
         downloadOffline = "Скачать для офлайн", downloadDescription = "Сохранить аудио для чтения без сети.",
-        downloading = "Скачиваем {done}/{total}", sync = "Синхронизировать", syncDescription = "Создать резервную копию текущего прогресса.",
-        restoreData = "Восстановить данные", restoreDescription = "Заменить локальный прогресс сохранённой копией.",
-        restoreTitle = "Восстановить данные?", restoreMessage = "Текущий локальный прогресс будет заменён сохранённой копией.",
+        downloading = "Скачиваем {done}/{total}",
         restore = "Восстановить", cancel = "Отмена", done = "Готово",
-        downloadStarted = "Загрузка началась. Вы можете продолжать чтение.", syncStarted = "Синхронизация запущена.", restoreStarted = "Восстановление запущено.",
+        downloadStarted = "Загрузка началась. Вы можете продолжать чтение.",
         preview = "Предпросмотр", previewDescription = "Этот аят обновляется сразу. Такой же шрифт и размер используются на экране суры.",
         size = "Размер", smaller = "Меньше", larger = "Больше", textSize = "Размер текста", font = "Шрифт",
         fontsDescription = "Все семь вариантов встроены в приложение и доступны без сети.", ayahPreview = "Предпросмотр аята", selected = "Выбран",
@@ -123,7 +108,6 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         fontLateefDescription = "Мягкий каллиграфический арабский", fontNastaliqDescription = "Насталик для привычного урду-стиля",
         fontRuqaaDescription = "Выразительный рукаа для крупного текста",
     )
-
     AppLanguage.TG -> NativeSettingsCopy(
         settingsTitle = "Танзимот", back = "Бозгашт", applicationSection = "Барнома", language = "Забон",
         languageDescription = "Забон дар китобхона, экрани сура ва роҳнамо истифода мешавад.",
@@ -135,13 +119,11 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         speed = "Суръат", repeatAyah = "Такрори оят", repeatForever = "Беохир",
         appearanceSection = "Намуди зоҳирӣ", appearanceDescription = "Шрифт ва андозаи интихобшуда фавран дар экрани сура истифода мешаванд.",
         theme = "Мавзӯъ", lightTheme = "Равшан", darkTheme = "Торик", quranText = "Матни Қуръон",
-        dataSection = "Маълумот ва офлайн", dataDescription = "Боргирӣ аудиои сураҳои фаъолро нигоҳ медорад. Ҳамоҳангсозӣ нусхаи пешрафтро месозад.",
+        dataSection = "Маълумот ва офлайн", dataDescription = "Боргирӣ аудиои сураҳои фаъолро нигоҳ медорад.",
         downloadOffline = "Барои офлайн боргирӣ кардан", downloadDescription = "Аудиоро барои хондани бе интернет нигоҳ доред.",
-        downloading = "Боргирӣ {done}/{total}", sync = "Ҳамоҳангсозӣ", syncDescription = "Нусхаи пешрафти ҷориро созед.",
-        restoreData = "Барқарор кардани маълумот", restoreDescription = "Пешрафти маҳаллиро бо нусхаи нигоҳдошташуда иваз кунед.",
-        restoreTitle = "Маълумот барқарор шавад?", restoreMessage = "Пешрафти маҳаллии ҷорӣ бо нусхаи нигоҳдошташуда иваз мешавад.",
+        downloading = "Боргирӣ {done}/{total}",
         restore = "Барқарор кардан", cancel = "Бекор кардан", done = "Омода",
-        downloadStarted = "Боргирӣ оғоз шуд. Шумо метавонед хонданро идома диҳед.", syncStarted = "Ҳамоҳангсозӣ оғоз шуд.", restoreStarted = "Барқарорсозӣ оғоз шуд.",
+        downloadStarted = "Боргирӣ оғоз шуд. Шумо метавонед хонданро идома диҳед.",
         preview = "Пешнамоиш", previewDescription = "Ин оят фавран нав мешавад. Ҳамин шрифт ва андоза дар экрани сура истифода мешавад.",
         size = "Андоза", smaller = "Хурдтар", larger = "Калонтар", textSize = "Андозаи матн", font = "Шрифт",
         fontsDescription = "Ҳамаи ҳафт вариант ба барнома дохиланд ва бе интернет дастрасанд.", ayahPreview = "Пешнамоиши оят", selected = "Интихоб шудааст",
@@ -150,7 +132,6 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         fontLateefDescription = "Арабии мулоими хаттотӣ", fontNastaliqDescription = "Насталиқ барои услуби урду",
         fontRuqaaDescription = "Руқааи ифоданок барои матни калон",
     )
-
     AppLanguage.UZ -> NativeSettingsCopy(
         settingsTitle = "Sozlamalar", back = "Orqaga", applicationSection = "Ilova", language = "Til",
         languageDescription = "Til kutubxona, sura ekrani va yo‘riqnomalarda ishlatiladi.",
@@ -162,13 +143,11 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         speed = "Tezlik", repeatAyah = "Oyat takrori", repeatForever = "Cheksiz",
         appearanceSection = "Ko‘rinish", appearanceDescription = "Tanlangan shrift va o‘lcham sura ekranida darhol qo‘llanadi.",
         theme = "Mavzu", lightTheme = "Yorug‘", darkTheme = "Qorong‘i", quranText = "Qur’on matni",
-        dataSection = "Ma’lumotlar va oflayn", dataDescription = "Yuklab olish faol suralar audiosini saqlaydi. Sinxronlash jarayon nusxasini yaratadi.",
+        dataSection = "Ma’lumotlar va oflayn", dataDescription = "Yuklab olish faol suralar audiosini saqlaydi.",
         downloadOffline = "Oflayn uchun yuklash", downloadDescription = "Tarmoqqa ulanmasdan o‘qish uchun audioni saqlang.",
-        downloading = "Yuklanmoqda {done}/{total}", sync = "Sinxronlash", syncDescription = "Joriy jarayonning zaxira nusxasini yarating.",
-        restoreData = "Ma’lumotlarni tiklash", restoreDescription = "Mahalliy jarayonni saqlangan nusxa bilan almashtiring.",
-        restoreTitle = "Ma’lumotlar tiklansinmi?", restoreMessage = "Joriy mahalliy jarayon saqlangan nusxa bilan almashtiriladi.",
+        downloading = "Yuklanmoqda {done}/{total}",
         restore = "Tiklash", cancel = "Bekor qilish", done = "Tayyor",
-        downloadStarted = "Yuklash boshlandi. O‘qishni davom ettirishingiz mumkin.", syncStarted = "Sinxronlash boshlandi.", restoreStarted = "Tiklash boshlandi.",
+        downloadStarted = "Yuklash boshlandi. O‘qishni davom ettirishingiz mumkin.",
         preview = "Ko‘rib chiqish", previewDescription = "Bu oyat darhol yangilanadi. Xuddi shu shrift va o‘lcham sura ekranida ishlatiladi.",
         size = "O‘lcham", smaller = "Kichikroq", larger = "Kattaroq", textSize = "Matn o‘lchami", font = "Shrift",
         fontsDescription = "Barcha yetti variant ilovaga kiritilgan va oflayn mavjud.", ayahPreview = "Oyat ko‘rinishi", selected = "Tanlangan",
@@ -177,7 +156,6 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         fontLateefDescription = "Yumshoq xattotlik arabchasi", fontNastaliqDescription = "Urdu uslubi uchun nastaliq",
         fontRuqaaDescription = "Katta matn uchun ifodali ruqaa",
     )
-
     AppLanguage.TR -> NativeSettingsCopy(
         settingsTitle = "Ayarlar", back = "Geri", applicationSection = "Uygulama", language = "Dil",
         languageDescription = "Dil kitaplıkta, sure ekranında ve ipuçlarında kullanılır.",
@@ -189,13 +167,11 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         speed = "Hız", repeatAyah = "Ayet tekrarı", repeatForever = "Sonsuz",
         appearanceSection = "Görünüm", appearanceDescription = "Seçilen yazı tipi ve boyut sure ekranına hemen uygulanır.",
         theme = "Tema", lightTheme = "Açık", darkTheme = "Koyu", quranText = "Kur’an metni",
-        dataSection = "Veriler ve çevrimdışı", dataDescription = "İndirme, etkin surelerin sesini kaydeder. Eşitleme ilerleme yedeği oluşturur.",
+        dataSection = "Veriler ve çevrimdışı", dataDescription = "İndirme, etkin surelerin sesini kaydeder.",
         downloadOffline = "Çevrimdışı indir", downloadDescription = "Bağlantı olmadan okumak için sesi kaydedin.",
-        downloading = "İndiriliyor {done}/{total}", sync = "Eşitle", syncDescription = "Mevcut ilerlemenin yedeğini oluşturun.",
-        restoreData = "Verileri geri yükle", restoreDescription = "Yerel ilerlemeyi kaydedilen yedekle değiştirin.",
-        restoreTitle = "Veriler geri yüklensin mi?", restoreMessage = "Mevcut yerel ilerleme kaydedilen yedekle değiştirilecek.",
+        downloading = "İndiriliyor {done}/{total}",
         restore = "Geri yükle", cancel = "İptal", done = "Bitti",
-        downloadStarted = "İndirme başladı. Okumaya devam edebilirsiniz.", syncStarted = "Eşitleme başladı.", restoreStarted = "Geri yükleme başladı.",
+        downloadStarted = "İndirme başladı. Okumaya devam edebilirsiniz.",
         preview = "Önizleme", previewDescription = "Bu ayet hemen güncellenir. Aynı yazı tipi ve boyut sure ekranında kullanılır.",
         size = "Boyut", smaller = "Küçük", larger = "Büyük", textSize = "Metin boyutu", font = "Yazı tipi",
         fontsDescription = "Yedi seçeneğin tümü uygulamaya dahildir ve çevrimdışı kullanılabilir.", ayahPreview = "Ayet önizlemesi", selected = "Seçili",
@@ -205,7 +181,6 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         fontRuqaaDescription = "Büyük metin için etkileyici ruqaa",
     )
 }
-
 fun NativeSettingsCopy.downloadingLabel(done: Int, total: Int): String = downloading
     .replace("{done}", done.toString())
     .replace("{total}", total.toString())

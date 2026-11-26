@@ -12,7 +12,7 @@ import tj.app.quran_todo.common.audio.AudioCacheStorage
 import tj.app.quran_todo.common.audio.ReaderAudioSession
 import tj.app.quran_todo.common.audio.monotonicClock
 import tj.app.quran_todo.common.settings.UserSettingsStorage
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.downloads.ListeningCache
 import tj.app.quran_todo.ui.haptics.Haptics
 import tj.app.quran_todo.ui.playback.AudioCacheFiles

@@ -40,8 +40,8 @@ import tj.app.quran_todo.hifz.schedule.LighterWeek
 import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.WelcomeBack
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.HifzSession

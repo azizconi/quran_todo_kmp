@@ -2,7 +2,7 @@
 
 Effective date: November 14, 2026
 
-This Privacy Policy explains how **Quran Hifz** (package `tj.app.quran_todo`, "the App", "we", "us") handles information when you use the Android application (the iOS app is described in section 10). The short version: there are no accounts, your study data stays on your phone, and the only data that leaves the device is what is needed to download the Quran content (text, translations, tafsir, mushaf pages, audio) and, unless you turn it off, anonymous usage statistics and crash reports.
+This Privacy Policy explains how **Quran Hifz** (package `tj.app.quran_todo`, "the App", "we", "us") handles information when you use the Android application (the iOS app is described in section 10). The short version: there are no accounts, your study data stays on your phone, and the only data that leaves the device is what is needed to download the Quran content (text, translations, tafsir, mushaf pages, audio) and, only if you agree, anonymous usage statistics and crash reports.
 
 ## 1. Information We Collect
 
@@ -16,7 +16,7 @@ The App does not use the microphone and does not record sound. It does not ask f
 
 ### 1.3 Anonymous usage statistics and crash reports (Firebase)
 
-The App uses **Google Firebase Analytics** and **Firebase Crashlytics**. They are **on by default** and can be turned off at any time in **Settings > Privacy > Anonymous statistics and crash reports**. While the switch is off, no statistics or crash reports are sent, and the data the analytics SDK has stored on the device is cleared when you switch it off.
+The App uses **Google Firebase Analytics** and **Firebase Crashlytics**. They are **off until you agree**: the app asks once during setup, and you can change your answer at any time in **Settings > Privacy > Help improve the app**. While the switch is off, no statistics or crash reports are sent, and the data the analytics SDK has stored on the device is cleared when you switch it off.
 
 When on, the following is collected:
 
@@ -65,7 +65,7 @@ We use information only to:
 
 - provide the App's features (reading, listening, memorization, review, self-checks, progress, the widget and reminders);
 - download Quran content and related resources (text, translations, tafsir, mushaf pages and their fonts, audio);
-- find and fix bugs and understand which features are used, so that we can improve the App (anonymous statistics and crash reports, if you leave them on).
+- find and fix bugs and understand which features are used, so that we can improve the App (anonymous statistics and crash reports, only if you agree).
 
 We do not sell your personal data and we do not share it for advertising.
 

@@ -9,7 +9,7 @@ import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.domain.model.SurahModel
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 
 /**

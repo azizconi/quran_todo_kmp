@@ -24,8 +24,8 @@ import tj.app.quran_todo.common.tafsir.TafsirPassage
 import tj.app.quran_todo.common.tafsir.TafsirSource
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.splitBismillah

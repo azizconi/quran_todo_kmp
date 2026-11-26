@@ -8,14 +8,24 @@ import Foundation
 //   Kotlin `RecallHost` (HifzControls.kt)                                 ->  `RecallActions`
 // All offsets are UTF-16 code units, like Kotlin `String` indices, so ranges can be copied without conversion.
 
-/// The five levels of the hint of a hidden ayah (`ui/state/HifzHintMode`, names as in Kotlin: NONE, FIRST_WORD, FIRST_LETTERS,
-/// EVERY_OTHER, PROGRESSIVE). ADAPTER(S0): map by name.
+/// The levels of the hint of a hidden ayah (`ui/state/HifzHintMode`, names as in Kotlin: NONE, FIRST_WORD, FIRST_LETTERS, and the
+/// retired EVERY_OTHER, PROGRESSIVE). Only the first three are offered; a stored retired value behaves as `firstLetters`
+/// (see `HifzHintMode.fromStoredName`, `init(_:)` in RecallAdapters). ADAPTER(S0): map by name.
 enum HifzHintMode: String, CaseIterable, Identifiable, Sendable {
     case none, firstWord, firstLetters, everyOther, progressive
     var id: String { rawValue }
 
-    /// The order the sheet lists the levels in.
-    static let sheetOrder: [HifzHintMode] = [.none, .firstWord, .firstLetters, .everyOther, .progressive]
+    /// The levels the sheet offers, in order. The retired `everyOther` and `progressive` are not listed.
+    static let sheetOrder: [HifzHintMode] = [.none, .firstWord, .firstLetters]
+
+    /// A stored name (as Kotlin writes it); the retired names read as `firstLetters`, an unknown one as `none`.
+    static func fromStoredName(_ name: String?) -> HifzHintMode {
+        switch name {
+        case "FIRST_WORD": return .firstWord
+        case "FIRST_LETTERS", "EVERY_OTHER", "PROGRESSIVE": return .firstLetters
+        default: return .none
+        }
+    }
 }
 
 // MARK: - Tajweed

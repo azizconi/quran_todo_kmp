@@ -43,7 +43,7 @@ import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.hifz.schedule.Manzil
 import tj.app.quran_todo.hifz.schedule.PlanForecast
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.home.HomeRows
 import tj.app.quran_todo.ui.home.QuranIndex
 import tj.app.quran_todo.ui.home.RowsInput

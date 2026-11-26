@@ -8,7 +8,7 @@ import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.LessonTomorrow
-import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.OnboardingGoal
 import kotlin.test.Test

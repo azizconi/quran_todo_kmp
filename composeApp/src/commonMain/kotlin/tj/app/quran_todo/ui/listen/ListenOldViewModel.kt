@@ -29,8 +29,8 @@ import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.hifz.schedule.LessonItem
 import tj.app.quran_todo.hifz.schedule.LessonPlan
-import tj.app.quran_todo.presentation.home.HomeViewModel
-import tj.app.quran_todo.presentation.surah.SurahViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.playback.ListenItem
 import tj.app.quran_todo.ui.playback.PlaybackController

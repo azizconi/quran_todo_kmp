@@ -15,7 +15,7 @@ import tj.app.quran_todo.ui.state.readAnalyticsEnabled
 
 /**
  * Firebase Analytics and Crashlytics behind the person's choice ("Anonymous statistics and crash
- * reports" in the settings, [UiPrefs.analyticsEnabled], on by default). Every call goes through a
+ * reports" in the settings, [UiPrefs.analyticsEnabled], off until the person agrees). Every call goes through a
  * [TelemetryGate]: while the choice is off nothing is sent and the SDK collection is switched off.
  *
  * A debuggable build never sends anything to Firebase, so the production project shows only real users: the events go to
@@ -49,7 +49,7 @@ actual object AppTelemetry {
         Thread({
             try {
                 // The choice is stored by UiPrefs; Koin is not started yet, so it is read directly.
-                val consent = runCatching { UiPrefs.readAnalyticsEnabled(context) }.getOrDefault(true)
+                val consent = runCatching { UiPrefs.readAnalyticsEnabled(context) }.getOrDefault(false)
                 runCatching { FirebaseApp.initializeApp(context) }
                     .onFailure { error -> Log.e(TAG, "Telemetry initialization failed", error) }
                 if (isDebuggable(context)) FirebaseTelemetrySink().setCollectionEnabled(false)

@@ -43,7 +43,7 @@ import tj.app.quran_todo.ui.translation.TranslationRowState
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.TextMetrics
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.home.HomeRows
 import tj.app.quran_todo.ui.home.HomeStateBuilder

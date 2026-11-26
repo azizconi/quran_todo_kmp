@@ -52,8 +52,8 @@ fun rememberTrustCopy(language: AppLanguage = LocalAppLanguage.current): TrustCo
 fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
     AppLanguage.EN -> TrustCopy(
         sectionPrivacy = "Privacy",
-        analyticsTitle = "Anonymous statistics and crash reports",
-        analyticsDescription = "Helps find bugs. No ads and no personal data.",
+        analyticsTitle = "Help improve the app",
+        analyticsDescription = "Send anonymous usage statistics and crash reports. No personal data.",
         privacyRowDescription = "What is stored and what is sent",
         sourcesRowTitle = "Sources",
         sourcesRowDescription = "Quran text, translations, audio, fonts",
@@ -110,8 +110,8 @@ fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
 
     AppLanguage.RU -> TrustCopy(
         sectionPrivacy = "Конфиденциальность",
-        analyticsTitle = "Анонимная статистика и отчёты о сбоях",
-        analyticsDescription = "Помогает находить ошибки. Без рекламы и личных данных.",
+        analyticsTitle = "Помочь улучшать приложение",
+        analyticsDescription = "Отправлять анонимную статистику использования и отчёты о сбоях. Без личных данных.",
         privacyRowDescription = "Что хранится и что отправляется",
         sourcesRowTitle = "Источники",
         sourcesRowDescription = "Текст Корана, переводы, аудио, шрифты",
@@ -168,8 +168,8 @@ fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
 
     AppLanguage.TG -> TrustCopy(
         sectionPrivacy = "Махфият",
-        analyticsTitle = "Омори беном ва ҳисоботи хатоҳо",
-        analyticsDescription = "Ба ёфтани хатоҳо кӯмак мекунад. Бе реклама ва маълумоти шахсӣ.",
+        analyticsTitle = "Ба беҳтар шудани барнома кумак кунед",
+        analyticsDescription = "Омори беномии истифода ва ҳисоботи хатоҳо фиристода шавад. Бе маълумоти шахсӣ.",
         privacyRowDescription = "Чӣ нигоҳ дошта ва чӣ фиристода мешавад",
         sourcesRowTitle = "Сарчашмаҳо",
         sourcesRowDescription = "Матни Қуръон, тарҷумаҳо, аудио, шрифтҳо",
@@ -226,8 +226,8 @@ fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
 
     AppLanguage.UZ -> TrustCopy(
         sectionPrivacy = "Maxfiylik",
-        analyticsTitle = "Anonim statistika va xatolik hisobotlari",
-        analyticsDescription = "Xatolarni topishga yordam beradi. Reklamasiz va shaxsiy ma’lumotlarsiz.",
+        analyticsTitle = "Ilovani yaxshilashga yordam bering",
+        analyticsDescription = "Anonim foydalanish statistikasi va xatolik hisobotlari yuborilsin. Shaxsiy ma’lumotlarsiz.",
         privacyRowDescription = "Nima saqlanadi va nima yuboriladi",
         sourcesRowTitle = "Manbalar",
         sourcesRowDescription = "Qur’on matni, tarjimalar, audio, shriftlar",
@@ -284,8 +284,8 @@ fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
 
     AppLanguage.TR -> TrustCopy(
         sectionPrivacy = "Gizlilik",
-        analyticsTitle = "Anonim istatistikler ve çökme raporları",
-        analyticsDescription = "Hataları bulmaya yardımcı olur. Reklamsız ve kişisel veri olmadan.",
+        analyticsTitle = "Uygulamayı geliştirmeye yardım edin",
+        analyticsDescription = "Anonim kullanım istatistikleri ve çökme raporları gönderilsin. Kişisel veri olmadan.",
         privacyRowDescription = "Neler saklanır, neler gönderilir",
         sourcesRowTitle = "Kaynaklar",
         sourcesRowDescription = "Kur’an metni, mealler, ses, yazı tipleri",
