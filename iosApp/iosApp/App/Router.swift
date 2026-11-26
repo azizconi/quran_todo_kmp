@@ -133,6 +133,13 @@ extension Route {
     }
 }
 
+/// A request to start a surah from an ayah on the mini player (`HomeModel.listen`).
+struct ListenRequest: Equatable {
+    let id = UUID()
+    var surah: Int
+    var ayah: Int
+}
+
 // MARK: - Router
 
 /// Navigation state of the app: the selected tab, one `[Route]` stack per tab, deep links and the replace-in-stack rules.
@@ -146,6 +153,10 @@ final class Router {
     var progressPath: [Route] = []
     /// A link (reminder, widget) was opened in this launch: the "What's new" sheet waits for the next launch.
     var deepLinkedThisLaunch = false
+    /// The screen "Wallpaper" over the app (the ayah sheet, `quranhifz://wallpaper/94/5`).
+    var wallpaper: WallpaperRequest?
+    /// "Listen" of a widget (`quranhifz://listen/94/5`): the Quran tab starts the surah on the mini player when it sees this.
+    var pendingListen: ListenRequest?
 
     var topRoute: Route? { path(of: selectedTab).last }
     var isAtHome: Bool { path(of: selectedTab).isEmpty }
@@ -244,7 +255,7 @@ final class Router {
         }
     }
 
-    /// `quranhifz://lesson`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`
+    /// `quranhifz://lesson`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`, `quranhifz://wallpaper/94/5`, `quranhifz://listen/94/5`
     /// (notifications, the widget). Returns true when it was one of ours. A deep link drops everything above Home first.
     @discardableResult
     func open(url: URL) -> Bool {
@@ -265,6 +276,16 @@ final class Router {
             guard let surah = numbers.first else { return false }
             quranPath = []
             openReader(surah, ayah: numbers.dropFirst().first, origin: "reminder", in: .quran)
+        case "wallpaper":
+            let n = parts.dropFirst().compactMap { Int($0) }
+            guard let surah = n.first, (1...114).contains(surah) else { return false }
+            wallpaper = WallpaperRequest(surah: surah, ayah: n.dropFirst().first ?? 1)
+        case "listen":
+            // The widget's "Listen": open the Quran tab at home and start the surah on the mini player (back from the reader lands here too).
+            let n = parts.dropFirst().compactMap { Int($0) }
+            guard let surah = n.first, (1...114).contains(surah) else { return false }
+            quranPath = []; selectedTab = .quran
+            pendingListen = ListenRequest(surah: surah, ayah: n.dropFirst().first ?? 1)
         case "quran": quranPath = []; selectedTab = .quran
         case "progress": progressPath = []; selectedTab = .progress
         case "plan": selectedTab = .lesson; lessonPath = [.plan]

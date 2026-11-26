@@ -1,0 +1,57 @@
+import Foundation
+
+/// The six looks of an ayah wallpaper. Two are free for everyone, four come with Hifz+.
+enum WallpaperStyle: String, CaseIterable, Identifiable {
+    case dark, paper, emerald, arabicOnly, blur, minimal
+    var id: String { rawValue }
+
+    /// Dark and Paper are free (previewing, saving and sharing); the rest can be previewed by anyone but saved only with Hifz+.
+    var isFree: Bool { self == .dark || self == .paper }
+
+    /// Saving or sharing [style]: free styles always, the others only with Hifz+.
+    static func canExport(_ style: WallpaperStyle, isPlus: Bool) -> Bool { style.isFree || isPlus }
+
+    /// Tapping [style] in the row: the paywall opens for a locked one (the preview still switches to it).
+    static func needsPaywall(_ style: WallpaperStyle, isPlus: Bool) -> Bool { !canExport(style, isPlus: isPlus) }
+}
+
+/// What a wallpaper says: one ayah or a short range of one surah.
+struct WallpaperContent: Equatable {
+    var surah: Int
+    var from: Int
+    var to: Int
+    var arabic: String
+    var translation: String?
+
+    /// The most ayahs one wallpaper holds (a longer text would not stay readable on a phone screen).
+    static let maxAyahs = 8
+
+    /// "94:5–6" (en dash) for the row of the screen, "94:5-6" (hyphen) for the picture.
+    func reference(dash: String = "\u{2013}") -> String {
+        to > from ? "\(surah):\(from)\(dash)\(to)" : "\(surah):\(from)"
+    }
+
+    /// Footnote marks of QuranEnc (`[2]`, `[2011]`) are references to notes the wallpaper does not carry: dropped from the picture only.
+    static func withoutFootnoteMarks(_ text: String) -> String {
+        var out = ""
+        var index = text.startIndex
+        while index < text.endIndex {
+            if text[index] == "[", let close = text[index...].firstIndex(of: "]") {
+                let digits = text[text.index(after: index)..<close]
+                if (1...5).contains(digits.count), digits.allSatisfy(\.isASCII), digits.allSatisfy(\.isNumber) {
+                    index = text.index(after: close)
+                    continue
+                }
+            }
+            out.append(text[index])
+            index = text.index(after: index)
+        }
+        return out.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The ayahs 5-6 of Al-Inshirah: the sample of the gallery, the previews and the tests.
+    static let sample = WallpaperContent(
+        surah: 94, from: 5, to: 6,
+        arabic: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+        translation: "So, surely with hardship comes ease. Surely with hardship comes ease.")
+}

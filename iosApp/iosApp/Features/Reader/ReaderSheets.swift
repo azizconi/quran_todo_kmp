@@ -357,6 +357,10 @@ struct AyahSheetContent: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { SimilarService.shared.open(surah: data.surah, ayah: data.number) }
                     }
                 }
+                row("photo", WallpaperCopy.of(copy.language).title) {
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.wallpaper = WallpaperRequest(surah: data.surah, ayah: data.number) }
+                }
                 QhSectionHeader(r.ayahStatus).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x2)
                 QhButton(learned ? r.removeFromLearned : r.knowThisAyah, variant: learned ? .tonal : .primary, size: .m, fullWidth: true) {
                     if learned { data.onForget() } else { data.onKnown() }

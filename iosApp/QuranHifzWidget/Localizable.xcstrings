@@ -1,22 +1,286 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Lesson of the day" : {
-      "localizations" : {
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Урок дня" } },
-        "tg" : { "stringUnit" : { "state" : "translated", "value" : "Дарси рӯз" } },
-        "uz" : { "stringUnit" : { "state" : "translated", "value" : "Kun darsi" } },
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Günün dersi" } }
+  "sourceLanguage": "en",
+  "strings": {
+    "Lesson of the day": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Урок дня"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дарси рӯз"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun darsi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün dersi"
+          }
+        }
       }
     },
-    "Today's lesson and your streak." : {
-      "localizations" : {
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сегодняшний урок и ваша серия дней." } },
-        "tg" : { "stringUnit" : { "state" : "translated", "value" : "Дарси имрӯз ва силсилаи рӯзҳои шумо." } },
-        "uz" : { "stringUnit" : { "state" : "translated", "value" : "Bugungi dars va kunlar seriyangiz." } },
-        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Bugünün dersi ve gün seriniz." } }
+    "Today's lesson and your streak.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодняшний урок и ваша серия дней."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дарси имрӯз ва силсилаи рӯзҳои шумо."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugungi dars va kunlar seriyangiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün dersi ve gün seriniz."
+          }
+        }
+      }
+    },
+    "Continue reading": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить чтение"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Давом додани хониш"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O‘qishni davom ettirish"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okumaya devam et"
+          }
+        }
+      }
+    },
+    "Where you stopped, and a button to listen.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место, где вы остановились, и кнопка «Слушать»."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ҷое ки истодед ва тугмаи «Шунидан»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To‘xtagan joyingiz va «Tinglash» tugmasi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldığınız yer ve dinleme düğmesi."
+          }
+        }
+      }
+    },
+    "Ayah of the day": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аят дня"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оятӣ рӯз"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun oyati"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün ayeti"
+          }
+        }
+      }
+    },
+    "A new ayah every day, in Arabic with your translation.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый аят каждый день: арабский текст и выбранный вами перевод."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ҳар рӯз оятӣ нав: матни арабӣ ва тарҷумаи интихобкардаатон."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Har kuni yangi oyat: arabcha matn va tanlagan tarjimangiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her gün yeni bir ayet: Arapça metin ve seçtiğiniz meal."
+          }
+        }
+      }
+    },
+    "Listen": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушать"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шунидан"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinglash"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinle"
+          }
+        }
+      }
+    },
+    "Starts the surah where you stopped reading.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запускает суру, на которой вы остановились."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сураеро, ки дар он истодед, пахш мекунад."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To‘xtagan suraningizni ijro etadi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldığınız sureyi başlatır."
+          }
+        }
+      }
+    },
+    "Surah": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сура"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сура"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sura"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sure"
+          }
+        }
+      }
+    },
+    "Ayah": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аят"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оят"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayet"
+          }
+        }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
