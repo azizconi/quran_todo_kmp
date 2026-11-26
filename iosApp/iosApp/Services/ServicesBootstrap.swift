@@ -37,6 +37,7 @@ enum ServicesBootstrap {
             scheduleRefresh()
         }
 
+        SyncCenter.shared.start()
         IosServicesRuntime.shared.onLaunch()
     }
 

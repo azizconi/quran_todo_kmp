@@ -60,6 +60,7 @@ struct SettingsScreen: View {
                         .disabled(model.busy.value.boolValue)
                 }
                 .staggeredEnter(index: 7, state: stagger)
+                ICloudSettingsSection(model: model).staggeredEnter(index: 7, state: stagger)
                 SettingsSection(title: trust.sectionPrivacy) {
                     QhNavRow(title: s.privacyPolicy, description: trust.privacyRowDescription, icon: "hand.raised", iconTint: qh.colors.gold) {
                         router.push(.privacy)
