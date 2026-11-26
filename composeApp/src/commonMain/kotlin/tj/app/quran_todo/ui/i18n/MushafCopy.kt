@@ -37,6 +37,10 @@ data class MushafCopy(
     val sajdaExplain: String,
     /** The spoken action of the sajda sign: "Show what it means". */
     val sajdaWhat: String,
+    /** The bar button that hides the bars of the mushaf for more room for the page. */
+    val focusAction: String,
+    /** The faint hint at the bottom of a page in focus. */
+    val focusHint: String,
 ) {
     /** "Juz 2". */
     fun juzLabel(juz: Int): String = juzPattern.fill(juz)
@@ -99,6 +103,7 @@ fun mushafCopy(language: AppLanguage): MushafCopy = when (language) {
         sajda = "Саджда", sajdaObligatory = "обязательная", sajdaRecommended = "желательная",
         sajdaExplain = "В этом месте совершают земной поклон (саджда тилава)",
         sajdaWhat = "Что это значит",
+        focusAction = "Больше места", focusHint = "Коснитесь страницы, чтобы вернуть панель",
     )
     AppLanguage.EN -> MushafCopy(
         language = language,
@@ -110,6 +115,7 @@ fun mushafCopy(language: AppLanguage): MushafCopy = when (language) {
         sajda = "Sajdah", sajdaObligatory = "obligatory", sajdaRecommended = "recommended",
         sajdaExplain = "A prostration (sajdah of recitation) is made at this place",
         sajdaWhat = "What this means",
+        focusAction = "More room", focusHint = "Tap the page to bring the bar back",
     )
     AppLanguage.TG -> MushafCopy(
         language = language,
@@ -121,6 +127,7 @@ fun mushafCopy(language: AppLanguage): MushafCopy = when (language) {
         sajda = "Саҷда", sajdaObligatory = "ҳатмӣ", sajdaRecommended = "тавсияшуда",
         sajdaExplain = "Дар ин ҷо саҷдаи тиловат мекунанд",
         sajdaWhat = "Ин чӣ маъно дорад",
+        focusAction = "Ҷойи бештар", focusHint = "Барои баргардонидани панел саҳифаро ламс кунед",
     )
     AppLanguage.UZ -> MushafCopy(
         language = language,
@@ -132,6 +139,7 @@ fun mushafCopy(language: AppLanguage): MushafCopy = when (language) {
         sajda = "Sajda", sajdaObligatory = "majburiy", sajdaRecommended = "tavsiya etilgan",
         sajdaExplain = "Bu yerda tilovat sajdasi qilinadi",
         sajdaWhat = "Bu nimani anglatadi",
+        focusAction = "Ko‘proq joy", focusHint = "Panelni qaytarish uchun sahifaga teging",
     )
     AppLanguage.TR -> MushafCopy(
         language = language,
@@ -143,5 +151,6 @@ fun mushafCopy(language: AppLanguage): MushafCopy = when (language) {
         sajda = "Secde", sajdaObligatory = "zorunlu", sajdaRecommended = "tavsiye edilen",
         sajdaExplain = "Burada tilavet secdesi yapılır",
         sajdaWhat = "Bunun anlamı",
+        focusAction = "Daha fazla alan", focusHint = "Paneli geri getirmek için sayfaya dokunun",
     )
 }

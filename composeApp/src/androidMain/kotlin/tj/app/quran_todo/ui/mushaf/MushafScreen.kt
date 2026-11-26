@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -38,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -55,6 +57,7 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -109,6 +112,7 @@ import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.tabular
 import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** The page follows the sound only when the person has not turned a page for this long. */
@@ -116,6 +120,7 @@ private const val FollowIdleMillis = 5_000L
 
 /** How long the ayah that "continue", a search result or the mini player pointed at stays marked. */
 private const val FlashMillis = 1_500L
+private const val FocusHintMillis = 2_600L
 
 /**
  * The mushaf as pages (task F3a): the 604 pages of the Madani mushaf in the layout of quran.com, drawn with the fonts of the pages, in
@@ -127,7 +132,7 @@ private const val FlashMillis = 1_500L
  * [onOpenText] opens the text reader (the switch of the top bar, "Open as text" of a page that is not on the phone); the navigation
  * replaces this screen with it.
  */
-@OptIn(KoinExperimentalAPI::class)
+@OptIn(KoinExperimentalAPI::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MushafScreen(
     route: Dest.Mushaf,
@@ -180,7 +185,20 @@ fun MushafScreen(
     }
 
     // The tap on the page hides and shows the margins; a tap on an ayah marks it, another tap on the same ayah lets it go.
-    var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var chromeVisible by rememberSaveable { mutableStateOf(!uiPrefs.mushafFocus.value) }
+    // Focus is the choice to keep the margins hidden: it is remembered, so the page opens as it was left.
+    fun showChrome(visible: Boolean) {
+        chromeVisible = visible
+        uiPrefs.setMushafFocus(!visible)
+    }
+    var hintTick by remember { mutableIntStateOf(0) }
+    var hintShown by remember { mutableStateOf(false) }
+    LaunchedEffect(hintTick) {
+        if (hintTick == 0) return@LaunchedEffect
+        hintShown = true
+        delay(FocusHintMillis)
+        hintShown = false
+    }
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = AyahKey.parse(selectedText)
     var flash by remember { mutableStateOf(viewModel.initialFlash) }
@@ -226,10 +244,14 @@ fun MushafScreen(
     }
 
     // -- Layout ---------------------------------------------------------------------------------------------------
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val playerShown = miniPlayer != null
     val checkShown = check != null
+    // Focus: the margins are away and the page takes their room; a check keeps its own panel whatever the focus is.
+    val focused = !chromeVisible && !checkShown
+    SystemBarsFocusEffect(hidden = focused)
+    val statusInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
+    val topInset = statusInset
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val playerShown = miniPlayer != null && !focused
     val fontScale = density.fontScale
     // The body of a page ends above the margin, the mini player and the check panel; it gives way to them with a spring, not a jump.
     val reserved = when {
@@ -241,9 +263,9 @@ fun MushafScreen(
     val fonts = remember { PageFonts() }
     val layouts = remember { PageLayouts() }
     val hafs = getQuranFontFamily(ReadingFontStyle.MADINAH_MUSHAF)
-    // The reading font of the settings: the Madinah one is the design of the page fonts, so its pages keep their glyphs.
+    // The reading font of the settings, the Madinah one too: the page is drawn in the very font of the list reader.
     val readingStyle = LocalReadingFontStyle.current
-    val textFont = if (readingStyle == ReadingFontStyle.MADINAH_MUSHAF) null else getQuranFontFamily(readingStyle)
+    val textFont = getQuranFontFamily(readingStyle)
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors
@@ -255,8 +277,9 @@ fun MushafScreen(
         val widthPx = with(density) { maxWidth.toPx() }
         val blockWidth = PageGeometry.blockWidth(widthPx, density.density)
         val glyphSize = PageGeometry.glyphSize(blockWidth)
-        val bodyTop = topInset + MushafBarRowHeight
-        val bodyBottom = navInset + MushafFootHeight + bottomReserve
+        val bodyTop = if (focused) statusInset + FocusTopGap else topInset + MushafBarRowHeight
+        val footHeight = if (focused) MushafFocusFootHeight else MushafFootHeight
+        val bodyBottom = navInset + footHeight + bottomReserve
         val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
         val slotState = rememberUpdatedState(slot)
@@ -302,11 +325,11 @@ fun MushafScreen(
                             if (selected == key) {
                                 // The picked ayah once more: it lets go and the margins come and go, as a tap on the page does.
                                 selectedText = null
-                                chromeVisible = !chromeVisible
+                                showChrome(!chromeVisible)
                             } else {
                                 // Another ayah: it is picked, and the margins are there for what can be done with it.
                                 selectedText = key.text
-                                chromeVisible = true
+                                showChrome(true)
                             }
                         },
                         onLongPressAyah = { key ->
@@ -315,7 +338,7 @@ fun MushafScreen(
                         },
                         onTapBlank = {
                             selectedText = null
-                            chromeVisible = !chromeVisible
+                            showChrome(!chromeVisible)
                         },
                     )
                     PageLoad.Missing -> PageMissing(
@@ -331,7 +354,7 @@ fun MushafScreen(
         // -- The margins ------------------------------------------------------------------------------------------
         val firstAyah = MushafPages.firstAyahOf(currentPage)
         AnimatedVisibility(
-            visible = chromeVisible,
+            visible = chromeVisible || checkShown,
             modifier = Modifier.align(Alignment.TopCenter),
             enter = fadeIn() + slideInVertically { -it / 3 },
             exit = fadeOut() + slideOutVertically { -it / 3 },
@@ -366,20 +389,38 @@ fun MushafScreen(
             )
         }
         AnimatedVisibility(
-            visible = chromeVisible,
+            visible = chromeVisible || !checkShown,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            // The foot sits at the very bottom, under the player and the check panel.
-            MushafFoot(page = currentPage)
+            // The foot sits at the very bottom, under the player and the check panel; in focus it is the page number alone, smaller.
+            MushafFoot(page = currentPage, height = footHeight)
         }
+        AnimatedVisibility(
+            visible = chromeVisible && !checkShown,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = navInset, end = 4.dp),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            MushafFocusButton(
+                label = mushafText.focusAction,
+                onClick = {
+                    selectedText = null
+                    showChrome(false)
+                    hintTick++
+                },
+            )
+        }
+        FocusHint(visible = hintShown && focused, text = mushafText.focusHint, top = statusInset + 8.dp, modifier = Modifier.align(Alignment.TopCenter))
 
         // The mini player of the app, as on the home screen; a tap on it brings the page of the sound.
         MiniPlayerHost(
-            player = if (checkShown) null else miniPlayer,
+            player = if (checkShown || focused) null else miniPlayer,
             progress = progress,
             copy = homeText,
             onOpen = {
@@ -389,7 +430,7 @@ fun MushafScreen(
             onToggle = viewModel::togglePlayback,
             onStop = viewModel::stopPlayback,
             // The pill stands on the page number strip, not over it.
-            bottomInset = navInset + MushafFootHeight - MiniPlayerMargin,
+            bottomInset = navInset + footHeight - MiniPlayerMargin,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
 
@@ -554,7 +595,7 @@ private fun ReadyPage(
     fonts: PageFonts,
     layouts: PageLayouts,
     hafs: FontFamily,
-    textFont: FontFamily?,
+    textFont: FontFamily,
     textFontName: String,
     wordTexts: (MushafPage) -> Map<AyahKey, List<String>>,
     resolver: FontFamily.Resolver,
@@ -571,13 +612,17 @@ private fun ReadyPage(
     onTapBlank: () -> Unit,
 ) {
     val density = LocalDensity.current
+    // The digits of the ayah-end circle are those of the rosette of the list.
+    val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
     val family = remember(loaded.page.number, loaded.font) { fonts.familyFor(loaded.page.number, loaded.font) }
     // A page that comes back (the pager lets go of the pages away from the one on screen) finds its measured layout again.
-    // The words of the bundled text, for a page in the reading font (empty for the Madinah font, or while the text is loading).
-    val texts = remember(loaded.page, textFont, arabicNames) { if (textFont == null) emptyMap() else wordTexts(loaded.page) }
+    // The words of the bundled text, for a page in the reading font (empty while the text is loading: the page then shows the skeleton).
+    val texts = remember(loaded.page, textFont, arabicNames) { wordTexts(loaded.page) }
+    // The Madinah face draws the round zero (U+06DF) as a dotted circle: it takes the sukun in its place, as the iOS page does.
+    val madinah = textFontName == ReadingFontStyle.MADINAH_MUSHAF.storageValue
     val layoutKey = PageLayouts.Key(
         loaded.page.number, blockWidth, glyphSize, System.identityHashCode(arabicNames), loaded.font.path,
-        textFont = if (textFont == null || texts.isEmpty()) null else textFontName,
+        textFont = textFontName,
     )
     val layout by produceState<PageLayout?>(layouts.get(layoutKey), layoutKey, family) {
         val known = layouts.get(layoutKey)
@@ -592,8 +637,9 @@ private fun ReadyPage(
             withContext(Dispatchers.Default) {
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
-                    textFont = textFont.takeIf { texts.isNotEmpty() },
-                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1) },
+                    textFont = textFont,
+                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) it.replace('\u06DF', '\u0652') else it } },
+                    markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }
         } catch (cancelled: CancellationException) {
@@ -605,7 +651,8 @@ private fun ReadyPage(
         }
     }
     val ready = layout
-    if (ready == null) {
+    // Until the bundled text is there the page would be drawn in the glyphs of its own font: wait (the skeleton) instead.
+    if (ready == null || arabicNames.isEmpty()) {
         PageSkeleton()
         return
     }

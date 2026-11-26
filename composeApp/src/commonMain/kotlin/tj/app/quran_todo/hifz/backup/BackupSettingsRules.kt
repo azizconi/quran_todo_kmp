@@ -30,6 +30,7 @@ object BackupSettingsRules {
     val HINT_MODES: Set<String> = setOf("NONE", "FIRST_WORD", "FIRST_LETTERS", "EVERY_OTHER", "PROGRESSIVE")
 
     val READING_FONT_SIZE = 22..40
+    val TRANSLATION_TEXT_SIZE = 13..26
     val DAILY_GOAL = 1..50
     val PLAYBACK_SPEEDS: Set<Float> = setOf(0.75f, 1f, 1.25f, 1.5f, 2f)
     val REPEAT_COUNTS: Set<Int> = setOf(1, 3, 5, -1)
@@ -56,6 +57,7 @@ fun BackupSettings.sanitized(): BackupSettings = BackupSettings(
     repeatCount = repeatCount?.takeIf { it in BackupSettingsRules.REPEAT_COUNTS },
     readerLayout = readerLayout?.takeIf { it in BackupSettingsRules.READER_LAYOUTS },
     keepScreenOn = keepScreenOn,
+    translationTextSize = translationTextSize?.takeIf { it in BackupSettingsRules.TRANSLATION_TEXT_SIZE },
     reciter = reciter?.takeIf { it in BackupSettingsRules.RECITERS },
     lessonAyahRepeats = lessonAyahRepeats?.takeIf { it in BackupSettingsRules.LESSON_REPEATS },
     lessonPassageRepeats = lessonPassageRepeats?.takeIf { it in BackupSettingsRules.LESSON_REPEATS },

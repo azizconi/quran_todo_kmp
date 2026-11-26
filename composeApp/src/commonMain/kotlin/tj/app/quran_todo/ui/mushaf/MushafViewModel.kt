@@ -241,9 +241,18 @@ class MushafViewModel(
                 val ayah = quran.firstOrNull { it.surah.number == key.surah }?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: continue
                 val words = displayWords(key.surah, key.ayah, ayah.text)
                 if (words.wordCount != count) continue
-                put(key, words.ranges.map { words.text.substring(it) })
+                put(key, wordsWithMarks(words.text, words.ranges))
             }
         }
+    }
+
+    /**
+     * The words of [text] at [ranges], each with the pause marks (ۖ ۗ ۚ ۛ …) that follow it as separate tokens: the marks have no
+     * letter, so [wordRanges] skips them, but the page shows them after their word. The count stays the count of [ranges].
+     */
+    private fun wordsWithMarks(text: String, ranges: List<IntRange>): List<String> = ranges.mapIndexed { i, range ->
+        val end = if (i + 1 < ranges.size) ranges[i + 1].first else text.length
+        text.substring(range.first, end).trimEnd()
     }
 
     private fun nameOf(number: Int): String = names.value[number].orEmpty()

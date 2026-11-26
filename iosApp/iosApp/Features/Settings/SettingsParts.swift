@@ -104,6 +104,7 @@ struct TypographySheet: View {
     @Environment(\.dismiss) private var dismiss
     let model: SettingsModel
     @State private var size: Double = 28
+    @State private var translationSize: Double = Double(ReadingPrefs.shared.translationSize)
 
     private let sample = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"
 
@@ -128,6 +129,16 @@ struct TypographySheet: View {
                         Image(systemName: "textformat.size.larger").foregroundStyle(qh.colors.inkSecondary).accessibilityHidden(true)
                     }
                 }
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                    HStack {
+                        Text(copy.reader.translationSize).qhText({ $0.title2 })
+                        Spacer()
+                        Text("\(Int(translationSize))").qhText({ $0.title2 }, color: { $0.primary }).contentTransition(.numericText(value: translationSize))
+                    }
+                    QhSlider(value: $translationSize, range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), step: 1)
+                        .accessibilityLabel(copy.reader.translationSize)
+                        .accessibilityValue("\(Int(translationSize))")
+                }
                 Text(n.font).qhText({ $0.title2 })
                 fonts(current, native: n)
             }
@@ -137,6 +148,7 @@ struct TypographySheet: View {
         .scrollIndicators(.hidden)
         .onAppear { size = Double(model.fontSize) }
         .onChange(of: size) { _, new in model.setFontSize(Int(new)) }
+        .onChange(of: translationSize) { _, new in ReadingPrefs.shared.setTranslationSize(Int(new)) }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)

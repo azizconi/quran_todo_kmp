@@ -47,6 +47,7 @@ struct MushafContent: View {
     @State var gradeOpen = false
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
+    @State var focusHint = false
 
     let total = 604
     let initial: Int
@@ -55,6 +56,7 @@ struct MushafContent: View {
         self.model = model
         initial = Int(model.vm.initialPage)
         _current = State(initialValue: Int(model.vm.initialPage))
+        _chrome = State(initialValue: !IosUi.shared.uiPrefs.mushafFocus.value.boolValue)
         _flash = State(initialValue: model.vm.initialFlash.map { AyahRef($0) })
     }
 
@@ -72,7 +74,7 @@ struct MushafContent: View {
             VStack(spacing: QhSpacing.x2) {
                 if let check {
                     CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if let mini {
+                } else if let mini, chrome {
                     MiniPlayerPill(player: mini, progress: CGFloat(truncating: model.progress.value),
                                    onToggle: { model.vm.togglePlayback() }, onStop: { model.vm.stopPlayback() })
                         .padding(.horizontal, 12)
@@ -80,8 +82,18 @@ struct MushafContent: View {
                 }
             }
             .padding(.bottom, 6)
-            .animation(reduced ? nil : QhMotion.bounds, value: mini != nil)
+            .animation(reduced ? nil : QhMotion.bounds, value: mini != nil && chrome)
             .animation(reduced ? nil : QhMotion.snappy, value: check != nil)
+        }
+        .overlay(alignment: .top) {
+            if focusHint && check == nil {
+                Text(copy.mushaf.focusHint).qhText({ $0.label }, color: { $0.inkSecondary })
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(qh.colors.surface, in: Capsule())
+                    .padding(.top, 6)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
         }
         .toolbar { toolbar(page: page) }
         .toolbar(chrome && check == nil ? .visible : .hidden, for: .navigationBar)
@@ -89,7 +101,14 @@ struct MushafContent: View {
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)
         .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
         .navigationTitle("")
+        .statusBarHidden(!chrome && check == nil)
         .animation(reduced ? nil : QhMotion.gentle, value: chrome)
+        .animation(reduced ? nil : QhMotion.gentle, value: focusHint)
+        .task(id: focusHint) {
+            guard focusHint else { return }
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            focusHint = false
+        }
         .environment(\.layoutDirection, .leftToRight)
     }
 }

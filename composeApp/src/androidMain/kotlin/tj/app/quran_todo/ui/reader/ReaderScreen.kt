@@ -317,7 +317,11 @@ private fun ReaderContent(
     }
     val headerStyle = remember(type, quranFamily) { type.quranHeader(quranFamily, 34.sp) }
     val nextNameStyle = remember(type, quranFamily) { type.quranInline(quranFamily, 22.sp) }
-    val translationStyle = type.body
+    // The size of the translation (13..26 sp, 16 is the old fixed body style); the line height keeps the 24/16 ratio of that style.
+    val translationSize by uiPrefs.translationTextSize.collectAsState()
+    val translationStyle = remember(type, translationSize) {
+        type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp)
+    }
 
     val goToText = rememberGoToCopy()
     val goToSurahs = remember(chapterNames, russianNames, language) {

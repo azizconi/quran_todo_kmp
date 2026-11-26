@@ -61,7 +61,9 @@ struct MushafPageView: View {
         let glyph = MushafLayout.glyphSize(block: block)
         let prefs = ReadingPrefs.shared
         let looksKey = looks.map { "\($0.key.surah):\($0.key.ayah)=\($0.value)" }.sorted().joined()
-        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(looksKey)"
+        // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
+        let textReady = !model.arabicNames.value.isEmpty
+        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(looksKey)"
         let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: layout?.glyphSize ?? glyph, lineCount: Int(data.page.lineCount))
         ZStack(alignment: .topLeading) {
             if let layout {
@@ -93,11 +95,14 @@ struct MushafPageView: View {
         let ink = PageInk(qh.colors)
         let scale = UIScreen.main.scale
         var texts: [AyahRef: [String]] = [:]
-        if prefs.face != .madinah {
-            for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
+        // The Madinah face has no usable glyph for U+06DF: draw the sukun that stands for it, as the list reader does (ReaderModel).
+        let madinah = prefs.face == .madinah
+        for (k, v) in model.vm.wordTexts(page: data.page) {
+            texts[AyahRef(k)] = madinah ? v.map { $0.replacingOccurrences(of: "\u{06DF}", with: "\u{0652}") } : v
         }
         let built = MushafLayout.build(data: data, glyphSize: glyph, blockWidth: block, arabicName: { model.arabic($0) },
-                                       textFace: prefs.face == .madinah ? nil : prefs.face, wordTexts: texts)
+                                       textFace: prefs.face, wordTexts: texts,
+                                       maxLineHeight: bodyHeight / CGFloat(max(Int(data.page.lineCount), 1)))
         let usedSlot = MushafLayout.slotHeight(body: bodyHeight, glyph: built.glyphSize, lineCount: built.lineCount)
         let imgSize = CGSize(width: size.width, height: bodyHeight)
         let looksCopy = looks

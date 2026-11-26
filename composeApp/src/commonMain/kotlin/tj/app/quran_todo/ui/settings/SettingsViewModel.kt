@@ -95,6 +95,7 @@ class SettingsViewModel(
     private val _readerPreferences = MutableStateFlow(SurahReaderPreferences.load())
     val readerPreferences: StateFlow<SurahReaderPreferences> = _readerPreferences.asStateFlow()
 
+    val translationTextSize: StateFlow<Int> = uiPrefs.translationTextSize
     val keepScreenOn: StateFlow<Boolean> = uiPrefs.keepScreenOn
     val hapticsEnabled: StateFlow<Boolean> = uiPrefs.hapticsEnabled
     val reduceMotion: StateFlow<Boolean> = uiPrefs.reduceMotion
@@ -135,6 +136,8 @@ class SettingsViewModel(
     }
 
     fun setKeepScreenOn(value: Boolean) = uiPrefs.setKeepScreenOn(value)
+
+    fun setTranslationTextSize(value: Int) = uiPrefs.setTranslationTextSize(value)
 
     fun setHapticsEnabled(value: Boolean) = uiPrefs.setHapticsEnabled(value)
 

@@ -192,6 +192,30 @@ class UiPrefs(private val prefs: KeyValueStore) {
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_KEEP_SCREEN_ON, previous, value)
     }
 
+    /** The mushaf in focus: the bars, the status bar and the mini player hidden, the page uses the freed space. Remembered between visits. */
+    private val _mushafFocus = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_FOCUS, false))
+    val mushafFocus: StateFlow<Boolean> = _mushafFocus.asStateFlow()
+
+    fun setMushafFocus(value: Boolean) {
+        prefs.putBoolean(KEY_MUSHAF_FOCUS, value)
+        _mushafFocus.value = value
+    }
+
+    /**
+     * The size of the translation text under an ayah, in sp (iOS: points before Dynamic Type), [MIN_TRANSLATION_TEXT_SIZE]..[MAX_TRANSLATION_TEXT_SIZE]; a stored
+     * value outside the range is clamped. [DEFAULT_TRANSLATION_TEXT_SIZE] is what the translation looked like before the size could be changed.
+     */
+    private val _translationTextSize = MutableStateFlow(
+        prefs.getInt(KEY_TRANSLATION_TEXT_SIZE, DEFAULT_TRANSLATION_TEXT_SIZE).coerceIn(MIN_TRANSLATION_TEXT_SIZE, MAX_TRANSLATION_TEXT_SIZE),
+    )
+    val translationTextSize: StateFlow<Int> = _translationTextSize.asStateFlow()
+
+    fun setTranslationTextSize(value: Int) {
+        val clamped = value.coerceIn(MIN_TRANSLATION_TEXT_SIZE, MAX_TRANSLATION_TEXT_SIZE)
+        prefs.putInt(KEY_TRANSLATION_TEXT_SIZE, clamped)
+        _translationTextSize.value = clamped
+    }
+
     /** "Highlight words while listening" (the "Aa" sheet of the reader): the word that sounds is marked in the text. On by default. */
     private val _highlightWords = MutableStateFlow(prefs.getBoolean(KEY_HIGHLIGHT_WORDS, true))
     val highlightWords: StateFlow<Boolean> = _highlightWords.asStateFlow()
@@ -597,7 +621,12 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_REDUCE_MOTION = "reduce_motion"
         const val KEY_READER_LAYOUT = "reader_layout"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
+        const val KEY_TRANSLATION_TEXT_SIZE = "translation_text_size"
+        const val DEFAULT_TRANSLATION_TEXT_SIZE = 16
+        const val MIN_TRANSLATION_TEXT_SIZE = 13
+        const val MAX_TRANSLATION_TEXT_SIZE = 26
         const val KEY_TAJWEED = "tajweed"
         const val KEY_TRANSLATION_OFFER_ANSWERED = "translation_offer_answered"
         const val KEY_WORD_MEANINGS = "word_meanings"

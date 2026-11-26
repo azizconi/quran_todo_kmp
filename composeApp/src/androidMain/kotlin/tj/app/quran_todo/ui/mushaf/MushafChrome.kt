@@ -1,6 +1,11 @@
 package tj.app.quran_todo.ui.mushaf
 
+import android.app.Activity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +22,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -31,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
@@ -51,6 +63,12 @@ internal val MushafBarRowHeight = 64.dp
 
 /** Height of the bottom margin (the page number), above the navigation bar. */
 internal val MushafFootHeight = 40.dp
+
+/** Height of the bottom margin in focus: just the page number. */
+internal val MushafFocusFootHeight = 28.dp
+
+/** The gap above a page in focus, under the status bar. */
+internal val FocusTopGap = 4.dp
 
 /**
  * The top margin of a page of the mushaf: back, the surah of the first line with "Juz 2 · Hizb 3" under it, and the actions: listen,
@@ -172,9 +190,9 @@ internal fun MushafTopBar(
 
 /** The page number in the bottom margin, between two thin lines (a printed mushaf has it there). */
 @Composable
-internal fun MushafFoot(page: Int, modifier: Modifier = Modifier) {
+internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = MushafFootHeight) {
     val colors = QhTheme.colors
-    Box(modifier.fillMaxWidth().height(MushafFootHeight), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
             Text(text = page.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)
@@ -236,5 +254,61 @@ internal fun PageMissing(
             QhButton(text = copy.retry, onClick = onRetry, size = QhButtonSize.M)
             QhButton(text = copy.openAsText, onClick = onOpenText, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
         }
+    }
+}
+
+/** The small muted button of the foot that gives the page more room (focus); it sits on the line of the page number. */
+@Composable
+internal fun MushafFocusButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(MushafFootHeight)
+            .pressable(onClick = onClick, shape = RoundedCornerShape(20.dp), onClickLabel = label),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.OpenInFull,
+            contentDescription = label,
+            tint = QhTheme.colors.inkSecondary.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/** The faint pill that tells how to bring the bar back; it fades in and out and lets every touch through. */
+@Composable
+internal fun FocusHint(visible: Boolean, text: String, top: Dp, modifier: Modifier = Modifier) {
+    val colors = QhTheme.colors
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier.padding(top = top, start = QhSpacing.screen, end = QhSpacing.screen),
+        enter = fadeIn(),
+        exit = fadeOut(),
+    ) {
+        Text(
+            text = text,
+            style = QhTheme.type.label,
+            color = colors.inkSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .background(colors.surface, RoundedCornerShape(50))
+                .border(1.dp, colors.hairline, RoundedCornerShape(50))
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** Hides the status bar while the page is in focus; it comes back when focus ends and when the screen goes. A swipe shows it for a moment. */
+@Composable
+internal fun SystemBarsFocusEffect(hidden: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(hidden, view) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (hidden && controller != null) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose { controller?.show(WindowInsetsCompat.Type.statusBars()) }
     }
 }
