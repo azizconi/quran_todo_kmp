@@ -58,14 +58,6 @@ val SourceGroups: List<SourceGroup> = listOf(
                 provider = "$IslamicNetwork · api.alquran.cloud · quran-tajweed",
                 url = "https://alquran.cloud",
             ),
-            // Tajweed rules by word (wave 2, task G): cpfair's data, laid over the Tanzil text above.
-            SourceItem(
-                title = "Tajweed rules by word (cpfair)",
-                author = "cpfair",
-                provider = "github.com/cpfair/quran-tajweed",
-                url = "https://github.com/cpfair/quran-tajweed",
-                license = "CC BY 4.0",
-            ),
         ),
     ),
     SourceGroup(
@@ -169,13 +161,6 @@ val SourceGroups: List<SourceGroup> = listOf(
                 note = SourceNote.ReciterRights,
             ),
             SourceItem(
-                title = "Recitations and word timings",
-                author = "Quran Foundation",
-                provider = "$QuranCom · verses.quran.com",
-                url = "https://quran.foundation",
-                note = SourceNote.ReciterRights,
-            ),
-            SourceItem(
                 title = "Word timings of the recitations (recitations, segments)",
                 author = "Quran Foundation",
                 provider = "$QuranCom · api.quran.com",
@@ -228,7 +213,7 @@ val SourceGroups: List<SourceGroup> = listOf(
             SourceItem("Calf", "Mohamed Rejeb", url = "https://github.com/MohamedRejeb/Calf", license = Apache),
             SourceItem("Decompose", "Arkadii Ivanov", url = "https://github.com/arkivanov/Decompose", license = Apache),
             SourceItem("adhan-kotlin (adhan2): prayer times", "Batoul Apps", url = "https://github.com/batoulapps/adhan-kotlin", license = Mit),
-            SourceItem("Aladhan API: Hijri calendar data", "Islamic Network", url = "https://aladhan.com/islamic-calendar-api", provider = "api.aladhan.com"),
+            SourceItem("Hijri calendar data (the dates of Ramadan, Eid and the other seasons)", "Aladhan", url = "https://aladhan.com/islamic-calendar-api", provider = "api.aladhan.com"),
         ),
     ),
 )
