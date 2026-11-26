@@ -18,6 +18,8 @@ data class FeedCopy(
     val language: AppLanguage,
     /** The entrance on the Quran tab and the title of the screen for accessibility. */
     val title: String,
+    /** The quiet row on the Quran tab that opens the feed. */
+    val entry: String,
     /** Pattern with `{juz}` and `{percent}`: what a touch on the edge indicator says ("Juz 3 · 7 %"). */
     val juzPattern: String,
     /** Pattern with `{percent}`: the second line of the touch when a khatm plan exists. */
@@ -59,6 +61,7 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.RU -> FeedCopy(
         language = language,
         title = "Лента",
+        entry = "Читать перевод лентой",
         juzPattern = "Джуз {juz} · {percent} %",
         planPattern = "План хатма · {percent} %",
         markKhatmPattern = "Отметить хатм до стр. {page}",
@@ -82,6 +85,7 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.EN -> FeedCopy(
         language = language,
         title = "Feed",
+        entry = "Read the translation as a feed",
         juzPattern = "Juz {juz} · {percent}%",
         planPattern = "Khatm plan · {percent}%",
         markKhatmPattern = "Mark khatm up to page {page}",
@@ -105,6 +109,7 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.TG -> FeedCopy(
         language = language,
         title = "Лента",
+        entry = "Тарҷумаро ҳамчун лента хондан",
         juzPattern = "Ҷузъ {juz} · {percent} %",
         planPattern = "Нақшаи хатм · {percent} %",
         markKhatmPattern = "Хатмро то саҳ. {page} қайд кунед",
@@ -128,6 +133,7 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.UZ -> FeedCopy(
         language = language,
         title = "Lenta",
+        entry = "Tarjimani lenta shaklida o‘qish",
         juzPattern = "{juz}-juz · {percent} %",
         planPattern = "Xatm rejasi · {percent} %",
         markKhatmPattern = "Xatmni {page}-betgacha belgilash",
@@ -151,6 +157,7 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.TR -> FeedCopy(
         language = language,
         title = "Akış",
+        entry = "Mealı akış olarak oku",
         juzPattern = "{juz}. cüz · %{percent}",
         planPattern = "Hatim planı · %{percent}",
         markKhatmPattern = "Hatmi {page}. sayfaya kadar işaretle",

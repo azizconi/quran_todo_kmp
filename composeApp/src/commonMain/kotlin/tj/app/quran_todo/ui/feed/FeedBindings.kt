@@ -8,6 +8,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.scope.Scope
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
+import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
@@ -53,7 +54,14 @@ class QuranFeedSource(
                 translation = translations[it.number]?.trim()?.takeIf { text -> text.isNotEmpty() },
             )
         }
-        return FeedSurah(surah, items, translationMissing = items.none { it.translation != null })
+        val translationLanguage = try {
+            TranslationChoice.selection.editionFor(language).language
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            language
+        }
+        return FeedSurah(surah, items, translationMissing = items.none { it.translation != null }, translationLanguage = translationLanguage)
     }
 
     private companion object {

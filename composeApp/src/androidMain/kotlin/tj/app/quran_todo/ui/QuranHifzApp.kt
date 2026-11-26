@@ -102,6 +102,7 @@ import tj.app.quran_todo.ui.components.hints.LocalHints
 import tj.app.quran_todo.ui.components.hints.rememberHintFlags
 import tj.app.quran_todo.ui.downloads.DownloadsScreen
 import tj.app.quran_todo.ui.drill.DrillScreen
+import tj.app.quran_todo.ui.feed.FeedScreen
 import tj.app.quran_todo.ui.khatm.KhatmScreen
 import tj.app.quran_todo.ui.lesson.LessonScreen
 import tj.app.quran_todo.ui.motion.LocalNavAnimatedVisibilityScope
@@ -453,6 +454,7 @@ private fun AppNavigation() {
             openLesson = { navController.navigateOnce(Dest.Lesson) },
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openQuiz = { navController.navigateOnce(Dest.Quiz) },
+            openFeed = { navController.navigateOnce(Dest.Feed()) },
             openKhatm = { navController.navigateOnce(Dest.Khatm()) },
             openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
             // A khatm is read in pages: the pages open whatever mode the reader is in.
@@ -596,6 +598,16 @@ private fun AppNavigation() {
                 composable<Dest.Notes> {
                     ProvideNavScope {
                         NotesScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenReader = openReader,
+                        )
+                    }
+                }
+                composable<Dest.Feed> { entry ->
+                    val route = entry.toRoute<Dest.Feed>()
+                    ProvideNavScope {
+                        FeedScreen(
+                            route = route,
                             onBack = { navController.popOnce() },
                             onOpenReader = openReader,
                         )
@@ -775,6 +787,7 @@ private fun NavDestination.screenName(): String? = when {
     hasRoute<Dest.TellApart>() -> AnalyticsScreens.TELL_APART
     hasRoute<Dest.Progress>() -> AnalyticsScreens.TAB_PROGRESS
     hasRoute<Dest.Khatm>() -> AnalyticsScreens.KHATM
+    hasRoute<Dest.Feed>() -> AnalyticsScreens.FEED
     hasRoute<Dest.ProgressDetails>() -> AnalyticsScreens.PROGRESS_DETAILS
     hasRoute<Dest.Notes>() -> AnalyticsScreens.NOTES
     hasRoute<Dest.HardDrill>() -> AnalyticsScreens.HARD_DRILL

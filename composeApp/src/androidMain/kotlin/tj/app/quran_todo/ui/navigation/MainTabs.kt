@@ -67,6 +67,7 @@ class MainTabActions(
     val openLesson: () -> Unit,
     val openPlan: () -> Unit,
     val openQuiz: () -> Unit,
+    val openFeed: () -> Unit,
     val openKhatm: () -> Unit,
     val openKhatmPicker: () -> Unit,
     val openMushaf: (page: Int) -> Unit,
@@ -124,6 +125,7 @@ fun MainTabs(
                     MainTab.Quran -> QuranTab(
                         onOpenReader = actions.openReader,
                         onOpenSettings = actions.openSettings,
+                        onOpenFeed = actions.openFeed,
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
                         onOpenLessonTab = { onSelect(MainTab.Lesson) },

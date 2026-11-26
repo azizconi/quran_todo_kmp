@@ -75,6 +75,7 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.home.components.FeedEntryRow
 import tj.app.quran_todo.ui.home.components.HeroCard
 import tj.app.quran_todo.ui.home.components.HeroListenState
 import tj.app.quran_todo.ui.home.components.HomeSkeletonRow
@@ -90,6 +91,7 @@ import tj.app.quran_todo.ui.home.components.SmartResultCard
 import tj.app.quran_todo.ui.home.components.SurahListRow
 import tj.app.quran_todo.ui.home.components.SurahSheet
 import tj.app.quran_todo.ui.home.components.listBottomPadding
+import tj.app.quran_todo.ui.i18n.feedCopy
 import tj.app.quran_todo.ui.i18n.HomeCopy
 import tj.app.quran_todo.ui.i18n.downloadsCopy
 import tj.app.quran_todo.ui.i18n.homeCopy
@@ -125,6 +127,7 @@ import kotlinx.coroutines.flow.Flow
 fun QuranTab(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFeed: () -> Unit = {},
     onOpenCatalog: (() -> Unit)? = null,
     onOpenLesson: () -> Unit = {},
     onOpenLessonTab: () -> Unit = {},
@@ -178,6 +181,7 @@ fun QuranTab(
         copy = copy,
         actions = actions,
         onOpenCatalog = onOpenCatalog,
+        onOpenFeed = onOpenFeed,
         onOpenLesson = onOpenLesson,
         onOpenLessonTab = onOpenLessonTab,
     )
@@ -213,6 +217,7 @@ private fun HomeContent(
     copy: HomeCopy,
     actions: HomeActions,
     onOpenCatalog: (() -> Unit)?,
+    onOpenFeed: () -> Unit,
     onOpenLesson: () -> Unit,
     onOpenLessonTab: () -> Unit,
 ) {
@@ -236,6 +241,7 @@ private fun HomeContent(
     val tab = HomeTab.entries.getOrElse(tabOrdinal) { HomeTab.Surahs }
     val mushaf = remember(copy.language) { mushafCopy(copy.language) }
     val translationText = remember(copy.language) { translationCopy(copy.language) }
+    val feedText = remember(copy.language) { feedCopy(copy.language) }
     val tabLabels = remember(mushaf) { listOf(mushaf.tabSurahs, mushaf.tabJuz) }
     // While the person searches the switch has a third segment: the search in the text of the translation (task F4a).
     val searchTabLabels = remember(mushaf, translationText) { tabLabels + translationText.searchTab }
@@ -436,6 +442,16 @@ private fun HomeContent(
                                     modifier = Modifier.staggeredEnter(1, stagger),
                                 )
                             }
+                        }
+                    }
+
+                    item(key = "feed-entry", contentType = "feed-entry") {
+                        FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
+                            FeedEntryRow(
+                                text = feedText.entry,
+                                onClick = onOpenFeed,
+                                modifier = Modifier.padding(horizontal = QhSpacing.screen),
+                            )
                         }
                     }
 

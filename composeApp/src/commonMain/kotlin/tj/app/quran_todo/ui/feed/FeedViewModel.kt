@@ -36,7 +36,13 @@ data class FeedAyah(
 }
 
 /** The ayahs of one surah as the feed needs them; [translationMissing] when no translation could be read for it. */
-class FeedSurah(val number: Int, val ayahs: List<FeedAyah>, val translationMissing: Boolean)
+class FeedSurah(
+    val number: Int,
+    val ayahs: List<FeedAyah>,
+    val translationMissing: Boolean,
+    /** The language of the translation edition (it can differ from the language of the interface); the voice of "Listen to the translation" speaks it. */
+    val translationLanguage: AppLanguage? = null,
+)
 
 /** Where the text of the feed comes from (the loaded Quran and the chosen translation edition); a fake in the tests. */
 interface FeedSource {
@@ -75,6 +81,8 @@ data class FeedUi(
     val ayahs: Map<Int, FeedAyah> = emptyMap(),
     /** The surah of the current ayah could not be read at all (no text, or no translation on this phone). */
     val translationMissing: Boolean = false,
+    /** The language of the translation of the current surah, for the voice. */
+    val translationLanguage: AppLanguage? = null,
     val showArabic: Boolean = true,
     val textSize: Int = 16,
     // The edge indicator
@@ -130,6 +138,7 @@ class FeedViewModel(
             index = at,
             ayahs = surahs.values.flatMap { it.ayahs }.associateBy { it.index },
             translationMissing = position.surah in failed || surahs[position.surah]?.translationMissing == true,
+            translationLanguage = surahs[position.surah]?.translationLanguage,
             showArabic = showArabic,
             textSize = textSize,
             quranFraction = FeedMath.quranFraction(at),
