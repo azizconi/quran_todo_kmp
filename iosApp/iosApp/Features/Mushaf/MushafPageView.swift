@@ -95,7 +95,11 @@ struct MushafPageView: View {
         let ink = PageInk(qh.colors)
         let scale = UIScreen.main.scale
         var texts: [AyahRef: [String]] = [:]
-        for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
+        // The Madinah face has no usable glyph for U+06DF: draw the sukun that stands for it, as the list reader does (ReaderModel).
+        let madinah = prefs.face == .madinah
+        for (k, v) in model.vm.wordTexts(page: data.page) {
+            texts[AyahRef(k)] = madinah ? v.map { $0.replacingOccurrences(of: "\u{06DF}", with: "\u{0652}") } : v
+        }
         let built = MushafLayout.build(data: data, glyphSize: glyph, blockWidth: block, arabicName: { model.arabic($0) },
                                        textFace: prefs.face, wordTexts: texts,
                                        maxLineHeight: bodyHeight / CGFloat(max(Int(data.page.lineCount), 1)))

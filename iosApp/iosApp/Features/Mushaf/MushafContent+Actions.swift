@@ -45,8 +45,10 @@ extension MushafContent {
 
     func pager(page: Int, playing: AyahRef?) -> some View {
         GeometryReader { proxy in
-            let topInset = max(proxy.safeAreaInsets.top, 100)
-            let reserve: CGFloat = 64 + (model.check.value != nil || model.miniPlayer.value != nil ? 88 : 0)
+            // In focus the bars, the status bar and the mini player are gone, and the page takes the freed room.
+            let focused = !chrome && model.check.value == nil
+            let topInset = focused ? max(proxy.safeAreaInsets.top, 24) + 4 : max(proxy.safeAreaInsets.top, 100)
+            let reserve: CGFloat = focused ? max(proxy.safeAreaInsets.bottom, 12) + 22 : 64 + (model.check.value != nil || model.miniPlayer.value != nil ? 88 : 0)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(1...total, id: \.self) { n in
@@ -56,7 +58,7 @@ extension MushafContent {
                             active: abs(n - page) <= 1,
                             onTap: { ref in tapAyah(ref) },
                             onLong: { ref in sheet = ref; model.vm.openSheet(key: ref.kotlin) },
-                            onBlank: { withQhAnimation(QhMotion.gentle) { chrome.toggle() } },
+                            onBlank: { setChrome(!chrome) },
                             onOpenText: {
                                 let first = MushafPages.shared.firstAyahOf(page: Int32(n))
                                 router.replaceTop(with: .reader(Int(first.surah), ayah: Int(first.ayah), origin: "pages"))
@@ -72,8 +74,27 @@ extension MushafContent {
             .scrollPosition(id: $current, anchor: .center)
             .environment(\.layoutDirection, .rightToLeft)
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualTurn = Date() })
+            .overlay(alignment: .bottomTrailing) {
+                // "More room" sits on the page-number line, so the bar keeps its title.
+                if chrome && model.check.value == nil {
+                    Button { QhHaptics.shared.perform(.tick); setChrome(false, hint: true) } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(qh.colors.inkTertiary).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(copy.mushaf.focusAction)
+                    .padding(.trailing, 12).padding(.bottom, reserve - 38)
+                    .transition(.opacity)
+                }
+            }
             .ignoresSafeArea()
         }
+    }
+
+    /// Shows or hides the bars; hiding them is focus, remembered for the next visit.
+    func setChrome(_ on: Bool, hint: Bool = false) {
+        withQhAnimation(QhMotion.gentle) { chrome = on }
+        focusHint = hint && !on
+        IosUi.shared.uiPrefs.setMushafFocus(value: !on)
     }
 
     func tapAyah(_ ref: AyahRef) {

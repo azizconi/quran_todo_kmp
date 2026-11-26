@@ -192,6 +192,15 @@ class UiPrefs(private val prefs: KeyValueStore) {
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_KEEP_SCREEN_ON, previous, value)
     }
 
+    /** The mushaf in focus: the bars, the status bar and the mini player hidden, the page uses the freed space. Remembered between visits. */
+    private val _mushafFocus = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_FOCUS, false))
+    val mushafFocus: StateFlow<Boolean> = _mushafFocus.asStateFlow()
+
+    fun setMushafFocus(value: Boolean) {
+        prefs.putBoolean(KEY_MUSHAF_FOCUS, value)
+        _mushafFocus.value = value
+    }
+
     /**
      * The size of the translation text under an ayah, in sp (iOS: points before Dynamic Type), [MIN_TRANSLATION_TEXT_SIZE]..[MAX_TRANSLATION_TEXT_SIZE]; a stored
      * value outside the range is clamped. [DEFAULT_TRANSLATION_TEXT_SIZE] is what the translation looked like before the size could be changed.
@@ -612,6 +621,7 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_REDUCE_MOTION = "reduce_motion"
         const val KEY_READER_LAYOUT = "reader_layout"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
         const val KEY_TRANSLATION_TEXT_SIZE = "translation_text_size"
         const val DEFAULT_TRANSLATION_TEXT_SIZE = 16
