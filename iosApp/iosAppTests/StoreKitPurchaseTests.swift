@@ -35,6 +35,16 @@ final class StoreKitPurchaseTests: XCTestCase {
         await transaction.finish()
     }
 
+    /// `AppStore.sync()` with a time limit: a restore must never hang a test run.
+    private func sync() async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try await AppStore.sync() }
+            group.addTask { try await Task.sleep(nanoseconds: 20_000_000_000); throw CancellationError() }
+            _ = try await group.next()
+            group.cancelAll()
+        }
+    }
+
     // MARK: Catalogue
 
     func testConfigurationHasTheFourProductsWithTheAgreedPrices() async throws {
@@ -117,14 +127,14 @@ final class StoreKitPurchaseTests: XCTestCase {
         try await buy(HifzPlusIDs.lifetime)
         try await buy(HifzPlusIDs.monthly)
         // A fresh install asks the App Store to sync; the entitlements are read again from the store.
-        try await AppStore.sync()
+        try await sync()
         let snapshot = await StoreKitEntitlements.snapshot()
         XCTAssertTrue(snapshot.ownsLifetime)
         XCTAssertEqual(snapshot.activeSubscriptions, [HifzPlusIDs.monthly])
     }
 
     func testRestoreWithNothingBoughtFindsNothing() async throws {
-        try await AppStore.sync()
+        try await sync()
         let snapshot = await StoreKitEntitlements.snapshot()
         XCTAssertFalse(snapshot.isPlus)
     }
