@@ -16,12 +16,13 @@ struct QuranTabView: View {
     @State private var celebration = QuranCelebration()
     @State private var pendingChange: PendingStatusChange?
     @State private var stagger = StaggerState(screen: "quranTab")
+    @State private var showFeed = false
 
     var body: some View {
         let ui = home.ui.value
         QuranList(
             home: home, ui: ui, query: $query, filter: $filter, listTab: $listTab, sheetSurah: $sheetSurah,
-            celebration: celebration, stagger: stagger,
+            celebration: celebration, stagger: stagger, openFeed: { showFeed = true },
             requestStatus: requestStatus
         )
         .navigationTitle(copy.home.title)
@@ -37,6 +38,17 @@ struct QuranTabView: View {
         }
         .qhNavigationStyle()
         .miniPlayerInset(home)
+        // The translation feed is a full screen over the tab: it has no route (the router is not touched), and its "open in the reader"
+        // closes it first and then pushes the reader.
+        .fullScreenCover(isPresented: $showFeed) {
+            FeedScreen(
+                onClose: { showFeed = false },
+                onOpenReader: { surah, ayah in
+                    showFeed = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
+                }
+            )
+        }
         .onChange(of: query) { _, value in home.setQuery(value) }
         .onChange(of: filter) { _, value in home.setFilter(SurahFilter.allCases[value]) }
         .onChange(of: ui.phase) { _, phase in if phase == .content { stagger.markPlayed() } }
@@ -123,6 +135,7 @@ private struct QuranList: View {
     @Binding var sheetSurah: Int?
     let celebration: QuranCelebration
     let stagger: StaggerState
+    let openFeed: () -> Void
     let requestStatus: (SurahRowUi, SurahTarget) -> Void
 
     @Environment(Router.self) private var router
@@ -186,6 +199,11 @@ private struct QuranList: View {
                 .staggeredEnter(index: 1, state: stagger)
                 .plainRow()
             }
+            FeedEntryRow(text: copy.feed.entry, action: openFeed)
+                .padding(.horizontal, QhSpacing.screen)
+                .padding(.bottom, QhSpacing.x3)
+                .staggeredEnter(index: 2, state: stagger)
+                .plainRow()
             QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz], selection: $listTab)
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, QhSpacing.x3)

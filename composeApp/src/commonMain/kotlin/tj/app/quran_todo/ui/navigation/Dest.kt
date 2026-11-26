@@ -80,6 +80,16 @@ sealed interface Dest {
     @Serializable
     data object KhatmByPrayers : Dest
 
+    /**
+     * The translation feed (task L): one ayah per screen, translation first, a vertical khatm indicator at the edge. [surah] and [ayah]
+     * (both above 0) open it on that ayah; otherwise it goes on from where the person stopped.
+     */
+    @Serializable
+    data class Feed(
+        val surah: Int = 0,
+        val ayah: Int = 0,
+    ) : Dest
+
     /** The detailed analytics of the progress: retention by surah and juz, the year heat map, the forecast by surah, the hardest places (task F5a). */
     @Serializable
     data object ProgressDetails : Dest

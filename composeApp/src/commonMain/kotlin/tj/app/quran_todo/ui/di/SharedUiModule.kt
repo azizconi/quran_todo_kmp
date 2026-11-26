@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
+import tj.app.quran_todo.ui.feed.feedViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
 import tj.app.quran_todo.ui.home.HomeUiViewModel
@@ -43,6 +44,7 @@ val sharedUiModule = module {
     single { ReminderController(planner = get(), prefs = get()) }
 
     factory { HomeUiViewModel(home = get(), uiPrefs = get(), playback = get(), hifz = get(), ticker = get()) }
+    factory { feedViewModel() }
     factory { TranslationSearchViewModel(repository = get(), downloads = get()) }
     factory { params ->
         TafsirViewModel(
