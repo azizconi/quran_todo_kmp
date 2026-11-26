@@ -22,11 +22,7 @@ struct KhatmHomeCards: View {
                               onMarkRead: { model.vm.markPortionRead() })
                         .transition(.opacity.combined(with: .scale(scale: 0.98)))
                 }
-                if case .outside = onEnum(of: ui.ramadan) {} else {
-                    RamadanCard(status: ui.ramadan, today: Int(ui.today), hasPlan: ui.state != nil,
-                                onCreatePlan: { model.vm.createMonthPlan() },
-                                onListen: { model.vm.listenJuz(juz: Int32($0)) }, onRead: onOpenMushaf)
-                }
+                // The card of Ramadan is the season card now (Features/Season/SeasonHomeCard.swift): it opens the Ramadan section.
                 if ui.state == nil {
                     ReadingPlanEntry(label: copy.khatm.screenTitle, action: onOpenKhatm)
                 }

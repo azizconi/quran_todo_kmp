@@ -132,6 +132,7 @@ import tj.app.quran_todo.ui.reminder.ReminderSection
 import tj.app.quran_todo.ui.i18n.rememberSeasonCopy
 import tj.app.quran_todo.ui.state.HIJRI_OFFSET_RANGE
 import androidx.compose.material.icons.rounded.CalendarMonth
+import tj.app.quran_todo.ui.season.SeasonSection
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.i18n.analyticsCopy
 import tj.app.quran_todo.ui.state.ReaderLayout
@@ -561,6 +562,8 @@ private fun SettingsContent(
 
         // 5. Reminder
         ReminderSection(language = language, modifier = Modifier.staggeredEnter(4, stagger))
+        // 5b. Seasonal reminders (Ramadan, Dhul Hijjah, Muharram, Fridays)
+        SeasonSection(language = language, modifier = Modifier.staggeredEnter(4, stagger))
 
         // 6. Language
         SettingsSection(copy.sectionLanguage, Modifier.staggeredEnter(5, stagger)) {

@@ -64,6 +64,22 @@ sealed interface Dest {
         /** Open the sheet of a new end date at once (the card of an overdue plan). */
         val pickTarget: Boolean = false,
     ) : Dest
+    /** The Ramadan section: the day of the month, the juz of the day, the khatm and the entries to the rest (package J). */
+    @Serializable
+    data object Ramadan : Dest
+
+    /** The last ten nights: a short set of readings and prayers from the Quran for each night. */
+    @Serializable
+    data object RamadanNights : Dest
+
+    /** "Ramadan in review": what the person read and learned in the month. */
+    @Serializable
+    data object RamadanSummary : Dest
+
+    /** The khatm by prayers: the pages left spread over the prayers of the days left in Ramadan. */
+    @Serializable
+    data object KhatmByPrayers : Dest
+
     /** The detailed analytics of the progress: retention by surah and juz, the year heat map, the forecast by surah, the hardest places (task F5a). */
     @Serializable
     data object ProgressDetails : Dest

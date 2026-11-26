@@ -1,0 +1,66 @@
+import ComposeApp
+import SwiftUI
+
+/// The card of the season under the lesson (`SeasonHomeCard.kt`): one card at a time chosen by the date, one button, and a close button
+/// that hides it until tomorrow. The card of a khatm goal (the ten days, the Hijri year) makes the plan through `KhatmViewModel.create`.
+struct SeasonHomeCard: View {
+    @Environment(Copy.self) private var copy
+    @Environment(AppEnvironment.self) private var env
+    @Environment(\.qh) private var qh
+    @State private var model = SeasonCardModel()
+    @State private var khatm = KhatmModel()
+    let onOpenRamadan: () -> Void
+    let onOpenNights: () -> Void
+    let onOpenLesson: () -> Void
+    let onOpenReader: (Int, Int) -> Void
+
+    var body: some View {
+        if let card = model.ui.value.card {
+            let c = copy.season
+            let title = c.cardTitle(card: card)
+            let body = c.cardBody(card: card)
+            QhCard(style: festive(card) ? .hero : .standard) {
+                VStack(alignment: .leading, spacing: QhSpacing.x3) {
+                    HStack(alignment: .top, spacing: QhSpacing.x2) {
+                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                            Text(title).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
+                            Text(body).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Button { model.vm.dismiss() } label: {
+                            Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                                .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(c.dismiss)
+                    }
+                    if let label = c.cardAction(card: card) {
+                        QhButton(label, size: .m, fullWidth: true) { act(card) }
+                    }
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .task(id: card.id) { model.vm.track(event: "season_card_shown") }
+            .task { khatm.bind(toaster: env.toaster, copy: copy) }
+        }
+    }
+
+    private func act(_ card: SeasonCard) {
+        model.vm.track(event: "season_card_action")
+        switch card.action {
+        case .openRamadan: onOpenRamadan()
+        case .openNights: onOpenNights()
+        case .openLesson: onOpenLesson()
+        case .openReader: onOpenReader(Int(card.surah), Int(card.ayah))
+        case .createKhatm: khatm.vm.create(days: KotlinInt(int: card.days), targetEpochDay: nil, fromPage: 1)
+        default: break
+        }
+    }
+
+    private func festive(_ card: SeasonCard) -> Bool {
+        switch card.kind {
+        case .eidFitr, .eidAdha, .arafah, .ramadan, .lastTen, .ramadanSoon: return true
+        default: return false
+        }
+    }
+}

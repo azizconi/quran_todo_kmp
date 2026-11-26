@@ -36,6 +36,7 @@ struct SettingsScreen: View {
                 .staggeredEnter(index: 3, state: stagger)
                 HifzPlusSettingsSection().staggeredEnter(index: 4, state: stagger)
                 ReminderSection(model: model).staggeredEnter(index: 4, state: stagger)
+                SeasonSettingsSection().staggeredEnter(index: 4, state: stagger)
                 SettingsSection(title: s.sectionLanguage) {
                     QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) {
                         sheet = .language

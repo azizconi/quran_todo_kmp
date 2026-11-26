@@ -1,3 +1,4 @@
+import ComposeApp
 import Foundation
 import Observation
 import RevenueCat
@@ -234,10 +235,15 @@ final class HifzPlusStore {
     }
 
     private func load(_ all: Offerings) async {
-        let ramadan = all[Self.ramadanOffering]
-        let isRamadan = ramadan != nil && all.current?.identifier == Self.ramadanOffering
+        // The offering follows the date (package J): "ramadan" from 7 days before Ramadan to 3 days after Eid al-Fitr, else the regular one.
+        let today = Int32(truncating: IosUi.shared.ticker.day.value)
+        let inWindow = IosUi.shared.seasonCalendar.isRamadanOfferWindow(epochDay: today) || Self.debugRamadan
+        let chosenID = OfferingChoice.shared.choose(offerWindow: inWindow, available: Array(all.all.keys),
+                                                    currentId: all.current?.identifier)
+        let chosen = chosenID.flatMap { all[$0] }
+        let isRamadan = chosenID == Self.ramadanOffering
         let regular = all[Self.defaultOffering] ?? (isRamadan ? nil : all.current)
-        guard let main = isRamadan ? ramadan : (regular ?? all.current) else { isLoaded = true; return }
+        guard let main = chosen ?? regular ?? all.current else { isLoaded = true; return }
 
         var found: [PlanKind: Package] = [:]
         found[.year] = main.annual

@@ -102,6 +102,14 @@ class IosReminderPlanner(
         val koin = KoinPlatform.getKoin()
         val prefs = koin.get<UiPrefs>()
         val today = EpochDays.now()
+        // The seasonal notifications have their own switches: planned whatever the lesson reminder says.
+        try {
+            IosSeasonPlanner.plan(center)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AppTelemetry.logError(throwable = error, context = "season_plan_failed")
+        }
         // Everything planned earlier goes first: the result does not depend on what was planned before.
         center.removePendingNotificationRequestsWithIdentifiers(
             (today - 1..today + HORIZON_DAYS + 1).map(::idOf) + LEGACY_ID,
@@ -229,6 +237,9 @@ class IosReminderPlanner(
 
         fun linkOf(target: ReminderTarget): String = when (target) {
             ReminderTarget.Lesson -> "quranhifz://lesson"
+            ReminderTarget.Ramadan -> "quranhifz://ramadan"
+            ReminderTarget.RamadanNights -> "quranhifz://ramadan/nights"
+            ReminderTarget.Season -> "quranhifz://season"
             is ReminderTarget.Reader ->
                 "quranhifz://reader?surah=${target.surah}" + (target.ayah?.let { "&ayah=$it" } ?: "")
         }

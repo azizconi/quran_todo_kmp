@@ -99,6 +99,11 @@
             android:name=".common.reminder.ReminderReceiver"
             android:enabled="true"
             android:exported="false" />
+        <!-- Seasonal notifications (package J): the alarm of the next one reaches this receiver only through our own PendingIntent. -->
+        <receiver
+            android:name=".common.reminder.SeasonReceiver"
+            android:exported="false" />
+
         <!-- Plans the reminder again after a restart, an app update, a clock or time zone change, and renames its channel when the
              language of the phone changes. These are protected system broadcasts: the system delivers them to a receiver that is
              not exported, and no other app can send them. -->

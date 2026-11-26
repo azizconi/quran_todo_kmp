@@ -10,7 +10,7 @@ object Features {
      * The reading plan (khatm) and Ramadan ("Juz of the night"). Off: no khatm or Ramadan card and no quiet "Reading plan" row on the
      * Lesson tab, nothing leads to `Dest.Khatm`. The route, the logic and the data stay.
      */
-    const val READING_PLAN = false
+    const val READING_PLAN = true
 
     /**
      * The choice of the ayah card style (classic / compact). Off: the choice is not shown. The Android interface has no such row today

@@ -35,10 +35,15 @@ struct LessonTabView: View {
                             QuizRowView { router.push(.quiz) }
                                 .staggeredEnter(index: 2, state: stagger)
                         }
+                        SeasonHomeCard(onOpenRamadan: { router.push(.ramadan) },
+                                       onOpenNights: { router.push(.ramadanNights) },
+                                       onOpenLesson: { router.push(.lesson, in: .quran) },
+                                       onOpenReader: { router.openReader($0, ayah: $1, origin: "season") })
+                            .staggeredEnter(index: 3, state: stagger)
                         KhatmHomeCards(onOpenKhatm: { router.push(.khatm(pickTarget: false)) },
                                        onOpenKhatmPicker: { router.push(.khatm(pickTarget: true)) },
                                        onOpenMushaf: { router.push(.mushaf(page: $0, ayahKey: nil)) })
-                            .staggeredEnter(index: 3, state: stagger)
+                            .staggeredEnter(index: 4, state: stagger)
                     } else {
                         Skeleton(shape: qh.shapes.lgShape).frame(height: 196)
                     }
