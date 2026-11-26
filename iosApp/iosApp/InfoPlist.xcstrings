@@ -35,6 +35,41 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listens while you recite to follow your place in the text. The voice is processed on this device only and is never recorded or sent anywhere."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушает, пока вы читаете, чтобы следить за вашим местом в тексте. Голос обрабатывается только на этом устройстве, не записывается и никуда не отправляется."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ҳангоми қироат гӯш мекунад, то ҷои шуморо дар матн пайгирӣ кунад. Овоз танҳо дар худи дастгоҳ коркард мешавад, сабт намегардад ва ба ҳеҷ ҷо фиристода намешавад."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qiroat paytida matndagi o‘rningizni kuzatish uchun tinglaydi. Ovoz faqat shu qurilmada qayta ishlanadi, yozib olinmaydi va hech qayerga yuborilmaydi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okurken metindeki yerinizi takip etmek için dinler. Ses yalnızca bu cihazda işlenir, kaydedilmez ve hiçbir yere gönderilmez."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
