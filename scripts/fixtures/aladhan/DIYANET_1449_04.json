@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-04-1449",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 4,
+     "en": "Rabi al-thani"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "03-09-2027",
+    "format": "DD-MM-YYYY",
+    "day": "03",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 9,
+     "en": "September"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-04-1449",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 4,
+     "en": "Rabi al-thani"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "04-09-2027",
+    "format": "DD-MM-YYYY",
+    "day": "04",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 9,
+     "en": "September"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}

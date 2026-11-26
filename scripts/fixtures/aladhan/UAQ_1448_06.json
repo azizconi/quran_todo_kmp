@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-06-1448",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Thursday"
+    },
+    "month": {
+     "number": 6,
+     "en": "Jumada al-thani"
+    },
+    "year": "1448",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "12-11-2026",
+    "format": "DD-MM-YYYY",
+    "day": "12",
+    "weekday": {
+     "en": "Thursday"
+    },
+    "month": {
+     "number": 11,
+     "en": "November"
+    },
+    "year": "2026",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-06-1448",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 6,
+     "en": "Jumada al-thani"
+    },
+    "year": "1448",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "13-11-2026",
+    "format": "DD-MM-YYYY",
+    "day": "13",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 11,
+     "en": "November"
+    },
+    "year": "2026",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}
