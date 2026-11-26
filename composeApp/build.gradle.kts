@@ -84,6 +84,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.adhan2)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
             api(libs.calf.ui)
