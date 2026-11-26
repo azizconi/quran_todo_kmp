@@ -60,7 +60,7 @@ internal object FakeHijri : HijriConverter {
 }
 
 class SeasonSourceTest {
-    private val source = HijriSeasonSource(FakeHijri)
+    private val source = IslamicCalendar(FakeHijri)
     private val ramadan1 = FakeHijri.ramadanFirst
 
     @Test
@@ -91,7 +91,8 @@ class SeasonSourceTest {
         val eid = ramadan1 + 30
         assertTrue(Season.EidFitr in source.seasonsOn(eid))
         assertTrue(Season.Shawwal(1) in source.seasonsOn(eid))
-        assertTrue(Season.EidFitr !in source.seasonsOn(eid + 1))
+        assertTrue(Season.EidFitr in source.seasonsOn(eid + 2))
+        assertTrue(Season.EidFitr !in source.seasonsOn(eid + 3))
         assertTrue(Season.Shawwal(2) in source.seasonsOn(eid + 1))
     }
 
@@ -118,8 +119,8 @@ class SeasonSourceTest {
         // 8 February 2027 is a Monday, so the 12th is a Friday.
         assertTrue(Season.Friday in source.seasonsOn(ramadan1 + 4))
         assertTrue(Season.Friday !in source.seasonsOn(ramadan1))
-        assertFalse(HijriSeasonSource.isFriday(0))
-        assertTrue(HijriSeasonSource.isFriday(LocalDate(2026, 11, 27).toEpochDays()))
+        assertFalse(source.isFriday(0))
+        assertTrue(source.isFriday(LocalDate(2026, 11, 27).toEpochDays()))
     }
 
     @Test
@@ -261,7 +262,7 @@ class OfferingChoiceTest {
 }
 
 class SeasonNotificationsTest {
-    private val source = HijriSeasonSource(FakeHijri)
+    private val source = IslamicCalendar(FakeHijri)
     private val ramadan1 = FakeHijri.ramadanFirst
 
     private fun plan(enabled: Set<SeasonNotifyKind>, from: Int = ramadan1 - 10, days: Int = 60) =

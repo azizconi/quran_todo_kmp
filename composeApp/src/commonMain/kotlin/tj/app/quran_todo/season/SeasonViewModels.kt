@@ -40,7 +40,7 @@ data class SeasonCardUi(val today: Int = 0, val card: SeasonCard? = null)
 class SeasonCardViewModel(
     /** The day the debug build moved "today" to; a flow of null in a release build and on iOS. */
     debugDay: StateFlow<Int?>,
-    private val source: SeasonSource,
+    private val calendar: IslamicCalendar,
     private val ticker: EpochDayTicker,
     private val prefs: SeasonPrefs,
     private val hifz: HifzRepository,
@@ -60,7 +60,7 @@ class SeasonCardViewModel(
 
     val ui: StateFlow<SeasonCardUi> = combine(today, minutes, hasKhatm, prefs.dismissed) { day, minute, khatm, dismissed ->
         val ids = if (dismissed.first == day) dismissed.second else emptySet()
-        SeasonCardUi(day, SeasonCards.pick(source.seasonsOn(day), minute, khatm, ids))
+        SeasonCardUi(day, SeasonCards.pick(calendar.seasonsOn(day), minute, khatm, ids))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SeasonCardUi(ticker.day.value))
 
     /** "Not today": the card does not come back until tomorrow. */

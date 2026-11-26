@@ -51,7 +51,9 @@ import tj.app.quran_todo.ui.i18n.goToCopy
 import tj.app.quran_todo.ui.i18n.hifzCopy
 import tj.app.quran_todo.ui.i18n.hintsCopy
 import tj.app.quran_todo.ui.i18n.homeCopy
+import tj.app.quran_todo.ui.i18n.SeasonUiCopy
 import tj.app.quran_todo.ui.i18n.khatmCopy
+import tj.app.quran_todo.ui.i18n.seasonUiCopy
 import tj.app.quran_todo.ui.i18n.lessonCardCopy
 import tj.app.quran_todo.ui.i18n.lessonCopy
 import tj.app.quran_todo.ui.i18n.lessonListenCopy
@@ -119,6 +121,7 @@ object IosCopy {
     fun reminderCopy(): ReminderCopy = reminderCopy(language.value)
     fun reportCopy(): ReportCopy = reportCopy(language.value)
     fun seasonCopy(): SeasonCopy = seasonCopy(language.value)
+    fun seasonUiCopy(): SeasonUiCopy = seasonUiCopy(language.value)
     fun settingsCopy(): SettingsCopy = settingsCopy(language.value)
     fun similarCopy(): SimilarCopy = similarCopy(language.value)
     fun summaryExtrasCopy(): SummaryExtrasCopy = summaryExtrasCopy(language.value)

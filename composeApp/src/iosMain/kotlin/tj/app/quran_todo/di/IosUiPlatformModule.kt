@@ -7,7 +7,10 @@ import platform.Foundation.currentLocale
 import platform.Foundation.countryCode
 import tj.app.quran_todo.season.RegionProvider
 import tj.app.quran_todo.season.SeasonStoreQualifier
+import tj.app.quran_todo.season.SeasonNotifyController
+import tj.app.quran_todo.season.SeasonPrefs
 import tj.app.quran_todo.season.seasonModule
+import tj.app.quran_todo.season.seasonScreensModule
 import tj.app.quran_todo.khatm.HijriConverter
 import tj.app.quran_todo.ui.downloads.DownloadsPrefs
 import tj.app.quran_todo.ui.downloads.DownloadsService
@@ -37,6 +40,10 @@ val iosUiPlatformModule = module {
     single<TransferFiles> { IosTransferFiles }
     single<HijriConverter> { IosHijriConverter }
     includes(seasonModule)
+    includes(seasonScreensModule)
+    // The settings of the season screens and the switches of the seasonal notifications (package J).
+    single { SeasonPrefs(iosPrefs(SeasonPrefs.PREFS_NAME)) }
+    single { SeasonNotifyController(prefs = get(), planner = get()) }
     single { RegionProvider { NSLocale.currentLocale.countryCode?.takeIf { it.isNotBlank() } } }
     single(SeasonStoreQualifier) { iosPrefs(UiPrefs.PREFS_NAME) }
 }

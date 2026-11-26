@@ -19,6 +19,12 @@ import tj.app.quran_todo.ui.downloads.DownloadsViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
 import tj.app.quran_todo.ui.home.HomeUiViewModel
+import tj.app.quran_todo.season.IslamicCalendar
+import tj.app.quran_todo.season.RamadanViewModel
+import tj.app.quran_todo.season.SeasonCardViewModel
+import tj.app.quran_todo.season.SeasonNotifyController
+import tj.app.quran_todo.season.SeasonPrefs
+import tj.app.quran_todo.season.SeasonSurahNames
 import tj.app.quran_todo.ui.khatm.KhatmViewModel
 import tj.app.quran_todo.ui.lesson.LessonViewModel
 import tj.app.quran_todo.ui.listen.ListenOldViewModel
@@ -81,6 +87,8 @@ object IosUi {
     fun quiz(): QuizViewModel = create(QuizViewModel::class) { koin.get() }
     fun plan(): PlanViewModel = create(PlanViewModel::class) { koin.get() }
     fun khatm(): KhatmViewModel = create(KhatmViewModel::class) { koin.get() }
+    fun seasonCard(): SeasonCardViewModel = create(SeasonCardViewModel::class) { koin.get() }
+    fun ramadan(): RamadanViewModel = create(RamadanViewModel::class) { koin.get() }
     fun progress(): ProgressViewModel = create(ProgressViewModel::class) { koin.get() }
     fun analytics(): AnalyticsViewModel = create(AnalyticsViewModel::class) { koin.get() }
     fun notes(): NotesViewModel = create(NotesViewModel::class) { koin.get() }
@@ -93,6 +101,10 @@ object IosUi {
     // -- shared singletons ---------------------------------------------------------------------------------------------
 
     val homeViewModel: HomeViewModel get() = koin.get()
+    val seasonNotify: SeasonNotifyController get() = koin.get()
+    val seasonNames: SeasonSurahNames get() = koin.get()
+    val seasonCalendar: IslamicCalendar get() = koin.get()
+    val seasonPrefs: SeasonPrefs get() = koin.get()
     val surahViewModel: SurahViewModel get() = koin.get()
     val playback: PlaybackController get() = koin.get()
     val uiPrefs: UiPrefs get() = koin.get()

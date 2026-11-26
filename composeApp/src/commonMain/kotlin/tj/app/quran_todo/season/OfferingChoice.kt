@@ -2,7 +2,7 @@ package tj.app.quran_todo.season
 
 /**
  * Which RevenueCat offering the paywall loads (iOS). The "ramadan" offering is picked by the date, so nobody has to switch it by hand
- * in the RevenueCat dashboard: [SeasonSource.isRamadanOfferWindow] says when. Pure.
+ * in the RevenueCat dashboard: [IslamicCalendar.isRamadanOfferWindow] says when. Pure.
  */
 object OfferingChoice {
     const val RAMADAN = "ramadan"

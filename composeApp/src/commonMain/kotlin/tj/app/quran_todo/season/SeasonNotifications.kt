@@ -45,11 +45,11 @@ object SeasonNotifications {
     const val MORNING = 9 * 60
     const val EID_MORNING = 8 * 60
 
-    fun plan(from: Int, horizonDays: Int, enabled: Set<SeasonNotifyKind>, source: SeasonSource): List<SeasonNotice> {
+    fun plan(from: Int, horizonDays: Int, enabled: Set<SeasonNotifyKind>, calendar: IslamicCalendar): List<SeasonNotice> {
         if (enabled.isEmpty()) return emptyList()
         val notices = ArrayList<SeasonNotice>()
         for (day in from until from + horizonDays) {
-            val seasons = source.seasonsOn(day)
+            val seasons = calendar.seasonsOn(day)
             fun add(kind: SeasonNotifyKind, topic: SeasonNoticeTopic, minute: Int, link: SeasonLink, number: Int = 0) {
                 if (kind in enabled) notices += SeasonNotice(day, minute, kind, topic, number, link)
             }
@@ -69,7 +69,10 @@ object SeasonNotifications {
                             add(SeasonNotifyKind.RAMADAN, SeasonNoticeTopic.RAMADAN_DAY, EVENING, SeasonLink.RAMADAN, season.day)
                         }
                     }
-                    Season.EidFitr -> add(SeasonNotifyKind.RAMADAN, SeasonNoticeTopic.EID_FITR, EID_MORNING, SeasonLink.SEASON)
+                    is Season.Shawwal -> {
+                        // Eid al-Fitr lasts three days in the calendar; the greeting comes on the first.
+                        if (season.day == 1) add(SeasonNotifyKind.RAMADAN, SeasonNoticeTopic.EID_FITR, EID_MORNING, SeasonLink.SEASON)
+                    }
                     is Season.DhulHijjahTen -> {
                         if (season.day == 1) add(SeasonNotifyKind.DHUL_HIJJAH, SeasonNoticeTopic.DHUL_HIJJAH, MORNING, SeasonLink.SEASON)
                     }

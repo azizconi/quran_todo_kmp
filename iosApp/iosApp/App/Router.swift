@@ -22,6 +22,10 @@ enum Route: Hashable {
     case quiz
     case tellApart(surah: Int, ayah: Int)
     case khatm(pickTarget: Bool)
+    case ramadan
+    case ramadanNights
+    case ramadanSummary
+    case khatmByPrayers
     case progressDetails
     case notes
     case settings
@@ -47,6 +51,10 @@ enum Route: Hashable {
         case .quiz: return "quiz"
         case .tellApart: return "tell_apart"
         case .khatm: return "khatm"
+        case .ramadan: return "ramadan"
+        case .ramadanNights: return "ramadan_nights"
+        case .ramadanSummary: return "ramadan_summary"
+        case .khatmByPrayers: return "khatm_by_prayers"
         case .progressDetails: return "progress_details"
         case .notes: return "notes"
         case .settings: return "settings"
@@ -70,6 +78,10 @@ enum Route: Hashable {
         case .quiz: return DestQuiz.shared
         case let .tellApart(surah, ayah): return DestTellApart(surah: Int32(surah), ayah: Int32(ayah))
         case let .khatm(pick): return DestKhatm(pickTarget: pick)
+        case .ramadan: return DestRamadan.shared
+        case .ramadanNights: return DestRamadanNights.shared
+        case .ramadanSummary: return DestRamadanSummary.shared
+        case .khatmByPrayers: return DestKhatmByPrayers.shared
         case .progressDetails: return DestProgressDetails.shared
         case .notes: return DestNotes.shared
         case .settings: return DestSettings.shared
@@ -93,6 +105,10 @@ enum Route: Hashable {
         case is DestQuiz: self = .quiz
         case let d as DestTellApart: self = .tellApart(surah: Int(d.surah), ayah: Int(d.ayah))
         case let d as DestKhatm: self = .khatm(pickTarget: d.pickTarget)
+        case is DestRamadan: self = .ramadan
+        case is DestRamadanNights: self = .ramadanNights
+        case is DestRamadanSummary: self = .ramadanSummary
+        case is DestKhatmByPrayers: self = .khatmByPrayers
         case is DestProgressDetails: self = .progressDetails
         case is DestNotes: self = .notes
         case is DestSettings: self = .settings
@@ -122,6 +138,10 @@ extension Route {
         case .quiz: QuizScreen(mode: .mixed)
         case let .tellApart(surah, ayah): QuizScreen(mode: .tellApart(surah: surah, ayah: ayah))
         case let .khatm(pick): KhatmScreen(pickTarget: pick)
+        case .ramadan: RamadanHubScreen()
+        case .ramadanNights: RamadanNightsScreen()
+        case .ramadanSummary: RamadanSummaryScreen()
+        case .khatmByPrayers: KhatmByPrayersScreen()
         case .progressDetails: AnalyticsScreen()
         case .notes: NotesScreen()
         case .hardDrill: DrillScreen()
@@ -255,7 +275,7 @@ final class Router {
         }
     }
 
-    /// `quranhifz://lesson`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`, `quranhifz://wallpaper/94/5`, `quranhifz://listen/94/5`
+    /// `quranhifz://lesson`, `quranhifz://ramadan`, `quranhifz://ramadan/nights`, `quranhifz://season`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`, `quranhifz://wallpaper/94/5`, `quranhifz://listen/94/5`
     /// (notifications, the widget). Returns true when it was one of ours. A deep link drops everything above Home first.
     @discardableResult
     func open(url: URL) -> Bool {
@@ -294,6 +314,10 @@ final class Router {
         case "about": openStack([.settings, .privacy])
         case "sources": openStack([.settings, .sources])
         case "khatm": selectedTab = .lesson; lessonPath = [.khatm(pickTarget: false)]
+        case "ramadan":
+            // quranhifz://ramadan opens the hub, quranhifz://ramadan/nights the last ten nights (hub underneath, so back lands on it).
+            if parts.dropFirst().first == "nights" { openStack([.ramadan, .ramadanNights]) } else { openStack([.ramadan]) }
+        case "season": lessonPath = []; selectedTab = .lesson
         case "drill": selectedTab = .progress; progressPath = [.hardDrill]
         case "quiz": selectedTab = .lesson; lessonPath = [.quiz]
         case "analytics": selectedTab = .progress; progressPath = [.progressDetails]

@@ -18,7 +18,7 @@ import tj.app.quran_todo.season.SeasonNotice
 import tj.app.quran_todo.season.SeasonNoticeTopic
 import tj.app.quran_todo.season.SeasonNotifications
 import tj.app.quran_todo.season.SeasonPrefs
-import tj.app.quran_todo.season.SeasonSource
+import tj.app.quran_todo.season.IslamicCalendar
 import tj.app.quran_todo.ui.i18n.seasonUiCopy
 import tj.app.quran_todo.ui.reminder.ReminderLink
 import tj.app.quran_todo.ui.reminder.ReminderTarget
@@ -49,7 +49,7 @@ internal object SeasonSync {
             val koin = KoinPlatform.getKoin()
             val enabled = koin.get<SeasonPrefs>().notify.value
             val today = EpochDays.ofMillis(nowMillis, kotlinx.datetime.TimeZone.of(zone.id))
-            val next = SeasonNotifications.plan(today, HORIZON_DAYS, enabled, koin.get<SeasonSource>())
+            val next = SeasonNotifications.plan(today, HORIZON_DAYS, enabled, koin.get<IslamicCalendar>())
                 .map { it to triggerMillis(it, zone) }
                 .filter { it.second > nowMillis + MIN_LEAD_MILLIS }
                 .minByOrNull { it.second }
