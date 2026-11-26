@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
  * A Hijri calendar without ICU for the tests: months of 30 (odd) and 29 (even) days, with 1 Ramadan 1448 on Monday 8 February 2027.
  * Close enough to Umm al-Qura to check the logic of the seasons.
  */
-internal object FakeHijri : HijriConverter {
+internal object SyntheticHijri : HijriConverter {
     val ramadanFirst: Int = LocalDate(2027, 2, 8).toEpochDays()
 
     private fun length(month: Int) = if (month % 2 == 1) 30 else 29
@@ -60,14 +60,14 @@ internal object FakeHijri : HijriConverter {
 }
 
 class SeasonSourceTest {
-    private val source = IslamicCalendar(FakeHijri)
-    private val ramadan1 = FakeHijri.ramadanFirst
+    private val source = IslamicCalendar(SyntheticHijri)
+    private val ramadan1 = SyntheticHijri.ramadanFirst
 
     @Test
     fun fakeCalendarPutsRamadanWhereExpected() {
-        assertEquals(HijriDate(1448, 9, 1), FakeHijri.toHijri(ramadan1))
-        assertEquals(HijriDate(1448, 8, 29), FakeHijri.toHijri(ramadan1 - 1))
-        assertEquals(HijriDate(1448, 10, 1), FakeHijri.toHijri(ramadan1 + 30))
+        assertEquals(HijriDate(1448, 9, 1), SyntheticHijri.toHijri(ramadan1))
+        assertEquals(HijriDate(1448, 8, 29), SyntheticHijri.toHijri(ramadan1 - 1))
+        assertEquals(HijriDate(1448, 10, 1), SyntheticHijri.toHijri(ramadan1 + 30))
     }
 
     @Test
@@ -98,7 +98,7 @@ class SeasonSourceTest {
 
     @Test
     fun dhulHijjahArafahAndEidAdha() {
-        val first = FakeHijri.day(12, 1)
+        val first = SyntheticHijri.day(12, 1)
         assertTrue(Season.DhulHijjahTen(1) in source.seasonsOn(first))
         assertTrue(Season.Arafah in source.seasonsOn(first + 8))
         assertTrue(Season.DhulHijjahTen(9) in source.seasonsOn(first + 8))
@@ -108,7 +108,7 @@ class SeasonSourceTest {
 
     @Test
     fun newYearAndAshura() {
-        val newYear = FakeHijri.day(1, 1, 1449)
+        val newYear = SyntheticHijri.day(1, 1, 1449)
         assertTrue(Season.HijriNewYear in source.seasonsOn(newYear))
         assertTrue(Season.Ashura in source.seasonsOn(newYear + 9))
         assertTrue(Season.Ashura !in source.seasonsOn(newYear + 10))
@@ -139,11 +139,11 @@ class SeasonSourceTest {
     @Test
     fun spansFindTheMonthBeforeDuringAndAfter() {
         val span = RamadanSpan(ramadan1, ramadan1 + 29)
-        assertEquals(span, RamadanSpans.around(ramadan1 + 10, FakeHijri))
-        assertEquals(span, RamadanSpans.around(ramadan1 - 7, FakeHijri))
-        assertNull(RamadanSpans.around(ramadan1 - 8, FakeHijri))
-        assertEquals(span, RamadanSpans.around(ramadan1 + 30 + 10, FakeHijri))
-        assertNull(RamadanSpans.around(ramadan1 + 30 + 20, FakeHijri))
+        assertEquals(span, RamadanSpans.around(ramadan1 + 10, SyntheticHijri))
+        assertEquals(span, RamadanSpans.around(ramadan1 - 7, SyntheticHijri))
+        assertNull(RamadanSpans.around(ramadan1 - 8, SyntheticHijri))
+        assertEquals(span, RamadanSpans.around(ramadan1 + 30 + 10, SyntheticHijri))
+        assertNull(RamadanSpans.around(ramadan1 + 30 + 20, SyntheticHijri))
         assertEquals(30, span.length)
     }
 }
@@ -262,8 +262,8 @@ class OfferingChoiceTest {
 }
 
 class SeasonNotificationsTest {
-    private val source = IslamicCalendar(FakeHijri)
-    private val ramadan1 = FakeHijri.ramadanFirst
+    private val source = IslamicCalendar(SyntheticHijri)
+    private val ramadan1 = SyntheticHijri.ramadanFirst
 
     private fun plan(enabled: Set<SeasonNotifyKind>, from: Int = ramadan1 - 10, days: Int = 60) =
         SeasonNotifications.plan(from, days, enabled, source)
@@ -309,11 +309,11 @@ class SeasonNotificationsTest {
         val shaaban = plan(setOf(SeasonNotifyKind.SHAABAN), from = ramadan1 - 20, days = 20)
         assertEquals(listOf(ramadan1 - 7), shaaban.map { it.epochDay })
 
-        val dhul = FakeHijri.day(12, 1)
+        val dhul = SyntheticHijri.day(12, 1)
         val hijjah = SeasonNotifications.plan(dhul - 2, 14, setOf(SeasonNotifyKind.DHUL_HIJJAH), source)
         assertEquals(listOf(SeasonNoticeTopic.DHUL_HIJJAH, SeasonNoticeTopic.ARAFAH), hijjah.map { it.topic })
 
-        val newYear = FakeHijri.day(1, 1, 1449)
+        val newYear = SyntheticHijri.day(1, 1, 1449)
         val muharram = SeasonNotifications.plan(newYear - 1, 12, setOf(SeasonNotifyKind.MUHARRAM), source)
         assertEquals(listOf(SeasonNoticeTopic.NEW_YEAR, SeasonNoticeTopic.ASHURA), muharram.map { it.topic })
     }
