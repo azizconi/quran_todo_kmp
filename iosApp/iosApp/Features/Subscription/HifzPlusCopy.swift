@@ -63,11 +63,15 @@ struct HifzPlusCopy {
     func lifetimeLine(_ price: String) -> String { lifetimeLineFormat.replacingOccurrences(of: "{price}", with: price) }
     func buyLifetime(_ price: String) -> String { buyLifetimeFormat.replacingOccurrences(of: "{price}", with: price) }
     func lifetimeLegal(_ price: String) -> String { lifetimeLegalFormat.replacingOccurrences(of: "{price}", with: price) }
-    func trialYearName(_ n: Int) -> String { trialYearFormat.replacingOccurrences(of: "{days}", with: days(n)) }
+    /// `{days}` is the counted noun ("7 дней"), `{n}` the bare number for adjective forms such as English "7-day".
+    func trialYearName(_ n: Int) -> String { withDays(trialYearFormat, n) }
+    private func withDays(_ format: String, _ n: Int) -> String {
+        format.replacingOccurrences(of: "{days}", with: days(n)).replacingOccurrences(of: "{n}", with: String(n))
+    }
     func tryDays(_ n: Int) -> String { tryDaysFormat.replacingOccurrences(of: "{days}", with: days(n)) }
     func yearSubtitle(perMonth: String, trialDays: Int?) -> String {
         var line = "≈ " + monthly(perMonth)
-        if let trialDays { line += " · " + trialDaysFormat.replacingOccurrences(of: "{days}", with: days(trialDays)) }
+        if let trialDays { line += " · " + withDays(trialDaysFormat, trialDays) }
         return line
     }
     /// The renewal disclosure of the yearly plan, chosen by the kind of introductory offer (App Store 3.1.2): after a free trial
@@ -161,8 +165,8 @@ struct HifzPlusCopy {
         restorePurchases: "Restore purchases", manage: "Manage subscription", redeem: "Enter a code",
         userID: "Support ID", userIDCopied: "ID copied", lifetimeStatus: "lifetime",
         untilFormat: "until {date}", monthlyFormat: "{price} per month", lifetimeLineFormat: "Or once and for all for {price}",
-        tryDaysFormat: "Try {days}", trialDaysFormat: "{days} trial",
-        trialYearFormat: "Year with a {days} trial",
+        tryDaysFormat: "Try {days}", trialDaysFormat: "{n}-day trial",
+        trialYearFormat: "Year with a {n}-day trial",
         legalYearFormat: "{price} per year. Renews automatically until you cancel in your Apple ID settings",
         legalYearTrialFormat: "Then {price} per year. Renews automatically until you cancel in your Apple ID settings",
         legalYearIntroFormat: "First year {intro}, then {price} per year. Renews automatically until you cancel in your Apple ID settings",

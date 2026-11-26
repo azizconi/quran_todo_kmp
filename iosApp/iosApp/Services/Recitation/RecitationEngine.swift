@@ -10,7 +10,7 @@ final class RecitationEngine {
         case noRuntime, noResource(String), badWav(String)
         var errorDescription: String? {
             switch self {
-            case .noRuntime: return "ONNX Runtime is not linked into this build (SPM package onnxruntime)"
+            case .noRuntime: return "ONNX Runtime is not linked into this build (run scripts/fetch_onnxruntime_ios.sh)"
             case .noResource(let name): return "missing resource \(name)"
             case .badWav(let why): return "wav: \(why)"
             }
@@ -23,7 +23,7 @@ final class RecitationEngine {
 
     /// Loads the mel filters and the phonetic script from the bundle and the model from `RecitationModel.available()`.
     init(modelPath: String) throws {
-        #if canImport(OnnxRuntimeBindings)
+        #if canImport(OnnxRuntimeC)
         model = try OnnxHearing(modelPath: modelPath)
         #else
         throw Failure.noRuntime

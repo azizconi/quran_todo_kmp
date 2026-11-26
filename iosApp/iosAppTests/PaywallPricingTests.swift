@@ -42,6 +42,8 @@ final class PaywallPricingTests: XCTestCase {
         XCTAssertEqual(trial.trialDays, 7)
         XCTAssertEqual(trial.priceText, "$59.99")
         XCTAssertEqual(HifzPlusCopy.of(.ru).trialYearName(7), "Год с пробой 7\u{00A0}дней")
+        XCTAssertEqual(HifzPlusCopy.of(.en).trialYearName(7), "Year with a 7-day trial")
+        XCTAssertTrue(HifzPlusCopy.of(.en).yearSubtitle(perMonth: "$5.00", trialDays: 7).hasSuffix("7-day trial"))
     }
 
     func testTrialYearHiddenWhenNothingToOffer() {

@@ -1,23 +1,42 @@
 import ComposeApp
 import Foundation
 
-#if canImport(OnnxRuntimeBindings)
-import OnnxRuntimeBindings
+#if canImport(OnnxRuntimeC)
+import OnnxRuntimeC
 
-/// The phoneme model on the phone: ONNX Runtime, CPU execution provider (IOS_PRO_PLAN 6.3). Takes the finished log-mel of the shared
-/// `PhonemeHearing`, runs `tajweed-v2-int8.onnx` and decodes the CTC output greedily (blank = class 0, repeats removed), as the
-/// Android prototype does. `hear` blocks: call it off the main thread (the shared `LiveFollower` is driven from a background queue).
+/// The phoneme model on the phone: ONNX Runtime (official Microsoft build, C API), CPU execution provider (IOS_PRO_PLAN 6.3).
+/// Takes the finished log-mel of the shared `PhonemeHearing`, runs `tajweed-v2-int8.onnx` and decodes the CTC output greedily
+/// (blank = class 0, repeats removed), as the Android prototype does. `hear` blocks: call it off the main thread (the shared
+/// `LiveFollower` is driven from a background queue).
 final class OnnxHearing: NSObject, Hearing {
-    private let env: ORTEnv
-    private let session: ORTSession
+    struct OrtError: Error, CustomStringConvertible { let description: String }
+
+    private let api: OrtApi
+    private var env: OpaquePointer?
+    private var session: OpaquePointer?
+    private var memoryInfo: OpaquePointer?
     private let lock = NSLock()
 
     init(modelPath: String, threads: Int = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount))) throws {
-        env = try ORTEnv(loggingLevel: .warning)
-        let options = try ORTSessionOptions()
-        try options.setIntraOpNumThreads(Int32(threads))
-        session = try ORTSession(env: env, modelPath: modelPath, sessionOptions: options)
+        guard let base = OrtGetApiBase(), let apiPointer = base.pointee.GetApi(UInt32(ORT_API_VERSION)) else {
+            throw OrtError(description: "ONNX Runtime API \(ORT_API_VERSION) is not available")
+        }
+        api = apiPointer.pointee
         super.init()
+        try check(api.CreateEnv(ORT_LOGGING_LEVEL_WARNING, "quran-hifz", &env))
+        var options: OpaquePointer?
+        try check(api.CreateSessionOptions(&options))
+        defer { api.ReleaseSessionOptions(options) }
+        try check(api.SetIntraOpNumThreads(options, Int32(threads)))
+        try check(api.SetSessionGraphOptimizationLevel(options, ORT_ENABLE_ALL))
+        try check(api.CreateSession(env, modelPath, options, &session))
+        try check(api.CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &memoryInfo))
+    }
+
+    deinit {
+        if let memoryInfo { api.ReleaseMemoryInfo(memoryInfo) }
+        if let session { api.ReleaseSession(session) }
+        if let env { api.ReleaseEnv(env) }
     }
 
     func hear(mel: KotlinFloatArray, frames: Int32) -> String {
@@ -28,41 +47,85 @@ final class OnnxHearing: NSObject, Hearing {
         }
     }
 
+    private func check(_ status: OpaquePointer?) throws {
+        guard let status else { return }
+        let message = api.GetErrorMessage(status).map { String(cString: $0) } ?? "unknown error"
+        api.ReleaseStatus(status)
+        throw OrtError(description: message)
+    }
+
     private func run(mel: KotlinFloatArray, frames: Int) throws -> String {
         let count = Self.mels * frames
-        let melData = NSMutableData(length: count * MemoryLayout<Float>.size)!
-        let pointer = melData.mutableBytes.bindMemory(to: Float.self, capacity: count)
+        var melValues = [Float](repeating: 0, count: count)
         // One bridge call for the whole mel, not one per value.
-        IosRecitationNative.shared.copyFloats(array: mel, pointer: pointer, count: Int32(count))
-        let melTensor = try ORTValue(tensorData: melData, elementType: .float, shape: [1, NSNumber(value: Self.mels), NSNumber(value: frames)])
-        var riwaya: Int64 = 0
-        let riwayaData = NSMutableData(bytes: &riwaya, length: MemoryLayout<Int64>.size)
-        let riwayaTensor = try ORTValue(tensorData: riwayaData, elementType: .int64, shape: [1])
-        let outputs = try session.run(
-            withInputs: ["mel": melTensor, "riwaya": riwayaTensor], outputNames: ["logprobs"], runOptions: nil)
-        guard let logprobs = outputs["logprobs"] else { return "" }
-        let shape = try logprobs.tensorTypeAndShapeInfo().shape
-        guard shape.count == 3 else { return "" }
-        let steps = shape[1].intValue, classes = shape[2].intValue
-        let data = try logprobs.tensorData() as Data
-        return data.withUnsafeBytes { raw -> String in
-            let values = raw.bindMemory(to: Float.self)
-            var out = String.UnicodeScalarView()
-            var previous = 0
-            for t in 0..<steps {
-                let row = t * classes
-                var best = 0
-                var bestValue = values[row]
-                for c in 1..<classes where values[row + c] > bestValue {
-                    bestValue = values[row + c]
-                    best = c
-                }
-                if best != 0, best != previous, best <= Self.phonemes.count { out.append(Self.phonemes[best - 1]) }
-                previous = best
-            }
-            return String(out)
+        melValues.withUnsafeMutableBufferPointer { buffer in
+            IosRecitationNative.shared.doCopyFloats(array: mel, pointer: buffer.baseAddress!, count: Int32(count))
         }
+        var riwaya: [Int64] = [0]
+        var melShape: [Int64] = [1, Int64(Self.mels), Int64(frames)]
+        var riwayaShape: [Int64] = [1]
+
+        var melTensor: OpaquePointer?
+        var riwayaTensor: OpaquePointer?
+        defer {
+            if let melTensor { api.ReleaseValue(melTensor) }
+            if let riwayaTensor { api.ReleaseValue(riwayaTensor) }
+        }
+        try melValues.withUnsafeMutableBytes { raw in
+            try check(api.CreateTensorWithDataAsOrtValue(
+                memoryInfo, raw.baseAddress, raw.count, &melShape, melShape.count, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &melTensor))
+        }
+        try riwaya.withUnsafeMutableBytes { raw in
+            try check(api.CreateTensorWithDataAsOrtValue(
+                memoryInfo, raw.baseAddress, raw.count, &riwayaShape, riwayaShape.count, ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64, &riwayaTensor))
+        }
+
+        var output: OpaquePointer?
+        defer { if let output { api.ReleaseValue(output) } }
+        try Self.inputNames.withUnsafeBufferPointer { inNames in
+            try Self.outputNames.withUnsafeBufferPointer { outNames in
+                var inputs: [OpaquePointer?] = [melTensor, riwayaTensor]
+                try inputs.withUnsafeMutableBufferPointer { inputValues in
+                    try check(api.Run(session, nil, inNames.baseAddress, inputValues.baseAddress, 2, outNames.baseAddress, 1, &output))
+                }
+            }
+        }
+        guard let output else { return "" }
+
+        var info: OpaquePointer?
+        try check(api.GetTensorTypeAndShape(output, &info))
+        defer { api.ReleaseTensorTypeAndShapeInfo(info) }
+        var rank = 0
+        try check(api.GetDimensionsCount(info, &rank))
+        guard rank == 3 else { return "" }
+        var dims = [Int64](repeating: 0, count: rank)
+        try check(api.GetDimensions(info, &dims, rank))
+        let steps = Int(dims[1]), classes = Int(dims[2])
+        guard steps > 0, classes > 1 else { return "" }
+
+        var data: UnsafeMutableRawPointer?
+        try check(api.GetTensorMutableData(output, &data))
+        guard let data else { return "" }
+        let values = data.bindMemory(to: Float.self, capacity: steps * classes)
+
+        var out = String.UnicodeScalarView()
+        var previous = 0
+        for t in 0..<steps {
+            let row = t * classes
+            var best = 0
+            var bestValue = values[row]
+            for c in 1..<classes where values[row + c] > bestValue {
+                bestValue = values[row + c]
+                best = c
+            }
+            if best != 0, best != previous, best <= Self.phonemes.count { out.append(Self.phonemes[best - 1]) }
+            previous = best
+        }
+        return String(out)
     }
+
+    private static let inputNames: [UnsafePointer<CChar>?] = [UnsafePointer(strdup("mel")), UnsafePointer(strdup("riwaya"))]
+    private static let outputNames: [UnsafePointer<CChar>?] = [UnsafePointer(strdup("logprobs"))]
 
     private static let mels = 80
 
