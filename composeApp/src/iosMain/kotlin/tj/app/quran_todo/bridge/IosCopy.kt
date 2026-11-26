@@ -12,6 +12,7 @@ import tj.app.quran_todo.ui.i18n.GoToCopy
 import tj.app.quran_todo.ui.i18n.HifzCopy
 import tj.app.quran_todo.ui.i18n.HintsCopy
 import tj.app.quran_todo.ui.i18n.HomeCopy
+import tj.app.quran_todo.ui.i18n.FeedCopy
 import tj.app.quran_todo.ui.i18n.KhatmCopy
 import tj.app.quran_todo.ui.i18n.LessonCardCopy
 import tj.app.quran_todo.ui.i18n.LessonCopy
@@ -36,6 +37,7 @@ import tj.app.quran_todo.ui.i18n.TafsirCopy
 import tj.app.quran_todo.ui.i18n.TajweedCopy
 import tj.app.quran_todo.ui.i18n.TransferCopy
 import tj.app.quran_todo.ui.i18n.TranslationCopy
+import tj.app.quran_todo.ui.i18n.feedCopy
 import tj.app.quran_todo.ui.i18n.TrustCopy
 import tj.app.quran_todo.ui.i18n.WelcomeBackCopy
 import tj.app.quran_todo.ui.i18n.WidgetCopy
@@ -95,6 +97,7 @@ object IosCopy {
     fun ayahActionsCopy(): AyahActionsCopy = ayahActionsCopy(language.value)
     fun downloadsCopy(): DownloadsCopy = downloadsCopy(language.value)
     fun drillCopy(): DrillCopy = drillCopy(language.value)
+    fun feedCopy(): FeedCopy = feedCopy(language.value)
     fun footnoteCopy(): FootnoteCopy = footnoteCopy(language.value)
     fun goToCopy(): GoToCopy = goToCopy(language.value)
     fun hifzCopy(): HifzCopy = hifzCopy(language.value)

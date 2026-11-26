@@ -62,6 +62,7 @@ object AnalyticsScreens {
     val PRIVACY = registered.register("privacy")
     val SOURCES = registered.register("sources")
     val TAFSIR = registered.register("tafsir")
+    val FEED = registered.register("feed")
 
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")

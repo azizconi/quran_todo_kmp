@@ -1,0 +1,109 @@
+package tj.app.quran_todo.ui.feed
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.core.scope.Scope
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.settings.SurahReaderPreferences
+import tj.app.quran_todo.domain.repository.QuranReferenceRepository
+import tj.app.quran_todo.hifz.EpochDayTicker
+import tj.app.quran_todo.hifz.HifzRepository
+import tj.app.quran_todo.ui.playback.PlaybackController
+import tj.app.quran_todo.ui.reader.cutBismillah
+import tj.app.quran_todo.ui.reminder.ReminderSurahNames
+import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.ui.state.UiPrefs
+
+/** The text of the feed from the loaded Quran ([HomeViewModel.uiState]) and the translation edition the person chose for the language. */
+class QuranFeedSource(
+    private val home: HomeViewModel,
+    private val reference: QuranReferenceRepository,
+    private val names: ReminderSurahNames,
+) : FeedSource {
+    override suspend fun load(surah: Int, language: AppLanguage): FeedSurah? {
+        val quran = home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }
+            ?: withTimeoutOrNull(LOAD_TIMEOUT_MS) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } }
+            ?: return null
+        val complete = quran.firstOrNull { it.surah.number == surah } ?: return null
+        val ayahs = complete.ayahs.sortedBy { it.numberInSurah }
+        val translations = try {
+            reference.getAyahTranslations(surah, language, ayahs.size)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            emptyMap()
+        }
+        val name = try {
+            names.forLanguage(language)(surah)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            "№ $surah"
+        }
+        val items = ayahs.map {
+            FeedAyah(
+                index = FeedMath.indexOf(surah, it.numberInSurah),
+                surah = surah,
+                ayah = it.numberInSurah,
+                surahName = name,
+                arabic = cutBismillah(surah, it.numberInSurah, it.text).trim(),
+                translation = translations[it.number]?.trim()?.takeIf { text -> text.isNotEmpty() },
+            )
+        }
+        return FeedSurah(surah, items, translationMissing = items.none { it.translation != null })
+    }
+
+    private companion object {
+        const val LOAD_TIMEOUT_MS = 8_000L
+    }
+}
+
+/** The recitation of one ayah through the shared player: the same ayah again pauses or resumes it. */
+class PlaybackFeedAudio(
+    private val home: HomeViewModel,
+    private val playback: PlaybackController,
+) : FeedAudio {
+    override fun listen(surah: Int, ayah: Int) {
+        val complete = home.uiState.value.completeQuran.firstOrNull { it.surah.number == surah } ?: return
+        val index = complete.ayahs.sortedBy { it.numberInSurah }.indexOfFirst { it.numberInSurah == ayah }
+        if (index < 0) return
+        val state = playback.state.value
+        val same = playback.nowPlaying.value?.surahNumber == surah && state.index == index
+        if (same && (state.isPlaying || state.canResume || state.isPreparing)) {
+            playback.toggle()
+            return
+        }
+        playback.playSequence(surah = complete, ayahIndices = listOf(index), prefs = SurahReaderPreferences.load())
+    }
+}
+
+/** [FeedPrefs] over [UiPrefs]: the place lives in `feed_index`, the size of the text is the setting of the reader. */
+class UiFeedPrefs(private val prefs: UiPrefs) : FeedPrefs {
+    override fun savedIndex(): Int? = prefs.feedIndex()
+
+    override fun readerIndex(): Int? = prefs.lastRead()?.let { (surah, ayah) -> FeedMath.indexOf(surah, ayah) }
+
+    override fun saveIndex(index: Int) = prefs.saveFeedIndex(index)
+
+    override val showArabic: StateFlow<Boolean> get() = prefs.feedShowArabic
+
+    override fun setShowArabic(value: Boolean) = prefs.setFeedShowArabic(value)
+
+    override val textSize: StateFlow<Int> get() = prefs.translationTextSize
+}
+
+/** The feed view model with its Koin singletons; the Android module and `sharedUiModule` (iOS) both declare it with this. */
+fun Scope.feedViewModel(): FeedViewModel {
+    val hifz = get<HifzRepository>()
+    val ticker = get<EpochDayTicker>()
+    return FeedViewModel(
+        source = QuranFeedSource(home = get(), reference = get(), names = ReminderSurahNames(get(), get())),
+        audio = PlaybackFeedAudio(home = get(), playback = get()),
+        prefs = UiFeedPrefs(get()),
+        khatm = hifz.khatm(),
+        markKhatmUpTo = { page -> hifz.markKhatmUpTo(page, ticker.day.value) },
+    )
+}

@@ -216,6 +216,20 @@ class UiPrefs(private val prefs: KeyValueStore) {
         _translationTextSize.value = clamped
     }
 
+    /** The translation feed (task L): the 0-based place (over the 6236 ayahs) the person stopped at; null before the first scroll. */
+    fun feedIndex(): Int? = if (prefs.contains(KEY_FEED_INDEX)) prefs.getInt(KEY_FEED_INDEX, 0).coerceIn(0, 6235) else null
+
+    fun saveFeedIndex(index: Int) = prefs.putInt(KEY_FEED_INDEX, index.coerceIn(0, 6235))
+
+    /** The Arabic text above the translation in the feed (a tap on the page shows or hides it). On by default. */
+    private val _feedShowArabic = MutableStateFlow(prefs.getBoolean(KEY_FEED_SHOW_ARABIC, true))
+    val feedShowArabic: StateFlow<Boolean> = _feedShowArabic.asStateFlow()
+
+    fun setFeedShowArabic(value: Boolean) {
+        prefs.putBoolean(KEY_FEED_SHOW_ARABIC, value)
+        _feedShowArabic.value = value
+    }
+
     /** "Highlight words while listening" (the "Aa" sheet of the reader): the word that sounds is marked in the text. On by default. */
     private val _highlightWords = MutableStateFlow(prefs.getBoolean(KEY_HIGHLIGHT_WORDS, true))
     val highlightWords: StateFlow<Boolean> = _highlightWords.asStateFlow()
@@ -623,6 +637,8 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
+        const val KEY_FEED_INDEX = "feed_index"
+        const val KEY_FEED_SHOW_ARABIC = "feed_show_arabic"
         const val KEY_TRANSLATION_TEXT_SIZE = "translation_text_size"
         const val DEFAULT_TRANSLATION_TEXT_SIZE = 16
         const val MIN_TRANSLATION_TEXT_SIZE = 13

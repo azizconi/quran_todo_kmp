@@ -14,6 +14,7 @@ import tj.app.quran_todo.ui.platform.SharedPreferencesStore
 import tj.app.quran_todo.ui.reminder.ReminderController
 import tj.app.quran_todo.ui.tafsir.TafsirStore
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
+import tj.app.quran_todo.ui.feed.feedViewModel
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
@@ -187,6 +188,11 @@ val settingsUiModule = module {
         ) }
 }
 
+val feedUiModule = module {
+    // The translation feed (task L): the text comes from the shared HomeViewModel and the translation repository, the plan from the HifzRepository.
+    viewModel { feedViewModel() }
+}
+
 val downloadsUiModule = module {
     // The queue, the files and the work scheduler of "Downloads and storage" are one single, shared with the worker (which finds it
     // through Koin when WorkManager starts it). The shared Home view model (names of surahs), the HifzRepository (the plan), the
@@ -267,6 +273,7 @@ val uiModules = listOf(
     analyticsUiModule,
     settingsUiModule,
     downloadsUiModule,
+    feedUiModule,
     drillUiModule,
     onboardingUiModule,
     whatsNewUiModule,

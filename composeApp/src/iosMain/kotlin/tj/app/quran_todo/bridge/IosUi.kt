@@ -17,6 +17,7 @@ import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
+import tj.app.quran_todo.ui.feed.FeedViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
 import tj.app.quran_todo.ui.home.HomeUiViewModel
 import tj.app.quran_todo.ui.khatm.KhatmViewModel
@@ -80,6 +81,7 @@ object IosUi {
     fun drill(): DrillViewModel = create(DrillViewModel::class) { koin.get() }
     fun quiz(): QuizViewModel = create(QuizViewModel::class) { koin.get() }
     fun plan(): PlanViewModel = create(PlanViewModel::class) { koin.get() }
+    fun feed(): FeedViewModel = create(FeedViewModel::class) { koin.get() }
     fun khatm(): KhatmViewModel = create(KhatmViewModel::class) { koin.get() }
     fun progress(): ProgressViewModel = create(ProgressViewModel::class) { koin.get() }
     fun analytics(): AnalyticsViewModel = create(AnalyticsViewModel::class) { koin.get() }
