@@ -12,6 +12,10 @@ enum TajweedAvailability: Equatable {
 
 /// The tajweed markup on the device and the colours of an ayah (port of Android `TajweedStore`, task F3b).
 ///
+/// **Source (task G).** On iOS the markup is the data of `cpfair/quran-tajweed` (CC BY 4.0) that ships inside the app
+/// (`CpfairTajweedStore`): always `.ready`, nothing to download, and the download below is never started. The download of the markup
+/// of api.alquran.cloud (no stated terms) stays in the code for the platform switch (`IosSources.tajweedIsBundled`) and is not used here.
+///
 /// Turning tajweed on fetches the whole Quran in ONE request (`quran-tajweed` of api.alquran.cloud, about 2.5 MB), the Kotlin
 /// `TajweedFormat` checks it and every surah becomes its own small file under Application Support (`s002.txt`), the marker `ready`
 /// last. A surah is read, parsed (`TajweedMarkup`) and kept in memory (the last 10); the rules are moved onto the text that is drawn
@@ -47,7 +51,7 @@ final class TajweedService {
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         directory = base.appendingPathComponent("tajweed", isDirectory: true)
-        availability = Self.isComplete(directory) ? .ready : .missing
+        availability = (IosSources.shared.tajweedIsBundled || Self.isComplete(directory)) ? .ready : .missing
     }
 
     private static func isComplete(_ dir: URL) -> Bool {
@@ -69,6 +73,7 @@ final class TajweedService {
 
     /// Starts the download when the markup is not on the device, nothing runs, and (unless `force`) the last try is not recent.
     func ensureDownloaded(force: Bool = false) {
+        if IosSources.shared.tajweedIsBundled { return }
         switch availability {
         case .ready, .downloading: return
         default: break
@@ -85,6 +90,14 @@ final class TajweedService {
     private func load(surah: Int) {
         guard availability == .ready, (1...114).contains(surah), !loading.contains(surah) else { return }
         loading.insert(surah)
+        if IosSources.shared.tajweedIsBundled {
+            // The bundled file of cpfair: their text and rules, the same shape the markup of the old source had after parsing.
+            Task { [weak self] in
+                let parsed = try? await IosSources.shared.tajweed.surah(surah: Int32(surah))
+                self?.finishLoad(surah: surah, parsed: parsed)
+            }
+            return
+        }
         let file = surahFile(surah)
         let expected = Int32(Int(QuranFacts.shared.ayahCount(surah: Int32(surah))))
         Task.detached(priority: .userInitiated) {
@@ -97,6 +110,8 @@ final class TajweedService {
     private func finishLoad(surah: Int, parsed: [TajweedAyah]?) {
         loading.remove(surah)
         guard let parsed else {
+            // The bundled data cannot be read (never expected): no colours for this surah, and nothing to download.
+            if IosSources.shared.tajweedIsBundled { return }
             // A file that cannot be read: drop all of it, the next ask fetches it again.
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(Self.marker))
             memory.removeAll(); order.removeAll(); built.removeAll()

@@ -77,6 +77,12 @@
 	</array>
 	<key>RevenueCatAPIKey</key>
 	<string>$(REVENUECAT_API_KEY)</string>
+	<key>QFClientId</key>
+	<string>$(QF_CLIENT_ID)</string>
+	<key>QFClientSecret</key>
+	<string>$(QF_CLIENT_SECRET)</string>
+	<key>QFEnvironment</key>
+	<string>$(QF_ENV)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>

@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 /// The word-by-word meanings of a surah (task F4b), one compact file per surah under Application Support (`words_{surah}.json`, not
-/// backed up), the last three in memory. Source: quran.com `verses/by_chapter/{surah}?words=true`, page after page, cut down to the
+/// backed up), the last three in memory. Source: the Quran Foundation API `verses/by_chapter/{surah}?words=true` (api.quran.com in a Debug build without credentials), page after page, cut down to the
 /// compact copy of the shared `WordMeaningsFormat` right away. Fetched only on the first tap on a word in a surah.
 @MainActor
 final class WordMeaningsService {
@@ -58,12 +58,8 @@ final class WordMeaningsService {
         var next: Int? = 1
         while let page = next {
             if pages.count >= 12 { return nil }
-            let url = URL(string: "\(Constants.shared.QURAN_COM_API_BASE_URL)verses/by_chapter/\(surah)?words=true&fields=verse_key&per_page=50&page=\(page)")!
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 30
-            guard let (data, response) = try? await URLSession.shared.data(for: request),
-                  (response as? HTTPURLResponse)?.statusCode == 200,
-                  let text = String(data: data, encoding: .utf8),
+            // The source (Quran Foundation API, or api.quran.com in a Debug build) is chosen by the shared source profile.
+            guard let text = try? await IosSources.shared.wordsPage(surah: Int32(surah), page: Int32(page)),
                   let parsed = WordMeaningsFormat.shared.parsePage(text: text, surah: Int32(surah)) else { return nil }
             pages.append(parsed)
             next = parsed.nextPage.map { Int(truncating: $0) }.flatMap { $0 > page ? $0 : nil }

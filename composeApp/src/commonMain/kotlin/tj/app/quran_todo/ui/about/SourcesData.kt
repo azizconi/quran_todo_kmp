@@ -70,7 +70,7 @@ val SourceGroups: List<SourceGroup> = listOf(
                 provider = when (edition.origin) {
                     TranslationOrigin.ALQURAN_CLOUD -> "$IslamicNetwork · api.alquran.cloud · ${edition.remoteId}"
                     // The terms of QuranEnc ask for the source and the version.
-                    TranslationOrigin.QURAN_ENC -> "QuranEnc.com · quranenc.com · ${edition.remoteId} · v${edition.version}"
+                    TranslationOrigin.QURAN_ENC -> "QuranEnc.com · quranenc.com · ${edition.remoteId}${edition.version?.let { " · v$it" }.orEmpty()}"
                     TranslationOrigin.QURAN_COM -> "$QuranCom · api.quran.com · translation ${edition.remoteId}"
                 },
                 url = when (edition.origin) {

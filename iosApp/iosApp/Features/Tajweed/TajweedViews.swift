@@ -56,6 +56,10 @@ struct TajweedLegendSheet: View {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
                 Text(t.legendTitle).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 Text(t.legendIntro).qhText({ $0.callout }, color: { $0.inkSecondary })
+                // CC BY 4.0 asks for the name of the author; a proper name, so it is not translated (like the lines of "Sources").
+                if IosSources.shared.tajweedIsBundled {
+                    Text(IosSources.shared.tajweedCredit).qhText({ $0.label }, color: { $0.inkTertiary })
+                }
                 ForEach(TajweedGroup.allCases, id: \.name) { group in groupView(group, t) }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)

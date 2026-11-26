@@ -115,9 +115,18 @@ private struct ReciterRow: View {
     @State private var open = false
 
     var body: some View {
-        QhCard(padding: 0) {
-            QhValueRow(title: copy.playerRepeat.reciterRow, value: model.reciter.value.shortName(language: copy.language),
-                       icon: "person.wave.2.fill", iconTint: qh.colors.gold) { open = true }
+        let reciter = model.reciter.value
+        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            QhCard(padding: 0) {
+                QhValueRow(title: copy.playerRepeat.reciterRow, value: reciter.shortName(language: copy.language),
+                           icon: "person.wave.2.fill", iconTint: qh.colors.gold) { open = true }
+            }
+            // The Quran Foundation asks for its name and the reciter's next to the player (names are not translated).
+            if let credit = IosSources.shared.audioCredit(reciter: reciter) {
+                Text("\(credit) · \(reciter.name(language: copy.language))")
+                    .qhText({ $0.label }, color: { $0.inkTertiary })
+                    .padding(.horizontal, QhSpacing.x2)
+            }
         }
         .sheet(isPresented: $open) { ReciterPickerSheet(model: model) }
     }

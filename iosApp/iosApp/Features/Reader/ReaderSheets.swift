@@ -563,9 +563,12 @@ struct AppearanceSheetContent: View {
             QhRowDivider(startIndent: QhSpacing.card)
             TajweedSettingsRows()
             QhRowDivider(startIndent: QhSpacing.card)
-            QhSwitchRow(title: copy.tafsir.wordsSwitchTitle, isOn: Binding(get: { prefs.wordMeanings }, set: { prefs.setWordMeanings($0) }),
-                        description: copy.tafsir.wordsSwitchHint)
-            QhRowDivider(startIndent: QhSpacing.card)
+            // Word meanings come from the Quran Foundation API: without its credentials (licensed release build) the row is not offered.
+            if IosSources.shared.wordMeaningsAvailable {
+                QhSwitchRow(title: copy.tafsir.wordsSwitchTitle, isOn: Binding(get: { prefs.wordMeanings }, set: { prefs.setWordMeanings($0) }),
+                            description: copy.tafsir.wordsSwitchHint)
+                QhRowDivider(startIndent: QhSpacing.card)
+            }
             QhSwitchRow(title: copy.similar.switchTitle, isOn: Binding(get: { prefs.similarMarks }, set: { prefs.setSimilarMarks($0) }),
                         description: copy.similar.switchHint)
             QhRowDivider(startIndent: QhSpacing.card)
