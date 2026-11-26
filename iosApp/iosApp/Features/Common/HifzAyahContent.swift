@@ -55,6 +55,8 @@ struct HifzAyahContent: View {
     var showTajweed = false
     var translation: String?
     var hiddenLabel = "Ayah text is hidden"
+    /// The voice check of this ayah (words said so far, words found wrong); nil for every other ayah.
+    var voice: RecallVoiceOverlay?
     var onReveal: () -> Void = {}
     var onPeekAyah: () -> Void = {}
 
@@ -63,7 +65,7 @@ struct HifzAyahContent: View {
     @State private var keep: Set<Int>
 
     init(state: HifzRowState, ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false,
-         translation: String? = nil, hiddenLabel: String = "Ayah text is hidden",
+         translation: String? = nil, hiddenLabel: String = "Ayah text is hidden", voice: RecallVoiceOverlay? = nil,
          onReveal: @escaping () -> Void = {}, onPeekAyah: @escaping () -> Void = {}) {
         self.state = state
         self.ayah = ayah
@@ -72,6 +74,7 @@ struct HifzAyahContent: View {
         self.showTajweed = showTajweed
         self.translation = translation
         self.hiddenLabel = hiddenLabel
+        self.voice = voice
         self.onReveal = onReveal
         self.onPeekAyah = onPeekAyah
         let goal = Self.goal(state, holding: false)
@@ -112,10 +115,10 @@ struct HifzAyahContent: View {
         let canPeek = Self.canPeek(state)
         let alpha = state.phase == .upcoming ? upcomingTextAlpha : hiddenTextAlpha
         let veil: QuranVeil? = inSession
-            ? QuranVeil(hidden: hidden, shown: keep, letters: RecallHints.showsLetters(state.hintMode), peeked: state.peeked, coveredAlpha: alpha)
+            ? QuranVeil(hidden: hidden, shown: keep.union(voice?.revealed ?? []), letters: RecallHints.showsLetters(state.hintMode), peeked: state.peeked, coveredAlpha: alpha)
             : nil
         VStack(alignment: .leading, spacing: 12) {
-            QuranText(ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed, veil: veil)
+            QuranText(ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed, flaggedWords: voice?.flagged ?? [], veil: veil)
                 .equatable()
             if let translation, !translation.isEmpty {
                 Text(translation)

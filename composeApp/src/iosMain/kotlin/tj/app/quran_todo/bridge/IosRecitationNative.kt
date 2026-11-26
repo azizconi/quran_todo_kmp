@@ -6,6 +6,7 @@ import kotlinx.cinterop.FloatVar
 import kotlinx.cinterop.get
 import kotlinx.cinterop.set
 import tj.app.quran_todo.common.voice.live.LiveFollower
+import tj.app.quran_todo.common.voice.live.SessionFollower
 
 /**
  * Moves float buffers between Swift (`UnsafeMutablePointer<Float>`) and shared code without an element-by-element bridge call (a
@@ -25,5 +26,10 @@ object IosRecitationNative {
     /** Pushes [count] samples (16 kHz mono floats) at [pointer] into the [follower]. */
     fun push(follower: LiveFollower, pointer: CPointer<FloatVar>, count: Int) {
         follower.push(floatsFrom(pointer, count), count)
+    }
+
+    /** The same for a long session ("Taraweeh with me"). */
+    fun push(session: SessionFollower, pointer: CPointer<FloatVar>, count: Int) {
+        session.push(floatsFrom(pointer, count), count)
     }
 }

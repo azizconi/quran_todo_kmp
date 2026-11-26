@@ -11,6 +11,10 @@ struct RecallStage: View {
     @State private var host = RecallHostBridge(copy: .en)
     @State private var gradeOpen = false
     @State private var override: RecallResult?
+    @State private var voice = LessonVoice()
+    @State private var showPaywall = false
+    @State private var showIntro = false
+    private var store: HifzPlusStore { HifzPlusStore.shared }
 
     var body: some View {
         let c = copy.lessonCopy
@@ -30,17 +34,20 @@ struct RecallStage: View {
         let title = "\(model.surahTitle(Int(range.surah), language: copy.language)) · \(c.range(start: range.startAyah, end: range.endAyah))"
         let hard = Set((review?.item.hardAyahs ?? []).map { Int(truncating: $0) })
         let displays = model.displays(for: work)
+        let voiceCopy = VoiceCopy.of(copy.language)
+        let recallVoice = makeVoice(voiceCopy, session: session, displays: displays, surah: Int(range.surah))
         Group {
             if session != nil {
                 RecallPassage(host: host, ayahs: displays, face: LessonArabic.face, readingSize: LessonArabic.lessonSize,
-                              hard: hard, compact: true) { Color.clear.frame(height: QhSpacing.x2) }
+                              hard: hard, compact: true, voice: voice.overlay) { Color.clear.frame(height: QhSpacing.x2) }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         RecallBottomBar(
                             host: host, result: result, returnDays: returnDays,
                             onChange: { gradeOpen = true },
                             nextLabel: c.next,
                             onNext: { if let result { model.vm.submit(card: work.card, grade: result.grade.kotlin, hard: Set(result.hard.map { KotlinInt(int: Int32($0)) })) } },
-                            saving: saving
+                            saving: saving,
+                            voice: recallVoice
                         )
                     }
             } else {
@@ -52,11 +59,64 @@ struct RecallStage: View {
         .onChange(of: session, initial: true) { _, next in host.apply(session: next) }
         .onChange(of: hint, initial: true) { _, next in host.hintMode = next }
         .onChange(of: listening, initial: true) { _, next in host.listening = next }
+        // A new ayah of the session, or the ayah opened by hand, ends the voice check of the one before.
+        .onChange(of: session?.index) { _, _ in voice.reset() }
+        .onChange(of: session?.revealed) { _, revealed in
+            if revealed == true, !voice.isFinished, voice.session.isBusy { voice.cancel() }
+            if revealed == false, voice.isFinished { voice.reset() }
+        }
+        .onChange(of: voice.session.phase) { _, phase in
+            // The check is over: open the ayah, the wrong words are red and the answer is suggested above the two buttons.
+            if phase == .finished, session?.revealed == false { host.reveal() }
+        }
+        .onDisappear { voice.reset() }
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showIntro) {
+            VoiceIntroSheet(copy: voiceCopy, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
+                VoiceIntro.markSeen()
+                showIntro = false
+                beginVoice(session: session, displays: displays, surah: Int(range.surah))
+            }
+        }
         .recallGradeSheet(isPresented: Binding(get: { gradeOpen && (session?.finished ?? false) }, set: { gradeOpen = $0 }),
                           session: session ?? HifzSession(surah: Int(range.surah), items: []), title: title,
                           copy: host.copy, busy: saving, initial: result) { grade, hardAyahs in
             override = RecallResult(grade: grade, hard: hardAyahs)
         }
+    }
+
+    private func makeVoice(_ t: VoiceCopy, session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
+        guard session != nil else { return nil }
+        let locked = !store.isPlus
+        let engine = voice.session
+        var control = RecallVoice(phase: voice.phase(locked: locked), copy: t)
+        control.shown = engine.shown
+        control.total = engine.words.count
+        control.level = engine.level
+        control.summary = voice.summary
+        control.onStart = { startVoice(session: session, displays: displays, surah: surah) }
+        control.onStop = { Task { await voice.finish() } }
+        control.onCancel = { voice.cancel() }
+        control.onOpenSettings = {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        }
+        return control
+    }
+
+    private func startVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
+        guard session?.current != nil else { return }
+        // Recite aloud is a Hifz+ feature: without it the button opens the paywall.
+        guard store.isPlus else { showPaywall = true; return }
+        guard VoiceIntro.seen else { showIntro = true; return }
+        beginVoice(session: session, displays: displays, surah: surah)
+    }
+
+    private func beginVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
+        guard let session, let current = session.current else { return }
+        // The recitation of the ayah being recalled replaces the reciter's audio.
+        if host.listening { host.toggleListen() }
+        let words = displays.first { $0.ayah == current.inSurah }?.wordCount ?? 0
+        voice.begin(surah: surah, inSurah: current.inSurah, position: session.index, wordCount: words)
     }
 
     @MainActor

@@ -114,11 +114,13 @@ struct AnswerPills: View {
     let item: HifzItem
     let position: Int
     let early: Bool
+    /// The voice check's own suggestion (a mistake was found): it decides which answer is the filled one.
+    var voiceHard: Bool?
 
     var body: some View {
         let c = qh.colors
         let copy = host.copy
-        let hardFirst = item.suggestsHard
+        let hardFirst = voiceHard ?? item.suggestsHard
         let remembered = MarkPill(
             label: copy.remembered,
             container: hardFirst ? c.primaryContainer : c.primary,
