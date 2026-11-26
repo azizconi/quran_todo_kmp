@@ -13,6 +13,8 @@ import tj.app.quran_todo.common.voice.WordVerdict
 class LiveState(
     val shown: Int = 0,
     val verdicts: List<WordVerdict> = emptyList(),
+    /** What to show about the shown words ([LiveMatcher]): the verdicts, but a mistake only once it is confirmed. */
+    val marks: List<LiveMark> = emptyList(),
     val heard: String = "",
     val melMillis: Long = 0,
     val modelMillis: Long = 0,
@@ -25,6 +27,8 @@ class LiveState(
 /** The final verdict of a recording: the [judgement] of the whole passage, the [heard] script and the milliseconds it took. */
 class FinalState(
     val judgement: PhoneticCheck.Judgement,
+    /** The verdicts of [judgement] as marks, one to one with the words of the passage. */
+    val marks: List<LiveMark>,
     val heard: String,
     val melMillis: Long,
     val modelMillis: Long,
@@ -65,6 +69,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     private var size = 0
     private val finished = ArrayList<String>()
     private var finishedEnd = 0
+    private val matcher = LiveMatcher(words)
 
     /** Per-tick latency, for the debug screen and the gate G1. */
     val latency = LatencyStats()
@@ -112,16 +117,16 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         }
         script = PhoneticCheck.collapse(script)
         val followStarted = TimeSource.Monotonic.markNow()
-        val progress = PhoneticCheck.follow(words, script)
+        // The shown words only grow: a later, shorter reading does not hide what was shown (the matcher keeps that).
+        matcher.update(script)
         val followMillis = followStarted.elapsedNow().inWholeMilliseconds
         val tickMillis = started.elapsedNow().inWholeMilliseconds
         latency.add(tickMillis)
         val before = state
-        // The shown words only grow: a later, shorter reading does not hide what was shown.
-        val grown = progress.shown >= before.shown
         state = LiveState(
-            shown = if (grown) progress.shown else before.shown,
-            verdicts = if (grown) progress.verdicts else before.verdicts,
+            shown = matcher.shown,
+            verdicts = matcher.verdicts,
+            marks = matcher.marks,
             heard = script,
             melMillis = melMillis,
             modelMillis = modelMillis,
@@ -132,6 +137,19 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         )
         return state
     }
+
+    /**
+     * For a long session (the rolling [SessionFollower]): how many words of the passage the audio that is already *finished* (heard in
+     * full, cut at pauses) covers, matched with no guard (nothing can still change in it). Blocking.
+     */
+    fun finishedWordCount(): Int {
+        if (finished.isEmpty()) return 0
+        val script = PhoneticCheck.collapse(finished.joinToString(""))
+        return PhoneticCheck.follow(words, script, PhoneticCheck.Options.Tuned, guard = 0).shown
+    }
+
+    /** The audio after the finished pieces (the open tail), for the follower that takes over in a long session. */
+    fun tailAudio(): FloatArray = audio.copyOfRange(minOf(finishedEnd, size), size)
 
     /** Hears what is not finished (cut at its pauses) and judges the whole passage. Blocking. */
     fun finish(): FinalState {
@@ -149,9 +167,10 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         }
         val collapsed = PhoneticCheck.collapse(script)
         val judgeStarted = TimeSource.Monotonic.markNow()
-        val judgement = PhoneticCheck.judge(words, collapsed)
+        val judgement = PhoneticCheck.judge(words, collapsed, PhoneticCheck.Options.Tuned)
         return FinalState(
             judgement = judgement,
+            marks = matcher.finalMarks(judgement),
             heard = collapsed,
             melMillis = melMillis,
             modelMillis = modelMillis,

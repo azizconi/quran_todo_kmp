@@ -8,7 +8,7 @@ import kotlin.math.sqrt
  * makes far fewer false errors (`scripts/voice_eval.py`: 2.0 -> 0.65 per passage). The same rules as `split_at_silences` of that script.
  *
  * A pause is a stretch of at least [MinSilenceFrames] frames of 20 ms whose energy is below [QuietShare] of the loud part of the
- * recording (the 90th percentile of the frames); it is cut in its middle. A piece shorter than [MinChunkSeconds] is joined to the next one.
+ * recording (the 90th percentile of the frames); it is cut [CutShare] of the way through (not in its middle: the fading end of the last word is still in the first half, and the model writes it down again when it opens the next piece). A piece shorter than [MinChunkSeconds] is joined to the next one.
  */
 object SilenceSplitter {
     const val SampleRate = 16_000
@@ -16,6 +16,7 @@ object SilenceSplitter {
     const val MinSilenceFrames = 12
     const val MinChunkSeconds = 2.0
     const val QuietShare = 0.03
+    const val CutShare = 0.7
 
     /** The sample ranges (start inclusive, end exclusive) of the pieces; one piece for a recording without pauses. */
     fun split(samples: FloatArray): List<IntRange> {
@@ -38,7 +39,7 @@ object SilenceSplitter {
             }
             var j = i
             while (j < frames && quiet[j]) j++
-            if (j - i >= MinSilenceFrames && i > 0 && j < frames) cuts += (i + j) / 2
+            if (j - i >= MinSilenceFrames && i > 0 && j < frames) cuts += i + ((j - i) * CutShare).toInt()
             i = j
         }
         cuts += frames

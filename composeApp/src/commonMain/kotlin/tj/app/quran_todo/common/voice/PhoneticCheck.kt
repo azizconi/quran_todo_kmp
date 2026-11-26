@@ -24,6 +24,24 @@ object PhoneticCheck {
     /** Live: the last sounds of the heard script may still change, a word ending this close to them is not shown yet. */
     const val Guard = 2
 
+    /**
+     * How strict the check is. [Reference] is the rule of `scripts/voice_phonetic_ref.py` (the tests compare with it); [Tuned] is what the
+     * app uses (M2): a short repeat of the signs next to it (the model hears the fading end of a piece again at the start of the next one,
+     * or a reciter stumbles on a syllable) is no mistake and no extra word, and [threshold] is a little more generous.
+     */
+    class Options(val threshold: Double, val extraMin: Int, val tolerateRepeats: Boolean) {
+        companion object {
+            val Reference = Options(Threshold, ExtraMin, tolerateRepeats = false)
+            val Tuned = Options(TunedThreshold, ExtraMin, tolerateRepeats = true)
+        }
+    }
+
+    /** The threshold of [Options.Tuned]: 3 wrong signs of 7 are still the same word (the model's own slips are about that big). */
+    const val TunedThreshold = 0.44
+
+    /** The longest run of signs that counts as a repeat of its neighbours. */
+    const val RepeatMax = 4
+
     /** Foreign signs heard before the word number [gap] (0 = before the first word; the word count = after the last one). */
     class Extra(val gap: Int, val signs: Int)
 
@@ -39,7 +57,7 @@ object PhoneticCheck {
     /** The expected script and the span [start, stop) of every word in it. */
     private class Joined(val text: String, val starts: IntArray, val stops: IntArray)
 
-    private class Trace(val bad: IntArray, val ins: IntArray)
+    private class Trace(val bad: IntArray, val ins: IntArray, val insSigns: Array<StringBuilder?>)
 
     /** A run of one sign becomes one sign. */
     fun collapse(text: String): String {
@@ -105,6 +123,7 @@ object PhoneticCheck {
         val w = heard.length + 1
         val bad = IntArray(end)
         val ins = IntArray(end + 1)
+        val insSigns = arrayOfNulls<StringBuilder>(end + 1)
         var i = end
         var j = heard.length
         while (i > 0 || j > 0) {
@@ -119,10 +138,28 @@ object PhoneticCheck {
                 i--
             } else {
                 ins[i]++
+                (insSigns[i] ?: StringBuilder().also { insSigns[i] = it }).append(heard[j - 1])
                 j--
             }
         }
-        return Trace(bad, ins)
+        return Trace(bad, ins, insSigns)
+    }
+
+    /**
+     * The inserted signs of the trace without the runs that only repeat the signs next to them (at most [RepeatMax] signs, equal to the
+     * expected signs right before or right after the place): the model hears the fading end of a piece again, a reciter stumbles.
+     */
+    private fun withoutRepeats(expected: String, trace: Trace): IntArray {
+        val out = trace.ins.copyOf()
+        for (k in out.indices) {
+            val count = out[k]
+            if (count == 0 || count > RepeatMax) continue
+            val signs = trace.insSigns[k]?.reversed()?.toString() ?: continue
+            val before = k >= count && expected.regionMatches(k - count, signs, 0, count)
+            val after = k + count <= expected.length && expected.regionMatches(k, signs, 0, count)
+            if (before || after) out[k] = 0
+        }
+        return out
     }
 
     /** The words whose span ends at or before [end] -> their verdicts and the extras. */
@@ -130,12 +167,13 @@ object PhoneticCheck {
         joined: Joined,
         trace: Trace,
         end: Int,
-        threshold: Double,
-        extraMin: Int,
+        options: Options,
         withExtras: Boolean,
     ): Judgement {
+        val threshold = options.threshold
+        val extraMin = options.extraMin
         val bad = trace.bad
-        val ins = trace.ins
+        val ins = if (options.tolerateRepeats) withoutRepeats(joined.text, trace) else trace.ins
         val verdicts = ArrayList<WordVerdict>()
         val used = HashSet<Int>()
         for (index in joined.starts.indices) {
@@ -176,18 +214,23 @@ object PhoneticCheck {
     }
 
     /** The whole passage [words] against the whole [heard] script (already collapsed). */
-    fun judge(words: List<String>, heard: String, threshold: Double = Threshold, extraMin: Int = ExtraMin): Judgement {
+    fun judge(words: List<String>, heard: String, threshold: Double = Threshold, extraMin: Int = ExtraMin): Judgement =
+        judge(words, heard, Options(threshold, extraMin, tolerateRepeats = false))
+
+    fun judge(words: List<String>, heard: String, options: Options): Judgement {
         val joined = join(words)
         val end = joined.text.length
         val trace = trace(costTable(joined.text, heard), joined.text, heard, end)
-        return verdictsOf(joined, trace, end, threshold, extraMin, withExtras = true)
+        return verdictsOf(joined, trace, end, options, withExtras = true)
     }
 
     /**
      * Live: how far the reciter has come. The [heard] script (collapsed) is matched with the beginning of the expected one: the
      * beginning that costs the least (the shortest one of equals).
      */
-    fun follow(words: List<String>, heard: String, guard: Int = Guard): Progress {
+    fun follow(words: List<String>, heard: String, guard: Int = Guard): Progress = follow(words, heard, Options.Reference, guard)
+
+    fun follow(words: List<String>, heard: String, options: Options, guard: Int = Guard): Progress {
         if (heard.isEmpty()) return Progress(0, emptyList())
         val joined = join(words)
         val cost = costTable(joined.text, heard)
@@ -204,7 +247,7 @@ object PhoneticCheck {
         }
         val trace = trace(cost, joined.text, heard, end)
         val limit = if (end == joined.text.length) end else end - guard
-        val verdicts = verdictsOf(joined, trace, maxOf(0, limit), Threshold, ExtraMin, withExtras = false).verdicts
+        val verdicts = verdictsOf(joined, trace, maxOf(0, limit), options, withExtras = false).verdicts
         return Progress(verdicts.size, verdicts)
     }
 }

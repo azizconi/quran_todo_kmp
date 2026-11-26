@@ -21,6 +21,8 @@ struct RecallBottomBar: View {
     var nextLabel = ""
     var onNext: () -> Void = {}
     var saving = false
+    /// The voice check ("Recite aloud"); nil where the screen has none.
+    var voice: RecallVoice?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,10 +32,12 @@ struct RecallBottomBar: View {
                     if let result {
                         ResultBar(host: host, result: result, returnDays: returnDays, onChange: onChange, nextLabel: nextLabel,
                                   onNext: onNext, saving: saving)
+                    } else if let voice, voice.takesOver {
+                        RecallVoiceBar(voice: voice)
                     } else if session.revealed {
-                        AnswerBar(host: host, session: session)
+                        AnswerBar(host: host, session: session, voice: voice)
                     } else {
-                        RevealBar(host: host, session: session)
+                        RevealBar(host: host, session: session, voice: voice)
                     }
                 }
             }
@@ -85,15 +89,20 @@ private struct ResultBar: View {
 private struct AnswerBar: View {
     let host: any RecallActions
     let session: HifzSession
+    var voice: RecallVoice?
 
     var body: some View {
         let copy = host.copy
         if let item = session.current {
-            QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
+            if let voice, let summary = voice.summary {
+                RecallVoiceSummaryLine(summary: summary, voice: voice.copy, recall: copy)
+            } else {
+                QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
+            }
             if item.suggestsHard {
                 Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
             }
-            AnswerPills(host: host, item: item, position: session.index, early: false)
+            AnswerPills(host: host, item: item, position: session.index, early: false, voiceHard: voice?.summary?.suggestsHard)
         }
     }
 }
@@ -104,6 +113,7 @@ private struct RevealBar: View {
     @Environment(\.qh) private var qh
     let host: any RecallActions
     let session: HifzSession
+    var voice: RecallVoice?
     @State private var hintOpen = false
 
     var body: some View {
@@ -129,6 +139,11 @@ private struct RevealBar: View {
                 host.toggleListen()
             }
             BarAction(icon: "lightbulb", label: copy.hintTitle) { hintOpen = true }
+            if let voice {
+                BarAction(icon: "mic", label: voice.copy.reciteAloud, badge: voice.phase == .locked ? voice.copy.plusBadge : nil) {
+                    voice.onStart()
+                }
+            }
         }
         if hidesMore {
             QhButton(copy.hideMore, size: .l, icon: "eye.slash", fullWidth: true) { host.hideMore(position: session.index) }
@@ -147,12 +162,16 @@ private struct BarAction: View {
     @Environment(\.qh) private var qh
     let icon: String
     let label: String
+    var badge: String?
     let action: () -> Void
 
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(qh.colors.primary)
             Text(label).qhText({ $0.label }).lineLimit(2).multilineTextAlignment(.center)
+            if let badge {
+                Text(badge).qhText({ $0.label }, color: { $0.gold }).lineLimit(1)
+            }
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 6)

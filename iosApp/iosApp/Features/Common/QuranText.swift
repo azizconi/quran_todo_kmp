@@ -41,6 +41,8 @@ struct QuranText: View, Equatable {
     var showTajweed = false
     var currentWord: Int?
     var accentWords: Set<Int> = []
+    /// Words the voice check found wrong (a word skipped or said instead of another): the "due" colour with a faint wash.
+    var flaggedWords: Set<Int> = []
     var anchoredWord: Int?
     var veil: QuranVeil?
     var endMarker = false
@@ -48,7 +50,7 @@ struct QuranText: View, Equatable {
     var onWordTap: ((Int) -> Void)?
 
     init(ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false, currentWord: Int? = nil,
-         accentWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, color: Color? = nil,
+         accentWords: Set<Int> = [], flaggedWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, color: Color? = nil,
          onWordTap: ((Int) -> Void)? = nil) {
         self.ayah = ayah
         self.face = face
@@ -56,6 +58,7 @@ struct QuranText: View, Equatable {
         self.showTajweed = showTajweed
         self.currentWord = currentWord
         self.accentWords = accentWords
+        self.flaggedWords = flaggedWords
         self.anchoredWord = anchoredWord
         self.veil = veil
         self.endMarker = endMarker
@@ -66,7 +69,7 @@ struct QuranText: View, Equatable {
 
     static func == (a: QuranText, b: QuranText) -> Bool {
         a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.face == b.face && a.readingSize == b.readingSize
-            && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords
+            && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.flaggedWords == b.flaggedWords
             && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.color == b.color
             && (a.onWordTap == nil) == (b.onWordTap == nil)
     }
@@ -89,8 +92,8 @@ struct QuranText: View, Equatable {
                     inkSecondary: c.inkSecondary,
                     dark: qh.isDark,
                     tajweed: showTajweed,
-                    accent: accentWords.contains(word.index) ? c.primary : nil,
-                    wash: word.index == currentWord ? c.goldContainer : (accentWords.contains(word.index) ? c.primaryContainer.opacity(0.5) : nil),
+                    accent: flaggedWords.contains(word.index) ? c.due : (accentWords.contains(word.index) ? c.primary : nil),
+                    wash: word.index == currentWord ? c.goldContainer : (flaggedWords.contains(word.index) ? c.dueContainer : (accentWords.contains(word.index) ? c.primaryContainer.opacity(0.5) : nil)),
                     veilAmount: veil.map { sharp ? 0 : $0.hidden } ?? 0,
                     veiled: veil != nil,
                     coveredAlpha: veil?.coveredAlpha ?? 1,

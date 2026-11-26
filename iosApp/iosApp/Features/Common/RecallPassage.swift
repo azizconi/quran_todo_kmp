@@ -84,6 +84,8 @@ struct RecallPassage<Bottom: View>: View {
     var showTajweed = false
     var hard: Set<Int> = []
     var compact = false
+    /// The voice check of the ayah being recalled (the lesson); its words open and its mistakes colour in the text.
+    var voice: RecallVoiceOverlay?
     @ViewBuilder var bottom: () -> Bottom
 
     /// The list moves to the ayah being recalled this long after the previous one was answered (it folds first).
@@ -123,6 +125,7 @@ struct RecallPassage<Bottom: View>: View {
             HifzAyahContent(
                 state: st, ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed,
                 hiddenLabel: copy.hiddenText,
+                voice: voice?.inSurah == ayah.ayah ? voice : nil,
                 onReveal: { host.reveal() },
                 onPeekAyah: { host.peekAyah(position: st.position) }
             )

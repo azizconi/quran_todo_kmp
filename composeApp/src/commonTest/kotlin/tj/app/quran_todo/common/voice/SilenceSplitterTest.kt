@@ -11,7 +11,7 @@ class SilenceSplitterTest {
     private fun silence(seconds: Double) = FloatArray((seconds * 16_000).toInt())
 
     @Test
-    fun cutsInTheMiddleOfALongPause() {
+    fun cutsInsideALongPause() {
         val audio = tone(3.0) + silence(0.5) + tone(3.0)
         val pieces = SilenceSplitter.split(audio)
         assertEquals(2, pieces.size)

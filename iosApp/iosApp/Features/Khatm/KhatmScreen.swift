@@ -16,6 +16,7 @@ struct KhatmScreen: View {
     @State private var datePicker: DatePickerFor?
     @State private var confirmDelete = false
     @State private var openedPicker = false
+    @State private var showTarawih = false
 
     private enum DatePickerFor: Identifiable { case new, change; var id: Int { self == .new ? 0 : 1 } }
 
@@ -25,6 +26,7 @@ struct KhatmScreen: View {
         ScrollView {
             VStack(spacing: QhSpacing.section) {
                 if ui.loaded {
+                    TarawihRow(onOpen: { showTarawih = true }).staggeredEnter(index: 0, state: stagger)
                     if let state = ui.state {
                         let info = KhatmDayInfo(state: state, today: Int(ui.today))
                         Overview(info: info, onRead: { router.push(.mushaf(page: $0, ayahKey: nil)) },
@@ -57,6 +59,16 @@ struct KhatmScreen: View {
         .onChange(of: ui.loaded) { _, loaded in if loaded { stagger.markPlayed(); openPickerIfAsked(ui) } }
         .onAppear { openPickerIfAsked(ui) }
         .task { model.bind(toaster: env.toaster, copy: copy) }
+        .fullScreenCover(isPresented: $showTarawih) {
+            NavigationStack {
+                TarawihScreen()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(VoiceCopy.of(copy.language).close) { showTarawih = false }
+                        }
+                    }
+            }
+        }
         .qhSheet(item: $datePicker, detents: [.large]) { which in
             let current = ui.state?.plan.targetEpochDay
             TargetDateSheet(title: copy.plan.pickDate, initialDay: Int(current ?? ui.today + 30), today: Int(ui.today),
@@ -351,5 +363,32 @@ private struct ManagePlan: View {
             Button(c.delete, role: .destructive, action: onDelete)
             Button(c.cancel, role: .cancel) {}
         } message: { Text(c.deleteBody) }
+    }
+}
+
+
+/// The way into "Taraweeh with me" (free manual marking; Hifz+ beta listening) from the reading plan.
+private struct TarawihRow: View {
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    let onOpen: () -> Void
+
+    var body: some View {
+        let t = VoiceCopy.of(copy.language)
+        HStack(spacing: QhSpacing.x3) {
+            Image(systemName: "moon").font(.system(size: 20, weight: .semibold)).foregroundStyle(qh.colors.gold).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t.tarawihTitle).qhText({ $0.title2 })
+                Text(t.tarawihRowSubtitle).qhText({ $0.callout }, color: { $0.inkSecondary })
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
+        }
+        .padding(QhSpacing.x3)
+        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+        .background(qh.colors.surface, in: qh.shapes.lgShape)
+        .pressable(shape: qh.shapes.lgShape, action: onOpen)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
