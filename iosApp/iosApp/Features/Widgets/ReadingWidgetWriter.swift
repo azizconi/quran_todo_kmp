@@ -83,7 +83,7 @@ enum ReadingWidgetWriter {
                 let ref = DayAyah.pick(epochDay: day)
                 let texts = (try? await IosAyahBridge.shared.texts(surah: Int32(ref.surah), from: Int32(ref.ayah), to: Int32(ref.ayah), language: language)) ?? []
                 guard let text = texts.first, !Task.isCancelled else { continue }
-                var entry: [String: Any] = ["epochDay": day, "surah": ref.surah, "ayah": ref.ayah, "surahName": name(ref.surah), "arabic": text.arabic]
+                var entry: [String: Any] = ["epochDay": day, "surah": ref.surah, "ayah": ref.ayah, "surahName": name(ref.surah), "arabic": QuranGlyphs.prepare(text.arabic, face: ReadingPrefs.shared.face)]
                 if let translation = text.translation { entry["translation"] = WallpaperContent.withoutFootnoteMarks(translation) }
                 written.append(entry)
             }

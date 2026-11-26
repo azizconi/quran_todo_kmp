@@ -1,4 +1,5 @@
 import ComposeApp
+import CoreText
 import XCTest
 @testable import Quran_Hifz
 
@@ -55,8 +56,10 @@ final class WallpaperAndDayAyahTests: XCTestCase {
             surah: 2, from: 255, to: 255,
             arabic: "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ",
             translation: "Allah! There is no god but He, the Ever-Living, the Self-Subsisting. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is there that can intercede with Him except by His permission?")
+        let zero = WallpaperContent(surah: 3, from: 139, to: 139, arabic: Self.withSmallHighZero[0],
+                                    translation: "So do not weaken and do not grieve, and you will be superior if you are believers.")
         for style in WallpaperStyle.allCases {
-            for (name, content) in [("short", WallpaperContent.sample), ("long", long)] {
+            for (name, content) in [("short", WallpaperContent.sample), ("long", long), ("zero", zero)] {
                 let image = try XCTUnwrap(WallpaperRenderer.image(style: style, content: content, face: .madinah, quranLabel: "Quran"))
                 let data = try XCTUnwrap(image.pngData())
                 try data.write(to: folder.appendingPathComponent("wallpaper-\(style.rawValue)-\(name).png"))
@@ -98,6 +101,36 @@ final class WallpaperAndDayAyahTests: XCTestCase {
         XCTAssertEqual(DayAyah.epochDay(of: lateEvening, calendar: calendar) + 1, DayAyah.epochDay(of: earlyMorning, calendar: calendar))
         XCTAssertEqual(DayAyah.epochDay(of: lateEvening, calendar: calendar), 20_782)
         XCTAssertEqual(calendar.component(.hour, from: DayAyah.start(ofEpochDay: 20_782, calendar: calendar)), 0)
+    }
+
+    // MARK: Glyphs
+
+    private static let withSmallHighZero = [
+        "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟ وَأَنتُمُ ٱلْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",   // 3:139
+        "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ",   // 2:255
+        "أَوْ كَٱلَّذِى مَرَّ عَلَىٰ قَرْيَةٍ وَهِىَ خَاوِيَةٌ عَلَىٰ عُرُوشِهَا قَالَ أَنَّىٰ يُحْىِۦ هَٰذِهِ ٱللَّهُ بَعْدَ مَوْتِهَا ۖ فَأَمَاتَهُ ٱللَّهُ مِا۟ئَةَ عَامٍ ثُمَّ بَعَثَهُۥ",   // 2:259
+        "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا", "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+    ]
+
+    func testMadinahTextHasNoSmallHighZeroLeftovers() {
+        for text in Self.withSmallHighZero {
+            XCTAssertFalse(QuranGlyphs.prepare(text, face: .madinah).unicodeScalars.contains { $0.value == 0x06DF })
+        }
+        XCTAssertTrue(Self.withSmallHighZero.joined().unicodeScalars.contains { $0.value == 0x06DF }, "the samples do contain U+06DF")
+    }
+
+    func testPreparedTextHasNoCharactersMissingFromTheFont() {
+        for face in [QhQuranFace.madinah, .amiri] {   // the check is only meaningful when the bundled font itself is found
+            XCTAssertEqual(CTFontCopyPostScriptName(CTFontCreateWithName(face.postScriptName as CFString, 20, nil)) as String, face.postScriptName)
+        }
+        print("MADINAH raw missing:", QuranGlyphs.missing(in: Self.withSmallHighZero.joined(), postScriptName: QhQuranFace.madinah.postScriptName).map { String($0, radix: 16) })
+        print("AMIRI raw missing:", QuranGlyphs.missing(in: Self.withSmallHighZero.joined(), postScriptName: QhQuranFace.amiri.postScriptName).map { String($0, radix: 16) })
+        for face in [QhQuranFace.madinah, .amiri] {
+            for text in Self.withSmallHighZero {
+                let missing = QuranGlyphs.missing(in: QuranGlyphs.prepare(text, face: face), postScriptName: face.postScriptName)
+                XCTAssertTrue(missing.isEmpty, "\(face): missing \(missing.map { String($0, radix: 16) })")
+            }
+        }
     }
 
     // MARK: Widget hand-off

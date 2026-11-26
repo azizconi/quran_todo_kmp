@@ -107,7 +107,7 @@ struct WallpaperCard: View {
     }
 
     private func arabic(size: CGFloat, lineGap: CGFloat, alignment: Alignment = .center) -> some View {
-        Text(content.arabic)
+        Text(QuranGlyphs.prepare(content.arabic, face: face))
             .font(.custom(face.postScriptName, fixedSize: size))
             .lineSpacing(lineGap)
             .multilineTextAlignment(alignment == .trailing ? .trailing : .center)
