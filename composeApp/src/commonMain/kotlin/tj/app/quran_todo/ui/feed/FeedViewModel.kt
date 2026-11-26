@@ -99,6 +99,9 @@ data class FeedUi(
     val khatmOfferPage: Int? = null,
 ) {
     val current: FeedAyah? get() = ayahs[index]
+
+    /** The ayah at [position] when it is in the window (a SwiftUI page asks for its own, without copying the map). */
+    fun ayahAt(position: Int): FeedAyah? = ayahs[position]
 }
 
 /**
