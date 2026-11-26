@@ -129,6 +129,9 @@ import tj.app.quran_todo.ui.motion.rememberThemeSwitcher
 import tj.app.quran_todo.ui.motion.sharedElementKey
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.reminder.ReminderSection
+import tj.app.quran_todo.ui.i18n.rememberSeasonCopy
+import tj.app.quran_todo.ui.state.HIJRI_OFFSET_RANGE
+import androidx.compose.material.icons.rounded.CalendarMonth
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.i18n.analyticsCopy
 import tj.app.quran_todo.ui.state.ReaderLayout
@@ -567,6 +570,22 @@ private fun SettingsContent(
                 onClick = onOpenLanguage,
                 icon = Icons.Rounded.Language,
                 iconTint = colors.primary,
+            )
+            QhRowDivider()
+            val seasonCopy = rememberSeasonCopy(language)
+            val hijriOffset by viewModel.hijriOffset.collectAsState()
+            StepperRow(
+                title = seasonCopy.hijriOffsetTitle,
+                description = seasonCopy.hijriOffsetDescription,
+                icon = Icons.Rounded.CalendarMonth,
+                tint = colors.gold,
+                value = hijriOffset,
+                onDecrease = { viewModel.setHijriOffset(hijriOffset - 1) },
+                onIncrease = { viewModel.setHijriOffset(hijriOffset + 1) },
+                canDecrease = hijriOffset > HIJRI_OFFSET_RANGE.first,
+                canIncrease = hijriOffset < HIJRI_OFFSET_RANGE.last,
+                decreaseLabel = seasonCopy.hijriOffsetEarlier,
+                increaseLabel = seasonCopy.hijriOffsetLater,
             )
         }
 

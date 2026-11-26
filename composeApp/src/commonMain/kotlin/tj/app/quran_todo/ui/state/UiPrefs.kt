@@ -614,6 +614,16 @@ class UiPrefs(private val prefs: KeyValueStore) {
         _welcomeBackAnswered.value = epochDay
     }
 
+    /** The person's correction of the Hijri date, -2..2 days (task S). Not in the backup file: it belongs to the country and the moon sighting. */
+    private val _hijriOffset = MutableStateFlow(prefs.getInt(KEY_HIJRI_OFFSET, 0).coerceIn(HIJRI_OFFSET_RANGE))
+    val hijriOffset: StateFlow<Int> = _hijriOffset.asStateFlow()
+
+    fun setHijriOffset(value: Int) {
+        val clamped = value.coerceIn(HIJRI_OFFSET_RANGE)
+        prefs.putInt(KEY_HIJRI_OFFSET, clamped)
+        _hijriOffset.value = clamped
+    }
+
     internal companion object {
         const val PREFS_NAME = "quran_hifz_ui_prefs"
         const val KEY_THEME_FOLLOWS_SYSTEM = "theme_follows_system"
@@ -657,6 +667,7 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_LESSON_CLOCK_DAY = "lesson_clock_day"
         const val KEY_LESSON_CLOCK_MS = "lesson_clock_ms"
         const val KEY_WELCOME_BACK_ANSWERED = "welcome_back_answered_day"
+        const val KEY_HIJRI_OFFSET = "hijri_offset"
     }
 }
 
@@ -685,6 +696,9 @@ fun weekdayIndexOf(epochDay: Int): Int = ((epochDay + 3) % 7 + 7) % 7
 /** True when the reminder mask [days] includes the weekday of [epochDay]. */
 fun reminderDayOn(days: Int, epochDay: Int): Boolean = days and (1 shl weekdayIndexOf(epochDay)) != 0
 
+
+/** Allowed values of [UiPrefs.hijriOffset]. */
+val HIJRI_OFFSET_RANGE = -2..2
 
 /** Allowed values of [UiPrefs.lessonAyahRepeats] and [UiPrefs.lessonPassageRepeats], and their defaults. */
 val LESSON_AYAH_REPEATS_RANGE = 1..5

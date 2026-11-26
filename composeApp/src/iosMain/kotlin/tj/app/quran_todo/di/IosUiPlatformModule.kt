@@ -2,6 +2,12 @@ package tj.app.quran_todo.di
 
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import platform.Foundation.NSLocale
+import platform.Foundation.currentLocale
+import platform.Foundation.countryCode
+import tj.app.quran_todo.season.RegionProvider
+import tj.app.quran_todo.season.SeasonStoreQualifier
+import tj.app.quran_todo.season.seasonModule
 import tj.app.quran_todo.khatm.HijriConverter
 import tj.app.quran_todo.ui.downloads.DownloadsPrefs
 import tj.app.quran_todo.ui.downloads.DownloadsService
@@ -30,4 +36,7 @@ val iosUiPlatformModule = module {
     includes(iosPlaybackModule)
     single<TransferFiles> { IosTransferFiles }
     single<HijriConverter> { IosHijriConverter }
+    includes(seasonModule)
+    single { RegionProvider { NSLocale.currentLocale.countryCode?.takeIf { it.isNotBlank() } } }
+    single(SeasonStoreQualifier) { iosPrefs(UiPrefs.PREFS_NAME) }
 }
