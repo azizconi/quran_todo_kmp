@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-02-1448",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 2,
+     "en": "Safar"
+    },
+    "year": "1448",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "17-07-2026",
+    "format": "DD-MM-YYYY",
+    "day": "17",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 7,
+     "en": "July"
+    },
+    "year": "2026",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-02-1448",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 2,
+     "en": "Safar"
+    },
+    "year": "1448",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "18-07-2026",
+    "format": "DD-MM-YYYY",
+    "day": "18",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 7,
+     "en": "July"
+    },
+    "year": "2026",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}

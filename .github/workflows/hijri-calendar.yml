@@ -1,0 +1,89 @@
+name: hijri-calendar
+
+# Builds calendar.json (Hijri month starts per country group, from the Aladhan API) and publishes it to the gh-pages branch,
+# where GitHub Pages serves it at https://azizconi.github.io/quran_todo_kmp/calendar.json (the app reads that address).
+# A failed run keeps the last published file and opens (or comments on) an issue; the next good run closes it.
+# Needs: Settings -> Pages -> Source: branch gh-pages, folder / (root). See scripts/hijri_calendar.py.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: hijri-calendar
+  cancel-in-progress: false
+
+env:
+  ISSUE_TITLE: "Календарь хиджры не обновился"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+
+      - name: Run the tests (fixtures, no network)
+        run: python3 scripts/test_hijri_calendar.py
+
+      - name: Build calendar.json
+        id: build
+        run: python3 scripts/hijri_calendar.py --out "$RUNNER_TEMP/calendar.json"
+
+      - name: Publish to gh-pages
+        id: publish
+        if: steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git config user.name "hijri-calendar[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # gh-pages is checked out in a separate worktree, so the default branch checkout stays untouched.
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages
+            git worktree add "$RUNNER_TEMP/gh-pages" gh-pages
+          else
+            git worktree add --detach "$RUNNER_TEMP/gh-pages"
+            git -C "$RUNNER_TEMP/gh-pages" checkout --orphan gh-pages
+            git -C "$RUNNER_TEMP/gh-pages" rm -rf --quiet . || true
+          fi
+          cp "$RUNNER_TEMP/calendar.json" "$RUNNER_TEMP/gh-pages/calendar.json"
+          cd "$RUNNER_TEMP/gh-pages"
+          touch .nojekyll
+          git add calendar.json .nojekyll
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "calendar: $(date -u +%Y-%m-%d)"
+            git push origin HEAD:gh-pages
+          fi
+
+      - name: Close the issue after a good run
+        if: steps.build.outcome == 'success' && steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for n in $(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Календарь снова обновился: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done
+
+      - name: Open or update the issue after a failed run
+        if: failure() || steps.build.outcome == 'failure' || steps.publish.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          existing=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Снова не получилось: $url"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "Запуск не смог собрать или опубликовать calendar.json: $url
+          Приложение продолжает работать на последнем опубликованном файле или на расчёте Умм аль-Кура."
+          fi

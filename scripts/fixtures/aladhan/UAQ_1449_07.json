@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-07-1449",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Tuesday"
+    },
+    "month": {
+     "number": 7,
+     "en": "Rajab"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "30-11-2027",
+    "format": "DD-MM-YYYY",
+    "day": "30",
+    "weekday": {
+     "en": "Tuesday"
+    },
+    "month": {
+     "number": 11,
+     "en": "November"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-07-1449",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Wednesday"
+    },
+    "month": {
+     "number": 7,
+     "en": "Rajab"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "01-12-2027",
+    "format": "DD-MM-YYYY",
+    "day": "01",
+    "weekday": {
+     "en": "Wednesday"
+    },
+    "month": {
+     "number": 12,
+     "en": "December"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}

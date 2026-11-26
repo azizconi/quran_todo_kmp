@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-05-1449",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 5,
+     "en": "Jumada al-awwal"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "02-10-2027",
+    "format": "DD-MM-YYYY",
+    "day": "02",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 10,
+     "en": "October"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-05-1449",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Sunday"
+    },
+    "month": {
+     "number": 5,
+     "en": "Jumada al-awwal"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "03-10-2027",
+    "format": "DD-MM-YYYY",
+    "day": "03",
+    "weekday": {
+     "en": "Sunday"
+    },
+    "month": {
+     "number": 10,
+     "en": "October"
+    },
+    "year": "2027",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}

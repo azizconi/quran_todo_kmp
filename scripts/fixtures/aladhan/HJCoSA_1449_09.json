@@ -1,0 +1,78 @@
+{
+ "code": 200,
+ "status": "OK",
+ "data": [
+  {
+   "hijri": {
+    "date": "01-09-1449",
+    "format": "DD-MM-YYYY",
+    "day": "1",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 9,
+     "en": "Ramadan"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "28-01-2028",
+    "format": "DD-MM-YYYY",
+    "day": "28",
+    "weekday": {
+     "en": "Friday"
+    },
+    "month": {
+     "number": 1,
+     "en": "January"
+    },
+    "year": "2028",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  },
+  {
+   "hijri": {
+    "date": "02-09-1449",
+    "format": "DD-MM-YYYY",
+    "day": "2",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 9,
+     "en": "Ramadan"
+    },
+    "year": "1449",
+    "designation": {
+     "abbreviated": "AH",
+     "expanded": "Anno Hegirae"
+    }
+   },
+   "gregorian": {
+    "date": "29-01-2028",
+    "format": "DD-MM-YYYY",
+    "day": "29",
+    "weekday": {
+     "en": "Saturday"
+    },
+    "month": {
+     "number": 1,
+     "en": "January"
+    },
+    "year": "2028",
+    "designation": {
+     "abbreviated": "AD",
+     "expanded": "Anno Domini"
+    }
+   }
+  }
+ ]
+}
