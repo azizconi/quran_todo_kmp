@@ -3,9 +3,24 @@ import Observation
 import RevenueCat
 import UIKit
 
-/// The three plans of Hifz+.
+/// Store identifiers (App Store Connect / RevenueCat, see docs/redesign/ASC_SETUP.md).
+enum HifzPlusIDs {
+    static let annual = "hifz_plus_annual"
+    static let monthly = "hifz_plus_monthly"
+    static let annualRamadan = "annual_ramadan"
+    static let lifetime = "hifz_plus_lifetime"
+    /// Custom package of the `ramadan` offering that holds `hifz_plus_annual`: the year with the free trial.
+    static let trialPackage = "annual_trial"
+    /// Promotional offer of `hifz_plus_annual` for people who already used the trial.
+    static let returningOffer = "ramadan_returning"
+    /// Offering metadata flag that asks for the returning offer.
+    static let returningMetadataKey = "returning_offer"
+}
+
+/// The plans of Hifz+. `trialYear` is the year with the free trial, shown under the discounted year in the Ramadan offering.
 enum PlanKind: String, CaseIterable, Identifiable {
-    case year, month, lifetime
+    case year, trialYear, month, lifetime
+    var isYearly: Bool { self == .year || self == .trialYear }
     var id: String { rawValue }
 }
 
@@ -42,6 +57,7 @@ struct PlanOffer: Equatable, Identifiable {
 /// What the paywall shows right now: the plans, and in the Ramadan variant the regular yearly price to cross out.
 struct PaywallOffers: Equatable {
     var year: PlanOffer?
+    var trialYear: PlanOffer?
     var month: PlanOffer?
     var lifetime: PlanOffer?
     var isRamadan = false
@@ -49,9 +65,20 @@ struct PaywallOffers: Equatable {
     func offer(_ kind: PlanKind) -> PlanOffer? {
         switch kind {
         case .year: return year
+        case .trialYear: return trialYear
         case .month: return month
         case .lifetime: return lifetime
         }
+    }
+
+    /// The plan cards in order (the lifetime plan is a line under them, not a card). The year with a trial shows only while it
+    /// has something to offer: a free trial the person can still use, or a promotional first year.
+    var visiblePlans: [PlanKind] {
+        var kinds: [PlanKind] = []
+        if year != nil { kinds.append(.year) }
+        if let trialYear, trialYear.trialDays != nil || trialYear.isPayUpFront { kinds.append(.trialYear) }
+        if month != nil { kinds.append(.month) }
+        return kinds
     }
 
     /// Preview plans for a build without a RevenueCat key (placeholder prices, never sold).
@@ -61,13 +88,15 @@ struct PaywallOffers: Equatable {
         func text(_ price: Decimal) -> String { PaywallPricing.format(price, currencyCode: P.currencyCode, locale: us) }
         func make(_ kind: PlanKind, _ price: Decimal, renewal: Decimal? = nil, intro: PlanOffer.Intro? = nil) -> PlanOffer {
             PlanOffer(kind: kind, price: price, currencyCode: P.currencyCode, priceText: text(price),
-                      perMonthText: kind == .year ? PaywallPricing.perMonth(ofYearly: price, currencyCode: P.currencyCode, locale: us) : nil,
+                      perMonthText: kind.isYearly ? PaywallPricing.perMonth(ofYearly: price, currencyCode: P.currencyCode, locale: us) : nil,
                       intro: intro, renewalPrice: renewal ?? price, renewalPriceText: text(renewal ?? price))
         }
         // Ramadan: the first year is paid up front at the lower price (no trial); the regular year has the free trial.
         let year = ramadan ? make(.year, P.ramadanYear, renewal: P.year, intro: .payUpFront)
                            : make(.year, P.year, intro: .freeTrial(days: P.trialDays))
-        return PaywallOffers(year: year, month: make(.month, P.month), lifetime: make(.lifetime, P.lifetime), isRamadan: ramadan)
+        let trialYear = ramadan ? make(.trialYear, P.year, intro: .freeTrial(days: P.trialDays)) : nil
+        return PaywallOffers(year: year, trialYear: trialYear, month: make(.month, P.month), lifetime: make(.lifetime, P.lifetime),
+                             isRamadan: ramadan)
     }
 }
 
@@ -104,6 +133,8 @@ final class HifzPlusStore {
     let isLive: Bool
 
     @ObservationIgnored private var packages: [PlanKind: Package] = [:]
+    /// Promotional discounts offered to this person, by the plan they belong to.
+    @ObservationIgnored private var promos: [PlanKind: StoreProductDiscount] = [:]
     @ObservationIgnored private var started = false
     @ObservationIgnored private var listener: Task<Void, Never>?
 
@@ -161,7 +192,13 @@ final class HifzPlusStore {
         busy = true
         defer { busy = false }
         do {
-            let result = try await Purchases.shared.purchase(package: package)
+            let result: PurchaseResultData
+            if let discount = promos[kind] {
+                let promo = try await Purchases.shared.promotionalOffer(forProductDiscount: discount, product: package.storeProduct)
+                result = try await Purchases.shared.purchase(package: package, promotionalOffer: promo)
+            } else {
+                result = try await Purchases.shared.purchase(package: package)
+            }
             if !result.userCancelled { apply(result.customerInfo) }
         } catch {
             message = .purchaseFailed
@@ -204,18 +241,35 @@ final class HifzPlusStore {
 
         var found: [PlanKind: Package] = [:]
         found[.year] = main.annual
+        found[.trialYear] = main.package(identifier: HifzPlusIDs.trialPackage)
         found[.month] = main.monthly ?? regular?.monthly
         found[.lifetime] = main.lifetime ?? regular?.lifetime
         packages = found
 
         var result = PaywallOffers(isRamadan: isRamadan)
+        var promoFound: [PlanKind: StoreProductDiscount] = [:]
+        let wantsReturning = Self.wantsReturningOffer(main)
         for kind in PlanKind.allCases {
             guard let package = found[kind] else { continue }
-            let intro = kind == .year ? await intro(of: package.storeProduct) : nil
+            var intro = kind.isYearly ? await intro(of: package.storeProduct) : nil
+            // No trial left for this person: a promotional first year, when the offering or a launch argument asks for it.
+            if kind.isYearly, intro == nil, wantsReturning,
+               let promo = package.storeProduct.discounts.first(where: { $0.offerIdentifier == HifzPlusIDs.returningOffer }) {
+                intro = (.payUpFront, promo.price, promo.localizedPriceString)
+                promoFound[kind] = promo
+            }
             result.set(kind, Self.offer(kind, package.storeProduct, intro: intro))
         }
+        promos = promoFound
         offers = result
         isLoaded = true
+    }
+
+    private static func wantsReturningOffer(_ offering: Offering) -> Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "qhPlusReturning") { return true }
+        #endif
+        return (offering.metadata[HifzPlusIDs.returningMetadataKey] as? Bool) == true
     }
 
     /// The introductory offer the person can still use: a free trial, or a pay-up-front first period.
@@ -246,7 +300,7 @@ final class HifzPlusStore {
         let price = upFront ? (intro?.price ?? product.price) : product.price
         return PlanOffer(kind: kind, price: price, currencyCode: code,
                          priceText: upFront ? (intro?.text ?? product.localizedPriceString) : product.localizedPriceString,
-                         perMonthText: kind == .year ? PaywallPricing.perMonth(ofYearly: price, currencyCode: code, locale: locale) : nil,
+                         perMonthText: kind.isYearly ? PaywallPricing.perMonth(ofYearly: price, currencyCode: code, locale: locale) : nil,
                          intro: intro?.kind, renewalPrice: product.price, renewalPriceText: product.localizedPriceString)
     }
 }
@@ -255,6 +309,7 @@ private extension PaywallOffers {
     mutating func set(_ kind: PlanKind, _ offer: PlanOffer) {
         switch kind {
         case .year: year = offer
+        case .trialYear: trialYear = offer
         case .month: month = offer
         case .lifetime: lifetime = offer
         }

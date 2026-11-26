@@ -53,7 +53,7 @@ struct PaywallView: View {
                 .qhText({ $0.label }, color: { $0.inkSecondary })
                 .multilineTextAlignment(.center)
                 .padding(.top, QhSpacing.x2)
-                .opacity(selected == .year && offers.year?.trialDays != nil ? 1 : 0)
+                .opacity(offers.offer(selected)?.trialDays != nil ? 1 : 0)
             legal(t, offers).padding(.top, QhSpacing.x2)
             links(t).padding(.top, QhSpacing.x1)
         }
@@ -119,8 +119,21 @@ struct PaywallView: View {
 
     private func cards(_ t: HifzPlusCopy, _ offers: PaywallOffers) -> some View {
         VStack(spacing: QhSpacing.x2) {
-            if let year = offers.year { yearCard(t, year, regular: year.isPayUpFront ? (price: year.renewalPrice, priceText: year.renewalPriceText) : nil) }
-            if let month = offers.month { monthCard(t, month) }
+            let compact = offers.visiblePlans.count > 2
+            ForEach(offers.visiblePlans) { kind in
+                switch kind {
+                case .year:
+                    if let year = offers.year {
+                        yearCard(t, year, regular: year.isPayUpFront ? (price: year.renewalPrice, priceText: year.renewalPriceText) : nil)
+                    }
+                case .trialYear:
+                    if let offer = offers.trialYear { trialYearCard(t, offer, compact: compact) }
+                case .month:
+                    if let month = offers.month { monthCard(t, month, compact: compact) }
+                case .lifetime:
+                    EmptyView()
+                }
+            }
         }
     }
 
@@ -133,12 +146,19 @@ struct PaywallView: View {
                          }, struck: regular?.priceText) { selected = .year }
     }
 
-    private func monthCard(_ t: HifzPlusCopy, _ month: PlanOffer) -> some View {
+    private func monthCard(_ t: HifzPlusCopy, _ month: PlanOffer, compact: Bool) -> some View {
         planFrame(isOn: selected == .month, name: t.monthName, subtitle: nil, price: month.priceText, big: false,
-                  chip: nil, struck: nil) { selected = .month }
+                  chip: nil, struck: nil, compact: compact) { selected = .month }
     }
 
-    private func planFrame(isOn: Bool, name: String, subtitle: String?, price: String, big: Bool, chip: String?, struck: String?,
+    /// The year with the free trial (Ramadan offering): its full price, no word about cost in the title.
+    private func trialYearCard(_ t: HifzPlusCopy, _ offer: PlanOffer, compact: Bool) -> some View {
+        let name = offer.trialDays.map { t.trialYearName($0) } ?? t.yearName
+        return planFrame(isOn: selected == .trialYear, name: name, subtitle: nil, price: offer.priceText, big: false,
+                         chip: nil, struck: nil, compact: compact) { selected = .trialYear }
+    }
+
+    private func planFrame(isOn: Bool, name: String, subtitle: String?, price: String, big: Bool, chip: String?, struck: String?, compact: Bool = false,
                            tap: @escaping () -> Void) -> some View {
         HStack(spacing: QhSpacing.x3) {
             Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
@@ -166,8 +186,8 @@ struct PaywallView: View {
                 Text(price).qhText({ big ? $0.headline : $0.title2 }).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
-        .padding(.horizontal, QhSpacing.card).padding(.vertical, big ? QhSpacing.x3 : QhSpacing.x2 + 2)
-        .frame(minHeight: big ? 72 : 56)
+        .padding(.horizontal, QhSpacing.card).padding(.vertical, big ? QhSpacing.x3 : (compact ? QhSpacing.x1 + 2 : QhSpacing.x2 + 2))
+        .frame(minHeight: big ? 72 : (compact ? 48 : 56))
         .background(isOn ? qh.colors.primaryContainer : qh.colors.surface, in: qh.shapes.mdShape)
         .overlay(qh.shapes.mdShape.strokeBorder(isOn ? qh.colors.primary : qh.colors.hairline, lineWidth: isOn ? 1.5 : 1))
         .pressable(haptic: .segment, shape: qh.shapes.mdShape, action: tap)
@@ -194,8 +214,8 @@ struct PaywallView: View {
     private func cta(_ t: HifzPlusCopy, _ offers: PaywallOffers) -> some View {
         let title: String
         switch selected {
-        case .year:
-            title = offers.year?.trialDays.map { t.tryDays($0) } ?? t.continueLabel
+        case .year, .trialYear:
+            title = offers.offer(selected)?.trialDays.map { t.tryDays($0) } ?? t.continueLabel
         case .month:
             title = t.continueLabel
         case .lifetime:
@@ -211,7 +231,7 @@ struct PaywallView: View {
     private func legal(_ t: HifzPlusCopy, _ offers: PaywallOffers) -> some View {
         let text: String
         switch selected {
-        case .year: text = offers.year.map { t.legalYear($0) } ?? ""
+        case .year, .trialYear: text = offers.offer(selected).map { t.legalYear($0) } ?? ""
         case .month: text = t.legalMonth(offers.month?.priceText ?? "")
         case .lifetime: text = t.lifetimeLegal(offers.lifetime?.priceText ?? "")
         }
