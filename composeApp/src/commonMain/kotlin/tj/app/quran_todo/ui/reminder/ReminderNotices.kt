@@ -22,6 +22,15 @@ sealed interface ReminderTarget {
     /** The lesson of the day, over Home. */
     data object Lesson : ReminderTarget
 
+    /** The Ramadan hub (`quranhifz://ramadan`). */
+    data object Ramadan : ReminderTarget
+
+    /** The last ten nights (`quranhifz://ramadan/nights`). */
+    data object RamadanNights : ReminderTarget
+
+    /** The Lesson tab with the card of the season (`quranhifz://season`). */
+    data object Season : ReminderTarget
+
     /** The reader at [surah]; [ayah] is the number in the surah, null when only the surah is known. */
     data class Reader(val surah: Int, val ayah: Int?) : ReminderTarget
 }

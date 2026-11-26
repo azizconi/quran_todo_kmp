@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -20,6 +19,8 @@ import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 import tj.app.quran_todo.common.prayer.PrayerName
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
@@ -208,5 +209,14 @@ class RamadanViewModel(
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
         const val SUMMARY_FROM_DAY = 25
+    }
+}
+
+/** The 114 surah names in the language of the app (the naming rule of the reminders), for the screens that list passages. */
+class SeasonSurahNames(private val names: ReminderSurahNames) {
+    /** Index 0 is surah 1. */
+    suspend fun list(language: AppLanguage): List<String> {
+        val name = names.forLanguage(language)
+        return (1..114).map(name)
     }
 }

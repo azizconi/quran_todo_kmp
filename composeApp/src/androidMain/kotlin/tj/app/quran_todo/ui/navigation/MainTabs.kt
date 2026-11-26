@@ -69,6 +69,8 @@ class MainTabActions(
     val openQuiz: () -> Unit,
     val openKhatm: () -> Unit,
     val openKhatmPicker: () -> Unit,
+    val openRamadan: () -> Unit,
+    val openNights: () -> Unit,
     val openMushaf: (page: Int) -> Unit,
     val openDrill: () -> Unit,
     val openDetails: () -> Unit,
@@ -137,6 +139,9 @@ fun MainTabs(
                         onOpenKhatm = actions.openKhatm,
                         onOpenKhatmPicker = actions.openKhatmPicker,
                         onOpenMushaf = actions.openMushaf,
+                        onOpenRamadan = actions.openRamadan,
+                        onOpenNights = actions.openNights,
+                        onOpenReader = actions.openReader,
                     )
 
 

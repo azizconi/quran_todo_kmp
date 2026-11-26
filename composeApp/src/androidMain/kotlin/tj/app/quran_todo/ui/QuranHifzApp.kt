@@ -103,6 +103,10 @@ import tj.app.quran_todo.ui.components.hints.rememberHintFlags
 import tj.app.quran_todo.ui.downloads.DownloadsScreen
 import tj.app.quran_todo.ui.drill.DrillScreen
 import tj.app.quran_todo.ui.khatm.KhatmScreen
+import tj.app.quran_todo.ui.season.KhatmByPrayersScreen
+import tj.app.quran_todo.ui.season.RamadanHubScreen
+import tj.app.quran_todo.ui.season.RamadanNightsScreen
+import tj.app.quran_todo.ui.season.RamadanSummaryScreen
 import tj.app.quran_todo.ui.lesson.LessonScreen
 import tj.app.quran_todo.ui.motion.LocalNavAnimatedVisibilityScope
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -436,6 +440,8 @@ private fun AppNavigation() {
             if (request.target == ReminderTarget.Lesson && navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
                 selectTab(MainTab.Quran)
             }
+            // The card of the season is on the Lesson tab.
+            if (request.target == ReminderTarget.Season) selectTab(MainTab.Lesson)
             navController.openFromReminder(request.target, uiPrefs)
         }
     }
@@ -455,6 +461,8 @@ private fun AppNavigation() {
             openQuiz = { navController.navigateOnce(Dest.Quiz) },
             openKhatm = { navController.navigateOnce(Dest.Khatm()) },
             openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
+            openRamadan = { navController.navigateOnce(Dest.Ramadan) },
+            openNights = { navController.navigateOnce(Dest.RamadanNights) },
             // A khatm is read in pages: the pages open whatever mode the reader is in.
             openMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
             openDrill = { navController.navigateOnce(Dest.HardDrill) },
@@ -611,6 +619,37 @@ private fun AppNavigation() {
                         )
                     }
                 }
+                composable<Dest.Ramadan> {
+                    ProvideNavScope {
+                        RamadanHubScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenNights = { navController.navigateOnce(Dest.RamadanNights) },
+                            onOpenPrayers = { navController.navigateOnce(Dest.KhatmByPrayers) },
+                            onOpenSummary = { navController.navigateOnce(Dest.RamadanSummary) },
+                            onOpenKhatm = { navController.navigateOnce(Dest.Khatm()) },
+                            onOpenMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
+                        )
+                    }
+                }
+                composable<Dest.RamadanNights> {
+                    ProvideNavScope {
+                        RamadanNightsScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenReader = openReader,
+                        )
+                    }
+                }
+                composable<Dest.RamadanSummary> {
+                    ProvideNavScope { RamadanSummaryScreen(onBack = { navController.popOnce() }) }
+                }
+                composable<Dest.KhatmByPrayers> {
+                    ProvideNavScope {
+                        KhatmByPrayersScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
+                        )
+                    }
+                }
                 composable<Dest.HardDrill> {
                     ProvideNavScope {
                         DrillScreen(onBack = { navController.popOnce() })
@@ -752,6 +791,9 @@ private fun NavController.openFromReminder(target: ReminderTarget, uiPrefs: UiPr
             if (currentDestination?.hasRoute<Dest.Lesson>() == true) return
             navigate(Dest.Lesson) { popUpTo<Dest.Home> { inclusive = false } }
         }
+        ReminderTarget.Ramadan -> navigate(Dest.Ramadan) { popUpTo<Dest.Home> { inclusive = false } }
+        ReminderTarget.RamadanNights -> navigate(Dest.RamadanNights) { popUpTo<Dest.Home> { inclusive = false } }
+        ReminderTarget.Season -> popBackStack<Dest.Home>(inclusive = false)
         is ReminderTarget.Reader -> navigate(
             ReaderRouting.route(
                 Dest.Reader(surah = target.surah, ayah = target.ayah, origin = ReminderOrigin),

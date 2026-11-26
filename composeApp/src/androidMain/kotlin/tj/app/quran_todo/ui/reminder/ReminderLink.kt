@@ -24,6 +24,9 @@ internal object ReminderLink {
 
     const val OPEN_LESSON = "lesson"
     const val OPEN_READER = "reader"
+    const val OPEN_RAMADAN = "ramadan"
+    const val OPEN_NIGHTS = "ramadan_nights"
+    const val OPEN_SEASON = "season"
 
     /** The intent that a tap on the notification (or, with [source] [SOURCE_WIDGET], on the widget) starts. */
     fun intentFor(context: Context, target: ReminderTarget, source: String? = null): Intent =
@@ -34,6 +37,9 @@ internal object ReminderLink {
                 source?.let { putExtra(EXTRA_SOURCE, it) }
                 when (target) {
                     ReminderTarget.Lesson -> putExtra(EXTRA_OPEN, OPEN_LESSON)
+                    ReminderTarget.Ramadan -> putExtra(EXTRA_OPEN, OPEN_RAMADAN)
+                    ReminderTarget.RamadanNights -> putExtra(EXTRA_OPEN, OPEN_NIGHTS)
+                    ReminderTarget.Season -> putExtra(EXTRA_OPEN, OPEN_SEASON)
                     is ReminderTarget.Reader -> {
                         putExtra(EXTRA_OPEN, OPEN_READER)
                         putExtra(EXTRA_SURAH, target.surah)
@@ -66,6 +72,9 @@ internal object ReminderLink {
     /** The extras as values; a reader link with a surah outside 1..114 is not a link. [ayah] 0 means "not given". */
     fun parse(open: String?, surah: Int, ayah: Int): ReminderTarget? = when (open) {
         OPEN_LESSON -> ReminderTarget.Lesson
+        OPEN_RAMADAN -> ReminderTarget.Ramadan
+        OPEN_NIGHTS -> ReminderTarget.RamadanNights
+        OPEN_SEASON -> ReminderTarget.Season
         OPEN_READER -> if (surah in 1..114) ReminderTarget.Reader(surah, ayah.takeIf { it > 0 }) else null
         else -> null
     }

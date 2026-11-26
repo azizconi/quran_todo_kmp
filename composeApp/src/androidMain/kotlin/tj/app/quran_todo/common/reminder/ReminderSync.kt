@@ -25,5 +25,7 @@ internal object ReminderSync {
             ReminderAlarms.cancelDaily(context)
             ReminderAlarms.cancelSnooze(context)
         }
+        // The seasonal notifications have their own switches and their own alarm (package J).
+        SeasonSync.sync(context)
     }
 }

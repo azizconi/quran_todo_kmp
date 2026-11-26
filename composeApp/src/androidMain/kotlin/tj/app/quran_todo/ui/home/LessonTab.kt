@@ -45,6 +45,8 @@ import tj.app.quran_todo.ui.i18n.pauseCopy
 import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.khatm.KhatmHomeCards
 import tj.app.quran_todo.ui.listen.ListenOldSheet
+import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.season.SeasonHomeCard
 import tj.app.quran_todo.ui.motion.rememberStaggerState
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -65,6 +67,9 @@ fun LessonTab(
     onOpenKhatm: () -> Unit,
     onOpenKhatmPicker: () -> Unit,
     onOpenMushaf: (page: Int) -> Unit,
+    onOpenRamadan: () -> Unit,
+    onOpenNights: () -> Unit,
+    onOpenReader: (Dest.Reader) -> Unit,
 ) {
     val viewModel = koinViewModel<HomeUiViewModel>()
     val language = LocalAppLanguage.current
@@ -175,6 +180,16 @@ fun LessonTab(
                                 .staggeredEnter(2, stagger),
                         )
                     }
+                    // The card of the season (package J): one at a time, Ramadan, the ten days of Dhul Hijjah, Friday, the evening...
+                    SeasonHomeCard(
+                        onOpenRamadan = onOpenRamadan,
+                        onOpenNights = onOpenNights,
+                        onOpenLesson = onOpenLesson,
+                        onOpenReader = onOpenReader,
+                        modifier = Modifier
+                            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
+                            .staggeredEnter(3, stagger),
+                    )
                     // The reading plan (khatm) and Ramadan (task F5b): each card shows only when there is something to say; with no
                     // reading plan the last thing on the tab is the quiet row "Reading plan".
                     // Hidden by Features.READING_PLAN (stage 1 of "simpler"): the cards, the quiet row, the route and the data stay.

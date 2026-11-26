@@ -106,18 +106,7 @@ internal fun KhatmHomeCards(
             modifier = modifier,
         )
     }
-    if (ui.ramadan != RamadanStatus.Outside) {
-        RamadanCard(
-            status = ui.ramadan,
-            today = ui.today,
-            hasPlan = state != null,
-            copy = copy,
-            onCreatePlan = viewModel::createMonthPlan,
-            onListen = viewModel::listenJuz,
-            onRead = onOpenMushaf,
-            modifier = modifier,
-        )
-    }
+    // The card of Ramadan is the season card now (ui/season/SeasonHomeCard.kt): it opens the Ramadan section.
     if (showReadingPlanEntry && state == null) {
         ReadingPlanEntry(label = copy.screenTitle, onClick = onOpenKhatm, modifier = modifier)
     }
