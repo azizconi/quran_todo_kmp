@@ -2,6 +2,8 @@ package tj.app.quran_todo.data.translation
 
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.code
+import tj.app.quran_todo.sources.DataSources
+import tj.app.quran_todo.sources.SourceProfile
 
 /** Where the text of an edition comes from. The source stays behind this enum: the rest of the app asks the repository. */
 enum class TranslationOrigin {
@@ -327,7 +329,7 @@ object TranslationCatalog {
     fun byKey(key: String?): TranslationEdition? = key?.let(byKey::get)
 
     /** The editions of one language of the text, the popular ones first. */
-    fun editionsOf(language: AppLanguage): List<TranslationEdition> = all.filter { it.language == language }
+    fun editionsOf(language: AppLanguage): List<TranslationEdition> = offered().filter { it.language == language }
 
     /** The editions that ship inside the app, by language: the default of a new install (before a choice is made). */
     private val bundledDefaults: Map<AppLanguage, String> = mapOf(
@@ -348,5 +350,8 @@ object TranslationCatalog {
     fun legacyDefaultFor(language: AppLanguage): TranslationEdition = all.first { it.language == language && it.isLegacyDefault }
 
     /** The picker, below "Other languages": every edition that is not in the language of the interface. */
-    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = all.filter { it.language != language }
+    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = offered().filter { it.language != language }
+
+    /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app). [all] stays whole so a saved choice still resolves. */
+    fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> = all.filter(profile::translationAllowed)
 }

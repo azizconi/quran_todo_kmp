@@ -68,13 +68,13 @@ final class ReadingPrefs {
         style = ThemeStorage.shared.getSavedReadingFontStyle() ?? ReadingFontStyle.madinahMushaf
         size = Self.clamp(Int(truncating: UserSettingsStorage.shared.getReadingFontSize() ?? 28))
         tajweed = prefs.tajweed.value.boolValue
-        wordMeanings = prefs.wordMeanings.value.boolValue
+        wordMeanings = prefs.wordMeanings.value.boolValue && IosSources.shared.wordMeaningsAvailable
         similarMarks = prefs.similarMarks.value.boolValue
         highlightWords = prefs.highlightWords.value.boolValue
         keepScreenOn = prefs.keepScreenOn.value.boolValue
         translationSize = Int(truncating: prefs.translationTextSize.value)
         follow(prefs.tajweed) { [weak self] in self?.tajweed = $0.boolValue }
-        follow(prefs.wordMeanings) { [weak self] in self?.wordMeanings = $0.boolValue }
+        follow(prefs.wordMeanings) { [weak self] in self?.wordMeanings = $0.boolValue && IosSources.shared.wordMeaningsAvailable }
         follow(prefs.similarMarks) { [weak self] in self?.similarMarks = $0.boolValue }
         follow(prefs.highlightWords) { [weak self] in self?.highlightWords = $0.boolValue }
         follow(prefs.keepScreenOn) { [weak self] in self?.keepScreenOn = $0.boolValue }

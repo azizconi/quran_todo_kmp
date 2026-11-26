@@ -94,7 +94,7 @@ struct SourcesScreen: View {
     }
 
     private func groups() -> [SourceGroup] {
-        SourcesDataKt.SourceGroups.map { group in
+        SourcesLicensedKt.sourceGroupsFor(profile: DataSources.shared.profile).map { group in
             guard group.id == .libraries else { return group }
             var items = group.items.filter { item in !Self.androidOnly.contains { item.title.hasPrefix($0) } }
             items.append(SourceItem(title: "SKIE", author: "Touchlab", provider: nil, url: "https://skie.touchlab.co", license: "Apache 2.0", note: nil))

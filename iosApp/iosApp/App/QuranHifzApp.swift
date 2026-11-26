@@ -10,6 +10,17 @@ struct QuranHifzApp: App {
     private let whatsNewPending: Bool
 
     init() {
+        // The source profile first: audio, word timings and meanings, tajweed and translations all ask it (task G).
+        #if DEBUG
+        let debugBuild = true
+        #else
+        let debugBuild = false
+        #endif
+        let info = Bundle.main
+        IosSources.shared.configure(debug: debugBuild,
+                                    clientId: info.object(forInfoDictionaryKey: "QFClientId") as? String,
+                                    clientSecret: info.object(forInfoDictionaryKey: "QFClientSecret") as? String,
+                                    environment: info.object(forInfoDictionaryKey: "QFEnvironment") as? String)
         KoinInitializerKt.InitKoinIos()
         ServicesBootstrap.register()
         #if DEBUG
