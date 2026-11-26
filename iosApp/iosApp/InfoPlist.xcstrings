@@ -7,31 +7,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saves the progress report image to your Photos."
+            "value": "Saves the progress report image and the ayah wallpaper to your Photos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохраняет изображение отчёта о прогрессе в «Фото»."
+            "value": "Сохраняет изображение отчёта о прогрессе и обои с аятом в «Фото»."
           }
         },
         "tg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тасвири ҳисоботи пешрафтро ба «Акс»-ҳои шумо захира мекунад."
+            "value": "Тасвири ҳисоботи пешрафт ва тасвири замина бо оятро ба «Акс»-ҳои шумо захира мекунад."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taraqqiyot hisoboti rasmini «Rasmlar»ga saqlaydi."
+            "value": "Taraqqiyot hisoboti rasmini va oyatli fon rasmini «Rasmlar»ga saqlaydi."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İlerleme raporu görselini Fotoğraflar'a kaydeder."
+            "value": "İlerleme raporu görselini ve ayetli duvar kağıdını Fotoğraflar'a kaydeder."
           }
         }
       }

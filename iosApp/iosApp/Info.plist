@@ -82,7 +82,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Listens while you recite to follow your place in the text. The voice is processed on this device only and is never recorded or sent anywhere.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Saves the progress report image to your Photos.</string>
+	<string>Saves the progress report image and the ayah wallpaper to your Photos.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

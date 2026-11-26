@@ -54,7 +54,11 @@ struct LessonWidget: Widget {
 
 @main
 struct QuranHifzWidgetBundle: WidgetBundle {
-    var body: some Widget { LessonWidget() }
+    var body: some Widget {
+        LessonWidget()
+        ContinueWidget()
+        AyahOfDayWidget()
+    }
 }
 
 #Preview("Small", as: .systemSmall) { LessonWidget() } timeline: { LessonEntry(date: .now, snapshot: .sample) }

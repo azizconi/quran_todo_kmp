@@ -1,0 +1,268 @@
+import ComposeApp
+import SwiftUI
+import UIKit
+
+/// "Wallpaper": a big 9:16 preview of an ayah on a phone screen, the six styles under it, the row that picks the ayah, and two buttons.
+/// Dark and Paper are free; the other four can be previewed by anyone, saved and shared with Hifz+ (a tap on a locked style opens the
+/// paywall). The picture is 1290 x 2796 pixels, without a logo, with the top third left empty for the clock of the lock screen.
+struct WallpaperScreen: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.dismiss) private var dismiss
+    @Environment(Copy.self) private var copy
+    @State private var model: WallpaperModel
+    @State private var showPicker = false
+    @State private var showPaywall = false
+    @State private var shareItem: ShareFile?
+    @State private var notice: String?
+    private var store: HifzPlusStore { HifzPlusStore.shared }
+
+    init(request: WallpaperRequest) {
+        _model = State(initialValue: WallpaperModel(surah: request.surah, ayah: request.ayah))
+    }
+
+    private var face: QhQuranFace { ReadingPrefs.shared.face }
+    private var quranLabel: String { copy.reader.quranRef }
+
+    var body: some View {
+        let t = WallpaperCopy.of(copy.language)
+        ZStack(alignment: .bottom) {
+            qh.colors.bg.ignoresSafeArea()
+            VStack(spacing: QhSpacing.x3) {
+                topBar(t)
+                preview(t)
+                stylesRow(t)
+                ayahRow(t)
+                buttons(t)
+            }
+            .padding(.bottom, QhSpacing.x3)
+            if let notice {
+                Text(notice).qhText({ $0.callout.weight("SemiBold") }, color: { $0.onPrimary })
+                    .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x3)
+                    .background(qh.colors.ink.opacity(0.92), in: Capsule())
+                    .padding(.bottom, 130).transition(.opacity)
+            }
+        }
+        .onAppear { store.start(); model.start(language: copy.language) }
+        .onChange(of: copy.language) { _, language in model.reload(language: language) }
+        .sheet(isPresented: $showPicker) { WallpaperAyahPicker(model: model) }
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
+        .sheet(item: $shareItem) { item in WallpaperShareSheet(url: item.url).presentationDetents([.medium, .large]) }
+    }
+
+    // MARK: Parts
+
+    private func topBar(_ t: WallpaperCopy) -> some View {
+        HStack {
+            Text(t.title).qhText({ $0.title1 })
+            Spacer()
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
+                    .frame(width: 36, height: 36).background(qh.colors.surfaceMuted, in: Circle())
+            }
+            .accessibilityLabel(t.close)
+        }
+        .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3)
+    }
+
+    private func preview(_ t: WallpaperCopy) -> some View {
+        GeometryReader { proxy in
+            let size = WallpaperCard.size
+            let scale = min(proxy.size.height / size.height, proxy.size.width / size.width)
+            ZStack {
+                if let content = model.content {
+                    WallpaperCard(style: model.style, content: content, face: face, quranLabel: quranLabel)
+                        .frame(width: size.width, height: size.height)
+                        .scaleEffect(scale)
+                        .frame(width: size.width * scale, height: size.height * scale)
+                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(qh.colors.hairline, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+                        .id(model.style)
+                        .transition(.opacity)
+                } else if model.failed {
+                    Text(t.loadFailed).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, QhSpacing.screen)
+        .animation(.easeInOut(duration: 0.2), value: model.style)
+    }
+
+    private func stylesRow(_ t: WallpaperCopy) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: QhSpacing.x3) {
+                ForEach(WallpaperStyle.allCases) { style in
+                    styleTile(style, t)
+                }
+            }
+            .padding(.horizontal, QhSpacing.screen)
+        }
+        .frame(height: 112)
+    }
+
+    private func styleTile(_ style: WallpaperStyle, _ t: WallpaperCopy) -> some View {
+        let selected = model.style == style
+        let locked = !WallpaperStyle.canExport(style, isPlus: store.isPlus)
+        let size = WallpaperCard.size
+        let scale: CGFloat = 0.115
+        return Button {
+            QhHaptics.shared.perform(.tick)
+            model.style = style
+            if WallpaperStyle.needsPaywall(style, isPlus: store.isPlus) { showPaywall = true }
+        } label: {
+            VStack(spacing: 5) {
+                ZStack(alignment: .topTrailing) {
+                    WallpaperCard(style: style, content: model.content ?? .sample, face: face, quranLabel: quranLabel)
+                        .frame(width: size.width, height: size.height)
+                        .scaleEffect(scale)
+                        .frame(width: size.width * scale, height: size.height * scale)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .strokeBorder(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 2 : 1))
+                    if locked {
+                        Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 18, height: 18).background(.black.opacity(0.6), in: Circle()).padding(3)
+                    }
+                }
+                Text(t.name(style)).font(.custom("Manrope-SemiBold", size: 10.5, relativeTo: .caption2))
+                    .foregroundStyle(selected ? qh.colors.ink : qh.colors.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(width: 70)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(t.name(style) + (locked ? ", " + t.plusBadge : ""))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func ayahRow(_ t: WallpaperCopy) -> some View {
+        Button { showPicker = true } label: {
+            HStack(spacing: QhSpacing.x2) {
+                Text("\(t.ayahRow) \u{00B7} \(model.reference)").qhText({ $0.title2 })
+                Spacer(minLength: 0)
+                Text(model.name(of: model.surah)).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+            }
+            .padding(.horizontal, QhSpacing.x4).frame(minHeight: 52)
+            .background(qh.colors.surface, in: qh.shapes.mdShape)
+            .overlay(qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, QhSpacing.screen)
+    }
+
+    private func buttons(_ t: WallpaperCopy) -> some View {
+        HStack(spacing: QhSpacing.x3) {
+            QhButton(t.save, size: .m, icon: "arrow.down.to.line", loading: model.busy, fullWidth: true) { Task { await save(t) } }
+                .disabled(model.content == nil)
+            QhButton(t.share, variant: .tonal, size: .m, icon: "square.and.arrow.up", fullWidth: true) { share() }
+                .disabled(model.content == nil)
+        }
+        .padding(.horizontal, QhSpacing.screen)
+    }
+
+    // MARK: Actions
+
+    /// Saving or sharing a locked style opens the paywall instead.
+    private func gate() -> Bool {
+        guard WallpaperStyle.canExport(model.style, isPlus: store.isPlus) else { showPaywall = true; return false }
+        return true
+    }
+
+    private func save(_ t: WallpaperCopy) async {
+        guard gate() else { return }
+        switch await model.save(face: face, quranLabel: quranLabel) {
+        case .saved: QhHaptics.shared.perform(.success); say(t.saved)
+        case .denied: say(t.photosDenied)
+        case .failed: QhHaptics.shared.perform(.reject); say(t.saveFailed)
+        }
+    }
+
+    private func share() {
+        guard gate() else { return }
+        if let url = model.shareFile(face: face, quranLabel: quranLabel) { shareItem = ShareFile(url: url) }
+    }
+
+    private func say(_ text: String) {
+        withAnimation { notice = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { withAnimation { notice = nil } }
+    }
+}
+
+// MARK: - Picking the ayah
+
+/// The sheet of the row "Ayah": three wheels, the surah, the first ayah and the last ayah (up to eight ayahs).
+private struct WallpaperAyahPicker: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.dismiss) private var dismiss
+    @Environment(Copy.self) private var copy
+    let model: WallpaperModel
+    @State private var surah: Int
+    @State private var from: Int
+    @State private var to: Int
+
+    init(model: WallpaperModel) {
+        self.model = model
+        _surah = State(initialValue: model.surah)
+        _from = State(initialValue: model.from)
+        _to = State(initialValue: model.to)
+    }
+
+    var body: some View {
+        let t = WallpaperCopy.of(copy.language)
+        let count = model.ayahCount(of: surah)
+        let last = min(count, from + WallpaperContent.maxAyahs - 1)
+        NavigationStack {
+            VStack(spacing: QhSpacing.x2) {
+                HStack(spacing: 0) {
+                    wheel(t.surah, $surah, Array(1...114)) { "\($0) \u{00B7} \(model.name(of: $0))" }.frame(maxWidth: .infinity).layoutPriority(1)
+                    wheel(t.from, $from, Array(1...count)) { "\($0)" }.frame(width: 84)
+                    wheel(t.to, $to, Array(from...max(from, last))) { "\($0)" }.frame(width: 84)
+                }
+            }
+            .padding(.horizontal, QhSpacing.x3)
+            .navigationTitle(t.pickTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(t.done) {
+                        model.choose(surah: surah, from: from, to: to, language: copy.language)
+                        dismiss()
+                    }
+                }
+            }
+            .onChange(of: surah) { _, new in
+                let n = model.ayahCount(of: new)
+                from = min(from, n); to = min(max(to, from), n)
+            }
+            .onChange(of: from) { _, new in to = min(max(to, new), min(count, new + WallpaperContent.maxAyahs - 1)) }
+        }
+        .presentationDetents([.height(340)])
+    }
+
+    private func wheel(_ title: String, _ selection: Binding<Int>, _ values: [Int], label: @escaping (Int) -> String) -> some View {
+        VStack(spacing: 0) {
+            Text(title).qhText({ $0.overline }, color: { $0.inkSecondary })
+            Picker(title, selection: selection) {
+                ForEach(values, id: \.self) { Text(label($0)).tag($0) }
+            }
+            .pickerStyle(.wheel)
+        }
+    }
+}
+
+// MARK: - Share sheet
+
+struct ShareFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+/// `UIActivityViewController` for a file (the picture), so the share sheet shows the PNG with its name.
+struct WallpaperShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}

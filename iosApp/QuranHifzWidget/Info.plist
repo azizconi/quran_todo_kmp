@@ -28,6 +28,11 @@
 		<string>uz</string>
 		<string>tr</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>madinah_mushaf.ttf</string>
+		<string>amiri_quran.ttf</string>
+	</array>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

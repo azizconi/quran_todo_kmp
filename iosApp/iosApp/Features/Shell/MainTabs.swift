@@ -32,6 +32,8 @@ struct MainTabs: View {
         .background(qh.colors.bg)
         .whatsNewHost(pending: whatsNewPending, atHome: router.isAtHome)
         .similarSheetHost()
+        .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0) }
+        .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
             #if DEBUG
             if let url = UserDefaults.standard.string(forKey: "s5route").flatMap(URL.init(string:)) {
@@ -39,6 +41,9 @@ struct MainTabs: View {
             }
             #endif
             home.bindEvents(toaster: env.toaster, copy: copy)
+            takeWidgetListen()
+            consumeListen()
+            ReadingWidgetWriter.refresh(language: copy.language)
             log(router.selectedTab.screenName)
         }
         .onChange(of: router.selectedTab) { _, tab in
@@ -46,13 +51,31 @@ struct MainTabs: View {
             log(router.topRoute?.screenName ?? tab.screenName)
         }
         .onChange(of: router.topRoute) { _, route in if let route { log(route.screenName) } }
-        .onChange(of: copy.language) { _, language in home.setLanguage(language) }
+        .onChange(of: copy.language) { _, language in home.setLanguage(language); ReadingWidgetWriter.refresh(language: language) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 IosUi.shared.ticker.refresh()
                 home.onResume()
+                takeWidgetListen()
+                ReadingWidgetWriter.refresh(language: copy.language)
+            } else if phase == .background {
+                ReadingWidgetWriter.refresh(language: copy.language)
             }
         }
+    }
+
+    /// The "Listen" button of a widget left a note in the App Group: the surah starts on the mini player.
+    private func takeWidgetListen() {
+        if let request = ListenHandoff.take() {
+            router.pendingListen = request
+        }
+    }
+
+    /// A "Listen" link of a widget: the Quran is given a moment to load on a cold start, then the surah starts on the mini player.
+    private func consumeListen() {
+        guard let request = router.pendingListen else { return }
+        router.pendingListen = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { home.listen(surah: request.surah, readAyah: request.ayah) }
     }
 
     private func stack<Root: View>(_ tab: AppTab, @ViewBuilder root: () -> Root) -> some View {
