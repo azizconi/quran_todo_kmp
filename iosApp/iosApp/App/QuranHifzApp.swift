@@ -25,10 +25,23 @@ struct QuranHifzApp: App {
         HifzPlusStore.shared.start()
     }
 
+    @ViewBuilder private var rootView: some View {
+        #if DEBUG
+        // The recitation lab (Движок-1) instead of the app: `-qhVoiceLab YES`.
+        if UserDefaults.standard.bool(forKey: "qhVoiceLab") {
+            RecitationDebugView()
+        } else {
+            AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending)
+        }
+        #else
+        AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending)
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             QhThemeRoot(settings: env.theme) {
-                AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending)
+                rootView
             }
             .qhTracksTouch()
             .qhToastHost(env.toaster)
