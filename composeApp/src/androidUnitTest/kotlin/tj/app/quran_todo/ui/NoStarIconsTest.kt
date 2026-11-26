@@ -18,8 +18,6 @@ class NoStarIconsTest {
     fun noStarOrSparkleIconAnywhereInTheScreens() {
         val roots = listOf(
             "src/androidMain/kotlin/tj/app/quran_todo/ui",
-            "src/androidMain/kotlin/tj/app/quran_todo/presentation",
-            "src/commonMain/kotlin/tj/app/quran_todo/presentation",
             "src/commonMain/kotlin/tj/app/quran_todo/ui",
         )
         var scanned = 0

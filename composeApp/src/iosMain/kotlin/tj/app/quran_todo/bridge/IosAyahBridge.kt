@@ -8,7 +8,7 @@ import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 
