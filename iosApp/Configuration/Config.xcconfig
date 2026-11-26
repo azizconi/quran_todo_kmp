@@ -1,3 +1,6 @@
 TEAM_ID=89343UGHBG
 BUNDLE_ID=tj.app.quran-todo
 APP_NAME=Quran Hifz
+
+// Local secrets (gitignored). Copy Secrets.example.xcconfig to Secrets.xcconfig and fill in the keys.
+#include? "Secrets.xcconfig"

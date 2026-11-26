@@ -24,3 +24,6 @@ captures
 *.aab
 *.apk
 composeApp/release/
+
+# iOS local secrets
+iosApp/Configuration/Secrets.xcconfig
