@@ -33,6 +33,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.theme.ReadingFontStyle
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
@@ -47,11 +48,11 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** Range of the ayah font size, section 2.2 of the redesign spec. */
-internal const val MinReadingFontSize = 22
-internal const val MaxReadingFontSize = 40
+internal const val MinReadingFontSize = ReadingSizes.MIN
+internal const val MaxReadingFontSize = ReadingSizes.MAX
 
 /**
- * The typography sheet: a live preview of Al-Fatiha 1:2 on the reader paper, the size slider (22-40,
+ * The typography sheet: a live preview of Al-Fatiha 1:2 on the reader paper, the size slider (22-60,
  * a step haptic per size) and the carousel of fonts. Every control writes straight through, so the
  * whole app already looks the new way behind the sheet.
  */

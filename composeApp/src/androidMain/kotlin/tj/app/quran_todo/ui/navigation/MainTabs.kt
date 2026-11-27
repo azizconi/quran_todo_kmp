@@ -46,6 +46,7 @@ import tj.app.quran_todo.ui.i18n.tabsCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.progress.ProgressScreen
+import tj.app.quran_todo.ui.settings.SettingsScreen
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
@@ -60,10 +61,13 @@ class BottomChrome {
 
 val LocalBottomChrome = compositionLocalOf { BottomChrome() }
 
-/** Everything the three tabs can ask the app to open. */
+/** Everything the four tabs can ask the app to open. */
 class MainTabActions(
     val openReader: (Dest.Reader) -> Unit,
-    val openSettings: () -> Unit,
+    val openPrivacy: () -> Unit,
+    val openSources: () -> Unit,
+    val openDownloads: () -> Unit,
+    val openNotes: () -> Unit,
     val openLesson: () -> Unit,
     val openPlan: () -> Unit,
     val openQuiz: () -> Unit,
@@ -80,12 +84,12 @@ class MainTabActions(
 )
 
 /**
- * The body of [Dest.Home] (UX task U14): the three tabs and their bar. The chosen tab lives above, in the app navigation
+ * The body of [Dest.Home] (UX task U14): the four tabs and their bar. The chosen tab lives above, in the app navigation
  * ([selected], [onSelect]), so a deep entry can change it and a rotation or a process death keeps it. Only the chosen tab is
  * composed; the others keep their scroll position and their fields through a [androidx.compose.runtime.saveable.SaveableStateHolder].
  *
  * The bar is hidden while the keyboard is up. System back on a tab other than [default] goes to [default]; on [default] it is not
- * taken here, so the app is left. The floating mini player sits above the bar on all three tabs.
+ * taken here, so the app is left. The floating mini player sits above the bar on all four tabs.
  */
 @OptIn(KoinExperimentalAPI::class)
 @Composable
@@ -126,7 +130,6 @@ fun MainTabs(
                 when (selected) {
                     MainTab.Quran -> QuranTab(
                         onOpenReader = actions.openReader,
-                        onOpenSettings = actions.openSettings,
                         onOpenFeed = actions.openFeed,
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
@@ -134,7 +137,6 @@ fun MainTabs(
                     )
 
                     MainTab.Lesson -> LessonTab(
-                        onOpenSettings = actions.openSettings,
                         onOpenLesson = actions.openLesson,
                         onOpenPlan = actions.openPlan,
                         onOpenQuiz = actions.openQuiz,
@@ -146,6 +148,16 @@ fun MainTabs(
                         onOpenReader = actions.openReader,
                     )
 
+
+                    MainTab.Settings -> SettingsScreen(
+                        onBack = null,
+                        onOpenPrivacy = actions.openPrivacy,
+                        onOpenSources = actions.openSources,
+                        onOpenPlan = actions.openPlan,
+                        onOpenDownloads = actions.openDownloads,
+                        onOpenNotes = actions.openNotes,
+                        tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
+                    )
 
                     MainTab.Progress -> ProgressScreen(
                         onBack = null,

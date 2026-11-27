@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -87,8 +88,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.translation.TranslationEditionRow
 import tj.app.quran_todo.ui.theme.QhTheme
 
-private const val MinFontSize = 22
-private const val MaxFontSize = 40
+private const val MinFontSize = ReadingSizes.MIN
+private const val MaxFontSize = ReadingSizes.MAX
 
 /**
  * "Aa": a live preview of the text, its size (22-40, the list behind the sheet changes as the thumb

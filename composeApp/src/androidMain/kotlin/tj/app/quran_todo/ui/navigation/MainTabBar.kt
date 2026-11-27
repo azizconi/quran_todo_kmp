@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,11 +53,12 @@ import tj.app.quran_todo.ui.theme.QhTheme
 val MainTabBarHeight = 64.dp
 
 /** The words of the tabs: "Lesson" is its own word, "Quran" and "Progress" are the titles of those screens. */
-internal data class MainTabLabels(val lesson: String, val quran: String, val progress: String) {
+internal data class MainTabLabels(val lesson: String, val quran: String, val progress: String, val settings: String) {
     fun of(tab: MainTab): String = when (tab) {
         MainTab.Lesson -> lesson
         MainTab.Quran -> quran
         MainTab.Progress -> progress
+        MainTab.Settings -> settings
     }
 
     companion object {
@@ -64,6 +66,7 @@ internal data class MainTabLabels(val lesson: String, val quran: String, val pro
             lesson = copy.tabLesson,
             quran = homeCopy(copy.language).title,
             progress = progressCopy(copy.language).title,
+            settings = copy.tabSettings,
         )
     }
 }
@@ -72,11 +75,12 @@ private fun MainTab.icon(): ImageVector = when (this) {
     MainTab.Quran -> Icons.AutoMirrored.Rounded.MenuBook
     MainTab.Lesson -> Icons.Rounded.School
     MainTab.Progress -> Icons.Rounded.BarChart
+    MainTab.Settings -> Icons.Rounded.Settings
 }
 
 /**
- * The bottom bar of the three tabs (UX task U14): an icon over a word, the chosen tab on a soft pill of the primary colour. The bar
- * is painted under the navigation bar (the inset is padded inside), items are as tall as the bar and never narrower than a third.
+ * The bottom bar of the four tabs (UX task U14): an icon over a word, the chosen tab on a soft pill of the primary colour. The bar
+ * is painted under the navigation bar (the inset is padded inside), items are as tall as the bar and never narrower than a quarter.
  */
 @Composable
 internal fun MainTabBar(

@@ -3,7 +3,7 @@ package tj.app.quran_todo.ui.navigation
 import tj.app.quran_todo.common.analytics.AnalyticsScreens
 
 /**
- * The three top-level tabs of the bottom bar (UX task U14), all living in the one destination [Dest.Home]. The order is the
+ * The four top-level tabs of the bottom bar (UX task U14, UX26: the settings became the fourth), all living in the one destination [Dest.Home]. The order is the
  * order of the bar: the Quran is home, the lesson of the day is the second tab (and a compact card on top of the Quran tab).
  */
 enum class MainTab(
@@ -14,6 +14,7 @@ enum class MainTab(
     Quran(AnalyticsScreens.TAB_QUARAN),
     Lesson(AnalyticsScreens.TAB_LESSON),
     Progress(AnalyticsScreens.TAB_PROGRESS),
+    Settings(AnalyticsScreens.TAB_SETTINGS),
     ;
 
     companion object {

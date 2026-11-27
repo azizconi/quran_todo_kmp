@@ -120,4 +120,48 @@ class SessionFollowerTest {
         assertTrue(last.ayah in 1..2, "ayah ${last.ayah}")
         assertTrue(last.ayahsDone >= 1, "done ${last.ayahsDone}")
     }
+
+    @Test
+    fun theWordInTheAyahCountsFromZeroAndAgreesWithTheWordsReached() {
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 1, windowWords = 12, rollWords = 8)
+        assertEquals(0, follower.state.wordInAyah)
+        val states = run(follower, recitation(6) + FloatArray(8_000))
+        for (state in states) {
+            assertTrue(state.wordInAyah in 0..3, "word ${state.wordInAyah}")
+        }
+        val last = states.last()
+        assertTrue(last.words in 4..7, "words ${last.words}")
+        assertEquals(last.words - (last.ayah - 1) * 4, last.wordInAyah)
+    }
+
+    @Test
+    fun withAnEndSurahItStopsAtTheEndOfThatSurahAndSaysFinished() {
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 1, windowWords = 12, rollWords = 8, endSurah = 1)
+        val states = run(follower, recitation(32) + FloatArray(16_000 * 2))
+        val last = states.last()
+        assertTrue(last.finished, "finished at ${last.words} words")
+        assertEquals(32, last.words)
+        assertEquals(1, last.surah, "does not go on into surah 2")
+        assertEquals(8, last.ayahsDone)
+        assertEquals(1, last.lastDoneSurah)
+        assertEquals(8, last.lastDoneAyah)
+        // never reported finished before the last word
+        assertTrue(states.dropLast(1).none { it.finished && it.words < 32 })
+    }
+
+    @Test
+    fun withoutAnEndSurahItIsNeverFinished() {
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 1, windowWords = 12, rollWords = 8)
+        val states = run(follower, recitation(all.size) + FloatArray(16_000 * 2))
+        assertTrue(states.none { it.finished })
+    }
+
+    @Test
+    fun anEndSurahOfTheStartingSurahKeepsTheTextShort() {
+        // start in the middle of surah 1, stop at its end: 5 ayahs of 4 words
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 4, windowWords = 12, rollWords = 8, endSurah = 1)
+        assertEquals(1, follower.state.surah)
+        assertEquals(4, follower.state.ayah)
+        assertTrue(!follower.state.finished)
+    }
 }

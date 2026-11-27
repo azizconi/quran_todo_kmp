@@ -47,6 +47,9 @@ object AnalyticsScreens {
     val TAB_LESSON = registered.register("home")
     val TAB_PROGRESS = registered.register("progress")
 
+    /** The fourth tab (UX26): the settings as a tab root. The pushed settings screens keep [SETTINGS]. */
+    val TAB_SETTINGS = registered.register("tab_settings")
+
     val READER = registered.register("reader")
     val MUSHAF = registered.register("mushaf")
     val LESSON = registered.register("lesson")

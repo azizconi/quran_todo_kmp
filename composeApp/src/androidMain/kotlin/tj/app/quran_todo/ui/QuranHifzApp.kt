@@ -68,6 +68,7 @@ import tj.app.quran_todo.common.i18n.stringsFor
 import tj.app.quran_todo.common.reminder.ReminderChannel
 import tj.app.quran_todo.common.reminder.ReminderAbsenceStore
 import tj.app.quran_todo.common.reminder.ReminderSync
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.settings.AppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
@@ -120,6 +121,9 @@ import tj.app.quran_todo.ui.mushaf.MushafScreen
 import tj.app.quran_todo.ui.navigation.BottomChrome
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.LocalBottomChrome
+import tj.app.quran_todo.ui.navigation.DeepLinkRequests
+import tj.app.quran_todo.ui.navigation.DeepLinkRoutes
+import tj.app.quran_todo.ui.navigation.DeepLinkTarget
 import tj.app.quran_todo.ui.navigation.MainTab
 import tj.app.quran_todo.ui.navigation.MainTabActions
 import tj.app.quran_todo.ui.navigation.MainTabs
@@ -139,15 +143,15 @@ import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.reader.ReaderScreen
-import tj.app.quran_todo.ui.settings.SettingsScreen
+import tj.app.quran_todo.ui.features.FeaturesScreen
+import tj.app.quran_todo.ui.settings.TextSizeScreen
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 import tj.app.quran_todo.ui.whatsnew.WhatsNewHost
 
-/** Reading font size range of the redesign (docs/redesign/ANDROID_REDESIGN.md, 2.2). */
-private const val MinReadingFontSize = 22
-private const val MaxReadingFontSize = 40
+private const val MinReadingFontSize = ReadingSizes.MIN
+private const val MaxReadingFontSize = ReadingSizes.MAX
 
 /**
  * True until the onboarding v2 is passed. People who used an older version (the language and the reading font saved by it) are
@@ -240,6 +244,7 @@ fun QuranHifzApp() {
     val systemReducedMotion = rememberSystemReducedMotion()
     val userReducedMotion by uiPrefs.reduceMotion.collectAsState()
     val hapticsEnabled by uiPrefs.hapticsEnabled.collectAsState()
+    val uiTextStep by uiPrefs.uiTextStep.collectAsState()
     val toaster = rememberToaster()
     val hints = rememberHintFlags()
 
@@ -335,6 +340,7 @@ fun QuranHifzApp() {
             palette = themePalette,
             reducedMotion = userReducedMotion,
             hapticsEnabled = hapticsEnabled,
+            textStep = uiTextStep,
         ) {
             val background = QhTheme.colors.bg
             val reveal = rememberThemeReveal()
@@ -447,16 +453,40 @@ private fun AppNavigation() {
         }
     }
 
+    // A `quranhifz://` link (UX26): the stack is cleared to the tab root, the tab is switched, then the screens are pushed.
+    val openDeepLink: (DeepLinkTarget) -> Unit = { target ->
+        val route = DeepLinkRoutes.of(target, uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value)
+        if (navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
+            navController.popBackStack<Dest.Home>(inclusive = false)
+            selectTab(route.tab)
+            route.stack.forEach { navController.navigate(it) }
+        }
+    }
+    val linkRequest by DeepLinkRequests.pending.collectAsState()
+    LaunchedEffect(linkRequest) {
+        val request = linkRequest ?: return@LaunchedEffect
+        val ready = withTimeoutOrNull(OpenRequestWaitMillis) {
+            while (!navController.isIdle()) delay(OpenRequestPollMillis)
+            true
+        }
+        DeepLinkRequests.consume(request)
+        if (ready == true) openDeepLink(request.target)
+    }
+
     // "What's new: the lesson of the day" for people who updated: decided once, now that needsOnboarding() has marked them. A link from
     // the reminder in this launch puts it off to the next one.
     val whatsNewPending = remember { WhatsNewGate.pending(OnboardingStartup.current().flags) }
-    var whatsNewSuppressed by remember { mutableStateOf(openRequest != null) }
-    LaunchedEffect(openRequest) { if (openRequest != null) whatsNewSuppressed = true }
+    var whatsNewSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
+    LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) whatsNewSuppressed = true }
 
     val homeActions = remember(navController, openReader, isDebuggable) {
         MainTabActions(
             openReader = openReader,
-            openSettings = { navController.navigateOnce(Dest.Settings) },
+            // The settings are the fourth tab now: only their children are pushed.
+            openPrivacy = { navController.navigateOnce(Dest.Privacy) },
+            openSources = { navController.navigateOnce(Dest.Sources) },
+            openDownloads = { navController.navigateOnce(Dest.Downloads) },
+            openNotes = { navController.navigateOnce(Dest.Notes) },
             openLesson = { navController.navigateOnce(Dest.Lesson) },
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openQuiz = { navController.navigateOnce(Dest.Quiz) },
@@ -667,17 +697,16 @@ private fun AppNavigation() {
                         DrillScreen(onBack = { navController.popOnce() })
                     }
                 }
-                composable<Dest.Settings> {
+                composable<Dest.Features> {
                     ProvideNavScope {
-                        SettingsScreen(
+                        FeaturesScreen(
                             onBack = { navController.popOnce() },
-                            onOpenPrivacy = { navController.navigateOnce(Dest.Privacy) },
-                            onOpenSources = { navController.navigateOnce(Dest.Sources) },
-                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
-                            onOpenDownloads = { navController.navigateOnce(Dest.Downloads) },
-                            onOpenNotes = { navController.navigateOnce(Dest.Notes) },
+                            onOpen = { target -> openDeepLink(target) },
                         )
                     }
+                }
+                composable<Dest.TextSize> {
+                    ProvideNavScope { TextSizeScreen(onBack = { navController.popOnce() }) }
                 }
                 composable<Dest.Downloads> {
                     ProvideNavScope {
@@ -834,6 +863,8 @@ private fun NavDestination.screenName(): String? = when {
     hasRoute<Dest.Notes>() -> AnalyticsScreens.NOTES
     hasRoute<Dest.HardDrill>() -> AnalyticsScreens.HARD_DRILL
     hasRoute<Dest.Settings>() -> AnalyticsScreens.SETTINGS
+    hasRoute<Dest.Features>() -> null
+    hasRoute<Dest.TextSize>() -> null
     hasRoute<Dest.Downloads>() -> AnalyticsScreens.DOWNLOADS
     hasRoute<Dest.Privacy>() -> AnalyticsScreens.PRIVACY
     hasRoute<Dest.Sources>() -> AnalyticsScreens.SOURCES
@@ -853,6 +884,6 @@ private fun loadAppSettings(): AppSettings {
         targetEpochDay = UserSettingsStorage.getTargetEpochDay() ?: (todayEpochDay + 60),
         examModeEnabled = UserSettingsStorage.isExamModeEnabled() ?: false,
         readingFontSize = UserSettingsStorage.getReadingFontSize()
-            ?.coerceIn(MinReadingFontSize, MaxReadingFontSize) ?: 28,
+            ?.coerceIn(MinReadingFontSize, MaxReadingFontSize) ?: ReadingSizes.DEFAULT,
     )
 }
