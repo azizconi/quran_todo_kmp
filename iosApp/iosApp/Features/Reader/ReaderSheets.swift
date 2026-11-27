@@ -467,6 +467,8 @@ struct AppearanceSheetContent: View {
     @State private var translationSlider: Double = Double(ReadingPrefs.shared.translationSize)
     @State private var tafsirLegend = false
     @State private var translationSheet = false
+    /// «Текст и шрифт» opens over the reader, so the person comes back to the same ayah (a deep link would reset the stacks).
+    @State private var textAndFont = false
 
     var body: some View {
         let r = copy.reader
@@ -501,9 +503,7 @@ struct AppearanceSheetContent: View {
                     }
                     if showTranslation { translationSize(r, prefs) }
                     QhCard(padding: 0) {
-                        QhNavRow(title: copy.readerVoice.textAndFont, icon: "textformat.size") {
-                            _ = router.open(url: URL(string: "quranhifz://settings/text")!)
-                        }
+                        QhNavRow(title: copy.readerVoice.textAndFont, icon: "textformat.size") { textAndFont = true }
                     }
                 } else {
                     advanced(r, prefs)
@@ -519,6 +519,18 @@ struct AppearanceSheetContent: View {
         }
         .qhSheetStyle([.large])
         .onChange(of: tab) { _, _ in QhHaptics.shared.perform(.segment) }
+        .sheet(isPresented: $textAndFont, onDismiss: {
+            slider = Double(ReadingPrefs.shared.size)
+            translationSlider = Double(ReadingPrefs.shared.translationSize)
+        }) {
+            NavigationStack {
+                TextSizeScreen().toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(copy.s7Settings.native.done) { textAndFont = false }.fontWeight(.semibold)
+                    }
+                }
+            }
+        }
     }
 
     /// "Translation size": counter, slider and the translation of the ayah in view at that size.

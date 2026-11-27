@@ -20,6 +20,36 @@ The Android reader should follow the same rules as iOS:
 
 The research has a strong signal from Android users in our audience: in one RuStore sample, 7 of 21 reviews were about sound stopping when the screen locks. On aggressive battery savers (Xiaomi, Huawei, Oppo, Vivo, some Samsung), a foreground media service is not always enough.
 
+## What F left for you (from its report)
+
+- **Strings.** All new reader strings are in `ui/i18n/ReaderVoiceCopy.kt` (`readerVoiceCopy(language)`, `rememberReaderVoiceCopy()`): strip labels, «Смыслы с этого места/аята», «Текст и шрифт», smaller/larger, `repeatState(n, total)`, zoom labels. Use them; do not duplicate them.
+- **Repeat state.** `ReaderViewModel.repeatProgress: StateFlow<RepeatProgress?>` and `ReaderAudioState.repeatsRemaining` drive «Повтор N из M».
+- **Arabic line heights** (× font size, from `QhQuranFace.readingLineFactor`, measured over all Quran words):
+
+  | Face | Factor |
+  |---|---|
+  | amiri | 2.2 |
+  | madinah | 1.9 |
+  | scheherazade | 2.2 |
+  | lateef | 1.9 |
+  | naskh | 1.9 |
+  | nastaliq | 2.6 |
+  | ruqaa | 2.2 |
+
+- **Zoom.** Button steps 1, 1.5, 2, 3, 4. Only the current page is re-rendered, at 2× density, from 1.5× zoom up; the bitmap is dropped at 1×.
+- **Tajweed contrast fails in the light theme.** It is below 4.5:1 on paper for the worst palette (sand). Fix the shared palette on both platforms: the iOS `Features/Common/TajweedPalette.swift` (you may edit it) and its Kotlin mirror (find it, e.g. by `#D4573F`).
+
+  | Rule | Now | Ratio | Suggested |
+  |---|---|---|---|
+  | gray (hamzat wasl, lam shamsiyah, silent) | #7F848D | 3.48 | #6B7077 |
+  | madd normal | #D4573F | 3.72 | #BA4C37 |
+  | idgham with ghunna | #3F8A24 | 4.00 | #397E21 |
+  | ikhfa | #2A8C74 | 3.82 | #257D68 |
+  | ikhfa shafawi | #6A8A1C | 3.70 | #5D7918 |
+  | qalqalah | #0A87AD | 3.83 | #09799B |
+
+  Recompute every tajweed colour against every paper of every palette, in both themes. Write a unit test that checks 4.5:1 for all of them from the Kotlin values, then make iOS use the same values. The dark theme passes already; keep it passing.
+
 ## You own
 
 - Android: `ui/reader/**`, `ui/mushaf/**`, `ui/playback/**`, `ui/listen/**` (if the player UI lives there), `ui/tajweed/**`, `ui/translation/**`.
