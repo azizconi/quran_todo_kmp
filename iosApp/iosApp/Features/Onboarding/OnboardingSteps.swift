@@ -82,6 +82,7 @@ struct LanguageStep: View {
 
     var body: some View {
         let c = copy.onboarding
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 0) {
                 ZStack {
@@ -106,17 +107,34 @@ struct LanguageStep: View {
                     .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x3)
                 VStack(spacing: QhSpacing.x2) {
                     ForEach(Self.order, id: \.self) { option in
-                        LanguageCard(language: option, selected: option == language) { onSelect(option) }
+                        LanguageCard(language: option, selected: option == language) {
+                            onSelect(option)
+                            reveal(proxy)
+                        }
                     }
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
 
-                TextSizeBlock(language: language)
+                TextSizeBlock(language: language, onChoose: { reveal(proxy) })
                     .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
+                    .id(Self.textSizeID)
             }
         }
         .scrollIndicators(.hidden)
         .qhAnimation(QhMotion.medium.asEaseInOut, value: language)
+        }
+    }
+
+    private static let textSizeID = "onboarding.textSize"
+
+    /// After a language is picked the size block (below the five cards, off screen on a phone) scrolls into view; after a size is picked
+    /// it scrolls again, because the larger text pushes the buttons the person just tapped below the edge. The short wait lets the new
+    /// text size lay out first.
+    private func reveal(_ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            withQhAnimation(QhMotion.gentle) { proxy.scrollTo(Self.textSizeID, anchor: .bottom) }
+        }
     }
 }
 
@@ -127,6 +145,7 @@ private struct TextSizeBlock: View {
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var dynamicType
     let language: AppLanguage
+    var onChoose: () -> Void = {}
     @State private var translation: String?
     @State private var chosen: TextPresetId?
     private var reading: ReadingPrefs { ReadingPrefs.shared }
@@ -150,6 +169,7 @@ private struct TextSizeBlock: View {
                         reading.setSize(Int(preset.arabic))
                         reading.setTranslationSize(Int(preset.translation))
                         chosen = preset.id
+                        onChoose()
                     } label: {
                         Text(f.presetName(id: preset.id))
                             .qhText({ $0.title2 }, color: { selected ? $0.onPrimary : $0.ink })

@@ -58,6 +58,9 @@ import tj.app.quran_todo.ui.settings.LanguageOrder
 import tj.app.quran_todo.ui.settings.bleed
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Step 1, "Language and text" (the only setup step, UX26-I): the calligraphy bismillah on a faint lattice, the five languages, and a live
@@ -71,10 +74,21 @@ internal fun LanguageStep(
     onSelectLanguage: (AppLanguage) -> Unit,
 ) {
     val colors = QhTheme.colors
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    // The size block is the last thing on the step and starts off screen on a phone. After a language is picked it scrolls into view;
+    // after a size is picked it scrolls again, because the larger text pushes the buttons the person just tapped below the edge. The short
+    // wait lets the new text size lay out first.
+    val reveal: () -> Unit = {
+        scope.launch {
+            delay(180)
+            scroll.animateScrollTo(scroll.maxValue)
+        }
+    }
     Column(
         Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = QhSpacing.screen)
             .padding(bottom = QhSpacing.x4),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -144,18 +158,21 @@ internal fun LanguageStep(
                 LanguageCard(
                     language = option,
                     selected = option == language,
-                    onClick = { onSelectLanguage(option) },
+                    onClick = {
+                        onSelectLanguage(option)
+                        reveal()
+                    },
                 )
             }
         }
         Spacer(Modifier.height(QhSpacing.x4))
-        TextSizeSection(copy = copy, language = language)
+        TextSizeSection(copy = copy, language = language, onChosen = reveal)
     }
 }
 
 /** The live ayah and the three size buttons ("Normal", "Large", "Extra large"); one tap sets the text step and both reading sizes. */
 @Composable
-private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage) {
+private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage, onChosen: () -> Unit = {}) {
     val colors = QhTheme.colors
     val form = rememberSettingsCopy(language).form
     val uiPrefs = koinInject<UiPrefs>()
@@ -192,6 +209,7 @@ private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage) {
         uiPrefs.setUiTextStep(preset.uiStep)
         setSettings(settings.copy(readingFontSize = ReadingSizes.clampArabic(preset.arabic)))
         uiPrefs.setTranslationTextSize(ReadingSizes.clampTranslation(preset.translation))
+        onChosen()
     }
 }
 
