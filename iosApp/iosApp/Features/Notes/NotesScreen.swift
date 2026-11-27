@@ -96,17 +96,21 @@ struct NotesScreen: View {
     private func row(_ note: NoteItem, _ ui: NotesUi, _ t: AnalyticsCopy) -> some View {
         let title = t.notesAyah(name: ui.nameOf(surah: note.surah), ayah: note.ayah)
         let date = dateLabel(note.updatedAtMillis)
-        return QhCard(onTap: { router.openReader(Int(note.surah), ayah: Int(note.ayah), origin: "search") }) {
-            HStack {
-                Text(title).qhText({ $0.title2 }).lineLimit(1)
-                Spacer(minLength: QhSpacing.x2)
-                Text(date).qhText({ $0.label }, color: { $0.inkSecondary })
+        // A visible delete button next to the card (as on Android): the swipe is only its shortcut (design rules §0, question 3).
+        // A tap deletes at once; the undo bar brings the note back.
+        return HStack(spacing: QhSpacing.x1) {
+            QhCard(onTap: { router.openReader(Int(note.surah), ayah: Int(note.ayah), origin: "search") }) {
+                HStack {
+                    Text(title).qhText({ $0.title2 }).lineLimit(1)
+                    Spacer(minLength: QhSpacing.x2)
+                    Text(date).qhText({ $0.label }, color: { $0.inkSecondary })
+                }
+                Text(note.text).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(2).padding(.top, QhSpacing.x1)
             }
-            Text(note.text).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(2).padding(.top, QhSpacing.x1)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(title). \(note.text). \(date)")
+            QhIconButton(icon: "trash", label: t.notesDeleteDescription, filled: false, tint: qh.colors.inkSecondary) { delete(note) }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title). \(note.text). \(date)")
-        .accessibilityAction(named: Text(t.notesDeleteDescription)) { delete(note) }
     }
 
     private func delete(_ note: NoteItem) {

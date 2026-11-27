@@ -224,6 +224,7 @@ fun LessonTab(
                     // The card of the season (package J): one at a time, Ramadan, the ten days of Dhul Hijjah, Friday, the evening...
                     SeasonHomeCard(
                         onOpenRamadan = onOpenRamadan,
+                        onOpenSummary = onOpenRamadanSummary,
                         onOpenNights = onOpenNights,
                         onOpenLesson = onOpenLesson,
                         onOpenReader = onOpenReader,
