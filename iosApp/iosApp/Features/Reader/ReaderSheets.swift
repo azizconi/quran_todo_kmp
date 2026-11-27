@@ -386,15 +386,18 @@ struct AyahSheetContent: View {
                         env.toaster.show(r.copied, kind: .success)
                         dismiss()
                     }
+                    // The same system tonal button as «Копировать» next to it (it had its own capsule of another colour).
                     ShareLink(item: data.shareText) {
                         HStack(spacing: QhSpacing.x2) {
-                            Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .semibold))
-                            Text(r.share).qhText({ $0.callout.weight("SemiBold") }, color: { $0.onPrimaryContainer })
+                            Image(systemName: "square.and.arrow.up").qhIcon(15, weight: .semibold, relativeTo: .body).accessibilityHidden(true)
+                            Text(r.share).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
                         }
-                        .foregroundStyle(qh.colors.onPrimaryContainer)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(qh.colors.primaryContainer, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch - 4)
                     }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.regular)
+                    .tint(qh.colors.primary)
                 }
                 .padding(.top, QhSpacing.x5)
             }
@@ -415,9 +418,7 @@ struct AyahSheetContent: View {
 
     private func row(_ icon: String?, _ label: String, similar: Bool = false, action: @escaping () -> Void) -> some View {
         HStack(spacing: QhSpacing.x3) {
-            if let icon { QhIconTile(icon: icon) } else if similar {
-                SimilarRings(size: 24, color: qh.colors.primary).frame(width: 40, height: 40).background(qh.colors.primaryContainer, in: qh.shapes.smShape)
-            }
+            if let icon { QhIconTile(icon: icon) } else if similar { SimilarIconTile() }
             Text(label).qhText({ $0.title2 })
             Spacer(minLength: 0)
         }
@@ -716,5 +717,18 @@ struct SizeStepper: View {
         .buttonStyle(.plain)
         .disabled(next == value)
         .accessibilityLabel(label)
+    }
+}
+
+/// The «Похожие» row's tile: the two rings drawn white on the same filled tile as `QhIconTile`, so the row lines up with its neighbours.
+private struct SimilarIconTile: View {
+    @Environment(\.qh) private var qh
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
+
+    var body: some View {
+        SimilarRings(size: side * 0.6, color: qh.isDark ? Color.black.opacity(0.75) : Color.white)
+            .frame(width: side, height: side)
+            .background(qh.colors.primary, in: RoundedRectangle(cornerRadius: side * 0.23, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
