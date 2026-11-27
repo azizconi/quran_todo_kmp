@@ -46,11 +46,13 @@ extension Copy {
 final class ReadingPrefs {
     static let shared = ReadingPrefs()
 
-    static let minSize = 22
-    static let maxSize = 40
-    /// The translation size (points before Dynamic Type), as in the shared `UiPrefs`.
-    static let minTranslationSize = 13
-    static let maxTranslationSize = 26
+    /// The shared limits (`ReadingSizes`, UX26: Arabic 22...70, translation 13...40), the same as Android.
+    static let minSize = Int(ReadingSizes.shared.MIN)
+    static let maxSize = Int(ReadingSizes.shared.MAX)
+    static let defaultSize = Int(ReadingSizes.shared.DEFAULT)
+    /// The translation size (points before Dynamic Type: `.qhText` scales it with `@ScaledMetric`), as in the shared `UiPrefs`.
+    static let minTranslationSize = Int(ReadingSizes.shared.TRANSLATION_MIN)
+    static let maxTranslationSize = Int(ReadingSizes.shared.TRANSLATION_MAX)
 
     private(set) var style: ReadingFontStyle
     private(set) var size: Int
@@ -66,7 +68,7 @@ final class ReadingPrefs {
     private init() {
         let prefs = IosUi.shared.uiPrefs
         style = ThemeStorage.shared.getSavedReadingFontStyle() ?? ReadingFontStyle.madinahMushaf
-        size = Self.clamp(Int(truncating: UserSettingsStorage.shared.getReadingFontSize() ?? 28))
+        size = Self.clamp(Int(truncating: UserSettingsStorage.shared.getReadingFontSize() ?? NSNumber(value: Self.defaultSize)))
         tajweed = prefs.tajweed.value.boolValue
         wordMeanings = prefs.wordMeanings.value.boolValue && IosSources.shared.wordMeaningsAvailable
         similarMarks = prefs.similarMarks.value.boolValue
@@ -106,7 +108,7 @@ final class ReadingPrefs {
     /// The saved choice changed behind our back (a backup import): read it again.
     func reload() {
         style = ThemeStorage.shared.getSavedReadingFontStyle() ?? ReadingFontStyle.madinahMushaf
-        size = Self.clamp(Int(truncating: UserSettingsStorage.shared.getReadingFontSize() ?? 28))
+        size = Self.clamp(Int(truncating: UserSettingsStorage.shared.getReadingFontSize() ?? NSNumber(value: Self.defaultSize)))
     }
 
     var styleStorage: String { style.storageValue }

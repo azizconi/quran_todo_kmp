@@ -787,6 +787,18 @@ val UI_TEXT_SCALES: List<Float> = listOf(1.0f, 1.15f, 1.3f, 1.5f, 1.75f, 2.0f)
 /** The biggest [UiPrefs.uiTextStep]. */
 val UI_TEXT_STEP_MAX: Int = UI_TEXT_SCALES.size - 1
 
+/**
+ * The font scale Android uses: the system scale times the app's step, but never above 2.0 or the system scale itself when that
+ * is larger (research UX26: 200% in the system plus step 5 would be 4x and break the layouts). Step 0 keeps the system scale.
+ */
+fun combinedFontScale(systemScale: Float, step: Int): Float {
+    val wanted = systemScale * UI_TEXT_SCALES[step.coerceIn(0, UI_TEXT_STEP_MAX)]
+    return minOf(wanted, maxOf(systemScale, MAX_COMBINED_FONT_SCALE))
+}
+
+/** The cap of [combinedFontScale]. */
+const val MAX_COMBINED_FONT_SCALE: Float = 2.0f
+
 /** How many steps the slider of the text size has (6: "as in the system" and five larger ones). */
 fun uiTextStepCount(): Int = UI_TEXT_SCALES.size
 

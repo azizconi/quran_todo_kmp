@@ -32,10 +32,12 @@ val LocalAppSettingsSetter = staticCompositionLocalOf<(AppSettings) -> Unit> { {
  */
 object ReadingSizes {
     const val MIN = 22
-    const val MAX = 60
+    /** About 70: parity with Body at AX5 (53 pt) times 1.3 for Arabic (research UX26). */
+    const val MAX = 70
     const val DEFAULT = 32
     const val TRANSLATION_MIN = 13
-    const val TRANSLATION_MAX = 34
+    /** At least twice the default (WCAG 1.4.4); on iOS the size also follows Dynamic Type (QhReadingScale). */
+    const val TRANSLATION_MAX = 40
     const val TRANSLATION_DEFAULT = 18
 
     /** Where the readers' size in sp is capped when it must fit a narrow place (the player dock). */
