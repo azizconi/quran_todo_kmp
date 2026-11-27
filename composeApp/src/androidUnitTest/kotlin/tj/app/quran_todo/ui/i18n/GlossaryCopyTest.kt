@@ -85,7 +85,7 @@ class GlossaryCopyTest {
             "RU" to "Проверьте себя", "EN" to "Check yourself", "TG" to "Худро санҷед", "UZ" to "O‘zingizni tekshiring",
             "TR" to "Kendinizi sınayın",
         )
-        val allowedFiles = setOf("HifzCopy.kt", "ReaderCopy.kt", "MushafCopy.kt", "FeaturesCopy.kt")
+        val allowedFiles = setOf("HifzCopy.kt", "ReaderCopy.kt", "MushafCopy.kt", "FeaturesCopy.kt", "ReaderVoiceCopy.kt")
         val misplaced = allStrings().filter { (file, lang, text) -> names[lang]?.let { text.contains(it, ignoreCase = true) } == true && file !in allowedFiles }
         assertEquals(emptyList(), misplaced.map { "${it.first}: ${it.third}" })
     }
