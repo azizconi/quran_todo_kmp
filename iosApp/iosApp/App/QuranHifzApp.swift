@@ -33,6 +33,7 @@ struct QuranHifzApp: App {
         whatsNewPending = IosStartup.shared.whatsNewPending()
         env = AppEnvironment.shared
         QhHaptics.shared.prepare()
+        QhTips.configure()
         HifzPlusStore.shared.start()
     }
 

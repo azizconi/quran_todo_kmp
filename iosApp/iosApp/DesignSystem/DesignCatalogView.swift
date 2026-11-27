@@ -1,15 +1,16 @@
 #if DEBUG
 import SwiftUI
+import TipKit
 
 /// Debug catalog of the whole design system: colours, type, every component, ornaments and motion. Temporary root of the app until
-/// the shell (S3) lands; later reachable from a hidden long-press. Launch with `-qhCatalogPage <0...3>` to open a page directly.
+/// the shell (S3) lands; later reachable from a hidden long-press. Launch with `-qhCatalogPage <0...4>` to open a page directly.
 struct DesignCatalogView: View {
     @Environment(\.qh) private var qh
     @Bindable var settings: ThemeSettings = .shared
     @State private var page = UserDefaults.standard.integer(forKey: "qhCatalogPage")
     @State private var toaster = Toaster()
 
-    private let pages = ["Basics", "Controls", "Cards", "Ornaments"]
+    private let pages = ["Basics", "Controls", "Cards", "Ornaments", "Native"]
 
     var body: some View {
         ScrollView {
@@ -19,7 +20,8 @@ struct DesignCatalogView: View {
                 case 0: BasicsPage()
                 case 1: ControlsPage(toaster: toaster)
                 case 2: CardsPage()
-                default: OrnamentsPage()
+                case 3: OrnamentsPage()
+                default: NativePage(toaster: toaster)
                 }
             }
             .padding(.horizontal, QhSpacing.screen)
@@ -188,9 +190,8 @@ private struct ControlsPage: View {
             }
             QhInlineHint(id: "catalog", text: "A hint explains a gesture on the screen and goes away once used.", hints: HintFlags(store: InMemoryHintStore()))
         }
-        .qhSheet(isPresented: $sheet, detents: [.medium]) {
+        .qhSheet(isPresented: $sheet, title: "Go to ayah", detents: [.medium]) {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
-                QhSheetHeader(title: "Go to ayah", subtitle: "Al-Baqarah", closeLabel: "Close") { sheet = false }
                 QhSearchField(text: $search, placeholder: "Ayah number")
                 QhButton("Open", size: .m) { sheet = false }
             }
@@ -314,6 +315,70 @@ private struct OrnamentsPage: View {
         CatalogGroup(title: "Empty state") {
             QhEmptyState(title: "No notes yet", message: "Add a note to an ayah and it will appear here.", actionLabel: "Open the reader", onAction: {})
                 .id(replay)
+        }
+    }
+}
+
+/// UX26 building blocks: bottom bar, glass, feature intro, reading preview, tips, rows inside a List, and the in-app text step.
+private struct NativePage: View {
+    @Environment(\.qh) private var qh
+    let toaster: Toaster
+    @State private var intro = false
+    @State private var on = true
+    @State private var step = 0
+    @State private var arabicSize = 32.0
+    @State private var face: QhQuranFace = .amiri
+    private let tip = QhTextTip(id: "catalog.tip", title: "A tip", message: "Tips explain a gesture once.", icon: "hand.draw")
+
+    var body: some View {
+        CatalogGroup(title: "Buttons: in a bar (glass on iOS 26)") {
+            QhBottomBar {
+                HStack(spacing: QhSpacing.x2) {
+                    QhIconButton(icon: "speaker.wave.2", label: "Listen") {}
+                    QhButton("Continue", icon: "play.fill", fullWidth: true) {}
+                }
+            }
+            .padding(.horizontal, -QhSpacing.x4)
+        }
+        CatalogGroup(title: "Glass") {
+            Text("Floating control").qhText({ $0.label })
+                .padding(.horizontal, QhSpacing.x5).padding(.vertical, QhSpacing.x3)
+                .qhGlass(in: Capsule())
+        }
+        CatalogGroup(title: "Rows in a List (qhInList)") {
+            List {
+                Section {
+                    QhSwitchRow(title: "Reminders", isOn: $on, description: "Every day at 08:00", icon: "bell")
+                    QhNavRow(title: "Theme", icon: "paintpalette") {}
+                    QhValueRow(title: "Language", value: "English", icon: "globe")
+                    QhCard { Text("A card in a list draws nothing of its own").qhText({ $0.body }) }
+                }
+            }
+            .qhInList()
+            .scrollDisabled(true)
+            .frame(height: 300)
+        }
+        CatalogGroup(title: "Feature intro and tips") {
+            QhButton("Open the intro", variant: .tonal, size: .m) { intro = true }
+            TipView(tip)
+            QhButton("Reset tips on next launch", variant: .text, size: .s) { QhTips.requestReset(); toaster.show("Tips reset", kind: .info) }
+        }
+        .qhFeatureIntro(isPresented: $intro) {
+            FeatureIntroSheet(icon: "waveform", title: "Speak the ayah", oneLine: "Recite and the app listens.",
+                              steps: ["Tap the microphone", "Recite the ayah", "See what to fix"], startLabel: "Start",
+                              secondaryLabel: "Not now", onSecondary: { intro = false }, onStart: { intro = false })
+        }
+        CatalogGroup(title: "Reading preview") {
+            ReadingPreview(uiSample: "Text size", arabic: "ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ ۛ فِيهِ هُدًى لِّلْمُتَّقِينَ", face: face,
+                           arabicSize: arabicSize, translation: "This is the Book[1] about which there is no doubt.", translationSize: 18)
+            QhSlider(value: $arabicSize, range: 22...60, step: 2)
+        }
+        CatalogGroup(title: "Text size step (qhTextSize)") {
+            QhSegmentedControl(options: ["0", "1", "2", "3", "4", "5"], selection: $step)
+            Text("The step moves the system size up").qhText({ $0.body }).qhTextSize(step: step)
+        }
+        CatalogGroup(title: "Segmented fallback (more than 5 options)") {
+            QhSegmentedControl(options: ["1", "2", "3", "4", "5", "6"], selection: $step)
         }
     }
 }

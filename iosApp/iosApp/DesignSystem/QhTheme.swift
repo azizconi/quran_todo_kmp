@@ -7,10 +7,14 @@ struct QhTheme: Equatable {
     var colors: QhColors
     var type = QhTypography()
     var shapes = QhShapes()
+    var palette: QhThemePalette = .forest
     var isDark: Bool { colors.isDark }
 
-    static let `default` = QhTheme(colors: .resolve(dark: false, palette: .forest))
-    static func resolve(dark: Bool, palette: QhThemePalette) -> QhTheme { QhTheme(colors: .resolve(dark: dark, palette: palette)) }
+    static let `default` = QhTheme(colors: .resolve(dark: false, palette: .forest, chrome: true))
+    /// `chrome` = system backgrounds and labels (the app); false = the full paper palette (reading surfaces, swatches, exports).
+    static func resolve(dark: Bool, palette: QhThemePalette, chrome: Bool = false) -> QhTheme {
+        QhTheme(colors: .resolve(dark: dark, palette: palette, chrome: chrome), palette: palette)
+    }
 }
 
 private struct QhThemeKey: EnvironmentKey { static let defaultValue = QhTheme.default }
@@ -35,6 +39,8 @@ final class ThemeSettings {
     static let shared = ThemeSettings()
 
     var mode: QhThemeMode = .system
+    /// The in-app text size step (0 = as the system, 1...5 = larger).
+    var textStep = 0
     var palette: QhThemePalette = .forest
     /// The in-app "fewer animations" toggle.
     var reducedMotion = false
@@ -73,7 +79,7 @@ struct QhThemeRoot<Content: View>: View {
     }
 
     var body: some View {
-        let theme = QhTheme.resolve(dark: dark, palette: settings.palette)
+        let theme = QhTheme.resolve(dark: dark, palette: settings.palette, chrome: true)
         content
             .onAppear { system.attach() }
             .environment(\.qh, theme)
@@ -81,7 +87,54 @@ struct QhThemeRoot<Content: View>: View {
             .tint(theme.colors.primary)
             .foregroundStyle(theme.colors.ink)
             .preferredColorScheme(settings.preferredColorScheme)
+            // UX26: step from UiPrefs.uiTextStep after A
+            .qhTextSize(step: settings.textStep)
     }
+}
+
+/// Reading surfaces (the reader, the mushaf, lesson passages, the feed page) keep the paper and the ink of the palette; everything
+/// else is system chrome.
+private struct QhReadingSurface: ViewModifier {
+    @Environment(\.qh) private var qh
+    func body(content: Content) -> some View {
+        let paper = QhTheme.resolve(dark: qh.isDark, palette: qh.palette, chrome: false)
+        content
+            .environment(\.qh, paper)
+            .foregroundStyle(paper.colors.ink)
+    }
+}
+
+extension View {
+    /// Sets `\.qh` back to the full paper palette for this subtree (UX26).
+    func qhReadingSurface() -> some View { modifier(QhReadingSurface()) }
+}
+
+/// The page background of a reading surface. Use it inside a subtree that already has `.qhReadingSurface()`; it reads the paper `bg`
+/// from there (a screen that reads `\.qh` in its own struct would get the chrome colour).
+struct QhPaperBackground: View {
+    @Environment(\.qh) private var qh
+    var body: some View { qh.colors.bg.ignoresSafeArea() }
+}
+
+private struct QhTextSizeModifier: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var system
+    let step: Int
+    func body(content: Content) -> some View {
+        content.dynamicTypeSize(Self.shifted(system, by: step))
+    }
+
+    static func shifted(_ size: DynamicTypeSize, by step: Int) -> DynamicTypeSize {
+        guard step > 0 else { return size }
+        let all = DynamicTypeSize.allCases
+        guard let i = all.firstIndex(of: size) else { return size }
+        return all[min(i + step, all.count - 1)]
+    }
+}
+
+extension View {
+    /// The in-app text size step on top of the system Dynamic Type: the system size moved up by `step` sizes, capped at
+    /// `.accessibility5`. UIKit-hosted views read the trait collection and do not see the step.
+    func qhTextSize(step: Int) -> some View { modifier(QhTextSizeModifier(step: step)) }
 }
 
 extension View {
@@ -91,7 +144,7 @@ extension View {
         settings.mode = dark ? .dark : .light
         settings.palette = palette
         return QhThemeRoot(settings: settings) {
-            self.background(QhTheme.resolve(dark: dark, palette: palette).colors.bg)
+            self.background(QhTheme.resolve(dark: dark, palette: palette, chrome: true).colors.bg)
         }
     }
 }

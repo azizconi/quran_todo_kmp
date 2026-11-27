@@ -277,8 +277,8 @@ struct SurahCartouche<Content: View>: View {
     }
 }
 
-/// An ayah-number rosette: a circle with eight round petals and the number inside, ringed by the ayah's status (gold: memorizing,
-/// emerald: memorized). A terracotta dot marks a `weak` ayah.
+/// An ayah-number marker: a circle ring with the number inside, ringed by the ayah's status (gold: memorizing, emerald: memorized).
+/// A terracotta dot marks a `weak` ayah. (UX26: the 8-petal rosette is gone: nothing star-like.)
 struct AyahRosette: View {
     @Environment(\.qh) private var qh
     let number: Int
@@ -292,35 +292,22 @@ struct AyahRosette: View {
             switch status {
             case .learning: return c.learning
             case .learned: return c.learned
-            default: return .clear
+            default: return c.gold.opacity(0.7)
             }
         }()
         ZStack {
-            Canvas { gc, sz in
-                let radius = min(sz.width, sz.height) / 2
-                let center = CGPoint(x: sz.width / 2, y: sz.height / 2)
-                let petalFill = c.goldContainer
-                let petalLine = c.gold.opacity(0.7)
-                func circle(_ at: CGPoint, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2)) }
-                for i in 0..<8 {
-                    let angle = -Double.pi / 2 + Double(i) * Double.pi / 4
-                    let p = CGPoint(x: center.x + radius * 0.62 * CGFloat(cos(angle)), y: center.y + radius * 0.62 * CGFloat(sin(angle)))
-                    gc.fill(circle(p, radius * 0.2), with: .color(petalFill))
-                    gc.stroke(circle(p, radius * 0.2), with: .color(petalLine), lineWidth: 1)
-                }
-                gc.fill(circle(center, radius * 0.62), with: .color(petalFill))
-                gc.stroke(circle(center, radius * 0.62), with: .color(petalLine), lineWidth: 1)
-                if weak {
-                    gc.fill(circle(CGPoint(x: center.x + radius * 0.74, y: center.y - radius * 0.74), radius * 0.2), with: .color(c.due))
-                }
-            }
-            Circle().strokeBorder(ring, lineWidth: 2)
+            Circle().fill(c.goldContainer)
+            Circle().strokeBorder(ring, lineWidth: status == .learning || status == .learned ? 2 : 1)
             Text("\(number)")
-                .font(.custom("Manrope-Bold", fixedSize: size * (number >= 100 ? 0.27 : 0.32)))
+                .qhIcon(size * (number >= 100 ? 0.27 : 0.32), weight: .bold, relativeTo: .caption)
                 .monospacedDigit()
                 .foregroundStyle(c.ink)
+                .minimumScaleFactor(0.6)
         }
         .frame(width: size, height: size)
+        .overlay(alignment: .topTrailing) {
+            if weak { Circle().fill(c.due).frame(width: size * 0.3, height: size * 0.3).offset(x: size * 0.06, y: -size * 0.06) }
+        }
         .animation(QhMotion.snappy, value: status)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(number)")

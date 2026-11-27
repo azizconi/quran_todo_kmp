@@ -1,65 +1,88 @@
 import SwiftUI
 
-/// A 32pt rounded tile with an SF Symbol in `tint` on a 14% wash of the same colour: the leading icon of settings rows.
+/// The iOS Settings style tile: a 28pt continuous rounded square filled with `tint`, an SF Symbol inside. Leading icon of settings rows.
 struct QhIconTile: View {
     @Environment(\.qh) private var qh
     let icon: String
     var tint: Color?
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
 
     var body: some View {
         let color = tint ?? qh.colors.primary
         Image(systemName: icon)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(color)
-            .frame(width: 32, height: 32)
-            .background(color.opacity(0.14), in: qh.shapes.smShape)
+            .qhIcon(14, weight: .semibold, relativeTo: .body)
+            .foregroundStyle(qh.isDark ? Color.black.opacity(0.75) : Color.white)
+            .frame(width: side, height: side)
+            .background(color, in: RoundedRectangle(cornerRadius: side * 0.23, style: .continuous))
             .accessibilityHidden(true)
     }
 }
 
-/// Hairline between rows of one group. `startIndent` aligns it with the text after the icon tile.
+/// Hairline between rows of one group inside a `QhCard(padding: 0)`. `startIndent` aligns it with the text after the icon tile.
+/// Not needed in a `List`/`Form`: the system draws its own separators.
 struct QhRowDivider: View {
     @Environment(\.qh) private var qh
-    var startIndent: CGFloat = 60
+    var startIndent: CGFloat = 56
 
     var body: some View {
-        Rectangle().fill(qh.colors.hairline).frame(height: 1).padding(.leading, startIndent)
+        Rectangle().fill(qh.colors.hairline).frame(height: 1 / UIScreen.main.scale).padding(.leading, startIndent)
     }
 }
 
-/// Shared layout of settings rows.
-private struct SettingsRow<Trailing: View>: View {
+/// The text block of a settings row: a body title and a smaller secondary description.
+private struct RowText: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let title: String
+    var description: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).qhText({ $0.body }, color: { isEnabled ? $0.ink : $0.inkTertiary })
+            if let description {
+                Text(description).qhText({ $0.label.weight("Regular") }, color: { $0.inkSecondary })
+            }
+        }
+    }
+}
+
+/// The leading icon plus the text block.
+private struct RowLabel: View {
     @Environment(\.qh) private var qh
     @Environment(\.isEnabled) private var isEnabled
     let title: String
     var description: String?
     var icon: String?
     var iconTint: Color?
-    @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: QhSpacing.x3) {
             if let icon { QhIconTile(icon: icon, tint: isEnabled ? iconTint : qh.colors.inkTertiary) }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).qhText({ $0.title2 }, color: { isEnabled ? $0.ink : $0.inkTertiary })
-                if let description {
-                    Text(description).qhText({ $0.callout }, color: { $0.inkSecondary })
-                }
-            }
-            Spacer(minLength: QhSpacing.x2)
-            HStack(spacing: QhSpacing.x1) { trailing() }
+            RowText(title: title, description: description)
         }
-        .padding(.horizontal, QhSpacing.card)
-        .padding(.vertical, QhSpacing.x3)
-        .frame(minHeight: 56)
-        .contentShape(Rectangle())
     }
 }
 
-/// A settings row with a switch on the right. The whole row toggles, with the segment haptic.
+/// Row padding: inside a `List`/`Form` (`qhInList`) the row provides it; in a card the row pads itself.
+private struct QhSettingsRowFrame: ViewModifier {
+    @Environment(\.qhInList) private var inList
+    func body(content: Content) -> some View {
+        if inList {
+            content.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        } else {
+            content
+                .padding(.horizontal, QhSpacing.card)
+                .padding(.vertical, QhSpacing.x3)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+/// A settings row with a system `Toggle`. In a card the whole row toggles (with the segment haptic); in a `List`/`Form` it is a normal row.
 /// Put several rows in a `QhCard(padding: 0)` separated by `QhRowDivider`.
 struct QhSwitchRow: View {
     @Environment(\.qh) private var qh
+    @Environment(\.qhInList) private var inList
     let title: String
     @Binding var isOn: Bool
     var description: String?
@@ -67,19 +90,37 @@ struct QhSwitchRow: View {
     var iconTint: Color?
 
     var body: some View {
-        SettingsRow(title: title, description: description, icon: icon, iconTint: iconTint) {
-            Toggle("", isOn: $isOn).labelsHidden().tint(qh.colors.primary).allowsHitTesting(false)
+        let toggle = Toggle(isOn: $isOn) {
+            RowLabel(title: title, description: description, icon: icon, iconTint: iconTint)
         }
-        .pressable(haptic: .segment, scale: 0.99) { withQhAnimation(QhMotion.snappy) { isOn.toggle() } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(description ?? "")
-        .accessibilityAddTraits(.isToggle)
-        .accessibilityAction(named: Text(title)) { isOn.toggle() }
+        .tint(qh.colors.primary)
+        Group {
+            if inList {
+                toggle
+            } else {
+                toggle.toggleStyle(WholeRowSwitchStyle())
+            }
+        }
+        .modifier(QhSettingsRowFrame())
+        .onChange(of: isOn) { _, _ in QhHaptics.shared.perform(.segment) }
     }
 }
 
-/// A settings row that opens something: a chevron on the right.
+/// A system switch whose label area toggles it too (cards have no row to tap, unlike `List`).
+private struct WholeRowSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: QhSpacing.x2) {
+            configuration.label
+            Spacer(minLength: QhSpacing.x2)
+            Toggle("", isOn: configuration.$isOn).labelsHidden().toggleStyle(.switch)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { configuration.isOn.toggle() }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A settings row that opens something: a `Button` with a trailing chevron, the look of a navigation row in a `Form`.
 struct QhNavRow: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -89,15 +130,19 @@ struct QhNavRow: View {
     let action: () -> Void
 
     var body: some View {
-        SettingsRow(title: title, description: description, icon: icon, iconTint: iconTint) {
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+        HStack(spacing: QhSpacing.x2) {
+            RowLabel(title: title, description: description, icon: icon, iconTint: iconTint)
+            Spacer(minLength: QhSpacing.x2)
+            Image(systemName: "chevron.right").qhIcon(13, weight: .semibold, relativeTo: .footnote).foregroundStyle(qh.colors.inkTertiary)
+                .accessibilityHidden(true)
         }
+        .modifier(QhSettingsRowFrame())
         .pressable(scale: 0.99, action: action)
-        .accessibilityLabel(title)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// A settings row that shows a `value` on the right; with `action` it is pressable and gets a chevron.
+/// A settings row that shows a `value` on the right (`LabeledContent`); with `action` it is a button with a chevron.
 struct QhValueRow: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -108,14 +153,20 @@ struct QhValueRow: View {
     var action: (() -> Void)?
 
     var body: some View {
-        let row = SettingsRow(title: title, description: description, icon: icon, iconTint: iconTint) {
-            Text(value).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
-            if action != nil {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+        let row = LabeledContent {
+            HStack(spacing: QhSpacing.x1) {
+                Text(value).qhText({ $0.body }, color: { $0.inkSecondary })
+                if action != nil {
+                    Image(systemName: "chevron.right").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                        .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                }
             }
+        } label: {
+            RowLabel(title: title, description: description, icon: icon, iconTint: iconTint)
         }
+        .modifier(QhSettingsRowFrame())
         if let action {
-            row.pressable(scale: 0.99, action: action)
+            row.pressable(scale: 0.99, action: action).accessibilityElement(children: .combine)
         } else {
             row.accessibilityElement(children: .combine)
         }

@@ -31,9 +31,10 @@ struct LessonScreen: View {
         let opened = working.map(Self.hasRecallProgress) ?? false
         let isSummary: Bool = { if case .summary = onEnum(of: ui) { return true } else { return false } }()
         ZStack {
-            qh.colors.bg.ignoresSafeArea()
+            QhPaperBackground()
             content(ui: ui, welcome: welcome)
         }
+        .qhReadingSurface()
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)

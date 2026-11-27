@@ -2,49 +2,43 @@ import SwiftUI
 
 /// Looks of `QhButton`.
 enum QhButtonVariant {
-    /// Solid `primary`.
+    /// Solid `primary` (`.borderedProminent`).
     case primary
-    /// Solid `primaryContainer`.
+    /// A tinted fill (`.bordered`).
     case tonal
-    /// Text only.
+    /// Text only (`.borderless`).
     case text
-    /// Solid `danger`, for destructive actions.
+    /// Solid `danger` (prominent with a red tint), for destructive actions.
     case danger
 }
 
-/// Heights of `QhButton`. The touch target is always at least 48pt.
+/// Sizes of `QhButton`: they map to the system `controlSize`. The touch target is always at least 44pt.
 enum QhButtonSize {
     case l, m, s
 
-    var height: CGFloat {
+    var controlSize: ControlSize {
         switch self {
-        case .l: return 56
-        case .m: return 48
-        case .s: return 36
-        }
-    }
-    var horizontalPadding: CGFloat {
-        switch self {
-        case .l: return 28
-        case .m: return 22
-        case .s: return 16
+        case .l: return .large
+        case .m: return .regular
+        case .s: return .small
         }
     }
 }
 
-/// A pill button. `icon` (an SF Symbol name) goes on the left; `loading` swaps the content for a three-dot spinner
-/// (the button keeps its width and ignores presses). `primary` + `.l` carries the soft coloured shadow.
+/// A button on top of the system styles (UX26): `.borderedProminent` (primary, danger), `.bordered` (tonal), `.borderless` (text),
+/// a capsule shape and the system `controlSize`. In a `QhBottomBar` (`qhInBar`) it uses the glass styles on iOS 26.
+/// `icon` (an SF Symbol name) goes on the left; `loading` swaps the content for a spinner (the button keeps its size and ignores presses).
 struct QhButton: View {
     @Environment(\.qh) private var qh
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.qhInBar) private var inBar
 
     let title: String
     var variant: QhButtonVariant = .primary
     var size: QhButtonSize = .l
     var icon: String?
     var loading = false
-    /// Fills the width it is offered (Android `fillMaxWidth`) instead of hugging the content.
-    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Fills the width it is offered instead of hugging the content.
     var fullWidth = false
     let action: () -> Void
 
@@ -59,28 +53,6 @@ struct QhButton: View {
         self.action = action
     }
 
-    private var container: Color {
-        let c = qh.colors
-        if !isEnabled { return variant == .text ? .clear : c.surfaceMuted }
-        switch variant {
-        case .primary: return c.primary
-        case .tonal: return c.primaryContainer
-        case .text: return .clear
-        case .danger: return c.danger
-        }
-    }
-
-    private var content: Color {
-        let c = qh.colors
-        if !isEnabled { return c.inkTertiary }
-        switch variant {
-        case .primary: return c.onPrimary
-        case .tonal: return c.onPrimaryContainer
-        case .text: return c.primary
-        case .danger: return c.onDanger
-        }
-    }
-
     private var textStyle: QhTextStyle {
         switch size {
         case .l: return qh.type.title2
@@ -89,42 +61,72 @@ struct QhButton: View {
         }
     }
 
-    var body: some View {
-        let withShadow = variant == .primary && size == .l && isEnabled
+    private var tint: Color { variant == .danger ? qh.colors.danger : qh.colors.primary }
+
+    /// The label colour on a solid fill; `nil` leaves the system colour (tonal, text, disabled).
+    private var onSolid: Color? {
+        guard isEnabled else { return nil }
+        switch variant {
+        case .primary: return qh.colors.onPrimary
+        case .danger: return qh.colors.onDanger
+        case .tonal, .text: return nil
+        }
+    }
+
+    private var label: some View {
         ZStack {
             HStack(spacing: QhSpacing.x2) {
                 if let icon {
-                    Image(systemName: icon)
-                        .font(.system(size: 15, weight: .semibold))
-                        .accessibilityHidden(true)
+                    Image(systemName: icon).qhIcon(15, weight: .semibold, relativeTo: .body).accessibilityHidden(true)
                 }
                 Text(title)
-                    .qhText({ _ in textStyle }, color: { _ in content })
-                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .qhText({ _ in textStyle }, color: { _ in onSolid ?? tint })
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.85 : 1)
             }
-            .padding(.vertical, typeSize.isAccessibilitySize ? QhSpacing.x2 : 0)
-            .foregroundStyle(content)
             .opacity(loading ? 0 : 1)
-            if loading { DotSpinner(color: content) }
+            if loading { ProgressView().controlSize(.small).tint(onSolid ?? tint) }
         }
-        .padding(.horizontal, size.horizontalPadding)
-        .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: size.height)
-        .frame(minHeight: QhSpacing.minTouch)
-        .background(container, in: qh.shapes.full)
-        .qhSoftShadow(enabled: withShadow)
-        .pressable(shape: Capsule(), highlight: variant == .text, action: action)
-        .disabled(loading)
-        .qhAnimation(QhMotion.snappy, value: isEnabled)
+        .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: QhSpacing.minTouch - 4)
+    }
+
+    var body: some View {
+        let button = Button {
+            guard !loading else { return }
+            QhHaptics.shared.perform(.tick)
+            action()
+        } label: { label }
+        .controlSize(size.controlSize)
+        .buttonBorderShape(.capsule)
+        .tint(tint)
         .accessibilityLabel(title)
+        .accessibilityValue(loading ? "…" : "")
+
+        styled(button)
+    }
+
+    @ViewBuilder private func styled<B: View>(_ button: B) -> some View {
+        if #available(iOS 26.0, *), inBar {
+            switch variant {
+            case .primary, .danger: button.buttonStyle(.glassProminent)
+            case .tonal: button.buttonStyle(.glass)
+            case .text: button.buttonStyle(.borderless)
+            }
+        } else {
+            switch variant {
+            case .primary, .danger: button.buttonStyle(.borderedProminent)
+            case .tonal: button.buttonStyle(.bordered)
+            case .text: button.buttonStyle(.borderless)
+            }
+        }
     }
 }
 
-/// A 48pt touch target with a 40pt round `surfaceMuted` background (`filled` = false: no background). Pass an accessibility label.
+/// A 44pt-or-larger icon button on the system styles (UX26): `.bordered` + circle when `filled`, `.borderless` otherwise.
+/// The icon scales with Dynamic Type. Pass an accessibility label.
 struct QhIconButton: View {
     @Environment(\.qh) private var qh
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.qhInBar) private var inBar
 
     let icon: String
     let label: String
@@ -134,19 +136,36 @@ struct QhIconButton: View {
     let action: () -> Void
 
     var body: some View {
-        ZStack {
-            Circle().fill(filled ? qh.colors.surfaceMuted : .clear).frame(width: 40, height: 40)
-            Image(systemName: icon)
-                .font(.system(size: iconSize, weight: .semibold))
-                .foregroundStyle(isEnabled ? (tint ?? qh.colors.ink) : qh.colors.inkTertiary)
+        let button = Button {
+            QhHaptics.shared.perform(.tick)
+            action()
+        } label: {
+            Label(label, systemImage: icon)
+                .labelStyle(.iconOnly)
+                .qhIcon(iconSize, weight: .semibold)
+                .frame(minWidth: QhSpacing.minTouch - 4, minHeight: QhSpacing.minTouch - 4)
         }
-        .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-        .pressable(shape: Circle(), highlight: !filled, action: action)
+        .tint(tint ?? qh.colors.ink)
+        .foregroundStyle(isEnabled ? (tint ?? qh.colors.ink) : qh.colors.inkTertiary)
         .accessibilityLabel(label)
+        styled(button)
+    }
+
+    @ViewBuilder private func styled<B: View>(_ button: B) -> some View {
+        if filled {
+            if #available(iOS 26.0, *), inBar {
+                button.buttonStyle(.glass).buttonBorderShape(.circle)
+            } else {
+                button.buttonStyle(.bordered).buttonBorderShape(.circle)
+            }
+        } else {
+            button.buttonStyle(.borderless)
+        }
     }
 }
 
-/// A toolbar action with a caption under the icon (the labelled icons of the Android top bars): easier to understand than a bare glyph.
+/// A toolbar action with a caption under the icon.
+@available(*, deprecated, message: "UX26: use a toolbar `Button` with a `Label` (or `QhIconButton`)")
 struct QhIconLabelButton: View {
     @Environment(\.qh) private var qh
     let icon: String
@@ -156,7 +175,7 @@ struct QhIconLabelButton: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Image(systemName: icon).font(.system(size: 18, weight: .semibold))
+            Image(systemName: icon).qhIcon(18, weight: .semibold)
             Text(label).qhText({ $0.label.sized(10.5) }, color: { c in tint ?? c.inkSecondary }).lineLimit(1)
         }
         .foregroundStyle(tint ?? qh.colors.ink)
@@ -202,7 +221,7 @@ private struct ButtonsPreview: View {
             QhButton("Disabled", size: .m) {}.disabled(true)
             HStack {
                 QhIconButton(icon: "gearshape", label: "Settings") {}
-                QhIconLabelButton(icon: "magnifyingglass", label: "Search") {}
+                QhIconButton(icon: "magnifyingglass", label: "Search", filled: false) {}
             }
         }
         .padding()
