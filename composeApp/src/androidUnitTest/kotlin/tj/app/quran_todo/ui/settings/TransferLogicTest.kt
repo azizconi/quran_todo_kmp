@@ -17,6 +17,7 @@ import tj.app.quran_todo.hifz.model.HifzScope
 import tj.app.quran_todo.ui.i18n.transferCopy
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.common.settings.ReadingSizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -323,10 +324,10 @@ class TransferLogicTest {
 
     @Test
     fun theTranslationSizeOutsideItsRangeIsDroppedAndAnOldFileHasNone() {
-        assertEquals(null, BackupSettings(translationTextSize = 40).sanitized().translationTextSize)
+        assertEquals(null, BackupSettings(translationTextSize = ReadingSizes.TRANSLATION_MAX + 1).sanitized().translationTextSize)
         assertEquals(null, BackupSettings(translationTextSize = 12).sanitized().translationTextSize)
         assertEquals(13, BackupSettings(translationTextSize = 13).sanitized().translationTextSize)
-        assertEquals(26, BackupSettings(translationTextSize = 26).sanitized().translationTextSize)
+        assertEquals(ReadingSizes.TRANSLATION_MAX, BackupSettings(translationTextSize = ReadingSizes.TRANSLATION_MAX).sanitized().translationTextSize)
         val target = Recorder()
         BackupSettings(language = "ru").applyTo(target)
         assertTrue(target.calls.none { it.startsWith("translationSize") })

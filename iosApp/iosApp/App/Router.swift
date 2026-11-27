@@ -185,6 +185,8 @@ struct FeedRequest: Identifiable, Hashable {
     let id = UUID()
     let surah: Int?
     let ayah: Int?
+    /// Open the surah and ayah picker first («Выбрать суру» on the card of the Quran tab).
+    var pick: Bool = false
 }
 
 /// The reader on [surah]:[ayah] was opened to read along with the voice; package F consumes it (and sets it back to nil).

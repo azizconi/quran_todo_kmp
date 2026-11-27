@@ -490,7 +490,7 @@ private fun AppNavigation() {
             openLesson = { navController.navigateOnce(Dest.Lesson) },
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openQuiz = { navController.navigateOnce(Dest.Quiz) },
-            openFeed = { navController.navigateOnce(Dest.Feed()) },
+            openFeed = { navController.navigateOnce(it) },
             openKhatm = { navController.navigateOnce(Dest.Khatm()) },
             openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
             openRamadan = { navController.navigateOnce(Dest.Ramadan) },

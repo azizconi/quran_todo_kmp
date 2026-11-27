@@ -22,3 +22,14 @@ struct FeedEntryRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// The «Смыслы: аят за аятом» card of the Quran tab. A placeholder from the UX26 base commit: package G builds the real card
+/// («Продолжить · <place>» and «Выбрать суру»), package H places `FeedEntryCard()` on the Quran tab. Keep the init argument-free.
+struct FeedEntryCard: View {
+    @Environment(Router.self) private var router
+    @Environment(Copy.self) private var copy
+
+    var body: some View {
+        FeedEntryRow(text: copy.feed.entry, action: { router.feed = FeedRequest(surah: nil, ayah: nil) })
+    }
+}

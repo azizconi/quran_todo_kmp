@@ -71,7 +71,8 @@ class MainTabActions(
     val openLesson: () -> Unit,
     val openPlan: () -> Unit,
     val openQuiz: () -> Unit,
-    val openFeed: () -> Unit,
+    /** UX26: opens «Смыслы» on a place, or with the picker first (`Dest.Feed.pick`). */
+    val openFeed: (Dest.Feed) -> Unit,
     val openKhatm: () -> Unit,
     val openKhatmPicker: () -> Unit,
     val openRamadan: () -> Unit,
@@ -130,7 +131,7 @@ fun MainTabs(
                 when (selected) {
                     MainTab.Quran -> QuranTab(
                         onOpenReader = actions.openReader,
-                        onOpenFeed = actions.openFeed,
+                        onOpenFeed = { actions.openFeed(Dest.Feed()) }, // UX26-H: pass the card's Dest.Feed
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
                         onOpenLessonTab = { onSelect(MainTab.Lesson) },

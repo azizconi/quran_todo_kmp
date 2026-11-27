@@ -88,6 +88,8 @@ sealed interface Dest {
     data class Feed(
         val surah: Int = 0,
         val ayah: Int = 0,
+        /** UX26: open the surah and ayah picker first («Выбрать суру» on the card of the Quran tab). */
+        val pick: Boolean = false,
     ) : Dest
 
     /** The detailed analytics of the progress: retention by surah and juz, the year heat map, the forecast by surah, the hardest places (task F5a). */
