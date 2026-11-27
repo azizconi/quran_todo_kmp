@@ -10,26 +10,35 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,40 +49,55 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import tj.app.quran_todo.data.translation.TranslationFootnotes
-import tj.app.quran_todo.data.translation.TranslationSegment
-import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.utils.getQuranFontFamily
+import tj.app.quran_todo.data.translation.TranslationFootnotes
+import tj.app.quran_todo.data.translation.TranslationSegment
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.ToastKind
+import tj.app.quran_todo.ui.features.FeatureDetailSheet
+import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.i18n.FeedCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.i18n.rememberFeedCopy
+import tj.app.quran_todo.ui.i18n.rememberGoToCopy
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.reader.ayahShareText
+import tj.app.quran_todo.ui.reader.components.GoToSheet
+import tj.app.quran_todo.ui.reader.components.GoToSurah
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 
 /**
- * The translation feed (`Dest.Feed`, task L): one ayah per screen, the pages go vertically. The translation is the big text in the middle,
- * the Arabic above it is smaller and quiet (a tap on the page shows or hides it), "2:153" is under it, only the name of the surah is on top.
- * At the right edge: the vertical khatm indicator and up to four icons (listen, listen to the translation, share, open in the reader).
- * "Listen to the translation" reads the translation with the voice of the phone and goes on to the next ayah by itself. There are no hints
- * on the screen. Where the person stopped is saved and the feed goes on from there.
+ * «Meanings: ayah by ayah» (`Dest.Feed`, the former translation feed): one ayah per screen, the pages go vertically.
+ *
+ * The screen says where it is and what it can do, so it needs no explanation sheet:
+ * - the title is a button with the surah name and the place under it («2:255 · juz 3 · 12 %»); it opens the picker of the surah and
+ *   the ayah (the same sheet as «Go to» of the reader), and opens it at once when the route asks for it (`Dest.Feed.pick`);
+ * - the bar at the bottom has four labelled actions: listen, the translation aloud, share, and «in the text» (the reader);
+ * - «⋯» has «mark the khatm up to page N» and «how it works»;
+ * - two buttons do what the swipe does.
+ *
+ * It starts on the ayah of the route, or where the person stopped last time, or at 1:1 on a first use ([FeedViewModel.start]).
  */
 @Composable
 fun FeedScreen(
@@ -85,22 +109,27 @@ fun FeedScreen(
     val language = LocalAppLanguage.current
     val copy = rememberFeedCopy(language)
     LaunchedEffect(language) { viewModel.setLanguage(language) }
+    LaunchedEffect(route) { viewModel.start(route.surah.takeIf { it > 0 }, route.ayah.takeIf { it > 0 }, route.pick) }
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val colors = QhTheme.colors
     val toaster = LocalToaster.current
     val context = LocalContext.current
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val place = ui.place
 
     val start = remember(route) {
-        if (route.surah > 0 && route.ayah > 0) FeedMath.indexOf(route.surah, route.ayah) else viewModel.ui.value.index
+        if (route.surah > 0) FeedMath.indexOf(route.surah, route.ayah.coerceAtLeast(1)) else viewModel.ui.value.index
     }
     val pagerState = rememberPagerState(initialPage = start) { FeedMath.TOTAL }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { viewModel.onPage(it) }
     }
+    // The picker (or a link) moved the place: the pager follows.
+    LaunchedEffect(ui.index) {
+        if (pagerState.currentPage != ui.index && !pagerState.isScrollInProgress) pagerState.scrollToPage(ui.index)
+    }
 
-    // "Listen to the translation": the voice of the phone, ayah after ayah.
+    // "Translation aloud": the voice of the phone, ayah after ayah.
     val speaker = remember { FeedSpeaker(context) }
     DisposableEffect(speaker) { onDispose { speaker.shutdown() } }
     var reading by rememberSaveable { mutableStateOf(false) }
@@ -131,124 +160,173 @@ fun FeedScreen(
         }
     }
 
-    var touchingEdge by remember { mutableStateOf(false) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var showHow by rememberSaveable { mutableStateOf(false) }
 
-    Box(
+    Column(
         Modifier
             .fillMaxSize()
             .background(colors.bg),
     ) {
-        VerticalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = topInset + TopBarHeight, bottom = NextPeek),
-            beyondViewportPageCount = 1,
-            key = { it },
-        ) { page ->
-            FeedPage(
-                ayah = ui.ayahs[page],
-                ui = ui,
-                isCurrent = page == pagerState.currentPage,
-                copy = copy,
-                onToggleArabic = viewModel::toggleArabic,
-                onRetry = viewModel::retry,
-            )
-        }
+        FeedTopBar(
+            copy = copy,
+            surahName = place.surahName,
+            placeLine = copy.place(place.reference, place.juz, place.percent),
+            menuOpen = menuOpen,
+            khatmPage = ui.khatmOfferPage,
+            onClose = onBack,
+            onPick = viewModel::openPicker,
+            onMenu = { menuOpen = it },
+            onMarkKhatm = {
+                menuOpen = false
+                viewModel.markKhatm { ok ->
+                    toaster.show(if (ok) copy.khatmMarked else copy.khatmFailed, if (ok) ToastKind.Success else ToastKind.Error)
+                }
+            },
+            onHow = {
+                menuOpen = false
+                showHow = true
+            },
+        )
 
-        // The name of the surah, the only line on top; the arrow back at its side.
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = QhSpacing.x2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            QhIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = copy.back,
-                onClick = onBack,
-                filled = false,
-            )
-            Text(
-                text = current?.surahName.orEmpty(),
-                style = QhTheme.type.callout,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = QhSpacing.x2),
-            )
-            // The same width as the arrow keeps the name in the middle.
-            Box(Modifier.padding(end = QhSpacing.minTouch))
-        }
-
-        // Right edge: the actions and the vertical khatm indicator.
-        Row(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .fillMaxHeight(0.78f)
-                .padding(end = QhSpacing.x1),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                FeedActions(
-                    enabled = current != null,
-                    reading = reading,
+        Box(Modifier.weight(1f)) {
+            VerticalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                key = { it },
+            ) { page ->
+                FeedPage(
+                    ayah = ui.ayahs[page],
+                    ui = ui,
+                    isCurrent = page == pagerState.currentPage,
                     copy = copy,
-                    onListen = { current?.let(viewModel::listen) },
-                    onToggleReading = {
-                        reading = !reading
-                        if (!reading) speaker.stop()
-                    },
-                    onShare = { current?.let { context.shareText(shareTextOf(it, language)) } },
-                    onOpenReader = {
-                        current?.let { onOpenReader(Dest.Reader(surah = it.surah, ayah = it.ayah, origin = Origin.LIST)) }
-                    },
+                    onToggleArabic = viewModel::toggleArabic,
+                    onRetry = viewModel::retry,
                 )
             }
-            FeedEdge(ui = ui, copy = copy, onTouching = { touchingEdge = it })
-        }
-        if (touchingEdge) {
-            FeedEdgeBubble(
-                ui = ui,
-                copy = copy,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = QhSpacing.x1 + 28.dp + QhSpacing.minTouch + QhSpacing.x2),
-            )
+            // What the swipe does, as buttons.
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = QhSpacing.x1)) {
+                QhIconButton(
+                    icon = Icons.Rounded.KeyboardArrowUp,
+                    contentDescription = copy.previousAyah,
+                    onClick = { goBy(viewModel, ui.index - 1) },
+                    filled = false,
+                    enabled = ui.index > 0,
+                    tint = colors.inkSecondary,
+                )
+                QhIconButton(
+                    icon = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = copy.nextAyah,
+                    onClick = { goBy(viewModel, ui.index + 1) },
+                    filled = false,
+                    enabled = ui.index < FeedMath.TOTAL - 1,
+                    tint = colors.inkSecondary,
+                )
+            }
         }
 
-        // The quiet offer to mark the khatm: only with a plan, only beyond what is marked, only on a tap.
-        ui.khatmOfferPage?.let { page ->
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = QhSpacing.x4)
-                    .background(colors.primaryContainer, QhTheme.shapes.full)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        viewModel.markKhatm { ok ->
-                            toaster.show(if (ok) copy.khatmMarked else copy.khatmFailed, if (ok) ToastKind.Success else ToastKind.Error)
-                        }
-                    }
-                    .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3),
-            ) {
-                Text(text = copy.markKhatm(page), style = QhTheme.type.callout, color = colors.onPrimaryContainer)
+        FeedBottomBar(
+            enabled = current != null,
+            reading = reading,
+            copy = copy,
+            onListen = { current?.let(viewModel::listen) },
+            onToggleReading = {
+                reading = !reading
+                if (!reading) speaker.stop()
+            },
+            onShare = { current?.let { context.shareText(shareTextOf(it, language)) } },
+            onOpenReader = {
+                current?.let { onOpenReader(Dest.Reader(surah = it.surah, ayah = it.ayah, origin = Origin.LIST)) }
+            },
+        )
+    }
+
+    if (ui.picking) {
+        val goToCopy = rememberGoToCopy(language)
+        val surahs = remember(ui.surahNames) {
+            ui.surahNames.map { GoToSurah(number = it.number, name = it.name, alternatives = it.alternatives, arabic = it.arabic) }
+        }
+        GoToSheet(
+            surahs = surahs.ifEmpty { (1..114).map { GoToSurah(number = it, name = "№ $it") } },
+            currentSurah = place.surah,
+            copy = goToCopy,
+            onGoTo = { target -> viewModel.onPicked(target.surah, target.ayah) },
+            onDismiss = viewModel::closePicker,
+        )
+    }
+    if (showHow) {
+        FeatureDetailSheet(id = FeatureId.MEANINGS, onDismiss = { showHow = false }, onOpen = null)
+    }
+}
+
+/** Moves the feed to the ayah at [index]; the pager follows [FeedUi.index]. */
+private fun goBy(viewModel: FeedViewModel, index: Int) {
+    val position = FeedMath.positionOf(index)
+    viewModel.jumpTo(position.surah, position.ayah)
+}
+
+@Composable
+private fun FeedTopBar(
+    copy: FeedCopy,
+    surahName: String,
+    placeLine: String,
+    menuOpen: Boolean,
+    khatmPage: Int?,
+    onClose: () -> Unit,
+    onPick: () -> Unit,
+    onMenu: (Boolean) -> Unit,
+    onMarkKhatm: () -> Unit,
+    onHow: () -> Unit,
+) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = QhSpacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.close, onClick = onClose, filled = false)
+        // The place and the way to change it: a button with the name of the surah, never a bare title.
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = QhSpacing.x1)
+                .clip(QhTheme.shapes.md)
+                .clickable(role = Role.Button, onClickLabel = copy.choosePlace, onClick = onPick)
+                .heightIn(min = QhSpacing.minTouch)
+                .padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x1),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = surahName,
+                    style = QhTheme.type.title2,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(24.dp))
+            }
+            Text(text = placeLine, style = QhTheme.type.label, color = colors.inkSecondary, textAlign = TextAlign.Center)
+        }
+        Box {
+            QhIconButton(icon = Icons.Rounded.MoreVert, contentDescription = copy.menu, onClick = { onMenu(true) }, filled = false)
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { onMenu(false) }) {
+                if (khatmPage != null) {
+                    DropdownMenuItem(text = { Text(copy.markKhatm(khatmPage), style = QhTheme.type.body) }, onClick = onMarkKhatm)
+                }
+                DropdownMenuItem(text = { Text(copy.howItWorks, style = QhTheme.type.body) }, onClick = onHow)
             }
         }
     }
 }
 
+/** The four actions with their names; they replace the column of bare icons. */
 @Composable
-private fun FeedActions(
+private fun FeedBottomBar(
     enabled: Boolean,
     reading: Boolean,
     copy: FeedCopy,
@@ -257,18 +335,65 @@ private fun FeedActions(
     onShare: () -> Unit,
     onOpenReader: () -> Unit,
 ) {
-    val tint = QhTheme.colors.inkSecondary
-    QhIconButton(Icons.Rounded.Headphones, copy.listen, onListen, filled = false, enabled = enabled, tint = tint)
-    QhIconButton(
-        icon = if (reading) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
-        contentDescription = if (reading) copy.stopTranslation else copy.listenTranslation,
-        onClick = onToggleReading,
-        filled = false,
-        enabled = enabled,
-        tint = if (reading) QhTheme.colors.primary else tint,
-    )
-    QhIconButton(Icons.Rounded.Share, copy.share, onShare, filled = false, enabled = enabled, tint = tint)
-    QhIconButton(Icons.Rounded.MenuBook, copy.openInReader, onOpenReader, filled = false, enabled = enabled, tint = tint)
+    val colors = QhTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.surface),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(colors.hairline),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = QhSpacing.x1),
+        ) {
+            BarAction(Icons.Rounded.Headphones, copy.listen, enabled, false, onListen, Modifier.weight(1f))
+            BarAction(
+                icon = if (reading) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
+                label = if (reading) copy.stopTranslation else copy.listenTranslation,
+                enabled = enabled,
+                active = reading,
+                onClick = onToggleReading,
+                modifier = Modifier.weight(1f),
+            )
+            BarAction(Icons.Rounded.Share, copy.share, enabled, false, onShare, Modifier.weight(1f))
+            BarAction(Icons.AutoMirrored.Rounded.MenuBook, copy.openInReader, enabled, false, onOpenReader, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun BarAction(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = QhTheme.colors
+    val tint = when {
+        !enabled -> colors.inkTertiary
+        active -> colors.primary
+        else -> colors.inkSecondary
+    }
+    Column(
+        modifier
+            .heightIn(min = 56.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x2),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Text(text = label, style = QhTheme.type.label, color = tint, textAlign = TextAlign.Center)
+    }
 }
 
 @Composable
@@ -283,6 +408,7 @@ private fun FeedPage(
     val colors = QhTheme.colors
     val type = QhTheme.type
     val quranFamily = getQuranFontFamily()
+    val arabicSize = LocalAppSettings.current.readingFontSize
     Box(
         Modifier
             .fillMaxSize()
@@ -301,6 +427,7 @@ private fun FeedPage(
                         color = colors.primary,
                         modifier = Modifier
                             .clickable(onClick = onRetry)
+                            .heightIn(min = QhSpacing.minTouch)
                             .padding(QhSpacing.x3),
                     )
                 }
@@ -308,9 +435,11 @@ private fun FeedPage(
             return@Box
         }
         val size = ui.textSize
+        // A long ayah at a large size scrolls inside its page instead of being cut.
         Column(
             Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .semantics(mergeDescendants = true) { contentDescription = copy.ayah(ayah.reference) },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -318,7 +447,7 @@ private fun FeedPage(
             if (ui.showArabic) {
                 Text(
                     text = ayah.arabic,
-                    style = type.quranBody(quranFamily, ARABIC_SIZE.sp),
+                    style = type.quranBody(quranFamily, arabicSize.sp),
                     color = colors.ink,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
@@ -344,13 +473,13 @@ private fun FeedPage(
                 text = ayah.reference,
                 style = type.label,
                 color = colors.inkTertiary,
-                modifier = Modifier.padding(top = QhSpacing.x4),
+                modifier = Modifier.padding(top = QhSpacing.x4, bottom = QhSpacing.x4),
             )
         }
     }
 }
 
-private fun shareTextOf(ayah: FeedAyah, language: tj.app.quran_todo.common.i18n.AppLanguage): String =
+private fun shareTextOf(ayah: FeedAyah, language: AppLanguage): String =
     ayahShareText(
         arabic = ayah.arabic,
         translation = ayah.translation,
@@ -376,9 +505,5 @@ private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
     else -> null
 }
 
-private val TopBarHeight = 56.dp
-private val NextPeek = 72.dp
-
-/** Room kept free at the right of the text for the actions (48 dp) and the khatm indicator (28 dp). */
-private val TextEndInset = 84.dp
-private const val ARABIC_SIZE = 26
+/** Room kept free at the right of the text for the two buttons of the swipe (48 dp). */
+private val TextEndInset = 56.dp
