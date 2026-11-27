@@ -24,6 +24,7 @@ extension Copy {
     var s7Pages: PagesCopy { S7CopyCache.get(self, "pages") { IosCopy.shared.pagesCopy() } }
     var s7Translation: TranslationCopy { S7CopyCache.get(self, "translation") { IosCopy.shared.translationCopy() } }
     var s7Widget: WidgetCopy { S7CopyCache.get(self, "widget") { IosCopy.shared.widgetCopy() } }
+    var s7Features: FeaturesCopy { S7CopyCache.get(self, "features") { IosCopy.shared.featuresCopy() } }
 }
 
 /// Where things live outside the app: the privacy policy, the contact address, the store listing.
@@ -31,8 +32,8 @@ enum SettingsLinks {
     private static let policyBase = "https://azizconi.github.io/quran_todo_kmp/privacy"
     /// The developer's contact address for privacy questions (same as Android `ContactEmail`).
     static let contactEmail: String? = "azizconi1@gmail.com"
-    /// The App Store id of the app; empty until the app has a listing; while empty the rate row is hidden.
-    static let appStoreId = ""
+    /// The App Store id of the app (GAP-4); while empty the rate row is hidden.
+    static let appStoreId = "6797550498"
 
     /// Russian for ru / tg / uz, English for en / tr (same rule as Android).
     static func privacyPolicy(_ language: AppLanguage) -> URL? {
@@ -80,20 +81,34 @@ extension AppLanguage {
     }
 }
 
-/// A grouped card of rows (`QhCard` without padding): `SettingsSection("Appearance") { row; QhRowDivider(); row }`, with an optional footnote.
+/// A system `Section` of the settings `Form`: `SettingsSection(title: "Appearance") { row; row }`, with an optional footnote. An empty
+/// `title` draws no header. The headers keep the case they are written in (capitals of Cyrillic are hard to read).
 struct SettingsSection<Content: View>: View {
-    @Environment(\.qh) private var qh
     let title: String
     var footnote: String?
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            QhSectionHeader(title).padding(.horizontal, QhSpacing.x1)
-            QhCard(padding: 0) { content() }
-            if let footnote {
-                Text(footnote).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.horizontal, QhSpacing.x1)
-            }
+        Section {
+            // The rows know they sit in a `Form` (the flag is set here, not on the `Form`: sheets opened from the rows must not inherit it).
+            content().qhInList()
+        } header: {
+            if !title.isEmpty { Text(title).textCase(nil) }
+        } footer: {
+            if let footnote { Text(footnote) }
+        }
+    }
+}
+
+/// The look of the settings-like screens (UX26): the system grouped `Form` with the bar glass of iOS 26. Put the rows inside
+/// `Group { ... }.qhInList()` (not on the `Form` itself: a sheet opened from it would inherit the flag).
+extension View {
+    @ViewBuilder
+    func qhSettingsForm() -> some View {
+        if #available(iOS 26.0, *) {
+            toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        } else {
+            self
         }
     }
 }

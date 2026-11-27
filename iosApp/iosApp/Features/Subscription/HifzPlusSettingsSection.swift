@@ -15,18 +15,14 @@ struct HifzPlusSettingsSection: View {
             QhNavRow(title: "Hifz+", description: status(t), icon: "plus.circle", iconTint: qh.colors.gold) {
                 showPaywall = true
             }
-            QhRowDivider()
             QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) {
                 Task { await store.restore() }
             }
-            QhRowDivider()
             QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
                 _ = SettingsLinks.open(HifzPlusStore.manageURL)
             }
-            QhRowDivider()
             QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { store.redeemCode() }
             if let id = store.appUserID {
-                QhRowDivider()
                 QhValueRow(title: t.userID, value: String(id.suffix(8)), icon: "number", iconTint: qh.colors.inkSecondary) {
                     UIPasteboard.general.string = id
                     toaster.show(t.userIDCopied, kind: .success)
