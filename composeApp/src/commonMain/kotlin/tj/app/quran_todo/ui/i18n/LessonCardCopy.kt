@@ -13,6 +13,7 @@ import tj.app.quran_todo.common.i18n.LocalAppLanguage
  */
 @Immutable
 class LessonCardCopy(
+    val language: AppLanguage,
     val continueMemorizing: String,
     val lessonSummary: String,
     val quietInvite: String,
@@ -20,49 +21,141 @@ class LessonCardCopy(
     val recentHint: String,
     /** One line under the lesson: what "Old" means (the review circle). */
     val oldHint: String,
-)
+    // UX26-D: the card shows the day as a short list
+    /** The one main button before anything is done: named by the action. */
+    val startLesson: String,
+    private val continueBlockFmt: String,
+    private val minutesFmt: String,
+    private val stepsHeaderFmt: String,
+    private val shortLessonFmt: String,
+    private val shortJoin: String,
+    /** The line while "Short lesson" is on: the skipped review comes back tomorrow. */
+    val shortLessonOn: String,
+    /** The text button that takes the skipped review back. */
+    val fullLesson: String,
+    /** Calm line of a day that starts with review (after a break, or while review is behind). */
+    val reviewFirstLine: String,
+    /** The link at the end of the list that opens the one-sheet explanation of the lesson. */
+    val howItWorks: String,
+) {
+    /** "Continue: Recent". */
+    fun continueBlock(block: String): String = continueBlockFmt.replace("{block}", block)
+
+    /** "≈6 min". */
+    fun minutes(n: Int): String = minutesFmt.replace("{n}", n.toString())
+
+    /** "3 steps · ≈15 min". */
+    fun header(steps: Int, minutes: Int): String =
+        stepsHeaderFmt.replace("{steps}", stepsWord(steps)).replace("{n}", minutes.toString())
+
+    /** "Short on time? Short lesson: New and Old". [blocks] are the names of the blocks the short lesson keeps. */
+    fun shortLesson(blocks: List<String>): String = shortLessonFmt.replace("{blocks}", blocks.joinToString(" $shortJoin "))
+
+    private fun stepsWord(n: Int): String = when (language) {
+        AppLanguage.RU -> "$n ${russianPlural(n, "шаг", "шага", "шагов")}"
+        AppLanguage.EN -> "$n ${if (n == 1) "step" else "steps"}"
+        AppLanguage.TG -> "$n қадам"
+        AppLanguage.UZ -> "$n qadam"
+        AppLanguage.TR -> "$n adım"
+    }
+}
 
 @Composable
 fun rememberLessonCardCopy(language: AppLanguage = LocalAppLanguage.current): LessonCardCopy = remember(language) { lessonCardCopy(language) }
 
 fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
     AppLanguage.RU -> LessonCardCopy(
+        language = language,
         continueMemorizing = "Продолжить заучивание",
         lessonSummary = "Итоги урока",
         quietInvite = "Хотите заучивать? Составьте план — урок появится здесь",
         recentHint = "Недавнее — то, что вы выучили за последние дни",
         oldHint = "Старое — давно выученное, чтобы не забылось",
+        startLesson = "Начать урок",
+        continueBlockFmt = "Продолжить: {block}",
+        minutesFmt = "≈{n} мин",
+        stepsHeaderFmt = "{steps} · ≈{n} мин",
+        shortLessonFmt = "Мало времени? Короткий урок: {blocks}",
+        shortJoin = "и",
+        shortLessonOn = "Сегодня короткий урок. Недавнее повторите завтра.",
+        fullLesson = "Вернуть Недавнее",
+        reviewFirstLine = "Сегодня начнём с повторения",
+        howItWorks = "Как устроен урок",
     )
 
     AppLanguage.EN -> LessonCardCopy(
+        language = language,
         continueMemorizing = "Continue memorizing",
         lessonSummary = "Lesson summary",
         quietInvite = "Want to memorize? Make a plan — the lesson will appear here",
         recentHint = "Recent — what you learned in the last few days",
         oldHint = "Old — learned long ago, reviewed so it is not forgotten",
+        startLesson = "Start the lesson",
+        continueBlockFmt = "Continue: {block}",
+        minutesFmt = "≈{n} min",
+        stepsHeaderFmt = "{steps} · ≈{n} min",
+        shortLessonFmt = "Short on time? Short lesson: {blocks}",
+        shortJoin = "and",
+        shortLessonOn = "A short lesson today. Review Recent tomorrow.",
+        fullLesson = "Bring back Recent",
+        reviewFirstLine = "Today we start with review",
+        howItWorks = "How the lesson works",
     )
 
     AppLanguage.TG -> LessonCardCopy(
+        language = language,
         continueMemorizing = "Идомаи ҳифз",
         lessonSummary = "Хулосаи дарс",
         quietInvite = "Мехоҳед ҳифз кунед? Нақша созед — дарс дар ин ҷо пайдо мешавад",
         recentHint = "Навакак — он чӣ дар рӯзҳои охир аз бар кардед",
         oldHint = "Кӯҳна — аз бар кардаи қаблӣ, то фаромӯш нашавад",
+        startLesson = "Оғози дарс",
+        continueBlockFmt = "Идома додан: {block}",
+        minutesFmt = "≈{n} дақ",
+        stepsHeaderFmt = "{steps} · ≈{n} дақ",
+        shortLessonFmt = "Вақт кам аст? Дарси кӯтоҳ: {blocks}",
+        shortJoin = "ва",
+        shortLessonOn = "Имрӯз дарси кӯтоҳ. «Навакак»-ро фардо такрор кунед.",
+        fullLesson = "Бозгардонидани «Навакак»",
+        reviewFirstLine = "Имрӯз аз такрор оғоз мекунем",
+        howItWorks = "Дарс чӣ тавр кор мекунад",
     )
 
     AppLanguage.UZ -> LessonCardCopy(
+        language = language,
         continueMemorizing = "Yodlashni davom ettirish",
         lessonSummary = "Dars yakunlari",
         quietInvite = "Yodlamoqchimisiz? Reja tuzing — dars shu yerda paydo bo‘ladi",
         recentHint = "Yaqinda — so‘nggi kunlarda yodlaganlaringiz",
         oldHint = "Eski — anchadan beri yodlanganlar, esdan chiqmasligi uchun",
+        startLesson = "Darsni boshlash",
+        continueBlockFmt = "Davom etish: {block}",
+        minutesFmt = "≈{n} daq",
+        stepsHeaderFmt = "{steps} · ≈{n} daq",
+        shortLessonFmt = "Vaqt kammi? Qisqa dars: {blocks}",
+        shortJoin = "va",
+        shortLessonOn = "Bugun qisqa dars. «Yaqinda»ni ertaga takrorlang.",
+        fullLesson = "«Yaqinda»ni qaytarish",
+        reviewFirstLine = "Bugun takrordan boshlaymiz",
+        howItWorks = "Dars qanday ishlaydi",
     )
 
     AppLanguage.TR -> LessonCardCopy(
+        language = language,
         continueMemorizing = "Ezbere devam et",
         lessonSummary = "Ders özeti",
         quietInvite = "Ezberlemek ister misiniz? Bir plan yapın — ders burada görünecek",
         recentHint = "Yakın zamanda — son günlerde ezberledikleriniz",
         oldHint = "Eski — uzun zaman önce ezberlenenler, unutulmasın diye",
+        startLesson = "Derse başla",
+        continueBlockFmt = "Devam et: {block}",
+        minutesFmt = "≈{n} dk",
+        stepsHeaderFmt = "{steps} · ≈{n} dk",
+        shortLessonFmt = "Vaktiniz az mı? Kısa ders: {blocks}",
+        shortJoin = "ve",
+        shortLessonOn = "Bugün kısa ders. Yakın zamandakini yarın tekrar edin.",
+        fullLesson = "Yakın zamandakini geri getir",
+        reviewFirstLine = "Bugün tekrarla başlıyoruz",
+        howItWorks = "Ders nasıl işler",
     )
 }

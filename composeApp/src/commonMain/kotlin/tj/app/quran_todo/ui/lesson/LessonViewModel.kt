@@ -72,10 +72,19 @@ sealed interface LessonUi {
         val progress: CardProgress,
         val surah: SurahWithAyahs?,
         val ayahs: List<AyahEntity>,
+        /** The day goes review first (after a break, or while review is behind): [steps] are in that order. */
+        val reviewFirst: Boolean = false,
+        /** The steps of the day in the order they are done, with how many cards of each are done. */
+        val steps: List<LessonStep> = emptyList(),
+        /**
+         * The last ayahs of the previous new passage (at most [LinkAyahs.MAX]), in the same surah: "Listen" and "Read" of a new passage show
+         * them first, dimmed. Not graded, not part of the progress; empty for any other card.
+         */
+        val linkAyahs: List<AyahEntity> = emptyList(),
     ) : LessonUi
 
     /** Everything is done. [closedNow] says the last card was finished in this visit (the celebration plays). */
-    data class Summary(val plan: LessonPlan, val closedNow: Boolean) : LessonUi
+    data class Summary(val plan: LessonPlan, val closedNow: Boolean, val steps: List<LessonStep> = emptyList()) : LessonUi
 }
 
 /** What "Welcome back" shows (task U17). [bestStreak] is 0 when there is nothing worth showing. */
@@ -112,8 +121,15 @@ class LessonViewModel(
 ) : ViewModel() {
     // -- Data -------------------------------------------------------------------------------------------
 
-    private val lesson: StateFlow<LessonPlan?> = hifz.lesson(ticker.day)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val rawLesson: Flow<LessonPlan> = hifz.lesson(ticker.day)
+
+    /** The lesson of today as the person has it: shortened when "Short lesson" was chosen for today ([ShortLesson]). */
+    private val lesson: StateFlow<LessonPlan?> = combine(rawLesson, uiPrefs.shortLessonDay) { plan, shortDay ->
+        ShortLesson.applyFor(plan, shortDay) as LessonPlan?
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** "Short lesson" is on for today: Recent is skipped, it stays due. */
+    fun setShortLesson(on: Boolean) = uiPrefs.setShortLessonDay(if (on) ticker.day.value else null)
 
     /** The forecast of the plan, for the summary. */
     val forecast: StateFlow<PlanForecast?> = hifz.forecast(ticker.day)
@@ -274,21 +290,60 @@ class LessonViewModel(
 
     private val celebrating = MutableStateFlow(false)
 
+    // -- The order of the day (UX26-D) --------------------------------------------------------------------
+
+    /** A block the person jumped to from the title menu; it comes first while it has a card that is not done. */
+    private val focus = MutableStateFlow<LessonBlock?>(null)
+
+    /** Jumps to [block] ("the blocks and the steps" of the title menu). The audio of the card left is stopped. */
+    fun focusBlock(block: LessonBlock) {
+        stopAudio()
+        focus.value = block
+    }
+
+    /** The last ayahs of the previous new passage that precede today's, as a range; null when there are none. */
+    private val linkRange: StateFlow<AyahRange?> = lesson
+        .map { plan -> plan?.newBlock?.takeIf { it.state == LessonNewState.PENDING } }
+        .distinctUntilChanged()
+        .flatMapLatest { block ->
+            if (block == null) flowOf<AyahRange?>(null)
+            else hifz.surahCoverage(block.surah).map { coverage -> LinkAyahs.range(block.surah, block.startAyah, coverage.passages) }
+        }
+        .catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** What the order of the day depends on, besides the plan. */
+    private class DayContext(val reviewFirst: Boolean, val focus: LessonBlock?, val link: AyahRange?)
+
+    private var lastContext = DayContext(reviewFirst = false, focus = null, link = null)
+
+    private val dayContext: Flow<DayContext> = combine(lesson, returnInfo, focus, linkRange) { plan, info, focus, link ->
+        DayContext(plan != null && LessonOrder.reviewFirst(plan, info), focus, link)
+    }.onEach { lastContext = it }
+
+    /** The card the person works on now, by the order of the day. */
+    private fun currentCard(plan: LessonPlan): LessonCard? = lastContext.let { LessonCards.current(plan, it.reviewFirst, it.focus) }
+
     /** What the screen shows. */
-    val ui: StateFlow<LessonUi> = combine(lesson, progress, quran, celebrating) { plan, saved, quran, closedNow ->
-        buildUi(plan, saved, quran, closedNow)
+    val ui: StateFlow<LessonUi> = combine(lesson, progress, quran, celebrating, dayContext) { plan, saved, quran, closedNow, context ->
+        buildUi(plan, saved, quran, closedNow, context)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LessonUi.Loading)
 
-    private fun buildUi(plan: LessonPlan?, saved: CardProgress?, quran: List<SurahWithAyahs>, closedNow: Boolean): LessonUi {
+    private fun buildUi(plan: LessonPlan?, saved: CardProgress?, quran: List<SurahWithAyahs>, closedNow: Boolean, context: DayContext): LessonUi {
         plan ?: return LessonUi.Loading
         if (plan.isEmpty) return if (plan.hasPlan) LessonUi.NothingToday(plan) else LessonUi.NoPlan
-        val card = LessonCards.current(plan) ?: return LessonUi.Summary(plan, closedNow)
+        val steps = LessonCards.steps(plan, context.reviewFirst)
+        val card = LessonCards.current(plan, context.reviewFirst, context.focus) ?: return LessonUi.Summary(plan, closedNow, steps)
         val own = saved?.takeIf { it.key == card.key } ?: CardProgress.first(card)
         val surah = quran.firstOrNull { it.surah.number == card.range.surah }
         val ayahs = surah?.ayahs.orEmpty()
             .filter { it.numberInSurah in card.range.startAyah..card.range.endAyah }
             .sortedBy { it.numberInSurah }
-        return LessonUi.Working(plan, card, own, surah, ayahs)
+        val link = context.link?.takeIf { card is LessonCard.New && it.surah == card.range.surah }
+        val linkAyahs = link?.let { range ->
+            surah?.ayahs.orEmpty().filter { it.numberInSurah in range.startAyah..range.endAyah }.sortedBy { it.numberInSurah }
+        }.orEmpty()
+        return LessonUi.Working(plan, card, own, surah, ayahs, context.reviewFirst, steps, linkAyahs)
     }
 
     // -- Phases -----------------------------------------------------------------------------------------
@@ -388,7 +443,7 @@ class LessonViewModel(
                 stopAudio()
                 // Hold the controls until the lesson has moved to the next card (the database flow is asynchronous).
                 withTimeoutOrNull(NextCardTimeoutMillis) {
-                    lesson.filterNotNull().first { plan -> LessonCards.current(plan)?.key != card.key }
+                    lesson.filterNotNull().first { plan -> currentCard(plan)?.key != card.key }
                 }
             } catch (e: CancellationException) {
                 throw e

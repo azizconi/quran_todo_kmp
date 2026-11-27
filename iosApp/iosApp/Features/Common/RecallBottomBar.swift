@@ -1,19 +1,16 @@
 import SwiftUI
 
-/// The controls of the lesson's "Recall", pinned to the bottom above the safe area (`RecallBottomBar.kt`), so the answer is always where
-/// the thumb is, whatever the list does:
+/// The controls of the lesson's "Recall", in one bottom bar (`RecallBottomBar.kt`, UX26-D), so the answer is always where the thumb is:
 ///
-/// - the ayah being recalled is hidden: the main button "Reveal" (or "Hide more" of the progressive hint) and above it one row of the
-///   quieter actions "Listen", "Hint";
-/// - the ayah is revealed: the line "The answer decides when the passage comes back" and two large answers;
-/// - every ayah is answered: the result row (the grade, when the passage comes back, "Change") and the button `nextLabel`.
+/// - the ayah is hidden (the text is hidden by default): ONE row «Hint», «Listen», «Recite aloud» and the prominent «Show». At
+///   accessibility sizes the row wraps to two: the prominent button on top, the other three as labelled icons under it;
+/// - the ayah is shown: the two answers «I remember» / «I slipped»;
+/// - every ayah is answered: the result row (when the passage comes back, «Change») and the button `nextLabel`.
 ///
 /// Use it as `.safeAreaInset(edge: .bottom) { RecallBottomBar(...) }`. `result` is the grade about to be written (nil while ayahs are
-/// left); `returnDays` says when the passage comes back (nil: leave it out). `onChange` the grade
-/// sheet, `onNext` writes the grade and goes on; `saving` holds the button.
+/// left); `returnDays` says when the passage comes back (nil: leave it out). `onChange` opens the grade sheet, `onNext` writes the grade
+/// and goes on; `saving` holds the button. `voiceNote` is said next to «Recite aloud» before the person starts («1 free check a day»).
 struct RecallBottomBar: View {
-    @Environment(\.qh) private var qh
-
     let host: any RecallActions
     var result: RecallResult?
     var returnDays: Int?
@@ -23,10 +20,11 @@ struct RecallBottomBar: View {
     var saving = false
     /// The voice check ("Recite aloud"); nil where the screen has none.
     var voice: RecallVoice?
+    /// The limit of the free voice check, said before it is used: «1 free check a day».
+    var voiceNote: String?
 
     var body: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(qh.colors.hairline).frame(height: 1)
+        QhBottomBar {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 if let session = host.session {
                     if let result {
@@ -37,14 +35,11 @@ struct RecallBottomBar: View {
                     } else if session.revealed {
                         AnswerBar(host: host, session: session, voice: voice)
                     } else {
-                        RevealBar(host: host, session: session, voice: voice)
+                        HiddenBar(host: host, session: session, voice: voice, voiceNote: voiceNote)
                     }
                 }
             }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.vertical, QhSpacing.x3)
         }
-        .background(qh.colors.surface.ignoresSafeArea(edges: .bottom))
         .qhAnimation(QhMotion.gentle, value: host.session?.revealed)
         .qhAnimation(QhMotion.gentle, value: result == nil)
     }
@@ -64,20 +59,16 @@ private struct ResultBar: View {
 
     var body: some View {
         let copy = host.copy
-        HStack {
+        HStack(alignment: .center, spacing: QhSpacing.x2) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(copy.result(result.grade)).qhText({ $0.title2 })
+                // The main line is when the passage comes back; the grade is the smaller one under it.
                 if let returnDays {
-                    Text(copy.returns(days: returnDays)).qhText({ $0.callout }, color: { $0.inkSecondary })
+                    Text(copy.returns(days: returnDays)).qhText({ $0.title2 })
                 }
+                Text(copy.result(result.grade)).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             Spacer(minLength: 0)
-            Text(copy.change)
-                .qhText({ $0.label }, color: { $0.primary })
-                .padding(.horizontal, QhSpacing.x3)
-                .frame(minHeight: QhSpacing.minTouch)
-                .pressable(shape: Capsule(), action: onChange)
-                .accessibilityLabel(copy.change)
+            QhButton(copy.change, variant: .text, size: .m, action: onChange)
         }
         QhButton(nextLabel, loading: saving, fullWidth: true, action: onNext)
             .disabled(saving)
@@ -96,8 +87,6 @@ private struct AnswerBar: View {
         if let item = session.current {
             if let voice, let summary = voice.summary {
                 RecallVoiceSummaryLine(summary: summary, voice: voice.copy, recall: copy)
-            } else {
-                QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
             }
             if item.suggestsHard {
                 Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
@@ -109,75 +98,89 @@ private struct AnswerBar: View {
 
 // MARK: - The ayah is hidden
 
-private struct RevealBar: View {
-    @Environment(\.qh) private var qh
+private struct HiddenBar: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let host: any RecallActions
     let session: HifzSession
     var voice: RecallVoice?
+    var voiceNote: String?
     @State private var hintOpen = false
 
     var body: some View {
         let copy = host.copy
         let item = session.current
-        let mode = host.hintMode
         let words = item.flatMap { host.words(inSurah: $0.inSurah) }
-        let step = item?.hideStep ?? 0
-        // The progressive hint: "Hide more" takes the place of "Reveal" until the ayah is hidden entirely, and the answers are on offer
-        // from the first hidden quarter on.
-        let hidesMore = mode == .progressive && words.map { RecallHints.canHideMore(wordCount: $0.count, step: step) } == true
-        if session.markedCount == 0 {
-            Text(copy.peekHint).qhText({ $0.label }, color: { $0.inkSecondary })
-        }
-        if mode == .progressive, step > 0 {
-            Text(copy.hiddenShare(RecallHints.percent(at: step))).qhText({ $0.label }, color: { $0.inkSecondary })
-        }
+        let compact = typeSize.isAccessibilitySize
+        let hint = QhBarAction(icon: "lightbulb", label: copy.hintTitle, iconOnly: compact) { hintOpen = true }
+        let listen = QhBarAction(icon: host.listening ? "pause.fill" : "headphones", label: host.listening ? copy.listenPause : copy.listen,
+                                 iconOnly: compact) { host.toggleListen() }
+        let show = QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: compact) { host.reveal() }
         if let item, item.suggestsHard {
             Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
         }
-        HStack(spacing: QhSpacing.x2) {
-            BarAction(icon: host.listening ? "pause.fill" : "headphones", label: host.listening ? copy.listenPause : copy.listen) {
-                host.toggleListen()
-            }
-            BarAction(icon: "lightbulb", label: copy.hintTitle) { hintOpen = true }
-            if let voice {
-                BarAction(icon: "mic", label: voice.copy.reciteAloud, badge: voice.phase == .locked ? voice.copy.plusBadge : nil) {
-                    voice.onStart()
-                }
-            }
+        if voice != nil, let voiceNote {
+            Text(voiceNote).qhText({ $0.label }, color: { $0.inkSecondary })
         }
-        if hidesMore {
-            QhButton(copy.hideMore, size: .l, icon: "eye.slash", fullWidth: true) { host.hideMore(position: session.index) }
-            if step > 0, let item {
-                AnswerPills(host: host, item: item, position: session.index, early: true)
+        if compact {
+            // Accessibility sizes: the main button on top, the others as labelled icons under it.
+            show
+            HStack(spacing: QhSpacing.x2) {
+                hint
+                listen
+                if let voice { voiceAction(voice, iconOnly: true) }
             }
         } else {
-            QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: true) { host.reveal() }
+            HStack(spacing: QhSpacing.x2) {
+                hint
+                listen
+                if let voice { voiceAction(voice, iconOnly: false) }
+                show
+            }
         }
         Color.clear.frame(height: 0).qhHintSheet(isPresented: $hintOpen, host: host, ayahWords: words)
     }
+
+    private func voiceAction(_ voice: RecallVoice, iconOnly: Bool) -> QhBarAction {
+        QhBarAction(icon: "mic", label: voice.copy.reciteAloud, badge: voice.phase == .locked ? voice.copy.plusBadge : nil, iconOnly: iconOnly) {
+            voice.onStart()
+        }
+    }
 }
 
-/// A quiet action of the bar: the icon over a short name, at least 56 high; the name may take two lines.
-private struct BarAction: View {
+/// A quiet action of a bottom bar: the icon over a short name, at least 56 high, on the system button styles (glass inside a
+/// `QhBottomBar` on iOS 26). `iconOnly` (accessibility sizes) keeps the name for VoiceOver only.
+struct QhBarAction: View {
     @Environment(\.qh) private var qh
+    @Environment(\.qhInBar) private var inBar
     let icon: String
     let label: String
     var badge: String?
+    var iconOnly = false
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 2) {
-            Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(qh.colors.primary)
-            Text(label).qhText({ $0.label }).lineLimit(2).multilineTextAlignment(.center)
-            if let badge {
-                Text(badge).qhText({ $0.label }, color: { $0.gold }).lineLimit(1)
+        let button = Button {
+            QhHaptics.shared.perform(.segment)
+            action()
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: icon).qhIcon(17, weight: .semibold)
+                if !iconOnly {
+                    Text(label).qhText({ $0.label }, color: { _ in qh.colors.primary }).lineLimit(2).multilineTextAlignment(.center)
+                    if let badge {
+                        Text(badge).qhText({ $0.label }, color: { $0.gold }).lineLimit(1)
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, minHeight: 56)
         }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 56)
-        .background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
-        .pressable(haptic: .segment, shape: qh.shapes.mdShape, action: action)
-        .accessibilityLabel(label)
+        .tint(qh.colors.primary)
+        .buttonBorderShape(.roundedRectangle(radius: 16))
+        .accessibilityLabel(badge.map { "\(label), \($0)" } ?? label)
+        if #available(iOS 26.0, *), inBar {
+            button.buttonStyle(.glass)
+        } else {
+            button.buttonStyle(.bordered)
+        }
     }
 }

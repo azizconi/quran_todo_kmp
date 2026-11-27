@@ -117,6 +117,7 @@ class HomeUiViewModel internal constructor(
             hifz.returnInfo(ticker.day).map<ReturnInfo, ReturnInfo?> { it }.orFallback(null),
             hifz.lighterUntil().orFallback(null),
             uiPrefs.welcomeBackAnswered,
+            uiPrefs.shortLessonDay,
             ::WelcomeSnapshot,
         ),
     ) { statuses, ayahs, planState, lesson, welcome ->
@@ -125,6 +126,7 @@ class HomeUiViewModel internal constructor(
             statuses, ayahs.first, plan?.surahOrder.orEmpty(), lesson, welcome.listened,
             learnedSets = ayahs.second, plan = plan, forecast = forecast, today = today,
             returnInfo = welcome.returnInfo, lighterUntil = welcome.lighterUntil, welcomeBackAnswered = welcome.answered,
+            shortLessonDay = welcome.shortDay,
         )
     }
 
@@ -435,6 +437,7 @@ class HomeUiViewModel internal constructor(
         returnInfo = snapshot.returnInfo,
         welcomeBackAnswered = snapshot.welcomeBackAnswered,
         lighterUntil = snapshot.lighterUntil,
+        shortLessonDay = snapshot.shortLessonDay,
         chapterNames = data.chapterNames,
         loadState = data.loadState,
         lastRead = HomeStateBuilder.lastReadWithLegacy(
@@ -494,6 +497,7 @@ private class WelcomeSnapshot(
     val returnInfo: ReturnInfo?,
     val lighterUntil: Int?,
     val answered: Int?,
+    val shortDay: Int?,
 )
 
 /** What the home screen reads from the hifz model; empty until the first answer. */
@@ -513,6 +517,7 @@ class HifzSnapshot(
     val returnInfo: ReturnInfo? = null,
     val lighterUntil: Int? = null,
     val welcomeBackAnswered: Int? = null,
+    val shortLessonDay: Int? = null,
 ) {
     val covered: Map<Int, Int> = coveredSets.mapValues { it.value.size }
     val learned: Map<Int, Int> = learnedSets.mapValues { it.value.size }

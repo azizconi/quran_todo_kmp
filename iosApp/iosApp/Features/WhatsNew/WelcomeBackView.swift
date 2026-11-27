@@ -2,7 +2,8 @@ import ComposeApp
 import SwiftUI
 
 /// "Welcome back" (S3.6): shown inside the lesson before the first card when `LessonViewModel.welcomeBack != nil`. Calm: no red, no
-/// blame. This is the pure view; the lesson screen (S4) owns the view model and wires the two answers:
+/// blame, no count of missed days (UX26-D): one line that says the day starts with review, the best result in days in a row, and the
+/// two choices. This is the pure view; the lesson screen owns the view model and wires the two answers:
 /// ```swift
 /// if let welcome = lesson.welcomeBack { WelcomeBackView(ui: welcome, onCatchUp: { vm.chooseCatchUp() }, onLighter: { vm.chooseLighter() }) }
 /// ```
@@ -18,10 +19,9 @@ struct WelcomeBackView: View {
         let c = copy.welcomeBack
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
-                Text(c.title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 QhCard(padding: QhSpacing.cardLarge) {
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                        Text(c.missed(days: ui.missedDays)).qhText({ $0.title2 })
+                        Text(ui.repetitions > 0 ? c.returnLine : c.returnLineNoReview).qhText({ $0.title2 })
                         Text(c.today(repetitions: ui.repetitions, minutes: ui.minutes, hasNew: ui.hasNew))
                             .qhText({ $0.body }, color: { $0.inkSecondary })
                         if ui.bestStreak > 0 {

@@ -1,8 +1,9 @@
 import ComposeApp
 import SwiftUI
 
-/// The end of the lesson (`LessonSummary.kt`): the title (the header steps already show what was done), the streak, the forecast of the
-/// plan and what waits tomorrow. The calm celebration plays only when the lesson was closed in this visit, not when it is opened again.
+/// The end of the lesson (`LessonSummary.kt`): the title, the days in a row, the forecast of the plan, «That's all for today» and what
+/// waits tomorrow (the same line as the Lesson tab), then one primary «Done» that closes the cover. The calm celebration plays only when
+/// the lesson was closed in this visit, not when it is opened again. The reminder ask stays: this is the moment of need.
 struct LessonSummaryView: View {
     let model: LessonModel
     let summary: LessonUiSummary
@@ -20,8 +21,7 @@ struct LessonSummaryView: View {
         let c = copy.lessonCopy
         let extras = copy.summaryExtrasCopy
         let plan = summary.plan
-        let steps = LessonCards.shared.steps(plan: plan)
-        let done = steps.reduce(0) { $0 + Int($1.done) }
+        let done = summary.steps.reduce(0) { $0 + Int($1.done) }
         let streak = Int(truncating: model.streak.value)
         let hardCount = Int(truncating: model.hardCount.value)
         let language = copy.language
@@ -45,8 +45,6 @@ struct LessonSummaryView: View {
                             .accessibilityAddTraits(.isHeader)
                     }
                     .scaleEffect(shown || reduced ? 1 : 0.94).opacity(shown || reduced ? 1 : 0)
-                    Text(c.summaryCaption).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                        .opacity(shown || reduced ? 1 : 0)
                     if let surah = finishedSurah {
                         OrnamentDivider().padding(.top, QhSpacing.x2)
                         Text(extras.surahComplete(name: model.surahTitle(surah, language: language)))
@@ -59,7 +57,8 @@ struct LessonSummaryView: View {
                             if let forecastLine { line(forecastLine) }
                             // The real time of the lesson, once enough lessons were measured.
                             if let takesLine { line(takesLine) }
-                            Text(c.tomorrow(newRange: tomorrowNew, dueCount: plan.tomorrow.dueCount)).qhText({ $0.title2 })
+                            Text(c.allDone).qhText({ $0.title2 })
+                            Text(c.tomorrow(newRange: tomorrowNew, dueCount: plan.tomorrow.dueCount)).qhText({ $0.body })
                         }
                     }
                     .offset(y: shown || reduced ? 0 : 14).opacity(shown || reduced ? 1 : 0)
@@ -80,7 +79,7 @@ struct LessonSummaryView: View {
                         }
                     }
                 }
-                QhButton(c.toHome, fullWidth: true) { router.goHome() }
+                QhButton(c.done, fullWidth: true) { router.closeLesson() }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x3)
         }

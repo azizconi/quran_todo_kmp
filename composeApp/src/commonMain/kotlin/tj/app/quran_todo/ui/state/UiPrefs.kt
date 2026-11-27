@@ -629,6 +629,18 @@ class UiPrefs(private val prefs: KeyValueStore) {
         _welcomeBackAnswered.value = epochDay
     }
 
+    /** The epoch day on which the person chose "Short lesson" (UX26-D): the lesson of that day skips "Recent"; null when never chosen. */
+    private val _shortLessonDay = MutableStateFlow(
+        if (prefs.contains(KEY_SHORT_LESSON_DAY)) prefs.getInt(KEY_SHORT_LESSON_DAY, 0) else null,
+    )
+    val shortLessonDay: StateFlow<Int?> = _shortLessonDay.asStateFlow()
+
+    /** [epochDay] turns the short lesson on for that day; null turns it off ("Full lesson"). Not in the backup file. */
+    fun setShortLessonDay(epochDay: Int?) {
+        if (epochDay == null) prefs.remove(KEY_SHORT_LESSON_DAY) else prefs.putInt(KEY_SHORT_LESSON_DAY, epochDay)
+        _shortLessonDay.value = epochDay
+    }
+
     /** The person's correction of the Hijri date, -2..2 days (task S). Not in the backup file: it belongs to the country and the moon sighting. */
     private val _hijriOffset = MutableStateFlow(prefs.getInt(KEY_HIJRI_OFFSET, 0).coerceIn(HIJRI_OFFSET_RANGE))
     val hijriOffset: StateFlow<Int> = _hijriOffset.asStateFlow()
@@ -732,6 +744,7 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_LESSON_CLOCK_DAY = "lesson_clock_day"
         const val KEY_LESSON_CLOCK_MS = "lesson_clock_ms"
         const val KEY_WELCOME_BACK_ANSWERED = "welcome_back_answered_day"
+        const val KEY_SHORT_LESSON_DAY = "short_lesson_day"
         const val KEY_HIJRI_OFFSET = "hijri_offset"
     }
 }

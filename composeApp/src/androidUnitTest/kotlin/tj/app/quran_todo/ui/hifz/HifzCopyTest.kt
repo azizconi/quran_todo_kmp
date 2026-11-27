@@ -66,11 +66,14 @@ class HifzCopyTest {
     }
 
     @Test
-    fun theTwoAnswersAreRememberedAndHard() {
+    fun theTwoAnswersAreRememberedAndSlipped() {
         assertEquals("Помню", hifzCopy(AppLanguage.RU).label(AyahMark.REMEMBERED))
-        assertEquals("Трудно", hifzCopy(AppLanguage.RU).label(AyahMark.HARD))
+        assertEquals("Ошибся", hifzCopy(AppLanguage.RU).label(AyahMark.HARD))
         assertEquals("I remember", hifzCopy(AppLanguage.EN).label(AyahMark.REMEMBERED))
-        assertEquals("Hard", hifzCopy(AppLanguage.EN).label(AyahMark.HARD))
+        assertEquals("I slipped", hifzCopy(AppLanguage.EN).label(AyahMark.HARD))
+        assertEquals("Adashdim", hifzCopy(AppLanguage.UZ).label(AyahMark.HARD))
+        assertEquals("Хато кардам", hifzCopy(AppLanguage.TG).label(AyahMark.HARD))
+        assertEquals("Yanıldım", hifzCopy(AppLanguage.TR).label(AyahMark.HARD))
     }
 
     @Test

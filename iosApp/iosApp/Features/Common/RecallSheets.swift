@@ -8,7 +8,7 @@ private let sampleWords = ["قُلْ", "هُوَ", "ٱللَّهُ", "أَحَد
 extension View {
     /// The sheet of the hint levels; a pick works at once and closes the sheet.
     func qhHintSheet(isPresented: Binding<Bool>, host: any RecallActions, ayahWords: [String]?) -> some View {
-        qhSheet(isPresented: isPresented, detents: [.large]) {
+        qhSheet(isPresented: isPresented, title: host.copy.hintTitle, detents: [.medium, .large]) {
             HintSheet(host: host, words: ayahWords ?? sampleWords) { isPresented.wrappedValue = false }
         }
     }
@@ -35,7 +35,7 @@ struct HintSheet: View {
         let copy = host.copy
         let current = host.hintMode
         VStack(alignment: .leading, spacing: 0) {
-            QhSheetHeader(title: copy.hintTitle, subtitle: copy.hintSubtitle)
+            Text(copy.hintSubtitle).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.bottom, QhSpacing.x3)
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(HifzHintMode.sheetOrder) { mode in
@@ -68,7 +68,7 @@ private struct HintRow: View {
             HStack {
                 Text(copy.hintName(mode)).qhText({ $0.title2 }, color: { _ in ink })
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(ink) }
+                if selected { Image(systemName: "checkmark").qhIcon(14, weight: .bold, relativeTo: .footnote).foregroundStyle(ink) }
             }
             Text(copy.hintInfo(mode)).qhText({ $0.callout }, color: { _ in secondary })
             if !example.isEmpty {
@@ -243,11 +243,11 @@ private struct GradePill: View {
         let look = look
         HStack(spacing: 6) {
             if selected {
-                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(look.content)
+                Image(systemName: "checkmark").qhIcon(12, weight: .bold, relativeTo: .footnote).foregroundStyle(look.content)
             } else {
                 Circle().fill(look.accent).frame(width: 8, height: 8)
             }
-            Text(copy.label(grade)).qhText({ $0.label }, color: { _ in look.content }).lineLimit(1).minimumScaleFactor(0.8)
+            Text(copy.label(grade)).qhText({ $0.label }, color: { _ in look.content }).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 10)

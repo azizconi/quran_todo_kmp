@@ -41,7 +41,7 @@ struct EchoRing: View {
     }
 }
 
-/// "Your turn · 4 s": the line that says it is the person's turn to repeat. It always takes its place (a fixed height), so the
+/// "Your turn · 4 s": the line that says it is the person's turn to repeat. It always takes its place (a minimum height), so the
 /// controls under it do not jump when the silence starts and ends.
 struct YourTurnLine: View {
     @Environment(\.qh) private var qh
@@ -55,11 +55,10 @@ struct YourTurnLine: View {
             if active && remaining > 0 {
                 Text("\(yourTurn) · \(remaining) \(secondsShort)")
                     .qhText({ $0.callout }, color: { $0.primary })
-                    .lineLimit(1)
                     .transition(.opacity)
             }
         }
-        .frame(height: 24)
+        .frame(minHeight: 24)
         .qhAnimation(QhMotion.snappy, value: active && remaining > 0)
         .accessibilityElement(children: .combine)
     }
