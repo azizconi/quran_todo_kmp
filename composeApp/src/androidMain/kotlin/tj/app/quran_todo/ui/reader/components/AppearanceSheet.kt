@@ -1,5 +1,13 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.translation.FootnoteText
+import tj.app.quran_todo.ui.reader.ReadingLineHeights
+import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
+import tj.app.quran_todo.ui.components.QhNavRow
+import tj.app.quran_todo.ui.components.QhIconButton
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Add
 import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
@@ -104,7 +112,12 @@ fun AppearanceSheet(
     copy: ReaderCopy,
     onTranslation: (Boolean) -> Unit,
     onDismiss: () -> Unit,
+    /** UX26-J: the translation of the same ayah as [previewArabic] (null: none yet), shown under it at its own size. */
+    previewTranslation: String? = null,
+    /** UX26-J: «Текст и шрифт…» opens the screen of E (`Dest.TextSize`); the sheet closes first. */
+    onOpenTextSize: () -> Unit = {},
 ) {
+    val voice = rememberReaderVoiceCopy()
     val colors = QhTheme.colors
     val settings = LocalAppSettings.current
     val setSettings = LocalAppSettingsSetter.current
@@ -145,43 +158,46 @@ fun AppearanceSheet(
 
             if (tab == 0) {
 
-            // Preview
-            Box(
+            // Preview: the ayah and its translation, each at its own size, so the two sliders below can be judged by eye.
+            Column(
                 Modifier
                     .fillMaxWidth()
                     .clip(QhTheme.shapes.md)
                     .background(colors.readerBg)
                     .border(1.dp, colors.hairline, QhTheme.shapes.md)
                     .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x4),
+                verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
             ) {
                 Text(
                     text = previewArabic.ifBlank { BismillahText },
-                    style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp),
+                    style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp)
+                        .copy(lineHeight = (size * ReadingLineHeights.factor(LocalReadingFontStyle.current)).sp),
                     color = colors.ink,
                     textAlign = TextAlign.Start,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (prefs.showTranslation && !previewTranslation.isNullOrBlank()) {
+                    FootnoteText(
+                        text = previewTranslation,
+                        footnotes = null,
+                        style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp),
+                        color = colors.inkSecondary,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
 
-            // Size
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    QhSectionHeader(copy.textSize, Modifier.weight(1f))
-                    AnimatedCounter(value = size, style = QhTheme.type.title2, color = colors.primary)
-                }
-                QhSlider(
-                    value = sliderValue,
-                    onValueChange = { value ->
-                        sliderValue = value
-                        val rounded = value.roundToInt().coerceIn(MinFontSize, MaxFontSize)
-                        if (rounded != size) setSettings(settings.copy(readingFontSize = rounded))
-                    },
-                    valueRange = MinFontSize.toFloat()..MaxFontSize.toFloat(),
-                    steps = MaxFontSize - MinFontSize - 1,
-                )
-            }
+            // Arabic size: its own slider with the buttons of a step, so the size can be set without dragging.
+            SizeSlider(
+                title = voice.arabicText,
+                value = size,
+                range = MinFontSize..MaxFontSize,
+                sliderValue = sliderValue,
+                onSliderValue = { sliderValue = it },
+                onChange = { rounded -> if (rounded != size) setSettings(settings.copy(readingFontSize = rounded)) },
+                smaller = voice.smaller,
+                larger = voice.larger,
+            )
 
             // Font
             Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
@@ -203,22 +219,28 @@ fun AppearanceSheet(
 
             // Size of the translation: only while the translation is on.
             if (prefs.showTranslation) {
-                Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        QhSectionHeader(copy.translationSize, Modifier.weight(1f))
-                        AnimatedCounter(value = translationSize, style = QhTheme.type.title2, color = colors.primary)
-                    }
-                    QhSlider(
-                        value = translationSlider,
-                        onValueChange = { value ->
-                            translationSlider = value
-                            val rounded = value.roundToInt().coerceIn(UiPrefs.MIN_TRANSLATION_TEXT_SIZE, UiPrefs.MAX_TRANSLATION_TEXT_SIZE)
-                            if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded)
-                        },
-                        valueRange = UiPrefs.MIN_TRANSLATION_TEXT_SIZE.toFloat()..UiPrefs.MAX_TRANSLATION_TEXT_SIZE.toFloat(),
-                        steps = UiPrefs.MAX_TRANSLATION_TEXT_SIZE - UiPrefs.MIN_TRANSLATION_TEXT_SIZE - 1,
-                    )
-                }
+                SizeSlider(
+                    title = copy.translationSize,
+                    value = translationSize,
+                    range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
+                    sliderValue = translationSlider,
+                    onSliderValue = { translationSlider = it },
+                    onChange = { rounded -> if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded) },
+                    smaller = voice.smaller,
+                    larger = voice.larger,
+                )
+            }
+
+            // The one place where the text of the whole app is set (E): the same sizes, the three quick choices, the font.
+            QhCard(contentPadding = PaddingValues(0.dp)) {
+                QhNavRow(
+                    title = voice.textAndFont,
+                    onClick = {
+                        onDismiss()
+                        onOpenTextSize()
+                    },
+                    icon = Icons.Rounded.TextFields,
+                )
             }
             } else {
             QhCard(contentPadding = PaddingValues(0.dp)) {
@@ -266,6 +288,61 @@ fun AppearanceSheet(
 
             MarksLegend(goTo)
             }
+        }
+    }
+}
+
+/**
+ * "Title  26" over "(-) slider (+)": [value] is the whole number that is stored, [sliderValue] the thumb (it follows the finger directly).
+ * The buttons step by one and are 48dp targets; they are the visible twin of dragging the thumb.
+ */
+@Composable
+private fun SizeSlider(
+    title: String,
+    value: Int,
+    range: IntRange,
+    sliderValue: Float,
+    onSliderValue: (Float) -> Unit,
+    onChange: (Int) -> Unit,
+    smaller: String,
+    larger: String,
+) {
+    val colors = QhTheme.colors
+    fun step(delta: Int) {
+        val next = (value + delta).coerceIn(range.first, range.last)
+        onSliderValue(next.toFloat())
+        onChange(next)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            QhSectionHeader(title, Modifier.weight(1f))
+            AnimatedCounter(value = value, style = QhTheme.type.title2, color = colors.primary)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            QhIconButton(
+                icon = Icons.Rounded.Remove,
+                contentDescription = smaller,
+                onClick = { step(-1) },
+                enabled = value > range.first,
+                filled = false,
+            )
+            QhSlider(
+                value = sliderValue,
+                onValueChange = { raw ->
+                    onSliderValue(raw)
+                    onChange(raw.roundToInt().coerceIn(range.first, range.last))
+                },
+                valueRange = range.first.toFloat()..range.last.toFloat(),
+                steps = range.last - range.first - 1,
+                modifier = Modifier.weight(1f),
+            )
+            QhIconButton(
+                icon = Icons.Rounded.Add,
+                contentDescription = larger,
+                onClick = { step(1) },
+                enabled = value < range.last,
+                filled = false,
+            )
         }
     }
 }

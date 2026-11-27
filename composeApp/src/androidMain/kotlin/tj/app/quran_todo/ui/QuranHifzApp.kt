@@ -565,6 +565,8 @@ private fun AppNavigation() {
                             onReplaceReader = { dest ->
                                 navController.navigateOnce(dest) { popUpTo<Dest.Reader> { inclusive = true } }
                             },
+                            onOpenTextSize = { navController.navigateOnce(Dest.TextSize) },
+                            onOpenFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
                             onOpenPages = { surah, ayah ->
                                 // The switch "Text to Pages": the page of the first ayah on screen replaces the reader.
                                 navController.navigateOnce(ReaderRouting.pagesFor(surah, ayah)) {

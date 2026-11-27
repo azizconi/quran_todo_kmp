@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Share
@@ -92,6 +93,9 @@ fun AyahSheet(
     /** The commentary / the similar ayahs were opened from the sheet (the telemetry only: the sheet opens them itself). */
     onTafsir: () -> Unit = {},
     onSimilar: () -> Unit = {},
+    /** UX26-J: «Смыслы с этого аята» (the translation feed from this ayah) and its label; null hides the row (the pages do not show it). */
+    feedLabel: String? = null,
+    onFeed: (() -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -130,8 +134,6 @@ fun AyahSheet(
                 text = model.arabic,
                 style = arabicStyle,
                 color = colors.ink,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = QhSpacing.x3),
@@ -148,6 +150,12 @@ fun AyahSheet(
             SheetActionRow(Icons.Rounded.Visibility, copy.checkFromHere) {
                 onCheckFromHere()
                 close()
+            }
+            if (feedLabel != null && onFeed != null) {
+                SheetActionRow(Icons.Rounded.Translate, feedLabel) {
+                    onFeed()
+                    close()
+                }
             }
             // The commentary (F4b): a full screen, so the sheet closes behind it. The text reader and the pages share this sheet.
             val openTafsir = LocalTafsirOpener.current
