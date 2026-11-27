@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.ui.i18n.readerVoiceCopy
+import androidx.compose.ui.geometry.Offset
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -138,6 +140,8 @@ fun MushafScreen(
     route: Dest.Mushaf,
     onBack: () -> Unit,
     onOpenText: (Dest.Reader) -> Unit,
+    /** UX26-J: «Смыслы с этого аята» in the sheet of an ayah opens `Dest.Feed(surah, ayah)`. */
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
 ) {
     val viewModel = koinViewModel<MushafViewModel>(parameters = { parametersOf(route) })
     val uiPrefs = koinInject<UiPrefs>()
@@ -150,6 +154,7 @@ fun MushafScreen(
     val scope = rememberCoroutineScope()
 
     val pages = remember(language) { pagesCopy(language) }
+    val voice = remember(language) { readerVoiceCopy(language) }
     val reader = remember(language) { readerCopy(language) }
     val hifzText = remember(language) { hifzCopy(language) }
     val mushafText = remember(language) { mushafCopy(language) }
@@ -180,6 +185,10 @@ fun MushafScreen(
     // -- The pager -----------------------------------------------------------------------------------------------
     val pagerState = rememberPagerState(initialPage = viewModel.initialPage - 1) { MushafPages.COUNT }
     val currentPage = pagerState.currentPage + 1
+    // UX26-J: the zoom of the page on screen (1-4x, by pinch, double tap or the buttons). A page is never re-flowed: it is drawn as it is and
+    // scaled; a new page starts at 1x.
+    var zoom by remember { mutableStateOf(MushafZoom()) }
+    LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { viewModel.onPageSettled(it + 1) }
     }
@@ -283,13 +292,16 @@ fun MushafScreen(
         val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
         val slotState = rememberUpdatedState(slot)
+        // A turned phone is another page width: the zoom goes back to 1x with it.
+        LaunchedEffect(widthPx) { zoom = MushafZoom() }
 
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
             // A printed mushaf is turned from the left: the next page comes in from the left.
             reverseLayout = true,
-            userScrollEnabled = !checkShown,
+            // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
+            userScrollEnabled = !checkShown && (!zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
             beyondViewportPageCount = 1,
             key = { it },
         ) { index ->
@@ -302,7 +314,10 @@ fun MushafScreen(
                     .padding(top = bodyTop, bottom = bodyBottom),
             ) {
                 when (load) {
-                    is PageLoad.Ready -> ReadyPage(
+                    is PageLoad.Ready -> ZoomLayer(
+                        zoom = if (index == pagerState.settledPage) zoom else MushafZoom(),
+                        onZoom = { if (index == pagerState.settledPage) zoom = it },
+                    ) { onDoubleTap -> ReadyPage(
                         loaded = load.loaded,
                         fonts = fonts,
                         layouts = layouts,
@@ -340,7 +355,8 @@ fun MushafScreen(
                             selectedText = null
                             showChrome(!chromeVisible)
                         },
-                    )
+                        onDoubleTap = onDoubleTap,
+                    ) }
                     PageLoad.Missing -> PageMissing(
                         copy = pages,
                         onRetry = { viewModel.retry(number) },
@@ -414,6 +430,25 @@ fun MushafScreen(
                     showChrome(false)
                     hintTick++
                 },
+            )
+        }
+        // UX26-J: «−» / «+» zoom the page (the twin of the pinch and the double tap); with the margins, as the focus button.
+        AnimatedVisibility(
+            visible = chromeVisible && !checkShown,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(bottom = navInset, start = 4.dp),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            ZoomControl(
+                zoom = zoom,
+                zoomOutLabel = voice.zoomOut,
+                zoomInLabel = voice.zoomIn,
+                resetLabel = voice.zoomReset,
+                onZoomOut = { zoom = zoom.stepDown(widthPx, bodyHeightPx) },
+                onZoomIn = { zoom = zoom.stepUp(widthPx, bodyHeightPx) },
+                onReset = { zoom = MushafZoom() },
             )
         }
         FocusHint(visible = hintShown && focused, text = mushafText.focusHint, top = statusInset + 8.dp, modifier = Modifier.align(Alignment.TopCenter))
@@ -524,6 +559,8 @@ fun MushafScreen(
             },
             onTafsir = { viewModel.logAyahAction(AnalyticsValues.AYAH_TAFSIR) },
             onSimilar = { viewModel.logAyahAction(AnalyticsValues.AYAH_SIMILAR) },
+            feedLabel = voice.feedFromAyah,
+            onFeed = { onOpenFeed(key.surah, key.ayah) },
             onDismiss = viewModel::closeSheet,
         )
     }
@@ -610,6 +647,7 @@ private fun ReadyPage(
     onTapAyah: (AyahKey) -> Unit,
     onLongPressAyah: (AyahKey) -> Unit,
     onTapBlank: () -> Unit,
+    onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     // The digits of the ayah-end circle are those of the rosette of the list.
@@ -678,6 +716,7 @@ private fun ReadyPage(
             onTapAyah = onTapAyah,
             onLongPressAyah = onLongPressAyah,
             onTapBlank = onTapBlank,
+            onDoubleTap = onDoubleTap,
         )
     }
 }

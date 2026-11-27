@@ -72,9 +72,12 @@ internal fun PageBody(
     onTapAyah: (AyahKey) -> Unit,
     onLongPressAyah: (AyahKey) -> Unit,
     onTapBlank: () -> Unit,
+    /** UX26-J: a double tap zooms (2x, then back); the point is given from the middle of the page. Null: a double tap is two taps. */
+    onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHapticFeedback.current
+    val latestDouble by rememberUpdatedState(onDoubleTap)
     val lineCount = layout.page.lineCount
     val latestTapAyah by rememberUpdatedState(onTapAyah)
     val latestLong by rememberUpdatedState(onLongPressAyah)
@@ -93,6 +96,11 @@ internal fun PageBody(
                 if (interactive) {
                     Modifier.pointerInput(layout) {
                         detectTapGestures(
+                            onDoubleTap = if (onDoubleTap != null) {
+                                { point -> latestDouble?.invoke(Offset(point.x - size.width / 2f, point.y - size.height / 2f)) }
+                            } else {
+                                null
+                            },
                             onTap = { point ->
                                 val x = point.x - (size.width - layout.blockWidth) / 2f
                                 val line = lineAt(point.y, size.height.toFloat())
