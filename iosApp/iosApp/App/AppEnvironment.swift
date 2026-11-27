@@ -25,11 +25,13 @@ final class AppEnvironment {
         theme.palette = Self.palette(ThemeStorage.shared.getSavedThemePalette())
         theme.reducedMotion = prefs.reduceMotion.value.boolValue
         theme.hapticsEnabled = prefs.hapticsEnabled.value.boolValue
+        theme.textStep = Int(truncating: prefs.uiTextStep.value)
 
         observe(IosUi.shared.language) { [weak self] in self?.copy.set(language: $0) }
         observe(prefs.themeFollowsSystem) { [weak self] in self?.applyTheme(followsSystem: $0.boolValue) }
         observe(prefs.reduceMotion) { [weak self] in self?.theme.reducedMotion = $0.boolValue }
         observe(prefs.hapticsEnabled) { [weak self] in self?.theme.hapticsEnabled = $0.boolValue }
+        observe(prefs.uiTextStep) { [weak self] in self?.theme.textStep = Int(truncating: $0) }
     }
 
     private func observe<S: AsyncSequence>(_ flow: S, _ apply: @escaping @MainActor (S.Element) -> Void) {

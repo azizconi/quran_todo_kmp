@@ -1,3 +1,4 @@
+import ComposeApp
 import SwiftUI
 
 /// A one-time "how it works" sheet for a feature (UX26): an SF Symbol in a tinted circle, a title, one line, up to three numbered steps,
@@ -77,6 +78,12 @@ struct QhFeatureIntroStore {
         isSeen: { UserDefaults.standard.bool(forKey: "qh_feature_intro_seen_\($0)") },
         markSeen: { UserDefaults.standard.set(true, forKey: "qh_feature_intro_seen_\($0)") }
     )
+
+    /// The shared `UiPrefs` flags (UX26-A), reset by «Показать подсказки снова» on both platforms.
+    static let prefs = QhFeatureIntroStore(
+        isSeen: { IosUi.shared.uiPrefs.isFeatureIntroSeen(id: $0) },
+        markSeen: { IosUi.shared.uiPrefs.markFeatureIntroSeen(id: $0) }
+    )
 }
 
 private struct FeatureIntroOnce<Sheet: View>: ViewModifier {
@@ -100,7 +107,7 @@ private struct FeatureIntroOnce<Sheet: View>: ViewModifier {
 extension View {
     /// Shows `content` (a `FeatureIntroSheet`) the first time this view appears, then marks `id` as seen when it is dismissed.
     /// Pass the shared flags as `store` (`UiPrefs.isFeatureIntroSeen(id:)` / `markFeatureIntroSeen(id:)`) once they exist.
-    func qhFeatureIntro<Sheet: View>(id: String, store: QhFeatureIntroStore = .userDefaults,
+    func qhFeatureIntro<Sheet: View>(id: String, store: QhFeatureIntroStore = .prefs,
                                      @ViewBuilder content: @escaping () -> Sheet) -> some View {
         modifier(FeatureIntroOnce(id: id, store: store, sheet: content))
     }

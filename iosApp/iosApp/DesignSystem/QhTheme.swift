@@ -87,7 +87,7 @@ struct QhThemeRoot<Content: View>: View {
             .tint(theme.colors.primary)
             .foregroundStyle(theme.colors.ink)
             .preferredColorScheme(settings.preferredColorScheme)
-            // UX26: step from UiPrefs.uiTextStep after A
+            // The step comes from UiPrefs.uiTextStep (AppEnvironment).
             .qhTextSize(step: settings.textStep)
     }
 }
