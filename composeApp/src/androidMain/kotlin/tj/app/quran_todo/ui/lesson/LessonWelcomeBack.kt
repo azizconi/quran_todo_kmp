@@ -40,7 +40,7 @@ internal fun WelcomeBackScreen(
     val language = LocalAppLanguage.current
     val copy = remember(language) { welcomeBackCopy(language) }
     Column(Modifier.fillMaxSize()) {
-        LessonTopBar(copy = lessonCopy, subtitle = null, onBack = onBack)
+        LessonTopBar(copy = lessonCopy, title = copy.title, subtitle = null, onBack = onBack)
         Column(
             Modifier
                 .weight(1f)
@@ -49,12 +49,6 @@ internal fun WelcomeBackScreen(
                 .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x4),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
         ) {
-            Text(
-                text = copy.title,
-                style = QhTheme.type.title1,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -63,13 +57,19 @@ internal fun WelcomeBackScreen(
                     .padding(QhSpacing.x4),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
             ) {
-                Text(text = copy.missed(ui.missedDays), style = QhTheme.type.body, color = colors.ink)
+                // One calm line, no count of missed days (UX26): the day starts with review, or goes on where it stopped.
+                Text(
+                    text = if (ui.repetitions > 0) copy.returnLine else copy.returnLineNoReview,
+                    style = QhTheme.type.title2,
+                    color = colors.ink,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text(
                     text = copy.today(ui.repetitions, ui.minutes, ui.hasNew),
                     style = QhTheme.type.body,
                     color = colors.inkSecondary,
                 )
-                // Never "0": a best streak of nothing is left out.
+                // Never "0": a best result of nothing is left out. "Best result: 12 days in a row".
                 if (ui.bestStreak > 0) {
                     Text(text = copy.best(ui.bestStreak), style = QhTheme.type.callout, color = colors.inkSecondary)
                 }

@@ -46,18 +46,14 @@ import tj.app.quran_todo.ui.theme.rememberArabicSize
 internal fun ReviewCard(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val card = work.card as LessonCard.Review
     if (work.progress.phase == CardPhase.Recall) {
-        Column(Modifier.fillMaxSize()) {
-            PassageHeader(viewModel = viewModel, copy = copy, work = work, overline = overline(card, copy))
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                RecallStage(viewModel, copy, work)
-            }
-        }
+        // The surah, its range and "Recent · 2 of 5" scroll with the ayahs (RecallStage draws them).
+        RecallStage(viewModel, copy, work)
     } else {
         ReviewIntro(viewModel = viewModel, copy = copy, work = work, card = card)
     }
 }
 
-private fun overline(card: LessonCard.Review, copy: LessonCopy): String {
+internal fun reviewOverline(card: LessonCard.Review, copy: LessonCopy): String {
     val block = if (card.block == LessonBlock.Old) copy.stepOld else copy.stepRecent
     return "$block · ${copy.stepProgress(card.position, card.total)}"
 }
@@ -79,9 +75,11 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val arabicStyle = remember(type, family, arabicSize) { type.quranHeader(family, arabicSize) }
     val item = card.item
 
+    Column(Modifier.fillMaxSize()) {
     Column(
         Modifier
-            .fillMaxSize()
+            .weight(1f)
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x4, bottom = QhSpacing.x3),
@@ -92,7 +90,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             style = QhCardStyle.Hero,
             contentPadding = PaddingValues(QhSpacing.cardLarge),
         ) {
-            Text(text = overline(card, copy).uppercase(), style = type.overline, color = colors.gold)
+            Text(text = reviewOverline(card, copy).uppercase(), style = type.overline, color = colors.gold)
             if (arabic.isNotEmpty()) {
                 Text(
                     text = arabic,
@@ -133,49 +131,35 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                         .padding(top = QhSpacing.x3),
                 )
             }
-            if (item.overdueDays > 0) {
+            // No count of overdue days here (UX26): never "you missed N days".
+            if (item.hardAyahs.isNotEmpty()) {
                 Text(
-                    text = copy.overdue(item.overdueDays),
+                    text = copy.hardCount(item.hardAyahs.size),
                     style = type.callout,
-                    color = colors.due,
+                    color = colors.inkSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = QhSpacing.x3),
                 )
             }
-            if (item.hardAyahs.isNotEmpty()) {
-                Text(
-                    text = copy.hardCount(item.hardAyahs.size),
-                    style = type.callout,
-                    color = colors.due,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = if (item.overdueDays > 0) QhSpacing.x1 else QhSpacing.x3),
-                )
-            }
         }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            QhButton(
-                text = if (audio.playing) copy.listenPause else copy.listenFirst,
-                onClick = { viewModel.toggleListenOnce(work) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Ghost,
-                size = QhButtonSize.M,
-                icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
-            )
-            QhButton(
-                text = copy.startRecall,
-                onClick = { viewModel.next(work) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    }
+    // The one bottom bar: listen first (quiet) and the main button.
+    LessonBottomBar {
+        QhButton(
+            text = if (audio.playing) copy.listenPause else copy.listenFirst,
+            onClick = { viewModel.toggleListenOnce(work) },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Tonal,
+            size = QhButtonSize.M,
+            icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
+        )
+        QhButton(
+            text = copy.startRecall,
+            onClick = { viewModel.next(work) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     }
 }

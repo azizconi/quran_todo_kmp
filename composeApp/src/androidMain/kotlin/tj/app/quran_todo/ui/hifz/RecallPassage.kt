@@ -58,7 +58,10 @@ fun RecallPassage(
     listState: LazyListState = rememberLazyListState(),
     compact: Boolean = false,
     bottomContent: (@Composable () -> Unit)? = null,
+    /** Scrolls with the ayahs, above the first one (UX26-K: the lesson's step row, the surah and the hint). */
+    header: (@Composable () -> Unit)? = null,
 ) {
+    val headerCount = if (header != null) 1 else 0
     val reduced by rememberUpdatedState(LocalReducedMotion.current)
     val currentIndex = session.takeUnless { it.finished }?.index
     // The list moves to the ayah being recalled as soon as the one before has folded.
@@ -67,7 +70,7 @@ fun RecallPassage(
         if (position == 0) return@LaunchedEffect
         delay(if (reduced) 0L else GlideDelayMillis)
         // The compact list keeps the ayah answered last above the current one, as the way back to what was just said.
-        val target = if (compact) position - 1 else position
+        val target = (if (compact) position - 1 else position) + headerCount
         if (reduced) listState.scrollToItem(target) else listState.animateScrollToItem(target)
     }
 
@@ -76,6 +79,7 @@ fun RecallPassage(
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize(),
     ) {
+        if (header != null) item(key = "header") { header() }
         items(ayahs, key = { it.number }) { ayah ->
             val inSurah = ayah.numberInSurah
             val state = remember(session, inSurah, hintMode, host.copy) {

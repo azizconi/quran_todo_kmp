@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -37,10 +39,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
-import tj.app.quran_todo.ui.components.hints.Hints
-import tj.app.quran_todo.ui.components.hints.InlineHint
 import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.i18n.rememberHintsCopy
+import tj.app.quran_todo.ui.lesson.BarWrapFontScale
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
@@ -146,7 +146,6 @@ private fun ResultBar(
 private fun AnswerBar(host: RecallHost, session: HifzSession) {
     val copy = host.copy
     val item = session.current ?: return
-    InlineHint(id = Hints.LessonGrade, text = rememberHintsCopy().lessonGrade)
     if (item.suggestsHard) {
         Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
     }
@@ -155,51 +154,58 @@ private fun AnswerBar(host: RecallHost, session: HifzSession) {
 
 // -- The ayah is hidden -------------------------------------------------------------------------------------
 
+/**
+ * The text is hidden by default; ONE row: "Hint", "Listen" and the prominent "Show". Each "Hint" or "Show" counts as a peek (the shared
+ * recall logic). At large font scales the row wraps to two: "Show" on top, the two quiet actions under it. Nothing is timed.
+ */
 @Composable
 private fun RevealBar(host: RecallHost, session: HifzSession) {
     val copy = host.copy
-    val colors = QhTheme.colors
     val listening by host.listening.collectAsState()
     val item = session.current
     val mode = host.hintMode
     val words = item?.let { host.words(it.inSurah) }
     var hintOpen by remember { mutableStateOf(false) }
+    val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
 
-    if (session.markedCount == 0) {
-        Text(text = copy.peekHint, style = QhTheme.type.label, color = colors.inkSecondary)
-    }
     if (item != null && item.suggestsHard) {
-        Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = colors.inkSecondary)
+        Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+    val hint: @Composable (Modifier) -> Unit = { modifier ->
+        BarAction(icon = Icons.Rounded.Lightbulb, label = copy.hintTitle, onClick = { hintOpen = true }, modifier = modifier)
+    }
+    val listen: @Composable (Modifier) -> Unit = { modifier ->
         BarAction(
             icon = if (listening) Icons.Rounded.Pause else Icons.Rounded.Headphones,
             label = if (listening) copy.listenPause else copy.listen,
             onClick = host::toggleListen,
-            modifier = Modifier.weight(1f),
-        )
-        BarAction(
-            icon = Icons.Rounded.Lightbulb,
-            label = copy.hintTitle,
-            onClick = { hintOpen = true },
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         )
     }
-    QhButton(
-        text = copy.reveal,
-        onClick = host::reveal,
-        modifier = Modifier.fillMaxWidth(),
-        size = QhButtonSize.L,
-        icon = Icons.Rounded.Visibility,
-    )
+    val show: @Composable (Modifier) -> Unit = { modifier ->
+        QhButton(text = copy.reveal, onClick = host::reveal, modifier = modifier, size = QhButtonSize.L, icon = Icons.Rounded.Visibility)
+    }
+    if (wrapped) {
+        show(Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+            hint(Modifier.weight(1f))
+            listen(Modifier.weight(1f))
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
+            hint(Modifier.width(88.dp))
+            listen(Modifier.width(88.dp))
+            show(Modifier.weight(1f))
+        }
+    }
     if (hintOpen) {
         HintSheet(copy = copy, current = mode, ayah = words, onPick = host::setHintMode, onDismiss = { hintOpen = false })
     }
 }
 
-/** A quiet action of the bar: the icon over a short name, at least 48 dp high; the name may take two lines. */
+/** A quiet action of a bar: the icon over a short name, at least 56 dp high; the name takes the lines it needs, it is never cut. */
 @Composable
-private fun BarAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BarAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.md
     Column(
@@ -217,8 +223,6 @@ private fun BarAction(icon: ImageVector, label: String, onClick: () -> Unit, mod
             text = label,
             style = QhTheme.type.label,
             color = colors.ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
     }

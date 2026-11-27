@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.RecallBottomBar
+import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import tj.app.quran_todo.ui.hifz.RecallGradeSheet
 import tj.app.quran_todo.ui.hifz.RecallGrading
 import tj.app.quran_todo.ui.hifz.RecallHost
@@ -104,6 +105,19 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
     val passageTitle = "${viewModel.surahTitle(passageRange.surah, language, names)} · ${copy.range(passageRange.startAyah, passageRange.endAyah)}"
 
     val hard = (work.card as? LessonCard.Review)?.item?.hardAyahs.orEmpty()
+    // The surah, its range and the hint scroll with the ayahs; the new passage has its step row on top as well.
+    val header: @Composable () -> Unit = {
+        Column {
+            if (work.card is LessonCard.New) StepRow(viewModel = viewModel, copy = copy, work = work)
+            PassageHeader(
+                viewModel = viewModel,
+                copy = copy,
+                work = work,
+                overline = (work.card as? LessonCard.Review)?.let { reviewOverline(it, copy) },
+            )
+            PhaseHint(text = copy.recallStepHint, copy = rememberLessonListenCopy(), translationOn = false, onTranslation = {}, showChip = false)
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         // Debug builds only (F7 prototype): "Check by voice"; null, so nothing, in a release build.
         VoiceProtoHook.passageEntry?.invoke(work.ayahs)
@@ -117,6 +131,7 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
                 hard = hard,
                 contentPadding = PaddingValues(bottom = QhSpacing.x2),
                 compact = true,
+                header = header,
             )
         }
         RecallBottomBar(

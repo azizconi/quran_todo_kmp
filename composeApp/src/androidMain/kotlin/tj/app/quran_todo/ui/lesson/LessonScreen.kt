@@ -165,6 +165,7 @@ fun LessonScreen(
     }
 
     var showExit by rememberSaveable { mutableStateOf(false) }
+    var introOpen by rememberSaveable { mutableStateOf(false) }
     val opened = working?.progress?.let { progress ->
         progress.phase == CardPhase.Recall && progress.recall?.let { it.index > 0 || it.revealed } == true
     } == true
@@ -220,18 +221,21 @@ fun LessonScreen(
                 copy = copy,
                 ui = state,
                 onBack = onBackPressed,
+                onHowItWorks = { introOpen = true },
             )
             is LessonUi.Summary -> LessonBody(
                 viewModel = viewModel,
                 copy = copy,
                 ui = state,
                 onBack = onBackPressed,
+                onHowItWorks = { introOpen = true },
                 onHome = onHome,
                 onOpenDrill = onOpenDrill,
                 onOpenQuiz = onOpenQuiz,
             )
         }
 
+        if (introOpen) LessonIntroSheet(onDismiss = { introOpen = false })
         if (showExit) {
             ExitSheet(copy = copy, onStay = { showExit = false }, onLeave = {
                 showExit = false
@@ -242,39 +246,42 @@ fun LessonScreen(
     }
 }
 
-/** The header (top bar, steps, "catching up") and the card or summary under it, sliding from one card to the next. */
+/** The bar and the card or summary under it, sliding from one card to the next. */
 @Composable
 private fun LessonBody(
     viewModel: LessonViewModel,
     copy: LessonCopy,
     ui: LessonUi,
     onBack: () -> Unit,
+    onHowItWorks: () -> Unit,
     onHome: () -> Unit = {},
     onOpenDrill: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
 ) {
-    val plan = when (ui) {
-        is LessonUi.Working -> ui.plan
-        is LessonUi.Summary -> ui.plan
-        else -> return
-    }
-    val steps = remember(plan) { LessonCards.steps(plan) }
-    val current = (ui as? LessonUi.Working)?.card?.block
+    val work = ui as? LessonUi.Working
     val reduced = LocalReducedMotion.current
+    val translationOn by viewModel.translationOn.collectAsState()
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         LessonTopBar(
             copy = copy,
-            subtitle = if (ui is LessonUi.Working && plan.remainingMinutes > 0) copy.minutesLeft(plan.remainingMinutes) else null,
+            title = work?.let { blockName(it.card.block, copy) },
+            subtitle = work?.let { barSubtitle(copy, it) },
             onBack = onBack,
+            titleMenu = work?.let { current -> { dismiss -> LessonTitleMenu(viewModel, copy, current, dismiss) } },
+            actions = {
+                if (work != null) {
+                    LessonMoreMenu(
+                        copy = copy,
+                        translationOn = translationOn,
+                        onTranslation = viewModel::setTranslationOn,
+                        showListenSettings = work.card is LessonCard.New,
+                        onListenSettings = { settingsOpen = true },
+                        onHowItWorks = onHowItWorks,
+                    )
+                }
+            },
         )
-        LessonSteps(steps = steps, current = current, copy = copy)
-        if (plan.catchingUp) CatchingUpNote(copy)
-        val lighterUntil by viewModel.lighterWeekUntil.collectAsState()
-        lighterUntil?.let { until ->
-            val language = LocalAppLanguage.current
-            val welcomeCopy = remember(language) { welcomeBackCopy(language) }
-            QuietNote(welcomeCopy.lighterLine(formatDay(until, language)))
-        }
         AnimatedContent(
             targetState = ui,
             modifier = Modifier
@@ -319,122 +326,7 @@ private fun LessonBody(
             }
         }
     }
-}
-
-@Composable
-internal fun LessonTopBar(copy: LessonCopy, subtitle: String?, onBack: () -> Unit) {
-    val colors = QhTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .height(56.dp)
-            .padding(start = 4.dp, end = QhSpacing.screen),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QhIconButton(
-            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = copy.back,
-            onClick = onBack,
-            filled = false,
-        )
-        Column(Modifier.weight(1f).padding(start = QhSpacing.x1)) {
-            Text(
-                text = copy.title,
-                style = QhTheme.type.title1,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
-        if (subtitle != null) {
-            Text(text = subtitle, style = QhTheme.type.callout, color = colors.inkSecondary)
-        }
-    }
-}
-
-/** Three steps with their progress: a check once a step is done, "2 of 5" before. */
-@Composable
-private fun LessonSteps(steps: List<LessonStep>, current: LessonBlock?, copy: LessonCopy) {
-    if (steps.isEmpty()) return
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen)
-            .padding(top = QhSpacing.x1, bottom = QhSpacing.x3),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-    ) {
-        steps.forEach { step ->
-            StepProgress(step = step, selected = step.block == current, copy = copy, modifier = Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun StepProgress(step: LessonStep, selected: Boolean, copy: LessonCopy, modifier: Modifier = Modifier) {
-    val colors = QhTheme.colors
-    val name = when (step.block) {
-        LessonBlock.New -> copy.stepNew
-        LessonBlock.Recent -> copy.stepRecent
-        LessonBlock.Old -> copy.stepOld
-    }
-    val description = copy.stepDescription(name, step.done, step.total)
-    Column(
-        modifier.semantics(mergeDescendants = true) { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        // The name and, under it, the count (a check once done): three columns stay readable at large text sizes.
-        Text(
-            text = name,
-            style = QhTheme.type.label,
-            color = if (selected || step.complete) colors.ink else colors.inkSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (step.complete) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = colors.learned,
-                modifier = Modifier.height(16.dp),
-            )
-        } else {
-            Text(
-                text = copy.stepProgress(step.done, step.total),
-                style = QhTheme.type.label,
-                color = colors.inkTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        QhLinearProgress(
-            progress = if (step.total == 0) 0f else step.done.toFloat() / step.total,
-            modifier = Modifier.padding(top = 4.dp),
-            height = 4.dp,
-            color = if (step.complete) colors.learned else if (selected) colors.primary else colors.inkTertiary,
-            trackColor = colors.surfaceMuted,
-        )
-    }
-}
-
-/** The quiet note under the steps while repetitions are moved to later days. */
-@Composable
-private fun CatchingUpNote(copy: LessonCopy) = QuietNote(copy.catchingUp)
-
-@Composable
-private fun QuietNote(text: String) {
-    val colors = QhTheme.colors
-    Text(
-        text = text,
-        style = QhTheme.type.callout,
-        color = colors.inkSecondary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen)
-            .padding(bottom = QhSpacing.x2)
-            .clip(QhTheme.shapes.sm)
-            .background(colors.surfaceMuted)
-            .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
-    )
+    if (settingsOpen) ListenSettingsHost(copy = copy, onDismiss = { settingsOpen = false })
 }
 
 @Composable
