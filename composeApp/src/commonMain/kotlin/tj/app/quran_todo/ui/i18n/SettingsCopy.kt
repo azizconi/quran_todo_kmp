@@ -16,6 +16,8 @@ data class SettingsCopy(
     val native: NativeSettingsCopy,
     /** "Transfer and backup": the section, the import confirmation, the toasts. */
     val transfer: TransferCopy,
+    /** The Settings tab as a form, "Text and font" and the catalog of the features (UX26-E). */
+    val form: SettingsFormCopy,
     val sectionAppearance: String,
     val sectionReading: String,
     val sectionSound: String,
@@ -75,10 +77,12 @@ fun rememberSettingsCopy(language: AppLanguage = LocalAppLanguage.current): Sett
 fun settingsCopy(language: AppLanguage): SettingsCopy {
     val native = nativeSettingsCopy(language)
     val transfer = transferCopy(language)
+    val form = settingsFormCopy(language)
     return when (language) {
         AppLanguage.EN -> SettingsCopy(
             native = native,
             transfer = transfer,
+            form = form,
             sectionAppearance = "Appearance", sectionReading = "Reading", sectionSound = "Sound",
             sectionMemorization = "Memorization", sectionLanguage = "Language", sectionData = "Data",
             sectionAbout = "About",
@@ -89,7 +93,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
             highlightAyah = "Highlight the playing ayah",
             highlightAyahDescription = "A soft highlight on the current ayah while audio plays.",
             keepScreenOn = "Keep the screen on", keepScreenOnDescription = "While you read or listen.",
-            autoplay = "Autoplay on open", autoplayDescription = "Audio starts as soon as a surah opens.",
+            autoplay = "Play audio when a surah opens", autoplayDescription = "Audio starts as soon as a surah opens.",
             autoAdvance = "Next ayah automatically", autoAdvanceDescription = "After the repeats, audio moves on by itself.",
             speed = "Speed", repeatAyah = "Ayah repeat",
             reciter = "Reciter", reciterName = "Mishary Alafasy",
@@ -108,6 +112,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
         AppLanguage.RU -> SettingsCopy(
             native = native,
             transfer = transfer,
+            form = form,
             sectionAppearance = "Внешний вид", sectionReading = "Чтение", sectionSound = "Звук",
             sectionMemorization = "Заучивание", sectionLanguage = "Язык", sectionData = "Данные",
             sectionAbout = "О приложении",
@@ -118,7 +123,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
             highlightAyah = "Подсвечивать играющий аят",
             highlightAyahDescription = "Мягкая подсветка текущего аята во время звука.",
             keepScreenOn = "Не гасить экран", keepScreenOnDescription = "Пока вы читаете или слушаете.",
-            autoplay = "Автозапуск при открытии", autoplayDescription = "Звук начинается, как только открывается сура.",
+            autoplay = "Включать звук при открытии суры", autoplayDescription = "Звук начинается, как только открывается сура.",
             autoAdvance = "Следующий аят автоматически", autoAdvanceDescription = "После повторов звук идёт дальше сам.",
             speed = "Скорость", repeatAyah = "Повтор аята",
             reciter = "Чтец", reciterName = "Мишари Аль-Афаси",
@@ -137,6 +142,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
         AppLanguage.TG -> SettingsCopy(
             native = native,
             transfer = transfer,
+            form = form,
             sectionAppearance = "Намуди зоҳирӣ", sectionReading = "Хондан", sectionSound = "Садо",
             sectionMemorization = "Ҳифз", sectionLanguage = "Забон", sectionData = "Маълумот",
             sectionAbout = "Дар бораи барнома",
@@ -166,6 +172,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
         AppLanguage.UZ -> SettingsCopy(
             native = native,
             transfer = transfer,
+            form = form,
             sectionAppearance = "Ko‘rinish", sectionReading = "O‘qish", sectionSound = "Ovoz",
             sectionMemorization = "Yodlash", sectionLanguage = "Til", sectionData = "Ma’lumotlar",
             sectionAbout = "Ilova haqida",
@@ -195,6 +202,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
         AppLanguage.TR -> SettingsCopy(
             native = native,
             transfer = transfer,
+            form = form,
             sectionAppearance = "Görünüm", sectionReading = "Okuma", sectionSound = "Ses",
             sectionMemorization = "Ezber", sectionLanguage = "Dil", sectionData = "Veriler",
             sectionAbout = "Hakkında",
