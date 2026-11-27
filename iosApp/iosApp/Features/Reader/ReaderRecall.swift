@@ -26,6 +26,15 @@ final class ReaderRecall: RecallActions {
     private(set) var startedAt = Date.distantPast
     @ObservationIgnored private var seen = false
 
+    // The voice check ("Check yourself by voice"): the microphone for the ayah being recalled.
+    let voice = VoiceCheck()
+    /// What the screen must show before the check can start: the one-time intro, or the reason for the paywall.
+    enum VoicePrompt: Equatable { case intro, paywall }
+    var voicePrompt: VoicePrompt?
+    /// The red word the person tapped: the dialog "I read it right" is open for it.
+    var redWord: Int?
+    @ObservationIgnored var voiceCounted = false
+
     var vm: HifzViewModel { holder.vm }
     var active: Bool { session != nil }
 
@@ -54,7 +63,11 @@ final class ReaderRecall: RecallActions {
     private func apply(_ s: ComposeApp.HifzSession?) {
         let next = ReaderRecall.convert(s)
         if next != nil, session == nil { startedAt = Date(); seen = true }
-        if next == nil, seen { ended = true }
+        if next == nil, seen { ended = true; voice.reset() }
+        // A new ayah of the session ends the voice check of the one before; an ayah opened by hand ends one that listens.
+        if next?.index != session?.index { voice.reset(); redWord = nil }
+        if next?.revealed == true, !voice.isFinished, voice.session.isBusy { voice.cancel() }
+        if next?.revealed == false, voice.isFinished { voice.reset(); redWord = nil }
         session = next
     }
 
@@ -173,8 +186,11 @@ struct RecallRowView: View {
                         .frame(height: QhSpacing.minTouch)
                     HifzAyahContent(state: state, ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, translation: translation,
                                     hiddenLabel: recall.copy.hiddenText,
-                                    onReveal: { recall.reveal() }, onPeekAyah: { recall.peekAyah(position: state.position) })
-                    RecallControlsHost(host: recall, inSurah: ayah.ayah)
+                                    voice: recall.voice.overlay?.inSurah == ayah.ayah ? recall.voice.overlay : nil,
+                                    onReveal: { recall.reveal() }, onPeekAyah: { recall.peekAyah(position: state.position) },
+                                    onFlaggedWord: { word in QhHaptics.shared.perform(.tick); recall.redWord = word })
+                    RecallControlsHost(host: recall, inSurah: ayah.ayah,
+                                       voice: recall.recallVoice(rv: copy.readerVoice, copy: VoiceCopy.of(copy.language)))
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x1).padding(.bottom, QhSpacing.x4)
                 Rectangle().fill(qh.colors.hairline).frame(height: 1).padding(.horizontal, QhSpacing.screen)

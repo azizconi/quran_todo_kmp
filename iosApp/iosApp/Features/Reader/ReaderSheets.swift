@@ -341,12 +341,16 @@ struct AyahSheetContent: View {
                 }
                 if let display = data.display {
                     QuranText(ayah: display, face: ReadingPrefs.shared.face, readingSize: CGFloat(min(ReadingPrefs.shared.size, 26)))
-                        .lineLimit(2).padding(.top, QhSpacing.x3)
+                        .padding(.top, QhSpacing.x3)
                 }
                 Spacer().frame(height: QhSpacing.x3)
                 row("play.fill", r.listenFromHere) { data.onListen(); dismiss() }
                 row("repeat", r.repeatThisAyah) { data.onRepeat(); dismiss() }
                 if let check = data.onCheck { row("eye", r.checkFromHere) { check(); dismiss() } }
+                row("text.alignleft", copy.readerVoice.feedFromAyah) {
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.feed = FeedRequest(surah: data.surah, ayah: data.number) }
+                }
                 row("book.pages", copy.tafsir.sheetRow) {
                     dismiss()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.push(.tafsir(surah: data.surah, ayah: data.number, tafsirId: nil)) }
@@ -453,6 +457,7 @@ extension AyahSheetData {
 struct AppearanceSheetContent: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
     @Environment(AppEnvironment.self) private var env
     let model: ReaderModel
     let previewIndex: Int
@@ -476,13 +481,14 @@ struct AppearanceSheetContent: View {
                     preview(size)
                     VStack(alignment: .leading, spacing: QhSpacing.x1) {
                         HStack {
-                            QhSectionHeader(r.textSize)
+                            QhSectionHeader(copy.readerVoice.arabicText)
                             AnimatedCounter(value: size, style: { $0.title2 }, color: qh.colors.primary)
                         }
-                        QhSlider(value: Binding(get: { slider }, set: { v in
+                        SizeStepper(value: Binding(get: { slider }, set: { v in
                             slider = v
                             ReadingPrefs.shared.setSize(Int(v.rounded()))
-                        }), range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize), step: 1)
+                        }), range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize), smaller: copy.readerVoice.smaller,
+                                    larger: copy.readerVoice.larger)
                     }
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
                         QhSectionHeader(r.fontStyle)
@@ -494,6 +500,11 @@ struct AppearanceSheetContent: View {
                         TranslationEditionRow()
                     }
                     if showTranslation { translationSize(r, prefs) }
+                    QhCard(padding: 0) {
+                        QhNavRow(title: copy.readerVoice.textAndFont, icon: "textformat.size") {
+                            _ = router.open(url: URL(string: "quranhifz://settings/text")!)
+                        }
+                    }
                 } else {
                     advanced(r, prefs)
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
@@ -517,10 +528,11 @@ struct AppearanceSheetContent: View {
                 QhSectionHeader(r.translationSize)
                 AnimatedCounter(value: prefs.translationSize, style: { $0.title2 }, color: qh.colors.primary)
             }
-            QhSlider(value: Binding(get: { translationSlider }, set: { v in
+            SizeStepper(value: Binding(get: { translationSlider }, set: { v in
                 translationSlider = v
                 ReadingPrefs.shared.setTranslationSize(Int(v.rounded()))
-            }), range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), step: 1)
+            }), range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), smaller: copy.readerVoice.smaller,
+                        larger: copy.readerVoice.larger)
             if model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
                 FootnotedText(text: text, footnotes: model.footnotesOf(model.ayahs[previewIndex]))
                     .lineLimit(2).allowsHitTesting(false)
@@ -545,7 +557,7 @@ struct AppearanceSheetContent: View {
         return Group {
             if let display {
                 QuranText(ayah: display, face: ReadingPrefs.shared.face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
-                    .lineLimit(2).allowsHitTesting(false)
+                    .allowsHitTesting(false)
             } else {
                 Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(size)), color: qh.colors.ink)
             }
@@ -640,5 +652,37 @@ struct FontCarousel: View {
     private func label(_ style: ReadingFontStyle) -> String {
         let strings = AppStringsKt.stringsFor(language: copy.language)
         return style.label(strings: strings)
+    }
+}
+
+/// A size slider with a visible «−» and «+» on its sides (a slider alone is hard to hit exactly; the buttons step by one).
+struct SizeStepper: View {
+    @Environment(\.qh) private var qh
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let smaller: String
+    let larger: String
+
+    var body: some View {
+        HStack(spacing: QhSpacing.x2) {
+            stepButton("minus", label: smaller, delta: -1)
+            QhSlider(value: $value, range: range, step: 1)
+            stepButton("plus", label: larger, delta: 1)
+        }
+    }
+
+    private func stepButton(_ icon: String, label: String, delta: Double) -> some View {
+        let next = min(max(value + delta, range.lowerBound), range.upperBound)
+        return Button {
+            QhHaptics.shared.perform(.tick)
+            value = next
+        } label: {
+            Image(systemName: icon).qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.primary)
+                .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                .background(qh.colors.primaryContainer, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(next == value)
+        .accessibilityLabel(label)
     }
 }

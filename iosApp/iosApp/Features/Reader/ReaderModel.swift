@@ -38,6 +38,8 @@ final class ReaderModel {
     let pauseRemaining: FlowState<KotlinInt>
     let pauseTotal: FlowState<KotlinInt>
     let sleepRemaining: FlowState<KotlinInt>
+    /// "Repeat 3 of 10": where the repeat of the ayah or passage being played has got to (nil when nothing repeats).
+    let repeatProgress: FlowState<RepeatProgress?>
 
     /// Ayahs of the surah as the screens draw them; empty until the Quran is there.
     private(set) var displays: [QuranAyahDisplay] = []
@@ -77,6 +79,7 @@ final class ReaderModel {
         pauseRemaining = FlowState(vm.pauseRemainingSeconds)
         pauseTotal = FlowState(vm.pauseTotalSeconds)
         sleepRemaining = FlowState(vm.sleepRemainingSeconds)
+        repeatProgress = FlowState(vm.repeatProgress)
         buildDisplays()
         surahTask = Task { [weak self] in
             guard let flow = self?.vm.surah else { return }

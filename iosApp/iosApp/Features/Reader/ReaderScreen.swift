@@ -141,6 +141,7 @@ private struct ReaderContent: View {
     @State private var recall: ReaderRecall?
     @State private var scrollTarget: Int?
     @State private var gradeReady = false
+    @State private var readAlong = ReadAlong()
 
     private let space = "reader-scroll"
     private let total: Int
@@ -156,16 +157,22 @@ private struct ReaderContent: View {
     // MARK: Body
 
     var body: some View {
+        effects(listAndSheets)
+    }
+
+    private var listAndSheets: some View {
         let prefs = ReadingPrefs.shared
         let player = model.player.value
         let playingHere = player.active && (player.isPlaying || player.isPreparing)
-        let anything = model.anythingPlaying.value.boolValue
-        ScrollViewReader { proxy in
+        return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ReaderHeaderView(model: model, celebration: celebration, enter: enter,
-                                     onStatus: { sheet = .surah(status: true) }, onTitle: { sheet = .goTo },
-                                     offerVisible: offerVisible, onOffer: answerOffer)
+                                     onStatus: { sheet = .surah(status: true) },
+                                     offerVisible: offerVisible, onOffer: answerOffer) {
+                        ReaderActionStrip(playing: playingHere, onListen: listenAction, onFollow: startReadAlong,
+                                          onCheck: { startRecall(at: nil) }, onPages: openPages)
+                    }
                         .id(-1).trackRow(0, space: space)
                     ForEach(0..<total, id: \.self) { index in
                         row(index).id(index).trackRow(index + 1, space: space)
@@ -183,8 +190,12 @@ private struct ReaderContent: View {
             .simultaneousGesture(DragGesture(minimumDistance: 10).onChanged { _ in if following { following = false } })
             .overlay(alignment: .bottom) { floaters(proxy: proxy, player: player, playingHere: playingHere) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                PlayerDockBar(model: model, expandable: recall == nil, onPlay: { following = true; model.vm.togglePlayback() },
-                              onExpand: { sheet = .player })
+                if readAlong.state != .idle {
+                    ListeningPanel(readAlong: readAlong, onNextSurah: model.number < 114 ? { nextSurahReadAlong() } : nil)
+                } else {
+                    PlayerDockBar(model: model, expandable: recall == nil, onPlay: { following = true; model.vm.togglePlayback() },
+                                  onExpand: { sheet = .player })
+                }
             }
             .onAppear { start(proxy) }
             .onChange(of: followTarget(playingHere)) { _, target in
@@ -202,6 +213,9 @@ private struct ReaderContent: View {
                 guard let now else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.16)) { bring(now, proxy: proxy, anchor: 0.3) }
                 DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.55)) { revealRow(now, proxy: proxy, force: true) }
+            }
+            .onChange(of: readAlong.state) { _, state in
+                if state == .listening { following = true; bring(max(readAlong.ayah - 1, 0), proxy: proxy, anchor: 0.3) }
             }
             .onChange(of: scrollTarget) { _, target in
                 guard let target else { return }
@@ -229,6 +243,14 @@ private struct ReaderContent: View {
                 }
             }
         }
+    }
+
+    /// What the screen reacts to: the check mode, the audio and the voice, the first task, the flash.
+    private func effects<V: View>(_ content: V) -> some View {
+        let prefs = ReadingPrefs.shared
+        let player = model.player.value
+        let anything = model.anythingPlaying.value.boolValue
+        return content
         .onChange(of: recall?.session?.finished) { _, finished in
             if finished == true {
                 DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.48)) { if recall?.session?.finished == true { gradeReady = true } }
@@ -238,11 +260,21 @@ private struct ReaderContent: View {
         .onChange(of: recall?.active) { _, on in if on == true { actionOpen = nil; meaning = nil; IdleLock.set(true, owner: self.model) } }
         .onChange(of: model.statuses.value.count) { _, _ in }
         .onChange(of: anything || prefs.keepScreenOn) { _, on in IdleLock.set(on, owner: model) }
+        // The audio and the voice never run together: sound that starts ends the listening.
+        .onChange(of: anything) { _, on in if on, readAlong.isActive { readAlong.stop() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { readAlong.stop() } }
+        .readAlongHost(readAlong)
+        .readerVoiceHost(recall)
         .onChange(of: player.hasError) { _, error in if error { QhHaptics.shared.perform(.reject) } }
         .task {
             IdleLock.set(anything || prefs.keepScreenOn, owner: model)
             model.bindEvents(toaster: env.toaster, copy: copy) { celebration += 1 }
             model.vm.onOpened()
+            // The link `quranhifz://follow/S/A` and the catalog open the reader and ask for the voice.
+            if let request = router.pendingReadAlong, request.surah == model.number {
+                router.pendingReadAlong = nil
+                readAlong.request(surah: request.surah, ayah: min(max(request.ayah, 1), max(total, 1)))
+            }
             #if DEBUG
             if let name = UserDefaults.standard.string(forKey: "s5sheet") {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -260,7 +292,7 @@ private struct ReaderContent: View {
             if prefs.tajweed { TajweedService.shared.prepare(surah: model.number) }
         }
         .onChange(of: prefs.tajweed) { _, on in if on { TajweedService.shared.prepare(surah: model.number) } }
-        .onDisappear { IdleLock.set(false, owner: model) }
+        .onDisappear { IdleLock.set(false, owner: model); readAlong.stop(); recall?.voice.reset() }
         .task(id: flash) {
             guard flash != nil else { return }
             try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -303,7 +335,8 @@ private struct ReaderContent: View {
         let player = model.player.value
         let marks = model.marks(at: index)
         let follow = recall == nil && Int(truncating: player.followIndex ?? -1) == index
-        let marked = recall != nil ? false : (model.highlightIndex() == index || flash == index)
+        let readHere = readAlong.state == .listening && recall == nil && readAlong.ayah - 1 == index
+        let marked = recall != nil ? false : (model.highlightIndex() == index || flash == index || readHere)
         let hasLine = marks?.hasLine == true
         let nextHasLine = (index + 1 < total) ? (model.marks(at: index + 1)?.hasLine == true) : false
         let line: [String?]? = hasLine ? { let l = copy.mushaf.markLine(marks: marks!); return [l.start, l.end] }() : nil
@@ -323,7 +356,8 @@ private struct ReaderContent: View {
             follow: follow, playing: player.active && player.isPlaying,
             meaningsOn: prefs.wordMeanings && recall == nil, meaningWord: meaning?.ayah == index ? meaning?.word : nil,
             tajweed: prefs.tajweed, face: prefs.face, size: prefs.size,
-            similar: prefs.similarMarks && recall == nil && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah))
+            similar: prefs.similarMarks && recall == nil && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
+            voiceWord: readHere ? readAlong.wordInAyah : nil
         )
         let callbacks = AyahRowCallbacks(
             select: { select($0) },
@@ -352,6 +386,8 @@ private struct ReaderContent: View {
             QhHaptics.shared.perform(.tick)
             withQhAnimation(QhMotion.snappy) { meaning = (meaning?.ayah == index && meaning?.word == word) ? nil : (index, word) }
         } else if let startMs {
+            // A repeat that is running is not restarted by a tap on another ayah (a stray tap).
+            if model.repeatProgress.value != nil, Int(model.player.value.index) != index { return }
             following = true
             model.vm.onWordTap(index: Int32(index), startMs: Int32(startMs))
         }
@@ -390,7 +426,9 @@ private struct ReaderContent: View {
     }
 
     private func followTarget(_ playingHere: Bool) -> Int? {
-        following && playingHere && recall == nil ? Int(model.player.value.index) : nil
+        guard following, recall == nil else { return nil }
+        if readAlong.state == .listening { return max(readAlong.ayah - 1, 0) }
+        return playingHere ? Int(model.player.value.index) : nil
     }
 
     private func bring(_ index: Int, proxy: ScrollViewProxy, anchor: CGFloat) {
@@ -430,9 +468,10 @@ private struct ReaderContent: View {
 
     @ViewBuilder private func floaters(proxy: ScrollViewProxy, player: PlayerUi, playingHere: Bool) -> some View {
         let r = copy.reader
-        let current = Int(player.index)
+        let readingAlong = readAlong.state == .listening
+        let current = readingAlong ? max(readAlong.ayah - 1, 0) : Int(player.index)
         let currentVisible = frames.contains { $0.index == current + 1 }
-        let showJump = !following && playingHere && !currentVisible && recall == nil
+        let showJump = !following && (playingHere || readingAlong) && !currentVisible && recall == nil
         let pointsUp = frames.map(\.index).min().map { $0 > current + 1 } ?? false
         VStack(spacing: QhSpacing.x2) {
             if let pinned = pinnedActionIndex {
@@ -479,15 +518,59 @@ private struct ReaderContent: View {
         } else {
             ToolbarItem(placement: .principal) { titleView }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                barButton("book", label: copy.pages.openAsPages) { openPages() }
-                barButton("eye", label: copy.hifz.eyeAction) { startRecall(at: nil) }
                 Button { sheet = .appearance } label: {
-                    Text("Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
+                    Text("Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel(copy.reader.textSettings)
-                barButton("ellipsis", label: copy.reader.more) { sheet = .surah(status: false) }
+                moreMenu
             }
         }
+    }
+
+    /// "..." repeats every action of the strip with its word, and holds the ones that belong to a place: meanings from here, go to ayah.
+    private var moreMenu: some View {
+        let rv = copy.readerVoice
+        let playing = model.player.value.active && model.player.value.isPlaying
+        return Menu {
+            Button { listenAction() } label: { Label(playing ? copy.reader.pause : rv.listenAction, systemImage: playing ? "pause.fill" : "play.fill") }
+            Button { startReadAlong() } label: { Label(rv.follow, systemImage: "mic") }
+            Button { startRecall(at: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
+            Button { openPages() } label: { Label(rv.pagesAction, systemImage: "book.pages") }
+            Divider()
+            Button { router.feed = FeedRequest(surah: model.number, ayah: topAyahNumber) } label: { Label(rv.feedFromPlace, systemImage: "text.alignleft") }
+            Button { sheet = .goTo } label: { Label(rv.goToAyahMenu, systemImage: "number") }
+            Button { sheet = .surah(status: true) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
+        } label: {
+            Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+        }
+        .accessibilityLabel(copy.reader.more)
+    }
+
+    /// The number (in the surah) of the ayah at the top of the screen.
+    private var topAyahNumber: Int {
+        let index = min(max(reading, 0), max(total - 1, 0))
+        return model.ayahs.indices.contains(index) ? Int(model.ayahs[index].numberInSurah) : 1
+    }
+
+    private func listenAction() {
+        following = true
+        let player = model.player.value
+        if player.active, player.isPlaying || player.isPreparing {
+            model.vm.togglePlayback()
+        } else {
+            model.vm.listenFrom(index: Int32(min(max(reading, 0), max(total - 1, 0))))
+        }
+    }
+
+    private func startReadAlong() {
+        sheet = nil
+        following = true
+        readAlong.request(surah: model.number, ayah: topAyahNumber)
+    }
+
+    private func nextSurahReadAlong() {
+        readAlong.stop()
+        router.openReader(model.number + 1, origin: "follow", readAlong: true)
     }
 
     private func recallTitle(_ recall: ReaderRecall) -> some View {
@@ -512,26 +595,28 @@ private struct ReaderContent: View {
         .accessibilityLabel(label)
     }
 
+    /// The title opens "Go to" and says so with a chevron; under it the page of the mushaf and the juz of the ayah at the top, so «Текст»
+    /// keeps its link to the pages.
     private var titleView: some View {
         let index = max(reading, 0)
         let place = model.place(at: index)
-        return VStack(spacing: 0) {
-            Button { sheet = .goTo } label: {
-                Text(model.title(copy: copy)).qhText({ $0.title2 }).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .buttonStyle(.plain)
-            HStack(spacing: 0) {
-                AnimatedCounter(value: index + 1, style: { $0.label }, color: qh.colors.inkSecondary)
-                Text(" / \(total)").qhText({ $0.label }, color: { $0.inkSecondary })
+        return Button { sheet = .goTo } label: {
+            VStack(spacing: 0) {
+                HStack(spacing: 4) {
+                    Text(model.title(copy: copy)).qhText({ $0.title2 }).lineLimit(1)
+                    Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
+                }
                 if let place {
-                    Text(" \u{00B7} \(copy.mushaf.placeText(place: place))").qhText({ $0.label }, color: { $0.inkTertiary }).lineLimit(1)
+                    Text("\(copy.mushaf.pageLabel(page: place.page)) \u{00B7} \(copy.mushaf.juzLabel(juz: place.juz))")
+                        .qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.75)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .opacity(collapsed)
-        .animation(reduced ? nil : .easeOut(duration: 0.15), value: collapsed > 0.5)
-        .accessibilityHidden(collapsed < 0.5)
+        .buttonStyle(.plain)
+        .accessibilityLabel(model.title(copy: copy))
+        .accessibilityHint(copy.goTo.title)
     }
 
     // MARK: Sheets

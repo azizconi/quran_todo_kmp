@@ -36,6 +36,8 @@ data class ReaderAudioState(
     val scriptLength: Int = 0,
     /** The script has been played to its very end by itself (not stopped, skipped away or restarted). */
     val scriptDone: Boolean = false,
+    /** The repeat counter of the ayah (or passage) being played: how many readings are left including this one; -1 is endless. */
+    val repeatsRemaining: Int = 0,
 )
 
 /** Owned by a reader screen. All commands and callbacks run on the main dispatcher. */
@@ -229,6 +231,7 @@ class ReaderAudioSession internal constructor(
         mutableState.value = ReaderAudioState(
             index = step.index, isPlaying = true, isPreparing = true,
             scriptPosition = if (script != null) step.repeatsRemaining else -1, scriptLength = script?.size ?: 0,
+            repeatsRemaining = step.repeatsRemaining,
         )
         savePosition(step.index)
         pendingJob = scope.launch {

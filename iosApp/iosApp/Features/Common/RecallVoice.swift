@@ -44,6 +44,10 @@ struct RecallVoice {
     var level: Float = 0
     var summary: RecallVoiceSummary?
     var copy: VoiceCopy
+    /// A line under the mic button before it starts ("1 a day is free"): the limit is told first, not after the person has read.
+    var note: String?
+    /// What to do about a red word: "Tap a red word you read right" (after the check).
+    var redWordHint: String?
     var onStart: () -> Void = {}
     var onStop: () -> Void = {}
     var onCancel: () -> Void = {}
@@ -155,6 +159,8 @@ struct RecallVoiceSummaryLine: View {
     let summary: RecallVoiceSummary
     let voice: VoiceCopy
     let recall: RecallCopy
+    /// Under the line, when words are red: tap one you read right to clear it.
+    var redWordHint: String?
 
     var body: some View {
         let answer = summary.suggestsHard ? recall.hardMark : recall.remembered
@@ -170,6 +176,9 @@ struct RecallVoiceSummaryLine: View {
             }
             if summary.suggestsHard {
                 Text(voice.suggestion(answer)).qhText({ $0.label }, color: { $0.inkSecondary })
+            }
+            if let redWordHint, summary.errors > 0 {
+                Text(redWordHint).qhText({ $0.label }, color: { $0.inkSecondary })
             }
         }
         .accessibilityElement(children: .combine)

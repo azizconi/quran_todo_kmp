@@ -5,6 +5,7 @@ import tj.app.quran_todo.common.analytics.ReadingSessionTracker
 import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.audio.RepeatMode
+import tj.app.quran_todo.common.audio.freshRepeats
 import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
 import androidx.compose.runtime.Immutable
@@ -104,6 +105,10 @@ data class PlayerUi(
      */
     val followIndex: Int? get() = if (running || selected) index else null
 }
+
+/** The reading [done] of [total] of a repeated ayah or passage ("Repeat 3 of 10"). */
+@Immutable
+data class RepeatProgress(val done: Int, val total: Int)
 
 @Immutable
 data class NextSurahDisplay(val title: String, val meaning: String, val arabicName: String)
@@ -343,6 +348,22 @@ class ReaderViewModel(
     val pauseTotalSeconds: StateFlow<Int> = combine(playback.nowPlaying, playback.state) { now, s ->
         if (now?.surahNumber == surahNumber) s.pauseTotalSeconds else 0
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /**
+     * "Repeat 3 of 10" (UX26-F): where the repeat of the ayah or passage being played has got to, or null when nothing repeats here
+     * (no repeat set, an endless one, a script or a queue, or the audio belongs to another surah).
+     */
+    val repeatProgress: StateFlow<RepeatProgress?> =
+        combine(playback.nowPlaying, playback.state, _prefs, _practice, playback.listenQueue) { now, s, prefs, practice, queue ->
+            val total = freshRepeats(prefs, practice)
+            if (now?.surahNumber != surahNumber || queue != null || s.scriptLength > 0 || total <= 1 || s.repeatsRemaining < 1 ||
+                s.repeatsRemaining > total || !(s.isPlaying || s.canResume || s.isPreparing)
+            ) {
+                null
+            } else {
+                RepeatProgress(done = total - s.repeatsRemaining + 1, total = total)
+            }
+        }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The listening queue ("Listen to the old") while there is one; the dock says which passage it is at. */
     val listenQueue: StateFlow<ListenQueue?> = playback.listenQueue

@@ -69,13 +69,15 @@ struct FollowedQuranText: View {
     let playing: Bool
     let tappable: Bool
     var anchoredWord: Int?
+    /// The word the voice has got to in "Follow my reading"; it takes the place of the word of the audio clock.
+    var voiceWord: Int?
     let onWordTap: (Int, Int?) -> Void
     @State private var clock = WordClock()
 
     var body: some View {
-        QuranText(ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, currentWord: clock.word, anchoredWord: anchoredWord,
+        QuranText(ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, currentWord: voiceWord ?? clock.word, anchoredWord: anchoredWord,
                   onWordTap: tappable ? { word in onWordTap(word, clock.startOf(word)) } : nil)
-            .animation(QhMotion.reduced ? nil : .easeInOut(duration: 0.12), value: clock.word)
+            .animation(QhMotion.reduced ? nil : .easeInOut(duration: 0.12), value: voiceWord ?? clock.word)
             .task(id: ayah.id) { await clock.load(surah: ayah.surah, ayah: ayah.ayah, wordCount: ayah.wordCount); clock.run(playing: playing) }
             .onChange(of: playing) { _, now in clock.run(playing: now) }
             .onDisappear { clock.stop() }
@@ -109,6 +111,8 @@ struct AyahRowData: Equatable {
     var face: QhQuranFace
     var size: Int
     var similar: Bool
+    /// The word the voice has got to in this ayah ("Follow my reading"); nil for every other ayah.
+    var voiceWord: Int?
 }
 
 struct AyahRowCallbacks {
@@ -138,7 +142,14 @@ struct AyahRowView: View, Equatable {
                     MushafMarkLineView(start: line[0], end: line[1], spoken: data.markSpoken).padding(.bottom, 2)
                 }
                 HStack(spacing: 0) {
+                    // The number is a visible button: a tap opens the sheet with every action of the ayah (a long press is only a shortcut).
                     AyahRosette(number: data.number, status: data.status, weak: data.weak, size: 34)
+                        .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { QhHaptics.shared.perform(.tick); callbacks.more(data.index) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(copy.reader.ayah) \(data.number). \(copy.reader.ayahActions)")
+                        .accessibilityAddTraits(.isButton)
                     if data.hasNote {
                         Image(systemName: "note.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.gold)
                             .padding(.leading, QhSpacing.x2).accessibilityLabel(copy.reader.hasNote)
@@ -192,9 +203,9 @@ struct AyahRowView: View, Equatable {
 
     @ViewBuilder private var arabic: some View {
         let tappable = data.follow || data.meaningsOn
-        if data.follow || data.meaningsOn {
+        if data.follow || data.meaningsOn || data.voiceWord != nil {
             FollowedQuranText(ayah: data.ayah, face: data.face, size: CGFloat(data.size), tajweed: data.tajweed, playing: data.playing,
-                              tappable: tappable, anchoredWord: data.meaningWord) { word, startMs in
+                              tappable: tappable, anchoredWord: data.meaningWord, voiceWord: data.voiceWord) { word, startMs in
                 callbacks.wordTap(data.index, word, startMs)
             }
         } else {

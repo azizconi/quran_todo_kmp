@@ -59,11 +59,11 @@ private struct NowPlayingCard: View {
             Group {
                 if let display = model.display(at: index, tajweed: prefs.tajweed) {
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                        FollowedQuranText(ayah: display, face: prefs.face, size: CGFloat(min(prefs.size, 30)), tajweed: prefs.tajweed,
+                        FollowedQuranText(ayah: display, face: prefs.face, size: CGFloat(prefs.size), tajweed: prefs.tajweed,
                                           playing: ui.isPlaying, tappable: false) { _, _ in }
                             .allowsHitTesting(false)
                         if model.prefs.value.showTranslation, let t = model.ayahs.indices.contains(index) ? model.translation(model.ayahs[index]) : nil, !t.isEmpty {
-                            Text(t).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(4)
+                            Text(t).qhText({ $0.body }, color: { $0.inkSecondary })
                         }
                     }
                     .id(index)

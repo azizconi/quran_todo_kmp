@@ -39,6 +39,8 @@ struct MushafContent: View {
     @Environment(\.qhReduceMotion) var reduced
     @Environment(Copy.self) var copy
     @Environment(Router.self) var router
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.scenePhase) var scenePhase
 
     @State var current: Int?
     @State var selected: AyahRef?
@@ -49,6 +51,14 @@ struct MushafContent: View {
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
     @State var focusHint = false
+    /// Zoom of the page in view, 1...4, kept while the screen is open; `pan` moves a zoomed page (clamped to its edges).
+    @State var zoom: CGFloat = 1
+    @State var zoomBase: CGFloat = 1
+    @State var pan = CGSize.zero
+    @State var panBase = CGSize.zero
+    @State var pageSize = CGSize.zero
+    /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
+    @State var readAlong = ReadAlong()
 
     let total = 604
     let initial: Int
@@ -63,7 +73,8 @@ struct MushafContent: View {
 
     var body: some View {
         let page = current ?? initial
-        let playing = model.playing.value.map { AyahRef($0) }
+        let reading: AyahRef? = readAlong.state == .listening ? AyahRef(readAlong.surah, readAlong.ayah) : nil
+        let playing = model.playing.value.map { AyahRef($0) } ?? reading
         return reacted(base(page: page, playing: playing), page: page, playing: playing)
     }
 
@@ -73,7 +84,17 @@ struct MushafContent: View {
         ZStack(alignment: .bottom) {
             pager(page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
-                if let check {
+                if check == nil, zoom > 1 || chrome {
+                    HStack(spacing: QhSpacing.x2) {
+                        if let selected, chrome { selectedChip(selected) }
+                        MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) })
+                    }
+                    .transition(.opacity)
+                }
+                if readAlong.state != .idle, check == nil {
+                    ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let check {
                     CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let mini, chrome {
                     MiniPlayerPill(player: mini, progress: CGFloat(truncating: model.progress.value),
@@ -82,8 +103,9 @@ struct MushafContent: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .padding(.bottom, 6)
+            .padding(.bottom, readAlong.state != .idle ? 0 : 6)
             .animation(reduced ? nil : QhMotion.bounds, value: mini != nil && chrome)
+            .animation(reduced ? nil : QhMotion.snappy, value: readAlong.state)
             .animation(reduced ? nil : QhMotion.snappy, value: check != nil)
         }
         .overlay(alignment: .top) {
