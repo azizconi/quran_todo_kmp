@@ -29,6 +29,7 @@ Answer them in your report, one line each per feature:
 - Any feature that depends on a setting links straight to that setting's row, rather than explaining where to find it.
 - Empty states teach and offer a button: «Закладок пока нет. Нажмите на номер аята, чтобы добавить.» Use `ContentUnavailableView` with an action.
 - At most two levels of disclosure. A link to the second level says what is there.
+- A reversible delete happens at once, with no confirmation dialog, and offers «Отменить» in a bar. The bar stays 10 s (the long snackbar time, [Material, Snackbar](https://m3.material.io/components/snackbar/guidelines)); on Android the accessibility manager stretches it for TalkBack. With VoiceOver it stays until the next action, and it is announced. A timed control has to be reachable for older readers ([WCAG 2.2.1 Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)). Added 2026-11-27 after the notes undo test.
 
 ## 2. The lesson
 
