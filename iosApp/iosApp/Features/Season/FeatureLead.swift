@@ -98,6 +98,7 @@ extension View {
 }
 
 /// The Ramadan windows the screens ask about (the shared calendar, the same dates the Lesson tab uses).
+@MainActor
 enum SeasonWindows {
     /// Shaaban, Ramadan and the three days of Eid: the days Taraweeh with me is offered.
     static func tarawihIsOpen() -> Bool {
