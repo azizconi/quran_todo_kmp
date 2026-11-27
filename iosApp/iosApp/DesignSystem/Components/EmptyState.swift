@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A calm empty or error state: an illustration (by default the mihrab arch drawing itself in 900 ms with a calligraphy word inside),
+/// A calm empty or error state (UX26: a system `ContentUnavailableView`): an illustration (by default the mihrab arch drawing itself in 900 ms with a calligraphy word inside),
 /// a title, an optional message and an optional action button.
 struct QhEmptyState<Illustration: View>: View {
     @Environment(\.qh) private var qh
@@ -11,25 +11,23 @@ struct QhEmptyState<Illustration: View>: View {
     @ViewBuilder var illustration: () -> Illustration
 
     var body: some View {
-        VStack(spacing: 0) {
-            illustration()
-            Text(title)
-                .qhText({ $0.title1 })
-                .multilineTextAlignment(.center)
-                .padding(.top, QhSpacing.x5)
-                .accessibilityAddTraits(.isHeader)
-            if let message {
-                Text(message)
-                    .qhText({ $0.body }, color: { $0.inkSecondary })
+        ContentUnavailableView {
+            VStack(spacing: QhSpacing.x4) {
+                illustration()
+                Text(title)
+                    .qhText({ $0.title1 })
                     .multilineTextAlignment(.center)
-                    .padding(.top, QhSpacing.x2)
+                    .accessibilityAddTraits(.isHeader)
             }
+        } description: {
+            if let message {
+                Text(message).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+            }
+        } actions: {
             if let actionLabel, let onAction {
-                QhButton(actionLabel, variant: .tonal, size: .m, action: onAction).padding(.top, QhSpacing.x5)
+                QhButton(actionLabel, variant: .tonal, size: .m, action: onAction)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(QhSpacing.x8)
     }
 }
 

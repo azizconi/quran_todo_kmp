@@ -40,13 +40,13 @@ struct StatusPill: View {
     var body: some View {
         let look = HStack(spacing: 6) {
             Image(systemName: status.icon)
-                .font(.system(size: 13, weight: .semibold))
+                .qhIcon(13, weight: .semibold)
                 .foregroundStyle(colors.tint)
                 .contentTransition(.symbolEffect(.replace))
             // Text stays `ink`: the status colours are too light for 13pt text on their containers.
             Text(label).qhText({ $0.label }).lineLimit(1)
             if onTap != nil {
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(qh.colors.inkSecondary)
+                Image(systemName: "chevron.down").qhIcon(10, weight: .bold).foregroundStyle(qh.colors.inkSecondary)
             }
         }
         .padding(.leading, 10)
@@ -78,10 +78,10 @@ struct QhChip: View {
         let content: Color = !isEnabled ? qh.colors.inkTertiary : (selected ? qh.colors.onPrimaryContainer : qh.colors.inkSecondary)
         HStack(spacing: 6) {
             if selected {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                Image(systemName: "checkmark").qhIcon(11, weight: .bold)
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
             } else if let leadingIcon {
-                Image(systemName: leadingIcon).font(.system(size: 12, weight: .semibold))
+                Image(systemName: leadingIcon).qhIcon(12, weight: .semibold)
             }
             Text(label).qhText({ $0.label }, color: { _ in content }).lineLimit(1)
         }

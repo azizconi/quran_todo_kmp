@@ -85,7 +85,31 @@ struct QhColors: Equatable {
     var scrim: Color
     var isDark: Bool
 
-    static func resolve(dark: Bool, palette: QhThemePalette) -> QhColors {
+    /// The paper palette (the brand's own surfaces, ink and hairlines). With `chrome` the backgrounds, text and separators are the
+    /// dynamic system colours instead (UX26: screens outside the reading surfaces look like a stock iOS app); brand, gold, status
+    /// colours and the reader paper stay from the palette.
+    static func resolve(dark: Bool, palette: QhThemePalette, chrome: Bool = false) -> QhColors {
+        let paper = resolvePaper(dark: dark, palette: palette)
+        return chrome ? paper.asChrome() : paper
+    }
+
+    /// The same tokens with the neutral ones mapped to dynamic system colours.
+    fileprivate func asChrome() -> QhColors {
+        var c = self
+        c.bg = Color(uiColor: .systemGroupedBackground)
+        c.surface = Color(uiColor: .secondarySystemGroupedBackground)
+        c.surfaceMuted = Color(uiColor: .tertiarySystemFill)
+        c.surfaceStrong = Color(uiColor: .secondarySystemFill)
+        c.hairline = Color(uiColor: .separator)
+        c.ink = Color(uiColor: .label)
+        // The system secondaryLabel is 3.3:1 on the grouped background in light mode; captions need 4.5:1, so light mode uses a
+        // slightly darker grey of the same hue. Dark mode keeps the system colour (6:1).
+        c.inkSecondary = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .secondaryLabel : UIColor(red: 0x5E / 255, green: 0x5E / 255, blue: 0x63 / 255, alpha: 1) })
+        c.inkTertiary = Color(uiColor: .tertiaryLabel)
+        return c
+    }
+
+    private static func resolvePaper(dark: Bool, palette: QhThemePalette) -> QhColors {
         let brand = BrandTokens.of(palette)
         func pick(_ light: UInt32, _ dk: UInt32) -> Color { Color(argb: dark ? dk : light) }
         let primary = Color(argb: dark ? brand.primaryDark : brand.primaryLight)

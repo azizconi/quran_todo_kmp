@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A 52pt search pill for inline use. (Where a screen allows it, prefer the system `.searchable`.) The magnifier warms up to `primary`
 /// and a 1.5pt `primary` outline fades in on focus; the clear button scales in once there is text.
+@available(*, deprecated, message: "UX26: use the system `.searchable`")
 struct QhSearchField: View {
     @Environment(\.qh) private var qh
     @Binding var text: String
@@ -14,7 +15,7 @@ struct QhSearchField: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 17, weight: .medium))
+                .qhIcon(17, weight: .medium)
                 .foregroundStyle(focused ? qh.colors.primary : qh.colors.inkSecondary)
             TextField("", text: $text, prompt: Text(placeholder).foregroundColor(qh.colors.inkTertiary))
                 .qhText({ $0.body })
@@ -28,7 +29,7 @@ struct QhSearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
+                        .qhIcon(11, weight: .bold)
                         .foregroundStyle(qh.colors.inkSecondary)
                         .frame(width: 24, height: 24)
                         .background(qh.colors.surfaceStrong, in: Circle())

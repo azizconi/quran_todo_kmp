@@ -19,6 +19,7 @@ struct MushafScreen: View {
 
     var body: some View {
         MushafContent(model: model)
+            .qhReadingSurface()
             .background(qh.colors.readerBg.ignoresSafeArea())
             .toolbar(.hidden, for: .tabBar)
             .navigationBarTitleDisplayMode(.inline)

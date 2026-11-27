@@ -91,13 +91,13 @@ struct QhToast: View {
 
     var body: some View {
         HStack(spacing: QhSpacing.x3) {
-            Image(systemName: visuals.icon).font(.system(size: 20, weight: .semibold)).foregroundStyle(visuals.tint)
+            Image(systemName: visuals.icon).qhIcon(20, weight: .semibold).foregroundStyle(visuals.tint)
             Text(toast.message).qhText({ $0.callout }).lineLimit(2)
         }
         .padding(.leading, QhSpacing.x3).padding(.trailing, QhSpacing.x5).padding(.vertical, QhSpacing.x3)
-        .background(qh.colors.surface, in: qh.shapes.full)
-        .overlay { qh.shapes.full.strokeBorder(qh.colors.hairline, lineWidth: 1) }
-        .shadow(color: .black.opacity(qh.isDark ? 0.4 : 0.10), radius: 12, y: 4)
+        // A glass capsule on iOS 26, a `.regularMaterial` capsule below.
+        .qhGlass(in: Capsule())
+        .shadow(color: .black.opacity(qh.isDark ? 0.3 : 0.08), radius: 10, y: 3)
         .frame(maxWidth: 480)
         .offset(y: drag)
         .gesture(

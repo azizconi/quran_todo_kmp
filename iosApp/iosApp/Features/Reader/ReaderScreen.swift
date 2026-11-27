@@ -72,6 +72,7 @@ struct ReaderScreen: View {
                 ReaderContent(model: model)
             }
         }
+        .qhReadingSurface()
         .background(qh.colors.readerBg.ignoresSafeArea())
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)

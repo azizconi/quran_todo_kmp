@@ -42,12 +42,26 @@ struct Skeleton<S: Shape>: View {
     }
 }
 
+extension View {
+    /// Groups placeholder blocks into one accessibility element that reads `label`, instead of one label per bar. Put it on the
+    /// container of several `Skeleton`s. With `nil` the group is hidden from VoiceOver.
+    @ViewBuilder func qhSkeletonGroup(label: String?) -> some View {
+        if let label {
+            accessibilityElement(children: .ignore).accessibilityLabel(label)
+        } else {
+            accessibilityHidden(true)
+        }
+    }
+}
+
 extension Skeleton where S == RoundedRectangle {
     init() { self.init(shape: RoundedRectangle(cornerRadius: 8, style: .continuous)) }
 }
 
 /// A placeholder for one list row: a round badge, two text lines and a short trailing block.
 struct SkeletonRow: View {
+    /// What VoiceOver says for the whole row (the shared "loading" word); `nil` hides the placeholder from VoiceOver.
+    var label: String?
     var body: some View {
         HStack(spacing: QhSpacing.x3) {
             Skeleton(shape: Circle()).frame(width: 40, height: 40)
@@ -58,8 +72,7 @@ struct SkeletonRow: View {
             Skeleton().frame(width: 44, height: 18)
         }
         .padding(.vertical, QhSpacing.x3)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading")
+        .qhSkeletonGroup(label: label)
     }
 }
 

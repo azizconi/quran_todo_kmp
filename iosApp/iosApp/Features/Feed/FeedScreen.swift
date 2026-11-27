@@ -32,7 +32,7 @@ struct FeedScreen: View {
         let ui = model.ui.value
         let t = copy.feed
         ZStack {
-            qh.colors.bg.ignoresSafeArea()
+            QhPaperBackground()
             pager(ui, t)
             topBar(ui, t)
             edge(ui, t)
@@ -45,6 +45,7 @@ struct FeedScreen: View {
                     .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 90).transition(.opacity)
             }
         }
+        .qhReadingSurface()
         .onAppear {
             model.setLanguage(copy.language)
             store.start()

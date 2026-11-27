@@ -1,39 +1,58 @@
 import SwiftUI
 
 extension View {
-    /// A bottom sheet in our style: system detents, a visible grabber, `xl` (28pt) corners, `surface` background, the scrim token behind
-    /// it. Content is laid out like a screen section (20pt inset); use `QhSheetHeader` for a title row.
+    /// A system sheet (UX26): the content sits in a `NavigationStack` with an optional inline `title` and a close button in the
+    /// confirmation slot (`Button(role: .close)` on iOS 26, an `xmark` button labelled from the shared a11y copy below). No custom fill or
+    /// corner radius, so the system sheet background (glass on iOS 26) shows. System detents and grabber. Content keeps the 20pt screen inset.
     func qhSheet<SheetContent: View>(
         isPresented: Binding<Bool>,
+        title: String? = nil,
         detents: Set<PresentationDetent> = [.medium, .large],
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> SheetContent
     ) -> some View {
         sheet(isPresented: isPresented, onDismiss: onDismiss) {
-            QhSheetBody(content: content())
+            QhSheetBody(title: title, dismiss: { isPresented.wrappedValue = false }, content: content())
                 .presentationDetents(detents)
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(28)
-                .presentationBackground(Color.clear)
         }
     }
 }
 
 private struct QhSheetBody<Content: View>: View {
     @Environment(\.qh) private var qh
+    @Environment(Copy.self) private var copy: Copy?
+    let title: String?
+    let dismiss: () -> Void
     let content: Content
 
     var body: some View {
-        content
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(qh.colors.surface.ignoresSafeArea())
-            .foregroundStyle(qh.colors.ink)
+        NavigationStack {
+            content
+                .padding(.horizontal, QhSpacing.screen)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .foregroundStyle(qh.colors.ink)
+                .navigationTitle(title ?? "")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { closeButton }
+                }
+        }
+    }
+
+    @ViewBuilder private var closeButton: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .close) { dismiss() }
+        } else {
+            Button { dismiss() } label: {
+                Label(copy?.a11y.sheetClose ?? "Close", systemImage: "xmark").labelStyle(.iconOnly)
+            }
+        }
     }
 }
 
 /// Title row of a sheet: a `title1` title, an optional subtitle and an optional close button.
+@available(*, deprecated, message: "UX26: use `qhSheet(title:)` (navigation title and the system close button)")
 struct QhSheetHeader: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -64,9 +83,9 @@ struct QhSheetHeader: View {
 private struct SheetPreview: View {
     @State private var show = true
     var body: some View {
-        Color.clear.qhSheet(isPresented: $show, detents: [.medium]) {
+        Color.clear.qhSheet(isPresented: $show, title: "Go to ayah", detents: [.medium]) {
             VStack(alignment: .leading) {
-                QhSheetHeader(title: "Go to ayah", subtitle: "Al-Baqarah", closeLabel: "Close") { show = false }
+                Text("Al-Baqarah").qhText({ $0.callout }, color: { $0.inkSecondary })
                 QhButton("Open", size: .m) {}
             }
         }

@@ -59,6 +59,7 @@ final class HintFlags {
 
 /// One quiet line that explains a gesture on the screen itself: no overlay, no dimming. It goes away for good after the person does
 /// the thing once (the screen calls `HintFlags.shared.markUsed(id)`) or taps the "x".
+@available(*, deprecated, message: "UX26: use a TipKit tip (`QhTextTip`) or a footer text")
 struct QhInlineHint: View {
     @Environment(\.qh) private var qh
     let id: String
@@ -71,7 +72,7 @@ struct QhInlineHint: View {
             HStack(spacing: 0) {
                 Text(text).qhText({ $0.callout }, color: { $0.inkSecondary }).frame(maxWidth: .infinity, alignment: .leading)
                 Button { withQhAnimation(QhMotion.snappy) { hints.markUsed(id) } } label: {
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(qh.colors.inkSecondary)
+                    Image(systemName: "xmark").qhIcon(13, weight: .bold).foregroundStyle(qh.colors.inkSecondary)
                         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                 }
                 .buttonStyle(.plain)

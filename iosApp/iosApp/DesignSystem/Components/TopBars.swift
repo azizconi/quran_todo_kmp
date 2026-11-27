@@ -21,6 +21,7 @@ func qhCompactTitleAlpha(_ fraction: CGFloat, hasOverline: Bool) -> CGFloat {
 }
 
 /// The bar itself: draw it over the content (a `ZStack`/`overlay`) and give the content top padding for the expanded height.
+@available(*, deprecated, message: "UX26: use the system navigation bar with a large title (`navigationTitle`)")
 struct QhLargeTopBar<Leading: View, Actions: View>: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -49,7 +50,6 @@ struct QhLargeTopBar<Leading: View, Actions: View>: View {
             }
             .padding(.horizontal, QhSpacing.x1)
             .frame(minHeight: 56)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Text(title)
                 .qhText({ $0.display })
                 .lineLimit(2)
@@ -72,6 +72,7 @@ struct QhLargeTopBar<Leading: View, Actions: View>: View {
 }
 
 /// A scroll screen with the large collapsing title bar over it.
+@available(*, deprecated, message: "UX26: use a ScrollView/List with `navigationTitle` and `.navigationBarTitleDisplayMode(.large)`")
 struct QhLargeTitleScroll<Content: View, Leading: View, Actions: View>: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -114,18 +115,21 @@ struct QhLargeTitleScroll<Content: View, Leading: View, Actions: View>: View {
 }
 
 extension View {
-    /// Navigation bar colours of the new UI for screens that use the system bar.
+    /// Navigation bar look of the new UI for screens that use the system bar (UX26): on iOS 26 the bar draws no background so the
+    /// system scroll-edge glass shows; on every version the page background is the system grouped one (nothing is painted here).
     func qhNavigationStyle() -> some View { modifier(QhNavigationStyle()) }
 }
 
 private struct QhNavigationStyle: ViewModifier {
     @Environment(\.qh) private var qh
     func body(content: Content) -> some View {
-        content
-            .toolbarBackground(qh.colors.bg, for: .navigationBar)
-            .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
-            .scrollContentBackground(.hidden)
-            .background(qh.colors.bg)
+        if #available(iOS 26.0, *) {
+            content
+                .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+                .scrollContentBackground(.hidden)
+        } else {
+            content.scrollContentBackground(.hidden)
+        }
     }
 }
 
@@ -137,7 +141,7 @@ private struct TopBarPreview: View {
         QhLargeTitleScroll(title: "Progress", overline: "Good morning") {
             QhIconButton(icon: "chevron.backward", label: "Back", filled: false) {}
         } actions: {
-            QhIconLabelButton(icon: "calendar", label: "Plan") {}
+            QhIconButton(icon: "calendar", label: "Plan", filled: false) {}
         } content: {
             VStack(spacing: 12) {
                 ForEach(0..<14) { i in QhCard { Text("Row \(i)").qhText({ $0.title2 }) } }
