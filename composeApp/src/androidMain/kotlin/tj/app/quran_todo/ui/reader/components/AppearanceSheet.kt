@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.koin.compose.koinInject
-import tj.app.quran_todo.common.i18n.LocalAppStrings
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
@@ -95,6 +94,7 @@ import tj.app.quran_todo.ui.words.WordMeaningsSwitchRow
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.translation.TranslationEditionRow
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.settings.shortName
 
 private const val MinFontSize = ReadingSizes.MIN
 private const val MaxFontSize = ReadingSizes.MAX
@@ -350,7 +350,6 @@ private fun SizeSlider(
 /** Seven cards, each with "بِسْمِ ٱللَّهِ" in its own font; the chosen one is raised. Snaps to a card. */
 @Composable
 private fun FontCarousel() {
-    val strings = LocalAppStrings.current
     val current = LocalReadingFontStyle.current
     val setStyle = LocalReadingFontStyleSetter.current
     val entries = ReadingFontStyle.entries
@@ -364,7 +363,8 @@ private fun FontCarousel() {
         items(entries, key = { it.storageValue }) { style ->
             FontCard(
                 style = style,
-                label = style.label(strings),
+                // The short family name ("Amiri", "Naskh"), as on iOS: the full one does not fit a 132 dp card and was cut.
+                label = style.shortName(),
                 selected = style == current,
                 onClick = { if (style != current) setStyle(style) },
             )

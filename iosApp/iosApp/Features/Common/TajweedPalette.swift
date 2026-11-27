@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The colours of the tajweed rules (port of `ui/tajweed/TajweedPalette.kt`): six groups, a light and a dark version. Hex values are
-/// copied from Kotlin, so the contrast checks done there (3:1 against every reader background) hold here too.
+/// copied from Kotlin, so the contrast checks done there (4.5:1 against every reader background, UX26-J) hold here too.
 enum TajweedPalette {
     static func color(_ rule: TajweedRule, dark: Bool) -> Color {
         Color(argb: (dark ? darkValues : lightValues)[rule] ?? 0xFF676C73)
