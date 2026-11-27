@@ -277,6 +277,19 @@ class HomeStateBuilderTest {
     }
 
     @Test
+    fun youReadNeverRepeatsTheSurahOfContinue() {
+        val base = HomeStateBuilder.buildBase(sources(lastRead = LastReadPosition(2, 5, null), recent = listOf(2, 1, 3)))
+        assertEquals(2, base.continueItem!!.surah)
+        assertEquals(listOf(1, 3), base.recent.map { it.surah })
+    }
+
+    @Test
+    fun continueKnowsTheMushafPageOfItsPlace() {
+        val item = HomeStateBuilder.buildBase(sources(lastRead = LastReadPosition(2, 255, null))).continueItem!!
+        assertTrue(item.page in 1..604)
+    }
+
+    @Test
     fun recentSurahsThatAreNotInTheQuranAreDropped() {
         assertEquals(listOf(1), HomeStateBuilder.buildBase(sources(recent = listOf(500, 1))).recent.map { it.surah })
         assertTrue(HomeStateBuilder.buildBase(sources()).recent.isEmpty())

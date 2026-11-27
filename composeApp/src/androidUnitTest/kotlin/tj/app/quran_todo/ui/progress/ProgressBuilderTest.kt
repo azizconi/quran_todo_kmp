@@ -401,4 +401,19 @@ class ProgressBuilderTest {
         assertEquals(today + 5, ui.plan.finishEpochDay)
         assertEquals(HifzScope.CUSTOM, ui.plan.scope)
     }
+
+    @Test
+    fun theWeakestSurahIsTheOneRepeatedWorst() {
+        val log = List(4) { entry(ReviewKind.RECENT, 67, 1, 5, grade = if (it < 2) ReviewGrade.FORGOT else ReviewGrade.GOOD) } +
+            List(4) { entry(ReviewKind.RECENT, 78, 1, 5) }
+        val weak = ProgressBuilder.weakest(sources(log = log))
+        assertEquals(67, weak?.surah)
+        assertEquals(50, weak?.percent)
+    }
+
+    @Test
+    fun noWeakestWhenNothingWasForgottenOrThereAreTooFewRepetitions() {
+        assertNull(ProgressBuilder.weakest(sources(log = List(5) { entry(ReviewKind.RECENT, 67, 1, 5) })))
+        assertNull(ProgressBuilder.weakest(sources(log = listOf(entry(ReviewKind.RECENT, 67, 1, 5, grade = ReviewGrade.FORGOT)))))
+    }
 }
