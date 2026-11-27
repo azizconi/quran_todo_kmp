@@ -137,16 +137,17 @@ struct SimilarRings: View {
 
 // MARK: - Header
 
-struct ReaderHeaderView: View {
+struct ReaderHeaderView<Strip: View>: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     let model: ReaderModel
     let celebration: Int
     let enter: CGFloat
     let onStatus: () -> Void
-    let onTitle: () -> Void
     let offerVisible: Bool
     let onOffer: (Bool) -> Void
+    /// The labelled actions under the title (`ReaderActionStrip`).
+    @ViewBuilder let strip: () -> Strip
 
     var body: some View {
         let n = model.number
@@ -156,27 +157,16 @@ struct ReaderHeaderView: View {
         let meta = "\(revelation) \u{00B7} \(reader.ayahCount(count: Int32(total)))"
         let status = model.status.value
         VStack(spacing: 0) {
-            SurahNumberBadge(number: n, status: rdStatus(status), learnedFraction: model.learnedFraction, size: 44)
-                .padding(.bottom, QhSpacing.x3)
             SurahCartouche {
                 Text(model.arabicName())
                     .qhArabic(qh.type.quranHeader(ReadingPrefs.shared.face, size: 34), color: qh.colors.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.vertical, QhSpacing.x2)
+                    .padding(.vertical, QhSpacing.x1)
             }
-            Button(action: onTitle) {
-                HStack(spacing: 2) {
-                    Text(model.title(copy: copy)).qhText({ $0.title1 }).multilineTextAlignment(.center)
-                    Image(systemName: "arrowtriangle.down.fill").font(.system(size: 9)).foregroundStyle(qh.colors.inkSecondary)
-                }
-                .padding(.vertical, 6).padding(.horizontal, 10)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, QhSpacing.x3)
-            .accessibilityLabel(model.title(copy: copy))
-            .accessibilityHint(copy.goTo.title)
-            .accessibilityAddTraits(.isHeader)
+            // The name opens "Go to" from the bar (with its chevron); here it is the title of the screen.
+            Text(model.title(copy: copy)).qhText({ $0.title1 }).multilineTextAlignment(.center)
+                .padding(.top, QhSpacing.x2)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
                 if !model.meaning().isEmpty {
@@ -190,7 +180,8 @@ struct ReaderHeaderView: View {
                     }
                 }
                 .padding(.top, QhSpacing.x1)
-                OrnamentDivider().padding(.horizontal, QhSpacing.x8).padding(.vertical, QhSpacing.x5)
+                strip().padding(.top, QhSpacing.x2)
+                OrnamentDivider().padding(.horizontal, QhSpacing.x8).padding(.vertical, QhSpacing.x3)
                 if QuranDisplay.hasBismillahLine(n) {
                     Text(QuranDisplay.bismillahText)
                         .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(ReadingPrefs.shared.size)), color: qh.colors.ink)

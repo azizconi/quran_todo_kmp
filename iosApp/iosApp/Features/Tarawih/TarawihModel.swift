@@ -91,18 +91,28 @@ final class TarawihListener {
     private(set) var ayahsDone = 0
     /// The last ayah fully reached.
     private(set) var lastDone: (surah: Int, ayah: Int)?
-    private(set) var level: Float = 0
     private(set) var start: (surah: Int, ayah: Int)?
     /// The ayah the next listening starts from (set by the screen before it opens the listening view).
     private(set) var pending: (surah: Int, ayah: Int)?
 
     @ObservationIgnored private var follower: SessionFollower?
-    @ObservationIgnored private let capture = RecitationAudioCapture()
-    @ObservationIgnored private let queue = DispatchQueue(label: "tarawih.listener", qos: .userInitiated)
-    @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private let mic = MicLoop(label: "tarawih.listener")
     @ObservationIgnored private var generation = 0
 
     var isBusy: Bool { phase == .preparing || phase == .listening }
+    /// 0...1 loudness of the last chunk.
+    var level: Float { phase == .listening ? mic.level : 0 }
+
+    init() {
+        mic.onStateChange = { [weak self] state in
+            guard let self else { return }
+            switch state {
+            case .interrupted: if self.phase == .listening { self.interrupt() }
+            case .failed: if self.phase == .listening { self.phase = .failed }
+            default: break
+            }
+        }
+    }
 
     func prepare(surah: Int, ayah: Int) { pending = (surah, ayah) }
 
@@ -115,29 +125,24 @@ final class TarawihListener {
         current = (surah, ayah)
         ayahsDone = 0
         lastDone = nil
-        guard await RecitationAudioCapture.requestPermission() else { phase = .denied; return }
+        guard await MicLoop.requestPermission() else { phase = .denied; return }
         do {
             let engine = try await VoiceEngineHost.shared.load()
             guard mine == generation else { return }
             let follower = SessionFollower(hearing: engine.hearing, scripts: engine.scripts, startSurah: Int32(surah), startAyah: Int32(ayah),
                                            windowWords: SessionFollower.companion.WindowWords, rollWords: SessionFollower.companion.RollWords)
             self.follower = follower
-            capture.onSamples = { [weak self, queue] samples in
-                var peak: Float = 0
-                for value in samples where abs(value) > peak { peak = abs(value) }
-                queue.async {
+            try mic.start(
+                push: { samples in
                     samples.withUnsafeBufferPointer { buffer in
                         guard let base = buffer.baseAddress, !buffer.isEmpty else { return }
                         IosRecitationNative.shared.push(session: follower, pointer: UnsafeMutablePointer(mutating: base), count: Int32(buffer.count))
                     }
-                }
-                Task { @MainActor in self?.level = min(1, peak * 3) }
-            }
-            capture.onEvent = { [weak self] _ in Task { @MainActor in self?.interrupt() } }
-            try capture.start()
+                },
+                tick: { follower.tick() },
+                handle: { [weak self] state in self?.ticked(state) })
             UIApplication.shared.isIdleTimerDisabled = true
             phase = .listening
-            run(follower)
         } catch {
             NSLog("TARAWIH listener failed: \(error)")
             phase = .failed
@@ -148,11 +153,9 @@ final class TarawihListener {
     @discardableResult
     func end() -> (from: (surah: Int, ayah: Int), to: (surah: Int, ayah: Int))? {
         generation += 1
-        capture.stop()
-        loop?.cancel()
+        mic.stop()
         UIApplication.shared.isIdleTimerDisabled = false
         follower = nil
-        level = 0
         let found: (from: (surah: Int, ayah: Int), to: (surah: Int, ayah: Int))? = {
             // The ayah being read when the person stops was begun (an imam stops inside an ayah as often as at its end); the check
             // screen lets the person pull it back.
@@ -166,27 +169,13 @@ final class TarawihListener {
 
     private func interrupt() {
         guard phase == .listening else { return }
-        capture.stop()
-        loop?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
         phase = .interrupted
-        level = 0
     }
 
-    private func run(_ follower: SessionFollower) {
-        loop = Task { [weak self, queue] in
-            while !Task.isCancelled {
-                let started = ContinuousClock.now
-                let state = await withCheckedContinuation { (continuation: CheckedContinuation<SessionState, Never>) in
-                    queue.async { continuation.resume(returning: follower.tick()) }
-                }
-                guard let self, !Task.isCancelled else { return }
-                self.current = (Int(state.surah), Int(state.ayah))
-                self.ayahsDone = Int(state.ayahsDone)
-                if let s = state.lastDoneSurah, let a = state.lastDoneAyah { self.lastDone = (s.intValue, a.intValue) }
-                let spent = ContinuousClock.now - started
-                try? await Task.sleep(for: max(.milliseconds(100), .seconds(1) - spent))
-            }
-        }
+    private func ticked(_ state: SessionState) {
+        current = (Int(state.surah), Int(state.ayah))
+        ayahsDone = Int(state.ayahsDone)
+        if let s = state.lastDoneSurah, let a = state.lastDoneAyah { lastDone = (s.intValue, a.intValue) }
     }
 }

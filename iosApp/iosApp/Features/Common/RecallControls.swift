@@ -8,11 +8,14 @@ import SwiftUI
 struct RecallControlsHost: View {
     let host: any RecallActions
     let inSurah: Int
+    /// The voice check of the ayah ("Check yourself by voice"); nil where the screen has none. The mic shows only while the ayah is
+    /// hidden; the words open as they are said and the wrong ones turn red at the end.
+    var voice: RecallVoice?
 
     var body: some View {
         let session = host.session
         if let session, !session.finished, session.current?.inSurah == inSurah {
-            RecallControls(host: host, session: session)
+            RecallControls(host: host, session: session, voice: voice)
                 .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }
@@ -21,13 +24,16 @@ struct RecallControlsHost: View {
 private struct RecallControls: View {
     let host: any RecallActions
     let session: HifzSession
+    var voice: RecallVoice?
 
     var body: some View {
         Group {
             if session.revealed {
-                MarkControls(host: host, session: session)
+                MarkControls(host: host, session: session, voice: voice)
+            } else if let voice, voice.takesOver {
+                RecallVoiceBar(voice: voice)
             } else {
-                RevealControls(host: host, session: session, firstAyah: session.markedCount == 0)
+                RevealControls(host: host, session: session, firstAyah: session.markedCount == 0, voice: voice)
             }
         }
         .padding(.top, 14)
@@ -41,6 +47,7 @@ private struct RevealControls: View {
     let host: any RecallActions
     let session: HifzSession
     let firstAyah: Bool
+    var voice: RecallVoice?
     @State private var hintOpen = false
 
     var body: some View {
@@ -69,6 +76,16 @@ private struct RevealControls: View {
             if hidesMore, step > 0, let item {
                 AnswerPills(host: host, item: item, position: session.index, early: true)
             }
+            if let voice {
+                VStack(alignment: .leading, spacing: 4) {
+                    QhButton(voice.copy.reciteAloud, variant: .tonal, size: .m, icon: "mic", fullWidth: typeSize.isAccessibilitySize) {
+                        voice.onStart()
+                    }
+                    if let note = voice.note {
+                        Text(note).qhText({ $0.label }, color: { $0.inkSecondary })
+                    }
+                }
+            }
             HStack(spacing: 12) {
                 HintChip(label: copy.hintChip(mode)) { hintOpen = true }
                 if mode == .progressive, step > 0 {
@@ -89,13 +106,18 @@ private struct RevealControls: View {
 private struct MarkControls: View {
     let host: any RecallActions
     let session: HifzSession
+    var voice: RecallVoice?
 
     var body: some View {
         let copy = host.copy
         VStack(alignment: .leading, spacing: 12) {
-            Text(copy.markTitle).qhText({ $0.callout }, color: { $0.inkSecondary })
+            if let voice, let summary = voice.summary {
+                RecallVoiceSummaryLine(summary: summary, voice: voice.copy, recall: copy, redWordHint: voice.redWordHint)
+            } else {
+                Text(copy.markTitle).qhText({ $0.callout }, color: { $0.inkSecondary })
+            }
             if let item = session.current {
-                AnswerPills(host: host, item: item, position: session.index, early: false)
+                AnswerPills(host: host, item: item, position: session.index, early: false, voiceHard: voice?.summary?.suggestsHard)
                 QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
                 if item.suggestsHard {
                     Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })

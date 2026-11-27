@@ -86,7 +86,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Listens while you recite to follow your place in the text. The voice is processed on this device only and is never recorded or sent anywhere.</string>
+	<string>The microphone is needed to follow your reading. Your voice is processed on the phone, is not recorded and is not sent anywhere.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves the progress report image and the ayah wallpaper to your Photos.</string>
 	<key>UISupportedInterfaceOrientations</key>

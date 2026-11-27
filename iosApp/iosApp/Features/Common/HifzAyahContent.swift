@@ -59,6 +59,8 @@ struct HifzAyahContent: View {
     var voice: RecallVoiceOverlay?
     var onReveal: () -> Void = {}
     var onPeekAyah: () -> Void = {}
+    /// A tap on a red word of the voice check (a false mistake is cleared with "I read it right"); nil leaves the text one element.
+    var onFlaggedWord: ((Int) -> Void)?
 
     @State private var hidden: CGFloat
     @State private var holding = false
@@ -66,7 +68,7 @@ struct HifzAyahContent: View {
 
     init(state: HifzRowState, ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false,
          translation: String? = nil, hiddenLabel: String = "Ayah text is hidden", voice: RecallVoiceOverlay? = nil,
-         onReveal: @escaping () -> Void = {}, onPeekAyah: @escaping () -> Void = {}) {
+         onReveal: @escaping () -> Void = {}, onPeekAyah: @escaping () -> Void = {}, onFlaggedWord: ((Int) -> Void)? = nil) {
         self.state = state
         self.ayah = ayah
         self.face = face
@@ -77,6 +79,7 @@ struct HifzAyahContent: View {
         self.voice = voice
         self.onReveal = onReveal
         self.onPeekAyah = onPeekAyah
+        self.onFlaggedWord = onFlaggedWord
         let goal = Self.goal(state, holding: false)
         // A row that appears while the mode runs starts at its resting value; the rows on screen when the mode starts melt in.
         _hidden = State(initialValue: state.animateIn && Self.covered(state) ? 0 : goal)
@@ -106,6 +109,12 @@ struct HifzAyahContent: View {
         return RecallHints.shownWords(s.hintMode, wordCount: ayah.wordCount, step: step).union(s.peeked.filter { $0 < ayah.wordCount })
     }
 
+    /// Words are tappable only while some are red and the screen listens for it.
+    private var redTap: ((Int) -> Void)? {
+        guard let onFlaggedWord, let flagged = voice?.flagged, !flagged.isEmpty else { return nil }
+        return { word in if flagged.contains(word) { onFlaggedWord(word) } }
+    }
+
     private var goal: CGFloat { Self.goal(state, holding: holding) }
     private var inSession: Bool { Self.inSession(state) }
     private var somethingHidden: Bool { Self.keepSet(state, ayah: ayah).count < ayah.wordCount }
@@ -118,7 +127,8 @@ struct HifzAyahContent: View {
             ? QuranVeil(hidden: hidden, shown: keep.union(voice?.revealed ?? []), letters: RecallHints.showsLetters(state.hintMode), peeked: state.peeked, coveredAlpha: alpha)
             : nil
         VStack(alignment: .leading, spacing: 12) {
-            QuranText(ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed, flaggedWords: voice?.flagged ?? [], veil: veil)
+            QuranText(ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed, flaggedWords: voice?.flagged ?? [], veil: veil,
+                      onWordTap: redTap)
                 .equatable()
             if let translation, !translation.isEmpty {
                 Text(translation)

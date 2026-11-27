@@ -17,7 +17,11 @@ struct MushafPageView: View {
     let top: CGFloat
     let bottom: CGFloat
     let active: Bool
+    /// The zoom of this page (1 for every page but the one in view); from 1.5 on the page in view is drawn again, sharper (one page only).
+    var zoom: CGFloat = 1
     let onTap: (AyahRef) -> Void
+    /// A double tap at a point of the page (zoom in around it, or back to 1x).
+    var onDouble: (CGPoint) -> Void = { _ in }
     let onLong: (AyahRef) -> Void
     let onBlank: () -> Void
     let onOpenText: () -> Void
@@ -63,7 +67,8 @@ struct MushafPageView: View {
         let looksKey = looks.map { "\($0.key.surah):\($0.key.ayah)=\($0.value)" }.sorted().joined()
         // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
         let textReady = !model.arabicNames.value.isEmpty
-        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(looksKey)"
+        let sharp = zoom >= 1.5 && looks.isEmpty
+        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(looksKey)-\(sharp)"
         let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: layout?.glyphSize ?? glyph, lineCount: Int(data.page.lineCount))
         ZStack(alignment: .topLeading) {
             if let layout {
@@ -77,7 +82,7 @@ struct MushafPageView: View {
                 }
                 TouchCatcher(onTap: { point in
                     if let ref = hit(point, layout: layout, size: size, bodyHeight: bodyHeight, slot: slot) { onTap(ref) } else { onBlank() }
-                }, onLong: { point in
+                }, onDouble: onDouble, onLong: { point in
                     if let ref = hit(point, layout: layout, size: size, bodyHeight: bodyHeight, slot: slot) {
                         QhHaptics.shared.perform(.longPress)
                         onLong(ref)
@@ -87,13 +92,15 @@ struct MushafPageView: View {
                 skeleton(size)
             }
         }
-        .task(id: key) { await render(data: data, size: size, bodyHeight: bodyHeight, block: block, glyph: glyph) }
+        .task(id: key) { await render(data: data, size: size, bodyHeight: bodyHeight, block: block, glyph: glyph, sharp: sharp) }
     }
 
-    private func render(data: MushafPageData, size: CGSize, bodyHeight: CGFloat, block: CGFloat, glyph: CGFloat) async {
+    private func render(data: MushafPageData, size: CGSize, bodyHeight: CGFloat, block: CGFloat, glyph: CGFloat, sharp: Bool) async {
         let prefs = ReadingPrefs.shared
         let ink = PageInk(qh.colors)
-        let scale = UIScreen.main.scale
+        // Zoomed in, the one page in view is drawn at twice the pixel density (never more); the image is scaled up on the screen, so a
+        // zoom costs one page of memory (about 37 MB at 3x display scale), not a bitmap per zoom level.
+        let scale = UIScreen.main.scale * (sharp ? 2 : 1)
         var texts: [AyahRef: [String]] = [:]
         // The Madinah face has no usable glyph for U+06DF: draw the sukun that stands for it, as the list reader does (ReaderModel).
         let madinah = prefs.face == .madinah
@@ -169,6 +176,7 @@ struct MushafPageView: View {
 /// A transparent view that reports the position of a tap and of a long press (SwiftUI gestures do not say where).
 struct TouchCatcher: UIViewRepresentable {
     let onTap: (CGPoint) -> Void
+    var onDouble: (CGPoint) -> Void = { _ in }
     let onLong: (CGPoint) -> Void
 
     func makeUIView(context: Context) -> UIView {
@@ -178,6 +186,14 @@ struct TouchCatcher: UIViewRepresentable {
         let long = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.longPressed(_:)))
         long.minimumPressDuration = 0.45
         tap.require(toFail: long)
+        // A double tap zooms; the single tap is not held back for it (the two taps of a double tap toggle the same mark twice, so it ends
+        // as it was and the zoom is what is left).
+        let double = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.doubleTapped(_:)))
+        double.numberOfTapsRequired = 2
+        double.cancelsTouchesInView = false
+        double.delegate = context.coordinator
+        tap.delegate = context.coordinator
+        view.addGestureRecognizer(double)
         view.addGestureRecognizer(tap)
         view.addGestureRecognizer(long)
         return view
@@ -186,10 +202,14 @@ struct TouchCatcher: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) { context.coordinator.parent = self }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var parent: TouchCatcher
         init(_ parent: TouchCatcher) { self.parent = parent }
         @objc func tapped(_ g: UITapGestureRecognizer) { parent.onTap(g.location(in: g.view)) }
+        func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool {
+            a is UITapGestureRecognizer && b is UITapGestureRecognizer
+        }
+        @objc func doubleTapped(_ g: UITapGestureRecognizer) { parent.onDouble(g.location(in: g.view)) }
         @objc func longPressed(_ g: UILongPressGestureRecognizer) { if g.state == .began { parent.onLong(g.location(in: g.view)) } }
     }
 }

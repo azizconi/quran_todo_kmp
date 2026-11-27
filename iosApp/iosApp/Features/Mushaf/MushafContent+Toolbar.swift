@@ -2,35 +2,69 @@ import ComposeApp
 import SwiftUI
 
 extension MushafContent {
+    /// The bar of the pages (UX26-F): the title opens "Go to" (with its chevron), «Следить» and «Текст» are icon + word, the rest is in
+    /// «⋯» with words. At accessibility text sizes the two words fold into the menu too.
     @ToolbarContentBuilder func toolbar(page: Int) -> some ToolbarContent {
         ToolbarItem(placement: .principal) {
             let first = MushafPages.shared.firstAyahOf(page: Int32(page))
-            VStack(spacing: 0) {
-                Button { gotoSheet = true } label: {
-                    Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1)
+            Button { gotoSheet = true } label: {
+                VStack(spacing: 0) {
+                    HStack(spacing: 4) {
+                        Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1)
+                        Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
+                    }
+                    Text(copy.mushaf.placeText(place: model.place(of: page))).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
                 }
-                .buttonStyle(.plain)
-                Text(copy.mushaf.placeText(place: model.place(of: page))).qhText({ $0.label }, color: { $0.inkTertiary }).lineLimit(1)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(model.name(Int(first.surah)))
+            .accessibilityHint(copy.goTo.title)
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { QhHaptics.shared.perform(.tick); listen(page: page) } label: {
-                Image(systemName: model.anything.value.boolValue ? "pause.fill" : "play.fill").font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
+            let rv = copy.readerVoice
+            if !typeSize.isAccessibilitySize {
+                Button { startFollow(page: page) } label: {
+                    Label(rv.followShort, systemImage: "mic").qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 44)
+                }
+                .accessibilityLabel(rv.follow)
+                Button { openText(page: page) } label: {
+                    Label(rv.textAction, systemImage: "text.alignright").qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 44)
+                }
             }
-            .accessibilityLabel(copy.goTo.labelPlay)
-            Button { startCheck(from: nil) } label: {
-                Image(systemName: "eye").font(.system(size: 17, weight: .medium)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
-            }
-            .accessibilityLabel(copy.hifz.eyeAction)
-            Button {
-                IosUi.shared.uiPrefs.setReaderLayout(value: ReaderLayout.list)
-                let first = MushafPages.shared.firstAyahOf(page: Int32(page))
-                router.replaceTop(with: .reader(Int(first.surah), ayah: Int(selected?.ayah ?? Int(first.ayah)), origin: "pages"))
+            Menu {
+                Button { QhHaptics.shared.perform(.tick); listen(page: page) } label: {
+                    Label(model.anything.value.boolValue ? copy.reader.pause : rv.listenAction,
+                          systemImage: model.anything.value.boolValue ? "pause.fill" : "play.fill")
+                }
+                if typeSize.isAccessibilitySize {
+                    Button { startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                }
+                Button { startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
+                if typeSize.isAccessibilitySize {
+                    Button { openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
+                }
+                Divider()
+                Button { gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
             } label: {
-                Image(systemName: "text.alignright").font(.system(size: 17, weight: .medium)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
+                Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
             }
-            .accessibilityLabel(copy.pages.openAsText)
+            .accessibilityLabel(copy.reader.more)
         }
+    }
+
+    /// Back to the list reader, at the ayah that is selected or the first one of the page.
+    func openText(page: Int) {
+        IosUi.shared.uiPrefs.setReaderLayout(value: ReaderLayout.list)
+        let first = MushafPages.shared.firstAyahOf(page: Int32(page))
+        router.replaceTop(with: .reader(Int(selected?.surah ?? Int(first.surah)), ayah: Int(selected?.ayah ?? Int(first.ayah)), origin: "pages"))
+    }
+
+    /// "Follow my reading" from the ayah that is selected or the first one of the page.
+    func startFollow(page: Int) {
+        let first = MushafPages.shared.firstAyahOf(page: Int32(page))
+        let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
+        readAlong.request(surah: ref.surah, ayah: ref.ayah)
     }
 }

@@ -1,5 +1,22 @@
 import SwiftUI
 
+extension QhQuranFace {
+    /// Line height of the Quran text as a multiple of the font size, per face (UX26-F, about 1.9-2.2). Measured on the whole Quran
+    /// (19,514 distinct words shaped with HarfBuzz): the ink above the baseline plus the ink below it of the worst words, so that
+    /// shadda with harakat and the pause marks do not touch the line above. Nastaliq has tall strokes and needs more than 2.2.
+    var readingLineFactor: CGFloat {
+        switch self {
+        case .amiri: return 2.2
+        case .madinah: return 1.9
+        case .scheherazade: return 2.2
+        case .lateef: return 1.9
+        case .naskh: return 1.9
+        case .nastaliq: return 2.6
+        case .ruqaa: return 2.2
+        }
+    }
+}
+
 /// How a hidden ayah is veiled (the "Recall" step). `hidden` is the amount of the veil (1 = hidden, 0 = shown) and is meant to be
 /// animated by the owner with `withAnimation`; `shown` are the words that stay sharp whatever the amount.
 struct QuranVeil: Equatable {
@@ -77,7 +94,7 @@ struct QuranText: View, Equatable {
     var body: some View {
         let c = qh.colors
         let ink = color ?? c.ink
-        let lineHeight = fontSize * 1.85
+        let lineHeight = fontSize * face.readingLineFactor
         let font = Font.custom(face.postScriptName, fixedSize: fontSize)
         let tapping = onWordTap != nil
         WordFlowLayout(lineHeight: lineHeight, spacing: fontSize * 0.28) {

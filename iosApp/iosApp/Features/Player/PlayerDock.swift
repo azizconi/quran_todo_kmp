@@ -92,17 +92,25 @@ struct DockStatusLine: View {
                     QhHaptics.shared.perform(.reject)
                     model.vm.retry()
                 } label: {
-                    Text(r.noConnectionRetry).qhText({ $0.callout }, color: { $0.danger }).lineLimit(1)
+                    Text(r.noConnectionRetry).qhText({ $0.callout }, color: { $0.danger })
                         .frame(minHeight: 28)
                 }
                 .buttonStyle(.plain)
             } else if ui.active, waiting > 0 {
-                Text("\(r.yourTurn) \u{00B7} \(waiting) \(r.secondsShort)").qhText({ $0.callout }, color: { $0.primary }).lineLimit(1)
+                Text("\(r.yourTurn) \u{00B7} \(waiting) \(r.secondsShort)").qhText({ $0.callout }, color: { $0.primary })
                     .contentTransition(.numericText())
             } else {
-                HStack(spacing: 0) {
-                    Text(summary).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
-                    SleepBadge(model: model)
+                VStack(alignment: .leading, spacing: 0) {
+                    // "Repeat 3 of 10": where the repeat has got to; a stray tap does not reset it.
+                    if let progress = model.repeatProgress.value {
+                        Text(copy.readerVoice.repeatState(n: progress.done, total: progress.total))
+                            .qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
+                            .contentTransition(.numericText())
+                    }
+                    HStack(spacing: 0) {
+                        Text(summary).qhText({ $0.callout }, color: { $0.inkSecondary })
+                        SleepBadge(model: model)
+                    }
                 }
             }
         }
@@ -123,7 +131,9 @@ struct DockStatusLine: View {
         if prefs.playbackSpeed != 1 { out += " \u{00B7} \(speedText(prefs.playbackSpeed))" }
         if practice.echo { out += " \u{00B7} \(copy.listenCopy.echoChip) \(repeatText(Int(practice.echoRepeats)))" }
         let mode = RepeatModes.shared.derive(state: RepeatState(ayahRepeat: prefs.repeatCount, practice: practice))
-        if mode == RepeatMode.passage {
+        if model.repeatProgress.value != nil {
+            // the live "Repeat 3 of 10" line above says it
+        } else if mode == RepeatMode.passage {
             out += " \u{00B7} " + repeatCopy.passageStatus(range: "\(practice.startAyah)\u{2013}\(practice.endAyah)", count: repeatText(Int(practice.rangeRepeatCount)))
         } else if mode == RepeatMode.ayah {
             out += " \u{00B7} " + repeatCopy.ayahStatus(count: repeatText(Int(prefs.repeatCount)))

@@ -64,19 +64,18 @@ final class VoiceSession {
     /// The words of the passage (phonetic script), one to one with the words of the text.
     private(set) var words: [String] = []
     private(set) var result: FinalState?
-    /// 0...1 loudness of the last chunk: the "I hear you" pulse of the panel.
-    private(set) var level: Float = 0
-
     @ObservationIgnored private var follower: LiveFollower?
-    @ObservationIgnored private let capture = RecitationAudioCapture()
-    @ObservationIgnored private let queue = DispatchQueue(label: "voice.session", qos: .userInitiated)
-    @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private let mic = MicLoop(label: "voice.session")
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var endTicks = 0
     /// Stops by itself about two seconds after the last word of the passage was reached (the lesson checks one ayah and ends there).
     @ObservationIgnored var stopsWhenDone = false
 
     var isBusy: Bool { phase == .preparing || phase == .listening || phase == .finishing }
+
+    init() {
+        mic.onStateChange = { [weak self] state in self?.micChanged(state) }
+    }
 
     /// Starts listening for [words]. Asks for the microphone when it was never asked; ends in `.permissionDenied` when refused.
     func start(words wanted: @escaping (RecitationEngine) -> [String]) async {
@@ -86,7 +85,7 @@ final class VoiceSession {
         reset()
         endTicks = 0
         phase = .preparing
-        guard await RecitationAudioCapture.requestPermission() else { phase = .permissionDenied; return }
+        guard await MicLoop.requestPermission() else { phase = .permissionDenied; return }
         do {
             let engine = try await VoiceEngineHost.shared.load()
             guard mine == generation else { return }
@@ -95,16 +94,11 @@ final class VoiceSession {
             self.words = words
             let follower = LiveFollower(hearing: engine.hearing, words: words)
             self.follower = follower
-            capture.onSamples = { [weak self, queue] samples in
-                var peak: Float = 0
-                for value in samples where abs(value) > peak { peak = abs(value) }
-                queue.async { RecitationEngine.push(samples, into: follower) }
-                Task { @MainActor in self?.level = min(1, peak * 3) }
-            }
-            capture.onEvent = { [weak self] _ in Task { @MainActor in self?.interrupt() } }
-            try capture.start()
+            try mic.start(
+                push: { RecitationEngine.push($0, into: follower) },
+                tick: { follower.tick() },
+                handle: { [weak self] state in self?.ticked(state) })
             phase = .listening
-            startLoop(follower)
         } catch {
             NSLog("RECITATION session failed: \(error)")
             phase = .failed
@@ -114,29 +108,27 @@ final class VoiceSession {
     /// Stops the microphone and judges the whole passage; `result` and `marks` are the final ones when the phase is `.finished`.
     func stop() async {
         guard phase == .listening || phase == .interrupted, let follower else { return }
-        capture.stop()
-        loop?.cancel()
+        mic.stop()
         phase = .finishing
         let mine = generation
-        let final = await withCheckedContinuation { (continuation: CheckedContinuation<FinalState, Never>) in
-            queue.async { continuation.resume(returning: follower.finish()) }
-        }
+        let final = await mic.onQueue { follower.finish() }
         guard mine == generation else { return }
         result = final
         marks = final.marks
         shown = words.count
         phase = .finished
-        level = 0
     }
 
     /// Drops the listening without a verdict.
     func cancel() {
         generation += 1
-        capture.stop()
-        loop?.cancel()
+        mic.stop()
         reset()
         phase = .idle
     }
+
+    /// 0...1 loudness of the last chunk: the "I hear you" pulse of the panel.
+    var level: Float { phase == .listening ? mic.level : 0 }
 
     private func reset() {
         follower = nil
@@ -144,38 +136,26 @@ final class VoiceSession {
         marks = []
         words = []
         result = nil
-        level = 0
     }
 
-    private func interrupt() {
+    private func micChanged(_ state: MicLoop.State) {
+        switch state {
+        case .interrupted: if phase == .listening { phase = .interrupted }
+        case .running: if phase == .interrupted { phase = .listening }
+        case .failed: if phase == .listening || phase == .interrupted { phase = .failed }
+        case .idle: break
+        }
+    }
+
+    private func ticked(_ state: LiveState) {
         guard phase == .listening else { return }
-        capture.stop()
-        loop?.cancel()
-        phase = .interrupted
-        level = 0
-    }
-
-    private func startLoop(_ follower: LiveFollower) {
-        loop = Task { [weak self, queue] in
-            while !Task.isCancelled {
-                let started = ContinuousClock.now
-                let state = await withCheckedContinuation { (continuation: CheckedContinuation<LiveState, Never>) in
-                    queue.async { continuation.resume(returning: follower.tick()) }
-                }
-                guard let self, !Task.isCancelled else { return }
-                if self.phase == .listening {
-                    self.shown = Int(state.shown)
-                    self.marks = state.marks
-                    if self.stopsWhenDone, !self.words.isEmpty, self.shown >= self.words.count {
-                        self.endTicks += 1
-                        if self.endTicks >= 2 { Task { await self.stop() }; return }
-                    } else {
-                        self.endTicks = 0
-                    }
-                }
-                let spent = ContinuousClock.now - started
-                try? await Task.sleep(for: max(.milliseconds(100), .seconds(1) - spent))
-            }
+        shown = Int(state.shown)
+        marks = state.marks
+        if stopsWhenDone, !words.isEmpty, shown >= words.count {
+            endTicks += 1
+            if endTicks >= 2 { Task { await stop() } }
+        } else {
+            endTicks = 0
         }
     }
 }
