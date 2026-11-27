@@ -11,10 +11,35 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import org.koin.compose.koinInject
+import tj.app.quran_todo.common.settings.LocalAppSettings
+import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
+import tj.app.quran_todo.common.settings.ReadingSizes
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.data.translation.TranslationChoice
+import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.components.QhButtonSize
+import tj.app.quran_todo.ui.components.QhButtonVariant
+import tj.app.quran_todo.ui.i18n.SettingsFormCopy
+import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
+import tj.app.quran_todo.ui.settings.FatihaSecondAyah
+import tj.app.quran_todo.ui.settings.ReaderPreviewCard
+import tj.app.quran_todo.ui.settings.ReadingPreviewSource
+import tj.app.quran_todo.ui.settings.TextPreset
+import tj.app.quran_todo.ui.settings.TextPresets
+import tj.app.quran_todo.ui.state.UiPrefs
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -35,8 +60,9 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * Step 1 (welcome): the calligraphy bismillah written from right to left on a faint lattice, the promise of the app, and the five languages.
- * A language applies at once (the root's setter), so the text of this very screen changes under the finger.
+ * Step 1, "Language and text" (the only setup step, UX26-I): the calligraphy bismillah on a faint lattice, the five languages, and a live
+ * ayah (1:2 with its translation in the chosen language) under three big size buttons. A language applies at once (the root's setter),
+ * and a size button sets the app text step and both reading sizes at once, so the ayah above changes under the finger.
  */
 @Composable
 internal fun LanguageStep(
@@ -122,5 +148,71 @@ internal fun LanguageStep(
                 )
             }
         }
+        Spacer(Modifier.height(QhSpacing.x4))
+        TextSizeSection(copy = copy, language = language)
+    }
+}
+
+/** The live ayah and the three size buttons ("Normal", "Large", "Extra large"); one tap sets the text step and both reading sizes. */
+@Composable
+private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage) {
+    val colors = QhTheme.colors
+    val form = rememberSettingsCopy(language).form
+    val uiPrefs = koinInject<UiPrefs>()
+    val step by uiPrefs.uiTextStep.collectAsState()
+    val translationSize by uiPrefs.translationTextSize.collectAsState()
+    val settings = LocalAppSettings.current
+    val setSettings = LocalAppSettingsSetter.current
+    val fontStyle = LocalReadingFontStyle.current
+    val arabicSize = settings.readingFontSize.coerceIn(ReadingSizes.MIN, ReadingSizes.MAX)
+    val revision by TranslationChoice.store.revision.collectAsState()
+    var translation by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(language, revision) { translation = ReadingPreviewSource.translation(language) }
+    val active = TextPresets.match(step, arabicSize, translationSize)
+
+    QhSectionHeader(copy.textTitle)
+    Spacer(Modifier.height(QhSpacing.x2))
+    CrossfadeText(
+        text = copy.textHint,
+        style = QhTheme.type.callout,
+        color = colors.inkSecondary,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(QhSpacing.x3))
+    ReaderPreviewCard(
+        caption = "Al-Fātiḥah · 1:2",
+        ayahs = listOf(FatihaSecondAyah),
+        fontStyle = fontStyle,
+        fontSize = arabicSize,
+        translation = translation,
+        translationSize = translationSize,
+    )
+    Spacer(Modifier.height(QhSpacing.x3))
+    SizeButtons(form = form, active = active) { preset ->
+        uiPrefs.setUiTextStep(preset.uiStep)
+        setSettings(settings.copy(readingFontSize = ReadingSizes.clampArabic(preset.arabic)))
+        uiPrefs.setTranslationTextSize(ReadingSizes.clampTranslation(preset.translation))
+    }
+}
+
+/** The three sizes as big buttons; they stack at a large font scale. The chosen one (all three values equal) is solid. */
+@Composable
+private fun SizeButtons(form: SettingsFormCopy, active: TextPreset?, onChoose: (TextPreset) -> Unit) {
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val buttons: @Composable (Modifier) -> Unit = { modifier ->
+        TextPresets.all.forEach { preset ->
+            QhButton(
+                text = form.presetName(preset.id),
+                onClick = { onChoose(preset) },
+                modifier = modifier,
+                variant = if (preset.id == active?.id) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+                size = QhButtonSize.L,
+            )
+        }
+    }
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) { buttons(Modifier.fillMaxWidth()) }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) { buttons(Modifier.weight(1f)) }
     }
 }

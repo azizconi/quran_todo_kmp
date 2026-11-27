@@ -35,6 +35,43 @@ data class DrillCopy(
     val trainFmt: String,
     val tileTrain: String,
 ) {
+    // Closing with unsaved progress asks first (UX26-I): the system alert of the full screen.
+    /** The title of the question asked before the screen is closed in the middle. */
+    val leaveTitle: String get() = when (language) {
+        AppLanguage.RU -> "Закончить тренировку?"
+        AppLanguage.EN -> "End the practice?"
+        AppLanguage.TG -> "Машқро тамом кунем?"
+        AppLanguage.UZ -> "Mashqni tugatamizmi?"
+        AppLanguage.TR -> "Çalışma bitirilsin mi?"
+    }
+
+    /** What happens to the answers. */
+    val leaveBody: String get() = when (language) {
+        AppLanguage.RU -> "Ответы, которые вы уже дали, сохранятся."
+        AppLanguage.EN -> "The answers you have already given will be saved."
+        AppLanguage.TG -> "Ҷавобҳои додашуда нигоҳ дошта мешаванд."
+        AppLanguage.UZ -> "Berilgan javoblar saqlanadi."
+        AppLanguage.TR -> "Verdiğiniz cevaplar kaydedilir."
+    }
+
+    /** The button that stays. */
+    val leaveStay: String get() = when (language) {
+        AppLanguage.RU -> "Продолжить"
+        AppLanguage.EN -> "Keep going"
+        AppLanguage.TG -> "Идома додан"
+        AppLanguage.UZ -> "Davom etish"
+        AppLanguage.TR -> "Devam et"
+    }
+
+    /** The button that closes. */
+    val leaveConfirm: String get() = when (language) {
+        AppLanguage.RU -> "Закончить"
+        AppLanguage.EN -> "End"
+        AppLanguage.TG -> "Тамом кардан"
+        AppLanguage.UZ -> "Tugatish"
+        AppLanguage.TR -> "Bitir"
+    }
+
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
 
@@ -60,52 +97,52 @@ fun rememberDrillCopy(language: AppLanguage = LocalAppLanguage.current): DrillCo
 fun drillCopy(language: AppLanguage): DrillCopy = when (language) {
     AppLanguage.RU -> DrillCopy(
         language = language,
-        title = "Тренировка трудных", progressFmt = "{a} из {b}", previousAyah = "Предыдущий аят",
+        title = "Трудные места", progressFmt = "{a} из {b}", previousAyah = "Предыдущий аят",
         question = "Вспомните аят, который идёт следом", ayahFmt = "Аят {n}", exit = "Закрыть тренировку",
         saveFailed = "Не удалось сохранить результат",
         doneTitle = "Тренировка завершена", summaryFmt = "Помню: {a} · Ещё трудные: {b}",
         moreFmt = "Ещё {n} в следующий раз", done = "Готово",
-        emptyTitle = "Трудных аятов нет", emptyBody = "Аяты, которые вы отметите трудными, появятся здесь.",
-        trainFmt = "Тренировать трудные · {n}", tileTrain = "Тренировать",
+        emptyTitle = "Пока нет трудных мест", emptyBody = "Они появятся после первых проверок в уроке.",
+        trainFmt = "Тренировать трудные места · {n}", tileTrain = "Тренировать",
     )
     AppLanguage.EN -> DrillCopy(
         language = language,
-        title = "Practice hard ayahs", progressFmt = "{a} of {b}", previousAyah = "Previous ayah",
+        title = "Hard places", progressFmt = "{a} of {b}", previousAyah = "Previous ayah",
         question = "Recall the ayah that follows", ayahFmt = "Ayah {n}", exit = "Close the practice",
         saveFailed = "Could not save the result",
         doneTitle = "Practice finished", summaryFmt = "I remember: {a} · Still hard: {b}",
         moreFmt = "{n} more next time", done = "Done",
-        emptyTitle = "No hard ayahs", emptyBody = "Ayahs you mark as hard will appear here.",
-        trainFmt = "Practice hard ayahs · {n}", tileTrain = "Practice",
+        emptyTitle = "No hard places yet", emptyBody = "They appear after the first checks in a lesson.",
+        trainFmt = "Practice hard places · {n}", tileTrain = "Practice",
     )
     AppLanguage.TG -> DrillCopy(
         language = language,
-        title = "Машқи оятҳои душвор", progressFmt = "{a} аз {b}", previousAyah = "Ояти пешина",
+        title = "Ҷойҳои душвор", progressFmt = "{a} аз {b}", previousAyah = "Ояти пешина",
         question = "Оятеро, ки баъд аз он меояд, ба ёд оред", ayahFmt = "Оят {n}", exit = "Баромадан аз машқ",
         saveFailed = "Натиҷа сабт нашуд",
         doneTitle = "Машқ анҷом ёфт", summaryFmt = "Дар ёд дорам: {a} · Ҳанӯз душвор: {b}",
         moreFmt = "Боз {n} дар навбати оянда", done = "Тайёр",
-        emptyTitle = "Оятҳои душвор нест", emptyBody = "Оятҳое, ки душвор қайд мекунед, дар ин ҷо пайдо мешаванд.",
-        trainFmt = "Машқи оятҳои душвор · {n}", tileTrain = "Машқ",
+        emptyTitle = "Ҳоло ҷойҳои душвор нест", emptyBody = "Онҳо баъд аз санҷишҳои аввал дар дарс пайдо мешаванд.",
+        trainFmt = "Машқи ҷойҳои душвор · {n}", tileTrain = "Машқ кардан",
     )
     AppLanguage.UZ -> DrillCopy(
         language = language,
-        title = "Qiyin oyatlar mashqi", progressFmt = "{a} / {b}", previousAyah = "Oldingi oyat",
+        title = "Qiyin joylar", progressFmt = "{a} / {b}", previousAyah = "Oldingi oyat",
         question = "Keyingi oyatni eslang", ayahFmt = "{n}-oyat", exit = "Mashqdan chiqish",
         saveFailed = "Natijani saqlab bo‘lmadi",
         doneTitle = "Mashq tugadi", summaryFmt = "Esimda: {a} · Hali qiyin: {b}",
         moreFmt = "Yana {n} tasi keyingi safar", done = "Tayyor",
-        emptyTitle = "Qiyin oyatlar yo‘q", emptyBody = "Qiyin deb belgilagan oyatlaringiz shu yerda ko‘rinadi.",
-        trainFmt = "Qiyin oyatlar mashqi · {n}", tileTrain = "Mashq",
+        emptyTitle = "Hozircha qiyin joylar yo‘q", emptyBody = "Ular darsdagi birinchi tekshiruvlardan keyin paydo bo‘ladi.",
+        trainFmt = "Qiyin joylarni mashq qilish · {n}", tileTrain = "Mashq qilish",
     )
     AppLanguage.TR -> DrillCopy(
         language = language,
-        title = "Zor ayetleri çalış", progressFmt = "{a} / {b}", previousAyah = "Önceki ayet",
+        title = "Zor yerler", progressFmt = "{a} / {b}", previousAyah = "Önceki ayet",
         question = "Ardından gelen ayeti hatırlayın", ayahFmt = "Ayet {n}", exit = "Çalışmayı kapat",
         saveFailed = "Sonuç kaydedilemedi",
         doneTitle = "Çalışma bitti", summaryFmt = "Hatırlıyorum: {a} · Hâlâ zor: {b}",
         moreFmt = "Gelecek sefer {n} ayet daha", done = "Bitti",
-        emptyTitle = "Zor ayet yok", emptyBody = "Zor diye işaretlediğiniz ayetler burada görünür.",
-        trainFmt = "Zor ayetleri çalış · {n}", tileTrain = "Çalış",
+        emptyTitle = "Henüz zor yer yok", emptyBody = "İlk ders denetimlerinden sonra görünürler.",
+        trainFmt = "Zor yerleri çalış · {n}", tileTrain = "Çalış",
     )
 }

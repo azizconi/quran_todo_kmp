@@ -202,7 +202,7 @@ class SeasonCardsTest {
     @Test
     fun greetingsBeatEverythingElse() {
         assertEquals(SeasonCardKind.EID_FITR, pick(Season.EidFitr, Season.Shawwal(1), Season.Friday)?.kind)
-        assertEquals(SeasonActionKind.NONE, pick(Season.EidFitr)?.action)
+        assertEquals(SeasonActionKind.OPEN_SUMMARY, pick(Season.EidFitr)?.action)
         assertEquals(SeasonCardKind.ARAFAH, pick(Season.Arafah, Season.DhulHijjahTen(9))?.kind)
         assertEquals(SeasonCardKind.EID_ADHA, pick(Season.EidAdha, Season.DhulHijjahTen(10))?.kind)
     }

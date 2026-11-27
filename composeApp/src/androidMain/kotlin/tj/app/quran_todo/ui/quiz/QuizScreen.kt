@@ -62,6 +62,12 @@ import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /** The origin of a reader opened from the result of a quiz: it matches no shared element, so the reader simply slides in. */
 internal const val QuizOrigin = "quiz"
@@ -89,6 +95,26 @@ fun QuizScreen(
     LaunchedEffect(language, viewModel) { viewModel.onLanguage(language) }
     LaunchedEffect(viewModel) { viewModel.begin(mode) }
 
+    // Closing in the middle of a test asks first: the answers of a test are not kept (it writes nothing to the reviews).
+    var askLeave by rememberSaveable { mutableStateOf(false) }
+    val playingNow = (ui as? QuizUi.Playing)?.session
+    val inProgress = playingNow != null && !playingNow.finished && playingNow.answers.isNotEmpty()
+    BackHandler(enabled = inProgress) { askLeave = true }
+    val requestBack: () -> Unit = { if (inProgress) askLeave = true else onBack() }
+    if (askLeave && inProgress) {
+        LeaveConfirmDialog(
+            title = copy.leaveTitle,
+            body = copy.leaveBody,
+            stay = copy.leaveStay,
+            leave = copy.leaveConfirm,
+            onStay = { askLeave = false },
+            onLeave = {
+                askLeave = false
+                onBack()
+            },
+        )
+    }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -101,7 +127,7 @@ fun QuizScreen(
                 title = if (mode is QuizMode.TellApart) similarCopy.drillTitle else copy.title,
                 copy = copy,
                 progress = session?.takeIf { !it.finished }?.let { copy.progress(it.position + 1, it.total) },
-                onBack = onBack,
+                onBack = requestBack,
             )
             if (session != null) {
                 QhLinearProgress(
@@ -109,6 +135,13 @@ fun QuizScreen(
                     modifier = Modifier.padding(horizontal = QhSpacing.screen),
                     height = 4.dp,
                     color = QhTheme.colors.learned,
+                )
+            }
+            // The first question of a test says what a test is (the lead line of the feature); later questions do not repeat it.
+            if (session != null && !session.finished && session.answers.isEmpty() && mode !is QuizMode.TellApart) {
+                FeatureLead(
+                    FeatureId.QUIZ,
+                    Modifier.padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x2),
                 )
             }
             when (val state = ui) {

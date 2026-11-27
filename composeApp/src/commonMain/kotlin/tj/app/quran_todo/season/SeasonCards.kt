@@ -31,6 +31,9 @@ enum class SeasonActionKind {
     /** The reader at [SeasonCard.surah]:[SeasonCard.ayah]. */
     OPEN_READER,
 
+    /** "Ramadan in review" (the greeting of Eid al-Fitr carries it). */
+    OPEN_SUMMARY,
+
     /** A new khatm plan of [SeasonCard.days] days (KhatmViewModel.create). */
     CREATE_KHATM,
 
@@ -79,7 +82,7 @@ object SeasonCards {
         val shawwal = seasons.filterIsInstance<Season.Shawwal>().firstOrNull()
         if (Season.Arafah in seasons) add(SeasonCard(SeasonCardKind.ARAFAH))
         if (Season.EidAdha in seasons) add(SeasonCard(SeasonCardKind.EID_ADHA))
-        if (Season.EidFitr in seasons) add(SeasonCard(SeasonCardKind.EID_FITR))
+        if (Season.EidFitr in seasons) add(SeasonCard(SeasonCardKind.EID_FITR, action = SeasonActionKind.OPEN_SUMMARY))
         if (Season.Ashura in seasons) add(SeasonCard(SeasonCardKind.ASHURA, action = SeasonActionKind.OPEN_LESSON))
         if (seasons.any { it is Season.HijriNewYear } && !hasKhatm) {
             add(SeasonCard(SeasonCardKind.NEW_YEAR, action = SeasonActionKind.CREATE_KHATM, days = YEAR_DAYS))

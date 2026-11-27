@@ -85,9 +85,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The onboarding (docs/redesign/UX_PLAN.md, U1): four screens - welcome and language, what to learn, what is known, the plan, and the
- * "how do you want to read" screen after the language (Android only, see [OnboardingViewModel]) - one
- * question at a time, in a shared-axis transition. "Back" (the arrow and the system gesture) returns to the previous step, on the
+ * The first run (UX26-I): four screens - language and text size on a live ayah, what to learn, what is known, the plan - one
+ * question at a time, in a shared-axis transition. No tour, no feature slides, no permission requests: the first lesson is the tutorial. "Back" (the arrow and the system gesture) returns to the previous step, on the
  * first step the system gesture leaves the app. The language applies at once through the root's setter; the memorization progress
  * is written only by the button of the last screen or by the "just read and listen" link (see [OnboardingViewModel.finish]).
  * The font, the size and the theme keep their defaults (they live in the reader's text sheet and the settings); the reminder is
@@ -186,12 +185,6 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 when (shown) {
                     OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
 
-                    OnboardingStep.ReadingMode -> ReadingModeStep(
-                        copy = copy,
-                        selected = ui.readerLayout,
-                        onChoose = viewModel::chooseReaderLayout,
-                    )
-
                     OnboardingStep.Preset -> PresetStep(
                         copy = copy,
                         planCopy = planCopy,
@@ -229,9 +222,6 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
             val known = ui.selection.known
             val footer = when (step) {
                 OnboardingStep.Language -> FooterSpec(copy.start, onPrimary = ::next)
-
-                // "You can change this later in Settings" stands under the cards, over the button.
-                OnboardingStep.ReadingMode -> FooterSpec(copy.next, note = copy.readingModeFooter, onPrimary = ::next)
 
                 OnboardingStep.Preset -> FooterSpec(
                     primary = copy.next,

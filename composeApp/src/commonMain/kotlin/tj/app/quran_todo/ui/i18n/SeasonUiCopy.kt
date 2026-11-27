@@ -83,6 +83,7 @@ class SeasonUiCopy(val language: AppLanguage) {
     fun cardAction(card: SeasonCard): String? = when (card.action) {
         SeasonActionKind.OPEN_RAMADAN, SeasonActionKind.OPEN_NIGHTS -> openAction
         SeasonActionKind.OPEN_LESSON -> lessonAction
+        SeasonActionKind.OPEN_SUMMARY -> summaryRow
         SeasonActionKind.OPEN_READER -> readAction
         SeasonActionKind.CREATE_KHATM ->
             if (card.kind == SeasonCardKind.NEW_YEAR) goalAction else createAction
@@ -108,10 +109,76 @@ class SeasonUiCopy(val language: AppLanguage) {
     val needPlus: String get() = t("Доступно в Hifz+", "Included in Hifz+", "Дар Hifz+ мавҷуд аст", "Hifz+ da mavjud", "Hifz+ ile açılır")
     val monthPlan: String get() = t("Хатм до конца Рамадана", "Khatm until the end of Ramadan", "Хатм то охири Рамазон", "Ramazon oxirigacha xatm", "Ramazan sonuna kadar hatim")
 
+
+    // -- off-season states (UX26-I): what the screen says when it is not the month, and what can be prepared now -------------------
+
+    /** The line under "Ramadan in N days" in the hub: what to do now. */
+    val hubPrepare: String get() = t(
+        "Что можно подготовить: хатм на месяц и время намазов.",
+        "What you can prepare now: a khatm for the month and the prayer times.",
+        "Чӣ омода кардан мумкин: хатм барои моҳ ва вақти намозҳо.",
+        "Hozir nimani tayyorlash mumkin: oy uchun xatm va namoz vaqtlari.",
+        "Şimdi hazırlanabilecekler: ay için hatim ve namaz vakitleri.",
+    )
+    val hubFar: String get() = t(
+        "Рамадан ещё далеко. Хатм можно начать уже сейчас, он пригодится и в обычные дни.",
+        "Ramadan is still far away. You can start a khatm now, it works on ordinary days too.",
+        "Рамазон ҳанӯз дур аст. Хатмро ҳоло ҳам оғоз кардан мумкин, он дар рӯзҳои оддӣ ҳам лозим мешавад.",
+        "Ramazon hali uzoq. Xatmni hoziroq boshlash mumkin, u oddiy kunlarda ham kerak bo‘ladi.",
+        "Ramazan henüz uzak. Hatmi şimdiden başlatabilirsiniz, sıradan günlerde de işe yarar.",
+    )
+    val hubEnded: String get() = t(
+        "Итоги прошедшего Рамадана ждут вас ниже.",
+        "The review of the Ramadan that has just ended is below.",
+        "Ҳосили Рамазони гузашта поёнтар интизор аст.",
+        "O‘tgan Ramazon yakunlari pastda.",
+        "Geçen Ramazan’ın özeti aşağıda.",
+    )
+    /** The headline of a Ramadan screen out of the month: "Ramadan in 12 days", "Ramadan has ended" or "Ramadan is still far". */
+    fun offSeasonHeadline(phase: tj.app.quran_todo.season.RamadanPhase, daysUntil: Int): String = when (phase) {
+        tj.app.quran_todo.season.RamadanPhase.BEFORE -> hubBefore(daysUntil)
+        tj.app.quran_todo.season.RamadanPhase.AFTER -> hubAfter
+        else -> hubOutside
+    }
+
+    val startKhatm: String get() = t("Начать хатм", "Start a khatm", "Оғози хатм", "Xatm boshlash", "Hatim başlat")
+    val nightsOff: String get() = t(
+        "Откроется в Рамадан: для каждой из последних десяти ночей своя короткая подборка из Корана.",
+        "Opens in Ramadan: each of the last ten nights has its own short reading from the Quran.",
+        "Дар Рамазон кушода мешавад: барои ҳар як аз даҳ шаби охир як интихоби кӯтоҳ аз Қуръон.",
+        "Ramazonda ochiladi: oxirgi o‘n kechaning har biri uchun Qur’ondan qisqa tanlov.",
+        "Ramazan’da açılır: son on gecenin her biri için Kur’an’dan kısa bir seçki.",
+    )
+    val prayersOff: String get() = t(
+        "Откроется в Рамадан: оставшиеся страницы делятся по намазам до конца месяца.",
+        "Opens in Ramadan: the pages that are left are shared between the prayers until the end of the month.",
+        "Дар Рамазон кушода мешавад: саҳифаҳои мондашуда то охири моҳ байни намозҳо тақсим мешаванд.",
+        "Ramazonda ochiladi: qolgan sahifalar oy oxirigacha namozlar bo‘yicha taqsimlanadi.",
+        "Ramazan’da açılır: kalan sayfalar ay sonuna kadar namazlara bölünür.",
+    )
+    val prayersPrepare: String get() = t(
+        "Пока можно выбрать город: время намаза считается на телефоне.",
+        "For now you can choose a city: prayer times are computed on the phone.",
+        "Ҳоло шаҳрро интихоб кардан мумкин: вақти намоз дар телефон ҳисоб мешавад.",
+        "Hozircha shaharni tanlash mumkin: namoz vaqti telefonda hisoblanadi.",
+        "Şimdilik şehir seçebilirsiniz: namaz vakitleri telefonda hesaplanır.",
+    )
+    /** The summary before the month and when it is far: nothing to show yet. */
+    val summaryWait: String get() = t(
+        "Итоги появятся после Рамадана.", "The review will appear after Ramadan.", "Ҳосил баъд аз Рамазон пайдо мешавад.",
+        "Yakunlar Ramazondan keyin paydo bo‘ladi.", "Özet Ramazan’dan sonra görünür.",
+    )
+    /** The summary after the month with no marks in it. */
+    val summaryNone: String get() = t(
+        "За прошедший Рамадан в приложении нет отметок.", "The app has no marks for the Ramadan that has ended.",
+        "Барои Рамазони гузашта дар барнома қайде нест.", "O‘tgan Ramazon uchun ilovada belgilar yo‘q.",
+        "Geçen Ramazan için uygulamada işaret yok.",
+    )
+
     // -- the last ten nights ------------------------------------------------------------------------------------------------
 
-    /** Short enough for the large title of the screen (the full name stays on the hub row). */
-    val nightsTitle: String get() = t("Десять ночей", "Last ten nights", "Даҳ шаби охир", "O'n kecha", "Son on gece")
+    /** The full name, in the title of the screen too (UX26-I, glossary). */
+    val nightsTitle: String get() = nightsRow
     fun nightLabel(n: Int): String = t("Ночь {n}", "Night {n}", "Шаби {n}", "{n}-kecha", "{n}. gece").fill("n" to n)
     val tonight: String get() = t("Сейчас", "Now", "Ҳозир", "Hozir", "Şimdi")
     val oddNight: String get() = t("Нечётная ночь", "Odd night", "Шаби тоқ", "Toq kecha", "Tek gece")
@@ -172,6 +239,47 @@ class SeasonUiCopy(val language: AppLanguage) {
         val body = (listOf(summaryTitle) + parts).joinToString("\n")
         return if (caption) "$body\n\nQuran Hifz" else body
     }
+
+    // -- Taraweeh with me (moved here from the iOS VoiceCopy, UX26-I) -----------------------------------------------------
+
+    val tarawihTitle: String get() = t("Таравих со мной", "Taraweeh with me", "Таровеҳ бо ман", "Taroveh men bilan", "Teravih benimle")
+    val tarawihBeta: String get() = t("Бета", "Beta", "Бета", "Beta", "Beta")
+    val tarawihManualTitle: String get() = t("Что прочитал имам", "What the imam read", "Имом чӣ хонд", "Imom nima o‘qidi", "İmam ne okudu")
+    val tarawihFrom: String get() = t("С аята", "From ayah", "Аз оят", "Oyatdan", "Ayetten")
+    val tarawihTo: String get() = t("До аята", "To ayah", "То оят", "Oyatgacha", "Ayete kadar")
+    val tarawihSave: String get() = t("Сохранить ночь", "Save the night", "Нигоҳ доштани шаб", "Kechani saqlash", "Geceyi kaydet")
+    val tarawihSavedToast: String get() = t("Ночь сохранена", "Night saved", "Шаб нигоҳ дошта шуд", "Kecha saqlandi", "Gece kaydedildi")
+    val tarawihNights: String get() = t("Ночи", "Nights", "Шабҳо", "Kechalar", "Geceler")
+    val tarawihFeedsKhatm: String get() = t("Отмеченное идёт в хатм по мусхафу", "What you mark goes into the khatm over the mushaf", "Қайдшуда ба хатм аз рӯи мусҳаф меравад", "Belgilangan mushaf bo‘yicha xatmga qo‘shiladi", "İşaretlenenler mushaf üzerindeki hatme eklenir")
+    val tarawihMarkKhatm: String get() = t("Добавить в хатм", "Add to khatm", "Ба хатм илова кардан", "Xatmga qo‘shish", "Hatme ekle")
+    val tarawihNoKhatm: String get() = t("Плана хатма пока нет", "There is no khatm plan yet", "Нақшаи хатм ҳоло нест", "Xatm rejasi hozircha yo‘q", "Henüz hatim planı yok")
+    val tarawihDelete: String get() = t("Убрать ночь", "Remove the night", "Хориҷ кардани шаб", "Kechani olib tashlash", "Geceyi kaldır")
+    val tarawihListenTitle: String get() = t("Слушать имама", "Listen to the imam", "Гӯш кардани имом", "Imomni tinglash", "İmamı dinle")
+    val tarawihListenBody: String get() = t("Положите телефон ближе к имаму или включите трансляцию. Приложение узнаёт место чтения на телефоне, звук не записывается.", "Put the phone closer to the imam or play the broadcast. The app finds the place of the reading on the phone; no sound is recorded.", "Телефонро ба имом наздиктар гузоред ё пахши мустақимро ба кор андозед. Барнома ҷои хонданро дар телефон меёбад, садо сабт намешавад.", "Telefonni imomga yaqinroq qo‘ying yoki jonli efirni yoqing. Ilova o‘qilayotgan joyni telefonda aniqlaydi, tovush yozib olinmaydi.", "Telefonu imama yaklaştırın veya yayını açın. Uygulama okunan yeri telefonda bulur, ses kaydedilmez.")
+    val tarawihListenStart: String get() = t("Слушать", "Listen", "Гӯш кардан", "Tinglash", "Dinle")
+    val tarawihListenStop: String get() = t("Закончить", "Finish", "Тамом кардан", "Tugatish", "Bitir")
+    val tarawihListening: String get() = t("Слушаю имама…", "Listening to the imam…", "Имомро гӯш мекунам…", "Imomni tinglayapman…", "İmamı dinliyorum…")
+    val tarawihScreenOn: String get() = t("Экран не гаснет, пока приложение слушает", "The screen stays on while the app listens", "То даме ки барнома гӯш мекунад, экран хомӯш намешавад", "Ilova tinglayotganda ekran o‘chmaydi", "Uygulama dinlerken ekran kapanmaz")
+    val tarawihAfterTitle: String get() = t("Итог ночи", "Tonight's result", "Натиҷаи шаб", "Kecha natijasi", "Gecenin sonucu")
+    val tarawihAfterBody: String get() = t("Проверьте границы и сохраните.", "Check the limits and save.", "Ҳудудро санҷед ва нигоҳ доред.", "Chegaralarni tekshiring va saqlang.", "Sınırları kontrol edip kaydedin.")
+    val tarawihUseThis: String get() = t("Сохранить", "Save", "Нигоҳ доштан", "Saqlash", "Kaydet")
+    val tarawihRowSubtitle: String get() = t("Отметьте, сколько прочитал имам", "Mark how much the imam read", "Қайд кунед, ки имом чӣ қадар хонд", "Imom qancha o‘qiganini belgilang", "İmamın ne kadar okuduğunu işaretleyin")
+    val tarawihNoNights: String get() = t("Ночей пока нет. После намаза выберите, что прочитал имам, и нажмите «Сохранить ночь».", "No nights yet. After the prayer, choose what the imam read and tap “Save the night”.", "Ҳоло шабе нест. Баъд аз намоз бихонед, ки имом чӣ хонд ва «Нигоҳ доштани шаб»-ро пахш кунед.", "Hozircha kechalar yo‘q. Namozdan keyin imom o‘qiganini tanlang va «Kechani saqlash»ni bosing.", "Henüz gece yok. Namazdan sonra imamın okuduğunu seçin ve «Geceyi kaydet»e dokunun.")
+    val tarawihBetaNote: String get() = t("Распознаёт слова, а не таджвид. Лучше в тихом месте, рядом с имамом.", "It recognizes words, not tajweed. Works best in a quiet place, close to the imam.", "Калимаҳоро муайян мекунад, на таҷвидро. Дар ҷойи ором ва назди имом беҳтар кор мекунад.", "So‘zlarni taniydi, tajvidni emas. Tinch joyda, imom yaqinida yaxshiroq ishlaydi.", "Kelimeleri tanır, tecvidi değil. Sessiz bir yerde, imama yakınken daha iyi çalışır.")
+
+    /** "Night 3". */
+    fun tarawihNight(n: Int): String = t("Ночь {n}", "Night {n}", "Шаби {n}", "{n}-kecha", "{n}. gece").fill("n" to n)
+
+    /** "1:2–5 · 2 pp.". */
+    fun tarawihSummary(range: String, pages: Int): String =
+        t("{range} · {pages}", "{range} · {pages}", "{range} · {pages}", "{range} · {pages}", "{range} · {pages}")
+            .fill("range" to range, "pages" to t("{n} стр.", "{n} pp.", "{n} саҳ.", "{n} bet", "{n} sf.").fill("n" to pages))
+
+    /** "Now: Al-Fatiha, ayah 3". */
+    fun tarawihPlace(surah: String, ayah: Int): String = t("Сейчас: {surah}, аят {ayah}", "Now: {surah}, ayah {ayah}", "Ҳозир: {surah}, оят {ayah}", "Hozir: {surah}, {ayah}-oyat", "Şimdi: {surah}, {ayah}. ayet").fill("surah" to surah, "ayah" to ayah)
+
+    /** "Read so far: 2:1–5". */
+    fun tarawihReadSoFar(range: String): String = t("Прочитано: {range}", "Read so far: {range}", "Хонда шуд: {range}", "O‘qildi: {range}", "Okunan: {range}").fill("range" to range)
 
     // -- the settings and the notifications ---------------------------------------------------------------------------------
 

@@ -48,6 +48,8 @@ internal fun SeasonHomeCard(
     onOpenLesson: () -> Unit,
     onOpenReader: (Dest.Reader) -> Unit,
     modifier: Modifier = Modifier,
+    /** "Ramadan in review" (the Eid card); the hub shows the same row, so it is the fallback. */
+    onOpenSummary: () -> Unit = onOpenRamadan,
 ) {
     val viewModel = koinViewModel<SeasonCardViewModel>()
     val khatm = koinViewModel<KhatmViewModel>()
@@ -62,6 +64,7 @@ internal fun SeasonHomeCard(
             when (card.action) {
                 SeasonActionKind.OPEN_RAMADAN -> onOpenRamadan()
                 SeasonActionKind.OPEN_NIGHTS -> onOpenNights()
+                SeasonActionKind.OPEN_SUMMARY -> onOpenSummary()
                 SeasonActionKind.OPEN_LESSON -> onOpenLesson()
                 SeasonActionKind.OPEN_READER -> onOpenReader(Dest.Reader(surah = card.surah, ayah = card.ayah, origin = "season"))
                 SeasonActionKind.CREATE_KHATM -> khatm.create(days = card.days, targetEpochDay = null, fromPage = 1)

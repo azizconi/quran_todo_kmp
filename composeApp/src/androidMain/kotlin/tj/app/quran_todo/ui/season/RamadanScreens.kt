@@ -65,6 +65,7 @@ import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.features.FeatureId
 
 private fun formatMinute(minuteOfDay: Int): String =
     "${(minuteOfDay / 60).toString().padStart(2, '0')}:${(minuteOfDay % 60).toString().padStart(2, '0')}"
@@ -91,6 +92,7 @@ fun RamadanHubScreen(
 
     AboutScaffold(title = copy.hubTitle, backLabel = khatmCopy.back, onBack = onBack) { stagger ->
         if (!ui.loaded) return@AboutScaffold
+        FeatureLead(FeatureId.RAMADAN, Modifier.staggeredEnter(0, stagger))
         val headline = when (ui.phase) {
             RamadanPhase.DURING -> copy.hubDay(ui.day)
             RamadanPhase.BEFORE -> copy.hubBefore(ui.daysUntil)
@@ -101,6 +103,21 @@ fun RamadanHubScreen(
             Text(copy.hubTitle.uppercase(), style = QhTheme.type.overline, color = colors.primary)
             Spacer(Modifier.height(QhSpacing.x1))
             Text(headline, style = QhTheme.type.title1, color = colors.ink)
+            // Out of the month the hub says what can be done now, and offers the first step.
+            val offSeason = when (ui.phase) {
+                RamadanPhase.BEFORE -> copy.hubPrepare
+                RamadanPhase.OUTSIDE -> copy.hubFar
+                RamadanPhase.AFTER -> copy.hubEnded
+                RamadanPhase.DURING -> null
+            }
+            if (offSeason != null) {
+                Spacer(Modifier.height(QhSpacing.x1))
+                Text(offSeason, style = QhTheme.type.callout, color = colors.inkSecondary)
+            }
+            if (ui.phase == RamadanPhase.OUTSIDE && ui.khatm == null) {
+                Spacer(Modifier.height(QhSpacing.x3))
+                QhButton(text = copy.startKhatm, onClick = onOpenKhatm, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+            }
             if (ui.phase == RamadanPhase.DURING) {
                 Text(copy.hubDaysLeft(ui.daysLeft), style = QhTheme.type.callout, color = colors.inkSecondary)
                 Spacer(Modifier.height(QhSpacing.x3))
@@ -145,12 +162,26 @@ fun RamadanHubScreen(
                 }
             }
         }
-        if (ui.phase != RamadanPhase.OUTSIDE) {
-            EntryRow(copy.nightsRow, copy.nightsRowBody, onOpenNights, Modifier.staggeredEnter(2, stagger))
-            EntryRow(copy.prayersRow, copy.prayersRowBody, onOpenPrayers, Modifier.staggeredEnter(3, stagger))
-        }
+        // The three sections stay reachable all year: out of the month each opens with a clear state of its own.
+        EntryRow(copy.nightsRow, copy.nightsRowBody, onOpenNights, Modifier.staggeredEnter(2, stagger))
+        EntryRow(copy.prayersRow, copy.prayersRowBody, onOpenPrayers, Modifier.staggeredEnter(3, stagger))
         if (ui.summaryReady) {
             EntryRow(copy.summaryRow, copy.summaryRowBody, onOpenSummary, Modifier.staggeredEnter(4, stagger))
+        }
+    }
+}
+
+/** "Ramadan in N days" (or that it is not the month), what the screen will be, and what can be prepared now. */
+@Composable
+private fun OffSeasonState(headline: String, body: String, prepare: String?) {
+    val colors = QhTheme.colors
+    QhCard(style = QhCardStyle.Hero, contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.cardLarge)) {
+        Text(headline, style = QhTheme.type.title1, color = colors.ink)
+        Spacer(Modifier.height(QhSpacing.x1))
+        Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
+        if (prepare != null) {
+            Spacer(Modifier.height(QhSpacing.x1))
+            Text(prepare, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
     }
 }
@@ -184,8 +215,14 @@ fun RamadanNightsScreen(onBack: () -> Unit, onOpenReader: (Dest.Reader) -> Unit)
     val name = rememberSurahNames()
     AboutScaffold(title = copy.nightsTitle, backLabel = back, onBack = onBack) { stagger ->
         if (!ui.loaded) return@AboutScaffold
-        if (ui.nights.isEmpty()) {
-            Text(copy.nightsEmpty, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary)
+        FeatureLead(FeatureId.TEN_NIGHTS, Modifier.staggeredEnter(0, stagger))
+        // Out of Ramadan: how long to wait, and what can be prepared now.
+        if (ui.phase != RamadanPhase.DURING || ui.nights.isEmpty()) {
+            OffSeasonState(
+                headline = copy.offSeasonHeadline(ui.phase, ui.daysUntil),
+                body = copy.nightsOff,
+                prepare = if (ui.phase == RamadanPhase.BEFORE) copy.hubPrepare else null,
+            )
             return@AboutScaffold
         }
         ui.nights.forEachIndexed { index, night ->
@@ -266,6 +303,16 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
 
     AboutScaffold(title = copy.prayersTitle, backLabel = khatmCopy.back, onBack = onBack) { stagger ->
         if (!ui.loaded) return@AboutScaffold
+        // The first screen depends on the prayer times and a city, so the intro opens by itself the first time.
+        FeatureLead(FeatureId.KHATM_PRAYERS, Modifier.staggeredEnter(0, stagger), autoIntro = true)
+        val inMonth = ui.phase == RamadanPhase.DURING
+        if (!inMonth) {
+            OffSeasonState(
+                headline = copy.offSeasonHeadline(ui.phase, ui.daysUntil),
+                body = copy.prayersOff,
+                prepare = if (ui.phase == RamadanPhase.BEFORE) copy.prayersPrepare else null,
+            )
+        }
         QhCard(Modifier.staggeredEnter(0, stagger)) {
             Text(copy.cityTitle, style = QhTheme.type.overline, color = colors.inkSecondary)
             Spacer(Modifier.height(QhSpacing.x1))
@@ -295,6 +342,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
         }
         val plan = ui.prayersPlan
         when {
+            !inMonth -> Unit
             ui.city == null -> Text(copy.pickCityFirst, style = QhTheme.type.body, color = colors.inkSecondary)
             plan == null -> Text(copy.allRead, style = QhTheme.type.title2, color = colors.ink)
             else -> {
@@ -396,9 +444,16 @@ fun RamadanSummaryScreen(onBack: () -> Unit) {
     val colors = QhTheme.colors
     AboutScaffold(title = copy.summaryTitle, backLabel = back, onBack = onBack) { stagger ->
         if (!ui.loaded) return@AboutScaffold
+        FeatureLead(FeatureId.RAMADAN_SUMMARY, Modifier.staggeredEnter(0, stagger))
         val summary = ui.summary
         if (summary == null || summary.isEmpty) {
-            Text(copy.summaryEmpty, style = QhTheme.type.body, color = colors.inkSecondary)
+            // Before the month there is nothing yet; in the month the summary comes near its end; after it, no marks were made.
+            val line = when (ui.phase) {
+                RamadanPhase.OUTSIDE, RamadanPhase.BEFORE -> copy.summaryWait
+                RamadanPhase.DURING -> copy.summaryEmpty
+                RamadanPhase.AFTER -> copy.summaryNone
+            }
+            Text(line, style = QhTheme.type.body, color = colors.inkSecondary)
             return@AboutScaffold
         }
         QhCard(Modifier.staggeredEnter(0, stagger), style = QhCardStyle.Hero) {

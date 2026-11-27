@@ -20,6 +20,8 @@ data class WhatsNewCopy(
     val withoutPlan: String,
     val openLesson: String,
     val later: String,
+    /** The last link of the sheet: the catalog of everything the app can do (`quranhifz://features`). */
+    val allFeatures: String,
 )
 
 @Composable
@@ -34,6 +36,7 @@ fun whatsNewCopy(language: AppLanguage): WhatsNewCopy = when (language) {
         withoutPlan = "Make a plan and the lesson appears on the home screen.",
         openLesson = "Open the lesson",
         later = "Later",
+        allFeatures = "All features",
     )
 
     AppLanguage.RU -> WhatsNewCopy(
@@ -43,6 +46,7 @@ fun whatsNewCopy(language: AppLanguage): WhatsNewCopy = when (language) {
         withoutPlan = "Составьте план — и урок появится на главном экране.",
         openLesson = "Открыть урок",
         later = "Позже",
+        allFeatures = "Все возможности",
     )
 
     AppLanguage.TG -> WhatsNewCopy(
@@ -52,6 +56,7 @@ fun whatsNewCopy(language: AppLanguage): WhatsNewCopy = when (language) {
         withoutPlan = "Нақша созед — ва дарс дар саҳифаи асосӣ пайдо мешавад.",
         openLesson = "Кушодани дарс",
         later = "Баъдтар",
+        allFeatures = "Ҳамаи имкониятҳо",
     )
 
     AppLanguage.UZ -> WhatsNewCopy(
@@ -61,6 +66,7 @@ fun whatsNewCopy(language: AppLanguage): WhatsNewCopy = when (language) {
         withoutPlan = "Reja tuzing — dars bosh ekranda paydo bo‘ladi.",
         openLesson = "Darsni ochish",
         later = "Keyinroq",
+        allFeatures = "Barcha imkoniyatlar",
     )
 
     AppLanguage.TR -> WhatsNewCopy(
@@ -70,5 +76,6 @@ fun whatsNewCopy(language: AppLanguage): WhatsNewCopy = when (language) {
         withoutPlan = "Bir plan yapın — ders ana ekranda görünür.",
         openLesson = "Dersi aç",
         later = "Sonra",
+        allFeatures = "Tüm özellikler",
     )
 }

@@ -68,6 +68,43 @@ data class QuizCopy(
     val emptyTitle: String,
     val emptyBody: String,
 ) {
+    // Closing with unsaved progress asks first (UX26-I): the system alert of the full screen.
+    /** The title of the question asked before the screen is closed in the middle. */
+    val leaveTitle: String get() = when (language) {
+        AppLanguage.RU -> "Закончить тест?"
+        AppLanguage.EN -> "End the test?"
+        AppLanguage.TG -> "Тестро тамом кунем?"
+        AppLanguage.UZ -> "Testni tugatamizmi?"
+        AppLanguage.TR -> "Test bitirilsin mi?"
+    }
+
+    /** What happens to the answers. */
+    val leaveBody: String get() = when (language) {
+        AppLanguage.RU -> "Ответы этого теста не сохранятся."
+        AppLanguage.EN -> "Your answers in this test will not be saved."
+        AppLanguage.TG -> "Ҷавобҳои ин тест нигоҳ дошта намешаванд."
+        AppLanguage.UZ -> "Bu testdagi javoblar saqlanmaydi."
+        AppLanguage.TR -> "Bu testteki cevaplar kaydedilmez."
+    }
+
+    /** The button that stays. */
+    val leaveStay: String get() = when (language) {
+        AppLanguage.RU -> "Продолжить"
+        AppLanguage.EN -> "Keep going"
+        AppLanguage.TG -> "Идома додан"
+        AppLanguage.UZ -> "Davom etish"
+        AppLanguage.TR -> "Devam et"
+    }
+
+    /** The button that closes. */
+    val leaveConfirm: String get() = when (language) {
+        AppLanguage.RU -> "Закончить"
+        AppLanguage.EN -> "End"
+        AppLanguage.TG -> "Тамом кардан"
+        AppLanguage.UZ -> "Tugatish"
+        AppLanguage.TR -> "Bitir"
+    }
+
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
 
@@ -128,7 +165,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         orderHint = "Нажимайте на аяты по порядку, как они идут в суре.",
         whereTitle = "Где этот аят?",
         whereHint = "Выберите суру, из которой этот аят.",
-        tellApartTitle = "Различите похожие",
+        tellApartTitle = "Сравните похожие аяты",
         tellApartHint = "Вспомните оба аята по общему началу. Потом сравните.",
         hiddenText = "Текст скрыт",
         show = "Показать",
@@ -173,7 +210,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         orderHint = "Tap the ayahs in the order they come in the surah.",
         whereTitle = "Where is this ayah?",
         whereHint = "Choose the surah this ayah is from.",
-        tellApartTitle = "Tell similar verses apart",
+        tellApartTitle = "Compare similar ayahs",
         tellApartHint = "Recall both verses from their common start, then compare.",
         hiddenText = "Text is hidden",
         show = "Show",
@@ -218,7 +255,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         orderHint = "Оятҳоро ба тартибе пахш кунед, ки дар сура омадаанд.",
         whereTitle = "Ин оят аз кадом сура аст?",
         whereHint = "Сураеро интихоб кунед, ки ин оят аз он аст.",
-        tellApartTitle = "Монандҳоро фарқ кунед",
+        tellApartTitle = "Оятҳои шабеҳро муқоиса кунед",
         tellApartHint = "Ҳар ду оятро аз оғози умумӣ ба ёд оред. Сипас муқоиса кунед.",
         hiddenText = "Матн пинҳон аст",
         show = "Нишон диҳед",
@@ -263,7 +300,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         orderHint = "Oyatlarni surada kelgan tartibda bosing.",
         whereTitle = "Bu oyat qayerda?",
         whereHint = "Bu oyat qaysi suradan ekanini tanlang.",
-        tellApartTitle = "O‘xshashlarini farqlang",
+        tellApartTitle = "O‘xshash oyatlarni solishtiring",
         tellApartHint = "Ikkala oyatni umumiy boshlanishiga qarab eslang. Keyin solishtiring.",
         hiddenText = "Matn yashirilgan",
         show = "Ko‘rsatish",
@@ -308,7 +345,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         orderHint = "Ayetlere surede geldikleri sırayla dokunun.",
         whereTitle = "Bu ayet nerede?",
         whereHint = "Bu ayetin hangi sureden olduğunu seçin.",
-        tellApartTitle = "Benzerleri ayırt edin",
+        tellApartTitle = "Benzer ayetleri karşılaştırın",
         tellApartHint = "İki ayeti de ortak başlangıçtan hatırlayın. Sonra karşılaştırın.",
         hiddenText = "Metin gizli",
         show = "Göster",

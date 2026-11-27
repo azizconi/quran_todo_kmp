@@ -70,6 +70,10 @@ import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import androidx.compose.foundation.layout.Column
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.i18n.notesCopy
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /** How long the "Note deleted - Undo" bar stays. */
 private const val UndoMillis = 5_000L
@@ -87,6 +91,7 @@ fun NotesScreen(
     val viewModel = koinViewModel<NotesViewModel>()
     val language = LocalAppLanguage.current
     val copy = remember(language) { analyticsCopy(language) }
+    val notesWords = remember(language) { notesCopy(language) }
     LaunchedEffect(viewModel, language) { viewModel.setLanguage(language) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     var undo by remember { mutableStateOf<NoteItem?>(null) }
@@ -109,8 +114,17 @@ fun NotesScreen(
                 QhTheme.shapes.lg,
             )
 
-            ui.total == 0 -> Box(Modifier.fillMaxSize().padding(top = topPadding), contentAlignment = Alignment.Center) {
-                EmptyState(title = copy.notesEmptyTitle, message = copy.notesEmptyBody)
+            // Nothing yet: the lead line says what notes are, the empty state teaches the first one and goes to where it is made.
+            ui.total == 0 -> Column(Modifier.fillMaxSize().padding(top = topPadding).padding(horizontal = QhSpacing.screen)) {
+                FeatureLead(FeatureId.NOTES)
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    EmptyState(
+                        title = notesWords.emptyTitle,
+                        message = notesWords.emptyBody,
+                        actionLabel = notesWords.emptyAction,
+                        onAction = { onOpenReader(Dest.Reader(surah = 1, ayah = 1, origin = "notes")) },
+                    )
+                }
             }
 
             else -> LazyColumn(
@@ -124,6 +138,7 @@ fun NotesScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {
+                item(key = "lead") { FeatureLead(FeatureId.NOTES) }
                 item(key = "search") {
                     QhSearchField(
                         value = ui.query,
