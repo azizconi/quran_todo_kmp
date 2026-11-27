@@ -150,6 +150,7 @@ fun MainTabs(
                         onOpenKhatmPicker = actions.openKhatmPicker,
                         onOpenMushaf = actions.openMushaf,
                         onOpenRamadan = actions.openRamadan,
+                        onOpenRamadanSummary = actions.openRamadanSummary,
                         onOpenNights = actions.openNights,
                         onOpenReader = actions.openReader,
                     )
