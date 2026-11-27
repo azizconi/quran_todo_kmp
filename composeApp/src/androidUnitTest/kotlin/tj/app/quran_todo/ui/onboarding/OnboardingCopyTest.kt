@@ -143,7 +143,7 @@ class OnboardingCopyTest {
                 field.isAccessible = true
                 field.name to field.get(copy) as String
             }
-            assertEquals(6, all.size)
+            assertEquals(7, all.size)
             for ((name, text) in all) assertTrue(text.isNotBlank(), "$language.$name is empty")
         }
     }

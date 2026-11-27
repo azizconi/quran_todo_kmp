@@ -22,7 +22,9 @@ private struct WhatsNewHost: ViewModifier {
             .sheet(isPresented: $visible) {
                 WhatsNewSheet(
                     onOpenLesson: { router.push(.lesson, in: .lesson) },
-                    onOpenPlan: { router.push(.plan, in: .lesson) }
+                    onOpenPlan: { router.push(.plan, in: .lesson) },
+                    // The last link: the catalog of everything the app can do.
+                    onOpenFeatures: { if let url = URL(string: "quranhifz://features") { router.open(url: url) } }
                 )
             }
     }
@@ -45,6 +47,7 @@ private final class WhatsNewModel {
 private struct WhatsNewSheet: View {
     let onOpenLesson: () -> Void
     let onOpenPlan: () -> Void
+    let onOpenFeatures: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
@@ -68,12 +71,13 @@ private struct WhatsNewSheet: View {
                 answer(planExists ? .lesson : .plan, then: planExists ? onOpenLesson : onOpenPlan)
             }
             QhButton(c.later, variant: .text, size: .m, fullWidth: true) { answer(.later) }
+            QhButton(c.allFeatures, variant: .text, size: .m, fullWidth: true) { answer(.later, then: onOpenFeatures) }
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.bottom, QhSpacing.x4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(qh.colors.surface.ignoresSafeArea())
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .onAppear { model.vm.shown() }

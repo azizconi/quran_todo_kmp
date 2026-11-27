@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The reading plan (`KhatmScreen.kt`, `Dest.Khatm`). No plan: the presets (7, 15, 30, 60 days) and "By a chosen date", from the first
+/// The khatm, reading the whole Quran by a date (`KhatmScreen.kt`, `Dest.Khatm`). The first line says what it is. No plan: «Выберите срок» with the presets (7, 15, 30, 60 days) and "By a chosen date", from the first
 /// page or from the current one. A plan: how far it is, the portion of today with "Read" and "Mark as read", the calendar of its days
 /// (read, missed, today), a new end date, "Mark up to a page" for a manual fix and "Delete the plan". Reading here never touches lessons.
 struct KhatmScreen: View {
@@ -16,7 +16,6 @@ struct KhatmScreen: View {
     @State private var datePicker: DatePickerFor?
     @State private var confirmDelete = false
     @State private var openedPicker = false
-    @State private var showTarawih = false
 
     private enum DatePickerFor: Identifiable { case new, change; var id: Int { self == .new ? 0 : 1 } }
 
@@ -26,7 +25,11 @@ struct KhatmScreen: View {
         ScrollView {
             VStack(spacing: QhSpacing.section) {
                 if ui.loaded {
-                    TarawihRow(onOpen: { showTarawih = true }).staggeredEnter(index: 0, state: stagger)
+                    FeatureLeadText(id: .khatm).staggeredEnter(index: 0, state: stagger)
+                    // Taraweeh with me is offered in Shaaban, in Ramadan and for the three days of Eid only.
+                    if SeasonWindows.tarawihIsOpen() {
+                        TarawihRow(onOpen: { router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)
+                    }
                     if let state = ui.state {
                         let info = KhatmDayInfo(state: state, today: Int(ui.today))
                         Overview(info: info, onRead: { router.push(.mushaf(page: $0, ayahKey: nil)) },
@@ -56,19 +59,10 @@ struct KhatmScreen: View {
         .navigationTitle(c.screenTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.khatm, icon: "book")
         .onChange(of: ui.loaded) { _, loaded in if loaded { stagger.markPlayed(); openPickerIfAsked(ui) } }
         .onAppear { openPickerIfAsked(ui) }
         .task { model.bind(toaster: env.toaster, copy: copy) }
-        .fullScreenCover(isPresented: $showTarawih) {
-            NavigationStack {
-                TarawihScreen()
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button(VoiceCopy.of(copy.language).close) { showTarawih = false }
-                        }
-                    }
-            }
-        }
         .qhSheet(item: $datePicker, detents: [.large]) { which in
             let current = ui.state?.plan.targetEpochDay
             TargetDateSheet(title: copy.plan.pickDate, initialDay: Int(current ?? ui.today + 30), today: Int(ui.today),
@@ -367,14 +361,14 @@ private struct ManagePlan: View {
 }
 
 
-/// The way into "Taraweeh with me" (free manual marking; Hifz+ beta listening) from the reading plan.
+/// The way into "Taraweeh with me" (free manual marking; Hifz+ beta listening) from the khatm, while it is the season.
 private struct TarawihRow: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     let onOpen: () -> Void
 
     var body: some View {
-        let t = VoiceCopy.of(copy.language)
+        let t = copy.season
         HStack(spacing: QhSpacing.x3) {
             Image(systemName: "moon").font(.system(size: 20, weight: .semibold)).foregroundStyle(qh.colors.gold).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

@@ -34,7 +34,15 @@ struct NotesScreen: View {
                 if !ui.ready {
                     VStack { Skeleton(shape: qh.shapes.lgShape).frame(height: 96).padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2); Spacer() }
                 } else if ui.total == 0 {
-                    QhEmptyState(title: t.notesEmptyTitle, message: t.notesEmptyBody).frame(maxHeight: .infinity)
+                    // Nothing yet: the first line says what notes are, the empty state teaches the first one and goes to where it is made.
+                    let n = copy.notesWords
+                    VStack(spacing: 0) {
+                        FeatureLeadText(id: .notes).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
+                        QhEmptyState(title: n.emptyTitle, message: n.emptyBody, actionLabel: n.emptyAction) {
+                            router.openReader(1, ayah: 1, origin: "search")
+                        }
+                        .frame(maxHeight: .infinity)
+                    }
                 } else {
                     list(ui, t)
                 }
@@ -53,12 +61,14 @@ struct NotesScreen: View {
         .navigationTitle(t.notesTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.notes, icon: "note.text")
         .toolbar(.hidden, for: .tabBar)
         .onChange(of: copy.language) { _, l in model.vm.setLanguage(value: l) }
     }
 
     private func list(_ ui: NotesUi, _ t: AnalyticsCopy) -> some View {
         List {
+            FeatureLeadSection(id: .notes)
             Section {
                 QhSearchField(text: $query, placeholder: t.notesSearch, clearLabel: t.notesSearchClear)
                     .listRowInsets(EdgeInsets(top: 0, leading: QhSpacing.screen, bottom: QhSpacing.x2, trailing: QhSpacing.screen))

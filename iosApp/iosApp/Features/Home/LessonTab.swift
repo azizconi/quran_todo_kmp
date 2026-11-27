@@ -42,6 +42,7 @@ struct LessonTabView: View {
                             .cardRow()
                         SeasonHomeCard(onOpenRamadan: { router.push(.ramadan) },
                                        onOpenNights: { router.push(.ramadanNights) },
+                                       onOpenSummary: { router.push(.ramadanSummary) },
                                        onOpenLesson: { router.openLesson() },
                                        onOpenReader: { router.openReader($0, ayah: $1, origin: "season") })
                             .cardRow()

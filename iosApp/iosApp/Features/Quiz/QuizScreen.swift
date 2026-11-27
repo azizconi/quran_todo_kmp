@@ -49,28 +49,29 @@ struct QuizScreen: View {
     @Environment(\.qh) private var qh
     @State private var model = QuizModel()
     @State private var started = false
+    @State private var askLeave = false
 
     var body: some View {
         let ui = model.ui.value
         let c = copy.quiz
         let session: QuizSession? = { if case let .playing(p) = onEnum(of: ui) { return p.session } else { return nil } }()
+        let inProgress = session.map { !$0.finished && !$0.answers.isEmpty } ?? false
         VStack(spacing: 0) {
-            HStack(spacing: QhSpacing.x1) {
-                QhIconButton(icon: "chevron.backward", label: c.back, filled: false) { router.pop() }
-                Text(isTell ? copy.similarKotlin.tellApart : c.title).qhText({ $0.title1 }).lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if let session, !session.finished {
-                    Text(c.progress(position: session.position + 1, total: session.total))
-                        .qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
-                }
-            }
-            .padding(.leading, 4).padding(.trailing, QhSpacing.screen)
-            .frame(height: 56)
             if let session {
-                QhLinearProgress(progress: Double(session.finished ? session.total : Int32(session.answers.count)) / Double(max(session.total, 1)),
-                                 height: 4, color: qh.colors.learned)
-                    .padding(.horizontal, QhSpacing.screen)
+                VStack(alignment: .trailing, spacing: QhSpacing.x1) {
+                    if !session.finished {
+                        Text(c.progress(position: session.position + 1, total: session.total))
+                            .qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
+                    }
+                    QhLinearProgress(progress: Double(session.finished ? session.total : Int32(session.answers.count)) / Double(max(session.total, 1)),
+                                     height: 4, color: qh.colors.learned)
+                }
+                .padding(.horizontal, QhSpacing.screen)
+            }
+            // The first question of a test says what a test is; later questions do not repeat it.
+            if let session, !session.finished, session.answers.isEmpty, !isTell {
+                FeatureLeadText(id: .quiz)
+                    .padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
             }
             ZStack {
                 switch onEnum(of: ui) {
@@ -98,9 +99,22 @@ struct QuizScreen: View {
             .animation(QhMotion.reduced ? .easeOut(duration: QhMotion.short) : QhMotion.emphasized(QhMotion.long), value: pageKey(ui))
         }
         .background(qh.colors.bg.ignoresSafeArea())
+        // The system bar: the title, a close button, and «Как это работает» in the «⋯» menu. The test is full screen (no tab bar).
+        .navigationTitle(isTell ? copy.similarKotlin.drillTitle : c.title)
+        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { if inProgress { askLeave = true } else { router.pop() } } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel(c.back)
+            }
+        }
+        .modifier(QuizHowMenu(enabled: !isTell))
         .toolbar(.hidden, for: .tabBar)
+        .alert(c.leaveTitle, isPresented: $askLeave) {
+            Button(c.leaveConfirm, role: .destructive) { router.pop() }
+            Button(c.leaveStay, role: .cancel) {}
+        } message: { Text(c.leaveBody) }
         .task {
             guard !started else { return }
             started = true
@@ -123,6 +137,14 @@ struct QuizScreen: View {
 
     private func pageKey(_ p: QuizUiPlaying) -> String {
         p.session.finished ? "\(p.round)-result" : "\(p.round)-\(p.session.position)"
+    }
+}
+
+/// «Как это работает» for the test, but not for "Compare similar ayahs" (that one has its own sheet).
+private struct QuizHowMenu: ViewModifier {
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.featureHowItWorks(.quiz, icon: "checklist") } else { content }
     }
 }
 

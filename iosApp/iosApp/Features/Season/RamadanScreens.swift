@@ -20,6 +20,7 @@ struct RamadanHubScreen: View {
         ScrollView {
             VStack(spacing: QhSpacing.section) {
                 if ui.loaded {
+                    FeatureLeadText(id: .ramadan)
                     let headline: String = {
                         switch ui.phase {
                         case .during: return c.hubDay(day: ui.day)
@@ -32,6 +33,18 @@ struct RamadanHubScreen: View {
                         VStack(alignment: .leading, spacing: QhSpacing.x2) {
                             Text(c.hubTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
                             Text(headline).qhText({ $0.title1 })
+                            // Out of the month: what can be done now, and the first step.
+                            switch ui.phase {
+                            case .before: Text(c.hubPrepare).qhText({ $0.callout }, color: { $0.inkSecondary })
+                            case .after: Text(c.hubEnded).qhText({ $0.callout }, color: { $0.inkSecondary })
+                            case .outside:
+                                Text(c.hubFar).qhText({ $0.callout }, color: { $0.inkSecondary })
+                                if ui.khatm == nil {
+                                    QhButton(c.startKhatm, size: .m, fullWidth: true) { router.push(.khatm(pickTarget: false)) }
+                                        .padding(.top, QhSpacing.x2)
+                                }
+                            default: EmptyView()
+                            }
                             if ui.phase == .during {
                                 Text(c.hubDaysLeft(days: ui.daysLeft)).qhText({ $0.callout }, color: { $0.inkSecondary })
                                 Text(k.juzTitle(juz: ui.juz)).qhText({ $0.title2 }).padding(.top, QhSpacing.x2)
@@ -47,15 +60,13 @@ struct RamadanHubScreen: View {
                     if ui.phase == .during || ui.phase == .before {
                         khatmCard(ui, k, c)
                     }
-                    if ui.phase == .during || ui.phase == .before {
+                    if SeasonWindows.tarawihIsOpen() {
                         // Manual marking is free; listening to the imam inside is Hifz+ (TarawihScreen gates it).
-                        let t = VoiceCopy.of(copy.language)
-                        entry(t.tarawihTitle, t.tarawihRowSubtitle, plus: false) { router.showTarawih = true }
+                        entry(c.tarawihTitle, c.tarawihRowSubtitle, plus: false) { router.showTarawih = true }
                     }
-                    if ui.phase != .outside {
-                        entry(c.nightsRow, c.nightsRowBody, plus: true) { gated { router.push(.ramadanNights) } }
-                        entry(c.prayersRow, c.prayersRowBody, plus: true) { gated { router.push(.khatmByPrayers) } }
-                    }
+                    // The sections stay reachable all year: out of the month each opens with a clear state of its own.
+                    entry(c.nightsRow, c.nightsRowBody, plus: true) { gated { router.push(.ramadanNights) } }
+                    entry(c.prayersRow, c.prayersRowBody, plus: true) { gated { router.push(.khatmByPrayers) } }
                     if ui.summaryReady {
                         entry(c.summaryRow, c.summaryRowBody, plus: false) { router.push(.ramadanSummary) }
                     }
@@ -71,6 +82,7 @@ struct RamadanHubScreen: View {
         .navigationTitle(c.hubTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.ramadan, icon: "moon")
         .task { khatm.bind(toaster: env.toaster, copy: copy) }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
     }
@@ -131,12 +143,15 @@ struct RamadanNightsScreen: View {
         let c = copy.season
         ScrollView {
             VStack(spacing: QhSpacing.x3) {
-                SeasonPlusGate(about: c.nightsRowBody) {
-                    if !ui.loaded {
-                        Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
-                    } else if ui.nights.isEmpty {
-                        Text(c.nightsEmpty).qhText({ $0.body }, color: { $0.inkSecondary })
-                    } else {
+                FeatureLeadText(id: .tenNights)
+                if !ui.loaded {
+                    Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
+                } else if ui.phase != .during || ui.nights.isEmpty {
+                    // Out of Ramadan: how long to wait and what the screen will be.
+                    OffSeasonCard(headline: c.offSeasonHeadline(phase: ui.phase, daysUntil: ui.daysUntil), message: c.nightsOff,
+                                  prepare: ui.phase == .before ? c.hubPrepare : nil)
+                } else {
+                    SeasonPlusGate(about: c.nightsRowBody) {
                         ForEach(ui.nights, id: \.night) { night in
                             nightCard(night, c)
                         }
@@ -151,6 +166,7 @@ struct RamadanNightsScreen: View {
         .navigationTitle(c.nightsTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.tenNights, icon: "moon")
         .task(id: copy.language) { await model.loadNames(copy.language) }
     }
 
@@ -209,6 +225,12 @@ struct KhatmByPrayersScreen: View {
         let k = copy.khatm
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
+                FeatureLeadText(id: .khatmPrayers)
+                if ui.loaded && ui.phase != .during {
+                    // Out of Ramadan: how long to wait and what the screen will be; the city can be chosen ahead of time.
+                    OffSeasonCard(headline: c.offSeasonHeadline(phase: ui.phase, daysUntil: ui.daysUntil), message: c.prayersOff,
+                                  prepare: ui.phase == .before ? c.prayersPrepare : nil)
+                }
                 SeasonPlusGate(about: c.prayersRowBody) {
                     if ui.loaded {
                         QhCard {
@@ -220,18 +242,20 @@ struct KhatmByPrayersScreen: View {
                                 Text(c.cityHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                             }
                         }
-                        QhSectionHeader(c.prayersChoose)
-                        HStack(spacing: QhSpacing.x2) {
-                            ForEach(KhatmByPrayersPlanner.shared.FIVE_PRAYERS, id: \.self) { prayer in
-                                let selected = ui.prayers.contains(prayer)
-                                QhChip(label: c.prayerName(prayer: prayer), selected: selected) {
-                                    var next = ui.prayers.filter { $0 != prayer }
-                                    if !selected { next.append(prayer) }
-                                    model.vm.setPrayers(prayers: next)
+                        if ui.phase == .during {
+                            QhSectionHeader(c.prayersChoose)
+                            HStack(spacing: QhSpacing.x2) {
+                                ForEach(KhatmByPrayersPlanner.shared.FIVE_PRAYERS, id: \.self) { prayer in
+                                    let selected = ui.prayers.contains(prayer)
+                                    QhChip(label: c.prayerName(prayer: prayer), selected: selected) {
+                                        var next = ui.prayers.filter { $0 != prayer }
+                                        if !selected { next.append(prayer) }
+                                        model.vm.setPrayers(prayers: next)
+                                    }
                                 }
                             }
+                            planBody(ui, c, k)
                         }
-                        planBody(ui, c, k)
                     } else {
                         Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
                     }
@@ -245,6 +269,9 @@ struct KhatmByPrayersScreen: View {
         .navigationTitle(c.prayersTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.khatmPrayers, icon: "clock")
+        // The first screen depends on the prayer times and a city, so the intro opens by itself the first time.
+        .featureAutoIntro(.khatmPrayers, icon: "clock")
         .task { khatm.bind(toaster: env.toaster, copy: copy) }
         .sheet(isPresented: $pickingCity) {
             NavigationStack {
@@ -319,6 +346,7 @@ struct RamadanSummaryScreen: View {
         let c = copy.season
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
+                FeatureLeadText(id: .ramadanSummary)
                 if !ui.loaded {
                     Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
                 } else if let summary = ui.summary, !summary.isEmpty {
@@ -343,7 +371,15 @@ struct RamadanSummaryScreen: View {
                             .background(qh.colors.primary, in: qh.shapes.lgShape)
                     }
                 } else {
-                    Text(c.summaryEmpty).qhText({ $0.body }, color: { $0.inkSecondary })
+                    // Before the month there is nothing yet; in the month the review comes near its end; after it, no marks were made.
+                    let line: String = {
+                        switch ui.phase {
+                        case .during: return c.summaryEmpty
+                        case .after: return c.summaryNone
+                        default: return c.summaryWait
+                        }
+                    }()
+                    Text(line).qhText({ $0.body }, color: { $0.inkSecondary })
                 }
             }
             .padding(.horizontal, QhSpacing.screen)
@@ -354,6 +390,7 @@ struct RamadanSummaryScreen: View {
         .navigationTitle(c.summaryTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
+        .featureHowItWorks(.ramadanSummary, icon: "chart.bar")
     }
 
     @ViewBuilder
@@ -365,5 +402,26 @@ struct RamadanSummaryScreen: View {
                 Text("\(value)").qhText({ $0.title2 }).qhTabular()
             }
         }
+    }
+}
+
+/// "Ramadan in N days" (or that it is not the month), what the screen will be, and what can be prepared now.
+private struct OffSeasonCard: View {
+    let headline: String
+    let message: String
+    var prepare: String?
+
+    var body: some View {
+        QhCard(style: .hero, padding: QhSpacing.cardLarge) {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                Text(headline).qhText({ $0.title1 })
+                Text(message).qhText({ $0.callout }, color: { $0.inkSecondary })
+                if let prepare {
+                    Text(prepare).qhText({ $0.callout }, color: { $0.inkSecondary })
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
