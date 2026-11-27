@@ -4,15 +4,15 @@ import SwiftUI
 /// copied from Kotlin, so the contrast checks done there (3:1 against every reader background) hold here too.
 enum TajweedPalette {
     static func color(_ rule: TajweedRule, dark: Bool) -> Color {
-        Color(argb: (dark ? darkValues : lightValues)[rule] ?? 0xFF7F848D)
+        Color(argb: (dark ? darkValues : lightValues)[rule] ?? 0xFF676C73)
     }
 
     private static let lightValues: [TajweedRule: UInt32] = [
-        .hamzatWasl: 0xFF7F848D, .lamShamsiyah: 0xFF7F848D, .silentLetter: 0xFF7F848D,
-        .maddNormal: 0xFFD4573F, .maddPermissible: 0xFFBF3733, .maddObligatory: 0xFF9C2330, .maddNecessary: 0xFF6A0F22,
-        .ghunna: 0xFF12803F, .idghamWithGhunna: 0xFF3F8A24, .ikhfa: 0xFF2A8C74, .ikhfaShafawi: 0xFF6A8A1C,
+        .hamzatWasl: 0xFF676C73, .lamShamsiyah: 0xFF676C73, .silentLetter: 0xFF676C73,
+        .maddNormal: 0xFFB84A35, .maddPermissible: 0xFFBF3733, .maddObligatory: 0xFF9C2330, .maddNecessary: 0xFF6A0F22,
+        .ghunna: 0xFF107C3C, .idghamWithGhunna: 0xFF367B1F, .ikhfa: 0xFF237A65, .ikhfaShafawi: 0xFF5A7616,
         .iqlab: 0xFF2F5DD0,
-        .qalqalah: 0xFF0A87AD,
+        .qalqalah: 0xFF087597,
         .idghamWithoutGhunna: 0xFF7A4FB8, .idghamMutajanisayn: 0xFF7A4FB8, .idghamMutaqaribayn: 0xFF7A4FB8, .idghamShafawi: 0xFF7A4FB8,
     ]
 
