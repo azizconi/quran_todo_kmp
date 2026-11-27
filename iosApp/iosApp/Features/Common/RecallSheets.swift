@@ -68,7 +68,7 @@ private struct HintRow: View {
             HStack {
                 Text(copy.hintName(mode)).qhText({ $0.title2 }, color: { _ in ink })
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(ink) }
+                if selected { Image(systemName: "checkmark").qhIcon(14, weight: .bold, relativeTo: .footnote).foregroundStyle(ink) }
             }
             Text(copy.hintInfo(mode)).qhText({ $0.callout }, color: { _ in secondary })
             if !example.isEmpty {
@@ -243,11 +243,11 @@ private struct GradePill: View {
         let look = look
         HStack(spacing: 6) {
             if selected {
-                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(look.content)
+                Image(systemName: "checkmark").qhIcon(12, weight: .bold, relativeTo: .footnote).foregroundStyle(look.content)
             } else {
                 Circle().fill(look.accent).frame(width: 8, height: 8)
             }
-            Text(copy.label(grade)).qhText({ $0.label }, color: { _ in look.content }).lineLimit(1).minimumScaleFactor(0.8)
+            Text(copy.label(grade)).qhText({ $0.label }, color: { _ in look.content }).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 10)

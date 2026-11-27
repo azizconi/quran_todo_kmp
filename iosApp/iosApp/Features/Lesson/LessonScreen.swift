@@ -2,10 +2,14 @@ import ComposeApp
 import SwiftUI
 import UIKit
 
-/// Today's lesson (`LessonScreen.kt`): the header with the three steps, then the card the person works on (the new passage in three
-/// phases, then the repetitions one by one) and the summary. Pushed from the Lesson tab (`Route.lesson`).
+/// Today's lesson (`LessonScreen.kt`), the root of the full-screen cover (`Router.openLesson()`): the system navigation bar (a cross on the
+/// left, the block as the title with «Step 1 of 3 · ≈6 min» under it, «⋯» on the right), then the card the person works on (the new
+/// passage in three steps, then the repetitions one by one) and the summary, with ONE bottom bar (UX26-D).
 ///
-/// - Back leaves the lesson; with ayahs opened in "Recall" it asks first ("What you did is saved") and the swipe-back gesture is off.
+/// - The cross leaves the lesson; with ayahs opened in "Recall" it asks first ("What you did is saved").
+/// - The title is a menu too (the blocks of the day and the steps of the new passage), but it is not the only way: the step row at the
+///   top of the scroll does the same for the steps.
+/// - «⋯» lists «Translation», «Listening settings» and «How the lesson works», each with its words.
 /// - Every card is written the moment it is graded, so leaving loses nothing; the position inside the card is kept as text in
 ///   `@SceneStorage` (the process may die) and restored into the view model.
 /// - The screen stays awake while a card is being worked on, and the lesson clock runs only while the screen is in the foreground.
@@ -20,10 +24,14 @@ struct LessonScreen: View {
     @State private var pause: PlanPause?
     @State private var showExit = false
     @State private var started = false
+    @State private var settingsOpen = false
+    @State private var introOpen = false
+    @State private var listenPrefs = LessonListenPrefs()
 
     var body: some View {
         let ui = model.ui.value
         let welcome = model.welcomeBack.value
+        let c = copy.lessonCopy
         let working: LessonUiWorking? = {
             if case let .working(w) = onEnum(of: ui), welcome == nil { return w }
             return nil
@@ -35,15 +43,39 @@ struct LessonScreen: View {
             content(ui: ui, welcome: welcome)
         }
         .qhReadingSurface()
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(LessonBarTitle(title: barTitle(ui: ui, welcome: welcome, working: working), subtitle: barSubtitle(working: working),
+                                 menu: TitleMenu(model: model, work: working)))
         .toolbar(.hidden, for: .tabBar)
-        .background(SwipeBackGate(enabled: !opened))
-        .confirmationDialog(copy.lessonCopy.exitTitle, isPresented: $showExit, titleVisibility: .visible) {
-            Button(copy.lessonCopy.leave, role: .destructive) { leave() }
-            Button(copy.lessonCopy.stay, role: .cancel) {}
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button { back(opened: opened) } label: {
+                    Label(c.close, systemImage: "xmark").labelStyle(.iconOnly)
+                }
+                .accessibilityLabel(c.close)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Toggle(isOn: Binding(get: { model.translationOn.value.boolValue }, set: { model.vm.setTranslationOn(on: $0) })) {
+                        Label(c.menuTranslation, systemImage: "character.book.closed")
+                    }
+                    if working?.card is LessonCardNew {
+                        Button { settingsOpen = true } label: { Label(c.listenSettings, systemImage: "slider.horizontal.3") }
+                    }
+                    Button { introOpen = true } label: { Label(c.menuHowItWorks, systemImage: "questionmark.circle") }
+                } label: {
+                    Label(c.menuLabel, systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+                }
+                .accessibilityLabel(c.menuLabel)
+            }
+        }
+        .sheet(isPresented: $settingsOpen) { ListenSettingsSheet(prefs: listenPrefs) }
+        .sheet(isPresented: $introOpen) { LessonIntroSheet { introOpen = false } }
+        .confirmationDialog(c.exitTitle, isPresented: $showExit, titleVisibility: .visible) {
+            Button(c.leave, role: .destructive) { leave() }
+            Button(c.stay, role: .cancel) {}
         } message: {
-            Text(copy.lessonCopy.exitBody)
+            Text(c.exitBody)
         }
         .task {
             guard !started else { return }
@@ -82,8 +114,29 @@ struct LessonScreen: View {
         return recall.index > 0 || recall.revealed
     }
 
-    private func leave() { router.pop() }
+    private func leave() { router.closeLesson() }
     private func back(opened: Bool) { if opened { showExit = true } else { leave() } }
+
+    // MARK: The bar
+
+    /// The block is the title; the summary and the screens without a card use the name of the tab.
+    private func barTitle(ui: LessonUi, welcome: WelcomeBackUi?, working: LessonUiWorking?) -> String {
+        let c = copy.lessonCopy
+        if welcome != nil { return copy.welcomeBack.title }
+        if let working { return working.card.block.name(c) }
+        if case .summary = onEnum(of: ui) { return c.summaryTitle }
+        return copy.tabs.tabLesson
+    }
+
+    /// «Step 1 of 3 · ≈6 min».
+    private func barSubtitle(working: LessonUiWorking?) -> String {
+        guard let working else { return "" }
+        let block = working.card.block
+        let number = Int(LessonDays.shared.stepNumber(steps: working.steps, block: block))
+        let minutes = Int(LessonDays.shared.blockMinutes(plan: working.plan, block: block))
+        guard number > 0, minutes > 0 else { return "" }
+        return copy.lessonCopy.stepOf(step: Int32(number), steps: Int32(working.steps.count), minutes: Int32(minutes))
+    }
 
     // MARK: Faces
 
@@ -99,73 +152,149 @@ struct LessonScreen: View {
         if emptyAndPaused, let pause {
             LessonEmpty(title: copy.pause.cardTitle(untilDate: copy.day(Int(pause.untilEpochDay))),
                         message: copy.pause.lessonBody(resumeDate: copy.day(Int(pause.resumeEpochDay))),
-                        actionLabel: c.toHome, action: { router.goHome() }, onBack: leave)
+                        actionLabel: c.done, action: { leave() })
         } else if let welcome {
-            VStack(spacing: 0) {
-                LessonTopBar(title: c.title, subtitle: nil, backLabel: c.back, onBack: leave)
-                WelcomeBackView(ui: welcome, onCatchUp: { model.vm.chooseCatchUp() }, onLighter: { model.vm.chooseLighter() })
-            }
-            .transition(.opacity)
+            WelcomeBackView(ui: welcome, onCatchUp: { model.vm.chooseCatchUp() }, onLighter: { model.vm.chooseLighter() })
+                .transition(.opacity)
         } else {
             switch onEnum(of: ui) {
             case .loading:
-                LessonLoading(onBack: leave)
+                LessonLoading()
             case .noPlan:
                 LessonEmpty(title: c.noPlanTitle, message: nil, actionLabel: c.noPlanAction,
-                            action: { router.replaceTop(with: .plan) }, onBack: leave)
+                            action: { router.replaceTop(with: .plan) })
             case let .nothingToday(state):
                 let finished = state.plan.planFinished
                 LessonEmpty(title: finished ? c.planDoneTitle : c.nothingTitle, message: finished ? c.planDoneBody : c.nothingBody,
-                            actionLabel: c.toHome, action: { router.goHome() }, onBack: leave)
+                            actionLabel: c.done, action: { leave() })
             case let .working(work):
-                LessonBody(model: model, ui: ui, plan: work.plan, work: work, summary: nil,
-                           onBack: { back(opened: Self.hasRecallProgress(work)) })
+                LessonBody(model: model, work: work, summary: nil)
             case let .summary(summary):
-                LessonBody(model: model, ui: ui, plan: summary.plan, work: nil, summary: summary,
-                           onBack: leave)
+                LessonBody(model: model, work: nil, summary: summary)
             }
         }
     }
 }
 
-// MARK: - Body: header, steps, the sliding card
+extension LessonBlock {
+    /// «New», «Recent», «Old» in the language of the app.
+    func name(_ c: LessonCopy) -> String {
+        switch self {
+        case .theNew: return c.stepNew
+        case .recent: return c.stepRecent
+        default: return c.stepOld
+        }
+    }
+}
+
+// MARK: - The title
+
+/// The title of the bar: iOS 26 draws the block with «Step 1 of 3 · ≈6 min» as its subtitle and the system chevron of the title menu; before
+/// 26 the same two lines are a `Menu` in the principal place (two lines that scale with Dynamic Type, and the chevron says it opens).
+private struct LessonBarTitle<MenuContent: View>: ViewModifier {
+    @Environment(\.qh) private var qh
+    let title: String
+    let subtitle: String
+    let menu: MenuContent
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .navigationTitle(title)
+                .navigationSubtitle(subtitle)
+                .toolbarTitleMenu { menu }
+        } else {
+            content
+                .navigationTitle(title)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Menu { menu } label: {
+                            VStack(spacing: 0) {
+                                HStack(spacing: 4) {
+                                    Text(title).qhText({ $0.title2 })
+                                    Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .footnote)
+                                        .foregroundStyle(qh.colors.inkSecondary)
+                                }
+                                if !subtitle.isEmpty {
+                                    Text(subtitle).qhText({ $0.label }, color: { $0.inkSecondary })
+                                }
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+        }
+    }
+}
+
+/// The shortcut of the title: the blocks of the day (with a check when done), and for the new passage its three steps.
+private struct TitleMenu: View {
+    @Environment(Copy.self) private var copy
+    let model: LessonModel
+    let work: LessonUiWorking?
+
+    var body: some View {
+        let c = copy.lessonCopy
+        if let work {
+            Section {
+                ForEach(Array(work.steps.enumerated()), id: \.offset) { _, step in
+                    Button { model.vm.focusBlock(block: step.block) } label: {
+                        Label("\(step.block.name(c)) · \(c.stepProgress(done: step.done, total: step.total))",
+                              systemImage: step.complete ? "checkmark.circle.fill" : (step.block == work.card.block ? "circle.inset.filled" : "circle"))
+                    }
+                }
+            }
+            if work.card is LessonCardNew {
+                Section {
+                    stepButton(c.phaseListen, icon: "headphones", phase: .listen)
+                    stepButton(c.phaseRead, icon: "book", phase: .read)
+                    stepButton(c.phaseRecall, icon: "brain.head.profile", phase: .recall)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func stepButton(_ name: String, icon: String, phase: CardPhase) -> some View {
+        if let work {
+            Button { model.vm.goTo(work: work, phase: phase) } label: { Label(name, systemImage: icon) }
+        }
+    }
+}
+
+/// «How the lesson works»: the one-sheet explanation, opened on request only (the first lesson is its own tutorial).
+private struct LessonIntroSheet: View {
+    @Environment(Copy.self) private var copy
+    let onClose: () -> Void
+
+    var body: some View {
+        let f = copy.lessonFeaturesCopy
+        FeatureIntroSheet(icon: "graduationcap", title: f.title(id: .lesson), oneLine: f.oneLine(id: .lesson), steps: f.steps(id: .lesson),
+                          startLabel: f.gotIt, onStart: onClose)
+    }
+}
+
+// MARK: - Body: the sliding card
 
 private struct LessonBody: View {
     let model: LessonModel
-    let ui: LessonUi
-    let plan: LessonPlan
     let work: LessonUiWorking?
     let summary: LessonUiSummary?
-    let onBack: () -> Void
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
 
     private var cardKey: String { work?.card.key ?? "summary" }
 
     var body: some View {
-        let c = copy.lessonCopy
-        let steps = LessonCards.shared.steps(plan: plan)
-        let current = work?.card.block
-        VStack(spacing: 0) {
-            LessonTopBar(title: c.title, subtitle: work != nil && plan.remainingMinutes > 0 ? c.minutesLeft(minutes: plan.remainingMinutes) : nil,
-                         backLabel: c.back, onBack: onBack)
-            LessonSteps(steps: steps, current: current)
-            if plan.catchingUp { QuietNote(text: c.catchingUp) }
-            if let until = model.lighterWeekUntil.value {
-                QuietNote(text: copy.welcomeBack.lighterLine(date: copy.day(Int(truncating: until))))
-            }
-            ZStack {
-                card
-                    .id(cardKey)
-                    .transition(reduced ? .opacity : .asymmetric(
-                        insertion: .modifier(active: SlideFade(x: 132, opacity: 0), identity: SlideFade(x: 0, opacity: 1)),
-                        removal: .modifier(active: SlideFade(x: -132, opacity: 0), identity: SlideFade(x: 0, opacity: 1))))
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            .animation(reduced ? .easeOut(duration: QhMotion.short) : QhMotion.enter(QhMotion.long), value: cardKey)
+        ZStack {
+            card
+                .id(cardKey)
+                .transition(reduced ? .opacity : .asymmetric(
+                    insertion: .modifier(active: SlideFade(x: 132, opacity: 0), identity: SlideFade(x: 0, opacity: 1)),
+                    removal: .modifier(active: SlideFade(x: -132, opacity: 0), identity: SlideFade(x: 0, opacity: 1))))
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .animation(reduced ? .easeOut(duration: QhMotion.short) : QhMotion.enter(QhMotion.long), value: cardKey)
     }
 
     @ViewBuilder private var card: some View {
@@ -187,172 +316,30 @@ private struct SlideFade: ViewModifier {
     func body(content: Content) -> some View { content.offset(x: x).opacity(opacity) }
 }
 
-// MARK: - Top bar and steps
-
-struct LessonTopBar: View {
-    @Environment(\.qh) private var qh
-    let title: String
-    let subtitle: String?
-    let backLabel: String
-    let onBack: () -> Void
-
-    var body: some View {
-        HStack(spacing: QhSpacing.x1) {
-            QhIconButton(icon: "chevron.backward", label: backLabel, filled: false, action: onBack)
-            Text(title).qhText({ $0.title1 }).lineLimit(1).minimumScaleFactor(0.8).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: QhSpacing.x2)
-            if let subtitle {
-                Text(subtitle).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1).minimumScaleFactor(0.8)
-                    .transition(.opacity)
-            }
-        }
-        .padding(.leading, QhSpacing.x1)
-        .padding(.trailing, QhSpacing.screen)
-        .frame(minHeight: 56)
-        // A bar row: stops growing at accessibility1 like the system bars, the content below keeps scaling.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-}
-
-/// Three steps with their progress: a check once a step is done, "2 of 5" before; the bar under each animates.
-private struct LessonSteps: View {
-    let steps: [LessonStep]
-    let current: LessonBlock?
-
-    var body: some View {
-        if !steps.isEmpty {
-            HStack(alignment: .top, spacing: QhSpacing.x3) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-                    StepProgress(step: step, selected: step.block == current)
-                }
-            }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x1)
-            .padding(.bottom, QhSpacing.x3)
-        }
-    }
-}
-
-private struct StepProgress: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let step: LessonStep
-    let selected: Bool
-
-    var body: some View {
-        let c = copy.lessonCopy
-        let name: String = {
-            switch step.block {
-            case .theNew: return c.stepNew
-            case .recent: return c.stepRecent
-            default: return c.stepOld
-            }
-        }()
-        let done = Int(step.done), total = Int(step.total)
-        let complete = step.complete
-        VStack(alignment: .leading, spacing: 2) {
-            Text(name).qhText({ $0.label }, color: { selected || complete ? $0.ink : $0.inkSecondary }).lineLimit(1)
-            ZStack(alignment: .leading) {
-                if complete {
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(qh.colors.learned)
-                        .transition(.scale(scale: 0.4).combined(with: .opacity))
-                } else {
-                    Text(c.stepProgress(done: Int32(done), total: Int32(total))).qhText({ $0.label }, color: { $0.inkTertiary }).lineLimit(1)
-                        .transition(.opacity)
-                }
-            }
-            .frame(height: 16, alignment: .leading)
-            QhLinearProgress(progress: total == 0 ? 0 : Double(done) / Double(total), height: 4,
-                             color: complete ? qh.colors.learned : (selected ? qh.colors.primary : qh.colors.inkTertiary))
-                .padding(.top, 4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .qhAnimation(QhMotion.bouncy, value: complete)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(c.stepDescription(name: name, done: Int32(done), total: Int32(total)))
-    }
-}
-
-struct QuietNote: View {
-    @Environment(\.qh) private var qh
-    let text: String
-
-    var body: some View {
-        Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
-            .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(qh.colors.surfaceMuted, in: qh.shapes.smShape)
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.bottom, QhSpacing.x2)
-    }
-}
-
 // MARK: - Loading and empty
 
 private struct LessonLoading: View {
-    @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    let onBack: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            LessonTopBar(title: copy.lessonCopy.title, subtitle: nil, backLabel: copy.lessonCopy.back, onBack: onBack)
-            VStack(spacing: QhSpacing.x4) {
-                Skeleton().frame(height: 24)
-                Skeleton(shape: qh.shapes.lgShape).frame(height: 160)
-                Skeleton().frame(height: 20).padding(.trailing, 120)
-            }
-            .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
+        VStack(spacing: QhSpacing.x4) {
+            Skeleton().frame(height: 24)
+            Skeleton(shape: qh.shapes.lgShape).frame(height: 160)
+            Skeleton().frame(height: 20).padding(.trailing, 120)
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
     }
 }
 
 private struct LessonEmpty: View {
-    @Environment(Copy.self) private var copy
     let title: String
     let message: String?
     let actionLabel: String
     let action: () -> Void
-    let onBack: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            LessonTopBar(title: copy.lessonCopy.title, subtitle: nil, backLabel: copy.lessonCopy.back, onBack: onBack)
-            QhEmptyState(title: title, message: message, actionLabel: actionLabel, onAction: action)
-                .frame(maxHeight: .infinity)
-        }
-    }
-}
-
-// MARK: - Swipe back
-
-/// Keeps the interactive pop (swipe from the edge) working although the back button is replaced, and turns it off while `enabled` is
-/// false (a recall in progress: the person leaves through the exit question).
-private struct SwipeBackGate: UIViewControllerRepresentable {
-    let enabled: Bool
-
-    func makeUIViewController(context: Context) -> Probe { Probe() }
-
-    func updateUIViewController(_ controller: Probe, context: Context) {
-        controller.enabled = enabled
-        controller.apply()
-    }
-
-    final class Probe: UIViewController {
-        var enabled = true
-        override func didMove(toParent parent: UIViewController?) {
-            super.didMove(toParent: parent)
-            apply()
-        }
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            apply()
-        }
-        func apply() {
-            guard let nav = navigationController, let gesture = nav.interactivePopGestureRecognizer else { return }
-            gesture.delegate = nil
-            gesture.isEnabled = enabled
-        }
+        QhEmptyState(title: title, message: message, actionLabel: actionLabel, onAction: action)
+            .frame(maxHeight: .infinity)
     }
 }

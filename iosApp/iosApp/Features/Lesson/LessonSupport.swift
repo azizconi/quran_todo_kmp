@@ -28,6 +28,8 @@ extension Copy {
     var analyticsCopy: AnalyticsCopy { ExtraCopyCache.get(self, "analytics") { IosCopy.shared.analyticsCopy() } }
     var reportCopy: ReportCopy { ExtraCopyCache.get(self, "report") { IosCopy.shared.reportCopy() } }
     var hintsCopy: HintsCopy { ExtraCopyCache.get(self, "hints") { IosCopy.shared.hintsCopy() } }
+    /// The texts of the one-sheet explanations (`FeatureIntroSheet`): "How the lesson works" reads `.lesson`.
+    var lessonFeaturesCopy: FeaturesCopy { ExtraCopyCache.get(self, "lessonFeatures") { IosCopy.shared.featuresCopy() } }
 
     /// "14 March" in the language of the app.
     func day(_ epochDay: Int) -> String { FormatDayKt.formatDay(epochDay: Int32(epochDay), language: language) }
@@ -44,6 +46,22 @@ enum LessonArabic {
 
     /// Passages of the lesson are drawn a little larger than in the reader (`rememberLessonArabicStyle`: +2, at most 40).
     static var lessonSize: CGFloat { min(size + 2, 40) }
+
+    /// The size of the translation under an ayah in the lesson: the reader's own setting (`translationSize`); it scales with Dynamic Type
+    /// through `qhText({ $0.body.sized(...) })`.
+    static var translationSize: CGFloat { CGFloat(ReadingPrefs.shared.translationSize) }
+}
+
+/// The pieces of the lesson that read the Kotlin side for "today".
+@MainActor
+enum LessonToday {
+    /// Today's epoch day (the ticker of the app).
+    static var epochDay: Int { Int(truncating: IosUi.shared.ticker.day.value) }
+
+    /// "Short lesson" for today (`UiPrefs.shortLessonDay`): the lesson skips the Recent block, which stays due.
+    static func setShortLesson(_ on: Bool) {
+        IosUi.shared.uiPrefs.setShortLessonDay(epochDay: on ? KotlinInt(int: Int32(epochDay)) : nil)
+    }
 }
 
 extension AyahEntity {

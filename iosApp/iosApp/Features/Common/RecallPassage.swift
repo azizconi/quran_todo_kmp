@@ -86,6 +86,8 @@ struct RecallPassage<Bottom: View>: View {
     var compact = false
     /// The voice check of the ayah being recalled (the lesson); its words open and its mistakes colour in the text.
     var voice: RecallVoiceOverlay?
+    /// Scrolls with the ayahs, above the first one (the lesson's step row, the surah and the hint): UX26-D.
+    var header: AnyView?
     @ViewBuilder var bottom: () -> Bottom
 
     /// The list moves to the ayah being recalled this long after the previous one was answered (it folds first).
@@ -97,6 +99,7 @@ struct RecallPassage<Bottom: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
+                    if let header { header }
                     ForEach(ayahs) { ayah in
                         row(ayah, session: session)
                             .id(ayah.ayah)

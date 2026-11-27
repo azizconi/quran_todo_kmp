@@ -146,7 +146,7 @@ private struct PassageRowView: View {
             ZStack {
                 Circle().fill(heard ? qh.colors.learned : qh.colors.surfaceMuted)
                 if heard {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(qh.colors.onLearned)
+                    Image(systemName: "checkmark").qhIcon(13, weight: .bold, relativeTo: .footnote).foregroundStyle(qh.colors.onLearned)
                         .transition(.scale(scale: 0.3).combined(with: .opacity))
                 } else {
                     Text("\(position + 1)").qhText({ $0.label }, color: { $0.inkSecondary })

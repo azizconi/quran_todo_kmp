@@ -1,9 +1,10 @@
 import ComposeApp
 import SwiftUI
 
-/// "Recall" of a card, new or repeated (`LessonRecall.kt`): the hidden passage, ayah by ayah, with its controls in a bar pinned to the
-/// bottom. There is one grading: after the last ayah the grade of the passage is the one the answers give and the bar shows it with
-/// "Change" (the grade sheet, for a manual choice) and "Next", which writes it. Nothing opens by itself.
+/// "Recall" of a card, new or repeated (`LessonRecall.kt`): the hidden passage, ayah by ayah, with its controls in one bar pinned to the
+/// bottom. The step row, the surah and the hint scroll with the ayahs. There is one grading: after the last ayah the grade of the passage
+/// is the one the answers give and the bar shows it with "Change" (the grade sheet, for a manual choice) and "Next", which writes it.
+/// Nothing opens by itself, and nothing is timed.
 struct RecallStage: View {
     let model: LessonModel
     let work: LessonUiWorking
@@ -15,6 +16,8 @@ struct RecallStage: View {
     @State private var showPaywall = false
     @State private var showIntro = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
+    private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
+    private var today: Int64 { Int64(LessonToday.epochDay) }
 
     var body: some View {
         let c = copy.lessonCopy
@@ -36,10 +39,19 @@ struct RecallStage: View {
         let displays = model.displays(for: work)
         let voiceCopy = VoiceCopy.of(copy.language)
         let recallVoice = makeVoice(voiceCopy, session: session, displays: displays, surah: Int(range.surah))
+        // Before the person starts: the free limit is said, never after.
+        let voiceNote: String? = recallVoice == nil || store.isPlus ? nil : (allowance.canUse(today: today) ? c.voiceFreePerDay : c.voiceUsedUp)
+        let header = AnyView(
+            VStack(alignment: .leading, spacing: 0) {
+                if work.card is LessonCardNew { StepRow(model: model, work: work) }
+                PassageHeader(model: model, work: work, overline: review.map { ReviewCard.overline($0, copy: copy) })
+                PhaseHint(model: model, text: c.recallStepHint, showsChip: false)
+            }
+        )
         Group {
             if session != nil {
                 RecallPassage(host: host, ayahs: displays, face: LessonArabic.face, readingSize: LessonArabic.lessonSize,
-                              hard: hard, compact: true, voice: voice.overlay) { Color.clear.frame(height: QhSpacing.x2) }
+                              hard: hard, compact: true, voice: voice.overlay, header: header) { Color.clear.frame(height: QhSpacing.x2) }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         RecallBottomBar(
                             host: host, result: result, returnDays: returnDays,
@@ -47,7 +59,8 @@ struct RecallStage: View {
                             nextLabel: c.next,
                             onNext: { if let result { model.vm.submit(card: work.card, grade: result.grade.kotlin, hard: Set(result.hard.map { KotlinInt(int: Int32($0)) })) } },
                             saving: saving,
-                            voice: recallVoice
+                            voice: recallVoice,
+                            voiceNote: voiceNote
                         )
                     }
             } else {
@@ -87,7 +100,8 @@ struct RecallStage: View {
 
     private func makeVoice(_ t: VoiceCopy, session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
         guard session != nil else { return nil }
-        let locked = !store.isPlus
+        // Without Hifz+ the free check of the day counts (`VoiceAllowance`); the button is locked only when it is used up.
+        let locked = !store.isPlus && !allowance.canUse(today: today)
         let engine = voice.session
         var control = RecallVoice(phase: voice.phase(locked: locked), copy: t)
         control.shown = engine.shown
@@ -105,14 +119,15 @@ struct RecallStage: View {
 
     private func startVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
         guard session?.current != nil else { return }
-        // Recite aloud is a Hifz+ feature: without it the button opens the paywall.
-        guard store.isPlus else { showPaywall = true; return }
+        // Recite aloud: Hifz+ without a limit, one free check a day without it; when that is used up the button opens the paywall.
+        guard store.isPlus || allowance.canUse(today: today) else { showPaywall = true; return }
         guard VoiceIntro.seen else { showIntro = true; return }
         beginVoice(session: session, displays: displays, surah: surah)
     }
 
     private func beginVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
         guard let session, let current = session.current else { return }
+        if !store.isPlus { allowance.use(today: today) }
         // The recitation of the ayah being recalled replaces the reciter's audio.
         if host.listening { host.toggleListen() }
         let words = displays.first { $0.ayah == current.inSurah }?.wordCount ?? 0
