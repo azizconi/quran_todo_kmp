@@ -90,7 +90,7 @@ struct MiniPlayerPill: View {
 }
 
 /// Play / pause in a 36 pt disc inside a ring that fills as the ayah plays.
-private struct MiniPlayButton: View {
+struct MiniPlayButton: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(Copy.self) private var copy
@@ -133,7 +133,70 @@ private struct MiniPlayButton: View {
 
 extension View {
     /// Puts the mini player slot above the tab bar. Apply to the ROOT view of each tab (not to pushed screens: they have their own dock).
+    /// On iOS 26 the player lives in the tab bar accessory (`miniPlayerAccessory`), so the inset is not drawn there.
+    @ViewBuilder
     func miniPlayerInset(_ home: HomeModel) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(home: home) }
+        if #available(iOS 26.1, *) {
+            self
+        } else {
+            safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(home: home) }
+        }
+    }
+
+    /// iOS 26: the mini player in the tab bar accessory (shown only while something plays). Below 26 nothing changes (`miniPlayerInset`).
+    @ViewBuilder
+    func miniPlayerAccessory(_ home: HomeModel) -> some View {
+        if #available(iOS 26.1, *) {
+            tabViewBottomAccessory(isEnabled: home.player.value != nil) { MiniPlayerAccessory(home: home) }
+        } else {
+            self
+        }
+    }
+}
+
+/// The content of the tab bar accessory (iOS 26): play/pause, the surah and the ayah, close. The system draws the glass; a tap on the
+/// text opens the reader of the playing surah.
+@available(iOS 26.1, *)
+struct MiniPlayerAccessory: View {
+    let home: HomeModel
+    @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
+    @Environment(\.qh) private var qh
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+    var body: some View {
+        if let player = home.player.value {
+            let h = copy.home
+            HStack(spacing: 0) {
+                MiniPlayButton(player: player, progress: CGFloat(truncating: home.playbackProgress.value), onToggle: { home.togglePlayback() })
+                Button {
+                    QhHaptics.shared.perform(.tick)
+                    router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player")
+                } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(player.name).font(.subheadline.weight(.semibold)).foregroundStyle(qh.colors.ink).lineLimit(1)
+                        if placement != .inline {
+                            Text(player.hasError ? h.audioError : h.playerSub(ayah: player.ayah, speed: player.speed))
+                                .font(.caption).foregroundStyle(player.hasError ? qh.colors.danger : qh.colors.inkSecondary).lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, QhSpacing.x2)
+                    .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(h.openPlayer)
+                Button {
+                    QhHaptics.shared.perform(.tick)
+                    home.stopPlayback()
+                } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
+                        .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(h.stop)
+            }
+            .padding(.horizontal, QhSpacing.x1)
+        }
     }
 }
