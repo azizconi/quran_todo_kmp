@@ -57,7 +57,7 @@ fun FeedEntryCard(onOpen: (Dest.Feed) -> Unit, modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                 )
             }
-            Text(text = copy.description, style = QhTheme.type.body, color = colors.inkSecondary)
+            Text(text = copy.summary, style = QhTheme.type.body, color = colors.inkSecondary)
             QhButton(
                 text = ui.primaryLabel(language),
                 onClick = { onOpen(Dest.Feed()) },

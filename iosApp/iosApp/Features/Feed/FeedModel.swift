@@ -14,6 +14,21 @@ final class FeedModel {
 
     func setLanguage(_ language: AppLanguage) { vm.setLanguage(value: language) }
 
+    /// Where the screen opens: a link's ayah, or (nil) where the person stopped, or 1:1 on a first use. Only the first call counts.
+    func start(_ request: FeedRequest) {
+        vm.start(
+            surah: request.surah.map { KotlinInt(int: Int32($0)) },
+            ayah: request.ayah.map { KotlinInt(int: Int32($0)) },
+            pick: request.pick
+        )
+    }
+
+    /// The pager index the screen shows first.
+    func startIndex(_ request: FeedRequest) -> Int {
+        if let surah = request.surah { return Int(FeedMath.shared.indexOf(surah: Int32(surah), ayah: Int32(request.ayah ?? 1))) }
+        return index
+    }
+
     func onPage(_ index: Int) { vm.onPage(value: Int32(index)) }
 
     func ayah(at index: Int) -> FeedAyah? { ui.value.ayahAt(position: Int32(index)) }

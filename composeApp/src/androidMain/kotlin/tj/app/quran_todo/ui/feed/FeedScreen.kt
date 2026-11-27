@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -174,6 +175,11 @@ fun FeedScreen(
             placeLine = copy.place(place.reference, place.juz, place.percent),
             menuOpen = menuOpen,
             khatmPage = ui.khatmOfferPage,
+            showArabic = ui.showArabic,
+            onToggleArabic = {
+                menuOpen = false
+                viewModel.toggleArabic()
+            },
             onClose = onBack,
             onPick = viewModel::openPicker,
             onMenu = { menuOpen = it },
@@ -273,6 +279,8 @@ private fun FeedTopBar(
     placeLine: String,
     menuOpen: Boolean,
     khatmPage: Int?,
+    showArabic: Boolean,
+    onToggleArabic: () -> Unit,
     onClose: () -> Unit,
     onPick: () -> Unit,
     onMenu: (Boolean) -> Unit,
@@ -318,6 +326,11 @@ private fun FeedTopBar(
                 if (khatmPage != null) {
                     DropdownMenuItem(text = { Text(copy.markKhatm(khatmPage), style = QhTheme.type.body) }, onClick = onMarkKhatm)
                 }
+                DropdownMenuItem(
+                    text = { Text(copy.arabicText, style = QhTheme.type.body) },
+                    onClick = onToggleArabic,
+                    trailingIcon = { if (showArabic) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary) },
+                )
                 DropdownMenuItem(text = { Text(copy.howItWorks, style = QhTheme.type.body) }, onClick = onHow)
             }
         }

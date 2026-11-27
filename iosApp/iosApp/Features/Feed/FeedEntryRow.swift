@@ -23,13 +23,35 @@ struct FeedEntryRow: View {
     }
 }
 
-/// The «Смыслы: аят за аятом» card of the Quran tab. A placeholder from the UX26 base commit: package G builds the real card
-/// («Продолжить · <place>» and «Выбрать суру»), package H places `FeedEntryCard()` on the Quran tab. Keep the init argument-free.
+/// The «Смыслы: аят за аятом» card of the Quran tab (package H places `FeedEntryCard()` in its `List`). It names the content, says in one
+/// plain line what it is, and has two actions that say where they start: «Продолжить · Аль-Бакара, 2:255» (or «Начать · Аль-Фатиха» on a
+/// first use) and «Выбрать суру» (the picker comes first). The place is the saved place of the feed itself, never the reader's.
+/// System look: plain content for a list row, no background of its own. Keep the init argument-free.
 struct FeedEntryCard: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
+    @State private var model = FeedModel()
 
     var body: some View {
-        FeedEntryRow(text: copy.feed.entry, action: { router.feed = FeedRequest(surah: nil, ayah: nil) })
+        let t = copy.feed
+        let ui = model.ui.value
+        VStack(alignment: .leading, spacing: QhSpacing.x3) {
+            Text(t.title).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
+            Text(t.summary).qhText({ $0.body }, color: { $0.inkSecondary })
+            QhButton(ui.primaryLabel(language: copy.language), size: .m, fullWidth: true) {
+                router.feed = FeedRequest(surah: nil, ayah: nil)
+            }
+            QhButton(t.pickSurah, variant: .tonal, size: .m, fullWidth: true) {
+                router.feed = FeedRequest(surah: nil, ayah: nil, pick: true)
+            }
+        }
+        .padding(.vertical, QhSpacing.x2)
+        .onAppear {
+            model.vm.loadNames(value: copy.language)
+            model.vm.refreshStart()
+        }
+        .onChange(of: copy.language) { _, language in model.vm.loadNames(value: language) }
+        // Back from the feed the saved place may have moved.
+        .onChange(of: router.feed == nil) { _, _ in model.vm.refreshStart() }
     }
 }
