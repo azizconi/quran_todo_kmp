@@ -1,0 +1,74 @@
+package tj.app.quran_todo.ui.navigation
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import tj.app.quran_todo.ui.state.LastReadPosition
+import tj.app.quran_todo.ui.state.ReaderLayout
+
+/** A `quranhifz://` link waiting for the navigation. [token] differs for every link, so the same link twice still opens twice. */
+internal data class PendingDeepLink(val target: DeepLinkTarget, val token: Long)
+
+/** Hands a link from `MainActivity` to the Compose navigation, which takes it and clears it (like `ReminderOpenRequests`). */
+internal object DeepLinkRequests {
+    private val _pending = MutableStateFlow<PendingDeepLink?>(null)
+    val pending: StateFlow<PendingDeepLink?> = _pending.asStateFlow()
+
+    private var nextToken = 0L
+
+    fun post(target: DeepLinkTarget) {
+        _pending.value = PendingDeepLink(target, ++nextToken)
+    }
+
+    /** The navigation handled [request] (or dropped it): later requests stay. */
+    fun consume(request: PendingDeepLink) {
+        if (_pending.value == request) _pending.value = null
+    }
+}
+
+/**
+ * Where a link leads on Android: the tab whose root is shown ([tab]) and the destinations pushed over the Home destination, in order.
+ * Pure, so a unit test can cover every kind. Kinds without an Android screen (Taraweeh, wallpaper) lead to the root of the closest tab;
+ * "Follow my reading" (voice, iOS only for now) opens the reader of the surah.
+ */
+internal data class DeepLinkRoute(val tab: MainTab, val stack: List<Dest>)
+
+internal object DeepLinkRoutes {
+    /** The origin of a reader opened by a link: it matches no shared element, so the reader simply slides in. */
+    const val ReaderOrigin = "link"
+
+    fun of(target: DeepLinkTarget, layout: ReaderLayout, lastRead: LastReadPosition?): DeepLinkRoute {
+        fun reader(): List<Dest> {
+            val surah = target.surah ?: return emptyList()
+            return listOf(ReaderRouting.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
+        }
+        val stack: List<Dest> = when (target.kind) {
+            DeepLinkKind.QURAN, DeepLinkKind.PROGRESS, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON,
+            // no screen of their own on Android: the closest tab root
+            DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
+            -> emptyList()
+
+            DeepLinkKind.LESSON -> listOf(Dest.Lesson)
+            DeepLinkKind.SETTINGS_TEXT -> listOf(Dest.TextSize)
+            DeepLinkKind.FEATURES -> listOf(Dest.Features)
+            DeepLinkKind.DOWNLOADS -> listOf(Dest.Downloads)
+            DeepLinkKind.ABOUT -> listOf(Dest.Privacy)
+            DeepLinkKind.SOURCES -> listOf(Dest.Sources)
+            DeepLinkKind.NOTES -> listOf(Dest.Notes)
+            DeepLinkKind.PLAN -> listOf(Dest.Plan)
+            DeepLinkKind.KHATM -> listOf(Dest.Khatm())
+            DeepLinkKind.RAMADAN -> listOf(Dest.Ramadan)
+            DeepLinkKind.RAMADAN_NIGHTS -> listOf(Dest.Ramadan, Dest.RamadanNights)
+            DeepLinkKind.RAMADAN_PRAYERS -> listOf(Dest.Ramadan, Dest.KhatmByPrayers)
+            DeepLinkKind.RAMADAN_SUMMARY -> listOf(Dest.Ramadan, Dest.RamadanSummary)
+            DeepLinkKind.DRILL -> listOf(Dest.HardDrill)
+            DeepLinkKind.QUIZ -> listOf(Dest.Quiz)
+            DeepLinkKind.ANALYTICS -> listOf(Dest.ProgressDetails)
+            DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.LISTEN -> reader()
+            DeepLinkKind.FEED -> listOf(Dest.Feed(surah = target.surah ?: 0, ayah = target.ayah ?: 0))
+            DeepLinkKind.MUSHAF -> listOf(Dest.Mushaf(page = target.page ?: 1))
+            DeepLinkKind.TAFSIR -> listOf(Dest.Tafsir(surah = target.surah ?: 1, ayah = target.ayah ?: 1))
+        }
+        return DeepLinkRoute(tab = target.tab, stack = stack)
+    }
+}

@@ -22,6 +22,8 @@ import tj.app.quran_todo.common.settings.SettingsChangeNotifier
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.QuranHifzApp
+import tj.app.quran_todo.ui.navigation.DeepLink
+import tj.app.quran_todo.ui.navigation.DeepLinkRequests
 import tj.app.quran_todo.ui.needsOnboarding
 import tj.app.quran_todo.ui.onboarding.OnboardingStartup
 import tj.app.quran_todo.ui.reminder.ReminderLink
@@ -66,6 +68,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // A recreated activity (state restored) keeps the screens the person had: its intent must not open the link again.
         handleReminderLink(intent, restored = savedInstanceState != null)
+        handleDeepLink(intent, restored = savedInstanceState != null)
         setContent { QuranHifzApp() }
     }
 
@@ -74,6 +77,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleReminderLink(intent, restored = false)
+        handleDeepLink(intent, restored = false)
     }
 
     /**
@@ -94,6 +98,20 @@ class MainActivity : ComponentActivity() {
             params = mapOf("kind" to if (target is ReminderTarget.Lesson) "lesson" else "reading"),
         )
         ReminderOpenRequests.post(target)
+    }
+
+    /**
+     * A `quranhifz://` link (`adb shell am start -a android.intent.action.VIEW -d "quranhifz://reader/2/255"`, a widget, another app):
+     * the shared [DeepLink] parser reads it and the navigation opens it over the tab root. The data is removed from the intent, so a
+     * rotation or the recents never open it twice; a link that points at nothing is dropped. Before onboarding is done the app just starts.
+     */
+    private fun handleDeepLink(intent: Intent?, restored: Boolean) {
+        val url = intent?.data?.takeIf { it.scheme.equals(DeepLink.SCHEME, ignoreCase = true) }?.toString() ?: return
+        intent.data = null
+        if (restored || needsOnboarding()) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val target = DeepLink.parse(url) ?: return
+        DeepLinkRequests.post(target)
     }
 
     /**

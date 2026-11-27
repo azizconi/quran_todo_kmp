@@ -45,23 +45,23 @@ class QhTypography(
     val display: TextStyle = uiStyle(34, 40, 800, -0.6f),
     /** 26/32, 700: hero heading, session summary. */
     val headline: TextStyle = uiStyle(26, 32, 700, -0.3f),
-    /** 21/28, 700: surah name on a card, sheet titles. */
-    val title1: TextStyle = uiStyle(21, 28, 700, -0.2f),
-    /** 17/24, 600: surah name in a row, settings items. */
-    val title2: TextStyle = uiStyle(17, 24, 600, 0f),
-    /** 16/24, 400: translation, descriptions. */
-    val body: TextStyle = uiStyle(16, 24, 400, 0f),
-    /** 14/20, 500: captions, metadata. */
-    val callout: TextStyle = uiStyle(14, 20, 500, 0f),
-    /** 13/16, 600: chips, segments, small buttons. */
-    val label: TextStyle = uiStyle(13, 16, 600, 0.1f),
-    /** 11/14, 700, tracking 1.0: section overlines. Pass the text through `uppercase()`. */
-    val overline: TextStyle = uiStyle(11, 14, 700, 1f),
+    /** 22/29, 700: surah name on a card, sheet titles (UX26: a size up). */
+    val title1: TextStyle = uiStyle(22, 29, 700, -0.2f),
+    /** 18/25, 600: surah name in a row, settings items. */
+    val title2: TextStyle = uiStyle(18, 25, 600, 0f),
+    /** 17/26, 400: translation, descriptions (UX26: 16 was too small to read on a phone). */
+    val body: TextStyle = uiStyle(17, 26, 400, 0f),
+    /** 15/21, 500: captions, metadata. */
+    val callout: TextStyle = uiStyle(15, 21, 500, 0f),
+    /** 14/18, 600: chips, segments, small buttons. */
+    val label: TextStyle = uiStyle(14, 18, 600, 0.1f),
+    /** 12/15, 700, tracking 1.0: section overlines. Pass the text through `uppercase()`. */
+    val overline: TextStyle = uiStyle(12, 15, 700, 1f),
 ) {
     /** Arabic surah name in the reader header: 30-34sp, line height 1.6x. */
     fun quranHeader(family: FontFamily, size: TextUnit = 32.sp): TextStyle = quranStyle(family, size, 1.6f)
 
-    /** Ayah text: [size] is `readingFontSize` (22-40sp), line height 1.85x. */
+    /** Ayah text: [size] is `readingFontSize` (22-60sp), line height 1.85x. */
     fun quranBody(family: FontFamily, size: TextUnit = 28.sp): TextStyle = quranStyle(family, size, 1.85f)
 
     /** Arabic surah name in lists: 19sp, line height 1.4x. */

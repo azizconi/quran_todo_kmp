@@ -98,7 +98,7 @@ class FeatureCatalogTest {
         assertEquals("Начать", ru.start)
         assertEquals("Открыть", ru.open)
         assertEquals("Показать подсказки снова", ru.showTipsAgain)
-        assertEquals("Отмечайте каждую ночь, что прочитал имам, — приложение ведёт хатм за Рамадан", ru.oneLine(FeatureId.TARAWIH))
+        assertEquals("Отмечайте каждую ночь, что прочитал имам, — приложение ведёт хатм за Рамадан.", ru.oneLine(FeatureId.TARAWIH))
         assertTrue(ru.steps(FeatureId.TARAWIH).any { it.contains("Слушать имама (бета)") })
         assertEquals("Листайте вверх, как ленту: один аят и его смысл на экране.", ru.oneLine(FeatureId.MEANINGS))
         assertEquals("Смыслы: аят за аятом", ru.title(FeatureId.MEANINGS))

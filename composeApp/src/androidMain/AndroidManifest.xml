@@ -63,6 +63,15 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- quranhifz://... : the same links as on iOS (DeepLink.kt parses them; an invalid one is ignored and the app just opens). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="quranhifz" />
+            </intent-filter>
         </activity>
         <service
             android:name=".ui.playback.PlaybackService"

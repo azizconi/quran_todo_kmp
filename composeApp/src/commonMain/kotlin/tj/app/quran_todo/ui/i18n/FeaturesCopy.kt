@@ -47,6 +47,8 @@ class FeaturesCopy(
     val tipsReset: String,
     /** The button that closes an intro without going anywhere. */
     val gotIt: String,
+    /** The title of the screen of the text sizes (`quranhifz://settings/text`): "Text and font". */
+    val textAndFont: String,
     /** The badge of a feature that exists on iPhone only. */
     val iosOnly: String,
     /** The badge of a feature that needs the subscription (a daily use is free). */
@@ -91,6 +93,7 @@ fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
         showTipsAgain = "Показать подсказки снова",
         tipsReset = "Подсказки появятся снова",
         gotIt = "Понятно",
+        textAndFont = "Текст и шрифт",
         iosOnly = "Только на iPhone",
         plusBadge = "Hifz+",
         sections = sections("Учёба", "Чтение", "Хатм и сезоны", "Звук", "Данные"),
@@ -107,6 +110,7 @@ fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
         showTipsAgain = "Show tips again",
         tipsReset = "The tips will show again",
         gotIt = "Got it",
+        textAndFont = "Text and font",
         iosOnly = "iPhone only",
         plusBadge = "Hifz+",
         sections = sections("Learning", "Reading", "Khatm and seasons", "Sound", "Data"),
@@ -123,6 +127,7 @@ fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
         showTipsAgain = "Маслиҳатҳоро аз нав нишон диҳед",
         tipsReset = "Маслиҳатҳо дубора нишон дода мешаванд",
         gotIt = "Фаҳмидам",
+        textAndFont = "Матн ва хат",
         iosOnly = "Танҳо дар iPhone",
         plusBadge = "Hifz+",
         sections = sections("Омӯзиш", "Хондан", "Хатм ва мавсимҳо", "Садо", "Маълумот"),
@@ -139,6 +144,7 @@ fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
         showTipsAgain = "Maslahatlarni qayta ko‘rsatish",
         tipsReset = "Maslahatlar yana ko‘rsatiladi",
         gotIt = "Tushunarli",
+        textAndFont = "Matn va shrift",
         iosOnly = "Faqat iPhone’da",
         plusBadge = "Hifz+",
         sections = sections("O‘rganish", "O‘qish", "Xatm va mavsumlar", "Ovoz", "Ma’lumotlar"),
@@ -155,6 +161,7 @@ fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
         showTipsAgain = "İpuçlarını yeniden göster",
         tipsReset = "İpuçları yeniden gösterilecek",
         gotIt = "Anladım",
+        textAndFont = "Metin ve yazı tipi",
         iosOnly = "Yalnızca iPhone",
         plusBadge = "Hifz+",
         sections = sections("Öğrenme", "Okuma", "Hatim ve mevsimler", "Ses", "Veriler"),
@@ -401,7 +408,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Check yourself", "The text is hidden: you recall the ayah yourself, then check.",
         "Open a surah and turn on Check yourself.",
         "Read from memory while the text is closed.",
-        "Open the ayah, compare, and mark Remembered or Slipped.",
+        "Open the ayah, compare, and mark I remember or I slipped.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Recite aloud", "Recite a passage aloud: the app listens and shows where you stumbled.",
@@ -599,7 +606,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Худро санҷед", "Матн пинҳон аст: шумо оятро худатон ба ёд меоред ва сипас месанҷед.",
         "Сураро кушоед ва «Худро санҷед»-ро фаъол кунед.",
         "То даме ки матн пӯшида аст, аз ёд хонед.",
-        "Оятро кушоед, муқоиса кунед ва «Ба ёд дорам» ё «Хато кардам»-ро қайд намоед.",
+        "Оятро кушоед, муқоиса кунед ва «Дар ёд дорам» ё «Хато кардам»-ро қайд намоед.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Бо овоз хондан", "Порчаро бо овози баланд хонед: барнома гӯш мекунад ва нишон медиҳад, ки дар куҷо рафтед.",
@@ -797,7 +804,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "O‘zingizni tekshiring", "Matn yashirin: oyatni o‘zingiz eslaysiz, keyin tekshirasiz.",
         "Surani oching va “O‘zingizni tekshiring”ni yoqing.",
         "Matn yopiq turganda yoddan o‘qing.",
-        "Oyatni oching, solishtiring va “Esladim” yoki “Adashdim”ni belgilang.",
+        "Oyatni oching, solishtiring va “Esimda” yoki “Adashdim”ni belgilang.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Ovoz chiqarib o‘qish", "Parchani ovoz chiqarib o‘qing: ilova tinglaydi va qayerda to‘xtalganingizni ko‘rsatadi.",
@@ -995,7 +1002,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Kendinizi sınayın", "Metin gizli: ayeti kendiniz hatırlarsınız, sonra kontrol edersiniz.",
         "Bir sureyi açın ve Kendinizi sınayın’ı açın.",
         "Metin kapalıyken ezberden okuyun.",
-        "Ayeti açın, karşılaştırın ve Hatırladım ya da Yanıldım’ı işaretleyin.",
+        "Ayeti açın, karşılaştırın ve Hatırlıyorum ya da Yanıldım’ı işaretleyin.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Sesli oku", "Bir bölümü sesli okuyun: uygulama dinler ve nerede takıldığınızı gösterir.",

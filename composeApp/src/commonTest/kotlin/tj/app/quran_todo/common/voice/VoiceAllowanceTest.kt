@@ -4,12 +4,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import tj.app.quran_todo.ui.platform.MemoryKeyValueStore
-import tj.app.quran_todo.ui.state.UiPrefs
 
 class VoiceAllowanceTest {
-    private val store = MemoryKeyValueStore()
-    private fun allowance(perDay: Int = 1) = VoiceAllowance(UiPrefs(store), perDay)
+    private class MemoryStore : VoiceAllowanceStore {
+        override var day: Long = -1L
+        override var count: Int = 0
+    }
+
+    private val store = MemoryStore()
+    private fun allowance(perDay: Int = 1) = VoiceAllowance.forTest(store, perDay)
 
     @Test
     fun aNewInstallHasTheWholeAllowance() {
