@@ -1,6 +1,5 @@
 package tj.app.quran_todo.season
 
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
 import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 
@@ -11,11 +10,11 @@ import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 val seasonScreensModule = module {
     single { SeasonSurahNames(ReminderSurahNames(get(), get())) }
     factory {
-        SeasonCardViewModel(debugDay = MutableStateFlow<Int?>(null), calendar = get(), ticker = get(), prefs = get(), hifz = get())
+        SeasonCardViewModel(debugDay = DebugDay.override, calendar = get(), ticker = get(), prefs = get(), hifz = get())
     }
     factory {
         RamadanViewModel(
-            debugDay = MutableStateFlow<Int?>(null),
+            debugDay = DebugDay.override,
             hijri = get<IslamicCalendar>().asConverter(),
             hifz = get(), ticker = get(), prefs = get(),
         )

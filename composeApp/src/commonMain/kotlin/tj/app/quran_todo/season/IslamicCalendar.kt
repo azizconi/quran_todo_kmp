@@ -43,8 +43,8 @@ sealed interface Season {
     /** 10..13 Dhul Hijjah. */
     data object EidAdha : Season
 
-    /** 1 Muharram. */
-    data object HijriNewYear : Season
+    /** The start of the Hijri year: 1..9 Muharram, [day] 1..9 (the 10th is [Ashura]). */
+    data class HijriNewYear(val day: Int) : Season
 
     /** 10 Muharram. */
     data object Ashura : Season
@@ -100,7 +100,7 @@ class IslamicCalendar(
         val result = ArrayList<Season>()
         when (date.month) {
             MUHARRAM -> {
-                if (date.day == 1) result += Season.HijriNewYear
+                if (date.day <= NEW_YEAR_DAYS) result += Season.HijriNewYear(date.day)
                 if (date.day == 10) result += Season.Ashura
             }
             SHAABAN -> result += Season.Shaaban(daysToRamadan = daysUntilRamadan(epochDay))
@@ -195,6 +195,9 @@ class IslamicCalendar(
         const val OFFER_LEAD_DAYS = 7
         const val EID_TAIL_DAYS = 3
         const val EVENING_HOUR = 18
+
+        /** The New Year card stays until Ashura: 1..9 Muharram. */
+        const val NEW_YEAR_DAYS = 9
         private const val MAX_MONTH_DAYS = 30
         private const val SEARCH_DAYS = 400
 

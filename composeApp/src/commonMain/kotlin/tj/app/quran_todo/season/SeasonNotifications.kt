@@ -77,7 +77,10 @@ object SeasonNotifications {
                         if (season.day == 1) add(SeasonNotifyKind.DHUL_HIJJAH, SeasonNoticeTopic.DHUL_HIJJAH, MORNING, SeasonLink.SEASON)
                     }
                     Season.Arafah -> add(SeasonNotifyKind.DHUL_HIJJAH, SeasonNoticeTopic.ARAFAH, MORNING, SeasonLink.SEASON)
-                    Season.HijriNewYear -> add(SeasonNotifyKind.MUHARRAM, SeasonNoticeTopic.NEW_YEAR, MORNING, SeasonLink.SEASON)
+                    is Season.HijriNewYear -> {
+                        // The card stays until Ashura; the greeting comes on 1 Muharram only.
+                        if (season.day == 1) add(SeasonNotifyKind.MUHARRAM, SeasonNoticeTopic.NEW_YEAR, MORNING, SeasonLink.SEASON)
+                    }
                     Season.Ashura -> add(SeasonNotifyKind.MUHARRAM, SeasonNoticeTopic.ASHURA, MORNING, SeasonLink.SEASON)
                     Season.Friday -> add(SeasonNotifyKind.FRIDAY, SeasonNoticeTopic.FRIDAY_KAHF, MORNING, SeasonLink.SEASON)
                     else -> Unit

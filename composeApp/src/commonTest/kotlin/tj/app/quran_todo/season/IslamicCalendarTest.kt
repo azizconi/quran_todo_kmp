@@ -83,9 +83,10 @@ class IslamicCalendarTest {
     @Test
     fun muharramFirstIsTheNewYearAndTenthIsAshura() {
         val newYear = (ramadan1448..ramadan1448 + 400).first { calendar.hijriDate(it) == HijriDate(1449, 1, 1) }
-        assertEquals(Season.HijriNewYear, calendar.primarySeason(newYear))
+        assertEquals(Season.HijriNewYear(1), calendar.primarySeason(newYear))
+        assertEquals(Season.HijriNewYear(4), calendar.primarySeason(newYear + 3))
         assertEquals(Season.Ashura, calendar.primarySeason(newYear + 9))
-        assertNull(calendar.primarySeason(newYear + 3))
+        assertNull(calendar.primarySeason(newYear + 10))
     }
 
     @Test

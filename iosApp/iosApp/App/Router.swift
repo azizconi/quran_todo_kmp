@@ -175,6 +175,8 @@ final class Router {
     var deepLinkedThisLaunch = false
     /// The screen "Wallpaper" over the app (the ayah sheet, `quranhifz://wallpaper/94/5`).
     var wallpaper: WallpaperRequest?
+    /// "Taraweeh with me" over the app (`quranhifz://tarawih`, the Ramadan hub, the khatm screen).
+    var showTarawih = false
     /// "Listen" of a widget (`quranhifz://listen/94/5`): the Quran tab starts the surah on the mini player when it sees this.
     var pendingListen: ListenRequest?
 
@@ -275,7 +277,7 @@ final class Router {
         }
     }
 
-    /// `quranhifz://lesson`, `quranhifz://ramadan`, `quranhifz://ramadan/nights`, `quranhifz://season`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`, `quranhifz://wallpaper/94/5`, `quranhifz://listen/94/5`
+    /// `quranhifz://lesson`, `quranhifz://ramadan`, `quranhifz://ramadan/nights`, `quranhifz://tarawih`, `quranhifz://season`, `quranhifz://reader/2/255`, `quranhifz://quran`, `quranhifz://progress`, `quranhifz://plan`, `quranhifz://wallpaper/94/5`, `quranhifz://listen/94/5`
     /// (notifications, the widget). Returns true when it was one of ours. A deep link drops everything above Home first.
     @discardableResult
     func open(url: URL) -> Bool {
@@ -318,6 +320,7 @@ final class Router {
             // quranhifz://ramadan opens the hub, quranhifz://ramadan/nights the last ten nights (hub underneath, so back lands on it).
             if parts.dropFirst().first == "nights" { openStack([.ramadan, .ramadanNights]) } else { openStack([.ramadan]) }
         case "season": lessonPath = []; selectedTab = .lesson
+        case "tarawih": showTarawih = true
         case "drill": selectedTab = .progress; progressPath = [.hardDrill]
         case "quiz": selectedTab = .lesson; lessonPath = [.quiz]
         case "analytics": selectedTab = .progress; progressPath = [.progressDetails]

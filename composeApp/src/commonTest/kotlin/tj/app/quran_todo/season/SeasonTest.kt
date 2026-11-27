@@ -109,7 +109,9 @@ class SeasonSourceTest {
     @Test
     fun newYearAndAshura() {
         val newYear = SyntheticHijri.day(1, 1, 1449)
-        assertTrue(Season.HijriNewYear in source.seasonsOn(newYear))
+        assertTrue(Season.HijriNewYear(1) in source.seasonsOn(newYear))
+        assertTrue(Season.HijriNewYear(9) in source.seasonsOn(newYear + 8))
+        assertTrue(source.seasonsOn(newYear + 9).none { it is Season.HijriNewYear })
         assertTrue(Season.Ashura in source.seasonsOn(newYear + 9))
         assertTrue(Season.Ashura !in source.seasonsOn(newYear + 10))
     }
@@ -207,11 +209,12 @@ class SeasonCardsTest {
 
     @Test
     fun yearlyAndTenDayGoalsCreateAKhatmOnlyWithoutOne() {
-        val newYear = pick(Season.HijriNewYear)
+        val newYear = pick(Season.HijriNewYear(1))
         assertEquals(SeasonCardKind.NEW_YEAR, newYear?.kind)
         assertEquals(SeasonActionKind.CREATE_KHATM, newYear?.action)
         assertEquals(354, newYear?.days)
-        assertNull(pick(Season.HijriNewYear, khatm = true))
+        assertNull(pick(Season.HijriNewYear(1), khatm = true))
+        assertEquals(SeasonCardKind.NEW_YEAR, pick(Season.HijriNewYear(5))?.kind)
         val ten = pick(Season.DhulHijjahTen(3))
         assertEquals(SeasonCardKind.DHUL_HIJJAH, ten?.kind)
         assertEquals(10, ten?.days)

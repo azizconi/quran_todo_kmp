@@ -43,6 +43,8 @@ struct SeasonPlusGate<Content: View>: View {
     @Environment(Copy.self) private var copy
     @State private var showPaywall = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
+    /// What the screen gives, under "Included in Hifz+".
+    var about: String? = nil
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -53,10 +55,20 @@ struct SeasonPlusGate<Content: View>: View {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(copy.season.plusBadge).qhText({ $0.overline }, color: { $0.primary })
                     Text(copy.season.needPlus).qhText({ $0.title2 })
+                    if let about {
+                        Text(about).qhText({ $0.body }, color: { $0.inkSecondary })
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     QhButton(copy.season.plusBadge, size: .m, fullWidth: true) { showPaywall = true }
                 }
             }
             .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
+            // A quiet preview of what opens, so the screen is not empty; it cannot be used without Hifz+.
+            VStack(alignment: .leading, spacing: QhSpacing.x3) { content() }
+                .disabled(true)
+                .opacity(0.45)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }

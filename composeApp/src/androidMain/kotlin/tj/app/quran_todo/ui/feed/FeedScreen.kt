@@ -46,7 +46,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import tj.app.quran_todo.data.translation.TranslationFootnotes
+import tj.app.quran_todo.data.translation.TranslationSegment
+import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
@@ -109,7 +113,9 @@ fun FeedScreen(
             reading = false
             return@LaunchedEffect
         }
-        when (speaker.speak(text, ui.translationLanguage ?: language)) {
+        // The voice skips the footnote marks: "[2]" is not part of what the ayah says.
+        val spoken = TranslationFootnotes.split(text).filterIsInstance<TranslationSegment.Plain>().joinToString("") { it.text }
+        when (speaker.speak(spoken, ui.translationLanguage ?: language)) {
             SpeakResult.Done -> if (pagerState.currentPage < FeedMath.TOTAL - 1) {
                 pagerState.animateScrollToPage(pagerState.currentPage + 1)
             } else {
@@ -313,14 +319,20 @@ private fun FeedPage(
                 Text(
                     text = ayah.arabic,
                     style = type.quranBody(quranFamily, ARABIC_SIZE.sp),
-                    color = colors.inkSecondary,
+                    color = colors.ink,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             val translation = ayah.translation
+            val markColor = colors.inkSecondary
             Text(
-                text = translation ?: copy.noTranslation,
+                // The QuranEnc footnote marks small and raised, as in the reader; the characters stay as they are.
+                text = if (translation != null) {
+                    buildAnnotatedString { append(translation); styleFootnoteMarks(translation, markColor) }
+                } else {
+                    buildAnnotatedString { append(copy.noTranslation) }
+                },
                 style = type.body.copy(fontSize = (size * 1.35f).sp, lineHeight = (size * 1.35f * 1.5f).sp),
                 color = if (translation != null) colors.ink else colors.inkTertiary,
                 textAlign = TextAlign.Center,

@@ -135,11 +135,11 @@ object IosCopy {
 
     /** iOS replacement for [TransferCopy.footnote], which talks about Android and Google backup. */
     fun transferFootnoteIos(): String = when (language.value) {
-        AppLanguage.EN -> "Your progress is stored on this iPhone. To move it to another phone, save a copy to a file."
-        AppLanguage.RU -> "Прогресс хранится на этом iPhone. Чтобы перенести его на другой телефон, сохраните копию в файл."
-        AppLanguage.TG -> "Пешрафт дар ҳамин iPhone нигоҳ дошта мешавад. Барои интиқол ба телефони дигар нусхаро ба файл захира кунед."
-        AppLanguage.UZ -> "Jarayon shu iPhone’da saqlanadi. Uni boshqa telefonga o‘tkazish uchun nusxani faylga saqlang."
-        AppLanguage.TR -> "İlerleme bu iPhone’da saklanır. Başka bir telefona taşımak için kopyayı bir dosyaya kaydedin."
+        AppLanguage.EN -> "Your progress is stored on this iPhone. To move it to another phone, save a copy to a file, or turn on iCloud sync below."
+        AppLanguage.RU -> "Прогресс хранится на этом iPhone. Чтобы перенести его на другой телефон, сохраните копию в файл или включите синхронизацию через iCloud ниже."
+        AppLanguage.TG -> "Пешрафт дар ҳамин iPhone нигоҳ дошта мешавад. Барои интиқол ба телефони дигар нусхаро ба файл захира кунед ё ҳамоҳангсозӣ тавассути iCloud-ро дар поён фаъол кунед."
+        AppLanguage.UZ -> "Jarayon shu iPhone’da saqlanadi. Uni boshqa telefonga o‘tkazish uchun nusxani faylga saqlang yoki quyida iCloud orqali sinxronlashni yoqing."
+        AppLanguage.TR -> "İlerleme bu iPhone’da saklanır. Başka bir telefona taşımak için kopyayı bir dosyaya kaydedin veya aşağıdan iCloud eşzamanlamasını açın."
     }
     fun translationCopy(): TranslationCopy = translationCopy(language.value)
     fun trustCopy(): TrustCopy = trustCopyIos(language.value)

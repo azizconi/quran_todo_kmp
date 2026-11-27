@@ -144,7 +144,7 @@ final class HifzPlusStore {
     private init() {
         let key = Self.apiKey
         isLive = key != nil
-        offers = key == nil ? .placeholder(ramadan: Self.debugRamadan) : PaywallOffers()
+        offers = key == nil ? .placeholder(ramadan: Self.inRamadanOfferWindow) : PaywallOffers()
     }
 
     /// The key from Info.plist (`RevenueCatAPIKey`, from `Secrets.xcconfig`); nil when empty or not substituted.
@@ -152,6 +152,13 @@ final class HifzPlusStore {
         let raw = (Bundle.main.object(forInfoDictionaryKey: "RevenueCatAPIKey") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return raw.isEmpty || raw.hasPrefix("$(") ? nil : raw
+    }
+
+    /// "ramadan" from 7 days before Ramadan to 3 days after Eid al-Fitr (package J), for the real offerings and the placeholder alike.
+    /// A debug build may move the day (launch argument -QHDebugDate, see DebugDay.kt) or force it (qhPlusRamadan).
+    private static var inRamadanOfferWindow: Bool {
+        let today = DebugDay.shared.override.value.map { Int32(truncating: $0) } ?? Int32(truncating: IosUi.shared.ticker.day.value)
+        return IosUi.shared.seasonCalendar.isRamadanOfferWindow(epochDay: today) || debugRamadan
     }
 
     private static var debugRamadan: Bool {
@@ -253,8 +260,7 @@ final class HifzPlusStore {
 
     private func load(_ all: Offerings) async {
         // The offering follows the date (package J): "ramadan" from 7 days before Ramadan to 3 days after Eid al-Fitr, else the regular one.
-        let today = Int32(truncating: IosUi.shared.ticker.day.value)
-        let inWindow = IosUi.shared.seasonCalendar.isRamadanOfferWindow(epochDay: today) || Self.debugRamadan
+        let inWindow = Self.inRamadanOfferWindow
         let chosenID = OfferingChoice.shared.choose(offerWindow: inWindow, available: Array(all.all.keys),
                                                     currentId: all.current?.identifier)
         let chosen = chosenID.flatMap { all[$0] }

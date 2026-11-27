@@ -110,7 +110,8 @@ class SeasonUiCopy(val language: AppLanguage) {
 
     // -- the last ten nights ------------------------------------------------------------------------------------------------
 
-    val nightsTitle: String get() = nightsRow
+    /** Short enough for the large title of the screen (the full name stays on the hub row). */
+    val nightsTitle: String get() = t("Десять ночей", "Last ten nights", "Даҳ шаби охир", "O'n kecha", "Son on gece")
     fun nightLabel(n: Int): String = t("Ночь {n}", "Night {n}", "Шаби {n}", "{n}-kecha", "{n}. gece").fill("n" to n)
     val tonight: String get() = t("Сейчас", "Now", "Ҳозир", "Hozir", "Şimdi")
     val oddNight: String get() = t("Нечётная ночь", "Odd night", "Шаби тоқ", "Toq kecha", "Tek gece")

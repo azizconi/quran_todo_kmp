@@ -81,7 +81,7 @@ object SeasonCards {
         if (Season.EidAdha in seasons) add(SeasonCard(SeasonCardKind.EID_ADHA))
         if (Season.EidFitr in seasons) add(SeasonCard(SeasonCardKind.EID_FITR))
         if (Season.Ashura in seasons) add(SeasonCard(SeasonCardKind.ASHURA, action = SeasonActionKind.OPEN_LESSON))
-        if (Season.HijriNewYear in seasons && !hasKhatm) {
+        if (seasons.any { it is Season.HijriNewYear } && !hasKhatm) {
             add(SeasonCard(SeasonCardKind.NEW_YEAR, action = SeasonActionKind.CREATE_KHATM, days = YEAR_DAYS))
         }
         if (ramadan != null) {

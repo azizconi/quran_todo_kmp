@@ -18,6 +18,9 @@ struct TarawihScreen: View {
     @State private var showPaywall = false
     @State private var showIntro = false
     @State private var fromListening = false
+    @State private var ramadan = RamadanModel()
+    /// The range was set from the log, the night of Ramadan or by hand, so a late load does not move it again.
+    @State private var presetDone = false
     @AppStorage("qh.tarawih.listenBeta") private var listenBeta = false
 
     private enum Picking: Identifiable { case from, to; var id: Int { self == .from ? 0 : 1 } }
@@ -42,6 +45,7 @@ struct TarawihScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
         .task { model.bind(toaster: env.toaster, copy: copy); preset() }
+        .onChange(of: ramadan.ui.value.loaded) { preset() }
         .sheet(item: $picking) { which in
             GoToSheetContent(surahs: model.rows(), currentSurah: (which == .from ? from : to).surah) { surah, ayah in
                 let place = GoToPlace(surah: surah, ayah: ayah)
@@ -52,6 +56,7 @@ struct TarawihScreen: View {
                     to = (place.surah, place.ayah) < (from.surah, from.ayah) ? from : place
                 }
                 fromListening = false
+                presetDone = true
             }
         }
         .fullScreenCover(isPresented: $listening) {
@@ -195,15 +200,49 @@ struct TarawihScreen: View {
 
     // MARK: Actions
 
-    /// The night starts where the last one ended; the first time, where the person last read.
+    /// The night starts where the last one ended; otherwise, in Ramadan, it is the juz of tonight; otherwise where the person last
+    /// read. Called again once the Ramadan state has loaded.
     private func preset() {
-        guard !fromListening else { return }
+        guard !fromListening, !presetDone else { return }
         if let next = log.continuation {
             from = GoToPlace(surah: next.surah, ayah: next.ayah)
-        } else if let last = IosUi.shared.uiPrefs.lastReadPosition.value, last.surah >= 1 {
+            to = Self.endOfJuzStartingAt(from) ?? from
+            presetDone = true
+            return
+        }
+        let ramadanUi = ramadan.ui.value
+        if ramadanUi.loaded, let juz = Self.juzOfTonight(ramadanUi, hour: Calendar.current.component(.hour, from: Date())) {
+            let range = JuzIndex.shared.range(juz: Int32(juz))
+            from = GoToPlace(surah: Int(range.startSurah), ayah: Int(range.startAyah))
+            to = GoToPlace(surah: Int(range.endSurah), ayah: Int(range.endAyah))
+            presetDone = true
+            return
+        }
+        if let last = IosUi.shared.uiPrefs.lastReadPosition.value, last.surah >= 1 {
             from = GoToPlace(surah: Int(last.surah), ayah: Int(truncating: last.ayahInSurah ?? 1))
         }
         to = from
+        if ramadanUi.loaded { presetDone = true }
+    }
+
+    /// One juz a night: the first tarawih is on the eve of 1 Ramadan (juz 1), so from midday of day N it is night N + 1. Nil outside
+    /// Ramadan and after the 30th night.
+    static func juzOfTonight(_ ui: RamadanUi, hour: Int) -> Int? {
+        switch ui.phase {
+        case .before: return ui.daysUntil == 1 && hour >= 12 ? 1 : nil
+        case .during:
+            let night = Int(ui.day) + (hour >= 12 ? 1 : 0)
+            return night <= 30 ? night : nil
+        default: return nil
+        }
+    }
+
+    /// The last ayah of the juz when [place] is the first ayah of a juz (a night that ended on a juz boundary goes on with the next).
+    static func endOfJuzStartingAt(_ place: GoToPlace) -> GoToPlace? {
+        let juz = JuzIndex.shared.juzOf(surah: Int32(place.surah), ayah: Int32(place.ayah))
+        let range = JuzIndex.shared.range(juz: juz)
+        guard Int(range.startSurah) == place.surah, Int(range.startAyah) == place.ayah else { return nil }
+        return GoToPlace(surah: Int(range.endSurah), ayah: Int(range.endAyah))
     }
 
     private func saveNight() {
@@ -213,7 +252,7 @@ struct TarawihScreen: View {
         QhHaptics.shared.perform(.success)
         env.toaster.show(VoiceCopy.of(copy.language).tarawihSavedToast, kind: .success)
         fromListening = false
-        if let next = log.continuation { from = GoToPlace(surah: next.surah, ayah: next.ayah); to = from }
+        if let next = log.continuation { from = GoToPlace(surah: next.surah, ayah: next.ayah); to = Self.endOfJuzStartingAt(from) ?? from }
     }
 
     private func startListening(_ t: VoiceCopy) {
@@ -239,13 +278,23 @@ final class TarawihModel {
     let khatm = KhatmModel()
     let listener = TarawihListener()
 
+    /// The names in the app language ("Аль-Фатиха" in Russian), as the season screens show them; empty until loaded.
+    private(set) var localNames: [String] = []
+
     func bind(toaster: Toaster, copy: Copy) {
         guard !bound else { return }
         bound = true
         khatm.bind(toaster: toaster, copy: copy)
+        let language = copy.language
+        Task { @MainActor in
+            if let list = try? await IosUi.shared.seasonNames.list(language: language) { localNames = list }
+        }
     }
 
-    func name(_ surah: Int) -> String { names.value[KotlinInt(int: Int32(surah))]?.transliteration ?? "\(surah)" }
+    func name(_ surah: Int) -> String {
+        if localNames.indices.contains(surah - 1) { return localNames[surah - 1] }
+        return names.value[KotlinInt(int: Int32(surah))]?.transliteration ?? "\(surah)"
+    }
     func arabic(_ surah: Int) -> String { names.value[KotlinInt(int: Int32(surah))]?.arabic ?? "" }
 
     func rows() -> [GoToSurahRow] {

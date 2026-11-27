@@ -214,7 +214,9 @@ struct FeedScreen: View {
                 try? await Task.sleep(nanoseconds: 300_000_000) // not loaded yet
                 continue
             }
-            guard let text = ayah.translation else { break }
+            guard let shown = ayah.translation else { break }
+            // The voice skips the footnote marks: "[2]" is not part of what the ayah says.
+            let text = TranslationFootnotes.shared.split(text: shown).compactMap { ($0 as? TranslationSegmentPlain)?.text }.joined()
             let tag = FeedSpeech.tag(of: model.ui.value.translationLanguage?.name ?? copy.language.name)
             switch await speech.speak(text, languageTag: tag) {
             case .done:
@@ -268,11 +270,11 @@ private struct FeedPage: View {
                 VStack(spacing: 0) {
                     if showArabic {
                         Text(ayah.arabic)
-                            .qhArabic(qh.type.quranBody(face, size: 26), color: qh.colors.inkSecondary)
+                            .qhArabic(qh.type.quranBody(face, size: 26), color: qh.colors.ink)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
-                    Text(ayah.translation ?? copy.noTranslation)
+                    Text(ayah.translation.map { Self.marked($0, size: textSize * 1.35) } ?? AttributedString(copy.noTranslation))
                         .font(.system(size: textSize * 1.35, weight: .regular))
                         .lineSpacing(textSize * 0.45)
                         .foregroundStyle(ayah.translation != nil ? qh.colors.ink : qh.colors.inkTertiary)
@@ -295,6 +297,23 @@ private struct FeedPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture(perform: onToggleArabic)
+    }
+
+    /// The QuranEnc footnote marks (`[2]`) drawn small and raised, as in the reader; the characters of the text stay as they are.
+    static func marked(_ text: String, size: CGFloat) -> AttributedString {
+        guard text.contains("[") else { return AttributedString(text) }
+        var out = AttributedString()
+        for segment in TranslationFootnotes.shared.split(text: text) {
+            if let marker = segment as? TranslationSegmentMarker {
+                var mark = AttributedString(marker.raw)
+                mark.baselineOffset = size * 0.35
+                mark.font = .system(size: size * 0.55, weight: .semibold)
+                out += mark
+            } else if let plain = segment as? TranslationSegmentPlain {
+                out += AttributedString(plain.text)
+            }
+        }
+        return out
     }
 }
 

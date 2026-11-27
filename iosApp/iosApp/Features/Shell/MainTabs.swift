@@ -33,6 +33,16 @@ struct MainTabs: View {
         .whatsNewHost(pending: whatsNewPending, atHome: router.isAtHome)
         .similarSheetHost()
         .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0) }
+        .fullScreenCover(isPresented: $router.showTarawih) {
+            NavigationStack {
+                TarawihScreen()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(VoiceCopy.of(copy.language).close) { router.showTarawih = false }
+                        }
+                    }
+            }
+        }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
             #if DEBUG

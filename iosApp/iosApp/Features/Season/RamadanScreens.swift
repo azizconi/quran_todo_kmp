@@ -47,6 +47,11 @@ struct RamadanHubScreen: View {
                     if ui.phase == .during || ui.phase == .before {
                         khatmCard(ui, k, c)
                     }
+                    if ui.phase == .during || ui.phase == .before {
+                        // Manual marking is free; listening to the imam inside is Hifz+ (TarawihScreen gates it).
+                        let t = VoiceCopy.of(copy.language)
+                        entry(t.tarawihTitle, t.tarawihRowSubtitle, plus: false) { router.showTarawih = true }
+                    }
                     if ui.phase != .outside {
                         entry(c.nightsRow, c.nightsRowBody, plus: true) { gated { router.push(.ramadanNights) } }
                         entry(c.prayersRow, c.prayersRowBody, plus: true) { gated { router.push(.khatmByPrayers) } }
@@ -126,7 +131,7 @@ struct RamadanNightsScreen: View {
         let c = copy.season
         ScrollView {
             VStack(spacing: QhSpacing.x3) {
-                SeasonPlusGate {
+                SeasonPlusGate(about: c.nightsRowBody) {
                     if !ui.loaded {
                         Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
                     } else if ui.nights.isEmpty {
@@ -204,7 +209,7 @@ struct KhatmByPrayersScreen: View {
         let k = copy.khatm
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                SeasonPlusGate {
+                SeasonPlusGate(about: c.prayersRowBody) {
                     if ui.loaded {
                         QhCard {
                             VStack(alignment: .leading, spacing: QhSpacing.x2) {
