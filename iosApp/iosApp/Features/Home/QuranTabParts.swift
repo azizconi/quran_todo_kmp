@@ -71,15 +71,15 @@ struct ContinueRowView: View {
             ? [item.translatedName, copy.home.ayahCount(n: item.ayahCount)].filter { !$0.isEmpty }.joined(separator: " · ")
             : copy.home.ayahOf(ayah: item.ayah, total: item.ayahCount)
         let secondLine = item.isFresh || item.page <= 0 ? position : "\(copy.home.mushafPage(n: item.page)) · \(position)"
-        let title = item.isFresh ? item.name : copy.home.continuePlace(surahName: item.name, surah: item.surah, ayah: item.ayah)
+        // «Продолжить» is the overline and the place is the title, so the title never breaks after a dangling «Продолжить ·».
+        let overline = item.isFresh ? copy.home.startWithFatiha : copy.home.continueLabel
+        let title = item.isFresh ? item.name : "\(item.name) \(item.surah):\(item.ayah)"
         QhCard(style: .hero, padding: QhSpacing.cardLarge) {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 Button(action: onRead) {
                     HStack(alignment: .top, spacing: QhSpacing.x3) {
                         VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                            if item.isFresh {
-                                Text(copy.home.startWithFatiha.uppercased()).qhText({ $0.overline }, color: { $0.primary })
-                            }
+                            Text(overline.uppercased()).qhText({ $0.overline }, color: { $0.primary })
                             Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading)
                             Text(secondLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
                         }
@@ -95,7 +95,8 @@ struct ContinueRowView: View {
                 .buttonStyle(.plain)
                 .disabled(!item.canOpen)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(title). \(secondLine)")
+                .accessibilityLabel(item.isFresh ? "\(title). \(secondLine)"
+                                    : "\(copy.home.continuePlace(surahName: item.name, surah: item.surah, ayah: item.ayah)). \(secondLine)")
                 .accessibilityAddTraits(.isButton)
                 if !item.isFresh {
                     QhLinearProgress(progress: Double(item.progress), trackColor: qh.colors.surface.opacity(0.7))

@@ -74,8 +74,10 @@ private struct ActivityChart: View {
 
     var body: some View {
         let count = days.count
-        let peak = max(days.map { Int($0.total) }.max() ?? 0, 1)
-        let stub = max(Double(peak) * 0.04, 0.2)
+        // The y axis always starts at 0 and reaches at least 4: with no study all week the stubs would otherwise fill the chart and read
+        // as seven full days.
+        let peak = Double(max(days.map { Int($0.total) }.max() ?? 0, 4))
+        let stub = peak * 0.04
         let marks: [BarSlice] = days.flatMap { day -> [BarSlice] in
             if day.total == 0 {
                 return [BarSlice(id: "\(key(day))-none", day: key(day), value: 0, color: qh.colors.hairline)]
@@ -100,12 +102,14 @@ private struct ActivityChart: View {
                 }
             }
             .chartXSelection(value: $chosen)
+            .chartYScale(domain: 0...peak)
             .chartYAxis(.hidden)
             .chartXAxis {
                 AxisMarks(values: labelled) { value in
                     AxisValueLabel {
                         if let text = value.as(String.self), let day = days.first(where: { key($0) == text }) {
-                            Text(label(day, today: day.epochDay == days.last?.epochDay))
+                            // A date under every bar, today's in the accent colour: «Сегодня» does not fit under a bar («Сег…»).
+                            Text(label(day, today: false))
                                 .qhText({ $0.label }, color: { day.epochDay == days.last?.epochDay ? $0.primary : $0.inkSecondary })
                         }
                     }

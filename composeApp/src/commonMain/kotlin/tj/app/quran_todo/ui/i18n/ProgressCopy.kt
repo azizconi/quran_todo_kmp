@@ -135,7 +135,7 @@ data class ProgressCopy(
         planRingPattern.fill("scope" to scopeName(scope), "a" to covered, "b" to total, "p" to percent)
 
     /** "Juz Amma: 10 / 564": the plan under the ring, without a second percent (the ring shows it). */
-    fun planCoverLine(scope: HifzScope, covered: Int, total: Int): String = "${scopeName(scope)}: $covered / $total"
+    fun planCoverLine(scope: HifzScope, covered: Int, total: Int): String = "${scopeName(scope)}: ${ayahShareLabel(covered, total, language)}"
 
     /** "Whole Quran: 17 of 6236 · memorized 13". */
     fun wholeQuranLine(covered: Int, total: Int, learned: Int): String =
@@ -209,8 +209,8 @@ data class ProgressCopy(
     /** "5 days in a row": the line above the week chart. */
     fun streakLine(n: Int): String = "$n ${streakWordsLabel(n, language)}"
 
-    /** "Whole Quran: 17 / 6236". */
-    fun heroWhole(covered: Int, total: Int): String = heroWholePattern.fill("a" to covered, "b" to total)
+    /** "Whole Quran: 17 of 6236 ayahs". */
+    fun heroWhole(covered: Int, total: Int): String = heroWholePattern.fill("s" to ayahShareLabel(covered, total, language))
 
     /** "By heart: 3 surahs". */
     fun heroMemorized(surahs: Int): String = heroMemorizedPattern.fill("n" to surahCountLabel(surahs, language))
@@ -296,7 +296,7 @@ fun streakWordsLabel(n: Int, language: AppLanguage): String = when (language) {
 fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
     AppLanguage.RU -> ProgressCopy(
         language = language,
-        heroWholePattern = "Весь Коран: {a} / {b}",
+        heroWholePattern = "Весь Коран: {s}",
         heroMemorizedPattern = "Наизусть: {n}",
         hardBody = "Аяты, где вы чаще ошибались",
         weakestPattern = "Слабее всего: {name}, {p}",
@@ -350,8 +350,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         juzHint = "Нажмите на джуз — Коран откроется на его начале",
         juzPattern = "Джуз {n}",
         hardTitle = "Трудные места",
-        hardNoneTitle = "Трудных аятов нет",
-        hardNoneBody = "Отметки «Трудно» появятся здесь после повторений.",
+        hardNoneTitle = "Пока нет трудных мест",
+        hardNoneBody = "Они появятся после первых проверок в уроке.",
         hardMorePattern = "Ещё {n}",
         hardLess = "Свернуть",
         hardAyahDescriptionPattern = "{name}, аят {n}",
@@ -373,7 +373,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.EN -> ProgressCopy(
         language = language,
-        heroWholePattern = "Whole Quran: {a} / {b}",
+        heroWholePattern = "Whole Quran: {s}",
         heroMemorizedPattern = "By heart: {n}",
         hardBody = "Ayahs where you slipped most often",
         weakestPattern = "Weakest: {name}, {p}",
@@ -427,8 +427,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         juzHint = "Tap a juz to open the reader at its start",
         juzPattern = "Juz {n}",
         hardTitle = "Hard spots",
-        hardNoneTitle = "No hard ayahs",
-        hardNoneBody = "Ayahs marked “Hard” will show up here after you review.",
+        hardNoneTitle = "No hard places yet",
+        hardNoneBody = "They appear after the first checks in a lesson.",
         hardMorePattern = "{n} more",
         hardLess = "Show less",
         hardAyahDescriptionPattern = "{name}, ayah {n}",
@@ -450,7 +450,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.TG -> ProgressCopy(
         language = language,
-        heroWholePattern = "Тамоми Қуръон: {a} / {b}",
+        heroWholePattern = "Тамоми Қуръон: {s}",
         heroMemorizedPattern = "Аз ёд: {n}",
         hardBody = "Оятҳое, ки бештар хато кардед",
         weakestPattern = "Заифтарин: {name}, {p}",
@@ -504,8 +504,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         juzHint = "Ба ҷузъ зер кунед — хонанда аз аввали он кушода мешавад",
         juzPattern = "Ҷузъи {n}",
         hardTitle = "Ҷойҳои душвор",
-        hardNoneTitle = "Оятҳои душвор нест",
-        hardNoneBody = "Қайдҳои «Душвор» баъди такрор дар ин ҷо пайдо мешаванд.",
+        hardNoneTitle = "Ҳоло ҷойҳои душвор нест",
+        hardNoneBody = "Онҳо баъд аз санҷишҳои аввал дар дарс пайдо мешаванд.",
         hardMorePattern = "Боз {n}",
         hardLess = "Ҷамъ кардан",
         hardAyahDescriptionPattern = "{name}, оят {n}",
@@ -527,7 +527,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.UZ -> ProgressCopy(
         language = language,
-        heroWholePattern = "Butun Qur’on: {a} / {b}",
+        heroWholePattern = "Butun Qur’on: {s}",
         heroMemorizedPattern = "Yoddan: {n}",
         hardBody = "Ko‘proq xato qilgan oyatlaringiz",
         weakestPattern = "Eng zaif: {name}, {p}",
@@ -581,8 +581,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         juzHint = "Juzni bosing — o‘quvchi uning boshidan ochiladi",
         juzPattern = "{n}-juz",
         hardTitle = "Qiyin joylar",
-        hardNoneTitle = "Qiyin oyatlar yo‘q",
-        hardNoneBody = "«Qiyin» belgilari takrorlashdan keyin shu yerda paydo bo‘ladi.",
+        hardNoneTitle = "Hozircha qiyin joylar yo‘q",
+        hardNoneBody = "Ular darsdagi birinchi tekshiruvlardan keyin paydo bo‘ladi.",
         hardMorePattern = "Yana {n} ta",
         hardLess = "Yig‘ish",
         hardAyahDescriptionPattern = "{name}, {n}-oyat",
@@ -604,7 +604,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.TR -> ProgressCopy(
         language = language,
-        heroWholePattern = "Tüm Kur’an: {a} / {b}",
+        heroWholePattern = "Tüm Kur’an: {s}",
         heroMemorizedPattern = "Ezberde: {n}",
         hardBody = "En çok hata yaptığınız ayetler",
         weakestPattern = "En zayıf: {name}, {p}",
@@ -658,8 +658,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         juzHint = "Bir cüze dokunun; okuyucu başlangıcında açılır",
         juzPattern = "{n}. cüz",
         hardTitle = "Zor yerler",
-        hardNoneTitle = "Zor ayet yok",
-        hardNoneBody = "“Zor” işaretleri tekrardan sonra burada görünür.",
+        hardNoneTitle = "Henüz zor yer yok",
+        hardNoneBody = "İlk ders denetimlerinden sonra görünürler.",
         hardMorePattern = "{n} tane daha",
         hardLess = "Daralt",
         hardAyahDescriptionPattern = "{name}, {n}. ayet",

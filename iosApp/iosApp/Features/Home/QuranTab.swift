@@ -70,8 +70,11 @@ struct QuranTabView: View {
                 ForEach(Array(labels.enumerated()), id: \.offset) { index, label in Text(label).tag(index) }
             }
         } label: {
-            Label(copy.home.filterMenu(value: labels[safe: filter] ?? labels[0]), systemImage: "line.3.horizontal.decrease")
-                .labelStyle(.titleAndIcon)
+            // An HStack, not a Label: a toolbar shows a Label as its icon only, and the filter must say what it filters by.
+            HStack(spacing: QhSpacing.x1) {
+                Image(systemName: "line.3.horizontal.decrease").accessibilityHidden(true)
+                Text(copy.home.filterMenu(value: labels[safe: filter] ?? labels[0]))
+            }
         }
     }
 

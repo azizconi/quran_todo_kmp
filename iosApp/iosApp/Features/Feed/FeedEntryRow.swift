@@ -38,10 +38,11 @@ struct FeedEntryCard: View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             Text(t.title).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
             Text(t.summary).qhText({ $0.body }, color: { $0.inkSecondary })
-            QhButton(ui.primaryLabel(language: copy.language), size: .m, fullWidth: true) {
+            // Tonal and text, not a filled button: the tab's one primary action is «Продолжить» reading (design rules §2).
+            QhButton(ui.primaryLabel(language: copy.language), variant: .tonal, size: .m, fullWidth: true) {
                 router.feed = FeedRequest(surah: nil, ayah: nil)
             }
-            QhButton(t.pickSurah, variant: .tonal, size: .m, fullWidth: true) {
+            QhButton(t.pickSurah, variant: .text, size: .m, fullWidth: true) {
                 router.feed = FeedRequest(surah: nil, ayah: nil, pick: true)
             }
         }

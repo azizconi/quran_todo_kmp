@@ -30,7 +30,7 @@ class TabsCopy(
      * is left out).
      */
     fun planRow(name: String, covered: Int, total: Int, finish: String?): String {
-        val head = planRowPattern.fill("name" to name, "covered" to covered, "total" to total)
+        val head = planRowPattern.fill("name" to name, "share" to ayahShareLabel(covered, total, language))
         return if (finish == null) head else head + " · " + planFinishPattern.fill("date" to finish)
     }
 
@@ -53,7 +53,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabSettings = "Настройки",
         barDescription = "Разделы",
         planChange = "Изменить",
-        planRowPattern = "{name} · пройдено {covered} из {total}",
+        planRowPattern = "{name} · пройдено {share}",
         planFinishPattern = "закончите ~{date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
@@ -66,7 +66,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabSettings = "Settings",
         barDescription = "Sections",
         planChange = "Change",
-        planRowPattern = "{name} · {covered} of {total} covered",
+        planRowPattern = "{name} · {share} covered",
         planFinishPattern = "finish ~{date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
@@ -79,7 +79,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabSettings = "Танзимот",
         barDescription = "Бахшҳо",
         planChange = "Тағйир додан",
-        planRowPattern = "{name} · гузашта {covered} аз {total}",
+        planRowPattern = "{name} · гузашта {share}",
         planFinishPattern = "анҷом ~{date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
@@ -92,7 +92,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabSettings = "Sozlamalar",
         barDescription = "Bo‘limlar",
         planChange = "O‘zgartirish",
-        planRowPattern = "{name} · o‘tilgan {covered} / {total}",
+        planRowPattern = "{name} · o‘tilgan {share}",
         planFinishPattern = "tugatasiz ~{date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
@@ -105,7 +105,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabSettings = "Ayarlar",
         barDescription = "Bölümler",
         planChange = "Değiştir",
-        planRowPattern = "{name} · geçilen {covered} / {total}",
+        planRowPattern = "{name} · geçilen {share}",
         planFinishPattern = "bitiş ~{date}",
         planRowDescriptionPattern = "{text}. {change}",
     )

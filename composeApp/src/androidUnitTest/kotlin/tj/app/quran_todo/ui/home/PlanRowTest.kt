@@ -80,7 +80,7 @@ class PlanRowTest {
     @Test
     fun theTextSaysCoveredAndTheFinishDayInRussian() {
         val text = planRowText(assertNotNull(row()), tabsCopy(AppLanguage.RU))
-        assertTrue(text.endsWith(" · пройдено 10 из 564 · закончите ~2 марта 2027"), text)
+        assertTrue(text.endsWith(" · пройдено 10 из 564 аятов · закончите ~2 марта 2027"), text)
         assertTrue("выучено" !in text)
     }
 

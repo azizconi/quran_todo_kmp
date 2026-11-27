@@ -249,6 +249,18 @@ fun ayahCountLabel(n: Int, language: AppLanguage): String = when (language) {
     AppLanguage.TR -> "$n ayet"
 }
 
+/**
+ * "4 of 564 ayahs": a share that names what is counted, so a bare «4 / 564» never asks «4 of what?». Russian takes the genitive after
+ * «из» (из 564 аятов, из 431 аята); Tajik «4 аз 564 оят»; Uzbek and Turkish keep the slash, as their plan lines did.
+ */
+fun ayahShareLabel(covered: Int, total: Int, language: AppLanguage): String = when (language) {
+    AppLanguage.RU -> "$covered из $total ${if (total % 10 == 1 && total % 100 != 11) "аята" else "аятов"}"
+    AppLanguage.EN -> "$covered of $total ${if (total == 1) "ayah" else "ayahs"}"
+    AppLanguage.TG -> "$covered аз $total оят"
+    AppLanguage.UZ -> "$covered / $total oyat"
+    AppLanguage.TR -> "$covered / $total ayet"
+}
+
 /** "1 step", "3 steps"; Russian 1 шаг / 2 шага / 5 шагов. */
 fun stepCountLabel(n: Int, language: AppLanguage): String = when (language) {
     AppLanguage.RU -> "$n ${russianPlural(n, "шаг", "шага", "шагов")}"

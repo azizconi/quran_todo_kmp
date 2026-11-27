@@ -58,17 +58,19 @@ fun FeedEntryCard(onOpen: (Dest.Feed) -> Unit, modifier: Modifier = Modifier) {
                 )
             }
             Text(text = copy.summary, style = QhTheme.type.body, color = colors.inkSecondary)
+            // Tonal and text, not a solid button: the tab's one primary action is «Продолжить» reading (design rules §2).
             QhButton(
                 text = ui.primaryLabel(language),
                 onClick = { onOpen(Dest.Feed()) },
                 modifier = Modifier.fillMaxWidth(),
+                variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
             )
             QhButton(
                 text = copy.pickSurah,
                 onClick = { onOpen(Dest.Feed(pick = true)) },
                 modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
+                variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
             )
         }

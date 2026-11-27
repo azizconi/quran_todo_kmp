@@ -90,18 +90,17 @@ internal fun HeroCard(
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                if (item.isFresh) {
-                    Text(
-                        text = copy.startWithFatiha.uppercase(),
-                        style = type.overline,
-                        color = colors.primary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(QhSpacing.x2))
-                }
+                // «Продолжить» is the overline and the place is the title, so the title never breaks after a dangling «Продолжить ·».
                 Text(
-                    text = if (item.isFresh) item.name else copy.continuePlace(item.name, item.surah, item.ayah),
+                    text = (if (item.isFresh) copy.startWithFatiha else copy.continueLabel).uppercase(),
+                    style = type.overline,
+                    color = colors.primary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(QhSpacing.x2))
+                Text(
+                    text = if (item.isFresh) item.name else "${item.name} ${item.surah}:${item.ayah}",
                     style = if (compact) type.title1 else type.headline,
                     color = colors.ink,
                     maxLines = 3,
