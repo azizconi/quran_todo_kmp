@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material3.Icon
@@ -189,7 +191,16 @@ fun AyahRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (hifz == null) {
-                    AyahRosette(number = number, status = model.status, weak = model.weak)
+                    // UX26-J: the number is a visible button that opens the sheet of the ayah (a long press on the row is only a shortcut).
+                    Box(
+                        Modifier
+                            .heightIn(min = QhSpacing.minTouch)
+                            .widthIn(min = QhSpacing.minTouch)
+                            .pressable(onClick = { onMore(index) }, shape = RoundedCornerShape(12.dp), onClickLabel = copy.ayahActions),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        AyahRosette(number = number, status = model.status, weak = model.weak)
+                    }
                 } else {
                     HifzRosette(number = number, status = model.status, weak = model.weak, state = hifz)
                 }

@@ -21,6 +21,18 @@ data class AudioCopy(
     val groupMujawwad: String,
     /** The line under the title of the group for learning by heart. */
     val groupTeachingHint: String,
+    /**
+     * UX26-J, «Sound with the screen off»: the row of «Reading and sound» in Settings, and the card that offers it after the system killed
+     * the playback. The Tajik, Uzbek and Turkish lines should be checked by a native speaker.
+     */
+    val backgroundTitle: String,
+    val backgroundAllowed: String,
+    val backgroundRestricted: String,
+    val backgroundOpenSettings: String,
+    val backgroundCard: String,
+    val backgroundNotNow: String,
+    /** The one line under the row: where other makers put the same switch. */
+    val backgroundVendorHint: String,
     /** One line per reciter ([Reciter.id]): how the reciter reads, the style and the tempo. */
     private val styles: Map<String, String>,
 ) {
@@ -49,6 +61,13 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMurattal = "Reading (murattal)",
         groupMujawwad = "Melodic reading (mujawwad)",
         groupTeachingHint = "Slow, with pauses to repeat",
+        backgroundTitle = "Sound with the screen off",
+        backgroundAllowed = "Allowed",
+        backgroundRestricted = "Limited by the system",
+        backgroundOpenSettings = "Open settings",
+        backgroundCard = "Did the sound stop when the screen went off? Let the app run in the background.",
+        backgroundNotNow = "Not now",
+        backgroundVendorHint = "On Xiaomi, Huawei and others: Settings → Battery → the app → No restrictions",
         styles = mapOf(
             Reciters.HusaryMuallim.id to "The teacher: a slow phrase, then a pause for you to repeat it",
             Reciters.Alafasy.id to "Medium tempo, soft voice",
@@ -74,6 +93,13 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMurattal = "Чтение (муратталь)",
         groupMujawwad = "Распевное чтение (муджаввад)",
         groupTeachingHint = "Медленно, с паузами для повтора",
+        backgroundTitle = "Звук при выключенном экране",
+        backgroundAllowed = "Разрешено",
+        backgroundRestricted = "Ограничено системой",
+        backgroundOpenSettings = "Открыть настройки",
+        backgroundCard = "Звук остановился, когда погас экран? Разрешите приложению работать в фоне.",
+        backgroundNotNow = "Не сейчас",
+        backgroundVendorHint = "На Xiaomi, Huawei и других: Настройки → Батарея → приложение → Без ограничений",
         styles = mapOf(
             Reciters.HusaryMuallim.id to "Учитель: медленная фраза, затем пауза, чтобы повторить за ним",
             Reciters.Alafasy.id to "Средний темп, мягкий голос",
@@ -99,6 +125,13 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMurattal = "Қироат (муратталь)",
         groupMujawwad = "Қироати оҳангин (муҷаввад)",
         groupTeachingHint = "Суст, бо таваққуф барои такрор",
+        backgroundTitle = "Садо ҳангоми хомӯш будани экран",
+        backgroundAllowed = "Иҷозат дода шудааст",
+        backgroundRestricted = "Аз ҷониби система маҳдуд",
+        backgroundOpenSettings = "Кушодани танзимот",
+        backgroundCard = "Вақте ки экран хомӯш шуд, садо қатъ шуд? Ба барнома иҷозат диҳед, ки дар замина кор кунад.",
+        backgroundNotNow = "Ҳозир не",
+        backgroundVendorHint = "Дар Xiaomi, Huawei ва дигарон: Танзимот → Батарея → барнома → Бе маҳдудият",
         styles = mapOf(
             Reciters.HusaryMuallim.id to "Муаллим: ибораи суст, сипас таваққуф барои такрор кардан",
             Reciters.Alafasy.id to "Суръати миёна, овози мулоим",
@@ -124,6 +157,13 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMurattal = "O‘qish (murattal)",
         groupMujawwad = "Navoli o‘qish (mujavvad)",
         groupTeachingHint = "Sekin, takrorlash uchun pauzalar bilan",
+        backgroundTitle = "Ekran o‘chiq paytida ovoz",
+        backgroundAllowed = "Ruxsat berilgan",
+        backgroundRestricted = "Tizim cheklagan",
+        backgroundOpenSettings = "Sozlamalarni ochish",
+        backgroundCard = "Ekran o‘chganda ovoz to‘xtadimi? Ilovaga fonda ishlashga ruxsat bering.",
+        backgroundNotNow = "Hozir emas",
+        backgroundVendorHint = "Xiaomi, Huawei va boshqalarda: Sozlamalar → Batareya → ilova → Cheklovsiz",
         styles = mapOf(
             Reciters.HusaryMuallim.id to "Muallim: sekin ibora, so‘ng takrorlash uchun pauza",
             Reciters.Alafasy.id to "O‘rtacha tezlik, mayin ovoz",
@@ -149,6 +189,13 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMurattal = "Okuyuş (murattal)",
         groupMujawwad = "Makamlı okuyuş (mücevved)",
         groupTeachingHint = "Yavaş, tekrar için duraklamalarla",
+        backgroundTitle = "Ekran kapalıyken ses",
+        backgroundAllowed = "İzin verildi",
+        backgroundRestricted = "Sistem tarafından kısıtlı",
+        backgroundOpenSettings = "Ayarları aç",
+        backgroundCard = "Ekran kapanınca ses durdu mu? Uygulamanın arka planda çalışmasına izin verin.",
+        backgroundNotNow = "Şimdi değil",
+        backgroundVendorHint = "Xiaomi, Huawei ve diğerlerinde: Ayarlar → Pil → uygulama → Kısıtlama yok",
         styles = mapOf(
             Reciters.HusaryMuallim.id to "Muallim: yavaş bir ibare, ardından tekrar etmeniz için bir duraklama",
             Reciters.Alafasy.id to "Orta tempo, yumuşak ses",

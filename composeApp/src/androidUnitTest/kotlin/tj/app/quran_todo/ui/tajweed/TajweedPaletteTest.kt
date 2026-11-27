@@ -81,6 +81,24 @@ class TajweedPaletteTest {
     }
 
     @Test
+    fun everyColourKeepsFourAndAHalfToOneAgainstEveryPaperInBothThemes() {
+        val worst = mutableMapOf<String, Double>()
+        for (mode in modes) for (palette in ThemePalette.entries) {
+            val tokens = qhColors(mode, palette)
+            val backgrounds = mapOf("readerBg" to tokens.readerBg, "bg" to tokens.bg, "surface" to tokens.surface, "readerSurface" to tokens.readerSurface)
+            for (rule in TajweedRule.entries) {
+                val color = TajweedPalette.color(rule, tokens.isDark)
+                for ((name, background) in backgrounds) {
+                    val ratio = contrast(color, background)
+                    worst["$mode/$palette"] = minOf(worst["$mode/$palette"] ?: 99.0, ratio)
+                    assertTrue(ratio >= 4.5, "$rule on $name ($mode, $palette): $ratio")
+                }
+            }
+        }
+        println("TAJWEED MIN RATIOS: $worst")
+    }
+
+    @Test
     fun theColoursAreReadableUnderTheWashOfTheWordThatIsRecited() {
         // The word that sounds gets a wash of the primary colour (0.20 in the light theme, 0.34 in the dark one) behind it; the current
         // ayah has its own faint tint under that. The wash is short, so the bar is lower: 2.2 to 1.

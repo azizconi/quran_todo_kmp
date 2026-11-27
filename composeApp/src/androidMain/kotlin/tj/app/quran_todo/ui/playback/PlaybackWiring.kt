@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.playback
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import android.content.ComponentName
 import android.content.Context
 import androidx.core.content.ContextCompat
@@ -51,6 +54,15 @@ internal fun createPlaybackController(context: Context, prefs: UiPrefs): Playbac
         serviceLink = MediaControllerLink(appContext),
         extras = output,
     )
+    // UX26-J: "playing since T" is kept while sound runs; a flag still set when the process starts means the system killed the playback.
+    val killTracker = PlaybackKillTracker.get(appContext)
+    killTracker.onProcessStart()
+    scope.launch {
+        controller.state
+            .map { it.isPlaying || it.isPreparing || it.pauseRemainingSeconds > 0 }
+            .distinctUntilChanged()
+            .collect(killTracker::onSound)
+    }
     return controller
 }
 

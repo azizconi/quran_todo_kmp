@@ -565,6 +565,8 @@ private fun AppNavigation() {
                             onReplaceReader = { dest ->
                                 navController.navigateOnce(dest) { popUpTo<Dest.Reader> { inclusive = true } }
                             },
+                            onOpenTextSize = { navController.navigateOnce(Dest.TextSize) },
+                            onOpenFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
                             onOpenPages = { surah, ayah ->
                                 // The switch "Text to Pages": the page of the first ayah on screen replaces the reader.
                                 navController.navigateOnce(ReaderRouting.pagesFor(surah, ayah)) {
@@ -580,6 +582,7 @@ private fun AppNavigation() {
                         MushafScreen(
                             route = route,
                             onBack = { navController.popOnce() },
+                            onOpenFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
                             onOpenText = { reader ->
                                 // The switch "Pages to Text" (and "Open as text"): the text reader replaces the pages.
                                 navController.navigateOnce(reader) { popUpTo<Dest.Mushaf> { inclusive = true } }

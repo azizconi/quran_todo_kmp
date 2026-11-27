@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader
 
+import tj.app.quran_todo.ui.i18n.rememberAudioCopy
+import tj.app.quran_todo.ui.playback.BackgroundSoundCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -85,6 +87,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
@@ -115,6 +118,9 @@ import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.ReaderRouting
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.reader.components.AppearanceSheet
+import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
+import tj.app.quran_todo.ui.reader.components.ReaderActionStrip
+import tj.app.quran_todo.ui.reader.components.SurahMenuActions
 import tj.app.quran_todo.ui.reader.components.GoToSheet
 import tj.app.quran_todo.ui.reader.components.GoToSurah
 import tj.app.quran_todo.ui.reader.components.LabeledAction
@@ -172,6 +178,10 @@ fun ReaderScreen(
     onReplaceReader: (Dest.Reader) -> Unit = onOpenReader,
     /** The switch "Text / Pages" (F3a): opens the page of the ayah on top (surah, ayah) in place of the reader. */
     onOpenPages: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** UX26-J: «Текст и шрифт…» in the «Aa» sheet opens `Dest.TextSize`. */
+    onOpenTextSize: () -> Unit = {},
+    /** UX26-J: «Смыслы с этого места / аята» opens `Dest.Feed(surah, ayah)`. */
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
 ) {
     val viewModel = koinViewModel<ReaderViewModel>(parameters = { parametersOf(route) })
     val language = LocalAppLanguage.current
@@ -210,6 +220,8 @@ fun ReaderScreen(
             onBack = onBack,
             onOpenReader = onOpenReader,
             onReplaceReader = onReplaceReader,
+            onOpenTextSize = onOpenTextSize,
+            onOpenFeed = onOpenFeed,
             onOpenPages = { surah, ayah ->
                 // The choice is remembered: the entrances of the app open the pages from now on.
                 uiPrefs.setReaderLayout(ReaderLayout.MUSHAF, AnalyticsValues.SOURCE_READER_BUTTON)
@@ -276,8 +288,11 @@ private fun ReaderContent(
     onOpenReader: (Dest.Reader) -> Unit,
     onReplaceReader: (Dest.Reader) -> Unit,
     onOpenPages: (surah: Int, ayah: Int) -> Unit,
+    onOpenTextSize: () -> Unit,
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit,
 ) {
     val uiPrefs = koinInject<UiPrefs>()
+    val voice = rememberReaderVoiceCopy()
     val colors = QhTheme.colors
     val density = LocalDensity.current
     val settings = LocalAppSettings.current
@@ -310,8 +325,11 @@ private fun ReaderContent(
     val quranFamily = getQuranFontFamily()
     val fontSize = settings.readingFontSize
     val type = QhTheme.type
-    val arabicStyle = remember(type, quranFamily, fontSize) {
+    val readingFace = LocalReadingFontStyle.current
+    val arabicStyle = remember(type, quranFamily, fontSize, readingFace) {
+        // UX26-J: the line height is the one measured for this face (1.9 to 2.6 times the size), the same numbers as iOS.
         type.quranBody(quranFamily, fontSize.sp).copy(
+            lineHeight = (fontSize * ReadingLineHeights.factor(readingFace)).sp,
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
         )
     }
@@ -494,6 +512,12 @@ private fun ReaderContent(
         scope.launch { listState.bringAyahTo(index + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false) }
     }
 
+    // «Слушать»: pauses while this surah plays, otherwise starts from the ayah on top (the strip and the «⋯» menu share it).
+    val listenAction: () -> Unit = {
+        following = true
+        if (playingHere) viewModel.togglePlayback() else viewModel.listenFrom(firstVisibleAyah.value.coerceAtLeast(0))
+    }
+
     // The memorize mode (ui/hifz) owns all of its logic; the reader hands it the list and gives it its hooks.
     val hifz = rememberHifzMode(
         route = route,
@@ -616,6 +640,18 @@ private fun ReaderContent(
             onMore = { index -> sheet = ReaderSheet.Ayah(index) },
             onOpenStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Status) },
             onOpenGoTo = { sheet = ReaderSheet.GoTo },
+            headerStrip = {
+                ReaderActionStrip(
+                    playing = playingHere,
+                    listenLabel = voice.listenAction,
+                    pauseLabel = copy.pause,
+                    checkLabel = voice.checkYourself,
+                    pagesLabel = voice.pagesAction,
+                    onListen = listenAction,
+                    onCheck = hifz::start,
+                    onPages = { onOpenPages(surahNumber, ayahNumber.value) },
+                )
+            },
             onOpenNext = { onOpenReader(Dest.Reader(surah = surahNumber + 1, origin = Origin.NEXT)) },
             onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT)) },
         )
@@ -635,21 +671,6 @@ private fun ReaderContent(
             onMore = { sheet = ReaderSheet.Surah(SurahSheetPage.Menu) },
             onGoTo = { sheet = ReaderSheet.GoTo },
             modifier = Modifier.align(Alignment.TopCenter),
-            extraAction = {
-                // The switch "Text / Pages" (F3a), then the eye of "Check yourself".
-                LabeledAction(
-                    icon = Icons.Rounded.MenuBook,
-                    label = goToText.labelPages,
-                    contentDescription = pagesText.openAsPages,
-                    onClick = { onOpenPages(surahNumber, ayahNumber.value) },
-                )
-                LabeledAction(
-                    icon = Icons.Rounded.Visibility,
-                    label = goToText.labelByHeart,
-                    contentDescription = hifz.copy.eyeAction,
-                    onClick = hifz::start,
-                )
-            },
         )
         HifzTopBar(hifz, Modifier.align(Alignment.TopCenter))
 
@@ -662,6 +683,8 @@ private fun ReaderContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
+            // UX26-J: after the system killed the sound, once, on the next open: how to let the app work in the background.
+            if (!hifz.active) BackgroundSoundCard(copy = rememberAudioCopy())
             val pinned = if (hifz.active) null else pinnedActionIndex
             AyahActionRow(
                 visible = pinned != null,
@@ -751,6 +774,30 @@ private fun ReaderContent(
                 onChoice = viewModel::chooseSurah,
                 onGoTo = { sheet = ReaderSheet.GoTo },
                 onDismiss = { sheet = null },
+                actions = SurahMenuActions(
+                    playing = playingHere,
+                    listenLabel = voice.listenAction,
+                    checkLabel = voice.checkYourself,
+                    pagesLabel = voice.pagesAction,
+                    feedLabel = voice.feedFromPlace,
+                    goToLabel = voice.goToAyahMenu,
+                    onListen = {
+                        sheet = null
+                        listenAction()
+                    },
+                    onCheck = {
+                        sheet = null
+                        hifz.start()
+                    },
+                    onPages = {
+                        sheet = null
+                        onOpenPages(surahNumber, ayahNumber.value)
+                    },
+                    onFeed = {
+                        sheet = null
+                        onOpenFeed(surahNumber, ayahNumber.value)
+                    },
+                ),
             )
             ReaderSheet.GoTo -> GoToSheet(
                 surahs = goToSurahs,
@@ -833,6 +880,8 @@ private fun ReaderContent(
                         },
                         onTafsir = { viewModel.logAyahAction(AnalyticsValues.AYAH_TAFSIR) },
                         onSimilar = { viewModel.logAyahAction(AnalyticsValues.AYAH_SIMILAR) },
+                        feedLabel = voice.feedFromAyah,
+                        onFeed = { onOpenFeed(surahNumber, ayah.numberInSurah) },
                         onDismiss = { sheet = null },
                     )
                 } else {
@@ -847,6 +896,9 @@ private fun ReaderContent(
                 copy = copy,
                 onTranslation = viewModel::setShowTranslation,
                 onDismiss = { sheet = null },
+                previewTranslation = ayahs.firstOrNull { it.numberInSurah == (firstVisibleAyah.value.coerceAtLeast(0) + 1) }
+                    ?.let { translations[it.number] },
+                onOpenTextSize = onOpenTextSize,
             )
         }
 
@@ -928,6 +980,7 @@ private fun ReaderList(
     onOpenGoTo: () -> Unit,
     onOpenNext: () -> Unit,
     onStartOver: () -> Unit,
+    headerStrip: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ayahs = surah.ayahs
@@ -952,6 +1005,7 @@ private fun ReaderList(
                     onStatusClick = onOpenStatus,
                     onTitleClick = onOpenGoTo,
                     goToLabel = rememberGoToCopy().title,
+                    strip = headerStrip,
                 )
                 TranslationOfferLine(
                     visible = offerTranslation,

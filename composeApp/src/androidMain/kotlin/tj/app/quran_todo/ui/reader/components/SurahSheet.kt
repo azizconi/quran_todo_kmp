@@ -24,6 +24,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -108,6 +113,8 @@ fun SurahSheet(
     onChoice: (SurahTarget) -> Unit,
     onGoTo: () -> Unit,
     onDismiss: () -> Unit,
+    /** UX26-J: the entries of the strip repeated in the menu, and «Смыслы с этого места». Null: the menu is as it was. */
+    actions: SurahMenuActions? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close = rememberSheetCloser(sheetState, onDismiss)
@@ -147,6 +154,7 @@ fun SurahSheet(
                         copy = copy,
                         onStatus = { page = SurahSheetPage.Status },
                         onGoTo = onGoTo,
+                        actions = actions,
                     )
                     SurahSheetPage.Status -> StatusPage(
                         status = status,
@@ -164,6 +172,20 @@ fun SurahSheet(
     }
 }
 
+/** What the «⋯» menu of the reader adds to the surah sheet; the labels are those of `ReaderVoiceCopy`. */
+class SurahMenuActions(
+    val playing: Boolean,
+    val listenLabel: String,
+    val checkLabel: String,
+    val pagesLabel: String,
+    val feedLabel: String,
+    val goToLabel: String,
+    val onListen: () -> Unit,
+    val onCheck: () -> Unit,
+    val onPages: () -> Unit,
+    val onFeed: () -> Unit,
+)
+
 internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
     SurahTodoStatus.LEARNED -> copy.learned
     SurahTodoStatus.LEARNING -> copy.learning
@@ -171,13 +193,28 @@ internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
 }
 
 @Composable
-private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit, onGoTo: () -> Unit) {
+private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit, onGoTo: () -> Unit, actions: SurahMenuActions?) {
     QhCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = QhSpacing.x2),
         contentPadding = PaddingValues(0.dp),
     ) {
+        if (actions != null) {
+            // The same words as the strip under the header, then the ones that belong to a place (UX26-J, as «⋯» on iOS).
+            QhNavRow(
+                title = if (actions.playing) copy.pause else actions.listenLabel,
+                onClick = actions.onListen,
+                icon = if (actions.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            )
+            QhRowDivider()
+            QhNavRow(title = actions.checkLabel, onClick = actions.onCheck, icon = Icons.Rounded.Visibility)
+            QhRowDivider()
+            QhNavRow(title = actions.pagesLabel, onClick = actions.onPages, icon = Icons.Rounded.MenuBook)
+            QhRowDivider()
+            QhNavRow(title = actions.feedLabel, onClick = actions.onFeed, icon = Icons.Rounded.Translate)
+            QhRowDivider()
+        }
         QhValueRow(
             title = copy.surahStatusTitle,
             value = statusLabel,
@@ -187,7 +224,7 @@ private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit
         )
         QhRowDivider()
         QhNavRow(
-            title = copy.goToAyah,
+            title = actions?.goToLabel ?: copy.goToAyah,
             onClick = onGoTo,
             icon = Icons.Rounded.Tag,
         )

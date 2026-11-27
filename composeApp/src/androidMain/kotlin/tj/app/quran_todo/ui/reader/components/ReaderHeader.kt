@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -76,6 +77,8 @@ fun ReaderHeader(
     onTitleClick: () -> Unit,
     goToLabel: String,
     modifier: Modifier = Modifier,
+    /** UX26-J: the labelled actions under the meta line ([ReaderActionStrip]); null shows none. */
+    strip: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -187,6 +190,15 @@ fun ReaderHeader(
                     )
                     CelebrationBurst(trigger = celebration, modifier = Modifier.matchParentSize(), radius = 90.dp)
                 }
+            }
+            if (strip != null) {
+                Spacer(Modifier.height(QhSpacing.x2))
+                // The strip pads itself by the screen margin; the header already has it, so it is pulled out to the edges.
+                Box(Modifier.layout { measurable, constraints ->
+                    val extra = (QhSpacing.screen * 2).roundToPx()
+                    val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra, maxWidth = constraints.maxWidth + extra))
+                    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+                }) { strip() }
             }
             OrnamentDivider(Modifier.padding(horizontal = QhSpacing.x8, vertical = QhSpacing.x5))
             if (data.showBismillah) {

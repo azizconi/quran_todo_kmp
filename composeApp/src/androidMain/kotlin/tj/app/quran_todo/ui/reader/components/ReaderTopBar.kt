@@ -49,7 +49,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 val ReaderTopBarRowHeight = 64.dp
 
 /**
- * The reader's top bar. Over the surah header it is only the back button and the two actions; once the
+ * The reader's top bar. Over the surah header it is only the back button and the two actions («Aa» and «⋯»); once the
  * header cartouche has scrolled under it, [collapsed] reaches 1 and a hairline, the surah name with the ayah on top
  * ("12 / 286"), the place in the mushaf under it ("Juz 2 · Hizb 3 · p. 22") and the 2dp reading progress appear. The
  * bar itself is always opaque paper, status bar included.
@@ -75,8 +75,6 @@ fun ReaderTopBar(
     /** The tap on the surah name of the collapsed bar: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
-    /** An extra action between "Aa" and "more" (the eye of the memorize mode); null leaves the bar as it was. */
-    extraAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     Column(
@@ -166,7 +164,6 @@ fun ReaderTopBar(
                 contentDescription = copy.textSettings,
                 onClick = onTextSettings,
             )
-            extraAction?.invoke()
             LabeledAction(
                 icon = Icons.Rounded.MoreVert,
                 label = goTo.labelMore,
@@ -209,7 +206,8 @@ private fun CompactAyahCounter(ayahNumber: State<Int>, totalAyahs: Int, copy: Re
 @Composable
 private fun PlaceLine(place: State<MushafPlace?>, mushaf: MushafCopy) {
     val current = place.value ?: return
-    val text = remember(current, mushaf) { mushaf.placeText(current) }
+    // UX26-J, as on iOS: the page and the juz, "p. 50 · Juz 3".
+    val text = remember(current, mushaf) { "${mushaf.pageLabel(current.page)} \u00B7 ${mushaf.juzLabel(current.juz)}" }
     Text(
         text = text,
         style = QhTheme.type.callout,

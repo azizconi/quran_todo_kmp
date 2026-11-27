@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.reader.ReadingLineHeights
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -173,8 +175,12 @@ private fun NowPlayingCard(
     copy: ReaderCopy,
 ) {
     val colors = QhTheme.colors
-    val fontSize = LocalAppSettings.current.readingFontSize.coerceAtMost(30)
+    // UX26-J: the size the person chose (22..70), not a cap of 30; long ayahs wrap and the dock body scrolls.
+    val fontSize = LocalAppSettings.current.readingFontSize
+    val face = LocalReadingFontStyle.current
     val arabicStyle = QhTheme.type.quranBody(getQuranFontFamily(), fontSize.sp)
+        .copy(lineHeight = (fontSize * ReadingLineHeights.factor(face)).sp)
+    val translationSize by koinInject<UiPrefs>().translationTextSize.collectAsState()
     val translations by viewModel.translations.collectAsState()
     val footnotes by viewModel.footnotes.collectAsState()
     Column(
@@ -200,8 +206,7 @@ private fun NowPlayingCard(
                         follow = if (ui.running && index == ui.index) WordFollow(playing = ui.isPlaying) else null,
                         style = arabicStyle,
                         color = colors.ink,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     val translation = if (showTranslation) translations[ayah.number] else null
@@ -209,10 +214,8 @@ private fun NowPlayingCard(
                         FootnoteText(
                             text = translation,
                             footnotes = footnotes[ayah.number],
-                            style = QhTheme.type.body,
+                            style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp),
                             color = colors.inkSecondary,
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = QhSpacing.x2),
