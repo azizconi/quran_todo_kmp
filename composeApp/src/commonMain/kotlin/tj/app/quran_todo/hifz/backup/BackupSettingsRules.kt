@@ -1,5 +1,6 @@
 package tj.app.quran_todo.hifz.backup
 
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.audio.Reciters
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.code
@@ -29,8 +30,8 @@ object BackupSettingsRules {
     val READER_LAYOUTS: Set<String> = setOf("LIST", "MUSHAF")
     val HINT_MODES: Set<String> = setOf("NONE", "FIRST_WORD", "FIRST_LETTERS", "EVERY_OTHER", "PROGRESSIVE")
 
-    val READING_FONT_SIZE = 22..40
-    val TRANSLATION_TEXT_SIZE = 13..26
+    val READING_FONT_SIZE = ReadingSizes.MIN..ReadingSizes.MAX
+    val TRANSLATION_TEXT_SIZE = ReadingSizes.TRANSLATION_MIN..ReadingSizes.TRANSLATION_MAX
     val DAILY_GOAL = 1..50
     val PLAYBACK_SPEEDS: Set<Float> = setOf(0.75f, 1f, 1.25f, 1.5f, 2f)
     val REPEAT_COUNTS: Set<Int> = setOf(1, 3, 5, -1)

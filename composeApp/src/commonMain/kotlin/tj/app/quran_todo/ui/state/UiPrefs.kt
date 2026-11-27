@@ -9,6 +9,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsUserProps
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.Reciters
 import tj.app.quran_todo.common.tafsir.TafsirSource
@@ -638,6 +639,50 @@ class UiPrefs(private val prefs: KeyValueStore) {
         _hijriOffset.value = clamped
     }
 
+    /**
+     * The size of the text of the whole app (UX26): 0 is "as in the system", 1..[UI_TEXT_STEP_MAX] is larger (Android multiplies the font
+     * scale by [UI_TEXT_SCALES]`[step]`; iOS adds the step to the Dynamic Type size). The same on both platforms; clamped.
+     */
+    private val _uiTextStep = MutableStateFlow(prefs.getInt(KEY_UI_TEXT_STEP, 0).coerceIn(0, UI_TEXT_STEP_MAX))
+    val uiTextStep: StateFlow<Int> = _uiTextStep.asStateFlow()
+
+    fun setUiTextStep(value: Int) {
+        val clamped = value.coerceIn(0, UI_TEXT_STEP_MAX)
+        prefs.putInt(KEY_UI_TEXT_STEP, clamped)
+        _uiTextStep.value = clamped
+    }
+
+    /**
+     * The ids ([tj.app.quran_todo.ui.features.FeatureId.key]) of the features whose "How it works" intro the person has seen or
+     * closed. Stored as one comma list; not in the backup file (a hint belongs to the device).
+     */
+    private val _featureIntrosSeen = MutableStateFlow(decodeKeys(prefs.getString(KEY_FEATURE_INTROS, null)))
+    val featureIntrosSeen: StateFlow<Set<String>> = _featureIntrosSeen.asStateFlow()
+
+    fun isFeatureIntroSeen(id: String): Boolean = id in _featureIntrosSeen.value
+
+    fun markFeatureIntroSeen(id: String) {
+        if (id.isBlank() || ',' in id || id in _featureIntrosSeen.value) return
+        val next = LinkedHashSet(_featureIntrosSeen.value).apply { add(id) }
+        prefs.putString(KEY_FEATURE_INTROS, next.joinToString(","))
+        _featureIntrosSeen.value = next
+    }
+
+    /** "Show tips again": every intro will be shown once more. */
+    fun resetFeatureIntros() {
+        prefs.remove(KEY_FEATURE_INTROS)
+        _featureIntrosSeen.value = emptySet()
+    }
+
+    /** The day (epoch day) of the last use of the free daily voice check, and how many were used that day (see `VoiceAllowance`). */
+    internal var voiceCheckDay: Long
+        get() = prefs.getLong(KEY_VOICE_CHECK_DAY, -1L)
+        set(value) = prefs.putLong(KEY_VOICE_CHECK_DAY, value)
+
+    internal var voiceCheckCount: Int
+        get() = prefs.getInt(KEY_VOICE_CHECK_COUNT, 0).coerceAtLeast(0)
+        set(value) = prefs.putInt(KEY_VOICE_CHECK_COUNT, value.coerceAtLeast(0))
+
     internal companion object {
         const val PREFS_NAME = "quran_hifz_ui_prefs"
         const val KEY_THEME_FOLLOWS_SYSTEM = "theme_follows_system"
@@ -650,9 +695,13 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_FEED_INDEX = "feed_index"
         const val KEY_FEED_SHOW_ARABIC = "feed_show_arabic"
         const val KEY_TRANSLATION_TEXT_SIZE = "translation_text_size"
-        const val DEFAULT_TRANSLATION_TEXT_SIZE = 16
-        const val MIN_TRANSLATION_TEXT_SIZE = 13
-        const val MAX_TRANSLATION_TEXT_SIZE = 26
+        const val DEFAULT_TRANSLATION_TEXT_SIZE = ReadingSizes.TRANSLATION_DEFAULT
+        const val MIN_TRANSLATION_TEXT_SIZE = ReadingSizes.TRANSLATION_MIN
+        const val MAX_TRANSLATION_TEXT_SIZE = ReadingSizes.TRANSLATION_MAX
+        const val KEY_UI_TEXT_STEP = "ui_text_step"
+        const val KEY_FEATURE_INTROS = "feature_intros_seen"
+        const val KEY_VOICE_CHECK_DAY = "voice_check_day"
+        const val KEY_VOICE_CHECK_COUNT = "voice_check_count"
         const val KEY_TAJWEED = "tajweed"
         const val KEY_TRANSLATION_OFFER_ANSWERED = "translation_offer_answered"
         const val KEY_WORD_MEANINGS = "word_meanings"
@@ -731,6 +780,18 @@ fun List<Int>.withRecent(surah: Int, limit: Int = MAX_RECENT_SURAHS): List<Int> 
 /** Adds [surah] (appended, so pins keep the order they were made in) or removes it when present. */
 fun Set<Int>.toggled(surah: Int): Set<Int> =
     if (surah in this) this - surah else LinkedHashSet(this).apply { add(surah) }
+
+/** The scale of the text of the app for [UiPrefs.uiTextStep] 0..5 on Android: the font scale of the system is multiplied by it. */
+val UI_TEXT_SCALES: List<Float> = listOf(1.0f, 1.15f, 1.3f, 1.5f, 1.75f, 2.0f)
+
+/** The biggest [UiPrefs.uiTextStep]. */
+val UI_TEXT_STEP_MAX: Int = UI_TEXT_SCALES.size - 1
+
+/** How many steps the slider of the text size has (6: "as in the system" and five larger ones). */
+fun uiTextStepCount(): Int = UI_TEXT_SCALES.size
+
+private fun decodeKeys(raw: String?): Set<String> =
+    raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toCollection(LinkedHashSet()) ?: emptySet()
 
 private fun encodeInts(values: Collection<Int>): String = values.joinToString(",")
 

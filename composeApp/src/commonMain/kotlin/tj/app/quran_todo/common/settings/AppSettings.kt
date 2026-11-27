@@ -20,7 +20,26 @@ val LocalAppSettings = staticCompositionLocalOf {
         targetAyahs = 300,
         targetEpochDay = 0,
         examModeEnabled = false,
-        readingFontSize = 28,
+        readingFontSize = ReadingSizes.DEFAULT,
     )
 }
 val LocalAppSettingsSetter = staticCompositionLocalOf<(AppSettings) -> Unit> { {} }
+
+/**
+ * The ranges and defaults of the text sizes, one place for both platforms (UX26). The Arabic size is [MIN]..[MAX] (UserSettingsStorage,
+ * [AppSettings.readingFontSize]); the translation size is the `UiPrefs.translationTextSize`. Stored values are kept and clamped;
+ * the defaults apply only to a person who never set the size.
+ */
+object ReadingSizes {
+    const val MIN = 22
+    const val MAX = 60
+    const val DEFAULT = 32
+    const val TRANSLATION_MIN = 13
+    const val TRANSLATION_MAX = 34
+    const val TRANSLATION_DEFAULT = 18
+
+    /** Where the readers' size in sp is capped when it must fit a narrow place (the player dock). */
+    fun clampArabic(value: Int): Int = value.coerceIn(MIN, MAX)
+
+    fun clampTranslation(value: Int): Int = value.coerceIn(TRANSLATION_MIN, TRANSLATION_MAX)
+}

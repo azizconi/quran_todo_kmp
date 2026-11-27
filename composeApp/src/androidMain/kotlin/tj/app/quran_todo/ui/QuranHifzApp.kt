@@ -68,6 +68,7 @@ import tj.app.quran_todo.common.i18n.stringsFor
 import tj.app.quran_todo.common.reminder.ReminderChannel
 import tj.app.quran_todo.common.reminder.ReminderAbsenceStore
 import tj.app.quran_todo.common.reminder.ReminderSync
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.settings.AppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
@@ -145,9 +146,8 @@ import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 import tj.app.quran_todo.ui.whatsnew.WhatsNewHost
 
-/** Reading font size range of the redesign (docs/redesign/ANDROID_REDESIGN.md, 2.2). */
-private const val MinReadingFontSize = 22
-private const val MaxReadingFontSize = 40
+private const val MinReadingFontSize = ReadingSizes.MIN
+private const val MaxReadingFontSize = ReadingSizes.MAX
 
 /**
  * True until the onboarding v2 is passed. People who used an older version (the language and the reading font saved by it) are
@@ -853,6 +853,6 @@ private fun loadAppSettings(): AppSettings {
         targetEpochDay = UserSettingsStorage.getTargetEpochDay() ?: (todayEpochDay + 60),
         examModeEnabled = UserSettingsStorage.isExamModeEnabled() ?: false,
         readingFontSize = UserSettingsStorage.getReadingFontSize()
-            ?.coerceIn(MinReadingFontSize, MaxReadingFontSize) ?: 28,
+            ?.coerceIn(MinReadingFontSize, MaxReadingFontSize) ?: ReadingSizes.DEFAULT,
     )
 }

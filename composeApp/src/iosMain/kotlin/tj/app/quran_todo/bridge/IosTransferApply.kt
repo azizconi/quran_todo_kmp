@@ -1,5 +1,6 @@
 package tj.app.quran_todo.bridge
 
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.audio.AudioCacheStorage
 import tj.app.quran_todo.common.audio.DownloadStorage
@@ -41,7 +42,7 @@ object IosTransferApply {
                 override fun setReadingFont(style: ReadingFontStyle) = ThemeStorage.saveReadingFontStyle(style)
                 override fun setAppSettings(dailyGoal: Int?, readingFontSize: Int?) {
                     dailyGoal?.let { UserSettingsStorage.saveDailyGoal(it) }
-                    readingFontSize?.let { UserSettingsStorage.saveReadingFontSize(it.coerceIn(22, 40)) }
+                    readingFontSize?.let { UserSettingsStorage.saveReadingFontSize(ReadingSizes.clampArabic(it)) }
                 }
                 override fun updateReader(change: (SurahReaderPreferences) -> SurahReaderPreferences) =
                     viewModel.updateReaderPreferences(change)
@@ -86,8 +87,8 @@ object IosTransferApply {
 
     fun setReadingFont(storageValue: String) = ThemeStorage.saveReadingFontStyle(ReadingFontStyle.fromStorage(storageValue))
 
-    /** The reading size of the reader, 22..40. */
-    fun readingFontSize(): Int = (UserSettingsStorage.getReadingFontSize() ?: 28).coerceIn(22, 40)
+    /** The reading size of the reader, [ReadingSizes.MIN]..[ReadingSizes.MAX]. */
+    fun readingFontSize(): Int = ReadingSizes.clampArabic(UserSettingsStorage.getReadingFontSize() ?: ReadingSizes.DEFAULT)
 
-    fun setReadingFontSize(value: Int) = UserSettingsStorage.saveReadingFontSize(value.coerceIn(22, 40))
+    fun setReadingFontSize(value: Int) = UserSettingsStorage.saveReadingFontSize(ReadingSizes.clampArabic(value))
 }
