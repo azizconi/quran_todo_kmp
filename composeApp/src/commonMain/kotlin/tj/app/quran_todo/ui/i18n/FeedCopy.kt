@@ -7,7 +7,7 @@ import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 
 /**
- * Strings of the translation feed (task L) in the five app languages: the entrance on the Quran tab, the edge indicator of the khatm,
+ * Strings of «Meanings: ayah by ayah» (the former translation feed, task L) in the five app languages: the entrance on the Quran tab, the edge indicator of the khatm,
  * the actions of the screen and its quiet failures. Texts with values are patterns with `{juz}`, `{percent}`, `{page}` placeholders.
  * The screen itself has no explanations: most of these are accessibility labels and the buttons of the actions.
  *
@@ -16,10 +16,36 @@ import tj.app.quran_todo.common.i18n.LocalAppLanguage
 @Immutable
 data class FeedCopy(
     val language: AppLanguage,
-    /** The entrance on the Quran tab and the title of the screen for accessibility. */
+    /** The full name of the feature: the card on the Quran tab and the title of the screen for accessibility. */
     val title: String,
-    /** The quiet row on the Quran tab that opens the feed. */
+    /** The short name for buttons. */
+    val short: String,
+    /** The quiet row on the Quran tab that opens the feed (the full name). */
     val entry: String,
+    /** One plain line under the name on the card: what the screen is. */
+    val summary: String,
+    /** Pattern with `{name}` and `{ref}`: "Continue · Al-Baqarah, 2:255". */
+    val continuePattern: String,
+    /** Pattern with `{name}`: "From the start · Al-Fatihah" (the first use, the line of [FeedViewModel.startLabel]). */
+    val fromStartPattern: String,
+    /** Pattern with `{name}`: the button of the card on a first use, "Start · Al-Fatihah". */
+    val beginPattern: String,
+    /** The second button of the card and the title of the picker: "Choose a surah". */
+    val pickSurah: String,
+    /** Pattern with `{ref}`, `{juz}` and `{percent}`: the second line of the title, "2:255 · juz 3 · 12%". */
+    val placePattern: String,
+    /** The accessibility hint of the title button that opens the picker. */
+    val choosePlace: String,
+    /** The accessibility label of the "more" menu. */
+    val menu: String,
+    /** The menu item that opens the explanation of the feature. */
+    val howItWorks: String,
+    val close: String,
+    /** The buttons that do what the swipe up and down does. */
+    /** The menu item that shows or hides the Arabic text (a tap on the page does the same). */
+    val arabicText: String,
+    val previousAyah: String,
+    val nextAyah: String,
     /** Pattern with `{juz}` and `{percent}`: what a touch on the edge indicator says ("Juz 3 · 7 %"). */
     val juzPattern: String,
     /** Pattern with `{percent}`: the second line of the touch when a khatm plan exists. */
@@ -52,6 +78,15 @@ data class FeedCopy(
     fun markKhatm(page: Int): String = markKhatmPattern.replace("{page}", page.toString())
 
     fun ayah(reference: String): String = ayahPattern.replace("{ref}", reference)
+
+    fun continueFrom(name: String, reference: String): String = continuePattern.replace("{name}", name).replace("{ref}", reference)
+
+    fun fromStart(name: String): String = fromStartPattern.replace("{name}", name)
+
+    fun begin(name: String): String = beginPattern.replace("{name}", name)
+
+    fun place(reference: String, juz: Int, percent: Int): String =
+        placePattern.replace("{ref}", reference).replace("{juz}", juz.toString()).replace("{percent}", percent.toString())
 }
 
 @Composable
@@ -60,19 +95,33 @@ fun rememberFeedCopy(language: AppLanguage = LocalAppLanguage.current): FeedCopy
 fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.RU -> FeedCopy(
         language = language,
-        title = "Лента",
-        entry = "Читать перевод лентой",
+        title = "Смыслы: аят за аятом",
+        short = "Смыслы",
+        entry = "Смыслы: аят за аятом",
+        summary = "Перевод смыслов по одному аяту на экран",
+        continuePattern = "Продолжить · {name}, {ref}",
+        fromStartPattern = "С начала · {name}",
+        beginPattern = "Начать · {name}",
+        pickSurah = "Выбрать суру",
+        placePattern = "{ref} · джуз {juz} · {percent} %",
+        choosePlace = "Выбрать суру и аят",
+        menu = "Меню",
+        howItWorks = "Как это работает",
+        close = "Закрыть",
+        arabicText = "Арабский текст",
+        previousAyah = "Предыдущий аят",
+        nextAyah = "Следующий аят",
         juzPattern = "Джуз {juz} · {percent} %",
         planPattern = "План хатма · {percent} %",
-        markKhatmPattern = "Отметить хатм до стр. {page}",
+        markKhatmPattern = "Отметить хатм до страницы {page}",
         khatmMarked = "Хатм отмечен",
         khatmFailed = "Не удалось сохранить",
-        listen = "Слушать аят",
-        listenTranslation = "Слушать перевод",
-        stopTranslation = "Остановить чтение перевода",
+        listen = "Слушать",
+        listenTranslation = "Перевод вслух",
+        stopTranslation = "Остановить",
         share = "Поделиться",
         wallpaper = "Обои",
-        openInReader = "Открыть в чтении",
+        openInReader = "В тексте",
         back = "Назад",
         ayahPattern = "Аят {ref}",
         loadFailed = "Не удалось загрузить текст",
@@ -84,19 +133,33 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.EN -> FeedCopy(
         language = language,
-        title = "Feed",
-        entry = "Read the translation as a feed",
+        title = "Meanings: ayah by ayah",
+        short = "Meanings",
+        entry = "Meanings: ayah by ayah",
+        summary = "The translation, one ayah per screen",
+        continuePattern = "Continue · {name}, {ref}",
+        fromStartPattern = "From the start · {name}",
+        beginPattern = "Start · {name}",
+        pickSurah = "Choose a surah",
+        placePattern = "{ref} · juz {juz} · {percent}%",
+        choosePlace = "Choose a surah and an ayah",
+        menu = "Menu",
+        howItWorks = "How it works",
+        close = "Close",
+        arabicText = "Arabic text",
+        previousAyah = "Previous ayah",
+        nextAyah = "Next ayah",
         juzPattern = "Juz {juz} · {percent}%",
         planPattern = "Khatm plan · {percent}%",
         markKhatmPattern = "Mark khatm up to page {page}",
         khatmMarked = "Khatm marked",
         khatmFailed = "Could not save",
-        listen = "Listen to the ayah",
-        listenTranslation = "Listen to the translation",
-        stopTranslation = "Stop reading the translation",
+        listen = "Listen",
+        listenTranslation = "Translation aloud",
+        stopTranslation = "Stop",
         share = "Share",
         wallpaper = "Wallpaper",
-        openInReader = "Open in the reader",
+        openInReader = "In the text",
         back = "Back",
         ayahPattern = "Ayah {ref}",
         loadFailed = "Could not load the text",
@@ -108,19 +171,33 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.TG -> FeedCopy(
         language = language,
-        title = "Лента",
-        entry = "Тарҷумаро ҳамчун лента хондан",
+        title = "Маъноҳо: оят ба оят",
+        short = "Маъноҳо",
+        entry = "Маъноҳо: оят ба оят",
+        summary = "Тарҷумаи маъноҳо, дар ҳар экран як оят",
+        continuePattern = "Давом додан · {name}, {ref}",
+        fromStartPattern = "Аз аввал · {name}",
+        beginPattern = "Оғоз кардан · {name}",
+        pickSurah = "Сураро интихоб кунед",
+        placePattern = "{ref} · ҷузъ {juz} · {percent} %",
+        choosePlace = "Сура ва оятро интихоб кунед",
+        menu = "Меню",
+        howItWorks = "Чӣ тавр кор мекунад",
+        close = "Бастан",
+        arabicText = "Матни арабӣ",
+        previousAyah = "Ояти қаблӣ",
+        nextAyah = "Ояти навбатӣ",
         juzPattern = "Ҷузъ {juz} · {percent} %",
         planPattern = "Нақшаи хатм · {percent} %",
         markKhatmPattern = "Хатмро то саҳ. {page} қайд кунед",
         khatmMarked = "Хатм қайд шуд",
         khatmFailed = "Захира нашуд",
-        listen = "Шунидани оят",
-        listenTranslation = "Шунидани тарҷума",
-        stopTranslation = "Қатъи хондани тарҷума",
+        listen = "Шунидан",
+        listenTranslation = "Тарҷума бо овоз",
+        stopTranslation = "Қатъ кардан",
         share = "Мубодила",
         wallpaper = "Тасвири замина",
-        openInReader = "Кушодан дар хониш",
+        openInReader = "Дар матн",
         back = "Бозгашт",
         ayahPattern = "Оят {ref}",
         loadFailed = "Матн бор нашуд",
@@ -132,19 +209,33 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.UZ -> FeedCopy(
         language = language,
-        title = "Lenta",
-        entry = "Tarjimani lenta shaklida o‘qish",
+        title = "Ma’nolar: oyatma-oyat",
+        short = "Ma’nolar",
+        entry = "Ma’nolar: oyatma-oyat",
+        summary = "Ma’nolar tarjimasi, har ekranda bitta oyat",
+        continuePattern = "Davom etish · {name}, {ref}",
+        fromStartPattern = "Boshidan · {name}",
+        beginPattern = "Boshlash · {name}",
+        pickSurah = "Surani tanlash",
+        placePattern = "{ref} · {juz}-juz · {percent} %",
+        choosePlace = "Sura va oyatni tanlash",
+        menu = "Menyu",
+        howItWorks = "Qanday ishlaydi",
+        close = "Yopish",
+        arabicText = "Arab matni",
+        previousAyah = "Oldingi oyat",
+        nextAyah = "Keyingi oyat",
         juzPattern = "{juz}-juz · {percent} %",
         planPattern = "Xatm rejasi · {percent} %",
         markKhatmPattern = "Xatmni {page}-betgacha belgilash",
         khatmMarked = "Xatm belgilandi",
         khatmFailed = "Saqlab bo‘lmadi",
-        listen = "Oyatni tinglash",
-        listenTranslation = "Tarjimani tinglash",
-        stopTranslation = "Tarjimani o‘qishni to‘xtatish",
+        listen = "Tinglash",
+        listenTranslation = "Tarjima ovozda",
+        stopTranslation = "To‘xtatish",
         share = "Ulashish",
         wallpaper = "Fon rasmi",
-        openInReader = "O‘qishda ochish",
+        openInReader = "Matnda",
         back = "Orqaga",
         ayahPattern = "Oyat {ref}",
         loadFailed = "Matnni yuklab bo‘lmadi",
@@ -156,19 +247,33 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.TR -> FeedCopy(
         language = language,
-        title = "Akış",
-        entry = "Mealı akış olarak oku",
+        title = "Meâller: ayet ayet",
+        short = "Meâller",
+        entry = "Meâller: ayet ayet",
+        summary = "Meal, her ekranda tek bir ayet",
+        continuePattern = "Devam et · {name}, {ref}",
+        fromStartPattern = "Baştan · {name}",
+        beginPattern = "Başla · {name}",
+        pickSurah = "Sure seç",
+        placePattern = "{ref} · {juz}. cüz · %{percent}",
+        choosePlace = "Sure ve ayet seç",
+        menu = "Menü",
+        howItWorks = "Nasıl çalışır",
+        close = "Kapat",
+        arabicText = "Arapça metin",
+        previousAyah = "Önceki ayet",
+        nextAyah = "Sonraki ayet",
         juzPattern = "{juz}. cüz · %{percent}",
         planPattern = "Hatim planı · %{percent}",
         markKhatmPattern = "Hatmi {page}. sayfaya kadar işaretle",
         khatmMarked = "Hatim işaretlendi",
         khatmFailed = "Kaydedilemedi",
-        listen = "Ayeti dinle",
-        listenTranslation = "Mealı dinle",
-        stopTranslation = "Meal okumayı durdur",
+        listen = "Dinle",
+        listenTranslation = "Meal sesli",
+        stopTranslation = "Durdur",
         share = "Paylaş",
         wallpaper = "Duvar kağıdı",
-        openInReader = "Okumada aç",
+        openInReader = "Metinde",
         back = "Geri",
         ayahPattern = "Ayet {ref}",
         loadFailed = "Metin yüklenemedi",

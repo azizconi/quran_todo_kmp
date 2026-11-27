@@ -7,7 +7,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.scope.Scope
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.code
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
+import tj.app.quran_todo.common.utils.parseSurahList
+import tj.app.quran_todo.data.bundled.QuranFacts
+import tj.app.quran_todo.data.database.dao.ChapterNameDao
+import tj.app.quran_todo.domain.model.ChapterNameModel
+import tj.app.quran_todo.domain.use_case.GetChapterNamesUseCase
+import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
 import tj.app.quran_todo.hifz.EpochDayTicker
@@ -23,7 +30,49 @@ class QuranFeedSource(
     private val home: HomeViewModel,
     private val reference: QuranReferenceRepository,
     private val names: ReminderSurahNames,
+    private val chapterNames: GetChapterNamesUseCase,
+    private val chapterNameDao: ChapterNameDao,
 ) : FeedSource {
+    /** The 114 names of the picker: the one naming rule of the app ([SurahNames.displayName]), plus the other names people type and the Arabic one. */
+    override suspend fun surahNames(language: AppLanguage): List<FeedSurahName> {
+        val russian: Map<Int, String> = if (language == AppLanguage.RU) {
+            attempt { parseSurahList().associate { it.surahNumber to it.name } } ?: emptyMap()
+        } else {
+            emptyMap()
+        }
+        val chapters: Map<Int, ChapterNameModel> =
+            attempt { withTimeoutOrNull(LOAD_TIMEOUT_MS) { chapterNames(language) } }
+                ?: attempt {
+                    chapterNameDao.getByLanguage(language.code).associate {
+                        it.surahNumber to ChapterNameModel(it.arabic, it.transliteration, it.translated)
+                    }
+                }
+                ?: emptyMap()
+        return (1..QuranFacts.SURAH_COUNT).map { number ->
+            val chapter = chapters[number]
+            FeedSurahName(
+                number = number,
+                name = SurahNames.displayName(
+                    language = language,
+                    russianName = russian[number],
+                    transliteration = chapter?.transliteration,
+                    fallback = "№ $number",
+                ),
+                alternatives = listOfNotNull(chapter?.transliteration, chapter?.translated).filter { it.isNotBlank() },
+                arabic = chapter?.arabic.orEmpty(),
+            )
+        }
+    }
+
+    private suspend fun <T> attempt(block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+
     override suspend fun load(surah: Int, language: AppLanguage): FeedSurah? {
         val quran = home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }
             ?: withTimeoutOrNull(LOAD_TIMEOUT_MS) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } }
@@ -92,8 +141,6 @@ class PlaybackFeedAudio(
 class UiFeedPrefs(private val prefs: UiPrefs) : FeedPrefs {
     override fun savedIndex(): Int? = prefs.feedIndex()
 
-    override fun readerIndex(): Int? = prefs.lastRead()?.let { (surah, ayah) -> FeedMath.indexOf(surah, ayah) }
-
     override fun saveIndex(index: Int) = prefs.saveFeedIndex(index)
 
     override val showArabic: StateFlow<Boolean> get() = prefs.feedShowArabic
@@ -108,7 +155,7 @@ fun Scope.feedViewModel(): FeedViewModel {
     val hifz = get<HifzRepository>()
     val ticker = get<EpochDayTicker>()
     return FeedViewModel(
-        source = QuranFeedSource(home = get(), reference = get(), names = ReminderSurahNames(get(), get())),
+        source = QuranFeedSource(home = get(), reference = get(), names = ReminderSurahNames(get(), get()), chapterNames = get(), chapterNameDao = get()),
         audio = PlaybackFeedAudio(home = get(), playback = get()),
         prefs = UiFeedPrefs(get()),
         khatm = hifz.khatm(),

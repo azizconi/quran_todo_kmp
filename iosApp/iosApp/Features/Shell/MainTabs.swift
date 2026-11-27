@@ -43,8 +43,8 @@ struct MainTabs: View {
             .environment(\.qhZoomNamespace, zoomNamespace)
         }
         .fullScreenCover(item: $router.feed) { request in
-            // UX26-G: pass request
             FeedScreen(
+                request: request,
                 onClose: { router.feed = nil },
                 onOpenReader: { surah, ayah in
                     router.feed = nil

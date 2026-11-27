@@ -52,6 +52,9 @@ class FeedViewModelTest {
             }
             return FeedSurah(surah, ayahs, translationMissing = surah in noTranslation)
         }
+
+        override suspend fun surahNames(language: AppLanguage): List<FeedSurahName> =
+            (1..114).map { FeedSurahName(it, "Сура $it") }
     }
 
     private class FakeAudio : FeedAudio {
@@ -61,10 +64,9 @@ class FeedViewModelTest {
         }
     }
 
-    private class FakePrefs(var saved: Int? = null, var reader: Int? = null) : FeedPrefs {
+    private class FakePrefs(var saved: Int? = null) : FeedPrefs {
         val saves = mutableListOf<Int>()
         override fun savedIndex() = saved
-        override fun readerIndex() = reader
         override fun saveIndex(index: Int) {
             saved = index
             saves += index
@@ -87,15 +89,100 @@ class FeedViewModelTest {
     ) = FeedViewModel(source, audio, prefs, MutableStateFlow(plan), { marks += it }, saveDelayMs = 400)
 
     @Test
-    fun aFirstStartBeginsAtTheFirstAyahOrWhereTheReaderStopped() = runTest(dispatcher) {
-        assertEquals(0, viewModel().ui.value.index)
-        val fromReader = viewModel(prefs = FakePrefs(reader = FeedMath.indexOf(2, 153)))
-        assertEquals(FeedMath.indexOf(2, 153), fromReader.ui.value.index)
+    fun aFirstStartBeginsAtTheFirstAyah() = runTest(dispatcher) {
+        val vm = viewModel()
+        assertEquals(0, vm.ui.value.index)
+        vm.start(null, null)
+        runCurrent()
+        assertEquals(0, vm.ui.value.index)
+        assertNull(vm.ui.value.resumeIndex)
     }
 
     @Test
-    fun theSavedPlaceBeatsTheReaderAndIsClamped() = runTest(dispatcher) {
-        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(36, 1), reader = 5))
+    fun startWithAPlaceOpensThereAndSavesIt() = runTest(dispatcher) {
+        val prefs = FakePrefs(saved = FeedMath.indexOf(36, 1))
+        val vm = viewModel(prefs = prefs)
+        vm.start(2, 255)
+        runCurrent()
+        assertEquals(FeedMath.indexOf(2, 255), vm.ui.value.index)
+        assertEquals(FeedMath.indexOf(2, 255), prefs.saved)
+        // A second start (a rotation of the screen) does not move the person back.
+        vm.onPage(FeedMath.indexOf(2, 256))
+        vm.start(36, 1)
+        runCurrent()
+        assertEquals(FeedMath.indexOf(2, 256), vm.ui.value.index)
+    }
+
+    @Test
+    fun startWithoutAPlaceContinuesFromTheSavedOne() = runTest(dispatcher) {
+        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(18, 10)))
+        vm.start(null, null)
+        runCurrent()
+        assertEquals(FeedMath.indexOf(18, 10), vm.ui.value.index)
+    }
+
+    @Test
+    fun aCardThatOnlyShowsThePlaceDoesNotSaveOne() = runTest(dispatcher) {
+        val prefs = FakePrefs()
+        val vm = viewModel(prefs = prefs)
+        vm.setLanguage(AppLanguage.RU)
+        runCurrent()
+        vm.flushPlace()
+        assertTrue(prefs.saves.isEmpty())
+        assertNull(prefs.saved)
+    }
+
+    @Test
+    fun startLabelNamesTheFirstSurahOnAFirstUseAndThePlaceAfterwards() = runTest(dispatcher) {
+        val prefs = FakePrefs()
+        val vm = viewModel(prefs = prefs)
+        vm.setLanguage(AppLanguage.RU)
+        runCurrent()
+        assertEquals("С начала · Сура 1", vm.startLabel(AppLanguage.RU))
+        assertEquals("Начать · Сура 1", vm.ui.value.primaryLabel(AppLanguage.RU))
+        assertEquals("From the start · Сура 1", vm.startLabel(AppLanguage.EN))
+        prefs.saved = FeedMath.indexOf(2, 255)
+        vm.refreshStart()
+        runCurrent()
+        assertEquals("Продолжить · Сура 2, 2:255", vm.startLabel(AppLanguage.RU))
+        assertEquals("Continue · Сура 2, 2:255", vm.ui.value.primaryLabel(AppLanguage.EN))
+    }
+
+    @Test
+    fun theTitleShowsTheCurrentPlace() = runTest(dispatcher) {
+        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(2, 255)))
+        vm.setLanguage(AppLanguage.RU)
+        runCurrent()
+        val place = vm.currentPlace
+        assertEquals(2, place.surah)
+        assertEquals(255, place.ayah)
+        assertEquals("Сура 2", place.surahName)
+        assertEquals("2:255", place.reference)
+        assertEquals(3, place.juz)
+        assertEquals(FeedMath.quranPercent(FeedMath.indexOf(2, 255)), place.percent)
+    }
+
+    @Test
+    fun pickOpensThePickerAndAChoiceJumpsAndClosesIt() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.start(null, null, pick = true)
+        runCurrent()
+        assertTrue(vm.ui.value.picking)
+        vm.onPicked(36, 1)
+        runCurrent()
+        assertFalse(vm.ui.value.picking)
+        assertEquals(FeedMath.indexOf(36, 1), vm.ui.value.index)
+        vm.openPicker()
+        runCurrent()
+        assertTrue(vm.ui.value.picking)
+        vm.closePicker()
+        runCurrent()
+        assertFalse(vm.ui.value.picking)
+    }
+
+    @Test
+    fun theSavedPlaceIsClamped() = runTest(dispatcher) {
+        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(36, 1)))
         assertEquals(FeedMath.indexOf(36, 1), vm.ui.value.index)
         assertEquals(FeedMath.TOTAL - 1, viewModel(prefs = FakePrefs(saved = 99_999)).ui.value.index)
     }
