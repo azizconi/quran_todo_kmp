@@ -69,6 +69,7 @@ object HomeRows {
                 canOpen = meta != null,
                 isPinned = number in input.pinned,
                 inPlan = number == input.currentPlanSurah,
+                cyrillicName = ru?.name?.let(::cleanRussianName).orEmpty(),
             )
         }
     }

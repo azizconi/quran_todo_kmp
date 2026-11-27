@@ -158,7 +158,7 @@ object HomeStateBuilder {
         rows.map { row ->
             SearchItem(
                 number = row.number,
-                names = listOf(row.name, row.latinName),
+                names = listOfNotNull(row.name, row.latinName, row.cyrillicName.takeIf { it.isNotBlank() }),
                 meanings = listOfNotNull(row.translatedName.takeIf { it.isNotBlank() }),
                 arabic = listOfNotNull(row.arabicName.takeIf { it.isNotBlank() }),
             )

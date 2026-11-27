@@ -66,7 +66,7 @@ internal fun RingHero(
             if (scope != null) {
                 // By the plan: "Juz Amma: 10 of 564 · 2 %" (the plan line is not repeated as a bare percent).
                 Text(
-                    text = copy.planRingLine(scope, hero.ringCovered, hero.ringTotal, hero.percent),
+                    text = copy.planCoverLine(scope, hero.ringCovered, hero.ringTotal),
                     style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
                     color = QhTheme.colors.ink,
                     textAlign = TextAlign.Center,

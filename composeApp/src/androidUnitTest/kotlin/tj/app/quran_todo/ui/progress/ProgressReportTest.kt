@@ -197,7 +197,7 @@ class ProgressReportTest {
             Трудные аяты: 2 аята
             • Аль-Масад 3, 5
             Дней с занятиями: 5/7
-            Серия: 3 дня
+            Дней подряд: 3 дня
             План: Свои суры
             Прогноз окончания: ~1 ноября
         """.trimIndent()
@@ -222,7 +222,7 @@ class ProgressReportTest {
         assertEquals("Hard ayahs: 2 ayahs", lines[10])
         assertEquals("• Surah 111 3, 5", lines[11])
         assertEquals("Days with practice: 5/7", lines[12])
-        assertEquals("Streak: 3 days", lines[13])
+        assertEquals("Days in a row: 3 days", lines[13])
         assertEquals("Plan: My surahs", lines[14])
         assertEquals("Expected finish: ~November 1", lines[15])
         assertEquals(16, lines.size)
@@ -290,7 +290,7 @@ class ProgressReportTest {
         assertTrue(rows.getValue("Повторено").lines.isEmpty())
         assertEquals("0/7", rows.getValue("Дней с занятиями").value)
         assertFalse("Вспомнено без ошибок" in rows) // nothing to measure
-        assertFalse("Серия" in rows)
+        assertFalse("Дней подряд" in rows)
         assertFalse("План" in rows)
         val english = doc(AppLanguage.EN, r = r).rows.associateBy { it.label }
         assertEquals("none", english.getValue("Newly covered").value)

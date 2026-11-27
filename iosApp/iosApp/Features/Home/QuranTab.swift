@@ -1,8 +1,10 @@
 import ComposeApp
 import SwiftUI
 
-/// The "Quran" tab: large title with the settings gear, the "Continue" hero, Recent, the Surahs / Juz switch, a native `.searchable`
-/// field with the status segments, 114 surahs (or the 30 juz). Port of `QuranTab.kt`. "In translation" search is S5.
+/// The "Quran" tab (UX26-H): a large title with no gear (Settings is a tab), the thin lesson strip, «Продолжить · <place>» (the most
+/// important row: one tap opens the reader there), «Вы читали», the «Смыслы» card, a Суры/Джузы picker, a native `.searchable` field and
+/// the 114 surahs (or the 30 juz). The status filter is a labelled toolbar menu. Every swipe action also lives in a context menu and in a
+/// visible «...» menu on the row.
 struct QuranTabView: View {
     let home: HomeModel
     @Environment(Router.self) private var router
@@ -16,39 +18,27 @@ struct QuranTabView: View {
     @State private var celebration = QuranCelebration()
     @State private var pendingChange: PendingStatusChange?
     @State private var stagger = StaggerState(screen: "quranTab")
-    @State private var showFeed = false
 
     var body: some View {
         let ui = home.ui.value
         QuranList(
             home: home, ui: ui, query: $query, filter: $filter, listTab: $listTab, sheetSurah: $sheetSurah,
-            celebration: celebration, stagger: stagger, openFeed: { showFeed = true },
+            celebration: celebration, stagger: stagger,
             requestStatus: requestStatus
         )
         .navigationTitle(copy.home.title)
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: copy.home.searchPlaceholder)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: listTab == 1 ? copy.mushaf.juzSearchPlaceholder : copy.home.searchPlaceholder)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { router.push(.settings) } label: { Image(systemName: "gearshape") }
-                    .accessibilityLabel(copy.home.settings)
+            if listTab == 0 && query.trimmingCharacters(in: .whitespaces).isEmpty {
+                ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
         }
         .qhNavigationStyle()
         .miniPlayerInset(home)
-        // The translation feed is a full screen over the tab: it has no route (the router is not touched), and its "open in the reader"
-        // closes it first and then pushes the reader.
-        .fullScreenCover(isPresented: $showFeed) {
-            FeedScreen(
-                onClose: { showFeed = false },
-                onOpenReader: { surah, ayah in
-                    showFeed = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
-                }
-            )
-        }
         .onChange(of: query) { _, value in home.setQuery(value) }
         .onChange(of: filter) { _, value in home.setFilter(SurahFilter.allCases[value]) }
         .onChange(of: ui.phase) { _, phase in if phase == .content { stagger.markPlayed() } }
@@ -69,6 +59,19 @@ struct QuranTabView: View {
             Button(copy.home.cancel, role: .cancel) {}
         } message: { _ in
             Text(copy.home.forgetBody)
+        }
+    }
+
+    /// «Фильтр: Все»: the status filter, named with text on the button itself.
+    private var filterMenu: some View {
+        let labels = [copy.home.filterAll, copy.home.filterLearning, copy.home.filterLearned]
+        return Menu {
+            Picker(copy.home.filterAll, selection: $filter) {
+                ForEach(Array(labels.enumerated()), id: \.offset) { index, label in Text(label).tag(index) }
+            }
+        } label: {
+            Label(copy.home.filterMenu(value: labels[safe: filter] ?? labels[0]), systemImage: "line.3.horizontal.decrease")
+                .labelStyle(.titleAndIcon)
         }
     }
 
@@ -135,7 +138,6 @@ private struct QuranList: View {
     @Binding var sheetSurah: Int?
     let celebration: QuranCelebration
     let stagger: StaggerState
-    let openFeed: () -> Void
     let requestStatus: (SurahRowUi, SurahTarget) -> Void
 
     @Environment(Router.self) private var router
@@ -179,13 +181,13 @@ private struct QuranList: View {
                     .staggeredEnter(index: 0, state: stagger)
                     .plainRow()
             }
-            if let hero = ui.continueItem {
-                HeroCardView(item: hero, playing: isPlaying(hero.surah)) {
-                    router.openReader(Int(hero.surah), ayah: hero.isFresh ? nil : Int(hero.ayah), origin: "hero")
+            if let item = ui.continueItem {
+                ContinueRowView(item: item, playing: isPlaying(item.surah)) {
+                    router.openReader(Int(item.surah), ayah: item.isFresh ? nil : Int(item.ayah), origin: "hero")
                 } onListen: {
-                    home.listen(surah: Int(hero.surah), readAyah: Int(hero.ayah))
+                    home.listen(surah: Int(item.surah), readAyah: Int(item.ayah))
                 }
-                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x4)
+                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x3)
                 .staggeredEnter(index: 0, state: stagger)
                 .plainRow()
             }
@@ -199,7 +201,7 @@ private struct QuranList: View {
                 .staggeredEnter(index: 1, state: stagger)
                 .plainRow()
             }
-            FeedEntryRow(text: copy.feed.entry, action: openFeed)
+            FeedEntryCard()
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, QhSpacing.x3)
                 .staggeredEnter(index: 2, state: stagger)
@@ -209,9 +211,6 @@ private struct QuranList: View {
                 .padding(.bottom, QhSpacing.x3)
                 .staggeredEnter(index: 2, state: stagger)
                 .plainRow()
-            if listTab == 0 {
-                filterSegments.plainRow()
-            }
         } else {
             // Searching adds the third tab "In translation" (Android `searchTabLabels`).
             QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz, copy.translation.searchTab], selection: $listTab)
@@ -227,12 +226,6 @@ private struct QuranList: View {
         } else {
             surahRows
         }
-    }
-
-    private var filterSegments: some View {
-        QhSegmentedControl(options: [copy.home.filterAll, copy.home.filterLearning, copy.home.filterLearned], selection: $filter)
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.bottom, QhSpacing.x2)
     }
 
     private func isPlaying(_ surah: Int32) -> Bool {
@@ -253,11 +246,10 @@ private struct QuranList: View {
             ListEmptyState(searching: listing.isSearching, filter: listing.filter).plainRow()
         }
         ForEach(listing.rows, id: \.number) { row in
-            SurahRowView(row: row, celebrate: celebration.surah == Int(row.number) ? celebration.token : 0) {
+            SurahRowView(row: row, celebrate: celebration.surah == Int(row.number) ? celebration.token : 0, actions: actions(for: row)) {
                 router.openReader(Int(row.number), origin: listing.isSearching ? "search" : "list")
-            } onLongPress: {
-                sheetSurah = Int(row.number)
             }
+            .contextMenu { SurahActionItems(row: row, actions: actions(for: row)) }
             .qhZoomSource(QhZoomID.surah(Int(row.number)))
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -286,6 +278,16 @@ private struct QuranList: View {
             }
             .qhTransition(.opacity)
         }
+    }
+
+    /// What a swipe, a long press and the «...» button of a row all do: one set of actions, three ways to reach it.
+    private func actions(for row: SurahRowUi) -> SurahActions {
+        SurahActions(
+            listen: { home.listen(surah: Int(row.number), readAyah: 1) },
+            togglePin: { home.togglePin(Int(row.number)) },
+            setStatus: { requestStatus(row, $0) },
+            openSheet: { sheetSurah = Int(row.number) }
+        )
     }
 
     @ViewBuilder private var juzRows: some View {

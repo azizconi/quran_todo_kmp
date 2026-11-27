@@ -89,119 +89,50 @@ private struct Percentage: View {
     }
 }
 
-/// The hero of the screen: a big ring with the covered share of the PLAN counting up in its middle (the whole Quran without a plan),
-/// "Juz Amma: 10 of 564 · 2 %" and the whole Quran as one line under it, and the surahs known / being learned.
-struct RingHero: View {
+/// The hero of the first section: the ring (the share of the PLAN, the whole Quran without a plan), then the plan line without a second
+/// percent, "date · ahead / behind", and two small numbers: "Whole Quran: 17 / 6236" and "By heart: 3 surahs". Both the ring and the map
+/// say "covered" (decision 10).
+struct RingHeroContent: View {
     @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
     let hero: HeroUi
-
-    var body: some View {
-        let p = copy.progress
-        QhCard(style: .hero, padding: 0) {
-            VStack(spacing: 0) {
-                BigRing(hero: hero)
-                Spacer().frame(height: QhSpacing.x5)
-                if let scope = hero.planScope {
-                    // By the plan: "Juz Amma: 10 of 564 · 2 %", and the whole Quran as one line under it.
-                    Text(p.planRingLine(scope: scope, covered: hero.ringCovered, total: hero.ringTotal, percent: hero.percent))
-                        .qhText({ $0.callout.weight("SemiBold") }).multilineTextAlignment(.center)
-                    Text(p.wholeQuranLine(covered: hero.coveredAyahs, total: hero.totalAyahs, learned: hero.learnedAyahs))
-                        .qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center).padding(.top, QhSpacing.x1)
-                } else {
-                    Text(p.heroAyahs(covered: hero.coveredAyahs, learned: hero.learnedAyahs))
-                        .qhText({ $0.callout.weight("SemiBold") }).multilineTextAlignment(.center)
-                }
-                // "I know by heart: 3 surahs · Learning: 5 surahs"; a part that is zero is left out.
-                if let line = p.surahsLine(learnedSurahs: hero.learnedSurahs, learningSurahs: hero.learningSurahs) {
-                    Text(line).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center).padding(.top, QhSpacing.x1)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, QhSpacing.cardLarge).padding(.vertical, QhSpacing.x7)
-        }
-    }
-}
-
-// MARK: - Plan and streak
-
-/// The plan and the streak in one card: "Juz Amma: you will finish ~16 February" and under it whether the person is behind or ahead of
-/// the date they set. A tap opens "My plan". Without a plan the card invites to make one.
-struct PlanSection: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let line: PlanLineUi
-    let streakDays: Int
+    let plan: PlanLineUi
     let today: Int32
-    let onOpenPlan: () -> Void
 
     var body: some View {
         let p = copy.progress
-        let c = qh.colors
-        VStack(alignment: .leading, spacing: QhSpacing.x3) {
-            QhSectionHeader(p.planTitle)
-            if line.status == .noPlan {
-                QhCard {
-                    HStack(spacing: QhSpacing.x3) {
-                        PlanIcon(tint: c.gold)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(p.planNoneTitle).qhText({ $0.title2 })
-                            Text(p.planNoneBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-                        }
-                    }
-                    QhButton(p.planCreate, variant: .tonal, size: .m, action: onOpenPlan).padding(.top, QhSpacing.x3)
-                    StreakLine(days: streakDays)
-                }
-            } else {
-                let headline = p.planHeadline(line: line, today: today)
-                let status = p.planStatusLine(line: line)
-                let statusColor: Color = {
-                    switch line.status {
-                    case .behind, .needPace: return c.due
-                    case .ahead, .onTrack: return c.learned
-                    default: return c.inkSecondary
-                    }
-                }()
-                QhCard(onTap: onOpenPlan) {
-                    HStack(spacing: QhSpacing.x3) {
-                        PlanIcon(tint: line.status == .finished ? c.learned : c.gold)
-                        VStack(alignment: .leading, spacing: 0) {
-                            if let headline { Text(headline).qhText({ $0.title2 }) }
-                            if let status { Text(status).qhText({ $0.callout }, color: { _ in statusColor }) }
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.inkTertiary)
-                    }
-                    StreakLine(days: streakDays)
-                }
+        VStack(spacing: QhSpacing.x3) {
+            BigRing(hero: hero)
+            if let scope = hero.planScope {
+                Text(p.planCoverLine(scope: scope, covered: hero.ringCovered, total: hero.ringTotal))
+                    .qhText({ $0.callout.weight("SemiBold") }).multilineTextAlignment(.center)
             }
-        }
-    }
-}
-
-/// "5 days in a row" under the plan; nothing while there is no streak.
-private struct StreakLine: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let days: Int
-
-    var body: some View {
-        if days > 0 {
-            HStack(spacing: QhSpacing.x2) {
-                Image(systemName: "flame.fill").font(.system(size: 16)).foregroundStyle(qh.colors.gold)
-                Text("\(days)").qhText({ $0.title2 })
-                Text(copy.progress.streakWords(n: Int32(days))).qhText({ $0.callout }, color: { $0.inkSecondary })
+            if let line = planLine(p) {
+                Text(line.text).qhText({ $0.callout }, color: { _ in line.color }).multilineTextAlignment(.center)
             }
-            .padding(.top, QhSpacing.x3)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(days) \(copy.progress.streakWords(n: Int32(days)))")
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: QhSpacing.x1)) : AnyLayout(HStackLayout(spacing: QhSpacing.x4))
+            layout {
+                Text(p.heroWhole(covered: hero.coveredAyahs, total: hero.totalAyahs))
+                Text(p.heroMemorized(surahs: hero.learnedSurahs))
+            }
+            .qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, QhSpacing.x3)
     }
-}
 
-private struct PlanIcon: View {
-    let tint: Color
-    var body: some View {
-        Image(systemName: "calendar").font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
-            .frame(width: 36, height: 36).background(tint.opacity(0.14), in: Circle())
+    /// "finish ~16 Feb · ahead": the date of the plan and whether the person is ahead of it or behind.
+    private func planLine(_ p: ProgressCopy) -> (text: String, color: Color)? {
+        let headline = p.planHeadline(line: plan, today: today)
+        let status = p.planStatusLine(line: plan)
+        let parts = [headline, status].compactMap { $0 }.filter { !$0.isEmpty }
+        guard !parts.isEmpty, plan.status != .noPlan else { return nil }
+        let color: Color
+        switch plan.status {
+        case .ahead, .onTrack: color = qh.colors.learned
+        default: color = qh.colors.inkSecondary
+        }
+        return (parts.joined(separator: " · "), color)
     }
 }

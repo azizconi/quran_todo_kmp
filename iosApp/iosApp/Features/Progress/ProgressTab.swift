@@ -16,119 +16,109 @@ final class ProgressModel {
     }
 }
 
-/// The root of the Progress tab (`ProgressScreen.kt`): the big ring, then four blocks (the plan and the streak, the week, the hard
-/// places with the way to the drill, the Quran map with the juz, collapsed) and a row for the detailed analytics and the teacher's
-/// report. With nothing learned yet it invites to make a plan instead. A large title with the share action; the sections stagger in.
+/// The root of the Progress tab (UX26-H): a system large title over an inset grouped list. Sections, top to bottom: the ring with the
+/// plan line and two small numbers, «Мой план», the week («N дней подряд» above a Swift Charts bar chart), «Трудные места» (the only entry
+/// to the drill), the map (collapsed, with a Суры/Джузы switch), the report for the teacher, the weakest surah, and after Ramadan its
+/// summary. No share icon in the bar and no «Подробно» row: the analytics screen stays behind its route and the deep link. With nothing
+/// learned yet it invites to make a plan instead.
 struct ProgressTabRoot: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
     @State private var model = ProgressModel()
-    @State private var stagger = StaggerState(screen: "progress")
+    @State private var ramadan = RamadanModel()
     @State private var reportOpen = false
 
     var body: some View {
         let ui = model.ui.value
         let p = copy.progress
-        QhLargeTitleScroll(title: p.title) {
-            Color.clear.frame(width: 8, height: 1)
-        } actions: {
-            if ui.phase == .content {
-                QhIconButton(icon: "square.and.arrow.up", label: p.reportAction, filled: false) { reportOpen = true }
+        Form {
+            switch ui.phase {
+            case .loading: loading
+            case .empty: empty(ui)
+            default: content(ui)
             }
-        } content: {
-            VStack(spacing: QhSpacing.section) {
-                switch ui.phase {
-                case .loading: loading
-                case .empty: empty(ui)
-                default: content(ui)
-                }
-            }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x2)
-            .padding(.bottom, QhSpacing.x8)
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .qhSettingsForm()
+        .navigationTitle(p.title)
+        .navigationBarTitleDisplayMode(.large)
         .onAppear { model.vm.onResume() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { model.vm.onResume() } }
         .onChange(of: copy.language) { _, language in model.vm.setLanguage(value: language) }
-        .onChange(of: ui.phase) { _, phase in if phase != .loading { stagger.markPlayed() } }
         .qhSheet(isPresented: $reportOpen, detents: [.large]) {
             ReportSheet(model: model, today: Int(ui.today)) { reportOpen = false }
         }
     }
 
-    private var loading: some View {
-        VStack(spacing: QhSpacing.section) {
-            Skeleton(shape: qh.shapes.lgShape).frame(height: 268)
-            HStack(spacing: QhSpacing.x3) {
-                Skeleton(shape: qh.shapes.lgShape).frame(height: 124)
-                Skeleton(shape: qh.shapes.lgShape).frame(height: 124)
-            }
-            Skeleton(shape: qh.shapes.lgShape).frame(height: 180)
+    @ViewBuilder private var loading: some View {
+        Section {
+            Skeleton(shape: qh.shapes.lgShape).frame(height: 220)
+            Skeleton(shape: qh.shapes.lgShape).frame(height: 120)
         }
     }
 
     /// Nothing learned yet: the empty ring is the picture, with an invitation to make a plan (or to open the one that exists).
-    private func empty(_ ui: ProgressUi) -> some View {
+    @ViewBuilder private func empty(_ ui: ProgressUi) -> some View {
         let p = copy.progress
         let action = ui.plan.status == .noPlan ? p.emptyAction : copy.plan.title
-        return VStack(spacing: QhSpacing.x5) {
-            BigRing(hero: ui.hero)
-            Text(p.emptyTitle).qhText({ $0.title1 }).multilineTextAlignment(.center)
-            Text(p.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-            QhButton(action) { router.push(.plan) }
+        Section {
+            VStack(spacing: QhSpacing.x4) {
+                BigRing(hero: ui.hero)
+                Text(p.emptyTitle).qhText({ $0.title1 }).multilineTextAlignment(.center)
+                Text(p.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                QhButton(action) { router.push(.plan) }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, QhSpacing.x4)
         }
-        .frame(maxWidth: .infinity, minHeight: 440)
-        .staggeredEnter(index: 0, state: stagger)
     }
 
     @ViewBuilder
     private func content(_ ui: ProgressUi) -> some View {
-        RingHero(hero: ui.hero)
-        // The ring is there at once, the rest follows. Four blocks.
-        ForEach(Array(ProgressBuilder.shared.blocks(ui: ui).enumerated()), id: \.offset) { index, block in
-            Group {
-                switch block {
-                case .planAndStreak:
-                    PlanSection(line: ui.plan, streakDays: Int(ui.tiles.streakDays), today: ui.today) { router.push(.plan) }
-                case .week:
-                    ActivitySection(activity: ProgressBuilder.shared.week(activity: ui.activity))
-                case .hardPlaces:
-                    HardSpotsSection(spots: ui.hard,
-                                     onOpenAyah: { surah, ayah in router.openReader(surah, ayah: ayah, origin: "map", in: .progress) },
-                                     onTrain: { router.push(.hardDrill) })
-                default:
-                    QuranMapBlock(cells: ui.cells, juz: ui.juz,
-                                  onOpenSurah: { router.openReader($0, origin: "map", in: .progress) },
-                                  onOpenJuz: { juz in
-                                      router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map", in: .progress)
-                                  })
+        let p = copy.progress
+        let afterRamadan = ramadan.ui.value.phase == .after && ramadan.ui.value.summaryReady
+        // 1. The ring.
+        SettingsSection(title: "") {
+            RingHeroContent(hero: ui.hero, plan: ui.plan, today: ui.today)
+            // 2. «Мой план ›»
+            QhNavRow(title: copy.home.myPlan, icon: "calendar", iconTint: qh.colors.gold) { router.push(.plan) }
+        }
+        // 3. The week.
+        SettingsSection(title: p.activityTitle) {
+            ActivitySectionRows(activity: ProgressBuilder.shared.week(activity: ui.activity), streakDays: Int(ui.tiles.streakDays))
+        }
+        // 4. The hard places: the only entry to the drill.
+        Section {
+            HardSpotsRows(spots: ui.hard,
+                          onOpenAyah: { surah, ayah in router.openReader(surah, ayah: ayah, origin: "map", in: .progress) },
+                          onTrain: { router.push(.hardDrill) })
+        } header: {
+            Text(p.hardTitle).textCase(nil)
+        } footer: {
+            Text(p.hardBody)
+        }
+        // 5. The map, collapsed.
+        Section {
+            QuranMapRows(cells: ui.cells, juz: ui.juz,
+                         onOpenSurah: { router.openReader($0, origin: "map", in: .progress) },
+                         onOpenJuz: { juz in
+                             router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map", in: .progress)
+                         })
+        }
+        // 6. The report for the teacher: the only report entry. 8. After Ramadan: its summary.
+        SettingsSection(title: "") {
+            QhNavRow(title: p.reportAction, description: p.reportRowBody, icon: "square.and.arrow.up", iconTint: qh.colors.primary) { reportOpen = true }
+            if afterRamadan {
+                QhNavRow(title: p.ramadanSummary, description: p.ramadanSummaryBody, icon: "moon", iconTint: qh.colors.gold) {
+                    router.push(.ramadanSummary)
                 }
             }
-            .staggeredEnter(index: index + 1, state: stagger)
         }
-        ReportRows(onDetails: { router.push(.progressDetails) }, onShare: { reportOpen = true })
-            .staggeredEnter(index: 5, state: stagger)
-    }
-}
-
-/// The card at the bottom of the page: "In detail" (the analytics screen) and the report for the teacher.
-private struct ReportRows: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let onDetails: () -> Void
-    let onShare: () -> Void
-
-    var body: some View {
-        let a = copy.analyticsCopy
-        QhCard(padding: 4) {
-            VStack(spacing: 0) {
-                QhNavRow(title: a.detailsTitle, description: a.detailsBody, icon: "chart.bar", iconTint: qh.colors.primary, action: onDetails)
-                QhRowDivider()
-                QhNavRow(title: copy.progress.reportAction, description: copy.progress.reportRowBody, icon: "square.and.arrow.up",
-                         iconTint: qh.colors.primary, action: onShare)
+        // 7. The weakest surah, one line, when there is data.
+        if let weak = ui.weakest {
+            Section {
+                Text(p.weakest(name: weak.name, percent: weak.percent)).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
         }
     }

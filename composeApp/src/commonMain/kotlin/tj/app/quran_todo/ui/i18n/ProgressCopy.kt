@@ -134,6 +134,9 @@ data class ProgressCopy(
     fun planRingLine(scope: HifzScope, covered: Int, total: Int, percent: Int): String =
         planRingPattern.fill("scope" to scopeName(scope), "a" to covered, "b" to total, "p" to percent)
 
+    /** "Juz Amma: 10 / 564": the plan under the ring, without a second percent (the ring shows it). */
+    fun planCoverLine(scope: HifzScope, covered: Int, total: Int): String = "${scopeName(scope)}: $covered / $total"
+
     /** "Whole Quran: 17 of 6236 · memorized 13". */
     fun wholeQuranLine(covered: Int, total: Int, learned: Int): String =
         wholeQuranPattern.fill("a" to covered, "b" to total, "l" to learned)

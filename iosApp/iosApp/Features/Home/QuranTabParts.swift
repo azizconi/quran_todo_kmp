@@ -27,50 +27,40 @@ private func qhStatus(_ status: SurahTodoStatus?) -> QhStatus {
 
 // MARK: - Lesson strip
 
-/// The compact "Today's lesson" card on top of the Quran tab (`LessonStripCard.kt`): one line of state and a small button that opens
-/// the lesson (zooming out of the button); a tap on the card opens the Lesson tab. The words come from the shared `LessonStrip`.
+/// The thin «Урок дня · 3 шага · ≈15 мин» row on top of the Quran tab: one line, one action. It opens the lesson; when the day is done it
+/// says «На сегодня всё» and switches to the Lesson tab. The words come from the shared `LessonStrip` (never a scheduler count).
 struct LessonStripView: View {
     let strip: LessonStripUi
     @Environment(Router.self) private var router
-    @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        QhCard(padding: 0, onTap: { router.selectedTab = .lesson }) {
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x3))
-                : AnyLayout(HStackLayout(spacing: QhSpacing.x3))
-            layout {
-                VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                    Text(copy.home.lessonTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary }).lineLimit(1)
-                    HStack(spacing: QhSpacing.x2) {
-                        if strip.done {
-                            Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(qh.colors.learned)
-                        }
-                        Text(strip.text).qhText({ $0.callout }, color: { strip.done ? $0.inkSecondary : $0.ink }).lineLimit(2)
-                    }
+        QhCard(padding: 0, onTap: { if strip.done { router.selectedTab = .lesson } else { router.openLesson() } }) {
+            HStack(spacing: QhSpacing.x2) {
+                if strip.done {
+                    Image(systemName: "checkmark").qhIcon(14, weight: .bold).foregroundStyle(qh.colors.learned).accessibilityHidden(true)
                 }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: QhSpacing.x2) }
-                if let action = strip.action {
-                    QhButton(action, size: .s) { router.push(.lesson) }
-                        .fixedSize()
-                        .qhZoomSource(QhZoomID.lessonStrip)
-                }
+                Text(strip.text).qhText({ $0.title2 }, color: { strip.done ? $0.inkSecondary : $0.ink })
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward").qhIcon(14, weight: .semibold).foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
             }
             .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
+            .frame(minHeight: QhSpacing.minTouch)
         }
-        .accessibilityElement(children: .contain)
+        .qhZoomSource(QhZoomID.lessonStrip)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(strip.text)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-// MARK: - Hero
+// MARK: - Continue
 
-/// The "Continue" hero: the surah the person stopped at, how far, and the two ways on: read or listen.
-struct HeroCardView: View {
+/// «Продолжить · Аль-Бакара 2:255» with the mushaf page under it: the row that returns the person to the place they stopped at. One tap on
+/// the card opens the reader there; «Слушать» under it plays from there. For a person who never read anything it says where to start.
+struct ContinueRowView: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @Environment(\.dynamicTypeSize) private var type
     let item: ContinueUi
     let playing: Bool
     let onRead: () -> Void
@@ -80,40 +70,44 @@ struct HeroCardView: View {
         let position = item.isFresh
             ? [item.translatedName, copy.home.ayahCount(n: item.ayahCount)].filter { !$0.isEmpty }.joined(separator: " · ")
             : copy.home.ayahOf(ayah: item.ayah, total: item.ayahCount)
+        let secondLine = item.isFresh || item.page <= 0 ? position : "\(copy.home.mushafPage(n: item.page)) · \(position)"
+        let title = item.isFresh ? item.name : copy.home.continuePlace(surahName: item.name, surah: item.surah, ayah: item.ayah)
         QhCard(style: .hero, padding: QhSpacing.cardLarge) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text((item.isFresh ? copy.home.startWithFatiha : copy.home.continueLabel).uppercased())
-                        .qhText({ $0.overline }, color: { $0.primary }).lineLimit(2)
-                    Text(item.name).qhText({ $0.headline }).lineLimit(2)
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                Button(action: onRead) {
+                    HStack(alignment: .top, spacing: QhSpacing.x3) {
+                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                            if item.isFresh {
+                                Text(copy.home.startWithFatiha.uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                            }
+                            Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading)
+                            Text(secondLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: QhSpacing.x2)
+                        if !item.arabicName.isEmpty {
+                            Text(item.arabicName).qhArabic(qh.type.quranHeader(.amiri, size: 30), color: qh.colors.primary)
+                        }
+                        Image(systemName: "chevron.forward").qhIcon(14, weight: .semibold).foregroundStyle(qh.colors.inkTertiary)
+                            .padding(.top, QhSpacing.x1).accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: QhSpacing.x3)
-                if !item.arabicName.isEmpty {
-                    Text(item.arabicName).qhArabic(qh.type.quranHeader(.amiri, size: 30), color: qh.colors.primary).lineLimit(1)
+                .buttonStyle(.plain)
+                .disabled(!item.canOpen)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(title). \(secondLine)")
+                .accessibilityAddTraits(.isButton)
+                if !item.isFresh {
+                    QhLinearProgress(progress: Double(item.progress), trackColor: qh.colors.surface.opacity(0.7))
+                        .padding(.top, QhSpacing.x1)
+                        .accessibilityHidden(true)
                 }
-            }
-            Text(position).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1).padding(.top, QhSpacing.x2)
-            if !item.isFresh {
-                QhLinearProgress(progress: Double(item.progress), trackColor: qh.colors.surface.opacity(0.7))
+                QhButton(playing ? copy.home.pause : copy.home.listen, variant: .tonal, size: .m,
+                         icon: playing ? "waveform" : "headphones", fullWidth: true, action: onListen)
                     .padding(.top, QhSpacing.x3)
-                    .accessibilityLabel(position)
+                    .accessibilityValue(playing ? copy.home.pause : "")
             }
-            Group {
-                if type.isAccessibilitySize {
-                    VStack(spacing: QhSpacing.x2) { buttons }
-                } else {
-                    HStack(spacing: QhSpacing.x3) { buttons }
-                }
-            }
-            .padding(.top, QhSpacing.x5)
         }
-    }
-
-    @ViewBuilder private var buttons: some View {
-        QhButton(copy.home.read, size: .m, icon: "book", fullWidth: true, action: onRead)
-        QhButton(playing ? copy.home.pause : copy.home.listen, variant: .tonal, size: .m,
-                 icon: playing ? "waveform" : "headphones", fullWidth: true, action: onListen)
-            .accessibilityValue(playing ? copy.home.pause : "")
     }
 }
 
@@ -135,7 +129,7 @@ struct RecentSection: View {
                     ForEach(recent, id: \.surah) { item in
                         HStack(spacing: 6) {
                             if item.pinned {
-                                Image(systemName: "pin.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(qh.colors.gold)
+                                Image(systemName: "pin.fill").qhIcon(11, weight: .semibold).foregroundStyle(qh.colors.gold)
                             }
                             Text(item.name).qhText({ $0.callout.weight("SemiBold") }).lineLimit(1)
                         }
@@ -156,55 +150,100 @@ struct RecentSection: View {
 
 // MARK: - Rows
 
+/// The actions of a surah row. A swipe, a long press (context menu) and the visible «...» button all offer the same set.
+struct SurahActions {
+    let listen: () -> Void
+    let togglePin: () -> Void
+    let setStatus: (SurahTarget) -> Void
+    let openSheet: () -> Void
+}
+
+/// The items of the «...» menu and of the context menu of a surah row.
+struct SurahActionItems: View {
+    @Environment(Copy.self) private var copy
+    let row: SurahRowUi
+    let actions: SurahActions
+
+    var body: some View {
+        let current = SurahStatusChange.shared.targetOf(status: SurahHifzStatus.from(row.status))
+        Button(action: actions.listen) { Label(copy.home.listenSurah, systemImage: "headphones") }
+            .disabled(!row.canOpen)
+        Button(action: actions.togglePin) {
+            Label(row.isPinned ? copy.home.unpin : copy.home.pin, systemImage: row.isPinned ? "pin.slash" : "pin")
+        }
+        if current != .learning {
+            Button { actions.setStatus(.learning) } label: { Label(copy.home.sheetLearning, systemImage: "circle.lefthalf.filled") }
+        }
+        if current != .known {
+            Button { actions.setStatus(.known) } label: { Label(copy.home.sheetKnown, systemImage: "checkmark.circle") }
+        }
+        if current != .notStarted {
+            Button { actions.setStatus(.notStarted) } label: { Label(copy.home.statusNotStarted, systemImage: "circle") }
+        }
+        Button(action: actions.openSheet) { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
+    }
+}
+
 struct SurahRowView: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     let row: SurahRowUi
     let celebrate: Int
+    let actions: SurahActions
     let onOpen: () -> Void
-    let onLongPress: () -> Void
 
     var body: some View {
         let sub = subtitle(row.translatedName, row.ayahCount, copy)
-        HStack(spacing: 14) {
-            ZStack {
-                SurahNumberBadge(number: Int(row.number), status: qhStatus(row.status), learnedFraction: Double(row.learnedFraction), size: 40)
-                if celebrate != 0 { CelebrationBurst(trigger: celebrate, radius: 44, haptic: nil) }
-            }
-            .frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(row.name).qhText({ $0.title2 }).lineLimit(2)
-                    if row.isPinned {
-                        Image(systemName: "pin.fill").font(.system(size: 12)).foregroundStyle(qh.colors.gold)
+        HStack(spacing: 0) {
+            HStack(spacing: 14) {
+                ZStack {
+                    SurahNumberBadge(number: Int(row.number), status: qhStatus(row.status), learnedFraction: Double(row.learnedFraction), size: 40)
+                    if celebrate != 0 { CelebrationBurst(trigger: celebrate, radius: 44, haptic: nil) }
+                }
+                .frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(row.name).qhText({ $0.title2 })
+                        if row.isPinned {
+                            Image(systemName: "pin.fill").qhIcon(12, weight: .regular).foregroundStyle(qh.colors.gold)
+                        }
+                        if row.inPlan {
+                            Text(copy.home.inPlan).qhText({ $0.label }, color: { $0.gold })
+                                .padding(.horizontal, 8).padding(.vertical, 2)
+                                .background(qh.colors.goldContainer, in: qh.shapes.full)
+                        }
                     }
-                    if row.inPlan {
-                        Text(copy.home.inPlan).qhText({ $0.label }, color: { $0.gold }).lineLimit(1)
-                            .padding(.horizontal, 8).padding(.vertical, 2)
-                            .background(qh.colors.goldContainer, in: qh.shapes.full)
+                    if !sub.isEmpty {
+                        Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary })
                     }
                 }
-                if !sub.isEmpty {
-                    Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2)
+                Spacer(minLength: QhSpacing.x2)
+                if !row.arabicName.isEmpty {
+                    Text(row.arabicName).qhArabic(qh.type.quranInline(.amiri), color: qh.colors.primary).lineLimit(1)
                 }
             }
-            Spacer(minLength: QhSpacing.x2)
-            if !row.arabicName.isEmpty {
-                Text(row.arabicName).qhArabic(qh.type.quranInline(.amiri), color: qh.colors.primary).lineLimit(1)
+            .padding(.leading, QhSpacing.screen)
+            .padding(.vertical, QhSpacing.x3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .pressable(haptic: .tick, scale: 0.985, action: onOpen)
+            .disabled(!row.canOpen)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([row.name, sub, row.isPinned ? copy.home.pinned : "", row.inPlan ? copy.home.inPlan : ""]
+                .filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityValue(stateText(row.status, row.learnedFraction, copy))
+            .accessibilityHint(copy.home.open)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: Text(copy.home.sheetStatus)) { actions.openSheet() }
+            // The visible twin of the swipe and the long press.
+            Menu { SurahActionItems(row: row, actions: actions) } label: {
+                Image(systemName: "ellipsis").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.inkSecondary)
+                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("\(copy.home.surahActions): \(row.name)")
+            .padding(.trailing, QhSpacing.x2)
         }
-        .padding(.horizontal, QhSpacing.screen)
-        .padding(.vertical, QhSpacing.x3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .pressable(haptic: .tick, scale: 0.985, onLongPress: onLongPress, action: onOpen)
-        .disabled(!row.canOpen)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([row.name, sub, row.isPinned ? copy.home.pinned : "", row.inPlan ? copy.home.inPlan : ""]
-            .filter { !$0.isEmpty }.joined(separator: ", "))
-        .accessibilityValue(stateText(row.status, row.learnedFraction, copy))
-        .accessibilityHint(copy.home.open)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: Text(copy.home.sheetStatus)) { onLongPress() }
     }
 }
 
@@ -251,7 +290,7 @@ struct SmartResultCard: View {
                 Text(copy.home.smartTitle(name: result.row.name, ayah: result.ayah)).qhText({ $0.title2 }).lineLimit(2)
                 Spacer(minLength: QhSpacing.x2)
                 Text(copy.home.smartOpen).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.primary)
+                Image(systemName: "chevron.right").qhIcon(13, weight: .semibold).foregroundStyle(qh.colors.primary)
             }
         }
         .accessibilityElement(children: .ignore)
