@@ -26,7 +26,7 @@ Plan: `docs/redesign/UX26_PLAN.md` (in Russian, owner-approved 27.11.2026). Your
 - iOS (if your package touches iOS or shared code iOS uses): run `scripts/fetch_onnxruntime_ios.sh` once (it uses a local cache, no new download), then
   `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Developer/QH-DD/ux26-<letter>" build CODE_SIGNING_ALLOWED=NO | tail -30`.
   Do not boot, create or delete simulators. Do not run `xcodebuild test` (needs a simulator; the orchestrator runs it).
-- Do not leave Gradle daemons running at the end: `./gradlew --stop`.
+- Never run `./gradlew --stop`: agents share the Gradle daemons, and a stop kills the other agents' builds. The orchestrator stops them at the end.
 
 ## Report (your final message)
 
