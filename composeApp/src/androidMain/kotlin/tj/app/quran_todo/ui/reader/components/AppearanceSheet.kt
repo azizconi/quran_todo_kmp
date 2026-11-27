@@ -95,6 +95,12 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.translation.TranslationEditionRow
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.settings.shortName
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.mutableStateOf
 
 private const val MinFontSize = ReadingSizes.MIN
 private const val MaxFontSize = ReadingSizes.MAX
@@ -168,13 +174,21 @@ fun AppearanceSheet(
                     .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x4),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
             ) {
+                // Two lines at most (as on iOS): a long ayah (2:255) filled the whole sheet and pushed both sliders below the edge, so
+                // the text and the slider were never seen together. A cut ayah fades out; the reader behind the sheet shows all of it.
+                var arabicCut by remember { mutableStateOf(false) }
                 Text(
                     text = previewArabic.ifBlank { BismillahText },
                     style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp)
                         .copy(lineHeight = (size * ReadingLineHeights.factor(LocalReadingFontStyle.current)).sp),
                     color = colors.ink,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = 2,
+                    overflow = TextOverflow.Clip,
+                    onTextLayout = { arabicCut = it.hasVisualOverflow },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fadeBottomWhen(arabicCut),
                 )
                 if (prefs.showTranslation && !previewTranslation.isNullOrBlank()) {
                     FootnoteText(
@@ -182,6 +196,8 @@ fun AppearanceSheet(
                         footnotes = null,
                         style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp),
                         color = colors.inkSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -445,3 +461,15 @@ private fun LegendRow(text: String, mark: @Composable () -> Unit) {
         Text(text, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary, modifier = Modifier.padding(start = QhSpacing.x2))
     }
 }
+
+/** Fades the last third of the content out when [cut]: the sign that the preview shows only the start of the ayah. */
+private fun Modifier.fadeBottomWhen(cut: Boolean): Modifier = if (!cut) this else this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(0.65f to Color.Black, 1f to Color.Transparent),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+

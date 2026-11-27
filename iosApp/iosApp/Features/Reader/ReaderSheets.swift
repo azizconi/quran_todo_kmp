@@ -469,6 +469,8 @@ struct AppearanceSheetContent: View {
     @State private var translationSheet = false
     /// «Текст и шрифт» opens over the reader, so the person comes back to the same ayah (a deep link would reset the stacks).
     @State private var textAndFont = false
+    /// The full height of the previewed ayah at the chosen size, to know whether the preview has to be cut.
+    @State private var previewHeight: CGFloat = 0
 
     var body: some View {
         let r = copy.reader
@@ -566,6 +568,10 @@ struct AppearanceSheetContent: View {
 
     private func preview(_ size: Int) -> some View {
         let display = model.displays.indices.contains(previewIndex) ? model.displays[previewIndex] : nil
+        // About two lines of the ayah: a long one (2:255) filled the whole sheet and pushed the size slider below the edge, so the text
+        // and the slider were never seen together. A longer ayah is cut at the top two lines and fades out; the reader shows all of it.
+        let cap = CGFloat(size) * 4.2
+        let long = previewHeight > cap + 1
         return Group {
             if let display {
                 QuranText(ayah: display, face: ReadingPrefs.shared.face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
@@ -574,6 +580,19 @@ struct AppearanceSheetContent: View {
                 Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(size)), color: qh.colors.ink)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { previewHeight = $0 }
+        .frame(maxWidth: .infinity, maxHeight: long ? cap : nil, alignment: .top)
+        .clipped()
+        .mask {
+            if long {
+                LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .black.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            } else {
+                Rectangle()
+            }
+        }
+        .accessibilityElement(children: .combine)
         .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(qh.colors.readerBg, in: qh.shapes.mdShape)
