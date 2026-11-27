@@ -12,6 +12,8 @@ import tj.app.quran_todo.hifz.schedule.LessonNewState
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.Streak
+import tj.app.quran_todo.ui.home.LessonCardBuilder
+import tj.app.quran_todo.ui.home.LessonCardState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -131,6 +133,40 @@ class LessonDayTest {
         assertEquals(plan, ShortLesson.applyFor(plan, null))
         assertTrue(ShortLesson.isOn(plan, today))
         assertFalse(ShortLesson.isOn(plan, today - 1))
+    }
+
+    @Test
+    fun theCardOfTheTabCarriesTheDayAndFollowsTheShortLesson() {
+        val plan = build(listOf(recent(1), old(2, 114)))
+        val full = LessonCardBuilder.build(lesson = plan, nameOf = names)
+        val day = assertNotNull(full.day)
+        assertEquals(3, day.blocks.size)
+        assertTrue(day.shortAvailable)
+        assertFalse(day.shortActive)
+        val short = LessonCardBuilder.build(lesson = plan, shortLessonDay = today, nameOf = names)
+        val shortDay = assertNotNull(short.day)
+        assertTrue(shortDay.shortActive)
+        assertFalse(shortDay.shortAvailable)
+        assertEquals(listOf(LessonBlock.New, LessonBlock.Old), shortDay.blocks.map { it.block })
+        assertTrue(shortDay.totalMinutes < day.totalMinutes)
+    }
+
+    @Test
+    fun aDayAfterABreakStartsWithReviewAndTheCardSaysItIsNotStarted() {
+        val plan = build(listOf(recent(1), old(2, 114)))
+        val card = LessonCardBuilder.build(lesson = plan, returnInfo = info(3), nameOf = names)
+        assertEquals(LessonCardState.Returning, card.state)
+        val day = assertNotNull(card.day)
+        assertTrue(day.reviewFirst)
+        assertEquals(LessonBlock.New, day.blocks.last().block)
+        assertEquals(LessonBlock.Recent, day.next)
+    }
+
+    @Test
+    fun noDayIsBuiltForACardWithoutALesson() {
+        val noPlan = LessonBuilder.build(LessonInput(today, null, emptyList(), emptyList(), metrics))
+        assertEquals(LessonCardState.NoPlan, LessonCardBuilder.build(lesson = noPlan, nameOf = names).state)
+        assertNull(LessonCardBuilder.build(lesson = noPlan, nameOf = names).day)
     }
 
     // ---- days in a row: the smallest step counts ----

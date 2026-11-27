@@ -123,13 +123,18 @@ struct PassageHeader: View {
 /// The one line of what to do in this step, in plain words, and the "Translation" chip.
 struct PhaseHint: View {
     @Environment(Copy.self) private var copy
+    @Environment(\.dynamicTypeSize) private var typeSize
     let model: LessonModel
     let text: String
     var showsChip = true
 
     var body: some View {
         let on = model.translationOn.value.boolValue
-        HStack(alignment: .firstTextBaseline, spacing: QhSpacing.x3) {
+        // At accessibility sizes the chip goes under the line instead of squeezing it.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: QhSpacing.x3))
+        layout {
             Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsChip {

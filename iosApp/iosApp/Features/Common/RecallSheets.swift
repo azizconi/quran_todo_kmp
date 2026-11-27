@@ -8,7 +8,7 @@ private let sampleWords = ["قُلْ", "هُوَ", "ٱللَّهُ", "أَحَد
 extension View {
     /// The sheet of the hint levels; a pick works at once and closes the sheet.
     func qhHintSheet(isPresented: Binding<Bool>, host: any RecallActions, ayahWords: [String]?) -> some View {
-        qhSheet(isPresented: isPresented, detents: [.large]) {
+        qhSheet(isPresented: isPresented, title: host.copy.hintTitle, detents: [.medium, .large]) {
             HintSheet(host: host, words: ayahWords ?? sampleWords) { isPresented.wrappedValue = false }
         }
     }
@@ -35,7 +35,7 @@ struct HintSheet: View {
         let copy = host.copy
         let current = host.hintMode
         VStack(alignment: .leading, spacing: 0) {
-            QhSheetHeader(title: copy.hintTitle, subtitle: copy.hintSubtitle)
+            Text(copy.hintSubtitle).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.bottom, QhSpacing.x3)
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(HifzHintMode.sheetOrder) { mode in

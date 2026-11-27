@@ -64,7 +64,8 @@ struct LessonCardView: View {
                     Text(cc.header(steps: Int32(day.blocks.count), minutes: Int32(day.totalMinutes)))
                         .qhText({ $0.title2 })
                         .accessibilityAddTraits(.isHeader)
-                    if day.reviewFirst && !day.started {
+                    if day.reviewFirst && !day.started && day.blocks.contains(where: { $0.block != .theNew }) {
+                        // After a break (or while review is behind) the day starts with review; one calm line says so.
                         Text(card.state == .returning ? copy.welcomeBack.returnLine : cc.reviewFirstLine)
                             .qhText({ $0.callout }, color: { $0.inkSecondary })
                     }
@@ -84,7 +85,7 @@ struct LessonCardView: View {
             ForEach(Array(day.blocks.enumerated()), id: \.offset) { _, block in
                 BlockRow(block: block, isNext: !done && block.block == day.next)
             }
-            if card.catchingUp || day.reviewFirst && day.started {
+            if card.catchingUp {
                 Text(lc.catchingUp).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             if let until = card.lighterUntilEpochDay {

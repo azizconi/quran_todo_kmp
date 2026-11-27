@@ -87,8 +87,6 @@ private struct AnswerBar: View {
         if let item = session.current {
             if let voice, let summary = voice.summary {
                 RecallVoiceSummaryLine(summary: summary, voice: voice.copy, recall: copy)
-            } else {
-                QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
             }
             if item.suggestsHard {
                 Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
