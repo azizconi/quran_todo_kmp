@@ -10,6 +10,7 @@ struct TextSizeScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var model = SettingsModel()
     @State private var translation: String?
+    @State private var previewHeight: CGFloat = 0
     private var reading: ReadingPrefs { ReadingPrefs.shared }
 
     var body: some View {
@@ -32,14 +33,15 @@ struct TextSizeScreen: View {
 
     // MARK: Preview
 
-    /// The preview stays visible while the sliders scroll. When it would take too much of the screen (Arabic 70 + translation 40 at a
-    /// large Dynamic Type), it scrolls inside its own frame instead of cutting the text.
+    /// The preview stays visible while the sliders scroll. It is as tall as its text (measured, so a short ayah leaves no empty band);
+    /// when it would take too much of the screen (Arabic 70 + translation 40 at a large Dynamic Type), it scrolls inside its own frame
+    /// instead of cutting the text.
     private func pinnedPreview(_ f: SettingsFormCopy) -> some View {
-        ViewThatFits(in: .vertical) {
-            preview(f)
-            ScrollView { preview(f) }
+        ScrollView {
+            preview(f).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { previewHeight = $0 }
         }
-        .frame(maxHeight: 320)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: previewHeight > 0 ? min(previewHeight, 320) : 180)
         .padding(.horizontal, QhSpacing.screen)
         .padding(.vertical, QhSpacing.x2)
         .background(.bar)

@@ -107,8 +107,9 @@ struct SettingsScreen: View {
             QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) {
                 sheet = .language
             }
-            QhValueRow(title: f.translationEdition, value: edition.name.of(language: copy.language),
-                       icon: "character.book.closed", iconTint: qh.colors.gold) { sheet = .translation }
+            // The edition name is long («Центр «Руввод»»), so it is the row's second line, not a trailing value that wraps under the icon.
+            QhNavRow(title: f.translationEdition, description: edition.name.of(language: copy.language),
+                     icon: "character.book.closed", iconTint: qh.colors.gold) { sheet = .translation }
         }
     }
 

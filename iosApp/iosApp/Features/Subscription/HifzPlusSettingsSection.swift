@@ -18,8 +18,11 @@ struct HifzPlusSettingsSection: View {
             QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) {
                 Task { await store.restore() }
             }
-            QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
-                _ = SettingsLinks.open(HifzPlusStore.manageURL)
+            // Nothing to manage without a subscription; the row would only push «Чтение и звук» further down.
+            if store.isPlus {
+                QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
+                    _ = SettingsLinks.open(HifzPlusStore.manageURL)
+                }
             }
             QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { store.redeemCode() }
             if let id = store.appUserID {

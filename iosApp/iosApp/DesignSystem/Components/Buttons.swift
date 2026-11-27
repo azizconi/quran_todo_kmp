@@ -86,7 +86,9 @@ struct QhButton: View {
             .opacity(loading ? 0 : 1)
             if loading { ProgressView().controlSize(.small).tint(onSolid ?? tint) }
         }
-        .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: QhSpacing.minTouch - 4)
+        // A filled capsule is never taller than wide: a one-word label («Да») otherwise makes a narrow vertical pill.
+        .frame(minWidth: variant == .text ? nil : QhSpacing.minTouch + 16, maxWidth: fullWidth ? .infinity : nil,
+               minHeight: QhSpacing.minTouch - 4)
     }
 
     var body: some View {
