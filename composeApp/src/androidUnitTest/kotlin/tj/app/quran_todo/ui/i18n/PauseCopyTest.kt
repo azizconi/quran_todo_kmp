@@ -57,21 +57,21 @@ class PauseCopyTest {
     @Test
     fun theLineOfTheSheetReadsAsItShould() {
         assertEquals(
-            "Уроки вернутся 12 ноября. Повторения сдвинутся на 7 дней, серия сохранится.",
+            "Уроки вернутся 12 ноября. Повторения сдвинутся на 7 дней, дни подряд сохранятся.",
             pauseCopy(AppLanguage.RU).info("12 ноября", 7),
         )
         assertEquals(
-            "Уроки вернутся 12 ноября. Повторения сдвинутся на 1 день, серия сохранится.",
+            "Уроки вернутся 12 ноября. Повторения сдвинутся на 1 день, дни подряд сохранятся.",
             pauseCopy(AppLanguage.RU).info("12 ноября", 1),
         )
         assertEquals(
-            "Уроки вернутся 12 ноября. Повторения сдвинутся ещё на 3 дня, серия сохранится.",
+            "Уроки вернутся 12 ноября. Повторения сдвинутся ещё на 3 дня, дни подряд сохранятся.",
             pauseCopy(AppLanguage.RU).extendInfo("12 ноября", 3),
         )
         assertEquals("На паузе до 11 ноября", pauseCopy(AppLanguage.RU).rowActive("11 ноября"))
         assertEquals("План на паузе до 11 ноября", pauseCopy(AppLanguage.RU).cardTitle("11 ноября"))
         assertEquals(
-            "Lessons return on 12 November. Reviews will move by 7 days; your streak is kept.",
+            "Lessons return on 12 November. Reviews will move by 7 days; your days in a row are kept.",
             pauseCopy(AppLanguage.EN).info("12 November", 7),
         )
         assertEquals("7 kunga", pauseCopy(AppLanguage.UZ).days(7) + "ga")

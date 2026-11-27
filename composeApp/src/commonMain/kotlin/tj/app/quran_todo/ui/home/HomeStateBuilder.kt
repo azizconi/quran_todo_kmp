@@ -51,6 +51,8 @@ class HomeSources(
     val returnInfo: ReturnInfo? = null,
     val welcomeBackAnswered: Int? = null,
     val lighterUntil: Int? = null,
+    /** The day "Short lesson" was chosen on (UX26-D); the card shows the lesson without Recent on that day. */
+    val shortLessonDay: Int? = null,
 )
 
 /** [HomeUi] without the listing, which also depends on the query and the filter. */
@@ -96,6 +98,7 @@ object HomeStateBuilder {
                 returnInfo = s.returnInfo,
                 welcomeBackAnswered = s.welcomeBackAnswered,
                 lighterUntil = s.lighterUntil,
+                shortLessonDay = s.shortLessonDay,
                 readGoal = !lessonFirst(s.onboardingGoals),
             ) { rowsByNumber[it]?.name ?: "Surah $it" }
         } else null

@@ -45,12 +45,25 @@ object LessonCards {
     /**
      * The first card that is not done: the new passage (when it is to be learned today), then the Recent block, then
      * the Old block. Null when everything is done. A new passage that was moved to the next day does not count.
+     *
+     * [reviewFirst] puts the new passage last (UX26-D, after a break or while review is behind: the day starts with Recent and Old).
+     * [focus] is a block the person jumped to from the title menu: its first card that is not done comes first, when it has one.
      */
-    fun current(plan: LessonPlan): LessonCard? {
-        val new = plan.newBlock
-        if (new != null && new.state == LessonNewState.PENDING) return LessonCard.New(new)
-        reviewCard(plan.recent, LessonBlock.Recent)?.let { return it }
-        return reviewCard(plan.old, LessonBlock.Old)
+    fun current(plan: LessonPlan, reviewFirst: Boolean = false, focus: LessonBlock? = null): LessonCard? {
+        if (focus != null) cardOf(plan, focus)?.let { return it }
+        for (block in order(reviewFirst)) cardOf(plan, block)?.let { return it }
+        return null
+    }
+
+    /** The order the blocks of the day are done in. */
+    fun order(reviewFirst: Boolean): List<LessonBlock> =
+        if (reviewFirst) listOf(LessonBlock.Recent, LessonBlock.Old, LessonBlock.New) else listOf(LessonBlock.New, LessonBlock.Recent, LessonBlock.Old)
+
+    /** The first card of [block] that is not done; null when the block is done or has nothing today. */
+    fun cardOf(plan: LessonPlan, block: LessonBlock): LessonCard? = when (block) {
+        LessonBlock.New -> plan.newBlock?.takeIf { it.state == LessonNewState.PENDING }?.let { LessonCard.New(it) }
+        LessonBlock.Recent -> reviewCard(plan.recent, LessonBlock.Recent)
+        LessonBlock.Old -> reviewCard(plan.old, LessonBlock.Old)
     }
 
     private fun reviewCard(items: List<LessonItem>, block: LessonBlock): LessonCard.Review? {
@@ -58,14 +71,18 @@ object LessonCards {
         return LessonCard.Review(next, block, position = items.count { it.done } + 1, total = items.size)
     }
 
-    /** The steps of the header: only blocks that have something in them, in the order of the lesson. */
-    fun steps(plan: LessonPlan): List<LessonStep> = buildList {
-        val new = plan.newBlock
-        if (new != null && new.state != LessonNewState.DEFERRED) {
-            add(LessonStep(LessonBlock.New, done = if (new.state == LessonNewState.DONE) 1 else 0, total = 1))
+    /** The steps of the header: only blocks that have something in them, in the order of the lesson ([reviewFirst]: review before the new). */
+    fun steps(plan: LessonPlan, reviewFirst: Boolean = false): List<LessonStep> {
+        val all = buildList {
+            val new = plan.newBlock
+            if (new != null && new.state != LessonNewState.DEFERRED) {
+                add(LessonStep(LessonBlock.New, done = if (new.state == LessonNewState.DONE) 1 else 0, total = 1))
+            }
+            if (plan.recent.isNotEmpty()) add(LessonStep(LessonBlock.Recent, plan.recent.count { it.done }, plan.recent.size))
+            if (plan.old.isNotEmpty()) add(LessonStep(LessonBlock.Old, plan.old.count { it.done }, plan.old.size))
         }
-        if (plan.recent.isNotEmpty()) add(LessonStep(LessonBlock.Recent, plan.recent.count { it.done }, plan.recent.size))
-        if (plan.old.isNotEmpty()) add(LessonStep(LessonBlock.Old, plan.old.count { it.done }, plan.old.size))
+        val order = order(reviewFirst)
+        return all.sortedBy { order.indexOf(it.block) }
     }
 
     /** The blocks of the lesson that are done completely (and have something in them). */

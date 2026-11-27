@@ -261,12 +261,13 @@ class LessonFlowTest {
     @Test
     fun tomorrowIsBuiltFromWhatWaits() {
         val ru = lessonCopy(AppLanguage.RU)
-        assertEquals("Завтра: Ан-Наба 6–10 и 3 повторения", ru.tomorrow("Ан-Наба 6–10", 3))
-        assertEquals("Завтра: Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 0))
-        assertEquals("Завтра: 1 повторение", ru.tomorrow(null, 1))
-        assertEquals("Завтра: 5 повторений", ru.tomorrow(null, 5))
+        // UX26-D: tomorrow names the new passage, never a count of repetitions.
+        assertEquals("Завтра: Новое · Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 3))
+        assertEquals("Завтра: Новое · Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 0))
+        assertEquals("Завтра: повторение", ru.tomorrow(null, 1))
+        assertEquals("Завтра: повторение", ru.tomorrow(null, 143))
         assertEquals("До завтра", ru.tomorrow(null, 0))
-        assertEquals("Tomorrow: 1 review", lessonCopy(AppLanguage.EN).tomorrow(null, 1))
-        assertEquals("Tomorrow: An-Naba 6–10 and 2 reviews", lessonCopy(AppLanguage.EN).tomorrow("An-Naba 6–10", 2))
+        assertEquals("Tomorrow: review", lessonCopy(AppLanguage.EN).tomorrow(null, 1))
+        assertEquals("Tomorrow: New · An-Naba 6–10", lessonCopy(AppLanguage.EN).tomorrow("An-Naba 6–10", 2))
     }
 }

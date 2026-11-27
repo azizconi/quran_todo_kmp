@@ -8,6 +8,10 @@ import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.LighterWeek
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.WelcomeBack
+import tj.app.quran_todo.ui.lesson.LessonDays
+import tj.app.quran_todo.ui.lesson.LessonDayUi
+import tj.app.quran_todo.ui.lesson.LessonOrder
+import tj.app.quran_todo.ui.lesson.ShortLesson
 
 /** Which face the "Today's lesson" card shows. */
 enum class LessonCardState {
@@ -101,6 +105,8 @@ data class LessonCardUi(
     val lighterUntilEpochDay: Int? = null,
     /** [LessonCardState.NoPlan] only: the goal is reading and listening, so the invitation is one calm line and a secondary button. */
     val quietInvite: Boolean = false,
+    /** The three blocks of the day with ranges and minutes (UX26-D); null when the card has no lesson (no plan, paused, finished). */
+    val day: LessonDayUi? = null,
 )
 
 /** Builds the card model from the lesson. Pure. */
@@ -117,6 +123,33 @@ object LessonCardBuilder {
         welcomeBackAnswered: Int? = null,
         lighterUntil: Int? = null,
         readGoal: Boolean = false,
+        shortLessonDay: Int? = null,
+        nameOf: (Int) -> String,
+    ): LessonCardUi {
+        // "Short lesson" (UX26-D): the card shows the lesson without the Recent cards that are left, and says so.
+        val shortActive = ShortLesson.isOn(lesson, shortLessonDay)
+        val shown = if (shortActive) ShortLesson.apply(lesson) else lesson
+        val card = buildFrom(shown, listenedToday, returnInfo, welcomeBackAnswered, lighterUntil, readGoal, nameOf)
+        val hasLesson = card.state == LessonCardState.Start || card.state == LessonCardState.Continue ||
+            card.state == LessonCardState.Done || card.state == LessonCardState.Returning
+        if (!hasLesson) return card
+        val day = LessonDays.of(
+            plan = shown,
+            reviewFirst = LessonOrder.reviewFirst(shown, returnInfo),
+            shortActive = shortActive,
+            shortAvailable = !shortActive && ShortLesson.isAvailable(lesson),
+            nameOf = nameOf,
+        )
+        return card.copy(day = day)
+    }
+
+    private fun buildFrom(
+        lesson: LessonPlan,
+        listenedToday: Set<Long>,
+        returnInfo: ReturnInfo?,
+        welcomeBackAnswered: Int?,
+        lighterUntil: Int?,
+        readGoal: Boolean,
         nameOf: (Int) -> String,
     ): LessonCardUi {
         // A paused day has no lesson at all: the card says so, whatever else the plan holds.
