@@ -44,7 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,8 +78,11 @@ import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.i18n.notesCopy
 import tj.app.quran_todo.ui.season.FeatureLead
 
-/** How long the "Note deleted - Undo" bar stays. */
-private const val UndoMillis = 5_000L
+/**
+ * How long the "Note deleted - Undo" bar stays: the long snackbar time, so an older reader has time to find the button. With TalkBack
+ * or a longer system timeout the accessibility manager stretches it (WCAG 2.2.1, a time limit the person can extend).
+ */
+private const val UndoMillis = 10_000L
 
 /**
  * "My notes" (`Dest.Notes`, task F5a): every note of an ayah, newest first, with a search over the text. A tap opens the reader at the
@@ -286,9 +292,11 @@ private fun UndoBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
+    val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(note) {
         if (note != null) {
-            delay(UndoMillis)
+            val wait = accessibility?.calculateRecommendedTimeoutMillis(UndoMillis, containsText = true, containsControls = true) ?: UndoMillis
+            delay(wait)
             onTimeout()
         }
     }
@@ -301,6 +309,7 @@ private fun UndoBar(
         Row(
             Modifier
                 .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite }
                 .clip(RoundedCornerShape(QhSpacing.x4))
                 .background(colors.ink)
                 .padding(start = QhSpacing.x4, end = QhSpacing.x2),

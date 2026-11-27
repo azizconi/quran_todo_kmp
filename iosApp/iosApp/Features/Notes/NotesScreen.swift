@@ -16,7 +16,7 @@ final class NotesModel {
 }
 
 /// "My notes" (`Dest.Notes`, F5a): every note of an ayah, newest first, with a search over the text. A tap opens the reader at the ayah
-/// (through the entry point that knows the mode "Pages"), a swipe deletes the note and offers "Undo" for five seconds.
+/// (through the entry point that knows the mode "Pages"), the trash button (or a swipe) deletes the note and offers "Undo" for ten seconds.
 struct NotesScreen: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
@@ -52,7 +52,12 @@ struct NotesScreen: View {
                     .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .task(id: undo.key) {
-                        try? await Task.sleep(nanoseconds: 5_000_000_000)
+                        // Ten seconds (the long snackbar time) so an older reader finds the button; with VoiceOver the bar stays until the
+                        // next action, because a timed control is hard to reach by swiping (WCAG 2.2.1). A cancelled wait (another note
+                        // deleted meanwhile) must not hide the new bar, so only a finished sleep closes it.
+                        AccessibilityNotification.Announcement(t.notesDeleted).post()
+                        guard !UIAccessibility.isVoiceOverRunning else { return }
+                        guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
                         withQhAnimation(QhMotion.snappy) { self.undo = nil }
                     }
             }

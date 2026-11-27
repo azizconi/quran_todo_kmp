@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import tj.app.quran_todo.ui.platform.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,11 +78,22 @@ class NotesViewModel internal constructor(
 
     fun delete(item: NoteItem) {
         AppTelemetry.logEvent("note_deleted_from_list")
-        viewModelScope.launch(Dispatchers.IO) { dao.delete(item.entity) }
+        write { dao.delete(item.entity) }
     }
 
     fun restore(item: NoteItem) {
-        viewModelScope.launch(Dispatchers.IO) { dao.upsert(item.entity) }
+        write { dao.upsert(item.entity) }
+    }
+
+    /** The last write; the next one waits for it, so a quick "Undo" can never run before the delete it undoes. */
+    private var lastWrite: Job? = null
+
+    private fun write(block: suspend () -> Unit) {
+        val before = lastWrite
+        lastWrite = viewModelScope.launch(Dispatchers.IO) {
+            before?.join()
+            block()
+        }
     }
 
     private companion object {
