@@ -75,7 +75,7 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
-import tj.app.quran_todo.ui.home.components.FeedEntryRow
+import tj.app.quran_todo.ui.feed.FeedEntryCard
 import tj.app.quran_todo.ui.home.components.HeroCard
 import tj.app.quran_todo.ui.home.components.HeroListenState
 import tj.app.quran_todo.ui.home.components.HomeSkeletonRow
@@ -90,7 +90,6 @@ import tj.app.quran_todo.ui.home.components.SmartResultCard
 import tj.app.quran_todo.ui.home.components.SurahListRow
 import tj.app.quran_todo.ui.home.components.SurahSheet
 import tj.app.quran_todo.ui.home.components.listBottomPadding
-import tj.app.quran_todo.ui.i18n.feedCopy
 import tj.app.quran_todo.ui.i18n.HomeCopy
 import tj.app.quran_todo.ui.i18n.downloadsCopy
 import tj.app.quran_todo.ui.i18n.homeCopy
@@ -114,8 +113,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The "Quran" tab (UX task U14; docs/redesign/ANDROID_REDESIGN.md, 6.3): a large "Quran" title with the settings gear, the "Continue"
- * hero, Recent, a sticky search field with the status segments, the 114 surahs (or the 30 juz). The lesson of the day lives on the
+ * The "Quran" tab (UX task U14; docs/redesign/ANDROID_REDESIGN.md, 6.3): a large "Quran" title (no gear: Settings is a tab), the "Continue"
+ * row naming the place, "You read", a sticky search field with the status segments, the 114 surahs (or the 30 juz). The lesson of the day lives on the
  * "Lesson" tab ([LessonTab]) and shows here as a compact card on top; the floating mini player is hosted by the tab scaffold.
  *
  * [onOpenCatalog] is non-null in debug builds only: a long press on the title area opens the
@@ -125,7 +124,7 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 fun QuranTab(
     onOpenReader: (Dest.Reader) -> Unit,
-    onOpenFeed: () -> Unit = {},
+    onOpenFeed: (Dest.Feed) -> Unit = {},
     onOpenCatalog: (() -> Unit)? = null,
     onOpenLesson: () -> Unit = {},
     onOpenLessonTab: () -> Unit = {},
@@ -213,7 +212,7 @@ private fun HomeContent(
     copy: HomeCopy,
     actions: HomeActions,
     onOpenCatalog: (() -> Unit)?,
-    onOpenFeed: () -> Unit,
+    onOpenFeed: (Dest.Feed) -> Unit,
     onOpenLesson: () -> Unit,
     onOpenLessonTab: () -> Unit,
 ) {
@@ -237,7 +236,6 @@ private fun HomeContent(
     val tab = HomeTab.entries.getOrElse(tabOrdinal) { HomeTab.Surahs }
     val mushaf = remember(copy.language) { mushafCopy(copy.language) }
     val translationText = remember(copy.language) { translationCopy(copy.language) }
-    val feedText = remember(copy.language) { feedCopy(copy.language) }
     val tabLabels = remember(mushaf) { listOf(mushaf.tabSurahs, mushaf.tabJuz) }
     // While the person searches the switch has a third segment: the search in the text of the translation (task F4a).
     val searchTabLabels = remember(mushaf, translationText) { tabLabels + translationText.searchTab }
@@ -390,9 +388,8 @@ private fun HomeContent(
                             FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
                                 LessonStripCard(
                                     strip = strip,
-                                    copy = copy,
-                                    onOpenLesson = onOpenLesson,
-                                    onOpenLessonTab = onOpenLessonTab,
+                                    // One action: the lesson cover, or the Lesson tab once the day is done.
+                                    onClick = if (strip.done) onOpenLessonTab else onOpenLesson,
                                     modifier = Modifier
                                         .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
                                         .staggeredEnter(0, stagger),
@@ -443,9 +440,8 @@ private fun HomeContent(
 
                     item(key = "feed-entry", contentType = "feed-entry") {
                         FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
-                            FeedEntryRow(
-                                text = feedText.entry,
-                                onClick = onOpenFeed,
+                            FeedEntryCard(
+                                onOpen = onOpenFeed,
                                 modifier = Modifier.padding(horizontal = QhSpacing.screen),
                             )
                         }
@@ -549,6 +545,7 @@ private fun HomeContent(
                                     celebration = if (celebration.surah == row.number) celebration.token else 0,
                                     onOpen = { open(Dest.Reader(surah = it, origin = rowOrigin)) },
                                     onLongPress = { sheetSurah = it },
+                                    onMore = { sheetSurah = it },
                                     modifier = Modifier
                                         // The burst reaches into the neighbouring rows: draw this one on top of them.
                                         .zIndex(if (celebration.surah == row.number && celebration.token != 0) 1f else 0f)

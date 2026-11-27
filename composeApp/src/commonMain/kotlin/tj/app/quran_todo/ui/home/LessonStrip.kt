@@ -2,18 +2,16 @@ package tj.app.quran_todo.ui.home
 
 import androidx.compose.runtime.Immutable
 import tj.app.quran_todo.ui.i18n.HomeCopy
-import tj.app.quran_todo.ui.i18n.passageRangeLabel
 
 /**
- * The compact "Today's lesson" card at the top of the Quran tab (the Quran tab is home, the Lesson tab is secondary): one line of
- * state and one action. [text] is e.g. "New: Al-Baqarah 1-5 · ~14 min", or "Lesson done" ([done], with a check and no [action]).
+ * The thin "Today's lesson" row at the top of the Quran tab: one line and one action. The line is "Today's lesson · 3 steps ·
+ * ≈15 min", or "Today's lesson · Continue: Recent" once something is done, or "All done for today" ([done]). No scheduler counts,
+ * ever. The row has a single action: [done] switches to the Lesson tab, otherwise the lesson cover opens.
  */
 @Immutable
 data class LessonStripUi(
     val text: String,
     val done: Boolean,
-    /** The label of the button that opens the lesson; null when the lesson is done (the card itself leads to the Lesson tab). */
-    val action: String?,
 )
 
 object LessonStrip {
@@ -25,32 +23,22 @@ object LessonStrip {
         card ?: return null
         return when (card.state) {
             LessonCardState.NoPlan, LessonCardState.Paused, LessonCardState.PlanFinished -> null
-            LessonCardState.Done -> LessonStripUi(text = copy.lessonDone, done = true, action = null)
-            LessonCardState.Start, LessonCardState.Continue, LessonCardState.Returning -> {
-                val continuing = card.state == LessonCardState.Continue
-                // The line of what is still to do: the new passage first, then the recent, then the old.
-                val line = card.lines.firstOrNull { it.kind == LessonLineKind.New && !it.done }
-                    ?: card.lines.firstOrNull { !it.done }
-                    ?: card.lines.firstOrNull()
-                val parts = buildList {
-                    line?.let { add(lineText(it, copy)) }
-                    if (card.minutes > 0) add(if (continuing) copy.lessonMinutesLeft(card.minutes) else copy.lessonMinutes(card.minutes))
-                }
-                LessonStripUi(
-                    text = parts.joinToString(" · ").ifEmpty { copy.lessonTitle },
-                    done = false,
-                    action = if (continuing) copy.lessonContinue else copy.lessonStart,
-                )
+            LessonCardState.Done -> LessonStripUi(text = copy.lessonStripAllDone, done = true)
+            LessonCardState.Continue -> {
+                val next = card.lines.firstOrNull { !it.done } ?: card.lines.firstOrNull()
+                LessonStripUi(text = next?.let { copy.lessonStripContinue(blockName(it.kind, copy)) } ?: copy.lessonTitle, done = false)
+            }
+            LessonCardState.Start, LessonCardState.Returning -> {
+                val steps = card.lines.size
+                val text = if (steps > 0 && card.minutes > 0) copy.lessonStripSteps(steps, card.minutes) else copy.lessonTitle
+                LessonStripUi(text = text, done = false)
             }
         }
     }
 
-    private fun lineText(line: LessonLineUi, copy: HomeCopy): String {
-        val range = passageRangeLabel(line.surahName, line.startAyah, line.endAyah)
-        return when (line.kind) {
-            LessonLineKind.New -> copy.lessonNew(range)
-            LessonLineKind.Recent -> copy.lessonRecent(line.count, line.doneCount)
-            LessonLineKind.Old -> copy.lessonOld(if (line.count > 1) "$range +${line.count - 1}" else range)
-        }
+    private fun blockName(kind: LessonLineKind, copy: HomeCopy): String = when (kind) {
+        LessonLineKind.New -> copy.lessonBlockNew
+        LessonLineKind.Recent -> copy.lessonBlockRecent
+        LessonLineKind.Old -> copy.lessonBlockOld
     }
 }

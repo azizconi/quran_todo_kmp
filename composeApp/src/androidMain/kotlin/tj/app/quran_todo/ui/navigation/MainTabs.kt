@@ -134,7 +134,7 @@ fun MainTabs(
                 when (selected) {
                     MainTab.Quran -> QuranTab(
                         onOpenReader = actions.openReader,
-                        onOpenFeed = { actions.openFeed(Dest.Feed()) }, // UX26-H: pass the card's Dest.Feed
+                        onOpenFeed = actions.openFeed,
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
                         onOpenLessonTab = { onSelect(MainTab.Lesson) },

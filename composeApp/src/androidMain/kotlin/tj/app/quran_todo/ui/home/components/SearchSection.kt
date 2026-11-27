@@ -19,7 +19,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -123,9 +137,10 @@ internal fun SearchHeader(
         ) {
             Column {
                 Spacer(Modifier.height(QhSpacing.x3))
-                QhSegmentedControl(
-                    options = labels,
-                    selectedIndex = filter.ordinal,
+                FilterMenu(
+                    labels = labels,
+                    selected = filter.ordinal,
+                    pattern = copy,
                     onSelect = { onFilterChange(SurahFilter.entries[it]) },
                 )
             }
@@ -146,6 +161,51 @@ internal fun SearchHeader(
             Column {
                 Spacer(Modifier.height(QhSpacing.x3))
                 tabs()
+            }
+        }
+    }
+}
+
+/**
+ * The status filter as a labelled menu button, "Filter: All": the choice is named on the button itself, the three choices open under it.
+ */
+@Composable
+private fun FilterMenu(labels: List<String>, selected: Int, pattern: HomeCopy, onSelect: (Int) -> Unit) {
+    val colors = QhTheme.colors
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .heightIn(min = 48.dp)
+                .clip(QhTheme.shapes.full)
+                .clickable(role = Role.Button) { open = true }
+                .padding(horizontal = QhSpacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x1),
+        ) {
+            Icon(Icons.Rounded.FilterList, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
+            Text(
+                pattern.filterMenu(labels[selected]),
+                style = QhTheme.type.callout,
+                color = colors.primary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            labels.forEachIndexed { index, label ->
+                DropdownMenuItem(
+                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
+                    leadingIcon = {
+                        if (index == selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary)
+                    },
+                    onClick = {
+                        open = false
+                        onSelect(index)
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
             }
         }
     }

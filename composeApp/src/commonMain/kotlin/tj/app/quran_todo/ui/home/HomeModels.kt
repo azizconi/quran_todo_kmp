@@ -22,6 +22,8 @@ data class ContinueUi(
     /** Nothing was ever read: the hero invites to start with Al-Fatihah. */
     val isFresh: Boolean,
     val canOpen: Boolean,
+    /** The mushaf page the place is on (the second line of the Continue row); 0 when unknown. */
+    val page: Int = 0,
 ) {
     val progress: Float get() = if (isFresh || ayahCount <= 0) 0f else (ayah.toFloat() / ayahCount).coerceIn(0f, 1f)
 }

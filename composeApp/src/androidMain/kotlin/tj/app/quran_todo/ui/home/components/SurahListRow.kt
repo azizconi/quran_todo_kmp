@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -62,6 +64,8 @@ internal class RowTexts(
     val learningPercentPattern: String,
     val pinned: String,
     val inPlan: String,
+    /** The spoken label of the visible "..." button that opens the surah sheet (the twin of the long press). */
+    val actions: String,
 ) {
     /**
      * What a screen reader says about the status of a row: "Not started", "Memorizing, 40% memorized"
@@ -86,6 +90,7 @@ internal class RowTexts(
             learningPercentPattern = copy.learningPercentPattern,
             pinned = copy.pinned,
             inPlan = copy.inPlan,
+            actions = copy.surahActions,
         )
     }
 }
@@ -112,6 +117,8 @@ internal fun SurahListRow(
     onOpen: (surah: Int) -> Unit,
     onLongPress: (surah: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** The visible twin of the long press: opens the surah sheet (status, pin, listen). */
+    onMore: (surah: Int) -> Unit = onLongPress,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -123,9 +130,10 @@ internal fun SurahListRow(
     val statusLabel = texts.stateOf(row.status, row.learnedFraction)
     val subtitleLines = subtitleMaxLines(LocalDensity.current.fontScale)
     Column(modifier.fillMaxWidth()) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .sharedBoundsKey(SharedKeys.surahContainer(origin, row.number), SharedResize.Remeasure)
                 .pressable(
                     onClick = { onOpen(row.number) },
@@ -134,7 +142,7 @@ internal fun SurahListRow(
                     enabled = row.canOpen,
                     onClickLabel = texts.open,
                 )
-                .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3)
+                .padding(start = QhSpacing.screen, top = QhSpacing.x3, bottom = QhSpacing.x3)
                 .semantics(mergeDescendants = true) {
                     contentDescription = buildString {
                         append(row.name)
@@ -195,6 +203,16 @@ internal fun SurahListRow(
                 )
             }
         }
+        IconButton(onClick = { onMore(row.number) }, enabled = row.canOpen, modifier = Modifier.size(48.dp)) {
+            Icon(
+                Icons.Rounded.MoreHoriz,
+                contentDescription = "${texts.actions}: ${row.name}",
+                tint = colors.inkSecondary,
+                modifier = Modifier.size(QhSpacing.iconBar),
+            )
+        }
+        Spacer(Modifier.width(QhSpacing.x2))
+      }
         // The hairline starts under the name, not under the badge.
         Box(
             Modifier
