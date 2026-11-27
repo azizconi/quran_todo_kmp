@@ -77,37 +77,9 @@ internal fun rememberPassageTranslation(viewModel: LessonViewModel, work: Lesson
     )
 }
 
-/**
- * The top line of "Listen" and "Read": the [text] (a hint, or where the listening is, with a thin bar under it when [progress] is
- * given, 0..1) and the "Translation" chip at the end.
- */
-@Composable
-internal fun PhaseTopLine(
-    text: String,
-    copy: LessonListenCopy,
-    translationOn: Boolean,
-    onTranslation: (Boolean) -> Unit,
-    progress: Float? = null,
-) {
-    val colors = QhTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            Text(text = text, style = QhTheme.type.callout, color = colors.inkSecondary)
-            if (progress != null) ListenBar(progress)
-        }
-        QhChip(label = copy.translationChip, selected = translationOn, onClick = { onTranslation(!translationOn) })
-    }
-}
-
 /** A thin linear bar over the whole listening sequence. */
 @Composable
-private fun ListenBar(fraction: Float) {
+internal fun ListenBar(fraction: Float) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
     val shown by animateFloatAsState(

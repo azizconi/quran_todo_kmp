@@ -52,8 +52,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The end of the lesson: the title (the header steps already show what was done), the streak, the forecast of the plan and what waits
- * tomorrow. The celebration plays only when the lesson was closed in this visit (not when it is opened again).
+ * The end of the lesson (UX26-K): the title, the days in a row, the forecast of the plan, "That's all for today" and what waits
+ * tomorrow (the same line as the Lesson tab), then one primary "Done". The reminder ask stays: this is the moment of need. The celebration plays only when the lesson was closed in this visit (not when it is opened again).
  */
 @Composable
 internal fun LessonSummary(
@@ -72,7 +72,7 @@ internal fun LessonSummary(
     val quizReady by remember(hifz) { hifz.coveredAyahs().map { QuizBuilder.isAvailable(it) }.distinctUntilChanged() }
         .collectAsState(initial = false)
     val plan = summary.plan
-    val steps = remember(plan) { LessonCards.steps(plan) }
+    val steps = summary.steps
     // A surah of the plan that today's new passage completed (task U13).
     val hifzPlan by remember(hifz) { hifz.plan() }.collectAsState(initial = null)
     val covered by remember(hifz) { hifz.coveredAyahs() }.collectAsState(initial = emptyMap())
@@ -135,12 +135,6 @@ internal fun LessonSummary(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            Text(
-                text = copy.summaryCaption,
-                style = QhTheme.type.body,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-            )
             finishedSurah?.let { surah ->
                 OrnamentDivider(Modifier.padding(top = QhSpacing.x2))
                 Text(
@@ -158,10 +152,12 @@ internal fun LessonSummary(
                     forecastLine?.let { SummaryLine(it) }
                     // The real time of the lesson (task U3), once enough lessons were measured.
                     takesLine?.let { SummaryLine(it) }
+                    // "That's all for today" and one line about tomorrow: the same words as the card of the Lesson tab.
+                    Text(text = copy.allDone, style = QhTheme.type.title2, color = colors.ink)
                     Text(
                         text = copy.tomorrow(tomorrowNew, plan.tomorrow.dueCount),
-                        style = QhTheme.type.title2,
-                        color = colors.ink,
+                        style = QhTheme.type.body,
+                        color = colors.inkSecondary,
                     )
                 }
             }
@@ -208,7 +204,7 @@ internal fun LessonSummary(
                 }
             }
             QhButton(
-                text = copy.toHome,
+                text = copy.done,
                 onClick = onHome,
                 modifier = Modifier.fillMaxWidth(),
             )
