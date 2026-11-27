@@ -6,13 +6,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The step machine: four steps (five with the Android reading-mode step), forward and back. */
+/** The step machine of the first run: one setup step, the plan, the first lesson (UX26-I). Forward and back. */
 class OnboardingFlowTest {
-    private fun forward(readingMode: Boolean = false): List<FlowPosition> {
+    private fun forward(): List<FlowPosition> {
         val seen = mutableListOf(FlowPosition.First)
         var position: FlowPosition? = FlowPosition.First
         while (position != null) {
-            position = OnboardingFlow.next(position, readingMode)
+            position = OnboardingFlow.next(position)
             if (position != null) seen += position
             check(seen.size < 20) { "no end" }
         }
@@ -20,63 +20,29 @@ class OnboardingFlowTest {
     }
 
     @Test
-    fun theDefaultPathWalksFourStepsWithoutReadingMode() {
+    fun theFirstRunIsOneSetupStepThenThePlanThenReady() {
         assertEquals(
             listOf(OnboardingStep.Language, OnboardingStep.Preset, OnboardingStep.Known, OnboardingStep.Ready),
             forward().map { it.step },
         )
         assertEquals(4, OnboardingFlow.segmentCount)
-        assertEquals(OnboardingFlow.path, OnboardingFlow.pathFor(readingModeStep = false))
-        assertFalse(OnboardingStep.ReadingMode in OnboardingFlow.path)
+        assertEquals(OnboardingFlow.path, OnboardingStep.entries)
     }
 
     @Test
-    fun theAndroidPathHasTheReadingModeStepRightAfterTheLanguage() {
-        assertEquals(
-            listOf(OnboardingStep.Language, OnboardingStep.ReadingMode, OnboardingStep.Preset, OnboardingStep.Known, OnboardingStep.Ready),
-            forward(readingMode = true).map { it.step },
-        )
-        assertEquals(5, OnboardingFlow.pathFor(readingModeStep = true).size)
-        assertEquals(listOf(0, 1, 2, 3, 4), forward(readingMode = true).map { OnboardingFlow.segmentIndex(it, readingModeStep = true) })
+    fun thereIsNoTourAndNoReadingModeStep() {
+        // The removed steps are not steps any more: no tour pages, no "how do you want to read".
+        assertFalse(OnboardingStep.entries.any { it.name in setOf("ReadingMode", "Features", "Tour", "Story") })
+        assertEquals(4, OnboardingStep.entries.size)
     }
 
     @Test
-    fun readingModeNextAndBackOnTheAndroidPath() {
-        val reading = FlowPosition(OnboardingStep.ReadingMode)
-        assertEquals(FlowPosition(OnboardingStep.Preset), OnboardingFlow.next(reading, readingModeStep = true))
-        assertEquals(FlowPosition(OnboardingStep.Language), OnboardingFlow.back(reading, readingModeStep = true))
-        assertEquals(reading, OnboardingFlow.back(FlowPosition(OnboardingStep.Preset), readingModeStep = true))
-        assertEquals(reading, OnboardingFlow.next(FlowPosition.First, readingModeStep = true))
-        // Without the step, the preset follows the language and goes back to it.
-        assertEquals(FlowPosition(OnboardingStep.Preset), OnboardingFlow.next(FlowPosition.First))
-        assertEquals(FlowPosition.First, OnboardingFlow.back(FlowPosition(OnboardingStep.Preset)))
-    }
-
-    @Test
-    fun backRetracesEveryStepOnTheAndroidPath() {
-        val there = forward(readingMode = true)
-        var position: FlowPosition? = there.last()
-        val back = mutableListOf<FlowPosition>()
-        while (position != null) {
-            back += position
-            position = OnboardingFlow.back(position, readingModeStep = true)
-            check(back.size < 20) { "no start" }
-        }
-        assertEquals(there.reversed(), back)
-        assertNull(OnboardingFlow.back(FlowPosition.First, readingModeStep = true))
-        assertNull(OnboardingFlow.next(FlowPosition(OnboardingStep.Ready), readingModeStep = true))
-    }
-
-    @Test
-    fun aSavedStepOfAnotherPathFallsBackToTheFirstStep() {
-        // The reading-mode step restored on the iOS path (or a name that no longer exists) starts from the top, never crashes.
-        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("ReadingMode", readingModeStep = false))
-        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("Gone", readingModeStep = true))
-        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep(null, readingModeStep = true))
-        // A step of the path is kept.
-        assertEquals(OnboardingStep.ReadingMode, OnboardingFlow.restoreStep("ReadingMode", readingModeStep = true))
-        assertEquals(OnboardingStep.Known, OnboardingFlow.restoreStep("Known", readingModeStep = false))
-        assertEquals(OnboardingStep.Known, OnboardingFlow.restoreStep("Known", readingModeStep = true))
+    fun aSavedStepThatNoLongerExistsFallsBackToTheFirstStep() {
+        // The old reading-mode step restored after the update (or a name that does not exist) starts from the top, never crashes.
+        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("ReadingMode"))
+        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("Gone"))
+        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep(null))
+        assertEquals(OnboardingStep.Known, OnboardingFlow.restoreStep("Known"))
     }
 
     @Test
@@ -118,7 +84,6 @@ class OnboardingFlowTest {
         val names = forward().map { it.analyticsName }
         assertEquals(listOf("language", "preset", "known", "ready"), names)
         assertTrue(names.all { name -> name.all { it.isLowerCase() || it == '_' } })
-        assertEquals("reading_mode", FlowPosition(OnboardingStep.ReadingMode).analyticsName)
-        assertEquals("onboarding_reading_mode", FlowPosition(OnboardingStep.ReadingMode).screenName)
+        assertEquals("onboarding_language", FlowPosition.First.screenName)
     }
 }

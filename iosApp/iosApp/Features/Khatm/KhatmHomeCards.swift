@@ -1,8 +1,8 @@
 import ComposeApp
 import SwiftUI
 
-/// The reading-plan and Ramadan cards under the row "Check" of the Lesson tab (`KhatmCards.kt`): the khatm card when there is a plan, the
-/// Ramadan card within a week of Ramadan and during it, and the quiet row "Reading plan" when there is no plan.
+/// The khatm card under the row "Check" of the Lesson tab (`KhatmCards.kt`): the card when there is a plan, and the quiet row "Khatm"
+/// when there is none. Ramadan has its own entries on the Lesson tab (the season card and the row of the season).
 struct KhatmHomeCards: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
@@ -33,7 +33,7 @@ struct KhatmHomeCards: View {
     }
 }
 
-/// "Reading plan" as one quiet row of text with the book icon: no card, at least 48pt tall.
+/// "Khatm" as one quiet row of text with the book icon: no card, at least 48pt tall.
 private struct ReadingPlanEntry: View {
     @Environment(\.qh) private var qh
     let label: String
@@ -105,67 +105,4 @@ struct KhatmCard: View {
         }
         .accessibilityElement(children: .contain)
     }
-}
-
-/// Ramadan: the calligraphy "رمضان كريم", the night, "A khatm plan for the month" (when there is no plan yet), and during the month the juz
-/// of the night with "Listen to the juz" and "Read". Calm geometry only, no stars.
-struct RamadanCard: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let status: RamadanStatus
-    let today: Int
-    let hasPlan: Bool
-    let onCreatePlan: () -> Void
-    let onListen: (Int) -> Void
-    let onRead: (Int) -> Void
-
-    var body: some View {
-        let c = copy.khatm
-        let line: String? = {
-            switch onEnum(of: status) {
-            case let .upcoming(up): return c.ramadanUpcoming(days: up.daysUntil)
-            case let .active(active): return c.ramadanNight(night: active.dayOfMonth, daysLeft: active.daysLeft(today: Int32(today)))
-            case .outside: return nil
-            }
-        }()
-        if let line {
-            QhCard(style: .hero, padding: QhSpacing.cardLarge) {
-                VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                            Text(c.ramadanTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
-                            Text(line).qhText({ $0.title2 })
-                        }
-                        Spacer(minLength: QhSpacing.x3)
-                        // The Arabic is always right to left, whatever the language of the app is.
-                        Text("رمضان كريم")
-                            .font(.custom("ArefRuqaa-Regular", fixedSize: 34))
-                            .foregroundStyle(qh.colors.gold)
-                            .environment(\.layoutDirection, .rightToLeft)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                            .accessibilityHidden(true)
-                    }
-                    if case let .active(active) = onEnum(of: status) {
-                        Text(c.juzTitle(juz: active.juz)).qhText({ $0.title1 })
-                        HStack(spacing: QhSpacing.x2) {
-                            QhButton(c.listenJuz, size: .m, icon: "headphones", fullWidth: true) { onListen(Int(active.juz)) }
-                            QhButton(c.readJuz, variant: .tonal, size: .m, icon: "book", fullWidth: true) {
-                                onRead(Int(RamadanCalendar.shared.firstPageOfJuz(juz: active.juz)))
-                            }
-                        }
-                    }
-                    if !hasPlan {
-                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                            QhButton(c.monthPlan, variant: isActive ? .text : .primary, size: .m, fullWidth: true, action: onCreatePlan)
-                            Text(c.monthPlanHint).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.horizontal, QhSpacing.x1)
-                        }
-                    }
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(c.ramadanTitle). \(line)")
-        }
-    }
-
-    private var isActive: Bool { if case .active = onEnum(of: status) { return true } else { return false } }
 }

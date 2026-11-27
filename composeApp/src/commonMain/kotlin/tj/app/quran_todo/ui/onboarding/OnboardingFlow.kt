@@ -1,13 +1,13 @@
 package tj.app.quran_todo.ui.onboarding
 
 /**
- * The steps of the onboarding (docs/redesign/UX_PLAN.md, U1): four screens, five on Android where [ReadingMode] ("How do you want
- * to read?", docs/redesign/ANDROID_SIMPLE_PLAN.md, wave B) comes after the language. The "read and listen" exit is a link on the
- * preset step, not a step of its own. Which steps a platform walks is [OnboardingFlow.pathFor]; iOS does not walk [ReadingMode].
+ * The steps of the first run (UX26-I): one setup step ([Language]: the app language and the comfortable text size on a live ayah), the
+ * plan ([Preset], [Known]) and [Ready], which opens the first lesson. No tour and no feature slides: the lesson is the tutorial. The
+ * "read and listen" exit is a link on the preset step, not a step of its own. The way of reading is chosen on the reader's own
+ * "Pages / Text" switch (design rules section 3), so there is no reading-mode step any more.
  */
 enum class OnboardingStep {
     Language,
-    ReadingMode,
     Preset,
     Known,
     Ready,
@@ -25,7 +25,6 @@ data class FlowPosition(val step: OnboardingStep) {
     val analyticsName: String
         get() = when (step) {
             OnboardingStep.Language -> "language"
-            OnboardingStep.ReadingMode -> "reading_mode"
             OnboardingStep.Preset -> "preset"
             OnboardingStep.Known -> "known"
             OnboardingStep.Ready -> "ready"
@@ -40,56 +39,29 @@ data class FlowPosition(val step: OnboardingStep) {
     }
 }
 
-/**
- * The step machine, without Compose: one straight path. Four steps by default (the iOS path, unchanged); with
- * `readingModeStep = true` (Android) the "How do you want to read?" step stands between the language and the preset.
- */
+/** The step machine, without Compose: one straight path, the same on Android and iOS. */
 object OnboardingFlow {
-    /** The default path, without the reading-mode step. */
-    val path: List<OnboardingStep> = pathFor(readingModeStep = false)
+    val path: List<OnboardingStep> = listOf(
+        OnboardingStep.Language,
+        OnboardingStep.Preset,
+        OnboardingStep.Known,
+        OnboardingStep.Ready,
+    )
 
-    fun pathFor(readingModeStep: Boolean): List<OnboardingStep> = if (readingModeStep) {
-        listOf(
-            OnboardingStep.Language,
-            OnboardingStep.ReadingMode,
-            OnboardingStep.Preset,
-            OnboardingStep.Known,
-            OnboardingStep.Ready,
-        )
-    } else {
-        listOf(
-            OnboardingStep.Language,
-            OnboardingStep.Preset,
-            OnboardingStep.Known,
-            OnboardingStep.Ready,
-        )
-    }
-
-    /** Segments of the progress bar on the default path; `pathFor(...).size` for the other one. */
+    /** Segments of the progress bar. */
     val segmentCount: Int get() = path.size
 
-    fun segmentIndex(position: FlowPosition, readingModeStep: Boolean = false): Int =
-        pathFor(readingModeStep).indexOf(position.step).coerceAtLeast(0)
-
-    /** True when [step] is walked on this path (a saved step of another path is not). */
-    fun contains(step: OnboardingStep, readingModeStep: Boolean): Boolean = step in pathFor(readingModeStep)
+    fun segmentIndex(position: FlowPosition): Int = path.indexOf(position.step).coerceAtLeast(0)
 
     /**
-     * The step to continue from after a killed process: the saved [name] when it is a step of this path, otherwise the first step
-     * (a state of another build, or the reading-mode step restored on a path that does not walk it).
+     * The step to continue from after a killed process: the saved [name] when it is a step of the path, otherwise the first step
+     * (a state of another build, for example the old reading-mode step, which no longer exists).
      */
-    fun restoreStep(name: String?, readingModeStep: Boolean): OnboardingStep =
-        pathFor(readingModeStep).firstOrNull { it.name == name } ?: OnboardingStep.Language
+    fun restoreStep(name: String?): OnboardingStep = path.firstOrNull { it.name == name } ?: OnboardingStep.Language
 
     /** The position after "Next"; null on the last step. */
-    fun next(position: FlowPosition, readingModeStep: Boolean = false): FlowPosition? {
-        val steps = pathFor(readingModeStep)
-        return steps.getOrNull(segmentIndex(position, readingModeStep) + 1)?.let { FlowPosition(it) }
-    }
+    fun next(position: FlowPosition): FlowPosition? = path.getOrNull(segmentIndex(position) + 1)?.let { FlowPosition(it) }
 
     /** The position after "Back" (the arrow and the system gesture); null on the first step: back leaves the app. */
-    fun back(position: FlowPosition, readingModeStep: Boolean = false): FlowPosition? {
-        val steps = pathFor(readingModeStep)
-        return steps.getOrNull(segmentIndex(position, readingModeStep) - 1)?.let { FlowPosition(it) }
-    }
+    fun back(position: FlowPosition): FlowPosition? = path.getOrNull(segmentIndex(position) - 1)?.let { FlowPosition(it) }
 }

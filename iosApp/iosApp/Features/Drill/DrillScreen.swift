@@ -46,14 +46,26 @@ struct DrillScreen: View {
     @Environment(\.qh) private var qh
     @State private var model = DrillModel()
     @State private var host = RecallHostBridge(copy: .en)
+    @State private var askLeave = false
 
     var body: some View {
         let ui = model.ui.value
         let c = copy.drillCopy
         let card: DrillUiCard? = { if case let .card(card) = onEnum(of: ui) { return card } else { return nil } }()
         VStack(spacing: 0) {
-            TopBar(title: c.title, closeLabel: c.exit, progress: card.map { (Int($0.index), Int($0.total)) },
-                   progressText: card.map { c.progress(position: $0.index + 1, total: $0.total) }, onClose: leave)
+            if let card {
+                VStack(alignment: .trailing, spacing: QhSpacing.x1) {
+                    Text(c.progress(position: card.index + 1, total: card.total)).qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
+                        .contentTransition(.numericText())
+                    QhLinearProgress(progress: Double(card.index) / Double(max(card.total, 1)), height: 3, color: qh.colors.gold,
+                                     trackColor: qh.colors.gold.opacity(0.25))
+                }
+                .padding(.horizontal, QhSpacing.screen)
+                // The first card says what the hard places are; later cards do not repeat it.
+                if card.index == 0 {
+                    FeatureLeadText(id: .hardPlaces).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
+                }
+            }
             ZStack {
                 switch onEnum(of: ui) {
                 case .loading:
@@ -81,9 +93,22 @@ struct DrillScreen: View {
             .animation(QhMotion.reduced ? .easeOut(duration: QhMotion.short) : QhMotion.emphasized(QhMotion.long), value: cardKey(ui))
         }
         .background(qh.colors.bg.ignoresSafeArea())
+        // The system bar: the title, a close button, and «Как это работает» in the «⋯» menu. The practice is full screen (no tab bar).
+        .navigationTitle(c.title)
+        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { if let card, card.index > 0 { askLeave = true } else { leave() } } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel(c.exit)
+            }
+        }
+        .featureHowItWorks(.hardPlaces, icon: "target")
         .toolbar(.hidden, for: .tabBar)
+        .alert(c.leaveTitle, isPresented: $askLeave) {
+            Button(c.leaveConfirm, role: .destructive) { leave() }
+            Button(c.leaveStay, role: .cancel) {}
+        } message: { Text(c.leaveBody) }
         .task { model.bind(toaster: env.toaster, copy: copy) }
         .onChange(of: copy.language) { _, language in model.vm.onLanguage(language: language) }
         .onChange(of: copy.language, initial: true) { _, _ in host.copy = RecallCopy(copy.hifzKotlinCopy, hints: copy.hintsCopy) }
@@ -142,37 +167,6 @@ struct DrillScreen: View {
 }
 
 // MARK: - Pieces
-
-/// The close button, the title, "3 / 12" and the thin gold bar of how far the drill is.
-private struct TopBar: View {
-    @Environment(\.qh) private var qh
-    let title: String
-    let closeLabel: String
-    let progress: (Int, Int)?
-    let progressText: String?
-    let onClose: () -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: QhSpacing.x1) {
-                QhIconButton(icon: "xmark", label: closeLabel, filled: false, action: onClose)
-                Text(title).qhText({ $0.title1 }).lineLimit(1).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if let progressText {
-                    Text(progressText).qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
-                        .contentTransition(.numericText())
-                }
-            }
-            .padding(.leading, 4).padding(.trailing, QhSpacing.screen)
-            .frame(height: 56)
-            if let progress {
-                QhLinearProgress(progress: Double(progress.0) / Double(max(progress.1, 1)), height: 3, color: qh.colors.gold,
-                                 trackColor: qh.colors.gold.opacity(0.25))
-                    .padding(.horizontal, QhSpacing.screen)
-            }
-        }
-    }
-}
 
 private struct CardView: View {
     @Environment(Copy.self) private var copy

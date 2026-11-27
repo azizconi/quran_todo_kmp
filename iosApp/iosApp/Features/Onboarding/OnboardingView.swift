@@ -44,7 +44,8 @@ private extension AnyTransition {
     }
 }
 
-/// The onboarding: Language -> Preset -> Known -> Ready. Nothing of the progress is written until the last screen.
+/// The first run (UX26-I): «Язык и текст» (language and a comfortable size on a live ayah) -> Preset -> Known -> Ready, which opens the
+/// first lesson. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen.
 struct OnboardingView: View {
     let onFinished: (OnboardingExit) -> Void
 
@@ -66,7 +67,6 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
-                    case .readingMode: EmptyView() // Android-only step: the iOS path (OnboardingViewModel default) never reaches it
                     case .preset: PresetStep(model: model, ui: ui)
                     case .known: KnownStep(model: model, ui: ui)
                     case .ready: ReadyStep(model: model, ui: ui)
@@ -143,8 +143,6 @@ struct OnboardingView: View {
         switch step {
         case .language:
             primary = c.start
-        case .readingMode:
-            break // Android-only step: never reached on iOS
         case .preset:
             enabled = sel.preset != nil && !sel.queue.isEmpty && !ui.finishing
         case .known:

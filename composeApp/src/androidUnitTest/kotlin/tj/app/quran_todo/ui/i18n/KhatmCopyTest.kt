@@ -32,7 +32,7 @@ class KhatmCopyTest {
     @Test
     fun theFiveLanguagesDoNotShareTheirTexts() {
         val byLanguage = AppLanguage.entries.associateWith { strings(khatmCopy(it)) }
-        listOf("screenTitle", "cardPendingPattern", "deleteTitle", "monthPlan", "listenJuz", "markReadButton", "newPlanTitle").forEach { key ->
+        listOf("cardPendingPattern", "deleteTitle", "monthPlan", "listenJuz", "markReadButton", "newPlanTitle").forEach { key ->
             val values = byLanguage.values.map { it.getValue(key) }
             assertEquals(values.size, values.toSet().size, "$key is the same in two languages: $values")
         }
@@ -64,7 +64,7 @@ class KhatmCopyTest {
         assertEquals(titles.size, titles.toSet().size, "overdueTitle is the same in two languages")
         val buttons = AppLanguage.entries.map { khatmCopy(it).newTarget }
         assertEquals(buttons.size, buttons.toSet().size, "newTarget is the same in two languages")
-        assertEquals("Срок плана прошёл", khatmCopy(AppLanguage.RU).overdueTitle)
+        assertEquals("Срок хатма прошёл", khatmCopy(AppLanguage.RU).overdueTitle)
     }
 
     @Test

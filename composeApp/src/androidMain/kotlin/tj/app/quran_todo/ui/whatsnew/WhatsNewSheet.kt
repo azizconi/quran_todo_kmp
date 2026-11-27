@@ -58,6 +58,7 @@ internal fun WhatsNewHost(
     suppressed: Boolean,
     onOpenLesson: () -> Unit,
     onOpenPlan: () -> Unit,
+    onOpenFeatures: () -> Unit = {},
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     var raised by rememberSaveable { mutableStateOf(false) }
@@ -69,7 +70,7 @@ internal fun WhatsNewHost(
         }
     }
     if (visible && !suppressed) {
-        WhatsNewSheet(onClose = { visible = false }, onOpenLesson = onOpenLesson, onOpenPlan = onOpenPlan)
+        WhatsNewSheet(onClose = { visible = false }, onOpenLesson = onOpenLesson, onOpenPlan = onOpenPlan, onOpenFeatures = onOpenFeatures)
     }
 }
 
@@ -79,6 +80,7 @@ private fun WhatsNewSheet(
     onClose: () -> Unit,
     onOpenLesson: () -> Unit,
     onOpenPlan: () -> Unit,
+    onOpenFeatures: () -> Unit,
 ) {
     val viewModel = koinViewModel<WhatsNewViewModel>()
     val hasPlan by viewModel.hasPlan.collectAsStateWithLifecycle()
@@ -154,6 +156,14 @@ private fun WhatsNewSheet(
             QhButton(
                 text = copy.later,
                 onClick = { answer(WhatsNewAction.Later) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = QhButtonVariant.Ghost,
+                size = QhButtonSize.M,
+            )
+            // The last link: the catalog of everything the app can do (counts as "later" for the sheet itself).
+            QhButton(
+                text = copy.allFeatures,
+                onClick = { answer(WhatsNewAction.Later, onOpenFeatures) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

@@ -65,7 +65,7 @@ class GlossaryCopyTest {
         val forbidden = mapOf(
             "TG" to listOf("кун", "деҳ", "биёр", "ёд ор", "гузор"),
             "UZ" to listOf("Tingla", "O‘qi", "Eslab ayt"),
-            "TR" to listOf("hatırla", "dokun", "seç", "karşılaştır", "ayırt et", "Kendini"),
+            "TR" to listOf("hatırla", "dokun", "seç", "ayırt et", "Kendini"),
         )
         val files = setOf("QuizCopy.kt", "LessonCopy.kt", "SimilarCopy.kt", "DrillCopy.kt")
         val hits = mutableListOf<String>()

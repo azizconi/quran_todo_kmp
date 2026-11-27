@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
-import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
@@ -44,7 +43,6 @@ import tj.app.quran_todo.ui.home.QuranIndex
 import tj.app.quran_todo.ui.home.RowsInput
 import tj.app.quran_todo.ui.home.SurahRowUi
 import tj.app.quran_todo.ui.state.OnboardingGoal
-import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.state.analyticsName
 
@@ -59,9 +57,6 @@ enum class OnboardingExit(val analyticsName: String) {
     /** Home with Al-Fatihah in the reader over it ("Just read and listen for now" link). */
     Reader("reader"),
 }
-
-/** The way of reading that is preselected on the reading-mode step: the text reader, the app's default (`UiPrefs.readerLayout`). */
-val DefaultReaderLayout: ReaderLayout = ReaderLayout.LIST
 
 /** One-time things the screen reacts to. */
 sealed interface OnboardingEvent {
@@ -86,13 +81,9 @@ data class OnboardingUi(
     val forecast: OnboardingForecast = OnboardingForecast(0, 0, 0, null, null, false),
     val today: Int = 0,
     val finishing: Boolean = false,
-    /** The way of reading chosen on the "How do you want to read?" step (the text reader until the person picks the book). */
-    val readerLayout: ReaderLayout = DefaultReaderLayout,
-    /** True when this platform walks the reading-mode step (Android); the progress bar counts it. */
-    val readingModeStep: Boolean = false,
 ) {
-    val segmentCount: Int get() = OnboardingFlow.pathFor(readingModeStep).size
-    val segmentIndex: Int get() = OnboardingFlow.segmentIndex(position, readingModeStep)
+    val segmentCount: Int get() = OnboardingFlow.segmentCount
+    val segmentIndex: Int get() = OnboardingFlow.segmentIndex(position)
 
     fun surahName(number: Int): String? = catalog.firstOrNull { it.number == number }?.name
 }
@@ -122,17 +113,11 @@ class OnboardingViewModel(
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
     private val uiPrefs: UiPrefs,
-    /**
-     * Whether this platform walks the "How do you want to read?" step: Android passes true, iOS keeps the default (false), so its
-     * path, its writes and its events stay as they were.
-     */
-    private val readingModeStep: Boolean = false,
 ) : ViewModel() {
 
     private data class Choices(
         val position: FlowPosition,
         val selection: PlanSelection,
-        val readerLayout: ReaderLayout = DefaultReaderLayout,
     )
 
     private val choices = MutableStateFlow(restore())
@@ -197,12 +182,10 @@ class OnboardingViewModel(
             forecast = OnboardingPlanMath.forecast(selection, core.today),
             today = core.today,
             finishing = core.finishing,
-            readerLayout = c.readerLayout,
-            readingModeStep = readingModeStep,
         )
     }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), OnboardingUi(position = choices.value.position, readerLayout = choices.value.readerLayout, readingModeStep = readingModeStep))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), OnboardingUi(position = choices.value.position))
 
     init {
         // From now on a half-passed onboarding is not mistaken for an old install that only updated.
@@ -244,12 +227,12 @@ class OnboardingViewModel(
 
     /** "Next". */
     fun next() {
-        OnboardingFlow.next(choices.value.position, readingModeStep)?.let(::moveTo)
+        OnboardingFlow.next(choices.value.position)?.let(::moveTo)
     }
 
     /** "Back" (the arrow and the system gesture). False on the first step: back then leaves the app. */
     fun back(): Boolean {
-        val previous = OnboardingFlow.back(choices.value.position, readingModeStep) ?: return false
+        val previous = OnboardingFlow.back(choices.value.position) ?: return false
         moveTo(previous)
         return true
     }
@@ -262,9 +245,6 @@ class OnboardingViewModel(
     }
 
     // -- Choices ------------------------------------------------------------------------------
-
-    /** A card of the reading-mode step. Kept here and in the saved state; written to `UiPrefs` by [finish], with the rest. */
-    fun chooseReaderLayout(layout: ReaderLayout) = update { it.copy(readerLayout = layout) }
 
     private fun editSelection(change: (PlanSelection) -> PlanSelection) = update { it.copy(selection = change(it.selection)) }
 
@@ -304,9 +284,6 @@ class OnboardingViewModel(
         viewModelScope.launch {
             finishing.value = true
             saveGoal(if (memorize) GoalChoice.Memorize else GoalChoice.Read)
-            // The chosen way of reading is written with the rest, before the exit: the "just read" exit opens it. Without the step
-            // (iOS) nothing is written.
-            if (readingModeStep) uiPrefs.setReaderLayout(c.readerLayout, AnalyticsValues.SOURCE_ONBOARDING)
             val result = finisher.finish(commit, today)
             finishing.value = false
             when (result) {
@@ -333,19 +310,13 @@ class OnboardingViewModel(
             "reminder" to if (uiPrefs.reminderEnabled.value) "on" else "off",
             "action" to exit.analyticsName,
         )
-        AppTelemetry.logEvent(
-            name = AnalyticsEvents.ONBOARDING_COMPLETED,
-            params = if (readingModeStep) params + (AnalyticsParams.READER to c.readerLayout.analyticsName) else params,
-        )
+        AppTelemetry.logEvent(name = AnalyticsEvents.ONBOARDING_COMPLETED, params = params)
     }
 
     private fun logStep(position: FlowPosition) {
         // The old event stays (the funnel built on it keeps working); the screen_view puts each step in the screens report.
         AppTelemetry.logEvent(AnalyticsEvents.ONBOARDING_STEP, mapOf(AnalyticsParams.STEP to position.analyticsName))
         AppTelemetry.logScreen(position.screenName)
-        if (position.step == OnboardingStep.ReadingMode) {
-            AppTelemetry.logEvent(AnalyticsEvents.READING_MODE_SHOWN, mapOf(AnalyticsParams.MODE to DefaultReaderLayout.analyticsName))
-        }
     }
 
     private suspend fun estimate(range: AyahRange): Int? = try {
@@ -365,16 +336,12 @@ class OnboardingViewModel(
         handle[KEY_PRESET] = c.selection.preset?.name.orEmpty()
         handle[KEY_CUSTOM] = c.selection.customQueue.toIntArray()
         handle[KEY_PER_DAY] = c.selection.perDay
-        handle[KEY_READER] = c.readerLayout.name
     }
 
     private fun restore(): Choices {
         val default = PlanSelection()
-        // A saved step that this path does not walk (a state of another build, or the reading-mode step on iOS) starts from the top.
-        val step = OnboardingFlow.restoreStep(handle.get<String>(KEY_STEP), readingModeStep)
-        val readerLayout = handle.get<String>(KEY_READER)
-            ?.let { name -> ReaderLayout.entries.firstOrNull { it.name == name } }
-            ?: DefaultReaderLayout
+        // A saved step that this path does not walk (a state of another build) starts from the top.
+        val step = OnboardingFlow.restoreStep(handle.get<String>(KEY_STEP))
         val selection = PlanSelection(
             known = handle.get<IntArray>(KEY_KNOWN)?.toList() ?: default.known,
             preset = if (handle.contains(KEY_PRESET)) {
@@ -385,7 +352,7 @@ class OnboardingViewModel(
             customQueue = handle.get<IntArray>(KEY_CUSTOM)?.toList() ?: default.customQueue,
             perDay = (handle.get<Int>(KEY_PER_DAY) ?: default.perDay).coerceIn(MinPerDay, MaxPerDay),
         )
-        return Choices(position = FlowPosition(step), selection = selection, readerLayout = readerLayout)
+        return Choices(position = FlowPosition(step), selection = selection)
     }
 
     private companion object {
@@ -399,6 +366,5 @@ class OnboardingViewModel(
         const val KEY_PRESET = "preset"
         const val KEY_CUSTOM = "custom_queue"
         const val KEY_PER_DAY = "per_day"
-        const val KEY_READER = "reader_layout"
     }
 }

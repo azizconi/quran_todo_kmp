@@ -65,6 +65,8 @@ import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.plan.TargetDateDialog
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /**
  * The reading plan (`Dest.Khatm`, task F5b). No plan: the presets (7, 15, 30, 60 days) and "By a chosen date", from the first page or from the
@@ -97,6 +99,8 @@ fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTarge
     AboutScaffold(title = copy.screenTitle, backLabel = copy.back, onBack = onBack) { stagger ->
         val state = ui.state
         if (!ui.loaded) return@AboutScaffold
+        // The first line says what a khatm is; the empty state under it is "Choose a time" with the buttons.
+        FeatureLead(FeatureId.KHATM, Modifier.staggeredEnter(0, stagger))
         if (state == null) {
             NewPlan(
                 copy = copy,

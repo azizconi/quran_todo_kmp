@@ -70,7 +70,7 @@ private struct RemovableChip: View {
     }
 }
 
-// MARK: - Step 1: language
+// MARK: - Step 1: language and text
 
 struct LanguageStep: View {
     let language: AppLanguage
@@ -110,10 +110,67 @@ struct LanguageStep: View {
                     }
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
+
+                TextSizeBlock(language: language)
+                    .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
             }
         }
         .scrollIndicators(.hidden)
         .qhAnimation(QhMotion.medium.asEaseInOut, value: language)
+    }
+}
+
+/// «Размер текста»: a live ayah (1:2 with its translation in the language above) over three big buttons («Обычный», «Крупный», «Очень
+/// крупный», the shared `TextPresets`). A tap sets the text step of the app and both reading sizes at once, so the ayah changes under the finger.
+private struct TextSizeBlock: View {
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    let language: AppLanguage
+    @State private var translation: String?
+    @State private var chosen: TextPresetId?
+    private var reading: ReadingPrefs { ReadingPrefs.shared }
+
+    var body: some View {
+        let c = copy.onboarding
+        let f = copy.s7Settings.form
+        let edition = TranslationChoiceModel.shared.edition(for: language)
+        let layout = dynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: QhSpacing.x2)) : AnyLayout(HStackLayout(spacing: QhSpacing.x2))
+        VStack(spacing: QhSpacing.x3) {
+            QhSectionHeader(c.textTitle)
+            Text(c.textHint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+            ReadingPreview(uiSample: f.previewUiSample, arabic: ReadingPreviewSource.shared.ARABIC, face: reading.face,
+                           arabicSize: CGFloat(reading.size), translation: translation, translationSize: CGFloat(reading.translationSize))
+            layout {
+                ForEach(TextPresets.shared.all, id: \.id) { preset in
+                    let selected = chosen == preset.id
+                    Button {
+                        QhHaptics.shared.perform(.segment)
+                        IosUi.shared.uiPrefs.setUiTextStep(value: Int32(preset.uiStep))
+                        reading.setSize(Int(preset.arabic))
+                        reading.setTranslationSize(Int(preset.translation))
+                        chosen = preset.id
+                    } label: {
+                        Text(f.presetName(id: preset.id))
+                            .qhText({ $0.title2 }, color: { selected ? $0.onPrimary : $0.ink })
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .padding(.horizontal, QhSpacing.x2)
+                            .background(selected ? qh.colors.primary : qh.colors.primaryContainer,
+                                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+        }
+        .onAppear {
+            let step = Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value)
+            chosen = TextPresets.shared.match(uiStep: step, arabic: Int32(reading.size), translation: Int32(reading.translationSize))?.id
+        }
+        .task(id: edition.key) {
+            translation = try? await ReadingPreviewSource.shared.translation(language: language)
+        }
     }
 }
 

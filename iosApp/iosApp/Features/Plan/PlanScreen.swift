@@ -59,10 +59,14 @@ struct PlanScreen: View {
         .animation(QhMotion.reduced ? nil : .easeOut(duration: 0.2), value: ui.loaded)
         .navigationTitle(c.title)
         .navigationBarTitleDisplayMode(.large)
-        .navigationBarBackButtonHidden(true)
+        // The system back button. Only while there are unsaved changes does the bar swap it for a button that looks the same and asks
+        // «Save / Discard / Keep editing» first (the system button cannot be intercepted).
+        .navigationBarBackButtonHidden(ui.edited)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                QhIconButton(icon: "chevron.backward", label: c.back, filled: false) { back(ui) }
+            if ui.edited {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { back(ui) } label: { Label(c.back, systemImage: "chevron.backward") }
+                }
             }
         }
         .qhNavigationStyle()

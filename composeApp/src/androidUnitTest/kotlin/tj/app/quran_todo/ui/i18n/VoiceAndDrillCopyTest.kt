@@ -56,6 +56,6 @@ class VoiceAndDrillCopyTest {
         assertEquals("2 из 10", ru.progress(2, 10))
         assertEquals("Помню: 7 · Ещё трудные: 3", ru.summary(7, 3))
         assertEquals("Ещё 4 в следующий раз", ru.more(4))
-        assertEquals("Тренировать трудные · 5", ru.train(5))
+        assertEquals("Тренировать трудные места · 5", ru.train(5))
     }
 }

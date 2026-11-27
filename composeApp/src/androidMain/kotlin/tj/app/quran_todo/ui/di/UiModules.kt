@@ -241,8 +241,6 @@ val onboardingUiModule = module {
             hifz = get(),
             ticker = get(),
             uiPrefs = get(),
-            // Android only: "How do you want to read?" after the language (the iOS definition keeps the default, false).
-            readingModeStep = true,
         )
     }
 }

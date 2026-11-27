@@ -11,6 +11,8 @@ struct SeasonHomeCard: View {
     @State private var khatm = KhatmModel()
     let onOpenRamadan: () -> Void
     let onOpenNights: () -> Void
+    /// «Итоги Рамадана» (the card of Eid al-Fitr).
+    var onOpenSummary: () -> Void = {}
     let onOpenLesson: () -> Void
     let onOpenReader: (Int, Int) -> Void
 
@@ -50,6 +52,7 @@ struct SeasonHomeCard: View {
         switch card.action {
         case .openRamadan: onOpenRamadan()
         case .openNights: onOpenNights()
+        case .openSummary: onOpenSummary()
         case .openLesson: onOpenLesson()
         case .openReader: onOpenReader(Int(card.surah), Int(card.ayah))
         case .createKhatm: khatm.vm.create(days: KotlinInt(int: card.days), targetEpochDay: nil, fromPage: 1)

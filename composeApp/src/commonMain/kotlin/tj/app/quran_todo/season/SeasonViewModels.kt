@@ -142,7 +142,7 @@ class RamadanViewModel(
     private val khatm: Flow<KhatmState?> = hifz.khatm().catch { emit(null) }
 
     private val log: Flow<List<ReviewLogEntry>> = today.flatMapLatest { day ->
-        val span = RamadanSpans.around(day, hijri)
+        val span = RamadanSpans.around(day, hijri, RamadanSpans.SCREEN_BEFORE_DAYS, RamadanSpans.SCREEN_AFTER_DAYS)
         if (span == null) flowOf(emptyList()) else hifz.reviewLog(span.firstEpochDay, span.lastEpochDay).catch { emit(emptyList()) }
     }
 
@@ -155,7 +155,7 @@ class RamadanViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RamadanUi(today = ticker.day.value))
 
     private fun build(day: Int, khatm: KhatmState?, log: List<ReviewLogEntry>, saved: SeasonPrefsSnapshot): RamadanUi {
-        val span = RamadanSpans.around(day, hijri)
+        val span = RamadanSpans.around(day, hijri, RamadanSpans.SCREEN_BEFORE_DAYS, RamadanSpans.SCREEN_AFTER_DAYS)
         val phase = when {
             span == null -> RamadanPhase.OUTSIDE
             day < span.firstEpochDay -> RamadanPhase.BEFORE

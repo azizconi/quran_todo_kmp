@@ -12,14 +12,21 @@ object RamadanSpans {
     const val RAMADAN = 9
     const val BEFORE_DAYS = 7
     const val AFTER_DAYS = 14
+
+    /**
+     * The windows of the Ramadan screens (UX26-I): the hub says "Ramadan in N days" through the month of Shaaban, and the summary of the
+     * last Ramadan stays through Shawwal, the month the Lesson tab points to it.
+     */
+    const val SCREEN_BEFORE_DAYS = 45
+    const val SCREEN_AFTER_DAYS = 35
     private const val MAX_LENGTH = 31
 
     /** The Ramadan the day is in, the one that ended up to [AFTER_DAYS] days ago, or the one that begins within [BEFORE_DAYS] days. */
-    fun around(day: Int, hijri: HijriConverter): RamadanSpan? {
-        for (offset in 0..BEFORE_DAYS) {
+    fun around(day: Int, hijri: HijriConverter, beforeDays: Int = BEFORE_DAYS, afterDays: Int = AFTER_DAYS): RamadanSpan? {
+        for (offset in 0..beforeDays) {
             if (hijri.toHijri(day + offset).month == RAMADAN) return spanThrough(day + offset, hijri)
         }
-        for (offset in 1..AFTER_DAYS) {
+        for (offset in 1..afterDays) {
             if (hijri.toHijri(day - offset).month == RAMADAN) return spanThrough(day - offset, hijri)
         }
         return null

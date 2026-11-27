@@ -755,6 +755,7 @@ private fun AppNavigation() {
         suppressed = whatsNewSuppressed,
         onOpenLesson = { navController.navigateOnce(Dest.Lesson) },
         onOpenPlan = { navController.navigateOnce(Dest.Plan) },
+        onOpenFeatures = { navController.navigateOnce(Dest.Features) },
     )
 }
 
