@@ -98,8 +98,20 @@ sealed interface Dest {
     @Serializable
     data object Notes : Dest
 
+    /**
+     * The settings. Since UX26 they are the root of the fourth tab ([MainTab.Settings]), so nothing on Android pushes this destination any
+     * more; it stays for the iOS router, which maps it to `Route.settings`.
+     */
     @Serializable
     data object Settings : Dest
+
+    /** The catalog of the features ("Features"): what each one is, in one line, and a button to open it (UX26). */
+    @Serializable
+    data object Features : Dest
+
+    /** "Text and font": the size of the text of the app, of the Arabic and of the translation, with a live preview (UX26). */
+    @Serializable
+    data object TextSize : Dest
 
     /** "Downloads and storage": audio and translations on the phone, the download queue, the listening cache; opened from the settings (task D3). */
     @Serializable

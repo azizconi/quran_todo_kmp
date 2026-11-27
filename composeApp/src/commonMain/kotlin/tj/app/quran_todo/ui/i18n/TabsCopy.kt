@@ -15,6 +15,8 @@ class TabsCopy(
     val tabLesson: String,
     val tabQuran: String,
     val tabProgress: String,
+    /** The "Settings" tab (UX26). */
+    val tabSettings: String,
     /** Spoken name of the bar. */
     val barDescription: String,
     /** The trailing word of the plan row. */
@@ -48,6 +50,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Урок",
         tabQuran = "Коран",
         tabProgress = "Прогресс",
+        tabSettings = "Настройки",
         barDescription = "Разделы",
         planChange = "Изменить",
         planRowPattern = "{name} · пройдено {covered} из {total}",
@@ -60,6 +63,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Lesson",
         tabQuran = "Quran",
         tabProgress = "Progress",
+        tabSettings = "Settings",
         barDescription = "Sections",
         planChange = "Change",
         planRowPattern = "{name} · {covered} of {total} covered",
@@ -72,6 +76,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Дарс",
         tabQuran = "Қуръон",
         tabProgress = "Пешрафт",
+        tabSettings = "Танзимот",
         barDescription = "Бахшҳо",
         planChange = "Тағйир додан",
         planRowPattern = "{name} · гузашта {covered} аз {total}",
@@ -84,6 +89,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Dars",
         tabQuran = "Qur'on",
         tabProgress = "Natija",
+        tabSettings = "Sozlamalar",
         barDescription = "Bo‘limlar",
         planChange = "O‘zgartirish",
         planRowPattern = "{name} · o‘tilgan {covered} / {total}",
@@ -96,6 +102,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Ders",
         tabQuran = "Kur'an",
         tabProgress = "İlerleme",
+        tabSettings = "Ayarlar",
         barDescription = "Bölümler",
         planChange = "Değiştir",
         planRowPattern = "{name} · geçilen {covered} / {total}",

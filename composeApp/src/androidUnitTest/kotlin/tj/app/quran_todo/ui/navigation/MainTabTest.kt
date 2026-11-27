@@ -6,8 +6,8 @@ import kotlin.test.assertNull
 
 class MainTabTest {
     @Test
-    fun theBarHasTheThreeTabsInOrder() {
-        assertEquals(listOf(MainTab.Quran, MainTab.Lesson, MainTab.Progress), MainTab.entries.toList())
+    fun theBarHasTheFourTabsInOrder() {
+        assertEquals(listOf(MainTab.Quran, MainTab.Lesson, MainTab.Progress, MainTab.Settings), MainTab.entries.toList())
     }
 
     @Test
@@ -19,6 +19,7 @@ class MainTabTest {
     @Test
     fun aSavedTabIsRestoredOrTheDefaultIsUsed() {
         assertEquals(MainTab.Progress, MainTab.restore(MainTab.Progress.ordinal, MainTab.Quran))
+        assertEquals(MainTab.Settings, MainTab.restore(3, MainTab.Quran))
         assertEquals(MainTab.Quran, MainTab.restore(null, MainTab.Quran))
         assertEquals(MainTab.Quran, MainTab.restore(7, MainTab.Quran))
         assertEquals(MainTab.Quran, MainTab.restore(-1, MainTab.Quran))
@@ -28,6 +29,7 @@ class MainTabTest {
     fun backLeadsToTheQuranAndLeavesTheAppFromThere() {
         assertEquals(MainTab.Quran, MainTab.backTarget(MainTab.Lesson, MainTab.Default))
         assertEquals(MainTab.Quran, MainTab.backTarget(MainTab.Progress, MainTab.Default))
+        assertEquals(MainTab.Quran, MainTab.backTarget(MainTab.Settings, MainTab.Default))
         assertNull(MainTab.backTarget(MainTab.Quran, MainTab.Default))
     }
 
@@ -36,5 +38,6 @@ class MainTabTest {
         assertEquals("home", MainTab.Lesson.screenName)
         assertEquals("progress", MainTab.Progress.screenName)
         assertEquals("quran", MainTab.Quran.screenName)
+        assertEquals("tab_settings", MainTab.Settings.screenName)
     }
 }

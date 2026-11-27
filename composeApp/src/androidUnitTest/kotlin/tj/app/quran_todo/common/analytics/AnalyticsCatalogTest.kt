@@ -185,7 +185,7 @@ class AnalyticsCatalogTest {
     @Test
     fun tabNamesAreTheHistoricOnes() {
         // Renaming the tabs is the owner's open decision: the names stay as the old reports know them.
-        assertEquals(listOf("quran", "home", "progress"), MainTab.entries.map { it.screenName })
+        assertEquals(listOf("quran", "home", "progress", "tab_settings"), MainTab.entries.map { it.screenName })
         assertTrue(MainTab.entries.all { it.screenName in AnalyticsScreens.all })
     }
 

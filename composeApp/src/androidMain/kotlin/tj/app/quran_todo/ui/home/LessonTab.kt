@@ -38,7 +38,6 @@ import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.home.components.LessonCard
 import tj.app.quran_todo.ui.home.components.PlanRow
 import tj.app.quran_todo.ui.home.components.QuizRow
-import tj.app.quran_todo.ui.home.components.SettingsAction
 import tj.app.quran_todo.ui.home.components.listBottomPadding
 import tj.app.quran_todo.ui.i18n.homeCopy
 import tj.app.quran_todo.ui.i18n.pauseCopy
@@ -60,7 +59,6 @@ import tj.app.quran_todo.ui.theme.QhTheme
 @OptIn(KoinExperimentalAPI::class)
 @Composable
 fun LessonTab(
-    onOpenSettings: () -> Unit,
     onOpenLesson: () -> Unit,
     onOpenPlan: () -> Unit,
     onOpenQuiz: () -> Unit,
@@ -212,9 +210,6 @@ fun LessonTab(
             title = copy.lessonTitle,
             overline = copy.greeting,
             state = topBarState,
-            actions = {
-                SettingsAction(label = copy.settings, onClick = onOpenSettings)
-            },
             modifier = Modifier.onSizeChanged { size ->
                 // Only an unscrolled bar is fully expanded.
                 if (scrollState.value == 0) expandedBarPx = size.height

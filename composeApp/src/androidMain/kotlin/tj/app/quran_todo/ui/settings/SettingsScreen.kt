@@ -152,12 +152,15 @@ private enum class SettingsSheet { Typography, Language, Backup }
 @OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
+    /** Null when the screen is the root of the Settings tab (UX26): no back arrow. */
+    onBack: (() -> Unit)?,
     onOpenPrivacy: () -> Unit,
     onOpenSources: () -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenNotes: () -> Unit = {},
+    /** The bottom space of the list as a tab: the mini player is the only thing over it (the bar owns the navigation inset). Null: a pushed screen. */
+    tabBottomSpace: Dp? = null,
 ) {
     val viewModel = koinViewModel<SettingsViewModel>()
     val language = LocalAppLanguage.current
@@ -313,6 +316,7 @@ fun SettingsScreen(
                 onOpenPlan = onOpenPlan,
                 onOpenDownloads = onOpenDownloads,
                 onOpenNotes = onOpenNotes,
+                bottomSpace = tabBottomSpace,
             )
         }
         QhLargeTopBar(
@@ -322,13 +326,15 @@ fun SettingsScreen(
                 // Only an unscrolled bar is fully expanded.
                 if (scrollState.value == 0) expandedBarPx = size.height
             },
-            navigation = {
-                QhIconButton(
-                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = copy.native.back,
-                    onClick = onBack,
-                    filled = false,
-                )
+            navigation = onBack?.let { back ->
+                {
+                    QhIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = copy.native.back,
+                        onClick = back,
+                        filled = false,
+                    )
+                }
             },
             actions = { HeaderGear() },
         )
@@ -407,6 +413,7 @@ private fun SettingsContent(
     onOpenPlan: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenNotes: () -> Unit,
+    bottomSpace: Dp?,
 ) {
     val copy = rememberSettingsCopy(language)
     val transfer = copy.transfer
@@ -446,7 +453,7 @@ private fun SettingsContent(
         Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8)
+            .padding(top = topPadding, bottom = bottomSpace ?: (navigationBottom + QhSpacing.x8))
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {

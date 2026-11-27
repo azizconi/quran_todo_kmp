@@ -86,7 +86,6 @@ import tj.app.quran_todo.ui.home.components.ListEmptyState
 import tj.app.quran_todo.ui.home.components.RecentSection
 import tj.app.quran_todo.ui.home.components.RowTexts
 import tj.app.quran_todo.ui.home.components.SearchHeader
-import tj.app.quran_todo.ui.home.components.SettingsAction
 import tj.app.quran_todo.ui.home.components.SmartResultCard
 import tj.app.quran_todo.ui.home.components.SurahListRow
 import tj.app.quran_todo.ui.home.components.SurahSheet
@@ -126,7 +125,6 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 fun QuranTab(
     onOpenReader: (Dest.Reader) -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenFeed: () -> Unit = {},
     onOpenCatalog: (() -> Unit)? = null,
     onOpenLesson: () -> Unit = {},
@@ -157,10 +155,9 @@ fun QuranTab(
     val ui by viewModel.ui.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
     val player by viewModel.player.collectAsStateWithLifecycle()
 
-    val actions = remember(viewModel, translationViewModel, onOpenReader, onOpenSettings) {
+    val actions = remember(viewModel, translationViewModel, onOpenReader) {
         HomeActions(
             openReader = onOpenReader,
-            openSettings = onOpenSettings,
             setQuery = viewModel::setQuery,
             setFilter = viewModel::setFilter,
             retry = viewModel::retry,
@@ -191,7 +188,6 @@ fun QuranTab(
 @Immutable
 internal class HomeActions(
     val openReader: (Dest.Reader) -> Unit,
-    val openSettings: () -> Unit,
     val setQuery: (String) -> Unit,
     val setFilter: (SurahFilter) -> Unit,
     val retry: () -> Unit,
@@ -599,9 +595,6 @@ private fun HomeContent(
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
-            actions = {
-                SettingsAction(label = copy.settings, onClick = actions.openSettings)
-            },
             modifier = Modifier.onSizeChanged { expandedBarPx = maxOf(expandedBarPx, it.height) },
         )
 

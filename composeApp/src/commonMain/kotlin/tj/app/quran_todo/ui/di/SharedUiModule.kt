@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.di
 
+import tj.app.quran_todo.common.voice.VoiceAllowance
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
@@ -43,6 +44,8 @@ val sharedUiModule = module {
     // The similar ayahs: one single, shared by the reader, the pages, the lesson and the quiz.
     single { SimilarStore(hifz = get(), home = get(), surahViewModel = get()) }
     single { ReminderController(planner = get(), prefs = get()) }
+    // The free daily voice check (UX26); iOS only: the voice engine is not on Android yet.
+    single { VoiceAllowance(prefs = get()) }
 
     factory { HomeUiViewModel(home = get(), uiPrefs = get(), playback = get(), hifz = get(), ticker = get()) }
     factory { feedViewModel() }

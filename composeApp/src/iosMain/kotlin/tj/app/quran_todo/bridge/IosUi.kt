@@ -1,5 +1,6 @@
 package tj.app.quran_todo.bridge
 
+import tj.app.quran_todo.common.voice.VoiceAllowance
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -110,6 +111,8 @@ object IosUi {
     val surahViewModel: SurahViewModel get() = koin.get()
     val playback: PlaybackController get() = koin.get()
     val uiPrefs: UiPrefs get() = koin.get()
+    /** The free daily voice check (`canUse(today)`, `use(today)` with the epoch day). */
+    val voiceAllowance: VoiceAllowance get() = koin.get()
     val hifz: HifzRepository get() = koin.get()
     val ticker: EpochDayTicker get() = koin.get()
     val similar: SimilarStore get() = koin.get()
