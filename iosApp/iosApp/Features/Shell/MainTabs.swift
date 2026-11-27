@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The three tabs Quran / Lesson / Progress in a native `TabView`, each with its own `NavigationStack(path:)` driven by the `Router`.
+/// The four tabs Quran / Lesson / Progress / Settings in a native `TabView`, each with its own `NavigationStack(path:)` driven by the `Router`.
 /// Pushed screens come from `Route.screen()` (App/Router.swift). One `HomeModel` serves both home tabs and the mini player slot.
 struct MainTabs: View {
     let whatsNewPending: Bool
@@ -25,24 +25,44 @@ struct MainTabs: View {
             stack(.progress) { ProgressTabRoot().miniPlayerInset(home) }
                 .tabItem { Label(copy.progress.title, systemImage: "chart.bar") }
                 .tag(AppTab.progress)
+            stack(.settings) { SettingsScreen().miniPlayerInset(home) }
+                .tabItem { Label(copy.tabs.tabSettings, systemImage: "gearshape") }
+                .tag(AppTab.settings)
         }
         .tint(qh.colors.primary)
-        .toolbarBackground(qh.colors.surface, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
-        .background(qh.colors.bg)
+        .miniPlayerAccessory(home)
         .whatsNewHost(pending: whatsNewPending, atHome: router.isAtHome)
         .similarSheetHost()
         .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0) }
+        // The lesson over any tab: closing it (router.closeLesson / pop at its root) returns where it was opened.
+        .fullScreenCover(isPresented: $router.showLesson) {
+            NavigationStack(path: $router.lessonSessionPath) {
+                LessonScreen()
+                    .navigationDestination(for: Route.self) { route in route.screen().toolbar(.hidden, for: .tabBar) }
+            }
+            .environment(\.qhZoomNamespace, zoomNamespace)
+        }
+        .fullScreenCover(item: $router.feed) { request in
+            // UX26-G: pass request
+            FeedScreen(
+                onClose: { router.feed = nil },
+                onOpenReader: { surah, ayah in
+                    router.feed = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
+                }
+            )
+        }
         .fullScreenCover(isPresented: $router.showTarawih) {
             NavigationStack {
                 TarawihScreen()
                     .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItem(placement: .cancellationAction) {
                             Button(VoiceCopy.of(copy.language).close) { router.showTarawih = false }
                         }
                     }
             }
         }
+        .onChange(of: router.showLesson) { _, shown in if shown { log(Route.lesson.screenName) } }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
             #if DEBUG
@@ -93,7 +113,7 @@ struct MainTabs: View {
             root()
                 .navigationDestination(for: Route.self) { route in
                     route.screen()
-                        .toolbar(.hidden, for: .tabBar)
+                        .toolbar(route.hidesTabBar ? .hidden : .automatic, for: .tabBar)
                         .qhZoomDestination(route, from: tab)
                 }
         }
