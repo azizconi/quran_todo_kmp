@@ -171,6 +171,10 @@ data class PlanLineUi(
 @Immutable
 data class HardSpotUi(val surah: Int, val name: String, val ayahs: List<Int>)
 
+/** The surah with the lowest share of kept repetitions in the last 30 days ("Weakest: Al-Mulk, 60%"). */
+@Immutable
+data class WeakestUi(val surah: Int, val name: String, val percent: Int)
+
 @Immutable
 data class ProgressUi(
     val phase: ProgressPhase = ProgressPhase.Loading,
@@ -183,6 +187,8 @@ data class ProgressUi(
     val juz: List<JuzUi> = emptyList(),
     val plan: PlanLineUi = PlanLineUi(PlanStatus.NoPlan),
     val hard: List<HardSpotUi> = emptyList(),
+    /** The weakest surah by retention; null without enough repetitions (or when nothing was forgotten). */
+    val weakest: WeakestUi? = null,
 )
 
 /** The four blocks of the page, top to bottom (UX task U25). The report for the teacher is the action of the top bar, not a block. */

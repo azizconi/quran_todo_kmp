@@ -22,6 +22,23 @@ data class HomeCopy(
 
     // Hero
     val continueLabel: String,
+    /** "Continue · Al-Baqarah 2:255": `{place}` is the surah name and the position. */
+    val continuePlacePattern: String,
+    /** The second line of the Continue row: the mushaf page of the place, `{n}`. */
+    val mushafPagePattern: String,
+    /** The lesson strip: "Today's lesson · 3 steps · ≈15 min" (`{steps}` is "3 steps", `{n}` the minutes). */
+    val lessonStripStepsPattern: String,
+    /** "Today's lesson · Continue: Recent": `{block}` is the name of the next block. */
+    val lessonStripContinuePattern: String,
+    /** The strip when the day is done; it opens the Lesson tab. */
+    val lessonStripAllDone: String,
+    val lessonBlockNew: String,
+    val lessonBlockRecent: String,
+    val lessonBlockOld: String,
+    /** The label of the status filter menu: "Filter: All" (`{value}` is the chosen status). */
+    val filterMenuPattern: String,
+    /** Spoken label of the "..." button of a surah row. */
+    val surahActions: String,
     val startWithFatiha: String,
     val read: String,
     val listen: String,
@@ -190,6 +207,20 @@ data class HomeCopy(
         AppLanguage.TR -> "$n ezberlenmiş ayet tekrarlardan kaldırılsın mı?"
     }
 
+    /** "Continue · Al-Baqarah 2:255". */
+    fun continuePlace(surahName: String, surah: Int, ayah: Int): String =
+        continuePlacePattern.fill("place" to "$surahName $surah:$ayah")
+
+    fun mushafPage(n: Int): String = mushafPagePattern.fill("n" to n)
+
+    /** "Today's lesson · 3 steps · ≈15 min". */
+    fun lessonStripSteps(steps: Int, minutes: Int): String =
+        lessonStripStepsPattern.fill("steps" to stepCountLabel(steps, language), "n" to minutes)
+
+    fun lessonStripContinue(block: String): String = lessonStripContinuePattern.fill("block" to block)
+
+    fun filterMenu(value: String): String = filterMenuPattern.fill("value" to value)
+
     fun ayahCount(n: Int): String = ayahCountLabel(n, language)
 
     fun surahCount(n: Int): String = surahCountLabel(n, language)
@@ -216,6 +247,15 @@ fun ayahCountLabel(n: Int, language: AppLanguage): String = when (language) {
     AppLanguage.TG -> "$n оят"
     AppLanguage.UZ -> "$n oyat"
     AppLanguage.TR -> "$n ayet"
+}
+
+/** "1 step", "3 steps"; Russian 1 шаг / 2 шага / 5 шагов. */
+fun stepCountLabel(n: Int, language: AppLanguage): String = when (language) {
+    AppLanguage.RU -> "$n ${russianPlural(n, "шаг", "шага", "шагов")}"
+    AppLanguage.EN -> "$n ${if (n == 1) "step" else "steps"}"
+    AppLanguage.TG -> "$n қадам"
+    AppLanguage.UZ -> "$n qadam"
+    AppLanguage.TR -> "$n adım"
 }
 
 /** The same for surahs: 1 сура / 2 суры / 5 сур. */
@@ -265,6 +305,16 @@ fun russianPlural(n: Int, one: String, few: String, many: String): String {
 fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
     AppLanguage.RU -> HomeCopy(
         language = language,
+        continuePlacePattern = "Продолжить · {place}",
+        mushafPagePattern = "Страница {n}",
+        lessonStripStepsPattern = "Урок дня · {steps} · ≈{n} мин",
+        lessonStripContinuePattern = "Урок дня · Продолжить: {block}",
+        lessonStripAllDone = "На сегодня всё",
+        lessonBlockNew = "Новое",
+        lessonBlockRecent = "Недавнее",
+        lessonBlockOld = "Старое",
+        filterMenuPattern = "Фильтр: {value}",
+        surahActions = "Действия с сурой",
         greeting = "Ассаляму алейкум",
         title = "Коран",
         settings = "Настройки",
@@ -298,17 +348,17 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonNewPlan = "Новый план",
         myPlan = "Мой план",
         lessonMore = "Ещё",
-        recent = "Недавние",
+        recent = "Вы читали",
         pinned = "Закреплено",
-        searchPlaceholder = "Сура, номер или 2:255",
+        searchPlaceholder = "Сура, аят или слово",
         clearSearch = "Очистить",
         filterAll = "Все",
         filterLearning = "Учу",
         filterLearned = "Выучено",
         smartOpen = "Открыть",
         smartTitlePattern = "{name} · аят {n}",
-        noResultsTitle = "Ничего не нашлось",
-        noResultsBody = "Попробуйте название суры, её номер или аят в виде 2:255.",
+        noResultsTitle = "Ничего не найдено",
+        noResultsBody = "Попробуйте номер суры или «2:255».",
         emptyLearningTitle = "Пока ничего не заучивается",
         emptyLearningBody = "Нажмите и удерживайте суру, чтобы отметить её как «Учу».",
         emptyLearnedTitle = "Выученных сур пока нет",
@@ -343,6 +393,16 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
 
     AppLanguage.EN -> HomeCopy(
         language = language,
+        continuePlacePattern = "Continue · {place}",
+        mushafPagePattern = "Page {n}",
+        lessonStripStepsPattern = "Today’s lesson · {steps} · ≈{n} min",
+        lessonStripContinuePattern = "Today’s lesson · Continue: {block}",
+        lessonStripAllDone = "All done for today",
+        lessonBlockNew = "New",
+        lessonBlockRecent = "Recent",
+        lessonBlockOld = "Old",
+        filterMenuPattern = "Filter: {value}",
+        surahActions = "Surah actions",
         greeting = "Assalamu alaikum",
         title = "Quran",
         settings = "Settings",
@@ -376,9 +436,9 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonNewPlan = "New plan",
         myPlan = "My plan",
         lessonMore = "More",
-        recent = "Recent",
+        recent = "You read",
         pinned = "Pinned",
-        searchPlaceholder = "Surah, number or 2:255",
+        searchPlaceholder = "Surah, ayah or word",
         clearSearch = "Clear",
         filterAll = "All",
         filterLearning = "Learning",
@@ -386,7 +446,7 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         smartOpen = "Open",
         smartTitlePattern = "{name} · ayah {n}",
         noResultsTitle = "Nothing found",
-        noResultsBody = "Try a surah name, its number, or an ayah like 2:255.",
+        noResultsBody = "Try a surah number or “2:255”.",
         emptyLearningTitle = "Nothing memorizing yet",
         emptyLearningBody = "Press and hold a surah to mark it as “Learning”.",
         emptyLearnedTitle = "No memorized surahs yet",
@@ -421,6 +481,16 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
 
     AppLanguage.TG -> HomeCopy(
         language = language,
+        continuePlacePattern = "Идома · {place}",
+        mushafPagePattern = "Саҳифаи {n}",
+        lessonStripStepsPattern = "Дарси рӯз · {steps} · ≈{n} дақ.",
+        lessonStripContinuePattern = "Дарси рӯз · Идома: {block}",
+        lessonStripAllDone = "Барои имрӯз ҳама тамом",
+        lessonBlockNew = "Нав",
+        lessonBlockRecent = "Навакак",
+        lessonBlockOld = "Кӯҳна",
+        filterMenuPattern = "Филтр: {value}",
+        surahActions = "Амалҳо бо сура",
         greeting = "Ассалому алайкум",
         title = "Қуръон",
         settings = "Танзимот",
@@ -454,9 +524,9 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonNewPlan = "Нақшаи нав",
         myPlan = "Нақшаи ман",
         lessonMore = "Бештар",
-        recent = "Охирин",
+        recent = "Шумо хондед",
         pinned = "Пин шудааст",
-        searchPlaceholder = "Сура, рақам ё 2:255",
+        searchPlaceholder = "Сура, оят ё калима",
         clearSearch = "Пок кардан",
         filterAll = "Ҳама",
         // The segment is a third of the screen: the full "Аз бар мекунам" would be cut off.
@@ -465,7 +535,7 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         smartOpen = "Кушодан",
         smartTitlePattern = "{name} · оят {n}",
         noResultsTitle = "Чизе ёфт нашуд",
-        noResultsBody = "Номи сура, рақами он ё оятро чун 2:255 нависед.",
+        noResultsBody = "Рақами сура ё «2:255»-ро санҷед.",
         emptyLearningTitle = "Ҳоло чизе аз бар намешавад",
         emptyLearningBody = "Сураро дароз пахш кунед, то «Аз бар мекунам» ишора шавад.",
         emptyLearnedTitle = "Ҳоло сураи аз бар шуда нест",
@@ -500,6 +570,16 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
 
     AppLanguage.UZ -> HomeCopy(
         language = language,
+        continuePlacePattern = "Davom etish · {place}",
+        mushafPagePattern = "{n}-sahifa",
+        lessonStripStepsPattern = "Kun darsi · {steps} · ≈{n} daq",
+        lessonStripContinuePattern = "Kun darsi · Davom etish: {block}",
+        lessonStripAllDone = "Bugunga hammasi tayyor",
+        lessonBlockNew = "Yangi",
+        lessonBlockRecent = "Yaqinda",
+        lessonBlockOld = "Eski",
+        filterMenuPattern = "Filtr: {value}",
+        surahActions = "Sura amallari",
         greeting = "Assalomu alaykum",
         title = "Qur'on",
         settings = "Sozlamalar",
@@ -533,9 +613,9 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonNewPlan = "Yangi reja",
         myPlan = "Mening rejam",
         lessonMore = "Yana",
-        recent = "So‘nggilar",
+        recent = "Siz o‘qiganlar",
         pinned = "Mahkamlangan",
-        searchPlaceholder = "Sura, raqam yoki 2:255",
+        searchPlaceholder = "Sura, oyat yoki so‘z",
         clearSearch = "Tozalash",
         filterAll = "Barchasi",
         filterLearning = "Yodlayapman",
@@ -543,7 +623,7 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         smartOpen = "Ochish",
         smartTitlePattern = "{name} · {n}-oyat",
         noResultsTitle = "Hech narsa topilmadi",
-        noResultsBody = "Sura nomi, raqami yoki 2:255 kabi oyatni kiriting.",
+        noResultsBody = "Sura raqamini yoki “2:255” ni sinab ko‘ring.",
         emptyLearningTitle = "Hozircha yodlanayotgan sura yo‘q",
         emptyLearningBody = "Surani bosib turing va «Yodlayapman» deb belgilang.",
         emptyLearnedTitle = "Yodlangan suralar hali yo‘q",
@@ -578,6 +658,16 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
 
     AppLanguage.TR -> HomeCopy(
         language = language,
+        continuePlacePattern = "Devam et · {place}",
+        mushafPagePattern = "Sayfa {n}",
+        lessonStripStepsPattern = "Günün dersi · {steps} · ≈{n} dk",
+        lessonStripContinuePattern = "Günün dersi · Devam et: {block}",
+        lessonStripAllDone = "Bugünlük tamam",
+        lessonBlockNew = "Yeni",
+        lessonBlockRecent = "Yakın zamanda",
+        lessonBlockOld = "Eski",
+        filterMenuPattern = "Filtre: {value}",
+        surahActions = "Sure işlemleri",
         greeting = "Selamün aleyküm",
         title = "Kur'an",
         settings = "Ayarlar",
@@ -611,9 +701,9 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonNewPlan = "Yeni plan",
         myPlan = "Planım",
         lessonMore = "Daha fazla",
-        recent = "Son açılanlar",
+        recent = "Okuduklarınız",
         pinned = "Sabitlendi",
-        searchPlaceholder = "Sure, numara veya 2:255",
+        searchPlaceholder = "Sure, ayet veya kelime",
         clearSearch = "Temizle",
         filterAll = "Tümü",
         filterLearning = "Ezberliyorum",
@@ -621,7 +711,7 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         smartOpen = "Aç",
         smartTitlePattern = "{name} · ayet {n}",
         noResultsTitle = "Sonuç bulunamadı",
-        noResultsBody = "Sure adını, numarasını veya 2:255 gibi bir ayeti yazın.",
+        noResultsBody = "Bir sure numarası veya “2:255” deneyin.",
         emptyLearningTitle = "Henüz ezberlenen sure yok",
         emptyLearningBody = "Bir sureye basılı tutup “Ezberliyorum” olarak işaretleyin.",
         emptyLearnedTitle = "Henüz ezberlenmiş sure yok",

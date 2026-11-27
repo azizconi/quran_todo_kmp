@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -79,30 +79,32 @@ internal fun HeroCard(
     val colors = QhTheme.colors
     val type = QhTheme.type
     val origin = Origin.HERO
-    val stackButtons = LocalDensity.current.fontScale > StackButtonsAtFontScale
 
     QhCard(
         modifier = modifier
             .fillMaxWidth()
             .sharedBoundsKey(SharedKeys.surahContainer(origin, item.surah), SharedResize.Remeasure),
+        onClick = onRead,
         style = if (compact) QhCardStyle.Standard else QhCardStyle.Hero,
         contentPadding = PaddingValues(if (compact) QhSpacing.card else QhSpacing.cardLarge),
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
+                if (item.isFresh) {
+                    Text(
+                        text = copy.startWithFatiha.uppercase(),
+                        style = type.overline,
+                        color = colors.primary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(QhSpacing.x2))
+                }
                 Text(
-                    text = (if (item.isFresh) copy.startWithFatiha else copy.continueLabel).uppercase(),
-                    style = type.overline,
-                    color = colors.primary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(QhSpacing.x2))
-                Text(
-                    text = item.name,
+                    text = if (item.isFresh) item.name else copy.continuePlace(item.name, item.surah, item.ayah),
                     style = if (compact) type.title1 else type.headline,
                     color = colors.ink,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.sharedBoundsKey(SharedKeys.surahTitle(origin, item.surah), SharedResize.Scale),
                 )
@@ -117,10 +119,18 @@ internal fun HeroCard(
                     modifier = Modifier.sharedBoundsKey(SharedKeys.surahArabic(origin, item.surah), SharedResize.Scale),
                 )
             }
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.inkTertiary,
+                modifier = Modifier.size(QhSpacing.iconBar),
+            )
         }
         Spacer(Modifier.height(QhSpacing.x2))
         val position = heroPositionText(item, copy)
-        Text(text = position, style = type.callout, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The second line of the Continue row: the mushaf page of the place and how far into the surah.
+        val secondLine = if (item.isFresh || item.page <= 0) position else "${copy.mushafPage(item.page)} · $position"
+        Text(text = secondLine, style = type.callout, color = colors.inkSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!item.isFresh && !compact) {
             Spacer(Modifier.height(QhSpacing.x3))
             QhLinearProgress(
@@ -130,18 +140,6 @@ internal fun HeroCard(
             )
         }
         Spacer(Modifier.height(if (compact) QhSpacing.x3 else QhSpacing.x5))
-        val read: @Composable (Modifier) -> Unit = { buttonModifier ->
-            HeroButton(
-                label = copy.read,
-                onClick = onRead,
-                primary = true,
-                active = false,
-                compact = compact,
-                modifier = buttonModifier,
-            ) { tint ->
-                Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = tint, modifier = Modifier.size(QhSpacing.iconInline))
-            }
-        }
         val listen: @Composable (Modifier) -> Unit = { buttonModifier ->
             val playing = listenState == HeroListenState.Playing
             HeroButton(
@@ -159,22 +157,9 @@ internal fun HeroCard(
                 }
             }
         }
-        if (stackButtons) {
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                read(Modifier.fillMaxWidth())
-                listen(Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                read(Modifier.weight(1f))
-                listen(Modifier.weight(1f))
-            }
-        }
+        listen(Modifier.fillMaxWidth())
     }
 }
-
-/** Beyond this font scale two buttons side by side no longer fit their labels. */
-private const val StackButtonsAtFontScale = 1.15f
 
 /**
  * A 52dp pill for the hero. The primary one is solid, the secondary one sits on `surface`; while it

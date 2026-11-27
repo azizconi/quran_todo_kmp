@@ -19,6 +19,7 @@ struct ReportSheet: View {
     @State private var format = ReportFormat.image.rawValue
     @State private var busy: ReportPeriod?
     @State private var picking = false
+    @State private var others = false
 
     var body: some View {
         let p = copy.progress
@@ -26,20 +27,33 @@ struct ReportSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(p.reportAction).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
-                Text(p.sheetBody).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
-                Text(a.formatTitle).qhText({ $0.label }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
-                QhSegmentedControl(options: [a.formatImage, a.formatPdf, a.formatText], selection: Binding(
-                    get: { format }, set: { if busy == nil { format = $0 } }))
-                    .padding(.top, QhSpacing.x2)
-                VStack(spacing: QhSpacing.x2) {
-                    QhButton(p.periodWeek, size: .l, loading: busy == .week, fullWidth: true) { pick(.week) }
-                        .disabled(busy != nil && busy != .week)
-                    QhButton(p.periodMonth, variant: .tonal, size: .l, loading: busy == .month, fullWidth: true) { pick(.month) }
-                        .disabled(busy != nil && busy != .month)
-                    QhButton(a.periodCustom, variant: .tonal, size: .l, loading: busy == .custom, fullWidth: true) { picking = true }
-                        .disabled(busy != nil && busy != .custom)
+                // The main action: the picture of the last week. Everything else is one step further.
+                QhButton(p.reportWeekImage, size: .l, loading: busy == .week && format == ReportFormat.image.rawValue, fullWidth: true) {
+                    format = ReportFormat.image.rawValue
+                    pick(.week)
                 }
+                .disabled(busy != nil && busy != .week)
                 .padding(.top, QhSpacing.x4)
+                QhButton(p.reportOtherOptions, variant: .text, size: .m, icon: others ? "chevron.up" : "chevron.down", fullWidth: true) {
+                    withQhAnimation(QhMotion.gentle) { others.toggle() }
+                }
+                .padding(.top, QhSpacing.x2)
+                if others {
+                    Text(p.sheetBody).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
+                    Text(a.formatTitle).qhText({ $0.label }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
+                    QhSegmentedControl(options: [a.formatImage, a.formatPdf, a.formatText], selection: Binding(
+                        get: { format }, set: { if busy == nil { format = $0 } }))
+                        .padding(.top, QhSpacing.x2)
+                    VStack(spacing: QhSpacing.x2) {
+                        QhButton(p.periodWeek, variant: .tonal, size: .l, fullWidth: true) { pick(.week) }
+                            .disabled(busy != nil)
+                        QhButton(p.periodMonth, variant: .tonal, size: .l, loading: busy == .month, fullWidth: true) { pick(.month) }
+                            .disabled(busy != nil && busy != .month)
+                        QhButton(a.periodCustom, variant: .tonal, size: .l, loading: busy == .custom, fullWidth: true) { picking = true }
+                            .disabled(busy != nil && busy != .custom)
+                    }
+                    .padding(.top, QhSpacing.x4)
+                }
             }
         }
         .scrollBounceBehavior(.basedOnSize)

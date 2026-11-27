@@ -102,12 +102,13 @@ object HomeStateBuilder {
                 readGoal = !lessonFirst(s.onboardingGoals),
             ) { rowsByNumber[it]?.name ?: "Surah $it" }
         } else null
+        val continueItem = if (content) HomeRows.resolveContinue(s.lastRead, s.index, rowsByNumber) else null
         return HomeBase(
             phase = phase,
-            continueItem = if (content) HomeRows.resolveContinue(s.lastRead, s.index, rowsByNumber) else null,
+            continueItem = continueItem,
             lesson = lessonCard,
             lessonFirst = lessonFirst(s.onboardingGoals),
-            recent = if (content) HomeRows.recent(s.recentSurahs, s.pinnedSurahs, rowsByNumber) else emptyList(),
+            recent = if (content) HomeRows.recent(s.recentSurahs, s.pinnedSurahs, rowsByNumber, exclude = continueItem?.takeIf { !it.isFresh }?.surah) else emptyList(),
             rows = rows,
             overallProgress = HomeRows.overallProgress(s.coveredAyahs, s.forecast),
             juzRows = if (content) JuzRows.build(s.language, rowsByNumber, s.learnedAyahSets) else emptyList(),
@@ -160,7 +161,7 @@ object HomeStateBuilder {
         rows.map { row ->
             SearchItem(
                 number = row.number,
-                names = listOf(row.name, row.latinName),
+                names = listOfNotNull(row.name, row.latinName, row.cyrillicName.takeIf { it.isNotBlank() }),
                 meanings = listOfNotNull(row.translatedName.takeIf { it.isNotBlank() }),
                 arabic = listOfNotNull(row.arabicName.takeIf { it.isNotBlank() }),
             )

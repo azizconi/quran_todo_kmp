@@ -101,7 +101,7 @@ struct SurahSheetView: View {
     private func statusCard(_ target: SurahTarget, label: String, icon: String, accent: Color, container: Color) -> some View {
         let selected = shown == target
         return VStack(spacing: QhSpacing.x2) {
-            Image(systemName: icon).font(.system(size: 28, weight: .regular))
+            Image(systemName: icon).qhIcon(28, weight: .regular, relativeTo: .title)
                 .foregroundStyle(selected ? accent : qh.colors.inkSecondary)
                 .scaleEffect(selected ? 1.18 : 1)
                 .qhAnimation(QhMotion.bouncy, value: selected)

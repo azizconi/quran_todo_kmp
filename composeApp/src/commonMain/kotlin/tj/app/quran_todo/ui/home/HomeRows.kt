@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.home
 
 import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.domain.model.SurahModel
@@ -68,6 +69,7 @@ object HomeRows {
                 canOpen = meta != null,
                 isPinned = number in input.pinned,
                 inPlan = number == input.currentPlanSurah,
+                cyrillicName = ru?.name?.let(::cleanRussianName).orEmpty(),
             )
         }
     }
@@ -92,13 +94,17 @@ object HomeRows {
         return (coveredAyahs.values.sum().toFloat() / QuranMeta.TotalAyahs).coerceIn(0f, 1f)
     }
 
-    /** Pinned surahs first (in the order they were pinned), then the recent ones; no duplicates. */
+    /**
+     * Pinned surahs first (in the order they were pinned), then the recent ones; no duplicates. [exclude] is the surah the
+     * "Continue" row already names: "You read" never repeats it.
+     */
     fun recent(
         recentSurahs: List<Int>,
         pinned: Set<Int>,
         rowsByNumber: Map<Int, SurahRowUi>,
+        exclude: Int? = null,
     ): List<RecentUi> {
-        val ordered = (pinned.toList() + recentSurahs).distinct()
+        val ordered = (pinned.toList() + recentSurahs).distinct().filter { it != exclude }
         return ordered.mapNotNull { number ->
             val row = rowsByNumber[number] ?: return@mapNotNull null
             RecentUi(surah = number, name = row.name, pinned = number in pinned)
@@ -133,6 +139,7 @@ object HomeRows {
             ayahCount = row.ayahCount,
             isFresh = fresh,
             canOpen = row.canOpen,
+            page = MushafPages.pageOf(row.number, (ayah ?: 1).coerceIn(1, row.ayahCount.coerceAtLeast(1))),
         )
     }
 }

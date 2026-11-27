@@ -1,35 +1,32 @@
+import Charts
 import ComposeApp
 import SwiftUI
 
-/// Activity over the days given (the week, 7 days): one stacked bar per day, the ayahs repeated at the bottom and the new ones on top, in
-/// two tones (and a legend). Empty days are a short hairline, so they are visible. The bars grow one after another when the section
-/// appears; a tap on a day, or a finger dragged along the bars, shows its date and numbers in a bubble above the bar (`ActivityChart.kt`).
-struct ActivitySection: View {
+/// The week as a Swift Charts bar chart: one stacked bar per day, the ayahs repeated at the bottom and the new ones on top, in two tones.
+/// A day with no study is a short neutral grey stub (never red). A tap, or a finger dragged along the bars, picks a day and its numbers
+/// are written under the chart (`chartXSelection`); VoiceOver reads the whole week as one value. Above it: "5 days in a row".
+struct ActivitySectionRows: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     let activity: ActivityUi
+    let streakDays: Int
 
     var body: some View {
-        let p = copy.progress
-        VStack(alignment: .leading, spacing: QhSpacing.x3) {
-            QhSectionHeader(p.activityTitle) {
-                if let summary = p.activitySummary(learned: activity.totalLearned, reviewed: activity.totalReviewed) {
-                    Text(summary).qhText({ $0.callout }, color: { $0.inkSecondary })
-                }
+        if streakDays > 0 {
+            HStack(spacing: QhSpacing.x2) {
+                Image(systemName: "flame.fill").qhIcon(16).foregroundStyle(qh.colors.gold).accessibilityHidden(true)
+                Text(copy.progress.streakLine(n: Int32(streakDays))).qhText({ $0.title2 })
             }
-            QhCard {
-                ActivityChart(days: activity.days)
-                Spacer().frame(height: QhSpacing.x3)
-                HStack(spacing: QhSpacing.x4) {
-                    LegendDot(color: qh.colors.primary, label: p.activityNew)
-                    LegendDot(color: reviewedTone(qh.colors.gold), label: p.activityReviewed)
-                }
-                listened
-                if activity.isEmpty {
-                    Text(p.activityEmpty).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity).padding(.top, QhSpacing.x3)
-                }
-            }
+            .accessibilityElement(children: .combine)
+        }
+        ActivityChart(days: activity.days)
+        HStack(spacing: QhSpacing.x4) {
+            LegendDot(color: qh.colors.primary, label: copy.progress.activityNew)
+            LegendDot(color: reviewedTone(qh.colors.gold), label: copy.progress.activityReviewed)
+        }
+        listened
+        if activity.isEmpty {
+            Text(copy.progress.activityEmpty).qhText({ $0.callout }, color: { $0.inkSecondary })
         }
     }
 
@@ -38,10 +35,9 @@ struct ActivitySection: View {
         let count = activity.listenedToday > 0 ? Int(activity.listenedToday) : Int(activity.totalListened)
         if count > 0 {
             HStack(spacing: QhSpacing.x2) {
-                Image(systemName: "headphones").font(.system(size: 13)).foregroundStyle(qh.colors.inkSecondary)
+                Image(systemName: "headphones").qhIcon(13).foregroundStyle(qh.colors.inkSecondary).accessibilityHidden(true)
                 Text(copy.listen.progressListened(count: Int32(count))).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
-            .padding(.top, QhSpacing.x2)
         }
     }
 }
@@ -55,94 +51,74 @@ private struct LegendDot: View {
     let label: String
     var body: some View {
         HStack(spacing: QhSpacing.x2) {
-            Circle().fill(color).frame(width: 10, height: 10)
+            Circle().fill(color).frame(width: 10, height: 10).accessibilityHidden(true)
             Text(label).qhText({ $0.callout }, color: { $0.inkSecondary })
         }
     }
 }
 
-private let barsHeight: CGFloat = 112
-private let bubbleHeadroom: CGFloat = 44
-private let stubHeight: CGFloat = 3
-private let minBarHeight: CGFloat = 8
-private let maxBarWidth: CGFloat = 9
+private struct BarSlice: Identifiable {
+    let id: String
+    let day: String
+    let value: Int
+    let color: Color
+}
 
 private struct ActivityChart: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @Environment(\.qhReduceMotion) private var reduced
     let days: [ActivityDayUi]
-    @State private var chosen: Int?
-    @State private var heights: [CGFloat] = []
-    @State private var width: CGFloat = 0
+    @State private var chosen: String?
+
+    private func key(_ day: ActivityDayUi) -> String { "\(day.epochDay)" }
 
     var body: some View {
         let count = days.count
         let peak = max(days.map { Int($0.total) }.max() ?? 0, 1)
-        VStack(spacing: QhSpacing.x2) {
-            ZStack(alignment: .topLeading) {
-                Canvas { gc, size in
-                    guard count > 0 else { return }
-                    let slot = size.width / CGFloat(count)
-                    let barWidth = min(slot * 0.62, maxBarWidth)
-                    let floor = size.height
-                    var line = Path()
-                    line.move(to: CGPoint(x: 0, y: floor - 0.5)); line.addLine(to: CGPoint(x: size.width, y: floor - 0.5))
-                    gc.stroke(line, with: .color(qh.colors.hairline), lineWidth: 1)
-                    for (index, day) in days.enumerated() {
-                        let left = slot * CGFloat(index) + (slot - barWidth) / 2
-                        let total = Int(day.total)
-                        if total == 0 {
-                            let today = index == count - 1
-                            gc.fill(Path(roundedRect: CGRect(x: left, y: floor - stubHeight, width: barWidth, height: stubHeight), cornerRadius: stubHeight / 2),
-                                    with: .color(today ? qh.colors.primary.opacity(0.45) : qh.colors.hairline))
-                        } else {
-                            let share = heights.indices.contains(index) ? heights[index] : 0
-                            let height = max(minBarHeight, share * barsHeight)
-                            let top = floor - height
-                            let reviewedPx = height * CGFloat(day.reviewed) / CGFloat(total)
-                            let outline = Path(roundedRect: CGRect(x: left, y: top, width: barWidth, height: height), cornerRadius: min(4, barWidth / 2))
-                            gc.drawLayer { layer in
-                                layer.clip(to: outline)
-                                layer.fill(Path(CGRect(x: left, y: floor - reviewedPx, width: barWidth, height: reviewedPx)), with: .color(reviewedTone(qh.colors.gold)))
-                                layer.fill(Path(CGRect(x: left, y: top, width: barWidth, height: height - reviewedPx)), with: .color(qh.colors.primary))
-                            }
-                        }
-                        if chosen == index {
-                            let height = total == 0 ? stubHeight : max(minBarHeight, (heights.indices.contains(index) ? heights[index] : 0) * barsHeight)
-                            gc.stroke(Path(roundedRect: CGRect(x: left - 2, y: floor - height - 2, width: barWidth + 4, height: height + 4), cornerRadius: 6),
-                                      with: .color(qh.colors.ink), lineWidth: 1.5)
+        let stub = max(Double(peak) * 0.04, 0.2)
+        let marks: [BarSlice] = days.flatMap { day -> [BarSlice] in
+            if day.total == 0 {
+                return [BarSlice(id: "\(key(day))-none", day: key(day), value: 0, color: qh.colors.hairline)]
+            }
+            return [
+                BarSlice(id: "\(key(day))-r", day: key(day), value: Int(day.reviewed), color: reviewedTone(qh.colors.gold)),
+                BarSlice(id: "\(key(day))-n", day: key(day), value: Int(day.learned), color: qh.colors.primary),
+            ]
+        }
+        let labelled: [String] = days.enumerated().compactMap { index, day in
+            index % 2 == 0 || index == count - 1 ? key(day) : nil
+        }
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Chart {
+                ForEach(marks) { mark in
+                    BarMark(x: .value("day", mark.day), y: .value("count", mark.value == 0 ? stub : Double(mark.value)), width: .ratio(0.62))
+                        .foregroundStyle(mark.color)
+                        .cornerRadius(3)
+                }
+                if let chosen {
+                    RuleMark(x: .value("day", chosen)).foregroundStyle(qh.colors.inkTertiary.opacity(0.5)).lineStyle(StrokeStyle(lineWidth: 1))
+                }
+            }
+            .chartXSelection(value: $chosen)
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks(values: labelled) { value in
+                    AxisValueLabel {
+                        if let text = value.as(String.self), let day = days.first(where: { key($0) == text }) {
+                            Text(label(day, today: day.epochDay == days.last?.epochDay))
+                                .qhText({ $0.label }, color: { day.epochDay == days.last?.epochDay ? $0.primary : $0.inkSecondary })
                         }
                     }
                 }
-                .frame(height: barsHeight + bubbleHeadroom)
-                .background(GeometryReader { geo in Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, w in width = w } })
-                .contentShape(Rectangle())
-                // One touch layer over the whole chart picks the nearest day, by a tap or by a finger dragged along.
-                .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-                    let index = slotOf(value.location.x, count: count)
-                    if chosen != index { QhHaptics.shared.perform(.segment) }
-                    chosen = index
-                }.onEnded { value in
-                    // A tap on the chosen day again puts it away.
-                    if abs(value.translation.width) < 4, abs(value.translation.height) < 4, chosen == slotOf(value.startLocation.x, count: count), tappedAgain { chosen = nil }
-                    tappedAgain = chosen != nil
-                })
-                if let chosen, days.indices.contains(chosen), width > 0 {
-                    let day = days[chosen]
-                    let total = Int(day.total)
-                    let barHeight = total == 0 ? stubHeight : max(minBarHeight, CGFloat(total) / CGFloat(peak) * barsHeight)
-                    ActivityBubble(text: "\(label(day, today: chosen == count - 1)) · \(value(day))", anchorX: width / CGFloat(count) * (CGFloat(chosen) + 0.5),
-                                   anchorTop: bubbleHeadroom + barsHeight - barHeight, width: width)
-                        .id(chosen)
-                }
             }
-            DayLabels(days: days)
+            .frame(height: 150)
+            .accessibilityHidden(true)
+            Text(chosenText ?? " ").qhText({ $0.callout }, color: { $0.inkSecondary }).frame(minHeight: 22, alignment: .leading)
+                .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(copy.progress.activityTitle)
         .accessibilityValue(days.enumerated().map { "\(label($1, today: $0 == count - 1)): \(value($1))" }.joined(separator: ". "))
-        .task(id: days.map { "\($0.epochDay):\($0.total)" }) { await grow(peak: peak) }
         .task(id: chosen) {
             guard chosen != nil else { return }
             try? await Task.sleep(for: .seconds(4.5))
@@ -150,31 +126,14 @@ private struct ActivityChart: View {
         }
     }
 
-    @State private var tappedAgain = false
-
-    private func slotOf(_ x: CGFloat, count: Int) -> Int {
-        width > 0 && count > 0 ? min(max(Int(x / width * CGFloat(count)), 0), count - 1) : 0
-    }
-
-    /// The bars start at 0 and grow one after another the first time; later changes (a passage learned while open) just move the bar.
-    private func grow(peak: Int) async {
-        let count = days.count
-        if heights.count != count { heights = Array(repeating: 0, count: count) }
-        let first = heights.allSatisfy { $0 == 0 }
-        for (index, day) in days.enumerated() {
-            let target = CGFloat(day.total) / CGFloat(peak)
-            if reduced { heights[index] = target; continue }
-            if first {
-                try? await Task.sleep(for: .milliseconds(index == 0 ? 150 : 12))
-                if Task.isCancelled { return }
-            }
-            withAnimation(QhMotion.gentle) { heights[index] = target }
-        }
+    private var chosenText: String? {
+        guard let chosen, let index = days.firstIndex(where: { key($0) == chosen }) else { return nil }
+        let day = days[index]
+        return "\(label(day, today: index == days.count - 1)) · \(value(day).replacingOccurrences(of: "\n", with: " · "))"
     }
 
     private func label(_ day: ActivityDayUi, today: Bool) -> String {
         if today { return copy.progress.today }
-        // epoch day -> day of month and month number
         let date = Date(timeIntervalSince1970: TimeInterval(day.epochDay) * 86_400)
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         let c = calendar.dateComponents([.day, .month], from: date)
@@ -190,68 +149,11 @@ private struct ActivityChart: View {
     }
 }
 
-/// Dates under the bars: every other bar for a week, and "Today" under the last.
-private struct DayLabels: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let days: [ActivityDayUi]
-
-    var body: some View {
-        let count = days.count
-        HStack(spacing: 0) {
-            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                let today = index == count - 1
-                let labelled = count <= 8 ? ((index % 2 == 0 && index <= count - 2) || today) : ((index % 6 == 0 && index <= count - 9) || today)
-                ZStack(alignment: index == 0 ? .leading : (today ? .trailing : .center)) {
-                    if labelled {
-                        Text(text(day, today: today)).qhText({ $0.label.sized(11).weight(today ? "Bold" : "Medium") }, color: { today ? $0.primary : $0.inkSecondary })
-                            .lineLimit(1).fixedSize()
-                    }
-                    Color.clear
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func text(_ day: ActivityDayUi, today: Bool) -> String {
-        if today { return copy.progress.today }
-        let date = Date(timeIntervalSince1970: TimeInterval(day.epochDay) * 86_400)
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        let c = calendar.dateComponents([.day, .month], from: date)
-        return copy.progress.date(day: Int32(c.day ?? 1), month: Int32(c.month ?? 1))
-    }
-}
-
-/// A small inverse pill above a bar, placed within the chart width; it pops in with the snappy spring.
-private struct ActivityBubble: View {
-    @Environment(\.qh) private var qh
-    @Environment(\.qhReduceMotion) private var reduced
-    let text: String
-    let anchorX: CGFloat
-    let anchorTop: CGFloat
-    let width: CGFloat
-    @State private var appear: CGFloat = 0
-    @State private var size: CGSize = .zero
-
-    var body: some View {
-        Text(text).qhText({ $0.label }, color: { $0.bg }).lineLimit(3)
-            .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
-            .background(qh.colors.ink, in: qh.shapes.smShape)
-            .background(GeometryReader { geo in Color.clear.onAppear { size = geo.size }.onChange(of: geo.size) { _, s in size = s } })
-            .scaleEffect(0.9 + 0.1 * appear).opacity(appear)
-            .offset(x: min(max(anchorX - size.width / 2, 0), max(width - size.width, 0)), y: max(anchorTop - size.height - 6, 0))
-            .allowsHitTesting(false)
-            .onAppear { if reduced { appear = 1 } else { withAnimation(QhMotion.snappy) { appear = 1 } } }
-    }
-}
-
 // MARK: - Hard spots
 
-/// "Hard spots" with a "Train" button that opens the drill: the surahs with difficult ayahs, the most affected first. Each row names the
-/// surah and has a chip for every hard ayah; a chip opens the reader at that ayah. Without hard ayahs a calm card says so.
-struct HardSpotsSection: View {
+/// «Трудные места»: the only entry to the drill. The rows say what they are («Аяты, где вы чаще ошибались»), each surah has a chip for
+/// every hard ayah (a chip opens the reader there), and the action is «Тренировать». Without hard ayahs a calm line says so.
+struct HardSpotsRows: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     let spots: [HardSpotUi]
@@ -263,38 +165,24 @@ struct HardSpotsSection: View {
 
     var body: some View {
         let p = copy.progress
-        VStack(alignment: .leading, spacing: QhSpacing.x3) {
-            QhSectionHeader(p.hardTitle)
-            if spots.isEmpty {
-                QhCard {
-                    HStack(spacing: QhSpacing.x3) {
-                        Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(qh.colors.learned)
-                            .frame(width: 36, height: 36).background(qh.colors.learned.opacity(0.14), in: Circle())
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(p.hardNoneTitle).qhText({ $0.title2 })
-                            Text(p.hardNoneBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-                        }
-                    }
-                }
-            } else {
-                let visible = expanded ? spots : Array(spots.prefix(collapsedRows))
-                QhCard(padding: QhSpacing.x1) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(visible.enumerated()), id: \.element.surah) { index, spot in
-                            if index > 0 { QhRowDivider() }
-                            HardSpotRow(spot: spot, onOpenAyah: onOpenAyah)
-                        }
-                        if spots.count > collapsedRows {
-                            QhRowDivider()
-                            QhButton(expanded ? p.hardLess : p.hardMore(n: Int32(spots.count - collapsedRows)), variant: .text, size: .s,
-                                     icon: expanded ? "chevron.up" : "chevron.down") { withQhAnimation(QhMotion.gentle) { expanded.toggle() } }
-                                .frame(maxWidth: .infinity).padding(.vertical, QhSpacing.x1)
-                        }
-                    }
-                }
-                // The drill of the hard ayahs: the way from "these are hard" to doing something about it.
-                QhButton(copy.drillCopy.tileTrain, fullWidth: true, action: onTrain)
+        if spots.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.hardNoneTitle).qhText({ $0.title2 })
+                Text(p.hardNoneBody).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
+        } else {
+            let visible = expanded ? spots : Array(spots.prefix(collapsedRows))
+            ForEach(visible, id: \.surah) { spot in
+                HardSpotRow(spot: spot, onOpenAyah: onOpenAyah)
+            }
+            if spots.count > collapsedRows {
+                Button { withQhAnimation(QhMotion.gentle) { expanded.toggle() } } label: {
+                    Label(expanded ? p.hardLess : p.hardMore(n: Int32(spots.count - collapsedRows)),
+                          systemImage: expanded ? "chevron.up" : "chevron.down")
+                }
+                .frame(minHeight: QhSpacing.minTouch)
+            }
+            QhButton(copy.drillCopy.tileTrain, fullWidth: true, action: onTrain)
         }
     }
 }
@@ -313,8 +201,8 @@ private struct HardSpotRow: View {
             HStack(spacing: QhSpacing.x3) {
                 SurahNumberBadge(number: Int(spot.surah), status: .notStarted)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(spot.name).qhText({ $0.title2 }).lineLimit(1)
-                    Text(p.hardCount(n: Int32(ayahs.count))).qhText({ $0.callout }, color: { $0.due })
+                    Text(spot.name).qhText({ $0.title2 })
+                    Text(p.hardCount(n: Int32(ayahs.count))).qhText({ $0.callout }, color: { $0.inkSecondary })
                 }
             }
             ChipFlowLayout(spacing: QhSpacing.x2) {
@@ -329,7 +217,7 @@ private struct HardSpotRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(QhSpacing.card)
+        .padding(.vertical, QhSpacing.x1)
     }
 }
 

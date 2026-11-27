@@ -110,6 +110,8 @@ internal fun ActivitySection(
     activity: ActivityUi,
     copy: ProgressCopy,
     modifier: Modifier = Modifier,
+    /** "5 days in a row" above the chart; nothing while there is no streak. */
+    streakDays: Int = 0,
 ) {
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
@@ -123,6 +125,10 @@ internal fun ActivitySection(
         )
         Spacer(Modifier.height(QhSpacing.x3))
         QhCard {
+            if (streakDays > 0) {
+                Text(text = copy.streakLine(streakDays), style = QhTheme.type.title2, color = colors.ink)
+                Spacer(Modifier.height(QhSpacing.x3))
+            }
             ActivityChart(days = activity.days, copy = copy)
             Spacer(Modifier.height(QhSpacing.x3))
             ActivityLegend(copy)

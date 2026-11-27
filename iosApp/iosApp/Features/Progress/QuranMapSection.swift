@@ -16,9 +16,9 @@ private func waveIntensity(_ time: Double, index: Int) -> Double {
 
 private func waveTotal(_ cells: Int) -> Double { Double(max(cells - 1, 0)) * waveDelay + waveGlint }
 
-/// The fourth block of the page: "Quran map", collapsed until the person opens it. Inside are the 114 cells of the surahs and the thirty
-/// juz. Nothing of the two is built while the block is closed.
-struct QuranMapBlock: View {
+/// The map, collapsed until the person opens it (a system `DisclosureGroup`). Inside, one «Суры / Джузы» switch picks the 114 cells of the
+/// surahs or the thirty juz. Nothing of the two is built while it is closed. Every cell has a VoiceOver label.
+struct QuranMapRows: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     let cells: [MapCellUi]
@@ -26,37 +26,23 @@ struct QuranMapBlock: View {
     let onOpenSurah: (Int) -> Void
     let onOpenJuz: (JuzUi) -> Void
     @State private var expanded = false
+    @State private var mode = 0
 
     var body: some View {
         let p = copy.progress
-        VStack(alignment: .leading, spacing: 0) {
-            QhCard(onTap: { withQhAnimation(QhMotion.gentle) { expanded.toggle() } }) {
-                HStack(spacing: QhSpacing.x3) {
-                    Text(p.mapTitle).qhText({ $0.title2 })
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
-                        .rotationEffect(.degrees(expanded ? 180 : 0))
-                }
+        DisclosureGroup(isExpanded: $expanded) {
+            QhSegmentedControl(options: [copy.mushaf.tabSurahs, copy.mushaf.tabJuz], selection: $mode)
+            if mode == 0 {
+                Text(p.mapHint).qhText({ $0.callout }, color: { $0.inkSecondary })
+                QuranMapGrid(cells: cells, onOpen: onOpenSurah)
+                MapLegend()
+            } else {
+                JuzSection(juz: juz, onOpen: onOpenJuz)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(p.mapTitle). \(expanded ? p.mapCollapse : p.mapExpand)")
-            .accessibilityAddTraits(.isButton)
-            if expanded {
-                VStack(alignment: .leading, spacing: QhSpacing.section) {
-                    VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                        Text(p.mapHint).qhText({ $0.callout }, color: { $0.inkSecondary })
-                        QhCard {
-                            QuranMapGrid(cells: cells, onOpen: onOpenSurah)
-                            MapLegend().padding(.top, QhSpacing.x4)
-                        }
-                    }
-                    JuzSection(juz: juz, onOpen: onOpenJuz)
-                }
-                .padding(.top, QhSpacing.x3)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+        } label: {
+            Text(p.mapTitle).qhText({ $0.title2 }).frame(minHeight: QhSpacing.minTouch, alignment: .leading)
         }
-        .qhAnimation(QhMotion.gentle, value: expanded)
+        .accessibilityHint(expanded ? p.mapCollapse : p.mapExpand)
     }
 }
 
@@ -313,22 +299,16 @@ struct JuzSection: View {
     var body: some View {
         let p = copy.progress
         let columns = typeSize > .xLarge ? 1 : 2
-        VStack(alignment: .leading, spacing: 0) {
-            QhSectionHeader(p.juzTitle)
-            Text(p.juzHint).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
-            QhCard(padding: QhSpacing.x2) {
-                VStack(spacing: 0) {
-                    ForEach(Array(stride(from: 0, to: juz.count, by: columns)), id: \.self) { start in
-                        HStack(spacing: QhSpacing.x2) {
-                            ForEach(start..<min(start + columns, juz.count), id: \.self) { i in
-                                JuzCell(item: juz[i]) { onOpen(juz[i]) }
-                            }
-                            if start + columns > juz.count { ForEach(0..<(start + columns - juz.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) } }
-                        }
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Text(p.juzHint).qhText({ $0.callout }, color: { $0.inkSecondary })
+            ForEach(Array(stride(from: 0, to: juz.count, by: columns)), id: \.self) { start in
+                HStack(spacing: QhSpacing.x2) {
+                    ForEach(start..<min(start + columns, juz.count), id: \.self) { i in
+                        JuzCell(item: juz[i]) { onOpen(juz[i]) }
                     }
+                    if start + columns > juz.count { ForEach(0..<(start + columns - juz.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) } }
                 }
             }
-            .padding(.top, QhSpacing.x3)
         }
     }
 }

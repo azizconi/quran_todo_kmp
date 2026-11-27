@@ -83,6 +83,8 @@ class MainTabActions(
     val openMushaf: (page: Int) -> Unit,
     val openDrill: () -> Unit,
     val openDetails: () -> Unit,
+    /** UX26-H: «Итоги Рамадана» row of the Progress tab (after Ramadan). */
+    val openRamadanSummary: () -> Unit = {},
     /** Non-null in debug builds only. */
     val openCatalog: (() -> Unit)?,
 )
@@ -134,7 +136,7 @@ fun MainTabs(
                 when (selected) {
                     MainTab.Quran -> QuranTab(
                         onOpenReader = actions.openReader,
-                        onOpenFeed = { actions.openFeed(Dest.Feed()) }, // UX26-H: pass the card's Dest.Feed
+                        onOpenFeed = actions.openFeed,
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
                         onOpenLessonTab = { onSelect(MainTab.Lesson) },
@@ -171,6 +173,7 @@ fun MainTabs(
                         onOpenPlan = actions.openPlan,
                         onOpenDrill = actions.openDrill,
                         onOpenDetails = actions.openDetails,
+                        onOpenRamadanSummary = actions.openRamadanSummary,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
                     )
                 }

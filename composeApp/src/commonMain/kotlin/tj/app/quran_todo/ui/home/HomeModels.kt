@@ -22,6 +22,8 @@ data class ContinueUi(
     /** Nothing was ever read: the hero invites to start with Al-Fatihah. */
     val isFresh: Boolean,
     val canOpen: Boolean,
+    /** The mushaf page the place is on (the second line of the Continue row); 0 when unknown. */
+    val page: Int = 0,
 ) {
     val progress: Float get() = if (isFresh || ayahCount <= 0) 0f else (ayah.toFloat() / ayahCount).coerceIn(0f, 1f)
 }
@@ -46,6 +48,8 @@ data class SurahRowUi(
     val isPinned: Boolean,
     /** The surah the plan is learning now ("in the plan" label). */
     val inPlan: Boolean = false,
+    /** The Russian (Cyrillic) name of the surah in every app language: Tajik, Uzbek and Turkish readers type it too, so the search reads it. */
+    val cyrillicName: String = "",
 )
 
 /** A chip of the "Recent" row. */
