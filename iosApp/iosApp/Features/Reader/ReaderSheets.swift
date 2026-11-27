@@ -661,9 +661,10 @@ struct FontCarousel: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
+    /// The same short names as «Текст и шрифт» (one name per face, short enough never to be cut: «Медина (Mu…» was).
     private func label(_ style: ReadingFontStyle) -> String {
-        let strings = AppStringsKt.stringsFor(language: copy.language)
-        return style.label(strings: strings)
+        if let choice = ReadingFontChoice.all.first(where: { $0.storage == style.storageValue }) { return choice.name }
+        return style.label(strings: AppStringsKt.stringsFor(language: copy.language))
     }
 }
 
