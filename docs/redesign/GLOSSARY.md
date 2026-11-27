@@ -34,7 +34,7 @@
 | Чтение всего Корана к дате | Khatm | Хатм | Xatm | Хатм | Hatim | «План чтения»; «Мой план» — только план заучивания |
 | Список трудных аятов; действие | Hard places / Train | Трудные места / Тренировать | Qiyin joylar / Mashq qilish | Ҷойҳои душвор / Машқ кардан | Zor yerler / Çalış | «Самые трудные места», «Тренировка трудных» |
 | Раздел Рамадана | The last ten nights | Последние десять ночей | Oxirgi o‘n kecha | Даҳ шаби охир | Son on gece | «Десять ночей» (и в заголовке экрана тоже полное имя) |
-| Аят за аятом лентой | Meanings: ayah by ayah | Смыслы: аят за аятом | Ma’nolar: oyatma-oyat | Маъноҳо: оят ба оят | Anlamlar: ayet ayet | «Лента», «Читать перевод лентой» |
+| Аят за аятом лентой | Meanings: ayah by ayah | Смыслы: аят за аятом | Ma’nolar: oyatma-oyat | Маъноҳо: оят ба оят | Meâller: ayet ayet (план UX26; проверит носитель) | «Лента», «Читать перевод лентой» |
 | Оят-двойники; действие | Similar ayahs / Compare | Похожие аяты / Сравнить | O‘xshash oyatlar / Solishtirish | Оятҳои шабеҳ / Муқоиса кардан | Benzer ayetler / Karşılaştır | «Различить», «Различите похожие» |
 | Файл копии; синхронизация | Backup / iCloud sync | Резервная копия / Синхронизация iCloud | Zaxira nusxa / iCloud sinxronlash | Нусхаи эҳтиётӣ / Ҳамоҳангсозии iCloud | Yedek / iCloud eşitleme | «Копия в iCloud Drive» |
 | Пара самооценки после аята | I remember / I slipped | Помню / Ошибся | Esimda / Adashdim | Дар ёд дорам / Хато кардам | Hatırlıyorum / Yanıldım | прочие пары («Забыл», «Трудно» остаются в шкале оценки урока) |
@@ -44,6 +44,13 @@
 | Каталог функций | Features | Возможности | Imkoniyatlar | Имкониятҳо | Özellikler | «Что нового», «Функции» |
 | Размер и шрифт текста | Text and font | Текст и шрифт | Matn va shrift | Матн ва хат | Metin ve yazı tipi | «Арабский шрифт» (старое имя листа) |
 | Четвёртая вкладка | Settings | Настройки | Sozlamalar | Танзимот | Ayarlar | шестерёнка в шапках Корана и Урока (убрана) |
+| Дни без перерыва | days in a row | дней подряд | kun ketma-ket | рӯз пай дар пай | gün üst üste | «серия», «стрик» (исследование UX26) |
+| Выбор перевода (заголовок) / кнопка | Translation of the meanings / Translation | Перевод смыслов / Перевод | Ma’nolar tarjimasi / Tarjima | Тарҷумаи маъноҳо / Тарҷума | Meal / Meal | «Перевод Корана» в заголовке |
+| Толкование | Tafsir | Тафсир («толкование» только пояснением) | Tafsir | Тафсир | Tefsir | — |
+| Урок без «Недавнего» | Short lesson | Короткий урок | Qisqa dars | Дарси кӯтоҳ | Kısa ders | «Быстрый урок» |
+| Последние аяты прошлого отрывка в начале нового | Link to the last lesson | Связка с прошлым уроком | O‘tgan dars bilan bog‘lash | Пайванд бо дарси гузашта | Önceki dersle bağlantı | — |
+| Шаг Android против энергосбережения | Sound with the screen off | Звук при выключенном экране | Ekran o‘chganda ovoz | Садо ҳангоми хомӯш будани экран | Ekran kapalıyken ses | «Оптимизация батареи» |
+| Готовые размеры текста | Normal / Large / Extra large | Обычный / Крупный / Очень крупный | Oddiy / Katta / Juda katta | Муқаррарӣ / Калон / Хеле калон | Normal / Büyük / Çok büyük | — |
 
 ## Решения по ходу работы
 

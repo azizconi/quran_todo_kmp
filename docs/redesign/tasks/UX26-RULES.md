@@ -2,6 +2,8 @@
 
 Plan: `docs/redesign/UX26_PLAN.md` (in Russian, owner-approved 27.11.2026). Your package brief is `docs/redesign/tasks/UX26-<letter>-*.md`.
 
+**Design rules: read `docs/redesign/UX26_DESIGN_RULES.md` before you write any code.** They come from the research (`docs/redesign/research/UX26_RESEARCH.md`) and win over the plan and over your brief when they disagree; say so in your report. The owner's goal is an app that needs no explanation; an intro sheet or a tip never makes up for an unclear screen.
+
 ## Start
 
 1. Your worktree may be based on an old commit (the worktree shares the repository, so the local branch `redesign/android` is visible). First run `git reset --hard redesign/android` if you have no commits yet (otherwise `git rebase redesign/android`), then check that `git log -1` shows the latest redesign/android commit and that `docs/redesign/tasks/UX26-RULES.md` exists.
@@ -15,7 +17,7 @@ Plan: `docs/redesign/UX26_PLAN.md` (in Russian, owner-approved 27.11.2026). Your
 - No star shapes anywhere in the UI (no stars, no 8-point stars, no rub el hizb glyph U+06DE). Use calligraphy and non-star geometry.
 - Never write «бесплатно, без рекламы» / "free, no ads" in banners, titles or short texts.
 - Android is fully free (no Hifz+ on Android). On iOS, whatever was free in 2.0 stays free.
-- iOS: SwiftUI, system components, SF Pro text styles (owner decision: "fully system" look; palette colour is the accent). iOS 26 APIs (glassEffect, `.glass`/`.glassProminent` button styles, ToolbarSpacer, tabBarMinimizeBehavior, tabViewBottomAccessory, scrollEdgeEffectStyle) only under `if #available(iOS 26.0, *)` with a fallback that compiles and looks right on iOS 17. Deployment target stays 17.0. Dynamic Type everywhere; no `fixedSize` caps on text; tap targets at least 44×44.
+- iOS: SwiftUI, system components, SF Pro text styles (owner decision: "fully system" look; palette colour is the accent). iOS 26 APIs (glassEffect, `.glass`/`.glassProminent` button styles, ToolbarSpacer, tabViewBottomAccessory, scrollEdgeEffectStyle) only under `if #available(iOS 26.0, *)` with a fallback that compiles and looks right on iOS 17. Deployment target stays 17.0. Dynamic Type everywhere; no `fixedSize` caps on text; tap targets at least 44×44. Never use `tabBarMinimizeBehavior`.
 - The Xcode project uses synchronized folders: new Swift files under `iosApp/iosApp/` need no `project.pbxproj` edit. Do not edit `project.pbxproj`.
 
 ## Build and test (no simulators: the orchestrator runs simulators)
@@ -32,4 +34,5 @@ Plan: `docs/redesign/UX26_PLAN.md` (in Russian, owner-approved 27.11.2026). Your
 2. Build/test results (numbers).
 3. Contracts other packages rely on (signatures you added).
 4. Touched outside my files.
-5. What you could not do or verify, and open questions.
+5. The four questions of `UX26_DESIGN_RULES.md` §0, one line each for every feature you touched.
+6. What you could not do or verify, and open questions.
