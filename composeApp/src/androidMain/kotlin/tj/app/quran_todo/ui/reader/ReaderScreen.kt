@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader
 
+import tj.app.quran_todo.ui.i18n.rememberAudioCopy
+import tj.app.quran_todo.ui.playback.BackgroundSoundCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -681,6 +683,8 @@ private fun ReaderContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
+            // UX26-J: after the system killed the sound, once, on the next open: how to let the app work in the background.
+            if (!hifz.active) BackgroundSoundCard(copy = rememberAudioCopy())
             val pinned = if (hifz.active) null else pinnedActionIndex
             AyahActionRow(
                 visible = pinned != null,

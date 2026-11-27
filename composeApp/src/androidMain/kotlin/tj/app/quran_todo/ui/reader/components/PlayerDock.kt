@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
@@ -447,6 +448,9 @@ private fun DockStatusLine(
     val listen = rememberListenCopy()
     val repeatCopy = rememberPlayerRepeatCopy()
     val queue by viewModel.listenQueue.collectAsState()
+    // UX26-J: «Повтор 3 из 10», in the colour of the action, while an ayah or a passage repeats.
+    val repeat by viewModel.repeatProgress.collectAsState()
+    val voice = rememberReaderVoiceCopy()
     when {
         ui.hasError -> Row(
             Modifier
@@ -482,6 +486,16 @@ private fun DockStatusLine(
             overflow = TextOverflow.Ellipsis,
         )
         else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            val progress = repeat
+            if (progress != null && ui.active) {
+                Text(
+                    text = voice.repeatState(progress.done, progress.total),
+                    style = style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                    color = colors.primary,
+                    maxLines = 1,
+                )
+                Text(text = " · ", style = style, color = colors.inkSecondary, maxLines = 1)
+            }
             Text(
                 text = statusSummary(prefs, practice, copy, repeatCopy, reciterName, listen, queue.takeIf { ui.active }),
                 style = style,

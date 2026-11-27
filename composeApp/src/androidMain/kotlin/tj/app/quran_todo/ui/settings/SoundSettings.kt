@@ -1,5 +1,10 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.ui.components.QhRowDivider
+import tj.app.quran_todo.ui.playback.rememberBackgroundSoundAllowed
+import tj.app.quran_todo.ui.playback.BackgroundSound
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.ui.platform.LocalContext
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -94,6 +99,26 @@ internal fun SoundVoiceRows(language: AppLanguage, reciterTitle: String) {
     if (sheetOpen) {
         ReciterPickerSheet(title = reciterTitle, language = language, onDismiss = { sheetOpen = false })
     }
+
+    // UX26-J: «Звук при выключенном экране»: allowed or limited by the system, and the same action as the card of the reader.
+    val audio = rememberAudioCopy(language)
+    val context = LocalContext.current
+    val allowed = rememberBackgroundSoundAllowed()
+    QhRowDivider()
+    QhValueRow(
+        title = audio.backgroundTitle,
+        value = if (allowed) audio.backgroundAllowed else audio.backgroundRestricted,
+        onClick = { BackgroundSound.openSettings(context) },
+        icon = Icons.Rounded.BatteryChargingFull,
+        iconTint = QhTheme.colors.gold,
+    )
+    // Some makers keep the switch elsewhere: one line says where.
+    Text(
+        text = audio.backgroundVendorHint,
+        style = QhTheme.type.callout,
+        color = QhTheme.colors.inkSecondary,
+        modifier = Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x2),
+    )
 }
 
 /**
