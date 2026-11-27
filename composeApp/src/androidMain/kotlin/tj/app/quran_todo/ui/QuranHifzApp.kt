@@ -487,6 +487,8 @@ private fun AppNavigation() {
             openSources = { navController.navigateOnce(Dest.Sources) },
             openDownloads = { navController.navigateOnce(Dest.Downloads) },
             openNotes = { navController.navigateOnce(Dest.Notes) },
+            openFeatures = { navController.navigateOnce(Dest.Features) },
+            openTextSize = { navController.navigateOnce(Dest.TextSize) },
             openLesson = { navController.navigateOnce(Dest.Lesson) },
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openQuiz = { navController.navigateOnce(Dest.Quiz) },

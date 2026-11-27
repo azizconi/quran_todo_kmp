@@ -38,6 +38,7 @@ import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.reader.hideRubSign
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** One ayah of a live preview: its number inside the surah and its Arabic text. */
@@ -58,6 +59,11 @@ internal fun ReaderPreviewCard(
     fontStyle: ReadingFontStyle,
     fontSize: Int,
     modifier: Modifier = Modifier,
+    /** A line in the interface text, to show the text step of the app (null: none). */
+    uiSample: String? = null,
+    /** The translation of the ayah as it is stored (marks like [1] are only styled), and its size in sp; null: none. */
+    translation: String? = null,
+    translationSize: Int = 18,
 ) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.md
@@ -90,6 +96,9 @@ internal fun ReaderPreviewCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (uiSample != null) {
+            Text(text = uiSample, style = QhTheme.type.body, color = colors.ink)
+        }
         Crossfade(
             targetState = fontStyle,
             animationSpec = if (reduced) snap() else tween(QhMotion.Medium),
@@ -97,7 +106,27 @@ internal fun ReaderPreviewCard(
         ) { style ->
             PreviewText(ayahs = ayahs, fontStyle = style, size = animatedSize)
         }
+        if (!translation.isNullOrBlank()) PreviewTranslation(text = translation, size = translationSize)
     }
+}
+
+/** The translation under the Arabic, at its own size; the footnote marks are small, raised and coloured, the text is not changed. */
+@Composable
+private fun PreviewTranslation(text: String, size: Int) {
+    val colors = QhTheme.colors
+    val markColor = colors.primary
+    val annotated = remember(text, markColor) {
+        buildAnnotatedString {
+            append(text)
+            styleFootnoteMarks(text, markColor)
+        }
+    }
+    Text(
+        text = annotated,
+        style = QhTheme.type.body.copy(fontSize = size.sp, lineHeight = (size * 1.45f).sp),
+        color = colors.inkSecondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

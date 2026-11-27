@@ -68,6 +68,9 @@ class MainTabActions(
     val openSources: () -> Unit,
     val openDownloads: () -> Unit,
     val openNotes: () -> Unit,
+    /** UX26-E: the catalog of the features and «Text and font», pushed from the Settings tab. */
+    val openFeatures: () -> Unit = {},
+    val openTextSize: () -> Unit = {},
     val openLesson: () -> Unit,
     val openPlan: () -> Unit,
     val openQuiz: () -> Unit,
@@ -157,6 +160,8 @@ fun MainTabs(
                         onOpenPlan = actions.openPlan,
                         onOpenDownloads = actions.openDownloads,
                         onOpenNotes = actions.openNotes,
+                        onOpenFeatures = actions.openFeatures,
+                        onOpenTextSize = actions.openTextSize,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
                     )
 

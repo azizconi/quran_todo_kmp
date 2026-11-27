@@ -23,6 +23,8 @@ final class SettingsModel {
     let reminderMinute: FlowState<KotlinInt>
     let reminderDays: FlowState<KotlinInt>
     let hijriOffset: FlowState<KotlinInt>
+    /// The text size step of the app (`UiPrefs.uiTextStep`, 0...5).
+    let uiTextStep: FlowState<KotlinInt>
 
     /// The reading font (`ReadingFontStyle.storageValue`) and size, not observable in Kotlin: kept here and written through.
     var fontStorage: String { ReadingPrefs.shared.styleStorage }
@@ -48,6 +50,7 @@ final class SettingsModel {
         reminderMinute = FlowState(prefs.reminderMinuteOfDay)
         reminderDays = FlowState(prefs.reminderDays)
         hijriOffset = FlowState(prefs.hijriOffset)
+        uiTextStep = FlowState(prefs.uiTextStep)
     }
 
     /// Toasts for the backup events, the share sheet for "Send a copy", and the settings of an imported file. Call once from the screen.
@@ -108,6 +111,17 @@ final class SettingsModel {
 
     func setFontSize(_ size: Int) {
         ReadingPrefs.shared.setSize(size)
+    }
+
+    // MARK: Text and font
+
+    func setUiTextStep(_ step: Int) { IosUi.shared.uiPrefs.setUiTextStep(value: Int32(step)) }
+
+    /// A quick choice: the app text step and both reading sizes at once (`TextPresets`, the same values as Android).
+    func apply(preset: TextPreset) {
+        setUiTextStep(Int(preset.uiStep))
+        ReadingPrefs.shared.setSize(Int(preset.arabic))
+        ReadingPrefs.shared.setTranslationSize(Int(preset.translation))
     }
 
     // MARK: Reader preferences

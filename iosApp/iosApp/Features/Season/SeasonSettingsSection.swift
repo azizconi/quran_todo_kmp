@@ -14,8 +14,7 @@ struct SeasonSettingsSection: View {
     var body: some View {
         let c = copy.season
         SettingsSection(title: c.settingsTitle, footnote: c.settingsFooter) {
-            ForEach(Array(SeasonNotifyKind.allCases.enumerated()), id: \.offset) { index, kind in
-                if index > 0 { QhRowDivider() }
+            ForEach(Array(SeasonNotifyKind.allCases.enumerated()), id: \.offset) { _, kind in
                 QhSwitchRow(title: c.notifyLabel(kind: kind), isOn: binding(kind), icon: "calendar", iconTint: qh.colors.primary)
             }
         }

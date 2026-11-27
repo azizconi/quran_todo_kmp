@@ -16,19 +16,15 @@ struct ReminderSection: View {
     var body: some View {
         let r = copy.reminderCopy
         let on = model.reminderEnabled.value.boolValue
-        SettingsSection(title: r.sectionTitle, footnote: r.footnote) {
+        // The title of the section names what it holds: the daily reminder first, the seasonal ones and the calendar follow.
+        SettingsSection(title: copy.s7Settings.form.sectionReminders, footnote: r.footnote) {
             QhSwitchRow(title: r.toggleTitle, isOn: enabledBinding(r), icon: "bell", iconTint: qh.colors.primary)
             if on {
-                QhRowDivider()
                 QhValueRow(title: r.timeTitle, value: Self.timeText(Int(model.reminderMinute.value.int32Value)),
                            icon: "clock", iconTint: qh.colors.gold) { showTime = true }
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                QhRowDivider()
                 ReminderDaysRow(model: model)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
             if on && model.notificationsBlocked {
-                QhRowDivider()
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(r.blockedTitle).qhText({ $0.title2 }, color: { $0.danger })
                     Text(r.blockedBody).qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -36,7 +32,6 @@ struct ReminderSection: View {
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
                     }
                 }
-                .padding(QhSpacing.card)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
@@ -82,31 +77,28 @@ private struct ReminderDaysRow: View {
         let mask = Int(model.reminderDays.value.int32Value)
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text(r.daysTitle).qhText({ $0.body }, color: { $0.ink })
-            HStack(spacing: 6) {
+            // A grid, not one row: at large text sizes the seven days wrap onto a second line instead of shrinking.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(0..<7, id: \.self) { i in
                     let on = mask & (1 << i) != 0
                     Button { model.toggleReminderDay(i) } label: {
                         Text(r.weekdays[i])
-                            .font(.system(size: 13, weight: .semibold))
-                            .minimumScaleFactor(0.7).lineLimit(1)
-                            .foregroundStyle(on ? qh.colors.onPrimary : qh.colors.inkSecondary)
-                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .qhText({ $0.label }, color: { on ? $0.onPrimary : $0.inkSecondary })
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(on ? qh.colors.primary : qh.colors.primary.opacity(0.1)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     .accessibilityLabel(r.weekdays[i])
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 }
             }
         }
-        .padding(QhSpacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// The time of the reminder: a wheel in a small sheet; "Done" keeps it.
 struct ReminderTimeSheet: View {
-    @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(\.dismiss) private var dismiss
     let model: SettingsModel
@@ -114,26 +106,30 @@ struct ReminderTimeSheet: View {
 
     var body: some View {
         let r = copy.reminderCopy
-        VStack(spacing: QhSpacing.x3) {
-            QhSheetHeader(title: r.timeDialogTitle)
-            DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
-                .datePickerStyle(.wheel)
-                .labelsHidden()
-                .frame(maxWidth: .infinity)
-            QhButton(r.done, fullWidth: true) {
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
-                model.setReminderMinute((parts.hour ?? 20) * 60 + (parts.minute ?? 0))
-                dismiss()
+        NavigationStack {
+            VStack(spacing: QhSpacing.x3) {
+                DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, QhSpacing.screen)
+            .navigationTitle(r.timeDialogTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(r.done) {
+                        let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+                        model.setReminderMinute((parts.hour ?? 20) * 60 + (parts.minute ?? 0))
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
         }
-        .padding(.horizontal, QhSpacing.screen)
-        .padding(.top, QhSpacing.x4)
-        .background(qh.colors.surface.ignoresSafeArea())
         .presentationDetents([.height(380)])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(28)
-        .presentationBackground(qh.colors.surface)
         .onAppear { time = ReminderSection.date(Int(model.reminderMinute.value.int32Value)) }
     }
 }

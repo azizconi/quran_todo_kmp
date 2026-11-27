@@ -157,9 +157,8 @@ extension Route {
         case .downloads: DownloadsScreen()
         case .privacy: PrivacyScreen()
         case .sources: SourcesScreen()
-        // UX26-E: replace these two lines with the real screens (the catalog of the features, the text size)
-        case .features: ComingSoon(route: self, stage: "UX26-E")
-        case .textSize: ComingSoon(route: self, stage: "UX26-E")
+        case .features: FeaturesScreen()
+        case .textSize: TextSizeScreen()
         }
     }
 

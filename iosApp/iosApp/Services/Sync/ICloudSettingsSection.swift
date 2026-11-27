@@ -25,19 +25,16 @@ struct ICloudSettingsSection: View {
             QhSwitchRow(title: t.syncTitle, isOn: switchBinding(t), description: statusLine(t), icon: "icloud",
                         iconTint: qh.colors.primary)
             if plus && center.isEnabled {
-                QhRowDivider()
                 QhNavRow(title: t.syncNow, icon: "arrow.triangle.2.circlepath.icloud", iconTint: qh.colors.primary) {
                     Task { await syncNow(t) }
                 }
                 .disabled(center.isSyncing)
             }
-            QhRowDivider()
             QhNavRow(title: t.driveTitle, description: driveLine(t), icon: "icloud.and.arrow.up", iconTint: qh.colors.primary) {
                 guard requirePlus() else { return }
                 Task { await saveCopy(t) }
             }
             .disabled(savingCopy)
-            QhRowDivider()
             QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "icloud.and.arrow.down",
                      iconTint: qh.colors.primary) {
                 guard requirePlus() else { return }

@@ -33,6 +33,14 @@ import androidx.compose.material.icons.rounded.Highlight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.School
+import org.koin.compose.koinInject
+import tj.app.quran_todo.ui.features.FeatureDetailSheet
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.translation.TranslationSheet
+import tj.app.quran_todo.ui.translation.rememberChosenEdition
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -139,7 +147,7 @@ import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
-private enum class SettingsSheet { Typography, Language, Backup }
+private enum class SettingsSheet { Language, Translation, Backup, LessonIntro }
 
 
 
@@ -159,6 +167,9 @@ fun SettingsScreen(
     onOpenPlan: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenNotes: () -> Unit = {},
+    /** UX26-E: the catalog of the features and «Text and font» (pushed over the Settings tab). */
+    onOpenFeatures: () -> Unit = {},
+    onOpenTextSize: () -> Unit = {},
     /** The bottom space of the list as a tab: the mini player is the only thing over it (the bar owns the navigation inset). Null: a pushed screen. */
     tabBottomSpace: Dp? = null,
 ) {
@@ -308,7 +319,10 @@ fun SettingsScreen(
                 scrollState = scrollState,
                 topPadding = listTopPadding,
                 stagger = stagger,
-                onOpenTypography = { sheet = SettingsSheet.Typography },
+                onOpenTextSize = onOpenTextSize,
+                onOpenFeatures = onOpenFeatures,
+                onOpenTranslation = { sheet = SettingsSheet.Translation },
+                onOpenLessonIntro = { sheet = SettingsSheet.LessonIntro },
                 onOpenLanguage = { sheet = SettingsSheet.Language },
                 onOpenBackup = { sheet = SettingsSheet.Backup },
                 onOpenPrivacy = onOpenPrivacy,
@@ -341,22 +355,6 @@ fun SettingsScreen(
     }
 
     when (sheet) {
-        SettingsSheet.Typography -> {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            TypographySheet(
-                copy = copy,
-                fontStyle = fontStyle,
-                fontSize = settings.readingFontSize.coerceIn(MinReadingFontSize, MaxReadingFontSize),
-                onFontSelect = setFontStyle,
-                onFontSizeChange = { size -> setSettings(latestSettings.copy(readingFontSize = size)) },
-                translationSizeTitle = readerCopy(language).translationSize,
-                translationSize = translationTextSize,
-                onTranslationSizeChange = viewModel::setTranslationTextSize,
-                onDismiss = { sheet = null },
-                sheetState = sheetState,
-            )
-        }
-
         SettingsSheet.Language -> {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             LanguageSheet(
@@ -374,6 +372,14 @@ fun SettingsScreen(
                 sheetState = sheetState,
             )
         }
+
+        SettingsSheet.Translation -> TranslationSheet(onDismiss = { sheet = null })
+
+        SettingsSheet.LessonIntro -> FeatureDetailSheet(
+            id = FeatureId.LESSON,
+            onDismiss = { sheet = null },
+            onOpen = null,
+        )
 
         SettingsSheet.Backup -> BackupSheet(
             copy = copy,
@@ -405,7 +411,10 @@ private fun SettingsContent(
     scrollState: ScrollState,
     topPadding: Dp,
     stagger: StaggerState,
-    onOpenTypography: () -> Unit,
+    onOpenTextSize: () -> Unit,
+    onOpenFeatures: () -> Unit,
+    onOpenTranslation: () -> Unit,
+    onOpenLessonIntro: () -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -457,62 +466,43 @@ private fun SettingsContent(
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
-        // 1. Appearance
-        SettingsSection(copy.sectionAppearance, Modifier.staggeredEnter(0, stagger)) {
-            SettingsBlock(title = copy.theme, icon = Icons.Rounded.Contrast, tint = colors.gold) {
-                ThemeSegments(
-                    copy = copy,
-                    selectedIndex = themeIndex,
-                    onSelect = { index ->
-                        when (index) {
-                            0 -> themeSwitcher.switch(ThemeMode.LIGHT)
-                            1 -> themeSwitcher.switch(ThemeMode.DARK)
-                            else -> themeSwitcher.reveal { viewModel.setThemeFollowsSystem(true) }
-                        }
-                    },
-                )
-                // The palette is the second row of the same block.
-                Text(text = copy.palette, style = QhTheme.type.callout, color = colors.inkSecondary)
-                PaletteSwatches(
-                    selected = palette,
-                    onSelect = themeSwitcher::switchPalette,
-                    labelOf = { copy.paletteLabel(it) },
-                )
-            }
-            QhRowDivider()
-            QhValueRow(
-                title = copy.arabicFont,
-                value = "${fontStyle.shortName()} · ${settings.readingFontSize}",
-                onClick = onOpenTypography,
+        val form = copy.form
+        val uiPrefs = koinInject<UiPrefs>()
+        val textStep by uiPrefs.uiTextStep.collectAsState()
+        val translationSize by viewModel.translationTextSize.collectAsState()
+        val edition = rememberChosenEdition(language)
+
+        // 1. What people come for: the text size and the language (the row says the current values in one line).
+        SettingsSection("", Modifier.staggeredEnter(0, stagger)) {
+            QhNavRow(
+                title = form.textAndFont,
+                description = form.summary(settings.readingFontSize, translationSize, textStep),
+                onClick = onOpenTextSize,
                 icon = Icons.Rounded.TextFields,
                 iconTint = colors.due,
             )
             QhRowDivider()
-            QhSwitchRow(
-                title = copy.haptics,
-                description = copy.hapticsDescription,
-                checked = hapticsEnabled,
-                onCheckedChange = { on ->
-                    viewModel.setHapticsEnabled(on)
-                    // The theme's own haptics are still off at this moment: let the person feel the new state.
-                    if (on) hapticsDemo.perform(HapticKind.Success)
-                },
-                icon = Icons.Rounded.Vibration,
+            QhValueRow(
+                title = copy.language,
+                value = language.nativeName(),
+                onClick = onOpenLanguage,
+                icon = Icons.Rounded.Language,
                 iconTint = colors.primary,
             )
             QhRowDivider()
-            QhSwitchRow(
-                title = copy.reduceMotion,
-                description = copy.reduceMotionDescription,
-                checked = reduceMotion,
-                onCheckedChange = viewModel::setReduceMotion,
-                icon = Icons.Rounded.Animation,
+            QhValueRow(
+                title = form.translationEdition,
+                value = edition.name.of(language),
+                onClick = onOpenTranslation,
+                icon = Icons.Rounded.Translate,
                 iconTint = colors.gold,
             )
         }
 
-        // 2. Reading
-        SettingsSection(copy.sectionReading, Modifier.staggeredEnter(1, stagger)) {
+        // 2. Reading and sound. Each label says what happens when the switch is on.
+        SettingsSection(form.sectionReadingSound, Modifier.staggeredEnter(1, stagger)) {
+            SoundVoiceRows(language = language, reciterTitle = copy.reciter)
+            QhRowDivider()
             QhSwitchRow(
                 title = copy.translation,
                 description = copy.translationDescription,
@@ -539,10 +529,7 @@ private fun SettingsContent(
                 icon = Icons.Rounded.Visibility,
                 iconTint = colors.learned,
             )
-        }
-
-        // 3. Sound
-        SettingsSection(copy.sectionSound, Modifier.staggeredEnter(2, stagger)) {
+            QhRowDivider()
             QhSwitchRow(
                 title = copy.autoplay,
                 description = copy.autoplayDescription,
@@ -551,37 +538,13 @@ private fun SettingsContent(
                 icon = Icons.Rounded.PlayCircle,
                 iconTint = colors.primary,
             )
-            QhRowDivider()
-            SoundVoiceRows(language = language, reciterTitle = copy.reciter)
+            // Package J adds «Звук при выключенном экране» here (the step against battery saving); the room is left on purpose.
         }
 
-        // 4. Memorization
-        SettingsSection(copy.sectionMemorization, Modifier.staggeredEnter(3, stagger)) {
-            // The pace lives in the plan (task B3): the row opens it instead of keeping a second daily goal here.
-            QhNavRow(
-                title = planCopy(language).title,
-                description = copy.myPlanDescription,
-                onClick = onOpenPlan,
-                icon = Icons.Rounded.Flag,
-                iconTint = colors.gold,
-            )
-        }
-
-        // 5. Reminder
-        ReminderSection(language = language, modifier = Modifier.staggeredEnter(4, stagger))
-        // 5b. Seasonal reminders (Ramadan, Dhul Hijjah, Muharram, Fridays)
-        SeasonSection(language = language, modifier = Modifier.staggeredEnter(4, stagger))
-
-        // 6. Language
-        SettingsSection(copy.sectionLanguage, Modifier.staggeredEnter(5, stagger)) {
-            QhValueRow(
-                title = copy.language,
-                value = language.nativeName(),
-                onClick = onOpenLanguage,
-                icon = Icons.Rounded.Language,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
+        // 3. Reminders: the daily one, the seasonal ones, and the calendar (the Hijri correction), so it stays findable.
+        ReminderSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
+        SeasonSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
+        SettingsSection(form.calendar, Modifier.staggeredEnter(2, stagger)) {
             val seasonCopy = rememberSeasonCopy(language)
             val hijriOffset by viewModel.hijriOffset.collectAsState()
             StepperRow(
@@ -599,15 +562,60 @@ private fun SettingsContent(
             )
         }
 
-        // 7. Data
+        // 4. The look: theme, palette, vibration, less motion.
+        SettingsSection(form.sectionLook, Modifier.staggeredEnter(3, stagger)) {
+            SettingsBlock(title = copy.theme, icon = Icons.Rounded.Contrast, tint = colors.gold) {
+                ThemeSegments(
+                    copy = copy,
+                    selectedIndex = themeIndex,
+                    onSelect = { index ->
+                        when (index) {
+                            0 -> themeSwitcher.switch(ThemeMode.LIGHT)
+                            1 -> themeSwitcher.switch(ThemeMode.DARK)
+                            else -> themeSwitcher.reveal { viewModel.setThemeFollowsSystem(true) }
+                        }
+                    },
+                )
+                // The palette is the second row of the same block.
+                Text(text = copy.palette, style = QhTheme.type.callout, color = colors.inkSecondary)
+                PaletteSwatches(
+                    selected = palette,
+                    onSelect = themeSwitcher::switchPalette,
+                    labelOf = { copy.paletteLabel(it) },
+                )
+            }
+            QhRowDivider()
+            QhSwitchRow(
+                title = copy.haptics,
+                description = copy.hapticsDescription,
+                checked = hapticsEnabled,
+                onCheckedChange = { on ->
+                    viewModel.setHapticsEnabled(on)
+                    // The theme's own haptics are still off at this moment: let the person feel the new state.
+                    if (on) hapticsDemo.perform(HapticKind.Success)
+                },
+                icon = Icons.Rounded.Vibration,
+                iconTint = colors.primary,
+            )
+            QhRowDivider()
+            QhSwitchRow(
+                title = copy.reduceMotion,
+                description = copy.reduceMotionDescription,
+                checked = reduceMotion,
+                onCheckedChange = viewModel::setReduceMotion,
+                icon = Icons.Rounded.Animation,
+                iconTint = colors.gold,
+            )
+        }
+
+        // 5. Data: what is on the phone, the notes, the backup copy (a file the person keeps or sends, not a hidden copy).
         SettingsSection(
             title = copy.sectionData,
-            modifier = Modifier.staggeredEnter(6, stagger),
+            modifier = Modifier.staggeredEnter(4, stagger),
+            footnote = transfer.footnote,
         ) {
-            // One row for what is on the phone: downloaded audio and the listening cache. The screen behind it does the rest.
             DownloadsRow(language = language, onClick = onOpenDownloads)
             QhRowDivider()
-            // The notes on ayahs (task F5a): one list of them, with a search.
             val analytics = remember(language) { analyticsCopy(language) }
             QhNavRow(
                 title = analytics.notesRowTitle,
@@ -616,14 +624,7 @@ private fun SettingsContent(
                 icon = Icons.Rounded.EditNote,
                 iconTint = colors.gold,
             )
-        }
-
-        // 8. Transfer and backup: the copy is a file the person keeps or sends, not a hidden copy on this phone.
-        SettingsSection(
-            title = transfer.sectionTitle,
-            modifier = Modifier.staggeredEnter(7, stagger),
-            footnote = transfer.footnote,
-        ) {
+            QhRowDivider()
             QhNavRow(
                 title = transfer.backupTitle,
                 description = lastExportAt?.let { transfer.lastBackupLabel(it, System.currentTimeMillis()) }
@@ -635,8 +636,39 @@ private fun SettingsContent(
             )
         }
 
-        // 10. Privacy
-        SettingsSection(trust.sectionPrivacy, Modifier.staggeredEnter(9, stagger)) {
+        // 6. Help: the catalog, the lesson in three steps, the tips again.
+        SettingsSection(form.sectionHelp, Modifier.staggeredEnter(5, stagger)) {
+            QhNavRow(
+                title = form.featuresRow,
+                description = form.featuresRowSubtitle,
+                onClick = onOpenFeatures,
+                icon = Icons.Rounded.GridView,
+                iconTint = colors.primary,
+            )
+            QhRowDivider()
+            QhNavRow(
+                title = form.lessonHowRow,
+                onClick = onOpenLessonIntro,
+                icon = Icons.Rounded.School,
+                iconTint = colors.gold,
+            )
+            QhRowDivider()
+            QhNavRow(
+                title = copy.showTipsAgain,
+                description = copy.showTipsAgainDescription,
+                onClick = {
+                    hints.resetAll()
+                    uiPrefs.resetFeatureIntros()
+                    AppTelemetry.logEvent(AnalyticsEvents.TIPS_RESET)
+                    toaster.show(copy.tipsWillShowAgain, ToastKind.Success)
+                },
+                icon = Icons.Rounded.Lightbulb,
+                iconTint = colors.gold,
+            )
+        }
+
+        // 7. Privacy and sources. Android keeps its analytics opt-out here.
+        SettingsSection(form.sectionPrivacySources, Modifier.staggeredEnter(6, stagger)) {
             QhSwitchRow(
                 title = trust.analyticsTitle,
                 description = trust.analyticsDescription,
@@ -663,8 +695,8 @@ private fun SettingsContent(
             )
         }
 
-        // 11. About
-        SettingsSection(copy.sectionAbout, Modifier.staggeredEnter(10, stagger)) {
+        // 8. About: the version once, and the rating.
+        SettingsSection(copy.sectionAbout, Modifier.staggeredEnter(7, stagger)) {
             if (versionLabel.isNotEmpty()) {
                 QhValueRow(
                     title = copy.version,
@@ -684,21 +716,7 @@ private fun SettingsContent(
                 icon = Icons.Rounded.ThumbUp,
                 iconTint = colors.gold,
             )
-            QhRowDivider()
-            QhNavRow(
-                title = copy.showTipsAgain,
-                description = copy.showTipsAgainDescription,
-                onClick = {
-                    hints.resetAll()
-                    AppTelemetry.logEvent(AnalyticsEvents.TIPS_RESET)
-                    toaster.show(copy.tipsWillShowAgain, ToastKind.Success)
-                },
-                icon = Icons.Rounded.Lightbulb,
-                iconTint = colors.gold,
-            )
         }
-
-        SettingsFooter(versionLabel)
     }
 }
 
@@ -741,23 +759,6 @@ private fun HeaderGear() {
             modifier = Modifier
                 .size(18.dp)
                 .sharedElementKey(SharedKeys.SettingsIcon),
-        )
-    }
-}
-
-@Composable
-private fun SettingsFooter(versionLabel: String) {
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-    ) {
-        OrnamentDivider(Modifier.padding(horizontal = QhSpacing.x10))
-        Text(
-            text = if (versionLabel.isEmpty()) "Quran Hifz" else "Quran Hifz · $versionLabel",
-            style = QhTheme.type.callout,
-            color = QhTheme.colors.inkSecondary,
-            textAlign = TextAlign.Center,
         )
     }
 }
