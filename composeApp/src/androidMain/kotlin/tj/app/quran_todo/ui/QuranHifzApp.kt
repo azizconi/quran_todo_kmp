@@ -497,6 +497,7 @@ private fun AppNavigation() {
             openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
             openRamadan = { navController.navigateOnce(Dest.Ramadan) },
             openNights = { navController.navigateOnce(Dest.RamadanNights) },
+            openRamadanSummary = { navController.navigateOnce(Dest.RamadanSummary) },
             // A khatm is read in pages: the pages open whatever mode the reader is in.
             openMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
             openDrill = { navController.navigateOnce(Dest.HardDrill) },

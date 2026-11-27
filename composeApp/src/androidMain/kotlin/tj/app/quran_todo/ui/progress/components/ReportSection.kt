@@ -59,6 +59,8 @@ internal fun ReportSection(
     onOpenDetails: () -> Unit,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Non-null for the weeks after Ramadan: the row that opens «Итоги Рамадана». */
+    ramadanSummary: (() -> Unit)? = null,
 ) {
     QhCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
         Column {
@@ -68,6 +70,16 @@ internal fun ReportSection(
                     title = analytics.detailsTitle,
                     description = analytics.detailsBody,
                     onClick = onOpenDetails,
+                    icon = Icons.Rounded.BarChart,
+                    iconTint = QhTheme.colors.primary,
+                )
+                QhRowDivider()
+            }
+            if (ramadanSummary != null) {
+                QhNavRow(
+                    title = copy.ramadanSummary,
+                    description = copy.ramadanSummaryBody,
+                    onClick = ramadanSummary,
                     icon = Icons.Rounded.BarChart,
                     iconTint = QhTheme.colors.primary,
                 )
@@ -118,6 +130,7 @@ internal fun ReportSheet(
     var formatIndex by rememberSaveable { mutableIntStateOf(ReportFormat.Image.ordinal) }
     var busy by remember { mutableStateOf<ReportPeriod?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
+    var others by rememberSaveable { mutableStateOf(false) }
 
     fun pick(period: ReportPeriod, from: Int? = null, to: Int? = null) {
         if (busy != null) return
@@ -144,44 +157,66 @@ internal fun ReportSheet(
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(QhSpacing.x1))
-        Text(text = copy.sheetBody, style = QhTheme.type.body, color = colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
-        Text(text = analytics.formatTitle, style = QhTheme.type.label, color = colors.inkSecondary)
-        Spacer(Modifier.height(QhSpacing.x2))
-        QhSegmentedControl(
-            options = listOf(analytics.formatImage, analytics.formatPdf, analytics.formatText),
-            selectedIndex = formatIndex,
-            onSelect = { if (busy == null) formatIndex = it },
+        // The main action: the picture of the last week. Everything else is one step further.
+        QhButton(
+            text = copy.reportWeekImage,
+            onClick = {
+                formatIndex = ReportFormat.Image.ordinal
+                pick(ReportPeriod.Week)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Primary,
+            size = QhButtonSize.L,
+            enabled = busy == null || busy == ReportPeriod.Week,
+            loading = busy == ReportPeriod.Week && formatIndex == ReportFormat.Image.ordinal,
         )
-        Spacer(Modifier.height(QhSpacing.x4))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            QhButton(
-                text = copy.periodWeek,
-                onClick = { pick(ReportPeriod.Week) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Primary,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Week,
-                loading = busy == ReportPeriod.Week,
+        Spacer(Modifier.height(QhSpacing.x2))
+        QhButton(
+            text = copy.reportOtherOptions,
+            onClick = { others = !others },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Ghost,
+            size = QhButtonSize.M,
+        )
+        if (others) {
+            Spacer(Modifier.height(QhSpacing.x3))
+            Text(text = copy.sheetBody, style = QhTheme.type.body, color = colors.inkSecondary)
+            Spacer(Modifier.height(QhSpacing.x3))
+            Text(text = analytics.formatTitle, style = QhTheme.type.label, color = colors.inkSecondary)
+            Spacer(Modifier.height(QhSpacing.x2))
+            QhSegmentedControl(
+                options = listOf(analytics.formatImage, analytics.formatPdf, analytics.formatText),
+                selectedIndex = formatIndex,
+                onSelect = { if (busy == null) formatIndex = it },
             )
-            QhButton(
-                text = copy.periodMonth,
-                onClick = { pick(ReportPeriod.Month) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Month,
-                loading = busy == ReportPeriod.Month,
-            )
-            QhButton(
-                text = analytics.periodCustom,
-                onClick = { picking = true },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Custom,
-                loading = busy == ReportPeriod.Custom,
-            )
+            Spacer(Modifier.height(QhSpacing.x4))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                QhButton(
+                    text = copy.periodWeek,
+                    onClick = { pick(ReportPeriod.Week) },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Week,
+                )
+                QhButton(
+                    text = copy.periodMonth,
+                    onClick = { pick(ReportPeriod.Month) },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Month,
+                )
+                QhButton(
+                    text = analytics.periodCustom,
+                    onClick = { picking = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Custom,
+                )
+            }
         }
     }
 

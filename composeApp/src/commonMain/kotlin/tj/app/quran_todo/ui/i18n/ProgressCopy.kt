@@ -111,6 +111,20 @@ data class ProgressCopy(
     val emptyTitle: String,
     val emptyBody: String,
     val emptyAction: String,
+    /** The small number under the ring: "Whole Quran: 17 / 6236" (`{a}` covered, `{b}` all ayahs). */
+    val heroWholePattern: String,
+    /** The second small number: "By heart: 3 surahs" (`{n}` is "3 surahs"). */
+    val heroMemorizedPattern: String,
+    /** What the hard-places row is, one line. */
+    val hardBody: String,
+    /** "Weakest: Al-Mulk, 60%" (`{name}`, `{p}` already with the percent sign). */
+    val weakestPattern: String,
+    val ramadanSummary: String,
+    val ramadanSummaryBody: String,
+    /** The main action of the report sheet: the picture of the last week. */
+    val reportWeekImage: String,
+    /** The link that opens the other formats and periods of the report sheet. */
+    val reportOtherOptions: String,
 ) {
     /** Spoken form of the big ring; [scope] is the name of the plan when the ring is measured by it. */
     fun ringDescription(percent: Int, covered: Int, total: Int, learned: Int = covered, scope: String? = null): String =
@@ -188,6 +202,18 @@ data class ProgressCopy(
     fun juzDescription(juz: Int, percent: Int): String = "${juzName(juz)}, ${percentText(percent)}"
 
     fun hardMore(n: Int): String = hardMorePattern.fill("n" to n)
+
+    /** "5 days in a row": the line above the week chart. */
+    fun streakLine(n: Int): String = "$n ${streakWordsLabel(n, language)}"
+
+    /** "Whole Quran: 17 / 6236". */
+    fun heroWhole(covered: Int, total: Int): String = heroWholePattern.fill("a" to covered, "b" to total)
+
+    /** "By heart: 3 surahs". */
+    fun heroMemorized(surahs: Int): String = heroMemorizedPattern.fill("n" to surahCountLabel(surahs, language))
+
+    /** "Weakest: Al-Mulk, 60%". */
+    fun weakest(name: String, percent: Int): String = weakestPattern.fill("name" to name, "p" to percentText(percent))
 
     fun hardCount(n: Int): String = hardCountLabel(n, language)
 
@@ -267,6 +293,14 @@ fun streakWordsLabel(n: Int, language: AppLanguage): String = when (language) {
 fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
     AppLanguage.RU -> ProgressCopy(
         language = language,
+        heroWholePattern = "Весь Коран: {a} / {b}",
+        heroMemorizedPattern = "Наизусть: {n}",
+        hardBody = "Аяты, где вы чаще ошибались",
+        weakestPattern = "Слабее всего: {name}, {p}",
+        ramadanSummary = "Итоги Рамадана",
+        ramadanSummaryBody = "Что вы прочитали и выучили за месяц",
+        reportWeekImage = "Картинка за неделю",
+        reportOtherOptions = "Другие варианты",
         title = "Прогресс",
         back = "Назад",
         ringDescriptionPattern = "{p}%: пройдено {a} из {b} аятов, выучено {l}",
@@ -319,7 +353,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         hardLess = "Свернуть",
         hardAyahDescriptionPattern = "{name}, аят {n}",
         reportAction = "Отчёт для устаза",
-        reportCardBody = "Что выучено и повторено за неделю или месяц, трудные аяты и серия — картинкой и текстом для Telegram или WhatsApp.",
+        reportCardBody = "Что выучено и повторено за неделю или месяц, трудные аяты и дни подряд — картинкой и текстом для Telegram или WhatsApp.",
         reportRowBody = "За неделю или месяц: картинкой, PDF или текстом",
         reportShare = "Поделиться отчётом",
         sheetBody = "За какой период?",
@@ -336,6 +370,14 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.EN -> ProgressCopy(
         language = language,
+        heroWholePattern = "Whole Quran: {a} / {b}",
+        heroMemorizedPattern = "By heart: {n}",
+        hardBody = "Ayahs where you slipped most often",
+        weakestPattern = "Weakest: {name}, {p}",
+        ramadanSummary = "Ramadan in review",
+        ramadanSummaryBody = "What you read and learned over the month",
+        reportWeekImage = "Picture for the week",
+        reportOtherOptions = "Other options",
         title = "Progress",
         back = "Back",
         ringDescriptionPattern = "{p}%: {a} of {b} ayahs covered, {l} memorized",
@@ -354,7 +396,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         planNeedPacePattern = "To make the date you need {ayahs} a day",
         planRingPattern = "{scope}: {a} of {b} · {p}%",
         wholeQuranPattern = "Whole Quran: {a} of {b} · memorized {l}",
-        tileStreak = "Day streak",
+        tileStreak = "Days in a row",
         tileToday = "Today",
         lessonDone = "Lesson done",
         lessonLeftPattern = "{a}\u00A0of\u00A0{b} left",
@@ -388,7 +430,7 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         hardLess = "Show less",
         hardAyahDescriptionPattern = "{name}, ayah {n}",
         reportAction = "Report for your teacher",
-        reportCardBody = "What you learned and reviewed over a week or a month, hard ayahs and your streak: a picture and a text for Telegram or WhatsApp.",
+        reportCardBody = "What you learned and reviewed over a week or a month, hard ayahs and your days in a row: a picture and a text for Telegram or WhatsApp.",
         reportRowBody = "A week or a month, as a picture, PDF or text",
         reportShare = "Share the report",
         sheetBody = "Which period?",
@@ -405,6 +447,14 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.TG -> ProgressCopy(
         language = language,
+        heroWholePattern = "Тамоми Қуръон: {a} / {b}",
+        heroMemorizedPattern = "Аз ёд: {n}",
+        hardBody = "Оятҳое, ки бештар хато кардед",
+        weakestPattern = "Заифтарин: {name}, {p}",
+        ramadanSummary = "Хулосаи Рамазон",
+        ramadanSummaryBody = "Он чӣ дар моҳ хондед ва аз бар кардед",
+        reportWeekImage = "Тасвир барои ҳафта",
+        reportOtherOptions = "Дигар имкониятҳо",
         title = "Пешрафт",
         back = "Бозгашт",
         ringDescriptionPattern = "{p}%: {a} аз {b} оят гузашт, {l} аз бар шуд",
@@ -474,6 +524,14 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.UZ -> ProgressCopy(
         language = language,
+        heroWholePattern = "Butun Qur’on: {a} / {b}",
+        heroMemorizedPattern = "Yoddan: {n}",
+        hardBody = "Ko‘proq xato qilgan oyatlaringiz",
+        weakestPattern = "Eng zaif: {name}, {p}",
+        ramadanSummary = "Ramazon yakunlari",
+        ramadanSummaryBody = "Oy davomida o‘qiganlaringiz va yodlaganlaringiz",
+        reportWeekImage = "Haftalik rasm",
+        reportOtherOptions = "Boshqa variantlar",
         title = "Natija",
         back = "Orqaga",
         ringDescriptionPattern = "{p}%: {b} ta oyatdan {a} tasi o‘tildi, {l} tasi yodlandi",
@@ -543,6 +601,14 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
 
     AppLanguage.TR -> ProgressCopy(
         language = language,
+        heroWholePattern = "Tüm Kur’an: {a} / {b}",
+        heroMemorizedPattern = "Ezberde: {n}",
+        hardBody = "En çok hata yaptığınız ayetler",
+        weakestPattern = "En zayıf: {name}, {p}",
+        ramadanSummary = "Ramazan özeti",
+        ramadanSummaryBody = "Ay boyunca okuduklarınız ve ezberledikleriniz",
+        reportWeekImage = "Haftalık görsel",
+        reportOtherOptions = "Diğer seçenekler",
         title = "İlerleme",
         back = "Geri",
         ringDescriptionPattern = "%{p}: {b} ayetten {a} ayet geçildi, {l} ayet ezberlendi",
@@ -668,7 +734,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         retentionLabel = "Вспомнено без ошибок",
         hardLabel = "Трудные аяты",
         activeDaysLabel = "Дней с занятиями",
-        streakLabel = "Серия",
+        streakLabel = "Дней подряд",
         planLabel = "План",
         finishPattern = "Прогноз окончания: ~{date}",
         finishedText = "все суры плана пройдены",
@@ -690,7 +756,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         retentionLabel = "Recalled first time",
         hardLabel = "Hard ayahs",
         activeDaysLabel = "Days with practice",
-        streakLabel = "Streak",
+        streakLabel = "Days in a row",
         planLabel = "Plan",
         finishPattern = "Expected finish: ~{date}",
         finishedText = "all surahs of the plan are covered",
@@ -712,7 +778,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         retentionLabel = "Бори аввал ба ёд омад",
         hardLabel = "Оятҳои душвор",
         activeDaysLabel = "Рӯзҳои машғулият",
-        streakLabel = "Силсила",
+        streakLabel = "Рӯзи пайваста",
         planLabel = "Нақша",
         finishPattern = "Пешбинии анҷом: ~{date}",
         finishedText = "ҳамаи сураҳои нақша гузашта шуданд",
@@ -734,7 +800,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         retentionLabel = "Birinchi marta esga tushgan",
         hardLabel = "Qiyin oyatlar",
         activeDaysLabel = "Mashg‘ulot kunlari",
-        streakLabel = "Ketma-ketlik",
+        streakLabel = "Ketma-ket kun",
         planLabel = "Reja",
         finishPattern = "Taxminiy tugash: ~{date}",
         finishedText = "rejadagi barcha suralar o‘tildi",
@@ -756,7 +822,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         retentionLabel = "İlk seferde hatırlanan",
         hardLabel = "Zor ayetler",
         activeDaysLabel = "Çalışılan gün",
-        streakLabel = "Seri",
+        streakLabel = "Ardışık gün",
         planLabel = "Plan",
         finishPattern = "Tahmini bitiş: ~{date}",
         finishedText = "plandaki tüm sureler geçildi",

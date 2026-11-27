@@ -80,6 +80,7 @@ internal fun HardSpotsSection(
     val reduced = LocalReducedMotion.current
     Column(modifier.fillMaxWidth()) {
         QhSectionHeader(title = copy.hardTitle)
+        Text(text = copy.hardBody, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
         if (spots.isEmpty()) {
             NoHardSpots(copy)

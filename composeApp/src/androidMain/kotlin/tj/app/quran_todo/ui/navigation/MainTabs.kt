@@ -83,6 +83,8 @@ class MainTabActions(
     val openMushaf: (page: Int) -> Unit,
     val openDrill: () -> Unit,
     val openDetails: () -> Unit,
+    /** UX26-H: «Итоги Рамадана» row of the Progress tab (after Ramadan). */
+    val openRamadanSummary: () -> Unit = {},
     /** Non-null in debug builds only. */
     val openCatalog: (() -> Unit)?,
 )
@@ -171,6 +173,7 @@ fun MainTabs(
                         onOpenPlan = actions.openPlan,
                         onOpenDrill = actions.openDrill,
                         onOpenDetails = actions.openDetails,
+                        onOpenRamadanSummary = actions.openRamadanSummary,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
                     )
                 }

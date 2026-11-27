@@ -13,6 +13,7 @@ import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.lesson.LessonCards
+import tj.app.quran_todo.ui.progress.analytics.Analytics
 
 /**
  * Everything the screen and the report are made of: the answers of [tj.app.quran_todo.hifz.HifzRepository] for one
@@ -83,6 +84,7 @@ object ProgressBuilder {
             juz = juz(s.learned),
             plan = planLine(s.plan, s.forecast),
             hard = hardSpots(s),
+            weakest = weakest(s),
         )
     }
 
@@ -147,6 +149,11 @@ object ProgressBuilder {
 
     /** The week block's days (oldest first, today last) out of the 30 days of the activity. */
     fun week(activity: ActivityUi): ActivityUi = ActivityUi(activity.days.takeLast(WeekDays))
+
+    /** The surah repeated worst in the last 30 days; null when there are too few repetitions or none was forgotten. */
+    fun weakest(s: ProgressSources): WeakestUi? =
+        Analytics.retentionBySurah(s.log, s.today).firstOrNull()?.takeIf { it.percent < 100 }
+            ?.let { WeakestUi(surah = it.id, name = s.nameOf(it.id), percent = it.percent) }
 
     /** The blocks of the page in order; nothing before the first lesson, where the invitation stands alone. */
     fun blocks(ui: ProgressUi): List<ProgressBlock> =

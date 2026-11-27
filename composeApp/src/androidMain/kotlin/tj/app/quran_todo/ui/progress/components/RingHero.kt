@@ -64,7 +64,7 @@ internal fun RingHero(
             Spacer(Modifier.height(QhSpacing.x5))
             val scope = hero.planScope
             if (scope != null) {
-                // By the plan: "Juz Amma: 10 of 564 · 2 %", and the whole Quran as one line under it.
+                // By the plan: "Juz Amma: 10 of 564 · 2 %" (the plan line is not repeated as a bare percent).
                 Text(
                     text = copy.planRingLine(scope, hero.ringCovered, hero.ringTotal, hero.percent),
                     style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
@@ -72,30 +72,21 @@ internal fun RingHero(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(QhSpacing.x1))
-                Text(
-                    text = copy.wholeQuranLine(hero.coveredAyahs, hero.totalAyahs, hero.learnedAyahs),
-                    style = QhTheme.type.callout,
-                    color = QhTheme.colors.inkSecondary,
-                    textAlign = TextAlign.Center,
-                )
-            } else {
-                Text(
-                    text = copy.heroAyahs(hero.coveredAyahs, hero.learnedAyahs),
-                    style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
-                    color = QhTheme.colors.ink,
-                    textAlign = TextAlign.Center,
-                )
             }
-            // "I know by heart: 3 surahs · Learning: 5 surahs"; a part that is zero is left out.
-            copy.surahsLine(hero.learnedSurahs, hero.learningSurahs)?.let { line ->
-                Spacer(Modifier.height(QhSpacing.x1))
-                Text(
-                    text = line,
-                    style = QhTheme.type.callout,
-                    color = QhTheme.colors.inkSecondary,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            // The two small numbers: how far through the Quran, and how many surahs are known by heart.
+            Text(
+                text = copy.heroWhole(hero.coveredAyahs, hero.totalAyahs),
+                style = QhTheme.type.callout,
+                color = QhTheme.colors.inkSecondary,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(QhSpacing.x1))
+            Text(
+                text = copy.heroMemorized(hero.learnedSurahs),
+                style = QhTheme.type.callout,
+                color = QhTheme.colors.inkSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

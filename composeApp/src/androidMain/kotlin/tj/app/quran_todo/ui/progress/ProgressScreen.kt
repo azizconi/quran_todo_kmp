@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +50,9 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.common.theme.ThemePalette
+import androidx.compose.material3.Text
+import tj.app.quran_todo.season.RamadanPhase
+import tj.app.quran_todo.season.RamadanViewModel
 import tj.app.quran_todo.ui.components.EmptyState
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
@@ -100,6 +102,8 @@ fun ProgressScreen(
     onOpenDrill: () -> Unit,
     /** The detailed analytics (`Dest.ProgressDetails`): year calendar, by surah and juz, forecast. */
     onOpenDetails: () -> Unit,
+    /** UX26-H: «Итоги Рамадана» (a row after Ramadan). */
+    onOpenRamadanSummary: () -> Unit = {},
     /** The room the tab scaffold needs under the last section (the floating mini player); only read when [onBack] is null. */
     tabBottomSpace: Dp = 0.dp,
 ) {
@@ -125,6 +129,7 @@ fun ProgressScreen(
         onOpenPlan = onOpenPlan,
         onOpenDrill = onOpenDrill,
         onOpenDetails = onOpenDetails,
+        onOpenRamadanSummary = onOpenRamadanSummary,
         onShareReport = { sheetOpen = true },
     )
     if (sheetOpen) {
@@ -206,6 +211,7 @@ private fun ProgressContent(
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
     onOpenDetails: () -> Unit,
+    onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -239,6 +245,7 @@ private fun ProgressContent(
                 onOpenPlan = onOpenPlan,
                 onOpenDrill = onOpenDrill,
                 onOpenDetails = onOpenDetails,
+                onOpenRamadanSummary = onOpenRamadanSummary,
                 onShareReport = onShareReport,
                 scrollState = scrollState,
                 stagger = stagger,
@@ -263,16 +270,6 @@ private fun ProgressContent(
                     )
                 }
             },
-            actions = {
-                if (ui.phase == ProgressPhase.Content) {
-                    QhIconButton(
-                        icon = Icons.Rounded.Share,
-                        contentDescription = copy.reportAction,
-                        onClick = onShareReport,
-                        filled = false,
-                    )
-                }
-            },
         )
     }
 }
@@ -285,6 +282,7 @@ private fun Body(
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
     onOpenDetails: () -> Unit,
+    onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
     scrollState: ScrollState,
     stagger: StaggerState,
@@ -307,14 +305,14 @@ private fun Body(
                 // 1. The plan and the streak (the ring above is the plan's).
                 ProgressBlock.PlanAndStreak -> PlanSection(
                     line = ui.plan,
-                    streakDays = ui.tiles.streakDays,
+                    streakDays = 0,
                     today = ui.today,
                     copy = copy,
                     onOpenPlan = onOpenPlan,
                     modifier = modifier,
                 )
                 // 2. This week of sessions.
-                ProgressBlock.Week -> ActivitySection(activity = ProgressBuilder.week(ui.activity), copy = copy, modifier = modifier)
+                ProgressBlock.Week -> ActivitySection(activity = ProgressBuilder.week(ui.activity), copy = copy, modifier = modifier, streakDays = ui.tiles.streakDays)
                 // 3. The hard places, with the way to train them.
                 ProgressBlock.HardPlaces -> HardSpotsSection(
                     spots = ui.hard,
@@ -338,13 +336,26 @@ private fun Body(
                 )
             }
         }
-        // The report for the teacher: a row under the blocks (and the share action of the top bar).
+        // The weakest surah by retention, one line, when there is data.
+        ui.weakest?.let { weak ->
+            Text(
+                text = copy.weakest(weak.name, weak.percent),
+                style = QhTheme.type.callout,
+                color = QhTheme.colors.inkSecondary,
+            )
+        }
+        // After Ramadan: the summary row, in the same card as the report.
+        val ramadan = koinViewModel<RamadanViewModel>()
+        val ramadanUi by ramadan.ui.collectAsStateWithLifecycle()
+        val showRamadan = ramadanUi.phase == RamadanPhase.AFTER && ramadanUi.summaryReady
+        // The report for the teacher: a row under the blocks.
         val language = LocalAppLanguage.current
         ReportSection(
             copy = copy,
             analytics = remember(language) { analyticsCopy(language) },
             onOpenDetails = onOpenDetails,
             onShare = onShareReport,
+            ramadanSummary = if (showRamadan) onOpenRamadanSummary else null,
             modifier = Modifier.staggeredEnter(5, stagger),
         )
     }
