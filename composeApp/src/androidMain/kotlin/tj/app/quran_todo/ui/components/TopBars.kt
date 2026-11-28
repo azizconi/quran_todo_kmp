@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +76,7 @@ fun rememberQhTopBarState(scrollState: ScrollState, collapseDistance: Dp = 48.dp
 
 /**
  * A large top bar: the [title] in `display` collapses into a compact `title2` as the list scrolls
- * (see [rememberQhTopBarState]); on the way a hairline and a `bg` @ 96% backdrop appear. Draw it over
+ * (see [rememberQhTopBarState]); on the way a hairline and an opaque `bg` backdrop appear. Draw it over
  * the list (e.g. in a `Box`) and give the list top content padding for the expanded height.
  *
  * @param overline a line above the large title in the top row (a greeting); it fades out within the
@@ -98,10 +99,13 @@ fun QhLargeTopBar(
     Column(
         modifier
             .fillMaxWidth()
+            // A touch on the bar belongs to the bar: it never reaches the list that scrolls under it.
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .drawBehind {
                 val fraction = state.collapsedFraction
                 if (fraction > 0f) {
-                    drawRect(colors.bg.copy(alpha = 0.96f * fraction))
+                    // Opaque as soon as the list is under it, so no line of it shows through.
+                    drawRect(colors.bg)
                     drawLine(
                         color = colors.hairline.copy(alpha = fraction),
                         start = Offset(0f, size.height - 0.5.dp.toPx()),

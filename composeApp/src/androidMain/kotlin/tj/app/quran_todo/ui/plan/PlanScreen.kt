@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.plan
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -165,7 +167,9 @@ fun PlanScreen(onBack: () -> Unit) {
     val listTopPadding = with(density) { expandedBarPx.toDp() } + QhSpacing.x2
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Box(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
+    // The save bar is its own row under the content (not laid over it): the content ends where the bar begins at any font size.
+    Column(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
+    Box(Modifier.weight(1f).fillMaxWidth()) {
         if (ui.loaded) {
             PlanContent(
                 ui = ui,
@@ -173,7 +177,7 @@ fun PlanScreen(onBack: () -> Unit) {
                 viewModel = viewModel,
                 scrollState = scrollState,
                 topPadding = listTopPadding,
-                bottomPadding = navigationBottom + SaveBarHeight + QhSpacing.x6,
+                bottomPadding = QhSpacing.x6,
                 stagger = stagger,
                 onPickDate = { pickDate = true },
                 onAddSurah = { addSurah = true },
@@ -200,13 +204,13 @@ fun PlanScreen(onBack: () -> Unit) {
                 )
             },
         )
+    }
         SaveBar(
             copy = copy,
             enabled = ui.loaded && ui.canSave && ui.dirty,
             creating = !ui.hasSavedPlan,
             onSave = viewModel::save,
             navigationBottom = navigationBottom,
-            modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 
@@ -297,8 +301,6 @@ fun PlanScreen(onBack: () -> Unit) {
     }
 }
 
-private val SaveBarHeight = 56.dp + QhSpacing.x3 * 2
-
 @Composable
 private fun PlanContent(
     ui: PlanUi,
@@ -349,13 +351,13 @@ private fun PlanContent(
             )
         }
         if (ui.hasSavedPlan) {
-            QhButton(
-                text = copy.delete,
+            TextButton(
                 onClick = onDelete,
-                modifier = Modifier.fillMaxWidth().staggeredEnter(5, stagger),
-                variant = QhButtonVariant.Danger,
-                size = QhButtonSize.M,
-            )
+                modifier = Modifier.align(Alignment.CenterHorizontally).staggeredEnter(5, stagger),
+                colors = ButtonDefaults.textButtonColors(contentColor = QhTheme.colors.danger),
+            ) {
+                Text(copy.delete, style = QhTheme.type.title2)
+            }
         }
     }
 }
@@ -670,21 +672,13 @@ private fun SaveBar(
     navigationBottom: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val bg = QhTheme.colors.bg
+    val colors = QhTheme.colors
     Box(
         modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(bg.copy(alpha = 0f), bg.copy(alpha = 0.96f), bg),
-                        startY = 0f,
-                        endY = size.height,
-                    ),
-                    topLeft = Offset.Zero,
-                )
-            }
-            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x6, bottom = navigationBottom + QhSpacing.x3),
+            .background(colors.bg)
+            .drawBehind { drawRect(colors.hairline, topLeft = Offset.Zero, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
+            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x3, bottom = navigationBottom + QhSpacing.x3),
     ) {
         QhButton(
             text = if (creating) copy.create else copy.save,

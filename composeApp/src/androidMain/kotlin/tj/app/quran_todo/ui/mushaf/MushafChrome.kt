@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import androidx.compose.ui.input.pointer.pointerInput
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -99,6 +100,8 @@ internal fun MushafTopBar(
     Column(
         modifier
             .fillMaxWidth()
+            // The bar sits over the page: a touch on its empty part must not reach the page behind it.
+            .pointerInput(Unit) { }
             .drawBehind {
                 drawRect(colors.readerBg)
                 drawLine(
