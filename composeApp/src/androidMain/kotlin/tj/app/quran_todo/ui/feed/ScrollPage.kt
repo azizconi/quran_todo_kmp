@@ -49,6 +49,9 @@ import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 /** How much of the next ayah peeks out under the current one. */
 internal val PeekHeight = 40.dp
 
+/** The air between the text strip and the peek of the next ayah. */
+private val PeekGap = 8.dp
+
 /** The arabic lags behind the page by this share of the page height while the pager moves (motion №13). */
 private const val ArabicLag = 0.15f
 
@@ -66,7 +69,9 @@ private val HintHop = 24.dp
 @Composable
 internal fun ScrollPage(
     ayah: FeedAyah?,
-    ui: FeedUi,
+    showArabic: Boolean,
+    textSize: Int,
+    translationMissing: Boolean,
     isCurrent: Boolean,
     peek: String?,
     showHint: Boolean,
@@ -95,7 +100,7 @@ internal fun ScrollPage(
     ) {
         if (ayah == null) {
             // The text of this surah is not there yet (it appears in a moment), or it could not be read.
-            if (isCurrent && ui.translationMissing) {
+            if (isCurrent && translationMissing) {
                 Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(text = copy.loadFailed, style = type.body, color = colors.inkSecondary, textAlign = TextAlign.Center)
                     Text(
@@ -111,18 +116,20 @@ internal fun ScrollPage(
             }
             return@Box
         }
-        val size = ui.textSize
+        val size = textSize
+        // The viewport of the text is the strip between the top bar and the peek of the next ayah; a long ayah scrolls inside it
+        // (clipped by the scroll, so it never runs under the pill or the peek) and a swipe past its end goes on to the pager.
         Column(
             Modifier
                 .fillMaxSize()
+                .padding(top = topSpace, bottom = bottomSpace + peekSpace + PeekGap)
                 .verticalScroll(rememberScrollState())
-                .padding(start = QhSpacing.screen, end = EndInset)
-                .padding(top = topSpace, bottom = bottomSpace + peekSpace)
+                .padding(start = QhSpacing.screen, end = EndInset, top = QhSpacing.x2, bottom = QhSpacing.x2)
                 .semantics(mergeDescendants = true) {},
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            if (ui.showArabic) {
+            if (showArabic) {
                 Text(
                     text = displayQuranText(ayah.arabic),
                     style = type.quranBody(quranFamily, (arabicSize * 0.72f).sp),
@@ -149,7 +156,7 @@ internal fun ScrollPage(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = if (ui.showArabic) QhSpacing.x6 else 0.dp),
+                    .padding(top = if (showArabic) QhSpacing.x6 else 0.dp),
             )
             Text(
                 text = ayah.reference,

@@ -85,7 +85,16 @@ fun FeedScreen(
     val copy = rememberFeedCopy(language)
     val reading = rememberReadingCopy(language)
     LaunchedEffect(language) { viewModel.setLanguage(language) }
-    LaunchedEffect(route) { viewModel.start(route.surah.takeIf { it > 0 }, route.ayah.takeIf { it > 0 }, route.pick) }
+    // A link into the feed (a place in the route) is taken once per route, also when the model already lives with another place;
+    // the saved flag keeps a rotation from sending the person back to the place of the link.
+    val routeKey = "${route.surah}:${route.ayah}:${route.pick}"
+    var handledRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    val firstTime = handledRoute == null
+    LaunchedEffect(routeKey) {
+        viewModel.start(route.surah.takeIf { it > 0 }, route.ayah.takeIf { it > 0 }, route.pick)
+        if (handledRoute != routeKey && route.surah > 0) viewModel.jumpTo(route.surah, route.ayah.coerceAtLeast(1))
+        handledRoute = routeKey
+    }
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val colors = QhTheme.colors
@@ -97,19 +106,25 @@ fun FeedScreen(
     val place = ui.place
 
     val start = remember(route) {
-        if (route.surah > 0) ScrollPages.pageOfIndex(FeedMath.indexOf(route.surah, route.ayah.coerceAtLeast(1))) else viewModel.ui.value.page
+        if (route.surah > 0 && firstTime) ScrollPages.pageOfIndex(FeedMath.indexOf(route.surah, route.ayah.coerceAtLeast(1))) else viewModel.ui.value.page
     }
     val pagerState = rememberPagerState(initialPage = start) { ScrollPages.COUNT }
+
+    // On a link the pager opens on the place of the route before the model has taken it (its page is still the saved one for a moment):
+    // the pager waits until the model says the same page, so the saved place never pulls it back.
+    var synced by remember { mutableStateOf(!(route.surah > 0 && firstTime)) }
 
     // The page that the screen moved by itself (the sound, the picker): no click for it, and it is not «the first swipe».
     var autoTarget by remember { mutableIntStateOf(-1) }
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { viewModel.onPagerPage(it) }
+        snapshotFlow { pagerState.settledPage }.collect { if (synced) viewModel.onPagerPage(it) }
     }
     // «Selection» when a swipe of the person rests on a page; the first swipe also ends the hint «Листайте вверх» (motion №13).
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.drop(1).collect { page ->
-            if (page != autoTarget) {
+            if (page == autoTarget) {
+                autoTarget = -1
+            } else {
                 haptics.perform(HapticKind.Segment)
                 viewModel.hintDone()
             }
@@ -118,6 +133,13 @@ fun FeedScreen(
     // The model moved the place (the sound, the picker, a link): the pager follows it, with the spring when it is a step.
     LaunchedEffect(ui.page) {
         val target = ui.page
+        if (!synced) {
+            if (target == start) {
+                synced = true
+                viewModel.onPagerPage(pagerState.settledPage)
+            }
+            return@LaunchedEffect
+        }
         if (pagerState.settledPage != target && !pagerState.isScrollInProgress) {
             autoTarget = target
             if (reduced || abs(target - pagerState.settledPage) > 1) {
@@ -154,14 +176,16 @@ fun FeedScreen(
             modifier = Modifier.fillMaxSize(),
             beyondViewportPageCount = 1,
             key = { it },
-            flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapAnimationSpec = if (reduced) tween(150) else QhMotion.snappy()),
+            flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.25f, snapAnimationSpec = if (reduced) tween(150) else QhMotion.snappy()),
         ) { page ->
             when (val item = ScrollPages.itemAt(page)) {
                 is ScrollItem.Ayah -> {
                     val peek = peekOf(page, ui, reading)
                     ScrollPage(
                         ayah = ui.ayahs[item.index],
-                        ui = ui,
+                        showArabic = ui.showArabic,
+                        textSize = ui.textSize,
+                        translationMissing = ui.translationMissing,
                         isCurrent = page == pagerState.settledPage,
                         peek = peek,
                         showHint = ui.hintVisible && page == pagerState.settledPage && peek != null,
