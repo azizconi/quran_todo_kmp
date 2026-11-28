@@ -11,7 +11,8 @@ struct TodayScreen: View {
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model = TodayModel()
-    @State private var home = HomeModel()
+    /// The one `HomeModel` of the app (created by `MainTabs`).
+    @Environment(HomeModel.self) private var home
     @State private var season = SeasonCardModel()
     @State private var goalsOpen = false
     @State private var addOpen = false
@@ -86,7 +87,7 @@ struct TodayScreen: View {
                 if !editing {
                     seasonCard.row(bottom: QhSpacing.x3)
                     if ui.tipVisible {
-                        TodayTipCard { model.vm.dismissTip() }.row(bottom: QhSpacing.x3)
+                        TodayTipRow(visible: ui.tipVisible) { model.vm.dismissTip() }.row(bottom: QhSpacing.x3)
                     }
                 } else {
                     editRows(ui)
@@ -118,14 +119,21 @@ struct TodayScreen: View {
         let title = copy.today.cardTitle(card: card)
         let editing = ui.editing
         return TodayEditChrome(editing: editing, index: index, removeLabel: copy.today.removeCardDescription(title: title),
-                               onRemove: { remove(card) }) {
-            TodayCardContent(card: card, ui: ui, home: home, actions: actions, listenOpen: $listenOpen, confirmResume: $confirmResume)
+                               onRemove: { remove(card, place: TodayPlace.edit) }) {
+            TodayCardContent(card: card, ui: ui, home: home, actions: cardActions, listenOpen: $listenOpen, confirmResume: $confirmResume)
         }
         .modifier(CardMenu(editing: editing, title: title, first: index == 0, last: index == ui.cards.count - 1,
-                           onEdit: { startEditing() }, onRemove: { remove(card) },
-                           onUp: { move(card) { model.vm.moveCardUp(id: card) } },
-                           onDown: { move(card) { model.vm.moveCardDown(id: card) } },
-                           onFirst: { move(card) { model.vm.moveCardFirst(id: card) } }))
+                           onEdit: { startEditing() }, onRemove: { remove(card, place: TodayPlace.menu) },
+                           onUp: { move { model.vm.moveCardUp(id: card, source: TodayPlace.menu) } },
+                           onDown: { move { model.vm.moveCardDown(id: card, source: TodayPlace.menu) } },
+                           onFirst: { move { model.vm.moveCardFirst(id: card, source: TodayPlace.menu) } }))
+    }
+
+    /// The actions of the cards: the review card opens the sheet "Listen to the old" that this screen owns.
+    private var cardActions: TodayActions {
+        var a = actions
+        a.openListenOld = { listenOpen = true }
+        return a
     }
 
     @ViewBuilder private var seasonCard: some View {
@@ -148,10 +156,11 @@ struct TodayScreen: View {
         }
         .buttonStyle(.plain)
         .moveDisabled(true)
+        .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
         .row(bottom: QhSpacing.x3)
         Toggle(isOn: Binding(
             get: { ui.tabs.todayVisible },
-            set: { setTabVisible($0) },
+            set: { setTabVisible($0, place: TodayPlace.edit) },
         )) {
             Text(copy.today.showTabToggle).qhText({ $0.title2 })
         }
@@ -160,6 +169,7 @@ struct TodayScreen: View {
         .frame(minHeight: QhSpacing.minTouch)
         .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .moveDisabled(true)
+        .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
         .row(bottom: QhSpacing.x3)
     }
 
@@ -178,13 +188,14 @@ struct TodayScreen: View {
         model.vm.startEditing()
     }
 
-    private func remove(_ card: TodayCardId) {
+    private func remove(_ card: TodayCardId, place: String) {
         QhHaptics.shared.perform(.tick)
-        withQhAnimation(QhMotion.snappy) { model.vm.removeCard(id: card) }
+        withQhAnimation(QhMotion.snappy) { model.vm.removeCard(id: card, source: place) }
     }
 
-    private func move(_ card: TodayCardId, _ change: () -> Void) {
-        QhHaptics.shared.perform(.segment)
+    /// A move from the menu (and VoiceOver): the step haptic (motion 8), the list animates.
+    private func move(_ change: () -> Void) {
+        QhHaptics.shared.perform(.step)
         withQhAnimation(QhMotion.snappy) { change() }
     }
 
@@ -192,12 +203,13 @@ struct TodayScreen: View {
     private func move(_ source: IndexSet, _ destination: Int) {
         guard let from = source.first else { return }
         let to = destination > from ? destination - 1 : destination
-        QhHaptics.shared.perform(.segment)
-        model.vm.moveCard(from: Int32(from), to: Int32(to))
+        // The drop of a dragged card (motion 8): one step haptic, as the card settles.
+        QhHaptics.shared.perform(.step)
+        model.vm.moveCard(from: Int32(from), to: Int32(to), source: TodayPlace.edit)
     }
 
-    private func setTabVisible(_ visible: Bool) {
-        model.vm.setTodayTabVisible(visible: visible)
+    private func setTabVisible(_ visible: Bool, place: String) {
+        model.vm.setTodayTabVisible(visible: visible, source: place)
         actions.todayTabVisibleChanged(visible)
     }
 
@@ -212,7 +224,7 @@ struct TodayScreen: View {
             Text(copy.today.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
             Button { addOpen = true } label: { Text(copy.today.addCard).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
                 .buttonStyle(.borderedProminent).tint(qh.colors.primary)
-            Button { setTabVisible(false) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
+            Button { setTabVisible(false, place: TodayPlace.empty) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
                 .buttonStyle(.bordered).tint(qh.colors.primary)
         }
         .frame(maxWidth: .infinity)

@@ -43,8 +43,7 @@ struct TodayCardContent: View {
             QhCard(padding: QhSpacing.card) {
                 PlanRowView(row: home.ui.value.planRow, onTap: actions.openPlan)
             }
-        case .review:
-            link(card, subtitle: copy.today.cardHint(card: card)) { actions.openLesson(nil) }
+        case .review: reviewCard
         case .progress:
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openProgress)
         case .notes:
@@ -52,15 +51,159 @@ struct TodayCardContent: View {
         case .meaningFeed:
             // Opens «Листать» at the one shared place (surah 0 = continue there).
             link(card, subtitle: meaningSubtitle(ui)) { actions.openFeed(0, 0) }
-        // Phase 4 stubs (package K): the real cards come with package IT.
         case .mySurahs:
             link(card, subtitle: copy.today.mySurahsSummary(learning: ui.mySurahs.learning, learned: ui.mySurahs.learned), action: actions.openMySurahs)
-        case .listen:
-            EmptyView()
-        case .dayAyah:
-            link(card, subtitle: "\(ui.dayAyah.surah):\(ui.dayAyah.ayah) · \(copy.today.cardHint(card: card))") {
-                actions.openDayAyah(Int(ui.dayAyah.surah), Int(ui.dayAyah.ayah))
+        case .listen: listenCard
+        case .dayAyah: dayAyahCard
+        }
+    }
+
+    // MARK: Review (phase 4)
+
+    /// «Повторение»: before the lesson it says what is left to repeat and opens the lesson; after it, «Послушать старое» and, with hard
+    /// ayahs, «Трудные аяты».
+    @ViewBuilder private var reviewCard: some View {
+        let review = ui.review
+        let summary = review.passages > 0
+            ? copy.today.reviewSummary(passages: review.passages, minutes: review.minutes)
+            : copy.today.reviewNothing
+        if !review.lessonDone {
+            link(.review, subtitle: summary) { actions.openLesson(nil) }
+        } else {
+            QhCard(padding: QhSpacing.card) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: QhSpacing.x3) {
+                        Image(systemName: TodayCardStyle.icon(.review)).qhIcon(20, weight: .semibold, relativeTo: .title3)
+                            .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(copy.today.cardTitle(card: .review)).qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                            Text(summary).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, QhSpacing.x2)
+                    .frame(minHeight: QhSpacing.minTouch)
+                    .accessibilityElement(children: .combine)
+                    Divider()
+                    linkAction("headphones", copy.today.reviewListenOld, actions.openListenOld)
+                    if review.hasHard {
+                        Divider()
+                        linkAction("exclamationmark.triangle", copy.today.reviewHard, actions.openHardDrill)
+                    }
+                }
             }
+        }
+    }
+
+    private func linkAction(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: QhSpacing.x3) {
+                Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary)
+                    .frame(width: 28).accessibilityHidden(true)
+                Text(title).qhText({ $0.callout }, color: { $0.primary }).multilineTextAlignment(.leading)
+                Spacer(minLength: QhSpacing.x2)
+                Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                    .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+            }
+            .frame(minHeight: QhSpacing.minTouch)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Listen (phase 4)
+
+    /// «Слушать»: "Listen from · Al-Baqarah 255" (or "Playing · ..."), play / pause on the one player of the app.
+    @ViewBuilder private var listenCard: some View {
+        let place = ui.listenPlace
+        let player = home.player.value
+        let sameSurah = player.map { $0.surah == Int32(place.surah) } ?? false
+        let playing = player?.isPlaying ?? false
+        let placeName = listenPlaceName(place)
+        let line = playing
+            ? copy.today.listenPlaying(place: player.map { "\($0.name) \($0.ayah)" } ?? placeName)
+            : copy.today.listenFrom(place: placeName)
+        QhCard(padding: QhSpacing.card) {
+            Button {
+                QhHaptics.shared.perform(.tick)
+                if sameSurah || playing { home.togglePlayer() } else { home.listen(surah: Int(place.surah), readAyah: Int(place.ayah)) }
+            } label: {
+                HStack(spacing: QhSpacing.x3) {
+                    Image(systemName: TodayCardStyle.icon(.listen)).qhIcon(20, weight: .semibold, relativeTo: .title3)
+                        .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(copy.today.cardTitle(card: .listen)).qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                        Text(line).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: QhSpacing.x2)
+                    Image(systemName: playing ? "pause.circle.fill" : "play.circle.fill").qhIcon(32, weight: .regular, relativeTo: .title)
+                        .foregroundStyle(qh.colors.primary)
+                        .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, QhSpacing.x2)
+                .frame(minHeight: QhSpacing.minTouch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(copy.today.cardTitle(card: .listen)). \(line)")
+            .accessibilityValue(playing ? copy.today.listenPause : copy.today.listenPlay)
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    /// "Al-Baqarah 255": the name comes from the Continue item when it is the same surah, else the number.
+    private func listenPlaceName(_ place: ListenPlace_) -> String {
+        if let item = home.ui.value.continueItem, item.surah == Int32(place.surah) { return "\(item.name) \(place.ayah)" }
+        return "\(place.surah):\(place.ayah)"
+    }
+
+    // MARK: Ayah of the day (phase 4)
+
+    /// «Аят дня»: the Arabic in the reading face, the translation (cut by lines only, never edited), its source and «Смысл и тафсир ›».
+    @ViewBuilder private var dayAyahCard: some View {
+        let ref = ui.dayAyah
+        let open = { actions.openDayAyah(Int(ref.surah), Int(ref.ayah)) }
+        if let text = ui.dayAyahText {
+            let face = ReadingPrefs.shared.face
+            QhCard(padding: QhSpacing.card) {
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                    Button(action: open) {
+                        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(copy.today.cardTitle(card: .dayAyah).uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                                    .accessibilityAddTraits(.isHeader)
+                                Spacer(minLength: QhSpacing.x2)
+                                Text("\(ref.surah):\(ref.ayah)").qhText({ $0.callout }, color: { $0.inkSecondary })
+                            }
+                            Text(QuranGlyphs.prepare(text.arabic, face: face))
+                                .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
+                                .multilineTextAlignment(.trailing)
+                                .lineLimit(4)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .environment(\.layoutDirection, .rightToLeft)
+                            if let translation = text.translation {
+                                Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
+                                    .multilineTextAlignment(.leading)
+                                    .lineLimit(3)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            if let source = text.source {
+                                Text(source).qhText({ $0.callout }, color: { $0.inkTertiary })
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    linkAction("text.book.closed", copy.today.dayAyahMeaning, open)
+                }
+            }
+        } else {
+            link(.dayAyah, subtitle: "\(ref.surah):\(ref.ayah) · \(copy.today.cardHint(card: .dayAyah))", action: open)
         }
     }
 

@@ -1,37 +1,54 @@
 import ComposeApp
 import SwiftUI
+import TipKit
 
-/// The one-time tip of the screen ("This is your screen..."): a native inline card with a close button. Shown from the third day of use
-/// until it is closed (`TodayUi_.tipVisible`).
-struct TodayTipCard: View {
-    let onClose: () -> Void
+/// The one-time tip of the screen ("This is your screen..."), a TipKit tip (phase 4, decision 16). It shows from the third day of use until
+/// it is closed. The Kotlin view model owns the rule (`TodayUi_.tipVisible`); the tip only follows it through one `@Parameter` and has no
+/// rules of its own. Closing the tip (the cross of the `TipView`) calls `dismissTip()`.
+struct TodayThirdDayTip: Tip {
+    /// `TodayUi_.tipVisible`, written by the screen.
+    @Parameter static var visible: Bool = false
+
+    let text: String
+
+    var title: Text { Text(text) }
+    var image: Image? { Image(systemName: "lightbulb") }
+
+    var rules: [Rule] {
+        #Rule(Self.$visible) { $0 == true }
+    }
+
+    var actions: [Action] { [] }
+}
+
+/// The row of the tip in the list: a `TipView` while Kotlin says the tip is due. Its status stream tells when the tip was closed (or was
+/// already closed in an earlier launch), and the Kotlin preference follows.
+struct TodayTipRow: View {
+    let visible: Bool
+    let onClosed: () -> Void
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
     var body: some View {
-        HStack(alignment: .top, spacing: QhSpacing.x3) {
-            Image(systemName: "lightbulb").qhIcon(20, weight: .semibold, relativeTo: .title3)
-                .foregroundStyle(qh.colors.gold)
-                .frame(width: 36, height: 36)
-                .background(qh.colors.goldContainer, in: Circle())
-                .padding(.top, QhSpacing.x2)
-                .accessibilityHidden(true)
-            Text(copy.today.tipText)
-                .qhText({ $0.callout }, color: { $0.ink })
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, QhSpacing.x3)
-            Button(action: onClose) {
-                Image(systemName: "xmark").qhIcon(13, weight: .semibold, relativeTo: .footnote)
-                    .foregroundStyle(qh.colors.inkTertiary)
-                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                    .contentShape(Rectangle())
+        let current = TodayThirdDayTip(text: copy.today.tipText)
+        Group {
+            if visible {
+                TipView(current)
+                    .tipBackground(qh.colors.surface)
+                    .tint(qh.colors.gold)
+                    .task { await watch(current) }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(copy.today.tipClose)
         }
-        .padding(.leading, QhSpacing.card)
-        .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .accessibilityElement(children: .contain)
+        .onChange(of: visible, initial: true) { _, now in TodayThirdDayTip.visible = now }
+        .onDisappear { TodayThirdDayTip.visible = false }
+    }
+
+    private func watch(_ tip: TodayThirdDayTip) async {
+        for await status in tip.statusUpdates {
+            if case .invalidated = status {
+                await MainActor.run { onClosed() }
+                return
+            }
+        }
     }
 }

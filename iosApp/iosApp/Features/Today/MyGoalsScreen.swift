@@ -8,6 +8,7 @@ struct MyGoalsScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @State private var model = TodayModel()
+    @State private var confirmReset = false
 
     init(actions: TodayActions) {
         self.actions = actions
@@ -16,7 +17,7 @@ struct MyGoalsScreen: View {
     var body: some View {
         let ui = model.ui.value
         Form {
-            GoalsSections(model: model, actions: actions)
+            GoalsSections(model: model, actions: actions, place: TodayPlace.myGoals)
             Section {
                 Toggle(isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible)) {
                     Text(copy.today.showTabToggle).qhText({ $0.title2 })
@@ -38,6 +39,14 @@ struct MyGoalsScreen: View {
                 Text(copy.today.tabsHint).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             Section {
+                Button { confirmReset = true } label: {
+                    Text(copy.today.resetCards).qhText({ $0.title2 }, color: { $0.primary })
+                        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Section {
                 Button(action: actions.openMemorize) {
                     HStack {
                         Text(copy.today.memorizeTitle).qhText({ $0.title2 })
@@ -52,12 +61,21 @@ struct MyGoalsScreen: View {
             }
         }
         .qhListBackground()
+        .confirmationDialog(copy.today.resetCardsTitle, isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(copy.today.resetCardsConfirm, role: .destructive) {
+                QhHaptics.shared.perform(.tick)
+                model.vm.resetCards(source: TodayPlace.myGoals)
+            }
+            Button(copy.today.cancel, role: .cancel) {}
+        } message: {
+            Text(copy.today.resetCardsBody)
+        }
         .navigationTitle(copy.today.myGoalsScreenTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func setVisible(_ visible: Bool) {
-        withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabVisible(visible: visible) }
+        withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabVisible(visible: visible, source: TodayPlace.myGoals) }
         actions.todayTabVisibleChanged(visible)
     }
 
