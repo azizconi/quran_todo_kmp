@@ -39,6 +39,9 @@ struct DownloadRowView: View {
     let resume: () -> Void
     let cancel: () -> Void
     let delete: () -> Void
+    @Environment(\.qhReduceMotion) private var reduced
+    /// The download of this row ended while the screen was open: the ring has become a check (movement no. 30).
+    @State private var finished = false
 
     private struct Line {
         var text: String
@@ -72,10 +75,18 @@ struct DownloadRowView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(title), \(line.text)")
+            if row.ring != nil || finished {
+                DownloadMark(progress: row.ring.map { Double(truncating: $0) }, finished: finished, reduced: reduced)
+            }
             buttons(title)
         }
         .padding(.vertical, QhSpacing.x2)
         .frame(minHeight: 64)
+        .onChange(of: row.ring) { old, new in
+            // Only the end of a download that was running here: a row that was complete when the screen opened has no check.
+            guard old != nil, new == nil, case .complete = onEnum(of: row.state) else { return }
+            withQhAnimation(QhMotion.snappy) { finished = true }
+        }
     }
 
     @ViewBuilder private var badge: some View {
@@ -160,5 +171,32 @@ struct DownloadRowView: View {
 
     private func button(_ icon: String, _ label: String, _ title: String, _ tint: Color, _ action: @escaping () -> Void) -> some View {
         QhIconButton(icon: icon, label: "\(label): \(title)", filled: false, tint: tint, action: action)
+    }
+}
+
+/// The ring of a download that turns into a check (movement no. 30): a `Circle().trim` with the progress; when the download is complete the
+/// symbol is replaced by a check (`symbolEffect(.replace)`). Under Reduce Motion the check is there at once. VoiceOver reads the row line.
+private struct DownloadMark: View {
+    @Environment(\.qh) private var qh
+    let progress: Double?
+    let finished: Bool
+    let reduced: Bool
+
+    var body: some View {
+        ZStack {
+            if !finished {
+                Circle().stroke(qh.colors.hairline, lineWidth: 3)
+                Circle().trim(from: 0, to: max(0.02, min(1, progress ?? 0)))
+                    .stroke(qh.colors.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(reduced ? nil : .linear(duration: 0.25), value: progress)
+            }
+            Image(systemName: finished ? "checkmark.circle.fill" : "arrow.down")
+                .font(.system(size: finished ? 26 : 11, weight: .semibold))
+                .foregroundStyle(finished ? qh.colors.learned : qh.colors.primary)
+                .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+        }
+        .frame(width: 28, height: 28)
+        .accessibilityHidden(true)
     }
 }

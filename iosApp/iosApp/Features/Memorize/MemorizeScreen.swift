@@ -19,14 +19,20 @@ struct MemorizeScreen: View {
             switch ui.phase {
             case .error:
                 Section {
-                    QhEmptyState(title: copy.home.loadErrorTitle, message: copy.home.loadErrorBody, actionLabel: copy.home.retry) { home.retry() }
+                    QhStateView(screen: .general, kind: .error) { home.retry() }
                         .frame(minHeight: 360)
                         .listRowBackground(Color.clear)
                 }
             default:
                 if let card = ui.lesson {
                     Section {
-                        LessonCardView(card: card, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume)
+                        if card.state == .noPlan && !card.quietInvite {
+                            // No plan and nothing to repeat: the one invitation of the state catalogue (a drawing, one button).
+                            QhStateView(screen: .memorize, kind: .empty) { router.push(.plan) }
+                                .frame(minHeight: 320).listRowBackground(Color.clear)
+                        } else {
+                            LessonCardView(card: card, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume)
+                        }
                     }
                     Section {
                         PlanRowView(row: ui.planRow) { router.push(.plan) }

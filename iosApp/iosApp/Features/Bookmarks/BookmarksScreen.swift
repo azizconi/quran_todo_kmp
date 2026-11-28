@@ -28,15 +28,10 @@ struct BookmarksScreen: View {
     var body: some View {
         let t = copy.reading
         let ui = model.ui.value
-        ZStack(alignment: .bottom) {
+        Group {
             if ui.rows.isEmpty && !ui.canUndo {
-                ContentUnavailableView {
-                    // The screen title already says «Закладки»: only the picture here, the words are in the description.
-                    Image(systemName: "bookmark").font(.system(size: 44)).foregroundStyle(.secondary).accessibilityHidden(true)
-                } description: {
-                    Text(t.bookmarksEmpty)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                QhStateView(screen: .bookmarks, kind: .empty) { router.openReader(1, ayah: 1, origin: "search") }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(ui.rows, id: \.reference) { row in
@@ -44,6 +39,7 @@ struct BookmarksScreen: View {
                             .listRowInsets(EdgeInsets(top: QhSpacing.x3, leading: QhSpacing.screen, bottom: QhSpacing.x3, trailing: QhSpacing.screen))
                             .listRowBackground(Color.clear)
                             .listRowSeparatorTint(qh.colors.hairline)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) { remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
                             }
@@ -55,22 +51,19 @@ struct BookmarksScreen: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .contentMargins(.bottom, 80, for: .scrollContent)
-            }
-            if ui.canUndo {
-                undoBar(t)
-                    .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                .qhAnimation(QhMotion.snappy, value: ui.rows.count)
             }
         }
-        .qhAnimation(QhMotion.snappy, value: ui.canUndo)
+        // One bar of "Undo" for the screen (movement no. 29); the Kotlin model keeps the removed bookmark for the window.
+        .qhUndoBar(message: ui.canUndo ? copy.state.undoRemoved(kind: .bookmark) : nil, actionTitle: copy.state.undo) {
+            UndoTelemetry.restored(.bookmark)
+            model.vm.undo()
+        }
         .background(qh.colors.bg)
         .navigationTitle(t.bookmarksTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
         .onChange(of: copy.language, initial: true) { _, language in model.vm.setLanguage(value: language) }
-        .onChange(of: ui.canUndo) { _, on in
-            if on { AccessibilityNotification.Announcement(t.bookmarkRemoved).post() }
-        }
     }
 
     private func rowView(_ row: BookmarkRow) -> some View {
@@ -99,20 +92,8 @@ struct BookmarksScreen: View {
     }
 
     private func remove(_ row: BookmarkRow) {
-        QhHaptics.shared.perform(.longPress)
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.bookmark, source: "edit")
         model.vm.remove(surah: row.surah, ayah: row.ayah)
-    }
-
-    private func undoBar(_ t: ReadingCopy) -> some View {
-        HStack {
-            Text(t.bookmarkRemoved).qhText({ $0.callout }, color: { $0.bg }).padding(.vertical, QhSpacing.x3)
-            Spacer(minLength: 0)
-            Button { model.vm.undo() } label: {
-                Text(t.undo).qhText({ $0.label }, color: { $0.gold }).padding(.horizontal, QhSpacing.x3).frame(minHeight: QhSpacing.minTouch)
-            }
-        }
-        .padding(.leading, QhSpacing.x4).padding(.trailing, QhSpacing.x2)
-        .background(qh.colors.ink, in: RoundedRectangle(cornerRadius: QhSpacing.x4, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }

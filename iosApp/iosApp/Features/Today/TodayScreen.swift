@@ -93,6 +93,7 @@ struct TodayScreen: View {
                     cardRow(card, index: index, ui: ui)
                         .row(top: editing ? QhSpacing.x3 : 0, bottom: QhSpacing.x3)
                         .moveDisabled(!editing)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .onMove { source, destination in move(source, destination) }
                 if !editing {
@@ -199,8 +200,10 @@ struct TodayScreen: View {
         model.vm.startEditing()
     }
 
-    /// Removing a card is not a light action (motion grammar): no haptic. The bar offers «Отменить» for eight seconds.
+    /// The bar offers «Отменить» for ten seconds, or until the next action with VoiceOver; the one bar of the screen (movement no. 29).
     private func remove(_ card: TodayCardId, place: String) {
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.card, source: place)
         let cards = Array(model.ui.value.cards)
         let removed = RemovedCard(card: card, index: cards.firstIndex(of: card) ?? max(cards.count - 1, 0), count: cards.count, place: place)
         withQhAnimation(QhMotion.snappy) {
@@ -208,8 +211,9 @@ struct TodayScreen: View {
             undo = removed
         }
         AccessibilityNotification.Announcement(copy.today.cardRemoved(title: copy.today.cardTitle(card: card))).post()
+        guard !UIAccessibility.isVoiceOverRunning else { return }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(8))
+            try? await Task.sleep(for: .seconds(10))
             if undo?.id == removed.id { withQhAnimation(QhMotion.snappy) { undo = nil } }
         }
     }
@@ -217,6 +221,7 @@ struct TodayScreen: View {
     /// Puts the card back where it was (shared `restoreCard`).
     private func restore(_ removed: RemovedCard) {
         QhHaptics.shared.perform(.tick)
+        UndoTelemetry.restored(.card)
         withQhAnimation(QhMotion.snappy) {
             model.vm.restoreCard(card: removed.card, index: Int32(removed.index), source: removed.place)
             undo = nil
@@ -248,13 +253,8 @@ struct TodayScreen: View {
 
     private var emptyState: some View {
         VStack(spacing: QhSpacing.x3) {
-            Image(systemName: "rectangle.stack").qhIcon(32, weight: .regular, relativeTo: .title)
-                .foregroundStyle(qh.colors.inkSecondary).accessibilityHidden(true)
-            Text(copy.today.emptyTitle).qhText({ $0.title1 }).multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-            Text(copy.today.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-            Button { addOpen = true } label: { Text(copy.today.addCard).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
-                .buttonStyle(.borderedProminent).tint(qh.colors.primary)
+            // A symbol, never a drawing, on an empty Today (decision 5): "Only reading is here. Add what you need".
+            QhStateView(screen: .today, kind: .empty) { addOpen = true }
             Button { setTabVisible(false, place: TodayPlace.empty) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
                 .buttonStyle(.bordered).tint(qh.colors.primary)
         }

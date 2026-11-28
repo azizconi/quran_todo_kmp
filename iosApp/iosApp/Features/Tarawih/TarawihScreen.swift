@@ -22,6 +22,8 @@ struct TarawihScreen: View {
     @State private var ramadan = RamadanModel()
     /// The range was set from the log, the night of Ramadan or by hand, so a late load does not move it again.
     @State private var presetDone = false
+    /// The night just deleted, for the one bar of "Undo" of the screen (movement no. 29); it is kept on the phone, so undo saves it again.
+    @State private var removedNight: TarawihNight?
 
     private enum Picking: Identifiable { case from, to; var id: Int { self == .from ? 0 : 1 } }
     private var store: HifzPlusStore { HifzPlusStore.shared }
@@ -41,6 +43,20 @@ struct TarawihScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .featureHowItWorks(.tarawih, icon: "moon")
         .featureAutoIntro(.tarawih, icon: "moon")
+        .qhUndoBar(message: removedNight == nil ? nil : copy.state.undoRemoved(kind: .tarawihNight), actionTitle: copy.state.undo) {
+            guard let night = removedNight else { return }
+            UndoTelemetry.restored(.tarawihNight)
+            withQhAnimation(QhMotion.snappy) {
+                log.save(day: night.day, from: (night.fromSurah, night.fromAyah), to: (night.toSurah, night.toAyah), source: night.source)
+                removedNight = nil
+            }
+        }
+        .task(id: removedNight?.day) {
+            // Ten seconds; with VoiceOver the bar stays until the next action.
+            guard removedNight != nil, !UIAccessibility.isVoiceOverRunning else { return }
+            guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
+            withQhAnimation(QhMotion.snappy) { removedNight = nil }
+        }
         .task { model.bind(toaster: env.toaster, copy: copy); preset() }
         .onChange(of: ramadan.ui.value.loaded) { preset() }
         .sheet(item: $picking) { which in
@@ -122,6 +138,7 @@ struct TarawihScreen: View {
                 let ordered = Array(log.nights.reversed().enumerated())
                 ForEach(Array(ordered.reversed()), id: \.element.id) { index, night in
                     nightRow(s, night, number: index + 1)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
         } header: {
@@ -158,7 +175,7 @@ struct TarawihScreen: View {
             }
             .buttonStyle(.borderless)
         }
-        Button(role: .destructive) { log.delete(day: night.day) } label: {
+        Button(role: .destructive) { deleteNight(night) } label: {
             Label(s.tarawihDelete, systemImage: "trash").frame(minHeight: QhSpacing.minTouch)
         }
         .buttonStyle(.borderless)
@@ -186,6 +203,15 @@ struct TarawihScreen: View {
     }
 
     // MARK: Actions
+
+    private func deleteNight(_ night: TarawihNight) {
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.tarawihNight, source: "edit")
+        withQhAnimation(QhMotion.snappy) {
+            log.delete(day: night.day)
+            removedNight = night
+        }
+    }
 
     /// The night starts where the last one ended; otherwise, in Ramadan, it is the juz of tonight; otherwise where the person last
     /// read. Called again once the Ramadan state has loaded.

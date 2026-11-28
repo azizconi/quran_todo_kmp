@@ -14,18 +14,28 @@ struct DownloadsScreen: View {
     var body: some View {
         let d = copy.s7Downloads
         let ui = model.ui.value
+        let hidden = model.undoPending?.rowId
+        let nothingYet = ui.loaded && ui.queue == nil && ui.storage.downloadsBytes == 0
+        ScrollViewReader { proxy in
         List {
+            if nothingYet {
+                // Nothing downloaded: a chest and "Choose surahs" which scrolls to the list of surahs.
+                Section {
+                    QhStateView(screen: .downloads, kind: .empty) { withQhAnimation { proxy.scrollTo("surahs-section", anchor: .top) } }
+                        .frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                }
+            }
             optionsSection(d, ui)
             if let queue = ui.queue { queueSection(d, queue, ui) }
             storageSection(d, ui.storage)
             translationsSection(ui)
             if ui.loaded {
                 if let planAll = ui.planAll {
-                    Section { rows([planAll] + ui.planRows) } header: { header(d.sectionPlan) }
+                    Section { rows([planAll] + ui.planRows, hidden) } header: { header(d.sectionPlan) }
                 }
-                Section { rows(ui.juz) } header: { header(d.sectionJuz) }
-                pagesSection(ui)
-                surahsSection(d, ui)
+                Section { rows(ui.juz, hidden) } header: { header(d.sectionJuz) }
+                pagesSection(ui, hidden)
+                surahsSection(d, ui, hidden)
             }
         }
         .listStyle(.insetGrouped)
@@ -34,13 +44,21 @@ struct DownloadsScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: d.searchPlaceholder)
-        .task { model.bind(env: env) }
-        .onAppear { model.vm.refreshCache() }
+        .task { model.bind(env: env); model.bindCompleted() }
+        .onAppear { model.vm.refreshCache(); model.syncScreenReader() }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in model.syncScreenReader() }
+        // Leaving the screen does the deletion that waits (the files go when the window ends or here).
+        .onDisappear { model.vm.commitDelete() }
+        .qhUndoBar(message: model.undoPending == nil ? nil : copy.state.undoRemoved(kind: .download), actionTitle: copy.state.undo) {
+            UndoTelemetry.restored(.download)
+            model.vm.undoDelete()
+        }
         .confirmationDialog(askTitle(d), isPresented: askBinding, titleVisibility: .visible, presenting: ask) { current in
             Button(askConfirm(current, d), role: .destructive) { confirm(current) }
             Button(d.cancel, role: .cancel) {}
         } message: { current in
             Text(askMessage(current, d, ui))
+        }
         }
     }
 
@@ -150,11 +168,11 @@ struct DownloadsScreen: View {
         }
     }
 
-    private func pagesSection(_ ui: DownloadsUi) -> some View {
+    private func pagesSection(_ ui: DownloadsUi, _ hidden: String?) -> some View {
         let p = copy.s7Pages
         let all = (ui.pagesAll.map { [$0] } ?? []) + ui.pagesJuz
         return Section {
-            rows(all)
+            rows(all, hidden)
         } header: {
             header(p.downloadsSection)
         } footer: {
@@ -162,7 +180,7 @@ struct DownloadsScreen: View {
         }
     }
 
-    private func surahsSection(_ d: DownloadsCopy, _ ui: DownloadsUi) -> some View {
+    private func surahsSection(_ d: DownloadsCopy, _ ui: DownloadsUi, _ hidden: String?) -> some View {
         let shown: [RowUi] = {
             guard !query.trimmingCharacters(in: .whitespaces).isEmpty, let index = ui.searchIndex else { return ui.surahs }
             let byNumber = Dictionary(uniqueKeysWithValues: ui.surahs.map { (Int($0.number), $0) })
@@ -170,27 +188,37 @@ struct DownloadsScreen: View {
         }()
         return Section {
             if shown.isEmpty {
-                Text(d.searchEmpty).qhText({ $0.body }, color: { $0.inkSecondary }).frame(maxWidth: .infinity).padding(.vertical, QhSpacing.x4).card(qh)
+                QhStateView(screen: .search, kind: .empty, title: copy.state.searchEmpty(query: query.trimmingCharacters(in: .whitespaces))) { query = "" }
+                    .frame(maxWidth: .infinity).listRowBackground(Color.clear)
             } else {
-                rows(shown)
+                rows(shown, hidden)
             }
-        } header: { header(d.sectionSurahs) }
+        } header: { header(d.sectionSurahs).id("surahs-section") }
     }
 
-    private func rows(_ list: [RowUi]) -> some View {
-        ForEach(list, id: \.id) { row in
+    private func rows(_ list: [RowUi], _ hidden: String?) -> some View {
+        // The row that waits for "Undo" is gone from the screen at once (the files go after the window); the others close the gap.
+        ForEach(list.filter { $0.id != hidden }, id: \.id) { row in
             DownloadRowView(row: row, copy: copy.s7Downloads, pages: copy.s7Pages, language: env.language,
                             download: { model.download(row.id) },
                             pause: { model.vm.pauseAll() }, resume: { model.vm.resume() },
                             cancel: { model.vm.cancel(rowId: row.id) },
-                            delete: { ask = .deleteRow(row) })
+                            delete: { removeRow(row) })
                 .card(qh)
+                .transition(.move(edge: .trailing).combined(with: .opacity))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     if row.hasFiles {
-                        Button(role: .destructive) { ask = .deleteRow(row) } label: { Label(copy.s7Downloads.actionDelete, systemImage: "trash") }
+                        Button(role: .destructive) { removeRow(row) } label: { Label(copy.s7Downloads.actionDelete, systemImage: "trash") }
                     }
                 }
         }
+    }
+
+    /// One row removed (movement no. 29): no question, the bar of "Undo" is the way back. A tick of haptic; the next removal commits this one.
+    private func removeRow(_ row: RowUi) {
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.download, source: "edit")
+        withQhAnimation(QhMotion.snappy) { model.vm.deleteWithUndo(rowId: row.id) }
     }
 
     private func translationRow(_ row: TranslationRowUi, _ t: TranslationCopy, _ d: DownloadsCopy) -> some View {

@@ -56,18 +56,17 @@ struct ProgressTabRoot: View {
             Skeleton(shape: qh.shapes.lgShape).frame(height: 220)
             Skeleton(shape: qh.shapes.lgShape).frame(height: 120)
         }
+        .accessibilityHidden(true)
     }
 
     /// Nothing learned yet: the empty ring is the picture, with an invitation to make a plan (or to open the one that exists).
     @ViewBuilder private func empty(_ ui: ProgressUi) -> some View {
         let p = copy.progress
-        let action = ui.plan.status == .noPlan ? p.emptyAction : copy.plan.title
+        let action = ui.plan.status == .noPlan ? p.emptyAction : nil as String?
         Section {
-            VStack(spacing: QhSpacing.x4) {
-                BigRing(hero: ui.hero)
-                Text(p.emptyTitle).qhText({ $0.title1 }).multilineTextAlignment(.center)
-                Text(p.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                QhButton(action) { router.push(.plan) }
+            // A drawing of the horizon above the invitation (the catalogue: PROGRESS, empty); a person without a plan is sent to make one.
+            QhStateView(screen: .progress, kind: .empty, actionLabel: action) {
+                if ui.plan.status == .noPlan { router.push(.plan) } else { router.openLesson() }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, QhSpacing.x4)

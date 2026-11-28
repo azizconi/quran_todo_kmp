@@ -43,6 +43,10 @@ struct PlanScreen: View {
     @State private var askDelete = false
     @State private var askUnsaved = false
     @State private var wired = false
+    /// The surah just taken out of the queue, with the place it had: "Undo" (movement no. 29) puts it back there. One bar per screen.
+    @State private var removedSurah: RemovedSurah?
+
+    private struct RemovedSurah: Equatable { let surah: Int32; let index: Int; let id = UUID() }
 
     var body: some View {
         let ui = model.ui.value
@@ -57,6 +61,20 @@ struct PlanScreen: View {
             }
         }
         .animation(QhMotion.reduced ? nil : .easeOut(duration: 0.2), value: ui.loaded)
+        .qhUndoBar(message: removedSurah == nil ? nil : copy.state.undoRemoved(kind: .planSurah), actionTitle: copy.state.undo) {
+            guard let removed = removedSurah else { return }
+            UndoTelemetry.restored(.planSurah)
+            let count = ui.draft.queue.count
+            model.vm.add(surah: removed.surah)
+            if count != removed.index { model.vm.move(from: Int32(count), to: Int32(removed.index)) }
+            withQhAnimation(QhMotion.snappy) { removedSurah = nil }
+        }
+        .task(id: removedSurah?.id) {
+            // Ten seconds; with VoiceOver the bar stays until the next action.
+            guard removedSurah != nil, !UIAccessibility.isVoiceOverRunning else { return }
+            guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
+            withQhAnimation(QhMotion.snappy) { removedSurah = nil }
+        }
         .navigationTitle(c.title)
         .navigationBarTitleDisplayMode(.large)
         // The system back button. Only while there are unsaved changes does the bar swap it for a button that looks the same and asks
@@ -111,6 +129,16 @@ struct PlanScreen: View {
         } message: { Text(c.unsavedBody) }
     }
 
+    private func removeSurah(_ surah: Int32, in ui: PlanUi) {
+        let index = ui.draft.queue.firstIndex { $0.int32Value == surah } ?? ui.draft.queue.count
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.planSurah, source: "edit")
+        withQhAnimation(QhMotion.snappy) {
+            model.vm.remove(surah: surah)
+            removedSurah = RemovedSurah(surah: surah, index: index)
+        }
+    }
+
     private func back(_ ui: PlanUi) {
         if ui.edited { askUnsaved = true } else { router.pop() }
     }
@@ -163,8 +191,9 @@ struct PlanScreen: View {
                     QueueRow(row: row, editable: custom,
                              onMoveUp: { move(Int(row.surah), by: -1, in: ui) },
                              onMoveDown: { move(Int(row.surah), by: 1, in: ui) },
-                             onRemove: { withQhAnimation { model.vm.remove(surah: Int32(row.surah)) } })
+                             onRemove: { removeSurah(Int32(row.surah), in: ui) })
                         .plan(top: 6)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                         .moveDisabled(!custom)
                         .deleteDisabled(true)
                 }

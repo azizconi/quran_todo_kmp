@@ -97,3 +97,98 @@ struct AdaptiveIconRow<Leading: View, Content: View, Trailing: View>: View {
         }
     }
 }
+
+// MARK: - Phase 5: states from the catalogue, the symbol of a state, telemetry of "Undo"
+
+/// An SF Symbol above a state title (search, an empty Today, errors of reading: no drawing there, decision 5). 44 pt up to AX2, 28 pt at
+/// AX3 and AX4, hidden at AX5, like the drawings. Decoration for VoiceOver (the title is the header).
+struct QhStateSymbol: View {
+    let name: String
+    @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize >= .accessibility5 {
+            EmptyView()
+        } else {
+            Image(systemName: name)
+                .qhIcon(typeSize >= .accessibility3 ? 28 : 44, weight: .light)
+                .foregroundStyle(qh.colors.inkSecondary)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// One state of a screen from the shared catalogue (`StateCatalog`) with its words (`copy.state`): the drawing or the symbol the catalogue
+/// names, the title (a header for VoiceOver), the quiet line and the button. [title] and [message] replace the catalogue words when the
+/// state has a format ("Nothing found for “…”"); [onAction] and [onSecondary] are what the buttons do, a nil one hides its button.
+struct QhStateView: View {
+    let screen: StateScreen
+    let kind: StateKind
+    var title: String?
+    var message: String?
+    /// Replaces the label of the button of the catalogue (a screen whose button does something else in a variant of the state).
+    var actionLabel: String?
+    var onAction: (() -> Void)?
+    var onSecondary: (() -> Void)?
+    @Environment(Copy.self) private var copy
+
+    var body: some View {
+        let text = copy.state.text(screen: screen, kind: kind)
+        let spec = StateCatalog.shared.spec(screen: screen, kind: kind)
+        let heading = title ?? text?.title ?? ""
+        let line = (message ?? text?.message).flatMap { $0.isEmpty ? nil : $0 }
+        let action = onAction == nil ? nil : (actionLabel ?? text?.action)
+        let second = onSecondary == nil ? nil : text?.secondaryAction
+        if let ink = spec?.ink {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+                InkIllustration(ink)
+            }
+        } else if let symbol = spec?.symbol {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+                QhStateSymbol(name: symbol)
+            }
+        } else {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+                EmptyView()
+            }
+        }
+    }
+}
+
+/// `item_deleted` / `item_restored` of phase 5 (decision 8). The iOS telemetry may be a no-op; the call goes through it all the same.
+enum UndoTelemetry {
+    static func deleted(_ kind: UndoKind, source: String = "edit") {
+        AppTelemetry.shared.logEvent(name: "item_deleted", params: ["kind": kind.analyticsName, "source": source])
+    }
+
+    static func restored(_ kind: UndoKind) {
+        AppTelemetry.shared.logEvent(name: "item_restored", params: ["kind": kind.analyticsName, "source": "undo"])
+    }
+}
+
+extension View {
+    /// The one bar of "Undo" of a screen (movement no. 29): it slides in from the bottom with a fade. Driven by one `message` (nil: no
+    /// bar). The tick of haptic comes from the call that removes the row.
+    func qhUndoBar(message: String?, actionTitle: String, onUndo: @escaping () -> Void) -> some View {
+        modifier(QhUndoBarModifier(message: message, actionTitle: actionTitle, onUndo: onUndo))
+    }
+}
+
+private struct QhUndoBarModifier: ViewModifier {
+    let message: String?
+    let actionTitle: String
+    let onUndo: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let message {
+                    UndoBar(message: message, actionTitle: actionTitle, onUndo: onUndo)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .onAppear { AccessibilityNotification.Announcement(message).post() }
+                }
+            }
+            .qhAnimation(QhMotion.snappy, value: message)
+    }
+}

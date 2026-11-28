@@ -378,13 +378,24 @@ struct ListEmptyState: View {
     @Environment(Copy.self) private var copy
     let searching: Bool
     let filter: SurahFilter
+    /// What was typed and how to clear it: the search state names the query and has a "Clear" button.
+    var query = ""
+    var onClear: (() -> Void)?
 
     var body: some View {
+        if searching {
+            // A symbol, never a drawing, in search (decision 5).
+            let q = query.trimmingCharacters(in: .whitespaces)
+            QhStateView(screen: .search, kind: .empty, title: q.isEmpty ? nil : copy.state.searchEmpty(query: q), onAction: onClear)
+        } else {
+            filterEmpty
+        }
+    }
+
+    private var filterEmpty: some View {
         let title: String
         let body: String
-        if searching {
-            (title, body) = (copy.home.noResultsTitle, copy.home.noResultsBody)
-        } else if filter == .learning {
+        if filter == .learning {
             (title, body) = (copy.home.emptyLearningTitle, copy.home.emptyLearningBody)
         } else {
             (title, body) = (copy.home.emptyLearnedTitle, copy.home.emptyLearnedBody)
