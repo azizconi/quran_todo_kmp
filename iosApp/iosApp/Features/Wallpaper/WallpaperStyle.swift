@@ -31,7 +31,31 @@ struct WallpaperContent: Equatable {
         to > from ? "\(surah):\(from)\(dash)\(to)" : "\(surah):\(from)"
     }
 
-    /// Footnote marks of QuranEnc (`[2]`, `[2011]`) are references to notes the wallpaper does not carry: dropped from the picture only.
+    /// The text cut into runs, marking the footnote marks of QuranEnc (`[2]`, `[2011]`): the translation is never changed, so the card keeps
+    /// the marks and only draws them smaller and paler (phase 5). The runs put together are the text, letter for letter.
+    static func footnoteRuns(_ text: String) -> [(text: String, isMark: Bool)] {
+        var runs: [(text: String, isMark: Bool)] = []
+        var plain = ""
+        var index = text.startIndex
+        while index < text.endIndex {
+            if text[index] == "[", let close = text[index...].firstIndex(of: "]") {
+                let digits = text[text.index(after: index)..<close]
+                if (1...5).contains(digits.count), digits.allSatisfy(\.isASCII), digits.allSatisfy(\.isNumber) {
+                    if !plain.isEmpty { runs.append((plain, false)); plain = "" }
+                    runs.append((String(text[index...close]), true))
+                    index = text.index(after: close)
+                    continue
+                }
+            }
+            plain.append(text[index])
+            index = text.index(after: index)
+        }
+        if !plain.isEmpty { runs.append((plain, false)) }
+        return runs
+    }
+
+    /// Footnote marks of QuranEnc (`[2]`, `[2011]`) cut out of [text]. The wallpaper card no longer uses it (it keeps the marks); the
+    /// widgets, which have no room for notes, still do.
     static func withoutFootnoteMarks(_ text: String) -> String {
         var out = ""
         var removed = false
