@@ -57,6 +57,8 @@ enum Route: Hashable {
     case tafsir(surah: Int, ayah: Int, tafsirId: String?)
     case features
     case textSize
+    /// «Закладки» (stage 3): the bookmarked ayahs; `quranhifz://bookmarks`.
+    case bookmarks
 
     /// The text reader on [surah] with the usual optional arguments. Use `Router.openReader` to honour the mode "Pages".
     static func reader(_ surah: Int, ayah: Int? = nil, origin: String = "list", hifz: Bool = false,
@@ -91,6 +93,7 @@ enum Route: Hashable {
         case .tafsir: return "tafsir"
         case .features: return "features"
         case .textSize: return "text_size"
+        case .bookmarks: return "bookmarks"
         }
     }
 
@@ -123,6 +126,7 @@ enum Route: Hashable {
         case let .tafsir(surah, ayah, id): return DestTafsir(surah: Int32(surah), ayah: Int32(ayah), tafsirId: id)
         case .features: return DestFeatures.shared
         case .textSize: return DestTextSize.shared
+        case .bookmarks: return DestBookmarks.shared
         }
     }
 
@@ -155,6 +159,7 @@ enum Route: Hashable {
         case let d as DestTafsir: self = .tafsir(surah: Int(d.surah), ayah: Int(d.ayah), tafsirId: d.tafsirId)
         case is DestFeatures: self = .features
         case is DestTextSize: self = .textSize
+        case is DestBookmarks: self = .bookmarks
         default: return nil
         }
     }
@@ -192,6 +197,7 @@ extension Route {
         case .sources: SourcesScreen()
         case .features: FeaturesScreen()
         case .textSize: TextSizeScreen()
+        case .bookmarks: BookmarksScreen()
         }
     }
 
@@ -350,6 +356,23 @@ final class Router {
         push(route, in: tab)
     }
 
+    /// «Листать» over the app at [surah]:[ayah] (both nil: continue from the one shared reading place). The reader, the ayah sheet
+    /// («Листать отсюда») and the player call this; it is the same cover as `quranhifz://scroll/S/A`.
+    func openScroll(surah: Int? = nil, ayah: Int? = nil) {
+        feed = FeedRequest(surah: surah, ayah: surah == nil ? nil : ayah)
+    }
+
+    /// «Листать» with the surah and ayah picker first (the pill «Аль-Бакара · 255 ▾» of the scroll screen).
+    func openScrollPicker() { feed = FeedRequest(surah: nil, ayah: nil, pick: true) }
+
+    /// The list «Закладки» (pushed on the selected tab; a second tap within 350 ms is swallowed by `push`).
+    func openBookmarks(in tab: AppTab? = nil) { push(.bookmarks, in: tab) }
+
+    /// The reader on a bookmark / a place the way the Quran tab opens it: the shared place, `ReaderRouting` decides text or pages.
+    func openReadingPlace(_ surah: Int, _ ayah: Int, origin: String = "bookmarks") {
+        openReader(surah, ayah: ayah, origin: origin)
+    }
+
     /// Replaces the top of the stack (Reader / Mushaf do this for "Go to", Text <-> Pages, "Open as text"). On the lesson cover the root
     /// is the lesson itself, so an empty session stack gets the route pushed instead.
     func replaceTop(with route: Route) {
@@ -452,8 +475,7 @@ final class Router {
         selectedTab = home
         switch target.kind {
         case .quran, .today, .settings, .season: break
-        // Stage 3 (package IE adds the screen): until then the link lands on the Quran tab.
-        case .bookmarks: break
+        case .bookmarks: openStack([.bookmarks], in: home)
         case .memorize: openStack([.memorize], in: home)
         case .progress: openStack([.progress], in: home)
         case .goals: openStack([.myGoals], in: .settings)
@@ -475,7 +497,7 @@ final class Router {
         case .tarawih: showTarawih = true
         case .drill: openStack([.progress, .hardDrill], in: home)
         case .analytics: openStack([.progress, .progressDetails], in: home)
-        case .feed: feed = FeedRequest(surah: surah, ayah: ayah)
+        case .feed: openScroll(surah: surah, ayah: ayah)
         case .wallpaper: if let surah { wallpaper = WallpaperRequest(surah: surah, ayah: ayah ?? 1) }
         case .listen:
             // The widget's "Listen": the Quran tab at home, and the surah starts on the mini player (back from the reader lands here too).
@@ -502,9 +524,7 @@ extension Router {
         a.openPlan = { [self] in push(.plan) }
         a.openProgress = { [self] in push(.progress) }
         // Surah 0 continues from where the feed stopped.
-        a.openFeed = { [self] surah, ayah in
-            feed = surah > 0 ? FeedRequest(surah: surah, ayah: ayah > 0 ? ayah : nil) : FeedRequest(surah: nil, ayah: nil)
-        }
+        a.openFeed = { [self] surah, ayah in openScroll(surah: surah > 0 ? surah : nil, ayah: ayah > 0 ? ayah : nil) }
         a.openDayAyah = { [self] surah, ayah in push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) }
         a.openKhatm = { [self] in push(.khatm(pickTarget: false)) }
         a.openKhatmPicker = { [self] in push(.khatm(pickTarget: true)) }
