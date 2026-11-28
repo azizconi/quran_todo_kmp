@@ -39,18 +39,31 @@ struct ScreenReadyStep: View {
     // MARK: The small screen
 
     @ViewBuilder private var miniScreen: some View {
+        ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible)
+    }
+}
+
+/// The little Today the goals give (the rings at zero and the first cards) or, with Today off, the Quran tab with its strip. Read only.
+/// Shared by the last step of the first run and the welcome after an update.
+struct ScreenPreviewPanel: View {
+    let preview: ScreenPreviewUi
+    let todayVisible: Bool
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    var body: some View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            if ui.todayVisible {
-                GoalStripView(strip: GoalStripUi(rings: ui.preview.rings, allDone: false, welcomeBack: false),
+            if todayVisible {
+                GoalStripView(strip: GoalStripUi(rings: preview.rings, allDone: false, welcomeBack: false),
                               allDoneCelebrated: true, onCelebrated: {}, onTap: {})
                     .allowsHitTesting(false)
                     .accessibilityRemoveTraits(.isButton)
-                ForEach(Array(ui.preview.cards), id: \.self) { card in
+                ForEach(Array(preview.cards), id: \.self) { card in
                     cardRow(TodayCardStyle.icon(card), copy.today.cardTitle(card: card))
                 }
             } else {
                 Text(copy.tabs.tabQuran).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
-                ForEach(Array(ui.preview.quranStrip.enumerated()), id: \.offset) { _, row in
+                ForEach(Array(preview.quranStrip.enumerated()), id: \.offset) { _, row in
                     if case .lesson(let lesson) = onEnum(of: row) {
                         cardRow("graduationcap", lesson.done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: lesson.minutes))
                     }
@@ -59,7 +72,7 @@ struct ScreenReadyStep: View {
                 cardRow("book", copy.home.startWithFatiha)
             }
         }
-        .id(ui.todayVisible)
+        .id(todayVisible)
         .transition(.opacity)
         .accessibilityElement(children: .contain)
     }

@@ -58,6 +58,7 @@ struct QuranHifzWidgetBundle: WidgetBundle {
         LessonWidget()
         ContinueWidget()
         AyahOfDayWidget()
+        ListeningLiveActivity()
     }
 }
 

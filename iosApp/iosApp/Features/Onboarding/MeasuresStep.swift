@@ -59,29 +59,10 @@ struct MeasuresStep: View {
     }
 
     @ViewBuilder private func stepperRow(_ goal: Goal, _ c: OnboardingCopy) -> some View {
-        let v = value(goal)
-        let text = Text(label(goal, c))
-            .qhText({ $0.title2 })
-            .contentTransition(.numericText(value: Double(v)))
-            .qhAnimation(QhMotion.snappy, value: v)
-        let atTop = GoalMeasure.shared.atTop(goal: goal, value: v)
-        let atBottom = GoalMeasure.shared.atBottom(goal: goal, value: v)
-        let up: (() -> Void)? = atTop ? nil : { step(goal, up: true) }
-        let down: (() -> Void)? = atBottom ? nil : { step(goal, up: false) }
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                text.fixedSize(horizontal: false, vertical: true)
-                LargeStepButtons(label: label(goal, c), onUp: up, onDown: down)
-            }
-        } else {
-            Stepper(onIncrement: up, onDecrement: down) { text }
-                .frame(minHeight: QhSpacing.minTouch)
+        MeasureStepperRow(goal: goal, value: value(goal), label: label(goal, c)) { up in
+            QhHaptics.shared.perform(.step)
+            model.vm.stepMeasure(goal: goal, up: up)
         }
-    }
-
-    private func step(_ goal: Goal, up: Bool) {
-        QhHaptics.shared.perform(.step)
-        model.vm.stepMeasure(goal: goal, up: up)
     }
 
     // MARK: Memorize: the pace hint and the list to learn
@@ -150,6 +131,37 @@ struct MeasuresStep: View {
         case .juzTabarak: return c.presetJuzTabarak
         case .fromStart: return c.presetFromStart
         default: return c.presetChoose
+        }
+    }
+}
+
+/// One measure of a goal: its sentence («≈ 3 страницы в день») with a stepper over the shared scale (`GoalMeasure`), or the two large
+/// buttons at accessibility sizes. A scale end turns its button off. Shared by the first run and the welcome after an update.
+struct MeasureStepperRow: View {
+    let goal: Goal
+    let value: Int32
+    let label: String
+    /// `true` for «+», `false` for «−».
+    let onStep: (Bool) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let text = Text(label)
+            .qhText({ $0.title2 })
+            .contentTransition(.numericText(value: Double(value)))
+            .qhAnimation(QhMotion.snappy, value: value)
+        let atTop = GoalMeasure.shared.atTop(goal: goal, value: value)
+        let atBottom = GoalMeasure.shared.atBottom(goal: goal, value: value)
+        let up: (() -> Void)? = atTop ? nil : { onStep(true) }
+        let down: (() -> Void)? = atBottom ? nil : { onStep(false) }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                text.fixedSize(horizontal: false, vertical: true)
+                LargeStepButtons(label: label, onUp: up, onDown: down)
+            }
+        } else {
+            Stepper(onIncrement: up, onDecrement: down) { text }
+                .frame(minHeight: QhSpacing.minTouch)
         }
     }
 }

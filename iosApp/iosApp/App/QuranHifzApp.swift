@@ -8,6 +8,7 @@ struct QuranHifzApp: App {
     @State private var router = Router()
     private let showOnboardingAtLaunch: Bool
     private let whatsNewPending: Bool
+    private let updateWelcomePending: Bool
 
     init() {
         // The source profile first: audio, word timings and meanings, tajweed and translations all ask it (task G).
@@ -30,7 +31,9 @@ struct QuranHifzApp: App {
         // The gate first (it marks an existing user as having passed), then the What's-new decision that reads it.
         let gate = IosStartup.shared.resolveGate()
         showOnboardingAtLaunch = gate.showsOnboarding
-        whatsNewPending = IosStartup.shared.whatsNewPending()
+        // The welcome for people who updated (phase 5) replaces the older "What's new" sheet: one of them, never both.
+        updateWelcomePending = IosStartup.shared.updateWelcomePending(gate: gate)
+        whatsNewPending = IosStartup.shared.whatsNewPending() && !updateWelcomePending
         env = AppEnvironment.shared
         QhHaptics.shared.prepare()
         QhTips.configure()
@@ -43,10 +46,10 @@ struct QuranHifzApp: App {
         if UserDefaults.standard.bool(forKey: "qhVoiceLab") {
             RecitationDebugView()
         } else {
-            AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending)
+            AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending, updateWelcomePending: updateWelcomePending)
         }
         #else
-        AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending)
+        AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending, updateWelcomePending: updateWelcomePending)
         #endif
     }
 
@@ -92,11 +95,14 @@ struct QuranHifzApp: App {
 struct AppRoot: View {
     let whatsNewPending: Bool
     @State private var onboarding: Bool
+    @State private var showUpdateWelcome = false
+    private let updateWelcomePending: Bool
     @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
 
-    init(showOnboardingAtLaunch: Bool, whatsNewPending: Bool) {
+    init(showOnboardingAtLaunch: Bool, whatsNewPending: Bool, updateWelcomePending: Bool) {
         self.whatsNewPending = whatsNewPending
+        self.updateWelcomePending = updateWelcomePending
         _onboarding = State(initialValue: showOnboardingAtLaunch)
     }
 
@@ -113,6 +119,16 @@ struct AppRoot: View {
                 MainTabs(whatsNewPending: whatsNewPending)
                     .transition(.opacity)
             }
+        }
+        .background(ListeningActivityHost())
+        .task {
+            // Once per launch, after the launch gate and the first frame of the tabs; the sheet itself marks the welcome as seen.
+            guard updateWelcomePending, !onboarding else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            showUpdateWelcome = true
+        }
+        .sheet(isPresented: $showUpdateWelcome) {
+            UpdateWelcomeView()
         }
     }
 }

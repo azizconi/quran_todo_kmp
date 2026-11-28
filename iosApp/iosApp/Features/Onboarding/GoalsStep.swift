@@ -7,21 +7,33 @@ struct GoalsStep: View {
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
 
+    var body: some View {
+        let c = copy.onboarding
+        StepColumn(title: c.goalsTitle, subtitle: c.goalsSubtitle) {
+            GoalCards(goals: ui.goals) { model.vm.toggleGoal(goal: $0) }
+        }
+    }
+}
+
+/// The three goal cards (read, meaning, memorize), each on or off. Shared by the first run and the welcome after an update.
+struct GoalCards: View {
+    let goals: Set<Goal>
+    let onToggle: (Goal) -> Void
+    @Environment(Copy.self) private var copy
+
     private static let order: [Goal] = todayGoalOrder
 
     var body: some View {
         let c = copy.onboarding
-        StepColumn(title: c.goalsTitle, subtitle: c.goalsSubtitle) {
-            ForEach(Self.order, id: \.self) { goal in
-                GoalChoiceCard(
-                    icon: icon(goal),
-                    title: title(goal, c),
-                    hint: hint(goal, c),
-                    selected: ui.goals.contains(goal)
-                ) {
-                    QhHaptics.shared.perform(.segment)
-                    model.vm.toggleGoal(goal: goal)
-                }
+        ForEach(Self.order, id: \.self) { goal in
+            GoalChoiceCard(
+                icon: icon(goal),
+                title: title(goal, c),
+                hint: hint(goal, c),
+                selected: goals.contains(goal)
+            ) {
+                QhHaptics.shared.perform(.segment)
+                onToggle(goal)
             }
         }
     }

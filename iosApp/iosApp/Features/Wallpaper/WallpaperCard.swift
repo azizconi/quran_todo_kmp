@@ -15,7 +15,8 @@ struct WallpaperCard: View {
 
     private var palette: Palette { Palette.of(style) }
     private var translation: String? {
-        content.translation.map(WallpaperContent.withoutFootnoteMarks).flatMap { $0.isEmpty ? nil : $0 }
+        // QuranEnc text is never changed: the footnote marks [n] stay, drawn smaller and paler (`translationText`).
+        content.translation.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     var body: some View {
@@ -73,17 +74,17 @@ struct WallpaperCard: View {
             switch style {
             case .dark:
                 arabic(size: fitted(30, length), lineGap: 12).padding(.bottom, 26)
-                if let t = translation { Text(t.uppercased()).font(ui("Medium", 12.5)).tracking(1.3).lineSpacing(4)
+                if let t = translation { translationText(t, "Medium", 12.5, uppercased: true).tracking(1.3).lineSpacing(4)
                     .multilineTextAlignment(.center).foregroundStyle(palette.secondary).lineLimit(translationLines(t)).minimumScaleFactor(0.5) }
                 Text("\(quranLabel.uppercased()) \(ref)").font(ui("SemiBold", 11)).tracking(2.2).foregroundStyle(palette.tertiary).padding(.top, 26)
             case .paper:
                 arabic(size: fitted(42, length), lineGap: 16).padding(.bottom, 24)
-                if let t = translation { Text(t).font(ui("Regular", 16)).lineSpacing(5).multilineTextAlignment(.center)
+                if let t = translation { translationText(t, "Regular", 16).lineSpacing(5).multilineTextAlignment(.center)
                     .foregroundStyle(palette.secondary).minimumScaleFactor(0.6) }
                 Text(ref).font(ui("SemiBold", 12)).tracking(1.4).foregroundStyle(palette.tertiary).padding(.top, 22)
             case .emerald:
                 arabic(size: fitted(38, length), lineGap: 14).padding(.bottom, 24)
-                if let t = translation { Text(t).font(ui("Regular", 15)).lineSpacing(5).multilineTextAlignment(.center)
+                if let t = translation { translationText(t, "Regular", 15).lineSpacing(5).multilineTextAlignment(.center)
                     .foregroundStyle(palette.secondary).minimumScaleFactor(0.6) }
                 Text("\(quranLabel) \(ref)").font(ui("SemiBold", 12)).tracking(1.4).foregroundStyle(palette.accent.opacity(0.85)).padding(.top, 22)
             case .arabicOnly:
@@ -93,12 +94,12 @@ struct WallpaperCard: View {
                 Spacer(minLength: 0)
             case .blur:
                 arabic(size: fitted(38, length), lineGap: 14).padding(.bottom, 24)
-                if let t = translation { Text(t).font(ui("Medium", 16)).lineSpacing(5).multilineTextAlignment(.center)
+                if let t = translation { translationText(t, "Medium", 16).lineSpacing(5).multilineTextAlignment(.center)
                     .foregroundStyle(palette.secondary).minimumScaleFactor(0.6) }
                 Text("\(quranLabel) \(ref)").font(ui("SemiBold", 12)).tracking(1.4).foregroundStyle(palette.tertiary).padding(.top, 22)
             case .minimal:
                 arabic(size: fitted(32, length), lineGap: 12, alignment: .trailing).padding(.bottom, 26)
-                if let t = translation { Text(t).font(ui("Regular", 15)).lineSpacing(6).multilineTextAlignment(.leading)
+                if let t = translation { translationText(t, "Regular", 15).lineSpacing(6).multilineTextAlignment(.leading)
                     .foregroundStyle(palette.secondary).frame(maxWidth: .infinity, alignment: .leading).minimumScaleFactor(0.6) }
                 Text("\(quranLabel) \(ref)").font(ui("Medium", 11)).tracking(1.2).foregroundStyle(palette.tertiary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)
@@ -115,6 +116,16 @@ struct WallpaperCard: View {
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity, alignment: alignment)
             .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    /// The translation with its footnote marks kept: each mark is raised, smaller (70 %) and paler than the text around it.
+    private func translationText(_ text: String, _ weight: String, _ size: CGFloat, uppercased: Bool = false) -> Text {
+        WallpaperContent.footnoteRuns(text).reduce(Text("")) { result, run in
+            if run.isMark {
+                return result + Text(run.text).font(ui(weight, size * 0.7)).foregroundStyle(palette.tertiary).baselineOffset(size * 0.3)
+            }
+            return result + Text(uppercased ? run.text.uppercased() : run.text).font(ui(weight, size))
+        }
     }
 
     private func ui(_ weight: String, _ size: CGFloat) -> Font { .custom("Manrope-\(weight)", fixedSize: size) }
