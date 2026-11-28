@@ -30,3 +30,9 @@ fun ayahOnReadingLine(items: List<ListItemSpan>, visibleHeight: Int, atEnd: Bool
 
 /** The reading line sits at 1/[ReadingLineFraction] of the visible height. */
 private const val ReadingLineFraction = 5
+
+/**
+ * Where "Go to ayah" puts the top of the ayah, as a fraction of the visible height: above the reading line (a fifth), so the ayah
+ * that was asked for crosses the line instead of the one before it.
+ */
+const val GoToFraction = 0.06f

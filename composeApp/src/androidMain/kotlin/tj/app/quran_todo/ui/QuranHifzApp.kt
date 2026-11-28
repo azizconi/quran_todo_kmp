@@ -54,7 +54,6 @@ import androidx.navigation.toRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.AnalyticsScreens
 import tj.app.quran_todo.common.analytics.AppTelemetry
@@ -437,12 +436,11 @@ private fun AppNavigation() {
     LaunchedEffect(openRequest) {
         val request = openRequest ?: return@LaunchedEffect
         // The graph is set up and the screen is still: not in the middle of a transition (the first frames of a cold start).
-        val ready = withTimeoutOrNull(OpenRequestWaitMillis) {
-            while (!navController.isIdle()) delay(OpenRequestPollMillis)
-            true
-        }
+        // No time limit: a link that arrives while the app is busy (a transition, the onboarding) waits for its turn and is dropped
+        // only after it has been opened.
+        while (!navController.isIdle()) delay(OpenRequestPollMillis)
         ReminderOpenRequests.consume(request)
-        if (ready == true) {
+        run {
             // Back from the lesson lands on the Quran tab (home).
             if (request.target == ReminderTarget.Lesson && navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
                 selectTab(MainTab.Quran)
@@ -465,12 +463,12 @@ private fun AppNavigation() {
     val linkRequest by DeepLinkRequests.pending.collectAsState()
     LaunchedEffect(linkRequest) {
         val request = linkRequest ?: return@LaunchedEffect
-        val ready = withTimeoutOrNull(OpenRequestWaitMillis) {
-            while (!navController.isIdle()) delay(OpenRequestPollMillis)
-            true
+        // The link waits (no time limit) until the navigation is idle and the tab root is on the stack, and is consumed once it is opened.
+        while (!navController.isIdle() || navController.currentBackStack.value.none { it.destination.hasRoute<Dest.Home>() }) {
+            delay(OpenRequestPollMillis)
         }
+        openDeepLink(request.target)
         DeepLinkRequests.consume(request)
-        if (ready == true) openDeepLink(request.target)
     }
 
     // "What's new: the lesson of the day" for people who updated: decided once, now that needsOnboarding() has marked them. A link from
@@ -819,7 +817,6 @@ private fun NavController.goHome() {
 /** [savedTab] before any tab was chosen. */
 private const val NoTabChosen = -1
 
-private const val OpenRequestWaitMillis = 3_000L
 private const val OpenRequestPollMillis = 40L
 
 /** Origin of the reader opened by the last onboarding button: it matches no shared element, so the reader simply slides in. */

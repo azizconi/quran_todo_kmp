@@ -38,4 +38,12 @@ class ReadingLineTest {
         assertEquals(ReaderViewModel.NotMeasured, ayahOnReadingLine(emptyList(), height, atEnd = false, total = 7))
         assertEquals(ReaderViewModel.NotMeasured, ayahOnReadingLine(listOf(ListItemSpan(1, 0, 10)), 0, atEnd = false, total = 7))
     }
+
+    @Test
+    fun goToPutsTheAskedAyahOnTheLine() {
+        // Ayah 255 (item 255) top at the go-to fraction; item 254 ends just above it.
+        val top = (height * GoToFraction).toInt()
+        val items = listOf(ListItemSpan(254, top - 300, 300), ListItemSpan(255, top, 500), ListItemSpan(256, top + 500, 300))
+        assertEquals(254, ayahOnReadingLine(items, height, atEnd = false, total = 286)) // index 254 = ayah 255
+    }
 }
