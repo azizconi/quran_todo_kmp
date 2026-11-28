@@ -15,7 +15,7 @@ struct StepColumn<Content: View>: View {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(title).qhText({ $0.headline }).accessibilityAddTraits(.isHeader)
-                    Text(subtitle).qhText({ $0.body }, color: { $0.inkSecondary })
+                    if !subtitle.isEmpty { Text(subtitle).qhText({ $0.body }, color: { $0.inkSecondary }) }
                 }
                 .padding(.bottom, QhSpacing.x2)
                 content()
@@ -182,6 +182,8 @@ struct LanguageCard: View {
     let language: AppLanguage
     let selected: Bool
     let action: () -> Void
+    /// The badge grows with Dynamic Type so the monogram is never cut to «…».
+    @ScaledMetric(relativeTo: .title2) private var badge: CGFloat = 40
 
     private var nativeName: String {
         switch language {
@@ -206,7 +208,8 @@ struct LanguageCard: View {
         let shape = qh.shapes.mdShape
         HStack(spacing: QhSpacing.x3) {
             Text(monogram).qhText({ $0.label.weight("Bold") }, color: { selected ? $0.onPrimary : $0.inkSecondary })
-                .frame(width: 40, height: 40)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .frame(width: badge, height: badge)
                 .background(selected ? qh.colors.primary : qh.colors.surfaceMuted, in: Circle())
             Text(nativeName).qhText({ $0.title2 }, color: { selected ? $0.onPrimaryContainer : $0.ink }).qhSingleLine()
             Spacer(minLength: 0)

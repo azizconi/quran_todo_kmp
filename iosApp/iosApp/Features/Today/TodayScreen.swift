@@ -18,6 +18,8 @@ struct TodayScreen: View {
     @State private var addOpen = false
     @State private var listenOpen = false
     @State private var confirmResume = false
+    /// The card just removed, to bring it back from the bar «Карточка убрана · Отменить».
+    @State private var undo: RemovedCard?
 
     init(actions: TodayActions) {
         self.actions = actions
@@ -48,8 +50,17 @@ struct TodayScreen: View {
         .onChange(of: ui.empty) { _, empty in
             if empty && model.ui.value.editing { model.vm.finishEditing() }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let undo {
+                UndoBar(message: copy.cardRemoved, actionTitle: copy.analytics.notesUndo) { restore(undo) }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
         .onAppear { QhHaptics.shared.prepare() }
-        .onDisappear { if model.ui.value.editing { model.vm.finishEditing() } }
+        .onDisappear {
+            undo = nil
+            if model.ui.value.editing { model.vm.finishEditing() }
+        }
     }
 
     // MARK: List
@@ -188,9 +199,29 @@ struct TodayScreen: View {
         model.vm.startEditing()
     }
 
+    /// Removing a card is not a light action (motion grammar): no haptic. The bar offers «Отменить» for eight seconds.
     private func remove(_ card: TodayCardId, place: String) {
+        let cards = Array(model.ui.value.cards)
+        let removed = RemovedCard(card: card, index: cards.firstIndex(of: card) ?? max(cards.count - 1, 0), count: cards.count, place: place)
+        withQhAnimation(QhMotion.snappy) {
+            model.vm.removeCard(id: card, source: place)
+            undo = removed
+        }
+        AccessibilityNotification.Announcement(copy.cardRemoved).post()
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(8))
+            if undo?.id == removed.id { withQhAnimation(QhMotion.snappy) { undo = nil } }
+        }
+    }
+
+    /// Until the shared view model has `restoreCard`: add the card (it lands last), then move it back to where it was.
+    private func restore(_ removed: RemovedCard) {
         QhHaptics.shared.perform(.tick)
-        withQhAnimation(QhMotion.snappy) { model.vm.removeCard(id: card, source: place) }
+        withQhAnimation(QhMotion.snappy) {
+            model.vm.addCard(id: removed.card, source: removed.place)
+            model.vm.moveCard(from: Int32(max(removed.count - 1, 0)), to: Int32(removed.index), source: removed.place)
+            undo = nil
+        }
     }
 
     /// A move from the menu (and VoiceOver): the step haptic (motion 8), the list animates.
@@ -209,6 +240,7 @@ struct TodayScreen: View {
     }
 
     private func setTabVisible(_ visible: Bool, place: String) {
+        QhHaptics.shared.perform(.tick)
         model.vm.setTodayTabVisible(visible: visible, source: place)
         actions.todayTabVisibleChanged(visible)
     }
@@ -233,6 +265,16 @@ struct TodayScreen: View {
 }
 
 // MARK: - Helpers
+
+/// A card taken off the screen, with where it stood, for «Отменить».
+struct RemovedCard: Equatable {
+    let id = UUID()
+    let card: TodayCardId
+    let index: Int
+    /// The number of cards before the removal.
+    let count: Int
+    let place: String
+}
 
 /// The long-press menu of a card with a preview (outside the edit mode) and the same actions for VoiceOver.
 private struct CardMenu: ViewModifier {

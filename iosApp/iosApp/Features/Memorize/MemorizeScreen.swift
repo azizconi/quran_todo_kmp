@@ -80,16 +80,18 @@ struct LessonLinkRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: QhSpacing.x3) {
+            AdaptiveIconRow {
                 Image(systemName: icon).qhIcon(20, weight: .semibold, relativeTo: .title3).foregroundStyle(qh.colors.primary)
-                    .frame(width: 28).accessibilityHidden(true)
+                    .frame(minWidth: 28, alignment: .leading).accessibilityHidden(true)
+            } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                    Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer(minLength: QhSpacing.x2)
+            } trailing: {
                 Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
                     .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
             }
