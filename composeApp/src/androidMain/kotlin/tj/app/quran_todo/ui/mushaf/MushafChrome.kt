@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import androidx.compose.ui.input.pointer.pointerInput
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -64,6 +65,9 @@ internal val MushafBarRowHeight = 64.dp
 /** Height of the bottom margin (the page number), above the navigation bar. */
 internal val MushafFootHeight = 40.dp
 
+/** The solid bottom bar with the margins on (UX26 P0-6): zoom, the page number and the focus button sit in it, never over the page. */
+internal val MushafBottomBarHeight = 56.dp
+
 /** Height of the bottom margin in focus: just the page number. */
 internal val MushafFocusFootHeight = 28.dp
 
@@ -99,6 +103,8 @@ internal fun MushafTopBar(
     Column(
         modifier
             .fillMaxWidth()
+            // The bar sits over the page: a touch on its empty part must not reach the page behind it.
+            .pointerInput(Unit) { }
             .drawBehind {
                 drawRect(colors.readerBg)
                 drawLine(
@@ -190,9 +196,23 @@ internal fun MushafTopBar(
 
 /** The page number in the bottom margin, between two thin lines (a printed mushaf has it there). */
 @Composable
-internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = MushafFootHeight) {
+internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = MushafFootHeight, solid: Boolean = false) {
     val colors = QhTheme.colors
-    Box(modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .then(
+                if (solid) {
+                    Modifier
+                        .background(colors.readerBg)
+                        .drawBehind { drawLine(colors.hairline, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), strokeWidth = 1.dp.toPx()) }
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
             Text(text = page.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)

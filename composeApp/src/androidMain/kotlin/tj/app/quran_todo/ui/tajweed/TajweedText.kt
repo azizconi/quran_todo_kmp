@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.tajweed
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,8 +63,9 @@ internal fun rememberTajweedText(surah: Int, ayah: Int, text: String): Annotated
     val version by store.version.collectAsState()
     val dark = QhTheme.colors.isDark
     LaunchedEffect(surah, availability) { store.prepare(surah) }
-    return remember(version, surah, ayah, text, dark) {
-        store.spansIfReady(surah, ayah, text)?.takeIf { it.isNotEmpty() }?.let { tajweedAnnotated(text, it, dark) }
+    val face = LocalReadingFontStyle.current
+    return remember(version, surah, ayah, text, dark, face) {
+        store.spansIfReady(surah, ayah, text)?.takeIf { it.isNotEmpty() }?.let { displayQuranText(tajweedAnnotated(text, it, dark), face) }
     }
 }
 
@@ -82,7 +85,7 @@ fun TajweedArabicText(
 ) {
     val styled = rememberTajweedText(surah, ayahInSurah, text)
     if (styled == null) {
-        Text(text = text, style = style, color = color, textAlign = textAlign, modifier = modifier)
+        Text(text = displayQuranText(text), style = style, color = color, textAlign = textAlign, modifier = modifier)
     } else {
         Text(text = styled, style = style, color = color, textAlign = textAlign, modifier = modifier)
     }
@@ -103,7 +106,7 @@ internal fun TajweedAwareText(
 ) {
     if (styled == null) {
         Text(
-            text = text,
+            text = displayQuranText(text),
             style = style,
             color = color,
             textAlign = textAlign,

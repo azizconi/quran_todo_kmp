@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -153,7 +154,7 @@ private fun RecallRow(
             }
             HifzAyahContent(
                 state = state,
-                arabic = splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text),
+                arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text)),
                 arabicStyle = arabicStyle,
                 translation = null,
                 translationStyle = QhTheme.type.body,
@@ -194,7 +195,7 @@ private fun CompactRecallRow(
             HifzRosette(number = ayah.numberInSurah, status = null, weak = weak, state = state, showLabel = false)
             HifzAyahContent(
                 state = state,
-                arabic = splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text),
+                arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text)),
                 arabicStyle = arabicStyle,
                 translation = null,
                 translationStyle = QhTheme.type.body,

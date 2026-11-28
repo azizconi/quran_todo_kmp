@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -137,10 +138,10 @@ private fun PreviewText(ayahs: List<PreviewAyah>, fontStyle: ReadingFontStyle, s
     val rosetteSp = (size * 0.85f).sp
     val rosetteDp = with(density) { rosetteSp.toDp() }
 
-    val text = remember(ayahs) {
+    val text = remember(ayahs, fontStyle) {
         buildAnnotatedString {
             ayahs.forEachIndexed { index, ayah ->
-                append(hideRubSign(ayah.text))
+                append(displayQuranText(hideRubSign(ayah.text), fontStyle))
                 append(' ')
                 appendInlineContent(rosetteId(ayah.number), ayah.number.toString())
                 if (index != ayahs.lastIndex) append(' ')

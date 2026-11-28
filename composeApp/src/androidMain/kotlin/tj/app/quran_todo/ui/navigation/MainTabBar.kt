@@ -1,5 +1,9 @@
 package tj.app.quran_todo.ui.navigation
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
@@ -199,16 +203,26 @@ private fun TabItem(
                     },
             )
         }
-        Text(
-            text = label,
-            style = QhTheme.type.label,
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
-        )
+        // The word under the icon grows with the system font only up to 1.3x (the bar is four quarters wide, a longer word would be cut
+        // or broken in the middle); a label with two words may take two lines, centred.
+        val density = LocalDensity.current
+        val capped = remember(density) { Density(density.density, fontScale = minOf(density.fontScale, TabLabelMaxFontScale)) }
+        CompositionLocalProvider(LocalDensity provides capped) {
+            Text(
+                text = label,
+                style = QhTheme.type.label,
+                color = tint,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
     }
 }
 
 /** How far the icon of a newly selected tab swells before it settles back to 1. */
 private const val TabBounceScale = 1.15f
+
+/** The largest font scale of the tab words. */
+private const val TabLabelMaxFontScale = 1.3f

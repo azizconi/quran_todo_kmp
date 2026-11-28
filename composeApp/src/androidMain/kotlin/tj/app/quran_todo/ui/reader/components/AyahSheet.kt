@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -131,7 +132,7 @@ fun AyahSheet(
                 }
             }
             Text(
-                text = model.arabic,
+                text = displayQuranText(model.arabic),
                 style = arabicStyle,
                 color = colors.ink,
                 modifier = Modifier

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -243,7 +245,7 @@ private fun PlaceCard(
             }
         }
         Text(
-            text = text,
+            text = displayQuranText(text, LocalReadingFontStyle.current),
             style = arabicStyle,
             color = colors.ink,
             textAlign = TextAlign.Start,

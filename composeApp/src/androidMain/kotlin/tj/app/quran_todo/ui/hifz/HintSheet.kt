@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +138,7 @@ private fun HintRow(mode: HifzHintMode, selected: Boolean, copy: HifzCopy, examp
         )
         if (example.isNotEmpty()) {
             Text(
-                text = example,
+                text = displayQuranText(example),
                 style = exampleStyle,
                 color = if (selected) colors.onPrimaryContainer else colors.ink,
                 textAlign = TextAlign.Start,

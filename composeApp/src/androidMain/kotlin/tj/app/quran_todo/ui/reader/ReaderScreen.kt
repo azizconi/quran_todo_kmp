@@ -403,9 +403,13 @@ private fun ReaderContent(
             }
         }
     }
+    // The ayah "Go to" has just brought up counts as the one being read until the person drags the list (a short ayah may end above the
+    // reading line, and then the next one would be counted).
+    var goToPinned by remember { mutableStateOf<Int?>(null) }
     // The index of the ayah being read (ReadingLine.kt); see ReaderViewModel.NotMeasured and HeaderOnTop for the other values.
     val firstVisibleAyah = remember(listState, total) {
         derivedStateOf {
+            goToPinned?.let { return@derivedStateOf it }
             val info = listState.layoutInfo
             ayahOnReadingLine(
                 items = info.visibleItemsInfo.map { ListItemSpan(it.index, it.offset, it.size) },
@@ -442,7 +446,10 @@ private fun ReaderContent(
     var following by remember { mutableStateOf(true) }
     LaunchedEffect(listState) {
         listState.interactionSource.interactions.collect { interaction ->
-            if (interaction is DragInteraction.Start) following = false
+            if (interaction is DragInteraction.Start) {
+                following = false
+                goToPinned = null
+            }
         }
     }
     val playingHere = player.active && (player.isPlaying || player.isPreparing)
@@ -509,7 +516,9 @@ private fun ReaderContent(
     }
 
     fun scrollToAyah(index: Int) {
-        scope.launch { listState.bringAyahTo(index + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false) }
+        goToPinned = index
+        // Above the reading line (ReadingLine.kt), so the ayah that was asked for is the one that is counted and saved.
+        scope.launch { listState.bringAyahTo(index + HeaderItems, fraction = GoToFraction, animate = !reduced, onlyIfHidden = false) }
     }
 
     // «Слушать»: pauses while this surah plays, otherwise starts from the ayah on top (the strip and the «⋯» menu share it).

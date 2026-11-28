@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -459,7 +460,7 @@ private fun FeedPage(
         ) {
             if (ui.showArabic) {
                 Text(
-                    text = ayah.arabic,
+                    text = displayQuranText(ayah.arabic),
                     style = type.quranBody(quranFamily, arabicSize.sp),
                     color = colors.ink,
                     textAlign = TextAlign.Center,

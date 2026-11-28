@@ -134,7 +134,7 @@ internal fun ZoomControl(
     val shape = RoundedCornerShape(24.dp)
     Row(
         modifier
-            .background(colors.surface.copy(alpha = 0.94f), shape)
+            .background(colors.surface, shape)
             .padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

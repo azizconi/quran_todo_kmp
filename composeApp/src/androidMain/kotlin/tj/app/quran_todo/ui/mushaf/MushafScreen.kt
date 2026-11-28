@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import androidx.compose.ui.geometry.Offset
 import android.content.ClipData
@@ -287,7 +288,7 @@ fun MushafScreen(
         val blockWidth = PageGeometry.blockWidth(widthPx, density.density)
         val glyphSize = PageGeometry.glyphSize(blockWidth)
         val bodyTop = if (focused) statusInset + FocusTopGap else topInset + MushafBarRowHeight
-        val footHeight = if (focused) MushafFocusFootHeight else MushafFootHeight
+        val footHeight = if (focused) MushafFocusFootHeight else MushafBottomBarHeight
         val bodyBottom = navInset + footHeight + bottomReserve
         val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
@@ -413,13 +414,13 @@ fun MushafScreen(
             exit = fadeOut(),
         ) {
             // The foot sits at the very bottom, under the player and the check panel; in focus it is the page number alone, smaller.
-            MushafFoot(page = currentPage, height = footHeight)
+            MushafFoot(page = currentPage, height = footHeight, solid = !focused)
         }
         AnimatedVisibility(
             visible = chromeVisible && !checkShown,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = navInset, end = 4.dp),
+                .padding(bottom = navInset + 8.dp, end = 4.dp),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -437,7 +438,7 @@ fun MushafScreen(
             visible = chromeVisible && !checkShown,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(bottom = navInset, start = 4.dp),
+                .padding(bottom = navInset + 4.dp, start = 4.dp),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -676,7 +677,7 @@ private fun ReadyPage(
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
                     textFont = textFont,
-                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) it.replace('\u06DF', '\u0652') else it } },
+                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) displayQuranText(it, ReadingFontStyle.MADINAH_MUSHAF) else it } },
                     markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }

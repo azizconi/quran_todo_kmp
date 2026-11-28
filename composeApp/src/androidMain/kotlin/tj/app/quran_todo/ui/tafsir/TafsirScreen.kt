@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.tafsir
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -121,7 +123,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
         page?.let { shown ->
             QhCard(Modifier.staggeredEnter(1, stagger)) {
                 Text(
-                    text = shown.arabic,
+                    text = displayQuranText(shown.arabic),
                     style = arabicStyle,
                     color = colors.ink,
                     modifier = Modifier.fillMaxWidth(),
@@ -213,6 +215,7 @@ private fun PassageText(
     bodyStyle: TextStyle,
     quranFamily: FontFamily,
 ) {
+    val face = LocalReadingFontStyle.current
     val colors = QhTheme.colors
     val blocks by produceState<List<AnnotatedString>?>(null, passage.text, quranFamily) {
         value = withContext(Dispatchers.Default) { blocksOf(passage.text, quranFamily) }
@@ -225,7 +228,7 @@ private fun PassageText(
     }
     Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
         shown.forEach { block ->
-            Text(text = block, style = bodyStyle, color = colors.ink, modifier = Modifier.fillMaxWidth())
+            Text(text = displayQuranText(block, face), style = bodyStyle, color = colors.ink, modifier = Modifier.fillMaxWidth())
         }
     }
 }

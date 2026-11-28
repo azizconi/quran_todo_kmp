@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -304,7 +305,7 @@ private fun OrderCard(
         PlaceBadge(place = place, tone = tone)
         if (words != null) {
             Text(
-                text = words.text,
+                text = displayQuranText(words.text),
                 style = arabicStyle,
                 color = colors.ink,
                 textAlign = TextAlign.Start,

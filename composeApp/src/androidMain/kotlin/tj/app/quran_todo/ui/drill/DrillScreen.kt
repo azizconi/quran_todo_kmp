@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.drill
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -349,7 +350,7 @@ private fun DrillCard(viewModel: DrillViewModel, host: DrillHost, copy: DrillCop
         Column(Modifier.fillMaxWidth().hifzRow(state)) {
             HifzAyahContent(
                 state = state,
-                arabic = splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text),
+                arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text)),
                 arabicStyle = arabicStyle,
                 translation = null,
                 translationStyle = QhTheme.type.body,
