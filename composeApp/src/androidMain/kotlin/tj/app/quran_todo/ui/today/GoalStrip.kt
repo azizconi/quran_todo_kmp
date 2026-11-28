@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +52,6 @@ import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.TodayCopy
-import tj.app.quran_todo.ui.motion.AnimatedCounter
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
@@ -172,7 +175,7 @@ private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTi
     }
 
     val done = ring.state == RingState.DONE || ring.state == RingState.PLAN_FINISHED
-    val accent = if (done) colors.gold else colors.primary
+    val accent = if (done) colors.learned else colors.primary
     val dim = ring.state == RingState.PAUSED || ring.state == RingState.NO_PLAN
     val disc: @Composable () -> Unit = {
         Box(Modifier.size(RingSize), contentAlignment = Alignment.Center) {
@@ -197,19 +200,20 @@ private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTi
             }
             when (ring.state) {
                 RingState.DONE, RingState.PLAN_FINISHED ->
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.gold, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.learned, modifier = Modifier.size(24.dp))
                 RingState.NO_PLAN ->
                     Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(24.dp))
                 RingState.PAUSED ->
                     Icon(Icons.Rounded.Pause, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(24.dp))
-                RingState.ACTIVE -> AnimatedCounter(ring.current, style = QhTheme.type.label, color = colors.ink)
+                RingState.ACTIVE ->
+                    Icon(goalIcon(ring.goal), contentDescription = null, tint = colors.ink, modifier = Modifier.size(24.dp))
             }
         }
     }
     val labels: @Composable (Modifier, TextAlign) -> Unit = { modifier, align ->
         Column(modifier) {
-            Text(copy.ringName(ring.goal), style = QhTheme.type.label, color = colors.ink, textAlign = align)
-            Text(copy.ringValue(ring), style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = align)
+            Text(copy.ringValue(ring), style = QhTheme.type.label, color = colors.ink, textAlign = align)
+            Text(copy.ringName(ring.goal), style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = align)
         }
     }
     val semantic = Modifier.clearAndSetSemantics { contentDescription = copy.ringDescription(ring) }
@@ -229,4 +233,10 @@ private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTi
             labels(Modifier, TextAlign.Center)
         }
     }
+}
+
+private fun goalIcon(goal: Goal): ImageVector = when (goal) {
+    Goal.MEMORIZE -> Icons.Rounded.School
+    Goal.READ -> Icons.Rounded.MenuBook
+    Goal.MEANING -> Icons.Rounded.Lightbulb
 }

@@ -51,7 +51,7 @@ class TodayCopy(val language: AppLanguage) {
     fun hijriMonthName(month: Int): String {
         val names = when (language) {
             AppLanguage.RU -> listOf(
-                "мухаррама", "сафара", "раби-уль-авваля", "раби-уль-ахира", "джумада-уль-уля", "джумада-ахира",
+                "мухаррама", "сафара", "раби-уль-авваля", "раби-уль-ахира", "джумада-уль-уля", "джумада-ль-ахира",
                 "раджаба", "шаабана", "рамадана", "шаввала", "зуль-каада", "зуль-хиджжи",
             )
             AppLanguage.EN -> listOf(
@@ -138,8 +138,47 @@ class TodayCopy(val language: AppLanguage) {
         Goal.MEMORIZE -> t("Урок", "Lesson", "Дарс", "Dars", "Ders")
     }
 
-    private val pagesShort: String get() = t("стр.", "p.", "саҳ.", "bet", "sf.")
-    private val ayahsShort: String get() = t("аят.", "ay.", "оят", "oyat", "ayet")
+    /** "1 из 2 стр." */
+    private fun pagesProgress(seen: Int, target: Int): String =
+        t("$seen из $target стр.", "$seen of $target p.", "$seen аз $target саҳ.", "$target betdan $seen", "$target sayfadan $seen")
+
+    /** "3 из 5 аятов": the value of the meaning ring. */
+    private fun ayahsProgress(seen: Int, target: Int): String = when (language) {
+        AppLanguage.RU -> "$seen из $target " + russianPlural(target, "аята", "аятов", "аятов")
+        AppLanguage.EN -> "$seen of $target ayahs"
+        AppLanguage.TG -> "$seen аз $target оят"
+        AppLanguage.UZ -> "$target ta oyatdan $seen tasi"
+        AppLanguage.TR -> "$target ayetten $seen"
+    }
+
+    /** "3 из 5 аятов сегодня": the progress line of the meaning card. */
+    fun meaningProgress(seen: Int, target: Int): String = when (language) {
+        AppLanguage.RU -> ayahsProgress(seen, target) + " сегодня"
+        AppLanguage.EN -> ayahsProgress(seen, target) + " today"
+        AppLanguage.TG -> ayahsProgress(seen, target) + " имрӯз"
+        AppLanguage.UZ -> "Bugun $target ta oyatdan $seen tasi"
+        AppLanguage.TR -> "Bugün $target ayetten $seen"
+    }
+
+    /** The overline above the lesson card on Today. */
+    val lessonCardTitle: String get() = t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
+
+    /** "Read, Memorize · “Today” first": the description of the settings row «My goals and screen». */
+    fun goalsRowSummary(goals: String, todayFirst: Boolean, todayVisible: Boolean): String {
+        val today = when {
+            !todayVisible -> t("«Сегодня» скрыта", "“Today” hidden", "«Имрӯз» пинҳон аст", "“Bugun” yashirin", "“Bugün” gizli")
+            todayFirst -> t("«Сегодня» первая", "“Today” first", "«Имрӯз» аввал аст", "“Bugun” birinchi", "“Bugün” ilk sırada")
+            else -> null
+        }
+        return when {
+            goals.isBlank() -> today.orEmpty()
+            today == null -> goals
+            else -> "$goals · $today"
+        }
+    }
+
+    /** The caption under the preview of the tab bar in "My goals". */
+    val tabsPreviewCaption: String get() = t("Так будет выглядеть панель", "This is how the bar will look", "Панел чунин менамояд", "Panel shunday ko‘rinadi", "Çubuk böyle görünecek")
 
     fun minutesShort(minutes: Int): String = t("$minutes мин", "$minutes min", "$minutes дақ.", "$minutes daq.", "$minutes dk")
 
@@ -153,8 +192,8 @@ class TodayCopy(val language: AppLanguage) {
         RingState.PAUSED -> pausedWord
         RingState.NO_PLAN -> makePlan
         RingState.ACTIVE -> when (ring.goal) {
-            Goal.READ -> "${ring.current}/${ring.target} $pagesShort"
-            Goal.MEANING -> "${ring.current}/${ring.target} $ayahsShort"
+            Goal.READ -> pagesProgress(ring.current, ring.target)
+            Goal.MEANING -> ayahsProgress(ring.current, ring.target)
             Goal.MEMORIZE -> if (ring.minutesLeft > 0) "≈" + minutesShort(ring.minutesLeft) else "–"
         }
     }
@@ -200,7 +239,7 @@ class TodayCopy(val language: AppLanguage) {
     val moveFirst: String get() = t("В начало", "To the top", "Ба аввал", "Boshiga", "En başa")
 
     /** The last row of the edit mode, with a switch. */
-    val showTabToggle: String get() = t("Вкладка «Сегодня» — показывать", "Show the “Today” tab", "Ҷадвали «Имрӯз»-ро нишон додан", "“Bugun” bo‘limini ko‘rsatish", "“Bugün” sekmesini göster")
+    val showTabToggle: String get() = t("Показывать вкладку «Сегодня»", "Show the “Today” tab", "Ҷадвали «Имрӯз»-ро нишон додан", "“Bugun” bo‘limini ko‘rsatish", "“Bugün” sekmesini göster")
 
     val addSheetEmpty: String get() = t("Все карточки уже на экране", "All the cards are already on the screen", "Ҳамаи кортҳо аллакай дар экран ҳастанд", "Barcha kartalar allaqachon ekranda", "Tüm kartlar zaten ekranda")
     val addGroupAny: String get() = t("Для любой цели", "For any goal", "Барои ҳар ҳадаф", "Istalgan maqsad uchun", "Her hedef için")
@@ -243,7 +282,7 @@ class TodayCopy(val language: AppLanguage) {
     }
 
     fun lessonMinutes(minutes: Int): String =
-        t("Урок ≈ $minutes мин", "Lesson ≈ $minutes min", "Дарс ≈ $minutes дақ.", "Dars ≈ $minutes daq.", "Ders ≈ $minutes dk")
+        t("Урок ≈$minutes мин", "Lesson ≈$minutes min", "Дарс ≈$minutes дақ.", "Dars ≈$minutes daq.", "Ders ≈$minutes dk")
 
     val changePlan: String get() = t("Изменить план", "Change plan", "Тағйири нақша", "Rejani o‘zgartirish", "Planı değiştir")
     val goalsFooter: String get() = t(
@@ -271,7 +310,7 @@ class TodayCopy(val language: AppLanguage) {
     // -- the strip of the Quran tab (Today hidden) -----------------------------------------------------------------------
 
     fun quranStripLesson(minutes: Int): String =
-        if (minutes > 0) t("Урок на сегодня · $minutes мин", "Today’s lesson · $minutes min", "Дарси имрӯза · $minutes дақ.", "Bugungi dars · $minutes daq.", "Bugünün dersi · $minutes dk")
+        if (minutes > 0) t("Урок на сегодня · ≈$minutes мин", "Today’s lesson · ≈$minutes min", "Дарси имрӯза · ≈$minutes дақ.", "Bugungi dars · ≈$minutes daq.", "Bugünün dersi · ≈$minutes dk")
         else t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
 
     val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · тайёр", "Bugungi dars · tayyor", "Bugünün dersi · tamam")

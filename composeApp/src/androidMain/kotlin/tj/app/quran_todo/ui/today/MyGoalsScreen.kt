@@ -23,7 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Icon
@@ -35,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -118,20 +117,30 @@ fun MyGoalsScreen(
                         actions.todayTabVisibleChanged(visible)
                     },
                 )
-                QhRowDivider(startIndent = QhSpacing.x4)
-                Column(Modifier.padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3)) {
-                    Text(copy.firstTab, style = QhTheme.type.title2, color = colors.ink)
-                    Spacer(Modifier.height(QhSpacing.x2))
-                    // Only meaningful while Today is a tab; with it hidden the first tab is the Quran.
-                    QhSegmentedControl(
-                        options = listOf(tabsCopy.tabToday, tabsCopy.tabQuran),
-                        selectedIndex = if (ui.tabs.todayVisible && ui.tabs.todayFirst) 0 else 1,
-                        onSelect = { index -> if (ui.tabs.todayVisible) viewModel.setTodayTabFirst(index == 0) },
-                        modifier = Modifier.alpha(if (ui.tabs.todayVisible) 1f else 0.5f),
-                    )
+                // Only meaningful while Today is a tab; with it hidden the first tab is the Quran, so there is nothing to choose.
+                AnimatedVisibility(visible = ui.tabs.todayVisible) {
+                    Column {
+                        QhRowDivider(startIndent = QhSpacing.x4)
+                        Column(Modifier.padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3)) {
+                            Text(copy.firstTab, style = QhTheme.type.title2, color = colors.ink)
+                            Spacer(Modifier.height(QhSpacing.x2))
+                            QhSegmentedControl(
+                                options = listOf(tabsCopy.tabToday, tabsCopy.tabQuran),
+                                selectedIndex = if (ui.tabs.todayFirst) 0 else 1,
+                                onSelect = { index -> viewModel.setTodayTabFirst(index == 0) },
+                            )
+                        }
+                    }
                 }
                 QhRowDivider(startIndent = QhSpacing.x4)
                 TabBarPreview(ui.tabs, tabsCopy.tabToday, tabsCopy.tabQuran, tabsCopy.tabSettings, tabsCopy.barDescription)
+                Text(
+                    text = copy.tabsPreviewCaption,
+                    style = QhTheme.type.callout,
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(start = QhSpacing.x4, end = QhSpacing.x4, bottom = QhSpacing.x3),
+                )
             }
             Text(
                 text = copy.tabsHint,
@@ -198,7 +207,7 @@ private fun TabBarPreview(
         (shown + all.filter { it !in order }).forEach { id ->
             val icon: ImageVector = when (id) {
                 TabId.TODAY -> Icons.Rounded.Today
-                TabId.QURAN -> Icons.Rounded.AutoStories
+                TabId.QURAN -> Icons.AutoMirrored.Rounded.MenuBook
                 TabId.SETTINGS -> Icons.Rounded.Settings
             }
             val label = when (id) {

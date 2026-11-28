@@ -36,13 +36,10 @@ class TodayStateTest {
     }
 
     @Test
-    fun theStripHasContinueAndForMemorizeTheLesson() {
+    fun theStripHasOnlyTheLessonForMemorize() {
         val rows = QuranStrip.of(continueItem, card(LessonCardState.Start), setOf(Goal.MEMORIZE, Goal.READ), todayVisible = false)
-        assertEquals(listOf(QuranStripRow.Continue(continueItem), QuranStripRow.Lesson(minutes = 6, done = false)), rows)
-        assertEquals(
-            listOf(QuranStripRow.Continue(continueItem)),
-            QuranStrip.of(continueItem, card(LessonCardState.Start), setOf(Goal.READ), todayVisible = false),
-        )
+        assertEquals(listOf(QuranStripRow.Lesson(minutes = 6, done = false)), rows)
+        assertTrue(QuranStrip.of(continueItem, card(LessonCardState.Start), setOf(Goal.READ), todayVisible = false).isEmpty())
     }
 
     @Test
@@ -60,7 +57,7 @@ class TodayStateTest {
     }
 
     @Test
-    fun aPlaceThatCannotBeOpenedGivesNoContinueRow() {
+    fun withoutALessonCardThereIsNoRow() {
         assertTrue(QuranStrip.of(continueItem.copy(canOpen = false), null, setOf(Goal.READ), todayVisible = false).isEmpty())
         assertTrue(QuranStrip.of(null, null, setOf(Goal.MEMORIZE), todayVisible = false).isEmpty())
     }

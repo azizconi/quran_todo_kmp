@@ -29,6 +29,9 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.TrackChanges
+import tj.app.quran_todo.ui.today.GoalRings
+import tj.app.quran_todo.ui.today.TodayViewModel
 import androidx.compose.material.icons.rounded.Highlight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.BarChart
@@ -480,10 +483,18 @@ private fun SettingsContent(
 
         // 1. What people come for: the text size and the language (the row says the current values in one line).
         SettingsSection("", Modifier.staggeredEnter(0, stagger)) {
+            val todayCopy = rememberTodayCopy()
+            val goalsUi by koinViewModel<TodayViewModel>().ui.collectAsState()
+            val goalsSummary = todayCopy.goalsRowSummary(
+                goals = GoalRings.Order.filter { it in goalsUi.goals.enabled }.joinToString(", ") { todayCopy.goalName(it) },
+                todayFirst = goalsUi.tabs.todayFirst,
+                todayVisible = goalsUi.tabs.todayVisible,
+            )
             QhNavRow(
-                title = rememberTodayCopy().myGoalsScreenTitle,
+                title = todayCopy.myGoalsScreenTitle,
+                description = goalsSummary.ifBlank { null },
                 onClick = onOpenMyGoals,
-                icon = Icons.Rounded.Tune,
+                icon = Icons.Rounded.TrackChanges,
                 iconTint = colors.primary,
             )
             QhRowDivider()

@@ -35,6 +35,7 @@ import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.i18n.homeCopy
+import tj.app.quran_todo.ui.i18n.todayCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -87,6 +88,7 @@ private fun WhatsNewSheet(
     val language = LocalAppLanguage.current
     val copy = rememberWhatsNewCopy(language)
     val home = remember(language) { homeCopy(language) }
+    val tabsLine = remember(language) { todayCopy(language).whatsNewTabsLine }
     val colors = QhTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -132,6 +134,7 @@ private fun WhatsNewSheet(
                 modifier = Modifier.semantics { heading() },
             )
             Text(text = copy.body, style = QhTheme.type.body, color = colors.inkSecondary, textAlign = TextAlign.Center)
+            Text(text = tabsLine, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
             // Nothing is promised until the repository has answered; then the line says what the button will do.
             Text(
                 text = when (hasPlan) {
