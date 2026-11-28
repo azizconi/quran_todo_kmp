@@ -35,7 +35,7 @@ private func qhStatus(_ status: SurahTodoStatus?) -> QhStatus {
 private final class QuranStripModel {
     @ObservationIgnored private let holder = VMHolder { IosUi.shared.today() }
     let prefs = FlowState(IosUi.shared.todayPrefs.settings)
-    private(set) var today: FlowState<TodayUi>?
+    private(set) var today: FlowState<TodayUi_>?
 
     func ensureToday() {
         if today == nil { today = FlowState(holder.vm.ui) }
