@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.memorize
 
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BarChart
@@ -100,7 +101,7 @@ fun MemorizeScreen(
     // Frozen while another screen is on top or a transition is running, so the card does not change under the shared element
     // animation; fresh as soon as the screen is resumed again.
     val ui by viewModel.ui.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
-    val player by viewModel.player.collectAsStateWithLifecycle()
+    val player by koinViewModel<PlayerViewModel>().mini.collectAsStateWithLifecycle()
     // "Listen to the old" while its queue plays: the card says where it is.
     val listening by viewModel.listening.collectAsStateWithLifecycle()
     // The sheet "Listen to the old" (task F1b); the queue itself lives in the playback controller, not in this sheet.

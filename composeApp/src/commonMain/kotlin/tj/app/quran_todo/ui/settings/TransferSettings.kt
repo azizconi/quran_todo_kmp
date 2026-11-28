@@ -17,6 +17,8 @@ import tj.app.quran_todo.data.translation.TranslationChoiceStore
 import tj.app.quran_todo.hifz.backup.BackupSettings
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.ui.bookmarks.Bookmark
+import tj.app.quran_todo.hifz.backup.BackupBookmark
 import tj.app.quran_todo.ui.state.UiPrefs
 
 /**
@@ -31,6 +33,7 @@ object TransferSettings {
         uiPrefs: UiPrefs,
         reader: SurahReaderPreferences = SurahReaderPreferences.load(),
         translations: TranslationChoiceStore = TranslationChoice.store,
+        bookmarks: List<Bookmark> = emptyList(),
     ): BackupSettings = BackupSettings(
         language = LanguageStorage.getSavedLanguage()?.code,
         themeMode = ThemeStorage.getSavedThemeMode()?.name,
@@ -61,6 +64,7 @@ object TransferSettings {
         reminderEnabled = uiPrefs.reminderEnabled.value,
         reminderMinuteOfDay = uiPrefs.reminderMinuteOfDay.value,
         translationChoice = translations.choices().takeIf { it.isNotEmpty() },
+        bookmarks = bookmarks.map { BackupBookmark(it.surah, it.ayah, it.savedAtMs) },
     )
 }
 
@@ -127,6 +131,9 @@ interface TransferSettingsTarget {
 
     /** The edition of the translation per language of the interface (task F4a): language code to edition key; the text is fetched when the reader needs it. */
     fun setTranslationChoice(choice: Map<String, String>)
+
+    /** The bookmarks of the file, to be merged with the phone's (stage 3). Nothing to do for a target that has none. */
+    fun mergeBookmarks(bookmarks: List<Bookmark>) {}
 }
 
 /**
@@ -178,4 +185,5 @@ private fun BackupSettings.applyUnlogged(target: TransferSettingsTarget) {
     reminderMinuteOfDay?.let(target::setReminderMinuteOfDay)
     reminderEnabled?.let(target::setReminderEnabled)
     translationChoice?.let(target::setTranslationChoice)
+    if (bookmarks.isNotEmpty()) target.mergeBookmarks(bookmarks.map { Bookmark(it.surah, it.ayah, it.savedAtMs) })
 }

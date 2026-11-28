@@ -3,7 +3,7 @@ package tj.app.quran_todo.common.analytics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import tj.app.quran_todo.ui.navigation.MainTab
+import tj.app.quran_todo.ui.today.TabId
 import tj.app.quran_todo.ui.onboarding.FlowPosition
 import tj.app.quran_todo.ui.onboarding.OnboardingStep
 import tj.app.quran_todo.ui.quiz.QuizMode
@@ -184,8 +184,8 @@ class AnalyticsCatalogTest {
     @Test
     fun tabNamesAreTheHistoricOnes() {
         // Renaming the tabs is the owner's open decision: the names stay as the old reports know them.
-        assertEquals(listOf("quran", "home", "progress", "tab_settings"), MainTab.entries.map { it.screenName })
-        assertTrue(MainTab.entries.all { it.screenName in AnalyticsScreens.all })
+        assertEquals(listOf("today", "quran", "tab_settings"), TabId.entries.map { it.screenName })
+        assertTrue(TabId.entries.all { it.screenName in AnalyticsScreens.all })
     }
 
     @Test

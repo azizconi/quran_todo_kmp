@@ -201,6 +201,7 @@ val settingsUiModule = module {
             hifz = get(),
             io = TransferIo(androidContext()),
             reminder = ReminderController(androidContext(), get<UiPrefs>()),
+            bookmarks = get(),
         ) }
 }
 

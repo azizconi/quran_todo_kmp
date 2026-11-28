@@ -74,4 +74,7 @@ fun BackupSettings.sanitized(): BackupSettings = BackupSettings(
     translationChoice = translationChoice
         ?.filter { (language, key) -> language in BackupSettingsRules.LANGUAGES && TranslationCatalog.byKey(key) != null }
         ?.takeIf { it.isNotEmpty() },
+    bookmarks = bookmarks
+        .filter { it.surah in 1..tj.app.quran_todo.data.bundled.QuranFacts.SURAH_COUNT && it.ayah in 1..tj.app.quran_todo.data.bundled.QuranFacts.ayahCount(it.surah) }
+        .distinctBy { it.surah to it.ayah },
 )

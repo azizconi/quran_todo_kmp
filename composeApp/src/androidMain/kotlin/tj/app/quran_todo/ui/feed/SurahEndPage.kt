@@ -68,6 +68,13 @@ internal fun SurahEndPage(
                 .clip(QhTheme.shapes.full)
                 .background(colors.hairline),
         )
+        Text(
+            text = reading.surahEndTitle,
+            style = type.callout,
+            color = colors.inkSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = QhSpacing.x4),
+        )
         if (arabicName.isNotBlank()) {
             Text(
                 text = arabicName,

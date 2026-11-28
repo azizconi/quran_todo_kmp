@@ -12,11 +12,13 @@ struct ScrollSurahEndPage: View {
     let bottomInset: CGFloat
 
     @Environment(\.qh) private var qh
+    @Environment(Copy.self) private var copy
     @Environment(\.qhReduceMotion) private var reduced
 
     var body: some View {
         let drift: CGFloat = reduced ? 0 : 24
         return VStack(spacing: QhSpacing.x4) {
+            Text(copy.reading.surahEndTitle).qhText({ $0.callout }, color: { $0.inkSecondary })
             Group {
                 if arabicName.isEmpty {
                     Text(surahName).qhText({ $0.title1 })

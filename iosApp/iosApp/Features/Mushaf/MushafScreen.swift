@@ -81,7 +81,7 @@ struct MushafContent: View {
     }
 
     @ViewBuilder func base(page: Int, playing: AyahRef?) -> some View {
-        let mini = model.miniPlayer.value
+        let mini = model.player.mini.value
         let check = model.check.value
         ZStack(alignment: .bottom) {
             pager(page: page, playing: playing)
@@ -99,8 +99,8 @@ struct MushafContent: View {
                 } else if let check {
                     CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let mini, chrome {
-                    MiniPlayerPill(player: mini, progress: CGFloat(truncating: model.progress.value),
-                                   onToggle: { model.vm.togglePlayback() }, onStop: { model.vm.stopPlayback() })
+                    MiniPlayerPill(player: mini, progress: model.player.progressValue,
+                                   onToggle: { model.player.vm.toggle() }, onStop: { model.player.vm.stop() })
                         .padding(.horizontal, 12)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }

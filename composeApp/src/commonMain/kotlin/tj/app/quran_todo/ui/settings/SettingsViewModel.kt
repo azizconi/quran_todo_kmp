@@ -26,6 +26,8 @@ import tj.app.quran_todo.hifz.backup.BackupFormat
 import tj.app.quran_todo.hifz.backup.BackupParse
 import tj.app.quran_todo.hifz.backup.BackupPreview
 import tj.app.quran_todo.hifz.backup.BackupSettings
+import tj.app.quran_todo.ui.bookmarks.Bookmark
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.hifz.backup.VerifiedBackup
 import tj.app.quran_todo.hifz.backup.preview
 import tj.app.quran_todo.ui.reminder.ReminderController
@@ -89,6 +91,7 @@ class SettingsViewModel(
     private val hifz: HifzRepository,
     private val io: TransferFiles,
     private val reminder: ReminderController,
+    private val bookmarks: BookmarkStore? = null,
     private val clock: () -> Long = { kotlinx.datetime.Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
 
@@ -106,6 +109,9 @@ class SettingsViewModel(
     val hijriOffset: StateFlow<Int> = uiPrefs.hijriOffset
 
     fun setHijriOffset(value: Int) = uiPrefs.setHijriOffset(value)
+
+    /** The bookmarks of a restored file join the ones of this phone. */
+    fun mergeBookmarks(list: List<Bookmark>) { bookmarks?.merge(list) }
 
     /** When a copy was last saved or sent (epoch milliseconds); null if never. */
     val lastExportAt: StateFlow<Long?> = uiPrefs.lastExportAt
@@ -243,7 +249,7 @@ class SettingsViewModel(
             dbVersion = BackupFormat.DB_VERSION,
             hifz = data.hifz,
             notes = data.notes,
-            settings = TransferSettings.collect(uiPrefs),
+            settings = TransferSettings.collect(uiPrefs, bookmarks = bookmarks?.bookmarks?.value.orEmpty()),
         )
         val text = withContext(Dispatchers.Default) {
             when (val parse = BackupCodec.verify(file)) {

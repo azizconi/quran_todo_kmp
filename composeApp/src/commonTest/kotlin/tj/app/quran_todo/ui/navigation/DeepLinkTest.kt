@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.ui.today.TabId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -129,20 +130,16 @@ class DeepLinkTest {
     }
 
     @Test
-    fun everyKindLivesOnATab() {
-        assertEquals(MainTab.Quran, DeepLinkTarget(DeepLinkKind.READER, surah = 1).tab)
-        assertEquals(MainTab.Quran, DeepLinkTarget(DeepLinkKind.LESSON).tab)
-        assertEquals(MainTab.Quran, DeepLinkTarget(DeepLinkKind.FEED).tab)
-        assertEquals(MainTab.Lesson, DeepLinkTarget(DeepLinkKind.PLAN).tab)
-        assertEquals(MainTab.Lesson, DeepLinkTarget(DeepLinkKind.RAMADAN_NIGHTS).tab)
-        assertEquals(MainTab.Lesson, DeepLinkTarget(DeepLinkKind.QUIZ).tab)
-        assertEquals(MainTab.Progress, DeepLinkTarget(DeepLinkKind.DRILL).tab)
-        assertEquals(MainTab.Progress, DeepLinkTarget(DeepLinkKind.ANALYTICS).tab)
-        assertEquals(MainTab.Settings, DeepLinkTarget(DeepLinkKind.SETTINGS_TEXT).tab)
-        assertEquals(MainTab.Settings, DeepLinkTarget(DeepLinkKind.FEATURES).tab)
-        assertEquals(MainTab.Settings, DeepLinkTarget(DeepLinkKind.NOTES).tab)
+    fun everyKindLandsOnATab() {
+        assertEquals(TabId.QURAN, DeepLinkTarget(DeepLinkKind.READER, surah = 1).home)
+        assertEquals(TabId.QURAN, DeepLinkTarget(DeepLinkKind.FEED).home)
+        assertEquals(TabId.TODAY, DeepLinkTarget(DeepLinkKind.PLAN).home)
+        assertEquals(TabId.TODAY, DeepLinkTarget(DeepLinkKind.QUIZ).home)
+        assertEquals(TabId.SETTINGS, DeepLinkTarget(DeepLinkKind.SETTINGS_TEXT).home)
+        assertEquals(TabId.SETTINGS, DeepLinkTarget(DeepLinkKind.FEATURES).home)
+        assertEquals(TabId.SETTINGS, DeepLinkTarget(DeepLinkKind.NOTES).home)
         // exhaustive: asking the tab of every kind does not throw
-        DeepLinkKind.entries.forEach { DeepLinkTarget(it).tab }
+        DeepLinkKind.entries.forEach { DeepLinkTarget(it).home }
     }
 
     // -- Stage 3: «Листать» and «Закладки» --------------------------------------------------------------------------
@@ -180,7 +177,6 @@ class DeepLinkTest {
         assertEquals(DeepLinkTarget(DeepLinkKind.BOOKMARKS), target)
         assertEquals("quranhifz://bookmarks", DeepLink.build(DeepLinkTarget(DeepLinkKind.BOOKMARKS)))
         assertEquals(tj.app.quran_todo.ui.today.TabId.QURAN, target?.home)
-        assertEquals(MainTab.Quran, target?.tab)
         assertEquals(tj.app.quran_todo.ui.today.TabId.QURAN, DeepLinkTarget(DeepLinkKind.FEED, surah = 2, ayah = 255).home)
     }
 }

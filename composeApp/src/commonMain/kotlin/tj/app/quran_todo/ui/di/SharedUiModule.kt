@@ -155,7 +155,7 @@ val sharedUiModule = module {
     factory { AnalyticsViewModel(home = get(), hifz = get(), ticker = get()) }
     factory { NotesViewModel(home = get(), dao = get()) }
     factory {
-        SettingsViewModel(uiPrefs = get(), hifz = get(), io = get(), reminder = get())
+        SettingsViewModel(uiPrefs = get(), hifz = get(), io = get(), reminder = get(), bookmarks = get())
     }
     factory {
         DownloadsViewModel(

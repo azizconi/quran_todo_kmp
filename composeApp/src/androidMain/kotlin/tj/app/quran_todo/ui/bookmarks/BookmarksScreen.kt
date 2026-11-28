@@ -62,7 +62,6 @@ import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.ReadingCopy
 import tj.app.quran_todo.ui.i18n.analyticsCopy
-import tj.app.quran_todo.ui.i18n.downloadsCopy
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
@@ -85,7 +84,7 @@ fun BookmarksScreen(
     val viewModel = koinViewModel<BookmarksViewModel>()
     val language = LocalAppLanguage.current
     val copy = rememberReadingCopy()
-    val deleteLabel = remember(language) { downloadsCopy(language).actionDelete }
+    val deleteLabel = copy.deleteBookmark
     val backLabel = remember(language) { analyticsCopy(language).back }
     LaunchedEffect(viewModel, language) { viewModel.setLanguage(language) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
