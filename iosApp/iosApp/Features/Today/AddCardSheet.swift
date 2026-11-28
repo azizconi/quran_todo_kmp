@@ -60,7 +60,7 @@ struct AddCardSheet: View {
     private func row(_ card: TodayCardId) -> some View {
         Button {
             QhHaptics.shared.perform(.tick)
-            withQhAnimation(QhMotion.snappy) { model.vm.addCard(id: card) }
+            withQhAnimation(QhMotion.snappy) { model.vm.addCard(id: card, source: TodayPlace.sheet) }
         } label: {
             HStack(spacing: QhSpacing.x3) {
                 Image(systemName: TodayCardStyle.icon(card)).qhIcon(20, weight: .semibold, relativeTo: .title3)

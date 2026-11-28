@@ -39,6 +39,8 @@ enum Route: Hashable {
     case progress
     /// «Мои цели и экран» (the first row of Settings).
     case myGoals
+    /// «Мои суры» (phase 4): the surahs being learned and the learned ones; `quranhifz://memorize/surahs`.
+    case mySurahs
     case plan
     case quiz
     case tellApart(surah: Int, ayah: Int)
@@ -75,6 +77,7 @@ enum Route: Hashable {
         case .memorize: return "memorize"
         case .progress: return "progress"
         case .myGoals: return "my_goals"
+        case .mySurahs: return "my_surahs"
         case .plan: return "plan"
         case .quiz: return "quiz"
         case .tellApart: return "tell_apart"
@@ -108,6 +111,7 @@ enum Route: Hashable {
         case .memorize: return DestMemorize.shared
         case .progress: return DestProgress.shared
         case .myGoals: return DestMyGoals.shared
+        case .mySurahs: return DestMySurahs.shared
         case .plan: return DestPlan.shared
         case .quiz: return DestQuiz.shared
         case let .tellApart(surah, ayah): return DestTellApart(surah: Int32(surah), ayah: Int32(ayah))
@@ -141,6 +145,7 @@ enum Route: Hashable {
         case is DestMemorize: self = .memorize
         case is DestProgress: self = .progress
         case is DestMyGoals: self = .myGoals
+        case is DestMySurahs: self = .mySurahs
         case is DestPlan: self = .plan
         case is DestQuiz: self = .quiz
         case let d as DestTellApart: self = .tellApart(surah: Int(d.surah), ayah: Int(d.ayah))
@@ -177,6 +182,7 @@ extension Route {
         case .memorize: MemorizeScreen()
         case .progress: ProgressTabRoot()
         case .myGoals: MyGoalsRouteScreen()
+        case .mySurahs: MySurahsScreen()
         case .reader: ReaderScreen(route: self)
         case .mushaf: MushafScreen(route: self)
         case .tafsir: TafsirScreen(route: self)
@@ -480,8 +486,7 @@ final class Router {
         case .quran, .today, .settings, .season: break
         case .bookmarks: openStack([.bookmarks], in: home)
         case .memorize: openStack([.memorize], in: home)
-        // Phase 4 stub (package K): "My surahs" has no screen yet; the home tab is all the link does.
-        case .mySurahs: break
+        case .mySurahs: openStack([.mySurahs], in: home)
         case .progress: openStack([.progress], in: home)
         case .goals: openStack([.myGoals], in: .settings)
         case .lesson: openLesson()
@@ -546,6 +551,8 @@ extension Router {
             }
         }
         a.openMyGoals = { [self] in push(.myGoals) }
+        a.openMySurahs = { [self] in push(.mySurahs) }
+        a.openHardDrill = { [self] in push(.hardDrill) }
         a.todayTabVisibleChanged = { [self] visible in if !visible { todayTabHidden() } }
         return a
     }

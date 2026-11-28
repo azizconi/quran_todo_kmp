@@ -44,6 +44,8 @@ final class HomeModel {
     func togglePin(_ surah: Int) { vm.togglePin(surah: Int32(surah)) }
     func resumePlan() { vm.resumePlan() }
     func listen(surah: Int, readAyah: Int) { vm.listen(surah: Int32(surah), readAyah: Int32(readAyah)) }
+    /// Play / pause of the one player (the card «Слушать» of Today).
+    func togglePlayer() { playerState.vm.toggle() }
     func applyStatus(surah: Int, target: SurahTarget) { vm.applyStatus(surah: Int32(surah), target: target) }
     func coverage(surah: Int) -> SkieSwiftFlow<SurahCoverage> { vm.coverage(surah: Int32(surah)) }
 }
