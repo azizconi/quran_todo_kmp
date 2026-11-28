@@ -51,7 +51,10 @@ struct QuranStripSection: View {
 
     var body: some View {
         let hidden = !model.prefs.value.todayVisible
-        Group {
+        // A VStack with a zero-height anchor, not a Group: an empty Group has no view to run `.task` on, so the Today model would
+        // never be made and the strip would never appear.
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
             if hidden, let today = model.today?.value {
                 let rows = QuranStrip.shared.of(continueItem: ui.continueItem, lessonCard: ui.lesson, goals: today.goals.enabled, todayVisible: false)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
