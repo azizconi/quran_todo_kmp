@@ -23,10 +23,13 @@ enum QhZoomID {
 
 extension Route {
     /// The source that pairs with this destination, nil for routes that keep the push.
-    func zoomSourceID(from tab: AppTab) -> String? {
+    /// [remembered] is the id the opener recorded in `router.zoomSources` (the Today card): it wins, and it also holds for the mushaf the
+    /// Pages mode sends the reader to. Without it only a surah row of the Quran tab is a source.
+    func zoomSourceID(from tab: AppTab, remembered: String? = nil) -> String? {
+        if let remembered { return remembered }
         switch self {
         case .lesson: return tab == .quran ? QhZoomID.lessonStrip : QhZoomID.lesson
-        case let .reader(surah, _, _, _, _, _): return QhZoomID.surah(surah)
+        case let .reader(surah, _, _, _, _, _): return tab == .quran ? QhZoomID.surah(surah) : nil
         default: return nil
         }
     }
@@ -47,11 +50,14 @@ private struct ZoomSource: ViewModifier {
 
 private struct ZoomDestination: ViewModifier {
     @Environment(\.qhZoomNamespace) private var namespace
+    @Environment(\.qhReduceMotion) private var reduced
+    @Environment(Router.self) private var router
     let route: Route
     let tab: AppTab
 
     @ViewBuilder func body(content: Content) -> some View {
-        if let namespace, let id = route.zoomSourceID(from: tab) {
+        // Reduced motion (the system flag or the toggle of the app) keeps the plain push.
+        if !reduced, let namespace, let id = route.zoomSourceID(from: tab, remembered: router.zoomSources[route]) {
             content.navigationTransition(.zoom(sourceID: id, in: namespace))
         } else {
             content
@@ -62,4 +68,23 @@ private struct ZoomDestination: ViewModifier {
 extension View {
     func qhZoomSource(_ id: String) -> some View { modifier(ZoomSource(id: id)) }
     func qhZoomDestination(_ route: Route, from tab: AppTab) -> some View { modifier(ZoomDestination(route: route, tab: tab)) }
+}
+
+/// The zoom of the lesson cover out of its card (Today, the Quran strip); nothing when no source was given or motion is reduced.
+private struct ZoomCover: ViewModifier {
+    @Environment(\.qhZoomNamespace) private var namespace
+    @Environment(\.qhReduceMotion) private var reduced
+    let sourceID: String?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if !reduced, let namespace, let sourceID {
+            content.navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func qhZoomCover(sourceID: String?) -> some View { modifier(ZoomCover(sourceID: sourceID)) }
 }

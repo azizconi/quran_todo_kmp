@@ -1,18 +1,17 @@
 import ComposeApp
 import SwiftUI
 
-/// The "Lesson" tab (UX26-D): a system large title over an inset-grouped `List`. The first section is the day (`LessonCardView`: the three
-/// blocks with ranges and minutes, ONE main button); then «My plan» (always there), «Test» when it is ready, the khatm card, the season
-/// card with the entries of Ramadan, and «How the lesson works». No gear (Settings is a tab), no long press, no custom header.
-struct LessonTabView: View {
-    let home: HomeModel
+/// «Заучивание» (phase 2, `Route.memorize`): the lesson world as a pushed screen over the home tab. A system large title over an
+/// inset-grouped `List`: the day (`LessonCardView`, no zoom source: the zoom belongs to the Today card), «Мой план», «Тест» when it is
+/// ready, «Как устроен урок», and «Прогресс ›» that pushes the Progress screen. The reading plan and the season card live on Today.
+struct MemorizeScreen: View {
+    @Environment(HomeModel.self) private var home
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @State private var listenOpen = false
     @State private var confirmResume = false
     @State private var introOpen = false
-    @State private var season = SeasonCardModel()
 
     var body: some View {
         let ui = home.ui.value
@@ -36,26 +35,6 @@ struct LessonTabView: View {
                         }
                     }
                     Section {
-                        KhatmHomeCards(onOpenKhatm: { router.push(.khatm(pickTarget: false)) },
-                                       onOpenKhatmPicker: { router.push(.khatm(pickTarget: true)) },
-                                       onOpenMushaf: { router.push(.mushaf(page: $0, ayahKey: nil)) })
-                            .cardRow()
-                        SeasonHomeCard(onOpenRamadan: { router.push(.ramadan) },
-                                       onOpenNights: { router.push(.ramadanNights) },
-                                       onOpenSummary: { router.push(.ramadanSummary) },
-                                       onOpenLesson: { router.openLesson() },
-                                       onOpenReader: { router.openReader($0, ayah: $1, origin: "season") })
-                            .cardRow()
-                        if let entry = seasonEntry() {
-                            SeasonEntryRow(entry: entry) {
-                                switch entry {
-                                case .hub: router.push(.ramadan)
-                                case .summary: router.push(.ramadanSummary)
-                                }
-                            }
-                        }
-                    }
-                    Section {
                         LessonLinkRow(icon: "questionmark.circle", title: copy.lessonCard.howItWorks, subtitle: nil) { introOpen = true }
                     }
                 } else {
@@ -64,12 +43,15 @@ struct LessonTabView: View {
                     }
                 }
             }
+            Section {
+                LessonLinkRow(icon: "chart.bar", title: copy.progress.title, subtitle: nil) { router.push(.progress) }
+            }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(qh.colors.bg.ignoresSafeArea())
         .environment(\.defaultMinListRowHeight, 1)
-        .navigationTitle(copy.tabs.tabLesson)
+        .navigationTitle(copy.today.memorizeTitle)
         .navigationBarTitleDisplayMode(.large)
         .miniPlayerInset(home)
         .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { listenOpen = false }) }
@@ -84,53 +66,6 @@ struct LessonTabView: View {
             FeatureIntroSheet(icon: "graduationcap", title: f.title(id: .lesson), oneLine: f.oneLine(id: .lesson), steps: f.steps(id: .lesson),
                               startLabel: f.gotIt) { introOpen = false }
         }
-    }
-
-    // MARK: The windows of Ramadan
-
-    /// The row of the season that the card of the day may not show (it is dismissible): the hub in Ramadan, «Ramadan in N days» in
-    /// Shaaban, «Ramadan in review» for the month of Shawwal that follows the Eid. The entries are placed here; their screens are the
-    /// package that builds the off-season states.
-    private func seasonEntry() -> SeasonEntry? {
-        let shown = season.ui.value.card?.kind
-        let seasons = IosUi.shared.seasonCalendar.seasonsOn(epochDay: Int32(LessonToday.epochDay), localTime: nil)
-        for item in seasons {
-            if let ramadan = item as? SeasonRamadan, shown != .ramadan, shown != .lastTen {
-                return .hub(SeasonCard(kind: .ramadan, number: ramadan.day, action: .openRamadan, surah: 0, ayah: 0, days: 0))
-            }
-            if let shaaban = item as? SeasonShaaban, shown != .ramadanSoon {
-                return .hub(SeasonCard(kind: .ramadanSoon, number: shaaban.daysToRamadan, action: .openRamadan, surah: 0, ayah: 0, days: 0))
-            }
-            if item is SeasonShawwal { return .summary }
-        }
-        return nil
-    }
-}
-
-private enum SeasonEntry {
-    case hub(SeasonCard)
-    case summary
-}
-
-private struct SeasonEntryRow: View {
-    @Environment(Copy.self) private var copy
-    let entry: SeasonEntry
-    let action: () -> Void
-
-    var body: some View {
-        switch entry {
-        case let .hub(card):
-            LessonLinkRow(icon: "moon", title: copy.season.cardTitle(card: card), subtitle: copy.season.cardBody(card: card), action: action)
-        case .summary:
-            LessonLinkRow(icon: "chart.bar", title: copy.season.summaryRow, subtitle: copy.season.summaryRowBody, action: action)
-        }
-    }
-}
-
-private extension View {
-    /// A row that is a card of its own (it draws its own background): no inset, no row background.
-    func cardRow() -> some View {
-        listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 }
 

@@ -135,10 +135,10 @@ private struct RetentionSection: View {
 
     private func open(_ row: RetentionRow) {
         if mode == 0 {
-            router.openReader(Int(row.id), origin: "map", in: .progress)
+            router.openReader(Int(row.id), origin: "map")
         } else {
             let range = JuzIndex.shared.range(juz: row.id)
-            router.openReader(Int(range.startSurah), ayah: range.startAyah > 1 ? Int(range.startAyah) : nil, origin: "map", in: .progress)
+            router.openReader(Int(range.startSurah), ayah: range.startAyah > 1 ? Int(range.startAyah) : nil, origin: "map")
         }
     }
 }
@@ -398,7 +398,7 @@ private struct ForecastSection: View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             SectionIntro(title: a.forecastTitle, hint: a.forecastHint)
             if ui.forecasts.isEmpty {
-                QhCard(onTap: { router.push(.plan, in: .progress) }) { Text(a.forecastEmpty).qhText({ $0.callout }, color: { $0.inkSecondary }) }
+                QhCard(onTap: { router.push(.plan) }) { Text(a.forecastEmpty).qhText({ $0.callout }, color: { $0.inkSecondary }) }
             } else {
                 // Collapsed: the last learned surah (for orientation) and the next ones; expanded: the whole queue.
                 let all = ui.forecasts
@@ -411,7 +411,7 @@ private struct ForecastSection: View {
                     VStack(spacing: 0) {
                         ForEach(Array(visible.enumerated()), id: \.element.surah) { index, item in
                             if index > 0 { QhRowDivider(startIndent: QhSpacing.card) }
-                            ForecastRow(item: item, ui: ui) { router.openReader(Int(item.surah), origin: "map", in: .progress) }
+                            ForecastRow(item: item, ui: ui) { router.openReader(Int(item.surah), origin: "map") }
                         }
                         if hidden > 0 || expanded {
                             ExpandRow(hidden: hidden, expanded: expanded) { withQhAnimation(QhMotion.gentle) { expanded.toggle() } }
@@ -492,7 +492,7 @@ private struct HardPlacesSection: View {
                             }
                             .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
                             .pressable(shape: qh.shapes.smShape) {
-                                router.openReader(Int(place.surah), ayah: Int(place.ayah), origin: "map", in: .progress)
+                                router.openReader(Int(place.surah), ayah: Int(place.ayah), origin: "map")
                             }
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(title), \(detail)")
@@ -501,7 +501,7 @@ private struct HardPlacesSection: View {
                     }
                 }
                 if ui.hardPlaces.contains(where: { $0.current }) {
-                    QhButton(a.hardPlacesTrain, fullWidth: true) { router.push(.hardDrill, in: .progress) }
+                    QhButton(a.hardPlacesTrain, fullWidth: true) { router.push(.hardDrill) }
                 }
             }
         }

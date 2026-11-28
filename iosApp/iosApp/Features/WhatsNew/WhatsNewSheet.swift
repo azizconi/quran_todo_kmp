@@ -21,8 +21,8 @@ private struct WhatsNewHost: ViewModifier {
             }
             .sheet(isPresented: $visible) {
                 WhatsNewSheet(
-                    onOpenLesson: { router.push(.lesson, in: .lesson) },
-                    onOpenPlan: { router.push(.plan, in: .lesson) },
+                    onOpenLesson: { router.push(.lesson) },
+                    onOpenPlan: { router.push(.plan) },
                     // The last link: the catalog of everything the app can do.
                     onOpenFeatures: { if let url = URL(string: "quranhifz://features") { router.open(url: url) } }
                 )
@@ -63,6 +63,7 @@ private struct WhatsNewSheet: View {
                 .padding(.top, QhSpacing.x4)
             Text(c.title).qhText({ $0.headline }).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
             Text(c.body).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+            Text(copy.today.whatsNewTabsLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
             Text(model.hasPlan.value == nil ? "" : (planExists ? c.withPlan : c.withoutPlan))
                 .qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                 .frame(minHeight: 20)
