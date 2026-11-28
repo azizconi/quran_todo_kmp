@@ -15,13 +15,17 @@ import tj.app.quran_todo.season.refreshAtStart
 import tj.app.quran_todo.ui.platform.iosPrefs
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.di.sharedUiModule
+import tj.app.quran_todo.common.analytics.usageAnalyticsModule
 
 @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
 fun InitKoinIos() {
     // Debug binaries only: launch argument -QHDebugDate 2027-02-08 moves "today" of the season and khatm screens.
     if (Platform.isDebugBinary) DebugDay.setFromText(NSUserDefaults.standardUserDefaults.stringForKey("QHDebugDate"))
     startKoin {
-        modules(commonModule, iosModule, viewModelModule, iosUiPlatformModule, iosServicesModule, sharedUiModule)
+        modules(
+            commonModule, iosModule, viewModelModule, iosUiPlatformModule, iosServicesModule, sharedUiModule,
+            usageAnalyticsModule { iosPrefs(UiPrefs.PREFS_NAME) },
+        )
     }
     // Pins the old default translation of someone who had the app, and drops the cached copies of the bundled editions, once.
     TranslationMigrationStartup.start(

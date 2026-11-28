@@ -26,6 +26,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.UsageKind
+import tj.app.quran_todo.common.analytics.UsageLedger
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
@@ -118,6 +120,8 @@ class LessonViewModel(
     private val surahViewModel: SurahViewModel,
     private val uiPrefs: UiPrefs,
     private val playback: PlaybackController,
+    /** The on-device counters of what the app is used for: a lesson step counts as memorising. */
+    private val ledger: UsageLedger? = null,
 ) : ViewModel() {
     // -- Data -------------------------------------------------------------------------------------------
 
@@ -357,6 +361,7 @@ class LessonViewModel(
     /** Jumps to a phase of the card (the phase chips of a new passage). */
     fun goTo(work: LessonUi.Working, phase: CardPhase) {
         stopAudio()
+        ledger?.add(UsageKind.MEMORISING, 1)
         progress.value = when (phase) {
             CardPhase.Recall -> CardProgress(work.card.key, phase, recallSession(work))
             else -> CardProgress(work.card.key, phase, work.progress.recall)

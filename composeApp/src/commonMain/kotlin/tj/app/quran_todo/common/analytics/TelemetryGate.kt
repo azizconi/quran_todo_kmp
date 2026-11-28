@@ -1,5 +1,8 @@
 package tj.app.quran_todo.common.analytics
 
+import tj.app.quran_todo.ui.platform.SyncLock
+import tj.app.quran_todo.ui.platform.withLock
+
 /** Where telemetry finally goes. The app uses Firebase; tests use a fake. */
 internal interface TelemetrySink {
     /** Turns the collection of the underlying SDKs on or off. */
@@ -27,11 +30,11 @@ internal class TelemetryGate(
     private val sink: TelemetrySink,
     initiallyEnabled: Boolean = true,
 ) {
-    @Volatile
-    var enabled: Boolean = initiallyEnabled
-        private set
+    private val lock = SyncLock()
+    private var state: Boolean = initiallyEnabled
 
-    private val lock = Any()
+    /** The person's choice as the gate holds it now. */
+    val enabled: Boolean get() = lock.withLock { state }
 
     // The last screen that was reported: the same screen twice in a row is one screen_view (a repeated composition, a restore).
     private var lastScreen: String? = null
@@ -43,9 +46,9 @@ internal class TelemetryGate(
 
     /** Applies the person's choice to the gate and to the SDKs behind the sink. */
     fun setEnabled(value: Boolean) {
-        synchronized(lock) {
-            val wasEnabled = enabled
-            enabled = value
+        lock.withLock {
+            val wasEnabled = state
+            state = value
             sink.setCollectionEnabled(value)
             if (wasEnabled && !value) {
                 sink.clearStoredData()
@@ -58,8 +61,8 @@ internal class TelemetryGate(
 
     /** Takes the stored choice at app start: applied to the SDKs, but not a change, so nothing is cleared. */
     fun restore(value: Boolean) {
-        synchronized(lock) {
-            enabled = value
+        lock.withLock {
+            state = value
             sink.setCollectionEnabled(value)
             if (value) sendWantedProps()
         }
@@ -73,7 +76,7 @@ internal class TelemetryGate(
     fun logScreen(screenName: String, params: Map<String, String> = emptyMap()) {
         if (!enabled) return
         val name = normalizeTelemetryName(screenName, fallback = "screen")
-        synchronized(lock) {
+        lock.withLock {
             if (name == lastScreen) return
             lastScreen = name
         }
@@ -88,7 +91,7 @@ internal class TelemetryGate(
     fun setUserProperty(name: String, value: String?) {
         val key = normalizeTelemetryName(name, fallback = "property", maxLength = MaxUserPropertyNameLength)
         val clean = value?.trim()?.take(MaxUserPropertyValueLength)?.takeIf { it.isNotEmpty() }
-        synchronized(lock) {
+        lock.withLock {
             wantedProps[key] = clean
             if (enabled) sendWantedProps()
         }

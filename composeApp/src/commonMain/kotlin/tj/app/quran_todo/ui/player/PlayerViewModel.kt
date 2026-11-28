@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.ListeningMeter
 import tj.app.quran_todo.common.analytics.ReadingTelemetry
+import tj.app.quran_todo.common.analytics.UsageLedger
 import tj.app.quran_todo.common.audio.RepeatMode
 import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
@@ -75,12 +77,17 @@ class PlayerViewModel(
     private val home: HomeViewModel,
     private val uiPrefs: UiPrefs,
     private val voice: TranslationVoice,
+    /** The on-device counters of what the app is used for: the seconds of audio that sounded. */
+    ledger: UsageLedger? = null,
 ) : ViewModel() {
+    private val listening = ledger?.let { ListeningMeter(it) }
+
     private val prefs = MutableStateFlow(SurahReaderPreferences.load())
     private val practice = MutableStateFlow(ReaderPracticeSettings())
     private var practiceSurah = 0
 
     init {
+        listening?.let { meter -> viewModelScope.launch { meter.follow(playback.state.map { it.isPlaying }) } }
         // The passage and the repeat belong to the surah that plays: they are read again when another surah takes the audio.
         viewModelScope.launch {
             playback.nowPlaying.map { it?.surahNumber }.distinctUntilChanged().collect { surah ->
