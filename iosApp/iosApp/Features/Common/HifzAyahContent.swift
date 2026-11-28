@@ -143,7 +143,6 @@ struct HifzAyahContent: View {
         .modifier(RecallGesture(
             enabled: canPeek,
             onTap: {
-                QhHaptics.shared.perform(.tick)
                 onReveal()
             },
             onHoldStart: {

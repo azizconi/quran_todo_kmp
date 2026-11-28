@@ -72,10 +72,10 @@ private struct LongPressableLook<Content: View>: View {
 
 extension View {
     /// The one way to make something tappable in the new UI (ANDROID_REDESIGN.md, 3.3):
-    /// squeezes to `scale` on touch down, shows a veil clipped to `shape`, plays `haptic` on tap
+    /// squeezes to `scale` on touch down, shows a veil clipped to `shape`, plays `haptic` on tap (none by default: only meaningful actions pass `.tick`)
     /// (`.longPress` on long press, when `onLongPress` is given). Put it before `clipShape`/`background` so the whole visual scales.
     func pressable<S: Shape>(
-        haptic: QhHapticKind? = .tick,
+        haptic: QhHapticKind? = nil,
         scale: CGFloat = PressableDefaults.scale,
         shape: S = Rectangle(),
         highlight: Bool = true,

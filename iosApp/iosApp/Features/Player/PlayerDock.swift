@@ -192,7 +192,7 @@ struct PlayerDockBar: View {
                     }
                 }
                 .contentShape(Rectangle())
-                .onTapGesture { if expandable { QhHaptics.shared.perform(.tick); onExpand() } }
+                .onTapGesture { if expandable { onExpand() } }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel("\(r.ayah) \(number) \(r.ofWord) \(total)")

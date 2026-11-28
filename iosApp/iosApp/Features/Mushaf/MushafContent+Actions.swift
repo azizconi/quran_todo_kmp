@@ -12,7 +12,6 @@ extension MushafContent {
                 Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
             }
             .onChange(of: playing) { _, now in followSound(now) }
-            .onChange(of: check?.revealed) { _, _ in QhHaptics.shared.perform(.tick) }
             .onChange(of: check?.finished) { _, finished in
                 if finished == true {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) { if model.check.value?.finished == true { gradeOpen = true } }
@@ -107,7 +106,7 @@ extension MushafContent {
             .overlay(alignment: .bottomTrailing) {
                 // "More room" sits on the page-number line, so the bar keeps its title.
                 if chrome && model.check.value == nil {
-                    Button { QhHaptics.shared.perform(.tick); setChrome(false, hint: true) } label: {
+                    Button { setChrome(false, hint: true) } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 15, weight: .medium))
                             .foregroundStyle(qh.colors.inkTertiary).frame(width: 44, height: 44)
                     }
@@ -128,7 +127,7 @@ extension MushafContent {
     }
 
     func tapAyah(_ ref: AyahRef) {
-        QhHaptics.shared.perform(.tick)
+        QhHaptics.shared.perform(.step)
         withQhAnimation(QhMotion.gentle) { selected = (selected == ref) ? nil : ref }
     }
 
@@ -195,7 +194,6 @@ extension MushafContent {
 
     /// The «+» and «−» buttons: the next step of 1, 1.5, 2, 3, 4 up or down.
     func stepZoom(_ direction: Int) {
-        QhHaptics.shared.perform(.tick)
         let steps = Self.zoomSteps
         let next: CGFloat
         if direction > 0 { next = steps.first { $0 > zoom + 0.01 } ?? steps.last! } else { next = steps.last { $0 < zoom - 0.01 } ?? steps.first! }
@@ -204,7 +202,6 @@ extension MushafContent {
 
     /// A double tap: 2x around the tap, and back to 1x when it was already zoomed.
     func doubleTap(at point: CGPoint, size: CGSize) {
-        QhHaptics.shared.perform(.tick)
         if zoom > 1 {
             setZoom(1, animated: true)
             return

@@ -206,7 +206,7 @@ struct GoToSheetContent: View {
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { QhHaptics.shared.perform(.tick); focused = false; withQhAnimation(QhMotion.snappy) { picking = true } }
+                    .onTapGesture { focused = false; withQhAnimation(QhMotion.snappy) { picking = true } }
                     .accessibilityAddTraits(.isButton)
                 }
                 field(label: "\(t.ayah) \u{00B7} \(t.range(n: Int32(limit)))") {
@@ -707,7 +707,7 @@ struct SizeStepper: View {
     private func stepButton(_ icon: String, label: String, delta: Double) -> some View {
         let next = min(max(value + delta, range.lowerBound), range.upperBound)
         return Button {
-            QhHaptics.shared.perform(.tick)
+            QhHaptics.shared.perform(.step)
             value = next
         } label: {
             Image(systemName: icon).qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.primary)

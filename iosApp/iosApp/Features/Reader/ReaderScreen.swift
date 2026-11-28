@@ -374,7 +374,7 @@ private struct ReaderContent: View {
     }
 
     private func select(_ index: Int) {
-        QhHaptics.shared.perform(.tick)
+        QhHaptics.shared.perform(.step)
         following = true
         meaning = nil
         withQhAnimation(QhMotion.gentle) { actionOpen = (actionOpen == index) ? nil : index }
@@ -383,7 +383,6 @@ private struct ReaderContent: View {
 
     private func wordTap(_ index: Int, _ word: Int, _ startMs: Int?) {
         if ReadingPrefs.shared.wordMeanings {
-            QhHaptics.shared.perform(.tick)
             withQhAnimation(QhMotion.snappy) { meaning = (meaning?.ayah == index && meaning?.word == word) ? nil : (index, word) }
         } else if let startMs {
             // A repeat that is running is not restarted by a tap on another ayah (a stray tap).
@@ -509,7 +508,7 @@ private struct ReaderContent: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if let recall, recall.active {
             ToolbarItem(placement: .topBarLeading) {
-                Button { QhHaptics.shared.perform(.tick); recall.requestExit() } label: {
+                Button { recall.requestExit() } label: {
                     Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
                 }
                 .accessibilityLabel(copy.hifz.exit)

@@ -188,7 +188,7 @@ struct RecallRowView: View {
                                     hiddenLabel: recall.copy.hiddenText,
                                     voice: recall.voice.overlay?.inSurah == ayah.ayah ? recall.voice.overlay : nil,
                                     onReveal: { recall.reveal() }, onPeekAyah: { recall.peekAyah(position: state.position) },
-                                    onFlaggedWord: { word in QhHaptics.shared.perform(.tick); recall.redWord = word })
+                                    onFlaggedWord: { word in recall.redWord = word })
                     RecallControlsHost(host: recall, inSurah: ayah.ayah,
                                        voice: recall.recallVoice(rv: copy.readerVoice, copy: VoiceCopy.of(copy.language)))
                 }

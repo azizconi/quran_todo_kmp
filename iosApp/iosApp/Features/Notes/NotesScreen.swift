@@ -129,7 +129,6 @@ struct NotesScreen: View {
             Text(t.notesDeleted).qhText({ $0.callout }, color: { $0.bg }).padding(.vertical, QhSpacing.x3)
             Spacer(minLength: 0)
             Button {
-                QhHaptics.shared.perform(.tick)
                 model.vm.restore(item: note)
                 withQhAnimation(QhMotion.snappy) { undo = nil }
             } label: {

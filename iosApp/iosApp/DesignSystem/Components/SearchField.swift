@@ -25,7 +25,6 @@ struct QhSearchField: View {
                 .autocorrectionDisabled()
             if !text.isEmpty {
                 Button {
-                    QhHaptics.shared.perform(.tick)
                     text = ""
                 } label: {
                     Image(systemName: "xmark")

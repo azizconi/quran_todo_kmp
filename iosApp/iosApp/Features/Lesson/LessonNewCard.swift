@@ -276,7 +276,7 @@ struct PlayButton: View {
             .foregroundStyle(qh.colors.onPrimary)
             .frame(width: d, height: d)
             .background(qh.colors.primary, in: Circle())
-            .pressable(shape: Circle(), highlight: false, action: action)
+            .pressable(haptic: .tick, shape: Circle(), highlight: false, action: action)
             .qhAnimation(QhMotion.snappy, value: playing)
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)

@@ -17,7 +17,6 @@ struct MushafReactions: ViewModifier {
                 Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
             }
             .onChange(of: playing) { _, now in c.followSound(now) }
-            .onChange(of: model.check.value?.revealed) { _, _ in QhHaptics.shared.perform(.tick) }
             .onChange(of: model.check.value?.finished) { _, finished in
                 if finished == true {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) { if model.check.value?.finished == true { c.gradeOpen = true } }
