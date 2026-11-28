@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.today
 
 import androidx.compose.runtime.Immutable
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.ui.state.OnboardingGoal
 
 /** What the person came for (plan 3, section 1). Each goal has a measure for the day and its own cards on the Today screen. */
@@ -23,6 +24,26 @@ enum class Goal(
         }
 
         fun encode(goals: Set<Goal>): String = entries.filter { it in goals }.joinToString(",") { it.key }
+
+        /** The word of [AnalyticsValues] for a set of goals (`goals` parameter): one of the eight closed values. */
+        fun analyticsValue(goals: Set<Goal>): String = when {
+            READ in goals && MEANING in goals && MEMORIZE in goals -> AnalyticsValues.GOALS_ALL
+            READ in goals && MEANING in goals -> AnalyticsValues.GOALS_READ_MEANING
+            READ in goals && MEMORIZE in goals -> AnalyticsValues.GOALS_READ_MEMORIZE
+            MEANING in goals && MEMORIZE in goals -> AnalyticsValues.GOALS_MEANING_MEMORIZE
+            READ in goals -> AnalyticsValues.GOAL_READ
+            MEANING in goals -> AnalyticsValues.GOAL_MEANING
+            MEMORIZE in goals -> AnalyticsValues.GOAL_MEMORIZE
+            else -> AnalyticsValues.GOALS_NONE
+        }
+
+        /** The main goal of a set (the first action follows it): memorize, then read, then meaning; null for an empty set. */
+        fun primary(goals: Set<Goal>): Goal? = when {
+            MEMORIZE in goals -> MEMORIZE
+            READ in goals -> READ
+            MEANING in goals -> MEANING
+            else -> null
+        }
     }
 }
 
@@ -43,6 +64,48 @@ object GoalMeasure {
     fun pages(value: Int): Int = value.coerceIn(PAGES_MIN, PAGES_MAX)
     fun ayahs(value: Int): Int = value.coerceIn(AYAHS_MIN, AYAHS_MAX)
     fun minutes(value: Int): Int = value.coerceIn(MINUTES_MIN, MINUTES_MAX)
+
+    /** The values the steppers of the measure offer (phase 4, decision 5): pages 1..10, 12, 15, 20; ayahs 1..10, 15, 20, 25, 30, 40, 50; minutes 3..10, 12, 15, 20, 25, 30. */
+    val PAGE_STEPS: List<Int> = (1..10).toList() + listOf(12, 15, 20)
+    val AYAH_STEPS: List<Int> = (1..10).toList() + listOf(15, 20, 25, 30, 40, 50)
+    val MINUTE_STEPS: List<Int> = (3..10).toList() + listOf(12, 15, 20, 25, 30)
+
+    /** The steps of [goal]'s measure, ascending. */
+    fun steps(goal: Goal): List<Int> = when (goal) {
+        Goal.READ -> PAGE_STEPS
+        Goal.MEANING -> AYAH_STEPS
+        Goal.MEMORIZE -> MINUTE_STEPS
+    }
+
+    /** The default of [goal]'s measure. */
+    fun default(goal: Goal): Int = when (goal) {
+        Goal.READ -> PAGES_DEFAULT
+        Goal.MEANING -> AYAHS_DEFAULT
+        Goal.MEMORIZE -> MINUTES_DEFAULT
+    }
+
+    /** [value] clamped into the range of [goal]'s measure. */
+    fun clamp(goal: Goal, value: Int): Int = when (goal) {
+        Goal.READ -> pages(value)
+        Goal.MEANING -> ayahs(value)
+        Goal.MEMORIZE -> minutes(value)
+    }
+
+    /** The next step above [value] (a value that is not a step moves to the first step above it); [value] itself at the top. */
+    fun stepUp(goal: Goal, value: Int): Int {
+        val steps = steps(goal)
+        return steps.firstOrNull { it > value } ?: steps.last().coerceAtLeast(clamp(goal, value))
+    }
+
+    /** The next step below [value]; [value] itself (clamped) at the bottom. */
+    fun stepDown(goal: Goal, value: Int): Int {
+        val steps = steps(goal)
+        return steps.lastOrNull { it < value } ?: steps.first().coerceAtMost(clamp(goal, value))
+    }
+
+    /** True when [value] can not go further in the direction (the stepper button is off, and nothing is felt). */
+    fun atTop(goal: Goal, value: Int): Boolean = value >= steps(goal).last()
+    fun atBottom(goal: Goal, value: Int): Boolean = value <= steps(goal).first()
 }
 
 /**

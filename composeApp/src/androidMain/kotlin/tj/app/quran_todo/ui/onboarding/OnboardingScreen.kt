@@ -75,6 +75,7 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.softShadow
 import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberOnboardingCopy
+import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -110,6 +111,10 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     val planCopy = remember(language) { planCopy(language) }
     LaunchedEffect(language) { viewModel.setLanguage(language) }
 
+    // Package K compatibility shim until package AO: this screen still has the old "preset" UI, so the goal Memorize is chosen for the
+    // person and the new "Goals" step shows the preset cards; the new "Measures" step has no UI here and is passed over.
+    LaunchedEffect(viewModel) { if (viewModel.ui.value.goals.isEmpty()) viewModel.toggleGoal(Goal.MEMORIZE) }
+
     val position = ui.position
     val step = position.step
 
@@ -135,6 +140,21 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     fun next() {
         leave()
         viewModel.next()
+    }
+
+    /** The step after the one this screen passes over ("Measures"). */
+    fun afterMeasures(): OnboardingStep {
+        val path = OnboardingFlow.path(ui.goals)
+        return path[(path.indexOf(OnboardingStep.Measures) + 1).coerceAtMost(path.lastIndex)]
+    }
+
+    // The shim: "Measures" is passed over in the direction of travel.
+    var previousStep by remember { mutableStateOf(step) }
+    LaunchedEffect(step) {
+        if (step == OnboardingStep.Measures) {
+            viewModel.goTo(if (previousStep.ordinal < step.ordinal) afterMeasures() else OnboardingStep.Goals)
+        }
+        previousStep = step
     }
 
     Box(
@@ -185,7 +205,9 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 when (shown) {
                     OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
 
-                    OnboardingStep.Preset -> PresetStep(
+                    OnboardingStep.Measures -> Box(Modifier.fillMaxSize())
+
+                    OnboardingStep.Goals -> PresetStep(
                         copy = copy,
                         planCopy = planCopy,
                         ui = ui,
@@ -223,12 +245,14 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
             val footer = when (step) {
                 OnboardingStep.Language -> FooterSpec(copy.start, onPrimary = ::next)
 
-                OnboardingStep.Preset -> FooterSpec(
+                OnboardingStep.Goals -> FooterSpec(
                     primary = copy.next,
                     // A chosen list with something in it; "Choose surahs" stays off until a surah is added.
                     enabled = ui.selection.preset != null && ui.selection.queue.isNotEmpty() && !ui.finishing,
-                    onPrimary = ::next,
+                    onPrimary = { viewModel.goTo(afterMeasures()) },
                 )
+
+                OnboardingStep.Measures -> FooterSpec(primary = copy.next, enabled = false, onPrimary = {})
 
                 // Everything of the chosen list marked as known: say so and keep the button off.
                 OnboardingStep.Known -> if (OnboardingPlanMath.nothingToLearn(ui.selection)) {

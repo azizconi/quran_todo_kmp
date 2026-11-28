@@ -67,7 +67,10 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
-                    case .preset: PresetStep(model: model, ui: ui)
+                    // Package K compatibility shim until package IO: the old preset UI stands in the "Goals" step, and the "Measures"
+                    // step, which has no UI here yet, is passed over (see the `onChange` below).
+                    case .goals: PresetStep(model: model, ui: ui)
+                    case .measures: Color.clear
                     case .known: KnownStep(model: model, ui: ui)
                     case .ready: ReadyStep(model: model, ui: ui)
                     }
@@ -86,6 +89,11 @@ struct OnboardingView: View {
             model.vm.setLanguage(next: env.language)
         }
         .onChange(of: copy.language) { _, language in model.vm.setLanguage(next: language) }
+        // The shim of package K: the goal Memorize is chosen for the person, and "Measures" is passed over in the direction of travel.
+        .task { if model.ui.value.goals.isEmpty { model.vm.toggleGoal(goal: .memorize) } }
+        .onChange(of: step) { old, new in
+            if new == .measures { model.vm.goTo(step: old == .goals ? .known : .goals) }
+        }
     }
 
     private var backLabel: String {
@@ -143,8 +151,11 @@ struct OnboardingView: View {
         switch step {
         case .language:
             primary = c.start
-        case .preset:
+        case .goals:
             enabled = sel.preset != nil && !sel.queue.isEmpty && !ui.finishing
+            onPrimary = { forward = true; model.vm.goTo(step: .known) }
+        case .measures:
+            enabled = false
         case .known:
             if OnboardingPlanMath.shared.nothingToLearn(selection: sel) {
                 enabled = false

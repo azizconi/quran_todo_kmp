@@ -67,4 +67,15 @@ class TodayDeepLinkTest {
     fun everyKindHasAHome() {
         DeepLinkKind.entries.forEach { kind -> DeepLinkTarget(kind).home }
     }
+
+    @Test
+    fun theLinkOfMySurahsOpensOverTheHomeTab() {
+        val target = DeepLink.parse("quranhifz://memorize/surahs")
+        assertEquals(DeepLinkTarget(DeepLinkKind.MY_SURAHS), target)
+        assertEquals("quranhifz://memorize/surahs", DeepLink.build(target!!))
+        assertEquals(TabId.TODAY, target.home)
+        // `memorize` alone and `memorize/anything else` are still the "Memorize" screen.
+        assertEquals(DeepLinkKind.MEMORIZE, DeepLink.parse("quranhifz://memorize")?.kind)
+        assertEquals(DeepLinkKind.MEMORIZE, DeepLink.parse("quranhifz://memorize/unknown")?.kind)
+    }
 }

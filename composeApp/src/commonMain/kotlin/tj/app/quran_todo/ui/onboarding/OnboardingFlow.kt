@@ -1,22 +1,19 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.ui.today.Goal
+
 /**
- * The steps of the first run (UX26-I): one setup step ([Language]: the app language and the comfortable text size on a live ayah), the
- * plan ([Preset], [Known]) and [Ready], which opens the first lesson. No tour and no feature slides: the lesson is the tutorial. The
- * "read and listen" exit is a link on the preset step, not a step of its own. The way of reading is chosen on the reader's own
- * "Pages / Text" switch (design rules section 3), so there is no reading-mode step any more.
+ * The steps of the first run (phase 4): [Language] (the app language and the comfortable text size on a live ayah), [Goals] (what the
+ * person came for, one or more), [Measures] (the measure of each chosen goal), [Known] (the surahs already known, only for the goal
+ * Memorize) and [Ready] (the screen the person gets, and the one button of the first action). No tour and no feature slides: the
+ * first action is the tutorial.
  */
 enum class OnboardingStep {
     Language,
-    Preset,
+    Goals,
+    Measures,
     Known,
     Ready,
-}
-
-/** What the person wants from the app: "Memorize" is the main path, "Read" is the link under the preset cards. */
-enum class GoalChoice(val analyticsName: String) {
-    Memorize("memorize"),
-    Read("read"),
 }
 
 /** Where the person is. */
@@ -25,7 +22,8 @@ data class FlowPosition(val step: OnboardingStep) {
     val analyticsName: String
         get() = when (step) {
             OnboardingStep.Language -> "language"
-            OnboardingStep.Preset -> "preset"
+            OnboardingStep.Goals -> "goals"
+            OnboardingStep.Measures -> "measures"
             OnboardingStep.Known -> "known"
             OnboardingStep.Ready -> "ready"
         }
@@ -39,29 +37,37 @@ data class FlowPosition(val step: OnboardingStep) {
     }
 }
 
-/** The step machine, without Compose: one straight path, the same on Android and iOS. */
+/**
+ * The step machine, without Compose: one straight path, the same on Android and iOS. The path depends on the goals: the step
+ * [OnboardingStep.Known] is there only for [Goal.MEMORIZE], so the bar has 4 or 5 segments.
+ */
 object OnboardingFlow {
-    val path: List<OnboardingStep> = listOf(
-        OnboardingStep.Language,
-        OnboardingStep.Preset,
-        OnboardingStep.Known,
-        OnboardingStep.Ready,
-    )
+    /** The steps of the path for [goals]: Language, Goals, Measures, then Known (only with Memorize), then Ready. */
+    fun path(goals: Set<Goal>): List<OnboardingStep> = buildList {
+        add(OnboardingStep.Language)
+        add(OnboardingStep.Goals)
+        add(OnboardingStep.Measures)
+        if (Goal.MEMORIZE in goals) add(OnboardingStep.Known)
+        add(OnboardingStep.Ready)
+    }
 
     /** Segments of the progress bar. */
-    val segmentCount: Int get() = path.size
+    fun segmentCount(goals: Set<Goal>): Int = path(goals).size
 
-    fun segmentIndex(position: FlowPosition): Int = path.indexOf(position.step).coerceAtLeast(0)
+    fun segmentIndex(position: FlowPosition, goals: Set<Goal>): Int = path(goals).indexOf(position.step).coerceAtLeast(0)
 
     /**
-     * The step to continue from after a killed process: the saved [name] when it is a step of the path, otherwise the first step
-     * (a state of another build, for example the old reading-mode step, which no longer exists).
+     * The step to continue from after a killed process: the saved [name] when it is a step of the path for [goals], otherwise the
+     * first step (a state of another build: the old "Preset" step, the reading-mode step).
      */
-    fun restoreStep(name: String?): OnboardingStep = path.firstOrNull { it.name == name } ?: OnboardingStep.Language
+    fun restoreStep(name: String?, goals: Set<Goal>): OnboardingStep =
+        path(goals).firstOrNull { it.name == name } ?: OnboardingStep.Language
 
     /** The position after "Next"; null on the last step. */
-    fun next(position: FlowPosition): FlowPosition? = path.getOrNull(segmentIndex(position) + 1)?.let { FlowPosition(it) }
+    fun next(position: FlowPosition, goals: Set<Goal>): FlowPosition? =
+        path(goals).let { path -> path.getOrNull(path.indexOf(position.step) + 1) }?.let { FlowPosition(it) }
 
     /** The position after "Back" (the arrow and the system gesture); null on the first step: back leaves the app. */
-    fun back(position: FlowPosition): FlowPosition? = path.getOrNull(segmentIndex(position) - 1)?.let { FlowPosition(it) }
+    fun back(position: FlowPosition, goals: Set<Goal>): FlowPosition? =
+        path(goals).let { path -> path.getOrNull(path.indexOf(position.step) - 1) }?.let { FlowPosition(it) }
 }

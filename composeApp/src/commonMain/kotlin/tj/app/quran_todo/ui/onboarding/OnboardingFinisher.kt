@@ -4,11 +4,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.schedule.Manzil
+import tj.app.quran_todo.ui.today.Goal
 
-/** Everything the last screen writes. [plan] is null on the "Read and listen" path: no plan is made. */
+/**
+ * What the screen settings of the last step write (phase 4): the chosen [goals], the measure of each of them, and whether the Today
+ * tab is shown. The measures of goals that were not chosen are not written (their defaults stay).
+ */
+data class ScreenCommit(
+    val goals: Set<Goal>,
+    val pages: Int,
+    val ayahs: Int,
+    val minutes: Int,
+    val todayVisible: Boolean,
+)
+
+/** Everything the last screen writes. [plan] is null when the goal Memorize is not chosen: no plan is made. [screen] is null in a commit without the screen settings. */
 data class OnboardingCommit(
     val known: List<Int>,
     val plan: PlanToSave?,
+    val screen: ScreenCommit? = null,
 )
 
 /** What came of pressing the last button. */
@@ -32,7 +46,8 @@ sealed interface FinishResult {
  *     (`oldWeight()`, read after `markKnown`) goes through [Manzil.suggestedDays], so a person who knows a lot does not start
  *     with a week-long circle that takes an hour a day ([PlanToSave.manzilDays] is only the fallback of a plan made without
  *     this step and is not used here);
- *  3. the "onboarding passed" flag ([markPassed]);
+ *  3. [writeScreen]: the goals, the measures, the Today tab and the cards (only when the commit has a [OnboardingCommit.screen]);
+ *  4. the "onboarding passed" flag ([markPassed]);
  *
  * and then the caller navigates. A failure at any point is reported and nothing after it runs; pressing again repeats the whole
  * sequence, which is safe because every step is idempotent. Once it has succeeded, further presses return [FinishResult.Done]
@@ -40,6 +55,8 @@ sealed interface FinishResult {
  */
 class OnboardingFinisher(
     private val hifz: HifzRepository,
+    /** Writes the screen settings; repeating it is safe (it only sets values). Runs after the plan and before [markPassed]. */
+    private val writeScreen: (ScreenCommit) -> Unit = {},
     private val markPassed: () -> Unit,
 ) {
     private var running = false
@@ -62,6 +79,7 @@ class OnboardingFinisher(
                     today = today,
                 )
             }
+            commit.screen?.let(writeScreen)
             markPassed()
             finished = true
             FinishResult.Done

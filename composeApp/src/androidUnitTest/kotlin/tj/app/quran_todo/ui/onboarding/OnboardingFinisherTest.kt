@@ -288,4 +288,57 @@ class OnboardingFinisherTest {
         assertEquals(1, passed)
         assertEquals(20, repo.plan?.manzilDays)
     }
+
+    // ---- phase 4: the screen settings ----
+
+    private val screen = ScreenCommit(
+        goals = setOf(tj.app.quran_todo.ui.today.Goal.MEMORIZE, tj.app.quran_todo.ui.today.Goal.READ),
+        pages = 3,
+        ayahs = 5,
+        minutes = 8,
+        todayVisible = false,
+    )
+
+    @Test
+    fun theScreenIsWrittenAfterThePlanAndBeforeTheFlag() = runTest {
+        val repo = FakeHifz()
+        val order = mutableListOf<String>()
+        val finisher = OnboardingFinisher(repo, writeScreen = { order += "screen(${repo.calls.size})" }) { order += "flag" }
+        val result = finisher.finish(OnboardingCommit(known = listOf(114), plan = plan, screen = screen), today)
+        assertEquals(FinishResult.Done, result)
+        // Two repository writes (markKnown, setPlan) are done when the screen is written; the flag comes after it.
+        assertEquals(listOf("screen(2)", "flag"), order)
+    }
+
+    @Test
+    fun aFailureBetweenThePlanAndTheScreenLeavesThePassedFlagUnsetAndARepeatIsSafe() = runTest {
+        val repo = FakeHifz()
+        var failScreen = true
+        val written = mutableListOf<ScreenCommit>()
+        var passed = 0
+        val finisher = OnboardingFinisher(
+            repo,
+            writeScreen = {
+                written += it
+                if (failScreen) {
+                    failScreen = false
+                    error("disk full")
+                }
+            },
+        ) { passed++ }
+        val commit = OnboardingCommit(known = listOf(114), plan = plan, screen = screen)
+        assertIs<FinishResult.Failed>(finisher.finish(commit, today))
+        assertEquals(0, passed, "not marked as passed")
+        assertEquals(FinishResult.Done, finisher.finish(commit, today))
+        assertEquals(1, passed)
+        assertEquals(listOf(screen, screen), written, "the same values were written twice: a repeat only sets them again")
+        assertEquals(setOf(114), repo.known)
+    }
+
+    @Test
+    fun aCommitWithoutScreenSettingsWritesNoScreen() = runTest {
+        var screens = 0
+        OnboardingFinisher(FakeHifz(), writeScreen = { screens++ }) { }.finish(OnboardingCommit(known = emptyList(), plan = null), today)
+        assertEquals(0, screens)
+    }
 }

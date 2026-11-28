@@ -74,4 +74,46 @@ class DailyActivityTest {
         for (index in 0 until DailyActivity.MAX_AYAHS) activity.recordMeaningIndex(index)
         assertEquals(6236, activity.state.value.ayahs.size)
     }
+
+    @Test
+    fun theMeaningSeenSetCountsEveryAyahOnceForever() {
+        assertEquals(0, activity.meaningSeenTotal)
+        activity.recordMeaningIndex(0)
+        activity.recordMeaningIndex(0)
+        activity.recordMeaning(1, 2)
+        activity.recordMeaningIndex(6235)
+        assertEquals(3, activity.meaningSeenTotal)
+        assertTrue(0 in activity.meaningSeen.value && 1 in activity.meaningSeen.value && 6235 in activity.meaningSeen.value)
+        assertTrue(2 !in activity.meaningSeen.value)
+        // A new day empties the day's list but not the set of everything seen.
+        day = 101
+        activity.recordMeaningIndex(7)
+        assertEquals(4, activity.meaningSeenTotal)
+        assertEquals(setOf(7), activity.state.value.ayahs)
+    }
+
+    @Test
+    fun theMeaningSeenSetSurvivesARestartAsBase64() {
+        activity.recordMeaningIndex(5)
+        activity.recordMeaningIndex(6000)
+        val stored = store.getString(TodayPrefs.KEY_MEANING_SEEN, null)
+        assertTrue(stored != null && stored.isNotEmpty())
+        val reopened = DailyActivity(TodayPrefs(store)) { day }
+        assertEquals(2, reopened.meaningSeenTotal)
+        assertTrue(5 in reopened.meaningSeen.value && 6000 in reopened.meaningSeen.value)
+        assertEquals(activity.meaningSeen.value, reopened.meaningSeen.value)
+    }
+
+    @Test
+    fun aBrokenStoredSetReadsAsEmptyAndPlacesOutsideTheFeedAreNotSeen() {
+        store.putString(TodayPrefs.KEY_MEANING_SEEN, "###not base64###")
+        assertEquals(0, DailyActivity(TodayPrefs(store)) { day }.meaningSeenTotal)
+        store.putString(TodayPrefs.KEY_MEANING_SEEN, "AAAA")
+        assertEquals(0, DailyActivity(TodayPrefs(store)) { day }.meaningSeenTotal, "a set of another length")
+        val fresh = DailyActivity(TodayPrefs(MemoryKeyValueStore())) { day }
+        fresh.recordMeaningIndex(-1)
+        fresh.recordMeaningIndex(6236)
+        fresh.recordMeaning(115, 1)
+        assertEquals(0, fresh.meaningSeenTotal)
+    }
 }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
@@ -43,19 +44,26 @@ import tj.app.quran_todo.ui.home.QuranIndex
 import tj.app.quran_todo.ui.home.RowsInput
 import tj.app.quran_todo.ui.home.SurahRowUi
 import tj.app.quran_todo.ui.state.OnboardingGoal
+import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.UiPrefs
-import tj.app.quran_todo.ui.state.analyticsName
+import tj.app.quran_todo.ui.today.Goal
+import tj.app.quran_todo.ui.today.GoalMeasure
+import tj.app.quran_todo.ui.today.MemorizePace
+import tj.app.quran_todo.ui.today.TodayPrefs
 
 /** What the last button of the onboarding opens. */
 enum class OnboardingExit(val analyticsName: String) {
     /** Home with the first lesson over it. */
     Lesson("lesson"),
 
-    /** Home. */
+    /** Home. Removed in the clean-up package (Z); the old last screen still uses it. */
     Later("later"),
 
-    /** Home with Al-Fatihah in the reader over it ("Just read and listen for now" link). */
+    /** Home with the reader over it: from the last place, or from Al-Fatihah. */
     Reader("reader"),
+
+    /** Home with the scroll («Листать») over it, from Al-Fatihah 1:1. */
+    Scroll("scroll"),
 }
 
 /** One-time things the screen reacts to. */
@@ -81,9 +89,25 @@ data class OnboardingUi(
     val forecast: OnboardingForecast = OnboardingForecast(0, 0, 0, null, null, false),
     val today: Int = 0,
     val finishing: Boolean = false,
+    /** The goals chosen on the "Goals" step; empty until the person chooses (then "Next" is off). */
+    val goals: Set<Goal> = emptySet(),
+    /** The measures of the day: pages (Read), ayahs (Understand), minutes (Memorize); the defaults until stepped. */
+    val pages: Int = GoalMeasure.PAGES_DEFAULT,
+    val ayahs: Int = GoalMeasure.AYAHS_DEFAULT,
+    val minutes: Int = GoalMeasure.MINUTES_DEFAULT,
+    /** New ayahs a day that [minutes] give for the chosen list ("about N new ayahs a day"); null without the goal Memorize or until counted. */
+    val perDayForMinutes: Int? = null,
+    /** Whether the Today tab is shown ("Show the Today tab"). */
+    val todayVisible: Boolean = true,
+    /** What the last step draws: a small Today (or the Quran strip) and the tab bar. */
+    val preview: ScreenPreviewUi = ScreenPreviewUi(),
+    /** The one button of the last step. */
+    val firstAction: FirstAction = FirstAction.READ_FROM_START,
+    /** The place "Continue from ..." names; null when nothing was read yet. */
+    val continuePlace: LastReadPosition? = null,
 ) {
-    val segmentCount: Int get() = OnboardingFlow.segmentCount
-    val segmentIndex: Int get() = OnboardingFlow.segmentIndex(position)
+    val segmentCount: Int get() = OnboardingFlow.segmentCount(goals)
+    val segmentIndex: Int get() = OnboardingFlow.segmentIndex(position, goals)
 
     fun surahName(number: Int): String? = catalog.firstOrNull { it.number == number }?.name
 }
@@ -113,18 +137,25 @@ class OnboardingViewModel(
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
     private val uiPrefs: UiPrefs,
+    private val todayPrefs: TodayPrefs,
 ) : ViewModel() {
 
     private data class Choices(
         val position: FlowPosition,
         val selection: PlanSelection,
+        val goals: Set<Goal> = emptySet(),
+        val pages: Int = GoalMeasure.PAGES_DEFAULT,
+        val ayahs: Int = GoalMeasure.AYAHS_DEFAULT,
+        /** Null until the person stepped it or left the "Measures" step: then the plan keeps the pace of the old pace row. */
+        val minutes: Int? = null,
+        val todayVisible: Boolean = true,
     )
 
     private val choices = MutableStateFlow(restore())
     private val finishing = MutableStateFlow(false)
     private val language = MutableStateFlow(LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage())
     private val events = Channel<OnboardingEvent>(Channel.BUFFERED)
-    private val finisher = OnboardingFinisher(hifz) { uiPrefs.setOnboardingCompleted() }
+    private val finisher = OnboardingFinisher(hifz, writeScreen = ::writeScreen) { uiPrefs.setOnboardingCompleted() }
 
     /** One-shot events. */
     val eventFlow: Flow<OnboardingEvent> = events.receiveAsFlow()
@@ -163,14 +194,42 @@ class OnboardingViewModel(
         .debounce(EstimateDebounceMillis)
         .mapLatest { range -> range?.let { estimate(it) } }
 
+    /** New ayahs a day that the chosen minutes give (decision 6); null without the goal Memorize. */
+    private val perDayForMinutes: Flow<Int?> = choices
+        .map { c -> if (Goal.MEMORIZE in c.goals) Triple(c.selection.queue, c.selection.known, c.minutes ?: GoalMeasure.MINUTES_DEFAULT) else null }
+        .distinctUntilChanged()
+        .debounce(EstimateDebounceMillis)
+        .mapLatest { key -> key?.let { (queue, known, minutes) -> paceFor(queue, known, minutes) } }
+
+    private suspend fun paceFor(queue: List<Int>, known: List<Int>, minutes: Int): Int =
+        MemorizePace.perDayFor(
+            minutes = minutes,
+            range = { perDay -> OnboardingPlanMath.firstLesson(queue, known, perDay) },
+            estimate = { range -> estimate(range) },
+        )
+
     private data class Core(val choices: Choices, val finishing: Boolean, val today: Int)
 
     private val core: Flow<Core> = combine(choices, finishing, ticker.day, ::Core)
 
-    val ui: StateFlow<OnboardingUi> = combine(core, catalog, lessonMinutes) { core, catalog, minutes ->
+    private data class Extras(val perDay: Int?, val lastRead: LastReadPosition?)
+
+    private val extras: Flow<Extras> = combine(perDayForMinutes, uiPrefs.lastReadPosition, ::Extras)
+
+    val ui: StateFlow<OnboardingUi> = combine(core, catalog, lessonMinutes, extras) { core, catalog, minutes, extras ->
         val c = core.choices
         val selection = c.selection
+        val shownMinutes = c.minutes ?: GoalMeasure.MINUTES_DEFAULT
         OnboardingUi(
+            goals = c.goals,
+            pages = c.pages,
+            ayahs = c.ayahs,
+            minutes = shownMinutes,
+            perDayForMinutes = extras.perDay,
+            todayVisible = c.todayVisible,
+            preview = OnboardingPreview.of(c.goals, c.pages, c.ayahs, shownMinutes, c.todayVisible, extras.lastRead),
+            firstAction = OnboardingPreview.firstAction(c.goals, extras.lastRead),
+            continuePlace = extras.lastRead,
             position = c.position,
             selection = selection,
             catalog = catalog,
@@ -225,24 +284,70 @@ class OnboardingViewModel(
         logStep(position)
     }
 
-    /** "Next". */
+    /**
+     * "Next". On the "Goals" step it does nothing while no goal is chosen. Leaving "Measures" with the goal Memorize fixes the shown
+     * minutes (the plan then follows them, decision 6).
+     */
     fun next() {
-        OnboardingFlow.next(choices.value.position)?.let(::moveTo)
+        val c = choices.value
+        if (c.position.step == OnboardingStep.Goals && c.goals.isEmpty()) return
+        val target = OnboardingFlow.next(c.position, c.goals) ?: return
+        if (c.position.step == OnboardingStep.Measures && Goal.MEMORIZE in c.goals && c.minutes == null) {
+            update { it.copy(minutes = GoalMeasure.MINUTES_DEFAULT) }
+        }
+        moveTo(target)
     }
 
     /** "Back" (the arrow and the system gesture). False on the first step: back then leaves the app. */
     fun back(): Boolean {
-        val previous = OnboardingFlow.back(choices.value.position) ?: return false
+        val c = choices.value
+        val previous = OnboardingFlow.back(c.position, c.goals) ?: return false
         moveTo(previous)
         return true
     }
 
-    private fun saveGoal(goal: GoalChoice) {
+    /**
+     * Moves to [step] without any other effect, for a screen that has no UI for a step of the path and passes over it. A step that is
+     * not on the path of the chosen goals is ignored.
+     */
+    fun goTo(step: OnboardingStep) {
+        val c = choices.value
+        if (step !in OnboardingFlow.path(c.goals) || step == c.position.step) return
+        moveTo(FlowPosition(step))
+    }
+
+    // -- Goals and measures -------------------------------------------------------------------
+
+    /** Switches [goal] on or off on the "Goals" step. */
+    fun toggleGoal(goal: Goal) = update { c ->
+        c.copy(goals = if (goal in c.goals) c.goals - goal else c.goals + goal)
+    }
+
+    fun setPages(value: Int) = update { it.copy(pages = GoalMeasure.pages(value)) }
+
+    fun setAyahs(value: Int) = update { it.copy(ayahs = GoalMeasure.ayahs(value)) }
+
+    fun setMinutes(value: Int) = update { it.copy(minutes = GoalMeasure.minutes(value)) }
+
+    /** One step of the measure of [goal] up or down (the scales of `GoalMeasure.steps`); at the end of the scale nothing changes. */
+    fun stepMeasure(goal: Goal, up: Boolean) {
+        val c = choices.value
+        val current = when (goal) {
+            Goal.READ -> c.pages
+            Goal.MEANING -> c.ayahs
+            Goal.MEMORIZE -> c.minutes ?: GoalMeasure.MINUTES_DEFAULT
+        }
+        val next = if (up) GoalMeasure.stepUp(goal, current) else GoalMeasure.stepDown(goal, current)
+        if (next == current) return
         when (goal) {
-            GoalChoice.Memorize -> uiPrefs.setOnboardingGoals(setOf(OnboardingGoal.MEMORIZE))
-            GoalChoice.Read -> uiPrefs.setOnboardingGoals(setOf(OnboardingGoal.READ, OnboardingGoal.LISTEN))
+            Goal.READ -> setPages(next)
+            Goal.MEANING -> setAyahs(next)
+            Goal.MEMORIZE -> setMinutes(next)
         }
     }
+
+    /** "Show the Today tab" of the last step. */
+    fun setTodayVisible(value: Boolean) = update { it.copy(todayVisible = value) }
 
     // -- Choices ------------------------------------------------------------------------------
 
@@ -269,26 +374,49 @@ class OnboardingViewModel(
 
     // -- The end ------------------------------------------------------------------------------
 
+    /** The last button: the first action of the chosen goals ([OnboardingUi.firstAction]). */
+    fun finish() {
+        val c = choices.value
+        finish(OnboardingPreview.firstAction(c.goals, uiPrefs.lastReadPosition.value).exit)
+    }
+
     /**
-     * The last button. In one coroutine: the known surahs, the plan, the "passed" flag; then [OnboardingEvent.Finished]. A failure is
-     * reported and the screen stays; a repeated press is turned away while writing and after success.
+     * The last button. In one coroutine: the known surahs, the plan, the screen settings (goals, measures, the Today tab, the cards), the
+     * "passed" flag; then [OnboardingEvent.Finished]. A failure is reported and the screen stays; a repeated press is turned away while
+     * writing and after success.
+     *
+     * [OnboardingExit.Reader] means "no plan": a person who chose Memorize but leaves through the reader (the old "just read" link) is
+     * saved with the goal Read instead. With no goal chosen the exit decides (Reader: Read; Scroll: Understand; else Memorize).
      */
     fun finish(exit: OnboardingExit) {
         val c = choices.value
-        val memorize = exit != OnboardingExit.Reader
+        val goals = effectiveGoals(c.goals, exit)
+        val memorize = Goal.MEMORIZE in goals
         val today = ticker.day.value
-        val commit = OnboardingCommit(
-            known = if (memorize) c.selection.known else emptyList(),
-            plan = if (memorize) OnboardingPlanMath.planToSave(c.selection, today) else null,
-        )
         viewModelScope.launch {
             finishing.value = true
-            saveGoal(if (memorize) GoalChoice.Memorize else GoalChoice.Read)
+            val perDay = if (memorize && c.minutes != null) {
+                paceFor(c.selection.queue, c.selection.known, c.minutes)
+            } else {
+                c.selection.perDay
+            }
+            val selection = c.selection.copy(perDay = perDay)
+            val commit = OnboardingCommit(
+                known = if (memorize) selection.known else emptyList(),
+                plan = if (memorize) OnboardingPlanMath.planToSave(selection, today) else null,
+                screen = ScreenCommit(
+                    goals = goals,
+                    pages = c.pages,
+                    ayahs = c.ayahs,
+                    minutes = c.minutes ?: GoalMeasure.MINUTES_DEFAULT,
+                    todayVisible = c.todayVisible,
+                ),
+            )
             val result = finisher.finish(commit, today)
             finishing.value = false
             when (result) {
                 FinishResult.Done -> {
-                    logCompleted(c, exit, memorize)
+                    logCompleted(c, goals, exit, memorize, perDay)
                     events.send(OnboardingEvent.Finished(exit))
                 }
                 is FinishResult.Failed -> {
@@ -300,15 +428,44 @@ class OnboardingViewModel(
         }
     }
 
-    private fun logCompleted(c: Choices, exit: OnboardingExit, memorize: Boolean) {
-        val goal = if (memorize) GoalChoice.Memorize else GoalChoice.Read
+    private fun effectiveGoals(chosen: Set<Goal>, exit: OnboardingExit): Set<Goal> = when {
+        chosen.isEmpty() -> when (exit) {
+            OnboardingExit.Reader -> setOf(Goal.READ)
+            OnboardingExit.Scroll -> setOf(Goal.MEANING)
+            OnboardingExit.Lesson, OnboardingExit.Later -> setOf(Goal.MEMORIZE)
+        }
+        exit == OnboardingExit.Reader && Goal.MEMORIZE in chosen -> chosen - Goal.MEMORIZE + Goal.READ
+        else -> chosen
+    }
+
+    /** What the last step writes besides the plan (see [OnboardingFinisher]); every line only sets a value, so a repeat is safe. */
+    private fun writeScreen(screen: ScreenCommit) {
+        val goals = screen.goals
+        uiPrefs.setOnboardingGoals(
+            buildSet {
+                if (Goal.MEMORIZE in goals) add(OnboardingGoal.MEMORIZE)
+                if (Goal.READ in goals || Goal.MEANING in goals) add(OnboardingGoal.READ)
+            },
+        )
+        todayPrefs.saveGoals(goals)
+        if (Goal.READ in goals) todayPrefs.setPages(screen.pages)
+        if (Goal.MEANING in goals) todayPrefs.setAyahs(screen.ayahs)
+        if (Goal.MEMORIZE in goals) todayPrefs.setMinutes(screen.minutes)
+        todayPrefs.setTodayVisible(screen.todayVisible)
+        todayPrefs.resetCards()
+    }
+
+    private fun logCompleted(c: Choices, goals: Set<Goal>, exit: OnboardingExit, memorize: Boolean, perDay: Int) {
+        val primary = Goal.primary(goals)
         val params = mapOf(
-            "goal" to goal.analyticsName,
-            "preset" to if (memorize) (c.selection.preset?.analyticsName ?: "none") else "none",
-            "pace" to if (memorize) OnboardingPlanMath.effectivePerDay(c.selection, ticker.day.value).toString() else "0",
-            "known" to OnboardingPlanMath.knownBucket(if (memorize) c.selection.known.size else 0),
-            "reminder" to if (uiPrefs.reminderEnabled.value) "on" else "off",
-            "action" to exit.analyticsName,
+            AnalyticsParams.GOAL to (primary?.key ?: "none"),
+            AnalyticsParams.GOALS to Goal.analyticsValue(goals),
+            AnalyticsParams.TODAY_TAB to if (c.todayVisible) AnalyticsValues.TAB_SHOWN else AnalyticsValues.TAB_HIDDEN,
+            AnalyticsParams.PRESET to if (memorize) (c.selection.preset?.analyticsName ?: "none") else "none",
+            AnalyticsParams.PACE to if (memorize) perDay.toString() else "0",
+            AnalyticsParams.KNOWN to OnboardingPlanMath.knownBucket(if (memorize) c.selection.known.size else 0),
+            AnalyticsParams.REMINDER to if (uiPrefs.reminderEnabled.value) "on" else "off",
+            AnalyticsParams.ACTION to exit.analyticsName,
         )
         AppTelemetry.logEvent(name = AnalyticsEvents.ONBOARDING_COMPLETED, params = params)
     }
@@ -336,12 +493,18 @@ class OnboardingViewModel(
         handle[KEY_PRESET] = c.selection.preset?.name.orEmpty()
         handle[KEY_CUSTOM] = c.selection.customQueue.toIntArray()
         handle[KEY_PER_DAY] = c.selection.perDay
+        handle[KEY_GOALS] = Goal.encode(c.goals)
+        handle[KEY_PAGES] = c.pages
+        handle[KEY_AYAHS] = c.ayahs
+        if (c.minutes != null) handle[KEY_MINUTES] = c.minutes else handle.remove<Int>(KEY_MINUTES)
+        handle[KEY_TODAY_VISIBLE] = c.todayVisible
     }
 
     private fun restore(): Choices {
         val default = PlanSelection()
-        // A saved step that this path does not walk (a state of another build) starts from the top.
-        val step = OnboardingFlow.restoreStep(handle.get<String>(KEY_STEP))
+        val goals = Goal.decode(handle.get<String>(KEY_GOALS))
+        // A saved step that this path does not walk (a state of another build, the old "Preset") starts from the top.
+        val step = OnboardingFlow.restoreStep(handle.get<String>(KEY_STEP), goals)
         val selection = PlanSelection(
             known = handle.get<IntArray>(KEY_KNOWN)?.toList() ?: default.known,
             preset = if (handle.contains(KEY_PRESET)) {
@@ -352,7 +515,15 @@ class OnboardingViewModel(
             customQueue = handle.get<IntArray>(KEY_CUSTOM)?.toList() ?: default.customQueue,
             perDay = (handle.get<Int>(KEY_PER_DAY) ?: default.perDay).coerceIn(MinPerDay, MaxPerDay),
         )
-        return Choices(position = FlowPosition(step), selection = selection)
+        return Choices(
+            position = FlowPosition(step),
+            selection = selection,
+            goals = goals,
+            pages = GoalMeasure.pages(handle.get<Int>(KEY_PAGES) ?: GoalMeasure.PAGES_DEFAULT),
+            ayahs = GoalMeasure.ayahs(handle.get<Int>(KEY_AYAHS) ?: GoalMeasure.AYAHS_DEFAULT),
+            minutes = handle.get<Int>(KEY_MINUTES)?.let(GoalMeasure::minutes),
+            todayVisible = handle.get<Boolean>(KEY_TODAY_VISIBLE) ?: true,
+        )
     }
 
     private companion object {
@@ -366,5 +537,10 @@ class OnboardingViewModel(
         const val KEY_PRESET = "preset"
         const val KEY_CUSTOM = "custom_queue"
         const val KEY_PER_DAY = "per_day"
+        const val KEY_GOALS = "goals"
+        const val KEY_PAGES = "pages"
+        const val KEY_AYAHS = "ayahs"
+        const val KEY_MINUTES = "minutes"
+        const val KEY_TODAY_VISIBLE = "today_visible"
     }
 }

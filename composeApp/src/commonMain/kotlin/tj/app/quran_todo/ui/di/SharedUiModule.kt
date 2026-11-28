@@ -32,6 +32,7 @@ import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.tafsir.TafsirViewModel
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
 import tj.app.quran_todo.ui.today.DailyActivity
+import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.hifz.EpochDayTicker
@@ -66,9 +67,12 @@ val sharedUiModule = module {
             ticker = get(),
             home = get(),
             calendar = get(),
+            reference = get(),
             debugDay = DebugDay.override,
         )
     }
+    // Phase 4: the lists "Learning" / "Learned" behind the card "My surahs".
+    factory { MySurahsViewModel(hifz = get(), home = get()) }
 
     factory { HomeUiViewModel(home = get(), uiPrefs = get(), playback = get(), hifz = get(), ticker = get()) }
     factory { feedViewModel() }
@@ -182,6 +186,7 @@ val sharedUiModule = module {
             hifz = get(),
             ticker = get(),
             uiPrefs = get(),
+            todayPrefs = get(),
         )
     }
     factory { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }

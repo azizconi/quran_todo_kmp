@@ -104,12 +104,13 @@ class TodayLayoutTest {
     fun addableAreGroupedByEnabledGoal() {
         val groups = TodayLayout.addable(listOf(c), setOf(Goal.READ, Goal.MEANING))
         assertEquals(listOf<Goal?>(null, Goal.READ, Goal.MEANING), groups.map { it.goal })
-        assertEquals(listOf(n), groups[0].cards)
+        // Phase 4: the card "Listen" is offered to everyone, and only here
+        assertEquals(listOf(n, TodayCardId.LISTEN), groups[0].cards)
         assertEquals(listOf(k), groups[1].cards)
         assertEquals(listOf(f, d), groups[2].cards)
         // nothing of a disabled goal is offered, and a group without cards is left out
         val none = TodayLayout.addable(TodayLayout.default(setOf(Goal.READ)) + n, setOf(Goal.READ))
-        assertTrue(none.isEmpty())
+        assertEquals(listOf(AddableGroup(null, listOf(TodayCardId.LISTEN))), none)
     }
 
     @Test
@@ -118,5 +119,38 @@ class TodayLayoutTest {
         assertNull(TodayLayout.decode(null))
         assertEquals(emptyList(), TodayLayout.decode(""))
         assertEquals("continue,khatm", TodayLayout.encode(listOf(c, k, c)))
+    }
+
+    @Test
+    fun theNewCardsOfPhase4AreOnlyInThePlusSheetNeverInTheDefault() {
+        val mySurahs = TodayCardId.MY_SURAHS
+        val listen = TodayCardId.LISTEN
+        assertEquals(Goal.MEMORIZE, mySurahs.goal)
+        assertNull(listen.goal)
+        assertEquals("my_surahs", mySurahs.key)
+        assertEquals("listen", listen.key)
+        // Not in the default screen of any combination of goals, so the layout of an existing person does not change.
+        val combinations = listOf(
+            emptySet(), setOf(Goal.READ), setOf(Goal.MEANING), setOf(Goal.MEMORIZE), setOf(Goal.READ, Goal.MEANING),
+            setOf(Goal.READ, Goal.MEMORIZE), setOf(Goal.MEANING, Goal.MEMORIZE), Goal.entries.toSet(),
+        )
+        for (goals in combinations) {
+            val default = TodayLayout.default(goals)
+            assertTrue(mySurahs !in default && listen !in default, "$goals")
+            // The stored list of an existing person shows exactly what it showed.
+            assertEquals(default, TodayLayout.visible(null, goals))
+        }
+        // Offered by the "+" sheet: the listen card to anyone, "My surahs" with the goal Memorize.
+        val offered = TodayLayout.addable(TodayLayout.default(Goal.entries.toSet()), Goal.entries.toSet())
+        assertTrue(listen in offered.first { it.goal == null }.cards)
+        assertTrue(mySurahs in offered.first { it.goal == Goal.MEMORIZE }.cards)
+        assertTrue(mySurahs !in TodayLayout.addable(TodayLayout.default(setOf(Goal.READ)), setOf(Goal.READ)).flatMap { it.cards })
+        // Switching the goal on does not bring the new cards in by itself.
+        val enabled = TodayLayout.enable(listOf(TodayCardId.CONTINUE), Goal.MEMORIZE)
+        assertTrue(mySurahs !in enabled && listen !in enabled)
+        // They can be added and stored like any card.
+        val added = TodayLayout.add(TodayLayout.default(setOf(Goal.MEMORIZE)), mySurahs)
+        assertEquals(mySurahs, added.last())
+        assertEquals(added, TodayLayout.decode(TodayLayout.encode(added)))
     }
 }

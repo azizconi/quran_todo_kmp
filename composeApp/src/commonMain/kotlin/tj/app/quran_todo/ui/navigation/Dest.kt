@@ -65,6 +65,10 @@ sealed interface Dest {
     @Serializable
     data object Progress : Dest
 
+    /** "My surahs" (phase 4): the system lists "Learning" and "Learned" behind the card of the same name; pushed over the home tab. */
+    @Serializable
+    data object MySurahs : Dest
+
     /** "My goals and screen" (phase 2): the goals and their measure, the tabs, and the way to "Memorize"; the first row of the settings. */
     @Serializable
     data object MyGoals : Dest

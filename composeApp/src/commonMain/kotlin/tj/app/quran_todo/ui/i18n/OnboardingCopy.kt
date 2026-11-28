@@ -78,7 +78,74 @@ data class OnboardingCopy(
     /** Template with `{min}`, `{max}` and `{unit}`; the lesson length is a range, not a promise. */
     val readyMinutesFmt: String,
     val finishFailed: String,
+
+    // 2 (phase 4). Goals
+    val goalsTitle: String,
+    val goalsSubtitle: String,
+    val goalReadTitle: String,
+    val goalReadHint: String,
+    val goalMeaningTitle: String,
+    val goalMeaningHint: String,
+    val goalMemorizeTitle: String,
+    val goalMemorizeHint: String,
+    /** The line under the disabled "Next": at least one goal is needed. */
+    val goalsNeedOne: String,
+
+    // 3 (phase 4). Measures
+    val measuresTitle: String,
+    val measuresSubtitle: String,
+    /** The word before the pages: "Read: 2 p.". */
+    val measureReadLabel: String,
+    val measureMeaningLabel: String,
+    val measureMemorizeLabel: String,
+    val measureLess: String,
+    val measureMore: String,
+    /** The heading of the menu "What to learn" under the minutes. */
+    val whatToLearnTitle: String,
+
+    // 5 (phase 4). Your screen is ready
+    val screenTitle: String,
+    val screenSubtitle: String,
+    /** The switch "Show the Today tab". */
+    val screenTodayToggle: String,
+    /** The caption under the preview: cards and tabs can be changed at any time. */
+    val screenFooter: String,
+    /** The one button, by the first action: reader from the start, from the last place (`{place}`), the scroll. */
+    val startReadFromStart: String,
+    val continueReadingFmt: String,
+    val startScroll: String,
 ) {
+    /** "Read: 2 p.", "Meaning: 5 ayahs", "Learn: 6 min" (the lines of the "Measures" step). */
+    fun measureRead(pages: Int): String = "$measureReadLabel: " + when (language) {
+        AppLanguage.RU -> "$pages стр."
+        AppLanguage.EN -> "$pages ${if (pages == 1) "page" else "pages"}"
+        AppLanguage.TG -> "$pages саҳ."
+        AppLanguage.UZ -> "$pages bet"
+        AppLanguage.TR -> "$pages sayfa"
+    }
+
+    fun measureMeaning(ayahs: Int): String = "$measureMeaningLabel: ${ayahCountLabel(ayahs, language)}"
+
+    fun measureMemorize(minutes: Int): String = "$measureMemorizeLabel: " + when (language) {
+        AppLanguage.RU -> "$minutes мин"
+        AppLanguage.EN -> "$minutes min"
+        AppLanguage.TG -> "$minutes дақ."
+        AppLanguage.UZ -> "$minutes daq."
+        AppLanguage.TR -> "$minutes dk"
+    }
+
+    /** "≈ 5 new ayahs a day": what the minutes of the lesson give. */
+    fun perDayHint(perDay: Int): String = when (language) {
+        AppLanguage.RU -> "≈ $perDay " + russianPlural(perDay, "новый аят", "новых аята", "новых аятов") + " в день"
+        AppLanguage.EN -> "≈ $perDay new ${if (perDay == 1) "ayah" else "ayahs"} a day"
+        AppLanguage.TG -> "≈ $perDay оятҳои нав дар як рӯз"
+        AppLanguage.UZ -> "≈ kuniga $perDay ta yangi oyat"
+        AppLanguage.TR -> "≈ günde $perDay yeni ayet"
+    }
+
+    /** "Continue from 2:255". */
+    fun continueReading(surah: Int, ayah: Int): String = continueReadingFmt.fill("place" to "$surah:$ayah")
+
     fun stepLabel(step: Int, total: Int): String = stepOf.fill("n" to step, "total" to total)
 
     /** "Marked: 5 surahs". */
@@ -170,6 +237,30 @@ private fun String.fill(vararg values: Pair<String, Any>): String {
 fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
     AppLanguage.EN -> OnboardingCopy(
         language = language,
+        goalsTitle = "What do you want from the app?",
+        goalsSubtitle = "Choose one or more. You can change this at any time.",
+        goalReadTitle = "Read",
+        goalReadHint = "Read the Quran by pages, a little every day",
+        goalMeaningTitle = "Understand",
+        goalMeaningHint = "Meet the meaning of each ayah",
+        goalMemorizeTitle = "Memorize",
+        goalMemorizeHint = "Learn surahs by heart and keep them",
+        goalsNeedOne = "Choose at least one goal",
+        measuresTitle = "How much a day?",
+        measuresSubtitle = "A small measure you can keep. You can change it at any time.",
+        measureReadLabel = "Read",
+        measureMeaningLabel = "Meaning",
+        measureMemorizeLabel = "Learn",
+        measureLess = "Less",
+        measureMore = "More",
+        whatToLearnTitle = "What to learn",
+        screenTitle = "Your screen is ready",
+        screenSubtitle = "This is how Today will look.",
+        screenTodayToggle = "Show the “Today” tab",
+        screenFooter = "Cards and tabs can be changed at any time.",
+        startReadFromStart = "Start with Al-Fatihah",
+        continueReadingFmt = "Continue from {place}",
+        startScroll = "Scroll from Al-Fatihah",
         next = "Next", later = "Later",
         start = "Start",
         stepOf = "Step {n} of {total}",
@@ -212,6 +303,30 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
 
     AppLanguage.RU -> OnboardingCopy(
         language = language,
+        goalsTitle = "Что вы хотите от приложения?",
+        goalsSubtitle = "Выберите одну или несколько. Это можно изменить в любой момент.",
+        goalReadTitle = "Читать",
+        goalReadHint = "Читать Коран по страницам, понемногу каждый день",
+        goalMeaningTitle = "Понимать",
+        goalMeaningHint = "Встречать смысл каждого аята",
+        goalMemorizeTitle = "Учить",
+        goalMemorizeHint = "Учить суры наизусть и не забывать их",
+        goalsNeedOne = "Выберите хотя бы одну цель",
+        measuresTitle = "Сколько в день?",
+        measuresSubtitle = "Небольшая мера, которую можно выдержать. Её можно изменить в любой момент.",
+        measureReadLabel = "Читать",
+        measureMeaningLabel = "Смысл",
+        measureMemorizeLabel = "Учить",
+        measureLess = "Меньше",
+        measureMore = "Больше",
+        whatToLearnTitle = "Что учить",
+        screenTitle = "Ваш экран готов",
+        screenSubtitle = "Так будет выглядеть «Сегодня».",
+        screenTodayToggle = "Показывать вкладку «Сегодня»",
+        screenFooter = "Карточки и вкладки можно менять в любой момент.",
+        startReadFromStart = "Начать с Аль-Фатихи",
+        continueReadingFmt = "Продолжить с {place}",
+        startScroll = "Листать с Аль-Фатихи",
         next = "Далее", later = "Позже",
         start = "Начать",
         stepOf = "Шаг {n} из {total}",
@@ -254,6 +369,30 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
 
     AppLanguage.TG -> OnboardingCopy(
         language = language,
+        goalsTitle = "Аз барнома чӣ мехоҳед?",
+        goalsSubtitle = "Яке ё якчандро интихоб кунед. Инро ҳар вақт тағйир додан мумкин аст.",
+        goalReadTitle = "Хондан",
+        goalReadHint = "Қуръонро саҳифа ба саҳифа, ҳар рӯз андаке хондан",
+        goalMeaningTitle = "Фаҳмидан",
+        goalMeaningHint = "Бо маънои ҳар оят шинос шудан",
+        goalMemorizeTitle = "Ёд гирифтан",
+        goalMemorizeHint = "Сураҳоро аз ёд кардан ва фаромӯш накардан",
+        goalsNeedOne = "Ақаллан як мақсадро интихоб кунед",
+        measuresTitle = "Дар як рӯз чӣ қадар?",
+        measuresSubtitle = "Андозаи хурде, ки онро нигоҳ доштан мумкин аст. Онро ҳар вақт тағйир додан мумкин аст.",
+        measureReadLabel = "Хондан",
+        measureMeaningLabel = "Маъно",
+        measureMemorizeLabel = "Омӯхтан",
+        measureLess = "Камтар",
+        measureMore = "Бештар",
+        whatToLearnTitle = "Чиро омӯхтан",
+        screenTitle = "Экрани шумо тайёр аст",
+        screenSubtitle = "«Имрӯз» чунин менамояд.",
+        screenTodayToggle = "Нишон додани ҷадвали «Имрӯз»",
+        screenFooter = "Кортҳо ва ҷадвалҳоро ҳар вақт тағйир додан мумкин аст.",
+        startReadFromStart = "Аз сураи Фотиҳа сар кардан",
+        continueReadingFmt = "Идома аз {place}",
+        startScroll = "Варақ задан аз сураи Фотиҳа",
         next = "Идома", later = "Баъдтар",
         start = "Оғоз кардан",
         stepOf = "Қадами {n} аз {total}",
@@ -296,6 +435,30 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
 
     AppLanguage.UZ -> OnboardingCopy(
         language = language,
+        goalsTitle = "Ilovadan nimani xohlaysiz?",
+        goalsSubtitle = "Bittasini yoki bir nechtasini tanlang. Buni istalgan vaqt o‘zgartirish mumkin.",
+        goalReadTitle = "O‘qish",
+        goalReadHint = "Qur’onni sahifalab, har kuni ozdan o‘qish",
+        goalMeaningTitle = "Tushunish",
+        goalMeaningHint = "Har bir oyatning ma’nosi bilan tanishish",
+        goalMemorizeTitle = "Yodlash",
+        goalMemorizeHint = "Suralarni yod olish va unutmaslik",
+        goalsNeedOne = "Kamida bitta maqsadni tanlang",
+        measuresTitle = "Kuniga qancha?",
+        measuresSubtitle = "Bajarish mumkin bo‘lgan kichik me’yor. Uni istalgan vaqt o‘zgartirish mumkin.",
+        measureReadLabel = "O‘qish",
+        measureMeaningLabel = "Ma’no",
+        measureMemorizeLabel = "O‘rganish",
+        measureLess = "Kamroq",
+        measureMore = "Ko‘proq",
+        whatToLearnTitle = "Nimani o‘rganish",
+        screenTitle = "Ekraningiz tayyor",
+        screenSubtitle = "“Bugun” shunday ko‘rinadi.",
+        screenTodayToggle = "“Bugun” yorlig‘ini ko‘rsatish",
+        screenFooter = "Kartalar va yorliqlarni istalgan vaqt o‘zgartirish mumkin.",
+        startReadFromStart = "Fotiha surasidan boshlash",
+        continueReadingFmt = "{place} dan davom etish",
+        startScroll = "Fotihadan varaqlash",
         next = "Davom etish", later = "Keyinroq",
         start = "Boshlash",
         stepOf = "{n}-qadam, jami {total}",
@@ -338,6 +501,30 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
 
     AppLanguage.TR -> OnboardingCopy(
         language = language,
+        goalsTitle = "Uygulamadan ne istiyorsunuz?",
+        goalsSubtitle = "Bir veya birkaçını seçin. Bunu istediğiniz zaman değiştirebilirsiniz.",
+        goalReadTitle = "Okumak",
+        goalReadHint = "Kur’an’ı sayfa sayfa, her gün biraz okumak",
+        goalMeaningTitle = "Anlamak",
+        goalMeaningHint = "Her ayetin anlamıyla tanışmak",
+        goalMemorizeTitle = "Ezberlemek",
+        goalMemorizeHint = "Sureleri ezberlemek ve unutmamak",
+        goalsNeedOne = "En az bir hedef seçin",
+        measuresTitle = "Günde ne kadar?",
+        measuresSubtitle = "Sürdürebileceğiniz küçük bir ölçü. İstediğiniz zaman değiştirebilirsiniz.",
+        measureReadLabel = "Okuma",
+        measureMeaningLabel = "Anlam",
+        measureMemorizeLabel = "Öğrenme",
+        measureLess = "Daha az",
+        measureMore = "Daha çok",
+        whatToLearnTitle = "Ne öğrenilecek",
+        screenTitle = "Ekranınız hazır",
+        screenSubtitle = "“Bugün” böyle görünecek.",
+        screenTodayToggle = "“Bugün” sekmesini göster",
+        screenFooter = "Kartlar ve sekmeler istediğiniz zaman değiştirilebilir.",
+        startReadFromStart = "Fâtiha’dan başla",
+        continueReadingFmt = "{place} yerinden devam et",
+        startScroll = "Fâtiha’dan kaydır",
         next = "Devam", later = "Sonra",
         start = "Başla",
         stepOf = "Adım {n} / {total}",

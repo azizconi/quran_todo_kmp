@@ -3,7 +3,9 @@ package tj.app.quran_todo.common.analytics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.today.TabId
+import tj.app.quran_todo.ui.today.TodayCardId
 import tj.app.quran_todo.ui.onboarding.FlowPosition
 import tj.app.quran_todo.ui.onboarding.OnboardingStep
 import tj.app.quran_todo.ui.quiz.QuizMode
@@ -123,11 +125,37 @@ class AnalyticsCatalogTest {
     @Test
     fun everyOnboardingStepHasItsScreenInTheCatalog() {
         val positions = OnboardingStep.entries.map { FlowPosition(it) }
-        assertEquals(4, positions.size)
+        assertEquals(5, positions.size)
         for (position in positions) {
             assertTrue(position.screenName in AnalyticsScreens.all, "'${position.screenName}' is not in the catalog")
         }
         assertEquals("onboarding_language", FlowPosition.First.screenName)
+    }
+
+    @Test
+    fun theEditorsOfPhase4AreDeclaredWithClosedWords() {
+        val events = AnalyticsEvents.all.associate { it.name to it.params }
+        assertEquals(listOf("goals", "source"), events.getValue("goals_changed"))
+        assertEquals(listOf("goal", "setting_value", "source"), events.getValue("goal_measure_set"))
+        assertEquals(listOf("action", "card", "source"), events.getValue("today_card_edit"))
+        assertEquals(listOf("setting_value"), events.getValue("today_edit_mode"))
+        assertEquals(listOf("today_tab", "source"), events.getValue("today_tab_visibility"))
+        // The first run says which goals were chosen and whether the Today tab is on.
+        assertTrue("goals" in events.getValue("onboarding_completed"))
+        assertTrue("today_tab" in events.getValue("onboarding_completed"))
+        assertTrue(events.getValue("onboarding_completed").size <= MaxTelemetryParams)
+        // The screens of the new steps and of "My surahs".
+        for (screen in listOf("onboarding_goals", "onboarding_measures", "my_surahs")) assertTrue(screen in AnalyticsScreens.all, screen)
+        // Every card of the Today library has its word, so `today_card_edit.card` is never an open list.
+        for (card in TodayCardId.entries) assertTrue(card.key in AnalyticsValues.all, "card '${card.key}'")
+        // Every set of goals is one of the closed words.
+        val sets = listOf<Set<Goal>>(emptySet()) + Goal.entries.map { setOf(it) } +
+            listOf(setOf(Goal.READ, Goal.MEANING), setOf(Goal.READ, Goal.MEMORIZE), setOf(Goal.MEANING, Goal.MEMORIZE), Goal.entries.toSet())
+        val words = sets.map { Goal.analyticsValue(it) }
+        assertEquals(words.size, words.toSet().size)
+        assertTrue(words.all { it in AnalyticsValues.all })
+        assertEquals("read_meaning_memorize", Goal.analyticsValue(Goal.entries.toSet()))
+        assertTrue("shown" in AnalyticsValues.all && "hidden" in AnalyticsValues.all)
     }
 
     @Test

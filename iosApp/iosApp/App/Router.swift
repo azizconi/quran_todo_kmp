@@ -429,6 +429,9 @@ final class Router {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openLesson() }
         case .reader:
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openReader(1, origin: "onboarding", in: .quran) }
+        // Phase 4 stub (package K): the scroll from Al-Fatihah 1:1; the real screens come with package IO.
+        case .scroll:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openScroll(surah: 1, ayah: 1) }
         default:
             break
         }
@@ -477,6 +480,8 @@ final class Router {
         case .quran, .today, .settings, .season: break
         case .bookmarks: openStack([.bookmarks], in: home)
         case .memorize: openStack([.memorize], in: home)
+        // Phase 4 stub (package K): "My surahs" has no screen yet; the home tab is all the link does.
+        case .mySurahs: break
         case .progress: openStack([.progress], in: home)
         case .goals: openStack([.myGoals], in: .settings)
         case .lesson: openLesson()

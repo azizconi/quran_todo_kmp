@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.khatm.HijriDate
+import tj.app.quran_todo.ui.onboarding.OnboardingPlanMath
 import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.today.GoalRingUi
 import tj.app.quran_todo.ui.today.HorizonPhase
@@ -96,6 +97,8 @@ class TodayCopy(val language: AppLanguage) {
         TodayCardId.REVIEW -> t("Повторение", "Review", "Такрор", "Takrorlash", "Tekrar")
         TodayCardId.PROGRESS -> t("Прогресс", "Progress", "Пешрафт", "Natija", "İlerleme")
         TodayCardId.NOTES -> t("Последние заметки", "Recent notes", "Қайдҳои охирин", "So‘nggi qaydlar", "Son notlar")
+        TodayCardId.MY_SURAHS -> t("Мои суры", "My surahs", "Сураҳои ман", "Mening suralarim", "Surelerim")
+        TodayCardId.LISTEN -> t("Слушать", "Listen", "Гӯш кардан", "Tinglash", "Dinle")
     }
 
     /** One line about the card, for the "Add a card" sheet. */
@@ -109,6 +112,8 @@ class TodayCopy(val language: AppLanguage) {
         TodayCardId.REVIEW -> t("Повторение выученного", "Repeat what you have memorized", "Такрори ёдгирифта", "Yodlanganni takrorlash", "Ezberlenenleri tekrar")
         TodayCardId.PROGRESS -> t("Неделя и карта сур", "The week and the map of surahs", "Ҳафта ва харитаи сураҳо", "Hafta va suralar xaritasi", "Hafta ve sure haritası")
         TodayCardId.NOTES -> t("Ваши записи к аятам", "Your notes on ayahs", "Қайдҳои шумо ба оятҳо", "Oyatlarga yozgan qaydlaringiz", "Ayetlere notlarınız")
+        TodayCardId.MY_SURAHS -> t("Суры, которые вы учите и уже выучили", "The surahs you are learning and have learned", "Сураҳое, ки меомӯзед ва омӯхтаед", "O‘rganayotgan va o‘rgangan suralaringiz", "Öğrendiğiniz ve öğrenmekte olduğunuz sureler")
+        TodayCardId.LISTEN -> t("Слушать с того места, где вы остановились", "Listen from where you stopped", "Гӯш кардан аз ҷое, ки истодаед", "To‘xtagan joyingizdan tinglash", "Kaldığınız yerden dinleyin")
     }
 
     /** The line of the "Continue reading" card before anything was read. */
@@ -122,6 +127,168 @@ class TodayCopy(val language: AppLanguage) {
         AppLanguage.UZ -> "Bugun uchun $count ta oyat"
         AppLanguage.TR -> "Bugün için $count ayet"
     }
+
+    // -- phase 4: the paths of the goals -----------------------------------------------------------------------------------
+
+    private fun span(days: Int): String = onboardingCopy(language).span(OnboardingPlanMath.paceSpan(days))
+
+    /** The line under a Read goal with a reading plan: "Left 120 p., ≈ 2 months". */
+    fun pathKhatm(pagesLeft: Int, daysLeft: Int): String = t(
+        "Осталось $pagesLeft стр., ≈ ${span(daysLeft)}",
+        "$pagesLeft pages left, ≈ ${span(daysLeft)}",
+        "$pagesLeft саҳ. монд, ≈ ${span(daysLeft)}",
+        "$pagesLeft bet qoldi, ≈ ${span(daysLeft)}",
+        "$pagesLeft sayfa kaldı, ≈ ${span(daysLeft)}",
+    )
+
+    /** The line under a Read goal without a plan: "The whole Quran ≈ 10 months at 2 p. a day". */
+    fun pathWholeQuran(daysAtPace: Int, pagesPerDay: Int): String = t(
+        "Весь Коран ≈ ${span(daysAtPace)} при $pagesPerDay стр. в день",
+        "The whole Quran ≈ ${span(daysAtPace)} at $pagesPerDay p. a day",
+        "Тамоми Қуръон ≈ ${span(daysAtPace)} бо $pagesPerDay саҳ. дар як рӯз",
+        "Butun Qur’on ≈ ${span(daysAtPace)}, kuniga $pagesPerDay bet",
+        "Tüm Kur’an ≈ ${span(daysAtPace)}, günde $pagesPerDay sayfa",
+    )
+
+    /** The link next to it: opens the reading plan to make one. */
+    val pathMakeKhatm: String get() = t("Составить хатм", "Make a khatm plan", "Нақшаи хатм созед", "Xatm rejasini tuzing", "Hatim planı yap")
+
+    /** "Meaning of the whole Quran: 3 %". */
+    fun pathMeaning(percent: Int): String = t(
+        "Смысл всего Корана: $percent %",
+        "Meaning of the whole Quran: $percent%",
+        "Маънои тамоми Қуръон: $percent%",
+        "Butun Qur’on ma’nosi: $percent%",
+        "Tüm Kur’an’ın anlamı: %$percent",
+    )
+
+    /** "41 of 564 ayahs · by 14 March"; [date] is the formatted finish day, null when the plan does not end. */
+    fun pathMemorize(covered: Int, total: Int, date: String?): String {
+        val share = ayahShareLabel(covered, total, language)
+        return if (date == null) share else share + t(" · к $date", " · by $date", " · то $date", " · $date gacha", " · $date’e kadar")
+    }
+
+    /** The line of Memorize without a plan. */
+    val pathNoPlan: String get() = t("Плана пока нет", "No plan yet", "Ҳоло нақша нест", "Reja hali yo‘q", "Henüz plan yok")
+
+    // -- phase 4: the measure of the day ------------------------------------------------------------------------------------
+
+    /** "Read: 2 p.", "Meaning: 5 ayahs", "Learn: 6 min". */
+    fun measureLine(goal: Goal, value: Int): String = when (goal) {
+        Goal.READ -> t("Читать: $value стр.", "Read: $value p.", "Хондан: $value саҳ.", "O‘qish: $value bet", "Okuma: $value sayfa")
+        Goal.MEANING -> when (language) {
+            AppLanguage.RU -> "Смысл: ${ayahCountLabel(value, language)}"
+            AppLanguage.EN -> "Meaning: ${ayahCountLabel(value, language)}"
+            AppLanguage.TG -> "Маъно: ${ayahCountLabel(value, language)}"
+            AppLanguage.UZ -> "Ma’no: ${ayahCountLabel(value, language)}"
+            AppLanguage.TR -> "Anlam: ${ayahCountLabel(value, language)}"
+        }
+        Goal.MEMORIZE -> t("Учить: ${minutesShort(value)}", "Learn: ${minutesShort(value)}", "Омӯхтан: ${minutesShort(value)}", "O‘rganish: ${minutesShort(value)}", "Öğrenme: ${minutesShort(value)}")
+    }
+
+    val measureLess: String get() = t("Меньше", "Less", "Камтар", "Kamroq", "Daha az")
+    val measureMore: String get() = t("Больше", "More", "Бештар", "Ko‘proq", "Daha çok")
+
+    /** The spoken label of a stepper button: "Less: Read, 2 p." */
+    fun stepperDescription(up: Boolean, goal: Goal, value: Int): String = (if (up) measureMore else measureLess) + ": " + measureLine(goal, value)
+
+    /** "≈ 5 new ayahs a day": what the minutes of the lesson give. */
+    fun newPerDay(perDay: Int): String = when (language) {
+        AppLanguage.RU -> "≈ $perDay " + russianPlural(perDay, "новый аят", "новых аята", "новых аятов") + " в день"
+        AppLanguage.EN -> "≈ $perDay new ${if (perDay == 1) "ayah" else "ayahs"} a day"
+        AppLanguage.TG -> "≈ $perDay оятҳои нав дар як рӯз"
+        AppLanguage.UZ -> "≈ kuniga $perDay ta yangi oyat"
+        AppLanguage.TR -> "≈ günde $perDay yeni ayet"
+    }
+
+    /** The line of a plan with a target date (no stepper): "By date: 4 ayahs a day". */
+    fun byDatePerDay(perDay: Int): String = when (language) {
+        AppLanguage.RU -> "По дате: ${ayahCountLabel(perDay, language)} в день"
+        AppLanguage.EN -> "By date: ${ayahCountLabel(perDay, language)} a day"
+        AppLanguage.TG -> "Аз рӯи сана: ${ayahCountLabel(perDay, language)} дар як рӯз"
+        AppLanguage.UZ -> "Sana bo‘yicha: kuniga ${ayahCountLabel(perDay, language)}"
+        AppLanguage.TR -> "Tarihe göre: günde ${ayahCountLabel(perDay, language)}"
+    }
+
+    /** The link after it: opens "My plan". */
+    val changePlanLink: String get() = t("Изменить план", "Change the plan", "Нақшаро тағйир диҳед", "Rejani o‘zgartirish", "Planı değiştir")
+
+    // -- phase 4: cards ---------------------------------------------------------------------------------------------------------
+
+    /** The "Review" card before the lesson: "3 passages ≈ 8 min". */
+    fun reviewSummary(passages: Int, minutes: Int): String = when (language) {
+        AppLanguage.RU -> "$passages " + russianPlural(passages, "отрывок", "отрывка", "отрывков") + " ≈ ${minutesShort(minutes)}"
+        AppLanguage.EN -> "$passages ${if (passages == 1) "passage" else "passages"} ≈ ${minutesShort(minutes)}"
+        AppLanguage.TG -> "$passages порча ≈ ${minutesShort(minutes)}"
+        AppLanguage.UZ -> "$passages ta parcha ≈ ${minutesShort(minutes)}"
+        AppLanguage.TR -> "$passages pasaj ≈ ${minutesShort(minutes)}"
+    }
+
+    /** The "Review" card with nothing left to repeat. */
+    val reviewNothing: String get() = t("Повторять нечего", "Nothing to review", "Такрор кардан чизе нест", "Takrorlash uchun hech narsa yo‘q", "Tekrar edilecek bir şey yok")
+
+    /** The card after the lesson: a link to the sheet of the old passages. */
+    val reviewListenOld: String get() = t("Послушать старое", "Listen to the old", "Гӯш кардани кӯҳна", "Eskisini tinglash", "Eskileri dinle")
+
+    /** The card with difficult ayahs: a link to the drill. */
+    val reviewHard: String get() = t("Трудные аяты", "Hard ayahs", "Оятҳои душвор", "Qiyin oyatlar", "Zor ayetler")
+
+    /** "Learning 3 · Learned 12": the card "My surahs". */
+    fun mySurahsSummary(learning: Int, learned: Int): String = t(
+        "Учу $learning · Выучено $learned",
+        "Learning $learning · Learned $learned",
+        "Меомӯзам $learning · Омӯхта $learned",
+        "O‘rganyapman $learning · O‘rganilgan $learned",
+        "Öğreniyorum $learning · Öğrenildi $learned",
+    )
+
+    /** The title of the screen "My surahs" and its two lists. */
+    val mySurahsTitle: String get() = cardTitle(TodayCardId.MY_SURAHS)
+    val mySurahsLearning: String get() = t("Учу", "Learning", "Меомӯзам", "O‘rganyapman", "Öğreniyorum")
+    val mySurahsLearned: String get() = t("Выучено", "Learned", "Омӯхта", "O‘rganilgan", "Öğrenildi")
+    val mySurahsEmpty: String get() = t(
+        "Здесь появятся суры, которые вы учите и выучили",
+        "The surahs you learn will appear here",
+        "Дар ин ҷо сураҳои омӯхташуда пайдо мешаванд",
+        "O‘rganayotgan suralaringiz shu yerda paydo bo‘ladi",
+        "Öğrendiğiniz sureler burada görünecek",
+    )
+
+    /** "12 of 40 ayahs": the row of a surah. */
+    fun mySurahRow(covered: Int, total: Int): String = ayahShareLabel(covered, total, language)
+
+    /** The card "Listen": "Listen from · Al-Baqarah 255" and, while it plays, "Playing · Al-Baqarah 255". */
+    fun listenFrom(place: String): String = t("Слушать с места · $place", "Listen from · $place", "Гӯш кардан аз · $place", "Shu joydan tinglash · $place", "Buradan dinle · $place")
+    fun listenPlaying(place: String): String = t("Играет · $place", "Playing · $place", "Пахш мешавад · $place", "Ijro etilmoqda · $place", "Çalıyor · $place")
+    val listenPlay: String get() = t("Слушать", "Play", "Пахш", "Ijro", "Oynat")
+    val listenPause: String get() = t("Пауза", "Pause", "Таваққуф", "To‘xtatish", "Duraklat")
+
+    /** The link of the card "Ayah of the day": opens the meaning and the tafsir. */
+    val dayAyahMeaning: String get() = t("Смысл и тафсир", "Meaning and tafsir", "Маъно ва тафсир", "Ma’no va tafsir", "Anlam ve tefsir")
+
+    /** "Reset the cards": back to the cards of the goals, with a confirmation. */
+    val resetCards: String get() = t("Вернуть карточки как было", "Reset the cards", "Кортҳоро ба ҳолати аввал баргардонед", "Kartalarni avvalgidek qaytarish", "Kartları ilk haline döndür")
+    val resetCardsTitle: String get() = t("Вернуть карточки?", "Reset the cards?", "Кортҳо баргардонда шаванд?", "Kartalar qaytarilsinmi?", "Kartlar sıfırlansın mı?")
+    val resetCardsBody: String get() = t(
+        "Порядок и набор карточек станут такими, как для ваших целей по умолчанию. Цели и прогресс не меняются.",
+        "The order and the set of cards go back to the default for your goals. Goals and progress stay as they are.",
+        "Тартиб ва маҷмӯи кортҳо ба ҳолати пешфарз барои мақсадҳои шумо бармегардад. Мақсадҳо ва пешрафт тағйир намеёбанд.",
+        "Kartalar tartibi va to‘plami maqsadlaringiz uchun odatdagiga qaytadi. Maqsadlar va natija o‘zgarmaydi.",
+        "Kartların sırası ve takımı hedefleriniz için varsayılana döner. Hedefler ve ilerleme değişmez.",
+    )
+    val resetCardsConfirm: String get() = t("Вернуть", "Reset", "Баргардонед", "Qaytarish", "Sıfırla")
+    val cancel: String get() = t("Отмена", "Cancel", "Бекор кардан", "Bekor qilish", "Vazgeç")
+
+    /** "Change" in the bar of "My goals": from the summary to the form. */
+    val goalsEdit: String get() = t("Изменить", "Edit", "Тағйир додан", "O‘zgartirish", "Düzenle")
+
+    /** The captions of the three parts of the summary of a goal in the sheet "My goals". */
+    val goalMeasureCaption: String get() = t("Мера на день", "Measure for the day", "Андоза барои рӯз", "Kunlik me’yor", "Günlük ölçü")
+    val goalTodayCaption: String get() = t("Сегодня", "Today", "Имрӯз", "Bugun", "Bugün")
+    val goalPathCaption: String get() = t("Путь", "The way", "Роҳ", "Yo‘l", "Yol")
+
+    /** The "+" sheet: the line of a card that needs a goal that is off. */
+    val sectionGoalsAndScreen: String get() = t("Цели и экран", "Goals and screen", "Мақсадҳо ва экран", "Maqsadlar va ekran", "Hedefler ve ekran")
 
     // -- goals and rings -----------------------------------------------------------------------------------------------
 

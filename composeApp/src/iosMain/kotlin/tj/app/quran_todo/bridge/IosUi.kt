@@ -50,6 +50,7 @@ import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tafsir.TafsirViewModel
 import tj.app.quran_todo.ui.today.DailyActivity
+import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
@@ -116,6 +117,8 @@ object IosUi {
     fun whatsNew(): WhatsNewViewModel = create(WhatsNewViewModel::class) { koin.get() }
     /** The Today tab (phase 2): goals, rings, cards, edit mode. */
     fun today(): TodayViewModel = create(TodayViewModel::class) { koin.get() }
+    /** Phase 4: the lists "Learning" / "Learned" behind the card "My surahs". */
+    fun mySurahs(): MySurahsViewModel = create(MySurahsViewModel::class) { koin.get() }
 
     // -- shared singletons ---------------------------------------------------------------------------------------------
 
