@@ -37,9 +37,26 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
             snooze(content, center: center)
             return
         }
-        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+        // The ayah notifications: "Read" opens the ayah like a tap, "Share" opens it with the share sheet over it.
+        let ayah = IosAyahNotifPlanner.shared
+        let isAyah = content.categoryIdentifier == ayah.CATEGORY
+        let action = response.actionIdentifier
+        guard action == UNNotificationDefaultActionIdentifier || (isAyah && (action == ayah.ACTION_READ || action == ayah.ACTION_SHARE)),
               let text = content.userInfo["url"] as? String,
               let url = URL(string: text) else { return }
+        if isAyah {
+            let theme = content.userInfo[ayah.KEY_THEME] as? String
+            let how = action == ayah.ACTION_SHARE ? IosAyahNotif.shared.actionShare
+                : action == ayah.ACTION_READ ? IosAyahNotif.shared.actionRead : IosAyahNotif.shared.actionTap
+            IosAyahNotif.shared.opened(theme: theme, action: how)
+            if action == ayah.ACTION_SHARE, let share = content.userInfo[ayah.KEY_SHARE] as? String {
+                // After the app is in front: a short wait lets a cold start lay out its first screen.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(700))
+                    AyahShareSheet.present(text: share)
+                }
+            }
+        }
         await MainActor.run {
             if let onLink {
                 onLink(url)

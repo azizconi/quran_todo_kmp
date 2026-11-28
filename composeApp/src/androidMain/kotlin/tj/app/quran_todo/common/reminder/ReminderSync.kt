@@ -1,6 +1,7 @@
 package tj.app.quran_todo.common.reminder
 
 import android.content.Context
+import tj.app.quran_todo.ayahnotif.AyahNotifSync
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.state.readReminder
 
@@ -27,5 +28,7 @@ internal object ReminderSync {
         }
         // The seasonal notifications have their own switches and their own alarm (package J).
         SeasonSync.sync(context)
+        // The ayah notifications too: their own switch and their own alarm (docs/redesign/AYAH_NOTIFICATIONS_PLAN.md).
+        AyahNotifSync.sync(context)
     }
 }

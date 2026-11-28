@@ -3,6 +3,7 @@ package tj.app.quran_todo.common.reminder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import tj.app.quran_todo.ayahnotif.AyahNotifNotifier
 
 /**
  * Plans the reminder again after something the alarms do not survive or follow on their own:
@@ -24,7 +25,10 @@ class ReminderSystemReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED -> ReminderSync.sync(app)
-            Intent.ACTION_LOCALE_CHANGED -> ReminderChannel.renameIfExists(app)
+            Intent.ACTION_LOCALE_CHANGED -> {
+                ReminderChannel.renameIfExists(app)
+                AyahNotifNotifier.renameChannelIfExists(app)
+            }
         }
     }
 }

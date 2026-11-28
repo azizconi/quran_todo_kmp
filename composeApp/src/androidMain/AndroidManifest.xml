@@ -108,6 +108,18 @@
             android:name=".common.reminder.ReminderReceiver"
             android:enabled="true"
             android:exported="false" />
+        <!-- Ayah notifications (docs/redesign/AYAH_NOTIFICATIONS_PLAN.md): the alarm of the next one reaches this receiver only through our
+             own PendingIntent; the invisible activity counts a tap and opens the ayah (quranhifz://reader/S/A) or the share sheet. -->
+        <receiver
+            android:name=".ayahnotif.AyahNotifReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".ayahnotif.AyahNotifOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- Seasonal notifications (package J): the alarm of the next one reaches this receiver only through our own PendingIntent. -->
         <receiver
             android:name=".common.reminder.SeasonReceiver"
