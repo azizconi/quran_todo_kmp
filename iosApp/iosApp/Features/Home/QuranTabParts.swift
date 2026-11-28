@@ -1,4 +1,5 @@
 import ComposeApp
+import Observation
 import SwiftUI
 
 private func qhStatus(_ status: SurahTodoStatus?) -> QhStatus {
@@ -27,20 +28,61 @@ private func qhStatus(_ status: SurahTodoStatus?) -> QhStatus {
 
 // MARK: - Lesson strip
 
-/// The thin «Урок дня · 3 шага · ≈15 мин» row on top of the Quran tab: one line, one action. It opens the lesson; when the day is done it
-/// says «На сегодня всё» and switches to the Lesson tab. The words come from the shared `LessonStrip` (never a scheduler count).
+/// What the strip needs to know: whether the Today tab is hidden and which goals are on. The Today view model is only made once Today
+/// is hidden (the strip is the only reader of it here).
+@MainActor
+@Observable
+private final class QuranStripModel {
+    @ObservationIgnored private let holder = VMHolder { IosUi.shared.today() }
+    let prefs = FlowState(IosUi.shared.todayPrefs.settings)
+    private(set) var today: FlowState<TodayUi>?
+
+    func ensureToday() {
+        if today == nil { today = FlowState(holder.vm.ui) }
+    }
+}
+
+/// The thin «Урок на сегодня · 6 мин» row on top of the Quran tab, shown only while the Today tab is hidden and the goal Memorize is on
+/// (rows from `QuranStrip`; the «Продолжить» row is the card under it). It opens the lesson; when the day is done it says
+/// «готово» and opens «Заучивание».
+struct QuranStripSection: View {
+    let ui: HomeUi
+    @State private var model = QuranStripModel()
+
+    var body: some View {
+        let hidden = !model.prefs.value.todayVisible
+        Group {
+            if hidden, let today = model.today?.value {
+                let rows = QuranStrip.shared.of(continueItem: ui.continueItem, lessonCard: ui.lesson, goals: today.goals.enabled, todayVisible: false)
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    if case let .lesson(lesson) = onEnum(of: row) {
+                        LessonStripView(minutes: Int(lesson.minutes), done: lesson.done)
+                            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
+                    }
+                }
+            }
+        }
+        .task(id: hidden) { if hidden { model.ensureToday() } }
+    }
+}
+
 struct LessonStripView: View {
-    let strip: LessonStripUi
+    let minutes: Int
+    let done: Bool
     @Environment(Router.self) private var router
+    @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
     var body: some View {
-        QhCard(padding: 0, onTap: { if strip.done { router.selectedTab = .lesson } else { router.openLesson() } }) {
+        let text = done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: Int32(minutes))
+        QhCard(padding: 0, onTap: {
+            if done { router.push(.memorize, in: router.homeTab) } else { router.openLesson(zoomSource: QhZoomID.lessonStrip) }
+        }) {
             HStack(spacing: QhSpacing.x2) {
-                if strip.done {
+                if done {
                     Image(systemName: "checkmark").qhIcon(14, weight: .bold).foregroundStyle(qh.colors.learned).accessibilityHidden(true)
                 }
-                Text(strip.text).qhText({ $0.title2 }, color: { strip.done ? $0.inkSecondary : $0.ink })
+                Text(text).qhText({ $0.title2 }, color: { done ? $0.inkSecondary : $0.ink })
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward").qhIcon(14, weight: .semibold).foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
             }
@@ -49,7 +91,7 @@ struct LessonStripView: View {
         }
         .qhZoomSource(QhZoomID.lessonStrip)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(strip.text)
+        .accessibilityLabel(text)
         .accessibilityAddTraits(.isButton)
     }
 }

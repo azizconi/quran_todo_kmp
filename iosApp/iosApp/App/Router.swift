@@ -4,11 +4,26 @@ import SwiftUI
 
 // MARK: - Tabs and routes
 
-/// The four tabs of the app (`MainTab` of Kotlin, same order).
-enum AppTab: Int, CaseIterable, Hashable {
-    case quran, lesson, progress, settings
+/// The three tabs of the app, mapped BY NAME to the Kotlin `TabId` (never by position: the order on the bar is the person's choice).
+enum AppTab: String, CaseIterable, Hashable {
+    case today, quran, settings
 
-    var kotlin: MainTab { MainTab.allCases[rawValue] }
+    var kotlin: TabId {
+        switch self {
+        case .today: return .today
+        case .quran: return .quran
+        case .settings: return .settings
+        }
+    }
+
+    init(_ id: TabId) {
+        switch id {
+        case .today: self = .today
+        case .settings: self = .settings
+        default: self = .quran
+        }
+    }
+
     var screenName: String { kotlin.screenName }
 }
 
@@ -18,6 +33,12 @@ enum Route: Hashable {
     case reader(surah: Int, ayah: Int?, origin: String, hifz: Bool, rangeStart: Int?, rangeEnd: Int?)
     case mushaf(page: Int, ayahKey: String?)
     case lesson
+    /// «Заучивание»: the lesson world as a pushed screen (phase 2).
+    case memorize
+    /// The Progress screen as a route (pushed from «Заучивание»).
+    case progress
+    /// «Мои цели и экран» (the first row of Settings).
+    case myGoals
     case plan
     case quiz
     case tellApart(surah: Int, ayah: Int)
@@ -49,6 +70,9 @@ enum Route: Hashable {
         case .reader: return "reader"
         case .mushaf: return "mushaf"
         case .lesson: return "lesson"
+        case .memorize: return "memorize"
+        case .progress: return "progress"
+        case .myGoals: return "my_goals"
         case .plan: return "plan"
         case .quiz: return "quiz"
         case .tellApart: return "tell_apart"
@@ -78,6 +102,9 @@ enum Route: Hashable {
                                rangeStart: start.map { KotlinInt(int: Int32($0)) }, rangeEnd: end.map { KotlinInt(int: Int32($0)) })
         case let .mushaf(page, key): return DestMushaf(page: Int32(page), ayahKey: key)
         case .lesson: return DestLesson.shared
+        case .memorize: return DestMemorize.shared
+        case .progress: return DestProgress.shared
+        case .myGoals: return DestMyGoals.shared
         case .plan: return DestPlan.shared
         case .quiz: return DestQuiz.shared
         case let .tellApart(surah, ayah): return DestTellApart(surah: Int32(surah), ayah: Int32(ayah))
@@ -107,6 +134,9 @@ enum Route: Hashable {
                            rangeStart: d.rangeStart.map { Int(truncating: $0) }, rangeEnd: d.rangeEnd.map { Int(truncating: $0) })
         case let d as DestMushaf: self = .mushaf(page: Int(d.page), ayahKey: d.ayahKey)
         case is DestLesson: self = .lesson
+        case is DestMemorize: self = .memorize
+        case is DestProgress: self = .progress
+        case is DestMyGoals: self = .myGoals
         case is DestPlan: self = .plan
         case is DestQuiz: self = .quiz
         case let d as DestTellApart: self = .tellApart(surah: Int(d.surah), ayah: Int(d.ayah))
@@ -139,6 +169,9 @@ extension Route {
     func screen() -> some View {
         switch self {
         case .lesson: LessonScreen()
+        case .memorize: MemorizeScreen()
+        case .progress: ProgressTabRoot()
+        case .myGoals: MyGoalsRouteScreen()
         case .reader: ReaderScreen(route: self)
         case .mushaf: MushafScreen(route: self)
         case .tafsir: TafsirScreen(route: self)
@@ -208,11 +241,14 @@ struct ListenRequest: Equatable {
 @MainActor
 @Observable
 final class Router {
-    var selectedTab: AppTab = .quran
-    var lessonPath: [Route] = []
+    var selectedTab: AppTab = .today
+    var todayPath: [Route] = []
     var quranPath: [Route] = []
-    var progressPath: [Route] = []
     var settingsPath: [Route] = []
+    /// The id of the card each route zooms out of (set by `openReader(zoomID:)`); survives the Pages-mode reroute to `.mushaf`.
+    var zoomSources: [Route: String] = [:]
+    /// The card the lesson cover zooms out of; nil: a plain cover.
+    var lessonZoomSource: String?
     /// The lesson is a full-screen cover over any tab (closing returns where it was opened); its own pushes (plan, quiz, reader...) go here.
     var showLesson = false
     var lessonSessionPath: [Route] = []
@@ -233,6 +269,10 @@ final class Router {
     private var activePath: [Route] { showLesson ? lessonSessionPath : path(of: selectedTab) }
     var topRoute: Route? { activePath.last }
     var isAtHome: Bool { !showLesson && path(of: selectedTab).isEmpty }
+    /// Which tabs are on the bar and their order (the settings of the Today tab).
+    var tabConfig: TabConfig { IosUi.shared.todayPrefs.settings.value.tabs }
+    /// The first tab of the bar: where the app opens and where "home" links land.
+    var homeTab: AppTab { AppTab(tabConfig.launchTab()) }
     private var coverIsUp: Bool { showLesson || feed != nil || showTarawih || wallpaper != nil }
 
     /// Swallows a second push in the same instant (`navigateOnce`: a double tap).
@@ -240,18 +280,16 @@ final class Router {
 
     func path(of tab: AppTab) -> [Route] {
         switch tab {
-        case .lesson: return lessonPath
+        case .today: return todayPath
         case .quran: return quranPath
-        case .progress: return progressPath
         case .settings: return settingsPath
         }
     }
 
     func setPath(_ path: [Route], of tab: AppTab) {
         switch tab {
-        case .lesson: lessonPath = path
+        case .today: todayPath = path
         case .quran: quranPath = path
-        case .progress: progressPath = path
         case .settings: settingsPath = path.filter { $0 != .settings }
         }
     }
@@ -262,9 +300,10 @@ final class Router {
 
     // -- The lesson cover ---------------------------------------------------------------------------------------------
 
-    /// Opens the lesson over the current tab.
-    func openLesson() {
+    /// Opens the lesson over the current tab. [zoomSource] is the card it zooms out of (the Today card, the Quran strip).
+    func openLesson(zoomSource: String? = nil) {
         guard !showLesson else { return }
+        lessonZoomSource = zoomSource
         lessonSessionPath = []
         showLesson = true
     }
@@ -273,6 +312,7 @@ final class Router {
     func closeLesson() {
         showLesson = false
         lessonSessionPath = []
+        lessonZoomSource = nil
     }
 
     // -- Pushing ------------------------------------------------------------------------------------------------------
@@ -296,13 +336,18 @@ final class Router {
 
     /// Opens the reader the way every entrance of the app does: `ReaderRouting.route` sends it to the pages when the mode is "Pages".
     /// [readAlong] leaves a `pendingReadAlong` for the reader to start the voice.
-    func openReader(_ surah: Int, ayah: Int? = nil, origin: String, in tab: AppTab? = nil, readAlong: Bool = false) {
+    /// [zoomID] is the card the reader zooms out of; it is remembered for the routed screen, so it also holds when the mode "Pages" sends
+    /// the reader to the mushaf.
+    func openReader(_ surah: Int, ayah: Int? = nil, origin: String, in tab: AppTab? = nil, readAlong: Bool = false, zoomID: String? = nil) {
         let request = DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: origin, hifz: false,
                                   rangeStart: nil, rangeEnd: nil)
         let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
                                                 lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
         if readAlong { pendingReadAlong = ReadAlongRequest(surah: surah, ayah: ayah ?? 1) }
-        push(Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: origin), in: tab)
+        let route = Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: origin)
+        if let zoomID { zoomSources[route] = zoomID } else { zoomSources[route] = nil }
+        if zoomSources.count > 24 { zoomSources = zoomSources.filter { $0.key == route } }
+        push(route, in: tab)
     }
 
     /// Replaces the top of the stack (Reader / Mushaf do this for "Go to", Text <-> Pages, "Open as text"). On the lesson cover the root
@@ -328,12 +373,23 @@ final class Router {
         setPath(path, of: selectedTab)
     }
 
-    /// Lesson "To home": closes the lesson, drops everything above Home and selects the Quran tab (home).
+    /// Lesson "To home": closes the lesson, drops everything above Home and selects the home tab (the first on the bar).
     func goHome() {
         closeLesson()
-        lessonPath = []
+        todayPath = []
         quranPath = []
-        selectedTab = .quran
+        selectedTab = homeTab
+    }
+
+    /// The Today tab was switched off: the app moves to the Quran tab (its stack is dropped with it).
+    func todayTabHidden() {
+        todayPath = []
+        if selectedTab == .today { selectedTab = .quran }
+    }
+
+    /// The tabs changed (Today shown or hidden): a selection that left the bar falls back to the Quran.
+    func settleTabs(_ order: [AppTab]) {
+        if !order.contains(selectedTab) { selectedTab = .quran }
     }
 
     func popToRoot(of tab: AppTab) { setPath([], of: tab) }
@@ -342,24 +398,23 @@ final class Router {
 
     /// Where the onboarding leaves to (`Finished(exit)`): the first lesson over Home, Home (the Quran tab), or Al-Fatihah in the reader.
     func finishedOnboarding(_ exit: OnboardingExit) {
-        lessonPath = []; quranPath = []; progressPath = []; settingsPath = []
+        todayPath = []; quranPath = []; settingsPath = []
+        selectedTab = homeTab
         switch exit {
         // The tabs are created right after this; a cover or path set before they exist is dropped, so it waits for the tabs.
         case .lesson:
-            selectedTab = .quran
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openLesson() }
         case .reader:
-            selectedTab = .quran
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openReader(1, origin: "onboarding", in: .quran) }
         default:
-            selectedTab = .quran
+            break
         }
     }
 
     /// Drops every stack and every cover: a link starts from a clean app (IA-4).
     private func resetNavigation() {
-        lessonPath = []; quranPath = []; progressPath = []; settingsPath = []
-        showLesson = false; lessonSessionPath = []
+        todayPath = []; quranPath = []; settingsPath = []
+        showLesson = false; lessonSessionPath = []; lessonZoomSource = nil
         feed = nil; showTarawih = false; wallpaper = nil
         lastPush = .distantPast
     }
@@ -391,11 +446,15 @@ final class Router {
     private func route(to target: DeepLinkTarget) {
         let surah = target.surah.map { Int(truncating: $0) }
         let ayah = target.ayah.map { Int(truncating: $0) }
-        selectedTab = AppTab(rawValue: Int(target.tab.ordinal)) ?? .quran
+        // Where the link lands: Settings and the Quran as they are; every other link opens over the home tab (Today, or the Quran when
+        // Today is hidden): `resolve` turns a hidden Today into the Quran.
+        let home = AppTab(tabConfig.resolve(id: target.home))
+        selectedTab = home
         switch target.kind {
-        case .quran, .progress, .settings: break
-        // Phase 2 kinds: package I2 gives them the home tab and their stacks.
-        case .today, .memorize, .goals: break
+        case .quran, .today, .settings, .season: break
+        case .memorize: openStack([.memorize], in: home)
+        case .progress: openStack([.progress], in: home)
+        case .goals: openStack([.myGoals], in: .settings)
         case .lesson: openLesson()
         case .settingsText: openStack([.textSize], in: .settings)
         case .features: openStack([.features], in: .settings)
@@ -403,18 +462,17 @@ final class Router {
         case .about: openStack([.privacy], in: .settings)
         case .sources: openStack([.sources], in: .settings)
         case .notes: openStack([.notes], in: .settings)
-        case .plan: openStack([.plan], in: .lesson)
-        case .khatm: openStack([.khatm(pickTarget: false)], in: .lesson)
-        case .quiz: openStack([.quiz], in: .lesson)
+        case .plan: openStack([.plan], in: home)
+        case .khatm: openStack([.khatm(pickTarget: false)], in: home)
+        case .quiz: openStack([.quiz], in: home)
         // The hub stays underneath, so back from a sub-screen lands on it.
-        case .ramadan: openStack([.ramadan], in: .lesson)
-        case .ramadanNights: openStack([.ramadan, .ramadanNights], in: .lesson)
-        case .ramadanPrayers: openStack([.ramadan, .khatmByPrayers], in: .lesson)
-        case .ramadanSummary: openStack([.ramadan, .ramadanSummary], in: .lesson)
-        case .season: break
+        case .ramadan: openStack([.ramadan], in: home)
+        case .ramadanNights: openStack([.ramadan, .ramadanNights], in: home)
+        case .ramadanPrayers: openStack([.ramadan, .khatmByPrayers], in: home)
+        case .ramadanSummary: openStack([.ramadan, .ramadanSummary], in: home)
         case .tarawih: showTarawih = true
-        case .drill: openStack([.hardDrill], in: .progress)
-        case .analytics: openStack([.progressDetails], in: .progress)
+        case .drill: openStack([.progress, .hardDrill], in: home)
+        case .analytics: openStack([.progress, .progressDetails], in: home)
         case .feed: feed = FeedRequest(surah: surah, ayah: ayah)
         case .wallpaper: if let surah { wallpaper = WallpaperRequest(surah: surah, ayah: ayah ?? 1) }
         case .listen:
@@ -425,5 +483,43 @@ final class Router {
         case .mushaf: if let page = target.page { openStack([.mushaf(page: Int(truncating: page), ayahKey: nil)], in: .quran) }
         case .tafsir: if let surah, let ayah { openStack([.tafsir(surah: surah, ayah: ayah, tafsirId: nil)], in: .quran) }
         }
+    }
+}
+
+// MARK: - What the Today screen asks of the shell
+
+extension Router {
+    /// Everything the Today screen and «Мои цели» can ask for, mapped to routes, covers and tabs (phase 2, `TodayActions`).
+    func todayActions() -> TodayActions {
+        var a = TodayActions()
+        a.openReader = { [self] place, zoomID in
+            openReader(Int(place.surah), ayah: place.isFresh ? nil : Int(place.ayah), origin: "hero", zoomID: zoomID)
+        }
+        a.openLesson = { [self] zoomSource in openLesson(zoomSource: zoomSource) }
+        a.openMemorize = { [self] in push(.memorize) }
+        a.openPlan = { [self] in push(.plan) }
+        a.openProgress = { [self] in push(.progress) }
+        // Surah 0 continues from where the feed stopped.
+        a.openFeed = { [self] surah, ayah in
+            feed = surah > 0 ? FeedRequest(surah: surah, ayah: ayah > 0 ? ayah : nil) : FeedRequest(surah: nil, ayah: nil)
+        }
+        a.openDayAyah = { [self] surah, ayah in push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) }
+        a.openKhatm = { [self] in push(.khatm(pickTarget: false)) }
+        a.openKhatmPicker = { [self] in push(.khatm(pickTarget: true)) }
+        a.openMushaf = { [self] page in push(.mushaf(page: page, ayahKey: nil)) }
+        a.openNotes = { [self] in push(.notes) }
+        a.openSeason = { [self] card in
+            switch card.action {
+            case .openRamadan: push(.ramadan)
+            case .openNights: push(.ramadanNights)
+            case .openSummary: push(.ramadanSummary)
+            case .openLesson: openLesson()
+            case .openReader: openReader(Int(card.surah), ayah: card.ayah > 0 ? Int(card.ayah) : nil, origin: "season")
+            default: break
+            }
+        }
+        a.openMyGoals = { [self] in push(.myGoals) }
+        a.todayTabVisibleChanged = { [self] visible in if !visible { todayTabHidden() } }
+        return a
     }
 }

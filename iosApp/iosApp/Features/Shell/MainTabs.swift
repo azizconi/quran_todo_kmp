@@ -1,8 +1,9 @@
 import ComposeApp
 import SwiftUI
 
-/// The four tabs Quran / Lesson / Progress / Settings in a native `TabView`, each with its own `NavigationStack(path:)` driven by the `Router`.
-/// Pushed screens come from `Route.screen()` (App/Router.swift). One `HomeModel` serves both home tabs and the mini player slot.
+/// The tabs Today / Quran / Settings in a native `TabView` built from `TabConfig.order()` (Today can be hidden or second), each with its
+/// own `NavigationStack(path:)` driven by the `Router`. Pushed screens come from `Route.screen()` (App/Router.swift). One `HomeModel` serves
+/// the Quran tab, the Memorize screen (through the environment) and the mini player slot.
 struct MainTabs: View {
     let whatsNewPending: Bool
     @Environment(Router.self) private var router
@@ -11,7 +12,17 @@ struct MainTabs: View {
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
     @State private var home = HomeModel()
+    @State private var prefs = FlowState(IosUi.shared.todayPrefs.settings)
+    @State private var tabs: [AppTab] = MainTabs.order(of: IosUi.shared.todayPrefs.settings.value)
+    @State private var launched = false
     @Namespace private var zoomNamespace
+
+    private static func order(of settings: TodaySettings) -> [AppTab] {
+        settings.tabs.order().map { AppTab($0) }
+    }
+
+    /// The bar the settings ask for right now (the `tabs` state follows it with an animation).
+    private var wantedTabs: [AppTab] { MainTabs.order(of: prefs.value) }
 
     var body: some View {
         @Bindable var router = router
@@ -20,19 +31,13 @@ struct MainTabs: View {
             if tab != router.selectedTab { QhHaptics.shared.perform(.segment) }
             router.selectedTab = tab
         })) {
-            stack(.quran) { QuranTabView(home: home) }
-                .tabItem { Label(copy.home.title, systemImage: "book") }
-                .tag(AppTab.quran)
-            stack(.lesson) { LessonTabView(home: home) }
-                .tabItem { Label(copy.tabs.tabLesson, systemImage: "graduationcap") }
-                .tag(AppTab.lesson)
-            stack(.progress) { ProgressTabRoot().miniPlayerInset(home) }
-                .tabItem { Label(copy.progress.title, systemImage: "chart.bar") }
-                .tag(AppTab.progress)
-            stack(.settings) { SettingsScreen().miniPlayerInset(home) }
-                .tabItem { Label(copy.tabs.tabSettings, systemImage: "gearshape") }
-                .tag(AppTab.settings)
+            ForEach(tabs, id: \.self) { tab in
+                root(of: tab)
+                    .tabItem { Label(title(of: tab), systemImage: icon(of: tab)) }
+                    .tag(tab)
+            }
         }
+        .environment(home)
         .tint(qh.colors.primary)
         .miniPlayerAccessory(home)
         .whatsNewHost(pending: whatsNewPending, atHome: router.isAtHome)
@@ -45,6 +50,7 @@ struct MainTabs: View {
                     .navigationDestination(for: Route.self) { route in route.screen().toolbar(.hidden, for: .tabBar) }
             }
             .environment(\.qhZoomNamespace, zoomNamespace)
+            .qhZoomCover(sourceID: router.lessonZoomSource)
         }
         .fullScreenCover(item: $router.feed) { request in
             FeedScreen(
@@ -78,7 +84,19 @@ struct MainTabs: View {
             takeWidgetListen()
             consumeListen()
             ReadingWidgetWriter.refresh(language: copy.language)
+            if !launched {
+                launched = true
+                // The app opens on the first tab of the bar, unless a link already chose the place.
+                if !router.deepLinkedThisLaunch { router.selectedTab = router.homeTab }
+                router.settleTabs(tabs)
+            }
             log(router.selectedTab.screenName)
+        }
+        .onChange(of: wantedTabs) { _, order in
+            guard order != tabs else { return }
+            withQhAnimation(QhMotion.snappy) { tabs = order }
+            QhHaptics.shared.perform(.tick)
+            router.settleTabs(order)
         }
         .onChange(of: router.selectedTab) { _, tab in
             log(router.topRoute?.screenName ?? tab.screenName)
@@ -109,6 +127,30 @@ struct MainTabs: View {
         guard let request = router.pendingListen else { return }
         router.pendingListen = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { home.listen(surah: request.surah, readAyah: request.ayah) }
+    }
+
+    @ViewBuilder private func root(of tab: AppTab) -> some View {
+        switch tab {
+        case .today: stack(.today) { TodayScreen(actions: router.todayActions()).qhNavigationStyle().miniPlayerInset(home) }
+        case .quran: stack(.quran) { QuranTabView(home: home) }
+        case .settings: stack(.settings) { SettingsScreen().miniPlayerInset(home) }
+        }
+    }
+
+    private func title(of tab: AppTab) -> String {
+        switch tab {
+        case .today: return copy.today.title
+        case .quran: return copy.home.title
+        case .settings: return copy.tabs.tabSettings
+        }
+    }
+
+    private func icon(of tab: AppTab) -> String {
+        switch tab {
+        case .today: return "sun.max"
+        case .quran: return "book"
+        case .settings: return "gearshape"
+        }
     }
 
     private func stack<Root: View>(_ tab: AppTab, @ViewBuilder root: () -> Root) -> some View {

@@ -91,7 +91,7 @@ struct ProgressTabRoot: View {
         // 4. The hard places: the only entry to the drill.
         Section {
             HardSpotsRows(spots: ui.hard,
-                          onOpenAyah: { surah, ayah in router.openReader(surah, ayah: ayah, origin: "map", in: .progress) },
+                          onOpenAyah: { surah, ayah in router.openReader(surah, ayah: ayah, origin: "map") },
                           onTrain: { router.push(.hardDrill) })
         } header: {
             Text(p.hardTitle).textCase(nil)
@@ -101,9 +101,9 @@ struct ProgressTabRoot: View {
         // 5. The map, collapsed.
         Section {
             QuranMapRows(cells: ui.cells, juz: ui.juz,
-                         onOpenSurah: { router.openReader($0, origin: "map", in: .progress) },
+                         onOpenSurah: { router.openReader($0, origin: "map") },
                          onOpenJuz: { juz in
-                             router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map", in: .progress)
+                             router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map")
                          })
         }
         // 6. The report for the teacher: the only report entry. 8. After Ramadan: its summary.

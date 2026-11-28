@@ -100,6 +100,7 @@ struct SettingsScreen: View {
         let reading = ReadingPrefs.shared
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
         return SettingsSection(title: "") {
+            QhNavRow(title: copy.today.myGoalsScreenTitle, icon: "target", iconTint: qh.colors.primary) { router.push(.myGoals) }
             QhNavRow(title: f.textAndFont,
                      description: f.summary(arabic: Int32(reading.size), translation: Int32(reading.translationSize),
                                             step: model.uiTextStep.value.int32Value),

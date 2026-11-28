@@ -178,12 +178,10 @@ private struct QuranList: View {
     @ViewBuilder private var content: some View {
         let mushaf = copy.mushaf
         if !searchMode {
-            if let strip = LessonStrip.shared.of(card: ui.lesson, copy: copy.home) {
-                LessonStripView(strip: strip)
-                    .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
-                    .staggeredEnter(index: 0, state: stagger)
-                    .plainRow()
-            }
+            // The lesson strip only while the Today tab is hidden (Today shows the lesson otherwise).
+            QuranStripSection(ui: ui)
+                .staggeredEnter(index: 0, state: stagger)
+                .plainRow()
             if let item = ui.continueItem {
                 ContinueRowView(item: item, playing: isPlaying(item.surah)) {
                     router.openReader(Int(item.surah), ayah: item.isFresh ? nil : Int(item.ayah), origin: "hero")
