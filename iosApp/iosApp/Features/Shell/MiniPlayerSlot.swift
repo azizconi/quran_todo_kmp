@@ -51,7 +51,6 @@ struct MiniPlayerPill: View {
             .padding(.horizontal, QhSpacing.x3)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
-                QhHaptics.shared.perform(.tick)
                 onStop()
             } label: {
                 Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
@@ -67,7 +66,6 @@ struct MiniPlayerPill: View {
         .qhSoftShadow()
         .contentShape(Capsule())
         .onTapGesture {
-            QhHaptics.shared.perform(.tick)
             router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player")
         }
         .offset(y: drag)
@@ -76,7 +74,6 @@ struct MiniPlayerPill: View {
                 .onChanged { drag = max($0.translation.height, 0) }
                 .onEnded { v in
                     if v.translation.height > 56 || v.predictedEndTranslation.height > 200 {
-                        QhHaptics.shared.perform(.tick)
                         onStop()
                         drag = 0
                     } else {
@@ -112,7 +109,7 @@ struct MiniPlayButton: View {
                     DotSpinner(color: qh.colors.onPrimary)
                 } else {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 14, weight: .bold))
-                        .id(player.isPlaying).transition(.scale(scale: 0.5).combined(with: .opacity))
+                        .contentTransition(reduced ? .identity : .symbolEffect(.replace))
                 }
             }
             .foregroundStyle(qh.colors.onPrimary)
@@ -170,7 +167,6 @@ struct MiniPlayerAccessory: View {
             HStack(spacing: 0) {
                 MiniPlayButton(player: player, progress: CGFloat(truncating: home.playbackProgress.value), onToggle: { home.togglePlayback() })
                 Button {
-                    QhHaptics.shared.perform(.tick)
                     router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player")
                 } label: {
                     VStack(alignment: .leading, spacing: 0) {
@@ -187,7 +183,6 @@ struct MiniPlayerAccessory: View {
                 .buttonStyle(.plain)
                 .accessibilityHint(h.openPlayer)
                 Button {
-                    QhHaptics.shared.perform(.tick)
                     home.stopPlayback()
                 } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)

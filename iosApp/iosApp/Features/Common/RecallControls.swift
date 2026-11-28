@@ -147,7 +147,7 @@ struct AnswerPills: View {
             label: copy.remembered,
             container: hardFirst ? c.primaryContainer : c.primary,
             content: hardFirst ? c.onPrimaryContainer : c.onPrimary,
-            dot: nil, haptic: .tick
+            dot: nil, haptic: .success
         ) { answer(.remembered) }
         let hard = MarkPill(
             label: copy.hardMark,

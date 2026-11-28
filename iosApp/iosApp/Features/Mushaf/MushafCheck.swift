@@ -12,7 +12,7 @@ struct CheckPanel: View {
         let h = copy.hifz
         VStack(spacing: QhSpacing.x3) {
             HStack {
-                Button { QhHaptics.shared.perform(.tick); model.vm.requestExit() } label: {
+                Button { model.vm.requestExit() } label: {
                     Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary).frame(width: 40, height: 40)
                 }
                 .accessibilityLabel(h.exit)

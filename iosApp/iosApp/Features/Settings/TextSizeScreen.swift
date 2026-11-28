@@ -210,7 +210,6 @@ struct TextSizeScreen: View {
 
     private func resetButton(_ f: SettingsFormCopy, action: @escaping () -> Void) -> some View {
         Button {
-            QhHaptics.shared.perform(.tick)
             action()
         } label: {
             Text(f.reset).qhText({ $0.body }, color: { $0.primary }).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

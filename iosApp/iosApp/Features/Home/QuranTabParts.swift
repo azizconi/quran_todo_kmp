@@ -227,7 +227,7 @@ struct SurahRowView: View {
             .padding(.vertical, QhSpacing.x3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .pressable(haptic: .tick, scale: 0.985, action: onOpen)
+            .pressable(scale: 0.985, action: onOpen)
             .disabled(!row.canOpen)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([row.name, sub, row.isPinned ? copy.home.pinned : "", row.inPlan ? copy.home.inPlan : ""]
@@ -268,7 +268,7 @@ struct JuzRowView: View {
         .padding(.horizontal, QhSpacing.screen)
         .padding(.vertical, QhSpacing.x3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pressable(haptic: .tick, scale: 0.985, action: onOpen)
+        .pressable(scale: 0.985, action: onOpen)
         .disabled(!row.canOpen)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(row.juz), \(row.subtitle)")

@@ -59,7 +59,6 @@ struct TranslationEditionSheet: View {
                 Text(t.sheetHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                 group(TranslationCatalog.shared.editionsOf(language: language), chosen: chosen, language: language)
                 Button {
-                    QhHaptics.shared.perform(.tick)
                     withQhAnimation(QhMotion.gentle) { othersOpen.toggle() }
                 } label: {
                     HStack {

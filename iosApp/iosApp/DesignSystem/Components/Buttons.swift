@@ -139,7 +139,6 @@ struct QhIconButton: View {
 
     var body: some View {
         let button = Button {
-            QhHaptics.shared.perform(.tick)
             action()
         } label: {
             Label(label, systemImage: icon)

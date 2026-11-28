@@ -262,6 +262,7 @@ private struct ListenStatusLine: View {
 
 struct PlayButton: View {
     @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
     @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
     var size: CGFloat = 64
     let playing: Bool
@@ -272,11 +273,11 @@ struct PlayButton: View {
         let d = size * min(scale, 1.6)
         Image(systemName: playing ? "pause.fill" : "play.fill")
             .qhIcon(size * 0.45, weight: .bold, relativeTo: .title)
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition(reduced ? .identity : .symbolEffect(.replace))
             .foregroundStyle(qh.colors.onPrimary)
             .frame(width: d, height: d)
             .background(qh.colors.primary, in: Circle())
-            .pressable(shape: Circle(), highlight: false, action: action)
+            .pressable(haptic: .tick, shape: Circle(), highlight: false, action: action)
             .qhAnimation(QhMotion.snappy, value: playing)
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)

@@ -146,7 +146,7 @@ struct AyahRowView: View, Equatable {
                     AyahRosette(number: data.number, status: data.status, weak: data.weak, size: 34)
                         .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch, alignment: .leading)
                         .contentShape(Rectangle())
-                        .onTapGesture { QhHaptics.shared.perform(.tick); callbacks.more(data.index) }
+                        .onTapGesture { callbacks.more(data.index) }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(copy.reader.ayah) \(data.number). \(copy.reader.ayahActions)")
                         .accessibilityAddTraits(.isButton)
@@ -227,7 +227,7 @@ struct SimilarMarkButton: View {
             SimilarRings(size: 22)
                 .frame(width: QhSpacing.minTouch - 8, height: QhSpacing.minTouch)
                 .contentShape(Rectangle())
-                .onTapGesture { QhHaptics.shared.perform(.tick); store.open(surah: surah, ayah: ayah) }
+                .onTapGesture { store.open(surah: surah, ayah: ayah) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(copy.similar.markDescription)
                 .accessibilityAddTraits(.isButton)

@@ -3,14 +3,14 @@ import SwiftUI
 import TipKit
 
 /// Debug catalog of the whole design system: colours, type, every component, ornaments and motion. Temporary root of the app until
-/// the shell (S3) lands; later reachable from a hidden long-press. Launch with `-qhCatalogPage <0...4>` to open a page directly.
+/// the shell (S3) lands; later reachable from a hidden long-press. Launch with `-qhCatalogPage <0...5>` to open a page directly.
 struct DesignCatalogView: View {
     @Environment(\.qh) private var qh
     @Bindable var settings: ThemeSettings = .shared
     @State private var page = UserDefaults.standard.integer(forKey: "qhCatalogPage")
     @State private var toaster = Toaster()
 
-    private let pages = ["Basics", "Controls", "Cards", "Ornaments", "Native"]
+    private let pages = ["Basics", "Controls", "Cards", "Ornaments", "Native", "Движение"]
 
     var body: some View {
         ScrollView {
@@ -21,7 +21,8 @@ struct DesignCatalogView: View {
                 case 1: ControlsPage(toaster: toaster)
                 case 2: CardsPage()
                 case 3: OrnamentsPage()
-                default: NativePage(toaster: toaster)
+                case 4: NativePage(toaster: toaster)
+                default: MotionPage()
                 }
             }
             .padding(.horizontal, QhSpacing.screen)
@@ -263,6 +264,59 @@ private struct CardsPage: View {
         .padding(.horizontal, QhSpacing.card)
         .padding(.vertical, QhSpacing.x3)
         .staggeredEnter(index: i, state: stagger)
+    }
+}
+
+/// «Движение и отклик»: one button per haptic kind, a pressable card, a rolling counter, play/pause with the replace effect.
+private struct MotionPage: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    @State private var count = 7
+    @State private var playing = false
+
+    private let kinds: [(String, QhHapticKind)] = [
+        ("Лёгкий (tick) — осмысленные действия", .tick),
+        ("Выбор (segment) — вкладки, сегменты", .segment),
+        ("Выбор (step) — ползунок, смена аята", .step),
+        ("Средний (longPress) — долгое нажатие", .longPress),
+        ("Успех (success) — «Помню», урок пройден", .success),
+        ("Тишина — ошибки", .reject),
+    ]
+
+    var body: some View {
+        CatalogGroup(title: "Движение и отклик") {
+            ForEach(kinds, id: \.0) { item in
+                QhButton(item.0, variant: .tonal, size: .m, fullWidth: true) { QhHaptics.shared.perform(item.1) }
+            }
+        }
+        CatalogGroup(title: "Нажатие карточки (без отклика)") {
+            VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                Text("Карточка").qhText({ $0.title2 })
+                Text("Сжатие 0,97 и пружина").qhText({ $0.callout }, color: { $0.inkSecondary })
+            }
+            .padding(QhSpacing.card)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .pressable(shape: RoundedRectangle(cornerRadius: 16, style: .continuous)) {}
+        }
+        CatalogGroup(title: "Катящееся число") {
+            HStack {
+                AnimatedCounter(value: count)
+                Spacer()
+                QhButton("+1", variant: .tonal, size: .m) { count += 1 }
+                QhButton("−1", variant: .tonal, size: .m) { count = max(0, count - 1) }
+            }
+        }
+        CatalogGroup(title: "Плей и пауза") {
+            Image(systemName: playing ? "pause.fill" : "play.fill")
+                .qhIcon(28, weight: .bold, relativeTo: .title)
+                .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+                .foregroundStyle(qh.colors.onPrimary)
+                .frame(width: 64, height: 64)
+                .background(qh.colors.primary, in: Circle())
+                .pressable(haptic: .tick, shape: Circle(), highlight: false) { playing.toggle() }
+                .accessibilityLabel(playing ? "Пауза" : "Играть")
+        }
     }
 }
 

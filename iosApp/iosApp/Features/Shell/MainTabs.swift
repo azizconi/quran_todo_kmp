@@ -77,7 +77,7 @@ struct MainTabs: View {
             log(router.selectedTab.screenName)
         }
         .onChange(of: router.selectedTab) { _, tab in
-            QhHaptics.shared.perform(.tick)
+            QhHaptics.shared.perform(.segment)
             log(router.topRoute?.screenName ?? tab.screenName)
         }
         .onChange(of: router.topRoute) { _, route in if let route { log(route.screenName) } }

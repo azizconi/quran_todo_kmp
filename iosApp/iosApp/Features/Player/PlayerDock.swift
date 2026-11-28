@@ -27,8 +27,7 @@ struct DockPlayButton: View {
                     Image(systemName: playing ? "pause.fill" : "play.fill")
                         .font(.system(size: size * 0.4, weight: .bold))
                         .foregroundStyle(qh.colors.onPrimary)
-                        .id(playing)
-                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                        .contentTransition(reduced ? .identity : .symbolEffect(.replace))
                 }
             }
             .frame(width: size, height: size)
@@ -192,7 +191,7 @@ struct PlayerDockBar: View {
                     }
                 }
                 .contentShape(Rectangle())
-                .onTapGesture { if expandable { QhHaptics.shared.perform(.tick); onExpand() } }
+                .onTapGesture { if expandable { onExpand() } }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel("\(r.ayah) \(number) \(r.ofWord) \(total)")

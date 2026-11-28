@@ -172,7 +172,7 @@ struct PlanScreen: View {
                     guard custom, let from = source.first else { return }
                     let to = from < destination ? destination - 1 : destination
                     guard from != to else { return }
-                    QhHaptics.shared.perform(.tick)
+                    QhHaptics.shared.perform(.step)
                     model.vm.move(from: Int32(from), to: Int32(to))
                 }
                 if !custom && ui.queue.count > Self.foldLimit {
@@ -227,7 +227,6 @@ struct PlanScreen: View {
 
     private func foldToggle(count: Int) -> some View {
         Button {
-            QhHaptics.shared.perform(.tick)
             expanded.toggle()
         } label: {
             HStack(spacing: QhSpacing.x2) {

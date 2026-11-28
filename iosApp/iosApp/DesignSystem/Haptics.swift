@@ -1,19 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// Semantic haptic effects (port of `Haptics.kt`, ANDROID_REDESIGN.md section 3.6).
+/// Semantic haptic effects, one grammar (PHASE_0_MOTION.md section 1). No vibration on every touch.
 enum QhHapticKind: Equatable {
-    /// Any button or card press.
+    /// Light: only meaningful actions (start a lesson, play/pause, enter edit mode, hide a tab, open a sheet from a primary action).
     case tick
-    /// Segments, chips, switches.
+    /// Selection: tab change, segments, chips, switches.
     case segment
-    /// Slider steps, the ayah wheel.
+    /// Selection: slider steps, list reorder shift, the ayah wheel.
     case step
-    /// Long press.
+    /// Medium: long press, start of a drag.
     case longPress
-    /// "Memorized", end of a session.
+    /// Success: "Memorized", lesson done, saved, downloaded, daily goal.
     case success
-    /// Errors, "Forgot".
+    /// Silent by design: errors and "С ошибкой" make no vibration. Kept so call sites still say "this is an error".
     case reject
 }
 
@@ -54,21 +54,21 @@ final class QhHaptics {
         case .success:
             notification.notificationOccurred(.success)
         case .reject:
-            notification.notificationOccurred(.error)
+            break // silent by design
         }
     }
 }
 
 extension QhHapticKind {
-    /// The matching `sensoryFeedback` for declarative use: `.sensoryFeedback(kind.sensory, trigger: value)`.
-    var sensory: SensoryFeedback {
+    /// The matching `sensoryFeedback` for declarative use; `nil` for the silent `.reject`.
+    var sensory: SensoryFeedback? {
         switch self {
         case .tick: return .impact(weight: .light)
         case .segment: return .selection
         case .step: return .selection
         case .longPress: return .impact(weight: .medium)
         case .success: return .success
-        case .reject: return .error
+        case .reject: return nil
         }
     }
 }

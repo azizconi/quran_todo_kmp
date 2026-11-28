@@ -109,7 +109,7 @@ struct WallpaperScreen: View {
         let size = WallpaperCard.size
         let scale: CGFloat = 0.115
         return Button {
-            QhHaptics.shared.perform(.tick)
+            QhHaptics.shared.perform(.segment)
             model.style = style
             if WallpaperStyle.needsPaywall(style, isPlus: store.isPlus) { showPaywall = true }
         } label: {

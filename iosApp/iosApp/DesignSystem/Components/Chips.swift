@@ -56,7 +56,7 @@ struct StatusPill: View {
         .qhAnimation(QhMotion.snappy, value: status)
 
         if let onTap {
-            look.pressable(shape: Capsule(), highlight: false, action: onTap)
+            look.pressable(haptic: .segment, shape: Capsule(), highlight: false, action: onTap)
                 .accessibilityLabel(label)
         } else {
             look.accessibilityElement(children: .combine)
