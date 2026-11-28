@@ -77,6 +77,8 @@ import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberOnboardingCopy
 import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
+import tj.app.quran_todo.ui.i18n.rememberTabsCopy
+import tj.app.quran_todo.ui.i18n.rememberTodayCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
@@ -109,11 +111,9 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     val settingsCopy = rememberSettingsCopy(language)
     val trustCopy = rememberTrustCopy(language)
     val planCopy = remember(language) { planCopy(language) }
+    val todayCopy = rememberTodayCopy()
+    val tabsCopy = rememberTabsCopy()
     LaunchedEffect(language) { viewModel.setLanguage(language) }
-
-    // Package K compatibility shim until package AO: this screen still has the old "preset" UI, so the goal Memorize is chosen for the
-    // person and the new "Goals" step shows the preset cards; the new "Measures" step has no UI here and is passed over.
-    LaunchedEffect(viewModel) { if (viewModel.ui.value.goals.isEmpty()) viewModel.toggleGoal(Goal.MEMORIZE) }
 
     val position = ui.position
     val step = position.step
@@ -140,21 +140,6 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     fun next() {
         leave()
         viewModel.next()
-    }
-
-    /** The step after the one this screen passes over ("Measures"). */
-    fun afterMeasures(): OnboardingStep {
-        val path = OnboardingFlow.path(ui.goals)
-        return path[(path.indexOf(OnboardingStep.Measures) + 1).coerceAtMost(path.lastIndex)]
-    }
-
-    // The shim: "Measures" is passed over in the direction of travel.
-    var previousStep by remember { mutableStateOf(step) }
-    LaunchedEffect(step) {
-        if (step == OnboardingStep.Measures) {
-            viewModel.goTo(if (previousStep.ordinal < step.ordinal) afterMeasures() else OnboardingStep.Goals)
-        }
-        previousStep = step
     }
 
     Box(
@@ -205,18 +190,17 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 when (shown) {
                     OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
 
-                    OnboardingStep.Measures -> Box(Modifier.fillMaxSize())
+                    OnboardingStep.Goals -> GoalsStep(copy = copy, goals = ui.goals, onToggle = viewModel::toggleGoal)
 
-                    OnboardingStep.Goals -> PresetStep(
+                    OnboardingStep.Measures -> MeasuresStep(
                         copy = copy,
                         planCopy = planCopy,
+                        todayCopy = todayCopy,
                         ui = ui,
-                        onChoose = viewModel::choosePreset,
+                        onStep = viewModel::stepMeasure,
+                        onChoosePreset = viewModel::choosePreset,
                         onAddCustom = viewModel::addCustom,
                         onRemoveCustom = viewModel::removeCustom,
-                        // "Just read and listen for now": the onboarding ends here, in the reader.
-                        onReadOnly = { viewModel.finish(OnboardingExit.Reader) },
-                        readOnlyEnabled = !ui.finishing,
                     )
 
                     OnboardingStep.Known -> KnownStep(
@@ -229,12 +213,13 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
 
                     OnboardingStep.Ready -> ReadyStep(
                         copy = copy,
-                        planCopy = planCopy,
+                        todayCopy = todayCopy,
+                        tabsCopy = tabsCopy,
                         trustCopy = trustCopy,
                         ui = ui,
                         analyticsEnabled = analyticsEnabled,
                         onAnalytics = viewModel::setAnalyticsEnabled,
-                        onPerDay = viewModel::setPerDay,
+                        onTodayVisible = viewModel::setTodayVisible,
                     )
                 }
             }
@@ -245,14 +230,14 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
             val footer = when (step) {
                 OnboardingStep.Language -> FooterSpec(copy.start, onPrimary = ::next)
 
-                OnboardingStep.Goals -> FooterSpec(
-                    primary = copy.next,
-                    // A chosen list with something in it; "Choose surahs" stays off until a surah is added.
-                    enabled = ui.selection.preset != null && ui.selection.queue.isNotEmpty() && !ui.finishing,
-                    onPrimary = { viewModel.goTo(afterMeasures()) },
-                )
+                OnboardingStep.Goals -> FooterSpec(primary = copy.next, enabled = ui.goals.isNotEmpty(), onPrimary = ::next)
 
-                OnboardingStep.Measures -> FooterSpec(primary = copy.next, enabled = false, onPrimary = {})
+                // Memorize needs a list with something in it ("Choose surahs" stays off until a surah is added).
+                OnboardingStep.Measures -> FooterSpec(
+                    primary = copy.next,
+                    enabled = !(Goal.MEMORIZE in ui.goals && ui.selection.queue.isEmpty()),
+                    onPrimary = ::next,
+                )
 
                 // Everything of the chosen list marked as known: say so and keep the button off.
                 OnboardingStep.Known -> if (OnboardingPlanMath.nothingToLearn(ui.selection)) {
@@ -276,13 +261,10 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 }
 
                 OnboardingStep.Ready -> FooterSpec(
-                    primary = copy.readyStart,
+                    primary = firstActionLabel(copy, ui),
                     showArrow = false,
                     loading = ui.finishing,
-                    onPrimary = { viewModel.finish(OnboardingExit.Lesson) },
-                    secondary = copy.later,
-                    secondaryEnabled = !ui.finishing,
-                    onSecondary = { viewModel.finish(OnboardingExit.Later) },
+                    onPrimary = viewModel::finish,
                 )
             }
             OnboardingFooter(footer)
