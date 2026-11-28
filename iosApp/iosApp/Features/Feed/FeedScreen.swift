@@ -60,7 +60,10 @@ struct FeedScreen: View {
         let r = copy.reading
         ZStack {
             QhPaperBackground()
-            pager(ui, t)
+            GeometryReader { geo in
+                pager(ui, t, insets: geo.safeAreaInsets)
+                    .ignoresSafeArea()
+            }
             if showChrome {
                 chrome(ui, t, r)
             }
@@ -109,14 +112,14 @@ struct FeedScreen: View {
 
     // MARK: Pager
 
-    private func pager(_ ui: FeedUi, _ t: FeedCopy) -> some View {
+    private func pager(_ ui: FeedUi, _ t: FeedCopy, insets: EdgeInsets) -> some View {
         let prefs = ReadingPrefs.shared
         let arabicSize = CGFloat(max(prefs.size, ReadingPrefs.minSize)) * 0.7
         let translationSize = CGFloat(prefs.translationSize) * 1.35
-        return ScrollView(.vertical) {
+        return ScrollViewReader { proxy in ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
                 ForEach(0..<pageCount, id: \.self) { page in
-                    pageView(page, ui, t, arabicSize: arabicSize, translationSize: translationSize)
+                    pageView(page, ui, t, insets: insets, arabicSize: arabicSize, translationSize: translationSize)
                         .containerRelativeFrame(.vertical)
                         .id(page)
                 }
@@ -124,7 +127,7 @@ struct FeedScreen: View {
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $position)
+        .scrollPosition(id: $position, anchor: .top)
         .scrollIndicators(.hidden)
         .onScrollPhaseChange { _, phase in
             let moving = phase != .idle
@@ -140,11 +143,25 @@ struct FeedScreen: View {
             if !moving { settledPage = position }
             scrolling = moving
         }
+        .task {
+            // A far jump into the lazy stack lands between two pages while the full screen cover is still sliding in (the pages
+            // are measured against a frame that is not final yet). Snap to the page again once the cover is in place.
+            for delay in [0.05, 0.4] {
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled, !scrolling, let page = position else { return }
+                var tx = Transaction()
+                tx.disablesAnimations = true
+                withTransaction(tx) { proxy.scrollTo(page, anchor: .top) }
+            }
+        }
+        }
     }
 
     @ViewBuilder
-    private func pageView(_ page: Int, _ ui: FeedUi, _ t: FeedCopy, arabicSize: CGFloat, translationSize: CGFloat) -> some View {
-        let top: CGFloat = 76
+    private func pageView(_ page: Int, _ ui: FeedUi, _ t: FeedCopy, insets safeInsets: EdgeInsets, arabicSize: CGFloat, translationSize: CGFloat) -> some View {
+        // The pager fills the whole screen (paging measures against the full height), so the bars of the system come on top.
+        let top: CGFloat = 76 + safeInsets.top
+        let bottom = safeInsets.bottom
         Group {
             switch onEnum(of: ScrollPages.shared.itemAt(page: Int32(page))) {
             case .ayah(let item):
@@ -161,8 +178,8 @@ struct FeedScreen: View {
                     copy: t,
                     bounceTrigger: bounceTrigger,
                     topInset: top,
-                    bottomInset: barSpace + 56,
-                    peekBottom: barSpace,
+                    bottomInset: barSpace + 56 + bottom,
+                    peekBottom: barSpace + bottom,
                     onRetry: { model.vm.retry() }
                 )
                 .accessibilityAdjustableAction { direction in
@@ -184,7 +201,7 @@ struct FeedScreen: View {
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
                     onKhatm: { markKhatm(t) },
                     topInset: top,
-                    bottomInset: barSpace
+                    bottomInset: barSpace + bottom
                 )
                 .accessibilityAdjustableAction { direction in
                     switch direction {
@@ -347,3 +364,4 @@ struct FeedScreen: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { withAnimation { notice = nil } }
     }
 }
+

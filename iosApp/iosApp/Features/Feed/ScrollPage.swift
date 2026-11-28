@@ -43,7 +43,7 @@ struct ScrollAyahPage: View {
         }
         .padding(.horizontal, QhSpacing.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .bottom) { peek.padding(.bottom, peekBottom) }
+        .overlay(alignment: .bottom) { peek.padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom) }
     }
 
     private func content(_ ayah: FeedAyah) -> some View {
