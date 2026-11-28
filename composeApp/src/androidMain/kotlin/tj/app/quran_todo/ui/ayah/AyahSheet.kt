@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,6 +101,7 @@ fun AyahSheet(
     val close = rememberSheetCloser(sheetState, onDismiss)
     var page by remember { mutableStateOf(AyahPage.Main) }
     var shareOpen by remember { mutableStateOf(false) }
+    var cardOpen by rememberSaveable { mutableStateOf(false) }
     val tafsirLabel = rememberTafsirCopy().sheetRow
 
     val arabicSize = rememberArabicSize(24f)
@@ -205,6 +207,11 @@ fun AyahSheet(
                                 ShareMenu(
                                     expanded = shareOpen,
                                     copy = copy,
+                                    onImage = {
+                                        shareOpen = false
+                                        viewModel.log(AnalyticsValues.AYAH_SHARE)
+                                        cardOpen = true
+                                    },
                                     onText = {
                                         shareOpen = false
                                         viewModel.log(AnalyticsValues.AYAH_SHARE)
@@ -303,6 +310,24 @@ fun AyahSheet(
                     }
                 }
             }
+        }
+    }
+
+    if (cardOpen) {
+        // The card needs the Arabic of the ayah; until it is loaded the picker has nothing to draw, so it does not open.
+        val content = viewModel.shareCardContent()
+        if (content == null) {
+            cardOpen = false
+        } else {
+            ShareCardSheet(
+                content = content,
+                onDismiss = { cardOpen = false },
+                onText = {
+                    viewModel.log(AnalyticsValues.AYAH_SHARE)
+                    context.shareAyahText(viewModel.shareText(language))
+                },
+                textLabel = copy.shareText,
+            )
         }
     }
 }

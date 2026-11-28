@@ -161,6 +161,7 @@ import tj.app.quran_todo.ui.settings.TextSizeScreen
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.update.UpdateWelcomeHost
+import tj.app.quran_todo.ui.update.updateWelcomePendingAtLaunch
 import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 import tj.app.quran_todo.ui.whatsnew.WhatsNewHost
 
@@ -488,7 +489,10 @@ private fun AppNavigation() {
 
     // "What's new: the lesson of the day" for people who updated: decided once, now that needsOnboarding() has marked them. A link from
     // the reminder in this launch puts it off to the next one.
-    val whatsNewPending = remember { WhatsNewGate.pending(OnboardingStartup.current().flags) }
+    // The welcome for people who updated (phase 5, A) replaces it: someone who gets the welcome does not get the sheet (the welcome marks
+    // both as seen), and a link in this launch puts the welcome off to the next one as well.
+    val updateWelcomePending = remember { updateWelcomePendingAtLaunch(todayPrefs) }
+    val whatsNewPending = remember { WhatsNewGate.pending(OnboardingStartup.current().flags) && !updateWelcomePending }
     var whatsNewSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
     LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) whatsNewSuppressed = true }
 
@@ -870,8 +874,8 @@ private fun AppNavigation() {
         onOpenFeatures = { navController.navigateOnce(Dest.Features) },
     )
 
-    // Phase 5 (package AW fills it in): the welcome for people who updated. Nothing is drawn yet.
-    UpdateWelcomeHost()
+    // Phase 5 (A): the welcome for people who updated, a full-screen dialog over everything, once, never on a new install.
+    UpdateWelcomeHost(pending = updateWelcomePending, atHome = atHomeDestination, suppressed = whatsNewSuppressed)
 }
 
 /** Gives the screen of a NavHost entry its [LocalNavAnimatedVisibilityScope] for shared elements. */

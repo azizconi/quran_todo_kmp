@@ -2,9 +2,11 @@
 <!--
   The only folders the FileProvider can hand out, both in the cache (which is not part of Auto Backup):
   - cache/transfer/ (TransferIo.SHARE_DIR): the backup file of "Send a copy", written for an export and deleted at the next one;
-  - cache/report/ (ReportShare.DIR): the picture of the progress report for the teacher, deleted when the next report is sent.
+  - cache/report/ (ReportShare.DIR): the picture of the progress report for the teacher, deleted when the next report is sent;
+  - cache/share_card/ (ShareCardShare.DIR): the picture card of an ayah, deleted when the next card is made.
 -->
 <paths>
     <cache-path name="transfer" path="transfer/" />
     <cache-path name="report" path="report/" />
+    <cache-path name="share_card" path="share_card/" />
 </paths>

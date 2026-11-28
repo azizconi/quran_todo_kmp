@@ -109,6 +109,34 @@ internal fun MeasuresStep(
     }
 }
 
+/**
+ * The measures of the chosen [goals] and nothing else: no "What to learn" (the welcome for people who updated: their plan exists and is
+ * not touched). The same rows, the same steppers as [MeasuresStep]; Memorize shows the "about N ayahs a day" line when [perDay] is known.
+ */
+@Composable
+internal fun MeasureRows(
+    copy: OnboardingCopy,
+    todayCopy: TodayCopy,
+    goals: Set<Goal>,
+    pages: Int,
+    ayahs: Int,
+    minutes: Int,
+    onStep: (Goal, Boolean) -> Unit,
+    perDay: Int? = null,
+) {
+    MeasureOrder.filter { it in goals }.forEach { goal ->
+        val value = when (goal) {
+            Goal.READ -> pages
+            Goal.MEANING -> ayahs
+            Goal.MEMORIZE -> minutes
+        }
+        QhCard(contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
+            MeasureRow(copy = copy, todayCopy = todayCopy, goal = goal, value = value, onStep = { up -> onStep(goal, up) })
+            if (goal == Goal.MEMORIZE && perDay != null) PerDayHint(copy = copy, perDay = perDay)
+        }
+    }
+}
+
 @Composable
 private fun MeasureRow(copy: OnboardingCopy, todayCopy: TodayCopy, goal: Goal, value: Int, onStep: (Boolean) -> Unit) {
     val colors = QhTheme.colors
