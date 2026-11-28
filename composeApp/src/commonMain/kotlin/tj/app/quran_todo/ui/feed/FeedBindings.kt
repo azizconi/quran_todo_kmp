@@ -160,5 +160,6 @@ fun Scope.feedViewModel(): FeedViewModel {
         prefs = UiFeedPrefs(get()),
         khatm = hifz.khatm(),
         markKhatmUpTo = { page -> hifz.markKhatmUpTo(page, ticker.day.value) },
+        activity = get(),
     )
 }

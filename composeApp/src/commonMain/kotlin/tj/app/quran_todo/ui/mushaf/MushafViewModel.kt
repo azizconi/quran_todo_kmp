@@ -59,6 +59,7 @@ import tj.app.quran_todo.ui.reader.components.AyahSheetModel
 import tj.app.quran_todo.ui.reader.splitBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.state.analyticsName
 
 /** What a page of the pager shows: the quiet skeleton while it loads, the page, or the placeholder when it cannot be had. */
@@ -95,6 +96,8 @@ class MushafViewModel(
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
     private val store: MushafPageProvider,
+    /** What the person did today (the goal rings of the Today tab): the page rested on counts as read. */
+    private val activity: DailyActivity? = null,
 ) : ViewModel() {
     /** The page the screen opens on (1..604). */
     val initialPage: Int = (AyahKey.parse(route.ayahKey)?.let { MushafPages.pageOf(it.surah, it.ayah) } ?: route.page)
@@ -186,6 +189,7 @@ class MushafViewModel(
         lastSaved = first
         uiPrefs.saveLastRead(first.surah, first.ayah)
         uiPrefs.recordRecentSurah(first.surah)
+        activity?.recordPage(page)
     }
 
     // -- Names ------------------------------------------------------------------------------------------------

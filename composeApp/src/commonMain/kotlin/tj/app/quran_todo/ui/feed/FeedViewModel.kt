@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.feed
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import tj.app.quran_todo.ui.today.DailyActivity
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -180,6 +181,8 @@ class FeedViewModel(
     khatm: Flow<KhatmState?>,
     private val markKhatmUpTo: suspend (page: Int) -> Unit,
     private val saveDelayMs: Long = SAVE_DELAY_MS,
+    /** What the person did today (the goal rings of the Today tab): an ayah the pager rested on counts as met with its meaning. */
+    private val activity: DailyActivity? = null,
 ) : ViewModel() {
     // Where it starts: the saved place, or the first ayah on a first use. The place of the reader is never used silently.
     private val index = MutableStateFlow(FeedMath.clamp(prefs.savedIndex() ?: 0))
@@ -308,6 +311,7 @@ class FeedViewModel(
         moved = true
         prefs.saveIndex(value)
         resume.value = value
+        activity?.recordMeaningIndex(value)
     }
 
     /** The pager moved to the ayah at [value]: the window is kept ready and the place is saved when the person rests. */

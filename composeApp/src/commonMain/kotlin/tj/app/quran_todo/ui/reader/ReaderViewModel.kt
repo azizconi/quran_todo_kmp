@@ -10,6 +10,7 @@ import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
+import tj.app.quran_todo.common.mushaf.MushafPages
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -66,6 +67,7 @@ import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.playback.SleepTimer
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.state.analyticsName
 
 /**
@@ -155,6 +157,8 @@ class ReaderViewModel(
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
     private val wordTimings: WordTimingsLoader,
+    /** What the person did today (the goal rings of the Today tab): the mushaf page of the visible ayah counts as read. */
+    private val activity: DailyActivity? = null,
 ) : ViewModel() {
     val surahNumber: Int = route.surah
 
@@ -561,6 +565,7 @@ class ReaderViewModel(
         if (ayah.numberInSurah != lastSavedAyah) {
             lastSavedAyah = ayah.numberInSurah
             uiPrefs.saveLastRead(surahNumber, ayah.numberInSurah)
+            activity?.recordPage(MushafPages.pageOf(surahNumber, ayah.numberInSurah))
         }
     }
 

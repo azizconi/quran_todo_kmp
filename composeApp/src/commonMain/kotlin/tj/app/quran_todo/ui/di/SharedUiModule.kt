@@ -28,7 +28,10 @@ import tj.app.quran_todo.ui.settings.SettingsViewModel
 import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.tafsir.TafsirViewModel
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
+import tj.app.quran_todo.ui.today.DailyActivity
+import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
+import tj.app.quran_todo.hifz.EpochDayTicker
 
 /**
  * Every view model of the UI layer as a Koin `factory`, with the same constructor arguments as `UiModules.kt` of the Android app. A
@@ -37,7 +40,7 @@ import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
  *
  * What a platform must bind before this module is used (the iOS ones are in `IosUiPlatformModule`):
  * `UiPrefs`, `PlaybackController`, `DownloadsService`, `TafsirChapters`, `MushafPageProvider`, `WordTimingsLoader`, `TransferFiles`,
- * `ReminderPlanner`, `StorageSpace`, `ListeningCache`, `HijriConverter`. The shared ones (`HomeViewModel`,
+ * `ReminderPlanner`, `StorageSpace`, `ListeningCache`, `HijriConverter`, `TodayPrefs`. The shared ones (`HomeViewModel`,
  * `SurahViewModel`, `HifzRepository`, `EpochDayTicker`, the DAOs) come from the common and iOS modules.
  */
 val sharedUiModule = module {
@@ -46,6 +49,23 @@ val sharedUiModule = module {
     single { ReminderController(planner = get(), prefs = get()) }
     // The free daily voice check (UX26); iOS only: the voice engine is not on Android yet.
     single { VoiceAllowance(prefs = get()) }
+    // Phase 2: what was done today (the goal rings) and the Today tab. `TodayPrefs` is bound by the platform next to `UiPrefs`.
+    single {
+        val ticker = get<EpochDayTicker>()
+        DailyActivity(prefs = get(), today = { ticker.day.value })
+    }
+    factory {
+        TodayViewModel(
+            hifz = get(),
+            uiPrefs = get(),
+            todayPrefs = get(),
+            activity = get(),
+            ticker = get(),
+            home = get(),
+            calendar = get(),
+            debugDay = DebugDay.override,
+        )
+    }
 
     factory { HomeUiViewModel(home = get(), uiPrefs = get(), playback = get(), hifz = get(), ticker = get()) }
     factory { feedViewModel() }
@@ -58,6 +78,7 @@ val sharedUiModule = module {
             reference = get(),
             uiPrefs = get(),
             store = get(),
+            activity = get(),
         )
     }
     factory { PlanViewModel(hifz = get(), ticker = get(), home = get()) }
@@ -72,6 +93,7 @@ val sharedUiModule = module {
             hifz = get(),
             ticker = get(),
             wordTimings = get(),
+            activity = get(),
         )
     }
     factory { params ->
@@ -85,6 +107,7 @@ val sharedUiModule = module {
             hifz = get(),
             ticker = get(),
             store = get(),
+            activity = get(),
         )
     }
     factory { params ->

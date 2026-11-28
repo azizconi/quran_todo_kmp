@@ -103,6 +103,11 @@ internal fun LessonCard(
     onShortLesson: () -> Unit = {},
     /** "Bring back Recent": turns the short lesson off. */
     onFullLesson: () -> Unit = {},
+    /**
+     * The shared element key of the card's body (the lesson screen grows out of it). The card of the Today tab keeps the default;
+     * the "Memorize" screen, which can sit over Today, passes null so that two cards never share one key.
+     */
+    sharedKey: String? = SharedKeys.LessonCard,
 ) {
     when (card.state) {
         LessonCardState.Paused -> PausedCard(card = card, onResume = onResumePlan, onOpenPlan = onOpenPlan, modifier = modifier)
@@ -139,7 +144,7 @@ internal fun LessonCard(
         )
 
         LessonCardState.Start, LessonCardState.Continue, LessonCardState.Done, LessonCardState.Returning ->
-            LessonBody(card, copy, onOpenLesson, onShortLesson, onFullLesson, modifier, onListenOld, listening)
+            LessonBody(card, copy, onOpenLesson, onShortLesson, onFullLesson, modifier, onListenOld, listening, sharedKey)
     }
 }
 
@@ -193,6 +198,7 @@ private fun LessonBody(
     modifier: Modifier,
     onListenOld: () -> Unit,
     listening: ListeningUi?,
+    sharedKey: String?,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -208,7 +214,7 @@ private fun LessonBody(
     QhCard(
         modifier = modifier
             .fillMaxWidth()
-            .sharedBoundsKey(SharedKeys.LessonCard, SharedResize.Remeasure),
+            .then(if (sharedKey != null) Modifier.sharedBoundsKey(sharedKey, SharedResize.Remeasure) else Modifier),
         style = QhCardStyle.Hero,
         contentPadding = PaddingValues(QhSpacing.cardLarge),
     ) {

@@ -8,6 +8,7 @@ import SwiftUI
 /// @Environment(Copy.self) private var copy
 /// Text(copy.home.lessonTitle)          // HomeCopy
 /// Text(copy.tabs.tabLesson)            // TabsCopy
+/// Text(copy.today.title)               // TodayCopy (the Today tab, goals, edit mode)
 /// ```
 /// Reading `copy.home` reads `language` first, so a view that uses it is redrawn when the language changes. Each copy object is built
 /// once per language and cached. Add an accessor here when a screen needs another `*Copy` (the list is `IosCopy`).
@@ -35,6 +36,7 @@ final class Copy {
 
     var home: HomeCopy { cached("home") { IosCopy.shared.homeCopy() } }
     var tabs: TabsCopy { cached("tabs") { IosCopy.shared.tabsCopy() } }
+    var today: TodayCopy { cached("today") { IosCopy.shared.todayCopy() } }
     var plan: PlanCopy { cached("plan") { IosCopy.shared.planCopy() } }
     var progress: ProgressCopy { cached("progress") { IosCopy.shared.progressCopy() } }
     var onboarding: OnboardingCopy { cached("onboarding") { IosCopy.shared.onboardingCopy() } }

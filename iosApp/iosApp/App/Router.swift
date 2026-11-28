@@ -394,6 +394,8 @@ final class Router {
         selectedTab = AppTab(rawValue: Int(target.tab.ordinal)) ?? .quran
         switch target.kind {
         case .quran, .progress, .settings: break
+        // Phase 2 kinds: package I2 gives them the home tab and their stacks.
+        case .today, .memorize, .goals: break
         case .lesson: openLesson()
         case .settingsText: openStack([.textSize], in: .settings)
         case .features: openStack([.features], in: .settings)
