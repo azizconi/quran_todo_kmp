@@ -57,7 +57,6 @@ enum Route: Hashable {
     case privacy
     case sources
     case tafsir(surah: Int, ayah: Int, tafsirId: String?)
-    case features
     case textSize
     /// «Закладки» (stage 3): the bookmarked ayahs; `quranhifz://bookmarks`.
     case bookmarks
@@ -94,7 +93,6 @@ enum Route: Hashable {
         case .privacy: return "privacy"
         case .sources: return "sources"
         case .tafsir: return "tafsir"
-        case .features: return "features"
         case .textSize: return "text_size"
         case .bookmarks: return "bookmarks"
         }
@@ -128,7 +126,6 @@ enum Route: Hashable {
         case .privacy: return DestPrivacy.shared
         case .sources: return DestSources.shared
         case let .tafsir(surah, ayah, id): return DestTafsir(surah: Int32(surah), ayah: Int32(ayah), tafsirId: id)
-        case .features: return DestFeatures.shared
         case .textSize: return DestTextSize.shared
         case .bookmarks: return DestBookmarks.shared
         }
@@ -162,7 +159,6 @@ enum Route: Hashable {
         case is DestPrivacy: self = .privacy
         case is DestSources: self = .sources
         case let d as DestTafsir: self = .tafsir(surah: Int(d.surah), ayah: Int(d.ayah), tafsirId: d.tafsirId)
-        case is DestFeatures: self = .features
         case is DestTextSize: self = .textSize
         case is DestBookmarks: self = .bookmarks
         default: return nil
@@ -201,7 +197,6 @@ extension Route {
         case .downloads: DownloadsScreen()
         case .privacy: PrivacyScreen()
         case .sources: SourcesScreen()
-        case .features: FeaturesScreen()
         case .textSize: TextSizeScreen()
         case .bookmarks: BookmarksScreen()
         }
@@ -218,7 +213,7 @@ extension Route {
     /// The routes that live on the Settings tab's stack.
     var isSettingsRoute: Bool {
         switch self {
-        case .settings, .downloads, .privacy, .sources, .notes, .features, .textSize: return true
+        case .settings, .downloads, .privacy, .sources, .notes, .textSize: return true
         default: return false
         }
     }
@@ -438,8 +433,6 @@ final class Router {
         // Phase 4 stub (package K): the scroll from Al-Fatihah 1:1; the real screens come with package IO.
         case .scroll:
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { self.openScroll(surah: 1, ayah: 1) }
-        default:
-            break
         }
     }
 
@@ -461,7 +454,7 @@ final class Router {
         }
     }
 
-    /// Every `quranhifz://` link (notifications, widgets, the catalog of the features): parsed by the shared `DeepLink` (the same one the
+    /// Every `quranhifz://` link (notifications, widgets): parsed by the shared `DeepLink` (the same one the
     /// Android activity asks), then mapped to a screen. Returns true when it was one of ours. A link first drops every stack and every cover.
     @discardableResult
     func open(url: URL) -> Bool {
@@ -483,7 +476,8 @@ final class Router {
         let home = AppTab(tabConfig.resolve(id: target.home))
         selectedTab = home
         switch target.kind {
-        case .quran, .today, .settings, .season: break
+        // the catalog of the features is gone: its old link opens the settings
+        case .quran, .today, .settings, .season, .features: break
         case .bookmarks: openStack([.bookmarks], in: home)
         case .memorize: openStack([.memorize], in: home)
         case .mySurahs: openStack([.mySurahs], in: home)
@@ -491,7 +485,6 @@ final class Router {
         case .goals: openStack([.myGoals], in: .settings)
         case .lesson: openLesson()
         case .settingsText: openStack([.textSize], in: .settings)
-        case .features: openStack([.features], in: .settings)
         case .downloads: openStack([.downloads], in: .settings)
         case .about: openStack([.privacy], in: .settings)
         case .sources: openStack([.sources], in: .settings)

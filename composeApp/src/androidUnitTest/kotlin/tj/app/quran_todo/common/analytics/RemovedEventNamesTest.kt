@@ -39,6 +39,9 @@ class RemovedEventNamesTest {
         "surah_review_completed",
         "stats_report_window_changed",
         "settings_reading_size_changed",
+        "tips_reset",
+        "whats_new_shown",
+        "whats_new_action",
     )
 
     @Test

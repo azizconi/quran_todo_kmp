@@ -58,7 +58,7 @@ data class DeepLinkTarget(
 }
 
 /**
- * The one parser of `quranhifz://` links (reminders, widgets, the "Features" catalog, `adb`). Pure: no platform types.
+ * The one parser of `quranhifz://` links (reminders, widgets, `adb`). Pure: no platform types.
  *
  * Forms: `quranhifz://lesson`, `quranhifz://reader/2/255`, `quranhifz://reader?surah=2&ayah=255` (the reminders write this one),
  * `quranhifz://settings/text`, `quranhifz://ramadan/nights`, `quranhifz://feed/2/255`, `quranhifz://follow/67/1`,

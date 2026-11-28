@@ -144,7 +144,7 @@ struct AyahRowView: View, Equatable {
                 }
                 HStack(spacing: 0) {
                     // The number is a visible button: a tap opens the sheet with every action of the ayah (a long press is only a shortcut).
-                    AyahRosette(number: data.number, status: data.status, weak: data.weak, size: 34)
+                    AyahNumberRing(number: data.number, status: data.status, weak: data.weak, size: 34)
                         .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture { callbacks.more(data.index) }

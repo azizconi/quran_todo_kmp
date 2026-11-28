@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tj.app.quran_todo.common.theme.ReadingFontStyle
 import tj.app.quran_todo.common.utils.getQuranFontFamily
-import tj.app.quran_todo.ui.components.AyahRosette
-import tj.app.quran_todo.ui.components.Medallion
+import tj.app.quran_todo.ui.components.AyahNumberRing
+import tj.app.quran_todo.ui.components.RoundMark
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
@@ -50,7 +50,7 @@ internal val FatihaSecondAyah = PreviewAyah(number = 2, text = "ٱلْحَمْد
 
 /**
  * A card on the reader paper (`readerBg`) that shows [ayahs] the way the reader will: the chosen
- * [fontStyle] at [fontSize], each ayah closed by its rosette. A new size springs to its value and a
+ * [fontStyle] at [fontSize], each ayah closed by its number ring. A new size springs to its value and a
  * new font crossfades, so the person watches the text answer to the controls under it.
  */
 @Composable
@@ -88,7 +88,7 @@ internal fun ReaderPreviewCard(
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Medallion(size = 14.dp, strokeWidth = 1.dp)
+            RoundMark(size = 14.dp, strokeWidth = 1.dp)
             Text(
                 text = caption,
                 style = QhTheme.type.callout,
@@ -135,28 +135,28 @@ private fun PreviewText(ayahs: List<PreviewAyah>, fontStyle: ReadingFontStyle, s
     val colors = QhTheme.colors
     val density = LocalDensity.current
     val family = getQuranFontFamily(fontStyle)
-    val rosetteSp = (size * 0.85f).sp
-    val rosetteDp = with(density) { rosetteSp.toDp() }
+    val ringSp = (size * 0.85f).sp
+    val ringDp = with(density) { ringSp.toDp() }
 
     val text = remember(ayahs, fontStyle) {
         buildAnnotatedString {
             ayahs.forEachIndexed { index, ayah ->
                 append(displayQuranText(hideRubSign(ayah.text), fontStyle))
                 append(' ')
-                appendInlineContent(rosetteId(ayah.number), ayah.number.toString())
+                appendInlineContent(ringId(ayah.number), ayah.number.toString())
                 if (index != ayahs.lastIndex) append(' ')
             }
         }
     }
-    val inlineContent = remember(ayahs, rosetteSp) {
+    val inlineContent = remember(ayahs, ringSp) {
         ayahs.associate { ayah ->
-            rosetteId(ayah.number) to InlineTextContent(
+            ringId(ayah.number) to InlineTextContent(
                 Placeholder(
-                    width = rosetteSp,
-                    height = rosetteSp,
+                    width = ringSp,
+                    height = ringSp,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
                 ),
-            ) { AyahRosette(number = ayah.number, size = rosetteDp) }
+            ) { AyahNumberRing(number = ayah.number, size = ringDp) }
         }
     }
     Text(
@@ -168,4 +168,4 @@ private fun PreviewText(ayahs: List<PreviewAyah>, fontStyle: ReadingFontStyle, s
     )
 }
 
-private fun rosetteId(number: Int) = "rosette-$number"
+private fun ringId(number: Int) = "ring-$number"

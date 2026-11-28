@@ -4,13 +4,11 @@ import SwiftUI
 
 /// What a confirmation dialog of the screen is about (Android `Ask`).
 enum DownloadsAsk: Identifiable {
-    case deleteRow(RowUi)
     case deleteTranslation(TranslationRowUi)
     case deleteAll, clearCache, cancelAll
 
     var id: String {
         switch self {
-        case let .deleteRow(row): return "row-\(row.id)"
         case let .deleteTranslation(row): return "translation-\(row.key)"
         case .deleteAll: return "all"
         case .clearCache: return "cache"

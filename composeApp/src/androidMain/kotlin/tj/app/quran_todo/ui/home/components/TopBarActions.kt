@@ -33,7 +33,7 @@ import tj.app.quran_todo.ui.components.QhIconButton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import tj.app.quran_todo.ui.components.Medallion
+import tj.app.quran_todo.ui.components.RoundMark
 import tj.app.quran_todo.ui.components.ProgressRing
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
@@ -50,7 +50,7 @@ import tj.app.quran_todo.ui.theme.tabular
 
 /**
  * The mini progress ring in the top bar: memorized ayahs of the Quran. Inside it is the percentage
- * once there is any progress, and a small gold medallion with a soft fill before that (a bare outline
+ * once there is any progress, and a small gold round badge with a soft fill before that (a bare outline
  * read as a brightness icon). Opens the progress screen; the ring flies into the big ring there
  * (`SharedKeys.ProgressRing`). [description] is the spoken label ("Progress: 3%").
  */
@@ -94,7 +94,7 @@ internal fun ProgressAction(
                     maxLines = 1,
                 )
             } else {
-                Medallion(
+                RoundMark(
                     size = 15.dp,
                     color = colors.gold,
                     strokeWidth = 1.25.dp,

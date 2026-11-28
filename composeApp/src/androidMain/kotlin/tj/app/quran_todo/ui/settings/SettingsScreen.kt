@@ -37,7 +37,6 @@ import androidx.compose.material.icons.rounded.Highlight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.School
 import org.koin.compose.koinInject
 import tj.app.quran_todo.ui.features.FeatureDetailSheet
@@ -45,7 +44,6 @@ import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.translation.TranslationSheet
 import tj.app.quran_todo.ui.translation.rememberChosenEdition
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.PlayCircle
@@ -125,7 +123,6 @@ import tj.app.quran_todo.ui.components.QhValueRow
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.components.hints.LocalHints
 import tj.app.quran_todo.ui.haptics.rememberHaptics
 import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.i18n.planCopy
@@ -173,8 +170,7 @@ fun SettingsScreen(
     onOpenPlan: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenNotes: () -> Unit = {},
-    /** UX26-E: the catalog of the features and «Text and font» (pushed over the Settings tab). */
-    onOpenFeatures: () -> Unit = {},
+    /** UX26-E: «Text and font» (pushed over the Settings tab). */
     onOpenTextSize: () -> Unit = {},
     /** Phase 2: «Мои цели и экран» (`Dest.MyGoals`), the first row. */
     onOpenMyGoals: () -> Unit = {},
@@ -329,7 +325,6 @@ fun SettingsScreen(
                 topPadding = listTopPadding,
                 stagger = stagger,
                 onOpenTextSize = onOpenTextSize,
-                onOpenFeatures = onOpenFeatures,
                 onOpenTranslation = { sheet = SettingsSheet.Translation },
                 onOpenLessonIntro = { sheet = SettingsSheet.LessonIntro },
                 onOpenLanguage = { sheet = SettingsSheet.Language },
@@ -385,11 +380,7 @@ fun SettingsScreen(
 
         SettingsSheet.Translation -> TranslationSheet(onDismiss = { sheet = null })
 
-        SettingsSheet.LessonIntro -> FeatureDetailSheet(
-            id = FeatureId.LESSON,
-            onDismiss = { sheet = null },
-            onOpen = null,
-        )
+        SettingsSheet.LessonIntro -> FeatureDetailSheet(id = FeatureId.LESSON, onDismiss = { sheet = null })
 
         SettingsSheet.Backup -> BackupSheet(
             copy = copy,
@@ -422,7 +413,6 @@ private fun SettingsContent(
     topPadding: Dp,
     stagger: StaggerState,
     onOpenTextSize: () -> Unit,
-    onOpenFeatures: () -> Unit,
     onOpenTranslation: () -> Unit,
     onOpenLessonIntro: () -> Unit,
     onOpenLanguage: () -> Unit,
@@ -441,7 +431,6 @@ private fun SettingsContent(
     val colors = QhTheme.colors
     val context = LocalContext.current
     val toaster = LocalToaster.current
-    val hints = LocalHints.current
 
     val themeMode = LocalThemeMode.current
     val palette = LocalThemePalette.current
@@ -662,33 +651,12 @@ private fun SettingsContent(
             )
         }
 
-        // 6. Help: the catalog, the lesson in three steps, the tips again.
+        // 6. Help: the lesson in three steps.
         SettingsSection(form.sectionHelp, Modifier.staggeredEnter(5, stagger)) {
-            QhNavRow(
-                title = form.featuresRow,
-                description = form.featuresRowSubtitle,
-                onClick = onOpenFeatures,
-                icon = Icons.Rounded.GridView,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
             QhNavRow(
                 title = form.lessonHowRow,
                 onClick = onOpenLessonIntro,
                 icon = Icons.Rounded.School,
-                iconTint = colors.gold,
-            )
-            QhRowDivider()
-            QhNavRow(
-                title = copy.showTipsAgain,
-                description = copy.showTipsAgainDescription,
-                onClick = {
-                    hints.resetAll()
-                    uiPrefs.resetFeatureIntros()
-                    AppTelemetry.logEvent(AnalyticsEvents.TIPS_RESET)
-                    toaster.show(copy.tipsWillShowAgain, ToastKind.Success)
-                },
-                icon = Icons.Rounded.Lightbulb,
                 iconTint = colors.gold,
             )
         }

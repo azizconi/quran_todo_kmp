@@ -507,17 +507,6 @@ class TodayCopy(val language: AppLanguage) {
         else t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
 
     val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · тайёр", "Bugungi dars · tayyor", "Bugünün dersi · tamam")
-
-    // -- what is new -----------------------------------------------------------------------------------------------------
-
-    /** The line of "What's new" about the three tabs. */
-    val whatsNewTabsLine: String get() = t(
-        "Три вкладки: «Сегодня», «Коран» и «Настройки». Урок и прогресс теперь на «Сегодня», а экран можно собрать под себя.",
-        "Three tabs: “Today”, “Quran” and “Settings”. The lesson and progress now live on “Today”, and you can arrange the screen your way.",
-        "Се ҷадвал: «Имрӯз», «Қуръон» ва «Танзимот». Дарс ва пешрафт акнун дар «Имрӯз» ҳастанд ва экранро ба ихтиёри худ мураттаб кардан мумкин аст.",
-        "Uchta bo‘lim: “Bugun”, “Qur’on” va “Sozlamalar”. Dars va natija endi “Bugun”da, ekranni o‘zingizga moslab sozlashingiz mumkin.",
-        "Üç sekme: “Bugün”, “Kur’an” ve “Ayarlar”. Ders ve ilerleme artık “Bugün” sekmesinde; ekranı kendinize göre düzenleyebilirsiniz.",
-    )
 }
 
 fun todayCopy(language: AppLanguage): TodayCopy = TodayCopy(language)

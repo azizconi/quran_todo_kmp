@@ -109,36 +109,10 @@ struct AnimatedCheckmark: View {
     }
 }
 
-// MARK: - Medallion
+// MARK: - Round mark
 
-/// The outline of a medallion with `lobes` petal-shaped lobes: points on a circle of 0.90 radius, neighbours joined by a quadratic
-/// curve bulging to 1.06 radius at the middle of their angle, so the outer edge of the curve reaches about 0.97 radius.
-/// (`radius` of the path = half of the smaller side of the rect divided by 0.97, so the outline fits the rect.)
-struct MedallionShape: Shape {
-    var lobes = 12
-    /// The edge of the curve relative to the nominal radius.
-    static let extent: CGFloat = 0.97
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = min(rect.width, rect.height) / 2 / Self.extent
-        let step = 2 * Double.pi / Double(lobes)
-        func point(_ k: Int, _ r: CGFloat, offset: Double = 0) -> CGPoint {
-            let angle = -Double.pi / 2 + Double(k) * step + offset
-            return CGPoint(x: center.x + r * CGFloat(cos(angle)), y: center.y + r * CGFloat(sin(angle)))
-        }
-        var p = Path()
-        p.move(to: point(0, radius * 0.90))
-        for k in 0..<lobes {
-            p.addQuadCurve(to: point(k + 1, radius * 0.90), control: point(k, radius * 1.06, offset: step / 2))
-        }
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// A 12-lobed medallion in a `size` box, outlined with `lineWidth`. `fill` paints the silhouette behind the line.
-struct Medallion: View {
+/// A plain circle in a `size` box, outlined with `lineWidth`. `fill` paints the disc behind the line.
+struct RoundMark: View {
     @Environment(\.qh) private var qh
     var size: CGFloat = 40
     var color: Color?
@@ -146,9 +120,9 @@ struct Medallion: View {
     var fill: Color = .clear
 
     var body: some View {
-        MedallionShape()
+        Circle()
             .fill(fill)
-            .overlay { MedallionShape().stroke(color ?? qh.colors.gold, style: StrokeStyle(lineWidth: lineWidth, lineJoin: .round)) }
+            .overlay { Circle().stroke(color ?? qh.colors.gold, lineWidth: lineWidth) }
             .padding(lineWidth)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
@@ -157,9 +131,9 @@ struct Medallion: View {
 
 // MARK: - Surah number badge
 
-/// A medallion with the surah number inside; its look carries the status without relying on colour alone: no status is a hairline
+/// A round badge with the surah number inside; its look carries the status without relying on colour alone: no status is a hairline
 /// outline, `.learning` is a gold outline with a ring arc of `learnedFraction` (memorized / all ayahs) around a slightly smaller
-/// medallion, `.learned` is a solid emerald medallion. The medallion "pops" (`bouncy`) when it becomes learned.
+/// round badge, `.learned` is a solid emerald round badge. The round badge "pops" (`bouncy`) when it becomes learned.
 struct SurahNumberBadge: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
@@ -173,7 +147,7 @@ struct SurahNumberBadge: View {
         let learned = status == .learned
         let learning = status == .learning
         let c = qh.colors
-        let medallionScale: CGFloat = learning ? 0.38 / 0.44 : 1
+        let markScale: CGFloat = learning ? 0.38 / 0.44 : 1
         let outline = learned ? c.learned : (learning ? c.learning : c.hairline)
         ZStack {
             Circle().stroke(c.learning.opacity(0.22), lineWidth: size * 0.05)
@@ -184,11 +158,11 @@ struct SurahNumberBadge: View {
                 .rotationEffect(.degrees(-90))
                 .padding(size * 0.025)
                 .opacity(learning ? 1 : 0)
-            MedallionShape()
+            Circle()
                 .fill(learned ? c.learned : .clear)
-                .overlay { MedallionShape().stroke(outline, style: StrokeStyle(lineWidth: size * 0.034, lineJoin: .round)) }
+                .overlay { Circle().stroke(outline, lineWidth: size * 0.034) }
                 .frame(width: size * 0.88, height: size * 0.88)
-                .scaleEffect(medallionScale)
+                .scaleEffect(markScale)
             Text("\(number)")
                 .font(.custom("Manrope-Bold", fixedSize: size * (number >= 100 ? 0.27 : 0.32)))
                 .monospacedDigit()
@@ -208,7 +182,7 @@ struct SurahNumberBadge: View {
     }
 }
 
-// MARK: - Divider, cartouche, rosette
+// MARK: - Divider, cartouche, number ring
 
 /// Hairline, a small rhombus between two dots, hairline, in gold at 60% fading out toward the edges.
 struct OrnamentDivider: View {
@@ -278,8 +252,8 @@ struct SurahCartouche<Content: View>: View {
 }
 
 /// An ayah-number marker: a circle ring with the number inside, ringed by the ayah's status (gold: memorizing, emerald: memorized).
-/// A terracotta dot marks a `weak` ayah. (UX26: the 8-petal rosette is gone: nothing star-like.)
-struct AyahRosette: View {
+/// A terracotta dot marks a `weak` ayah. (UX26: nothing star-like.)
+struct AyahNumberRing: View {
     @Environment(\.qh) private var qh
     let number: Int
     var status: QhStatus?
@@ -324,13 +298,13 @@ private struct OrnamentsPreview: View {
                 SurahNumberBadge(number: 1, status: .notStarted)
                 SurahNumberBadge(number: 36, status: .learning, learnedFraction: 0.6)
                 SurahNumberBadge(number: 114, status: .learned)
-                Medallion(size: 40)
+                RoundMark(size: 40)
                 AnimatedCheckmark(size: 32)
             }
             HStack(spacing: 14) {
-                AyahRosette(number: 1)
-                AyahRosette(number: 12, status: .learning)
-                AyahRosette(number: 255, status: .learned, weak: true)
+                AyahNumberRing(number: 1)
+                AyahNumberRing(number: 12, status: .learning)
+                AyahNumberRing(number: 255, status: .learned, weak: true)
             }
             OrnamentDivider()
             SurahCartouche { Text("سُورَةُ البَقَرَة").qhArabic(QhTypography().quranHeader(.amiri)) }

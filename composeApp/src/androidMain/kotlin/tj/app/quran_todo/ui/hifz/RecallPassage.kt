@@ -37,11 +37,11 @@ private const val GlideDelayMillis = 160L
 
 /**
  * The passage of a lesson card in the "Recall" phase: the same rows as the reader's "Check yourself" (the hidden
- * ayah, its rosette with the answer, the controls under the ayah being recalled), one under the other. The list
+ * ayah, its number ring with the answer, the controls under the ayah being recalled), one under the other. The list
  * follows the ayah being recalled.
  *
  * - [session] and [host] are the state and the commands; the host is what the controls talk to.
- * - [hard] are ayahs of the passage that are marked difficult already: their rosettes carry the mark.
+ * - [hard] are ayahs of the passage that are marked difficult already: their number rings carry the mark.
  * - [bottomContent] comes after the last ayah (the "grade" button once everything is answered).
  * - [compact] is the lesson (task U6): the rows are short, the number sits on the line of the text, and the controls are not under the
  *   ayah but in a bar the screen pins to its bottom; the list keeps the ayah being recalled (and the one before it) in view above it.
@@ -150,7 +150,7 @@ private fun RecallRow(
                     .height(QhSpacing.minTouch),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HifzRosette(number = ayah.numberInSurah, status = null, weak = weak, state = state)
+                HifzNumberRing(number = ayah.numberInSurah, status = null, weak = weak, state = state)
             }
             HifzAyahContent(
                 state = state,
@@ -171,7 +171,7 @@ private fun RecallRow(
     }
 }
 
-/** A row of the lesson: the rosette at the start of the line of the text, little air above and below, no controls. */
+/** A row of the lesson: the number ring at the start of the line of the text, little air above and below, no controls. */
 @Composable
 private fun CompactRecallRow(
     state: HifzRowState,
@@ -192,7 +192,7 @@ private fun CompactRecallRow(
                 .padding(vertical = QhSpacing.x2),
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
-            HifzRosette(number = ayah.numberInSurah, status = null, weak = weak, state = state, showLabel = false)
+            HifzNumberRing(number = ayah.numberInSurah, status = null, weak = weak, state = state, showLabel = false)
             HifzAyahContent(
                 state = state,
                 arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text)),

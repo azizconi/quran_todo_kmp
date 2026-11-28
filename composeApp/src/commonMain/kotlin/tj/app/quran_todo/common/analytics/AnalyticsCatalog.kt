@@ -88,7 +88,6 @@ object AnalyticsScreens {
     val SHARE_CARD = registered.register("share_card")
 
     /** Screens that had no name until every `Dest` got one (`Dest.analyticsName`). */
-    val FEATURES = registered.register("features")
     val TEXT_SIZE = registered.register("text_size")
     val RAMADAN = registered.register("ramadan")
     val RAMADAN_NIGHTS = registered.register("ramadan_nights")
@@ -277,8 +276,6 @@ object AnalyticsEvents {
     val DOWNLOAD_FINISHED = event("download_finished", AnalyticsParams.RESULT)
     val DOWNLOADS_DELETED = event("downloads_deleted")
 
-    val WHATS_NEW_SHOWN = event("whats_new_shown")
-    val WHATS_NEW_ACTION = event("whats_new_action", AnalyticsParams.ACTION)
     val TRANSLATION_OFFER_ANSWER = event("translation_offer_answer", AnalyticsParams.ANSWER)
 
     // Wave C1: the funnel events (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.5). All values come from the closed lists of
@@ -361,9 +358,6 @@ object AnalyticsEvents {
 
     /** «After an ayah read the translation» was switched: `setting_value` is `on` or `off`. */
     val TRANSLATION_VOICE = event("translation_voice", AnalyticsParams.SETTING_VALUE)
-
-    /** "Show tips again" was tapped. */
-    val TIPS_RESET = event("tips_reset")
 
     // Phase 4 (first run and editors). Closed words only: no card text, no number of ayahs.
 
@@ -730,7 +724,6 @@ object AnalyticsValues {
     val SHEET_PAUSE_PLAN = registered.registerOnce("pause_plan")
     val SHEET_ADD_SURAH = registered.registerOnce("add_surah")
     val SHEET_TARGET_DATE = registered.registerOnce("target_date")
-    val SHEET_WHATS_NEW = registered.registerOnce("whats_new")
     val SHEET_TYPOGRAPHY = registered.registerOnce("typography")
     val SHEET_LANGUAGE = registered.registerOnce("language")
     val SHEET_BACKUP = registered.registerOnce("backup")

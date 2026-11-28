@@ -29,7 +29,7 @@ class DeepLinkRoutesTest {
     fun settingsTabsAndTheirChildren() {
         assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://settings"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.TextSize)), route("quranhifz://settings/text"))
-        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Features)), route("quranhifz://features"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://features"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Downloads)), route("quranhifz://downloads"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Privacy)), route("quranhifz://about"))
         assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Sources)), route("quranhifz://sources"))

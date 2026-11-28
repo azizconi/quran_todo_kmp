@@ -249,7 +249,7 @@ internal object ShareCardImage {
             centered(arabic)
             if (translation != null) {
                 y += gap
-                // A short hairline, the only ornament: no stars, no rosettes.
+                // A short hairline, the only ornament: no stars, no number rings.
                 drawRect(look.accent.copy(alpha = 0.7f), topLeft = Offset((widthPx - 120f * k) / 2f, y), size = Size(120f * k, rule))
                 y += rule + gap
                 centered(translation)

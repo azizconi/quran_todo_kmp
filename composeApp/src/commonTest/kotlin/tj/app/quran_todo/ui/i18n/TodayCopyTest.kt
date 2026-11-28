@@ -53,7 +53,6 @@ class TodayCopyTest {
         out["tabsHint"] = c.tabsHint
         out["memorizeTitle"] = c.memorizeTitle
         out["quranStripLessonDone"] = c.quranStripLessonDone
-        out["whatsNewTabsLine"] = c.whatsNewTabsLine
         out["lessonCardTitle"] = c.lessonCardTitle
         out["tabsPreviewCaption"] = c.tabsPreviewCaption
         out["goalsRowSummary"] = c.goalsRowSummary("A, B", todayFirst = true, todayVisible = true) + c.goalsRowSummary("A", false, false)
@@ -104,7 +103,7 @@ class TodayCopyTest {
         for (language in AppLanguage.entries - AppLanguage.RU) {
             val other = all(language)
             // the long texts differ between languages (short words and numbers may coincide)
-            for (name in listOf("title", "allDoneLine", "tipText", "emptyBody", "goalsFooter", "whatsNewTabsLine", "edit", "addCard")) {
+            for (name in listOf("title", "allDoneLine", "tipText", "emptyBody", "goalsFooter", "edit", "addCard")) {
                 assertNotEquals(ru.getValue(name), other.getValue(name), "$language: $name equals the Russian one")
             }
         }

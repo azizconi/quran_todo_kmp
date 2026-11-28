@@ -283,7 +283,7 @@ struct AyahWidgetView: View {
             Spacer(minLength: 0)
             arabic(24, lines: 3).frame(maxWidth: .infinity)
             if let translation = day?.translation {
-                Text(translation).font(.system(size: 13)).foregroundStyle(palette.inkSecondary).lineLimit(3).minimumScaleFactor(0.85)
+                FootnotedWidgetText.make(translation, size: 13, mark: palette.inkSecondary.opacity(0.6)).font(.system(size: 13)).foregroundStyle(palette.inkSecondary).lineLimit(3).minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer(minLength: 0)
@@ -295,7 +295,7 @@ struct AyahWidgetView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(reference).font(.system(size: 12, weight: .bold)).lineLimit(1).widgetAccentable()
             if let translation = day?.translation {
-                Text(translation).font(.system(size: 12)).lineLimit(3).minimumScaleFactor(0.8)
+                FootnotedWidgetText.make(translation, size: 12, mark: Color.secondary).font(.system(size: 12)).lineLimit(3).minimumScaleFactor(0.8)
             } else {
                 Text(day?.arabic ?? "").font(.custom(snapshot.arabicFontName, fixedSize: 15)).lineLimit(2)
                     .environment(\.layoutDirection, .rightToLeft).frame(maxWidth: .infinity, alignment: .trailing)
@@ -323,3 +323,32 @@ struct AyahOfDayWidget: Widget {
 #Preview("Continue medium", as: .systemMedium) { ContinueWidget() } timeline: { ContinueEntry(date: .now, snapshot: .sample) }
 #Preview("Ayah small", as: .systemSmall) { AyahOfDayWidget() } timeline: { AyahEntry(date: .now, snapshot: .sample, day: ReadingSnapshot.sample.days.first) }
 #Preview("Ayah medium", as: .systemMedium) { AyahOfDayWidget() } timeline: { AyahEntry(date: .now, snapshot: .sample, day: ReadingSnapshot.sample.days.first) }
+
+/// A translation with the footnote marks of QuranEnc (`[2]`, `[2011]`) kept: the text is never cut, the marks are only drawn smaller,
+/// raised and paler. The runs put together are the text, letter for letter (a bracket that is not a number stays as it is).
+enum FootnotedWidgetText {
+    static func make(_ text: String, size: CGFloat, mark: Color) -> Text {
+        var result = Text("")
+        var plain = ""
+        var index = text.startIndex
+        func flush() {
+            if !plain.isEmpty { result = result + Text(plain); plain = "" }
+        }
+        while index < text.endIndex {
+            if text[index] == "[", let close = text[index...].firstIndex(of: "]") {
+                let digits = text[text.index(after: index)..<close]
+                if (1...5).contains(digits.count), digits.allSatisfy(\.isASCII), digits.allSatisfy(\.isNumber) {
+                    flush()
+                    result = result + Text(String(text[index...close]))
+                        .font(.system(size: size * 0.7)).baselineOffset(size * 0.25).foregroundColor(mark)
+                    index = text.index(after: close)
+                    continue
+                }
+            }
+            plain.append(text[index])
+            index = text.index(after: index)
+        }
+        flush()
+        return result
+    }
+}

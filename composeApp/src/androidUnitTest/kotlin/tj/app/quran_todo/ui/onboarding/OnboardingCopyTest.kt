@@ -3,8 +3,6 @@ package tj.app.quran_todo.ui.onboarding
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.ui.i18n.OnboardingCopy
 import tj.app.quran_todo.ui.i18n.onboardingCopy
-import tj.app.quran_todo.ui.whatsnew.WhatsNewCopy
-import tj.app.quran_todo.ui.whatsnew.whatsNewCopy
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -136,31 +134,14 @@ class OnboardingCopyTest {
     }
 
     @Test
-    fun theWhatsNewSheetIsFilledInEveryLanguage() {
-        for (language in AppLanguage.entries) {
-            val copy = whatsNewCopy(language)
-            val all = WhatsNewCopy::class.java.declaredFields.filter { it.type == String::class.java }.map { field ->
-                field.isAccessible = true
-                field.name to field.get(copy) as String
-            }
-            assertEquals(7, all.size)
-            for ((name, text) in all) assertTrue(text.isNotBlank(), "$language.$name is empty")
-        }
-    }
-
-    @Test
     fun noStarAnywhereInTheWordsOrTheCode() {
         // The owner forbids stars of any kind: no star characters in the copy, no star or sparkle icons in the screens.
         val starGlyphs = "★☆✦✧✩✪✫✬✭✮✯✰⭐🌟✨⋆✡"
-        val copies = AppLanguage.entries.flatMap { strings(onboardingCopy(it)).values } +
-            AppLanguage.entries.flatMap { language ->
-                val copy = whatsNewCopy(language)
-                listOf(copy.title, copy.body, copy.withPlan, copy.withoutPlan, copy.openLesson, copy.later)
-            }
+        val copies = AppLanguage.entries.flatMap { strings(onboardingCopy(it)).values }
         copies.forEach { text -> assertTrue(text.none { it in starGlyphs }, "a star in: $text") }
 
         val forbidden = Regex("""Icons\.\w+\.(\w*Star\w*|AutoAwesome\w*|TipsAndUpdates|Sparkle\w*|Stars)|drawStar|StarShape|starPath""")
-        val roots = listOf("src/androidMain/kotlin/tj/app/quran_todo/ui/onboarding", "src/androidMain/kotlin/tj/app/quran_todo/ui/whatsnew", "src/commonMain/kotlin/tj/app/quran_todo/ui/onboarding", "src/commonMain/kotlin/tj/app/quran_todo/ui/whatsnew")
+        val roots = listOf("src/androidMain/kotlin/tj/app/quran_todo/ui/onboarding", "src/commonMain/kotlin/tj/app/quran_todo/ui/onboarding")
         var scanned = 0
         for (root in roots) {
             val dir = File(root)

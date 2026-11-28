@@ -7,7 +7,6 @@ struct QuranHifzApp: App {
     private let env: AppEnvironment
     @State private var router = Router()
     private let showOnboardingAtLaunch: Bool
-    private let whatsNewPending: Bool
     private let updateWelcomePending: Bool
 
     init() {
@@ -28,12 +27,11 @@ struct QuranHifzApp: App {
         // QA: `-qhSeedDemo YES` passes the onboarding, fills the database (a plan, history, hard ayahs) in `.task` below.
         if UserDefaults.standard.bool(forKey: "qhSeedDemo") { IosDebugSeed.shared.passOnboarding() }
         #endif
-        // The gate first (it marks an existing user as having passed), then the What's-new decision that reads it.
+        // The gate first (it marks an existing user as having passed), then the welcome decision that reads it.
         let gate = IosStartup.shared.resolveGate()
         showOnboardingAtLaunch = gate.showsOnboarding
-        // The welcome for people who updated (phase 5) replaces the older "What's new" sheet: one of them, never both.
+        // The welcome for people who updated (phase 5): once, never on a new install.
         updateWelcomePending = IosStartup.shared.updateWelcomePending(gate: gate)
-        whatsNewPending = IosStartup.shared.whatsNewPending() && !updateWelcomePending
         env = AppEnvironment.shared
         QhHaptics.shared.prepare()
         QhTips.configure()
@@ -46,10 +44,10 @@ struct QuranHifzApp: App {
         if UserDefaults.standard.bool(forKey: "qhVoiceLab") {
             RecitationDebugView()
         } else {
-            AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending, updateWelcomePending: updateWelcomePending)
+            AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, updateWelcomePending: updateWelcomePending)
         }
         #else
-        AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, whatsNewPending: whatsNewPending, updateWelcomePending: updateWelcomePending)
+        AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, updateWelcomePending: updateWelcomePending)
         #endif
     }
 
@@ -93,15 +91,13 @@ struct QuranHifzApp: App {
 
 /// Onboarding or the main tabs, with a cross-fade between them when the onboarding ends.
 struct AppRoot: View {
-    let whatsNewPending: Bool
     @State private var onboarding: Bool
     @State private var showUpdateWelcome = false
     private let updateWelcomePending: Bool
     @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
 
-    init(showOnboardingAtLaunch: Bool, whatsNewPending: Bool, updateWelcomePending: Bool) {
-        self.whatsNewPending = whatsNewPending
+    init(showOnboardingAtLaunch: Bool, updateWelcomePending: Bool) {
         self.updateWelcomePending = updateWelcomePending
         _onboarding = State(initialValue: showOnboardingAtLaunch)
     }
@@ -116,7 +112,7 @@ struct AppRoot: View {
                 }
                 .transition(.opacity)
             } else {
-                MainTabs(whatsNewPending: whatsNewPending)
+                MainTabs()
                     .transition(.opacity)
             }
         }

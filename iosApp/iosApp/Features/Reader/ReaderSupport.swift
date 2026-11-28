@@ -142,7 +142,7 @@ final class ReadingPrefs {
 extension Int32 { var int: Int { Int(self) } }
 extension Int { var i32: Int32 { Int32(self) } }
 
-/// `AyahTodoStatus` of Kotlin as the Swift status the rosette draws.
+/// `AyahTodoStatus` of Kotlin as the Swift status the number ring draws.
 func rdStatus(_ status: AyahTodoStatus?) -> QhStatus? {
     switch status {
     case .some(.learned): return .learned

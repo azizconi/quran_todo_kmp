@@ -57,9 +57,6 @@ enum class OnboardingExit(val analyticsName: String) {
     /** Home with the first lesson over it. */
     Lesson("lesson"),
 
-    /** Home. Removed in the clean-up package (Z); the old last screen still uses it. */
-    Later("later"),
-
     /** Home with the reader over it: from the last place, or from Al-Fatihah. */
     Reader("reader"),
 
@@ -435,7 +432,7 @@ class OnboardingViewModel(
         chosen.isEmpty() -> when (exit) {
             OnboardingExit.Reader -> setOf(Goal.READ)
             OnboardingExit.Scroll -> setOf(Goal.MEANING)
-            OnboardingExit.Lesson, OnboardingExit.Later -> setOf(Goal.MEMORIZE)
+            OnboardingExit.Lesson -> setOf(Goal.MEMORIZE)
         }
         exit == OnboardingExit.Reader && Goal.MEMORIZE in chosen -> chosen - Goal.MEMORIZE + Goal.READ
         else -> chosen

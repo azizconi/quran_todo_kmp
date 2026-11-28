@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
  * [InkPath] turns into M / L / C / Z segments; Compose draws them with `PathMeasure`, SwiftUI with a `Shape` and `trim`.
  *
  * The style rules (PERSONAL_APP_PLAN_2, 2.1): an ink line, round caps, exactly one gold line per drawing, a pale green fill on at
- * most 15 % of the picture. Never people, faces, hands, animals, birds, stars or star patterns, rosettes, a crescent, or Arabic
+ * most 15 % of the picture. Never people, faces, hands, animals, birds, stars or star patterns, number rings, a crescent, or Arabic
  * letters drawn as paths (calligraphy is a font, never a path).
  */
 enum class InkId(

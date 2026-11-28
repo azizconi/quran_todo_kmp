@@ -214,7 +214,7 @@ class ReaderViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
-     * Covered ayahs by GLOBAL ayah number (`AyahEntity.number`), for the rosette rings: LEARNED when the passage is past the 7-day
+     * Covered ayahs by GLOBAL ayah number (`AyahEntity.number`), for the number ring rings: LEARNED when the passage is past the 7-day
      * repetition, LEARNING while it is still on the first steps of the ladder. An ayah that is not in the map is not covered.
      */
     val ayahStatuses: StateFlow<Map<Int, AyahTodoStatus>> = coverage

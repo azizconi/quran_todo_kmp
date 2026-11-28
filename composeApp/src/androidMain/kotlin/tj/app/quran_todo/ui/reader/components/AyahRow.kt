@@ -44,9 +44,9 @@ import org.koin.compose.koinInject
 import tj.app.quran_todo.common.audio.timing.wordRanges
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.hifz.HifzAyahContent
-import tj.app.quran_todo.ui.hifz.HifzRosette
+import tj.app.quran_todo.ui.hifz.HifzNumberRing
 import tj.app.quran_todo.ui.hifz.HifzRowState
 import tj.app.quran_todo.ui.hifz.hifzRow
 import tj.app.quran_todo.ui.i18n.MushafCopy
@@ -101,7 +101,7 @@ data class AyahRowModel(
 )
 
 /**
- * One ayah: the rosette with its status ring, the Arabic text right-aligned in the reading size with a
+ * One ayah: the number ring with its status ring, the Arabic text right-aligned in the reading size with a
  * generous line height, the translation and a hairline. The current ayah gets a [readerHighlight] wash that
  * fades in and a gold bar on the left that grows from the middle; a repeated passage is marked with a
  * thin gold bracket on the right.
@@ -202,10 +202,10 @@ fun AyahRow(
                             .pressable(onClick = { onMore(index) }, shape = RoundedCornerShape(12.dp), onClickLabel = copy.ayahActions),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        AyahRosette(number = number, status = model.status, weak = model.weak)
+                        AyahNumberRing(number = number, status = model.status, weak = model.weak)
                     }
                 } else {
-                    HifzRosette(number = number, status = model.status, weak = model.weak, state = hifz)
+                    HifzNumberRing(number = number, status = model.status, weak = model.weak, state = hifz)
                 }
                 if (model.hasNote) {
                     Icon(

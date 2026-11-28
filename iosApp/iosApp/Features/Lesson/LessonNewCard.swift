@@ -415,7 +415,7 @@ private struct ListenBar: View {
 
 // MARK: - The passage list
 
-/// The passage as the reader shows it: a rosette with the number, the Arabic text. Everything above the ayahs (`header`: the step row, the
+/// The passage as the reader shows it: a number ring with the number, the Arabic text. Everything above the ayahs (`header`: the step row, the
 /// surah, the hint) scrolls with them. `current` is the ayah being heard (a wash and a gold bar, and the list scrolls it into the
 /// middle); a tap on an ayah calls `onTap` when it is given. The translation under every ayah while the chip is on, with the reader's
 /// "Not loaded - Retry" first when the load failed. The last ayahs of the previous passage come first, dimmed, under their own title
@@ -510,7 +510,7 @@ private struct PassageRow: View {
     var body: some View {
         let number = Int(ayah.numberInSurah)
         let row = HStack(alignment: .top, spacing: QhSpacing.x3) {
-            AyahRosette(number: number, size: 30).padding(.top, QhSpacing.x2)
+            AyahNumberRing(number: number, size: 30).padding(.top, QhSpacing.x2)
             VStack(alignment: .leading, spacing: QhSpacing.x1) {
                 arabic(number: number)
                 if let translation, !translation.isEmpty {

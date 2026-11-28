@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// The rosette of an ayah in the mode (`HifzRosette.kt`). An answered ayah carries a small round mark of its answer (a glyph as well
+/// The number ring of an ayah in the mode (`HifzNumberRing.kt`). An answered ayah carries a small round mark of its answer (a glyph as well
 /// as a colour) and its name next to it; the mark of the ayah answered last pops in.
-struct HifzRosette: View {
+struct HifzNumberRing: View {
     @Environment(\.qh) private var qh
     let number: Int
     var status: QhStatus?
     var weak = false
     let state: HifzRowState
     let copy: RecallCopy
-    /// The name of the answer next to the rosette; the compact rows of the lesson leave it out.
+    /// The name of the answer next to the number ring; the compact rows of the lesson leave it out.
     var showLabel = true
 
     var body: some View {
         HStack(spacing: 12) {
             ZStack(alignment: .bottomTrailing) {
-                AyahRosette(number: number, status: status, weak: weak)
+                AyahNumberRing(number: number, status: status, weak: weak)
                 if let mark = state.mark {
                     AnswerMark(mark: mark, pop: state.justMarked)
                         .offset(x: 5, y: 4)
@@ -66,10 +66,10 @@ private struct AnswerMark: View {
 }
 
 /// The passage of a lesson card in the "Recall" phase (`RecallPassage.kt`): the same rows as the reader's "Check yourself" (the hidden
-/// ayah, its rosette with the answer, the controls under the ayah being recalled), one under the other. The list follows the ayah being
+/// ayah, its number ring with the answer, the controls under the ayah being recalled), one under the other. The list follows the ayah being
 /// recalled.
 ///
-/// - `hard`: ayahs of the passage that are marked difficult already: their rosettes carry the mark.
+/// - `hard`: ayahs of the passage that are marked difficult already: their number rings carry the mark.
 /// - `compact` is the lesson: the rows are short, the number sits on the line of the text, and the controls are not under the ayah but
 ///   in a `RecallBottomBar` the screen pins to its bottom; the list keeps the ayah being recalled (and the one before it) in view.
 /// - `bottom` comes after the last ayah (the "grade" button once everything is answered).
@@ -137,7 +137,7 @@ struct RecallPassage<Bottom: View>: View {
             if compact {
                 VStack(spacing: 0) {
                     HStack(alignment: .top, spacing: QhSpacing.x3) {
-                        HifzRosette(number: ayah.ayah, weak: hard.contains(ayah.ayah), state: state, copy: copy, showLabel: false)
+                        HifzNumberRing(number: ayah.ayah, weak: hard.contains(ayah.ayah), state: state, copy: copy, showLabel: false)
                         content.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.horizontal, QhSpacing.screen)
@@ -148,7 +148,7 @@ struct RecallPassage<Bottom: View>: View {
             } else {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HifzRosette(number: ayah.ayah, weak: hard.contains(ayah.ayah), state: state, copy: copy)
+                        HifzNumberRing(number: ayah.ayah, weak: hard.contains(ayah.ayah), state: state, copy: copy)
                             .frame(height: QhSpacing.minTouch)
                         content
                         RecallControlsHost(host: host, inSurah: ayah.ayah)
