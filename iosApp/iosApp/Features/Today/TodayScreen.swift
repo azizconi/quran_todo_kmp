@@ -24,13 +24,7 @@ struct TodayScreen: View {
 
     var body: some View {
         let ui = model.ui.value
-        Group {
-            if ui.loaded && ui.empty {
-                emptyState
-            } else {
-                list(ui)
-            }
-        }
+        list(ui)
         .qhListBackground()
         .navigationTitle(copy.today.title)
         .navigationBarTitleDisplayMode(.large)
@@ -49,6 +43,9 @@ struct TodayScreen: View {
             Button(copy.pause.cancel, role: .cancel) {}
         } message: {
             Text(copy.pause.resumeBody)
+        }
+        .onChange(of: ui.empty) { _, empty in
+            if empty && model.ui.value.editing { model.vm.finishEditing() }
         }
         .onAppear { QhHaptics.shared.prepare() }
         .onDisappear { if model.ui.value.editing { model.vm.finishEditing() } }
@@ -69,18 +66,20 @@ struct TodayScreen: View {
                 }
                 if !ui.strip.rings.isEmpty {
                     GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
-                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { goalsOpen = true })
+                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() })
+                        .disabled(editing)
                         .row(bottom: QhSpacing.x3)
                 } else {
-                    Button { goalsOpen = true } label: {
+                    Button { openGoals() } label: {
                         Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
                             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
                     }
                     .buttonStyle(.plain).row()
                 }
+                if ui.empty { emptyState.row(bottom: QhSpacing.x3) }
                 ForEach(Array(cards.enumerated()), id: \.element) { index, card in
                     cardRow(card, index: index, ui: ui)
-                        .row(bottom: QhSpacing.x3)
+                        .row(top: editing ? QhSpacing.x3 : 0, bottom: QhSpacing.x3)
                         .moveDisabled(!editing)
                 }
                 .onMove { source, destination in move(source, destination) }
@@ -164,6 +163,11 @@ struct TodayScreen: View {
         .row(bottom: QhSpacing.x3)
     }
 
+    private func openGoals() {
+        QhHaptics.shared.perform(.tick)
+        goalsOpen = true
+    }
+
     private func toggleEditing(_ ui: TodayUi_) {
         if !ui.editing { QhHaptics.shared.perform(.tick) }
         model.vm.toggleEditing()
@@ -175,7 +179,7 @@ struct TodayScreen: View {
     }
 
     private func remove(_ card: TodayCardId) {
-        QhHaptics.shared.perform(.segment)
+        QhHaptics.shared.perform(.tick)
         withQhAnimation(QhMotion.snappy) { model.vm.removeCard(id: card) }
     }
 
@@ -193,7 +197,6 @@ struct TodayScreen: View {
     }
 
     private func setTabVisible(_ visible: Bool) {
-        QhHaptics.shared.perform(visible ? .segment : .tick)
         model.vm.setTodayTabVisible(visible: visible)
         actions.todayTabVisibleChanged(visible)
     }
@@ -201,14 +204,19 @@ struct TodayScreen: View {
     // MARK: Empty state
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label { Text(copy.today.emptyTitle).qhText({ $0.title1 }) } icon: { Image(systemName: "rectangle.stack") }
-        } description: {
-            Text(copy.today.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary })
-        } actions: {
-            QhButton(copy.today.emptyHide, variant: .primary, size: .m) { setTabVisible(false) }
-            QhButton(copy.today.addCard, variant: .tonal, size: .m) { addOpen = true }
+        VStack(spacing: QhSpacing.x3) {
+            Image(systemName: "rectangle.stack").qhIcon(32, weight: .regular, relativeTo: .title)
+                .foregroundStyle(qh.colors.inkSecondary).accessibilityHidden(true)
+            Text(copy.today.emptyTitle).qhText({ $0.title1 }).multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text(copy.today.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+            Button { addOpen = true } label: { Text(copy.today.addCard).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
+                .buttonStyle(.borderedProminent).tint(qh.colors.primary)
+            Button { setTabVisible(false) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
+                .buttonStyle(.bordered).tint(qh.colors.primary)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, QhSpacing.x4)
     }
 }
 
@@ -242,11 +250,6 @@ private struct CardMenu: ViewModifier {
                         Button { onFirst() } label: { Label(c.moveFirst, systemImage: "arrow.up.to.line") }.disabled(first)
                     } label: { Label(c.move, systemImage: "arrow.up.arrow.down") }
                     Button(role: .destructive) { onRemove() } label: { Label(c.removeCard, systemImage: "minus.circle") }
-                } preview: {
-                    Text(title).qhText({ $0.title1 })
-                        .padding(QhSpacing.cardLarge)
-                        .frame(minWidth: 260, alignment: .leading)
-                        .background(qh.colors.surface)
                 }
             }
         }

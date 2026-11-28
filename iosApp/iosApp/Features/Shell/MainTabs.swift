@@ -147,7 +147,7 @@ struct MainTabs: View {
 
     private func icon(of tab: AppTab) -> String {
         switch tab {
-        case .today: return "sun.max"
+        case .today: return "calendar"
         case .quran: return "book"
         case .settings: return "gearshape"
         }

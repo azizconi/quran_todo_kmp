@@ -19,8 +19,8 @@ struct HorizonBand: View {
                 }
             }
         }
-        .frame(height: 52)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frame(height: 12)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(copy.today.horizonDescription(phase: phase))
         .accessibilityAddTraits(.isImage)

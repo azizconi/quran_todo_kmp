@@ -14,6 +14,7 @@ struct LessonCardView: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
     /// The sheet of "Listen to the old" and the question of "Continue now" belong to the tab's list (a card of several rows cannot own them).
     @Binding var listenOpen: Bool
     @Binding var confirmResume: Bool
@@ -111,14 +112,14 @@ struct LessonCardView: View {
         let lc = copy.lessonCopy
         if done {
             // «Lesson done» is a status, not a button; the summary is a quiet link under it.
-            QhButton(cc.lessonSummary, variant: .text, size: .m, fullWidth: true) { router.openLesson() }
+            QhButton(cc.lessonSummary, variant: .text, size: .m, fullWidth: true) { router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
         } else {
             let label = day.started ? day.next.map { cc.continueBlock(block: $0.name(lc)) } ?? cc.startLesson : cc.startLesson
-            QhButton(label, icon: "play.fill", fullWidth: true, haptic: .tick) { router.openLesson() }
+            QhButton(label, icon: "play.fill", fullWidth: true, haptic: .tick) { router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
             if day.shortAvailable && !day.started {
                 QhButton(cc.shortLesson(blocks: day.shortBlocks.map { $0.name(lc) }), variant: .text, size: .m, fullWidth: true) {
                     LessonToday.setShortLesson(true)
-                    router.openLesson()
+                    router.openLesson(zoomSource: reduced ? nil : zoomSourceID)
                 }
             }
         }
