@@ -44,7 +44,7 @@ import tj.app.quran_todo.ui.today.TabBarPreview
 import tj.app.quran_todo.ui.today.TodayCardId
 
 /** From this font scale on the mini-Today is hidden: the tab bar preview stays, nothing is cut. */
-private const val HideMiniTodayFontScale = 1.8f
+internal const val HideMiniTodayFontScale = 1.8f
 
 /** The label of the one button of the last step, by the first action. */
 internal fun firstActionLabel(copy: OnboardingCopy, ui: OnboardingUi): String = when (ui.firstAction) {
@@ -84,55 +84,7 @@ internal fun ReadyStep(
                 else -> copy.screenSubtitleQuran
             },
         )
-        if (showMini) {
-            AnimatedContent(
-                targetState = todayVisible,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateContentSize(QhMotion.gentle<IntSize>().orSnap()),
-                transitionSpec = { fadeIn(tween(if (reduced) 150 else QhMotion.Medium)) togetherWith fadeOut(tween(if (reduced) 150 else QhMotion.Short)) },
-                label = "mini-screen",
-            ) { today ->
-                // A picture, not a control: nothing in it is clickable or read twice by a screen reader.
-                Column(
-                    Modifier.clearAndSetSemantics { },
-                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-                ) {
-                    if (today) {
-                        if (ui.preview.rings.isNotEmpty()) {
-                            GoalStrip(
-                                strip = GoalStripUi(rings = ui.preview.rings),
-                                copy = todayCopy,
-                                celebrated = true,
-                                onCelebrated = {},
-                                onClick = {},
-                                enabled = false,
-                            )
-                        }
-                        // One full-width row with its icon per card, as on the real screen (and on iOS).
-                        ui.preview.cards.forEach { card ->
-                            PreviewRow(icon = todayCardIcon(card), title = todayCopy.cardTitle(card))
-                        }
-                    } else {
-                        Text(text = tabsCopy.tabQuran, style = QhTheme.type.title1, color = colors.ink)
-                        ui.preview.quranStrip.forEach { row ->
-                            when (row) {
-                                is QuranStripRow.Lesson -> PreviewRow(icon = todayCardIcon(TodayCardId.LESSON), title = todayCopy.quranStripLesson(row.minutes))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        TabBarPreview(
-            tabs = ui.preview.tabs,
-            today = tabsCopy.tabToday,
-            quran = tabsCopy.tabQuran,
-            settings = tabsCopy.tabSettings,
-            description = tabsCopy.barDescription,
-        )
-        // The bar is a picture too: a visible line says so (the screen reader gets the description of the bar itself).
-        if (showMini) Text(text = todayCopy.tabsPreviewCaption, style = QhTheme.type.callout, color = colors.inkSecondary)
+        ReadyPreview(todayCopy = todayCopy, tabsCopy = tabsCopy, preview = ui.preview, todayVisible = todayVisible, showMini = showMini)
         QhCard(contentPadding = PaddingValues(0.dp)) {
             QhSwitchRow(
                 title = copy.screenTodayToggle,
@@ -153,6 +105,73 @@ internal fun ReadyStep(
                 iconTint = colors.inkSecondary,
             )
         }
+    }
+}
+
+/**
+ * The picture of the last step: the mini Today (or the Quran tab), the tab bar as it will be and the caption under it. Shared by the first
+ * run and the welcome for people who updated. Nothing in it is clickable.
+ */
+@Composable
+internal fun ReadyPreview(
+    todayCopy: TodayCopy,
+    tabsCopy: TabsCopy,
+    preview: ScreenPreviewUi,
+    todayVisible: Boolean,
+    showMini: Boolean,
+) {
+    val colors = QhTheme.colors
+    val reduced = LocalReducedMotion.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+        if (showMini) {
+            AnimatedContent(
+                targetState = todayVisible,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(QhMotion.gentle<IntSize>().orSnap()),
+                transitionSpec = { fadeIn(tween(if (reduced) 150 else QhMotion.Medium)) togetherWith fadeOut(tween(if (reduced) 150 else QhMotion.Short)) },
+                label = "mini-screen",
+            ) { today ->
+                // A picture, not a control: nothing in it is clickable or read twice by a screen reader.
+                Column(
+                    Modifier.clearAndSetSemantics { },
+                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+                ) {
+                    if (today) {
+                        if (preview.rings.isNotEmpty()) {
+                            GoalStrip(
+                                strip = GoalStripUi(rings = preview.rings),
+                                copy = todayCopy,
+                                celebrated = true,
+                                onCelebrated = {},
+                                onClick = {},
+                                enabled = false,
+                            )
+                        }
+                        // One full-width row with its icon per card, as on the real screen (and on iOS).
+                        preview.cards.forEach { card ->
+                            PreviewRow(icon = todayCardIcon(card), title = todayCopy.cardTitle(card))
+                        }
+                    } else {
+                        Text(text = tabsCopy.tabQuran, style = QhTheme.type.title1, color = colors.ink)
+                        preview.quranStrip.forEach { row ->
+                            when (row) {
+                                is QuranStripRow.Lesson -> PreviewRow(icon = todayCardIcon(TodayCardId.LESSON), title = todayCopy.quranStripLesson(row.minutes))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        TabBarPreview(
+            tabs = preview.tabs,
+            today = tabsCopy.tabToday,
+            quran = tabsCopy.tabQuran,
+            settings = tabsCopy.tabSettings,
+            description = tabsCopy.barDescription,
+        )
+        // The bar is a picture too: a visible line says so (the screen reader gets the description of the bar itself).
+        if (showMini) Text(text = todayCopy.tabsPreviewCaption, style = QhTheme.type.callout, color = colors.inkSecondary)
     }
 }
 

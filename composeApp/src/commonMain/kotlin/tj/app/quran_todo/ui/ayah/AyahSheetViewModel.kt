@@ -40,6 +40,7 @@ import tj.app.quran_todo.ui.navigation.DeepLinkTarget
 import tj.app.quran_todo.ui.reader.AyahSchedule
 import tj.app.quran_todo.ui.reader.ayahShareText
 import tj.app.quran_todo.ui.reader.cutBismillah
+import tj.app.quran_todo.ui.share.ShareCardContent
 import tj.app.quran_todo.ui.reader.splitBismillah
 import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.state.HomeViewModel
@@ -243,6 +244,24 @@ class AyahSheetViewModel internal constructor(
         )
         val sourceLine = current.translationSource?.takeIf { current.translation != null && it.isNotBlank() }
         return if (sourceLine == null) text else "$text\n$sourceLine"
+    }
+
+    /**
+     * «Поделиться → Картинка»: what the card says: the Arabic of the database, the translation exactly as stored (the marks `[n]` stay)
+     * and the name of its edition as the source. Null while the Arabic is not loaded.
+     */
+    fun shareCardContent(): ShareCardContent? {
+        val current = ui.value
+        val arabic = (rawArabic.value?.let { cutBismillah(surah, ayah, it) } ?: current.arabic).takeIf { it.isNotBlank() } ?: return null
+        val translation = current.translation?.takeIf { it.isNotBlank() }
+        return ShareCardContent(
+            surah = surah,
+            from = ayah,
+            to = ayah,
+            arabic = arabic,
+            translation = translation,
+            source = current.translationSource?.takeIf { translation != null && it.isNotBlank() },
+        )
     }
 
     /** «Поделиться → Ссылка»: `quranhifz://reader/S/A`. */

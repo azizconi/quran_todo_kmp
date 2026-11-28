@@ -58,9 +58,17 @@ private val GoalCards = Goal.displayOrder
  * off with the segment haptic. "Next" (the footer) stays off until one goal is chosen.
  */
 @Composable
-internal fun GoalsStep(copy: OnboardingCopy, goals: Set<Goal>, onToggle: (Goal) -> Unit) {
+internal fun GoalsStep(
+    copy: OnboardingCopy,
+    goals: Set<Goal>,
+    onToggle: (Goal) -> Unit,
+    // The welcome for people who updated (phase 5) has its own words and puts the measures and a note under the cards.
+    title: String = copy.goalsTitle,
+    subtitle: String = copy.goalsSubtitle,
+    extra: @Composable () -> Unit = {},
+) {
     StepColumn {
-        StepHeader(copy.goalsTitle, copy.goalsSubtitle)
+        StepHeader(title, subtitle)
         GoalCards.forEach { goal ->
             GoalCard(
                 icon = when (goal) {
@@ -89,6 +97,7 @@ internal fun GoalsStep(copy: OnboardingCopy, goals: Set<Goal>, onToggle: (Goal) 
         ) {
             Text(copy.goalsNeedOne, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
         }
+        extra()
     }
 }
 

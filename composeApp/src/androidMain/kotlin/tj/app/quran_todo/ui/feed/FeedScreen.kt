@@ -53,6 +53,9 @@ import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.homeCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
+import tj.app.quran_todo.ui.ayah.ShareCardSheet
+import tj.app.quran_todo.ui.ayah.translationSourceLine
+import tj.app.quran_todo.ui.share.ShareCardContent
 import tj.app.quran_todo.ui.i18n.rememberFeedCopy
 import tj.app.quran_todo.ui.i18n.rememberGoToCopy
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
@@ -157,6 +160,8 @@ fun FeedScreen(
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var chromeShown by rememberSaveable { mutableStateOf(true) }
     var preview by remember { mutableStateOf<FeedAyah?>(null) }
+    // The picture card of the ayah on the page (phase 5): the picker of the six looks.
+    var cardAyah by remember { mutableStateOf<FeedAyah?>(null) }
     // With TalkBack the bars stay: a tap there is an activation, not «hide».
     val touchExploration = remember(context) {
         (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
@@ -322,13 +327,29 @@ fun FeedScreen(
                     bookmarkedLabel = reading.bookmarked,
                     onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
                     onSave = setBookmark,
-                    onShare = { current?.let { context.shareText(shareTextOf(it, language)) } },
+                    onShare = { current?.let { cardAyah = it } },
                     modifier = Modifier
                         .padding(horizontal = QhSpacing.x3)
                         .padding(bottom = navInset + 12.dp)
                         .onSizeChanged { barHeightPx = it.height },
                 )
             }
+        }
+
+        cardAyah?.let { ayah ->
+            ShareCardSheet(
+                content = ShareCardContent(
+                    surah = ayah.surah,
+                    from = ayah.ayah,
+                    to = ayah.ayah,
+                    arabic = ayah.arabic,
+                    translation = ayah.translation?.takeIf { it.isNotBlank() },
+                    source = ayah.translation?.takeIf { it.isNotBlank() }?.let { translationSourceLine(language) }?.takeIf { it.isNotBlank() },
+                ),
+                onDismiss = { cardAyah = null },
+                onText = { context.shareText(shareTextOf(ayah, language)) },
+                textLabel = reading.shareText,
+            )
         }
 
         preview?.let { ayah ->
