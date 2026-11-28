@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - Shared pieces
 
 /// A scrolling column of one step with its title and subtitle.
-private struct StepColumn<Content: View>: View {
+struct StepColumn<Content: View>: View {
     let title: String
     let subtitle: String
     @ViewBuilder var content: () -> Content
@@ -28,29 +28,8 @@ private struct StepColumn<Content: View>: View {
     }
 }
 
-/// A card that is a single choice: tinted `primaryContainer` with a primary outline when selected.
-private struct ChoiceCard<Content: View>: View {
-    @Environment(\.qh) private var qh
-    let selected: Bool
-    let action: () -> Void
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        let shape = qh.shapes.lgShape
-        VStack(alignment: .leading, spacing: 4, content: content)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(QhSpacing.card)
-            .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
-            .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
-            .pressable(haptic: .segment, shape: shape, highlight: false, action: action)
-            .qhAnimation(QhMotion.snappy, value: selected)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
 /// A chip with a remove button.
-private struct RemovableChip: View {
+struct RemovableChip: View {
     @Environment(\.qh) private var qh
     let label: String
     let removeLabel: String
@@ -247,79 +226,6 @@ struct LanguageCard: View {
     }
 }
 
-// MARK: - Step 2: preset
-
-struct PresetStep: View {
-    let model: OnboardingModel
-    let ui: OnboardingUi
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    @State private var adding = false
-
-    var body: some View {
-        let c = copy.onboarding
-        let plan = copy.plan
-        let selected = ui.selection.preset
-        StepColumn(title: c.presetTitle, subtitle: c.presetSubtitle) {
-            ForEach(PresetChoice.allCases, id: \.self) { preset in
-                let info = ui.presets.first { $0.preset == preset }
-                ChoiceCard(selected: selected == preset) {
-                    model.vm.choosePreset(preset: preset)
-                    if preset == .custom && ui.selection.customQueue.isEmpty { adding = true }
-                } content: {
-                    HStack {
-                        Text(title(preset, c)).qhText({ $0.title1 })
-                        Spacer(minLength: 0)
-                        if selected == preset {
-                            Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(qh.colors.primary)
-                        }
-                    }
-                    if let info {
-                        Text(preset == .custom && info.surahCount == 0 ? c.customEmpty : plan.scopeInfo(surahs: info.surahCount, ayahs: info.ayahCount))
-                            .qhText({ $0.callout }, color: { $0.inkSecondary })
-                        if let lesson = info.firstLesson {
-                            Text(c.presetStart(surahName: ui.surahName(number: lesson.surah) ?? "\(lesson.surah)", ayahs: lesson.ayahCount))
-                                .qhText({ $0.title2 }, color: { $0.primary })
-                        }
-                    }
-                }
-                if preset == .custom && selected == .custom {
-                    VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                        if !ui.selection.customQueue.isEmpty {
-                            Text(c.customOrderHint).qhText({ $0.callout }, color: { $0.inkSecondary })
-                            WrapChips {
-                                ForEach(Array(ui.selection.customQueue.enumerated()), id: \.element) { index, number in
-                                    let name = ui.surahName(number: number.int32Value) ?? "\(number)"
-                                    RemovableChip(label: "\(index + 1). \(name)", removeLabel: c.remove(name: name)) {
-                                        model.vm.removeCustom(surah: number.int32Value)
-                                    }
-                                }
-                            }
-                        }
-                        QhButton(plan.addSurah, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { adding = true }
-                    }
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
-            QhButton(c.presetReadOnly, variant: .text, size: .m, fullWidth: true) { model.vm.finish(exit: .reader) }
-                .disabled(ui.finishing)
-        }
-        .qhAnimation(QhMotion.gentle, value: selected)
-        .sheet(isPresented: $adding) {
-            AddSurahSheet(catalog: ui.catalog, taken: Set(ui.selection.customQueue.map(\.int32Value))) { model.vm.addCustom(surah: $0) }
-        }
-    }
-
-    private func title(_ preset: PresetChoice, _ c: OnboardingCopy) -> String {
-        switch preset {
-        case .juzAmma: return c.presetJuzAmma
-        case .juzTabarak: return c.presetJuzTabarak
-        case .fromStart: return c.presetFromStart
-        default: return c.presetChoose
-        }
-    }
-}
-
 /// Wraps its chips onto as many lines as needed.
 struct WrapChips<Content: View>: View {
     @ViewBuilder var content: () -> Content
@@ -351,7 +257,7 @@ private struct FlowLayoutRows: Layout {
     }
 }
 
-// MARK: - Step 3: known
+// MARK: - Known (Memorize only)
 
 struct KnownStep: View {
     let model: OnboardingModel
@@ -416,71 +322,6 @@ private struct SurahTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(number), \(name)")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-// MARK: - Step 4: ready
-
-struct ReadyStep: View {
-    let model: OnboardingModel
-    let ui: OnboardingUi
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-
-    var body: some View {
-        let c = copy.onboarding
-        let plan = copy.plan
-        let perDay = Int(ui.selection.perDay)
-        let sel = ui.selection
-        StepColumn(title: c.readyTitle, subtitle: c.readySubtitle) {
-            QhCard(padding: QhSpacing.cardLarge) {
-                VStack(alignment: .leading, spacing: QhSpacing.x4) {
-                    if let lesson = ui.firstLesson {
-                        let name = ui.surahName(number: lesson.surah) ?? "\(lesson.surah)"
-                        summary("book", qh.colors.primary,
-                                c.readyLesson(range: HomeCopyKt.passageRangeLabel(surahName: name, start: lesson.startAyah, end: lesson.endAyah), minutes: nil),
-                                strong: true)
-                    }
-                    if !sel.known.isEmpty {
-                        summary("checkmark.circle", qh.colors.learned, c.readyKnown(count: Int32(sel.known.count)))
-                    }
-                    if let finish = ui.forecast.finishEpochDay {
-                        summary("calendar", qh.colors.gold, c.readyForecast(name: presetName(sel.preset, plan), date: plan.dateLabel(epochDay: Int32(truncating: finish), today: ui.today)))
-                    }
-                    if let minutes = ui.lessonMinutes {
-                        summary("clock", qh.colors.gold, c.readyMinutes(minutes: Int32(truncating: minutes)))
-                    }
-                }
-            }
-            QhCard(padding: QhSpacing.x2) {
-                HStack(spacing: QhSpacing.x2) {
-                    Text(c.readyPerDay).qhText({ $0.title2 }).padding(.leading, QhSpacing.x3)
-                    Spacer(minLength: 0)
-                    QhIconButton(icon: "minus", label: c.readyFewer) { model.vm.setPerDay(value: Int32(perDay - 1)) }
-                        .disabled(perDay <= 1)
-                    AnimatedCounter(value: perDay).frame(minWidth: 32)
-                    QhIconButton(icon: "plus", label: c.readyMore) { model.vm.setPerDay(value: Int32(perDay + 1)) }
-                        .disabled(perDay >= 10)
-                }
-            }
-        }
-    }
-
-    private func presetName(_ preset: PresetChoice?, _ plan: PlanCopy) -> String {
-        switch preset {
-        case .juzAmma: return plan.scopeJuz30
-        case .juzTabarak: return plan.scopeJuz29
-        case .fromStart: return plan.scopeFromStart
-        default: return plan.scopeCustom
-        }
-    }
-
-    private func summary(_ icon: String, _ tint: Color, _ text: String, strong: Bool = false) -> some View {
-        HStack(alignment: .top, spacing: QhSpacing.x3) {
-            Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(tint).frame(width: 24)
-            Text(text).qhText({ strong ? $0.title2 : $0.body }, color: { strong ? $0.ink : $0.inkSecondary })
-            Spacer(minLength: 0)
-        }
     }
 }
 

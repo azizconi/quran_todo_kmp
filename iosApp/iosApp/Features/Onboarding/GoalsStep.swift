@@ -1,0 +1,104 @@
+import ComposeApp
+import SwiftUI
+
+/// Step 2 (phase 4): what the person came for. Three cards, one or more may be chosen; «Далее» stays off until one is.
+struct GoalsStep: View {
+    let model: OnboardingModel
+    let ui: OnboardingUi
+    @Environment(Copy.self) private var copy
+
+    private static let order: [Goal] = [.read, .meaning, .memorize]
+
+    var body: some View {
+        let c = copy.onboarding
+        StepColumn(title: c.goalsTitle, subtitle: c.goalsSubtitle) {
+            ForEach(Self.order, id: \.self) { goal in
+                GoalChoiceCard(
+                    icon: icon(goal),
+                    title: title(goal, c),
+                    hint: hint(goal, c),
+                    selected: ui.goals.contains(goal)
+                ) {
+                    QhHaptics.shared.perform(.segment)
+                    model.vm.toggleGoal(goal: goal)
+                }
+            }
+        }
+    }
+
+    private func icon(_ goal: Goal) -> String {
+        switch goal {
+        case .read: return "book"
+        case .meaning: return "text.quote"
+        case .memorize: return "graduationcap"
+        }
+    }
+
+    private func title(_ goal: Goal, _ c: OnboardingCopy) -> String {
+        switch goal {
+        case .read: return c.goalReadTitle
+        case .meaning: return c.goalMeaningTitle
+        case .memorize: return c.goalMemorizeTitle
+        }
+    }
+
+    private func hint(_ goal: Goal, _ c: OnboardingCopy) -> String {
+        switch goal {
+        case .read: return c.goalReadHint
+        case .meaning: return c.goalMeaningHint
+        case .memorize: return c.goalMemorizeHint
+        }
+    }
+}
+
+/// A multi-select card: tinted with a primary outline and a bouncing check when chosen; it settles from 0.97 to 1 (a fade only with Reduce Motion).
+private struct GoalChoiceCard: View {
+    let icon: String
+    let title: String
+    let hint: String
+    let selected: Bool
+    let action: () -> Void
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+
+    var body: some View {
+        let shape = qh.shapes.lgShape
+        Button(action: action) {
+            HStack(alignment: .center, spacing: QhSpacing.x3) {
+                Image(systemName: icon)
+                    .qhIcon(24, weight: .semibold, relativeTo: .title2)
+                    .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkSecondary)
+                    .frame(width: 32)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).qhText({ $0.title1 }).multilineTextAlignment(.leading)
+                    Text(hint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                check
+            }
+            .padding(QhSpacing.card)
+            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+            .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
+            .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .scaleEffect(reduced || selected ? 1 : 0.97)
+        .qhAnimation(reduced ? .easeInOut(duration: QhMotion.short) : QhMotion.snappy, value: selected)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder private var check: some View {
+        let symbol = Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+            .font(.system(size: 24))
+            .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkTertiary)
+            .accessibilityHidden(true)
+        if reduced {
+            symbol
+        } else {
+            symbol.symbolEffect(.bounce, value: selected)
+        }
+    }
+}
