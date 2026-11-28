@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.playback
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -132,6 +134,8 @@ fun FollowedArabicText(
      */
     meaning: WordMeaningSelection? = null,
 ) {
+    val face = LocalReadingFontStyle.current
+    val words = remember(words, face) { displayQuranText(words.text, face).let { if (it === words.text) words else AyahWords(it, words.ranges) } }
     val spans = if (follow != null) rememberAyahSpans(surah, ayahInSurah, words.wordCount) else emptyList()
     // The tajweed colours (F3b) go over the very same text: the wash of the word and the colours of the rules are drawn together.
     val tajweed = rememberTajweedText(surah, ayahInSurah, words.text)

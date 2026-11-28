@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -269,7 +270,7 @@ fun AyahRow(
             } else {
                 HifzAyahContent(
                     state = hifz,
-                    arabic = model.arabic,
+                    arabic = displayQuranText(model.arabic),
                     arabicStyle = arabicStyle,
                     translation = model.translation,
                     translationStyle = translationStyle,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,7 +95,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             Text(text = reviewOverline(card, copy).uppercase(), style = type.overline, color = colors.gold)
             if (arabic.isNotEmpty()) {
                 Text(
-                    text = arabic,
+                    text = displayQuranText(arabic),
                     style = arabicStyle,
                     color = colors.primary,
                     textAlign = TextAlign.Center,

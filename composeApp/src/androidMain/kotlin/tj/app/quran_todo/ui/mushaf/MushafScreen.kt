@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import androidx.compose.ui.geometry.Offset
 import android.content.ClipData
@@ -676,7 +677,7 @@ private fun ReadyPage(
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
                     textFont = textFont,
-                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) it.replace('\u06DF', '\u0652') else it } },
+                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) displayQuranText(it, ReadingFontStyle.MADINAH_MUSHAF) else it } },
                     markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }

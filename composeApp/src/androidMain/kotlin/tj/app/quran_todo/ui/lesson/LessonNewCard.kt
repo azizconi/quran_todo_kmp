@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -234,7 +235,7 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
         }
         if (arabic.isNotEmpty()) {
             Text(
-                text = arabic,
+                text = displayQuranText(arabic),
                 style = arabicStyle,
                 color = colors.primary,
                 modifier = Modifier.padding(start = QhSpacing.x3),
