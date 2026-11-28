@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -445,17 +446,12 @@ private fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(PlayButtonSize)
-            .pressable(onClick = onClick, shape = CircleShape, onClickLabel = label)
+            .pressable(onClick = onClick, haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
             .clip(CircleShape)
             .background(colors.primary),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = label,
-            tint = colors.onPrimary,
-            modifier = Modifier.size(32.dp),
-        )
+        AnimatedPlayPauseIcon(playing = playing, tint = colors.onPrimary, contentDescription = label, modifier = Modifier.size(32.dp))
     }
 }
 

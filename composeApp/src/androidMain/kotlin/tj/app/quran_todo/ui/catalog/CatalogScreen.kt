@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -109,7 +110,11 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.components.rememberToaster
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
+import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.motion.CelebrationBurst
 import tj.app.quran_todo.ui.motion.rememberStaggerState
 import tj.app.quran_todo.ui.motion.staggeredEnter
@@ -230,6 +235,7 @@ private fun CatalogList(
             item("toast") { Section("Toast") { ToastDemo() } }
             item("sheet") { Section("Sheet") { SheetDemo() } }
             item("celebration") { Section("Celebration") { CelebrationDemo() } }
+            item("motion") { Section("Движение и отклик") { MotionDemo() } }
         }
         QhLargeTopBar(
             title = "Catalog",
@@ -824,5 +830,61 @@ private fun CelebrationDemo() {
     Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
         QhButton("Celebrate", { burst++ })
         CelebrationBurst(trigger = burst)
+    }
+}
+
+// -- Motion and haptics (phase 0 of plan 3) ----------------------------------------------------------
+
+/** One button per haptic kind of the grammar, a pressable card, a rolling number and a play/pause glyph. */
+@Composable
+private fun MotionDemo() {
+    val haptics = LocalHaptics.current
+    val colors = QhTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+        FlowChips {
+            listOf(
+                "Выбор — сегмент" to HapticKind.Segment,
+                "Выбор — шаг" to HapticKind.Step,
+                "Лёгкий" to HapticKind.Tick,
+                "Средний" to HapticKind.LongPress,
+                "Успех" to HapticKind.Success,
+                "Тишина — ошибки" to HapticKind.Reject,
+            ).forEach { (label, kind) ->
+                QhButton(label, { haptics.perform(kind) }, variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .pressable(onClick = {}, shape = QhTheme.shapes.lg)
+                .clip(QhTheme.shapes.lg)
+                .background(colors.surface)
+                .border(1.dp, colors.hairline, QhTheme.shapes.lg)
+                .padding(QhSpacing.x4),
+        ) {
+            Text("Карточка с нажатием: сжатие 0,97 и пружина, без отклика", style = QhTheme.type.callout, color = colors.ink)
+        }
+        var count by remember { mutableIntStateOf(8) }
+        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
+            QhIconButton(Icons.Rounded.Remove, "Меньше", { count = (count - 1).coerceAtLeast(0) })
+            AnimatedCounter(count, style = QhTheme.type.display)
+            QhIconButton(Icons.Rounded.Add, "Больше", { count++ })
+        }
+        var playing by remember { mutableStateOf(false) }
+        Box(
+            Modifier
+                .size(QhSpacing.minTouch + 8.dp)
+                .pressable(onClick = { playing = !playing }, haptic = HapticKind.Tick, shape = CircleShape, highlight = false)
+                .clip(CircleShape)
+                .background(colors.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedPlayPauseIcon(
+                playing = playing,
+                tint = colors.onPrimary,
+                contentDescription = if (playing) "Пауза" else "Играть",
+                modifier = Modifier.size(28.dp),
+            )
+        }
     }
 }

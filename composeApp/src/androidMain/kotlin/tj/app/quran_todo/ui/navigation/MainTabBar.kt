@@ -1,5 +1,12 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -141,12 +148,26 @@ private fun TabItem(
         animationSpec = QhMotion.snappy<Color>().orSnap(),
         label = "tab-pill",
     )
+    // Motion #10: the icon of a tab that has just been selected bounces 1 -> 1.15 -> 1 (not on first composition, not with reduced motion).
+    val reduced = LocalReducedMotion.current
+    val bounce = remember { Animatable(1f) }
+    var firstPass by remember { mutableStateOf(true) }
+    LaunchedEffect(selected) {
+        if (firstPass) {
+            firstPass = false
+        } else if (selected && !reduced) {
+            bounce.animateTo(TabBounceScale, tween(QhMotion.Instant))
+            bounce.animateTo(1f, QhMotion.bouncy())
+        } else {
+            bounce.snapTo(1f)
+        }
+    }
     Column(
         modifier
             .heightIn(min = MainTabBarHeight)
             .pressable(
                 onClick = onClick,
-                haptic = if (selected) null else HapticKind.Tick,
+                haptic = if (selected) null else HapticKind.Segment,
                 shape = RoundedCornerShape(QhSpacing.x4),
                 role = Role.Tab,
             )
@@ -166,7 +187,17 @@ private fun TabItem(
                 .background(pill),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(tab.icon(), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            Icon(
+                tab.icon(),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = bounce.value
+                        scaleY = bounce.value
+                    },
+            )
         }
         Text(
             text = label,
@@ -178,3 +209,6 @@ private fun TabItem(
         )
     }
 }
+
+/** How far the icon of a newly selected tab swells before it settles back to 1. */
+private const val TabBounceScale = 1.15f

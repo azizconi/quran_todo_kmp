@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
 import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -600,6 +601,7 @@ internal fun DockPlayButton(
                 .size(size)
                 .pressable(
                     onClick = onClick,
+                    haptic = HapticKind.Tick,
                     shape = CircleShape,
                     highlight = false,
                     onClickLabel = if (playing) copy.pause else copy.play,
@@ -611,41 +613,12 @@ internal fun DockPlayButton(
             if (ui.isPreparing && ui.active) {
                 tj.app.quran_todo.ui.components.DotSpinner(colors.onPrimary)
             } else {
-                AnimatedContent(
-                    targetState = playing,
-                    transitionSpec = {
-                        if (reduced) {
-                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                        } else {
-                            (fadeIn(tween(QhMotion.Short)) + scaleIn(QhMotion.snappy(), initialScale = 0.5f)) togetherWith
-                                (fadeOut(tween(QhMotion.Instant)) + scaleOut(tween(QhMotion.Instant), targetScale = 0.5f))
-                        }
-                    },
-                    label = "play-icon",
-                ) { isPlaying ->
-                    val rotation by transition.animateFloat(
-                        transitionSpec = { tween(QhMotion.Medium, easing = QhMotion.Emphasized) },
-                        label = "play-rotation",
-                    ) { enterExit ->
-                        if (reduced) {
-                            0f
-                        } else {
-                            when (enterExit) {
-                                EnterExitState.PreEnter -> if (isPlaying) -60f else 60f
-                                EnterExitState.Visible -> 0f
-                                EnterExitState.PostExit -> if (isPlaying) 60f else -60f
-                            }
-                        }
-                    }
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (isPlaying) copy.pause else copy.play,
-                        tint = colors.onPrimary,
-                        modifier = Modifier
-                            .size(size * 0.55f)
-                            .graphicsLayer { rotationZ = rotation },
-                    )
-                }
+                AnimatedPlayPauseIcon(
+                    playing = playing,
+                    tint = colors.onPrimary,
+                    contentDescription = if (playing) copy.pause else copy.play,
+                    modifier = Modifier.size(size * 0.55f),
+                )
             }
         }
     }

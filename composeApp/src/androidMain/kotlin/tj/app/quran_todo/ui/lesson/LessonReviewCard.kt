@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -154,6 +155,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
             icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
+            haptic = HapticKind.Tick,
         )
         QhButton(
             text = copy.startRecall,

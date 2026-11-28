@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.ui.motion.AnimatedGlyph
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -63,7 +65,7 @@ enum class QhButtonSize(internal val height: Dp, internal val horizontalPadding:
 
 /**
  * A pill button. [icon] goes on the left; [loading] swaps the content for a three-dot spinner (the
- * button keeps its width and ignores presses). `Primary` + `L` carries the soft colored shadow.
+ * button keeps its width and ignores presses). [haptic] is silent unless the action is meaningful (`HapticKind.Tick`). `Primary` + `L` carries the soft colored shadow.
  */
 @Composable
 fun QhButton(
@@ -75,6 +77,7 @@ fun QhButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
+    haptic: HapticKind? = null,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -109,6 +112,7 @@ fun QhButton(
             .heightIn(min = size.height)
             .pressable(
                 onClick = onClick,
+                haptic = haptic,
                 enabled = enabled && !loading,
                 shape = shape,
                 highlight = variant == QhButtonVariant.Ghost,
@@ -124,7 +128,7 @@ fun QhButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(QhSpacing.iconInline))
+                AnimatedGlyph(icon, tint = content, modifier = Modifier.size(QhSpacing.iconInline))
             }
             Text(text, style = textStyle, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

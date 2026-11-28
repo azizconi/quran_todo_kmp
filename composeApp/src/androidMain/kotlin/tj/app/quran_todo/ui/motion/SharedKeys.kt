@@ -17,4 +17,10 @@ object SharedKeys {
 
     /** The "Today's lesson" card on Home and the frame of the lesson screen. */
     const val LessonCard = "lesson-card"
+
+    /**
+     * The "Continue" card (Today, phase 2 of plan 3) and the reader it opens: the card is the shared bounds, the reader screen its
+     * destination. Used with `sharedBoundsKey(SharedKeys.ContinueReading)`; no screen uses it yet.
+     */
+    const val ContinueReading = "continue-reading"
 }

@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
@@ -286,6 +287,7 @@ private fun LessonBody(
                 modifier = Modifier.fillMaxWidth(),
                 size = QhButtonSize.L,
                 icon = Icons.Rounded.PlayArrow,
+                haptic = HapticKind.Tick,
             )
             if (day.shortAvailable && !day.started) {
                 QhButton(
