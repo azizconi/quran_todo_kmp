@@ -223,7 +223,7 @@ android {
         }
     }
     compileOptions {
-        // java.time (kotlinx-datetime, the reminder) is missing below API 26; minSdk is 24.
+        // minSdk is 26, which has java.time; desugaring stays for the java.time/stream APIs of newer releases that the code may use.
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
