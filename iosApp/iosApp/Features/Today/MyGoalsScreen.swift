@@ -57,41 +57,46 @@ struct MyGoalsScreen: View {
     }
 
     private func setVisible(_ visible: Bool) {
-        QhHaptics.shared.perform(visible ? .segment : .tick)
         withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabVisible(visible: visible) }
         actions.todayTabVisibleChanged(visible)
     }
 
     private func setFirst(_ first: Bool) {
-        QhHaptics.shared.perform(.segment)
         withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabFirst(first: first) }
     }
 
-    /// A small drawing of the bar as it will be: the order follows the switches, with the change animated.
+    /// A small drawing of the bar as it will be: a capsule with a hairline like the real bar, the order follows the switches (animated).
     private func tabBarPreview(_ tabs: TabConfig) -> some View {
         let order = Array(tabs.order())
-        return HStack(spacing: 0) {
-            ForEach(order, id: \.self) { tab in
-                VStack(spacing: 2) {
-                    Image(systemName: icon(tab)).qhIcon(18, weight: .semibold, relativeTo: .body)
-                    Text(name(tab)).qhText({ $0.overline }, color: { _ in qh.colors.inkSecondary }).lineLimit(1).minimumScaleFactor(0.7)
+        return VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            HStack(spacing: 0) {
+                ForEach(order, id: \.self) { tab in
+                    VStack(spacing: 2) {
+                        Image(systemName: icon(tab)).qhIcon(18, weight: .semibold, relativeTo: .body)
+                        Text(name(tab)).qhText({ $0.overline }, color: { _ in qh.colors.inkSecondary }).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(tab == order.first ? qh.colors.primary : qh.colors.inkSecondary)
+                    .frame(maxWidth: .infinity)
+                    .transition(.scale.combined(with: .opacity))
                 }
-                .foregroundStyle(tab == order.first ? qh.colors.primary : qh.colors.inkSecondary)
-                .frame(maxWidth: .infinity)
-                .transition(.scale.combined(with: .opacity))
             }
+            .padding(.vertical, QhSpacing.x2)
+            .padding(.horizontal, QhSpacing.x2)
+            .frame(maxWidth: .infinity)
+            .background(qh.colors.surface, in: Capsule())
+            .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
+            .qhAnimation(QhMotion.snappy, value: order)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            Text(copy.today.pending_tabsPreviewCaption).qhText({ $0.callout }, color: { $0.inkSecondary })
         }
-        .padding(.vertical, QhSpacing.x2)
-        .frame(maxWidth: .infinity)
-        .background(qh.colors.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .qhAnimation(QhMotion.snappy, value: order)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(order.map(name).joined(separator: ", "))
+        .accessibilityLabel("\(copy.today.pending_tabsPreviewCaption): \(order.map(name).joined(separator: ", "))")
     }
 
     private func icon(_ tab: TabId) -> String {
         switch tab {
-        case .today: return "sun.max"
+        case .today: return "calendar"
         case .quran: return "book"
         case .settings: return "gearshape"
         }

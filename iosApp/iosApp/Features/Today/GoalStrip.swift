@@ -117,12 +117,14 @@ private struct RingView: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 60
+    @ScaledMetric(relativeTo: .body) private var scaledDiameter: CGFloat = 60
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var diameter: CGFloat { typeSize.isAccessibilitySize ? 56 : min(scaledDiameter, 72) }
     @State private var drawn: Double = 0
     @State private var ready = false
 
     private var fraction: Double { Double(min(max(ring.fraction, 0), 1)) }
-    private var complete: Bool { ring.satisfied }
+    private var complete: Bool { ring.satisfied && ring.state != .paused }
 
     var body: some View {
         let layout = vertical ? AnyLayout(VStackLayout(spacing: QhSpacing.x2)) : AnyLayout(HStackLayout(spacing: QhSpacing.x4))
@@ -136,8 +138,10 @@ private struct RingView: View {
                     .qhAnimation(QhMotion.snappy, value: ring.current)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(copy.today.ringName(goal: ring.goal))
-                    .qhText({ $0.overline }, color: { $0.inkSecondary })
+                    .qhText({ $0.callout }, color: { $0.inkSecondary })
                     .multilineTextAlignment(vertical ? .center : .leading)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -162,9 +166,15 @@ private struct RingView: View {
                 .trim(from: 0, to: max(drawn, 0.0001))
                 .stroke(complete ? qh.colors.learned : qh.colors.primary, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            if complete {
+            if complete && ring.state != .paused {
                 Image(systemName: "checkmark").qhIcon(16, weight: .bold, relativeTo: .body)
                     .foregroundStyle(qh.colors.learned)
+            } else if ring.state == .paused {
+                Image(systemName: "pause.fill").qhIcon(16, weight: .semibold, relativeTo: .body)
+                    .foregroundStyle(qh.colors.inkSecondary)
+            } else if ring.state == .noPlan {
+                Image(systemName: "plus").qhIcon(16, weight: .semibold, relativeTo: .body)
+                    .foregroundStyle(qh.colors.primary)
             } else {
                 Image(systemName: Self.icon(ring.goal)).qhIcon(16, weight: .semibold, relativeTo: .body)
                     .foregroundStyle(qh.colors.inkSecondary)

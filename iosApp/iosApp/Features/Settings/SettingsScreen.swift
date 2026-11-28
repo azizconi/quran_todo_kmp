@@ -14,6 +14,7 @@ struct SettingsScreen: View {
     @Environment(Router.self) private var router
     @Environment(\.toaster) private var toaster
     @State private var model = SettingsModel()
+    @State private var todayModel = TodayModel()
     @State private var sheet: SettingsSheetKind?
     @State private var backupAction: BackupAction?
     @State private var exportIntent: ExportIntent = .share
@@ -95,12 +96,21 @@ struct SettingsScreen: View {
 
     // MARK: Sections
 
+    /// "Memorize, Read" and where the Today tab stands, for the row «My goals and screen».
+    private var goalsSummary: String {
+        let ui = todayModel.ui.value
+        let names = todayGoalOrder.filter { ui.goals.has(goal: $0) }.map { copy.today.goalName(goal: $0) }.joined(separator: ", ")
+        return copy.today.pending_goalsRowSummary(goals: names, todayFirst: ui.tabs.todayFirst, todayVisible: ui.tabs.todayVisible)
+    }
+
     /// 1. What people come for: the text size and the language. The row says the current values in one line.
     private func textAndLanguage(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         let reading = ReadingPrefs.shared
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
         return SettingsSection(title: "") {
-            QhNavRow(title: copy.today.myGoalsScreenTitle, icon: "target", iconTint: qh.colors.primary) { router.push(.myGoals) }
+            QhNavRow(title: copy.today.myGoalsScreenTitle, description: goalsSummary, icon: "target", iconTint: qh.colors.primary) {
+                router.push(.myGoals)
+            }
             QhNavRow(title: f.textAndFont,
                      description: f.summary(arabic: Int32(reading.size), translation: Int32(reading.translationSize),
                                             step: model.uiTextStep.value.int32Value),

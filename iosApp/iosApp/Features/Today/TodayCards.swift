@@ -8,7 +8,7 @@ enum TodayCardStyle {
         case .continue: return "book"
         case .khatm: return "calendar"
         case .meaningFeed: return "text.quote"
-        case .dayAyah: return "sun.max"
+        case .dayAyah: return "text.book.closed"
         case .lesson: return "graduationcap"
         case .plan: return "flag"
         case .review: return "arrow.triangle.2.circlepath"
@@ -48,12 +48,18 @@ struct TodayCardContent: View {
         case .notes:
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openNotes)
         case .meaningFeed:
-            link(card, subtitle: copy.today.meaningToday(count: ui.goals.ayahs)) { actions.openFeed(0, 0) }
+            link(card, subtitle: meaningSubtitle(ui)) { actions.openFeed(0, 0) }
         case .dayAyah:
             link(card, subtitle: "\(ui.dayAyah.surah):\(ui.dayAyah.ayah) · \(copy.today.cardHint(card: card))") {
                 actions.openDayAyah(Int(ui.dayAyah.surah), Int(ui.dayAyah.ayah))
             }
         }
+    }
+
+    /// "Seen N of M ayahs" from the meaning ring; the plain target line when the ring is not on the strip.
+    private func meaningSubtitle(_ ui: TodayUi_) -> String {
+        guard let ring = ui.strip.rings.first(where: { $0.goal == .meaning }) else { return copy.today.meaningToday(count: ui.goals.ayahs) }
+        return copy.today.pending_meaningProgress(seen: ring.current, target: ring.target)
     }
 
     private func link(_ card: TodayCardId, subtitle: String, action: @escaping () -> Void) -> some View {
@@ -67,8 +73,13 @@ struct TodayCardContent: View {
     @ViewBuilder private var lessonCard: some View {
         if let lesson = home.ui.value.lesson {
             QhCard(padding: QhSpacing.card) {
-                LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
-                               zoomSourceID: QhZoomID.lesson)
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                    Text(copy.today.pending_lessonCardTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
+                                   zoomSourceID: QhZoomID.lesson)
+                }
             }
             .qhZoomSource(QhZoomID.lesson)
         } else {
@@ -78,47 +89,23 @@ struct TodayCardContent: View {
 
     // MARK: Continue (motion #1)
 
+    /// The same hero as the Quran tab (`ContinueRowView`): overline, Arabic surah name, page and ayah line, chevron and "Listen".
     @ViewBuilder private var continueCard: some View {
-        let item = home.ui.value.continueItem
-        let face = ReadingPrefs.shared.face
-        let fresh = item?.isFresh ?? true
-        let title = item.map { fresh ? $0.name : "\($0.name) \($0.surah):\($0.ayah)" } ?? copy.today.cardTitle(card: .continue)
-        QhCard(style: .hero, padding: QhSpacing.cardLarge) {
-            Button {
-                guard let item else { return }
+        if let item = home.ui.value.continueItem {
+            ContinueRowView(item: item, playing: isPlaying(item.surah)) {
                 actions.openReader(item, reduced ? nil : QhZoomID.continueReading)
-            } label: {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(copy.today.cardTitle(card: .continue).uppercased()).qhText({ $0.overline }, color: { $0.primary })
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    if let arabic = ui.continueArabic, !fresh {
-                        Text(QuranGlyphs.prepare(arabic, face: face))
-                            .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
-                            .multilineTextAlignment(.trailing)
-                            .lineLimit(3)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .environment(\.layoutDirection, .rightToLeft)
-                    } else {
-                        Text(copy.today.continueFresh).qhText({ $0.callout }, color: { $0.inkSecondary })
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let item, !fresh {
-                        QhLinearProgress(progress: Double(item.progress), trackColor: qh.colors.surface.opacity(0.7))
-                            .padding(.top, QhSpacing.x1).accessibilityHidden(true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            } onListen: {
+                home.listen(surah: Int(item.surah), readAyah: Int(item.ayah))
             }
-            .buttonStyle(.plain)
-            .disabled(!(item?.canOpen ?? false))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(fresh ? "\(copy.today.cardTitle(card: .continue)). \(copy.today.continueFresh)"
-                                : "\(copy.today.cardTitle(card: .continue)). \(title)")
-            .accessibilityAddTraits(.isButton)
+            .qhZoomSource(QhZoomID.continueReading)
+        } else {
+            Skeleton(shape: qh.shapes.lgShape).frame(height: 150)
         }
-        .qhZoomSource(QhZoomID.continueReading)
+    }
+
+    private func isPlaying(_ surah: Int32) -> Bool {
+        guard let player = home.player.value else { return false }
+        return player.surah == surah && player.isPlaying
     }
 }
 
@@ -156,7 +143,7 @@ struct TodayEditChrome<Content: View>: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .offset(x: -10, y: -10)
+                    .offset(x: -22, y: -22)
                     .accessibilityLabel(removeLabel)
                     .transition(.scale.combined(with: .opacity))
                 }
