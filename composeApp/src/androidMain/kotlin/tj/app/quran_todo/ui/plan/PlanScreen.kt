@@ -160,7 +160,7 @@ fun PlanScreen(onBack: () -> Unit) {
     val removeSurah: (Int) -> Unit = { surah ->
         val index = ui.draft.queue.indexOf(surah)
         viewModel.remove(surah)
-        if (index >= 0) undo.offer(PlanRemoval(surah, index))
+        if (index >= 0) undo.offer(PlanRemoval(surah, index, ui.catalog.firstOrNull { it.number == surah }?.name ?: "$surah"))
     }
     var askDelete by rememberSaveable { mutableStateOf(false) }
     var askUnsaved by rememberSaveable { mutableStateOf(false) }
@@ -208,7 +208,13 @@ fun PlanScreen(onBack: () -> Unit) {
                 onResume = { askResume = true },
             )
         }
-        UndoBar(handle = undo, kind = UndoKind.PLAN_SURAH, modifier = Modifier.align(Alignment.BottomCenter), bottom = QhSpacing.x2)
+        UndoBar(
+            handle = undo,
+            kind = UndoKind.PLAN_SURAH,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { it.name },
+            bottom = QhSpacing.x2,
+        )
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
@@ -713,4 +719,4 @@ private fun SaveBar(
 }
 
 /** A surah taken off the queue of the plan and where it stood. */
-private data class PlanRemoval(val surah: Int, val index: Int)
+private data class PlanRemoval(val surah: Int, val index: Int, val name: String)

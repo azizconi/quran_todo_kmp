@@ -63,6 +63,7 @@ import tj.app.quran_todo.ui.states.StateKind
 import tj.app.quran_todo.ui.states.StateScreen
 import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.undoRemoved
 import tj.app.quran_todo.ui.undo.rememberScreenReaderOn
 import tj.app.quran_todo.ui.undo.undoRowMotion
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
@@ -232,7 +233,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
         )
         QhUndoHost(
             state = deleteUndo,
-            message = { stateCopy.undoRemoved(UndoKind.DOWNLOAD) },
+            message = { job -> stateCopy.undoRemoved(UndoKind.DOWNLOAD, job.name) },
             undoLabel = stateCopy.undo,
             onUndo = {
                 viewModel.undoDelete()
@@ -333,11 +334,29 @@ private fun DownloadsList(
             0
         })
 
+    // The queue waits for the network (Wi-Fi only on mobile data): its rows say so and show no progress.
+    val queueNow = ui.queue
+    val waitingLine = if (queueNow != null && queueNow.hasActive && !queueNow.paused && queueNow.phase == WorkPhase.WAITING) {
+        if (ui.wifiOnly) copy.queueWaitingWifi else copy.queueWaitingNetwork
+    } else {
+        null
+    }
+
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
+        // First, so it is seen without scrolling: nothing on the phone and nothing asked for. The button goes to the list of surahs.
+        if (showsEmpty) {
+            item(key = "downloads-empty") {
+                StateView(StateScreen.DOWNLOADS, StateKind.EMPTY) { action ->
+                    if (action == StateAction.PICK_SURAHS) {
+                        scope.launch { listState.animateScrollToItem(surahsHeaderIndex) }
+                    }
+                }
+            }
+        }
         item(key = "options") {
             OptionsCard(
                 ui = ui,
@@ -372,17 +391,6 @@ private fun DownloadsList(
             )
         }
 
-        // Nothing on the phone and nothing asked for: the chest, and the button goes to the list of surahs.
-        if (showsEmpty) {
-            item(key = "downloads-empty") {
-                StateView(StateScreen.DOWNLOADS, StateKind.EMPTY) { action ->
-                    if (action == StateAction.PICK_SURAHS) {
-                        scope.launch { listState.animateScrollToItem(surahsHeaderIndex) }
-                    }
-                }
-            }
-        }
-
         // "Translations" (task F4a): the chosen edition, whole in one request; the others that are on the phone can be deleted here.
         item(key = "translations-header") { SectionHeader(translationText.downloadsSection) }
         item(key = "translations-hint") {
@@ -404,14 +412,14 @@ private fun DownloadsList(
 
         ui.planAll?.let { planAll ->
             item(key = "plan-header") { SectionHeader(copy.sectionPlan) }
-            item(key = planAll.id) { DownloadRow(planAll, copy, language, arabicStyle, actions) }
+            item(key = planAll.id) { DownloadRow(planAll, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
             items(ui.planRows, key = { "plan-" + it.id }) { row ->
-                DownloadRow(row, copy, language, arabicStyle, actions)
+                DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine)
             }
         }
 
         item(key = "juz-header") { SectionHeader(copy.sectionJuz) }
-        items(ui.juz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+        items(ui.juz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
 
         // "Mushaf pages" (task F3a): the layout and the fonts of the mode "Pages", all of them or the pages of one juz.
         item(key = "pages-header") { SectionHeader(pagesText.downloadsSection) }
@@ -423,8 +431,8 @@ private fun DownloadsList(
                 modifier = Modifier.padding(start = QhSpacing.screen, end = QhSpacing.screen, bottom = QhSpacing.x2),
             )
         }
-        ui.pagesAll?.let { row -> item(key = row.id) { DownloadRow(row, copy, language, arabicStyle, actions) } }
-        items(ui.pagesJuz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+        ui.pagesAll?.let { row -> item(key = row.id) { DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) } }
+        items(ui.pagesJuz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
 
         item(key = "surahs-header") { SectionHeader(copy.sectionSurahs) }
         item(key = "search") {
@@ -441,7 +449,7 @@ private fun DownloadsList(
                 StateView(StateScreen.SEARCH, StateKind.EMPTY, title = stateCopy.searchEmpty(query)) { onQueryChange("") }
             }
         } else {
-            items(shownSurahs, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+            items(shownSurahs, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
         }
     }
 }

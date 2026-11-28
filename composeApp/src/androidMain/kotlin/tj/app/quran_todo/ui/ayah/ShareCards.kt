@@ -116,6 +116,9 @@ internal object ShareCardSizes {
         else -> 30f
     }
 
+    /** The line of the source ("Translation: ...") at the width of 1080 px; with a 12 sp floor it is far above (2.6 % of a square card is 28 px). */
+    const val SOURCE_PX = 32f
+
     /** The mark `[n]` is drawn at this share of the size of the words around it. */
     const val MARK_SCALE = 0.62f
 }
@@ -193,16 +196,17 @@ internal object ShareCardImage {
                 ),
             )
         }
-        val sourcePx = 26f * k
+        // Readable on every look: 32 px of 1080 (about 3 % of a square card) in the colour of the text, not the pale one of the brand line.
+        val sourcePx = ShareCardSizes.SOURCE_PX * k
         val source = content.source?.takeIf { translation != null && it.isNotBlank() }?.let {
             layout(
                 AnnotatedString(copy.source(it)),
-                TextStyle(fontFamily = uiFont, fontSize = sourcePx.sp, lineHeight = (sourcePx * 1.35f).sp, textAlign = TextAlign.Center, color = look.muted),
+                TextStyle(fontFamily = uiFont, fontSize = sourcePx.sp, lineHeight = (sourcePx * 1.35f).sp, textAlign = TextAlign.Center, color = look.text),
             )
         }
         val referencePx = 38f * k
         val reference = layout(
-            AnnotatedString(content.reference("-")),
+            AnnotatedString(content.label("-")),
             TextStyle(fontFamily = uiFont, fontSize = referencePx.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = look.accent),
         )
         val brandPx = 24f * k

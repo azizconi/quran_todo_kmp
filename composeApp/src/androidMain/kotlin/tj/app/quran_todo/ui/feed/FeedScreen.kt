@@ -345,6 +345,7 @@ fun FeedScreen(
                     arabic = ayah.arabic,
                     translation = ayah.translation?.takeIf { it.isNotBlank() },
                     source = ayah.translation?.takeIf { it.isNotBlank() }?.let { translationSourceLine(language) }?.takeIf { it.isNotBlank() },
+                    surahName = ayah.surahName.takeIf { it.isNotBlank() },
                 ),
                 onDismiss = { cardAyah = null },
                 onText = { context.shareText(shareTextOf(ayah, language)) },

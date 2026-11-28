@@ -46,9 +46,14 @@ class ShareCardContent(
     val translation: String?,
     /** The name of the translation edition and its author, as the line of the source ("Translation: ..."); null without a translation. */
     val source: String?,
+    /** The name of the surah in the language of the app ("Al-Fatihah"); the card then says "Al-Fatihah 1:1". Null: the reference alone. */
+    val surahName: String? = null,
 ) {
     /** `94:5–6` (an en dash) for a screen, `94:5-6` (a hyphen) for the picture. */
     fun reference(dash: String = "–"): String = if (to > from) "$surah:$from$dash$to" else "$surah:$from"
+
+    /** The line of the card under the text: the surah name and the reference ("Al-Fatihah 1:1"), or the reference alone. */
+    fun label(dash: String = "–"): String = surahName?.trim()?.takeIf { it.isNotEmpty() }?.let { "$it ${reference(dash)}" } ?: reference(dash)
 
     /** The translation cut into runs of words and footnote marks; joined again the pieces give the translation, character for character. */
     fun translationPieces(): List<TextPiece> = translation?.let(::splitFootnoteMarks).orEmpty()

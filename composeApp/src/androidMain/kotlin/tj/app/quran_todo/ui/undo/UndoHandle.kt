@@ -24,6 +24,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.ui.components.QhUndoHost
+import tj.app.quran_todo.ui.i18n.StateCopy
 import tj.app.quran_todo.ui.i18n.rememberStateCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 
@@ -96,6 +97,8 @@ fun <T : Any> UndoBar(
     handle: UndoHandle<T>,
     kind: UndoKind,
     modifier: Modifier = Modifier,
+    /** What was removed, by name ("Al-Nas", "1:7"): the bar then says "Bookmark deleted: 1:7". Null: the line of the kind alone. */
+    itemName: (T) -> String? = { null },
     /** The space under the bar; by default the navigation bar and a little more (pass the padding of a bottom bar when there is one). */
     bottom: androidx.compose.ui.unit.Dp? = null,
 ) {
@@ -104,12 +107,16 @@ fun <T : Any> UndoBar(
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     QhUndoHost(
         state = state,
-        message = { copy.undoRemoved(kind) },
+        message = { item -> copy.undoRemoved(kind, itemName(item)) },
         undoLabel = copy.undo,
         onUndo = handle::undo,
         modifier = modifier.padding(bottom = bottom ?: (navigationBottom + QhSpacing.x4)),
     )
 }
+
+/** The line of the bar: what was removed (the line of the [kind]) and, when [name] is known, which one ("Bookmark deleted: 1:7"). */
+fun StateCopy.undoRemoved(kind: UndoKind, name: String?): String =
+    name?.trim()?.takeIf { it.isNotEmpty() }?.let { "${undoRemoved(kind)}: $it" } ?: undoRemoved(kind)
 
 /**
  * The motion of a row of a lazy list that is removed or brought back (movement no. 29): the rows below slide into the gap. Under

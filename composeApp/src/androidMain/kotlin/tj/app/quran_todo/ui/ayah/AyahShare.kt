@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -109,6 +111,8 @@ internal fun ShareCardSheet(
     val selected = ShareTemplate.fromKey(selectedKey) ?: ShareTemplate.DARK
     var sharing by remember { mutableStateOf(false) }
     val previews = remember(content, language) { mutableStateMapOf<ShareTemplate, ImageBitmap>() }
+    // The large live preview of the selected look: made again when the look changes (the small ones above are only its placeholder).
+    var large by remember(content, language) { mutableStateOf<Pair<ShareTemplate, ImageBitmap>?>(null) }
 
     LaunchedEffect(Unit) { AppTelemetry.logScreen(AnalyticsScreens.SHARE_CARD) }
     LaunchedEffect(content, language, arabicFont) {
@@ -120,6 +124,16 @@ internal fun ShareCardSheet(
             } catch (_: Exception) {
                 // A preview that cannot be drawn stays a grey square; the card itself is made again by the button.
             }
+        }
+    }
+
+    LaunchedEffect(content, language, arabicFont, selected) {
+        try {
+            large = selected to ShareCardShare.preview(context, content, selected, copy, arabicFont, QhFontFamily, LargePreviewWidthPx)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // The small preview stays in its place.
         }
     }
 
@@ -138,6 +152,30 @@ internal fun ShareCardSheet(
                 textAlign = TextAlign.Start,
                 modifier = Modifier.semantics { heading() },
             )
+            val shown = large?.takeIf { it.first == selected }?.second ?: previews[selected]
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val shape = QhTheme.shapes.md
+                if (shown != null) {
+                    Image(
+                        bitmap = shown,
+                        contentDescription = copy.cardDescription(content.reference()),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .heightIn(max = LargePreviewMaxHeightDp.dp)
+                            .clip(shape)
+                            .border(1.dp, colors.hairline, shape),
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = LargePreviewMaxHeightDp.dp)
+                            .aspectRatio(1f)
+                            .clip(shape)
+                            .background(colors.surfaceMuted),
+                    )
+                }
+            }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 items(ShareTemplate.entries.toList(), key = { it.key }) { template ->
                     val isSelected = template == selected
@@ -218,8 +256,10 @@ internal fun ShareCardSheet(
     }
 }
 
-private const val PreviewWidthDp = 150
-private const val PreviewWidthPx = 450
+private const val PreviewWidthDp = 84
+private const val PreviewWidthPx = 252
+private const val LargePreviewWidthPx = 900
+private const val LargePreviewMaxHeightDp = 360
 
 /** Hands [text] to the system share sheet. */
 internal fun Context.shareAyahText(text: String) {

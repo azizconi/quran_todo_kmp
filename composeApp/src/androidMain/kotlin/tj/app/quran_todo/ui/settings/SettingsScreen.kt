@@ -127,6 +127,7 @@ import tj.app.quran_todo.ui.haptics.rememberHaptics
 import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
+import tj.app.quran_todo.ui.i18n.rememberConsentCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
 import tj.app.quran_todo.ui.i18n.rememberTodayCopy
 import androidx.compose.material.icons.rounded.Tune
@@ -428,6 +429,7 @@ private fun SettingsContent(
     val copy = rememberSettingsCopy(language)
     val transfer = copy.transfer
     val trust = rememberTrustCopy(language)
+    val consent = rememberConsentCopy(language)
     val colors = QhTheme.colors
     val context = LocalContext.current
     val toaster = LocalToaster.current
@@ -664,8 +666,8 @@ private fun SettingsContent(
         // 7. Privacy and sources. Android keeps its analytics opt-out here.
         SettingsSection(form.sectionPrivacySources, Modifier.staggeredEnter(6, stagger)) {
             QhSwitchRow(
-                title = trust.analyticsTitle,
-                description = trust.analyticsDescription,
+                title = consent.toggle,
+                description = consentDescription(consent, language),
                 checked = analyticsEnabled,
                 onCheckedChange = viewModel::setAnalyticsEnabled,
                 icon = Icons.Rounded.BarChart,

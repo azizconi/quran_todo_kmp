@@ -41,4 +41,34 @@ class ShareCardsTest {
         assertEquals("quran-hifz-94-5-6.png", ShareCardShare.fileName(content("x")))
         assertEquals("quran-hifz-94-5.png", ShareCardShare.fileName(content("x", to = 5)))
     }
+
+    private fun luminance(c: Color): Double {
+        fun channel(v: Float): Double = v.toDouble().let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+        return 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
+    }
+
+    private fun contrast(a: Color, b: Color): Double {
+        val (hi, lo) = listOf(luminance(a), luminance(b)).sortedDescending()
+        return (hi + 0.05) / (lo + 0.05)
+    }
+
+    @Test
+    fun theSourceLineIsReadableOnEveryLook() {
+        // The source line is drawn in the colour of the text: 4.5:1 to both ends of the background, and large enough (2.6 % of the card).
+        for (template in ShareTemplate.entries) {
+            val look = ShareLooks.of(template)
+            assertTrue(contrast(look.text, look.top) >= 4.5, "$template top")
+            assertTrue(contrast(look.text, look.bottom) >= 4.5, "$template bottom")
+        }
+        assertTrue(ShareCardSizes.SOURCE_PX >= 0.026f * 1080f)
+    }
+
+    @Test
+    fun theReferenceNamesTheSurah() {
+        val named = ShareCardContent(1, 1, 1, "x", null, null, surahName = "Al-Fatihah")
+        assertEquals("Al-Fatihah 1:1", named.label("-"))
+        assertEquals("Al-Fatihah 94:5-6", ShareCardContent(94, 5, 6, "x", null, null, surahName = "Al-Fatihah").label("-"))
+        assertEquals("1:1", ShareCardContent(1, 1, 1, "x", null, null).label("-"))
+        assertEquals("1:1", ShareCardContent(1, 1, 1, "x", null, null, surahName = "  ").label("-"))
+    }
 }
