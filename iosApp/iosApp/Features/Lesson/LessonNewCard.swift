@@ -110,7 +110,7 @@ struct PassageHeader: View {
             }
             Spacer(minLength: QhSpacing.x3)
             if !arabic.isEmpty {
-                Text(verbatim: arabic).qhArabic(qh.type.quranInline(LessonArabic.face, size: 26), color: qh.colors.primary)
+                Text(verbatim: QuranGlyphs.prepare(arabic, face: LessonArabic.face)).qhArabic(qh.type.quranInline(LessonArabic.face, size: 26), color: qh.colors.primary)
                     .environment(\.layoutDirection, .rightToLeft)
                     .accessibilityHidden(true)
             }

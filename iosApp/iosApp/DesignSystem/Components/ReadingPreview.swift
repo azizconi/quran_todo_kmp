@@ -28,8 +28,7 @@ struct ReadingPreview: View {
 
         var body: some View {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
-                Text(uiSample).qhText({ $0.body })
-                Text(arabic)
+                Text(QuranGlyphs.prepare(arabic, face: face))
                     .qhArabic(QhTypography().quranBody(face, size: arabicSize))
                     .multilineTextAlignment(.trailing)
                     .environment(\.layoutDirection, .rightToLeft)

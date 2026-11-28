@@ -47,7 +47,7 @@ private struct ReviewIntro: View {
                         Text(ReviewCard.overline(card, copy: copy).uppercased()).qhText({ $0.overline }, color: { $0.gold })
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if !arabic.isEmpty {
-                            Text(verbatim: arabic)
+                            Text(verbatim: QuranGlyphs.prepare(arabic, face: LessonArabic.face))
                                 .qhArabic(qh.type.quranHeader(LessonArabic.face, size: scaledArabicSize(38, readingFontSize: Int(LessonArabic.size))),
                                           color: qh.colors.primary)
                                 .environment(\.layoutDirection, .rightToLeft)
