@@ -71,7 +71,7 @@ internal fun ReadyStep(
     val showMini = LocalDensity.current.fontScale < HideMiniTodayFontScale
     val todayVisible = ui.todayVisible
     StepColumn {
-        StepHeader(copy.screenTitle, copy.screenSubtitle)
+        StepHeader(copy.screenTitle, if (todayVisible) copy.screenSubtitle else copy.screenSubtitleQuran)
         if (showMini) {
             AnimatedContent(
                 targetState = todayVisible,

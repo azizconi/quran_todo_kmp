@@ -20,7 +20,7 @@ object MemorizePace {
         while (low <= high) {
             val mid = (low + high) / 2
             val passage = range(mid)
-            val needed = if (passage == null) 0 else estimate(passage) ?: return HifzConstants.DAILY_NEW_DEFAULT
+            val needed = if (passage == null) 0 else scaled(estimate(passage) ?: return HifzConstants.DAILY_NEW_DEFAULT, passage, mid)
             if (needed <= minutes) {
                 best = mid
                 low = mid + 1
@@ -29,5 +29,14 @@ object MemorizePace {
             }
         }
         return best
+    }
+
+    /**
+     * A passage never crosses the end of a surah, so for a short surah (An-Nas has 6 ayahs) the first passage stops growing and every
+     * pace would "fit". The minutes are scaled to [ayahs] by the passage's own length so a short first surah does not give 20 a day.
+     */
+    private fun scaled(minutes: Int, passage: AyahRange, ayahs: Int): Int {
+        val length = (passage.endAyah - passage.startAyah + 1).coerceAtLeast(1)
+        return if (length >= ayahs) minutes else (minutes * ayahs + length - 1) / length
     }
 }

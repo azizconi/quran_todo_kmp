@@ -58,4 +58,12 @@ class MemorizePaceTest {
         }
         assertEquals(true, asked <= 5, "binary search over 1..20 needs at most 5 estimates, asked $asked")
     }
+
+    @Test
+    fun aShortFirstSurahDoesNotMakeEveryPaceFit() = runTest {
+        // An-Nas has 6 ayahs: the passage stops at its end, but the pace is still counted per ayah (1.5 min each → 4 in 6 min).
+        val anNas: (Int) -> AyahRange = { AyahRange(surah = 114, startAyah = 1, endAyah = minOf(it, 6)) }
+        val estimate: suspend (AyahRange) -> Int? = { (it.ayahCount * 3 + 1) / 2 }
+        assertEquals(4, MemorizePace.perDayFor(6, anNas, estimate))
+    }
 }

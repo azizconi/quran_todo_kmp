@@ -106,6 +106,8 @@ data class OnboardingCopy(
     // 5 (phase 4). Your screen is ready
     val screenTitle: String,
     val screenSubtitle: String,
+    /** The subtitle while the Today tab is switched off: the preview shows the Quran tab. */
+    val screenSubtitleQuran: String,
     /** The switch "Show the Today tab". */
     val screenTodayToggle: String,
     /** The caption under the preview: cards and tabs can be changed at any time. */
@@ -256,6 +258,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         whatToLearnTitle = "What to learn",
         screenTitle = "Your screen is ready",
         screenSubtitle = "This is how Today will look.",
+        screenSubtitleQuran = "This is how the Quran tab will look.",
         screenTodayToggle = "Show the “Today” tab",
         screenFooter = "Cards and tabs can be changed at any time.",
         startReadFromStart = "Start with Al-Fatihah",
@@ -322,6 +325,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         whatToLearnTitle = "Что учить",
         screenTitle = "Ваш экран готов",
         screenSubtitle = "Так будет выглядеть «Сегодня».",
+        screenSubtitleQuran = "Так будет выглядеть «Коран».",
         screenTodayToggle = "Показывать вкладку «Сегодня»",
         screenFooter = "Карточки и вкладки можно менять в любой момент.",
         startReadFromStart = "Начать с Аль-Фатихи",
@@ -388,6 +392,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         whatToLearnTitle = "Чиро омӯхтан",
         screenTitle = "Экрани шумо тайёр аст",
         screenSubtitle = "«Имрӯз» чунин менамояд.",
+        screenSubtitleQuran = "«Қуръон» чунин менамояд.",
         screenTodayToggle = "Нишон додани ҷадвали «Имрӯз»",
         screenFooter = "Кортҳо ва ҷадвалҳоро ҳар вақт тағйир додан мумкин аст.",
         startReadFromStart = "Аз сураи Фотиҳа сар кардан",
@@ -454,6 +459,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         whatToLearnTitle = "Nimani o‘rganish",
         screenTitle = "Ekraningiz tayyor",
         screenSubtitle = "“Bugun” shunday ko‘rinadi.",
+        screenSubtitleQuran = "“Qur'on” shunday ko‘rinadi.",
         screenTodayToggle = "“Bugun” yorlig‘ini ko‘rsatish",
         screenFooter = "Kartalar va yorliqlarni istalgan vaqt o‘zgartirish mumkin.",
         startReadFromStart = "Fotiha surasidan boshlash",
@@ -520,6 +526,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         whatToLearnTitle = "Ne öğrenilecek",
         screenTitle = "Ekranınız hazır",
         screenSubtitle = "“Bugün” böyle görünecek.",
+        screenSubtitleQuran = "“Kur'an” böyle görünecek.",
         screenTodayToggle = "“Bugün” sekmesini göster",
         screenFooter = "Kartlar ve sekmeler istediğiniz zaman değiştirilebilir.",
         startReadFromStart = "Fâtiha’dan başla",

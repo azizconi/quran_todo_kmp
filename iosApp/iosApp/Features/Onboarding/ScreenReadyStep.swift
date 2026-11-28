@@ -16,7 +16,7 @@ struct ScreenReadyStep: View {
 
     var body: some View {
         let c = copy.onboarding
-        StepColumn(title: c.screenTitle, subtitle: c.screenSubtitle) {
+        StepColumn(title: c.screenTitle, subtitle: ui.todayVisible ? c.screenSubtitle : c.screenSubtitleQuran) {
             if !typeSize.isAccessibilitySize {
                 miniScreen
             }
