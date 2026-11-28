@@ -33,7 +33,7 @@ struct SurahSheetView: View {
                                  learnedFraction: Double(row.learnedFraction), size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
-                    Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
+                    Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary }).qhSingleLine()
                 }
                 Spacer(minLength: 0)
                 if !row.arabicName.isEmpty {

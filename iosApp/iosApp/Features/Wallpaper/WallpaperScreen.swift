@@ -13,7 +13,8 @@ struct WallpaperScreen: View {
     @State private var model: WallpaperModel
     @State private var showPicker = false
     @State private var showPaywall = false
-    @State private var notice: String?
+    @State private var toaster = Toaster()
+    @State private var thumbnail: UIImage?
     private var store: HifzPlusStore { HifzPlusStore.shared }
 
     init(request: WallpaperRequest) {
@@ -35,18 +36,14 @@ struct WallpaperScreen: View {
                 buttons(t)
             }
             .padding(.bottom, QhSpacing.x3)
-            if let notice {
-                Text(notice).qhText({ $0.callout.weight("SemiBold") }, color: { $0.onPrimary })
-                    .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x3)
-                    .background(qh.colors.ink.opacity(0.92), in: Capsule())
-                    .padding(.bottom, 130).transition(.opacity)
-            }
         }
         .navigationTitle(t.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { closeButton(t) } }
         }
+        .qhToastHost(toaster)
         .onAppear { store.start(); model.start(language: copy.language) }
+        .task(id: ThumbnailKey(style: model.style, reference: model.reference, loaded: model.content != nil)) { renderThumbnail() }
         .onChange(of: copy.language) { _, language in model.reload(language: language) }
         .sheet(isPresented: $showPicker) { WallpaperAyahPicker(model: model) }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
@@ -135,20 +132,26 @@ struct WallpaperScreen: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// A system-looking row: label «Аят», the value «Сура · N» and a chevron; it opens the picker.
     private func ayahRow(_ t: WallpaperCopy) -> some View {
         Button { showPicker = true } label: {
-            HStack(spacing: QhSpacing.x2) {
-                Text("\(t.ayahRow) \u{00B7} \(model.reference)").qhText({ $0.title2 })
-                Spacer(minLength: 0)
-                Text(model.name(of: model.surah)).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+            LabeledContent {
+                HStack(spacing: QhSpacing.x1) {
+                    Text("\(model.name(of: model.surah)) \u{00B7} \(model.reference)").qhText({ $0.body }, color: { $0.inkSecondary })
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                        .accessibilityHidden(true)
+                }
+            } label: {
+                Text(t.ayahRow).qhText({ $0.body })
             }
-            .padding(.horizontal, QhSpacing.x4).frame(minHeight: 52)
+            .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x2).frame(minHeight: 52)
             .background(qh.colors.surface, in: qh.shapes.mdShape)
-            .overlay(qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1))
+            .contentShape(qh.shapes.mdShape)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, QhSpacing.screen)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     private func buttons(_ t: WallpaperCopy) -> some View {
@@ -170,7 +173,7 @@ struct WallpaperScreen: View {
         if WallpaperStyle.canExport(model.style, isPlus: store.isPlus) {
             let model = model, face = face, quranLabel = quranLabel
             ShareLink(item: WallpaperExport { await MainActor.run { model.shareFile(face: face, quranLabel: quranLabel) } },
-                      preview: SharePreview(t.title)) { label }
+                      preview: SharePreview(t.title, image: Image(uiImage: thumbnail ?? UIImage()))) { label }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.regular).tint(qh.colors.primary)
                 .disabled(model.content == nil)
         } else {
@@ -197,9 +200,25 @@ struct WallpaperScreen: View {
     }
 
     private func say(_ text: String) {
-        withAnimation { notice = text }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { withAnimation { notice = nil } }
+        toaster.show(text)
+        AccessibilityNotification.Announcement(text).post()
     }
+
+    /// A small picture of the current wallpaper for the share sheet header, rendered once per change at a low scale.
+    private func renderThumbnail() {
+        guard let content = model.content else { return }
+        let renderer = ImageRenderer(content: WallpaperCard(style: model.style, content: content, face: face, quranLabel: quranLabel)
+            .frame(width: WallpaperCard.size.width, height: WallpaperCard.size.height))
+        renderer.scale = 0.3
+        renderer.isOpaque = true
+        thumbnail = renderer.uiImage
+    }
+}
+
+private struct ThumbnailKey: Hashable {
+    let style: WallpaperStyle
+    let reference: String
+    let loaded: Bool
 }
 
 // MARK: - Picking the ayah

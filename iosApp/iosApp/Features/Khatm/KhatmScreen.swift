@@ -292,7 +292,7 @@ private struct Legend: View {
         let look = DayLook(status: status, colors: qh.colors)
         HStack(spacing: QhSpacing.x1) {
             Circle().fill(look.fill).overlay { Circle().strokeBorder(look.outline, lineWidth: 1.5) }.frame(width: 14, height: 14)
-            Text(label).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
+            Text(label).qhText({ $0.label }, color: { $0.inkSecondary }).qhSingleLine()
         }
         .accessibilityElement(children: .combine)
     }

@@ -57,31 +57,26 @@ struct TextSizeScreen: View {
     private func presets(_ f: SettingsFormCopy) -> some View {
         let step = Int32(truncating: model.uiTextStep.value)
         let current = TextPresets.shared.match(uiStep: step, arabic: Int32(reading.size), translation: Int32(reading.translationSize))
-        let layout = dynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: QhSpacing.x2)) : AnyLayout(HStackLayout(spacing: QhSpacing.x2))
+        let all = TextPresets.shared.all
+        let selection = Binding<Int?>(
+            get: { all.firstIndex { $0.id == current?.id } },
+            set: { if let i = $0 { QhHaptics.shared.perform(.segment); model.apply(preset: all[i]) } }
+        )
         return Section(f.presetsTitle) {
-            layout {
-                ForEach(TextPresets.shared.all, id: \.id) { preset in
-                    presetButton(preset, name: f.presetName(id: preset.id), selected: current?.id == preset.id)
+            if dynamicType.isAccessibilitySize {
+                LabeledContent(f.presetsTitle) {
+                    Picker(f.presetsTitle, selection: selection) {
+                        ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
+                    }
+                    .pickerStyle(.menu).labelsHidden()
                 }
+            } else {
+                Picker(f.presetsTitle, selection: selection) {
+                    ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
+                }
+                .pickerStyle(.segmented).labelsHidden()
             }
-            .listRowInsets(EdgeInsets(top: QhSpacing.x2, leading: QhSpacing.x3, bottom: QhSpacing.x2, trailing: QhSpacing.x3))
         }
-    }
-
-    private func presetButton(_ preset: TextPreset, name: String, selected: Bool) -> some View {
-        Button {
-            QhHaptics.shared.perform(.segment)
-            model.apply(preset: preset)
-        } label: {
-            Text(name)
-                .qhText({ $0.title2 }, color: { selected ? $0.onPrimary : $0.ink })
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .padding(.horizontal, QhSpacing.x2)
-                .background(selected ? qh.colors.primary : qh.colors.primaryContainer, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.borderless)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     // MARK: Text of the app

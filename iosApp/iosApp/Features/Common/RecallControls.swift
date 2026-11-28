@@ -181,7 +181,7 @@ private struct MarkPill: View {
     var body: some View {
         HStack(spacing: 8) {
             if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
-            Text(label).qhText({ $0.title2 }, color: { _ in content }).lineLimit(1)
+            Text(label).qhText({ $0.title2 }, color: { _ in content }).qhSingleLine()
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, minHeight: 56)
@@ -200,7 +200,7 @@ struct HintChip: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "lightbulb").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.gold)
-            Text(label).qhText({ $0.label }).lineLimit(1)
+            Text(label).qhText({ $0.label }).qhSingleLine()
             Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(qh.colors.inkSecondary)
         }
         .padding(.horizontal, 12)

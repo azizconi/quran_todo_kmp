@@ -155,7 +155,7 @@ private struct RetentionRowView: View {
         let bar = row.percent >= 85 ? qh.colors.learned : (row.percent >= 60 ? qh.colors.primary : qh.colors.due)
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             HStack {
-                Text(title).qhText({ $0.callout.weight("SemiBold") }).lineLimit(1)
+                Text(title).qhText({ $0.callout.weight("SemiBold") }).qhSingleLine()
                 Spacer(minLength: QhSpacing.x2)
                 Text(percentText).qhText({ $0.label }, color: { _ in bar }).qhTabular()
             }
@@ -443,7 +443,7 @@ private struct ForecastRow: View {
         HStack(spacing: QhSpacing.x3) {
             SurahNumberBadge(number: Int(item.surah), status: learned ? .learned : .notStarted, learnedFraction: learned ? 1 : 0, size: 36)
             VStack(alignment: .leading, spacing: 0) {
-                Text(name).qhText({ $0.callout.weight("SemiBold") }, color: { current ? $0.onPrimaryContainer : $0.ink }).lineLimit(1)
+                Text(name).qhText({ $0.callout.weight("SemiBold") }, color: { current ? $0.onPrimaryContainer : $0.ink }).qhSingleLine()
                 if !sub.isEmpty { Text(sub).qhText({ $0.label }, color: { current ? $0.onPrimaryContainer : $0.inkSecondary }) }
             }
             Spacer(minLength: 0)
@@ -485,7 +485,7 @@ private struct HardPlacesSection: View {
                             HStack(spacing: QhSpacing.x3) {
                                 SurahNumberBadge(number: Int(place.surah), status: .notStarted, size: 36)
                                 VStack(alignment: .leading, spacing: 0) {
-                                    Text(title).qhText({ $0.callout.weight("SemiBold") }).lineLimit(1)
+                                    Text(title).qhText({ $0.callout.weight("SemiBold") }).qhSingleLine()
                                     if !detail.isEmpty { Text(detail).qhText({ $0.label }, color: { $0.due }) }
                                 }
                                 Spacer(minLength: 0)

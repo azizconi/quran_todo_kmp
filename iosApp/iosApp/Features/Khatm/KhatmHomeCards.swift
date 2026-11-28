@@ -42,7 +42,7 @@ private struct ReadingPlanEntry: View {
     var body: some View {
         HStack(spacing: QhSpacing.x2) {
             Image(systemName: "book").font(.system(size: 16, weight: .medium)).foregroundStyle(qh.colors.inkSecondary)
-            Text(label).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
+            Text(label).qhText({ $0.callout }, color: { $0.inkSecondary }).qhSingleLine()
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
         }

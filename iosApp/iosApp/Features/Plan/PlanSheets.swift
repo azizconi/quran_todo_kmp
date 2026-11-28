@@ -37,9 +37,9 @@ struct PlanAddSurahSheet: View {
                                 HStack(spacing: QhSpacing.x3) {
                                     SurahNumberBadge(number: Int(row.number), status: status(row), learnedFraction: Double(row.learnedFraction), size: 36)
                                     VStack(alignment: .leading, spacing: 0) {
-                                        Text(row.name).qhText({ $0.title2 }, color: { added ? $0.inkTertiary : $0.ink }).lineLimit(1)
+                                        Text(row.name).qhText({ $0.title2 }, color: { added ? $0.inkTertiary : $0.ink }).qhSingleLine()
                                         Text(ayahCountLabel(n: row.ayahCount, language: copy.language))
-                                            .qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
+                                            .qhText({ $0.callout }, color: { $0.inkSecondary }).qhSingleLine()
                                     }
                                     Spacer(minLength: 0)
                                     Image(systemName: added ? "checkmark.circle.fill" : "plus")
