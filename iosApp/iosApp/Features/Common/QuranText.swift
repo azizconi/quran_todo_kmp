@@ -104,6 +104,7 @@ struct QuranText: View, Equatable {
                     word: word,
                     ayahID: ayah.id,
                     font: font,
+                    face: face,
                     fontSize: fontSize,
                     ink: ink,
                     inkSecondary: c.inkSecondary,
@@ -161,6 +162,7 @@ private struct QuranWordView: View, Equatable {
     let word: QuranWordDisplay
     let ayahID: Int
     let font: Font
+    let face: QhQuranFace
     let fontSize: CGFloat
     let ink: Color
     let inkSecondary: Color
@@ -177,17 +179,18 @@ private struct QuranWordView: View, Equatable {
     let tap: (() -> Void)?
 
     static func == (a: QuranWordView, b: QuranWordView) -> Bool {
-        a.ayahID == b.ayahID && a.word == b.word && a.fontSize == b.fontSize && a.ink == b.ink && a.dark == b.dark
+        a.ayahID == b.ayahID && a.word == b.word && a.face == b.face && a.fontSize == b.fontSize && a.ink == b.ink && a.dark == b.dark
             && a.tajweed == b.tajweed && a.accent == b.accent && a.wash == b.wash && a.veilAmount == b.veilAmount
             && a.veiled == b.veiled && a.coveredAlpha == b.coveredAlpha && a.letters == b.letters && a.underline == b.underline
             && a.anchored == b.anchored && (a.tap == nil) == (b.tap == nil)
     }
 
     private var content: Text {
-        guard tajweed, !word.tajweed.isEmpty else { return Text(verbatim: word.text) }
-        let key = "\(ayahID)-\(word.index)-\(dark ? 1 : 0)" as NSString
+        let shown = QuranGlyphs.prepare(word.text, face: face)
+        guard tajweed, !word.tajweed.isEmpty else { return Text(verbatim: shown) }
+        let key = "\(ayahID)-\(word.index)-\(dark ? 1 : 0)-\(face == .madinah ? 1 : 0)" as NSString
         if let hit = AttributedCache.cache.object(forKey: key) { return Text(hit.value) }
-        var attributed = AttributedString(word.text)
+        var attributed = AttributedString(shown)
         for run in word.tajweed {
             let range = NSRange(location: run.start, length: run.end - run.start)
             if let r = Range(range, in: attributed) {

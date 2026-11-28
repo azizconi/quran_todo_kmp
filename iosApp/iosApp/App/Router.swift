@@ -252,7 +252,7 @@ final class Router {
         case .lesson: lessonPath = path
         case .quran: quranPath = path
         case .progress: progressPath = path
-        case .settings: settingsPath = path
+        case .settings: settingsPath = path.filter { $0 != .settings }
         }
     }
 
@@ -395,12 +395,12 @@ final class Router {
         switch target.kind {
         case .quran, .progress, .settings: break
         case .lesson: openLesson()
-        case .settingsText: openStack([.settings, .textSize], in: .settings)
-        case .features: openStack([.settings, .features], in: .settings)
-        case .downloads: openStack([.settings, .downloads], in: .settings)
-        case .about: openStack([.settings, .privacy], in: .settings)
-        case .sources: openStack([.settings, .sources], in: .settings)
-        case .notes: openStack([.settings, .notes], in: .settings)
+        case .settingsText: openStack([.textSize], in: .settings)
+        case .features: openStack([.features], in: .settings)
+        case .downloads: openStack([.downloads], in: .settings)
+        case .about: openStack([.privacy], in: .settings)
+        case .sources: openStack([.sources], in: .settings)
+        case .notes: openStack([.notes], in: .settings)
         case .plan: openStack([.plan], in: .lesson)
         case .khatm: openStack([.khatm(pickTarget: false)], in: .lesson)
         case .quiz: openStack([.quiz], in: .lesson)

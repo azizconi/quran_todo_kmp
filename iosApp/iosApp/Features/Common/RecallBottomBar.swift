@@ -164,7 +164,7 @@ struct QhBarAction: View {
             action()
         } label: {
             VStack(spacing: 2) {
-                Image(systemName: icon).qhIcon(17, weight: .semibold)
+                Image(systemName: icon).qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.primary)
                 if !iconOnly {
                     Text(label).qhText({ $0.label }, color: { _ in qh.colors.primary }).lineLimit(2).multilineTextAlignment(.center)
                     if let badge {

@@ -181,9 +181,9 @@ struct PaywallView: View {
             Spacer(minLength: QhSpacing.x2)
             VStack(alignment: .trailing, spacing: 0) {
                 if let struck {
-                    Text(struck).qhText({ $0.label }, color: { $0.inkTertiary }).strikethrough()
+                    Text(struck).qhText({ $0.label }, color: { $0.inkSecondary }).strikethrough()
                 }
-                Text(price).qhText({ big ? $0.headline : $0.title2 }).lineLimit(1).minimumScaleFactor(0.7)
+                Text(price).qhText({ big ? $0.headline : $0.title2 }).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, QhSpacing.card).padding(.vertical, big ? QhSpacing.x3 : (compact ? QhSpacing.x1 + 2 : QhSpacing.x2 + 2))
@@ -203,7 +203,7 @@ struct PaywallView: View {
                     Text(t.lifetimeLine(lifetime.priceText))
                         .qhText({ $0.label }, color: { selected == .lifetime ? $0.primary : $0.inkSecondary })
                         .underline(selected != .lifetime)
-                        .frame(minHeight: 28)
+                        .frame(minHeight: QhSpacing.minTouch)
                 }
             }
         }
@@ -235,7 +235,7 @@ struct PaywallView: View {
         case .month: text = t.legalMonth(offers.month?.priceText ?? "")
         case .lifetime: text = t.lifetimeLegal(offers.lifetime?.priceText ?? "")
         }
-        return Text(text).qhText({ $0.label }, color: { $0.inkTertiary })
+        return Text(text).qhText({ $0.label }, color: { $0.inkSecondary })
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -250,11 +250,11 @@ struct PaywallView: View {
         }
     }
 
-    private var dot: some View { Text("·").qhText({ $0.label }, color: { $0.inkTertiary }) }
+    private var dot: some View { Text("·").qhText({ $0.label }, color: { $0.inkSecondary }) }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 32)
+            Text(title).qhText({ $0.label }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
         }
     }
 

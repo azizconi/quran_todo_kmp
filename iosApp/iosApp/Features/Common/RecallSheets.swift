@@ -72,7 +72,7 @@ private struct HintRow: View {
             }
             Text(copy.hintInfo(mode)).qhText({ $0.callout }, color: { _ in secondary })
             if !example.isEmpty {
-                Text(verbatim: example)
+                Text(verbatim: QuranGlyphs.prepare(example, face: .amiri))
                     .qhArabic(qh.type.quranInline(.amiri, size: 22), color: ink)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .environment(\.layoutDirection, .rightToLeft)

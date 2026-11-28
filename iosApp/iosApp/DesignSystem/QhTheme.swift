@@ -85,7 +85,6 @@ struct QhThemeRoot<Content: View>: View {
             .environment(\.qh, theme)
             .environment(\.qhReduceMotion, systemReduceMotion || settings.reducedMotion)
             .tint(theme.colors.primary)
-            .foregroundStyle(theme.colors.ink)
             .preferredColorScheme(settings.preferredColorScheme)
             // The step comes from UiPrefs.uiTextStep (AppEnvironment).
             .qhTextSize(step: settings.textStep)
@@ -100,7 +99,6 @@ private struct QhReadingSurface: ViewModifier {
         let paper = QhTheme.resolve(dark: qh.isDark, palette: qh.palette, chrome: false)
         content
             .environment(\.qh, paper)
-            .foregroundStyle(paper.colors.ink)
     }
 }
 

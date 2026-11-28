@@ -195,7 +195,12 @@ struct PlanScreen: View {
                     .plan(top: QhSpacing.section)
             }
             if ui.hasSavedPlan {
-                QhButton(c.delete, variant: .danger, size: .m, fullWidth: true) { askDelete = true }
+                Button(role: .destructive) { askDelete = true } label: {
+                    Text(c.delete).qhText({ $0.callout.weight("SemiBold") }, color: { $0.danger })
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch)
+                }
+                .buttonStyle(.borderless)
                     .staggeredEnter(index: 5, state: stagger)
                     .plan(top: QhSpacing.x4)
             }

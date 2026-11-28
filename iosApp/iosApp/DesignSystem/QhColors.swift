@@ -96,7 +96,9 @@ struct QhColors: Equatable {
     /// The same tokens with the neutral ones mapped to dynamic system colours.
     fileprivate func asChrome() -> QhColors {
         var c = self
-        c.bg = Color(uiColor: .systemGroupedBackground)
+        // Dark mode is a near-black of the palette hue (the system grouped background is pure #000, which glares on OLED next to
+        // the #1C1C1E cards); text contrast on it stays above 15:1.
+        c.bg = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x0D / 255, green: 0x13 / 255, blue: 0x11 / 255, alpha: 1) : .systemGroupedBackground })
         c.surface = Color(uiColor: .secondarySystemGroupedBackground)
         c.surfaceMuted = Color(uiColor: .tertiarySystemFill)
         c.surfaceStrong = Color(uiColor: .secondarySystemFill)

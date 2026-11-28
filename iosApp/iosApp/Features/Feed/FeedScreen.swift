@@ -391,7 +391,7 @@ private struct FeedPage: View {
     private func content(_ ayah: FeedAyah) -> some View {
         VStack(spacing: 0) {
             if showArabic {
-                Text(ayah.arabic)
+                Text(QuranGlyphs.prepare(ayah.arabic, face: face))
                     .qhArabic(qh.type.quranBody(face, size: arabicSize), color: qh.colors.ink)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
