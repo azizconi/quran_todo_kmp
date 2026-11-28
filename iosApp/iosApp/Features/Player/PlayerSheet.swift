@@ -32,9 +32,9 @@ struct PlayerSheet: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle(copy.home.openPlayer)
+            .navigationTitle(copy.listen.nowPlayingLabel)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { closeButton } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)

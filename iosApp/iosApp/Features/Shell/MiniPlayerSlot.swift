@@ -1,4 +1,5 @@
 import ComposeApp
+import Observation
 import SwiftUI
 
 /// The mini player above the tab bar on the three tab roots: a pill with the play button (ringed by the progress of the ayah), the surah,
@@ -110,7 +111,22 @@ struct MiniPlayButton: View {
     }
 }
 
+/// Screens with their own player (the reader's dock, the mushaf's pill) hide the tab bar accessory while they are on screen; on iOS 26
+/// the accessory stays visible over a hidden tab bar, so there would be two players.
+@MainActor
+@Observable
+final class MiniPlayerGate {
+    static let shared = MiniPlayerGate()
+    var ownDocks = 0
+}
+
 extension View {
+    /// This screen draws its own player: the tab bar accessory steps aside while it is shown.
+    func ownsMiniPlayer() -> some View {
+        onAppear { MiniPlayerGate.shared.ownDocks += 1 }
+            .onDisappear { MiniPlayerGate.shared.ownDocks = max(0, MiniPlayerGate.shared.ownDocks - 1) }
+    }
+
     /// Puts the mini player slot above the tab bar. Apply to the ROOT view of each tab (not to pushed screens: they have their own dock).
     /// On iOS 26 the player lives in the tab bar accessory (`miniPlayerAccessory`), so the inset is not drawn there.
     @ViewBuilder
@@ -143,7 +159,7 @@ private struct MiniPlayerAccessoryModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .tabViewBottomAccessory(isEnabled: model.mini.value != nil) {
+            .tabViewBottomAccessory(isEnabled: model.mini.value != nil && MiniPlayerGate.shared.ownDocks == 0) {
                 MiniPlayerAccessory(model: model, namespace: namespace) { showSheet = true }
             }
             .playerSheet(isPresented: $showSheet, namespace: namespace)

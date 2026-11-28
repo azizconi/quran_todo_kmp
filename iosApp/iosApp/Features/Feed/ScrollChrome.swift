@@ -72,6 +72,8 @@ struct ScrollTopBar<MenuContent: View>: View {
             .accessibilityLabel(menuLabel)
         }
         .padding(.horizontal, QhSpacing.x4)
+        // The top bar stops growing at the first accessibility size, as the bottom bar does: the name of the surah must stay readable.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -145,16 +147,12 @@ struct ScrollBottomBar: View {
     let onShare: () -> Void
 
     var body: some View {
+        // One row at every size: the bar stops growing at the first accessibility size (a bar that grows further eats the ayah and
+        // breaks the words), and a long press on a button shows its name large (the large content viewer of the system).
         QhBottomBar {
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 0) {
-                    listen
-                    HStack(spacing: 0) { save; share }
-                }
-            } else {
-                HStack(spacing: 0) { listen; save; share }
-            }
+            HStack(spacing: 0) { listen; save; share }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var listen: some View {
@@ -176,7 +174,7 @@ struct ScrollBottomBar: View {
                     .contentTransition(reduced ? .identity : .symbolEffect(.replace))
                     .symbolEffect(.bounce, value: reduced ? false : bounce)
                 Text(label).qhText({ $0.label }, color: { _ in active ? qh.colors.primary : qh.colors.ink })
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.7)
             }
             .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch + 8)
@@ -185,6 +183,7 @@ struct ScrollBottomBar: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer { Image(systemName: symbol); Text(label) }
     }
 }
 
@@ -271,7 +270,7 @@ struct ScrollShareSheet: View {
             }
             .navigationTitle(r.share)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { closeButton } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)

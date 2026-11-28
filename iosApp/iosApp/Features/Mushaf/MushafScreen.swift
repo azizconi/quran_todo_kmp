@@ -22,6 +22,7 @@ struct MushafScreen: View {
             .qhReadingSurface()
             .background(qh.colors.readerBg.ignoresSafeArea())
             .toolbar(.hidden, for: .tabBar)
+            .ownsMiniPlayer()
             .navigationBarTitleDisplayMode(.inline)
             .task(id: copy.language.name) { model.vm.onLanguage(next: copy.language) }
             .onDisappear { model.vm.flushReadingPosition() }

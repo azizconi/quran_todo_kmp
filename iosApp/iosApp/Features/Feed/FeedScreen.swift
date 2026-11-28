@@ -52,7 +52,7 @@ struct FeedScreen: View {
     private var largeText: Bool { dynamicTypeSize.isAccessibilitySize }
     private var showChrome: Bool { chromeVisible || voiceOver }
     /// The room the bottom bar takes, so a page keeps its text and the peek of the next ayah above it.
-    private var barSpace: CGFloat { largeText ? 176 : 96 }
+    private var barSpace: CGFloat { largeText ? 116 : 96 }
 
     var body: some View {
         let ui = model.ui.value

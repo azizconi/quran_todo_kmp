@@ -31,7 +31,8 @@ struct BookmarksScreen: View {
         ZStack(alignment: .bottom) {
             if ui.rows.isEmpty && !ui.canUndo {
                 ContentUnavailableView {
-                    Label(t.bookmarksTitle, systemImage: "bookmark")
+                    // The screen title already says «Закладки»: only the picture here, the words are in the description.
+                    Image(systemName: "bookmark").font(.system(size: 44)).foregroundStyle(.secondary).accessibilityHidden(true)
                 } description: {
                     Text(t.bookmarksEmpty)
                 }

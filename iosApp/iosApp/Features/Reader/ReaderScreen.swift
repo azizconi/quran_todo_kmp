@@ -75,6 +75,7 @@ struct ReaderScreen: View {
         .qhReadingSurface()
         .background(qh.colors.readerBg.ignoresSafeArea())
         .toolbar(.hidden, for: .tabBar)
+        .ownsMiniPlayer()
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)
         .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)

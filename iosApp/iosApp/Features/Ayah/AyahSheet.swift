@@ -98,7 +98,7 @@ struct AyahSheet: View {
             Text("\(ui.surahName) \u{00B7} \(ayah)").qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
             if let line = ui.stateLine { Text(line).qhText({ $0.callout }, color: { ui.stateDue ? $0.due : $0.inkSecondary }) }
             if !ui.arabic.isEmpty {
-                Text(ui.arabic)
+                Text(QuranGlyphs.prepare(ui.arabic, face: ReadingPrefs.shared.face))
                     .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(min(ReadingPrefs.shared.size, 30))), color: qh.colors.ink)
                     .environment(\.layoutDirection, .rightToLeft)
                     .frame(maxWidth: .infinity, alignment: .trailing)
