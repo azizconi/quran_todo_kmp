@@ -32,6 +32,7 @@ struct SettingsScreen: View {
             HifzPlusSettingsSection()
             readingAndSound(s, f)
             ReminderSection(model: model)
+            AyahNotifSection()
             SeasonSettingsSection()
             SettingsSection(title: f.calendar) { HijriOffsetRow(model: model) }
             look(s, f)

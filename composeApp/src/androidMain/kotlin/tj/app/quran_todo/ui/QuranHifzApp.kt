@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import tj.app.quran_todo.ayahnotif.AyahNotifAndroid
+import tj.app.quran_todo.hifz.EpochDays
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -252,6 +254,7 @@ fun QuranHifzApp() {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         dayTicker.refresh()
         ReminderAbsenceStore.recordForeground(appContext) // U18: opening the app ends the absence
+        AyahNotifAndroid.prefs(appContext).recordOpenDay(EpochDays.now()) // the ayah-notification offer needs 3 open days
     }
 
     val systemReducedMotion = rememberSystemReducedMotion()

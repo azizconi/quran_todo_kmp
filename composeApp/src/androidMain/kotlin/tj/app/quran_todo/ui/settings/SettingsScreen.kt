@@ -141,6 +141,7 @@ import tj.app.quran_todo.ui.motion.rememberThemeSwitcher
 import tj.app.quran_todo.ui.motion.sharedElementKey
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.reminder.ReminderSection
+import tj.app.quran_todo.ayahnotif.AyahNotifSection
 import tj.app.quran_todo.ui.i18n.rememberSeasonCopy
 import tj.app.quran_todo.ui.state.HIJRI_OFFSET_RANGE
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -560,6 +561,7 @@ private fun SettingsContent(
 
         // 3. Reminders: the daily one, the seasonal ones, and the calendar (the Hijri correction), so it stays findable.
         ReminderSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
+        AyahNotifSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
         SeasonSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
         SettingsSection(form.calendar, Modifier.staggeredEnter(2, stagger)) {
             val seasonCopy = rememberSeasonCopy(language)

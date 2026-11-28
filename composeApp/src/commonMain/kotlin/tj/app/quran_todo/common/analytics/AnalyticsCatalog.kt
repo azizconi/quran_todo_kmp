@@ -200,6 +200,16 @@ object AnalyticsParams {
 
     /** Whether the person changed anything in the welcome: `yes` or `no`. */
     val CHANGED = registered.register("changed")
+
+    // The ayah notifications (docs/redesign/AYAH_NOTIFICATIONS_PLAN.md §6): closed words only, never the place or the text.
+    /** How often (`ayah_notif_enabled`): the `analyticsName` of `AyahNotifFrequency`. */
+    val FREQUENCY = registered.register("frequency")
+
+    /** The time of day (`ayah_notif_enabled`): the `analyticsName` of `AyahNotifSlot`. */
+    val SLOT = registered.register("slot")
+
+    /** The theme of the ayah (`ayah_notif_shown`, `ayah_notif_opened`): the `analyticsName` of `AyahTheme`. */
+    val AYAH_THEME = registered.register("ayah_theme")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -408,6 +418,21 @@ object AnalyticsEvents {
 
     /** The Live Activity of listening (iOS): `action` is `start`, `end` or `open`. */
     val LIVE_ACTIVITY = event("live_activity", AnalyticsParams.ACTION)
+
+    /** Ayah notifications turned on, with how often and when. */
+    val AYAH_NOTIF_ENABLED = event("ayah_notif_enabled", AnalyticsParams.FREQUENCY, AnalyticsParams.SLOT)
+
+    /** Ayah notifications turned off. */
+    val AYAH_NOTIF_DISABLED = event("ayah_notif_disabled")
+
+    /** An ayah notification was shown; `ayah_theme` is its theme. */
+    val AYAH_NOTIF_SHOWN = event("ayah_notif_shown", AnalyticsParams.AYAH_THEME)
+
+    /** An ayah notification was opened: `action` is `tap`, `read` or `share`. */
+    val AYAH_NOTIF_OPENED = event("ayah_notif_opened", AnalyticsParams.AYAH_THEME, AnalyticsParams.ACTION)
+
+    /** The one offer of the ayah notifications: `answer` is `shown`, `yes` or `no`. */
+    val AYAH_NOTIF_OFFER = event("ayah_notif_offer", AnalyticsParams.ANSWER)
 }
 
 /**
@@ -804,6 +829,12 @@ object AnalyticsValues {
     val TAFSIR_MOKHTASAR_EN = registered.registerOnce("mokhtasar_en")
     val TAFSIR_MOKHTASAR_TR = registered.registerOnce("mokhtasar_tr")
     val TAFSIR_MOKHTASAR_UZ = registered.registerOnce("mokhtasar_uz")
+
+    // Words of the ayah notifications: `action` of `ayah_notif_opened` and `answer` of `ayah_notif_offer`.
+    val AYAH_NOTIF_TAP = registered.registerOnce("tap")
+    val AYAH_NOTIF_READ = registered.registerOnce("read")
+    val AYAH_NOTIF_SHARE = registered.registerOnce("share")
+    val AYAH_NOTIF_SHOWN = registered.registerOnce("shown")
 }
 
 /**

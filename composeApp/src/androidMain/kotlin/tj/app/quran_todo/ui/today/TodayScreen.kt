@@ -1,5 +1,9 @@
 package tj.app.quran_todo.ui.today
 
+import androidx.compose.ui.platform.LocalContext
+import tj.app.quran_todo.ayahnotif.AyahNotifAndroid
+import tj.app.quran_todo.ayahnotif.AyahNotifOffer
+import tj.app.quran_todo.ayahnotif.AyahNotifOfferCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -146,6 +150,23 @@ fun TodayScreen(
     }
 
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
+    // The one offer of the ayah notifications (AYAH_NOTIFICATIONS_PLAN §4, §9.2): right after a goal of the day is met, from the third open day.
+    val appContext = LocalContext.current.applicationContext
+    val ayahNotifPrefs = remember { AyahNotifAndroid.prefs(appContext) }
+    var ayahNotifOffer by rememberSaveable { mutableStateOf(false) }
+    val goalMetToday = ui.strip.rings.any { it.satisfied && it.current > 0 }
+    LaunchedEffect(goalMetToday) {
+        if (goalMetToday && !ayahNotifOffer) {
+            ayahNotifOffer = AyahNotifOffer.shouldOffer(
+                settings = ayahNotifPrefs.settings.value,
+                offerAnswered = ayahNotifPrefs.offerAnswered,
+                openDays = ayahNotifPrefs.openDays,
+                justFinished = true,
+                onboardingDone = true,
+                lessonReminderAskedToday = false,
+            )
+        }
+    }
     var addOpen by rememberSaveable { mutableStateOf(false) }
 
     val reorder = rememberTodayReorder(listState, ui.cards) { from, to -> viewModel.moveCard(from, to, SourceEdit) }
@@ -267,6 +288,9 @@ fun TodayScreen(
                     }
                 }
             } else {
+                if (ayahNotifOffer) {
+                    item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
+                }
                 item(key = "season") { TodaySeasonCard(actions) }
                 if (ui.tipVisible) {
                     item(key = "tip") { TodayTip(copy = copy, onClose = viewModel::dismissTip) }

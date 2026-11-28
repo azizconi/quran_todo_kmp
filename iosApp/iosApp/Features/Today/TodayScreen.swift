@@ -20,6 +20,8 @@ struct TodayScreen: View {
     @State private var confirmResume = false
     /// The card just removed, to bring it back from the bar «Карточка убрана · Отменить».
     @State private var undo: RemovedCard?
+    /// The one offer of the ayah notifications (AYAH_NOTIFICATIONS_PLAN §4, §9.2): right after a goal of the day is met.
+    @State private var ayahNotifOffer = false
 
     init(actions: TodayActions) {
         self.actions = actions
@@ -97,6 +99,11 @@ struct TodayScreen: View {
                 }
                 .onMove { source, destination in move(source, destination) }
                 if !editing {
+                    if ayahNotifOffer {
+                        QhCard { AyahNotifOfferCard { withQhAnimation(QhMotion.snappy) { ayahNotifOffer = false } } }
+                            .row(bottom: QhSpacing.x3)
+                            .transition(.opacity)
+                    }
                     seasonCard.row(bottom: QhSpacing.x3)
                     if ui.tipVisible {
                         TodayTipRow(visible: ui.tipVisible) { model.vm.dismissTip() }.row(bottom: QhSpacing.x3)
@@ -108,6 +115,11 @@ struct TodayScreen: View {
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 1)
+        .onChange(of: goalMetToday, initial: true) { _, met in
+            if met && !ayahNotifOffer {
+                ayahNotifOffer = IosAyahNotif.shared.shouldOffer(justFinished: true, onboardingDone: true, lessonReminderAskedToday: false)
+            }
+        }
         .environment(\.editMode, .constant(editing ? .active : .inactive))
         .qhAnimation(QhMotion.snappy, value: cards)
         .qhAnimation(QhMotion.snappy, value: editing)
@@ -146,6 +158,10 @@ struct TodayScreen: View {
         var a = actions
         a.openListenOld = { listenOpen = true }
         return a
+    }
+
+    private var goalMetToday: Bool {
+        model.ui.value.strip.rings.contains { $0.satisfied && $0.current > 0 }
     }
 
     @ViewBuilder private var seasonCard: some View {

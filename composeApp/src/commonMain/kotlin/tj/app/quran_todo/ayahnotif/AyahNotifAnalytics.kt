@@ -1,23 +1,25 @@
 package tj.app.quran_todo.ayahnotif
 
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 
 /**
  * The analytics of the ayah notifications (plan §6), through [AppTelemetry] and so only with the person's consent. Only closed values: the
- * theme, the frequency, the slot, the action; never the place or the text. To be moved into `AnalyticsCatalog.kt` after the merge.
+ * theme, the frequency, the slot, the action; never the place or the text. The names live in `AnalyticsCatalog.kt`.
  */
 object AyahNotifAnalytics {
-    const val ENABLED = "ayah_notif_enabled"
-    const val DISABLED = "ayah_notif_disabled"
-    const val SHOWN = "ayah_notif_shown"
-    const val OPENED = "ayah_notif_opened"
-    const val OFFER = "ayah_notif_offer"
+    val ENABLED = AnalyticsEvents.AYAH_NOTIF_ENABLED
+    val DISABLED = AnalyticsEvents.AYAH_NOTIF_DISABLED
+    val SHOWN = AnalyticsEvents.AYAH_NOTIF_SHOWN
+    val OPENED = AnalyticsEvents.AYAH_NOTIF_OPENED
+    val OFFER = AnalyticsEvents.AYAH_NOTIF_OFFER
 
-    const val PARAM_FREQUENCY = "frequency"
-    const val PARAM_SLOT = "slot"
-    const val PARAM_THEME = "theme"
-    const val PARAM_ACTION = "action"
-    const val PARAM_ANSWER = "answer"
+    val PARAM_FREQUENCY = AnalyticsParams.FREQUENCY
+    val PARAM_SLOT = AnalyticsParams.SLOT
+    val PARAM_THEME = AnalyticsParams.AYAH_THEME
+    val PARAM_ACTION = AnalyticsParams.ACTION
+    val PARAM_ANSWER = AnalyticsParams.ANSWER
 
     const val ACTION_TAP = "tap"
     const val ACTION_READ = "read"

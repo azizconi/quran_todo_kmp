@@ -73,6 +73,7 @@ struct MainTabs: View {
         .onChange(of: router.showLesson) { _, shown in if shown { log(Route.lesson.screenName) } }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
+            IosAyahNotif.shared.recordOpenDay()
             #if DEBUG
             if let url = UserDefaults.standard.string(forKey: "s5route").flatMap(URL.init(string:)) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { _ = router.open(url: url) }
@@ -104,6 +105,7 @@ struct MainTabs: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 IosUi.shared.ticker.refresh()
+                IosAyahNotif.shared.recordOpenDay() // the ayah-notification offer needs 3 open days
                 home.onResume()
                 takeWidgetListen()
                 ReadingWidgetWriter.refresh(language: copy.language)
