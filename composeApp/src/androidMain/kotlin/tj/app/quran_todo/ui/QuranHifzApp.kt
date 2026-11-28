@@ -661,6 +661,7 @@ private fun AppNavigation() {
                             route = route,
                             onBack = { navController.popOnce() },
                             onOpenFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
+                            onOpenTextSize = { navController.navigateOnce(Dest.TextSize) },
                             onOpenText = { reader ->
                                 // The switch "Pages to Text" (and "Open as text"): the text reader replaces the pages.
                                 navController.navigateOnce(reader) { popUpTo<Dest.Mushaf> { inclusive = true } }
