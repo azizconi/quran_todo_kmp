@@ -4,6 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.ui.today.TabConfig
+import tj.app.quran_todo.ui.today.TabId
 
 /** What a `quranhifz://` link opens on Android: `adb shell am start -a android.intent.action.VIEW -d "quranhifz://reader/2/255"` and the rest. */
 class DeepLinkRoutesTest {
@@ -13,7 +15,7 @@ class DeepLinkRoutesTest {
     @Test
     fun theReaderOpensOnTheQuranTabAtTheAyah() {
         val route = route("quranhifz://reader/2/255")
-        assertEquals(MainTab.Quran, route.tab)
+        assertEquals(TabId.QURAN, route.tab)
         assertEquals(listOf<Dest>(Dest.Reader(surah = 2, ayah = 255, origin = DeepLinkRoutes.ReaderOrigin)), route.stack)
     }
 
@@ -25,26 +27,28 @@ class DeepLinkRoutesTest {
 
     @Test
     fun settingsTabsAndTheirChildren() {
-        assertEquals(DeepLinkRoute(MainTab.Settings, emptyList()), route("quranhifz://settings"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.TextSize)), route("quranhifz://settings/text"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.Features)), route("quranhifz://features"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.Downloads)), route("quranhifz://downloads"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.Privacy)), route("quranhifz://about"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.Sources)), route("quranhifz://sources"))
-        assertEquals(DeepLinkRoute(MainTab.Settings, listOf(Dest.Notes)), route("quranhifz://notes"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, emptyList()), route("quranhifz://settings"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.TextSize)), route("quranhifz://settings/text"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Features)), route("quranhifz://features"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Downloads)), route("quranhifz://downloads"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Privacy)), route("quranhifz://about"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Sources)), route("quranhifz://sources"))
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.Notes)), route("quranhifz://notes"))
     }
 
     @Test
-    fun theLessonOpensOverTheQuranTab() {
-        assertEquals(DeepLinkRoute(MainTab.Quran, listOf(Dest.Lesson)), route("quranhifz://lesson"))
+    fun theLessonOpensOverTheHomeTab() {
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Lesson)), route("quranhifz://lesson"))
     }
 
     @Test
-    fun theLessonTabScreens() {
-        assertEquals(DeepLinkRoute(MainTab.Lesson, listOf(Dest.Plan)), route("quranhifz://plan"))
-        assertEquals(DeepLinkRoute(MainTab.Lesson, listOf(Dest.Quiz)), route("quranhifz://quiz"))
-        assertEquals(DeepLinkRoute(MainTab.Lesson, listOf(Dest.Khatm())), route("quranhifz://khatm"))
-        assertEquals(DeepLinkRoute(MainTab.Lesson, emptyList()), route("quranhifz://season"))
+    fun lessonWorldScreensOpenOverTheHomeTab() {
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Plan)), route("quranhifz://plan"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Quiz)), route("quranhifz://quiz"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Khatm())), route("quranhifz://khatm"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://season"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://today"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Memorize)), route("quranhifz://memorize"))
     }
 
     @Test
@@ -53,14 +57,27 @@ class DeepLinkRoutesTest {
         assertEquals(listOf(Dest.Ramadan, Dest.RamadanNights), route("quranhifz://ramadan/nights").stack)
         assertEquals(listOf(Dest.Ramadan, Dest.KhatmByPrayers), route("quranhifz://ramadan/prayers").stack)
         assertEquals(listOf(Dest.Ramadan, Dest.RamadanSummary), route("quranhifz://ramadan/summary").stack)
-        assertEquals(MainTab.Lesson, route("quranhifz://ramadan/nights").tab)
+        assertEquals(TabId.TODAY, route("quranhifz://ramadan/nights").tab)
     }
 
     @Test
-    fun theProgressTabScreens() {
-        assertEquals(DeepLinkRoute(MainTab.Progress, emptyList()), route("quranhifz://progress"))
-        assertEquals(DeepLinkRoute(MainTab.Progress, listOf(Dest.HardDrill)), route("quranhifz://drill"))
-        assertEquals(DeepLinkRoute(MainTab.Progress, listOf(Dest.ProgressDetails)), route("quranhifz://analytics"))
+    fun progressScreensAreOverTheHomeTab() {
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress)), route("quranhifz://progress"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress, Dest.HardDrill)), route("quranhifz://drill"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress, Dest.ProgressDetails)), route("quranhifz://analytics"))
+    }
+
+    @Test
+    fun goalsOpenOverTheSettingsTab() {
+        assertEquals(DeepLinkRoute(TabId.SETTINGS, listOf(Dest.MyGoals)), route("quranhifz://settings/goals"))
+    }
+
+    @Test
+    fun theHomeTabIsTheQuranWhenTodayIsHidden() {
+        val hidden = TabConfig(todayVisible = false)
+        assertEquals(TabId.QURAN, hidden.resolve(route("quranhifz://memorize").tab))
+        assertEquals(TabId.TODAY, TabConfig().resolve(route("quranhifz://memorize").tab))
+        assertEquals(TabId.QURAN, TabConfig(todayFirst = false).launchTab())
     }
 
     @Test
@@ -73,9 +90,9 @@ class DeepLinkRoutesTest {
 
     @Test
     fun kindsWithoutAnAndroidScreenGoToTheClosestTabRoot() {
-        assertEquals(DeepLinkRoute(MainTab.Lesson, emptyList()), route("quranhifz://tarawih"))
-        assertEquals(DeepLinkRoute(MainTab.Quran, emptyList()), route("quranhifz://wallpaper/94/5"))
-        assertEquals(DeepLinkRoute(MainTab.Quran, emptyList()), route("quranhifz://quran"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://tarawih"))
+        assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper/94/5"))
+        assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://quran"))
     }
 
     @Test
@@ -94,7 +111,7 @@ class DeepLinkRoutesTest {
                 else -> DeepLinkTarget(kind)
             }
             val route = DeepLinkRoutes.of(target, ReaderLayout.LIST, null)
-            assertEquals(target.tab, route.tab, kind.name)
+            assertEquals(target.home, route.tab, kind.name)
         }
     }
 }
