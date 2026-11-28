@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -88,6 +90,11 @@ class UpdateWelcomeViewModel(
     hasKhatm: Flow<Boolean>,
     lastRead: Flow<LastReadPosition?> = uiPrefs.lastReadPosition,
     private val translation: TranslationUpgradeSource = NoTranslationUpgrade,
+    /**
+     * The lesson's own estimate of the day in minutes (null: no lesson). Until the person saves minutes, Today shows this number, so the
+     * welcome shows it too; "Keep as it is" then leaves on Today exactly what the pictures said.
+     */
+    lessonMinutes: Flow<Int?> = flowOf(null),
 ) : ViewModel() {
 
     /** The person's edits; null means "as it was filled in". */
@@ -113,9 +120,11 @@ class UpdateWelcomeViewModel(
     private var running = false
     private var finished = false
 
-    private val base: Flow<Base> = combine(todayPrefs.settings, uiPrefs.onboardingGoals, hasPlan, hasKhatm) { settings, onboarding, plan, khatm ->
+    private val base: Flow<Base> = combine(todayPrefs.settings, uiPrefs.onboardingGoals, hasPlan, hasKhatm, lessonMinutes.onStart { emit(null) }) { settings, onboarding, plan, khatm, estimate ->
         val state = GoalsResolver.state(settings, onboarding, plan, khatm)
-        Base(state.enabled, state.pages, state.ayahs, state.minutes, settings.todayVisible, UpdateWelcomeGate.startsTodayFirst(settings.todayFirstStored, settings.todayFirst), settings.todayFirstStored, plan, settings.storedCards, settings.minutesSaved)
+        // The same rule as the Today screen: the saved minutes, or the lesson's own estimate until they were saved.
+        val minutes = if (settings.minutesSaved) state.minutes else GoalMeasure.minutes(estimate?.takeIf { it > 0 } ?: state.minutes)
+        Base(state.enabled, state.pages, state.ayahs, minutes, settings.todayVisible, UpdateWelcomeGate.startsTodayFirst(settings.todayFirstStored, settings.todayFirst), settings.todayFirstStored, plan, settings.storedCards, settings.minutesSaved)
     }
 
     val ui: StateFlow<UpdateWelcomeUi> = combine(base, edits, offer, lastRead) { base, e, offer, lastRead ->

@@ -117,7 +117,11 @@ struct DemoPicture: View {
                 let bottom = colors.primaryContainer.opacity(colors.isDark ? 0.18 : 0.22)
                 base.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
                     Gradient(colors: [top, bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-                let k = min(size.width / demoW, size.height / demoH)
+                // A phone sits on the bottom edge as big as the stage allows: its top about 9% under the top of the stage, its sides may
+                // reach the edges (the stage clips the scene). Other pictures keep the whole design box in the middle.
+                let k: F = anchorBottom
+                    ? min(size.height * 0.91 / (demoH - Pen.phoneTop), size.width / 190)
+                    : min(size.width / demoW, size.height / demoH)
                 base.translateBy(x: (size.width - demoW * k) / 2, y: anchorBottom ? size.height - demoH * k : (size.height - demoH * k) / 2)
                 base.scaleBy(x: k, y: k)
                 let alpha = DemoTimeline.loopAlpha(t)
@@ -126,6 +130,16 @@ struct DemoPicture: View {
                         layer.opacity = Double(alpha)
                         scene(Pen(ctx: layer, t: t, c: colors, face: face))
                     }
+                }
+                if anchorBottom {
+                    // The crop looks meant: the last tenth of the stage melts into the colour of the stage itself.
+                    var overlay = ctx
+                    overlay.clip(to: stage)
+                    let floor = lerpColor(colors.bg, colors.primaryContainer, colors.isDark ? 0.18 : 0.22)
+                    let from = size.height * 0.9
+                    overlay.fill(Path(CGRect(x: 0, y: from, width: size.width, height: size.height - from)),
+                                 with: .linearGradient(Gradient(colors: [floor.opacity(0), floor.opacity(0.96)]),
+                                                       startPoint: CGPoint(x: 0, y: from), endPoint: CGPoint(x: 0, y: size.height)))
                 }
             }
         }
@@ -335,8 +349,8 @@ struct Pen {
             scaled(grow, around: CGPoint(x: cx, y: top + 19)) { s in
                 switch i {
                 case 0: s.iconBook(cx, top + 19, 7.5, tint)
-                case 1: s.iconToday(cx, top + 19, 7, tint)
-                default: s.iconSliders(cx, top + 19, 7, tint)
+                case 1: s.iconCalendar(cx, top + 19, 7, tint)
+                default: s.iconGear(cx, top + 19, 7, tint)
                 }
             }
             bar(cx - 8, top + 35, 16, 3, tint, 0.55 + 0.3 * near)
@@ -362,18 +376,22 @@ struct Pen {
         stroke(right, color, 1.8)
     }
 
-    func iconToday(_ cx: F, _ cy: F, _ s: F, _ color: Color) {
-        circleStroke(cx, cy, s, color, 1.8)
-        var arc = Path()
-        arc.addArc(center: CGPoint(x: cx, y: cy), radius: s * 0.5, startAngle: .degrees(-90), endAngle: .degrees(160), clockwise: false)
-        stroke(arc, color, 1.8)
+    /// The calendar of the Today tab (the SF Symbol `calendar`): a page with two rings, a header line and a day marked.
+    func iconCalendar(_ cx: F, _ cy: F, _ s: F, _ color: Color) {
+        rrStroke(cx - s, cy - s * 0.78, s * 2, s * 1.78, s * 0.28, color, 1.8)
+        line(cx - s, cy - s * 0.25, cx + s, cy - s * 0.25, color, 1.8)
+        line(cx - s * 0.5, cy - s * 1.1, cx - s * 0.5, cy - s * 0.5, color, 1.8)
+        line(cx + s * 0.5, cy - s * 1.1, cx + s * 0.5, cy - s * 0.5, color, 1.8)
+        rr(cx - s * 0.62, cy + s * 0.15, s * 0.62, s * 0.5, s * 0.12, color)
     }
 
-    func iconSliders(_ cx: F, _ cy: F, _ s: F, _ color: Color) {
-        line(cx - s, cy - s * 0.55, cx + s, cy - s * 0.55, color, 1.8)
-        line(cx - s, cy + s * 0.55, cx + s, cy + s * 0.55, color, 1.8)
-        dot(cx - s * 0.35, cy - s * 0.55, s * 0.32, color)
-        dot(cx + s * 0.4, cy + s * 0.55, s * 0.32, color)
+    /// The gear of the Settings tab (the SF Symbol `gearshape`): a ring with eight teeth.
+    func iconGear(_ cx: F, _ cy: F, _ s: F, _ color: Color) {
+        circleStroke(cx, cy, s * 0.55, color, 1.8)
+        for k in 0..<8 {
+            let a = F(k) * .pi / 4
+            line(cx + cos(a) * s * 0.82, cy + sin(a) * s * 0.82, cx + cos(a) * s * 1.12, cy + sin(a) * s * 1.12, color, 2.6)
+        }
     }
 
     func iconPlay(_ cx: F, _ cy: F, _ s: F, _ color: Color) {
