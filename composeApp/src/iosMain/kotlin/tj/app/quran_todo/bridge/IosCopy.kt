@@ -29,6 +29,7 @@ import tj.app.quran_todo.ui.i18n.PlanCopy
 import tj.app.quran_todo.ui.i18n.PlayerRepeatCopy
 import tj.app.quran_todo.ui.i18n.ProgressCopy
 import tj.app.quran_todo.ui.i18n.QuizCopy
+import tj.app.quran_todo.ui.i18n.ReadingCopy
 import tj.app.quran_todo.ui.i18n.ReaderCopy
 import tj.app.quran_todo.ui.i18n.ReminderCopy
 import tj.app.quran_todo.ui.i18n.ReportCopy
@@ -73,6 +74,7 @@ import tj.app.quran_todo.ui.i18n.playerRepeatCopy
 import tj.app.quran_todo.ui.i18n.progressCopy
 import tj.app.quran_todo.ui.i18n.quizCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
+import tj.app.quran_todo.ui.i18n.readingCopy
 import tj.app.quran_todo.ui.i18n.reminderCopy
 import tj.app.quran_todo.ui.i18n.reportCopy
 import tj.app.quran_todo.ui.i18n.settingsCopy
@@ -125,6 +127,8 @@ object IosCopy {
     fun progressCopy(): ProgressCopy = progressCopy(language.value)
     fun quizCopy(): QuizCopy = quizCopy(language.value)
     fun readerCopy(): ReaderCopy = readerCopy(language.value)
+    /** Stage 3: the views of «Aa», the scrubber, the player, the ayah sheet, «Листать» and the bookmarks. */
+    fun readingCopy(): ReadingCopy = readingCopy(language.value)
     fun reminderCopy(): ReminderCopy = reminderCopy(language.value)
     fun reportCopy(): ReportCopy = reportCopy(language.value)
     fun seasonCopy(): SeasonCopy = seasonCopy(language.value)

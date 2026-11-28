@@ -4,6 +4,13 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.compose.viewmodel.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import tj.app.quran_todo.common.audio.TranslationVoice
+import tj.app.quran_todo.ui.ayah.AyahSheetViewModel
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.bookmarks.BookmarksViewModel
+import tj.app.quran_todo.ui.player.PlayerViewModel
+import tj.app.quran_todo.ui.player.installTranslationInterlude
+import tj.app.quran_todo.ui.playback.TtsTranslationVoice
 import tj.app.quran_todo.ui.downloads.DownloadsService
 import tj.app.quran_todo.common.audio.AudioCacheStorage
 import tj.app.quran_todo.common.audio.timing.WordTimingsStore
@@ -202,6 +209,28 @@ val feedUiModule = module {
     viewModel { feedViewModel() }
 }
 
+val readingUiModule = module {
+    // Stage 3: the bookmarks live on the device (the file of UiPrefs); the one sheet of an ayah, the one player and the list of bookmarks.
+    single { BookmarkStore(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
+    single<TranslationVoice> { TtsTranslationVoice(androidContext()) }
+    viewModel { params ->
+        AyahSheetViewModel(
+            surah = params.get<Int>(0),
+            ayah = params.get<Int>(1),
+            home = get(),
+            surahViewModel = get(),
+            hifz = get(),
+            ticker = get(),
+            notes = get(),
+            bookmarks = get(),
+            similar = get(),
+            uiPrefs = get(),
+        )
+    }
+    viewModel { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get()) }
+    viewModel { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
+}
+
 val downloadsUiModule = module {
     // The queue, the files and the work scheduler of "Downloads and storage" are one single, shared with the worker (which finds it
     // through Koin when WorkManager starts it). The shared Home view model (names of surahs), the HifzRepository (the plan), the
@@ -283,7 +312,7 @@ val todayUiModule = module {
 /** App-wide singletons shared by all screens. */
 val appUiModule = module {
     single { UiPrefs(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
-    single { createPlaybackController(androidContext(), get<UiPrefs>()) }
+    single { createPlaybackController(androidContext(), get<UiPrefs>()).also { installTranslationInterlude(it) } }
 }
 
 val uiModules = listOf(
@@ -305,6 +334,7 @@ val uiModules = listOf(
     settingsUiModule,
     downloadsUiModule,
     feedUiModule,
+    readingUiModule,
     drillUiModule,
     onboardingUiModule,
     whatsNewUiModule,

@@ -50,6 +50,8 @@ final class Copy {
     var listen: ListenCopy { cached("listen") { IosCopy.shared.listenCopy() } }
     var a11y: A11yCopy { cached("a11y") { IosCopy.shared.a11yCopy() } }
     var feed: FeedCopy { cached("feed") { IosCopy.shared.feedCopy() } }
+    /// Stage 3: the views of «Aa», the scrubber, the player, the ayah sheet, «Листать» and the bookmarks.
+    var reading: ReadingCopy { cached("reading") { IosCopy.shared.readingCopy() } }
     var khatm: KhatmCopy { cached("khatm") { IosCopy.shared.khatmCopy() } }
     var season: SeasonUiCopy { cached("season") { IosCopy.shared.seasonUiCopy() } }
     /// iOS text under "Transfer and backup" (the shared footnote talks about Android).

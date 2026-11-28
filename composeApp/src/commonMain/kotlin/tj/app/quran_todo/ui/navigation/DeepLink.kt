@@ -15,6 +15,9 @@ enum class DeepLinkKind {
 
     /** Phase 2: the home tab (`today`), the "Memorize" screen (`memorize`) and "My goals and screen" (`settings/goals`). */
     TODAY, MEMORIZE, GOALS,
+
+    /** Stage 3: «Закладки» (`bookmarks`). */
+    BOOKMARKS,
 }
 
 /**
@@ -35,7 +38,7 @@ data class DeepLinkTarget(
     val tab: MainTab
         get() = when (kind) {
             DeepLinkKind.QURAN, DeepLinkKind.LESSON, DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.FEED,
-            DeepLinkKind.WALLPAPER, DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR,
+            DeepLinkKind.WALLPAPER, DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR, DeepLinkKind.BOOKMARKS,
             -> MainTab.Quran
 
             DeepLinkKind.PLAN, DeepLinkKind.KHATM, DeepLinkKind.RAMADAN, DeepLinkKind.RAMADAN_NIGHTS,
@@ -64,7 +67,7 @@ data class DeepLinkTarget(
     val home: TabId
         get() = when (kind) {
             DeepLinkKind.QURAN, DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.FEED, DeepLinkKind.WALLPAPER,
-            DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR,
+            DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR, DeepLinkKind.BOOKMARKS,
             -> TabId.QURAN
 
             DeepLinkKind.SETTINGS, DeepLinkKind.SETTINGS_TEXT, DeepLinkKind.FEATURES, DeepLinkKind.DOWNLOADS, DeepLinkKind.ABOUT,
@@ -83,7 +86,8 @@ data class DeepLinkTarget(
  *
  * Forms: `quranhifz://lesson`, `quranhifz://reader/2/255`, `quranhifz://reader?surah=2&ayah=255` (the reminders write this one),
  * `quranhifz://settings/text`, `quranhifz://ramadan/nights`, `quranhifz://feed/2/255`, `quranhifz://follow/67/1`,
- * `quranhifz://mushaf/50`, `quranhifz://tafsir/2/255`. A link that points at a place that does not exist (surah 115, ayah 300 of
+ * `quranhifz://mushaf/50`, `quranhifz://tafsir/2/255`. Stage 3: `quranhifz://scroll`, `quranhifz://scroll/2`, `quranhifz://scroll/2/255` (the
+ * same target as `feed`, which is still read) and `quranhifz://bookmarks`. A link that points at a place that does not exist (surah 115, ayah 300 of
  * Al-Baqarah, page 605) is rejected whole.
  */
 object DeepLink {
@@ -145,7 +149,8 @@ object DeepLink {
             "wallpaper" -> place(DeepLinkKind.WALLPAPER, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "listen" -> place(DeepLinkKind.LISTEN, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "tafsir" -> place(DeepLinkKind.TAFSIR, args.mapNotNull { it.toIntOrNull() }, ayahRequired = true)
-            "feed" -> if (args.isEmpty()) DeepLinkTarget(DeepLinkKind.FEED) else place(DeepLinkKind.FEED, args.mapNotNull { it.toIntOrNull() }, ayahRequired = true)
+            "bookmarks" -> DeepLinkTarget(DeepLinkKind.BOOKMARKS)
+            "scroll", "feed" -> if (args.isEmpty()) DeepLinkTarget(DeepLinkKind.FEED) else place(DeepLinkKind.FEED, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "mushaf" -> args.firstOrNull()?.toIntOrNull()?.takeIf { it in 1..MushafPages.COUNT }
                 ?.let { DeepLinkTarget(DeepLinkKind.MUSHAF, page = it) }
             else -> null
@@ -181,7 +186,8 @@ object DeepLink {
             DeepLinkKind.ANALYTICS -> "analytics"
             DeepLinkKind.READER -> withPlace("reader", target)
             DeepLinkKind.FOLLOW -> withPlace("follow", target)
-            DeepLinkKind.FEED -> withPlace("feed", target)
+            DeepLinkKind.FEED -> withPlace("scroll", target)
+            DeepLinkKind.BOOKMARKS -> "bookmarks"
             DeepLinkKind.WALLPAPER -> withPlace("wallpaper", target)
             DeepLinkKind.LISTEN -> withPlace("listen", target)
             DeepLinkKind.TAFSIR -> withPlace("tafsir", target)

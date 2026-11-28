@@ -2,7 +2,6 @@ package tj.app.quran_todo.ui.feed
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
-import tj.app.quran_todo.ui.today.DailyActivity
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -19,9 +18,18 @@ import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.khatm.KhatmState
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.i18n.feedCopy
+import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.navigation.Origin
+import tj.app.quran_todo.ui.reader.SurahScrubber
+import tj.app.quran_todo.ui.reading.ReadingPlace
+import tj.app.quran_todo.ui.reading.ReadingSurface
+import tj.app.quran_todo.ui.today.DailyActivity
 
 /** One ayah of the feed: the Arabic text (no bismillah line), the translation of the chosen edition (null when there is none) and the surah name. */
 @Immutable
@@ -77,10 +85,22 @@ interface FeedSource {
     suspend fun surahNames(language: AppLanguage): List<FeedSurahName> = emptyList()
 }
 
-/** The recitation of one ayah (free). The player of the app plays it; a fake in the tests. */
+private val NothingPlays: StateFlow<Pair<Int, Int>?> = MutableStateFlow(null)
+private val NoReadTranslation: StateFlow<Boolean> = MutableStateFlow(false)
+
+/** The recitation of the feed. The player of the app plays it; a fake in the tests. */
 interface FeedAudio {
     /** Plays [surah]:[ayah]; the same ayah again pauses or resumes it. */
     fun listen(surah: Int, ayah: Int)
+
+    /** Plays from [surah]:[ayah] to the end of the surah, one ayah after the other (the screen follows the sound). */
+    fun listenFrom(surah: Int, ayah: Int) = listen(surah, ayah)
+
+    /** Stops the sound. */
+    fun stop() = Unit
+
+    /** (surah, ayah) that sounds, is being prepared or stands paused halfway; null when nothing is on (stopped, or ended by itself). */
+    val playing: StateFlow<Pair<Int, Int>?> get() = NothingPlays
 }
 
 /** What the feed keeps between launches. [UiPrefs] stands behind it; a fake in the tests. */
@@ -89,11 +109,27 @@ interface FeedPrefs {
     fun savedIndex(): Int?
 
     fun saveIndex(index: Int)
+
+    /** The one place of reading (the text, the pages and the feed share it); null on a first use. */
+    fun place(): ReadingPlace? =
+        savedIndex()?.let { FeedMath.positionOf(it) }?.let { ReadingPlace(it.surah, it.ayah, ReadingSurface.SCROLL) }
+
+    /** Saves the place of the ayah at [index] as the place of reading (surface SCROLL). */
+    fun savePlace(index: Int) = saveIndex(index)
+
     val showArabic: StateFlow<Boolean>
     fun setShowArabic(value: Boolean)
 
     /** The size of the translation, in sp / points, from the setting of the reader. */
     val textSize: StateFlow<Int>
+
+    /** «After an ayah read the translation» (shared with the player of the reading). */
+    val readTranslation: StateFlow<Boolean> get() = NoReadTranslation
+    fun setReadTranslation(value: Boolean) = Unit
+
+    /** The one-time hint «Листайте вверх» was shown already. */
+    fun hintDone(): Boolean = true
+    fun markHintDone() = Unit
 }
 
 /** What the feed screen draws. */
@@ -114,7 +150,8 @@ data class FeedUi(
     val quranFraction: Float = 0f,
     val quranPercent: Int = 0,
     val juz: Int = 1,
-    val page: Int = 1,
+    /** The page of the mushaf the current ayah is on (this was `page` before stage 3; `page` is now the page of the pager). */
+    val mushafPage: Int = 1,
     /** Where the current place is inside the active khatm plan, 0..1; null without a plan. */
     val planFraction: Float? = null,
     val planPercent: Int? = null,
@@ -124,10 +161,30 @@ data class FeedUi(
     val khatmOfferPage: Int? = null,
     /** The surahs of the picker and the names of the title (empty until they are read). */
     val surahNames: List<FeedSurahName> = emptyList(),
-    /** The place the feed would continue from (the saved `feed_index`); null on a first use. */
+    /** The place the feed would continue from (the one place of reading); null on a first use. */
     val resumeIndex: Int? = null,
     /** The picker of the surah and the ayah is open (the card's "Choose a surah", or the title button). */
     val picking: Boolean = false,
+    // Stage 3 («Листать»)
+    /** The page of the vertical pager, 0-based over [ScrollPages.COUNT]: the ayahs and an end page after every surah. */
+    val page: Int = 0,
+    val item: ScrollItem = ScrollItem.Ayah(0),
+    /** «Аят 255 из 286 · джуз 3». */
+    val surahProgress: SurahProgress = SurahProgress(1, QuranFacts.ayahCount(1), 1),
+    /** The place of the thumb of the scale along the surah, 0..1. */
+    val surahFraction: Float = 0f,
+    /** The ayah of the page carries the ribbon. */
+    val bookmarked: Boolean = false,
+    /** The index of the ayah that sounds now; the pager follows it while [listening]. */
+    val playingIndex: Int? = null,
+    /** The person pressed «Слушать» here and the sound goes on from ayah to ayah. */
+    val listening: Boolean = false,
+    /** «After an ayah read the translation» is on. */
+    val readTranslation: Boolean = false,
+    /** The first-time hint «Листайте вверх» is to be shown (once). */
+    val hintVisible: Boolean = false,
+    /** The name of the next surah for the end page; null after Al-Nas. */
+    val nextSurahName: String? = null,
 ) {
     val current: FeedAyah? get() = ayahs[index]
 
@@ -169,10 +226,11 @@ data class FeedUi(
 }
 
 /**
- * «Meanings: ayah by ayah» (the translation feed, task L): one ayah per screen, in the order of the Quran, from where the person stopped. It keeps the ayahs of the
- * surahs around the current one ready ([FeedMath.windowSurahs]), saves the place (after [saveDelayMs] of rest), and maps the place to the
+ * «Листать» (stage 3; the former «Meanings: ayah by ayah», task L): one ayah per screen, translation first, in the order of the Quran, from
+ * where the person stopped, with an end page after every surah. It keeps the ayahs of the surahs around the current one ready
+ * ([FeedMath.windowSurahs]), saves the place (after [saveDelayMs] of rest) as the one place of reading, and maps the place to the
  * khatm: the plan that exists (`hifz.khatm()`) is shown on the edge indicator and "mark up to page N" is offered, never done without a tap.
- * Nothing here writes the review log or the lesson.
+ * The sound goes from ayah to ayah and the screen follows it. Nothing here writes the review log or the lesson.
  */
 class FeedViewModel(
     private val source: FeedSource,
@@ -183,12 +241,20 @@ class FeedViewModel(
     private val saveDelayMs: Long = SAVE_DELAY_MS,
     /** What the person did today (the goal rings of the Today tab): an ayah the pager rested on counts as met with its meaning. */
     private val activity: DailyActivity? = null,
+    /** The bookmarks; without them [toggleBookmark] does nothing. */
+    private val bookmarks: BookmarkStore? = null,
 ) : ViewModel() {
-    // Where it starts: the saved place, or the first ayah on a first use. The place of the reader is never used silently.
-    private val index = MutableStateFlow(FeedMath.clamp(prefs.savedIndex() ?: 0))
-    private val resume = MutableStateFlow(prefs.savedIndex())
+    // Where it starts: the one place of reading (any of the three ways to read wrote it), or the first ayah on a first use.
+    private val placeAtStart: Int? = prefs.place()?.feedIndex
+    private val index = MutableStateFlow(FeedMath.clamp(placeAtStart ?: 0))
+    private val pagerPage = MutableStateFlow(ScrollPages.pageOfIndex(index.value))
+    private val resume = MutableStateFlow(placeAtStart)
     private val names = MutableStateFlow<List<FeedSurahName>>(emptyList())
     private val picking = MutableStateFlow(false)
+    private val hintShown = MutableStateFlow(!prefs.hintDone())
+    private val listening = MutableStateFlow(false)
+    private val playingIndex = MutableStateFlow<Int?>(null)
+    private var lastPlayed: Pair<Int, Int>? = null
     private var namesLanguage: AppLanguage? = null
     private var started = false
     private var moved = false
@@ -207,6 +273,30 @@ class FeedViewModel(
 
     private val extras = combine(names, resume, picking) { list, saved, pick -> Triple(list, saved, pick) }
 
+    private val bookmarked: Flow<Boolean> = if (bookmarks == null) {
+        MutableStateFlow(false)
+    } else {
+        combine(bookmarks.bookmarks, index) { list, at ->
+            val position = FeedMath.positionOf(at)
+            list.any { it.surah == position.surah && it.ayah == position.ayah }
+        }
+    }
+
+    /** What the sound and the first-time hint say, folded into one value so the big combine stays readable. */
+    private data class Extras(
+        val listening: Boolean,
+        val playingIndex: Int?,
+        val readTranslation: Boolean,
+        val hint: Boolean,
+        val bookmarked: Boolean,
+        val page: Int,
+    )
+
+    private val stage3: Flow<Extras> = combine(
+        combine(listening, playingIndex, prefs.readTranslation) { l, p, r -> Triple(l, p, r) },
+        combine(hintShown, bookmarked, pagerPage) { h, b, p -> Triple(h, b, p) },
+    ) { (l, p, r), (h, b, page) -> Extras(l, p, r, h, b, page) }
+
     val ui: StateFlow<FeedUi> = combine(
         index,
         loadedSurahs,
@@ -214,28 +304,65 @@ class FeedViewModel(
         plan,
         combine(prefs.showArabic, prefs.textSize, extras) { a, s, e -> Triple(a, s, e) },
     ) { at, surahs, failed, state, (showArabic, textSize, extra) ->
+        Core(at, surahs, failed, state, showArabic, textSize, extra.first, extra.second, extra.third)
+    }.combine(stage3) { core, extra -> build(core, extra) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FeedUi(index = index.value, resumeIndex = resume.value, page = pagerPage.value, item = ScrollPages.itemAt(pagerPage.value)))
+
+    private class Core(
+        val at: Int,
+        val surahs: Map<Int, FeedSurah>,
+        val failed: Set<Int>,
+        val state: KhatmState?,
+        val showArabic: Boolean,
+        val textSize: Int,
+        val names: List<FeedSurahName>,
+        val resume: Int?,
+        val picking: Boolean,
+    )
+
+    private fun build(core: Core, extra: Extras): FeedUi {
+        val at = core.at
         val position = FeedMath.positionOf(at)
-        FeedUi(
+        val total = QuranFacts.ayahCount(position.surah)
+        val item = ScrollPages.itemAt(extra.page)
+        val next = (item as? ScrollItem.SurahEnd)?.next
+        return FeedUi(
             loaded = true,
             index = at,
-            ayahs = surahs.values.flatMap { it.ayahs }.associateBy { it.index },
-            translationMissing = position.surah in failed || surahs[position.surah]?.translationMissing == true,
-            translationLanguage = surahs[position.surah]?.translationLanguage,
-            showArabic = showArabic,
-            textSize = textSize,
+            ayahs = core.surahs.values.flatMap { it.ayahs }.associateBy { it.index },
+            translationMissing = position.surah in core.failed || core.surahs[position.surah]?.translationMissing == true,
+            translationLanguage = core.surahs[position.surah]?.translationLanguage,
+            showArabic = core.showArabic,
+            textSize = core.textSize,
             quranFraction = FeedMath.quranFraction(at),
             quranPercent = FeedMath.quranPercent(at),
             juz = FeedMath.juzOf(at),
-            page = FeedMath.pageOf(at),
-            planFraction = FeedMath.planFraction(state, at),
-            planPercent = FeedMath.planPercent(state, at),
-            planReadFraction = FeedMath.planReadFraction(state),
-            khatmOfferPage = FeedMath.khatmOffer(state, at),
-            surahNames = extra.first,
-            resumeIndex = extra.second,
-            picking = extra.third,
+            mushafPage = FeedMath.pageOf(at),
+            planFraction = FeedMath.planFraction(core.state, at),
+            planPercent = FeedMath.planPercent(core.state, at),
+            planReadFraction = FeedMath.planReadFraction(core.state),
+            khatmOfferPage = FeedMath.khatmOffer(core.state, at),
+            surahNames = core.names,
+            resumeIndex = core.resume,
+            picking = core.picking,
+            page = extra.page,
+            item = item,
+            surahProgress = SurahProgress(ayah = position.ayah, total = total, juz = FeedMath.juzOf(at)),
+            surahFraction = SurahScrubber.fractionOf(position.ayah, total),
+            bookmarked = extra.bookmarked,
+            playingIndex = extra.playingIndex,
+            listening = extra.listening,
+            readTranslation = extra.readTranslation,
+            hintVisible = extra.hint,
+            nextSurahName = next?.let { number -> core.names.firstOrNull { it.number == number }?.name },
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, FeedUi(index = index.value, resumeIndex = resume.value))
+    }
+
+    init {
+        viewModelScope.launch {
+            audio.playing.collect { sounding -> onSound(sounding) }
+        }
+    }
 
     /** The language of the interface: it picks the translation edition and the surah names. Another language loads the text again. */
     fun setLanguage(value: AppLanguage) {
@@ -266,16 +393,18 @@ class FeedViewModel(
     }
 
     /**
-     * Where the screen opens. [surah] and [ayah] (both given) open on that ayah; null means "continue": from the saved place, or from
-     * 1:1 on a first use, never from the place of the reader. [pick] opens the picker of the surah and the ayah first. Only the first call
-     * counts, so a rotation does not send the person back to the place of the link.
+     * Where the screen opens. [surah] and [ayah] (both given) open on that ayah; null means "continue": from the one place of reading
+     * (what «Читать», «Страницы» or «Листать» saved last), or from 1:1 on a first use. [pick] opens the picker of the surah and the ayah
+     * first. Only the first call counts, so a rotation does not send the person back to the place of the link.
      */
     fun start(surah: Int?, ayah: Int?, pick: Boolean = false) {
         if (started) return
         started = true
         if (surah != null && surah > 0) {
-            index.value = FeedMath.indexOf(surah, ayah?.takeIf { it > 0 } ?: 1)
-            persist(index.value)
+            val target = FeedMath.indexOf(surah, ayah?.takeIf { it > 0 } ?: 1)
+            index.value = target
+            pagerPage.value = ScrollPages.pageOfIndex(target)
+            persist(target)
         }
         if (pick) picking.value = true
         ensureWindow()
@@ -296,9 +425,9 @@ class FeedViewModel(
         picking.value = false
     }
 
-    /** The card of the Quran tab asks again where the feed would continue (the feed may have moved the place). */
+    /** The card of the Quran tab asks again where the feed would continue (another way to read may have moved the place). */
     fun refreshStart() {
-        resume.value = prefs.savedIndex()
+        resume.value = prefs.place()?.feedIndex
     }
 
     /** The line of the card for [language]: «Continue · Al-Baqarah, 2:255» or «From the start · Al-Fatihah». */
@@ -309,31 +438,114 @@ class FeedViewModel(
 
     private fun persist(value: Int) {
         moved = true
-        prefs.saveIndex(value)
+        prefs.savePlace(value)
         resume.value = value
         activity?.recordMeaningIndex(value)
     }
 
-    /** The pager moved to the ayah at [value]: the window is kept ready and the place is saved when the person rests. */
-    fun onPage(value: Int) {
-        val next = FeedMath.clamp(value)
-        if (next == index.value) return
-        index.value = next
+    /**
+     * The pager came to rest on [page] (0-based over [ScrollPages.COUNT]): the window is kept ready and the place is saved when the
+     * person rests. An end page stands for the last ayah of its surah.
+     */
+    fun onPagerPage(page: Int) {
+        val next = page.coerceIn(0, ScrollPages.COUNT - 1)
+        if (next == pagerPage.value) return
+        pagerPage.value = next
+        val at = ScrollPages.indexOfPage(next)
+        if (at == index.value) return
+        index.value = at
         moved = true
         ensureWindow()
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             delay(saveDelayMs)
-            persist(next)
+            persist(at)
         }
     }
 
-    /** Jumps to [surah]:[ayah] (a link into the feed, or "continue from the reader"); the screen scrolls to [FeedUi.index]. */
+    /** The pager moved to the ayah at [value] (the way stage 2 did; kept for the screens that still ask by ayah index). */
+    fun onPage(value: Int) = onPagerPage(ScrollPages.pageOfIndex(FeedMath.clamp(value)))
+
+    /** Jumps to [surah]:[ayah] (a link into the feed, or "continue from the reader"); the screen scrolls to [FeedUi.page]. */
     fun jumpTo(surah: Int, ayah: Int) = onPage(FeedMath.indexOf(surah, ayah))
 
     fun toggleArabic() = prefs.setShowArabic(!prefs.showArabic.value)
 
     fun listen(ayah: FeedAyah) = audio.listen(ayah.surah, ayah.ayah)
+
+    // -- Bookmark, sound, hint ----------------------------------------------------------------------------------
+
+    /**
+     * The ribbon on the ayah of the page: set when there is none, taken off when there is one. Returns the new state; the screen plays
+     * the «Успех» feedback only on `true`.
+     */
+    fun toggleBookmark(): Boolean {
+        val store = bookmarks ?: return false
+        val position = FeedMath.positionOf(index.value)
+        val now = store.toggle(position.surah, position.ayah)
+        AppTelemetry.logEvent(
+            AnalyticsEvents.BOOKMARK_SET,
+            mapOf(AnalyticsParams.SETTING_VALUE to if (now) AnalyticsValues.ON else AnalyticsValues.OFF, AnalyticsParams.SOURCE to AnalyticsValues.PLACE_SCROLL),
+        )
+        return now
+    }
+
+    /**
+     * «Слушать»: the sound goes from the ayah of the page to the end of its surah and the pager follows it. On the end page it goes on
+     * with the next surah (its page opens on its first ayah); after Al-Nas there is nothing to go on with.
+     */
+    fun listenFromCurrent() {
+        val item = ScrollPages.itemAt(pagerPage.value)
+        val target = when (item) {
+            is ScrollItem.Ayah -> FeedMath.positionOf(item.index).let { it.surah to it.ayah }
+            is ScrollItem.SurahEnd -> (item.next ?: return) to 1
+        }
+        ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.PLACE_SCROLL)
+        listening.value = true
+        if (item is ScrollItem.SurahEnd) jumpTo(target.first, target.second)
+        audio.listenFrom(target.first, target.second)
+    }
+
+    fun stopListening() {
+        listening.value = false
+        audio.stop()
+    }
+
+    /** «After an ayah read the translation» (shared with the player of the reading). */
+    fun setReadTranslation(on: Boolean) = prefs.setReadTranslation(on)
+
+    /** The hint «Листайте вверх» was shown: it is not shown again. */
+    fun hintDone() {
+        if (!hintShown.value) return
+        hintShown.value = false
+        prefs.markHintDone()
+    }
+
+    /** «Открыть в чтении»: the reader on the current ayah; the stack opens it and the place follows. */
+    fun openInReader(): Dest.Reader {
+        val position = FeedMath.positionOf(index.value)
+        return Dest.Reader(surah = position.surah, ayah = position.ayah, origin = Origin.SCROLL)
+    }
+
+    /** The sound moved: the pager follows it while the person listens here; the end of a surah stops it on the end page. */
+    private fun onSound(sounding: Pair<Int, Int>?) {
+        if (sounding != null) {
+            lastPlayed = sounding
+            val at = FeedMath.indexOf(sounding.first, sounding.second)
+            playingIndex.value = at
+            if (listening.value) onPagerPage(ScrollPages.pageOfIndex(at))
+            return
+        }
+        playingIndex.value = null
+        val last = lastPlayed
+        lastPlayed = null
+        if (!listening.value) return
+        listening.value = false
+        if (last != null && last.second == QuranFacts.ayahCount(last.first)) {
+            // The surah ended by itself: the screen rests on its end page, «Слушать» there goes on with the next one.
+            onPagerPage(ScrollPages.endPageOf(last.first))
+        }
+    }
 
     /** The tap on "mark the khatm up to page N": the only thing that writes the plan. [onDone] tells whether it was written. */
     fun markKhatm(onDone: (Boolean) -> Unit = {}) {
@@ -363,7 +575,7 @@ class FeedViewModel(
      * place must not turn a first use into "continue from 1:1".
      */
     internal fun flushPlace() {
-        if (moved) prefs.saveIndex(index.value)
+        if (moved) prefs.savePlace(index.value)
     }
 
     override fun onCleared() {

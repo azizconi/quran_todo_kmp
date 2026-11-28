@@ -103,6 +103,10 @@ sealed interface Dest {
         val pick: Boolean = false,
     ) : Dest
 
+    /** «Закладки» (stage 3): the ayahs marked with the ribbon, newest first; opened from «Коран → ⋯». */
+    @Serializable
+    data object Bookmarks : Dest
+
     /** The detailed analytics of the progress: retention by surah and juz, the year heat map, the forecast by surah, the hardest places (task F5a). */
     @Serializable
     data object ProgressDetails : Dest
@@ -167,4 +171,5 @@ object Origin {
     const val MAP = "map"
     const val PLAYER = "player"
     const val NEXT = "next"
+    const val SCROLL = "scroll"
 }

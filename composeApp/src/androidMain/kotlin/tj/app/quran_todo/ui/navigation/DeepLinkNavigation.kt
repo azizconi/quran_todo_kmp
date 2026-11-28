@@ -48,6 +48,8 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
+            // stage 3: the list of bookmarks gets its destination in package E; until then the link lands on the Quran tab
+            DeepLinkKind.BOOKMARKS,
             -> emptyList()
 
             DeepLinkKind.MEMORIZE -> listOf(Dest.Memorize)

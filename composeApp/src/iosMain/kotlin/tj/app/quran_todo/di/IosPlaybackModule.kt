@@ -25,6 +25,7 @@ import tj.app.quran_todo.ui.playback.IosReaderAudioOutput
 import tj.app.quran_todo.ui.playback.IosWordTimingsStore
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.playback.ReciterPreview
+import tj.app.quran_todo.ui.player.installTranslationInterlude
 import tj.app.quran_todo.ui.playback.currentAppLanguage
 import tj.app.quran_todo.ui.progress.SurahNameSource
 import tj.app.quran_todo.ui.state.UiPrefs
@@ -88,6 +89,7 @@ val iosPlaybackModule = module {
                     .collect { names = it }
             }
         }
+        installTranslationInterlude(controller)
         controller
     }
     single<WordTimingsLoader> { IosWordTimingsStore.shared }

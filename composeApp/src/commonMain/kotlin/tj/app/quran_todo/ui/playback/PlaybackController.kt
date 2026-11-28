@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.audio.AyahInterlude
 import tj.app.quran_todo.common.audio.ReaderAudioAyah
 import tj.app.quran_todo.common.audio.ReaderAudioSession
 import tj.app.quran_todo.common.audio.Reciter
@@ -143,6 +144,14 @@ class PlaybackController internal constructor(
     private var sleepJob: Job? = null
     private var reciterJob: Job? = null
     private var idleJob: Job? = null
+
+    /**
+     * Sets (or, with null, removes) what is done after every ayah that was read to its end: «after an ayah read the translation».
+     * It is not called in the echo mode and in the sequences of the lesson ([playSequence]).
+     */
+    fun setInterlude(interlude: AyahInterlude?) {
+        session.interlude = interlude
+    }
 
     fun isActiveFor(surah: Int): Boolean = _nowPlaying.value?.surahNumber == surah
 

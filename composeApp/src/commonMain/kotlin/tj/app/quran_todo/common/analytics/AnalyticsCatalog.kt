@@ -72,6 +72,10 @@ object AnalyticsScreens {
     val TAFSIR = registered.register("tafsir")
     val FEED = registered.register("feed")
 
+    /** Stage 3: «Листать» (the feed rewritten as the scroll) and the list of bookmarks. */
+    val SCROLL = registered.register("scroll")
+    val BOOKMARKS = registered.register("bookmarks")
+
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")
 }
@@ -80,6 +84,9 @@ object AnalyticsScreens {
 object AnalyticsParams {
     private val registered = mutableListOf<String>()
     val all: List<String> get() = registered
+
+    /** Stage 3: the way to read the person picked in «Aa» (`reader_view_set`): a word of [AnalyticsValues] `VIEW_*`. */
+    val VIEW = registered.register("view")
 
     val SCREEN_NAME = registered.register("screen_name")
     val SCREEN_CLASS = registered.register("screen_class")
@@ -301,6 +308,23 @@ object AnalyticsEvents {
     /** The person turned the anonymous statistics ON (`to` is `on`). Turning them off is not measurable: nothing is sent any more. */
     val ANALYTICS_CONSENT_CHANGED = event("analytics_consent_changed", AnalyticsParams.TO)
 
+    // Stage 3 (one reading and «Листать»). Never an ayah number: only the closed words below.
+
+    /** The person picked a way to read in «Aa»: `view` is one of `AnalyticsValues.VIEW_*`. */
+    val READER_VIEW_SET = event("reader_view_set", AnalyticsParams.VIEW)
+
+    /** A bookmark was set or removed: `setting_value` is `on` or `off`, `source` the screen (`reader`, `mushaf`, `scroll`). */
+    val BOOKMARK_SET = event("bookmark_set", AnalyticsParams.SETTING_VALUE, AnalyticsParams.SOURCE)
+
+    /** The scrubber along a surah was dragged. */
+    val SCRUB_USED = event("scrub_used")
+
+    /** The sheet of the player was opened from the mini player or the listen button. */
+    val PLAYER_SHEET_OPEN = event("player_sheet_open")
+
+    /** «After an ayah read the translation» was switched: `setting_value` is `on` or `off`. */
+    val TRANSLATION_VOICE = event("translation_voice", AnalyticsParams.SETTING_VALUE)
+
     /** "Show tips again" was tapped. */
     val TIPS_RESET = event("tips_reset")
 }
@@ -356,6 +380,15 @@ object AnalyticsValues {
     // Where the reading mode was changed from (the `source` of `reading_mode_set`).
     /** The "Pages" button of the text reader. */
     val SOURCE_READER_BUTTON = registered.register("reader_button")
+
+    /** «Aa» of the reader or the pages (the default `source` of `setReaderView`). */
+    val SOURCE_READER = registered.registerOnce("reader")
+
+    // The words of `reader_view_set{view}`.
+    val VIEW_ARABIC_TRANSLATION = registered.registerOnce("arabic_translation")
+    val VIEW_TRANSLATION = registered.registerOnce("translation")
+    val VIEW_ARABIC = registered.registerOnce("arabic")
+    val VIEW_PAGES = registered.registerOnce("pages")
 
     /** The "Text" button of the Mushaf. */
     val SOURCE_MUSHAF_SWITCH = registered.register("mushaf_switch")
@@ -460,6 +493,9 @@ object AnalyticsValues {
 
     /** The pages of the Mushaf. */
     val PLACE_MUSHAF = registered.registerOnce("mushaf")
+
+    /** «Листать». */
+    val PLACE_SCROLL = registered.registerOnce("scroll")
 
     // `action` of `ayah_action`.
     val AYAH_LISTEN_FROM_HERE = registered.registerOnce("listen_from_here")

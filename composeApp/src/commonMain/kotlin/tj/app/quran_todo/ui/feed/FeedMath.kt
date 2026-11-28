@@ -87,3 +87,47 @@ object FeedMath {
         return page.takeIf { it >= state.plan.startPage && it > state.progress.lastPage }
     }
 }
+
+/** What one page of «Листать» holds: an ayah, or the end page after the last ayah of a surah. */
+sealed interface ScrollItem {
+    data class Ayah(val index: Int) : ScrollItem
+
+    /** The page «Конец суры» after [surah]; [next] is the surah that follows, null after 114. */
+    data class SurahEnd(val surah: Int, val next: Int?) : ScrollItem
+}
+
+/**
+ * The pages of the vertical pager of «Листать»: the 6236 ayahs, and one end page after the last ayah of every surah
+ * ([COUNT] = 6236 + 114). A page is 0-based. The page of an ayah is its index plus the end pages of the surahs before it.
+ */
+object ScrollPages {
+    const val COUNT = FeedMath.TOTAL + QuranFacts.SURAH_COUNT
+
+    fun itemAt(page: Int): ScrollItem {
+        val p = page.coerceIn(0, COUNT - 1)
+        for (surah in 1..QuranFacts.SURAH_COUNT) {
+            val end = endPageOf(surah)
+            if (p == end) return ScrollItem.SurahEnd(surah, if (surah < QuranFacts.SURAH_COUNT) surah + 1 else null)
+            if (p < end) return ScrollItem.Ayah(p - (surah - 1))
+        }
+        return ScrollItem.SurahEnd(QuranFacts.SURAH_COUNT, null)
+    }
+
+    /** The page of the ayah at [index] (the page of an end page is [indexOfPage] the other way round). */
+    fun pageOfIndex(index: Int): Int {
+        val position = FeedMath.positionOf(index)
+        return position.index + position.surah - 1
+    }
+
+    /** The ayah index of [page]; an end page stands for the last ayah of its surah. */
+    fun indexOfPage(page: Int): Int = when (val item = itemAt(page)) {
+        is ScrollItem.Ayah -> item.index
+        is ScrollItem.SurahEnd -> FeedMath.indexOf(item.surah, QuranFacts.ayahCount(item.surah))
+    }
+
+    /** The end page after [surah]. */
+    fun endPageOf(surah: Int): Int = pageOfIndex(FeedMath.indexOf(surah, QuranFacts.ayahCount(surah))) + 1
+}
+
+/** «Аят 255 из 286 · джуз 3»: where the person is inside the surah. */
+data class SurahProgress(val ayah: Int, val total: Int, val juz: Int)

@@ -144,4 +144,43 @@ class DeepLinkTest {
         // exhaustive: asking the tab of every kind does not throw
         DeepLinkKind.entries.forEach { DeepLinkTarget(it).tab }
     }
+
+    // -- Stage 3: «Листать» and «Закладки» --------------------------------------------------------------------------
+
+    @Test
+    fun scrollAndFeedAreTheSameTarget() {
+        assertEquals(DeepLinkTarget(DeepLinkKind.FEED), DeepLink.parse("quranhifz://scroll"))
+        assertEquals(DeepLinkTarget(DeepLinkKind.FEED, surah = 2), DeepLink.parse("quranhifz://scroll/2"))
+        assertEquals(DeepLinkTarget(DeepLinkKind.FEED, surah = 2, ayah = 255), DeepLink.parse("quranhifz://scroll/2/255"))
+        assertEquals(DeepLink.parse("quranhifz://feed/2/255"), DeepLink.parse("quranhifz://scroll/2/255"))
+        assertEquals(DeepLink.parse("quranhifz://feed"), DeepLink.parse("quranhifz://scroll"))
+        assertEquals(DeepLinkTarget(DeepLinkKind.FEED, surah = 2), DeepLink.parse("quranhifz://feed/2"))
+        assertNull(DeepLink.parse("quranhifz://scroll/2/300"))
+        assertNull(DeepLink.parse("quranhifz://scroll/115"))
+    }
+
+    @Test
+    fun buildWritesScrollAndTheRoundTripHolds() {
+        assertEquals("quranhifz://scroll", DeepLink.build(DeepLinkTarget(DeepLinkKind.FEED)))
+        assertEquals("quranhifz://scroll/2", DeepLink.build(DeepLinkTarget(DeepLinkKind.FEED, surah = 2)))
+        assertEquals("quranhifz://scroll/2/255", DeepLink.build(DeepLinkTarget(DeepLinkKind.FEED, surah = 2, ayah = 255)))
+        for (target in listOf(
+            DeepLinkTarget(DeepLinkKind.FEED),
+            DeepLinkTarget(DeepLinkKind.FEED, surah = 114),
+            DeepLinkTarget(DeepLinkKind.FEED, surah = 114, ayah = 6),
+            DeepLinkTarget(DeepLinkKind.BOOKMARKS),
+        )) {
+            assertEquals(target, DeepLink.parse(DeepLink.build(target)))
+        }
+    }
+
+    @Test
+    fun theBookmarksLinkOpensTheQuranTab() {
+        val target = DeepLink.parse("quranhifz://bookmarks")
+        assertEquals(DeepLinkTarget(DeepLinkKind.BOOKMARKS), target)
+        assertEquals("quranhifz://bookmarks", DeepLink.build(DeepLinkTarget(DeepLinkKind.BOOKMARKS)))
+        assertEquals(tj.app.quran_todo.ui.today.TabId.QURAN, target?.home)
+        assertEquals(MainTab.Quran, target?.tab)
+        assertEquals(tj.app.quran_todo.ui.today.TabId.QURAN, DeepLinkTarget(DeepLinkKind.FEED, surah = 2, ayah = 255).home)
+    }
 }
