@@ -1,6 +1,7 @@
 import ComposeApp
+import CoreTransferable
 import SwiftUI
-import UIKit
+import UniformTypeIdentifiers
 
 /// "Wallpaper": a big 9:16 preview of an ayah on a phone screen, the six styles under it, the row that picks the ayah, and two buttons.
 /// Dark and Paper are free; the other four can be previewed by anyone, saved and shared with Hifz+ (a tap on a locked style opens the
@@ -12,7 +13,6 @@ struct WallpaperScreen: View {
     @State private var model: WallpaperModel
     @State private var showPicker = false
     @State private var showPaywall = false
-    @State private var shareItem: ShareFile?
     @State private var notice: String?
     private var store: HifzPlusStore { HifzPlusStore.shared }
 
@@ -25,10 +25,10 @@ struct WallpaperScreen: View {
 
     var body: some View {
         let t = WallpaperCopy.of(copy.language)
+        NavigationStack {
         ZStack(alignment: .bottom) {
             qh.colors.bg.ignoresSafeArea()
             VStack(spacing: QhSpacing.x3) {
-                topBar(t)
                 preview(t)
                 stylesRow(t)
                 ayahRow(t)
@@ -42,26 +42,24 @@ struct WallpaperScreen: View {
                     .padding(.bottom, 130).transition(.opacity)
             }
         }
+        .navigationTitle(t.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { closeButton(t) } }
+        }
         .onAppear { store.start(); model.start(language: copy.language) }
         .onChange(of: copy.language) { _, language in model.reload(language: language) }
         .sheet(isPresented: $showPicker) { WallpaperAyahPicker(model: model) }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
-        .sheet(item: $shareItem) { item in WallpaperShareSheet(url: item.url).presentationDetents([.medium, .large]) }
     }
 
     // MARK: Parts
 
-    private func topBar(_ t: WallpaperCopy) -> some View {
-        HStack {
-            Text(t.title).qhText({ $0.title1 })
-            Spacer()
-            Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
-                    .frame(width: 36, height: 36).background(qh.colors.surfaceMuted, in: Circle())
-            }
-            .accessibilityLabel(t.close)
+    @ViewBuilder private func closeButton(_ t: WallpaperCopy) -> some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .close) { dismiss() }
+        } else {
+            Button { dismiss() } label: { Label(t.close, systemImage: "xmark").labelStyle(.iconOnly) }
         }
-        .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3)
     }
 
     private func preview(_ t: WallpaperCopy) -> some View {
@@ -100,7 +98,7 @@ struct WallpaperScreen: View {
             }
             .padding(.horizontal, QhSpacing.screen)
         }
-        .frame(height: 112)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func styleTile(_ style: WallpaperStyle, _ t: WallpaperCopy) -> some View {
@@ -157,10 +155,28 @@ struct WallpaperScreen: View {
         HStack(spacing: QhSpacing.x3) {
             QhButton(t.save, size: .m, icon: "arrow.down.to.line", loading: model.busy, fullWidth: true) { Task { await save(t) } }
                 .disabled(model.content == nil)
-            QhButton(t.share, variant: .tonal, size: .m, icon: "square.and.arrow.up", fullWidth: true) { share() }
-                .disabled(model.content == nil)
+            shareControl(t)
         }
         .padding(.horizontal, QhSpacing.screen)
+    }
+
+    /// A locked style opens the paywall; otherwise the system `ShareLink` renders the picture only when a share target needs it.
+    @ViewBuilder private func shareControl(_ t: WallpaperCopy) -> some View {
+        let label = HStack(spacing: QhSpacing.x2) {
+            Image(systemName: "square.and.arrow.up").qhIcon(15, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary).accessibilityHidden(true)
+            Text(t.share).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
+        }
+        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch - 4)
+        if WallpaperStyle.canExport(model.style, isPlus: store.isPlus) {
+            let model = model, face = face, quranLabel = quranLabel
+            ShareLink(item: WallpaperExport { await MainActor.run { model.shareFile(face: face, quranLabel: quranLabel) } },
+                      preview: SharePreview(t.title)) { label }
+                .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.regular).tint(qh.colors.primary)
+                .disabled(model.content == nil)
+        } else {
+            Button { showPaywall = true } label: { label }
+                .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.regular).tint(qh.colors.primary)
+        }
     }
 
     // MARK: Actions
@@ -178,11 +194,6 @@ struct WallpaperScreen: View {
         case .denied: say(t.photosDenied)
         case .failed: QhHaptics.shared.perform(.reject); say(t.saveFailed)
         }
-    }
-
-    private func share() {
-        guard gate() else { return }
-        if let url = model.shareFile(face: face, quranLabel: quranLabel) { shareItem = ShareFile(url: url) }
     }
 
     private func say(_ text: String) {
@@ -239,7 +250,7 @@ private struct WallpaperAyahPicker: View {
             }
             .onChange(of: from) { _, new in to = min(max(to, new), min(count, new + WallpaperContent.maxAyahs - 1)) }
         }
-        .presentationDetents([.height(340)])
+        .presentationDetents([.medium])
     }
 
     private func wheel(_ title: String, _ selection: Binding<Int>, _ values: [Int], label: @escaping (Int) -> String) -> some View {
@@ -253,16 +264,16 @@ private struct WallpaperAyahPicker: View {
     }
 }
 
-// MARK: - Share sheet
+// MARK: - Share
 
-struct ShareFile: Identifiable {
-    let id = UUID()
-    let url: URL
-}
+/// The wallpaper picture for `ShareLink`: the PNG is rendered when a share target asks for the file.
+struct WallpaperExport: Transferable {
+    let make: @Sendable () async -> URL?
 
-/// `UIActivityViewController` for a file (the picture), so the share sheet shows the PNG with its name.
-struct WallpaperShareSheet: UIViewControllerRepresentable {
-    let url: URL
-    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .png) { export in
+            guard let url = await export.make() else { throw CocoaError(.fileNoSuchFile) }
+            return SentTransferredFile(url)
+        }
+    }
 }
