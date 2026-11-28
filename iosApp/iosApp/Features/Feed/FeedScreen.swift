@@ -261,7 +261,7 @@ struct FeedScreen: View {
             Spacer(minLength: 0)
             ScrollBottomBar(
                 listening: ui.listening, bookmarked: ui.bookmarked,
-                listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? r.bookmarked : r.scrollSave,
+                listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? r.bookmarked : r.bookmark,
                 shareLabel: r.scrollShare, enabled: true,
                 onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
             )

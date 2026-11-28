@@ -220,7 +220,7 @@ internal fun ScrollBottomBar(
         )
         BarButton(
             icon = if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-            label = reading.scrollSave,
+            label = if (bookmarked) reading.bookmarked else reading.bookmark,
             enabled = enabled,
             active = bookmarked,
             haptic = null,
