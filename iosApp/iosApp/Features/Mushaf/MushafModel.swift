@@ -13,7 +13,6 @@ final class MushafModel {
     let miniPlayer: FlowState<MiniPlayerUi?>
     let progress: FlowState<KotlinFloat>
     let anything: FlowState<KotlinBoolean>
-    let sheet: FlowState<AyahSheetModel?>
     let check: FlowState<PageCheck?>
     let exitPrompt: FlowState<KotlinBoolean>
     let saving: FlowState<KotlinBoolean>
@@ -31,7 +30,6 @@ final class MushafModel {
         miniPlayer = FlowState(vm.miniPlayer)
         progress = FlowState(vm.playbackProgress)
         anything = FlowState(vm.anythingPlaying)
-        sheet = FlowState(vm.sheet)
         check = FlowState(vm.check)
         exitPrompt = FlowState(vm.exitPrompt)
         saving = FlowState(vm.saving)

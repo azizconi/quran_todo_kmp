@@ -40,6 +40,11 @@ final class ReaderModel {
     let sleepRemaining: FlowState<KotlinInt>
     /// "Repeat 3 of 10": where the repeat of the ayah or passage being played has got to (nil when nothing repeats).
     let repeatProgress: FlowState<RepeatProgress?>
+    /// The way to read (stage 3): the four views of «Aa»; `revealed` are the ayahs whose Arabic a tap showed in «Только перевод».
+    let view: FlowState<ReaderView>
+    let revealed: FlowState<Set<KotlinInt>>
+    /// The number (in the surah) of the ayah on the reading line.
+    let currentAyah: FlowState<KotlinInt>
 
     /// Ayahs of the surah as the screens draw them; empty until the Quran is there.
     private(set) var displays: [QuranAyahDisplay] = []
@@ -80,6 +85,9 @@ final class ReaderModel {
         pauseTotal = FlowState(vm.pauseTotalSeconds)
         sleepRemaining = FlowState(vm.sleepRemainingSeconds)
         repeatProgress = FlowState(vm.repeatProgress)
+        view = FlowState(vm.view)
+        revealed = FlowState(vm.revealedArabic)
+        currentAyah = FlowState(vm.currentAyah)
         buildDisplays()
         surahTask = Task { [weak self] in
             guard let flow = self?.vm.surah else { return }
@@ -140,6 +148,7 @@ final class ReaderModel {
 
     func statusOf(_ ayah: AyahEntity) -> AyahTodoStatus? { statuses.value[KotlinInt(int: ayah.number)] }
     func isWeak(_ ayah: AyahEntity) -> Bool { weak.value.contains(KotlinInt(int: ayah.number)) }
+    func isRevealed(_ index: Int) -> Bool { revealed.value.contains(KotlinInt(int: Int32(index))) }
     func hasNote(_ ayah: AyahEntity) -> Bool { notes.value[KotlinInt(int: ayah.number)] != nil }
     func noteText(_ ayah: AyahEntity) -> String { notes.value[KotlinInt(int: ayah.number)]?.note ?? "" }
     func translation(_ ayah: AyahEntity) -> String? { translations.value[KotlinInt(int: ayah.number)] }

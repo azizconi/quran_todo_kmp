@@ -38,8 +38,11 @@ extension MushafContent {
                     readAlong.request(surah: request.surah, ayah: request.ayah)
                 }
             }
-            .sheet(item: Binding(get: { sheet.map { MushafSheetKey(ref: $0) } }, set: { if $0 == nil { sheet = nil; model.vm.closeSheet() } })) { key in
-                MushafAyahSheet(model: model, ref: key.ref, onCheck: { startCheck(from: key.ref) })
+            .sheet(item: Binding(get: { sheet.map { MushafSheetKey(ref: $0) } }, set: { if $0 == nil { sheet = nil } })) { key in
+                AyahSheet(surah: key.ref.surah, ayah: key.ref.ayah, actions: ayahActions(for: key.ref))
+            }
+            .sheet(isPresented: $appearanceSheet) {
+                MushafAppearanceSheet(onView: chooseView, onOneByOne: openOneByOne)
             }
             .sheet(isPresented: $gotoSheet) {
                 GoToSheetContent(surahs: goToRows(), currentSurah: Int(MushafPages.shared.firstAyahOf(page: Int32(page)).surah)) { surah, ayah in
@@ -71,7 +74,7 @@ extension MushafContent {
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
                             onTap: { ref in tapAyah(ref) },
                             onDouble: { point in doubleTap(at: point, size: proxy.size) },
-                            onLong: { ref in sheet = ref; model.vm.openSheet(key: ref.kotlin) },
+                            onLong: { ref in sheet = ref },
                             onBlank: { setChrome(!chrome) },
                             onOpenText: {
                                 let first = MushafPages.shared.firstAyahOf(page: Int32(n))
@@ -142,7 +145,6 @@ extension MushafContent {
         let page = current ?? initial
         Task {
             guard let data = await MushafPageService.shared.load(page) else { return }
-            model.vm.closeSheet()
             sheet = nil
             model.vm.startCheck(page: data.page, from: (ref ?? selected)?.kotlin)
         }
@@ -153,6 +155,36 @@ extension MushafContent {
             let data = await MushafPageService.shared.load(page)
             model.vm.playPage(page: data?.page, from: selected?.kotlin)
         }
+    }
+
+    /// What the one ayah sheet asks of the pages: the sound from that ayah, «Листать», the tafsir, the similar ayahs, the check of the page.
+    func ayahActions(for ref: AyahRef) -> AyahSheetActions {
+        AyahSheetActions(
+            listenFrom: { _, _ in model.vm.listenFrom(key: ref.kotlin) },
+            scrollFrom: { surah, ayah in router.feed = FeedRequest(surah: surah, ayah: ayah) },
+            openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
+            openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
+            checkFromHere: { _, _ in startCheck(from: ref) })
+    }
+
+    /// A pick in «Aa»: a text view goes to the text reader on the ayah in view; «Страницы» is the view that is already open.
+    func chooseView(_ value: ReaderView) {
+        let page = current ?? initial
+        let first = MushafPages.shared.firstAyahOf(page: Int32(page))
+        let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
+        IosUi.shared.uiPrefs.setReaderView(value: value, source: AnalyticsValues.shared.SOURCE_READER)
+        appearanceSheet = false
+        guard value != .pages else { return }
+        router.replaceTop(with: .reader(ref.surah, ayah: ref.ayah, origin: "pages"))
+    }
+
+    /// «По одному аяту»: «Листать» opens on the ayah that is selected or the first one of the page.
+    func openOneByOne() {
+        let page = current ?? initial
+        let first = MushafPages.shared.firstAyahOf(page: Int32(page))
+        let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
+        appearanceSheet = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.feed = FeedRequest(surah: ref.surah, ayah: ref.ayah) }
     }
 
     func goToRows() -> [GoToSurahRow] {
@@ -248,7 +280,6 @@ extension MushafContent {
         Button {
             QhHaptics.shared.perform(.tick)
             sheet = ref
-            model.vm.openSheet(key: ref.kotlin)
         } label: {
             Label("\(copy.reader.ayah) \(ref.ayah) \u{00B7} \(copy.reader.ayahActions)", systemImage: "ellipsis.circle")
                 .qhText({ $0.label }, color: { $0.primary })
