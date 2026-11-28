@@ -197,6 +197,7 @@ private struct ReaderContent: View {
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
                 onScrolled(from: old, to: new)
             }
+            .softBottomEdge()
             .overlay(alignment: .bottom) { floaters(proxy: proxy, player: player, playingHere: playingHere) }
             .overlay(alignment: .trailing) { scrubber(proxy: proxy) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -659,7 +660,7 @@ private struct ReaderContent: View {
                     Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
                 }
                 if let place {
-                    Text("\(copy.mushaf.pageLabel(page: place.page)) \u{00B7} \(copy.mushaf.juzLabel(juz: place.juz))")
+                    Text("\(copy.mushaf.pageLabel(page: place.page)) \u{00B7} \(copy.mushaf.juzLabel(juz: place.juz).lowercased())")
                         .qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
                 }
             }
@@ -759,4 +760,11 @@ private struct ReaderContent: View {
 private extension ReadingPrefs {
     /// The translation shows under the ayahs when the switch of this surah is on.
     func shows(_ model: ReaderModel) -> Bool { model.prefs.value.showTranslation }
+}
+
+private extension View {
+    /// iOS 26: the text goes soft under the dock / mini player at the bottom.
+    @ViewBuilder func softBottomEdge() -> some View {
+        if #available(iOS 26.0, *) { scrollEdgeEffectStyle(.soft, for: .bottom) } else { self }
+    }
 }

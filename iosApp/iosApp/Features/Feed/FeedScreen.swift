@@ -180,7 +180,10 @@ struct FeedScreen: View {
                     topInset: top,
                     bottomInset: barSpace + 56 + bottom,
                     peekBottom: barSpace + bottom,
-                    onRetry: { model.vm.retry() }
+                    onRetry: { model.vm.retry() },
+                    continuesLabel: copy.reading.ayahContinues,
+                    onStepNext: { step(1) },
+                    onStepPrevious: { step(-1) }
                 )
                 .accessibilityAdjustableAction { direction in
                     switch direction {
@@ -300,8 +303,16 @@ struct FeedScreen: View {
         withQhAnimation(QhMotion.snappy) { chromeVisible.toggle() }
     }
 
-    /// The double tap: the ribbon for the ayah of the page. «Успех» only when it is set; taking it off is silent.
-    private func doubleTap() { toggleBookmark(draw: true) }
+    /// The double tap only ever adds: on a saved ayah the pen and «Успех» play again and nothing is removed (the bar button toggles).
+    private func doubleTap() {
+        guard model.current != nil else { return }
+        if model.ui.value.bookmarked {
+            QhHaptics.shared.perform(.success)
+            penTrigger += 1
+        } else {
+            toggleBookmark(draw: true)
+        }
+    }
 
     private func toggleBookmark(draw: Bool) {
         guard model.current != nil else { return }

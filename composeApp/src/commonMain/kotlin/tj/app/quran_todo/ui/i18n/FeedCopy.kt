@@ -95,10 +95,10 @@ fun rememberFeedCopy(language: AppLanguage = LocalAppLanguage.current): FeedCopy
 fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
     AppLanguage.RU -> FeedCopy(
         language = language,
-        title = "Смыслы: аят за аятом",
-        short = "Смыслы",
-        entry = "Смыслы: аят за аятом",
-        summary = "Перевод смыслов по одному аяту на экран",
+        title = "Листать",
+        short = "Листать",
+        entry = "Листать",
+        summary = "Один аят на экране: перевод крупно, арабский над ним.",
         continuePattern = "Продолжить · {name}, {ref}",
         fromStartPattern = "С начала · {name}",
         beginPattern = "Начать · {name}",
@@ -133,10 +133,10 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.EN -> FeedCopy(
         language = language,
-        title = "Meanings: ayah by ayah",
-        short = "Meanings",
-        entry = "Meanings: ayah by ayah",
-        summary = "The translation, one ayah per screen",
+        title = "Scroll",
+        short = "Scroll",
+        entry = "Scroll",
+        summary = "One ayah on the screen: the translation large, the Arabic above it.",
         continuePattern = "Continue · {name}, {ref}",
         fromStartPattern = "From the start · {name}",
         beginPattern = "Start · {name}",
@@ -171,10 +171,10 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.TG -> FeedCopy(
         language = language,
-        title = "Маъноҳо: оят ба оят",
-        short = "Маъноҳо",
-        entry = "Маъноҳо: оят ба оят",
-        summary = "Тарҷумаи маъноҳо, дар ҳар экран як оят",
+        title = "Варақ задан",
+        short = "Варақ задан",
+        entry = "Варақ задан",
+        summary = "Як оят дар экран: тарҷума калон, арабӣ болояш.",
         continuePattern = "Давом додан · {name}, {ref}",
         fromStartPattern = "Аз аввал · {name}",
         beginPattern = "Оғоз кардан · {name}",
@@ -209,10 +209,10 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.UZ -> FeedCopy(
         language = language,
-        title = "Ma’nolar: oyatma-oyat",
-        short = "Ma’nolar",
-        entry = "Ma’nolar: oyatma-oyat",
-        summary = "Ma’nolar tarjimasi, har ekranda bitta oyat",
+        title = "Varaqlash",
+        short = "Varaqlash",
+        entry = "Varaqlash",
+        summary = "Ekranda bitta oyat: tarjima yirik, arabcha matn uning tepasida.",
         continuePattern = "Davom etish · {name}, {ref}",
         fromStartPattern = "Boshidan · {name}",
         beginPattern = "Boshlash · {name}",
@@ -247,10 +247,10 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
 
     AppLanguage.TR -> FeedCopy(
         language = language,
-        title = "Meâller: ayet ayet",
-        short = "Meâller",
-        entry = "Meâller: ayet ayet",
-        summary = "Meal, her ekranda tek bir ayet",
+        title = "Kaydır",
+        short = "Kaydır",
+        entry = "Kaydır",
+        summary = "Ekranda tek bir ayet: çeviri büyük, Arapça metin üstünde.",
         continuePattern = "Devam et · {name}, {ref}",
         fromStartPattern = "Baştan · {name}",
         beginPattern = "Başla · {name}",

@@ -405,7 +405,7 @@ struct AppearanceSheetContent: View {
         let display = model.displays.indices.contains(previewIndex) ? model.displays[previewIndex] : nil
         // About two lines of the ayah: a long one (2:255) filled the whole sheet and pushed the size slider below the edge, so the text
         // and the slider were never seen together. A longer ayah is cut at the top two lines and fades out; the reader shows all of it.
-        let cap = CGFloat(size) * 4.2
+        let cap = CGFloat(size) * 1.85 * 2 + CGFloat(size) * 0.9
         let long = previewHeight > cap + 1
         return Group {
             if let display {
@@ -421,7 +421,7 @@ struct AppearanceSheetContent: View {
         .clipped()
         .mask {
             if long {
-                LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .black.opacity(0), location: 1)],
+                LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .black.opacity(0), location: 1)],
                                startPoint: .top, endPoint: .bottom)
             } else {
                 Rectangle()

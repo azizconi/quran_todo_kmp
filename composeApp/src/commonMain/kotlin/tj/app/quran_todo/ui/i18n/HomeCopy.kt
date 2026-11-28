@@ -138,7 +138,10 @@ data class HomeCopy(
     fun smartTitle(name: String, ayah: Int): String = smartTitlePattern.fill("name" to name, "n" to ayah)
 
     /** "Ayah 12 · 1.25×": the line under the surah name in the mini player. */
-    fun playerSub(ayah: Int, speed: Float): String = playerSubPattern.fill("a" to ayah, "s" to speedLabel(speed))
+    fun playerSub(ayah: Int, speed: Float): String =
+        // At the normal speed «· 1×» says nothing: only the ayah stays.
+        if (speed == 1f) playerSubPattern.replace(Regex("\\s*·\\s*\\{s\\}"), "").fill("a" to ayah)
+        else playerSubPattern.fill("a" to ayah, "s" to speedLabel(speed))
 
     fun learnedToast(name: String): String = learnedToastPattern.fill("name" to name)
 

@@ -88,24 +88,24 @@ struct AyahSheet: View {
             AyahLearnSheet(ui: ui, checkFromHere: actions.checkFromHere.map { check in { later { check(surah, ayah) } } },
                            learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
         }
-        .qhSheetStyle([.medium, .large])
+        .qhSheetStyle([.fraction(0.75), .large])
     }
 
     // MARK: Parts
 
     private func header(_ ui: AyahSheetUi) -> some View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            Text("\(ui.surahName) \u{00B7} \(ayah)").qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
+            Text("\(ui.surahName) \u{00B7} \(copy.reader.ayah.lowercased()) \(ayah)").qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
             if let line = ui.stateLine { Text(line).qhText({ $0.callout }, color: { ui.stateDue ? $0.due : $0.inkSecondary }) }
             if !ui.arabic.isEmpty {
                 Text(QuranGlyphs.prepare(ui.arabic, face: ReadingPrefs.shared.face))
-                    .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(min(ReadingPrefs.shared.size, 30))), color: qh.colors.ink)
+                    .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(min(ReadingPrefs.shared.size, 24))), color: qh.colors.ink)
                     .environment(\.layoutDirection, .rightToLeft)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, QhSpacing.x2)
             }
             if let translation = ui.translation, !translation.isEmpty {
-                Text(translation).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
+                Text(ScrollAyahPage.marked(translation, size: 16)).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
                 if let source = ui.translationSource, !source.isEmpty {
                     Text(source).qhText({ $0.label }, color: { $0.inkTertiary })
                 }

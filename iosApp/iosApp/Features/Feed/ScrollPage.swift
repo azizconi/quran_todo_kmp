@@ -21,16 +21,31 @@ struct ScrollAyahPage: View {
     /// How far above the foot of the page the peek of the next ayah sits (over the bottom bar).
     let peekBottom: CGFloat
     let onRetry: () -> Void
+    /// The accessibility label of the small arrow under a long ayah: «Аят продолжается».
+    let continuesLabel: String
+    /// A drag that ends past the end of a long ayah turns the page (the inner scroll would keep the swipe otherwise).
+    let onStepNext: () -> Void
+    let onStepPrevious: () -> Void
 
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    /// The ayah does not fit the page and scrolls inside it.
+    @State private var long = false
+    @State private var atTop = true
+    @State private var atBottom = false
+    @State private var topPull: CGFloat = 0
+    @State private var bottomPull: CGFloat = 0
+
+    private struct Metrics: Equatable { var offset: CGFloat; var content: CGFloat; var container: CGFloat }
+    private static let fadeEdge: CGFloat = 24
+    private static let stepPull: CGFloat = 48
 
     var body: some View {
         ZStack {
             if let ayah {
                 ViewThatFits(in: .vertical) {
                     content(ayah)
-                    ScrollView { content(ayah).padding(.vertical, QhSpacing.x4) }
+                    longBody(ayah)
                 }
                 .padding(.top, topInset)
                 .padding(.bottom, bottomInset)
@@ -43,7 +58,64 @@ struct ScrollAyahPage: View {
         }
         .padding(.horizontal, QhSpacing.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .bottom) { peek.padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom) }
+        .overlay(alignment: .bottom) {
+            Group {
+                if !long || atBottom { peek } else { continuesArrow }
+            }
+            .animation(reduced ? nil : .easeOut(duration: 0.2), value: atBottom)
+            .padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom)
+        }
+    }
+
+    /// A long ayah: it scrolls inside its page, with a visible indicator and the edges that go on faded; a swipe that ends past the
+    /// end turns the page.
+    private func longBody(_ ayah: FeedAyah) -> some View {
+        let edge = Self.fadeEdge
+        return ScrollView {
+            content(ayah).padding(.vertical, QhSpacing.x4)
+        }
+        .scrollIndicators(.visible)
+        .scrollIndicatorsFlash(onAppear: true)
+        .onScrollGeometryChange(for: Metrics.self) { g in
+            Metrics(offset: g.contentOffset.y + g.contentInsets.top, content: g.contentSize.height, container: g.containerSize.height)
+        } action: { _, m in
+            atTop = m.offset <= 4
+            atBottom = m.offset + m.container >= m.content - 8
+            topPull = max(topPull, -m.offset)
+            bottomPull = max(bottomPull, m.offset + m.container - m.content)
+        }
+        .onScrollPhaseChange { old, new in
+            if new == .interacting {
+                topPull = 0
+                bottomPull = 0
+            } else if old == .interacting {
+                if bottomPull > Self.stepPull, atBottom { onStepNext() } else if topPull > Self.stepPull, atTop { onStepPrevious() }
+                topPull = 0
+                bottomPull = 0
+            }
+        }
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(atTop ? 1 : 0), .black], startPoint: .top, endPoint: .bottom).frame(height: edge)
+                Rectangle().fill(.black)
+                LinearGradient(colors: [.black, .black.opacity(atBottom ? 1 : 0)], startPoint: .top, endPoint: .bottom).frame(height: edge)
+            }
+        }
+        .onAppear {
+            long = true
+            atTop = true
+            atBottom = false
+        }
+        .onDisappear { long = false }
+    }
+
+    /// While a long ayah goes on below, a small arrow instead of the peek of the next one.
+    private var continuesArrow: some View {
+        Image(systemName: "chevron.down")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(qh.colors.inkSecondary)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .center)
+            .accessibilityLabel(continuesLabel)
     }
 
     private func content(_ ayah: FeedAyah) -> some View {
@@ -53,7 +125,10 @@ struct ScrollAyahPage: View {
                 Text(QuranGlyphs.prepare(ayah.arabic, face: face))
                     .qhArabic(qh.type.quranBody(face, size: arabicSize), color: qh.colors.inkSecondary)
                     .multilineTextAlignment(.center)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(maxWidth: .infinity)
+                    // Read aloud with the voice of the app's language it would be gibberish; the translation is the screen's text.
+                    .accessibilityHidden(true)
                     .scrollTransition(axis: .vertical) { view, phase in
                         // Depth: the Arabic drifts a little against the page while it scrolls (motion 13).
                         view.offset(y: phase.value * drift)
@@ -65,7 +140,7 @@ struct ScrollAyahPage: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, showArabic ? QhSpacing.x6 : 0)
-            Text(ayah.reference).qhText({ $0.label }, color: { $0.inkTertiary }).qhTabular().padding(.top, QhSpacing.x4)
+            Text(ayah.reference).qhText({ $0.label }, color: { $0.inkSecondary }).qhTabular().padding(.top, QhSpacing.x4)
         }
         .accessibilityElement(children: .combine)
     }

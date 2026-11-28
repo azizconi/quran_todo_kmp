@@ -7,7 +7,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -33,14 +36,25 @@ private const val DrawMillis = 450
  * [bookmarked] inside one ayah draws.
  */
 @Composable
-internal fun BookmarkPen(bookmarked: Boolean, label: String, modifier: Modifier = Modifier, width: Dp = 26.dp, height: Dp = 38.dp) {
+internal fun BookmarkPen(
+    bookmarked: Boolean,
+    label: String,
+    modifier: Modifier = Modifier,
+    width: Dp = 26.dp,
+    height: Dp = 38.dp,
+    /** Raised by one to draw the ribbon again (a double tap on an ayah that is already saved). */
+    replay: Int = 0,
+) {
     val reduced = LocalReducedMotion.current
     val color = QhTheme.colors.primary
     val progress = remember { Animatable(if (bookmarked) 1f else 0f) }
-    LaunchedEffect(bookmarked, reduced) {
+    var seenReplay by remember { mutableIntStateOf(replay) }
+    LaunchedEffect(bookmarked, reduced, replay) {
+        val again = replay != seenReplay
+        seenReplay = replay
         if (!bookmarked) {
             progress.snapTo(0f)
-        } else if (progress.value < 1f) {
+        } else if (progress.value < 1f || again) {
             if (reduced) {
                 progress.animateTo(1f, tween(150))
             } else {

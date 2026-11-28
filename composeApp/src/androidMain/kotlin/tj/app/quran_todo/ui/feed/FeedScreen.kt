@@ -26,6 +26,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -162,12 +166,28 @@ fun FeedScreen(
     val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val topSpace = statusInset + 64.dp
-    val barSpace = navInset + 12.dp + 68.dp + 8.dp
+    // The room of the bottom bar is its measured height (it grows with the labels), so the text and the peek stay above it.
+    val density = LocalDensity.current
+    var barHeightPx by remember { mutableIntStateOf(0) }
+    val barHeight = if (barHeightPx > 0) with(density) { barHeightPx.toDp() } else 68.dp
+    val barSpace = navInset + 12.dp + barHeight + 8.dp
+    // The bars of «Листать» stop growing at 1.3 of the font scale (the text of the pages follows its own size).
+    val barDensity = Density(density.density, density.fontScale.coerceAtMost(1.3f))
+    var pen by remember { mutableIntStateOf(0) }
     val current = ui.current
     val home = remember(language) { homeCopy(language) }
 
     val setBookmark: () -> Unit = {
         if (viewModel.toggleBookmark()) haptics.perform(HapticKind.Success)
+    }
+    // The double tap only ever adds: on a saved ayah the ribbon is drawn again with «Успех» and nothing is removed.
+    val addBookmark: () -> Unit = {
+        if (ui.bookmarked) {
+            haptics.perform(HapticKind.Success)
+            pen++
+        } else {
+            setBookmark()
+        }
     }
 
     Box(Modifier.fillMaxSize().background(colors.bg)) {
@@ -195,7 +215,7 @@ fun FeedScreen(
                         topSpace = topSpace,
                         bottomSpace = barSpace,
                         onTap = { chromeShown = !chromeShown },
-                        onDoubleTap = setBookmark,
+                        onDoubleTap = addBookmark,
                         onLongPress = {
                             val ayah = ui.ayahs[item.index]
                             if (ayah != null) {
@@ -233,6 +253,7 @@ fun FeedScreen(
             BookmarkPen(
                 bookmarked = ui.bookmarked,
                 label = reading.bookmarked,
+                replay = pen,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = topSpace - 8.dp, end = QhSpacing.x4),
@@ -247,26 +268,28 @@ fun FeedScreen(
             enter = barEnter,
             exit = barExit,
         ) {
-            ScrollTopBar(
-                surahName = place.surahName,
-                ayah = place.ayah,
-                copy = copy,
-                reading = reading,
-                menuOpen = menuOpen,
-                showArabic = ui.showArabic,
-                textSize = ui.textSize,
-                onClose = onBack,
-                onPick = viewModel::openPicker,
-                onMenu = { menuOpen = it },
-                onToggleArabic = {
-                    menuOpen = false
-                    viewModel.toggleArabic()
-                },
-                onSmaller = { prefs.setTranslationTextSize((ui.textSize - 1).coerceAtLeast(ReadingSizes.TRANSLATION_MIN)) },
-                onBigger = { prefs.setTranslationTextSize((ui.textSize + 1).coerceAtMost(ReadingSizes.TRANSLATION_MAX)) },
-                onOpenInReader = { onOpenReader(viewModel.openInReader()) },
-                modifier = Modifier.padding(top = statusInset),
-            )
+            CompositionLocalProvider(LocalDensity provides barDensity) {
+                ScrollTopBar(
+                    surahName = place.surahName,
+                    ayah = place.ayah,
+                    copy = copy,
+                    reading = reading,
+                    menuOpen = menuOpen,
+                    showArabic = ui.showArabic,
+                    textSize = ui.textSize,
+                    onClose = onBack,
+                    onPick = viewModel::openPicker,
+                    onMenu = { menuOpen = it },
+                    onToggleArabic = {
+                        menuOpen = false
+                        viewModel.toggleArabic()
+                    },
+                    onSmaller = { prefs.setTranslationTextSize((ui.textSize - 1).coerceAtLeast(ReadingSizes.TRANSLATION_MIN)) },
+                    onBigger = { prefs.setTranslationTextSize((ui.textSize + 1).coerceAtMost(ReadingSizes.TRANSLATION_MAX)) },
+                    onOpenInReader = { onOpenReader(viewModel.openInReader()) },
+                    modifier = Modifier.padding(top = statusInset),
+                )
+            }
         }
 
         AnimatedVisibility(
@@ -288,21 +311,24 @@ fun FeedScreen(
             enter = if (reduced) fadeIn(tween(QhMotion.Short)) else slideInVertically(QhMotion.snappy()) { it } + fadeIn(tween(QhMotion.Short)),
             exit = if (reduced) fadeOut(tween(QhMotion.Short)) else slideOutVertically(QhMotion.snappy()) { it } + fadeOut(tween(QhMotion.Short)),
         ) {
-            ScrollBottomBar(
-                listening = ui.listening,
-                bookmarked = ui.bookmarked,
-                enabled = current != null || ui.item is ScrollItem.SurahEnd,
-                listenLabel = reading.scrollListen,
-                stopLabel = home.stop,
-                reading = reading,
-                bookmarkedLabel = reading.bookmarked,
-                onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
-                onSave = setBookmark,
-                onShare = { current?.let { context.shareText(shareTextOf(it, language)) } },
-                modifier = Modifier
-                    .padding(horizontal = QhSpacing.x3)
-                    .padding(bottom = navInset + 12.dp),
-            )
+            CompositionLocalProvider(LocalDensity provides barDensity) {
+                ScrollBottomBar(
+                    listening = ui.listening,
+                    bookmarked = ui.bookmarked,
+                    enabled = current != null || ui.item is ScrollItem.SurahEnd,
+                    listenLabel = reading.scrollListen,
+                    stopLabel = readerCopy(language).pause,
+                    reading = reading,
+                    bookmarkedLabel = reading.bookmarked,
+                    onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
+                    onSave = setBookmark,
+                    onShare = { current?.let { context.shareText(shareTextOf(it, language)) } },
+                    modifier = Modifier
+                        .padding(horizontal = QhSpacing.x3)
+                        .padding(bottom = navInset + 12.dp)
+                        .onSizeChanged { barHeightPx = it.height },
+                )
+            }
         }
 
         preview?.let { ayah ->

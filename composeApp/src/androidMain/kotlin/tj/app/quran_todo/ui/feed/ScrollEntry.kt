@@ -50,7 +50,7 @@ fun ScrollEntryButtons(
             )
         }
         place?.let {
-            val line = copy.quranFrom(placeName ?: "№ ${it.surah}", it.ayah)
+            val line = copy.quranContinue(placeName ?: "№ ${it.surah}", it.ayah)
             Text(
                 text = line,
                 style = QhTheme.type.callout,

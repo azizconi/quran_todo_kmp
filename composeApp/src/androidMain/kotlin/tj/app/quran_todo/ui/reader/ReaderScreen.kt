@@ -17,6 +17,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -736,6 +738,17 @@ private fun ReaderContent(
                     .align(Alignment.CenterEnd)
                     .fillMaxSize()
                     .padding(top = topInset + ReaderTopBarRowHeight + QhSpacing.x4, bottom = dockVisibleHeight + QhSpacing.x4),
+            )
+        }
+
+        // A soft edge: the text fades out into the page colour under the listen dock / mini player instead of being cut by it.
+        if (!hifz.active) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(dockVisibleHeight + 24.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, QhTheme.colors.bg))),
             )
         }
 

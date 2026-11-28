@@ -154,7 +154,9 @@ fun ReaderTopBar(
                 // The counter sits on the second line: next to the name it squeezed the name down to "Аль-…".
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CompactAyahCounter(ayahNumber = ayahNumber, totalAyahs = totalAyahs, copy = copy)
-                    Spacer(Modifier.width(QhSpacing.x2))
+                    if (place.value != null) {
+                        Text(text = " \u00B7 ", style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary, maxLines = 1)
+                    }
                     PlaceLine(place = place, mushaf = mushaf)
                 }
             }
@@ -212,7 +214,7 @@ private fun CompactAyahCounter(ayahNumber: State<Int>, totalAyahs: Int, copy: Re
 private fun PlaceLine(place: State<MushafPlace?>, mushaf: MushafCopy) {
     val current = place.value ?: return
     // UX26-J, as on iOS: the page and the juz, "p. 50 · Juz 3".
-    val text = remember(current, mushaf) { "${mushaf.pageLabel(current.page)} \u00B7 ${mushaf.juzLabel(current.juz)}" }
+    val text = remember(current, mushaf) { "${mushaf.pageLabel(current.page)} \u00B7 ${mushaf.juzLabel(current.juz).lowercase()}" }
     Text(
         text = text,
         style = QhTheme.type.callout,

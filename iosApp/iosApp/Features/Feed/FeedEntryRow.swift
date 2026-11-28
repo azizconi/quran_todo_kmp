@@ -21,8 +21,10 @@ struct ScrollEntryButtons: View {
                 QhButton(t.quranScroll, variant: .tonal, size: .l, fullWidth: true, action: onScroll)
             }
             if let item, !item.isFresh {
-                Text(t.quranFrom(name: item.name, ayah: item.ayah))
+                Text(t.quranContinue(name: item.name, ayah: item.ayah))
                     .qhText({ $0.callout }, color: { $0.inkSecondary })
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, QhSpacing.x1)
             }
         }
