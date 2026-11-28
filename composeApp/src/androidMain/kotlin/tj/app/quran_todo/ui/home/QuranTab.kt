@@ -75,9 +75,15 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
-import tj.app.quran_todo.ui.feed.FeedEntryCard
-import tj.app.quran_todo.ui.home.components.HeroCard
-import tj.app.quran_todo.ui.home.components.HeroListenState
+import tj.app.quran_todo.ui.feed.ScrollEntryButtons
+import tj.app.quran_todo.ui.home.components.QuranMoreLabels
+import tj.app.quran_todo.ui.home.components.QuranMoreMenu
+import tj.app.quran_todo.ui.i18n.analyticsCopy
+import tj.app.quran_todo.ui.i18n.downloadsCopy
+import tj.app.quran_todo.ui.i18n.rememberA11yCopy
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import org.koin.compose.koinInject
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.home.components.HomeSkeletonRow
 import tj.app.quran_todo.ui.home.components.HomeSkeletonTop
 import tj.app.quran_todo.ui.home.components.JuzListRow
@@ -132,6 +138,9 @@ fun QuranTab(
     onOpenCatalog: (() -> Unit)? = null,
     onOpenLesson: () -> Unit = {},
     onOpenMemorize: () -> Unit = {},
+    onOpenBookmarks: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<HomeUiViewModel>()
     val language = LocalAppLanguage.current
@@ -191,6 +200,9 @@ fun QuranTab(
         onOpenFeed = onOpenFeed,
         onOpenLesson = onOpenLesson,
         onOpenMemorize = onOpenMemorize,
+        onOpenBookmarks = onOpenBookmarks,
+        onOpenNotes = onOpenNotes,
+        onOpenDownloads = onOpenDownloads,
     )
 }
 
@@ -227,6 +239,9 @@ private fun HomeContent(
     onOpenFeed: (Dest.Feed) -> Unit,
     onOpenLesson: () -> Unit,
     onOpenMemorize: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenDownloads: () -> Unit,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -272,7 +287,6 @@ private fun HomeContent(
     // same instance once loaded, which keeps these styles equal and the rows skippable).
     val quranFont = getQuranFontFamily()
     val rowArabicStyle = type.quranInline(quranFont)
-    val heroArabicStyle = type.quranHeader(quranFont, 30.sp)
     val rowTexts = remember(copy) { RowTexts.of(copy) }
 
     // -- Geometry of the top bar ------------------------------------------------------------------
@@ -310,15 +324,19 @@ private fun HomeContent(
         actions.openReader(dest)
     }
 
-    val hero = ui.continueItem
-    val heroListen = if (player != null && hero != null && player.surah == hero.surah && player.isPlaying) {
-        HeroListenState.Playing
-    } else {
-        HeroListenState.Idle
-    }
+    // Stage 3: one reading place for the text, the pages and «Листать»; the two big buttons start from it.
+    val place by koinInject<UiPrefs>().readingPlace.collectAsStateWithLifecycle()
+    val placeName = place?.let { p -> ui.rows.firstOrNull { it.number == p.surah }?.name }
+    val readingCopy = rememberReadingCopy()
+    val moreLabels = QuranMoreLabels(
+        more = rememberA11yCopy().wheelMore,
+        bookmarks = readingCopy.bookmarksTitle,
+        notes = analyticsCopy(copy.language).notesTitle,
+        downloads = downloadsCopy(copy.language).title,
+    )
     // Index of the sticky header: the title space and whatever sections exist above it, then the tabs.
     val todayCopy = rememberTodayCopy()
-    val searchHeaderIndex = 1 + stripRows.size + (if (hero != null) 1 else 0) + (if (ui.recent.isNotEmpty()) 1 else 0) + 1
+    val searchHeaderIndex = 1 + stripRows.size + 1 + (if (ui.recent.isNotEmpty()) 1 else 0) + 1
     val searchStuck = remember(listState, searchHeaderIndex) { { listState.firstVisibleItemIndex >= searchHeaderIndex } }
 
     // Focusing the field lifts it under the top bar. Only when the sections above it are still on
@@ -415,29 +433,30 @@ private fun HomeContent(
                             }
                         }
                     }
-                    if (hero != null) {
-                        item(key = "hero", contentType = "hero") {
-                            FoldableSection(visible = !searchMode) {
-                                HeroCard(
-                                    item = hero,
-                                    copy = copy,
-                                    arabicStyle = heroArabicStyle,
-                                    listenState = heroListen,
-                                    onRead = {
-                                        open(
-                                            Dest.Reader(
-                                                surah = hero.surah,
-                                                ayah = if (hero.isFresh) null else hero.ayah,
-                                                origin = Origin.HERO,
-                                            ),
-                                        )
-                                    },
-                                    onListen = { actions.listen(hero.surah, hero.ayah) },
-                                    modifier = Modifier
-                                        .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x3)
-                                        .staggeredEnter(0, stagger),
-                                )
-                            }
+                    item(key = "scroll-entry", contentType = "scroll-entry") {
+                        FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x4) {
+                            ScrollEntryButtons(
+                                place = place,
+                                placeName = placeName,
+                                onRead = {
+                                    val at = place
+                                    open(
+                                        if (at == null) {
+                                            Dest.Reader(surah = 1, origin = QuranReadOrigin)
+                                        } else {
+                                            Dest.Reader(surah = at.surah, ayah = at.ayah, origin = QuranReadOrigin)
+                                        },
+                                    )
+                                },
+                                // No arguments: «Листать» goes on from the shared place.
+                                onScroll = {
+                                    focusManager.clearFocus()
+                                    onOpenFeed(Dest.Feed())
+                                },
+                                modifier = Modifier
+                                    .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1)
+                                    .staggeredEnter(0, stagger),
+                            )
                         }
                     }
                     if (ui.recent.isNotEmpty()) {
@@ -453,15 +472,6 @@ private fun HomeContent(
                                     modifier = Modifier.staggeredEnter(1, stagger),
                                 )
                             }
-                        }
-                    }
-
-                    item(key = "feed-entry", contentType = "feed-entry") {
-                        FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
-                            FeedEntryCard(
-                                onOpen = onOpenFeed,
-                                modifier = Modifier.padding(horizontal = QhSpacing.screen),
-                            )
                         }
                     }
 
@@ -611,6 +621,14 @@ private fun HomeContent(
             title = copy.title,
             state = topBarState,
             modifier = Modifier.onSizeChanged { expandedBarPx = maxOf(expandedBarPx, it.height) },
+            actions = {
+                QuranMoreMenu(
+                    labels = moreLabels,
+                    onOpenBookmarks = onOpenBookmarks,
+                    onOpenNotes = onOpenNotes,
+                    onOpenDownloads = onOpenDownloads,
+                )
+            },
         )
 
         if (onOpenCatalog != null) {
@@ -657,7 +675,7 @@ private fun HomeContent(
             },
             onTogglePin = { actions.togglePin(sheetRow.number) },
             onListen = {
-                actions.listen(sheetRow.number, if (hero?.surah == sheetRow.number) hero.ayah else 1)
+                actions.listen(sheetRow.number, place?.takeIf { it.surah == sheetRow.number }?.ayah ?: 1)
             },
             onDismiss = { sheetSurah = null },
         )
@@ -703,6 +721,9 @@ private fun LazyItemScope.rowAnimation(): Modifier =
     } else {
         Modifier.animateItem()
     }
+
+/** The reader opened from «Читать»: it matches no shared element of the list, so it just slides in. */
+private const val QuranReadOrigin = "quran_read"
 
 private val TopBarRowHeight = 56.dp
 private const val SkeletonRowCount = 9

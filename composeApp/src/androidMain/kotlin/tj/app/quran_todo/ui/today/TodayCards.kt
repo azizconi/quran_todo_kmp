@@ -40,7 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.season.SeasonActionKind
@@ -119,12 +122,24 @@ internal fun TodayCardBody(
         }
 
         TodayCardId.MEANING_FEED -> {
+            // Stage 3: the line names the shared reading place and what is left of the goal «Понимать» today.
             val ring = ui.strip.rings.firstOrNull { it.goal == Goal.MEANING }
             val seen = ring?.current ?: 0
+            val place by koinInject<UiPrefs>().readingPlace.collectAsStateWithLifecycle()
+            val readingCopy = rememberReadingCopy()
+            val progress = when {
+                ring == null -> null
+                seen > 0 -> copy.meaningProgress(seen, ring.target)
+                ring.target > 0 -> copy.meaningToday(ring.target)
+                else -> null
+            }
+            val placeLine = place?.let { at ->
+                readingCopy.quranFrom(home.rows.firstOrNull { it.number == at.surah }?.name ?: "№ ${at.surah}", at.ayah)
+            }
             LessonLinkRow(
                 icon = Icons.Rounded.AutoStories,
                 title = copy.cardTitle(id),
-                subtitle = if (seen > 0 && ring != null) copy.meaningProgress(seen, ring.target) else copy.cardHint(id),
+                subtitle = listOfNotNull(placeLine, progress).joinToString(" · ").ifEmpty { copy.cardHint(id) },
                 onClick = { actions.openFeed(0, 0) },
                 modifier = modifier,
             )
