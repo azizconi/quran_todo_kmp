@@ -60,6 +60,7 @@ import tj.app.quran_todo.hifz.HifzRepository
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import tj.app.quran_todo.hifz.EpochDayTicker
+import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.season.DebugDay
 
 /**
@@ -314,6 +315,7 @@ val updateWelcomeUiModule = module {
             hasPlan = hifz.plan().map { it != null }.catch { emit(false) },
             hasKhatm = hifz.khatm().map { it != null }.catch { emit(false) },
             translation = get(),
+            lessonMinutes = hifz.lesson(get<EpochDayTicker>().day).map<LessonPlan, Int?> { it.totalMinutes.takeIf { m -> m > 0 } }.catch { emit(null) },
         )
     }
 }

@@ -318,16 +318,18 @@ private struct GoalsPage: View {
     var body: some View {
         let c = all.onboarding
         PageColumn(title: copy.goalsTitle, hint: copy.goalsHint) {
+            // Three tiles side by side only up to the default text size: a word such as "Understand" must have room inside its tile.
+            let stacked = typeSize <= .large
             let tiles = ForEach(Self.order, id: \.self) { goal in
-                GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: !typeSize.isAccessibilitySize) {
+                GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: stacked) {
                     QhHaptics.shared.perform(.segment)
                     model.vm.toggleGoal(goal: goal)
                 }
             }
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: QhSpacing.x3) { tiles }
-            } else {
+            if stacked {
                 HStack(spacing: QhSpacing.x3) { tiles }
+            } else {
+                VStack(spacing: QhSpacing.x3) { tiles }
             }
             // The measure of a goal only while that goal is on: compact rows under the tiles.
             ForEach(Self.order.filter { ui.goals.contains($0) }, id: \.self) { goal in
@@ -418,9 +420,11 @@ private struct GoalTile: View {
                 if stacked {
                     VStack(spacing: QhSpacing.x3) {
                         badge
-                        Text(title).qhText({ $0.title2 }).multilineTextAlignment(.center).minimumScaleFactor(0.8).lineLimit(2)
+                        // Room on both sides (the word never touches the edge of the tile) and two lines if it ever needs them; no shrinking.
+                        Text(title).qhText({ $0.body }).fontWeight(.semibold).multilineTextAlignment(.center).lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, QhSpacing.x2).padding(.vertical, QhSpacing.x5)
+                    .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x5)
                 } else {
                     HStack(spacing: QhSpacing.x4) {
                         badge
@@ -501,7 +505,7 @@ private struct ScreenTile: View {
         let shape = qh.shapes.xlShape
         Button(action: action) {
             VStack(spacing: QhSpacing.x3) {
-                TilePicture(kind: kind).frame(width: 120, height: 112)
+                TilePicture(kind: kind, floor: selected ? qh.colors.primaryContainer : qh.colors.surface).frame(width: 120, height: 112)
                 Text(title).qhText({ $0.title1 }).multilineTextAlignment(.center).minimumScaleFactor(0.8).lineLimit(2)
             }
             .padding(QhSpacing.x3)
@@ -520,9 +524,11 @@ private struct ScreenTile: View {
     }
 }
 
-/// The little picture of a tab: the list of surahs, or the rings and cards of the day. Drawn in a 120 x 112 box.
+/// The little picture of a tab: the top of the list of surahs, or of the rings and cards of the day. Drawn in a 120 x 112 box; the screen goes
+/// on below the box, so it is cut by the bottom edge and melts into the colour of the tile (`floor`) instead of ending hard.
 private struct TilePicture: View {
     let kind: TileKind
+    let floor: Color
     @Environment(\.qh) private var qh
 
     var body: some View {
@@ -537,16 +543,17 @@ private struct TilePicture: View {
             func disc(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ color: Color) {
                 ctx.fill(Path(ellipseIn: CGRect(x: u(cx - r), y: u(cy - r), width: u(2 * r), height: u(2 * r))), with: .color(color))
             }
-            rr(10, 4, 100, 108, 16, c.bg)
-            rr(10, 4, 100, 108, 16, c.hairline, stroke: true)
+            // The screen, taller than the box.
+            rr(10, 4, 100, 150, 16, c.bg)
+            rr(10, 4, 100, 150, 16, c.hairline, stroke: true)
             switch kind {
             case .quran:
-                for i in 0...3 {
+                for i in 0...4 {
                     let y = 14 + CGFloat(i) * 24
                     rr(18, y, 84, 19, 7, c.surface)
                     rr(18, y, 84, 19, 7, c.hairline, stroke: true)
                     disc(28, y + 9.5, 5.5, c.primaryContainer)
-                    rr(38, y + 5.5, 34 - CGFloat(i) * 4, 4, 2, c.ink.opacity(0.6))
+                    rr(38, y + 5.5, 34 - CGFloat(i % 4) * 4, 4, 2, c.ink.opacity(0.6))
                     rr(38, y + 12, 20, 3, 1.5, c.surfaceStrong)
                     rr(80, y + 6, 14, 7, 3, c.inkTertiary.opacity(0.55))
                 }
@@ -562,19 +569,20 @@ private struct TilePicture: View {
                     arc.addArc(center: CGPoint(x: u(cx), y: u(35)), radius: u(9), startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * goals[i]), clockwise: false)
                     ctx.stroke(arc, with: .color(tints[i]), style: StrokeStyle(lineWidth: u(3.6), lineCap: .round))
                 }
-                for j in 0...1 {
+                for j in 0...2 {
                     let y = 62 + CGFloat(j) * 25
                     rr(18, y, 84, 20, 7, c.surface)
                     rr(18, y, 84, 20, 7, c.hairline, stroke: true)
-                    disc(30, y + 10, 6, j == 0 ? c.primaryContainer : c.goldContainer)
+                    disc(30, y + 10, 6, j == 1 ? c.goldContainer : c.primaryContainer)
                     rr(42, y + 5, 40 - CGFloat(j) * 8, 4, 2, c.ink.opacity(0.6))
                     rr(42, y + 12, 24, 3, 1.5, c.surfaceStrong)
                 }
             }
-            // A soft fade at the bottom edge: the screen goes on.
-            ctx.fill(Path(CGRect(x: u(10), y: u(88), width: u(100), height: u(24))),
-                     with: .linearGradient(Gradient(colors: [c.bg.opacity(0), c.bg]), startPoint: CGPoint(x: 0, y: u(90)), endPoint: CGPoint(x: 0, y: u(112))))
+            // The soft fade over the last third of the box: the screen goes on below it.
+            ctx.fill(Path(CGRect(x: 0, y: u(66), width: size.width, height: size.height - u(66))),
+                     with: .linearGradient(Gradient(colors: [floor.opacity(0), floor]), startPoint: CGPoint(x: 0, y: u(66)), endPoint: CGPoint(x: 0, y: u(112))))
         }
+        .clipped()
         .accessibilityHidden(true)
     }
 }
@@ -592,11 +600,12 @@ private struct ReadyPage: View {
     var body: some View {
         PageColumn(title: copy.readyTitle, hint: typeSize.isAccessibilitySize ? nil : copy.readyHint) {
             if !typeSize.isAccessibilitySize {
-                PhoneFrame(label: copy.previewDescription) {
-                    VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                        ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible,
-                                           firstCardTitle: ui.readingStarted ? nil : all.onboarding.startReadFromStart)
-                        TabBarPreview(tabs: ui.preview.tabs)
+                PhoneFrame(label: copy.previewDescription, bar: { MiniTabBar(order: Array(ui.preview.tabs.order())) }) {
+                    // The screen the person will see first: the Quran list when the Quran is first, Today only when Today is.
+                    if ui.preview.tabs.launchTab() == .today {
+                        MiniToday(ui: ui)
+                    } else {
+                        MiniQuran(readingStarted: ui.readingStarted)
                     }
                 }
             }
@@ -605,23 +614,24 @@ private struct ReadyPage: View {
         }
     }
 
-    /// The line about the translation: what it is now and, where the platform allows the previous edition, a switch to keep it.
+    /// One short line about the translation and, where the platform allows the previous edition, a switch to keep it.
     @ViewBuilder private func translationBlock(_ offer: TranslationUpgradeOffer) -> some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(copy.translationNow(name: offer.newEditionName)).qhText({ $0.body }).fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, QhSpacing.x3)
             if offer.canKeepPrevious, let previous = offer.previousEditionName {
                 AdaptiveToggleRow(title: copy.keepPrevious(name: previous),
                                   isOn: Binding(get: { ui.keepPreviousTranslation },
                                                 set: { QhHaptics.shared.perform(.tick); model.vm.keepPreviousTranslation(keep: $0) }))
             }
         }
-        .padding(QhSpacing.card)
+        .padding(.horizontal, QhSpacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(qh.colors.surface, in: qh.shapes.lgShape)
         .accessibilityElement(children: .contain)
     }
 
-    /// The honest line about the anonymous statistics next to a switch that is off until the person turns it on.
+    /// The honest short line about the anonymous statistics next to a switch that is off until the person turns it on.
     private var consentBlock: some View {
         VStack(alignment: .leading, spacing: QhSpacing.x1) {
             AdaptiveToggleRow(title: all.consent.toggle,
@@ -635,30 +645,145 @@ private struct ReadyPage: View {
     }
 }
 
-/// The preview inside the frame of a phone: rounded bezel, the camera pill, the lower edge fading out.
-private struct PhoneFrame<Content: View>: View {
+/// A card of a mini screen: an icon and its name, which takes two lines instead of being cut.
+private struct MiniRow: View {
+    let icon: String
+    let title: String
+    var highlighted = false
+    @Environment(\.qh) private var qh
+
+    var body: some View {
+        HStack(spacing: QhSpacing.x2) {
+            Image(systemName: icon).qhIcon(15, weight: .semibold, relativeTo: .callout).foregroundStyle(qh.colors.primary).frame(width: 20)
+            Text(title).qhText({ $0.callout }).lineLimit(2).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
+        .background(highlighted ? qh.colors.primaryContainer : qh.colors.surface, in: qh.shapes.mdShape)
+        .overlay { qh.shapes.mdShape.stroke(highlighted ? qh.colors.primary : qh.colors.hairline, lineWidth: 1) }
+    }
+}
+
+/// The mini Today: the rings of the goals and the names of the first cards.
+private struct MiniToday: View {
+    let ui: UpdateWelcomeUi
+    @Environment(Copy.self) private var copy
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            GoalStripView(strip: GoalStripUi(rings: ui.preview.rings, allDone: false, welcomeBack: false),
+                          allDoneCelebrated: true, onCelebrated: {}, onTap: {})
+                .allowsHitTesting(false)
+                .accessibilityRemoveTraits(.isButton)
+            ForEach(Array(ui.preview.cards), id: \.self) { card in
+                MiniRow(icon: TodayCardStyle.icon(card),
+                        title: (card.key == "continue" && !ui.readingStarted ? copy.onboarding.startReadFromStart : nil) ?? copy.today.cardTitle(card: card))
+            }
+        }
+    }
+}
+
+/// The mini Quran tab: its name, the line that continues (or starts) the reading and the first surahs.
+private struct MiniQuran: View {
+    let readingStarted: Bool
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    var body: some View {
+        let face = ReadingPrefs.shared.face
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Text(copy.tabs.tabQuran).qhText({ $0.headline })
+            MiniRow(icon: "book", title: readingStarted ? copy.today.cardTitle(card: .`continue`) : copy.onboarding.startReadFromStart,
+                    highlighted: true)
+            ForEach(0..<4, id: \.self) { i in
+                HStack(spacing: QhSpacing.x3) {
+                    Text("\(i + 1)").qhText({ $0.overline }, color: { $0.primary })
+                        .frame(width: 24, height: 24).background(qh.colors.primaryContainer, in: Circle())
+                    Capsule().fill(qh.colors.surfaceStrong).frame(height: 5)
+                    Text(QuranGlyphs.prepare(surahNames[i], face: face)).font(.custom(face.postScriptName, fixedSize: 16)).foregroundStyle(qh.colors.ink)
+                }
+                .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
+                .background(qh.colors.surface, in: qh.shapes.mdShape)
+                .overlay { qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1) }
+            }
+        }
+    }
+}
+
+/// The bar of the phone as it will be: the real icons, the first tab lit.
+private struct MiniTabBar: View {
+    let order: [TabId]
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(order.enumerated()), id: \.offset) { index, tab in
+                let on = index == 0
+                VStack(spacing: 2) {
+                    Image(systemName: icon(tab)).qhIcon(16, weight: .semibold, relativeTo: .body)
+                        .foregroundStyle(on ? qh.colors.primary : qh.colors.inkTertiary)
+                        .frame(width: 44, height: 22)
+                        .background(on ? qh.colors.primaryContainer : Color.clear, in: Capsule())
+                    Text(name(tab)).qhText({ $0.overline }, color: { _ in on ? qh.colors.primary : qh.colors.inkSecondary }).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        // A picture of the bar: its text does not grow with Dynamic Type.
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .padding(.vertical, QhSpacing.x1).padding(.horizontal, QhSpacing.x2)
+        .background(qh.colors.surface)
+        .overlay(alignment: .top) { Rectangle().fill(qh.colors.hairline).frame(height: 0.5) }
+    }
+
+    private func icon(_ tab: TabId) -> String {
+        switch tab {
+        case .today: return "calendar"
+        case .quran: return "book"
+        case .settings: return "gearshape"
+        }
+    }
+
+    private func name(_ tab: TabId) -> String {
+        switch tab {
+        case .today: return copy.tabs.tabToday
+        case .quran: return copy.tabs.tabQuran
+        case .settings: return copy.tabs.tabSettings
+        }
+    }
+}
+
+/// A phone: rounded bezel, the camera pill, the screen with its bar at the foot and the lower part of the content fading out.
+private struct PhoneFrame<Bar: View, Content: View>: View {
     let label: String
+    @ViewBuilder var bar: () -> Bar
     @ViewBuilder var content: () -> Content
     @Environment(\.qh) private var qh
 
     var body: some View {
         let bezel: Color = qh.colors.isDark ? qh.colors.inkTertiary.opacity(0.7) : qh.colors.ink.opacity(0.92)
-        content()
-            .padding(.horizontal, QhSpacing.x3)
-            .padding(.top, 30).padding(.bottom, QhSpacing.x3)
-            .frame(width: 250, height: 330, alignment: .top)
-            .background(qh.colors.bg)
-            .clipShape(RoundedRectangle(cornerRadius: 29, style: .continuous))
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [qh.colors.bg.opacity(0), qh.colors.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 56).allowsHitTesting(false)
-                    .clipShape(RoundedRectangle(cornerRadius: 29, style: .continuous))
+        let screen = RoundedRectangle(cornerRadius: 29, style: .continuous)
+        ZStack(alignment: .bottom) {
+            VStack(spacing: 0) {
+                content()
+                    .padding(.horizontal, QhSpacing.x3).padding(.top, 30)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                Spacer(minLength: 0)
             }
-            .overlay(alignment: .top) { Capsule().fill(bezel).frame(width: 56, height: 14).padding(.top, 9) }
-            .padding(5)
-            .background(bezel, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(label)
+            .frame(maxHeight: .infinity, alignment: .top)
+            // The content goes on under the bar: it melts away above it.
+            LinearGradient(colors: [qh.colors.bg.opacity(0), qh.colors.bg], startPoint: .top, endPoint: .bottom)
+                .frame(height: 64).padding(.bottom, 44).allowsHitTesting(false)
+            bar()
+        }
+        .frame(width: 250, height: 340)
+        .background(qh.colors.bg)
+        .clipShape(screen)
+        .overlay(alignment: .top) { Capsule().fill(bezel).frame(width: 56, height: 14).padding(.top, 9) }
+        .padding(5)
+        .background(bezel, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
 }

@@ -31,13 +31,17 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -69,13 +74,20 @@ import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.onboarding.HideMiniTodayFontScale
 import tj.app.quran_todo.ui.onboarding.MeasureRows
-import tj.app.quran_todo.ui.onboarding.ReadyPreview
+import tj.app.quran_todo.ui.today.GoalStrip
+import tj.app.quran_todo.ui.today.GoalStripUi
 import tj.app.quran_todo.ui.today.TabBarPreview
+import tj.app.quran_todo.ui.today.TabId
+import tj.app.quran_todo.ui.today.TodayCardId
+import tj.app.quran_todo.ui.today.todayCardIcon
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.today.Goal
 
 private const val WideTilesFontScale = 1.3f
+
+/** Three goal tiles side by side only up to this font scale: a word such as "Understand" must have room inside its tile. */
+private const val GoalTilesRowFontScale = 1.15f
 
 /** A page of the welcome after the demos: the title, one line, then the pictures to choose from. Scrolls at large text. */
 @Composable
@@ -107,7 +119,7 @@ internal fun GoalsPage(
     onToggle: (Goal) -> Unit,
     onStep: (Goal, Boolean) -> Unit,
 ) {
-    val wide = LocalDensity.current.fontScale < WideTilesFontScale
+    val wide = LocalDensity.current.fontScale < GoalTilesRowFontScale
     PageColumn(copy.goalsTitle, copy.goalsHint) {
         val tiles = Goal.displayOrder.map { goal ->
             Triple(
@@ -185,12 +197,20 @@ private fun GoalTile(icon: ImageVector, title: String, selected: Boolean, onClic
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x5),
+                    .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x5),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {
                 iconCircle()
-                Text(title, style = QhTheme.type.title2, color = colors.ink, textAlign = TextAlign.Center)
+                // Room on both sides (the word never touches the edge of the tile) and two lines if it ever needs them; no shrinking.
+                Text(
+                    title,
+                    style = QhTheme.type.body,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
             }
         } else {
             Row(
@@ -327,33 +347,38 @@ private fun ScreenTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
-            TilePicture(kind, Modifier.size(width = 120.dp, height = 112.dp))
+            TilePicture(kind, container, Modifier.size(width = 120.dp, height = 112.dp))
             Text(title, style = QhTheme.type.title1, color = colors.ink, textAlign = TextAlign.Center, modifier = Modifier.clearAndSetSemantics { })
         }
         CheckBadge(selected, Modifier.align(Alignment.TopEnd).padding(QhSpacing.x3))
     }
 }
 
-/** The little picture of a tab: the list of surahs, or the rings and cards of the day. Drawn in a 120 x 112 box. */
+/**
+ * The little picture of a tab: the top of the list of surahs, or of the rings and cards of the day. Drawn in a 120 x 112 box; the screen
+ * goes on below the box, so it is cut by the bottom edge and melts into the colour of the tile ([floor]) instead of ending hard.
+ */
 @Composable
-private fun TilePicture(kind: TileKind, modifier: Modifier) {
+private fun TilePicture(kind: TileKind, floor: Color, modifier: Modifier) {
     val c = QhTheme.colors
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         val k = size.width / 120f
         fun u(v: Float) = v * k
         fun rr(x: Float, y: Float, w: Float, h: Float, r: Float, color: Color) =
             drawRoundRect(color, Offset(u(x), u(y)), Size(u(w), u(h)), CornerRadius(u(r), u(r)))
-        // The phone-like card behind.
-        rr(10f, 4f, 100f, 108f, 16f, c.bg)
-        drawRoundRect(c.hairline, Offset(u(10f), u(4f)), Size(u(100f), u(108f)), CornerRadius(u(16f), u(16f)), style = Stroke(u(1.2f)))
+        fun outline(x: Float, y: Float, w: Float, h: Float, r: Float) =
+            drawRoundRect(c.hairline, Offset(u(x), u(y)), Size(u(w), u(h)), CornerRadius(u(r), u(r)), style = Stroke(u(1f)))
+        // The screen, taller than the box.
+        rr(10f, 4f, 100f, 150f, 16f, c.bg)
+        outline(10f, 4f, 100f, 150f, 16f)
         when (kind) {
             TileKind.Quran -> {
-                for (i in 0..3) {
+                for (i in 0..4) {
                     val y = 14f + i * 24f
                     rr(18f, y, 84f, 19f, 7f, c.surface)
-                    drawRoundRect(c.hairline, Offset(u(18f), u(y)), Size(u(84f), u(19f)), CornerRadius(u(7f), u(7f)), style = Stroke(u(1f)))
+                    outline(18f, y, 84f, 19f, 7f)
                     drawCircle(c.primaryContainer, u(5.5f), Offset(u(28f), u(y + 9.5f)))
-                    rr(38f, y + 5.5f, 34f - i * 4f, 4f, 2f, c.ink.copy(alpha = 0.6f))
+                    rr(38f, y + 5.5f, 34f - (i % 4) * 4f, 4f, 2f, c.ink.copy(alpha = 0.6f))
                     rr(38f, y + 12f, 20f, 3f, 1.5f, c.surfaceStrong)
                     rr(80f, y + 6f, 14f, 7f, 3f, c.inkTertiary.copy(alpha = 0.55f))
                 }
@@ -361,7 +386,7 @@ private fun TilePicture(kind: TileKind, modifier: Modifier) {
 
             TileKind.Today -> {
                 rr(18f, 14f, 84f, 42f, 10f, c.surface)
-                drawRoundRect(c.hairline, Offset(u(18f), u(14f)), Size(u(84f), u(42f)), CornerRadius(u(10f), u(10f)), style = Stroke(u(1f)))
+                outline(18f, 14f, 84f, 42f, 10f)
                 val tints = listOf(c.primary, c.gold, c.learned)
                 val goals = listOf(0.75f, 0.5f, 1f)
                 for (i in 0..2) {
@@ -369,18 +394,18 @@ private fun TilePicture(kind: TileKind, modifier: Modifier) {
                     drawCircle(c.surfaceStrong, u(9f), Offset(u(cx), u(35f)), style = Stroke(u(3.6f)))
                     drawArc(tints[i], -90f, 360f * goals[i], false, Offset(u(cx - 9f), u(26f)), Size(u(18f), u(18f)), style = Stroke(u(3.6f), cap = StrokeCap.Round))
                 }
-                for (j in 0..1) {
+                for (j in 0..2) {
                     val y = 62f + j * 25f
                     rr(18f, y, 84f, 20f, 7f, c.surface)
-                    drawRoundRect(c.hairline, Offset(u(18f), u(y)), Size(u(84f), u(20f)), CornerRadius(u(7f), u(7f)), style = Stroke(u(1f)))
-                    drawCircle(if (j == 0) c.primaryContainer else c.goldContainer, u(6f), Offset(u(30f), u(y + 10f)))
+                    outline(18f, y, 84f, 20f, 7f)
+                    drawCircle(if (j == 1) c.goldContainer else c.primaryContainer, u(6f), Offset(u(30f), u(y + 10f)))
                     rr(42f, y + 5f, 40f - j * 8f, 4f, 2f, c.ink.copy(alpha = 0.6f))
                     rr(42f, y + 12f, 24f, 3f, 1.5f, c.surfaceStrong)
                 }
             }
         }
-        // A soft fade at the bottom edge: the screen goes on.
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, c.bg), startY = u(90f), endY = u(112f)), Offset(u(10f), u(88f)), Size(u(100f), u(24f)))
+        // The soft fade over the last third of the box: the screen goes on below it.
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, floor), startY = u(66f), endY = u(112f)), Offset(0f, u(66f)), Size(size.width, size.height - u(66f)))
     }
 }
 
@@ -402,9 +427,16 @@ internal fun ReadyPage(
     val showMini = LocalDensity.current.fontScale < HideMiniTodayFontScale
     PageColumn(copy.readyTitle, if (showMini) copy.readyHint else null) {
         if (showMini) {
-            PhoneFrame(copy.previewDescription) {
-                ReadyPreview(todayCopy = todayCopy, tabsCopy = tabsCopy, preview = ui.preview, todayVisible = ui.todayVisible, showMini = true,
-                    firstCardTitle = onboarding.startReadFromStart.takeIf { !ui.readingStarted })
+            PhoneFrame(
+                description = copy.previewDescription,
+                bar = { MiniTabBar(ui.preview.tabs.order(), tabsCopy) },
+            ) {
+                // The screen the person will see first: the Quran list when the Quran is first, Today only when Today is.
+                if (ui.preview.tabs.launchTab() == TabId.TODAY) {
+                    MiniToday(ui, todayCopy, if (ui.readingStarted) null else onboarding.startReadFromStart)
+                } else {
+                    MiniQuran(tabsCopy.tabQuran, if (ui.readingStarted) todayCopy.cardTitle(TodayCardId.CONTINUE) else onboarding.startReadFromStart)
+                }
             }
         }
         ui.translation?.let { offer ->
@@ -414,7 +446,7 @@ internal fun ReadyPage(
                         text = copy.translationNow(offer.newEditionName),
                         style = QhTheme.type.body,
                         color = colors.ink,
-                        modifier = Modifier.padding(QhSpacing.cardLarge),
+                        modifier = Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
                     )
                     if (offer.canKeepPrevious) {
                         val previous = offer.previousEditionName ?: offer.previousKey.orEmpty()
@@ -439,9 +471,129 @@ internal fun ReadyPage(
     }
 }
 
-/** The preview inside the frame of a phone: rounded bezel, the camera pill, the lower edge fading out. */
+/** The mini Today: the rings of the goals and the names of the first cards. */
 @Composable
-private fun PhoneFrame(description: String, content: @Composable () -> Unit) {
+private fun MiniToday(ui: UpdateWelcomeUi, todayCopy: TodayCopy, firstCardTitle: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        if (ui.preview.rings.isNotEmpty()) {
+            GoalStrip(
+                strip = GoalStripUi(rings = ui.preview.rings),
+                copy = todayCopy,
+                celebrated = true,
+                onCelebrated = {},
+                onClick = {},
+                enabled = false,
+            )
+        }
+        ui.preview.cards.forEach { card ->
+            MiniRow(todayCardIcon(card), if (card == TodayCardId.CONTINUE && firstCardTitle != null) firstCardTitle else todayCopy.cardTitle(card))
+        }
+    }
+}
+
+/** The mini Quran tab: its name, the line that continues (or starts) the reading and the first surahs. */
+@Composable
+private fun MiniQuran(title: String, firstLine: String) {
+    val colors = QhTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        Text(title, style = QhTheme.type.headline, color = colors.ink)
+        MiniRow(Icons.AutoMirrored.Rounded.MenuBook, firstLine, highlighted = true)
+        for (i in 0..3) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(QhTheme.shapes.md)
+                    .background(colors.surface)
+                    .border(1.dp, colors.hairline, QhTheme.shapes.md)
+                    .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+            ) {
+                Box(Modifier.size(24.dp).clip(QhTheme.shapes.full).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+                    Text((i + 1).toString(), style = QhTheme.type.overline, color = colors.primary, maxLines = 1)
+                }
+                Box(Modifier.weight(1f).height(5.dp).clip(QhTheme.shapes.full).background(colors.surfaceStrong))
+                Text(SurahNames[i], style = QhTheme.type.body, color = colors.ink, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A card of a mini screen: an icon and its name, which takes two lines instead of being cut. */
+@Composable
+private fun MiniRow(icon: ImageVector, title: String, highlighted: Boolean = false) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(QhTheme.shapes.md)
+            .background(if (highlighted) colors.primaryContainer else colors.surface)
+            .border(1.dp, if (highlighted) colors.primary else colors.hairline, QhTheme.shapes.md)
+            .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+        Text(title, style = QhTheme.type.callout, color = colors.ink, maxLines = 2, modifier = Modifier.weight(1f))
+    }
+}
+
+/** The bar of the phone as it will be: the real icons, the first tab lit. */
+@Composable
+private fun MiniTabBar(order: List<TabId>, tabsCopy: TabsCopy) {
+    val colors = QhTheme.colors
+    val density = LocalDensity.current
+    // A picture of the bar: its text does not grow with the text size of the system.
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, 1.0f))) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(colors.surface)
+                .border(0.5.dp, colors.hairline)
+                .padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x1),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            order.forEachIndexed { index, id ->
+                val on = index == 0
+                val tint = if (on) colors.primary else colors.inkTertiary
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier
+                            .clip(QhTheme.shapes.full)
+                            .background(if (on) colors.primaryContainer else Color.Transparent)
+                            .padding(horizontal = 14.dp, vertical = 2.dp),
+                    ) {
+                        Icon(
+                            when (id) {
+                                TabId.TODAY -> Icons.Rounded.Today
+                                TabId.QURAN -> Icons.AutoMirrored.Rounded.MenuBook
+                                TabId.SETTINGS -> Icons.Rounded.Settings
+                            },
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Text(
+                        when (id) {
+                            TabId.TODAY -> tabsCopy.tabToday
+                            TabId.QURAN -> tabsCopy.tabQuran
+                            TabId.SETTINGS -> tabsCopy.tabSettings
+                        },
+                        style = QhTheme.type.overline,
+                        color = if (on) colors.primary else colors.inkSecondary,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A phone: rounded bezel, the camera pill, the screen with its [bar] at the foot and the lower part of the content fading out. */
+@Composable
+private fun PhoneFrame(description: String, bar: @Composable () -> Unit, content: @Composable () -> Unit) {
     val colors = QhTheme.colors
     val bezel = if (colors.isDark) colors.inkTertiary.copy(alpha = 0.7f) else colors.ink.copy(alpha = 0.92f)
     val shape = RoundedCornerShape(34.dp)
@@ -449,8 +601,8 @@ private fun PhoneFrame(description: String, content: @Composable () -> Unit) {
         Box(
             Modifier
                 .width(250.dp)
-                .heightIn(max = 330.dp)
-                .semantics(mergeDescendants = true) { contentDescription = description }
+                .height(340.dp)
+                .clearAndSetSemantics { contentDescription = description }
                 .clip(shape)
                 .background(bezel)
                 .padding(5.dp)
@@ -459,10 +611,20 @@ private fun PhoneFrame(description: String, content: @Composable () -> Unit) {
         ) {
             Column(
                 Modifier
-                    .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                    .fillMaxWidth()
                     .padding(horizontal = QhSpacing.x3)
-                    .padding(top = 30.dp, bottom = QhSpacing.x3),
+                    .padding(top = 30.dp),
             ) { content() }
+            // The content goes on under the bar: it melts away above it.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 50.dp)
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, colors.bg))),
+            )
+            Box(Modifier.align(Alignment.BottomCenter)) { bar() }
             Box(
                 Modifier
                     .align(Alignment.TopCenter)
@@ -470,13 +632,6 @@ private fun PhoneFrame(description: String, content: @Composable () -> Unit) {
                     .size(width = 56.dp, height = 14.dp)
                     .clip(QhTheme.shapes.full)
                     .background(bezel),
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, colors.bg))),
             )
         }
     }

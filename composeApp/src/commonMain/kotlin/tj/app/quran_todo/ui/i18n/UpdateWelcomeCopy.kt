@@ -39,7 +39,7 @@ class UpdateWelcomeCopy(
     val readyHint: String,
     /** What a screen reader says for the picture of the phone on the last page. */
     val previewDescription: String,
-    /** Pattern with `{name}`: "The translation is now “…”". */
+    /** Pattern with `{name}`: one short line, "Translation: …". */
     private val translationNowFormat: String,
     /** Pattern with `{name}`: the button "Keep “…”". */
     private val keepPreviousFormat: String,
@@ -101,7 +101,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         readyTitle = "Всё готово",
         readyHint = "Так будет выглядеть ваш экран.",
         previewDescription = "Экран приложения: так будет выглядеть ваша главная вкладка.",
-        translationNowFormat = "Перевод теперь: «{name}»",
+        translationNowFormat = "Перевод: {name}",
         keepPreviousFormat = "Оставить «{name}»",
         next = "Дальше",
         done = "Готово",
@@ -133,7 +133,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         readyTitle = "All set",
         readyHint = "This is how your screen will look.",
         previewDescription = "The app screen: this is how your main tab will look.",
-        translationNowFormat = "The translation is now “{name}”",
+        translationNowFormat = "Translation: {name}",
         keepPreviousFormat = "Keep “{name}”",
         next = "Next",
         done = "Done",
@@ -165,7 +165,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         readyTitle = "Ҳама тайёр аст",
         readyHint = "Экрани шумо чунин мешавад.",
         previewDescription = "Экрани барнома: варақи асосии шумо чунин мешавад.",
-        translationNowFormat = "Акнун тарҷума: «{name}»",
+        translationNowFormat = "Тарҷума: {name}",
         keepPreviousFormat = "Нигоҳ доштани «{name}»",
         next = "Давом",
         done = "Тайёр",
@@ -197,7 +197,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         readyTitle = "Hammasi tayyor",
         readyHint = "Ekraningiz shunday ko‘rinadi.",
         previewDescription = "Ilova ekrani: asosiy bo‘limingiz shunday ko‘rinadi.",
-        translationNowFormat = "Endi tarjima: «{name}»",
+        translationNowFormat = "Tarjima: {name}",
         keepPreviousFormat = "«{name}»ni qoldirish",
         next = "Keyingisi",
         done = "Tayyor",
@@ -229,7 +229,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         readyTitle = "Hepsi hazır",
         readyHint = "Ekranınız böyle görünecek.",
         previewDescription = "Uygulama ekranı: ana sekmeniz böyle görünecek.",
-        translationNowFormat = "Meal artık «{name}»",
+        translationNowFormat = "Meal: {name}",
         keepPreviousFormat = "«{name}» kalsın",
         next = "İleri",
         done = "Bitti",

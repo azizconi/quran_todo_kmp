@@ -128,21 +128,45 @@ internal fun DemoPicture(
     ) {
         val stage = RoundRect(0f, 0f, size.width, size.height, CornerRadius(28.dp.toPx()))
         clipPath(Path().apply { addRoundRect(stage) }) {
-            drawRect(
-                Brush.verticalGradient(
-                    listOf(colors.primaryContainer.copy(alpha = if (colors.isDark) 0.55f else 0.65f), colors.primaryContainer.copy(alpha = if (colors.isDark) 0.18f else 0.22f)),
-                ),
-            )
-            val k = min(size.width / DemoW, size.height / DemoH)
-            translate((size.width - DemoW * k) / 2f, if (anchorBottom) size.height - DemoH * k else (size.height - DemoH * k) / 2f) {
+            val topTint = colors.primaryContainer.copy(alpha = if (colors.isDark) 0.55f else 0.65f)
+            val bottomAlpha = if (colors.isDark) 0.18f else 0.22f
+            drawRect(Brush.verticalGradient(listOf(topTint, colors.primaryContainer.copy(alpha = bottomAlpha))))
+            // A phone sits on the bottom edge as big as the stage allows: its top about 9% under the top of the stage, its sides
+            // may reach the edges (the scene is clipped by the stage). Other pictures keep the whole design box in the middle.
+            val k: Float
+            val top: Float
+            if (anchorBottom) {
+                k = min(size.height * PhoneTopGap / (DemoH - Pen.PhoneTop), size.width / PhoneFitW)
+                top = size.height - DemoH * k
+            } else {
+                k = min(size.width / DemoW, size.height / DemoH)
+                top = (size.height - DemoH * k) / 2f
+            }
+            translate((size.width - DemoW * k) / 2f, top) {
                 scale(k, k, pivot = Offset.Zero) {
                     val pen = Pen(this, colors, time.floatValue, texts)
                     pen.layer(DemoTimeline.loopAlpha(time.floatValue)) { pen.scene() }
                 }
             }
+            if (anchorBottom) {
+                // The crop looks meant: the last tenth of the stage melts into the colour of the stage itself.
+                val floor = lerpColor(colors.bg, colors.primaryContainer, bottomAlpha)
+                val from = size.height * 0.9f
+                drawRect(
+                    Brush.verticalGradient(listOf(Color.Transparent, floor.copy(alpha = 0.96f)), startY = from, endY = size.height),
+                    Offset(0f, from),
+                    Size(size.width, size.height - from),
+                )
+            }
         }
     }
 }
+
+/** The share of the stage's height that the phone fills: its top is 9% under the top of the stage. */
+private const val PhoneTopGap = 0.91f
+
+/** The width (in design units) that the phone and a little air around it need; the phone is never wider than the stage allows. */
+private const val PhoneFitW = 190f
 
 /** The paintbrush of the scenes: the theme colours and a handful of shapes, all in design units. */
 internal class Pen(scope: DrawScope, val c: QhColors, val t: Float, val texts: DemoTexts) : DrawScope by scope {
@@ -300,8 +324,8 @@ internal class Pen(scope: DrawScope, val c: QhColors, val t: Float, val texts: D
             transformed({ scale(grow, grow, pivot = Offset(cx, top + 19f)) }) {
                 when (i) {
                     0 -> iconBook(cx, top + 19f, 7.5f, tint)
-                    1 -> iconToday(cx, top + 19f, 7f, tint)
-                    else -> iconSliders(cx, top + 19f, 7f, tint)
+                    1 -> iconCalendar(cx, top + 19f, 7f, tint)
+                    else -> iconGear(cx, top + 19f, 7f, tint)
                 }
             }
             bar(cx - 8f, top + 35f, 16f, 3f, tint, 0.55f + 0.3f * near)
@@ -329,16 +353,22 @@ internal class Pen(scope: DrawScope, val c: QhColors, val t: Float, val texts: D
         pathStroke(right, color, 1.8f)
     }
 
-    fun iconToday(cx: Float, cy: Float, s: Float, color: Color) {
-        circleStroke(cx, cy, s, color, 1.8f)
-        drawArc(color, -90f, 250f, false, Offset(cx - s * 0.5f, cy - s * 0.5f), Size(s, s), style = Stroke(1.8f, cap = StrokeCap.Round))
+    /** The calendar of the Today tab (the Material "Today" icon): a page with two rings, a header line and a day marked. */
+    fun iconCalendar(cx: Float, cy: Float, s: Float, color: Color) {
+        rrStroke(cx - s, cy - s * 0.78f, s * 2f, s * 1.78f, s * 0.28f, color, 1.8f)
+        line(cx - s, cy - s * 0.25f, cx + s, cy - s * 0.25f, color, 1.8f)
+        line(cx - s * 0.5f, cy - s * 1.1f, cx - s * 0.5f, cy - s * 0.5f, color, 1.8f)
+        line(cx + s * 0.5f, cy - s * 1.1f, cx + s * 0.5f, cy - s * 0.5f, color, 1.8f)
+        rr(cx - s * 0.62f, cy + s * 0.15f, s * 0.62f, s * 0.5f, s * 0.12f, color)
     }
 
-    fun iconSliders(cx: Float, cy: Float, s: Float, color: Color) {
-        line(cx - s, cy - s * 0.55f, cx + s, cy - s * 0.55f, color, 1.8f)
-        line(cx - s, cy + s * 0.55f, cx + s, cy + s * 0.55f, color, 1.8f)
-        dot(cx - s * 0.35f, cy - s * 0.55f, s * 0.32f, color)
-        dot(cx + s * 0.4f, cy + s * 0.55f, s * 0.32f, color)
+    /** The gear of the Settings tab: a ring with eight teeth. */
+    fun iconGear(cx: Float, cy: Float, s: Float, color: Color) {
+        circleStroke(cx, cy, s * 0.55f, color, 1.8f)
+        for (k in 0 until 8) {
+            val a = k * PI.toFloat() / 4f
+            line(cx + cos(a) * s * 0.82f, cy + sin(a) * s * 0.82f, cx + cos(a) * s * 1.12f, cy + sin(a) * s * 1.12f, color, 2.6f)
+        }
     }
 
     fun iconPlay(cx: Float, cy: Float, s: Float, color: Color) {

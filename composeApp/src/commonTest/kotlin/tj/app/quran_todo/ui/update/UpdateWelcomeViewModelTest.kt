@@ -116,6 +116,29 @@ class UpdateWelcomeViewModelTest {
         assertEquals(setOf(Goal.MEMORIZE, Goal.READ), f.vm.ui.value.goals)
     }
 
+    @Test
+    fun theMinutesAreTheLessonEstimateUntilTheyAreSavedLikeOnToday() = runTest {
+        val store = MemoryKeyValueStore()
+        val estimate = MutableStateFlow<Int?>(5)
+        val vm = UpdateWelcomeViewModel(testUiPrefs(store), TodayPrefs(store), MutableStateFlow(true), MutableStateFlow(false), MutableStateFlow(null), FakeTranslation(), estimate)
+        assertEquals(5, vm.ui.value.minutes, "Today shows the estimate, so the picture does too")
+        assertEquals(5, vm.ui.value.preview.rings.first { it.goal == Goal.MEMORIZE }.target)
+        vm.setMinutes(10)
+        assertEquals(10, vm.ui.value.minutes, "an edit of the person wins")
+        // Untouched minutes are not written as if the person had chosen them.
+        val untouched = UpdateWelcomeViewModel(testUiPrefs(store), TodayPrefs(store), MutableStateFlow(true), MutableStateFlow(false), MutableStateFlow(null), FakeTranslation(), estimate)
+        untouched.finish()
+        assertFalse(TodayPrefs(store).settings.value.minutesSaved)
+    }
+
+    @Test
+    fun savedMinutesWinOverTheLessonEstimate() {
+        val store = MemoryKeyValueStore()
+        TodayPrefs(store).setMinutes(12)
+        val vm = UpdateWelcomeViewModel(testUiPrefs(store), TodayPrefs(store), MutableStateFlow(true), MutableStateFlow(false), MutableStateFlow(null), FakeTranslation(), MutableStateFlow(5))
+        assertEquals(12, vm.ui.value.minutes)
+    }
+
     // -- keep as it is ------------------------------------------------------------------------------------------------
 
     @Test

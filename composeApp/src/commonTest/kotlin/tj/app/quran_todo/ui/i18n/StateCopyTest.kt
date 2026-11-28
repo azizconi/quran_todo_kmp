@@ -149,12 +149,15 @@ class StateCopyTest {
     fun theConsentLineIsTheOneOfThePlan() {
         assertEquals(false, ConsentCopy.DEFAULT_ON)
         assertEquals(
-            "Помогите понять, чем пользуются в приложении. Анонимно: без заметок, текста и вашего имени. Выключить — в Настройках.",
+            "Анонимно: без заметок, текста и имени. Выключить — в Настройках.",
             consentCopy(AppLanguage.RU).body,
         )
         for (language in AppLanguage.entries) {
             val copy = consentCopy(language)
             assertTrue(copy.toggle.isNotBlank() && copy.body.isNotBlank())
+            // Two short lines at most: what it never holds, and where to turn it off.
+            assertTrue(copy.body.length <= 72, "$language: the consent line is ${copy.body.length} characters")
+            assertTrue(copy.body.count { it == '.' } <= 2, "$language: at most two sentences")
         }
     }
 
