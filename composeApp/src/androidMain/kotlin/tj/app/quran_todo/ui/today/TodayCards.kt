@@ -293,7 +293,8 @@ private fun LessonTodayCard(
             text = copy.lessonCardTitle.uppercase(),
             style = QhTheme.type.overline,
             color = QhTheme.colors.primary,
-            modifier = Modifier.padding(horizontal = QhSpacing.x1),
+            // Lined up with the card's own content, which also keeps it clear of the edit-mode "−" badge at the top-start corner.
+            modifier = Modifier.padding(horizontal = QhSpacing.cardLarge),
         )
         LessonCard(
             card = card,
