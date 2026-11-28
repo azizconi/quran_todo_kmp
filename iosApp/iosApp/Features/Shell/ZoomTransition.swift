@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// iOS 18 zoom transitions: the lesson card zooms into the lesson and a surah row into the reader. iOS 17 keeps the plain push.
+/// iOS 18 zoom transitions: the lesson card zooms into the lesson and a surah row into the reader.
 /// The namespace is shared through the environment: `MainTabs` provides it, a source view marks itself with `qhZoomSource`, the
 /// destination gets `qhZoomDestination` where the stacks build it.
 private struct ZoomNamespaceKey: EnvironmentKey { static let defaultValue: Namespace.ID? = nil }
@@ -16,6 +16,8 @@ enum QhZoomID {
     static let lesson = "zoom.lesson"
     /// The compact lesson card on top of the Quran tab (a source of its own: both tabs are alive at once).
     static let lessonStrip = "zoom.lesson.strip"
+    /// The «Продолжить» card of the Today screen (phase 2); pairs with the reader or the lesson it continues.
+    static let continueReading = "zoom.continue"
     static func surah(_ number: Int) -> String { "zoom.surah.\(number)" }
 }
 
@@ -35,7 +37,7 @@ private struct ZoomSource: ViewModifier {
     let id: String
 
     @ViewBuilder func body(content: Content) -> some View {
-        if #available(iOS 18, *), let namespace {
+        if let namespace {
             content.matchedTransitionSource(id: id, in: namespace)
         } else {
             content
@@ -49,7 +51,7 @@ private struct ZoomDestination: ViewModifier {
     let tab: AppTab
 
     @ViewBuilder func body(content: Content) -> some View {
-        if #available(iOS 18, *), let namespace, let id = route.zoomSourceID(from: tab) {
+        if let namespace, let id = route.zoomSourceID(from: tab) {
             content.navigationTransition(.zoom(sourceID: id, in: namespace))
         } else {
             content
