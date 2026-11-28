@@ -2,20 +2,21 @@ import ComposeApp
 import SwiftUI
 
 /// The mini player above the tab bar on the three tab roots: a pill with the play button (ringed by the progress of the ayah), the surah,
-/// "Ayah 12 - 1.25x" and a close button. Slides up with a spring when audio starts, down when it stops; drag it down to stop; a tap
-/// opens the reader of the playing surah. The progress is read only inside the play button, so the clock redraws nothing else.
+/// the live ayah number (`.numericText()`), next and a close button. Slides up with a spring when audio starts, down when it stops; drag
+/// it down to stop; a tap opens `PlayerSheet` with a zoom out of the pill (stage 3, motion 18). It reads the Kotlin `PlayerViewModel`
+/// (the one mini player of the app); `home` is kept for the call sites. The progress is read only inside the play button.
 struct MiniPlayerSlot: View {
     let home: HomeModel
     @Environment(\.qhReduceMotion) private var reduced
+    @State private var model = PlayerStateModel()
     @State private var held: MiniPlayerUi?
 
     var body: some View {
-        let player = home.player.value
-        let shown = player ?? held
+        let player = model.mini.value
         ZStack {
-            if let shown, player != nil {
-                MiniPlayerPill(player: shown, progress: CGFloat(truncating: home.playbackProgress.value),
-                               onToggle: { home.togglePlayback() }, onStop: { home.stopPlayback() })
+            if let shown = player ?? held, player != nil {
+                MiniPlayerPill(player: shown, progress: model.progressValue,
+                               onToggle: { model.vm.toggle() }, onStop: { model.vm.stop() })
                     .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 4)
                     .transition(reduced ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
@@ -25,64 +26,45 @@ struct MiniPlayerSlot: View {
     }
 }
 
-/// The pill itself: shared by the tab roots (`MiniPlayerSlot`) and the mushaf pages.
+/// The pill itself: shared by the tab roots (`MiniPlayerSlot`) and the mushaf pages. It owns the presentation of `PlayerSheet`.
 struct MiniPlayerPill: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @Environment(Copy.self) private var copy
-    @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
     let player: MiniPlayerUi
     let progress: CGFloat
     let onToggle: () -> Void
     let onStop: () -> Void
     @State private var drag: CGFloat = 0
+    @State private var showSheet = false
+    @State private var actions = PlayerStateModel()
+    @Namespace private var namespace
 
     var body: some View {
-        let h = copy.home
         let height: CGFloat = typeSize.isAccessibilitySize ? 96 : 64
-        HStack(spacing: 0) {
-            MiniPlayButton(player: player, progress: progress, onToggle: onToggle)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(player.name).font(.custom("Manrope-SemiBold", size: 15)).foregroundStyle(qh.colors.ink).lineLimit(1)
-                Text(player.hasError ? h.audioError : h.playerSub(ayah: player.ayah, speed: player.speed))
-                    .qhText({ $0.callout }, color: { player.hasError ? $0.danger : $0.inkSecondary }).lineLimit(1)
-            }
-            .padding(.horizontal, QhSpacing.x3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                onStop()
-            } label: {
-                Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
-                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(h.stop)
-        }
-        .padding(.leading, QhSpacing.x2).padding(.trailing, QhSpacing.x1)
-        .frame(maxWidth: 560, minHeight: height)
-        .background(qh.colors.surface, in: Capsule())
-        .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
-        .qhSoftShadow()
-        .contentShape(Capsule())
-        .onTapGesture {
-            router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player")
-        }
-        .offset(y: drag)
-        .gesture(
-            DragGesture(minimumDistance: 8)
-                .onChanged { drag = max($0.translation.height, 0) }
-                .onEnded { v in
-                    if v.translation.height > 56 || v.predictedEndTranslation.height > 200 {
-                        onStop()
-                        drag = 0
-                    } else {
-                        withAnimation(reduced ? nil : QhMotion.snappy) { drag = 0 }
+        PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: { actions.vm.next() }, onStop: onStop,
+                          onOpen: { showSheet = true })
+            .frame(maxWidth: 560, minHeight: height)
+            .background(qh.colors.surface, in: Capsule())
+            .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
+            .qhSoftShadow()
+            .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
+            .contentShape(Capsule())
+            .offset(y: drag)
+            .gesture(
+                DragGesture(minimumDistance: 8)
+                    .onChanged { drag = max($0.translation.height, 0) }
+                    .onEnded { v in
+                        if v.translation.height > 56 || v.predictedEndTranslation.height > 200 {
+                            onStop()
+                            drag = 0
+                        } else {
+                            withAnimation(reduced ? nil : QhMotion.snappy) { drag = 0 }
+                        }
                     }
-                }
-        )
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(named: Text(h.openPlayer)) { router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player") }
+            )
+            .accessibilityElement(children: .contain)
+            .playerSheet(isPresented: $showSheet, namespace: namespace)
     }
 }
 
@@ -144,36 +126,55 @@ extension View {
     @ViewBuilder
     func miniPlayerAccessory(_ home: HomeModel) -> some View {
         if #available(iOS 26.1, *) {
-            tabViewBottomAccessory(isEnabled: home.player.value != nil) { MiniPlayerAccessory(home: home) }
+            modifier(MiniPlayerAccessoryModifier())
         } else {
             self
         }
     }
 }
 
-/// The content of the tab bar accessory (iOS 26): play/pause, the surah and the ayah, close. The system draws the glass; a tap on the
-/// text opens the reader of the playing surah.
+/// The tab bar accessory (iOS 26): the system draws the glass and the tab bar folds it inline when the bar shrinks; the sheet of the
+/// player is presented from the tab view itself and zooms out of the accessory.
+@available(iOS 26.1, *)
+private struct MiniPlayerAccessoryModifier: ViewModifier {
+    @State private var model = PlayerStateModel()
+    @State private var showSheet = false
+    @Namespace private var namespace
+
+    func body(content: Content) -> some View {
+        content
+            .tabViewBottomAccessory(isEnabled: model.mini.value != nil) {
+                MiniPlayerAccessory(model: model, namespace: namespace) { showSheet = true }
+            }
+            .playerSheet(isPresented: $showSheet, namespace: namespace)
+    }
+}
+
+/// The content of the tab bar accessory (iOS 26): play/pause, the surah and the live ayah, next, close. The system draws the glass; a
+/// tap on the text opens the sheet of the player.
 @available(iOS 26.1, *)
 struct MiniPlayerAccessory: View {
-    let home: HomeModel
+    let model: PlayerStateModel
+    let namespace: Namespace.ID
+    let onOpen: () -> Void
     @Environment(Copy.self) private var copy
-    @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     var body: some View {
-        if let player = home.player.value {
+        if let player = model.mini.value {
             let h = copy.home
             HStack(spacing: 0) {
-                MiniPlayButton(player: player, progress: CGFloat(truncating: home.playbackProgress.value), onToggle: { home.togglePlayback() })
-                Button {
-                    router.openReader(Int(player.surah), ayah: Int(player.ayah), origin: "player")
-                } label: {
+                MiniPlayButton(player: player, progress: model.progressValue, onToggle: { model.vm.toggle() })
+                Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(player.name).font(.subheadline.weight(.semibold)).foregroundStyle(qh.colors.ink).lineLimit(1)
                         if placement != .inline {
                             Text(player.hasError ? h.audioError : h.playerSub(ayah: player.ayah, speed: player.speed))
                                 .font(.caption).foregroundStyle(player.hasError ? qh.colors.danger : qh.colors.inkSecondary).lineLimit(1)
+                                .contentTransition(reduced ? .identity : .numericText())
+                                .animation(reduced ? nil : QhMotion.snappy, value: player.ayah)
                         }
                     }
                     .padding(.horizontal, QhSpacing.x2)
@@ -181,10 +182,17 @@ struct MiniPlayerAccessory: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("\(player.name), \(h.playerSub(ayah: player.ayah, speed: player.speed))")
                 .accessibilityHint(h.openPlayer)
-                Button {
-                    home.stopPlayback()
-                } label: {
+                if placement != .inline {
+                    Button { model.vm.next() } label: {
+                        Image(systemName: "forward.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.ink)
+                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(copy.reader.next)
+                }
+                Button { model.vm.stop() } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
                         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                 }
@@ -192,6 +200,7 @@ struct MiniPlayerAccessory: View {
                 .accessibilityLabel(h.stop)
             }
             .padding(.horizontal, QhSpacing.x1)
+            .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
         }
     }
 }
