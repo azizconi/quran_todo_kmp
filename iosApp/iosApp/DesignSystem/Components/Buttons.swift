@@ -80,7 +80,7 @@ struct QhButton: View {
         ZStack {
             HStack(spacing: QhSpacing.x2) {
                 if let icon {
-                    Image(systemName: icon).qhIcon(15, weight: .semibold, relativeTo: .body).accessibilityHidden(true)
+                    Image(systemName: icon).qhIcon(15, weight: .semibold, relativeTo: .body).foregroundStyle(onSolid ?? tint).accessibilityHidden(true)
                 }
                 Text(title)
                     .qhText({ _ in textStyle }, color: { _ in onSolid ?? tint })

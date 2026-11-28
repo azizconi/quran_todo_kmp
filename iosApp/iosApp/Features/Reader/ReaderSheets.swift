@@ -33,7 +33,6 @@ private struct QhSheetStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(qh.colors.surface.ignoresSafeArea())
-            .foregroundStyle(qh.colors.ink)
             .presentationDetents(detents)
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
@@ -389,7 +388,7 @@ struct AyahSheetContent: View {
                     // The same system tonal button as «Копировать» next to it (it had its own capsule of another colour).
                     ShareLink(item: data.shareText) {
                         HStack(spacing: QhSpacing.x2) {
-                            Image(systemName: "square.and.arrow.up").qhIcon(15, weight: .semibold, relativeTo: .body).accessibilityHidden(true)
+                            Image(systemName: "square.and.arrow.up").qhIcon(15, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary).accessibilityHidden(true)
                             Text(r.share).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
                         }
                         .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch - 4)

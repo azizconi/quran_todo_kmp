@@ -31,7 +31,6 @@ private struct QhSheetBody<Content: View>: View {
             content
                 .padding(.horizontal, QhSpacing.screen)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .foregroundStyle(qh.colors.ink)
                 .navigationTitle(title ?? "")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
