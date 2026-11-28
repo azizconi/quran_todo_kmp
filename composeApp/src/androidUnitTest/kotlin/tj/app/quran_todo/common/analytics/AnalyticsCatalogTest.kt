@@ -10,6 +10,7 @@ import tj.app.quran_todo.ui.onboarding.FlowPosition
 import tj.app.quran_todo.ui.onboarding.OnboardingStep
 import tj.app.quran_todo.ui.quiz.QuizMode
 import tj.app.quran_todo.ui.quiz.quizModeName
+import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.analyticsName
 
@@ -366,5 +367,42 @@ class AnalyticsCatalogTest {
         assertEquals("1", AnalyticsBuckets.perDay(0))
         // A user property value is at most 36 characters.
         assertTrue((0..100).all { AnalyticsBuckets.perDay(it).length <= MaxUserPropertyValueLength })
+    }
+
+    @Test
+    fun everyDestHasASnakeCaseScreenNameInTheCatalog() {
+        // The `when` behind `Dest.analyticsName` has no `else`, so a new Dest does not compile without a name; this lists today's ones.
+        val dests = listOf<Dest>(
+            Dest.Onboarding, Dest.Home, Dest.Reader(1), Dest.Mushaf(1), Dest.Lesson, Dest.Plan, Dest.Quiz, Dest.TellApart(),
+            Dest.Memorize, Dest.Progress, Dest.MySurahs, Dest.MyGoals, Dest.Khatm(), Dest.Ramadan, Dest.RamadanNights,
+            Dest.RamadanSummary, Dest.KhatmByPrayers, Dest.Feed(), Dest.Bookmarks, Dest.ProgressDetails, Dest.Notes, Dest.Settings,
+            Dest.Features, Dest.TextSize, Dest.Downloads, Dest.HardDrill, Dest.Privacy, Dest.Sources, Dest.Tafsir(1, 1), Dest.Catalog,
+        )
+        assertEquals(30, dests.size)
+        val names = dests.map { it.analyticsName }
+        for (name in names) {
+            assertTrue(snakeCase.matches(name), "'$name' is not snake_case")
+            assertTrue(name in AnalyticsScreens.all, "'$name' is not in AnalyticsScreens")
+        }
+        // The parameters of a route do not change its name.
+        assertEquals(Dest.Reader(1).analyticsName, Dest.Reader(114, ayah = 3, hifz = true).analyticsName)
+        // No two destinations share a name, so a report row is one screen.
+        assertNoDuplicates("dest names", names)
+        assertEquals("home", Dest.Home.analyticsName)
+        assertEquals("progress", Dest.Progress.analyticsName)
+        assertEquals("tell_apart", Dest.TellApart().analyticsName)
+    }
+
+    @Test
+    fun theUsageSummaryPropertiesAreDeclaredWithinTheBudget() {
+        val props = AnalyticsUserProps.all
+        for (name in listOf(
+            "primary_use", "goals", "first_tab", "today_visible", "text_size", "translation_origin", "audio_user",
+            "reading_7d", "listening_7d", "meaning_7d", "memorising_7d", "active_days_28d",
+        )) assertTrue(name in props, name)
+        // GA4 (free) allows 25 user-scoped custom dimensions; the list is the one the owner registers.
+        assertTrue(props.size <= 25, "${props.size} user properties")
+        val known = AnalyticsValues.all.toSet()
+        assertTrue(PrimaryUse.entries.all { it.analyticsName in known && snakeCase.matches(it.analyticsName) })
     }
 }

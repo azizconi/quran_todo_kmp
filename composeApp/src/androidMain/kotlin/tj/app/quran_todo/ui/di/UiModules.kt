@@ -8,6 +8,7 @@ import tj.app.quran_todo.common.audio.TranslationVoice
 import tj.app.quran_todo.ui.ayah.AyahSheetViewModel
 import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.bookmarks.BookmarksViewModel
+import tj.app.quran_todo.common.analytics.usageAnalyticsModule
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.player.installTranslationInterlude
 import tj.app.quran_todo.ui.playback.TtsTranslationVoice
@@ -160,6 +161,7 @@ val lessonUiModule = module {
             surahViewModel = get(),
             uiPrefs = get(),
             playback = get(),
+            ledger = get(),
         )
     }
 }
@@ -238,7 +240,7 @@ val readingUiModule = module {
             uiPrefs = get(),
         )
     }
-    viewModel { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get()) }
+    viewModel { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get(), ledger = get()) }
     viewModel { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
 }
 
@@ -328,7 +330,7 @@ val todayUiModule = module {
     single { TodayPrefs(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
     single {
         val ticker = get<EpochDayTicker>()
-        DailyActivity(prefs = get(), today = { ticker.day.value })
+        DailyActivity(prefs = get(), today = { ticker.day.value }, ledger = get())
     }
     viewModel {
         TodayViewModel(
@@ -355,6 +357,7 @@ val appUiModule = module {
 
 val uiModules = listOf(
     appUiModule,
+    usageAnalyticsModule { SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME) },
     todayUiModule,
     homeUiModule,
     planUiModule,

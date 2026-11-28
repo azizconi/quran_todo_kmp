@@ -87,6 +87,14 @@ object AnalyticsScreens {
     val UPDATE_WELCOME_READY = registered.register("update_welcome_ready")
     val SHARE_CARD = registered.register("share_card")
 
+    /** Screens that had no name until every `Dest` got one (`Dest.analyticsName`). */
+    val FEATURES = registered.register("features")
+    val TEXT_SIZE = registered.register("text_size")
+    val RAMADAN = registered.register("ramadan")
+    val RAMADAN_NIGHTS = registered.register("ramadan_nights")
+    val RAMADAN_SUMMARY = registered.register("ramadan_summary")
+    val KHATM_BY_PRAYERS = registered.register("khatm_by_prayers")
+
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")
 }
@@ -442,6 +450,39 @@ object AnalyticsUserProps {
 
     /** The reciter: an id of `Reciters.all` (`alafasy`, `husary` ...), at most 36 characters. */
     val RECITER = registered.register("reciter")
+
+    // The weekly summary of what the app is used for (`UsageSummary`, phase 5): once in 7 days, only with consent, from counters that
+    // never leave the device. Values are words of [AnalyticsValues] or the buckets of [AnalyticsBuckets].
+
+    /** `reading`, `listening`, `meaning`, `memorising`, `mixed` or `none` ([PrimaryUse]). */
+    val PRIMARY_USE = registered.register("primary_use")
+
+    /** The goals as one word (`GOALS_*`, `GOAL_*`): the same words as the `goals` parameter. */
+    val GOALS = registered.register("goals")
+
+    /** The tab that opens first: `today` or `quran`. */
+    val FIRST_TAB = registered.register("first_tab")
+
+    /** The Today tab is on the bar: `yes` or `no`. */
+    val TODAY_VISIBLE = registered.register("today_visible")
+
+    /** The size of the translation text: `small`, `default`, `large` or `xlarge` ([AnalyticsBuckets.textSize]). */
+    val TEXT_SIZE = registered.register("text_size")
+
+    /** Where the translation in use comes from: `legacy_default` or `chosen`. */
+    val TRANSLATION_ORIGIN = registered.register("translation_origin")
+
+    /** Audio was listened to in the last 28 days: `yes` or `no`. */
+    val AUDIO_USER = registered.register("audio_user")
+
+    /** What the person did in the last 7 days, as buckets ([AnalyticsBuckets.count7d], [AnalyticsBuckets.minutes7d]). */
+    val READING_7D = registered.register("reading_7d")
+    val LISTENING_7D = registered.register("listening_7d")
+    val MEANING_7D = registered.register("meaning_7d")
+    val MEMORISING_7D = registered.register("memorising_7d")
+
+    /** Days with any activity in the last 28 days ([AnalyticsBuckets.activeDays]). */
+    val ACTIVE_DAYS_28D = registered.register("active_days_28d")
 }
 
 /** The closed lists of values that parameters and user properties take. A value is at most 36 characters, in snake_case. */
@@ -525,6 +566,20 @@ object AnalyticsValues {
     val TODAY_CARD_NOTES = registered.registerOnce("notes")
     val TODAY_CARD_MY_SURAHS = registered.registerOnce("my_surahs")
     val TODAY_CARD_LISTEN = registered.registerOnce("listen")
+
+    // `primary_use` ([PrimaryUse.analyticsName]); `none` is above.
+    val USE_READING = registered.registerOnce("reading")
+    val USE_LISTENING = registered.registerOnce("listening")
+    val USE_MEANING = registered.registerOnce("meaning")
+    val USE_MEMORISING = registered.registerOnce("memorising")
+    val USE_MIXED = registered.registerOnce("mixed")
+
+    // `first_tab` (`today` is above) and the sizes of the translation text (`text_size`).
+    val TAB_QURAN = registered.registerOnce("quran")
+    val SIZE_SMALL = registered.registerOnce("small")
+    val SIZE_DEFAULT = registered.registerOnce("default")
+    val SIZE_LARGE = registered.registerOnce("large")
+    val SIZE_XLARGE = registered.registerOnce("xlarge")
 
     // Onboarding state.
     val ONB_IN_PROGRESS = registered.register("in_progress")
@@ -770,6 +825,44 @@ object AnalyticsBuckets {
         days <= 9 -> "4-9"
         days <= 29 -> "10-29"
         else -> "30+"
+    }
+
+    /** The size of the translation text in sp (13..40, 18 is the default): `small` up to 16, `default` 17..20, `large` 21..28, `xlarge` above. */
+    fun textSize(sp: Int): String = when {
+        sp <= 16 -> AnalyticsValues.SIZE_SMALL
+        sp <= 20 -> AnalyticsValues.SIZE_DEFAULT
+        sp <= 28 -> AnalyticsValues.SIZE_LARGE
+        else -> AnalyticsValues.SIZE_XLARGE
+    }
+
+    /** A count of things in 7 days (ayahs, meanings, lesson steps): `0`, `1-9`, `10-49`, `50-199`, `200+`. */
+    fun count7d(count: Long): String = when {
+        count <= 0 -> "0"
+        count <= 9 -> "1-9"
+        count <= 49 -> "10-49"
+        count <= 199 -> "50-199"
+        else -> "200+"
+    }
+
+    /** Seconds of listening in 7 days as minutes: `0` (under a minute), `1-9`, `10-29`, `30-119`, `120+`. */
+    fun minutes7d(seconds: Long): String {
+        val minutes = seconds / 60
+        return when {
+            minutes <= 0 -> "0"
+            minutes <= 9 -> "1-9"
+            minutes <= 29 -> "10-29"
+            minutes <= 119 -> "30-119"
+            else -> "120+"
+        }
+    }
+
+    /** Days with any activity out of the last 28: `0`, `1-3`, `4-9`, `10-19`, `20+`. */
+    fun activeDays(days: Int): String = when {
+        days <= 0 -> "0"
+        days <= 3 -> "1-3"
+        days <= 9 -> "4-9"
+        days <= 19 -> "10-19"
+        else -> "20+"
     }
 
     /** New ayahs a day: the number itself up to 10 (a small closed list), `11+` above. */

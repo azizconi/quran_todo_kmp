@@ -22,6 +22,8 @@ enum ServicesBootstrap {
         registered = true
 
         IosServices.shared.hooks = SwiftPlatformHooks()
+        // Analytics: off until the person agrees (UiPrefs.analyticsEnabled); a no-op until the Firebase package is added.
+        FirebaseTelemetryBackend.register()
         // «После аята читать перевод»: the system voice reads the translation between two ayahs.
         IosUi.shared.setTranslationVoice(backend: SpeechTranslationVoice.shared)
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
@@ -34,6 +36,7 @@ enum ServicesBootstrap {
         let center = NotificationCenter.default
         center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
             IosServicesRuntime.shared.onForeground()
+            IosUsage.shared.runWeeklySummaryIfDue()
         }
         center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
             scheduleRefresh()
@@ -41,6 +44,7 @@ enum ServicesBootstrap {
 
         SyncCenter.shared.start()
         IosServicesRuntime.shared.onLaunch()
+        IosUsage.shared.runWeeklySummaryIfDue()
     }
 
     /// Asks the system for a refresh in about six hours (it decides when, and whether).

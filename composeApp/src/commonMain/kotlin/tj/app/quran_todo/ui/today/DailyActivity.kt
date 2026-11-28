@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import tj.app.quran_todo.common.analytics.UsageKind
+import tj.app.quran_todo.common.analytics.UsageLedger
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.ui.feed.FeedMath
@@ -84,6 +86,8 @@ class MeaningSeen private constructor(private val bits: ByteArray, val count: In
  */
 class DailyActivity(
     private val prefs: TodayPrefs,
+    /** The on-device counters of what the app is used for (reading, meaning); null in tests. */
+    private val ledger: UsageLedger? = null,
     /** The current epoch day (the day ticker of the app). */
     private val today: () -> Int,
 ) {
@@ -103,12 +107,14 @@ class DailyActivity(
     /** The person rested on mushaf [page] (1..604). */
     fun recordPage(page: Int) {
         if (page !in 1..MushafPages.COUNT) return
+        if (page !in _state.value.on(today()).pages) ledger?.add(UsageKind.READING, UsageLedger.AYAHS_PER_PAGE)
         record { current -> if (page in current.pages || current.pages.size >= MAX_PAGES) current else current.copy(pages = current.pages + page) }
     }
 
     /** The person met the ayah at feed index [index] (0..6235) with its meaning. */
     fun recordMeaningIndex(index: Int) {
         if (index !in 0 until FeedMath.TOTAL) return
+        if (index !in _state.value.on(today()).ayahs) ledger?.add(UsageKind.MEANING, 1)
         markSeen(index)
         record { current -> if (index in current.ayahs || current.ayahs.size >= MAX_AYAHS) current else current.copy(ayahs = current.ayahs + index) }
     }

@@ -65,7 +65,7 @@ val sharedUiModule = module {
     // Phase 2: what was done today (the goal rings) and the Today tab. `TodayPrefs` is bound by the platform next to `UiPrefs`.
     single {
         val ticker = get<EpochDayTicker>()
-        DailyActivity(prefs = get(), today = { ticker.day.value })
+        DailyActivity(prefs = get(), today = { ticker.day.value }, ledger = get())
     }
     factory {
         TodayViewModel(
@@ -100,7 +100,7 @@ val sharedUiModule = module {
             uiPrefs = get(),
         )
     }
-    factory { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get()) }
+    factory { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get(), ledger = get()) }
     factory { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
     factory { TranslationSearchViewModel(repository = get(), downloads = get()) }
     factory { params ->
@@ -147,7 +147,7 @@ val sharedUiModule = module {
         HifzViewModel(route = params.get<Dest.Reader>(), hifz = get(), ticker = get(), uiPrefs = get(), playback = get())
     }
     factory {
-        LessonViewModel(hifz = get(), ticker = get(), home = get(), surahViewModel = get(), uiPrefs = get(), playback = get())
+        LessonViewModel(hifz = get(), ticker = get(), home = get(), surahViewModel = get(), uiPrefs = get(), playback = get(), ledger = get())
     }
     factory {
         ListenOldViewModel(hifz = get(), ticker = get(), home = get(), surahViewModel = get(), uiPrefs = get(), playback = get())

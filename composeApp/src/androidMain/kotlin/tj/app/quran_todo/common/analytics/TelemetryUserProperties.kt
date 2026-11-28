@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import org.koin.compose.koinInject
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.ui.onboarding.OnboardingGate
 import tj.app.quran_todo.ui.onboarding.OnboardingStartup
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.state.analyticsName
+import tj.app.quran_todo.ui.today.TodayPrefs
 
 /**
  * Keeps the user properties of the telemetry equal to the state of the app (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.7): each one is
@@ -50,6 +52,13 @@ fun TelemetryUserProperties(
     }
     LaunchedEffect(reminderEnabled) {
         AppTelemetry.setUserProperty(AnalyticsUserProps.REMINDER, if (reminderEnabled) AnalyticsValues.ON else AnalyticsValues.OFF)
+    }
+    // The weekly summary of what the app is used for: due once in 7 days, and only while the person agreed (the choice is read inside).
+    val analyticsEnabled by uiPrefs.analyticsEnabled.collectAsState()
+    val usageSummary = koinInject<UsageSummary>()
+    val todayPrefs = koinInject<TodayPrefs>()
+    LaunchedEffect(analyticsEnabled) {
+        if (analyticsEnabled) usageSummary.runIfDue(uiPrefs, todayPrefs)
     }
     LaunchedEffect(Unit) {
         // While the onboarding is shown its view model sets the property (in progress); this is for everyone who is past it.
