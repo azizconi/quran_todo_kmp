@@ -6,6 +6,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.LoadingGateBox
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
@@ -126,6 +128,13 @@ internal fun ScrollPage(
                             .padding(QhSpacing.x3),
                     )
                 }
+            } else {
+                // The text is on its way: the lines of an ayah on paper after 300 ms, "Loading..." after 5 s (still under reduced motion).
+                LoadingGateBox(
+                    loading = true,
+                    modifier = Modifier.padding(top = topSpace + QhSpacing.x8, start = QhSpacing.screen, end = QhSpacing.screen),
+                    skeleton = { AyahSkeleton(lines = 5) },
+                ) {}
             }
             return@Box
         }

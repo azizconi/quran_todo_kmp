@@ -2,11 +2,13 @@ package tj.app.quran_todo.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,26 +52,36 @@ fun <T : Any> QhUndoHost(
             return@LaunchedEffect
         }
         haptics.perform(HapticKind.Tick)
-        val result = hostState.showSnackbar(
+        // "Undo" is done by the button itself (below), not by the result of this call: a press must never depend on this coroutine
+        // still being alive when the result arrives (a new removal or a recomposition restarts the effect).
+        hostState.showSnackbar(
             message = currentMessage(pending.item),
             actionLabel = undoLabel,
             withDismissAction = false,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) {
-            haptics.perform(HapticKind.Tick)
-            currentOnUndo()
-        }
     }
 
     SnackbarHost(hostState, modifier.fillMaxWidth().padding(horizontal = QhSpacing.x4)) { data ->
         val colors = QhTheme.colors
         Snackbar(
-            snackbarData = data,
+            modifier = Modifier,
+            action = {
+                TextButton(
+                    onClick = {
+                        haptics.perform(HapticKind.Tick)
+                        currentOnUndo()
+                        data.dismiss()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.bg),
+                ) {
+                    Text(data.visuals.actionLabel.orEmpty())
+                }
+            },
             containerColor = colors.ink,
             contentColor = colors.bg,
-            actionColor = colors.bg,
-            actionContentColor = colors.bg,
-        )
+        ) {
+            Text(data.visuals.message)
+        }
     }
 }

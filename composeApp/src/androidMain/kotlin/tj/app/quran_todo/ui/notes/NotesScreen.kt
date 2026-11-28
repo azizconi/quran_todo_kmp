@@ -186,7 +186,12 @@ fun NotesScreen(
                 )
             },
         )
-        UndoBar(handle = undo, kind = UndoKind.NOTE, modifier = Modifier.align(Alignment.BottomCenter))
+        UndoBar(
+            handle = undo,
+            kind = UndoKind.NOTE,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { "${it.surah}:${it.ayah}" },
+        )
     }
 }
 

@@ -165,4 +165,98 @@ class PendingUndoTest {
         assertEquals(UndoState.Idle, undo.state.value)
         assertEquals(emptyList(), log.committed)
     }
+
+    @Test
+    fun undoWorksAtAnyMomentOfTheWindow() = runTest {
+        // The review (finding 10): "Undo" after 1, 4 and 9 seconds. Each time the item comes back and nothing is committed, ever.
+        for (at in listOf(1_000L, 4_000L, 9_000L, 9_999L)) {
+            val log = Log()
+            val undo = undoWindow(log)
+            undo.offer("a")
+            advanceTimeBy(at)
+            assertEquals("a", undo.undo(), "undo at $at ms")
+            runCurrent()
+            assertEquals(listOf("a"), log.restored, "restored at $at ms")
+            advanceTimeBy(30_000)
+            runCurrent()
+            assertEquals(emptyList(), log.committed, "never committed after undo at $at ms")
+            assertEquals(UndoState.Idle, undo.state.value)
+        }
+    }
+
+    @Test
+    fun undoAfterTheWindowFindsNothing() = runTest {
+        val log = Log()
+        val undo = undoWindow(log)
+        undo.offer("a")
+        advanceTimeBy(10_001)
+        runCurrent()
+        assertNull(undo.undo())
+        assertEquals(listOf("a"), log.committed)
+        assertEquals(emptyList(), log.restored)
+    }
+
+    @Test
+    fun undoThenOfferingTheSameItemAgainCommitsOnce() = runTest {
+        val log = Log()
+        val undo = undoWindow(log)
+        undo.offer("a")
+        advanceTimeBy(2_000)
+        undo.undo()
+        undo.offer("a")
+        advanceTimeBy(9_000)
+        runCurrent()
+        assertEquals(emptyList(), log.committed, "the first timer is gone: the second window is its own 10 seconds")
+        advanceTimeBy(1_100)
+        runCurrent()
+        assertEquals(listOf("a"), log.committed)
+    }
+
+    @Test
+    fun aCommitThatHasBegunIsNotCutShortByTheNextRemoval() = runTest {
+        // The disk work takes time (the IO dispatcher). The window ends and the commit of "a" is on its way when "b" is removed:
+        // offering "b" stops the timer that runs the commit of "a"; the deletion must still be finished.
+        val committed = mutableListOf<String>()
+        val undo = PendingUndo<String>(
+            scope = this,
+            onCommit = { item ->
+                kotlinx.coroutines.delay(500)
+                committed += item
+            },
+            onRestore = {},
+            clock = { currentTime },
+        )
+        undo.offer("a")
+        advanceTimeBy(10_100)
+        assertEquals(emptyList(), committed, "the commit of a is under way")
+        undo.offer("b")
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals(listOf("a"), committed)
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertEquals(listOf("a", "b"), committed)
+    }
+
+    @Test
+    fun aScreenThatIsLeftWhileTheCommitRunsStillFinishesIt() = runTest {
+        val committed = mutableListOf<String>()
+        val screen = kotlinx.coroutines.CoroutineScope(coroutineContext + kotlinx.coroutines.Job())
+        val undo = PendingUndo<String>(
+            scope = screen,
+            onCommit = { item ->
+                kotlinx.coroutines.delay(500)
+                committed += item
+            },
+            onRestore = {},
+            clock = { currentTime },
+        )
+        undo.offer("a")
+        undo.commitNow()
+        // The screen goes away (its scope is cancelled) in the middle of the deletion.
+        screen.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals(listOf("a"), committed)
+    }
 }

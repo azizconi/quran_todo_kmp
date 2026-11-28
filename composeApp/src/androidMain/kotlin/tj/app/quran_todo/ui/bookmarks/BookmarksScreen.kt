@@ -143,7 +143,12 @@ fun BookmarksScreen(
                 )
             },
         )
-        UndoBar(handle = undo, kind = UndoKind.BOOKMARK, modifier = Modifier.align(Alignment.BottomCenter))
+        UndoBar(
+            handle = undo,
+            kind = UndoKind.BOOKMARK,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { "${it.surah}:${it.ayah}" },
+        )
     }
 }
 

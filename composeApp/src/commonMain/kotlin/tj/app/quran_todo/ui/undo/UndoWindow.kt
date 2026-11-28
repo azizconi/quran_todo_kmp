@@ -4,11 +4,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The window for "Undo": 10 seconds (phase 5, decision 8). */
 const val UNDO_WINDOW_MS = 10_000L
@@ -96,7 +98,9 @@ class PendingUndo<T : Any>(
         // Idle first: a second call (the timer and a screen that is left) commits once.
         _state.value = UndoState.Idle
         try {
-            onCommit(pending.item)
+            // A deletion that has begun is finished: the next removal (commitNow cancels the timer that runs this) or a screen that is
+            // left (its scope is cancelled) must not stop it half way, with the row back on the screen and the files gone or kept.
+            withContext(NonCancellable) { onCommit(pending.item) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

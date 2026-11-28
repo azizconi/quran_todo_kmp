@@ -306,6 +306,7 @@ fun TodayScreen(
             handle = undo,
             kind = UndoKind.CARD,
             modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { copy.cardTitle(it.id) },
             bottom = contentPadding.calculateBottomPadding() + QhSpacing.x2,
         )
     }

@@ -294,16 +294,21 @@ private fun StorageLine(
  */
 @Composable
 internal fun DownloadRow(
-    row: RowUi,
+    rowUi: RowUi,
     copy: DownloadsCopy,
     language: AppLanguage,
     arabicStyle: TextStyle,
     actions: RowActions,
+    /** "Waiting for Wi-Fi" while the queue waits for the network: the row that is next shows only this, no bar and no ring. */
+    waitingLine: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
+    // Waiting for the network: the row is in the queue and says so, with neither the bar nor the ring of a download that moves.
+    val waiting = waitingLine != null && rowUi.queue is RowQueue.Active
+    val row = if (waiting) rowUi.copy(queue = RowQueue.Waiting, ring = null) else rowUi
     val title = rowTitle(row, copy)
-    val line = rowLine(row, copy, language)
+    val line = if (waiting) RowLine(waitingLine.orEmpty()) else rowLine(row, copy, language)
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier

@@ -261,6 +261,7 @@ class AyahSheetViewModel internal constructor(
             arabic = arabic,
             translation = translation,
             source = current.translationSource?.takeIf { translation != null && it.isNotBlank() },
+            surahName = current.surahName.takeIf { it.isNotBlank() },
         )
     }
 

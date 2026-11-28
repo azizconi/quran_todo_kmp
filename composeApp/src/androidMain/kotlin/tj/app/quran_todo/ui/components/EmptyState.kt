@@ -40,10 +40,12 @@ fun EmptyState(
     illustration: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
+    // From AX3 the button spans the width, so the column gives up its wide side margin (like QhEmptyState on iOS).
+    val wide = LocalDensity.current.fontScale >= WideButtonFontScale
     Column(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = QhSpacing.x8, vertical = QhSpacing.x8),
+            .padding(horizontal = if (wide) QhSpacing.screen else QhSpacing.x8, vertical = QhSpacing.x8),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -72,7 +74,6 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(QhSpacing.x5))
             // From AX3 (font scale 1.5) the button is full width, like QhEmptyState on iOS.
-            val wide = LocalDensity.current.fontScale >= WideButtonFontScale
             QhButton(
                 text = actionLabel,
                 onClick = onAction,
