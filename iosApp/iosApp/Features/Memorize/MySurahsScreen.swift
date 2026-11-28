@@ -32,14 +32,7 @@ struct MySurahsScreen: View {
             if !ui.loaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if ui.isEmpty {
-                ContentUnavailableView {
-                    Label(copy.today.mySurahsTitle, systemImage: TodayCardStyle.icon(.mySurahs))
-                } description: {
-                    Text(copy.today.mySurahsEmpty)
-                } actions: {
-                    Button(copy.today.makePlan) { router.push(.plan) }
-                        .buttonStyle(.borderedProminent).tint(qh.colors.primary)
-                }
+                QhStateView(screen: .mySurahs, kind: .empty) { router.openLesson() }
             } else {
                 List {
                     section(copy.today.mySurahsLearning, Array(ui.learning))

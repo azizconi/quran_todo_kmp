@@ -96,17 +96,13 @@ private struct ReaderLoading: View {
         let r = copy.reader
         Group {
             if model.loadFailed.value.boolValue {
-                QhEmptyState(title: r.notLoaded, actionLabel: r.retry) { model.vm.retryLoading() }
+                // A symbol, never a drawing, in reading (decision 5).
+                QhStateView(screen: .general, kind: .error) { model.vm.retryLoading() }
                     .padding(.top, QhSpacing.x12)
             } else {
-                VStack(spacing: QhSpacing.x4) {
-                    Skeleton(shape: qh.shapes.lgShape).frame(height: 80)
-                    HStack { Skeleton().frame(width: 160, height: 20); Spacer() }
-                    Skeleton().frame(height: 60)
-                    Skeleton().frame(height: 60)
-                    HStack { Skeleton().frame(height: 60).frame(maxWidth: .infinity); Spacer().frame(width: 60) }
-                }
-                .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x6)
+                // Nothing for the first 300 ms, then the lines of ayahs, and the line "Loading…" after 5 s (decision 7).
+                QhLoadingGate(loading: true, skeleton: { AyahSkeleton(lines: 5, label: copy.state.loadingSlow) }) { EmptyView() }
+                    .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x6)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

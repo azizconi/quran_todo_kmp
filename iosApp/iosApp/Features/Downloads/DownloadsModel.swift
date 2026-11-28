@@ -26,11 +26,16 @@ enum DownloadsAsk: Identifiable {
 final class DownloadsModel {
     @ObservationIgnored private let holder = VMHolder { IosUi.shared.downloads() }
     @ObservationIgnored private var events: FlowEvents<DownloadsEvent>?
+    @ObservationIgnored private var completedEvents: FlowEvents<String>?
     let ui: FlowState<DownloadsUi>
+    /// The removal that waits for its window (movement no. 29): while it is `Pending` the row is hidden and the bar of "Undo" is shown.
+    let deleteUndo: FlowState<any UndoState>
     var vm: DownloadsViewModel { holder.vm }
 
     init() {
         ui = FlowState(holder.vm.ui)
+        deleteUndo = FlowState(holder.vm.deleteUndo)
+        holder.vm.setScreenReaderOn(on: UIAccessibility.isVoiceOverRunning)
         holder.vm.setLanguage(next: IosUi.shared.language.value)
         holder.vm.refreshCache()
     }
@@ -48,6 +53,26 @@ final class DownloadsModel {
             }
         }
     }
+
+    /// A download has just finished in this session (movement no. 30): "Success" is felt once, from the event of the view model.
+    func bindCompleted() {
+        guard completedEvents == nil else { return }
+        completedEvents = FlowEvents(vm.completed) { [weak self] rowId in
+            QhHaptics.shared.perform(.success)
+            let ui = self?.ui.value
+            let all = (ui?.surahs ?? []) + (ui?.juz ?? []) + (ui?.planRows ?? []) + (ui?.pagesJuz ?? []) + [ui?.planAll, ui?.pagesAll].compactMap { $0 }
+            let kind = all.first { $0.id == rowId }?.kind.analyticsName ?? "surah"
+            AppTelemetry.shared.logEvent(name: "download_completed", params: ["kind": kind])
+        }
+    }
+
+    var undoPending: DownloadDeleteJob? {
+        if case let .pending(pending) = onEnum(of: deleteUndo.value) { return pending.item as? DownloadDeleteJob }
+        return nil
+    }
+
+    /// With VoiceOver the bar stays until the next action; without it for ten seconds.
+    func syncScreenReader() { vm.setScreenReaderOn(on: UIAccessibility.isVoiceOverRunning) }
 
     func setLanguage(_ language: AppLanguage) { vm.setLanguage(next: language) }
 

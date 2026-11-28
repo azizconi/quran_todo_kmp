@@ -9,7 +9,11 @@ struct QhEmptyState<Illustration: View>: View {
     var message: String?
     var actionLabel: String?
     var onAction: (() -> Void)?
+    /// A second, quieter button under the first (for example "Read as text" next to "Retry").
+    var secondaryLabel: String?
+    var onSecondary: (() -> Void)?
     @ViewBuilder var illustration: () -> Illustration
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ContentUnavailableView {
@@ -25,8 +29,13 @@ struct QhEmptyState<Illustration: View>: View {
                 Text(message).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
             }
         } actions: {
+            // From AX3 the buttons take the full width (phase 5, decision 4).
+            let wide = typeSize >= .accessibility3
             if let actionLabel, let onAction {
-                QhButton(actionLabel, variant: .tonal, size: .m, action: onAction)
+                QhButton(actionLabel, variant: .tonal, size: .m, fullWidth: wide, action: onAction)
+            }
+            if let secondaryLabel, let onSecondary {
+                QhButton(secondaryLabel, variant: .text, size: .m, fullWidth: wide, action: onSecondary)
             }
         }
     }

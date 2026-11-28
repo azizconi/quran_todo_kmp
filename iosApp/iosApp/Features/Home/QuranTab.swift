@@ -169,8 +169,7 @@ private struct QuranList: View {
             case .loading:
                 ForEach(0..<8, id: \.self) { _ in SkeletonRow().plainRow() }
             case .error:
-                QhEmptyState(title: copy.home.loadErrorTitle, message: copy.home.loadErrorBody,
-                             actionLabel: copy.home.retry) { home.retry() }
+                QhStateView(screen: .general, kind: .error) { home.retry() }
                     .plainRow()
             case .content:
                 content
@@ -255,7 +254,7 @@ private struct QuranList: View {
             .plainRow()
         }
         if listing.rows.isEmpty && listing.smartResult == nil {
-            ListEmptyState(searching: listing.isSearching, filter: listing.filter).plainRow()
+            ListEmptyState(searching: listing.isSearching, filter: listing.filter, query: query, onClear: { query = "" }).plainRow()
         }
         ForEach(listing.rows, id: \.number) { row in
             SurahRowView(row: row, celebrate: celebration.surah == Int(row.number) ? celebration.token : 0, actions: actions(for: row)) {
@@ -305,7 +304,7 @@ private struct QuranList: View {
     @ViewBuilder private var juzRows: some View {
         let rows = ui.juzListing
         if rows.isEmpty {
-            ListEmptyState(searching: true, filter: .all).plainRow()
+            ListEmptyState(searching: true, filter: .all, query: query, onClear: { query = "" }).plainRow()
         }
         ForEach(rows, id: \.juz) { row in
             JuzRowView(row: row) {

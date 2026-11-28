@@ -35,32 +35,28 @@ struct NotesScreen: View {
                     VStack { Skeleton(shape: qh.shapes.lgShape).frame(height: 96).padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2); Spacer() }
                 } else if ui.total == 0 {
                     // Nothing yet: the first line says what notes are, the empty state teaches the first one and goes to where it is made.
-                    let n = copy.notesWords
                     VStack(spacing: 0) {
                         FeatureLeadText(id: .notes).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
-                        QhEmptyState(title: n.emptyTitle, message: n.emptyBody, actionLabel: n.emptyAction) {
-                            router.openReader(1, ayah: 1, origin: "search")
-                        }
+                        QhStateView(screen: .notes, kind: .empty) { router.selectedTab = .quran }
                         .frame(maxHeight: .infinity)
                     }
                 } else {
                     list(ui, t)
                 }
             }
-            if let undo {
-                undoBar(undo, t)
-                    .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .task(id: undo.key) {
-                        // Ten seconds (the long snackbar time) so an older reader finds the button; with VoiceOver the bar stays until the
-                        // next action, because a timed control is hard to reach by swiping (WCAG 2.2.1). A cancelled wait (another note
-                        // deleted meanwhile) must not hide the new bar, so only a finished sleep closes it.
-                        AccessibilityNotification.Announcement(t.notesDeleted).post()
-                        guard !UIAccessibility.isVoiceOverRunning else { return }
-                        guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
-                        withQhAnimation(QhMotion.snappy) { self.undo = nil }
-                    }
-            }
+        }
+        // One bar of "Undo" for the screen (movement no. 29). Ten seconds; with VoiceOver it stays until the next action, because a timed
+        // control is hard to reach by swiping (WCAG 2.2.1). A cancelled wait (another note deleted meanwhile) must not hide the new bar.
+        .qhUndoBar(message: undo == nil ? nil : copy.state.undoRemoved(kind: .note), actionTitle: copy.state.undo) {
+            guard let note = undo else { return }
+            UndoTelemetry.restored(.note)
+            model.vm.restore(item: note)
+            withQhAnimation(QhMotion.snappy) { undo = nil }
+        }
+        .task(id: undo?.key) {
+            guard undo != nil, !UIAccessibility.isVoiceOverRunning else { return }
+            guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
+            withQhAnimation(QhMotion.snappy) { self.undo = nil }
         }
         .background(qh.colors.bg)
         .navigationTitle(t.notesTitle)
@@ -80,13 +76,14 @@ struct NotesScreen: View {
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .onChange(of: query) { _, q in model.vm.setQuery(value: q) }
                 if ui.items.isEmpty {
-                    QhEmptyState(title: t.notesNoMatchTitle, message: t.notesNoMatchBody)
+                    QhStateView(screen: .search, kind: .empty, title: t.notesNoMatchTitle, message: t.notesNoMatchBody)
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
                 ForEach(ui.items, id: \.key) { note in
                     row(note, ui, t)
                         .listRowInsets(EdgeInsets(top: QhSpacing.x1, leading: QhSpacing.screen, bottom: QhSpacing.x1, trailing: QhSpacing.screen))
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) { delete(note) } label: { Label(t.notesDeleteDescription, systemImage: "trash") }
                         }
@@ -119,25 +116,10 @@ struct NotesScreen: View {
     }
 
     private func delete(_ note: NoteItem) {
-        QhHaptics.shared.perform(.longPress)
+        QhHaptics.shared.perform(.tick)
+        UndoTelemetry.deleted(.note, source: "edit")
         model.vm.delete(item: note)
         withQhAnimation(QhMotion.snappy) { undo = note }
-    }
-
-    private func undoBar(_ note: NoteItem, _ t: AnalyticsCopy) -> some View {
-        HStack {
-            Text(t.notesDeleted).qhText({ $0.callout }, color: { $0.bg }).padding(.vertical, QhSpacing.x3)
-            Spacer(minLength: 0)
-            Button {
-                model.vm.restore(item: note)
-                withQhAnimation(QhMotion.snappy) { undo = nil }
-            } label: {
-                Text(t.notesUndo).qhText({ $0.label }, color: { $0.gold }).padding(.horizontal, QhSpacing.x3).frame(minHeight: QhSpacing.minTouch)
-            }
-        }
-        .padding(.leading, QhSpacing.x4).padding(.trailing, QhSpacing.x2)
-        .background(qh.colors.ink, in: RoundedRectangle(cornerRadius: QhSpacing.x4, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     private func dateLabel(_ millis: Int64) -> String {

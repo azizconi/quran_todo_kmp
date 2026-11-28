@@ -29,6 +29,7 @@ struct ScrollAyahPage: View {
 
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(Copy.self) private var appCopy
     /// The ayah does not fit the page and scrolls inside it.
     @State private var long = false
     @State private var atTop = true
@@ -54,6 +55,9 @@ struct ScrollAyahPage: View {
                     Text(copy.loadFailed).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                     Button(copy.retry, action: onRetry).qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
                 }
+            } else {
+                // The ayah is not here yet: nothing for 300 ms, then lines of ayahs, "Loading…" after 5 s.
+                QhLoadingGate(loading: true, skeleton: { AyahSkeleton(lines: 4, label: appCopy.state.loadingSlow) }) { EmptyView() }
             }
         }
         .padding(.horizontal, QhSpacing.screen)

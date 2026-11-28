@@ -156,20 +156,21 @@ struct MushafPageView: View {
     }
 
     private func skeleton(_ size: CGSize) -> some View {
-        VStack(spacing: 14) {
-            ForEach(0..<15, id: \.self) { i in
-                Skeleton(shape: Capsule()).frame(width: size.width * (i % 5 == 4 ? 0.55 : 0.82), height: 16)
+        // The rule of waiting: nothing for 300 ms, then the lines, "Loading…" after 5 s.
+        QhLoadingGate(loading: true, skeleton: {
+            VStack(spacing: 14) {
+                ForEach(0..<15, id: \.self) { i in
+                    Skeleton(shape: Capsule()).frame(width: size.width * (i % 5 == 4 ? 0.55 : 0.82), height: 16)
+                }
             }
-        }
+        }) { EmptyView() }
         .frame(width: size.width).padding(.top, top + 24)
     }
 
     private func missing(_ size: CGSize) -> some View {
-        VStack(spacing: QhSpacing.x3) {
-            QhEmptyState(title: copy.pages.notLoaded, actionLabel: copy.pages.retry) { state = .loading; attempt += 1 }
-            QhButton(copy.pages.openAsText, variant: .text, size: .m, action: onOpenText)
-        }
-        .frame(width: size.width).padding(.top, top)
+        // A symbol with "Try again" and "Read as text" (a drawing never goes over the text of the Quran).
+        QhStateView(screen: .mushaf, kind: .error, onAction: { state = .loading; attempt += 1 }, onSecondary: onOpenText)
+            .frame(width: size.width).padding(.top, top)
     }
 }
 

@@ -35,6 +35,7 @@ struct TafsirScreen: View {
     @State private var stagger = StaggerState(screen: "tafsir")
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var model: TafsirModel {
         if let made = box.value { return made }
@@ -101,16 +102,19 @@ struct TafsirScreen: View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             switch onEnum(of: model.load.value) {
             case .loading:
-                HStack(spacing: QhSpacing.x3) {
-                    ProgressView().controlSize(.small)
-                    Text(t.loading).qhText({ $0.callout }, color: { $0.inkSecondary })
-                }
+                // A paragraph of five lines after 300 ms; "Loading…" after 5 s (decision 7).
+                QhLoadingGate(loading: true, skeleton: { TafsirParagraphSkeleton(label: copy.state.loadingSlow) }) { EmptyView() }
             case .missing:
-                Text(t.needInternet).qhText({ $0.body }, color: { $0.inkSecondary })
-                QhButton(t.retry, variant: .tonal, size: .m) { model.vm.retry() }
+                // The sentence of "no network" is the one of the plan: the tafsir needs the network, the rest of the app does not.
+                QhStateView(screen: .tafsir, kind: .offline)
+                QhButton(t.retry, variant: .tonal, size: .m, fullWidth: typeSize >= .accessibility3) { model.vm.retry() }
+                    .frame(maxWidth: .infinity)
             case .ready(let state):
                 if let page, page.passage == nil {
-                    Text(t.noCommentary).qhText({ $0.callout }, color: { $0.inkSecondary })
+                    QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source))) {
+                        let all = TafsirSource.companion.chipsFor(language: copy.language)
+                        if let index = all.firstIndex(of: source), !all.isEmpty { model.vm.select(next: all[(index + 1) % all.count]) }
+                    }
                 } else if let passage = page?.passage {
                     notes(t, source, passage, surah: Int(model.vm.surah))
                     TafsirBlocks(text: passage.text, bodySize: bodySize, arabicSource: source == TafsirSource.muyassar)
@@ -258,5 +262,22 @@ enum TafsirHTMLParser {
         while let f = out.characters.first, f.isWhitespace { out.characters.removeFirst() }
         while let l = out.characters.last, l.isWhitespace { out.characters.removeLast() }
         return out
+    }
+}
+
+/// The placeholder of the commentary: a paragraph of five lines (the last one short), shimmering; static under Reduce Motion.
+private struct TafsirParagraphSkeleton: View {
+    let label: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            ForEach(0..<5, id: \.self) { index in
+                GeometryReader { geo in
+                    Skeleton().frame(width: geo.size.width * (index == 4 ? 0.5 : 1), height: 14)
+                }
+                .frame(height: 14)
+            }
+        }
+        .padding(.vertical, QhSpacing.x2)
+        .qhSkeletonGroup(label: label)
     }
 }
