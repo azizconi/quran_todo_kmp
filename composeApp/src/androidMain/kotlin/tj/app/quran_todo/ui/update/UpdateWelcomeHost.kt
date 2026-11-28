@@ -2,6 +2,9 @@ package tj.app.quran_todo.ui.update
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,26 +14,29 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.SwipeVertical
-import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.CoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +47,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -55,9 +64,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonVariant
-import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhIconButton
-import tj.app.quran_todo.ui.components.QhSwitchRow
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.UpdateWelcomeCopy
@@ -67,23 +74,18 @@ import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTabsCopy
 import tj.app.quran_todo.ui.i18n.rememberTodayCopy
 import tj.app.quran_todo.ui.i18n.rememberUpdateWelcomeCopy
+import tj.app.quran_todo.ui.ink.InkMotion
+import tj.app.quran_todo.ui.ink.InkSize
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
-import tj.app.quran_todo.ui.onboarding.ChoiceCard
 import tj.app.quran_todo.ui.onboarding.FinishResult
-import tj.app.quran_todo.ui.onboarding.GoalsStep
-import tj.app.quran_todo.ui.onboarding.HideMiniTodayFontScale
-import tj.app.quran_todo.ui.onboarding.MeasureRows
 import tj.app.quran_todo.ui.onboarding.OnboardingStartup
-import tj.app.quran_todo.ui.onboarding.ReadyPreview
-import tj.app.quran_todo.ui.onboarding.StepColumn
-import tj.app.quran_todo.ui.onboarding.StepHeader
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
-import tj.app.quran_todo.ui.today.Goal
-import tj.app.quran_todo.ui.today.GoalMeasure
 import tj.app.quran_todo.ui.today.TodayPrefs
+import kotlin.math.abs
+import kotlin.math.max
 
 /**
  * Whether the welcome is ahead in this launch: the decision of the start ([OnboardingStartup]) with the goals as stored now. Worked out once
@@ -98,9 +100,10 @@ internal fun updateWelcomePendingAtLaunch(todayPrefs: TodayPrefs): Boolean {
 }
 
 /**
- * The welcome for people who updated (phase 5, A): four full-screen steps over [UpdateWelcomeViewModel], shown once, never on a new install.
+ * The welcome for people who updated (phase 5, A; W2): a swipeable carousel of short looping demos of what is new (one page each, nothing
+ * advances by itself), then the goals, the first tab and a ready page, over [UpdateWelcomeViewModel]; shown once, never on a new install.
  * [pending] is [updateWelcomePendingAtLaunch]; [suppressed] puts it off to the next launch (a link or the reminder opened the app).
- * "Keep as it is" on any step, the system back on the first step and anything else that closes it change nothing and mean the same.
+ * "Keep as it is" on any page, the system back on the first page and anything else that closes it change nothing and mean the same.
  */
 @Composable
 fun UpdateWelcomeHost(pending: Boolean = false, atHome: Boolean = true, suppressed: Boolean = false) {
@@ -121,15 +124,52 @@ private const val StepMoveMillis = 380
 private const val StepSlideFraction = 0.12f
 private const val ReducedStepMillis = 150
 
+/** The demo pages of Android (no Live Activity here). */
+private val Demos = UpdateDemos.forPlatform(liveActivity = false)
+
+/** The moves of the welcome that both the dialog (system back) and the screen (buttons) need. */
+private class WelcomeNav(
+    val viewModel: UpdateWelcomeViewModel,
+    val pager: PagerState,
+    val scope: CoroutineScope,
+    val reduced: Boolean,
+) {
+    private val onDemos get() = viewModel.ui.value.step == UpdateStep.Changes
+
+    private fun scrollTo(page: Int) {
+        scope.launch {
+            if (reduced) pager.scrollToPage(page) else pager.animateScrollToPage(page, animationSpec = spring(dampingRatio = 0.9f, stiffness = 320f))
+        }
+    }
+
+    /** One page back; false on the first page of all. */
+    fun back(): Boolean {
+        if (onDemos && pager.currentPage > 0) {
+            scrollTo(pager.currentPage - 1)
+            return true
+        }
+        return viewModel.back()
+    }
+
+    /** One page forward. */
+    fun next() {
+        if (onDemos && pager.currentPage < Demos.lastIndex) scrollTo(pager.currentPage + 1) else viewModel.next()
+    }
+}
+
 @Composable
 private fun UpdateWelcomeDialog(onClose: () -> Unit) {
     val viewModel = koinViewModel<UpdateWelcomeViewModel>()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val pager = rememberPagerState { Demos.size }
+    val scope = rememberCoroutineScope()
+    val reduced = LocalReducedMotion.current
+    val nav = remember(viewModel, pager, scope, reduced) { WelcomeNav(viewModel, pager, scope, reduced) }
     LaunchedEffect(viewModel) { viewModel.shown() }
     Dialog(
         onDismissRequest = {
-            // The system back: a step back, and on the first step the welcome is closed as "keep as it is".
-            if (!viewModel.back()) {
+            // The system back: a page back, and on the first page the welcome is closed as "keep as it is".
+            if (!nav.back()) {
                 viewModel.skip()
                 onClose()
             }
@@ -141,13 +181,13 @@ private fun UpdateWelcomeDialog(onClose: () -> Unit) {
                 .fillMaxSize()
                 .background(QhTheme.colors.bg),
         ) {
-            if (ui.loaded) UpdateWelcomeScreen(viewModel = viewModel, ui = ui, onClose = onClose)
+            if (ui.loaded) UpdateWelcomeScreen(viewModel = viewModel, ui = ui, nav = nav, onClose = onClose)
         }
     }
 }
 
 @Composable
-private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWelcomeUi, onClose: () -> Unit) {
+private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWelcomeUi, nav: WelcomeNav, onClose: () -> Unit) {
     val language = LocalAppLanguage.current
     val copy = rememberUpdateWelcomeCopy(language)
     val onboarding = rememberOnboardingCopy(language)
@@ -160,6 +200,10 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
     val last = ui.step == UpdateWelcomeFlow.path.last()
+    val onDemos = ui.step == UpdateStep.Changes
+    // One row of dots for the whole welcome: the demos, then goals, tab and ready.
+    val pageCount = Demos.size + UpdateWelcomeFlow.count - 1
+    val pageIndex = if (onDemos) nav.pager.currentPage else Demos.size + ui.stepIndex - 1
 
     Column(
         Modifier
@@ -167,12 +211,12 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         TopRow(
-            showBack = ui.stepIndex > 0,
-            count = ui.stepCount,
-            index = ui.stepIndex,
-            progressLabel = copy.stepOf(ui.stepIndex + 1, ui.stepCount),
+            showBack = pageIndex > 0,
+            count = pageCount,
+            index = pageIndex,
+            progressLabel = copy.stepOf(pageIndex + 1, pageCount),
             backLabel = settings.native.back,
-            onBack = { viewModel.back() },
+            onBack = { nav.back() },
         )
         AnimatedContent(
             targetState = ui.step,
@@ -183,7 +227,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
                 if (reduced) {
                     fadeIn(tween(ReducedStepMillis)) togetherWith fadeOut(tween(ReducedStepMillis))
                 } else {
-                    // Shared axis X: the old step leaves toward the direction of travel, the new one arrives from it.
+                    // Shared axis X: the old page leaves toward the direction of travel, the new one arrives from it.
                     val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
                     (
                         fadeIn(tween(260, delayMillis = 60)) +
@@ -197,40 +241,28 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
             label = "update-welcome-step",
         ) { shown ->
             when (shown) {
-                UpdateStep.Changes -> ChangesStep(copy)
+                UpdateStep.Changes -> DemoCarousel(copy = copy, pager = nav.pager, visible = shown == ui.step)
 
-                UpdateStep.Goals -> GoalsStep(
-                    copy = onboarding,
-                    goals = ui.goals,
+                UpdateStep.Goals -> GoalsPage(
+                    copy = copy,
+                    onboarding = onboarding,
+                    todayCopy = todayCopy,
+                    ui = ui,
                     onToggle = viewModel::toggleGoal,
-                    title = copy.goalsTitle,
-                    subtitle = copy.goalsHint,
-                    extra = {
-                        MeasureRows(
-                            copy = onboarding,
-                            todayCopy = todayCopy,
-                            goals = ui.goals,
-                            pages = ui.pages,
-                            ayahs = ui.ayahs,
-                            minutes = ui.minutes,
-                            onStep = { goal, up -> stepMeasure(viewModel, ui, goal, up) },
-                        )
-                        // Memorize off with a plan in place: the cards go, the plan stays.
-                        if (ui.showKeepPlanNote) Text(copy.keepPlanNote, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
-                    },
+                    onStep = { goal, up -> stepMeasure(viewModel, ui, goal, up) },
                 )
 
-                UpdateStep.Screen -> ScreenStep(copy, ui, viewModel)
+                UpdateStep.Screen -> ScreenPage(copy, ui, viewModel)
 
-                UpdateStep.Ready -> ReadyStepContent(copy, onboarding.finishFailed.takeIf { failed }, ui, consent.toggle, consent.body, todayCopy, tabsCopy, viewModel)
+                UpdateStep.Ready -> ReadyPage(copy, onboarding.finishFailed.takeIf { failed }, ui, consent.toggle, consent.body, todayCopy, tabsCopy, viewModel)
             }
         }
         Column(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = QhSpacing.screen)
-                .padding(top = QhSpacing.x3, bottom = QhSpacing.x4),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+                .padding(top = QhSpacing.x2, bottom = QhSpacing.x3),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
         ) {
             QhButton(
                 text = if (last) copy.done else copy.next,
@@ -248,7 +280,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
                             }
                         }
                     } else {
-                        viewModel.next()
+                        nav.next()
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -272,116 +304,86 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
 }
 
 /** One step of a stepper on the goals screen: the measure goes up or down one notch of its scale. */
-private fun stepMeasure(viewModel: UpdateWelcomeViewModel, ui: UpdateWelcomeUi, goal: Goal, up: Boolean) {
+private fun stepMeasure(viewModel: UpdateWelcomeViewModel, ui: UpdateWelcomeUi, goal: tj.app.quran_todo.ui.today.Goal, up: Boolean) {
+    val gm = tj.app.quran_todo.ui.today.GoalMeasure
     when (goal) {
-        Goal.READ -> viewModel.setPages(if (up) GoalMeasure.stepUp(goal, ui.pages) else GoalMeasure.stepDown(goal, ui.pages))
-        Goal.MEANING -> viewModel.setAyahs(if (up) GoalMeasure.stepUp(goal, ui.ayahs) else GoalMeasure.stepDown(goal, ui.ayahs))
-        Goal.MEMORIZE -> viewModel.setMinutes(if (up) GoalMeasure.stepUp(goal, ui.minutes) else GoalMeasure.stepDown(goal, ui.minutes))
+        tj.app.quran_todo.ui.today.Goal.READ -> viewModel.setPages(if (up) gm.stepUp(goal, ui.pages) else gm.stepDown(goal, ui.pages))
+        tj.app.quran_todo.ui.today.Goal.MEANING -> viewModel.setAyahs(if (up) gm.stepUp(goal, ui.ayahs) else gm.stepDown(goal, ui.ayahs))
+        tj.app.quran_todo.ui.today.Goal.MEMORIZE -> viewModel.setMinutes(if (up) gm.stepUp(goal, ui.minutes) else gm.stepDown(goal, ui.minutes))
     }
 }
 
-// -- Steps -------------------------------------------------------------------------------------------------------------
+// -- The carousel of demos -----------------------------------------------------------------------------------------------
 
-/** Step 1: "What changed": three lines. */
-@Composable
-private fun ChangesStep(copy: UpdateWelcomeCopy) {
-    val colors = QhTheme.colors
-    val icons = listOf(Icons.Rounded.Dashboard, Icons.Rounded.Today, Icons.Rounded.SwipeVertical)
-    StepColumn {
-        Text(copy.changesTitle, style = QhTheme.type.headline, color = colors.ink, modifier = Modifier.semantics { heading() })
-        copy.changesLines.forEachIndexed { index, line ->
-            QhCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(QhSpacing.cardLarge)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3), verticalAlignment = Alignment.Top) {
-                    Icon(icons.getOrElse(index) { Icons.Rounded.Dashboard }, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-                        Text(line.title, style = QhTheme.type.title1, color = colors.ink)
-                        Text(line.body, style = QhTheme.type.callout, color = colors.inkSecondary)
-                    }
-                }
-            }
-        }
-    }
+/** How much of the height the picture takes at the sizes of text: 45% and a bit, smaller from a font scale of 1.5, none from 2.0. */
+private fun pictureHeight(available: Dp, fontScale: Float): Dp? = when (InkMotion.sizeFor(fontScale)) {
+    InkSize.FULL -> available.coerceIn(210.dp, 420.dp)
+    InkSize.COMPACT_64 -> 130.dp
+    InkSize.HIDDEN -> null
 }
 
-/** Step 3: the main tab (Today or the Quran) and "Show Today". Without Today on the bar the Quran is the main tab. */
 @Composable
-private fun ScreenStep(copy: UpdateWelcomeCopy, ui: UpdateWelcomeUi, viewModel: UpdateWelcomeViewModel) {
-    val colors = QhTheme.colors
-    StepColumn {
-        StepHeader(copy.screenTitle, copy.mainTabLabel)
-        ChoiceCard(selected = ui.todayVisible && ui.todayFirst, enabled = ui.todayVisible, onClick = { viewModel.setTodayFirst(true) }) {
-            Text(copy.tabToday, style = QhTheme.type.title1, color = colors.ink)
-        }
-        ChoiceCard(selected = !ui.todayVisible || !ui.todayFirst, onClick = { viewModel.setTodayFirst(false) }) {
-            Text(copy.tabQuran, style = QhTheme.type.title1, color = colors.ink)
-        }
-        QhCard(contentPadding = PaddingValues(0.dp)) {
-            QhSwitchRow(
-                title = copy.showToday,
-                checked = ui.todayVisible,
-                // Showing or hiding a tab is a light action of the grammar: a tick.
-                haptic = HapticKind.Tick,
-                onCheckedChange = viewModel::setTodayVisible,
-            )
-        }
-    }
-}
-
-/**
- * Step 4: the picture of the screen, the line about the translation (only when the migration changed it; "keep the previous one" only
- * where that edition is allowed), the honest line about the statistics with its switch off, and the one button below.
- */
-@Composable
-private fun ReadyStepContent(
-    copy: UpdateWelcomeCopy,
-    error: String?,
-    ui: UpdateWelcomeUi,
-    consentTitle: String,
-    consentBody: String,
-    todayCopy: tj.app.quran_todo.ui.i18n.TodayCopy,
-    tabsCopy: tj.app.quran_todo.ui.i18n.TabsCopy,
-    viewModel: UpdateWelcomeViewModel,
-) {
-    val colors = QhTheme.colors
-    val showMini = LocalDensity.current.fontScale < HideMiniTodayFontScale
-    StepColumn {
-        StepHeader(copy.readyTitle, copy.readyHint)
-        ReadyPreview(todayCopy = todayCopy, tabsCopy = tabsCopy, preview = ui.preview, todayVisible = ui.todayVisible, showMini = showMini)
-        ui.translation?.let { offer ->
-            QhCard(contentPadding = PaddingValues(0.dp)) {
-                Column {
-                    Text(
-                        text = copy.translationNow(offer.newEditionName),
-                        style = QhTheme.type.body,
-                        color = colors.ink,
-                        modifier = Modifier.padding(QhSpacing.cardLarge),
-                    )
-                    if (offer.canKeepPrevious) {
-                        val previous = offer.previousEditionName ?: offer.previousKey.orEmpty()
-                        QhSwitchRow(
-                            title = copy.keepPrevious(previous),
-                            checked = ui.keepPreviousTranslation,
-                            onCheckedChange = viewModel::keepPreviousTranslation,
+private fun DemoCarousel(copy: UpdateWelcomeCopy, pager: PagerState, visible: Boolean) {
+    val reduced = LocalReducedMotion.current
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val height = pictureHeight(maxHeight - 190.dp, fontScale)
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+            val demo = Demos[page]
+            val words = copy.demo(demo)
+            // How far this page is from the middle (-1 on the left, 1 on the right); the picture travels a little faster than the text.
+            fun offset() = (page - pager.currentPage) - pager.currentPageOffsetFraction
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = QhSpacing.screen)
+                    .padding(top = QhSpacing.x2, bottom = QhSpacing.x4),
+                verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
+            ) {
+                if (height != null) {
+                    val scene = remember(demo) { sceneOf(demo) }
+                    if (scene != null) {
+                        DemoPicture(
+                            demo = demo,
+                            active = visible && pager.currentPage == page,
+                            description = words.description,
+                            anchorBottom = demo != UpdateDemo.OFFLINE,
+                            modifier = Modifier
+                                .height(height)
+                                .graphicsLayer {
+                                    if (!reduced) {
+                                        translationX = offset() * size.width * 0.16f
+                                        alpha = (1f - abs(offset()) * 0.5f).coerceIn(0f, 1f)
+                                    }
+                                },
+                            scene = scene,
                         )
                     }
                 }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { alpha = if (reduced) 1f else (1f - abs(offset()) * 1.4f).coerceIn(0f, 1f) },
+                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+                ) {
+                    Text(copy.whatsNew, style = QhTheme.type.callout, color = QhTheme.colors.primary)
+                    Text(
+                        words.title,
+                        style = QhTheme.type.headline,
+                        color = QhTheme.colors.ink,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(words.caption, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary)
+                }
             }
         }
-        QhCard(contentPadding = PaddingValues(0.dp)) {
-            QhSwitchRow(
-                title = consentTitle,
-                description = consentBody,
-                checked = ui.analytics,
-                onCheckedChange = viewModel::setAnalytics,
-            )
-        }
-        if (error != null) Text(error, style = QhTheme.type.callout, color = colors.danger)
     }
 }
 
 // -- Top row -------------------------------------------------------------------------------------------------------------
 
-/** A back arrow once there is a step to go back to, and the thin segmented progress bar (announced as "Step n of m"). */
+/** A back arrow once there is a page to go back to, and the dots of the pages (announced as "Page n of m"). */
 @Composable
 private fun TopRow(
     showBack: Boolean,
@@ -407,18 +409,24 @@ private fun TopRow(
                 .weight(1f)
                 .padding(horizontal = QhSpacing.x2)
                 .semantics(mergeDescendants = true) { contentDescription = progressLabel },
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            repeat(count) { segment ->
+            repeat(count) { dot ->
+                val width by animateDpAsState(
+                    targetValue = if (dot == index) 20.dp else 7.dp,
+                    animationSpec = QhMotion.snappy<Dp>().orSnap(),
+                    label = "welcome-dot-width",
+                )
                 val color by animateColorAsState(
-                    targetValue = if (segment <= index) colors.primary else colors.surfaceStrong,
+                    targetValue = if (dot == index) colors.primary else if (dot < index) colors.primary.copy(alpha = 0.4f) else colors.surfaceStrong,
                     animationSpec = QhMotion.gentle<androidx.compose.ui.graphics.Color>().orSnap(),
-                    label = "welcome-segment",
+                    label = "welcome-dot",
                 )
                 Box(
                     Modifier
-                        .weight(1f)
-                        .height(4.dp)
+                        .width(width)
+                        .height(7.dp)
                         .clip(QhTheme.shapes.full)
                         .background(color),
                 )
