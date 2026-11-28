@@ -6,6 +6,8 @@ import tj.app.quran_todo.ui.onboarding.OnboardingGate
 import tj.app.quran_todo.ui.platform.iosPrefs
 import tj.app.quran_todo.ui.state.OnboardingFlags
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.today.TodayPrefs
+import tj.app.quran_todo.ui.update.UpdateWelcomeGate
 import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 
 /**
@@ -19,6 +21,7 @@ object IosStartup {
         completed = prefs.getBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, false),
         v2Started = prefs.getBoolean(UiPrefs.KEY_ONBOARDING_V2_STARTED, false),
         whatsNewShown = prefs.getBoolean(UiPrefs.KEY_WHATS_NEW_SHOWN, false),
+        updateWelcomeShown = prefs.getBoolean(UiPrefs.KEY_UPDATE_WELCOME_SHOWN, false),
     )
 
     /** The gate; an existing user (an older version saved language and font) is written down as having passed it on the spot. */
@@ -36,4 +39,11 @@ object IosStartup {
 
     /** Whether the one-time "What's new" sheet is due: read after [resolveGate] (it marks an existing user as passed). */
     fun whatsNewPending(): Boolean = WhatsNewGate.pending(flags())
+
+    /**
+     * Whether the welcome for people who updated is due (phase 5, A): [gate] is the result of [resolveGate] of this launch. Saved goals
+     * ([tj.app.quran_todo.ui.today.TodayPrefs.KEY_GOALS]) mean the screen is already the person's own.
+     */
+    fun updateWelcomePending(gate: OnboardingGate): Boolean =
+        UpdateWelcomeGate.pending(flags(), goalsExplicit = prefs.contains(TodayPrefs.KEY_GOALS), launchGate = gate)
 }

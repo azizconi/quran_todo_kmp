@@ -37,7 +37,17 @@ class DownloadsPrefs(private val prefs: KeyValueStore) {
             prefs.putBoolean(KEY_PERMISSION_ASKED, value)
         }
 
+    /** The deletions that wait for the end of the window of "Undo" (see [DownloadDeletion]); read again at the next start. */
+    val pendingDeletes: PendingDeletesStore = object : PendingDeletesStore {
+        override fun read(): String? = prefs.getString(KEY_PENDING_DELETES, null)
+
+        override fun write(text: String?) {
+            if (text == null) prefs.remove(KEY_PENDING_DELETES) else prefs.putString(KEY_PENDING_DELETES, text)
+        }
+    }
+
     companion object {
+        const val KEY_PENDING_DELETES = "pending_deletes"
         const val PREFS_NAME = "downloads_prefs"
         const val KEY_WIFI_ONLY = "wifi_only"
         const val KEY_WITH_TRANSLATION = "with_translation"

@@ -40,6 +40,14 @@ final class Copy {
     var plan: PlanCopy { cached("plan") { IosCopy.shared.planCopy() } }
     var progress: ProgressCopy { cached("progress") { IosCopy.shared.progressCopy() } }
     var onboarding: OnboardingCopy { cached("onboarding") { IosCopy.shared.onboardingCopy() } }
+    /// Phase 5: the words of the empty, offline and error states, the bar of "Undo" and the loading line.
+    var state: StateCopy { cached("state") { IosCopy.shared.stateCopy() } }
+    /// Phase 5: the card "Share an ayah".
+    var shareCard: ShareCardCopy { cached("shareCard") { IosCopy.shared.shareCardCopy() } }
+    /// Phase 5: the welcome for people who updated.
+    var updateWelcome: UpdateWelcomeCopy { cached("updateWelcome") { IosCopy.shared.updateWelcomeCopy() } }
+    /// Phase 5: the line about the anonymous statistics (the switch is off by default).
+    var consent: ConsentCopy { cached("consent") { IosCopy.shared.consentCopy() } }
     var whatsNew: WhatsNewCopy { cached("whatsNew") { IosCopy.shared.whatsNewCopy() } }
     var welcomeBack: WelcomeBackCopy { cached("welcomeBack") { IosCopy.shared.welcomeBackCopy() } }
     var mushaf: MushafCopy { cached("mushaf") { IosCopy.shared.mushafCopy() } }

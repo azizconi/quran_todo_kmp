@@ -160,6 +160,7 @@ import tj.app.quran_todo.ui.features.FeaturesScreen
 import tj.app.quran_todo.ui.settings.TextSizeScreen
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.update.UpdateWelcomeHost
 import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 import tj.app.quran_todo.ui.whatsnew.WhatsNewHost
 
@@ -868,6 +869,9 @@ private fun AppNavigation() {
         onOpenPlan = { navController.navigateOnce(Dest.Plan) },
         onOpenFeatures = { navController.navigateOnce(Dest.Features) },
     )
+
+    // Phase 5 (package AW fills it in): the welcome for people who updated. Nothing is drawn yet.
+    UpdateWelcomeHost()
 }
 
 /** Gives the screen of a NavHost entry its [LocalNavAnimatedVisibilityScope] for shared elements. */

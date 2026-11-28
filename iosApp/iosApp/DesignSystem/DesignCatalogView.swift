@@ -1,4 +1,5 @@
 #if DEBUG
+import ComposeApp
 import SwiftUI
 import TipKit
 
@@ -177,7 +178,7 @@ private struct ControlsPage: View {
         CatalogGroup(title: "Ayah wheel") {
             HStack { Spacer(); AyahWheel(label: "From ayah", minimum: 1, maximum: 286, value: $wheel).frame(width: 150); Spacer() }
         }
-        CatalogGroup(title: "Skeleton") { SkeletonRow(); SkeletonRow() }
+        CatalogGroup(title: "Skeleton") { SkeletonRow(); SkeletonRow(); AyahSkeleton() }
         CatalogGroup(title: "Toast, sheet, counter") {
             HStack(spacing: QhSpacing.x2) {
                 QhButton("Success", variant: .tonal, size: .s) { toaster.show("Memorized", kind: .success) }
@@ -365,6 +366,17 @@ private struct OrnamentsPage: View {
             ArabesqueLattice(alpha: 0.35).frame(height: 140)
                 .background(qh.colors.surface, in: qh.shapes.lgShape)
                 .clipShape(qh.shapes.lgShape)
+        }
+        CatalogGroup(title: "Иллюстрации (9)") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: QhSpacing.x4)], spacing: QhSpacing.x4) {
+                ForEach(Array(InkId.allCases), id: \.name) { id in
+                    VStack(spacing: QhSpacing.x2) {
+                        InkIllustration(id).id(replay)
+                        Text(id.catalogCode).qhText({ $0.label }, color: { $0.inkSecondary })
+                    }
+                }
+            }
+            QhButton("Replay", variant: .tonal, size: .s) { replay += 1 }
         }
         CatalogGroup(title: "Empty state") {
             QhEmptyState(title: "No notes yet", message: "Add a note to an ayah and it will appear here.", actionLabel: "Open the reader", onAction: {})

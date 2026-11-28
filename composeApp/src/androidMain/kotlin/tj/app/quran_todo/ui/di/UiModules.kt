@@ -50,6 +50,12 @@ import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
+import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
+import tj.app.quran_todo.data.translation.NoTranslationUpgrade
+import tj.app.quran_todo.data.translation.TranslationUpgradeSource
+import tj.app.quran_todo.hifz.HifzRepository
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.season.DebugDay
 
@@ -290,6 +296,22 @@ val whatsNewUiModule = module {
     viewModel { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
 }
 
+val updateWelcomeUiModule = module {
+    // Phase 5 (package K): the stub says "nothing was upgraded"; package T binds the real translation source.
+    single<TranslationUpgradeSource> { NoTranslationUpgrade }
+    // The welcome for people who updated (decision 18): the goals come from the older version's plan and reading plan.
+    viewModel {
+        val hifz = get<HifzRepository>()
+        UpdateWelcomeViewModel(
+            uiPrefs = get(),
+            todayPrefs = get(),
+            hasPlan = hifz.plan().map { it != null }.catch { emit(false) },
+            hasKhatm = hifz.khatm().map { it != null }.catch { emit(false) },
+            translation = get(),
+        )
+    }
+}
+
 val todayUiModule = module {
     // The Today tab (phase 2): the settings and what was done today are singles (the readers write the activity), the view model
     // reads them. The shared view models, the hifz repository and the ticker come in through Koin, never koinViewModel.
@@ -344,4 +366,5 @@ val uiModules = listOf(
     drillUiModule,
     onboardingUiModule,
     whatsNewUiModule,
+    updateWelcomeUiModule,
 )

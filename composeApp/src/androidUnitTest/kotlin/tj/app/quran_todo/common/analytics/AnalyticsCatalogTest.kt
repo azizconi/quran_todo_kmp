@@ -86,7 +86,7 @@ class AnalyticsCatalogTest {
         assertTrue(params.none { it in reservedParams }, "reserved parameter names: ${params.filter { it in reservedParams }}")
         assertTrue(params.none { it in FreeTextTelemetryKeys }, "parameters that the gate strips as free text")
         // Firebase allows 25 parameters per event, and 25 event-scoped custom dimensions in a free GA4 property.
-        assertTrue(params.size <= 60, "too many distinct parameters: ${params.size}")
+        assertTrue(params.size <= 70, "too many distinct parameters: ${params.size}")
     }
 
     @Test

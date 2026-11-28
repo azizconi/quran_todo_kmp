@@ -1,0 +1,168 @@
+package tj.app.quran_todo.ui.i18n
+
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.ui.states.StateCatalog
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.undo.UndoKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The new texts of phase 5 (states, "Undo", share cards, welcome, consent): five languages, no blanks, no banned words. */
+class StateCopyTest {
+    // The owner forbids "free, no ads" claims in any form, in all five languages.
+    private val banned = listOf(
+        Regex("бесплатн", RegexOption.IGNORE_CASE),
+        Regex("без рекламы", RegexOption.IGNORE_CASE),
+        Regex("\\bfree\\b", RegexOption.IGNORE_CASE),
+        Regex("no ads", RegexOption.IGNORE_CASE),
+        Regex("ройгон", RegexOption.IGNORE_CASE),
+        Regex("бе реклама", RegexOption.IGNORE_CASE),
+        Regex("bepul", RegexOption.IGNORE_CASE),
+        Regex("reklamsiz", RegexOption.IGNORE_CASE),
+        Regex("ücretsiz", RegexOption.IGNORE_CASE),
+        Regex("reklamsız", RegexOption.IGNORE_CASE),
+        Regex("звезд|звёзд|\\bstars?\\b|yulduz|юлдуз|ситора|yıldız", RegexOption.IGNORE_CASE),
+    )
+
+    private fun allTexts(language: AppLanguage): List<String> {
+        val copy = stateCopy(language)
+        val out = mutableListOf(copy.offline, copy.loadingSlow, copy.undo, copy.searchEmpty("x"), copy.tafsirEmpty("x"), copy.downloadDone("x"), copy.tomorrow("x"))
+        for (spec in StateCatalog.all) {
+            val text = copy.text(spec.screen, spec.kind) ?: continue
+            out += listOfNotNull(text.title, text.message, text.action, text.secondaryAction)
+        }
+        UndoKind.entries.forEach { out += copy.undoRemoved(it) }
+        val share = shareCardCopy(language)
+        out += listOf(share.title, share.share, share.chooserTitle, share.failed, share.cardDescription("1:1"), share.source("x"))
+        return out
+    }
+
+    @Test
+    fun everyStateOfTheCatalogHasAWordInEveryLanguage() {
+        for (language in AppLanguage.entries) {
+            val copy = stateCopy(language)
+            for (spec in StateCatalog.all) {
+                val text = assertNotNull(copy.text(spec.screen, spec.kind), "$language: no text for ${spec.screen}/${spec.kind}")
+                assertTrue(text.title.isNotBlank(), "$language ${spec.screen}/${spec.kind}")
+                if (spec.action != null) assertTrue(!text.action.isNullOrBlank(), "$language ${spec.screen}/${spec.kind}: a button needs a label")
+                else assertNull(text.action, "$language ${spec.screen}/${spec.kind}: a label without a button")
+                if (spec.secondaryAction != null) assertTrue(!text.secondaryAction.isNullOrBlank(), "$language ${spec.screen}/${spec.kind}")
+                else assertNull(text.secondaryAction)
+                if (text.message != null) assertTrue(text.message.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun noBlankStringsAnywhere() {
+        for (language in AppLanguage.entries) {
+            for (text in allTexts(language)) assertTrue(text.isNotBlank(), "$language has a blank string")
+        }
+    }
+
+    @Test
+    fun noBannedWordsInAnyLanguage() {
+        for (language in AppLanguage.entries) {
+            val texts = allTexts(language) + consentCopy(language).let { listOf(it.toggle, it.body) } +
+                updateWelcomeCopy(language).let { c ->
+                    listOf(
+                        c.changesTitle, c.goalsTitle, c.goalsHint, c.keepPlanNote, c.screenTitle, c.mainTabLabel, c.tabToday, c.tabQuran,
+                        c.showToday, c.readyTitle, c.readyHint, c.translationNow("x"), c.keepPrevious("x"), c.next, c.done, c.keepAsIs, c.stepOf(1, 4),
+                    ) + c.changesLines.flatMap { listOf(it.title, it.body) }
+                }
+            for (text in texts) for (word in banned) {
+                assertTrue(!word.containsMatchIn(text), "$language: '$text' has the banned '${word.pattern}'")
+            }
+        }
+    }
+
+    @Test
+    fun theOfflineSentenceIsThePlanTwoLineWordForWord() {
+        assertEquals(
+            "Тафсир откроется, когда появится сеть. Текст Корана, перевод и скачанные суры работают без интернета.",
+            stateCopy(AppLanguage.RU).offline,
+        )
+        val tafsir = stateCopy(AppLanguage.RU).text(StateScreen.TAFSIR, StateKind.OFFLINE)!!
+        assertEquals(stateCopy(AppLanguage.RU).offline, tafsir.title + " " + tafsir.message)
+        // In every language the whole sentence is the title and the message of the tafsir state.
+        for (language in AppLanguage.entries) {
+            val copy = stateCopy(language)
+            val state = copy.text(StateScreen.TAFSIR, StateKind.OFFLINE)!!
+            assertEquals(copy.offline, state.title + " " + state.message, "$language")
+        }
+    }
+
+    @Test
+    fun russianTextsFollowTheCatalogue() {
+        val ru = stateCopy(AppLanguage.RU)
+        assertEquals("Ваш экран готов. Начнём с Аль-Фатихи", ru.text(StateScreen.TODAY, StateKind.FIRST_TIME)!!.title)
+        assertEquals("Изменить экран", ru.text(StateScreen.TODAY, StateKind.EMPTY)!!.action)
+        assertEquals("С возвращением. Начнём с повторения", ru.text(StateScreen.TODAY, StateKind.RETURNING)!!.title)
+        assertEquals("Открыть Аль-Фатиху", ru.text(StateScreen.BOOKMARKS, StateKind.EMPTY)!!.action)
+        assertEquals("Ничего не нашли по «ихлас»", ru.searchEmpty("ихлас"))
+        assertEquals("К этому аяту в «ас-Саади» нет комментария", ru.tafsirEmpty("ас-Саади"))
+        assertEquals("Завтра — Аль-Мульк 6–10", ru.tomorrow("Аль-Мульк 6–10"))
+        assertEquals("Загружаем…", ru.loadingSlow)
+        assertEquals("Отменить", ru.undo)
+    }
+
+    @Test
+    fun everyKindOfRemovalHasItsOwnLine() {
+        for (language in AppLanguage.entries) {
+            val copy = stateCopy(language)
+            val lines = UndoKind.entries.map { copy.undoRemoved(it) }
+            assertEquals(lines.size, lines.toSet().size, "$language: two kinds share a line")
+            assertTrue(lines.all { it.isNotBlank() })
+        }
+    }
+
+    @Test
+    fun theArgumentsAreUsed() {
+        for (language in AppLanguage.entries) {
+            val copy = stateCopy(language)
+            assertTrue(copy.searchEmpty("QWERTY").contains("QWERTY"))
+            assertTrue(copy.tafsirEmpty("QWERTY").contains("QWERTY"))
+            assertTrue(copy.downloadDone("QWERTY").contains("QWERTY"))
+            assertTrue(copy.tomorrow("QWERTY").contains("QWERTY"))
+            assertTrue(!copy.searchEmpty("q").contains("{"))
+        }
+    }
+
+    @Test
+    fun titlesAreOneShortLine() {
+        for (language in AppLanguage.entries) {
+            val copy = stateCopy(language)
+            for (spec in StateCatalog.all) {
+                val text = copy.text(spec.screen, spec.kind)!!
+                assertTrue(text.title.length <= 80, "$language ${spec.screen}/${spec.kind}: title is ${text.title.length} characters")
+                assertTrue((text.message?.length ?: 0) <= 90, "$language ${spec.screen}/${spec.kind}: message is too long")
+            }
+        }
+    }
+
+    @Test
+    fun theConsentLineIsTheOneOfThePlan() {
+        assertEquals(false, ConsentCopy.DEFAULT_ON)
+        assertEquals(
+            "Помогите понять, чем пользуются в приложении. Анонимно: без заметок, текста и вашего имени. Выключить — в Настройках.",
+            consentCopy(AppLanguage.RU).body,
+        )
+        for (language in AppLanguage.entries) {
+            val copy = consentCopy(language)
+            assertTrue(copy.toggle.isNotBlank() && copy.body.isNotBlank())
+        }
+    }
+
+    @Test
+    fun theWelcomeHasFourThreeLineStepsInEveryLanguage() {
+        for (language in AppLanguage.entries) {
+            val copy = updateWelcomeCopy(language)
+            assertEquals(3, copy.changesLines.size, "$language: three lines, three tabs")
+            assertTrue(copy.stepOf(2, 4).contains("2") && copy.stepOf(2, 4).contains("4"))
+        }
+    }
+}
