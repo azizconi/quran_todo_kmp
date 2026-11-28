@@ -12,7 +12,7 @@ class TranslationCatalogTest {
     @Test
     fun everyLanguageHasExactlyOneLegacyDefaultEditionWhoseKeyIsTheOldCacheKey() {
         AppLanguage.entries.forEach { language ->
-            val defaults = TranslationCatalog.editionsOf(language).filter { it.isLegacyDefault }
+            val defaults = TranslationCatalog.all.filter { it.language == language && it.isLegacyDefault }
             assertEquals(1, defaults.size, "$language has ${defaults.size} legacy defaults")
             // The cache of everybody who has the app already is under the code of the language: it stays valid.
             assertEquals(language.code, defaults.single().key)
@@ -164,7 +164,7 @@ class TranslationCatalogTest {
         // The bundled default first, then the editions the app used before, the popular ones first.
         assertEquals(listOf("russian_rwwad", "ru.kuliev", "ru.abuadel", "ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).take(4).map { it.remoteId })
         assertEquals(listOf("turkish_rwwad", "tr.diyanet", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(3).map { it.remoteId })
-        assertEquals(listOf("tajik_arifi", "tg.ayati"), TranslationCatalog.editionsOf(AppLanguage.TG).take(2).map { it.remoteId })
+        assertEquals(listOf("tajik_arifi", "139"), TranslationCatalog.editionsOf(AppLanguage.TG).take(2).map { it.remoteId })
         assertEquals(listOf("uzbek_sadiq", "55"), TranslationCatalog.editionsOf(AppLanguage.UZ).take(2).map { it.remoteId })
         assertEquals(listOf("english_saheeh", "en.sahih", "85"), TranslationCatalog.editionsOf(AppLanguage.EN).take(3).map { it.remoteId })
     }
@@ -182,7 +182,7 @@ class TranslationCatalogTest {
         AppLanguage.entries.forEach { language ->
             val others = TranslationCatalog.otherLanguages(language)
             assertTrue(others.none { it.language == language })
-            assertEquals(TranslationCatalog.all.size, others.size + TranslationCatalog.editionsOf(language).size)
+            assertEquals(TranslationCatalog.offered().size, others.size + TranslationCatalog.editionsOf(language).size)
         }
         assertNotNull(TranslationCatalog.otherLanguages(AppLanguage.RU).firstOrNull { it.key == "en" }, "en Saheeh is offered to a Russian interface")
     }
@@ -193,5 +193,20 @@ class TranslationCatalogTest {
             assertTrue(edition.wireKb in 100..2_000, "${edition.key}: ${edition.wireKb} KB")
             assertEquals(edition.wireKb * 1024L, edition.wireBytes)
         }
+    }
+
+    @Test
+    fun ayatiIsRetiredAndNeverOffered() {
+        // Ayati (Tanzil) says "Isroil" instead of "Ismoil" in 2:127: docs/redesign/TRANSLATION_QUALITY.md.
+        val ayati = assertNotNull(TranslationCatalog.byKey("tg"), "the old key still resolves for the migration and the welcome")
+        assertEquals("tg.ayati", ayati.remoteId)
+        assertTrue(TranslationCatalog.isRetired(ayati))
+        assertTrue(TranslationCatalog.offered().none { it.key == "tg" })
+        AppLanguage.entries.forEach { language ->
+            assertTrue(TranslationCatalog.editionsOf(language).none(TranslationCatalog::isRetired), "$language")
+            assertTrue(TranslationCatalog.otherLanguages(language).none(TranslationCatalog::isRetired), "$language")
+        }
+        // No default is retired.
+        AppLanguage.entries.forEach { assertTrue(!TranslationCatalog.isRetired(TranslationCatalog.defaultFor(it)), "$it") }
     }
 }

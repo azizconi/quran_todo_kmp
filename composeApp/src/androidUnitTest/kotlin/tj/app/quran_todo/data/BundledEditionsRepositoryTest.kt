@@ -269,7 +269,9 @@ class BundledEditionsRepositoryTest {
             mapOf("tr" to turkish, "ru" to "ru", "en" to "en", "tg" to "tg", "uz" to "uz"),
             choice.choices(),
         )
-        AppLanguage.entries.filter { it != AppLanguage.TR }.forEach { language ->
+        // Tajik: Ayati is pinned (step 2 moves it and the welcome says so) but never shown, it is retired for its errors.
+        assertEquals("qe:tajik_arifi", choice.editionFor(AppLanguage.TG).key)
+        AppLanguage.entries.filter { it != AppLanguage.TR && it != AppLanguage.TG }.forEach { language ->
             assertEquals(language.code, choice.editionFor(language).key, "$language keeps the edition it had")
             assertTrue(choice.editionFor(language).isLegacyDefault)
         }

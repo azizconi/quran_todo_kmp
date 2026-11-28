@@ -30,6 +30,15 @@
 - PRs should include: a concise description, affected platforms (Android/iOS), and screenshots or screen recordings for UI changes.
 - Link related issues or tasks when applicable and mention any schema changes in `composeApp/schemas/`.
 
+## Quran Translations and Tafsirs (mandatory)
+Users must never see unreliable or erroneous religious text. Any translation of the meanings or tafsir, in any language, is added or kept only if all of the following hold:
+- **Authoritative source only.** The edition is published or reviewed by a recognized body: King Fahd Glorious Quran Printing Complex, the Rowwad Translation Center / QuranEnc, a national religious authority (muftiyat, Diyanet, Kemenag, JAKIM, etc.), Al-Azhar, or a translator widely accepted by Sunni scholars. Unreviewed, amateur, sectarian or controversial editions are not added, and are not made the default. The text must also be ours to ship legally (see `docs/redesign/TRANSLATION_LICENSES.md`: today that means QuranEnc).
+- **Documented reputation.** Before an edition is added, record in `docs/redesign/TRANSLATION_QUALITY.md` who made and reviewed it, who recommends it, known criticism, and the source links. "Popular on some website" is not enough.
+- **Automated check passes.** Every edition goes through the translation checker (all 6236 ayahs present; prophet and person names match the Arabic ayah, e.g. Ismail vs Israil in 2:127; no OCR artifacts or mixed alphabets; no ayah numbers or markup inside the text; no unexplained duplicate ayahs). Any hit is resolved before release, not waived silently.
+- **Human check.** A native speaker with religious knowledge reads the fixed sample (Al-Fatiha, 2:124–141, 2:255, 19:58, 112–114) on a device before the edition ships.
+- **Text is never edited by us.** An error found in a source text is reported to its publisher (QuranEnc has a correction form). Until it is fixed, the edition is not made the default, and a severe error removes it from the catalog.
+- **Defaults are the best edition, not the old one.** If an edition shown to users turns out to have errors, users are moved off it (with a short notice), rather than pinned to it.
+
 ## Configuration Notes
 - Ensure `local.properties` points to a valid Android SDK path.
 - iOS builds require Xcode and CocoaPods tooling as needed by the KMP setup.

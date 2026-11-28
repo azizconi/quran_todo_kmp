@@ -49,8 +49,10 @@ class TranslationChoiceStore(
         json.decodeFromString(serializer, read() ?: "{}")
     }.getOrDefault(emptyMap()).also { cached = it }
 
+    /** A choice of a retired edition ([TranslationCatalog.retiredKeys]: confirmed errors) shows the default instead. */
     override fun editionFor(language: AppLanguage): TranslationEdition =
-        TranslationCatalog.byKey(stored()[language.code]) ?: TranslationCatalog.defaultFor(language)
+        TranslationCatalog.byKey(stored()[language.code])?.takeUnless(TranslationCatalog::isRetired)
+            ?: TranslationCatalog.defaultFor(language)
 
     /** The person chose [edition] for the interface in [language]. */
     fun select(language: AppLanguage, edition: TranslationEdition) {
@@ -62,9 +64,11 @@ class TranslationChoiceStore(
         AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null
     }
 
-    /** Takes the choices of a backup; a language that the file does not mention keeps its choice. */
+    /** Takes the choices of a backup; a language that the file does not mention keeps its choice. A retired edition is not taken back. */
     fun restore(choices: Map<String, String>) {
-        val valid = choices.filter { (code, key) -> AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null }
+        val valid = choices.filter { (code, key) ->
+            AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key)?.let(TranslationCatalog::isRetired) == false
+        }
         if (valid.isNotEmpty()) save(stored() + valid)
     }
 

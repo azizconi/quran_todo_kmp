@@ -45,7 +45,7 @@ object NoTranslationUpgrade : TranslationUpgradeSource {
 
 /**
  * The real source: the offer exists for the language of the app when the second step moved its translation and the choice is still the
- * new bundled edition. Tajik cannot go back; elsewhere "keep" is offered only when the [profile] allows the old edition.
+ * new bundled edition. A retired edition (Tajik Ayati) cannot come back; elsewhere "keep" is offered only when the [profile] allows the old edition.
  */
 class StoredTranslationUpgrade(
     private val choices: TranslationChoiceStore,
@@ -66,7 +66,8 @@ class StoredTranslationUpgrade(
             newEditionKey = current.key,
             newEditionName = current.name.of(language),
             previousKey = previous.key,
-            canKeepPrevious = language != AppLanguage.TG && profile().translationAllowed(previous),
+            // A retired edition (Ayati, Tajik: confirmed errors) has no way back.
+            canKeepPrevious = !TranslationCatalog.isRetired(previous) && profile().translationAllowed(previous),
             previousEditionName = previous.name.of(language),
         )
     }

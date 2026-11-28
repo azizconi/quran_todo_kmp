@@ -35,8 +35,8 @@ class TranslationChoiceTest {
     @Test
     fun aSavedChoiceOfALegacyDefaultStillMeansTheOldEdition() {
         // "ru" is the cache key of Kuliev: a choice (or a backup) that names it keeps showing Kuliev, not the bundled edition.
-        stored = """{"ru":"ru","en":"en","tr":"tr","tg":"tg","uz":"uz"}"""
-        AppLanguage.entries.forEach { language ->
+        stored = """{"ru":"ru","en":"en","tr":"tr","uz":"uz"}"""
+        AppLanguage.entries.filter { it != AppLanguage.TG }.forEach { language ->
             val edition = store.editionFor(language)
             assertEquals(language.code, edition.key)
             assertTrue(edition.isLegacyDefault)
@@ -95,5 +95,19 @@ class TranslationChoiceTest {
         val chosen = store.editionFor(AppLanguage.RU)
         store.select(AppLanguage.RU, edition("ru"))
         assertTrue(chosen.key != store.editionFor(AppLanguage.RU).key)
+    }
+
+    @Test
+    fun aSavedOrRestoredChoiceOfARetiredEditionShowsTheDefault() {
+        // Ayati ("tg") has confirmed errors: a stored choice falls back to the bundled edition, a backup does not bring it back.
+        stored = """{"tg":"tg"}"""
+        assertEquals("qe:tajik_arifi", store.editionFor(AppLanguage.TG).key)
+        assertEquals(mapOf("tg" to "tg"), store.choices(), "the migration still sees it and records it as the previous edition")
+
+        var backup: String? = null
+        val fresh = TranslationChoiceStore(read = { backup }, write = { backup = it })
+        fresh.restore(mapOf("tg" to "tg", "ru" to "ru.osmanov"))
+        assertEquals("qe:tajik_arifi", fresh.editionFor(AppLanguage.TG).key)
+        assertEquals(mapOf("ru" to "ru.osmanov"), fresh.choices())
     }
 }

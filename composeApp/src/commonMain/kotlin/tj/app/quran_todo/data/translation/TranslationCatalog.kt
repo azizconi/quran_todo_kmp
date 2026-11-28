@@ -352,6 +352,18 @@ object TranslationCatalog {
     /** The picker, below "Other languages": every edition that is not in the language of the interface. */
     fun otherLanguages(language: AppLanguage): List<TranslationEdition> = offered().filter { it.language != language }
 
-    /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app). [all] stays whole so a saved choice still resolves. */
-    fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> = all.filter(profile::translationAllowed)
+    /**
+     * Editions with confirmed errors in the text (docs/redesign/TRANSLATION_QUALITY.md): never offered and never shown, even when a
+     * saved choice or a backup names them ([TranslationChoiceStore.editionFor] falls back to the default). They stay in [all] so
+     * that the old key still resolves for the migration and the welcome ("your translation was replaced").
+     *
+     * `tg` = Ayati (Tanzil): 2:127 says Isroil instead of Ismoil, 10:40 has an OCR artifact.
+     */
+    val retiredKeys: Set<String> = setOf("tg")
+
+    fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
+
+    /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app), and never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
+    fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> =
+        all.filter { profile.translationAllowed(it) && !isRetired(it) }
 }
