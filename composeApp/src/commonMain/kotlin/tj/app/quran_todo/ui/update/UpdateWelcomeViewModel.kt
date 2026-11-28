@@ -290,7 +290,6 @@ class UpdateWelcomeViewModel(
         val current = offer.value
         if (e.keepPrevious && current != null && current.canKeepPrevious) {
             translation.keepPrevious(current)
-            AppTelemetry.logEvent(AnalyticsEvents.TRANSLATION_KEPT_PREVIOUS, mapOf(AnalyticsParams.LANGUAGE to current.language.code))
             changed = true
         }
         val analytics = e.analytics

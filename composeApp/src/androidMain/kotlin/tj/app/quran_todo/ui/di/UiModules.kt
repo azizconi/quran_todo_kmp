@@ -51,7 +51,10 @@ import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
-import tj.app.quran_todo.data.translation.NoTranslationUpgrade
+import tj.app.quran_todo.common.i18n.LanguageStorage
+import tj.app.quran_todo.common.settings.UserSettingsStorage
+import tj.app.quran_todo.data.translation.StoredTranslationUpgrade
+import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationUpgradeSource
 import tj.app.quran_todo.hifz.HifzRepository
 import kotlinx.coroutines.flow.catch
@@ -297,8 +300,15 @@ val whatsNewUiModule = module {
 }
 
 val updateWelcomeUiModule = module {
-    // Phase 5 (package K): the stub says "nothing was upgraded"; package T binds the real translation source.
-    single<TranslationUpgradeSource> { NoTranslationUpgrade }
+    // Phase 5 (package K): the source of what the migration did to the translation.
+    single<TranslationUpgradeSource> {
+        StoredTranslationUpgrade(
+            choices = TranslationChoice.store,
+            readPrevious = UserSettingsStorage::getTranslationPreviousV2Json,
+            writePrevious = UserSettingsStorage::saveTranslationPreviousV2Json,
+            language = { LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage() },
+        )
+    }
     // The welcome for people who updated (decision 18): the goals come from the older version's plan and reading plan.
     viewModel {
         val hifz = get<HifzRepository>()
