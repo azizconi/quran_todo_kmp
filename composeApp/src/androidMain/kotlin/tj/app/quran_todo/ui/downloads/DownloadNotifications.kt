@@ -41,9 +41,8 @@ internal object DownloadNotifications {
     /** The language of the app: the saved choice, otherwise the language of the phone. */
     fun currentLanguage(): AppLanguage = LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage()
 
-    /** Creates the channel (or gives the existing one the name of [copy]'s language). Nothing before Android 8. */
+    /** Creates the channel (or gives the existing one the name of [copy]'s language). */
     fun ensureChannel(context: Context, copy: DownloadsCopy) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, copy.channelName, NotificationManager.IMPORTANCE_LOW).apply {

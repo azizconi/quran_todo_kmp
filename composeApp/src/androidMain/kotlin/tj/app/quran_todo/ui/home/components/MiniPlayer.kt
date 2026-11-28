@@ -2,6 +2,8 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.ui.motion.playPauseTransition
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -288,7 +290,7 @@ private fun PlayButton(
         Modifier
             .size(QhSpacing.minTouch)
             .sharedElementKey(SharedKeys.PlayButton)
-            .pressable(onClick = onToggle, shape = CircleShape, onClickLabel = label)
+            .pressable(onClick = onToggle, haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
@@ -312,12 +314,7 @@ private fun PlayButton(
             AnimatedContent(
                 targetState = glyph,
                 transitionSpec = {
-                    if (reduced) {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    } else {
-                        (scaleIn(QhMotion.snappy(), initialScale = 0.5f) + fadeIn(QhMotion.snappy())) togetherWith
-                            (scaleOut(QhMotion.snappy(), targetScale = 0.5f) + fadeOut(QhMotion.snappy()))
-                    }
+                    playPauseTransition(reduced)
                 },
                 label = "mini-player-glyph",
             ) { target ->

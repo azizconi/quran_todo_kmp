@@ -142,7 +142,6 @@ fun QhSearchField(
                     .size(QhSpacing.minTouch)
                     .pressable(
                         onClick = { onValueChange("") },
-                        haptic = HapticKind.Tick,
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,

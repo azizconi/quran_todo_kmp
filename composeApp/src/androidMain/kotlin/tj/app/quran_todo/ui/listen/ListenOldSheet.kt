@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.listen
 
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
+import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -219,6 +221,7 @@ private fun Transport(
                             .size(PlaySize)
                             .pressable(
                                 onClick = viewModel::toggle,
+                                haptic = HapticKind.Tick,
                                 shape = CircleShape,
                                 onClickLabel = if (playing) copy.pause else copy.play,
                             )
@@ -226,10 +229,10 @@ private fun Transport(
                             .background(colors.primary),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (playing) copy.pause else copy.play,
+                        AnimatedPlayPauseIcon(
+                            playing = playing,
                             tint = colors.onPrimary,
+                            contentDescription = if (playing) copy.pause else copy.play,
                             modifier = Modifier.size(32.dp),
                         )
                     }

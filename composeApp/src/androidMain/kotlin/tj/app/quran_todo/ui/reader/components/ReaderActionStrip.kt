@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import androidx.compose.material3.LocalContentColor
+import tj.app.quran_todo.ui.motion.AnimatedGlyph
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +69,7 @@ private fun StripButton(icon: ImageVector, label: String, onClick: () -> Unit) {
         colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primary),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        AnimatedGlyph(icon, tint = LocalContentColor.current, modifier = Modifier.size(20.dp))
         Text(label, style = QhTheme.type.label, modifier = Modifier.padding(start = QhSpacing.x2), maxLines = 1)
     }
 }

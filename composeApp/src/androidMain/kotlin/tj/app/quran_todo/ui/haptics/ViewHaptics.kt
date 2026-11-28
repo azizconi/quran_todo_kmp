@@ -20,30 +20,22 @@ fun rememberHaptics(enabled: Boolean): Haptics {
 
 private class ViewHaptics(private val view: View) : Haptics {
     override fun perform(kind: HapticKind) {
-        view.performHapticFeedback(constantFor(kind))
+        val constant = hapticConstantFor(kind, Build.VERSION.SDK_INT) ?: return
+        view.performHapticFeedback(constant)
     }
+}
 
-    private fun constantFor(kind: HapticKind): Int {
-        val sdk = Build.VERSION.SDK_INT
-        return when (kind) {
-            HapticKind.Tick -> HapticFeedbackConstants.CONTEXT_CLICK
-            HapticKind.Segment ->
-                if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    HapticFeedbackConstants.SEGMENT_TICK
-                } else {
-                    HapticFeedbackConstants.CLOCK_TICK
-                }
-            HapticKind.Step ->
-                if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-                } else {
-                    HapticFeedbackConstants.CLOCK_TICK
-                }
-            HapticKind.LongPress -> HapticFeedbackConstants.LONG_PRESS
-            HapticKind.Success ->
-                if (sdk >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS
-            HapticKind.Reject ->
-                if (sdk >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
-        }
-    }
+/**
+ * The grammar of plan 3, section 5.3: Segment/Step are "selection" (SEGMENT_TICK on API 34+, else CLOCK_TICK),
+ * Tick is "light" (CONTEXT_CLICK), LongPress is "medium", Success is CONFIRM on API 30+ (else CONTEXT_CLICK),
+ * Reject is silent (null).
+ */
+internal fun hapticConstantFor(kind: HapticKind, sdk: Int): Int? = when (kind) {
+    HapticKind.Segment, HapticKind.Step ->
+        if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
+    HapticKind.Tick -> HapticFeedbackConstants.CONTEXT_CLICK
+    HapticKind.LongPress -> HapticFeedbackConstants.LONG_PRESS
+    HapticKind.Success ->
+        if (sdk >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK
+    HapticKind.Reject -> null
 }

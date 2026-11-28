@@ -1,6 +1,5 @@
 package tj.app.quran_todo.ui.theme
 
-import android.os.Build
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -17,26 +16,21 @@ import tj.app.quran_todo.R
 
 /**
  * UI font: Manrope (OFL), a single variable TTF in `res/font/manrope_variable.ttf` instanced at the
- * weights 400-800. Variable fonts need API 26; below that the system font keeps the weight scale
- * intact (the variable font's default axis value is ExtraLight, which would be unreadable).
+ * weights 400-800. Variable fonts need API 26 (the minSdk).
  *
  * Manrope has no Tajik-specific Cyrillic letters (Ғ Ӣ Қ Ӯ Ҳ Ҷ) nor U+02BB/U+02BC; Android falls back
  * to the system font for those glyphs.
  */
 @OptIn(ExperimentalTextApi::class)
-val QhFontFamily: FontFamily = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-    FontFamily(
-        listOf(400, 500, 600, 700, 800).map { weight ->
-            Font(
-                resId = R.font.manrope_variable,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-            )
-        },
-    )
-} else {
-    FontFamily.Default
-}
+val QhFontFamily: FontFamily = FontFamily(
+    listOf(400, 500, 600, 700, 800).map { weight ->
+        Font(
+            resId = R.font.manrope_variable,
+            weight = FontWeight(weight),
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+        )
+    },
+)
 
 /** Text scale of section 2.2. Arabic styles are factories because they depend on the chosen Quran font. */
 @Immutable

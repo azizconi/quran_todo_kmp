@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -195,7 +196,7 @@ private fun HeroButton(
     Row(
         modifier
             .heightIn(min = if (compact) 44.dp else 52.dp)
-            .pressable(onClick = onClick, shape = shape, highlight = !primary)
+            .pressable(onClick = onClick, haptic = if (primary) HapticKind.Tick else null, shape = shape, highlight = !primary)
             .clip(shape)
             .background(container)
             .border(1.dp, border, shape)

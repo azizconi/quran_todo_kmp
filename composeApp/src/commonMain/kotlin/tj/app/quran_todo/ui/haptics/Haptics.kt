@@ -2,33 +2,36 @@ package tj.app.quran_todo.ui.haptics
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** Semantic haptic effects (docs/redesign/ANDROID_REDESIGN.md, section 3.6). */
+/**
+ * Semantic haptic effects: one grammar on both platforms (docs/redesign/PERSONAL_APP_PLAN_3.md, section 5.3).
+ * Not every touch vibrates: only the rows below do, and errors are silent.
+ */
 enum class HapticKind {
-    /** Any button or card press. */
+    /** "Light": only meaningful actions (start a lesson, play/pause, enter edit mode, hide a tab, open a sheet). */
     Tick,
 
-    /** Segments, chips, switches. */
+    /** "Selection": a tab or segment change, an ayah change. */
     Segment,
 
-    /** Slider steps, the ayah wheel. */
+    /** "Selection": slider detents, the ayah wheel, a shift in a list. */
     Step,
 
-    /** Long press. */
+    /** "Medium": long press, start of a drag. */
     LongPress,
 
-    /** "Memorized", end of a session. */
+    /** "Success": "Remembered", lesson done, saved, downloaded, daily goal. */
     Success,
 
-    /** Errors, "Forgot". */
+    /** "Silence": "Forgot", network and audio errors. Kept in code so callers state the meaning, but plays nothing. */
     Reject,
 }
 
 /**
  * Plays [HapticKind]s. Obtain it from [LocalHaptics].
  *
- * Android: `View.performHapticFeedback` (`rememberHaptics`). iOS (S2): `UIImpactFeedbackGenerator` / `UINotificationFeedbackGenerator` /
- * `UISelectionFeedbackGenerator` (or SwiftUI `sensoryFeedback`): Tick = light impact, Segment and Step = selection, LongPress = medium
- * impact, Success and Reject = the notification generator. Nothing plays when the in-app toggle ([tj.app.quran_todo.ui.state.UiPrefs.hapticsEnabled])
+ * Android: `View.performHapticFeedback` (`rememberHaptics`): Segment/Step = SEGMENT_TICK (API 34+, else CLOCK_TICK), Tick = CONTEXT_CLICK,
+ * LongPress = LONG_PRESS, Success = CONFIRM (API 30+, else CONTEXT_CLICK), Reject = nothing. iOS: Segment and Step = selection generator,
+ * Tick = light impact, LongPress = medium impact, Success = success notification, Reject = nothing. Nothing plays when the in-app toggle ([tj.app.quran_todo.ui.state.UiPrefs.hapticsEnabled])
  * is off.
  */
 fun interface Haptics {
