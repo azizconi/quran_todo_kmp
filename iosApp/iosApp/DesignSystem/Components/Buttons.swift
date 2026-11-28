@@ -64,6 +64,11 @@ struct QhButton: View {
         }
     }
 
+    /// Only the regular size needs a floor so its touch target reaches 44 pt; large and small are the system heights.
+    private var labelMinHeight: CGFloat? {
+        size == .m && variant != .text ? 30 : nil
+    }
+
     private var tint: Color { variant == .danger ? qh.colors.danger : qh.colors.primary }
 
     /// The label colour on a solid fill; `nil` leaves the system colour (tonal, text, disabled).
@@ -90,8 +95,10 @@ struct QhButton: View {
             if loading { ProgressView().controlSize(.small).tint(onSolid ?? tint) }
         }
         // A filled capsule is never taller than wide: a one-word label («Да») otherwise makes a narrow vertical pill.
+        // The height comes from the system `controlSize` (large ≈ 50 pt, regular ≈ 44 pt with this label minimum): an own
+        // minimum height on top of the system padding made 70+ pt buttons, far taller than the HIG controls.
         .frame(minWidth: variant == .text ? nil : QhSpacing.minTouch + 16, maxWidth: fullWidth ? .infinity : nil,
-               minHeight: QhSpacing.minTouch - 4)
+               minHeight: labelMinHeight)
     }
 
     var body: some View {

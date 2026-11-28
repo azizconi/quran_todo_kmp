@@ -60,11 +60,11 @@ enum class QhButtonVariant {
 
 private const val LargeFontScale = 1.5f
 
-/** Heights of [QhButton]. The touch target is always at least 48dp. */
+/** Heights of [QhButton] (M3: 40 dp standard, 48 dp for the main action). The touch target is always at least 48dp. */
 enum class QhButtonSize(internal val height: Dp, internal val horizontalPadding: Dp) {
-    L(56.dp, 28.dp),
-    M(48.dp, 22.dp),
-    S(36.dp, 16.dp),
+    L(48.dp, 24.dp),
+    M(40.dp, 20.dp),
+    S(32.dp, 14.dp),
 }
 
 /**
