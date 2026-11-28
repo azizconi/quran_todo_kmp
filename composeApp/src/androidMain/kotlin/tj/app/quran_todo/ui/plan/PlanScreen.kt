@@ -81,6 +81,12 @@ import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoBar
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.rememberUndoHandle
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.PlanCopy
@@ -143,6 +149,19 @@ fun PlanScreen(onBack: () -> Unit) {
     }
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    // A surah taken off the queue goes at once; "Undo" puts it back in the same place (movement no. 29).
+    val undo = rememberUndoHandle<PlanRemoval>(
+        UndoKind.PLAN_SURAH,
+        onRestore = { removal ->
+            viewModel.add(removal.surah)
+            viewModel.move(viewModel.ui.value.draft.queue.lastIndex, removal.index)
+        },
+    )
+    val removeSurah: (Int) -> Unit = { surah ->
+        val index = ui.draft.queue.indexOf(surah)
+        viewModel.remove(surah)
+        if (index >= 0) undo.offer(PlanRemoval(surah, index))
+    }
     var askDelete by rememberSaveable { mutableStateOf(false) }
     var askUnsaved by rememberSaveable { mutableStateOf(false) }
     var pickDate by rememberSaveable { mutableStateOf(false) }
@@ -181,6 +200,7 @@ fun PlanScreen(onBack: () -> Unit) {
                 stagger = stagger,
                 onPickDate = { pickDate = true },
                 onAddSurah = { addSurah = true },
+                onRemoveSurah = removeSurah,
                 onDelete = { askDelete = true },
                 pause = pause,
                 pauseCopy = pauseCopy,
@@ -188,6 +208,7 @@ fun PlanScreen(onBack: () -> Unit) {
                 onResume = { askResume = true },
             )
         }
+        UndoBar(handle = undo, kind = UndoKind.PLAN_SURAH, modifier = Modifier.align(Alignment.BottomCenter), bottom = QhSpacing.x2)
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
@@ -312,6 +333,7 @@ private fun PlanContent(
     stagger: tj.app.quran_todo.ui.motion.StaggerState,
     onPickDate: () -> Unit,
     onAddSurah: () -> Unit,
+    onRemoveSurah: (Int) -> Unit,
     onDelete: () -> Unit,
     pause: tj.app.quran_todo.hifz.model.PlanPause?,
     pauseCopy: tj.app.quran_todo.ui.i18n.PauseCopy,
@@ -327,7 +349,7 @@ private fun PlanContent(
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
         PlanSection(copy.sectionWhat, Modifier.staggeredEnter(0, stagger)) {
-            WhatSection(ui, copy, viewModel, onAddSurah)
+            WhatSection(ui, copy, viewModel, onAddSurah, onRemoveSurah)
         }
         PlanSection(copy.sectionPace, Modifier.staggeredEnter(1, stagger)) {
             PaceSection(ui, copy, viewModel, onPickDate)
@@ -381,7 +403,7 @@ private fun PlanSection(title: String, modifier: Modifier = Modifier, content: @
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, onAddSurah: () -> Unit) {
+private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, onAddSurah: () -> Unit, onRemoveSurah: (Int) -> Unit) {
     val colors = QhTheme.colors
     val draft = ui.draft
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -416,7 +438,8 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
         }
     }
     if (ui.queue.isEmpty()) {
-        Text(copy.queueEmpty, style = QhTheme.type.body, color = colors.inkSecondary)
+        // The state "Plan, empty": the drawing of the rehal and "Make a plan" (it opens the list of surahs).
+        StateView(StateScreen.PLAN, StateKind.EMPTY) { onAddSurah() }
     } else {
         SurahQueue(
             rows = ui.queue,
@@ -424,7 +447,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             copy = copy,
             expanded = expanded,
             onMove = viewModel::move,
-            onRemove = viewModel::remove,
+            onRemove = onRemoveSurah,
         )
         if (!draft.isCustom && ui.queue.size > FoldLimit) {
             // A preset is long (up to 114 rows): fold it, one tap shows all of it.
@@ -688,3 +711,6 @@ private fun SaveBar(
         )
     }
 }
+
+/** A surah taken off the queue of the plan and where it stood. */
+private data class PlanRemoval(val surah: Int, val index: Int)

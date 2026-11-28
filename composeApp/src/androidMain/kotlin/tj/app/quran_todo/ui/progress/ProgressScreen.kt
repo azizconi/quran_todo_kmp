@@ -53,7 +53,10 @@ import tj.app.quran_todo.common.theme.ThemePalette
 import androidx.compose.material3.Text
 import tj.app.quran_todo.season.RamadanPhase
 import tj.app.quran_todo.season.RamadanViewModel
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
@@ -372,7 +375,6 @@ private fun EmptyBody(
     navigationBottom: Dp,
 ) {
     val language = LocalAppLanguage.current
-    val action = if (ui.plan.status == PlanStatus.NoPlan) copy.emptyAction else planCopy(language).title
     Box(
         Modifier
             .fillMaxSize()
@@ -380,18 +382,19 @@ private fun EmptyBody(
             .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8),
         contentAlignment = Alignment.Center,
     ) {
-        EmptyState(
-            title = copy.emptyTitle,
-            message = copy.emptyBody,
-            actionLabel = action,
-            onAction = onOpenPlan,
-            illustration = { BigRing(hero = ui.hero, copy = copy) },
-        )
+        StateView(StateScreen.PROGRESS, StateKind.EMPTY) { onOpenPlan() }
     }
 }
 
 @Composable
 private fun LoadingBody(scrollState: ScrollState, topPadding: Dp, navigationBottom: Dp) {
+    val shape = QhTheme.shapes.lg
+    // The rule of waiting: nothing for 300 ms, then the placeholder, after 5 s the line "Loading...".
+    LoadingGateBox(loading = true, modifier = Modifier.fillMaxSize(), skeleton = { LoadingSkeleton(scrollState, topPadding, navigationBottom) }) {}
+}
+
+@Composable
+private fun LoadingSkeleton(scrollState: ScrollState, topPadding: Dp, navigationBottom: Dp) {
     val shape = QhTheme.shapes.lg
     Column(
         Modifier
