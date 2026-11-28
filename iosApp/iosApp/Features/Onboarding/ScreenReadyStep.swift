@@ -16,16 +16,14 @@ struct ScreenReadyStep: View {
 
     var body: some View {
         let c = copy.onboarding
-        StepColumn(title: c.screenTitle, subtitle: ui.todayVisible ? c.screenSubtitle : c.screenSubtitleQuran) {
+        // The Today subtitle points at the mini screen, which is hidden at accessibility sizes: no subtitle then.
+        let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? "" : c.screenSubtitle) : c.screenSubtitleQuran
+        StepColumn(title: c.screenTitle, subtitle: subtitle) {
             if !typeSize.isAccessibilitySize {
                 miniScreen
             }
             TabBarPreview(tabs: ui.preview.tabs)
-            Toggle(isOn: Binding(get: { ui.todayVisible }, set: setVisible)) {
-                Text(c.screenTodayToggle).qhText({ $0.title2 })
-            }
-            .tint(qh.colors.primary)
-            .frame(minHeight: QhSpacing.minTouch)
+            AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Binding(get: { ui.todayVisible }, set: setVisible))
             .padding(.horizontal, QhSpacing.card)
             .background(qh.colors.surface, in: qh.shapes.lgShape)
             Text(c.screenFooter).qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -34,7 +32,7 @@ struct ScreenReadyStep: View {
     }
 
     private func setVisible(_ value: Bool) {
-        QhHaptics.shared.perform(.segment)
+        QhHaptics.shared.perform(.tick)
         withQhAnimation(spring) { model.vm.setTodayVisible(value: value) }
     }
 
@@ -57,7 +55,8 @@ struct ScreenReadyStep: View {
                         cardRow("graduationcap", lesson.done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: lesson.minutes))
                     }
                 }
-                cardRow("book", copy.tabs.tabQuran)
+                // The first thing on the Quran tab of a new reader (nothing is read yet).
+                cardRow("book", copy.home.startWithFatiha)
             }
         }
         .id(ui.todayVisible)

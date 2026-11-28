@@ -112,11 +112,11 @@ struct MeasureStepper: View {
 
     var body: some View {
         let label = VStack(alignment: .leading, spacing: 2) {
-            Text(title).qhText({ $0.body }, color: { $0.inkSecondary })
+            Text(title).qhText({ $0.body }, color: { $0.ink })
                 .contentTransition(reduced ? .identity : .numericText())
                 .fixedSize(horizontal: false, vertical: true)
             if let note {
-                Text(note).qhText({ $0.callout }, color: { $0.inkTertiary })
+                Text(note).qhText({ $0.callout }, color: { $0.inkSecondary })
                     .contentTransition(reduced ? .identity : .numericText())
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -127,17 +127,12 @@ struct MeasureStepper: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 label
-                stepper.labelsHidden()
+                LargeStepButtons(label: title, onUp: { step(up: true) }, onDown: { step(up: false) })
             }
         } else {
             Stepper(onIncrement: { step(up: true) }, onDecrement: { step(up: false) }) { label }
                 .accessibilityLabel(title)
         }
-    }
-
-    private var stepper: some View {
-        Stepper(onIncrement: { step(up: true) }, onDecrement: { step(up: false) }) { EmptyView() }
-            .accessibilityLabel(title)
     }
 
     private func step(up: Bool) {

@@ -72,15 +72,17 @@ struct TodayCardContent: View {
         } else {
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: QhSpacing.x3) {
+                    AdaptiveIconRow {
                         Image(systemName: TodayCardStyle.icon(.review)).qhIcon(20, weight: .semibold, relativeTo: .title3)
-                            .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
+                            .foregroundStyle(qh.colors.primary).frame(minWidth: 28, alignment: .leading).accessibilityHidden(true)
+                    } content: {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(copy.today.cardTitle(card: .review)).qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(summary).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 0)
-                    }
+                    } trailing: { EmptyView() }
                     .padding(.vertical, QhSpacing.x2)
                     .frame(minHeight: QhSpacing.minTouch)
                     .accessibilityElement(children: .combine)
@@ -97,11 +99,13 @@ struct TodayCardContent: View {
 
     private func linkAction(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: QhSpacing.x3) {
+            AdaptiveIconRow {
                 Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary)
-                    .frame(width: 28).accessibilityHidden(true)
+                    .frame(minWidth: 28, alignment: .leading).accessibilityHidden(true)
+            } content: {
                 Text(title).qhText({ $0.callout }, color: { $0.primary }).multilineTextAlignment(.leading)
-                Spacer(minLength: QhSpacing.x2)
+                    .fixedSize(horizontal: false, vertical: true)
+            } trailing: {
                 Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
                     .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
             }
@@ -129,14 +133,17 @@ struct TodayCardContent: View {
                 QhHaptics.shared.perform(.tick)
                 if sameSurah || playing { home.togglePlayer() } else { home.listen(surah: Int(place.surah), readAyah: Int(place.ayah)) }
             } label: {
-                HStack(spacing: QhSpacing.x3) {
+                AdaptiveIconRow(keepTrailing: true) {
                     Image(systemName: TodayCardStyle.icon(.listen)).qhIcon(20, weight: .semibold, relativeTo: .title3)
-                        .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
+                        .foregroundStyle(qh.colors.primary).frame(minWidth: 28, alignment: .leading).accessibilityHidden(true)
+                } content: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(copy.today.cardTitle(card: .listen)).qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(line).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: QhSpacing.x2)
+                } trailing: {
                     Image(systemName: playing ? "pause.circle.fill" : "play.circle.fill").qhIcon(32, weight: .regular, relativeTo: .title)
                         .foregroundStyle(qh.colors.primary)
                         .contentTransition(reduced ? .identity : .symbolEffect(.replace))
@@ -174,20 +181,22 @@ struct TodayCardContent: View {
                         VStack(alignment: .leading, spacing: QhSpacing.x2) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(copy.today.cardTitle(card: .dayAyah).uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                                    .fixedSize(horizontal: false, vertical: true)
                                     .accessibilityAddTraits(.isHeader)
                                 Spacer(minLength: QhSpacing.x2)
                                 Text("\(ref.surah):\(ref.ayah)").qhText({ $0.callout }, color: { $0.inkSecondary })
                             }
                             Text(QuranGlyphs.prepare(text.arabic, face: face))
                                 .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
-                                .multilineTextAlignment(.trailing)
-                                .lineLimit(4)
+                                // The Quran is never cut with an ellipsis. Under the right-to-left environment `.leading` is the right edge.
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .environment(\.layoutDirection, .rightToLeft)
                             if let translation = text.translation {
                                 Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
                                     .multilineTextAlignment(.leading)
-                                    .lineLimit(3)
+                                    .lineLimit(6)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             if let source = text.source {

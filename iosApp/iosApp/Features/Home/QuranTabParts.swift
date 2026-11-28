@@ -106,6 +106,7 @@ struct LessonStripView: View {
 struct ContinueRowView: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
     let item: ContinueUi
     let playing: Bool
     /// The ayah where the person stopped, in the reading face (Today shows it; the Quran tab does not).
@@ -124,20 +125,31 @@ struct ContinueRowView: View {
         QhCard(style: .hero, padding: QhSpacing.cardLarge) {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 Button(action: onRead) {
-                    HStack(alignment: .top, spacing: QhSpacing.x3) {
-                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                            Text(overline.uppercased()).qhText({ $0.overline }, color: { $0.primary })
-                            Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading)
-                            Text(secondLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
-                        }
-                        Spacer(minLength: QhSpacing.x2)
-                        if !item.arabicName.isEmpty {
-                            Text(item.arabicName).qhArabic(qh.type.quranHeader(.amiri, size: 30), color: qh.colors.primary)
-                        }
-                        Image(systemName: "chevron.forward").qhIcon(14, weight: .semibold).foregroundStyle(qh.colors.inkTertiary)
-                            .padding(.top, QhSpacing.x1).accessibilityHidden(true)
+                    // At accessibility sizes the Arabic name goes under the texts (full width) and the chevron is dropped.
+                    let texts = VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                        Text(overline.uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(secondLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .contentShape(Rectangle())
+                    let arabicName = Text(item.arabicName).qhArabic(qh.type.quranHeader(.amiri, size: 30), color: qh.colors.primary)
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                            texts.frame(maxWidth: .infinity, alignment: .leading)
+                            if !item.arabicName.isEmpty { arabicName.fixedSize(horizontal: false, vertical: true) }
+                        }
+                        .contentShape(Rectangle())
+                    } else {
+                        HStack(alignment: .top, spacing: QhSpacing.x3) {
+                            texts
+                            Spacer(minLength: QhSpacing.x2)
+                            if !item.arabicName.isEmpty { arabicName.fixedSize() }
+                            Image(systemName: "chevron.forward").qhIcon(14, weight: .semibold).foregroundStyle(qh.colors.inkTertiary)
+                                .padding(.top, QhSpacing.x1).accessibilityHidden(true)
+                        }
+                        .contentShape(Rectangle())
+                    }
                 }
                 .buttonStyle(.plain)
                 .disabled(!item.canOpen)
@@ -150,8 +162,8 @@ struct ContinueRowView: View {
                     Button(action: onRead) {
                         Text(QuranGlyphs.prepare(arabicLine, face: face))
                             .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
-                            .multilineTextAlignment(.trailing)
-                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             // Under the right-to-left environment `.leading` is the right edge, where an Arabic line starts.
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .environment(\.layoutDirection, .rightToLeft)

@@ -22,7 +22,8 @@ struct MeasuresStep: View {
                     Text(c.measuresSubtitle).qhText({ $0.body }, color: { $0.inkSecondary })
                 }
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: QhSpacing.x1, trailing: 0))
+                // 4 pt so the first glyph is not cut by the cell and the title aligns with the 20 pt margin of the other steps.
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: QhSpacing.x1, trailing: 4))
             }
             ForEach(Self.order.filter { ui.goals.contains($0) }, id: \.self) { goal in
                 Section {
@@ -70,9 +71,7 @@ struct MeasuresStep: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 text.fixedSize(horizontal: false, vertical: true)
-                Stepper(onIncrement: up, onDecrement: down) { EmptyView() }
-                    .labelsHidden()
-                    .accessibilityLabel(label(goal, c))
+                LargeStepButtons(label: label(goal, c), onUp: up, onDown: down)
             }
         } else {
             Stepper(onIncrement: up, onDecrement: down) { text }
@@ -94,14 +93,7 @@ struct MeasuresStep: View {
                 .contentTransition(.numericText(value: Double(perDay)))
                 .qhAnimation(QhMotion.snappy, value: perDay)
         }
-        Picker(c.whatToLearnTitle, selection: Binding(get: { ui.selection.preset ?? .juzAmma }, set: choose)) {
-            ForEach(PresetChoice.allCases, id: \.self) { preset in
-                Text(name(preset, c)).tag(preset)
-            }
-        }
-        .pickerStyle(.menu)
-        .tint(qh.colors.primary)
-        .frame(minHeight: QhSpacing.minTouch)
+        presetPicker(c)
         if ui.selection.preset == .custom {
             if !ui.selection.customQueue.isEmpty {
                 Text(c.customOrderHint).qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -115,6 +107,33 @@ struct MeasuresStep: View {
                 }
             }
             QhButton(copy.plan.addSurah, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { adding = true }
+        }
+    }
+
+    /// «Что учить»: the menu picker; at accessibility sizes the title sits above an inline list so no option is cut.
+    @ViewBuilder private func presetPicker(_ c: OnboardingCopy) -> some View {
+        let selection = Binding(get: { ui.selection.preset ?? .juzAmma }, set: choose)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                Text(c.whatToLearnTitle).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
+                Picker(c.whatToLearnTitle, selection: selection) {
+                    ForEach(PresetChoice.allCases, id: \.self) { preset in
+                        Text(name(preset, c)).fixedSize(horizontal: false, vertical: true).tag(preset)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .tint(qh.colors.primary)
+            }
+        } else {
+            Picker(c.whatToLearnTitle, selection: selection) {
+                ForEach(PresetChoice.allCases, id: \.self) { preset in
+                    Text(name(preset, c)).tag(preset)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(qh.colors.primary)
+            .frame(minHeight: QhSpacing.minTouch)
         }
     }
 

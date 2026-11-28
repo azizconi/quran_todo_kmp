@@ -51,7 +51,8 @@ struct GoalsStep: View {
     }
 }
 
-/// A multi-select card: tinted with a primary outline and a bouncing check when chosen; it settles from 0.97 to 1 (a fade only with Reduce Motion).
+/// A multi-select card: tinted with a primary outline and a bouncing check when chosen. Only the press shrinks it (0.97); an unchosen card
+/// rests at full size. At accessibility sizes the icon and the check sit above the text so words are never broken.
 private struct GoalChoiceCard: View {
     let icon: String
     let title: String
@@ -60,22 +61,31 @@ private struct GoalChoiceCard: View {
     let action: () -> Void
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let shape = qh.shapes.lgShape
+        let texts = VStack(alignment: .leading, spacing: 4) {
+            Text(title).qhText({ $0.title1 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Text(hint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        let symbol = Image(systemName: icon)
+            .qhIcon(24, weight: .semibold, relativeTo: .title2)
+            .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkSecondary)
+            .frame(minWidth: 32, alignment: .leading)
+            .accessibilityHidden(true)
         Button(action: action) {
-            HStack(alignment: .center, spacing: QhSpacing.x3) {
-                Image(systemName: icon)
-                    .qhIcon(24, weight: .semibold, relativeTo: .title2)
-                    .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkSecondary)
-                    .frame(width: 32)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).qhText({ $0.title1 }).multilineTextAlignment(.leading)
-                    Text(hint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                        HStack { symbol; Spacer(minLength: 0); check }
+                        texts
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: QhSpacing.x3) { symbol; texts; check }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                check
             }
             .padding(QhSpacing.card)
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
@@ -83,16 +93,14 @@ private struct GoalChoiceCard: View {
             .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .scaleEffect(reduced || selected ? 1 : 0.97)
-        .qhAnimation(reduced ? .easeInOut(duration: QhMotion.short) : QhMotion.snappy, value: selected)
+        .buttonStyle(PressScaleStyle(reduced: reduced))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     @ViewBuilder private var check: some View {
         let symbol = Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-            .font(.system(size: 24))
+            .font(.title2)
             .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkTertiary)
             .accessibilityHidden(true)
         if reduced {
@@ -100,5 +108,15 @@ private struct GoalChoiceCard: View {
         } else {
             symbol.symbolEffect(.bounce, value: selected)
         }
+    }
+}
+
+/// Press feedback only: 0.97 while the finger is down, 1 at rest (no scale at all under Reduce Motion).
+private struct PressScaleStyle: ButtonStyle {
+    let reduced: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(!reduced && configuration.isPressed ? 0.97 : 1)
+            .animation(reduced ? nil : QhMotion.snappy, value: configuration.isPressed)
     }
 }

@@ -19,18 +19,20 @@ struct MyGoalsScreen: View {
         Form {
             GoalsSections(model: model, actions: actions, place: TodayPlace.myGoals)
             Section {
-                Toggle(isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible)) {
-                    Text(copy.today.showTabToggle).qhText({ $0.title2 })
-                }
-                .tint(qh.colors.primary)
-                .frame(minHeight: QhSpacing.minTouch)
+                AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible))
                 if ui.tabs.todayVisible {
-                    Picker(copy.today.firstTab, selection: Binding(get: { ui.tabs.todayFirst }, set: setFirst)) {
-                        Text(copy.tabs.tabToday).tag(true)
-                        Text(copy.tabs.tabQuran).tag(false)
+                    // A segmented picker in a Form shows no label, so the caption is its own line.
+                    VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                        Text(copy.today.firstTab).qhText({ $0.callout }, color: { $0.inkSecondary })
+                            .fixedSize(horizontal: false, vertical: true)
+                        Picker(copy.today.firstTab, selection: Binding(get: { ui.tabs.todayFirst }, set: setFirst)) {
+                            Text(copy.tabs.tabToday).tag(true)
+                            Text(copy.tabs.tabQuran).tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .accessibilityLabel(copy.today.firstTab)
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityLabel(copy.today.firstTab)
                 }
                 TabBarPreview(tabs: ui.tabs)
             } header: {
@@ -63,7 +65,7 @@ struct MyGoalsScreen: View {
         .qhListBackground()
         .confirmationDialog(copy.today.resetCardsTitle, isPresented: $confirmReset, titleVisibility: .visible) {
             Button(copy.today.resetCardsConfirm, role: .destructive) {
-                QhHaptics.shared.perform(.tick)
+                QhHaptics.shared.perform(.success)
                 model.vm.resetCards(source: TodayPlace.myGoals)
             }
             Button(copy.today.cancel, role: .cancel) {}
@@ -75,6 +77,7 @@ struct MyGoalsScreen: View {
     }
 
     private func setVisible(_ visible: Bool) {
+        QhHaptics.shared.perform(.tick)
         withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabVisible(visible: visible, source: TodayPlace.myGoals) }
         actions.todayTabVisibleChanged(visible)
     }

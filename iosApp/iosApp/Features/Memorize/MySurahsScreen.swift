@@ -23,6 +23,7 @@ struct MySurahsScreen: View {
     @Environment(HomeModel.self) private var home
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model = MySurahsModel()
 
     var body: some View {
@@ -35,6 +36,9 @@ struct MySurahsScreen: View {
                     Label(copy.today.mySurahsTitle, systemImage: TodayCardStyle.icon(.mySurahs))
                 } description: {
                     Text(copy.today.mySurahsEmpty)
+                } actions: {
+                    Button(copy.today.makePlan) { router.push(.plan) }
+                        .buttonStyle(.borderedProminent).tint(qh.colors.primary)
                 }
             } else {
                 List {
@@ -60,12 +64,16 @@ struct MySurahsScreen: View {
                         HStack(spacing: QhSpacing.x3) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(row.surah). \(row.name)").qhText({ $0.title2 }).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(copy.today.mySurahRow(covered: row.covered, total: row.total))
                                     .qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: QhSpacing.x2)
-                            Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
-                                .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                            if !typeSize.isAccessibilitySize {
+                                Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                                    .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                            }
                         }
                         .frame(minHeight: QhSpacing.minTouch)
                         .contentShape(Rectangle())

@@ -23,6 +23,8 @@ struct TabBarPreview: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
+            // A picture of the real bar, which does not grow with Dynamic Type: the labels are never cut.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .padding(.vertical, QhSpacing.x2)
             .padding(.horizontal, QhSpacing.x2)
             .frame(maxWidth: .infinity)
