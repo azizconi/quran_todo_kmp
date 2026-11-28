@@ -16,8 +16,8 @@ struct ScreenReadyStep: View {
 
     var body: some View {
         let c = copy.onboarding
-        // The Today subtitle points at the mini screen, which is hidden at accessibility sizes: no subtitle then.
-        let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? "" : c.screenSubtitle) : c.screenSubtitleQuran
+        // The Today subtitle points at the mini screen, which is hidden at accessibility sizes: the bar-only subtitle then.
+        let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? c.screenSubtitleNoPreview : c.screenSubtitle) : c.screenSubtitleQuran
         StepColumn(title: c.screenTitle, subtitle: subtitle) {
             if !typeSize.isAccessibilitySize {
                 miniScreen

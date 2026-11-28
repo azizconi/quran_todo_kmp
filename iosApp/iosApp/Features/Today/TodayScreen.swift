@@ -52,7 +52,7 @@ struct TodayScreen: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let undo {
-                UndoBar(message: copy.cardRemoved, actionTitle: copy.analytics.notesUndo) { restore(undo) }
+                UndoBar(message: copy.today.cardRemoved(title: copy.today.cardTitle(card: undo.card)), actionTitle: copy.today.undo) { restore(undo) }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -207,19 +207,18 @@ struct TodayScreen: View {
             model.vm.removeCard(id: card, source: place)
             undo = removed
         }
-        AccessibilityNotification.Announcement(copy.cardRemoved).post()
+        AccessibilityNotification.Announcement(copy.today.cardRemoved(title: copy.today.cardTitle(card: card))).post()
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(8))
             if undo?.id == removed.id { withQhAnimation(QhMotion.snappy) { undo = nil } }
         }
     }
 
-    /// Until the shared view model has `restoreCard`: add the card (it lands last), then move it back to where it was.
+    /// Puts the card back where it was (shared `restoreCard`).
     private func restore(_ removed: RemovedCard) {
         QhHaptics.shared.perform(.tick)
         withQhAnimation(QhMotion.snappy) {
-            model.vm.addCard(id: removed.card, source: removed.place)
-            model.vm.moveCard(from: Int32(max(removed.count - 1, 0)), to: Int32(removed.index), source: removed.place)
+            model.vm.restoreCard(card: removed.card, index: Int32(removed.index), source: removed.place)
             undo = nil
         }
     }

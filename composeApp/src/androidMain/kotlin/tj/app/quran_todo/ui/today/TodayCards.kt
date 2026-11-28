@@ -218,8 +218,7 @@ private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahT
             text = displayQuranText(text.arabic),
             style = type.quranBody(quranFont, 22.sp),
             color = colors.ink,
-            maxLines = 5,
-            overflow = TextOverflow.Ellipsis,
+            // Quran text is never cut with an ellipsis: the whole ayah is shown.
             modifier = Modifier.fillMaxWidth(),
         )
         if (!text.translation.isNullOrBlank()) {

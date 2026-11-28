@@ -122,16 +122,3 @@ struct UndoBar: View {
         .accessibilityElement(children: .contain)
     }
 }
-
-/// Swift-side strings the shared copy does not have yet (the Kotlin side adds its own; replace these when it lands).
-extension Copy {
-    var cardRemoved: String {
-        switch language {
-        case .ru: return "Карточка убрана"
-        case .en: return "Card removed"
-        case .tg: return "Корт бардошта шуд"
-        case .uz: return "Karta olib tashlandi"
-        case .tr: return "Kart kaldırıldı"
-        }
-    }
-}
