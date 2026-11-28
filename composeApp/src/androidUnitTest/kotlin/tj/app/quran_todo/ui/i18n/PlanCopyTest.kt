@@ -71,7 +71,7 @@ class PlanCopyTest {
     fun theRussianForecastReadsLikeTheBrief() {
         val ru = planCopy(AppLanguage.RU)
         val today = day(2026, 10, 29)
-        assertEquals("Закончите ~14 марта 2027", ru.finishOn(day(2027, 3, 14), today))
+        assertEquals("Закончите ≈ 14 марта 2027", ru.finishOn(day(2027, 3, 14), today))
         assertEquals("нужно 7 аятов в день", ru.needPerDay(7))
         assertEquals("нужно 1 аят в день", ru.needPerDay(1))
         assertEquals("отстаёте на 12 аятов", ru.behind(12))

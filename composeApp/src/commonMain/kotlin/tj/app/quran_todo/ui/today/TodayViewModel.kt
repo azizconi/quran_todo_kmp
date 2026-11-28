@@ -260,13 +260,14 @@ class TodayViewModel(
         val cards = TodayLayout.visible(settings.storedCards, goals.enabled)
         val extras = inputs.extras
         latestLesson = inputs.hifz.lesson
+        val memorize = memorizeMeasure(settings, goals, inputs.hifz.lesson, extras.plan, extras.forecast)
         return TodayUi(
             loaded = true,
             today = day,
             date = TodayDate(day, weekdayOf(day), calendar.hijriDate(day)),
             horizon = HorizonPhase.of(basics.minuteOfDay),
             goals = goals,
-            strip = GoalRings.of(goals, inputs.done, inputs.hifz.lesson, inputs.hifz.khatm, day, inputs.hifz.returnInfo),
+            strip = GoalRings.of(goals, inputs.done, inputs.hifz.lesson, inputs.hifz.khatm, day, inputs.hifz.returnInfo, memorizeMinutes = memorize.minutes),
             cards = cards,
             addable = TodayLayout.addable(cards, goals.enabled),
             editing = basics.editing,
@@ -277,7 +278,7 @@ class TodayViewModel(
             tabs = settings.tabs,
             allDoneCelebrated = settings.allDoneDay == day,
             paths = GoalPaths.of(goals, inputs.hifz.khatm, extras.forecast, extras.meaningSeen, day),
-            memorize = memorizeMeasure(settings, goals, inputs.hifz.lesson, extras.plan, extras.forecast),
+            memorize = memorize,
             review = reviewCard(inputs.hifz.lesson, extras.hasHard),
             mySurahs = MySurahsSummary(
                 learning = extras.statuses.count { it.value == SurahHifzStatus.LEARNING },
@@ -451,11 +452,11 @@ class TodayViewModel(
         if (plan.targetEpochDay != null) return
         val lesson = latestLesson
         val start = lesson?.newBlock?.let { it.surah to it.startAyah } ?: lesson?.tomorrow?.newPassage?.let { it.surah to it.startAyah } ?: return
-        val last = QuranFacts.ayahCount(start.first)
-        val perDay = MemorizePace.perDayFor(
+        val perDay = MemorizePace.perDayFrom(
             minutes = minutes,
-            range = { n -> AyahRange(start.first, start.second, (start.second + n - 1).coerceAtMost(last)) },
-            estimate = { range -> hifz.estimateMinutes(range.surah, range.startAyah, range.endAyah, isNew = true) },
+            surah = start.first,
+            startAyah = start.second,
+            estimateSeconds = { range -> hifz.estimateSeconds(range.surah, range.startAyah, range.endAyah, isNew = true) },
         )
         if (perDay == plan.dailyNewAyahs) return
         hifz.setPlan(
@@ -517,6 +518,15 @@ class TodayViewModel(
 
     fun removeCard(id: TodayCardId) = removeCard(id, AnalyticsValues.SOURCE_TODAY)
     fun removeCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_REMOVE, id, source) { TodayLayout.remove(it, id) }
+
+    /**
+     * "Undo" of [removeCard]: puts [card] back at [index] of the cards on the screen (the index it had before it was removed), through
+     * the same write as adding, so the stored order of the other cards is kept. Does nothing when the card is already there.
+     */
+    fun restoreCard(card: TodayCardId, index: Int) = restoreCard(card, index, AnalyticsValues.SOURCE_TODAY)
+
+    fun restoreCard(card: TodayCardId, index: Int, source: String) =
+        editCards(AnalyticsValues.EDIT_ADD, card, source) { TodayLayout.insert(it, card, index) }
 
     fun addCard(id: TodayCardId) = addCard(id, AnalyticsValues.SOURCE_TODAY)
     fun addCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_ADD, id, source) { TodayLayout.add(it, id) }

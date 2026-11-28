@@ -77,7 +77,7 @@ class DownloadsCopyTest {
     fun theJuzTitlesKeepTheNamesOfTheTwoFamousOnes() {
         val ru = downloadsCopy(AppLanguage.RU)
         assertEquals("Джуз Амма", ru.juzTitleLabel(30))
-        assertEquals("Джуз Таборак", ru.juzTitleLabel(29))
+        assertEquals("Джуз Табарак", ru.juzTitleLabel(29))
         assertEquals("Джуз 7", ru.juzTitleLabel(7))
         assertEquals("Juz 12", downloadsCopy(AppLanguage.EN).juzTitleLabel(12))
         assertEquals("7. cüz", downloadsCopy(AppLanguage.TR).juzTitleLabel(7))

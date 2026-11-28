@@ -112,7 +112,7 @@ private fun GoalsSummary(
     onMakeKhatm: () -> Unit,
 ) {
     val colors = QhTheme.colors
-    val goals = GoalRings.Order.filter { it in ui.goals.enabled }
+    val goals = Goal.displayOrder.filter { it in ui.goals.enabled }
     if (goals.isEmpty()) {
         Text(copy.goalsFooter, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = Modifier.padding(horizontal = QhSpacing.x2))
         return
@@ -137,7 +137,8 @@ private fun GoalsSummary(
                     LinkLine("${copy.pathMakeKhatm} ›", onMakeKhatm)
                 }
                 if (goal == Goal.MEMORIZE) {
-                    MemorizeMeasureRow(ui = ui, copy = copy, viewModel = viewModel, source = SourceGoalsSheet, onChangePlan = onChangePlan)
+                    // The summary only reads: the stepper lives in the form behind "Edit".
+                    MemorizeMeasureRow(ui = ui, copy = copy, viewModel = viewModel, source = SourceGoalsSheet, onChangePlan = onChangePlan, readOnly = true)
                 }
             }
         }
@@ -182,6 +183,8 @@ internal fun MemorizeMeasureRow(
     source: String,
     onChangePlan: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The summary shows "about N new ayahs a day" without the stepper (the form behind "Edit" has it). */
+    readOnly: Boolean = false,
 ) {
     val colors = QhTheme.colors
     val memorize = ui.memorize
@@ -205,7 +208,7 @@ internal fun MemorizeMeasureRow(
                     color = colors.inkSecondary,
                     modifier = Modifier.weight(1f),
                 )
-                MeasureStepper(Goal.MEMORIZE, memorize.minutes, copy, viewModel, source)
+                if (!readOnly) MeasureStepper(Goal.MEMORIZE, memorize.minutes, copy, viewModel, source)
             }
         }
     }
@@ -235,8 +238,10 @@ internal fun MeasureStepper(goal: Goal, value: Int, copy: TodayCopy, viewModel: 
         onIncrease = { viewModel.stepMeasure(goal, true, source) },
         canDecrease = down != value,
         canIncrease = up != value,
+        // The spoken label names the value the button leads to (the same on every screen that has this stepper).
         decreaseLabel = copy.stepperDescription(false, goal, down),
         increaseLabel = copy.stepperDescription(true, goal, up),
+        unit = if (goal == Goal.MEMORIZE) copy.minutesUnit else null,
     )
 }
 
@@ -275,7 +280,7 @@ internal fun GoalsForm(
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
         QhCard(contentPadding = PaddingValues(0.dp)) {
-            GoalRings.Order.forEachIndexed { index, goal ->
+            Goal.displayOrder.forEachIndexed { index, goal ->
                 if (index > 0) QhRowDivider(startIndent = QhSpacing.x4)
                 val enabled = goal in ui.goals.enabled
                 val description: String? = when (goal) {

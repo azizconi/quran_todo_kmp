@@ -50,8 +50,8 @@ import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.today.GoalMeasure
 
-/** The rows of the step in the order of the cards of the previous step; Memorize is last because it has the menu under it. */
-private val MeasureOrder = listOf(Goal.READ, Goal.MEANING, Goal.MEMORIZE)
+/** The rows of the step in the one order of the goals on every screen ([Goal.displayOrder]: Memorize first, it has the menu under it). */
+private val MeasureOrder = Goal.displayOrder
 
 /**
  * Step 3 (phase 4): how much a day, one stepper per chosen goal (pages, ayahs, minutes, on the scales of [GoalMeasure]). Under the minutes:
@@ -135,8 +135,10 @@ private fun MeasureRow(copy: OnboardingCopy, todayCopy: TodayCopy, goal: Goal, v
             onIncrease = { onStep(true) },
             canDecrease = !GoalMeasure.atBottom(goal, value),
             canIncrease = !GoalMeasure.atTop(goal, value),
-            decreaseLabel = todayCopy.stepperDescription(up = false, goal = goal, value = value),
-            increaseLabel = todayCopy.stepperDescription(up = true, goal = goal, value = value),
+            // Spoken: the value the button leads to ("Less: Memorize: 5 min"), the same as in the goals sheet.
+            decreaseLabel = todayCopy.stepperDescription(up = false, goal = goal, value = GoalMeasure.stepDown(goal, value)),
+            increaseLabel = todayCopy.stepperDescription(up = true, goal = goal, value = GoalMeasure.stepUp(goal, value)),
+            unit = if (goal == Goal.MEMORIZE) todayCopy.minutesUnit else null,
         )
     }
 }
@@ -203,7 +205,9 @@ private fun WhatToLearn(
                 value = title(selected),
                 onValueChange = {},
                 readOnly = true,
-                singleLine = true,
+                // The name of a list may be long ("Juz Amma (from the end)"): it wraps, it is never cut.
+                singleLine = false,
+                maxLines = 3,
                 label = { Text(copy.whatToLearnTitle) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier

@@ -157,12 +157,12 @@ internal fun TodayCardBody(
                 LessonLinkRow(
                     icon = Icons.Rounded.Lightbulb,
                     title = copy.cardTitle(id),
-                    subtitle = "${ui.dayAyah.surah}:${ui.dayAyah.ayah} · ${copy.cardHint(id)}",
+                    subtitle = "${copy.dayAyahReference(surahNameOf(home, ui.dayAyah.surah), ui.dayAyah.surah, ui.dayAyah.ayah)} · ${copy.cardHint(id)}",
                     onClick = { actions.openDayAyah(ui.dayAyah.surah, ui.dayAyah.ayah) },
                     modifier = modifier,
                 )
             } else {
-                DayAyahCard(ui.dayAyah.surah, ui.dayAyah.ayah, text, copy, actions, modifier)
+                DayAyahCard(ui.dayAyah.surah, ui.dayAyah.ayah, surahNameOf(home, ui.dayAyah.surah), text, copy, actions, modifier)
             }
         }
 
@@ -199,7 +199,7 @@ internal fun TodayCardBody(
 
 /** "Ayah of the day": the Arabic in the mushaf font, the translation cut to three lines by the layout only, its source, and the link to the meaning. */
 @Composable
-private fun DayAyahCard(surah: Int, ayah: Int, text: DayAyahText, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
+private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahText, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val quranFont = getQuranFontFamily()
@@ -209,7 +209,7 @@ private fun DayAyahCard(surah: Int, ayah: Int, text: DayAyahText, copy: TodayCop
         onClick = { actions.openDayAyah(surah, ayah) },
     ) {
         Text(
-            text = "$title · $surah:$ayah".uppercase(),
+            text = "$title · ${copy.dayAyahReference(surahName, surah, ayah)}".uppercase(),
             style = type.overline,
             color = colors.primary,
         )
@@ -292,8 +292,9 @@ private fun ListenTodayCard(place: ListenPlace, home: HomeUi, copy: TodayCopy, m
     val shown = mini?.takeIf { playing }
     val surah = shown?.surah ?: place.surah
     val ayah = shown?.ayah ?: place.ayah
-    val name = shown?.name ?: home.rows.firstOrNull { it.number == surah }?.name ?: "№ $surah"
-    val line = if (playing) copy.listenPlaying("$name $ayah") else copy.listenFrom("$name $ayah")
+    val name = shown?.name ?: surahNameOf(home, surah)
+    val where = copy.listenPlaceLabel(name, ayah)
+    val line = if (playing) copy.listenPlaying(where) else copy.listenFrom(where)
     val title = copy.cardTitle(TodayCardId.LISTEN)
     val action = if (playing) copy.listenPause else copy.listenPlay
     val onToggle: () -> Unit = {
@@ -309,6 +310,8 @@ private fun ListenTodayCard(place: ListenPlace, home: HomeUi, copy: TodayCopy, m
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
+            // A leading icon like the other link cards of the screen.
+            Icon(Icons.Rounded.Headphones, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
             Column(Modifier.weight(1f)) {
                 Text(title, style = QhTheme.type.title2, color = colors.ink)
                 Text(line, style = QhTheme.type.callout, color = colors.inkSecondary)
@@ -534,3 +537,6 @@ private fun SeasonCard.isFestive(): Boolean = when (kind) {
     SeasonCardKind.RAMADAN_SOON -> true
     else -> false
 }
+
+/** The name of a surah in the language of the app (from the rows of the Quran tab); "№ 2" only while the rows are not loaded. */
+private fun surahNameOf(home: HomeUi, surah: Int): String = home.rows.firstOrNull { it.number == surah }?.name ?: "№ $surah"

@@ -87,6 +87,12 @@ object TodayLayout {
         return if (index <= 0) cards else move(cards, index, 0)
     }
 
+    /** A removed card put back at [index] (clamped into the list): the "Undo" of removing. A card that is there already stays where it is. */
+    fun insert(cards: List<TodayCardId>, id: TodayCardId, index: Int): List<TodayCardId> {
+        if (id in cards) return cards
+        return cards.toMutableList().also { it.add(index.coerceIn(0, cards.size), id) }
+    }
+
     /** A card at the end of the list (the "+" sheet). A card that is there already stays where it is. */
     fun add(cards: List<TodayCardId>, id: TodayCardId): List<TodayCardId> = if (id in cards) cards else cards + id
 

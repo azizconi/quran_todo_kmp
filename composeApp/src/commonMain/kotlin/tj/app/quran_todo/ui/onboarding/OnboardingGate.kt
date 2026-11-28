@@ -20,6 +20,13 @@ enum class OnboardingGate {
 
     companion object {
         /**
+         * Whether the onboarding is still ahead **now**: the decision of the launch ([this]) says "show", and the flag "passed" was not
+         * written since. The decision is a snapshot taken at launch, so a person who has just finished the first run in this very
+         * session (no process restart) is not "needing the onboarding" any more: a link or a reminder tap must open at once.
+         */
+        fun stillNeeded(decided: OnboardingGate, completedNow: Boolean): Boolean = decided.showsOnboarding && !completedNow
+
+        /**
          * The decision, as a pure function (see `OnboardingGateTest`).
          *
          * - passed: do not show;

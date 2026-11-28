@@ -300,12 +300,14 @@ class HifzRepositoryImpl(
         loadPassages().filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) }
     }
 
-    override suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int {
+    override suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int =
+        HifzConstants.minutes(estimateSeconds(surah, startAyah, endAyah, isNew))
+
+    override suspend fun estimateSeconds(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int {
         val metrics = metrics()
         requireRange(metrics, surah, startAyah, endAyah)
         val chars = metrics.chars(surah, startAyah, endAyah)
-        val seconds = if (isNew) HifzConstants.newSeconds(chars) else HifzConstants.reviewSeconds(chars)
-        return HifzConstants.minutes(seconds)
+        return if (isNew) HifzConstants.newSeconds(chars) else HifzConstants.reviewSeconds(chars)
     }
 
     // ------------------------------------------------------------------------------------------------------------

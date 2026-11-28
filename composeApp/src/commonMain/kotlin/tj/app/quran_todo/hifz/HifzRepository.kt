@@ -184,6 +184,10 @@ interface HifzRepository {
      */
     suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int
 
+    /** The same estimate in seconds, not rounded up to a minute (the pace of `MemorizePace` compares seconds so its scale is monotone). */
+    suspend fun estimateSeconds(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int =
+        estimateMinutes(surah, startAyah, endAyah, isNew) * 60
+
     // ---- Actions ----
 
     /**

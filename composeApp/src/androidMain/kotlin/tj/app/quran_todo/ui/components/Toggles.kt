@@ -91,6 +91,8 @@ fun QhSwitchRow(
     icon: ImageVector? = null,
     iconTint: Color = QhTheme.colors.primary,
     enabled: Boolean = true,
+    /** The feedback of a flip: "selection" by default; a switch that hides a tab says [HapticKind.Tick] (the grammar of phase 0). */
+    haptic: HapticKind = HapticKind.Segment,
 ) {
     val colors = QhTheme.colors
     SettingsRow(
@@ -102,7 +104,7 @@ fun QhSwitchRow(
         modifier = modifier
             .pressable(
                 onClick = { onCheckedChange(!checked) },
-                haptic = HapticKind.Segment,
+                haptic = haptic,
                 enabled = enabled,
                 scale = 0.99f,
                 role = Role.Switch,
@@ -118,9 +120,10 @@ fun QhSwitchRow(
                     checkedThumbColor = colors.onPrimary,
                     checkedTrackColor = colors.primary,
                     checkedBorderColor = colors.primary,
-                    uncheckedThumbColor = colors.surface,
+                    // An off switch keeps an outline (M3 "outline"), so on a card in the dark theme it does not melt into it.
+                    uncheckedThumbColor = colors.inkTertiary,
                     uncheckedTrackColor = colors.surfaceStrong,
-                    uncheckedBorderColor = colors.surfaceStrong,
+                    uncheckedBorderColor = colors.inkTertiary,
                     disabledCheckedThumbColor = colors.surface,
                     disabledCheckedTrackColor = colors.primary.copy(alpha = 0.4f),
                     disabledCheckedBorderColor = Color.Transparent,

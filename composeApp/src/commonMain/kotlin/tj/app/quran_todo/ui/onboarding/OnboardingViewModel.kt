@@ -38,6 +38,7 @@ import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.AyahRange
+import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.home.HomeRows
 import tj.app.quran_todo.ui.home.QuranIndex
@@ -201,12 +202,14 @@ class OnboardingViewModel(
         .debounce(EstimateDebounceMillis)
         .mapLatest { key -> key?.let { (queue, known, minutes) -> paceFor(queue, known, minutes) } }
 
-    private suspend fun paceFor(queue: List<Int>, known: List<Int>, minutes: Int): Int =
-        MemorizePace.perDayFor(
-            minutes = minutes,
-            range = { perDay -> OnboardingPlanMath.firstLesson(queue, known, perDay) },
-            estimate = { range -> estimate(range) },
-        )
+    /**
+     * The pace the chosen minutes give for the list as it will be saved: the known surahs of the "known" step are out of the way (the
+     * plan starts after them), and the same [MemorizePace] as the "My goals" sheet counts it. Recounted at "Ready" and at the end.
+     */
+    private suspend fun paceFor(queue: List<Int>, known: List<Int>, minutes: Int): Int {
+        val start = OnboardingPlanMath.firstLesson(queue, known, HifzConstants.DAILY_NEW_MIN) ?: return HifzConstants.DAILY_NEW_MAX
+        return MemorizePace.perDayFrom(minutes, start.surah, start.startAyah) { range -> estimateSeconds(range) }
+    }
 
     private data class Core(val choices: Choices, val finishing: Boolean, val today: Int)
 
@@ -474,6 +477,15 @@ class OnboardingViewModel(
         // The old event stays (the funnel built on it keeps working); the screen_view puts each step in the screens report.
         AppTelemetry.logEvent(AnalyticsEvents.ONBOARDING_STEP, mapOf(AnalyticsParams.STEP to position.analyticsName))
         AppTelemetry.logScreen(position.screenName)
+    }
+
+    private suspend fun estimateSeconds(range: AyahRange): Int? = try {
+        hifz.estimateSeconds(range.surah, range.startAyah, range.endAyah, isNew = true)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        AppTelemetry.logError(throwable = error, context = "onboarding_estimate_failed")
+        null
     }
 
     private suspend fun estimate(range: AyahRange): Int? = try {

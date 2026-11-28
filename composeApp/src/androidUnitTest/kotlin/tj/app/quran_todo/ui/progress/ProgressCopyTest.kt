@@ -209,10 +209,10 @@ class ProgressCopyTest {
         val today = LocalDate(2026, 12, 2).toEpochDays()
         val finish = LocalDate(2026, 12, 16).toEpochDays()
         val line = PlanLineUi(PlanStatus.Finish, HifzScope.JUZ_30, finish)
-        assertEquals("Джуз Амма: закончите ~16 декабря", ru.planHeadline(line, today))
+        assertEquals("Джуз Амма: закончите ≈ 16 декабря", ru.planHeadline(line, today))
         // Another year: the year is written.
         val nextYear = PlanLineUi(PlanStatus.Finish, HifzScope.JUZ_30, LocalDate(2027, 2, 16).toEpochDays())
-        assertEquals("Джуз Амма: закончите ~16 февраля 2027", ru.planHeadline(nextYear, today))
+        assertEquals("Джуз Амма: закончите ≈ 16 февраля 2027", ru.planHeadline(nextYear, today))
         assertNull(ru.planStatusLine(line))
         assertEquals("Отстаёте на 12 аятов", ru.planStatusLine(PlanLineUi(PlanStatus.Behind, HifzScope.JUZ_30, finish, 12)))
         assertEquals("Идёте с опережением", ru.planStatusLine(PlanLineUi(PlanStatus.Ahead, HifzScope.JUZ_30, finish)))

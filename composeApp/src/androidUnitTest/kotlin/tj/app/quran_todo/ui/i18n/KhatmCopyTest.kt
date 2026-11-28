@@ -69,8 +69,8 @@ class KhatmCopyTest {
 
     @Test
     fun theHeadlineOfTheCardReadsAsItShould() {
-        assertEquals("Хатм: сегодня стр. 121–140 · ~25 мин", khatmCopy(AppLanguage.RU).cardPending(121, 140, 25))
-        assertEquals("Khatm: today pages 121–140 · ~25 min", khatmCopy(AppLanguage.EN).cardPending(121, 140, 25))
+        assertEquals("Хатм: сегодня стр. 121–140 · ≈25 мин", khatmCopy(AppLanguage.RU).cardPending(121, 140, 25))
+        assertEquals("Khatm: today pages 121–140 · ≈25 min", khatmCopy(AppLanguage.EN).cardPending(121, 140, 25))
         assertEquals("Хатм: сегодня прочитано · завтра стр. 141–160", khatmCopy(AppLanguage.RU).cardDone(141, 160))
         assertEquals("Ночь 3 · осталось 27 дней", khatmCopy(AppLanguage.RU).ramadanNight(3, 27))
         assertEquals("Рамадан начнётся через 1 день", khatmCopy(AppLanguage.RU).ramadanUpcoming(1))

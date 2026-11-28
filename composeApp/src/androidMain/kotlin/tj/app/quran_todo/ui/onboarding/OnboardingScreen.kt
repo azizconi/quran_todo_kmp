@@ -188,7 +188,7 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 label = "onboarding-step",
             ) { shown ->
                 when (shown) {
-                    OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
+                    OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage, surahName = ui.surahName(1))
 
                     OnboardingStep.Goals -> GoalsStep(copy = copy, goals = ui.goals, onToggle = viewModel::toggleGoal)
 
