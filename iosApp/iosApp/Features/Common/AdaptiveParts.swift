@@ -119,6 +119,11 @@ struct QhStateSymbol: View {
     }
 }
 
+struct QhSecondaryAction {
+    let run: () -> Void
+    init(_ run: @escaping () -> Void) { self.run = run }
+}
+
 /// One state of a screen from the shared catalogue (`StateCatalog`) with its words (`copy.state`): the drawing or the symbol the catalogue
 /// names, the title (a header for VoiceOver), the quiet line and the button. [title] and [message] replace the catalogue words when the
 /// state has a format ("Nothing found for “…”"); [onAction] and [onSecondary] are what the buttons do, a nil one hides its button.
@@ -130,7 +135,9 @@ struct QhStateView: View {
     /// Replaces the label of the button of the catalogue (a screen whose button does something else in a variant of the state).
     var actionLabel: String?
     var onAction: (() -> Void)?
-    var onSecondary: (() -> Void)?
+    /// Not a bare closure on purpose: a trailing closure must bind to `onAction` (Swift 5 matched it to the last closure parameter, which hid
+    /// the main button of 12 states). Wrap it: `onSecondary: QhSecondaryAction(open)`.
+    var onSecondary: QhSecondaryAction?
     @Environment(Copy.self) private var copy
 
     var body: some View {
@@ -141,15 +148,15 @@ struct QhStateView: View {
         let action = onAction == nil ? nil : (actionLabel ?? text?.action)
         let second = onSecondary == nil ? nil : text?.secondaryAction
         if let ink = spec?.ink {
-            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary?.run) {
                 InkIllustration(ink)
             }
         } else if let symbol = spec?.symbol {
-            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary?.run) {
                 QhStateSymbol(name: symbol)
             }
         } else {
-            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary) {
+            QhEmptyState(title: heading, message: line, actionLabel: action, onAction: onAction, secondaryLabel: second, onSecondary: onSecondary?.run) {
                 EmptyView()
             }
         }

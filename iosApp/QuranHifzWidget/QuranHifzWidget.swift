@@ -58,7 +58,7 @@ struct QuranHifzWidgetBundle: WidgetBundle {
         LessonWidget()
         ContinueWidget()
         AyahOfDayWidget()
-        ListeningLiveActivity()
+        // ListeningLiveActivity() is off: it duplicates the system "Now Playing" (phase 5 review no. 16); the file stays for later.
     }
 }
 

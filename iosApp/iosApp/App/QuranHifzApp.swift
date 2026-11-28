@@ -116,7 +116,7 @@ struct AppRoot: View {
                     .transition(.opacity)
             }
         }
-        .background(ListeningActivityHost())
+        // Live Activity of listening is off: it duplicates the system "Now Playing" (phase 5 review no. 16); ListeningActivityHost stays for later.
         .task {
             // Once per launch, after the launch gate and the first frame of the tabs; the sheet itself marks the welcome as seen.
             guard updateWelcomePending, !onboarding else { return }

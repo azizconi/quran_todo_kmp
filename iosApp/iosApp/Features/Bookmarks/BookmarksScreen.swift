@@ -29,8 +29,9 @@ struct BookmarksScreen: View {
         let t = copy.reading
         let ui = model.ui.value
         Group {
-            if ui.rows.isEmpty && !ui.canUndo {
-                QhStateView(screen: .bookmarks, kind: .empty) { router.openReader(1, ayah: 1, origin: "search") }
+            // Empty at once, also while the undo window is open: the bar sits above the state.
+            if ui.rows.isEmpty {
+                QhStateView(screen: .bookmarks, kind: .empty, onAction: { router.openReader(1, ayah: 1, origin: "search") })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {

@@ -83,8 +83,8 @@ struct QuranTabView: View {
     private var moreMenu: some View {
         Menu {
             Button { router.openBookmarks(in: .quran) } label: { Label(copy.reading.bookmarksTitle, systemImage: "bookmark") }
-            Button { router.push(.notes) } label: { Label(copy.analyticsCopy.notesRowTitle, systemImage: "note.text") }
-            Button { router.push(.downloads) } label: { Label(copy.s7Downloads.title, systemImage: "arrow.down.circle") }
+            Button { router.push(.notes, in: .quran) } label: { Label(copy.analyticsCopy.notesRowTitle, systemImage: "note.text") }
+            Button { router.push(.downloads, in: .quran) } label: { Label(copy.s7Downloads.title, systemImage: "arrow.down.circle") }
         } label: {
             Image(systemName: "ellipsis.circle")
         }
@@ -169,7 +169,7 @@ private struct QuranList: View {
             case .loading:
                 ForEach(0..<8, id: \.self) { _ in SkeletonRow().plainRow() }
             case .error:
-                QhStateView(screen: .general, kind: .error) { home.retry() }
+                QhStateView(screen: .general, kind: .error, onAction: { home.retry() })
                     .plainRow()
             case .content:
                 content

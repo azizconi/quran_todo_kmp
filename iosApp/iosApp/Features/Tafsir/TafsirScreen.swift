@@ -111,10 +111,10 @@ struct TafsirScreen: View {
                     .frame(maxWidth: .infinity)
             case .ready(let state):
                 if let page, page.passage == nil {
-                    QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source))) {
+                    QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source)), onAction: {
                         let all = TafsirSource.companion.chipsFor(language: copy.language)
                         if let index = all.firstIndex(of: source), !all.isEmpty { model.vm.select(next: all[(index + 1) % all.count]) }
-                    }
+                    })
                 } else if let passage = page?.passage {
                     notes(t, source, passage, surah: Int(model.vm.surah))
                     TafsirBlocks(text: passage.text, bodySize: bodySize, arabicSource: source == TafsirSource.muyassar)

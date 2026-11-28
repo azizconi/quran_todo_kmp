@@ -97,7 +97,7 @@ private struct ReaderLoading: View {
         Group {
             if model.loadFailed.value.boolValue {
                 // A symbol, never a drawing, in reading (decision 5).
-                QhStateView(screen: .general, kind: .error) { model.vm.retryLoading() }
+                QhStateView(screen: .general, kind: .error, onAction: { model.vm.retryLoading() })
                     .padding(.top, QhSpacing.x12)
             } else {
                 // Nothing for the first 300 ms, then the lines of ayahs, and the line "Loading…" after 5 s (decision 7).

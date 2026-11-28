@@ -22,11 +22,13 @@ struct QhEmptyState<Illustration: View>: View {
                 Text(title)
                     .qhText({ $0.title1 })
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
         } description: {
             if let message {
                 Text(message).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } actions: {
             // From AX3 the buttons take the full width (phase 5, decision 4).

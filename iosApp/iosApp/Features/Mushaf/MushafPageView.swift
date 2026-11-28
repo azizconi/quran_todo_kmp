@@ -169,7 +169,7 @@ struct MushafPageView: View {
 
     private func missing(_ size: CGSize) -> some View {
         // A symbol with "Try again" and "Read as text" (a drawing never goes over the text of the Quran).
-        QhStateView(screen: .mushaf, kind: .error, onAction: { state = .loading; attempt += 1 }, onSecondary: onOpenText)
+        QhStateView(screen: .mushaf, kind: .error, onAction: { state = .loading; attempt += 1 }, onSecondary: QhSecondaryAction(onOpenText))
             .frame(width: size.width).padding(.top, top)
     }
 }

@@ -65,9 +65,9 @@ struct ProgressTabRoot: View {
         let action = ui.plan.status == .noPlan ? p.emptyAction : nil as String?
         Section {
             // A drawing of the horizon above the invitation (the catalogue: PROGRESS, empty); a person without a plan is sent to make one.
-            QhStateView(screen: .progress, kind: .empty, actionLabel: action) {
+            QhStateView(screen: .progress, kind: .empty, actionLabel: action, onAction: {
                 if ui.plan.status == .noPlan { router.push(.plan) } else { router.openLesson() }
-            }
+            })
             .frame(maxWidth: .infinity)
             .padding(.vertical, QhSpacing.x4)
         }
