@@ -128,7 +128,7 @@ struct WallpaperScreen: View {
                     }
                 }
                 Text(t.name(style)).font(.custom("Manrope-SemiBold", size: 10.5, relativeTo: .caption2))
-                    .foregroundStyle(selected ? qh.colors.ink : qh.colors.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(selected ? qh.colors.ink : qh.colors.inkSecondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .frame(width: 70)
             }
         }
