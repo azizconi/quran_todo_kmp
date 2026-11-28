@@ -34,7 +34,7 @@ object PressableDefaults {
  *
  * - squeezes to [scale] with `QhMotion.press()` on touch down and springs back with `snappy()`;
  * - replaces the gray ripple with a `surfaceStrong` veil (when [highlight]), clipped to [shape];
- * - plays [haptic] on click and `HapticKind.LongPress` on long click ([haptic] = null: silent);
+ * - plays [haptic] on click and `HapticKind.LongPress` on long click (by default [haptic] is null: silent; only meaningful actions pass `HapticKind.Tick`);
  * - exposes [role] and [onClickLabel] to accessibility services.
  *
  * Put it BEFORE `clip`/`background` so the whole visual scales, and give [shape] the same shape the
@@ -45,7 +45,7 @@ object PressableDefaults {
 fun Modifier.pressable(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    haptic: HapticKind? = HapticKind.Tick,
+    haptic: HapticKind? = null,
     scale: Float = PressableDefaults.Scale,
     enabled: Boolean = true,
     shape: Shape = RectangleShape,

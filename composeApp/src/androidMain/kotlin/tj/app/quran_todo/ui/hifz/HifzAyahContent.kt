@@ -191,7 +191,6 @@ fun HifzAyahContent(
                     Modifier.recallGesture(
                         // A tap on the hidden ayah reveals it (task U6); holding it peeks, a tap on a single word no longer does.
                         onTap = { _ ->
-                            haptics.perform(HapticKind.Tick)
                             latestState.host?.reveal()
                             true
                         },

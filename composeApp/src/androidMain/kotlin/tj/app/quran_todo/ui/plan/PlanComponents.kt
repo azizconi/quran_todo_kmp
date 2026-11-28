@@ -172,7 +172,6 @@ internal fun SurahQueue(
                                 dragging = -1
                                 dragOffset = 0f
                                 if (from >= 0 && to != from) {
-                                    haptics.perform(HapticKind.Tick)
                                     dropped = latestList.toMutableList().apply { add(to, removeAt(from)) }
                                     latestOnMove(from, to)
                                 }

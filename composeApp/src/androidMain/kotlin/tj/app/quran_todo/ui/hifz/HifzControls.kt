@@ -376,7 +376,7 @@ private fun RememberedPill(copy: HifzCopy, quiet: Boolean, onMark: (AyahMark) ->
         container = if (quiet) colors.primaryContainer else colors.primary,
         content = if (quiet) colors.onPrimaryContainer else colors.onPrimary,
         dot = null,
-        haptic = HapticKind.Tick,
+        haptic = HapticKind.Success,
         onClick = { onMark(AyahMark.REMEMBERED) },
         modifier = modifier,
     )
