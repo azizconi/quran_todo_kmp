@@ -29,10 +29,11 @@ extension MushafContent {
                     Label(rv.followShort, systemImage: "mic").qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 44)
                 }
                 .accessibilityLabel(rv.follow)
-                Button { openText(page: page) } label: {
-                    Label(rv.textAction, systemImage: "text.alignright").qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 44)
-                }
             }
+            Button { appearanceSheet = true } label: {
+                Text("Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel(copy.reader.textSettings)
             Menu {
                 Button { QhHaptics.shared.perform(.tick); listen(page: page) } label: {
                     Label(model.anything.value.boolValue ? copy.reader.pause : rv.listenAction,

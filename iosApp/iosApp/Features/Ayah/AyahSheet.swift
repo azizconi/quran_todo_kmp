@@ -17,33 +17,205 @@ final class AyahSheetStateModel {
     }
 }
 
-/// The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3). This is the contract stub of package K: it shows the title, the
-/// Arabic and the translation as stored; package S replaces the body (three round buttons, the rows, the share menu) and keeps this
-/// signature. The host presents it in a `.sheet`.
+/// The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3, package IS): the ayah (Arabic and the translation exactly as
+/// stored, its source named), three round buttons (listen from here, the bookmark ribbon, share) that come in one after another (motion
+/// 20), then the rows (meaning and tafsir, learn this ayah, note, similar ayahs, «Листать» from here). The host presents it in a `.sheet`
+/// and gives the jumps as closures (`AyahSheetActions`): the sheet never navigates by itself.
 struct AyahSheet: View {
     @Environment(\.qh) private var qh
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.qhReduceMotion) private var reduced
+    @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
+    @Environment(AppEnvironment.self) private var env
     let surah: Int
     let ayah: Int
     let actions: AyahSheetActions
-    @State private var model: AyahSheetStateModel
+    @State private var box = LazyModelBox<AyahSheetStateModel>()
+    @State private var shown = [false, false, false]
+    @State private var learnOpen = false
+    @State private var noteOpen = false
+    @State private var note = ""
+    @State private var saved = ""
 
     init(surah: Int, ayah: Int, actions: AyahSheetActions) {
         self.surah = surah
         self.ayah = ayah
         self.actions = actions
-        _model = State(initialValue: AyahSheetStateModel(surah: surah, ayah: ayah))
     }
+
+    /// Made on the first `body`, not on every init of the (value type) view: the host builds this view again whenever it redraws.
+    private var model: AyahSheetStateModel {
+        if let made = box.value { return made }
+        let made = AyahSheetStateModel(surah: surah, ayah: ayah)
+        box.value = made
+        return made
+    }
+
+    private var dirty: Bool { trimmed(note) != trimmed(saved) }
+    private func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         let ui = model.ui.value
+        let r = copy.reading
+        let reader = copy.reader
         ScrollView {
-            VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                Text("\(ui.surahName) \u{00B7} \(ayah)").qhText({ $0.title1 })
-                if !ui.arabic.isEmpty { Text(ui.arabic).qhText({ $0.body }) }
-                if let translation = ui.translation { Text(translation).qhText({ $0.body }, color: { $0.inkSecondary }) }
+            VStack(alignment: .leading, spacing: 0) {
+                header(ui)
+                buttons(ui, r).padding(.top, QhSpacing.x5)
+                VStack(spacing: 0) {
+                    AyahSheetRow(icon: "book.pages", title: r.meaningTafsir) { later { actions.openTafsir(surah, ayah) } }
+                    AyahSheetRow(icon: "graduationcap", title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
+                    AyahSheetRow(icon: "note.text", title: r.note, trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
+                                 chevron: noteOpen ? "chevron.up" : "chevron.down") {
+                        withQhAnimation(QhMotion.gentle) { noteOpen.toggle() }
+                    }
+                    if noteOpen { noteEditor(reader) }
+                    if ui.similarCount > 0 {
+                        AyahSheetRow(icon: nil, title: r.similar(count: ui.similarCount), similar: true) { later { actions.openSimilar(surah, ayah) } }
+                    }
+                    AyahSheetRow(icon: "text.alignleft", title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
+                }
+                .padding(.top, QhSpacing.x4)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, QhSpacing.x4)
+            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x6)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of: ui.note, initial: true) { _, now in if !dirty { note = now; saved = now } }
+        .task { await appear() }
+        .onDisappear { saveNote() }
+        .sheet(isPresented: $learnOpen) {
+            AyahLearnSheet(ui: ui, checkFromHere: actions.checkFromHere.map { check in { later { check(surah, ayah) } } },
+                           learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
+        }
+        .qhSheetStyle([.medium, .large])
+    }
+
+    // MARK: Parts
+
+    private func header(_ ui: AyahSheetUi) -> some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Text("\(ui.surahName) \u{00B7} \(ayah)").qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
+            if let line = ui.stateLine { Text(line).qhText({ $0.callout }, color: { ui.stateDue ? $0.due : $0.inkSecondary }) }
+            if !ui.arabic.isEmpty {
+                Text(ui.arabic)
+                    .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(min(ReadingPrefs.shared.size, 30))), color: qh.colors.ink)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, QhSpacing.x2)
+            }
+            if let translation = ui.translation, !translation.isEmpty {
+                Text(translation).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
+                if let source = ui.translationSource, !source.isEmpty {
+                    Text(source).qhText({ $0.label }, color: { $0.inkTertiary })
+                }
+            }
+        }
+    }
+
+    /// Listen from here, the bookmark and share: round, in a row, they come in 0 / 40 / 80 ms apart (motion 20).
+    private func buttons(_ ui: AyahSheetUi, _ r: ReadingCopy) -> some View {
+        HStack(alignment: .top, spacing: QhSpacing.x4) {
+            Button { QhHaptics.shared.perform(.tick); leave { actions.listenFrom(surah, ayah) } } label: {
+                AyahRoundButton(icon: "play.fill", label: r.listenHere)
+            }
+            .buttonStyle(AyahPressStyle())
+            .appears(shown[0], reduced: reduced)
+            Button {
+                // The ribbon fills and bounces; «Успех» only when it was set, taking it off is silent.
+                if model.vm.toggleBookmark() { QhHaptics.shared.perform(.success) }
+            } label: {
+                AyahRoundButton(icon: ui.bookmarked ? "bookmark.fill" : "bookmark", label: ui.bookmarked ? r.bookmarked : r.bookmark,
+                            filled: ui.bookmarked, bounce: !reduced && ui.bookmarked, replace: !reduced)
+            }
+            .buttonStyle(AyahPressStyle())
+            .accessibilityAddTraits(ui.bookmarked ? .isSelected : [])
+            .appears(shown[1], reduced: reduced)
+            shareMenu(r).appears(shown[2], reduced: reduced)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func shareMenu(_ r: ReadingCopy) -> some View {
+        Menu {
+            Button {
+                later { router.wallpaper = WallpaperRequest(surah: surah, ayah: ayah) }
+            } label: { Label(r.shareImage, systemImage: "photo") }
+            ShareLink(item: model.vm.shareText(language: copy.language)) { Label(r.shareText, systemImage: "text.alignleft") }
+            ShareLink(item: model.vm.shareLink()) { Label(r.shareLink, systemImage: "link") }
+        } label: {
+            AyahRoundButton(icon: "square.and.arrow.up", label: r.share)
+        }
+        .accessibilityLabel(r.share)
+    }
+
+    private func learnLabel(_ ui: AyahSheetUi) -> String? {
+        switch ui.learn {
+        case .learned: return copy.reader.learned
+        case .learning: return copy.reader.learning
+        default: return nil
+        }
+    }
+
+    private func noteEditor(_ r: ReaderCopy) -> some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x3) {
+            ZStack(alignment: .topLeading) {
+                if note.isEmpty { Text(r.noteHint).qhText({ $0.body }, color: { $0.inkTertiary }).padding(.horizontal, 5).padding(.vertical, 8) }
+                TextEditor(text: $note).scrollContentBackground(.hidden).font(.custom("Manrope-Regular", size: 16))
+                    .frame(minHeight: 84, maxHeight: 160).accessibilityLabel(r.note)
+            }
+            .padding(QhSpacing.x3).background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
+            if dirty {
+                QhButton(r.saveNote, size: .m, fullWidth: true) {
+                    saveNote(toast: true)
+                    withQhAnimation(QhMotion.gentle) { noteOpen = false }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .padding(.vertical, QhSpacing.x2)
+        .qhAnimation(QhMotion.gentle, value: dirty)
+        .transition(.opacity)
+    }
+
+    // MARK: Behaviour
+
+    private func appear() async {
+        guard !shown.allSatisfy({ $0 }) else { return }
+        if reduced {
+            withAnimation(.easeOut(duration: 0.15)) { shown = [true, true, true] }
+            return
+        }
+        for i in 0..<3 {
+            withAnimation(QhMotion.snappy) { shown[i] = true }
+            try? await Task.sleep(nanoseconds: 40_000_000)
+        }
+    }
+
+    private func saveNote(toast: Bool = false) {
+        guard dirty else { return }
+        let empty = trimmed(note).isEmpty
+        model.vm.saveNote(text: note)
+        saved = note
+        if toast { env.toaster.show(empty ? copy.reader.noteRemoved : copy.reader.noteSaved, kind: .success) }
+    }
+
+    /// Closes the sheet and runs `run` at once (the sound starts under the closing sheet).
+    private func leave(_ run: @escaping () -> Void) {
+        dismiss()
+        run()
+    }
+
+    /// Closes the sheet and runs `run` when it is gone: a push over a sheet that is still leaving is lost.
+    private func later(_ run: @escaping () -> Void) {
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { run() }
+    }
+}
+
+private extension View {
+    /// One of the three round buttons coming in: fades up 8 pt (a plain fade with reduced motion).
+    func appears(_ shown: Bool, reduced: Bool) -> some View {
+        opacity(shown ? 1 : 0).offset(y: shown || reduced ? 0 : 8)
     }
 }

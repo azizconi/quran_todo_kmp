@@ -137,7 +137,7 @@ struct SimilarRings: View {
 
 // MARK: - Header
 
-struct ReaderHeaderView<Strip: View>: View {
+struct ReaderHeaderView: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     let model: ReaderModel
@@ -146,8 +146,6 @@ struct ReaderHeaderView<Strip: View>: View {
     let onStatus: () -> Void
     let offerVisible: Bool
     let onOffer: (Bool) -> Void
-    /// The labelled actions under the title (`ReaderActionStrip`).
-    @ViewBuilder let strip: () -> Strip
 
     var body: some View {
         let n = model.number
@@ -180,7 +178,6 @@ struct ReaderHeaderView<Strip: View>: View {
                     }
                 }
                 .padding(.top, QhSpacing.x1)
-                strip().padding(.top, QhSpacing.x2)
                 OrnamentDivider().padding(.horizontal, QhSpacing.x8).padding(.vertical, QhSpacing.x3)
                 if QuranDisplay.hasBismillahLine(n) {
                     Text(QuranDisplay.bismillahText)
@@ -229,47 +226,6 @@ struct TranslationOfferLine: View {
         }
         .padding(.vertical, QhSpacing.x2)
         .frame(maxWidth: .infinity)
-    }
-}
-
-// MARK: - Action row under an ayah
-
-/// Listen from here / Repeat this ayah / More (U19). Each chip gets its label width; icons drop before a word would break.
-struct AyahActionRow: View {
-    @Environment(\.qh) private var qh
-    @Environment(Copy.self) private var copy
-    let onListen: () -> Void
-    let onRepeat: () -> Void
-    let onMore: () -> Void
-
-    var body: some View {
-        let t = copy.ayahActions
-        ViewThatFits(in: .horizontal) {
-            row(t, icons: true)
-            row(t, icons: false)
-        }
-        .padding(.top, QhSpacing.x3)
-    }
-
-    private func row(_ t: AyahActionsCopy, icons: Bool) -> some View {
-        HStack(spacing: QhSpacing.x2) {
-            chip(t.listen, icon: icons ? "play.fill" : nil, tint: qh.colors.primary, container: qh.colors.primaryContainer, action: onListen)
-            chip(t.repeat, icon: icons ? "repeat" : nil, tint: qh.colors.primary, container: qh.colors.primaryContainer, action: onRepeat)
-            chip(t.more, icon: icons ? "ellipsis" : nil, tint: qh.colors.inkSecondary, container: qh.colors.surfaceMuted, action: onMore)
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func chip(_ label: String, icon: String?, tint: Color, container: Color, action: @escaping () -> Void) -> some View {
-        HStack(spacing: 6) {
-            if let icon { Image(systemName: icon).font(.system(size: 13, weight: .semibold)) }
-            Text(label).qhText({ $0.label }, color: { _ in tint }).lineLimit(1)
-        }
-        .foregroundStyle(tint)
-        .padding(.horizontal, 14).frame(minHeight: 40)
-        .background(container, in: Capsule())
-        .pressable(shape: Capsule(), action: action)
     }
 }
 

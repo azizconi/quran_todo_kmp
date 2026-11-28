@@ -7,7 +7,6 @@ enum ReaderSheet: Identifiable, Equatable {
     case ayah(Int)
     case appearance
     case goTo
-    case player
 
     var id: String {
         switch self {
@@ -15,7 +14,6 @@ enum ReaderSheet: Identifiable, Equatable {
         case .ayah(let i): return "ayah-\(i)"
         case .appearance: return "appearance"
         case .goTo: return "goto"
-        case .player: return "player"
         }
     }
 }
@@ -286,172 +284,6 @@ struct GoToSheetContent: View {
     }
 }
 
-// MARK: - Ayah sheet
-
-/// What the sheet of one ayah shows; built by the text reader and by the mushaf pages (the sheet is shared).
-struct AyahSheetData {
-    var surah: Int
-    var number: Int
-    var title: String
-    var status: AyahTodoStatus?
-    var weak: Bool
-    var stateLine: (String, Bool)?
-    var display: QuranAyahDisplay?
-    var note: String
-    var shareText: String
-    var onListen: () -> Void
-    var onRepeat: () -> Void
-    var onCheck: (() -> Void)?
-    var onKnown: () -> Void
-    var onForget: () -> Void
-    var onSaveNote: (String) -> Void
-}
-
-struct AyahSheetContent: View {
-    @Environment(\.qh) private var qh
-    @Environment(\.dismiss) private var dismiss
-    @Environment(Copy.self) private var copy
-    @Environment(Router.self) private var router
-    @Environment(AppEnvironment.self) private var env
-    let data: AyahSheetData
-
-    @State private var note: String
-    @State private var saved: String
-
-    init(data: AyahSheetData) {
-        self.data = data
-        _note = State(initialValue: data.note)
-        _saved = State(initialValue: data.note)
-    }
-
-    var body: some View {
-        let r = copy.reader
-        let learned = data.status != nil
-        let dirty = note.trimmingCharacters(in: .whitespacesAndNewlines) != saved.trimmingCharacters(in: .whitespacesAndNewlines)
-        let similarCount = SimilarService.shared.count(surah: data.surah, ayah: data.number)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: QhSpacing.x3) {
-                    AyahRosette(number: data.number, status: rdStatus(data.status), weak: data.weak, size: 48)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("\(data.title) \u{00B7} \(r.ayah) \(data.number)").qhText({ $0.title1 }).lineLimit(2)
-                        if let line = data.stateLine { Text(line.0).qhText({ $0.callout }, color: { line.1 ? $0.due : $0.inkSecondary }) }
-                    }
-                }
-                if let display = data.display {
-                    QuranText(ayah: display, face: ReadingPrefs.shared.face, readingSize: CGFloat(min(ReadingPrefs.shared.size, 26)))
-                        .padding(.top, QhSpacing.x3)
-                }
-                Spacer().frame(height: QhSpacing.x3)
-                row("play.fill", r.listenFromHere) { data.onListen(); dismiss() }
-                row("repeat", r.repeatThisAyah) { data.onRepeat(); dismiss() }
-                if let check = data.onCheck { row("eye", r.checkFromHere) { check(); dismiss() } }
-                row("text.alignleft", copy.readerVoice.feedFromAyah) {
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.feed = FeedRequest(surah: data.surah, ayah: data.number) }
-                }
-                row("book.pages", copy.tafsir.sheetRow) {
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.push(.tafsir(surah: data.surah, ayah: data.number, tafsirId: nil)) }
-                }
-                if similarCount > 0 {
-                    row(nil, copy.similar.sheetRow(count: Int32(similarCount)), similar: true) {
-                        dismiss()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { SimilarService.shared.open(surah: data.surah, ayah: data.number) }
-                    }
-                }
-                row("photo", WallpaperCopy.of(copy.language).title) {
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.wallpaper = WallpaperRequest(surah: data.surah, ayah: data.number) }
-                }
-                QhSectionHeader(r.ayahStatus).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x2)
-                QhButton(learned ? r.removeFromLearned : r.knowThisAyah, variant: learned ? .tonal : .primary, size: .m, fullWidth: true) {
-                    if learned { data.onForget() } else { data.onKnown() }
-                    dismiss()
-                }
-                QhSectionHeader(r.note).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x2)
-                ZStack(alignment: .topLeading) {
-                    if note.isEmpty { Text(r.noteHint).qhText({ $0.body }, color: { $0.inkTertiary }).padding(.horizontal, 5).padding(.vertical, 8) }
-                    TextEditor(text: $note).scrollContentBackground(.hidden).font(.custom("Manrope-Regular", size: 16)).frame(minHeight: 84, maxHeight: 160)
-                }
-                .padding(QhSpacing.x3).background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
-                if dirty {
-                    QhButton(r.saveNote, size: .m, fullWidth: true) { save(); dismiss() }.padding(.top, QhSpacing.x3)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-                HStack(spacing: QhSpacing.x3) {
-                    QhButton(r.copyAction, variant: .tonal, size: .m, icon: "doc.on.doc", fullWidth: true) {
-                        UIPasteboard.general.string = data.shareText
-                        env.toaster.show(r.copied, kind: .success)
-                        dismiss()
-                    }
-                    // The same system tonal button as «Копировать» next to it (it had its own capsule of another colour).
-                    ShareLink(item: data.shareText) {
-                        HStack(spacing: QhSpacing.x2) {
-                            Image(systemName: "square.and.arrow.up").qhIcon(15, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary).accessibilityHidden(true)
-                            Text(r.share).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
-                        }
-                        .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch - 4)
-                    }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.regular)
-                    .tint(qh.colors.primary)
-                }
-                .padding(.top, QhSpacing.x5)
-            }
-            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x6)
-            .qhAnimation(QhMotion.gentle, value: dirty)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .onDisappear { if dirty { save() } }
-        .qhSheetStyle([.large])
-    }
-
-    private func save() {
-        guard note.trimmingCharacters(in: .whitespacesAndNewlines) != saved.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
-        data.onSaveNote(note)
-        saved = note
-        env.toaster.show(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? copy.reader.noteRemoved : copy.reader.noteSaved, kind: .success)
-    }
-
-    private func row(_ icon: String?, _ label: String, similar: Bool = false, action: @escaping () -> Void) -> some View {
-        HStack(spacing: QhSpacing.x3) {
-            if let icon { QhIconTile(icon: icon) } else if similar { SimilarIconTile() }
-            Text(label).qhText({ $0.title2 })
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-        .pressable(shape: qh.shapes.mdShape, action: action)
-    }
-}
-
-/// The ayah sheet of the text reader (`ReaderViewModel` supplies everything).
-extension AyahSheetData {
-    @MainActor static func of(model: ReaderModel, index: Int, copy: Copy, onListen: @escaping () -> Void, onRepeat: @escaping () -> Void,
-                              onCheck: @escaping () -> Void) -> AyahSheetData? {
-        guard model.ayahs.indices.contains(index) else { return nil }
-        let ayah = model.ayahs[index]
-        let r = copy.reader
-        var parts: [(String, Bool)] = []
-        if model.isWeak(ayah) { parts.append((r.weakAyah, true)) }
-        if let schedule = model.vm.scheduleOf(ayahInSurah: ayah.numberInSurah) {
-            switch onEnum(of: schedule) {
-            case .circle: parts.append((r.inOldCircle, false))
-            case .due: parts.append((r.reviewDue, true))
-            case .inDays(let d): parts.append((r.reviewIn(days: d.days), false))
-            }
-        }
-        return AyahSheetData(
-            surah: model.number, number: Int(ayah.numberInSurah), title: model.title(copy: copy), status: model.statusOf(ayah), weak: model.isWeak(ayah),
-            stateLine: parts.isEmpty ? nil : (parts.map(\.0).joined(separator: " \u{00B7} "), parts.contains { $0.1 }),
-            display: model.displays.indices.contains(index) ? model.displays[index] : nil, note: model.noteText(ayah),
-            shareText: model.shareText(for: ayah, copy: copy), onListen: onListen, onRepeat: onRepeat, onCheck: onCheck,
-            onKnown: { model.vm.markAyahKnown(ayah: ayah) }, onForget: { model.vm.forgetAyah(ayah: ayah) },
-            onSaveNote: { model.vm.saveNote(ayah: ayah, note: $0) })
-    }
-}
-
 // MARK: - Appearance ("Aa")
 
 struct AppearanceSheetContent: View {
@@ -461,6 +293,9 @@ struct AppearanceSheetContent: View {
     @Environment(AppEnvironment.self) private var env
     let model: ReaderModel
     let previewIndex: Int
+    /// A pick of the view rows; the host turns «Страницы» into the trip to the mushaf.
+    let onView: (ReaderView) -> Void
+    let onOneByOne: () -> Void
 
     @State private var tab = 0
     @State private var slider: Double = Double(ReadingPrefs.shared.size)
@@ -476,12 +311,14 @@ struct AppearanceSheetContent: View {
         let r = copy.reader
         let prefs = ReadingPrefs.shared
         let size = prefs.size
-        let showTranslation = model.prefs.value.showTranslation
+        let view = model.view.value
+        let showTranslation = view.showsTranslation
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x5) {
                 Text(r.textSettings).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 QhSegmentedControl(options: [copy.goTo.tabText, copy.goTo.tabAdvanced], selection: $tab)
                 if tab == 0 {
+                    ReaderViewPicker(selection: view, onView: onView, onOneByOne: onOneByOne)
                     preview(size)
                     VStack(alignment: .leading, spacing: QhSpacing.x1) {
                         HStack {
@@ -498,14 +335,12 @@ struct AppearanceSheetContent: View {
                         QhSectionHeader(r.fontStyle)
                         FontCarousel()
                     }
-                    QhCard(padding: 0) {
-                        QhSwitchRow(title: r.translation, isOn: Binding(get: { showTranslation }, set: { model.vm.setShowTranslation(show: $0) }))
-                        QhRowDivider(startIndent: QhSpacing.card)
-                        TranslationEditionRow()
+                    if showTranslation {
+                        QhCard(padding: 0) { TranslationEditionRow() }
+                        translationSize(r, prefs)
                     }
-                    if showTranslation { translationSize(r, prefs) }
                     QhCard(padding: 0) {
-                        QhNavRow(title: copy.readerVoice.textAndFont, icon: "textformat.size") { textAndFont = true }
+                        QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { textAndFont = true }
                     }
                 } else {
                     advanced(r, prefs)

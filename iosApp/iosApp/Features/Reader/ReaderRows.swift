@@ -101,7 +101,10 @@ struct AyahRowData: Equatable {
     var markLine: [String?]?
     var markSpoken: String
     var showDivider: Bool
-    var actionsOpen: Bool
+    /// «Только перевод»: the Arabic of this ayah is not drawn until a tap shows it.
+    var arabicHidden: Bool
+    /// The one-line hint «Нажмите, чтобы показать арабский» (first hidden ayah only).
+    var revealHint: Bool
     var translationMissing: Bool
     var follow: Bool
     var playing: Bool
@@ -118,8 +121,6 @@ struct AyahRowData: Equatable {
 struct AyahRowCallbacks {
     var select: (Int) -> Void
     var more: (Int) -> Void
-    var listen: (Int) -> Void
-    var repeatAyah: (Int) -> Void
     var retryTranslation: () -> Void
     var wordTap: (Int, Int, Int?) -> Void
 }
@@ -171,10 +172,8 @@ struct AyahRowView: View, Equatable {
                             .frame(minHeight: QhSpacing.minTouch)
                     }
                 }
-                if data.actionsOpen {
-                    AyahActionRow(onListen: { callbacks.listen(data.index) }, onRepeat: { callbacks.repeatAyah(data.index) },
-                                  onMore: { callbacks.more(data.index) })
-                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                if data.revealHint && data.arabicHidden {
+                    Text(copy.reading.tapToShowArabic).qhText({ $0.label }, color: { $0.inkTertiary }).padding(.top, QhSpacing.x2)
                 }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x1).padding(.bottom, QhSpacing.x4)
@@ -192,7 +191,8 @@ struct AyahRowView: View, Equatable {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(data.marked ? .isSelected : [])
         .accessibilityAction(named: Text(copy.reader.ayahActions)) { callbacks.more(data.index) }
-        .animation(reduced ? nil : QhMotion.gentle, value: data.actionsOpen)
+        .accessibilityHint(data.arabicHidden ? copy.reading.tapToShowArabic : "")
+        .animation(reduced ? nil : QhMotion.gentle, value: data.arabicHidden)
         .overlayPreferenceValue(QuranWordAnchorKey.self) { anchor in
             if let word = data.meaningWord, let anchor {
                 WordMeaningHost(surah: data.ayah.surah, ayah: data.number, word: word, wordCount: data.ayah.wordCount, anchor: anchor)
@@ -202,6 +202,14 @@ struct AyahRowView: View, Equatable {
     }
 
     @ViewBuilder private var arabic: some View {
+        if data.arabicHidden {
+            EmptyView()
+        } else {
+            shownArabic.transition(.opacity)
+        }
+    }
+
+    @ViewBuilder private var shownArabic: some View {
         let tappable = data.follow || data.meaningsOn
         if data.follow || data.meaningsOn || data.voiceWord != nil {
             FollowedQuranText(ayah: data.ayah, face: data.face, size: CGFloat(data.size), tajweed: data.tajweed, playing: data.playing,
