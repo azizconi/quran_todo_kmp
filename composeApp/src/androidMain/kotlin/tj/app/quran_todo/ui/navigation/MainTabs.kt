@@ -37,7 +37,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.home.HomeUiViewModel
-import tj.app.quran_todo.ui.home.LessonTab
 import tj.app.quran_todo.ui.home.QuranTab
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
 import tj.app.quran_todo.ui.home.components.listBottomPadding
@@ -45,7 +44,11 @@ import tj.app.quran_todo.ui.i18n.homeCopy
 import tj.app.quran_todo.ui.i18n.tabsCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
-import tj.app.quran_todo.ui.progress.ProgressScreen
+import tj.app.quran_todo.ui.today.TabConfig
+import tj.app.quran_todo.ui.today.TabId
+import tj.app.quran_todo.ui.today.TodayActions
+import tj.app.quran_todo.ui.today.TodayScreen
+import androidx.compose.foundation.layout.PaddingValues
 import tj.app.quran_todo.ui.settings.SettingsScreen
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -61,7 +64,7 @@ class BottomChrome {
 
 val LocalBottomChrome = compositionLocalOf { BottomChrome() }
 
-/** Everything the four tabs can ask the app to open. */
+/** Everything the three tabs can ask the app to open. */
 class MainTabActions(
     val openReader: (Dest.Reader) -> Unit,
     val openPrivacy: () -> Unit,
@@ -72,6 +75,12 @@ class MainTabActions(
     val openFeatures: () -> Unit = {},
     val openTextSize: () -> Unit = {},
     val openLesson: () -> Unit,
+    /** Phase 2: the pushed «Заучивание» (`Dest.Memorize`); the done lesson strip of the Quran tab opens it. */
+    val openMemorize: () -> Unit = {},
+    /** Phase 2: «Мои цели и экран» (`Dest.MyGoals`), the first row of the Settings. */
+    val openMyGoals: () -> Unit = {},
+    /** Phase 2: everything the Today tab asks the shell to do. */
+    val today: TodayActions = TodayActions.None,
     val openPlan: () -> Unit,
     val openQuiz: () -> Unit,
     /** UX26: opens «Смыслы» on a place, or with the picker first (`Dest.Feed.pick`). */
@@ -90,23 +99,24 @@ class MainTabActions(
 )
 
 /**
- * The body of [Dest.Home] (UX task U14): the four tabs and their bar. The chosen tab lives above, in the app navigation
- * ([selected], [onSelect]), so a deep entry can change it and a rotation or a process death keeps it. Only the chosen tab is
- * composed; the others keep their scroll position and their fields through a [androidx.compose.runtime.saveable.SaveableStateHolder].
+ * The body of [Dest.Home] (UX task U14, phase 2): the tabs of [config] (Today, Quran, Settings) and their bar. The chosen tab lives
+ * above, in the app navigation ([selected], [onSelect]), so a deep entry can change it and a rotation or a process death keeps it. Only
+ * the chosen tab is composed; the others keep their scroll position and their fields through a
+ * [androidx.compose.runtime.saveable.SaveableStateHolder].
  *
- * The bar is hidden while the keyboard is up. System back on a tab other than [default] goes to [default]; on [default] it is not
- * taken here, so the app is left. The floating mini player sits above the bar on all four tabs.
+ * The bar is hidden while the keyboard is up. System back on a tab other than the launch tab goes to it; on the launch tab it is not
+ * taken here, so the app is left. The floating mini player sits above the bar on all tabs.
  */
 @OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainTabs(
-    selected: MainTab,
-    default: MainTab,
-    onSelect: (MainTab) -> Unit,
+    selected: TabId,
+    config: TabConfig,
+    onSelect: (TabId) -> Unit,
     actions: MainTabActions,
 ) {
     // Declared before the tabs, so a back handler inside a tab (the search of the Quran tab) is asked first.
-    val backTarget = MainTab.backTarget(selected, default)
+    val backTarget = config.backTarget(selected)
     BackHandler(enabled = backTarget != null) { backTarget?.let(onSelect) }
 
     val language = LocalAppLanguage.current
@@ -132,31 +142,24 @@ fun MainTabs(
             .background(colors.bg),
     ) {
         Box(Modifier.weight(1f)) {
-            holder.SaveableStateProvider(selected.name) {
+            holder.SaveableStateProvider(selected.key) {
                 when (selected) {
-                    MainTab.Quran -> QuranTab(
+                    TabId.TODAY -> TodayScreen(
+                        actions = actions.today,
+                        contentPadding = PaddingValues(
+                            bottom = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
+                        ),
+                    )
+
+                    TabId.QURAN -> QuranTab(
                         onOpenReader = actions.openReader,
                         onOpenFeed = actions.openFeed,
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
-                        onOpenLessonTab = { onSelect(MainTab.Lesson) },
+                        onOpenMemorize = actions.openMemorize,
                     )
 
-                    MainTab.Lesson -> LessonTab(
-                        onOpenLesson = actions.openLesson,
-                        onOpenPlan = actions.openPlan,
-                        onOpenQuiz = actions.openQuiz,
-                        onOpenKhatm = actions.openKhatm,
-                        onOpenKhatmPicker = actions.openKhatmPicker,
-                        onOpenMushaf = actions.openMushaf,
-                        onOpenRamadan = actions.openRamadan,
-                        onOpenRamadanSummary = actions.openRamadanSummary,
-                        onOpenNights = actions.openNights,
-                        onOpenReader = actions.openReader,
-                    )
-
-
-                    MainTab.Settings -> SettingsScreen(
+                    TabId.SETTINGS -> SettingsScreen(
                         onBack = null,
                         onOpenPrivacy = actions.openPrivacy,
                         onOpenSources = actions.openSources,
@@ -165,16 +168,7 @@ fun MainTabs(
                         onOpenNotes = actions.openNotes,
                         onOpenFeatures = actions.openFeatures,
                         onOpenTextSize = actions.openTextSize,
-                        tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
-                    )
-
-                    MainTab.Progress -> ProgressScreen(
-                        onBack = null,
-                        onOpenReader = actions.openReader,
-                        onOpenPlan = actions.openPlan,
-                        onOpenDrill = actions.openDrill,
-                        onOpenDetails = actions.openDetails,
-                        onOpenRamadanSummary = actions.openRamadanSummary,
+                        onOpenMyGoals = actions.openMyGoals,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
                     )
                 }
@@ -204,6 +198,7 @@ fun MainTabs(
         ) {
             MainTabBar(
                 selected = selected,
+                config = config,
                 onSelect = onSelect,
                 copy = copy,
                 modifier = Modifier.onSizeChanged { size -> chrome.height = with(density) { size.height.toDp() } },

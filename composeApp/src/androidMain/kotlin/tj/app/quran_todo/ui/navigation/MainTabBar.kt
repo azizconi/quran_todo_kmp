@@ -32,8 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -56,7 +55,17 @@ import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.i18n.TabsCopy
 import tj.app.quran_todo.ui.i18n.homeCopy
-import tj.app.quran_todo.ui.i18n.progressCopy
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.today.TabConfig
+import tj.app.quran_todo.ui.today.TabId
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.runtime.key
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
@@ -66,45 +75,53 @@ import tj.app.quran_todo.ui.theme.QhTheme
 /** The height of the bar without the navigation-bar inset; every item is at least [QhSpacing.minTouch] tall inside it. */
 val MainTabBarHeight = 64.dp
 
-/** The words of the tabs: "Lesson" is its own word, "Quran" and "Progress" are the titles of those screens. */
-internal data class MainTabLabels(val lesson: String, val quran: String, val progress: String, val settings: String) {
-    fun of(tab: MainTab): String = when (tab) {
-        MainTab.Lesson -> lesson
-        MainTab.Quran -> quran
-        MainTab.Progress -> progress
-        MainTab.Settings -> settings
+/** The words of the tabs: "Today" is its own word, "Quran" is the title of that screen. */
+internal data class MainTabLabels(val today: String, val quran: String, val settings: String) {
+    fun of(tab: TabId): String = when (tab) {
+        TabId.TODAY -> today
+        TabId.QURAN -> quran
+        TabId.SETTINGS -> settings
     }
 
     companion object {
         fun of(copy: TabsCopy) = MainTabLabels(
-            lesson = copy.tabLesson,
+            today = copy.tabToday,
             quran = homeCopy(copy.language).title,
-            progress = progressCopy(copy.language).title,
             settings = copy.tabSettings,
         )
     }
 }
 
-private fun MainTab.icon(): ImageVector = when (this) {
-    MainTab.Quran -> Icons.AutoMirrored.Rounded.MenuBook
-    MainTab.Lesson -> Icons.Rounded.School
-    MainTab.Progress -> Icons.Rounded.BarChart
-    MainTab.Settings -> Icons.Rounded.Settings
+private fun TabId.icon(): ImageVector = when (this) {
+    TabId.TODAY -> Icons.Rounded.Today
+    TabId.QURAN -> Icons.AutoMirrored.Rounded.MenuBook
+    TabId.SETTINGS -> Icons.Rounded.Settings
 }
 
 /**
- * The bottom bar of the four tabs (UX task U14): an icon over a word, the chosen tab on a soft pill of the primary colour. The bar
- * is painted under the navigation bar (the inset is padded inside), items are as tall as the bar and never narrower than a quarter.
+ * The bottom bar of the tabs (UX task U14, phase 2: Today, Quran, Settings by [config]): an icon over a word, the chosen tab on a soft
+ * pill of the primary colour. The bar is painted under the navigation bar (the inset is padded inside). Today comes and goes with
+ * shrinkHorizontally + fade (motion #9, a Light haptic); the others keep their place.
  */
 @Composable
 internal fun MainTabBar(
-    selected: MainTab,
-    onSelect: (MainTab) -> Unit,
+    selected: TabId,
+    config: TabConfig,
+    onSelect: (TabId) -> Unit,
     copy: TabsCopy,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
     val labels = remember(copy) { MainTabLabels.of(copy) }
+    val reduced = LocalReducedMotion.current
+    val haptics = LocalHaptics.current
+    // Every tab that may be on the bar, in the order of the config (Today first or second): hidden ones are animated out.
+    val slots = if (config.todayFirst) listOf(TabId.TODAY, TabId.QURAN, TabId.SETTINGS) else listOf(TabId.QURAN, TabId.TODAY, TabId.SETTINGS)
+    var firstPass by remember { mutableStateOf(true) }
+    LaunchedEffect(config.todayVisible) {
+        if (firstPass) firstPass = false else haptics.perform(HapticKind.Tick)
+    }
+    val shown = config.order()
     Column(
         modifier
             .fillMaxWidth()
@@ -120,17 +137,25 @@ internal fun MainTabBar(
                 .fillMaxWidth()
                 .heightIn(min = MainTabBarHeight)
                 .padding(horizontal = QhSpacing.x2),
-            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x1),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MainTab.entries.forEach { tab ->
-                TabItem(
-                    tab = tab,
-                    label = labels.of(tab),
-                    selected = tab == selected,
-                    onClick = { onSelect(tab) },
-                    modifier = Modifier.weight(1f),
-                )
+            slots.forEach { tab ->
+                key(tab) {
+                    AnimatedVisibility(
+                        visible = tab in shown,
+                        modifier = Modifier.weight(1f),
+                        enter = if (reduced) EnterTransition.None else expandHorizontally(QhMotion.snappy()) + fadeIn(QhMotion.snappy()),
+                        exit = if (reduced) ExitTransition.None else shrinkHorizontally(QhMotion.snappy()) + fadeOut(QhMotion.snappy()),
+                    ) {
+                        TabItem(
+                            tab = tab,
+                            label = labels.of(tab),
+                            selected = tab == selected,
+                            onClick = { onSelect(tab) },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.x1 / 2),
+                        )
+                    }
+                }
             }
         }
     }
@@ -138,7 +163,7 @@ internal fun MainTabBar(
 
 @Composable
 private fun TabItem(
-    tab: MainTab,
+    tab: TabId,
     label: String,
     selected: Boolean,
     onClick: () -> Unit,

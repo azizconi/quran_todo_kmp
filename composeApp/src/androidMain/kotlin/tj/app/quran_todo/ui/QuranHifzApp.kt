@@ -127,7 +127,14 @@ import tj.app.quran_todo.ui.navigation.LocalBottomChrome
 import tj.app.quran_todo.ui.navigation.DeepLinkRequests
 import tj.app.quran_todo.ui.navigation.DeepLinkRoutes
 import tj.app.quran_todo.ui.navigation.DeepLinkTarget
-import tj.app.quran_todo.ui.navigation.MainTab
+import tj.app.quran_todo.ui.today.MyGoalsScreen
+import tj.app.quran_todo.ui.navigation.Origin
+import tj.app.quran_todo.ui.today.TabId
+import tj.app.quran_todo.ui.today.TodayActions
+import tj.app.quran_todo.ui.today.TodayPrefs
+import tj.app.quran_todo.ui.memorize.MemorizeScreen
+import tj.app.quran_todo.ui.progress.ProgressScreen
+import tj.app.quran_todo.season.SeasonActionKind
 import tj.app.quran_todo.ui.navigation.MainTabActions
 import tj.app.quran_todo.ui.navigation.MainTabs
 import tj.app.quran_todo.ui.navigation.NavTransitions
@@ -419,12 +426,16 @@ private fun AppNavigation() {
     val uiPrefs = koinInject<UiPrefs>()
     val openReader: (Dest.Reader) -> Unit = remember(navController, uiPrefs) { { dest -> navController.openReader(dest, uiPrefs) } }
 
-    // The tab of Home (U14). Saved as an ordinal (a rotation, a process death); -1 until the person or a deep entry chose one, so the
-    // app opens on the Quran tab, which is home.
+    // The tab of Home (U14, phase 2). Saved by its key, never by position (a rotation, a process death); empty until the person or a
+    // deep entry chose one, so the app opens on the first tab of the bar (Today by default). A saved Today while it is hidden is the Quran.
+    val todayPrefs = koinInject<TodayPrefs>()
+    val todaySettings by todayPrefs.settings.collectAsState()
+    val tabConfig = todaySettings.tabs
     var savedTab by rememberSaveable { mutableStateOf(NoTabChosen) }
-    val defaultTab = MainTab.Default
-    val selectedTab = MainTab.restore(savedTab.takeIf { it != NoTabChosen }, defaultTab)
-    val selectTab: (MainTab) -> Unit = { tab -> savedTab = tab.ordinal }
+    val selectedTab = tabConfig.restore(savedTab.takeIf { it != NoTabChosen })
+    val selectTab: (TabId) -> Unit = { tab -> savedTab = tab.key }
+    // The tab a link or a "to home" leads to: "home" is the first tab of the bar (Today, or the Quran when Today is hidden).
+    val homeTab: () -> TabId = { tabConfig.launchTab() }
 
     val currentEntry by navController.currentBackStackEntryAsState()
     val atHomeDestination = currentEntry?.destination?.hasRoute<Dest.Home>() == true
@@ -444,12 +455,12 @@ private fun AppNavigation() {
         // only after it has been opened.
         navController.awaitIdle(requireHome = false)
         ReminderOpenRequests.consume(request)
-        // Back from the lesson lands on the Quran tab (home).
+        // Back from the lesson lands on the home tab.
         if (request.target == ReminderTarget.Lesson && navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
-            selectTab(MainTab.Quran)
+            selectTab(homeTab())
         }
-        // The card of the season is on the Lesson tab.
-        if (request.target == ReminderTarget.Season) selectTab(MainTab.Lesson)
+        // The card of the season is on the home tab.
+        if (request.target == ReminderTarget.Season) selectTab(homeTab())
         navController.openFromReminder(request.target, uiPrefs)
     }
 
@@ -458,7 +469,7 @@ private fun AppNavigation() {
         val route = DeepLinkRoutes.of(target, uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value)
         if (navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
             navController.popBackStack<Dest.Home>(inclusive = false)
-            selectTab(route.tab)
+            selectTab(if (route.tab == TabId.TODAY) homeTab() else tabConfig.resolve(route.tab))
             route.stack.forEach { navController.navigate(it) }
         }
     }
@@ -477,7 +488,40 @@ private fun AppNavigation() {
     var whatsNewSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
     LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) whatsNewSuppressed = true }
 
-    val homeActions = remember(navController, openReader, isDebuggable) {
+    val todayActions = remember(navController, openReader) {
+        TodayActions(
+            // "Continue": the same path as the hero of the Quran tab; the origin TODAY is the shared-element origin of the Today card.
+            openReader = { item ->
+                openReader(Dest.Reader(surah = item.surah, ayah = if (item.isFresh) null else item.ayah, origin = Origin.TODAY))
+            },
+            openLesson = { navController.navigateOnce(Dest.Lesson) },
+            openMemorize = { navController.navigateOnce(Dest.Memorize) },
+            openPlan = { navController.navigateOnce(Dest.Plan) },
+            openProgress = { navController.navigateOnce(Dest.Progress) },
+            openFeed = { surah, ayah -> navController.navigateOnce(Dest.Feed(surah = surah, ayah = ayah)) },
+            openDayAyah = { surah, ayah -> openReader(Dest.Reader(surah = surah, ayah = ayah, origin = "day_ayah")) },
+            openKhatm = { navController.navigateOnce(Dest.Khatm()) },
+            openKhatmPicker = { navController.navigateOnce(Dest.Khatm(pickTarget = true)) },
+            openMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
+            openNotes = { navController.navigateOnce(Dest.Notes) },
+            openSeason = { card ->
+                when (card.action) {
+                    SeasonActionKind.OPEN_RAMADAN -> navController.navigateOnce(Dest.Ramadan)
+                    SeasonActionKind.OPEN_NIGHTS -> navController.navigateOnce(Dest.RamadanNights)
+                    SeasonActionKind.OPEN_SUMMARY -> navController.navigateOnce(Dest.RamadanSummary)
+                    SeasonActionKind.OPEN_LESSON -> navController.navigateOnce(Dest.Lesson)
+                    SeasonActionKind.OPEN_READER -> openReader(Dest.Reader(surah = card.surah, ayah = card.ayah, origin = "season"))
+                    SeasonActionKind.CREATE_KHATM -> navController.navigateOnce(Dest.Khatm(pickTarget = true))
+                    SeasonActionKind.NONE -> Unit
+                }
+            },
+            openMyGoals = { navController.navigateOnce(Dest.MyGoals) },
+            // The Today tab was switched off: the shell leaves it for the Quran.
+            todayTabVisibleChanged = { visible -> if (!visible) selectTab(TabId.QURAN) },
+        )
+    }
+
+    val homeActions = remember(navController, openReader, isDebuggable, todayActions) {
         MainTabActions(
             openReader = openReader,
             // The settings are the fourth tab now: only their children are pushed.
@@ -488,6 +532,9 @@ private fun AppNavigation() {
             openFeatures = { navController.navigateOnce(Dest.Features) },
             openTextSize = { navController.navigateOnce(Dest.TextSize) },
             openLesson = { navController.navigateOnce(Dest.Lesson) },
+            openMemorize = { navController.navigateOnce(Dest.Memorize) },
+            openMyGoals = { navController.navigateOnce(Dest.MyGoals) },
+            today = todayActions,
             openPlan = { navController.navigateOnce(Dest.Plan) },
             openQuiz = { navController.navigateOnce(Dest.Quiz) },
             openFeed = { navController.navigateOnce(it) },
@@ -545,9 +592,40 @@ private fun AppNavigation() {
                     ProvideNavScope {
                         MainTabs(
                             selected = selectedTab,
-                            default = defaultTab,
+                            config = tabConfig,
                             onSelect = selectTab,
                             actions = homeActions,
+                        )
+                    }
+                }
+                composable<Dest.Memorize> {
+                    ProvideNavScope {
+                        MemorizeScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenLesson = { navController.navigateOnce(Dest.Lesson) },
+                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
+                            onOpenQuiz = { navController.navigateOnce(Dest.Quiz) },
+                            onOpenProgress = { navController.navigateOnce(Dest.Progress) },
+                        )
+                    }
+                }
+                composable<Dest.Progress> {
+                    ProvideNavScope {
+                        ProgressScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenReader = openReader,
+                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
+                            onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
+                            onOpenDetails = { navController.navigateOnce(Dest.ProgressDetails) },
+                            onOpenRamadanSummary = { navController.navigateOnce(Dest.RamadanSummary) },
+                        )
+                    }
+                }
+                composable<Dest.MyGoals> {
+                    ProvideNavScope {
+                        MyGoalsScreen(
+                            actions = todayActions,
+                            onBack = { navController.popOnce() },
                         )
                     }
                 }
@@ -595,8 +673,8 @@ private fun AppNavigation() {
                             onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                             onOpenQuiz = { navController.navigateOnce(Dest.Quiz) },
                             onHome = {
-                                // "To home" lands on the Quran tab (home).
-                                selectTab(MainTab.Quran)
+                                // "To home" lands on the home tab.
+                                selectTab(homeTab())
                                 navController.goHome()
                             },
                             onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
@@ -832,8 +910,8 @@ private fun NavController.goHome() {
     }
 }
 
-/** [savedTab] before any tab was chosen. */
-private const val NoTabChosen = -1
+/** [savedTab] (a [TabId] key) before any tab was chosen. */
+private const val NoTabChosen = ""
 
 
 /** Origin of the reader opened by the last onboarding button: it matches no shared element, so the reader simply slides in. */
@@ -878,6 +956,8 @@ private fun NavDestination.screenName(): String? = when {
     hasRoute<Dest.Quiz>() -> AnalyticsScreens.QUIZ
     hasRoute<Dest.TellApart>() -> AnalyticsScreens.TELL_APART
     hasRoute<Dest.Progress>() -> AnalyticsScreens.TAB_PROGRESS
+    hasRoute<Dest.Memorize>() -> AnalyticsScreens.MEMORIZE
+    hasRoute<Dest.MyGoals>() -> AnalyticsScreens.MY_GOALS
     hasRoute<Dest.Khatm>() -> AnalyticsScreens.KHATM
     hasRoute<Dest.Feed>() -> AnalyticsScreens.FEED
     hasRoute<Dest.ProgressDetails>() -> AnalyticsScreens.PROGRESS_DETAILS

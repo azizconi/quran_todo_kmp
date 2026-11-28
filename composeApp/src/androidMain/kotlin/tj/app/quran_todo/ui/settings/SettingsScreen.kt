@@ -127,6 +127,8 @@ import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
+import tj.app.quran_todo.ui.i18n.rememberTodayCopy
+import androidx.compose.material.icons.rounded.Tune
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.SharedKeys
@@ -170,6 +172,8 @@ fun SettingsScreen(
     /** UX26-E: the catalog of the features and «Text and font» (pushed over the Settings tab). */
     onOpenFeatures: () -> Unit = {},
     onOpenTextSize: () -> Unit = {},
+    /** Phase 2: «Мои цели и экран» (`Dest.MyGoals`), the first row. */
+    onOpenMyGoals: () -> Unit = {},
     /** The bottom space of the list as a tab: the mini player is the only thing over it (the bar owns the navigation inset). Null: a pushed screen. */
     tabBottomSpace: Dp? = null,
 ) {
@@ -330,6 +334,7 @@ fun SettingsScreen(
                 onOpenPlan = onOpenPlan,
                 onOpenDownloads = onOpenDownloads,
                 onOpenNotes = onOpenNotes,
+                onOpenMyGoals = onOpenMyGoals,
                 bottomSpace = tabBottomSpace,
             )
         }
@@ -422,6 +427,7 @@ private fun SettingsContent(
     onOpenPlan: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenNotes: () -> Unit,
+    onOpenMyGoals: () -> Unit,
     bottomSpace: Dp?,
 ) {
     val copy = rememberSettingsCopy(language)
@@ -474,6 +480,13 @@ private fun SettingsContent(
 
         // 1. What people come for: the text size and the language (the row says the current values in one line).
         SettingsSection("", Modifier.staggeredEnter(0, stagger)) {
+            QhNavRow(
+                title = rememberTodayCopy().myGoalsScreenTitle,
+                onClick = onOpenMyGoals,
+                icon = Icons.Rounded.Tune,
+                iconTint = colors.primary,
+            )
+            QhRowDivider()
             QhNavRow(
                 title = form.textAndFont,
                 description = form.summary(settings.readingFontSize, translationSize, textStep),

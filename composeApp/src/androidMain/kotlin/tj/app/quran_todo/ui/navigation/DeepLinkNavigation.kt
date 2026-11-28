@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.ui.today.TabId
 
 /** A `quranhifz://` link waiting for the navigation. [token] differs for every link, so the same link twice still opens twice. */
 internal data class PendingDeepLink(val target: DeepLinkTarget, val token: Long)
@@ -27,11 +28,12 @@ internal object DeepLinkRequests {
 }
 
 /**
- * Where a link leads on Android: the tab whose root is shown ([tab]) and the destinations pushed over the Home destination, in order.
+ * Where a link leads on Android: the tab whose root is shown ([tab]; [TabId.TODAY] means the *home tab*: the shell resolves it through
+ * `TabConfig.resolve`, so with Today hidden it is the Quran) and the destinations pushed over the Home destination, in order.
  * Pure, so a unit test can cover every kind. Kinds without an Android screen (Taraweeh, wallpaper) lead to the root of the closest tab;
  * "Follow my reading" (voice, iOS only for now) opens the reader of the surah.
  */
-internal data class DeepLinkRoute(val tab: MainTab, val stack: List<Dest>)
+internal data class DeepLinkRoute(val tab: TabId, val stack: List<Dest>)
 
 internal object DeepLinkRoutes {
     /** The origin of a reader opened by a link: it matches no shared element, so the reader simply slides in. */
@@ -43,12 +45,14 @@ internal object DeepLinkRoutes {
             return listOf(ReaderRouting.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
         }
         val stack: List<Dest> = when (target.kind) {
-            DeepLinkKind.QURAN, DeepLinkKind.PROGRESS, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON,
+            DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
-            // phase 2 kinds: package A2 gives them the home tab and their stacks
-            DeepLinkKind.TODAY, DeepLinkKind.MEMORIZE, DeepLinkKind.GOALS,
             -> emptyList()
+
+            DeepLinkKind.MEMORIZE -> listOf(Dest.Memorize)
+            DeepLinkKind.PROGRESS -> listOf(Dest.Progress)
+            DeepLinkKind.GOALS -> listOf(Dest.MyGoals)
 
             DeepLinkKind.LESSON -> listOf(Dest.Lesson)
             DeepLinkKind.SETTINGS_TEXT -> listOf(Dest.TextSize)
@@ -63,14 +67,14 @@ internal object DeepLinkRoutes {
             DeepLinkKind.RAMADAN_NIGHTS -> listOf(Dest.Ramadan, Dest.RamadanNights)
             DeepLinkKind.RAMADAN_PRAYERS -> listOf(Dest.Ramadan, Dest.KhatmByPrayers)
             DeepLinkKind.RAMADAN_SUMMARY -> listOf(Dest.Ramadan, Dest.RamadanSummary)
-            DeepLinkKind.DRILL -> listOf(Dest.HardDrill)
+            DeepLinkKind.DRILL -> listOf(Dest.Progress, Dest.HardDrill)
             DeepLinkKind.QUIZ -> listOf(Dest.Quiz)
-            DeepLinkKind.ANALYTICS -> listOf(Dest.ProgressDetails)
+            DeepLinkKind.ANALYTICS -> listOf(Dest.Progress, Dest.ProgressDetails)
             DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.LISTEN -> reader()
             DeepLinkKind.FEED -> listOf(Dest.Feed(surah = target.surah ?: 0, ayah = target.ayah ?: 0))
             DeepLinkKind.MUSHAF -> listOf(Dest.Mushaf(page = target.page ?: 1))
             DeepLinkKind.TAFSIR -> listOf(Dest.Tafsir(surah = target.surah ?: 1, ayah = target.ayah ?: 1))
         }
-        return DeepLinkRoute(tab = target.tab, stack = stack)
+        return DeepLinkRoute(tab = target.home, stack = stack)
     }
 }

@@ -103,6 +103,10 @@ import tj.app.quran_todo.ui.motion.rememberStaggerState
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
+import tj.app.quran_todo.ui.today.QuranStrip
+import tj.app.quran_todo.ui.today.QuranStripRow
+import tj.app.quran_todo.ui.today.TodayViewModel
+import tj.app.quran_todo.ui.i18n.rememberTodayCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.translation.TranslationSearchUi
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
@@ -127,7 +131,7 @@ fun QuranTab(
     onOpenFeed: (Dest.Feed) -> Unit = {},
     onOpenCatalog: (() -> Unit)? = null,
     onOpenLesson: () -> Unit = {},
-    onOpenLessonTab: () -> Unit = {},
+    onOpenMemorize: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<HomeUiViewModel>()
     val language = LocalAppLanguage.current
@@ -170,8 +174,15 @@ fun QuranTab(
             retryTranslation = translationViewModel::retry,
         )
     }
+    // Phase 2: the strip over the list shows only while the Today tab is hidden (Today shows the same rows itself).
+    val todayViewModel = koinViewModel<TodayViewModel>()
+    val todayUi by todayViewModel.ui.collectAsStateWithLifecycle()
+    val stripRows = remember(ui.continueItem, ui.lesson, todayUi.goals, todayUi.tabs) {
+        QuranStrip.of(ui.continueItem, ui.lesson, todayUi.goals.enabled, todayUi.tabs.todayVisible)
+    }
     HomeContent(
         ui = ui,
+        stripRows = stripRows,
         translation = translationUi,
         player = player,
         copy = copy,
@@ -179,7 +190,7 @@ fun QuranTab(
         onOpenCatalog = onOpenCatalog,
         onOpenFeed = onOpenFeed,
         onOpenLesson = onOpenLesson,
-        onOpenLessonTab = onOpenLessonTab,
+        onOpenMemorize = onOpenMemorize,
     )
 }
 
@@ -207,6 +218,7 @@ private data class Celebration(val surah: Int = 0, val token: Int = 0)
 @Composable
 private fun HomeContent(
     ui: HomeUi,
+    stripRows: List<QuranStripRow>,
     translation: TranslationSearchUi,
     player: MiniPlayerUi?,
     copy: HomeCopy,
@@ -214,7 +226,7 @@ private fun HomeContent(
     onOpenCatalog: (() -> Unit)?,
     onOpenFeed: (Dest.Feed) -> Unit,
     onOpenLesson: () -> Unit,
-    onOpenLessonTab: () -> Unit,
+    onOpenMemorize: () -> Unit,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -305,8 +317,8 @@ private fun HomeContent(
         HeroListenState.Idle
     }
     // Index of the sticky header: the title space and whatever sections exist above it, then the tabs.
-    val strip = remember(ui.lesson, copy) { LessonStrip.of(ui.lesson, copy) }
-    val searchHeaderIndex = 1 + (if (strip != null) 1 else 0) + (if (hero != null) 1 else 0) + (if (ui.recent.isNotEmpty()) 1 else 0) + 1
+    val todayCopy = rememberTodayCopy()
+    val searchHeaderIndex = 1 + stripRows.size + (if (hero != null) 1 else 0) + (if (ui.recent.isNotEmpty()) 1 else 0) + 1
     val searchStuck = remember(listState, searchHeaderIndex) { { listState.firstVisibleItemIndex >= searchHeaderIndex } }
 
     // Focusing the field lifts it under the top bar. Only when the sections above it are still on
@@ -383,13 +395,33 @@ private fun HomeContent(
 
                 HomePhase.Content -> {
                     // "Today's lesson", compact: on top of the hero, folded away while searching.
-                    if (strip != null) {
-                        item(key = "lesson-strip", contentType = "lesson-strip") {
+                    stripRows.forEachIndexed { index, row ->
+                        item(key = "strip-$index", contentType = "lesson-strip") {
                             FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
+                                val text = when (row) {
+                                    is QuranStripRow.Continue ->
+                                        if (row.item.isFresh) todayCopy.continueFresh
+                                        else "${copy.continueLabel} · ${row.item.name} ${row.item.surah}:${row.item.ayah}"
+                                    is QuranStripRow.Lesson ->
+                                        if (row.done) todayCopy.quranStripLessonDone else todayCopy.quranStripLesson(row.minutes)
+                                }
                                 LessonStripCard(
-                                    strip = strip,
-                                    // One action: the lesson cover, or the Lesson tab once the day is done.
-                                    onClick = if (strip.done) onOpenLessonTab else onOpenLesson,
+                                    strip = LessonStripUi(text, done = row is QuranStripRow.Lesson && row.done),
+                                    // One action per row: the reader, the lesson cover, or "Memorize" once the day is done.
+                                    onClick = when (row) {
+                                        is QuranStripRow.Continue -> {
+                                            {
+                                                open(
+                                                    Dest.Reader(
+                                                        surah = row.item.surah,
+                                                        ayah = if (row.item.isFresh) null else row.item.ayah,
+                                                        origin = Origin.HERO,
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                        is QuranStripRow.Lesson -> if (row.done) onOpenMemorize else onOpenLesson
+                                    },
                                     modifier = Modifier
                                         .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
                                         .staggeredEnter(0, stagger),
