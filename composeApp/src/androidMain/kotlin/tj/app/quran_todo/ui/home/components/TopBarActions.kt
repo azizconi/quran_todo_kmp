@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +27,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.components.QhIconButton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -158,3 +163,44 @@ internal fun SettingsAction(
 
 private const val GearTurnMillis = 110L
 private const val GearRestMillis = 700L
+
+/** The labels of the menu «⋯» of the Quran tab: «Закладки», «Заметки», «Загрузки» (stage 3), and the spoken name of the button. */
+internal class QuranMoreLabels(val more: String, val bookmarks: String, val notes: String, val downloads: String)
+
+/**
+ * The «⋯» of the Quran tab: a menu of the three lists that have no tab of their own. Each item opens its screen; the menu closes first.
+ */
+@Composable
+internal fun QuranMoreMenu(
+    labels: QuranMoreLabels,
+    onOpenBookmarks: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenDownloads: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val colors = QhTheme.colors
+    Box {
+        QhIconButton(
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = labels.more,
+            onClick = { open = true },
+            filled = false,
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            listOf(
+                labels.bookmarks to onOpenBookmarks,
+                labels.notes to onOpenNotes,
+                labels.downloads to onOpenDownloads,
+            ).forEach { (label, action) ->
+                DropdownMenuItem(
+                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
+                    onClick = {
+                        open = false
+                        action()
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+        }
+    }
+}

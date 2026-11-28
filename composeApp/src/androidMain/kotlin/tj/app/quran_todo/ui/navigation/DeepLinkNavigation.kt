@@ -48,9 +48,9 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
-            // stage 3: the list of bookmarks gets its destination in package E; until then the link lands on the Quran tab
-            DeepLinkKind.BOOKMARKS,
             -> emptyList()
+
+            DeepLinkKind.BOOKMARKS -> listOf(Dest.Bookmarks)
 
             DeepLinkKind.MEMORIZE -> listOf(Dest.Memorize)
             DeepLinkKind.PROGRESS -> listOf(Dest.Progress)
@@ -73,6 +73,7 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QUIZ -> listOf(Dest.Quiz)
             DeepLinkKind.ANALYTICS -> listOf(Dest.Progress, Dest.ProgressDetails)
             DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.LISTEN -> reader()
+            // `scroll` and the old `feed` links are the same kind: «Листать» on the place, or on the shared place without one
             DeepLinkKind.FEED -> listOf(Dest.Feed(surah = target.surah ?: 0, ayah = target.ayah ?: 0))
             DeepLinkKind.MUSHAF -> listOf(Dest.Mushaf(page = target.page ?: 1))
             DeepLinkKind.TAFSIR -> listOf(Dest.Tafsir(surah = target.surah ?: 1, ayah = target.ayah ?: 1))

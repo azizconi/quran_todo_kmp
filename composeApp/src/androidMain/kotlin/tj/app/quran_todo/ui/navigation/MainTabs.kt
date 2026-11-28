@@ -85,6 +85,8 @@ class MainTabActions(
     val openQuiz: () -> Unit,
     /** UX26: opens «Смыслы» on a place, or with the picker first (`Dest.Feed.pick`). */
     val openFeed: (Dest.Feed) -> Unit,
+    /** Stage 3: «Коран → ⋯ → Закладки» (`Dest.Bookmarks`). */
+    val openBookmarks: () -> Unit = {},
     val openKhatm: () -> Unit,
     val openKhatmPicker: () -> Unit,
     val openRamadan: () -> Unit,
@@ -157,6 +159,9 @@ fun MainTabs(
                         onOpenCatalog = actions.openCatalog,
                         onOpenLesson = actions.openLesson,
                         onOpenMemorize = actions.openMemorize,
+                        onOpenBookmarks = actions.openBookmarks,
+                        onOpenNotes = actions.openNotes,
+                        onOpenDownloads = actions.openDownloads,
                     )
 
                     TabId.SETTINGS -> SettingsScreen(

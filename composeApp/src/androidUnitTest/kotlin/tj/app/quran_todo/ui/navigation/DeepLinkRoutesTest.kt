@@ -89,6 +89,20 @@ class DeepLinkRoutesTest {
     }
 
     @Test
+    fun scrollLinksOpenTheFeedLikeTheOldFeedLinks() {
+        assertEquals(listOf<Dest>(Dest.Feed()), route("quranhifz://scroll").stack)
+        assertEquals(listOf<Dest>(Dest.Feed(surah = 2)), route("quranhifz://scroll/2").stack)
+        assertEquals(listOf<Dest>(Dest.Feed(surah = 2, ayah = 255)), route("quranhifz://scroll/2/255").stack)
+        assertEquals(route("quranhifz://feed/2/255"), route("quranhifz://scroll/2/255"))
+        assertEquals(TabId.QURAN, route("quranhifz://scroll/2/255").tab)
+    }
+
+    @Test
+    fun bookmarksOpenTheListOverTheQuranTab() {
+        assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Bookmarks)), route("quranhifz://bookmarks"))
+    }
+
+    @Test
     fun kindsWithoutAnAndroidScreenGoToTheClosestTabRoot() {
         assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://tarawih"))
         assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper/94/5"))
