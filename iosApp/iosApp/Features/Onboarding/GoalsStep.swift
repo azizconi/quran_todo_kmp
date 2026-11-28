@@ -7,7 +7,7 @@ struct GoalsStep: View {
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
 
-    private static let order: [Goal] = [.read, .meaning, .memorize]
+    private static let order: [Goal] = todayGoalOrder
 
     var body: some View {
         let c = copy.onboarding

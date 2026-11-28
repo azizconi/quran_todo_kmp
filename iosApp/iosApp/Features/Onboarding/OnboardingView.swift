@@ -47,6 +47,7 @@ private extension AnyTransition {
 /// The first run (phase 4): «Язык и текст» -> Goals -> Measures -> Known (only with Memorize) -> «Ваш экран готов», whose one button is the
 /// first action of the goals. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen.
 struct OnboardingView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onFinished: (OnboardingExit) -> Void
 
     @Environment(Copy.self) private var copy
@@ -155,7 +156,8 @@ struct OnboardingView: View {
             primary = c.start
         case .goals:
             enabled = !ui.goals.isEmpty
-            note = ui.goals.isEmpty ? c.goalsNeedOne : nil
+            // At accessibility sizes the hint would cover the goal cards: the disabled button says enough.
+            note = ui.goals.isEmpty && !typeSize.isAccessibilitySize ? c.goalsNeedOne : nil
         case .measures:
             enabled = ui.goals.contains(.memorize) ? !sel.queue.isEmpty : true
         case .known:
