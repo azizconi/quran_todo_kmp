@@ -109,7 +109,13 @@ import tj.app.quran_todo.ui.reader.components.GoToSurah
 import tj.app.quran_todo.ui.navigation.ReaderRouting
 import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.reader.ayahShareText
-import tj.app.quran_todo.ui.reader.components.AyahSheet
+import tj.app.quran_todo.ui.ayah.AyahSheet
+import tj.app.quran_todo.ui.ayah.AyahSheetActions
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
+import tj.app.quran_todo.ui.similar.SimilarStore
+import tj.app.quran_todo.ui.reader.ReaderView
 import tj.app.quran_todo.ui.reader.components.KeepScreenOnEffect
 import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
@@ -143,6 +149,8 @@ fun MushafScreen(
     onOpenText: (Dest.Reader) -> Unit,
     /** UX26-J: «Смыслы с этого аята» in the sheet of an ayah opens `Dest.Feed(surah, ayah)`. */
     onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** Stage 3: «Шрифт и оформление» of «Aa» opens `Dest.TextSize` (the host wires it; the default does nothing). */
+    onOpenTextSize: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<MushafViewModel>(parameters = { parametersOf(route) })
     val uiPrefs = koinInject<UiPrefs>()
@@ -179,7 +187,11 @@ fun MushafScreen(
     val askingToLeave by viewModel.exitPrompt.collectAsState()
     val saving by viewModel.saving.collectAsState()
     val sheetAyah by viewModel.sheetAyah.collectAsState()
-    val sheetModel by viewModel.sheet.collectAsState()
+    var viewSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val reading = rememberReadingCopy()
+    val bookmarkStore = koinInject<BookmarkStore>()
+    val similarStore = koinInject<SimilarStore>()
+    val openTafsir = LocalTafsirOpener.current
     val keepScreenOnPref by uiPrefs.keepScreenOn.collectAsState()
     KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null)
 
@@ -338,15 +350,10 @@ fun MushafScreen(
                         interactive = !checkShown,
                         copy = pages,
                         onTapAyah = { key ->
-                            if (selected == key) {
-                                // The picked ayah once more: it lets go and the margins come and go, as a tap on the page does.
-                                selectedText = null
-                                showChrome(!chromeVisible)
-                            } else {
-                                // Another ayah: it is picked, and the margins are there for what can be done with it.
-                                selectedText = key.text
-                                showChrome(true)
-                            }
+                            // A tap on an ayah marks it and opens the one sheet of the ayah (stage 3); the margins come with it.
+                            selectedText = key.text
+                            showChrome(true)
+                            viewModel.openSheet(key)
                         },
                         onLongPressAyah = { key ->
                             selectedText = key.text
@@ -388,7 +395,7 @@ fun MushafScreen(
                 listenLabel = hifzText.listen,
                 pauseLabel = hifzText.listenPause,
                 checkLabel = hifzText.eyeAction,
-                textLabel = pages.openAsText,
+                textLabel = reader.textSettings,
                 goTo = goToText,
                 onGoTo = { goToOpen = true },
                 onBack = onBack,
@@ -399,10 +406,7 @@ fun MushafScreen(
                         viewModel.startCheck(page, selected)
                     }
                 },
-                onText = {
-                    uiPrefs.setReaderLayout(ReaderLayout.LIST, AnalyticsValues.SOURCE_MUSHAF_SWITCH)
-                    onOpenText(ReaderRouting.textFor(currentPage))
-                },
+                onText = { viewSheetOpen = true },
             )
         }
         AnimatedVisibility(
@@ -516,52 +520,43 @@ fun MushafScreen(
             onDismiss = { goToOpen = false },
         )
     }
-    val key = sheetAyah
-    val model = sheetModel
-    if (key != null && model != null) {
-        val quranFamily = getQuranFontFamily()
-        val type = QhTheme.type
-        val shareText = ayahShareText(
-            cutBismillah(key.surah, key.ayah, model.ayah.text),
-            null,
-            reader.quranRef,
-            key.surah,
-            key.ayah,
-            surahName = model.surahName,
-        )
-        val sheetArabicSize = rememberArabicSize(24f)
-        AyahSheet(
-            model = model,
-            arabicStyle = remember(type, quranFamily, sheetArabicSize) { type.quranBody(quranFamily, sheetArabicSize) },
-            copy = reader,
-            onListenFromHere = { viewModel.listenFrom(key) },
-            onRepeat = { viewModel.repeatAyah(key) },
-            onCheckFromHere = {
-                viewModel.logAyahAction(AnalyticsValues.AYAH_CHECK_FROM_HERE)
-                (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
-                    selectedText = null
-                    viewModel.startCheck(page, key)
+    if (viewSheetOpen) {
+        MushafViewSheet(
+            copy = reading,
+            onPick = { picked ->
+                viewSheetOpen = false
+                if (picked != ReaderView.PAGES) {
+                    // A text view: the text reader replaces the pages on the first ayah of this page.
+                    uiPrefs.setReaderView(picked, AnalyticsValues.SOURCE_MUSHAF_SWITCH)
+                    onOpenText(ReaderRouting.textFor(currentPage))
                 }
             },
-            onMarkKnown = { viewModel.markAyahKnown(key) },
-            onForget = { viewModel.forgetAyah(key) },
-            onSaveNote = { text ->
-                viewModel.saveNote(key, text)
-                toaster.show(if (text.isBlank()) reader.noteRemoved else reader.noteSaved, ToastKind.Success)
+            onOneByOne = {
+                viewSheetOpen = false
+                val first = MushafPages.firstAyahOf(currentPage)
+                onOpenFeed(first.surah, first.ayah)
             },
-            onCopy = {
-                viewModel.logAyahAction(AnalyticsValues.AYAH_COPY)
-                context.copyToClipboard(shareText)
-                toaster.show(reader.copied, ToastKind.Success)
-            },
-            onShare = {
-                viewModel.logAyahAction(AnalyticsValues.AYAH_SHARE)
-                context.shareText(shareText)
-            },
-            onTafsir = { viewModel.logAyahAction(AnalyticsValues.AYAH_TAFSIR) },
-            onSimilar = { viewModel.logAyahAction(AnalyticsValues.AYAH_SIMILAR) },
-            feedLabel = voice.feedFromAyah,
-            onFeed = { onOpenFeed(key.surah, key.ayah) },
+            onOpenTextSize = onOpenTextSize,
+            onDismiss = { viewSheetOpen = false },
+        )
+    }
+    val key = sheetAyah
+    if (key != null) {
+        AyahSheet(
+            surah = key.surah,
+            ayah = key.ayah,
+            actions = AyahSheetActions(
+                onListenFrom = { s, a -> viewModel.listenFrom(AyahKey(s, a)) },
+                onScrollFrom = { s, a -> onOpenFeed(s, a) },
+                onOpenTafsir = { s, a -> openTafsir?.invoke(s, a) },
+                onOpenSimilar = { s, a -> similarStore.openSheet(AyahKey(s, a)) },
+                onCheckFromHere = { s, a ->
+                    (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
+                        selectedText = null
+                        viewModel.startCheck(page, AyahKey(s, a))
+                    }
+                },
+            ),
             onDismiss = viewModel::closeSheet,
         )
     }
@@ -763,25 +758,4 @@ internal class PageLayouts(private val limit: Int = 5) {
         map[key] = layout
         while (map.size > limit) map.remove(map.keys.first())
     }
-}
-
-private fun Context.copyToClipboard(text: String) {
-    val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    manager.setPrimaryClip(ClipData.newPlainText("ayah", text))
-}
-
-private fun Context.shareText(text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    val chooser = Intent.createChooser(send, null)
-    if (findActivity() == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    startActivity(chooser)
-}
-
-private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
-    is ComponentActivity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

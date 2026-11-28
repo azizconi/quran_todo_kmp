@@ -75,6 +75,8 @@ fun ReaderTopBar(
     /** The tap on the surah name of the collapsed bar: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The `DropdownMenu` of «⋯», anchored to its button (stage 3). */
+    moreMenu: @Composable () -> Unit = {},
 ) {
     val colors = QhTheme.colors
     Column(
@@ -164,12 +166,15 @@ fun ReaderTopBar(
                 contentDescription = copy.textSettings,
                 onClick = onTextSettings,
             )
-            LabeledAction(
-                icon = Icons.Rounded.MoreVert,
-                label = goTo.labelMore,
-                contentDescription = copy.more,
-                onClick = onMore,
-            )
+            Box {
+                LabeledAction(
+                    icon = Icons.Rounded.MoreVert,
+                    label = goTo.labelMore,
+                    contentDescription = copy.more,
+                    onClick = onMore,
+                )
+                moreMenu()
+            }
             },
         )
         Box(
