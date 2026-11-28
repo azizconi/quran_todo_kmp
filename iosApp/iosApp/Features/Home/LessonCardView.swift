@@ -111,7 +111,7 @@ struct LessonCardView: View {
             QhButton(cc.lessonSummary, variant: .text, size: .m, fullWidth: true) { router.openLesson() }
         } else {
             let label = day.started ? day.next.map { cc.continueBlock(block: $0.name(lc)) } ?? cc.startLesson : cc.startLesson
-            QhButton(label, icon: "play.fill", fullWidth: true) { router.openLesson() }
+            QhButton(label, icon: "play.fill", fullWidth: true, haptic: .tick) { router.openLesson() }
             if day.shortAvailable && !day.started {
                 QhButton(cc.shortLesson(blocks: day.shortBlocks.map { $0.name(lc) }), variant: .text, size: .m, fullWidth: true) {
                     LessonToday.setShortLesson(true)

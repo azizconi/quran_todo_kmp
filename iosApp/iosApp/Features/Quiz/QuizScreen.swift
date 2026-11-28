@@ -310,7 +310,7 @@ private struct SelfGradedPage: View {
             } else {
                 HStack(spacing: QhSpacing.x3) {
                     QhButton(c.didNotKnow, variant: .tonal, fullWidth: true) { model.vm.answerSelf(knew: false) }
-                    QhButton(c.knew, fullWidth: true) { QhHaptics.shared.perform(.segment); model.vm.answerSelf(knew: true) }
+                    QhButton(c.knew, fullWidth: true) { QhHaptics.shared.perform(.success); model.vm.answerSelf(knew: true) }
                 }
             }
         }
@@ -373,7 +373,7 @@ private struct OrderPage: View {
             }
         } bottom: {
             if answer == nil {
-                QhButton(c.check, fullWidth: true) { QhHaptics.shared.perform(.success); withQhAnimation { model.vm.checkOrder() } }
+                QhButton(c.check, fullWidth: true) { withQhAnimation { model.vm.checkOrder() } }
                     .disabled(picks.count != question.inOrder.count)
                 QhButton(c.clearOrder, variant: .text, size: .m, fullWidth: true) { withQhAnimation { model.vm.clearPicks() } }
                     .disabled(picks.isEmpty)
@@ -619,7 +619,7 @@ private struct QuizResultPage: View {
             .background(qh.colors.bg.ignoresSafeArea(edges: .bottom))
         }
         .task {
-            QhHaptics.shared.perform(.success)
+            if missed.isEmpty { QhHaptics.shared.perform(.success) }
             try? await Task.sleep(for: .milliseconds(240))
             withAnimation(QhMotion.reduced ? nil : QhMotion.gentle) { shown = known }
         }

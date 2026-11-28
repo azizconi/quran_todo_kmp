@@ -214,7 +214,11 @@ private fun GradePill(
             .heightIn(min = 52.dp)
             .pressable(
                 onClick = { onPick(grade) },
-                haptic = if (grade == ReviewGrade.FORGOT) HapticKind.Reject else HapticKind.Segment,
+                haptic = when (grade) {
+                    ReviewGrade.FORGOT -> HapticKind.Reject
+                    ReviewGrade.HARD -> HapticKind.Segment
+                    ReviewGrade.GOOD, ReviewGrade.EASY -> HapticKind.Success
+                },
                 shape = shape,
                 scale = 0.95f,
                 role = Role.RadioButton,

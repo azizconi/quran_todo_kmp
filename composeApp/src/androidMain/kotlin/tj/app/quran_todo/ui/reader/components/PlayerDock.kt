@@ -458,7 +458,7 @@ private fun DockStatusLine(
                 .padding(top = 2.dp)
                 .pressable(
                     onClick = viewModel::retry,
-                    haptic = HapticKind.Reject,
+                    haptic = null,
                     shape = QhTheme.shapes.full,
                     scale = 0.96f,
                 )

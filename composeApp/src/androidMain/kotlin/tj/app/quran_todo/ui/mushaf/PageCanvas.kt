@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.haptics.HapticKind
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -23,9 +25,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.theme.QhColors
@@ -76,7 +76,7 @@ internal fun PageBody(
     onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
     val latestDouble by rememberUpdatedState(onDoubleTap)
     val lineCount = layout.page.lineCount
     val latestTapAyah by rememberUpdatedState(onTapAyah)
@@ -112,7 +112,7 @@ internal fun PageBody(
                                 val line = lineAt(point.y, size.height.toFloat())
                                 val key = if (line > 0) layout.ayahAt(x, line) else null
                                 if (key != null) {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    haptics.perform(HapticKind.LongPress)
                                     latestLong(key)
                                 }
                             },

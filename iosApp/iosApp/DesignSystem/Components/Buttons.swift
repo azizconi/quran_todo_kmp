@@ -40,11 +40,14 @@ struct QhButton: View {
     var loading = false
     /// Fills the width it is offered instead of hugging the content.
     var fullWidth = false
+    /// Silent by default (plan 3 §5.3); pass `.tick` only for a meaningful action such as starting the lesson.
+    var haptic: QhHapticKind?
     let action: () -> Void
 
     init(_ title: String, variant: QhButtonVariant = .primary, size: QhButtonSize = .l, icon: String? = nil,
-         loading: Bool = false, fullWidth: Bool = false, action: @escaping () -> Void) {
+         loading: Bool = false, fullWidth: Bool = false, haptic: QhHapticKind? = nil, action: @escaping () -> Void) {
         self.fullWidth = fullWidth
+        self.haptic = haptic
         self.title = title
         self.variant = variant
         self.size = size
@@ -94,7 +97,7 @@ struct QhButton: View {
     var body: some View {
         let button = Button {
             guard !loading else { return }
-            QhHaptics.shared.perform(.tick)
+            if let haptic { QhHaptics.shared.perform(haptic) }
             action()
         } label: { label }
         .controlSize(size.controlSize)

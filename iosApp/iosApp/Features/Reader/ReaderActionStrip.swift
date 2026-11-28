@@ -18,7 +18,7 @@ struct ReaderActionStrip: View {
         let rv = copy.readerVoice
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: QhSpacing.x2) {
-                action(playing ? "pause.fill" : "play.fill", playing ? copy.reader.pause : rv.listenAction, onListen)
+                action(playing ? "pause.fill" : "play.fill", playing ? copy.reader.pause : rv.listenAction, { QhHaptics.shared.perform(.tick); onListen() })
                 action("mic", rv.follow, onFollow)
                 action("eye", rv.checkYourself, onCheck)
                 action("book.pages", rv.pagesAction, onPages)

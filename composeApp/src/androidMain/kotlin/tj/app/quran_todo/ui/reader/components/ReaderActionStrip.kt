@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.material3.LocalContentColor
 import tj.app.quran_todo.ui.motion.AnimatedGlyph
 import androidx.compose.foundation.BorderStroke
@@ -46,6 +48,7 @@ fun ReaderActionStrip(
     onPages: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = LocalHaptics.current
     Row(
         modifier
             .fillMaxWidth()
@@ -53,7 +56,10 @@ fun ReaderActionStrip(
             .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1),
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
-        StripButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) pauseLabel else listenLabel, onListen)
+        StripButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) pauseLabel else listenLabel, onClick = {
+            haptics.perform(HapticKind.Tick)
+            onListen()
+        })
         StripButton(Icons.Rounded.Visibility, checkLabel, onCheck)
         StripButton(Icons.Rounded.MenuBook, pagesLabel, onPages)
     }

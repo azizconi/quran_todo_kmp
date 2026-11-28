@@ -21,12 +21,8 @@ final class Toaster {
 
     func show(_ message: String, kind: ToastKind = .info, duration: Double = Toaster.defaultDuration) {
         nextId += 1
+        // No haptic here: the caller decides (a "Copied" toast is not a success moment, and callers already play `.success`).
         current = ToastData(id: nextId, message: message, kind: kind, duration: duration)
-        switch kind {
-        case .success: QhHaptics.shared.perform(.success)
-        case .error: QhHaptics.shared.perform(.reject)
-        case .info: break
-        }
     }
 
     func dismiss() { current = nil }

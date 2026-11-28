@@ -15,7 +15,11 @@ struct MainTabs: View {
 
     var body: some View {
         @Bindable var router = router
-        TabView(selection: $router.selectedTab) {
+        // The Selection haptic plays only when the person taps a tab, not when a deep link or the router switches it.
+        TabView(selection: Binding(get: { router.selectedTab }, set: { tab in
+            if tab != router.selectedTab { QhHaptics.shared.perform(.segment) }
+            router.selectedTab = tab
+        })) {
             stack(.quran) { QuranTabView(home: home) }
                 .tabItem { Label(copy.home.title, systemImage: "book") }
                 .tag(AppTab.quran)
@@ -77,7 +81,6 @@ struct MainTabs: View {
             log(router.selectedTab.screenName)
         }
         .onChange(of: router.selectedTab) { _, tab in
-            QhHaptics.shared.perform(.segment)
             log(router.topRoute?.screenName ?? tab.screenName)
         }
         .onChange(of: router.topRoute) { _, route in if let route { log(route.screenName) } }
