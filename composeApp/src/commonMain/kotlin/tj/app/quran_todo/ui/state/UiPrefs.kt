@@ -18,8 +18,40 @@ import tj.app.quran_todo.common.theme.ThemeStorage
 import tj.app.quran_todo.ui.lesson.LessonDurations
 import tj.app.quran_todo.ui.lesson.LessonStopwatch
 import tj.app.quran_todo.ui.platform.KeyValueStore
+import tj.app.quran_todo.ui.reader.ReaderView
+import tj.app.quran_todo.ui.reading.ReadingPlace
+import tj.app.quran_todo.ui.reading.ReadingPlaces
+import tj.app.quran_todo.ui.reading.ReadingSurface
+import tj.app.quran_todo.ui.feed.FeedMath
 
 enum class ReaderLayout { LIST, MUSHAF }
+
+/**
+ * The few values the reading prefs still take from the platform storages. [PlatformLegacyReaderSettings] is the real one; the tests
+ * give a fake (the real ones need an Android context).
+ */
+interface LegacyReaderSettings {
+    /** A theme mode was ever saved (a new install follows the system theme). */
+    fun themeModeSaved(): Boolean
+
+    /** The surah of the old audio session position, or null. */
+    fun lastPlaybackSurah(): Int?
+
+    /** The GLOBAL ayah number of the old audio session position, or null. */
+    fun lastPlaybackAyahNumber(): Int?
+
+    /** The old "Show the translation under the ayahs" flag; null while it was never set. */
+    fun showTranslation(): Boolean?
+    fun saveShowTranslation(on: Boolean)
+}
+
+object PlatformLegacyReaderSettings : LegacyReaderSettings {
+    override fun themeModeSaved(): Boolean = ThemeStorage.getSavedThemeMode() != null
+    override fun lastPlaybackSurah(): Int? = UserSettingsStorage.getLastPlaybackSurah()
+    override fun lastPlaybackAyahNumber(): Int? = UserSettingsStorage.getLastPlaybackAyahNumber()
+    override fun showTranslation(): Boolean? = UserSettingsStorage.isShowAyahTranslationEnabled()
+    override fun saveShowTranslation(on: Boolean) = UserSettingsStorage.saveShowAyahTranslation(on)
+}
 
 /** The name of the reading mode in the telemetry (`reader_mode`, `reading_mode_set`): it does not change when the enum is renamed. */
 val ReaderLayout.analyticsName: String
@@ -105,7 +137,11 @@ data class LastReadPosition(
  * [PREFS_NAME] (the same file and keys as before, so nobody loses a setting), on iOS NSUserDefaults. Every value is observable as a [StateFlow] and changed through its setter.
  * Registered as a Koin singleton.
  */
-class UiPrefs(private val prefs: KeyValueStore) {
+class UiPrefs(
+    private val prefs: KeyValueStore,
+    /** The few values that still live in the platform storages (`UserSettingsStorage`, `ThemeStorage`); a fake in the tests. */
+    private val legacy: LegacyReaderSettings = PlatformLegacyReaderSettings,
+) {
 
     /**
      * Theme follows the system day/night setting. Defaults to true only while no theme mode was ever
@@ -115,7 +151,7 @@ class UiPrefs(private val prefs: KeyValueStore) {
         if (prefs.contains(KEY_THEME_FOLLOWS_SYSTEM)) {
             prefs.getBoolean(KEY_THEME_FOLLOWS_SYSTEM, true)
         } else {
-            ThemeStorage.getSavedThemeMode() == null
+            !legacy.themeModeSaved()
         },
     )
     val themeFollowsSystem: StateFlow<Boolean> = _themeFollowsSystem.asStateFlow()
@@ -159,15 +195,37 @@ class UiPrefs(private val prefs: KeyValueStore) {
     )
     val readerLayout: StateFlow<ReaderLayout> = _readerLayout.asStateFlow()
 
+    /**
+     * How the person reads (stage 3): the stored `reader_view`, else what the two old settings stand for. Always agrees with
+     * [readerLayout] (PAGES is the mushaf, every other view is the text).
+     */
+    private val _readerView = MutableStateFlow(
+        ReaderView.fromKey(prefs.getString(KEY_READER_VIEW, null))?.takeIf { it.layout == _readerLayout.value }
+            ?: ReaderView.derive(_readerLayout.value, legacy.showTranslation() ?: false),
+    )
+    val readerView: StateFlow<ReaderView> = _readerView.asStateFlow()
+
     /** For callers that do not say where the change comes from (the iOS app); the Android screens pass their own source. */
     fun setReaderLayout(value: ReaderLayout) = setReaderLayout(value, AnalyticsValues.SOURCE_UNKNOWN)
 
     /**
      * Stores the reading mode. A real change is reported as `reading_mode_set{mode, from, source}`; [source] is one of the
      * `SOURCE_*` values of [AnalyticsValues] (`reader_button`, `mushaf_switch`, `settings`, `restore`). The `reader_mode` user
-     * property follows [readerLayout] (the app shell sets it at the start and on every change).
+     * property follows [readerLayout] (the app shell sets it at the start and on every change). The view follows the layout:
+     * the mushaf is PAGES, and a text layout keeps the text view it already had (TRANSLATION stays TRANSLATION).
      */
     fun setReaderLayout(value: ReaderLayout, source: String) {
+        writeLayout(value, source)
+        val current = _readerView.value
+        val next = when {
+            value == ReaderLayout.MUSHAF -> ReaderView.PAGES
+            current.layout == ReaderLayout.LIST -> current
+            else -> ReaderView.derive(ReaderLayout.LIST, legacy.showTranslation() ?: false)
+        }
+        writeView(next)
+    }
+
+    private fun writeLayout(value: ReaderLayout, source: String) {
         val previous = _readerLayout.value
         prefs.putString(KEY_READER_LAYOUT, value.name)
         _readerLayout.value = value
@@ -181,6 +239,36 @@ class UiPrefs(private val prefs: KeyValueStore) {
                 ),
             )
         }
+    }
+
+    private fun writeView(value: ReaderView) {
+        prefs.putString(KEY_READER_VIEW, value.key)
+        _readerView.value = value
+    }
+
+    /**
+     * Picks how to read: writes `reader_view`, the old `reader_layout` ([ReaderView.layout]) and the old "show the translation" flag
+     * (on for every text view but ARABIC). PAGES leaves the translation flag alone, so the text view the person had comes back
+     * when they leave the pages. A real change is reported as `reader_view_set`.
+     */
+    fun setReaderView(value: ReaderView, source: String = AnalyticsValues.SOURCE_READER) {
+        val previous = _readerView.value
+        writeLayout(value.layout, source)
+        if (value != ReaderView.PAGES) legacy.saveShowTranslation(value != ReaderView.ARABIC)
+        writeView(value)
+        if (previous != value) {
+            AppTelemetry.logEvent(AnalyticsEvents.READER_VIEW_SET, mapOf(AnalyticsParams.VIEW to value.analyticsName))
+        }
+    }
+
+    /** The old "Translation" switch of the reader changed: a text view follows it, the pages are not touched. */
+    internal fun onTranslationSwitched(show: Boolean) {
+        val next = when (val current = _readerView.value) {
+            ReaderView.PAGES -> return
+            ReaderView.ARABIC -> if (show) ReaderView.ARABIC_TRANSLATION else return
+            ReaderView.ARABIC_TRANSLATION, ReaderView.TRANSLATION -> if (show) current else ReaderView.ARABIC
+        }
+        if (next != _readerView.value) writeView(next)
     }
 
     private val _keepScreenOn = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SCREEN_ON, true))
@@ -218,9 +306,14 @@ class UiPrefs(private val prefs: KeyValueStore) {
     }
 
     /** The translation feed (task L): the 0-based place (over the 6236 ayahs) the person stopped at; null before the first scroll. */
-    fun feedIndex(): Int? = if (prefs.contains(KEY_FEED_INDEX)) prefs.getInt(KEY_FEED_INDEX, 0).coerceIn(0, 6235) else null
+    @Deprecated("The place is shared by the three ways to read: use readingPlace.")
+    fun feedIndex(): Int? = _readingPlace.value?.feedIndex
 
-    fun saveFeedIndex(index: Int) = prefs.putInt(KEY_FEED_INDEX, index.coerceIn(0, 6235))
+    @Deprecated("The place is shared by the three ways to read: use saveReadingPlace(.., ReadingSurface.SCROLL).")
+    fun saveFeedIndex(index: Int) {
+        val position = FeedMath.positionOf(index)
+        saveReadingPlace(position.surah, position.ayah, ReadingSurface.SCROLL)
+    }
 
     /** The Arabic text above the translation in the feed (a tap on the page shows or hides it). On by default. */
     private val _feedShowArabic = MutableStateFlow(prefs.getBoolean(KEY_FEED_SHOW_ARABIC, true))
@@ -338,7 +431,15 @@ class UiPrefs(private val prefs: KeyValueStore) {
         _pinnedSurahs.value = next
     }
 
-    private val _lastReadPosition = MutableStateFlow(readLastReadPosition())
+    /**
+     * The one place of the three ways to read (the text, the pages, the scrolling feed). On the first read of a store it comes from
+     * `last_read_*`, else from the old `feed_index` ([ReadingPlaces.migrate]); the migrated place is written down at once, so
+     * `feed_index` is never read again.
+     */
+    private val _readingPlace = MutableStateFlow(readReadingPlace())
+    val readingPlace: StateFlow<ReadingPlace?> = _readingPlace.asStateFlow()
+
+    private val _lastReadPosition = MutableStateFlow(readLastReadPosition(_readingPlace.value))
 
     /**
      * Where the person stopped reading, kept separately from the audio position. Falls back to the
@@ -346,11 +447,20 @@ class UiPrefs(private val prefs: KeyValueStore) {
      */
     val lastReadPosition: StateFlow<LastReadPosition?> = _lastReadPosition.asStateFlow()
 
-    /** Saves the reading position. The caller debounces (the reader uses 400 ms). */
-    fun saveLastRead(surah: Int, ayahInSurah: Int) {
-        prefs.putInt(KEY_LAST_READ_SURAH, surah)
-        prefs.putInt(KEY_LAST_READ_AYAH, ayahInSurah)
-        _lastReadPosition.value = LastReadPosition(surah, ayahInSurah, legacyGlobalAyah = null)
+    /** Saves the place of reading at once; the caller debounces (the reader uses 400 ms). A place that does not exist is clamped. */
+    fun saveReadingPlace(surah: Int, ayah: Int, surface: ReadingSurface) {
+        writePlace(ReadingPlaces.clamp(surah, ayah, surface))
+    }
+
+    /** Saves the reading position of the text reader ([ReadingSurface.TEXT]). The caller debounces (the reader uses 400 ms). */
+    fun saveLastRead(surah: Int, ayahInSurah: Int) = saveReadingPlace(surah, ayahInSurah, ReadingSurface.TEXT)
+
+    private fun writePlace(place: ReadingPlace) {
+        prefs.putInt(KEY_LAST_READ_SURAH, place.surah)
+        prefs.putInt(KEY_LAST_READ_AYAH, place.ayah)
+        prefs.putString(KEY_LAST_READ_SURFACE, place.surface.key)
+        _readingPlace.value = place
+        _lastReadPosition.value = LastReadPosition(place.surah, place.ayah, legacyGlobalAyah = null)
     }
 
     /**
@@ -364,21 +474,48 @@ class UiPrefs(private val prefs: KeyValueStore) {
         return position.surah to ayah
     }
 
-    private fun readLastReadPosition(): LastReadPosition? {
-        if (prefs.contains(KEY_LAST_READ_SURAH) && prefs.contains(KEY_LAST_READ_AYAH)) {
-            return LastReadPosition(
-                surah = prefs.getInt(KEY_LAST_READ_SURAH, 1),
-                ayahInSurah = prefs.getInt(KEY_LAST_READ_AYAH, 1),
-                legacyGlobalAyah = null,
+    private fun readReadingPlace(): ReadingPlace? {
+        val hasLast = prefs.contains(KEY_LAST_READ_SURAH) && prefs.contains(KEY_LAST_READ_AYAH)
+        val place = ReadingPlaces.migrate(
+            lastSurah = if (hasLast) prefs.getInt(KEY_LAST_READ_SURAH, 1) else null,
+            lastAyah = if (hasLast) prefs.getInt(KEY_LAST_READ_AYAH, 1) else null,
+            lastSurface = prefs.getString(KEY_LAST_READ_SURFACE, null),
+            feedIndex = if (prefs.contains(KEY_FEED_INDEX)) prefs.getInt(KEY_FEED_INDEX, 0).coerceIn(0, FeedMath.TOTAL - 1) else null,
+        )
+        if (place != null && !hasLast) {
+            prefs.putInt(KEY_LAST_READ_SURAH, place.surah)
+            prefs.putInt(KEY_LAST_READ_AYAH, place.ayah)
+            prefs.putString(KEY_LAST_READ_SURFACE, place.surface.key)
+        }
+        return place
+    }
+
+    private fun readLastReadPosition(place: ReadingPlace?): LastReadPosition? {
+        if (place != null) return LastReadPosition(place.surah, place.ayah, legacyGlobalAyah = null)
+        val legacySurah = legacy.lastPlaybackSurah() ?: return null
+        return LastReadPosition(surah = legacySurah, ayahInSurah = null, legacyGlobalAyah = legacy.lastPlaybackAyahNumber())
+    }
+
+    /** "After an ayah read the translation" (the sheet of the player): shared by the reading and the scrolling feed. Off by default. */
+    private val _readTranslationAfter = MutableStateFlow(prefs.getBoolean(KEY_READ_TRANSLATION_AFTER, false))
+    val readTranslationAfter: StateFlow<Boolean> = _readTranslationAfter.asStateFlow()
+
+    fun setReadTranslationAfter(value: Boolean) {
+        val previous = _readTranslationAfter.value
+        prefs.putBoolean(KEY_READ_TRANSLATION_AFTER, value)
+        _readTranslationAfter.value = value
+        if (previous != value) {
+            AppTelemetry.logEvent(
+                AnalyticsEvents.TRANSLATION_VOICE,
+                mapOf(AnalyticsParams.SETTING_VALUE to if (value) AnalyticsValues.ON else AnalyticsValues.OFF),
             )
         }
-        val legacySurah = UserSettingsStorage.getLastPlaybackSurah() ?: return null
-        return LastReadPosition(
-            surah = legacySurah,
-            ayahInSurah = null,
-            legacyGlobalAyah = UserSettingsStorage.getLastPlaybackAyahNumber(),
-        )
     }
+
+    /** The one-time hint «Листайте вверх» of the scrolling feed was shown. */
+    fun scrollHintDone(): Boolean = prefs.getBoolean(KEY_SCROLL_HINT_DONE, false)
+
+    fun setScrollHintDone() = prefs.putBoolean(KEY_SCROLL_HINT_DONE, true)
 
     /** Values of [OnboardingGoal]. */
     private val _onboardingGoals = MutableStateFlow<Set<String>>(
@@ -701,6 +838,10 @@ class UiPrefs(private val prefs: KeyValueStore) {
         const val KEY_HAPTICS = "haptics_enabled"
         const val KEY_REDUCE_MOTION = "reduce_motion"
         const val KEY_READER_LAYOUT = "reader_layout"
+        const val KEY_READER_VIEW = "reader_view"
+        const val KEY_LAST_READ_SURFACE = "last_read_surface"
+        const val KEY_READ_TRANSLATION_AFTER = "read_translation_after"
+        const val KEY_SCROLL_HINT_DONE = "scroll_hint_done"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
@@ -822,3 +963,12 @@ private fun encodeInts(values: Collection<Int>): String = values.joinToString(",
 
 private fun decodeInts(raw: String?): List<Int> =
     raw?.split(',')?.mapNotNull { it.trim().toIntOrNull() } ?: emptyList()
+
+/** The word of the view in the telemetry (`reader_view_set{view}`); it does not change when the enum is renamed. */
+val ReaderView.analyticsName: String
+    get() = when (this) {
+        ReaderView.ARABIC_TRANSLATION -> AnalyticsValues.VIEW_ARABIC_TRANSLATION
+        ReaderView.TRANSLATION -> AnalyticsValues.VIEW_TRANSLATION
+        ReaderView.ARABIC -> AnalyticsValues.VIEW_ARABIC
+        ReaderView.PAGES -> AnalyticsValues.VIEW_PAGES
+    }

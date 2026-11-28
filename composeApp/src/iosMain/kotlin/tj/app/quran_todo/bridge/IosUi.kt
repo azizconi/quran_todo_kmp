@@ -16,7 +16,11 @@ import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.SurahViewModel
+import tj.app.quran_todo.ui.ayah.AyahSheetViewModel
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.bookmarks.BookmarksViewModel
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.feed.FeedViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
@@ -92,6 +96,13 @@ object IosUi {
     fun quiz(): QuizViewModel = create(QuizViewModel::class) { koin.get() }
     fun plan(): PlanViewModel = create(PlanViewModel::class) { koin.get() }
     fun feed(): FeedViewModel = create(FeedViewModel::class) { koin.get() }
+    /** Stage 3: the one sheet of the ayah [surah]:[ayah], for every screen. */
+    fun ayahSheet(surah: Int, ayah: Int): AyahSheetViewModel =
+        create(AyahSheetViewModel::class) { koin.get { parametersOf(surah, ayah) } }
+    /** Stage 3: the one mini player and the sheet of the player. */
+    fun player(): PlayerViewModel = create(PlayerViewModel::class) { koin.get() }
+    /** Stage 3: «Закладки». */
+    fun bookmarks(): BookmarksViewModel = create(BookmarksViewModel::class) { koin.get() }
     fun khatm(): KhatmViewModel = create(KhatmViewModel::class) { koin.get() }
     fun seasonCard(): SeasonCardViewModel = create(SeasonCardViewModel::class) { koin.get() }
     fun ramadan(): RamadanViewModel = create(RamadanViewModel::class) { koin.get() }
@@ -125,6 +136,13 @@ object IosUi {
     val hifz: HifzRepository get() = koin.get()
     val ticker: EpochDayTicker get() = koin.get()
     val similar: SimilarStore get() = koin.get()
+    /** Stage 3: the bookmarks of the device (`bookmarks` is a StateFlow, `isBookmarked`, `toggle`). */
+    val bookmarkStore: BookmarkStore get() = koin.get()
+
+    /** Swift gives the shared layer the voice that reads the translation after an ayah (`AVSpeechSynthesizer`); call it once at the start. */
+    fun setTranslationVoice(backend: IosSpeechBackend?) {
+        IosTranslationVoice.backend = backend
+    }
     /** The reciter sample of the Settings sheet (`state` is Idle / Loading / Playing(reciterId)). */
     val reciterPreview: ReciterPreview get() = koin.get()
 

@@ -22,6 +22,8 @@ enum ServicesBootstrap {
         registered = true
 
         IosServices.shared.hooks = SwiftPlatformHooks()
+        // «После аята читать перевод»: the system voice reads the translation between two ayahs.
+        IosUi.shared.setTranslationVoice(backend: SpeechTranslationVoice.shared)
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
 
         BGTaskScheduler.shared.register(forTaskWithIdentifier: refreshTaskId, using: nil) { task in

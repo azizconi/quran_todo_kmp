@@ -65,6 +65,7 @@ import tj.app.quran_todo.ui.playback.ListenQueue
 import tj.app.quran_todo.ui.playback.NowPlaying
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.playback.SleepTimer
+import tj.app.quran_todo.ui.reading.ReadingSurface
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.today.DailyActivity
@@ -412,6 +413,52 @@ class ReaderViewModel(
     private fun tj.app.quran_todo.common.audio.ReaderAudioState.toCore() =
         SessionCore(index, isPlaying, canResume, isPreparing, hasError)
 
+    // -- The way to read (stage 3) -----------------------------------------------------------------------------
+
+    /** How the person reads: the four views of «Aa» (PAGES is the mushaf; the screen leaves for it through `ReaderRouting.pagesFor`). */
+    val view: StateFlow<ReaderView> = uiPrefs.readerView
+
+    /**
+     * Picks a view in «Aa». PAGES only writes the choice: the screen takes the person to the mushaf on the same ayah. The text views
+     * change the translation switch of the reader with them, so the preferences and the translation are read again.
+     */
+    fun setView(value: ReaderView) {
+        uiPrefs.setReaderView(value, AnalyticsValues.SOURCE_READER)
+        reloadPrefs()
+        if (value != ReaderView.PAGES) {
+            SettingsChangeNotifier.notifyChanged()
+            ensureTranslations()
+        }
+    }
+
+    private val _revealedArabic = MutableStateFlow<Set<Int>>(emptySet())
+
+    /** In the view TRANSLATION: the indices (in ayah order) whose Arabic a tap has shown. Cleared by a change of the view. */
+    val revealedArabic: StateFlow<Set<Int>> = _revealedArabic
+
+    /** A tap on an ayah of the view TRANSLATION shows its Arabic, the next tap hides it. */
+    fun toggleArabic(index: Int) {
+        _revealedArabic.value = _revealedArabic.value.let { if (index in it) it - index else it + index }
+    }
+
+    private val _currentAyah = MutableStateFlow(1)
+
+    /** The number (in the surah) of the ayah on the reading line: «Слушать с аята N» and «По одному аяту» start from it. */
+    val currentAyah: StateFlow<Int> = _currentAyah
+
+    /** «Слушать с аята N»: the audio starts from the ayah on the reading line, also when this surah already sounds. */
+    fun listenFromCurrent() {
+        val index = _currentAyah.value - 1
+        countListeningStart()
+        selected.value = true
+        if (isActive()) {
+            playback.select(index)
+            playback.toggle()
+        } else {
+            startHere(index, autoplay = true)
+        }
+    }
+
     // -- Reading position ---------------------------------------------------------------------------------
 
     /** [NotMeasured] until the list was laid out, [HeaderOnTop] while the header covers the top, else an ayah index. */
@@ -451,6 +498,10 @@ class ReaderViewModel(
             }
         }
         viewModelScope.launch {
+            // Another view of reading shows the Arabic of every ayah again as the view says.
+            uiPrefs.readerView.drop(1).collect { _revealedArabic.value = emptySet() }
+        }
+        viewModelScope.launch {
             // Reading position: written 400 ms after the first visible ayah stops changing.
             visibleAyah.debounce(400).collect { index -> commitVisibleAyah(index) }
         }
@@ -487,6 +538,7 @@ class ReaderViewModel(
         )
         initialFlashIndex = if (route.ayah != null) initialAyahIndex else null
         readyIndex.value = initialAyahIndex
+        _currentAyah.value = initialAyahIndex + 1
         marks = MushafMarks.marksOfSurah(surahNumber, ayahs, homeViewModel.uiState.value.completeQuran)
         places = ayahs.map(MushafMarks::placeOf)
         _practice.value = ReaderPracticeSettings.load(surahNumber, ayahs.size)
@@ -540,6 +592,11 @@ class ReaderViewModel(
     /** Index of the first ayah on screen, [HeaderOnTop] while the header covers the top of the list. */
     fun onVisibleAyah(index: Int) {
         visibleAyah.value = index
+        when (index) {
+            NotMeasured -> Unit
+            HeaderOnTop -> _currentAyah.value = 1
+            else -> _currentAyah.value = (index + 1).coerceIn(1, _surah.value?.ayahs?.size?.coerceAtLeast(1) ?: Int.MAX_VALUE)
+        }
         // The ayah on the reading line counts as shown once; a fast fling skips some, so the count is a lower bound.
         if (index != NotMeasured) visit.markAyah(globalNumber(if (index == HeaderOnTop) 1 else index + 1))
         if (!initialPositionSaved && index != NotMeasured) {
@@ -564,7 +621,7 @@ class ReaderViewModel(
         if (!selected.value && !isActive()) readyIndex.value = ayahIndex
         if (ayah.numberInSurah != lastSavedAyah) {
             lastSavedAyah = ayah.numberInSurah
-            uiPrefs.saveLastRead(surahNumber, ayah.numberInSurah)
+            uiPrefs.saveReadingPlace(surahNumber, ayah.numberInSurah, ReadingSurface.TEXT)
             activity?.recordPage(MushafPages.pageOf(surahNumber, ayah.numberInSurah))
         }
     }
@@ -883,6 +940,7 @@ class ReaderViewModel(
     fun setShowTranslation(show: Boolean) {
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TRANSLATION, _prefs.value.showTranslation, show)
         commitSettings(_prefs.value.copy(showTranslation = show), _practice.value)
+        uiPrefs.onTranslationSwitched(show)
         SettingsChangeNotifier.notifyChanged()
         ensureTranslations()
     }

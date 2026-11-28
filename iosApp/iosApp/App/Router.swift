@@ -452,6 +452,8 @@ final class Router {
         selectedTab = home
         switch target.kind {
         case .quran, .today, .settings, .season: break
+        // Stage 3 (package IE adds the screen): until then the link lands on the Quran tab.
+        case .bookmarks: break
         case .memorize: openStack([.memorize], in: home)
         case .progress: openStack([.progress], in: home)
         case .goals: openStack([.myGoals], in: .settings)

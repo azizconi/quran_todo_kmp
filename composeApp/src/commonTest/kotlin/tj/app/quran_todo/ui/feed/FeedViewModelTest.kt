@@ -15,6 +15,10 @@ import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.khatm.KhatmPlan
 import tj.app.quran_todo.khatm.KhatmProgress
 import tj.app.quran_todo.khatm.KhatmState
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.platform.MemoryKeyValueStore
+import tj.app.quran_todo.ui.reading.ReadingPlace
+import tj.app.quran_todo.ui.reading.ReadingSurface
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -59,8 +63,19 @@ class FeedViewModelTest {
 
     private class FakeAudio : FeedAudio {
         val played = mutableListOf<Pair<Int, Int>>()
+        val continuous = mutableListOf<Pair<Int, Int>>()
+        var stops = 0
+        override val playing = MutableStateFlow<Pair<Int, Int>?>(null)
         override fun listen(surah: Int, ayah: Int) {
             played += surah to ayah
+        }
+
+        override fun listenFrom(surah: Int, ayah: Int) {
+            continuous += surah to ayah
+        }
+
+        override fun stop() {
+            stops++
         }
     }
 
@@ -78,6 +93,18 @@ class FeedViewModelTest {
         }
 
         override val textSize = MutableStateFlow(16)
+
+        // Stage 3: the hint of the first time and the shared switch.
+        var hintSeen = false
+        override fun hintDone() = hintSeen
+        override fun markHintDone() {
+            hintSeen = true
+        }
+
+        override val readTranslation = MutableStateFlow(false)
+        override fun setReadTranslation(value: Boolean) {
+            readTranslation.value = value
+        }
     }
 
     private fun viewModel(
@@ -86,7 +113,8 @@ class FeedViewModelTest {
         prefs: FeedPrefs = FakePrefs(),
         plan: KhatmState? = null,
         marks: MutableList<Int> = mutableListOf(),
-    ) = FeedViewModel(source, audio, prefs, MutableStateFlow(plan), { marks += it }, saveDelayMs = 400)
+        bookmarks: BookmarkStore? = null,
+    ) = FeedViewModel(source, audio, prefs, MutableStateFlow(plan), { marks += it }, saveDelayMs = 400, bookmarks = bookmarks)
 
     @Test
     fun aFirstStartBeginsAtTheFirstAyah() = runTest(dispatcher) {
@@ -314,7 +342,7 @@ class FeedViewModelTest {
         vm.onPage(endOfTwelve)
         runCurrent()
         val ui = vm.ui.value
-        assertEquals(12, ui.page)
+        assertEquals(12, ui.mushafPage)
         assertEquals(12, ui.khatmOfferPage)
         assertNotNull(ui.planFraction)
         assertEquals(10f / 604, ui.planReadFraction)
@@ -367,5 +395,180 @@ class FeedViewModelTest {
         vm.jumpTo(36, 1)
         runCurrent()
         assertEquals(FeedMath.indexOf(36, 1), vm.ui.value.index)
+    }
+
+    // -- Stage 3: «Листать» ----------------------------------------------------------------------------------
+
+    @Test
+    fun theEndPageOfASurahStandsForItsLastAyahAndNamesTheNextSurah() = runTest(dispatcher) {
+        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(1, 6)))
+        vm.setLanguage(AppLanguage.RU)
+        runCurrent()
+        assertEquals(ScrollItem.Ayah(FeedMath.indexOf(1, 6)), vm.ui.value.item)
+        vm.onPagerPage(ScrollPages.endPageOf(1))
+        runCurrent()
+        val ui = vm.ui.value
+        assertEquals(ScrollItem.SurahEnd(1, 2), ui.item)
+        assertEquals(ScrollPages.endPageOf(1), ui.page)
+        assertEquals(FeedMath.indexOf(1, 7), ui.index)
+        assertEquals("Сура 2", ui.nextSurahName)
+        assertEquals(SurahProgress(ayah = 7, total = 7, juz = 1), ui.surahProgress)
+        assertEquals(1f, ui.surahFraction)
+        // After Al-Nas there is no next surah.
+        vm.onPagerPage(ScrollPages.COUNT - 1)
+        runCurrent()
+        assertNull(vm.ui.value.nextSurahName)
+        assertEquals(ScrollItem.SurahEnd(114, null), vm.ui.value.item)
+    }
+
+    @Test
+    fun theOldAyahEntryPointMovesThePagerToo() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onPage(FeedMath.indexOf(2, 255))
+        runCurrent()
+        assertEquals(ScrollPages.pageOfIndex(FeedMath.indexOf(2, 255)), vm.ui.value.page)
+        assertEquals(SurahProgress(ayah = 255, total = 286, juz = 3), vm.ui.value.surahProgress)
+    }
+
+    @Test
+    fun theBookmarkToggleReturnsTheNewStateAndTheScreenFollows() = runTest(dispatcher) {
+        val bookmarks = BookmarkStore(MemoryKeyValueStore())
+        val vm = viewModel(prefs = FakePrefs(saved = FeedMath.indexOf(2, 255)), bookmarks = bookmarks)
+        runCurrent()
+        assertFalse(vm.ui.value.bookmarked)
+        assertTrue(vm.toggleBookmark())
+        runCurrent()
+        assertTrue(vm.ui.value.bookmarked)
+        assertTrue(bookmarks.isBookmarked(2, 255))
+        vm.onPage(FeedMath.indexOf(2, 256))
+        runCurrent()
+        assertFalse(vm.ui.value.bookmarked)
+        assertFalse(viewModel().toggleBookmark())
+        vm.onPage(FeedMath.indexOf(2, 255))
+        runCurrent()
+        assertFalse(vm.toggleBookmark())
+        runCurrent()
+        assertFalse(vm.ui.value.bookmarked)
+    }
+
+    private class PlacePrefs(var place: ReadingPlace? = null) : FeedPrefs {
+        val saved = mutableListOf<ReadingPlace>()
+        override fun savedIndex() = place?.feedIndex
+        override fun saveIndex(index: Int) = savePlace(index)
+        override fun place() = place
+        override fun savePlace(index: Int) {
+            val position = FeedMath.positionOf(index)
+            val next = ReadingPlace(position.surah, position.ayah, ReadingSurface.SCROLL)
+            place = next
+            saved += next
+        }
+
+        override val showArabic = MutableStateFlow(true)
+        override fun setShowArabic(value: Boolean) = Unit
+        override val textSize = MutableStateFlow(16)
+    }
+
+    @Test
+    fun theFeedStartsFromTheOnePlaceAndWritesItBackWithTheScrollSurface() = runTest(dispatcher) {
+        // The text reader stopped at 2:260; «Листать» without arguments continues from there.
+        val prefs = PlacePrefs(ReadingPlace(2, 260, ReadingSurface.TEXT))
+        val vm = viewModel(prefs = prefs)
+        vm.start(null, null)
+        runCurrent()
+        assertEquals(FeedMath.indexOf(2, 260), vm.ui.value.index)
+        assertEquals(FeedMath.indexOf(2, 260), vm.ui.value.resumeIndex)
+        vm.onPagerPage(ScrollPages.pageOfIndex(FeedMath.indexOf(2, 261)))
+        advanceTimeBy(500)
+        assertEquals(listOf(ReadingPlace(2, 261, ReadingSurface.SCROLL)), prefs.saved)
+        assertEquals(FeedMath.indexOf(2, 261), vm.ui.value.resumeIndex)
+    }
+
+    @Test
+    fun theScreenFollowsTheSoundAndRestsOnTheEndPageWhenTheSurahEnds() = runTest(dispatcher) {
+        val audio = FakeAudio()
+        val vm = viewModel(audio = audio, prefs = FakePrefs(saved = FeedMath.indexOf(1, 5)))
+        vm.setLanguage(AppLanguage.EN)
+        runCurrent()
+        vm.listenFromCurrent()
+        runCurrent()
+        assertEquals(listOf(1 to 5), audio.continuous)
+        assertTrue(vm.ui.value.listening)
+        audio.playing.value = 1 to 5
+        runCurrent()
+        assertEquals(FeedMath.indexOf(1, 5), vm.ui.value.playingIndex)
+        audio.playing.value = 1 to 6
+        runCurrent()
+        assertEquals(ScrollPages.pageOfIndex(FeedMath.indexOf(1, 6)), vm.ui.value.page)
+        audio.playing.value = 1 to 7
+        runCurrent()
+        assertEquals(ScrollPages.pageOfIndex(FeedMath.indexOf(1, 7)), vm.ui.value.page)
+        // The last ayah ended by itself: the sound stops on the end page.
+        audio.playing.value = null
+        runCurrent()
+        assertEquals(ScrollPages.endPageOf(1), vm.ui.value.page)
+        assertFalse(vm.ui.value.listening)
+        assertNull(vm.ui.value.playingIndex)
+        // «Слушать» there goes on with the next surah and opens its first ayah.
+        vm.listenFromCurrent()
+        runCurrent()
+        assertEquals(listOf(1 to 5, 2 to 1), audio.continuous)
+        assertEquals(FeedMath.indexOf(2, 1), vm.ui.value.index)
+        assertTrue(vm.ui.value.listening)
+    }
+
+    @Test
+    fun aStoppedSoundInTheMiddleOfASurahLeavesTheScreenWhereItIs() = runTest(dispatcher) {
+        val audio = FakeAudio()
+        val vm = viewModel(audio = audio, prefs = FakePrefs(saved = FeedMath.indexOf(2, 10)))
+        runCurrent()
+        vm.listenFromCurrent()
+        audio.playing.value = 2 to 10
+        runCurrent()
+        vm.stopListening()
+        audio.playing.value = null
+        runCurrent()
+        assertEquals(1, audio.stops)
+        assertEquals(FeedMath.indexOf(2, 10), vm.ui.value.index)
+        assertEquals(ScrollItem.Ayah(FeedMath.indexOf(2, 10)), vm.ui.value.item)
+        assertFalse(vm.ui.value.listening)
+    }
+
+    @Test
+    fun theSoundOfAnotherPlaceDoesNotMoveAScreenThatIsNotListening() = runTest(dispatcher) {
+        val audio = FakeAudio()
+        val vm = viewModel(audio = audio, prefs = FakePrefs(saved = FeedMath.indexOf(2, 10)))
+        runCurrent()
+        audio.playing.value = 18 to 3
+        runCurrent()
+        assertEquals(FeedMath.indexOf(2, 10), vm.ui.value.index)
+        assertEquals(FeedMath.indexOf(18, 3), vm.ui.value.playingIndex)
+    }
+
+    @Test
+    fun theHintOfTheFirstTimeIsShownOnce() = runTest(dispatcher) {
+        val prefs = FakePrefs()
+        val first = viewModel(prefs = prefs)
+        runCurrent()
+        assertTrue(first.ui.value.hintVisible)
+        first.hintDone()
+        runCurrent()
+        assertFalse(first.ui.value.hintVisible)
+        assertTrue(prefs.hintSeen)
+        assertFalse(viewModel(prefs = prefs).ui.value.hintVisible)
+    }
+
+    @Test
+    fun theTranslationSwitchIsTheOneOfThePrefsAndOpenInReaderStaysOnTheAyah() = runTest(dispatcher) {
+        val prefs = FakePrefs(saved = FeedMath.indexOf(2, 255))
+        val vm = viewModel(prefs = prefs)
+        runCurrent()
+        assertFalse(vm.ui.value.readTranslation)
+        vm.setReadTranslation(true)
+        runCurrent()
+        assertTrue(vm.ui.value.readTranslation)
+        val route = vm.openInReader()
+        assertEquals(2, route.surah)
+        assertEquals(255, route.ayah)
+        assertEquals("scroll", route.origin)
     }
 }

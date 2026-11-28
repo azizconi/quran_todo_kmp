@@ -12,6 +12,9 @@ import tj.app.quran_todo.season.SeasonPrefs
 import tj.app.quran_todo.season.seasonModule
 import tj.app.quran_todo.season.seasonScreensModule
 import tj.app.quran_todo.khatm.HijriConverter
+import tj.app.quran_todo.bridge.IosTranslationVoice
+import tj.app.quran_todo.common.audio.TranslationVoice
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.downloads.DownloadsPrefs
 import tj.app.quran_todo.ui.downloads.DownloadsService
 import tj.app.quran_todo.ui.downloads.StorageSpace
@@ -39,6 +42,9 @@ val iosUiPlatformModule = module {
     single { UiPrefs(iosPrefs(UiPrefs.PREFS_NAME)) }
     // Phase 2: the settings of the Today tab, in the same file as UiPrefs.
     single { TodayPrefs(iosPrefs(UiPrefs.PREFS_NAME)) }
+    // Stage 3: the bookmarks live on the device, in the same file as UiPrefs; the voice of «после аята читать перевод» is Swift's (see IosUi.setTranslationVoice).
+    single { BookmarkStore(iosPrefs(UiPrefs.PREFS_NAME)) }
+    single<TranslationVoice> { IosTranslationVoice }
     includes(iosPlaybackModule)
     single<TransferFiles> { IosTransferFiles }
     single<HijriConverter> { IosHijriConverter }

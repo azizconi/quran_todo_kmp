@@ -12,7 +12,10 @@ sealed interface QuranStripRow {
     data class Lesson(val minutes: Int, val done: Boolean) : QuranStripRow
 }
 
-/** What the Quran tab shows above its list while the Today tab is hidden (it replaces the old lesson strip). */
+/**
+ * What the Quran tab shows above its list while the Today tab is hidden (it replaces the old lesson strip). Stage 3: the «Продолжить» row
+ * is gone for good: the place is the line under the two big buttons «Читать» / «Листать», so only the lesson row is left here.
+ */
 object QuranStrip {
     /**
      * The 0..1 rows: for the goal Memorize, the lesson of the day (not for a missing,

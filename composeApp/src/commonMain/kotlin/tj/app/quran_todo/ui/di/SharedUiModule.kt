@@ -4,7 +4,10 @@ import tj.app.quran_todo.common.voice.VoiceAllowance
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
+import tj.app.quran_todo.ui.ayah.AyahSheetViewModel
+import tj.app.quran_todo.ui.bookmarks.BookmarksViewModel
 import tj.app.quran_todo.ui.downloads.DownloadsViewModel
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.feed.feedViewModel
 import tj.app.quran_todo.ui.drill.DrillViewModel
 import tj.app.quran_todo.ui.hifz.HifzViewModel
@@ -39,7 +42,7 @@ import tj.app.quran_todo.hifz.EpochDayTicker
  * of an Android owner). The Android app keeps its own `viewModel { }` declarations in `UiModules.kt`.
  *
  * What a platform must bind before this module is used (the iOS ones are in `IosUiPlatformModule`):
- * `UiPrefs`, `PlaybackController`, `DownloadsService`, `TafsirChapters`, `MushafPageProvider`, `WordTimingsLoader`, `TransferFiles`,
+ * `UiPrefs`, `BookmarkStore`, `TranslationVoice`, `PlaybackController`, `DownloadsService`, `TafsirChapters`, `MushafPageProvider`, `WordTimingsLoader`, `TransferFiles`,
  * `ReminderPlanner`, `StorageSpace`, `ListeningCache`, `HijriConverter`, `TodayPrefs`. The shared ones (`HomeViewModel`,
  * `SurahViewModel`, `HifzRepository`, `EpochDayTicker`, the DAOs) come from the common and iOS modules.
  */
@@ -69,6 +72,23 @@ val sharedUiModule = module {
 
     factory { HomeUiViewModel(home = get(), uiPrefs = get(), playback = get(), hifz = get(), ticker = get()) }
     factory { feedViewModel() }
+    // Stage 3: the one sheet of an ayah, the one player, and the list of bookmarks (`BookmarkStore` and `TranslationVoice` are bound by the platform).
+    factory { params ->
+        AyahSheetViewModel(
+            surah = params.get<Int>(0),
+            ayah = params.get<Int>(1),
+            home = get(),
+            surahViewModel = get(),
+            hifz = get(),
+            ticker = get(),
+            notes = get(),
+            bookmarks = get(),
+            similar = get(),
+            uiPrefs = get(),
+        )
+    }
+    factory { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get()) }
+    factory { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
     factory { TranslationSearchViewModel(repository = get(), downloads = get()) }
     factory { params ->
         TafsirViewModel(

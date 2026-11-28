@@ -57,6 +57,7 @@ import tj.app.quran_todo.ui.reader.AyahSchedule
 import tj.app.quran_todo.ui.reader.GoToTarget
 import tj.app.quran_todo.ui.reader.components.AyahSheetModel
 import tj.app.quran_todo.ui.reader.splitBismillah
+import tj.app.quran_todo.ui.reading.ReadingSurface
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.today.DailyActivity
@@ -105,6 +106,9 @@ class MushafViewModel(
 
     /** The ayah to mark for a moment on opening (a search result, "continue", the mini player), or null. */
     val initialFlash: AyahKey? = AyahKey.parse(route.ayahKey)
+
+    /** The ayah the place of reading is pinned to while its page is on screen: the one pointed at on opening, then the one of the last sheet. */
+    private var markedAyah: AyahKey? = initialFlash
 
     // -- Pages ----------------------------------------------------------------------------------------------
 
@@ -184,10 +188,12 @@ class MushafViewModel(
 
     /** "Continue": the first ayah of the visible page, the same place the reader keeps (a page starts with an ayah, none goes over). */
     private fun commitPage(page: Int) {
-        val first = MushafPages.firstAyahOf(page)
+        // The ayah that is marked (the one a link or the sheet points at) when it is on this page, else the first ayah of the page.
+        val pinned = markedAyah?.takeIf { MushafPages.pageOf(it.surah, it.ayah) == page }
+        val first = pinned ?: MushafPages.firstAyahOf(page)
         if (first == lastSaved) return
         lastSaved = first
-        uiPrefs.saveLastRead(first.surah, first.ayah)
+        uiPrefs.saveReadingPlace(first.surah, first.ayah, ReadingSurface.PAGES)
         uiPrefs.recordRecentSurah(first.surah)
         activity?.recordPage(page)
     }
@@ -379,6 +385,7 @@ class MushafViewModel(
     val sheetAyah: StateFlow<AyahKey?> = sheetKey
 
     fun openSheet(key: AyahKey) {
+        markedAyah = key
         sheetKey.value = key
     }
 
