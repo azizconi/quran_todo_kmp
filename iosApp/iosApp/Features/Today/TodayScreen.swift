@@ -254,7 +254,7 @@ struct TodayScreen: View {
     private var emptyState: some View {
         VStack(spacing: QhSpacing.x3) {
             // A symbol, never a drawing, on an empty Today (decision 5): "Only reading is here. Add what you need".
-            QhStateView(screen: .today, kind: .empty) { addOpen = true }
+            QhStateView(screen: .today, kind: .empty, onAction: { addOpen = true })
             Button { setTabVisible(false, place: TodayPlace.empty) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
                 .buttonStyle(.bordered).tint(qh.colors.primary)
         }

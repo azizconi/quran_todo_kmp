@@ -19,7 +19,7 @@ struct MemorizeScreen: View {
             switch ui.phase {
             case .error:
                 Section {
-                    QhStateView(screen: .general, kind: .error) { home.retry() }
+                    QhStateView(screen: .general, kind: .error, onAction: { home.retry() })
                         .frame(minHeight: 360)
                         .listRowBackground(Color.clear)
                 }
@@ -28,7 +28,7 @@ struct MemorizeScreen: View {
                     Section {
                         if card.state == .noPlan && !card.quietInvite {
                             // No plan and nothing to repeat: the one invitation of the state catalogue (a drawing, one button).
-                            QhStateView(screen: .memorize, kind: .empty) { router.push(.plan) }
+                            QhStateView(screen: .memorize, kind: .empty, onAction: { router.push(.plan) })
                                 .frame(minHeight: 320).listRowBackground(Color.clear)
                         } else {
                             LessonCardView(card: card, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume)

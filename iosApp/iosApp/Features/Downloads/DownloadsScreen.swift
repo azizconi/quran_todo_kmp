@@ -9,6 +9,7 @@ struct DownloadsScreen: View {
     @State private var model = DownloadsModel()
     @State private var query = ""
     @State private var ask: DownloadsAsk?
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var env: AppEnvironment { AppEnvironment.shared }
 
     var body: some View {
@@ -19,10 +20,15 @@ struct DownloadsScreen: View {
         ScrollViewReader { proxy in
         List {
             if nothingYet {
-                // Nothing downloaded: a chest and "Choose surahs" which scrolls to the list of surahs.
+                // Nothing downloaded: a chest and "Choose surahs" which scrolls to the list of surahs. It is the header of an empty
+                // section, not a row: a row gives the state a fixed height and clips the title at AX3.
                 Section {
-                    QhStateView(screen: .downloads, kind: .empty) { withQhAnimation { proxy.scrollTo("surahs-section", anchor: .top) } }
-                        .frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                    EmptyView()
+                } header: {
+                    QhStateView(screen: .downloads, kind: .empty, onAction: { withQhAnimation { proxy.scrollTo("surahs-section", anchor: .top) } })
+                        .textCase(nil)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, QhSpacing.x4)
                 }
             }
             optionsSection(d, ui)
@@ -41,7 +47,7 @@ struct DownloadsScreen: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(QhSpacing.x4)
         .navigationTitle(d.title)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .inline : .large)
         .qhNavigationStyle()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: d.searchPlaceholder)
         .task { model.bind(env: env); model.bindCompleted() }
@@ -130,7 +136,7 @@ struct DownloadsScreen: View {
     private func storageSection(_ d: DownloadsCopy, _ s: StorageUi) -> some View {
         Section {
             storageLine(title: d.storageDownloads, value: d.sizeLabel(bytes: s.downloadsBytes), hint: d.storageDownloadsHint,
-                        action: d.storageDeleteAll, enabled: s.downloadsBytes > 0, icon: "arrow.down.circle", tint: qh.colors.primary) { ask = .deleteAll }
+                        action: d.storageDeleteAll, enabled: s.downloadsBytes >= 1024, icon: "arrow.down.circle", tint: qh.colors.primary) { ask = .deleteAll }
             storageLine(title: d.storageCache, value: d.sizeLabel(bytes: s.cacheBytes), hint: d.storageCacheHint,
                         action: d.storageClear, enabled: s.cacheBytes > 0, icon: "trash.slash", tint: qh.colors.gold) { ask = .clearCache }
             QhValueRow(title: d.storageFree, value: d.sizeLabel(bytes: s.freeBytes), icon: "internaldrive", iconTint: qh.colors.learned).card(qh, inset: 0)
@@ -188,7 +194,7 @@ struct DownloadsScreen: View {
         }()
         return Section {
             if shown.isEmpty {
-                QhStateView(screen: .search, kind: .empty, title: copy.state.searchEmpty(query: query.trimmingCharacters(in: .whitespaces))) { query = "" }
+                QhStateView(screen: .search, kind: .empty, title: copy.state.searchEmpty(query: query.trimmingCharacters(in: .whitespaces)), onAction: { query = "" })
                     .frame(maxWidth: .infinity).listRowBackground(Color.clear)
             } else {
                 rows(shown, hidden)

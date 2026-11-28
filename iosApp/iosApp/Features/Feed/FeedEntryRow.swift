@@ -12,11 +12,14 @@ struct ScrollEntryButtons: View {
 
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let t = copy.reading
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            HStack(spacing: QhSpacing.x3) {
+            // From AX1 the two buttons stack, each the full width: side by side they break "Read" and "Scroll" in the middle of a word.
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: QhSpacing.x3)) : AnyLayout(HStackLayout(spacing: QhSpacing.x3))
+            layout {
                 QhButton(t.quranRead, variant: .primary, size: .l, fullWidth: true, action: onRead)
                 QhButton(t.quranScroll, variant: .tonal, size: .l, fullWidth: true, action: onScroll)
             }

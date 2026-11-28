@@ -52,7 +52,7 @@ struct SettingsScreen: View {
             help(s, f)
             // The consent for usage statistics: off until the person agrees (the same switch as on Android, the same words).
             SettingsSection(title: f.sectionPrivacySources) {
-                QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: trust.analyticsDescription,
+                QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: copy.consent.body,
                             icon: "chart.bar", iconTint: qh.colors.learned)
                 QhNavRow(title: s.privacyPolicy, description: trust.privacyRowDescription, icon: "hand.raised", iconTint: qh.colors.gold) {
                     router.push(.privacy)

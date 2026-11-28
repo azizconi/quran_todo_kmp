@@ -265,19 +265,26 @@ struct SurahRowView: View {
     let celebrate: Int
     let actions: SurahActions
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let sub = subtitle(row.translatedName, row.ayahCount, copy)
+        let stacked = typeSize.isAccessibilitySize
         HStack(spacing: 0) {
-            HStack(spacing: 14) {
+            // From AX1 the row is laid out in two lines: the badge and the name on top, the Arabic name under them (the columns side by side
+            // take the width and break the Latin name in the middle of a word).
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x2)) : AnyLayout(HStackLayout(spacing: 14))
+            layout {
+              HStack(spacing: 14) {
                 ZStack {
                     SurahNumberBadge(number: Int(row.number), status: qhStatus(row.status), learnedFraction: Double(row.learnedFraction), size: 40)
                     if celebrate != 0 { CelebrationBurst(trigger: celebrate, radius: 44, haptic: nil) }
                 }
                 .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(row.name).qhText({ $0.title2 })
+                    let nameLayout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
+                    nameLayout {
+                        Text(row.name).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
                         if row.isPinned {
                             Image(systemName: "pin.fill").qhIcon(12, weight: .regular).foregroundStyle(qh.colors.gold)
                         }
@@ -291,9 +298,12 @@ struct SurahRowView: View {
                         Text(sub).qhText({ $0.callout }, color: { $0.inkSecondary })
                     }
                 }
-                Spacer(minLength: QhSpacing.x2)
+                if !stacked { Spacer(minLength: QhSpacing.x2) }
+              }
                 if !row.arabicName.isEmpty {
-                    Text(row.arabicName).qhArabic(qh.type.quranInline(.amiri), color: qh.colors.primary).lineLimit(1)
+                    Text(row.arabicName).qhArabic(qh.type.quranInline(.amiri), color: qh.colors.primary).lineLimit(stacked ? nil : 1)
+                        .frame(maxWidth: stacked ? .infinity : nil, alignment: .leading)
+                        .padding(.leading, stacked ? 40 + 14 : 0)
                 }
             }
             .padding(.leading, QhSpacing.screen)
@@ -309,14 +319,14 @@ struct SurahRowView: View {
             .accessibilityHint(copy.home.open)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: Text(copy.home.sheetStatus)) { actions.openSheet() }
-            // The visible twin of the swipe and the long press.
-            Menu { SurahActionItems(row: row, actions: actions) } label: {
+            // The visible twin of the swipe and the long press (from AX1 the long press and the VoiceOver action stay, the button goes).
+            if !stacked { Menu { SurahActionItems(row: row, actions: actions) } label: {
                 Image(systemName: "ellipsis").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.inkSecondary)
                     .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel("\(copy.home.surahActions): \(row.name)")
-            .padding(.trailing, QhSpacing.x2)
+            .padding(.trailing, QhSpacing.x2) }
         }
     }
 }

@@ -37,7 +37,7 @@ struct NotesScreen: View {
                     // Nothing yet: the first line says what notes are, the empty state teaches the first one and goes to where it is made.
                     VStack(spacing: 0) {
                         FeatureLeadText(id: .notes).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
-                        QhStateView(screen: .notes, kind: .empty) { router.selectedTab = .quran }
+                        QhStateView(screen: .notes, kind: .empty, onAction: { router.selectedTab = .quran })
                         .frame(maxHeight: .infinity)
                     }
                 } else {

@@ -32,7 +32,7 @@ struct MySurahsScreen: View {
             if !ui.loaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if ui.isEmpty {
-                QhStateView(screen: .mySurahs, kind: .empty) { router.openLesson() }
+                QhStateView(screen: .mySurahs, kind: .empty, onAction: { router.openLesson() })
             } else {
                 List {
                     section(copy.today.mySurahsLearning, Array(ui.learning))
