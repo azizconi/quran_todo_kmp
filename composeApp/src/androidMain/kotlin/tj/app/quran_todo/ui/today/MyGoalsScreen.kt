@@ -26,7 +26,11 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,6 +68,9 @@ import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
+/** The analytics `source` of the edits made on this screen. */
+internal const val SourceMyGoals = "my_goals"
+
 /**
  * "My goals and screen" (Settings, first row; `Dest.MyGoals`): a switch and a stepper per goal (Memorize shows "Lesson ≈ N min" and
  * "Change plan" -> [TodayActions.openPlan]), then "Tabs" (show Today, the first tab, a mini preview of the bar) and "Memorize"
@@ -91,6 +98,22 @@ fun MyGoalsScreen(
     val estimatedBarPx = statusBarTop + with(density) { (56.dp + QhTheme.type.display.lineHeight.toDp() + QhSpacing.x2).roundToPx() }
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
 
+    var resetOpen by rememberSaveable { mutableStateOf(false) }
+    if (resetOpen) {
+        AlertDialog(
+            onDismissRequest = { resetOpen = false },
+            title = { Text(copy.resetCardsTitle) },
+            text = { Text(copy.resetCardsBody) },
+            confirmButton = {
+                TextButton(onClick = {
+                    resetOpen = false
+                    viewModel.resetCards(SourceMyGoals)
+                }) { Text(copy.resetCardsConfirm) }
+            },
+            dismissButton = { TextButton(onClick = { resetOpen = false }) { Text(copy.cancel) } },
+        )
+    }
+
     Box(modifier.fillMaxSize().background(colors.bg)) {
         Column(
             Modifier
@@ -104,7 +127,7 @@ fun MyGoalsScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
-            GoalsForm(ui = ui, copy = copy, viewModel = viewModel, onChangePlan = actions.openPlan)
+            GoalsForm(ui = ui, copy = copy, viewModel = viewModel, source = SourceMyGoals, onChangePlan = actions.openPlan, pathAsFooter = true)
 
             Spacer(Modifier.height(QhSpacing.x2))
             QhSectionHeader(title = copy.tabsSection)
@@ -113,7 +136,7 @@ fun MyGoalsScreen(
                     title = copy.showTabToggle,
                     checked = ui.tabs.todayVisible,
                     onCheckedChange = { visible ->
-                        viewModel.setTodayTabVisible(visible)
+                        viewModel.setTodayTabVisible(visible, SourceMyGoals)
                         actions.todayTabVisibleChanged(visible)
                     },
                 )
@@ -151,6 +174,10 @@ fun MyGoalsScreen(
 
             QhCard(contentPadding = PaddingValues(0.dp)) {
                 QhNavRow(title = copy.memorizeTitle, onClick = actions.openMemorize)
+            }
+
+            QhCard(contentPadding = PaddingValues(0.dp)) {
+                QhNavRow(title = copy.resetCards, onClick = { resetOpen = true })
             }
         }
 

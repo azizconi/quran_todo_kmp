@@ -132,6 +132,8 @@ import tj.app.quran_todo.ui.today.MyGoalsScreen
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.today.TabId
 import tj.app.quran_todo.ui.today.TodayActions
+import tj.app.quran_todo.ui.listen.ListenOldSheet
+import tj.app.quran_todo.ui.memorize.MySurahsScreen
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.memorize.MemorizeScreen
 import tj.app.quran_todo.ui.progress.ProgressScreen
@@ -489,6 +491,9 @@ private fun AppNavigation() {
     var whatsNewSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
     LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) whatsNewSuppressed = true }
 
+    // The "Listen to the old" sheet of the review card: the shell owns it, the card only asks.
+    var listenOldOpen by rememberSaveable { mutableStateOf(false) }
+
     val todayActions = remember(navController, openReader) {
         TodayActions(
             // "Continue": the same path as the hero of the Quran tab; the origin TODAY is the shared-element origin of the Today card.
@@ -517,6 +522,9 @@ private fun AppNavigation() {
                 }
             },
             openMyGoals = { navController.navigateOnce(Dest.MyGoals) },
+            openMySurahs = { navController.navigateOnce(Dest.MySurahs) },
+            openListenOld = { listenOldOpen = true },
+            openHardDrill = { navController.navigateOnce(Dest.HardDrill) },
             // The Today tab was switched off: the shell leaves it for the Quran.
             todayTabVisibleChanged = { visible -> if (!visible) selectTab(TabId.QURAN) },
         )
@@ -630,6 +638,14 @@ private fun AppNavigation() {
                         MyGoalsScreen(
                             actions = todayActions,
                             onBack = { navController.popOnce() },
+                        )
+                    }
+                }
+                composable<Dest.MySurahs> {
+                    ProvideNavScope {
+                        MySurahsScreen(
+                            onBack = { navController.popOnce() },
+                            onOpenSurah = { surah -> openReader(Dest.Reader(surah = surah, origin = "my_surahs")) },
                         )
                     }
                 }
@@ -841,6 +857,8 @@ private fun AppNavigation() {
         onTellApart = { key -> navController.navigateOnce(Dest.TellApart(key.surah, key.ayah)) },
     )
 
+    if (listenOldOpen) ListenOldSheet(onDismiss = { listenOldOpen = false })
+
     WhatsNewHost(
         pending = whatsNewPending,
         atHome = atHomeDestination,
@@ -971,6 +989,7 @@ private fun NavDestination.screenName(): String? = when {
     hasRoute<Dest.Progress>() -> AnalyticsScreens.TAB_PROGRESS
     hasRoute<Dest.Memorize>() -> AnalyticsScreens.MEMORIZE
     hasRoute<Dest.MyGoals>() -> AnalyticsScreens.MY_GOALS
+    hasRoute<Dest.MySurahs>() -> AnalyticsScreens.MY_SURAHS
     hasRoute<Dest.Khatm>() -> AnalyticsScreens.KHATM
     hasRoute<Dest.Feed>() -> AnalyticsScreens.FEED
     hasRoute<Dest.Bookmarks>() -> AnalyticsScreens.BOOKMARKS
