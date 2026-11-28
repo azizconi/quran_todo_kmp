@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +22,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.Icon
@@ -57,6 +61,7 @@ import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
+import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLinearProgress
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.haptics.HapticKind
@@ -146,22 +151,23 @@ internal fun TodayCardBody(
             )
         }
 
-        TodayCardId.DAY_AYAH -> LessonLinkRow(
-            icon = Icons.Rounded.Lightbulb,
-            title = copy.cardTitle(id),
-            subtitle = "${ui.dayAyah.surah}:${ui.dayAyah.ayah} · ${copy.cardHint(id)}",
-            onClick = { actions.openDayAyah(ui.dayAyah.surah, ui.dayAyah.ayah) },
-            modifier = modifier,
-        )
+        TodayCardId.DAY_AYAH -> {
+            val text = ui.dayAyahText
+            if (text == null) {
+                LessonLinkRow(
+                    icon = Icons.Rounded.Lightbulb,
+                    title = copy.cardTitle(id),
+                    subtitle = "${ui.dayAyah.surah}:${ui.dayAyah.ayah} · ${copy.cardHint(id)}",
+                    onClick = { actions.openDayAyah(ui.dayAyah.surah, ui.dayAyah.ayah) },
+                    modifier = modifier,
+                )
+            } else {
+                DayAyahCard(ui.dayAyah.surah, ui.dayAyah.ayah, text, copy, actions, modifier)
+            }
+        }
 
-        // The review of the day is part of the lesson: the row opens it.
-        TodayCardId.REVIEW -> LessonLinkRow(
-            icon = Icons.Rounded.Repeat,
-            title = copy.cardTitle(id),
-            subtitle = copy.cardHint(id),
-            onClick = actions.openLesson,
-            modifier = modifier,
-        )
+        // Before the lesson the card opens it (the review is part of the lesson); after it: listen to the old, and the hard ayahs.
+        TodayCardId.REVIEW -> ReviewTodayCard(ui.review, copy, actions, modifier)
 
         TodayCardId.PROGRESS -> LessonLinkRow(
             icon = Icons.Rounded.Timeline,
@@ -179,16 +185,141 @@ internal fun TodayCardBody(
             modifier = modifier,
         )
 
-        // Phase 4 stubs (package K): the real cards come with package AT.
         TodayCardId.MY_SURAHS -> LessonLinkRow(
-            icon = Icons.Rounded.Timeline,
+            icon = Icons.AutoMirrored.Rounded.MenuBook,
             title = copy.cardTitle(id),
             subtitle = copy.mySurahsSummary(ui.mySurahs.learning, ui.mySurahs.learned),
             onClick = actions.openMySurahs,
             modifier = modifier,
         )
 
-        TodayCardId.LISTEN -> Unit
+        TodayCardId.LISTEN -> ListenTodayCard(ui.listenPlace, home, copy, modifier)
+    }
+}
+
+/** "Ayah of the day": the Arabic in the mushaf font, the translation cut to three lines by the layout only, its source, and the link to the meaning. */
+@Composable
+private fun DayAyahCard(surah: Int, ayah: Int, text: DayAyahText, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
+    val colors = QhTheme.colors
+    val type = QhTheme.type
+    val quranFont = getQuranFontFamily()
+    val title = copy.cardTitle(TodayCardId.DAY_AYAH)
+    QhCard(
+        modifier = modifier.fillMaxWidth(),
+        onClick = { actions.openDayAyah(surah, ayah) },
+    ) {
+        Text(
+            text = "$title · $surah:$ayah".uppercase(),
+            style = type.overline,
+            color = colors.primary,
+        )
+        Spacer(Modifier.height(QhSpacing.x2))
+        Text(
+            text = displayQuranText(text.arabic),
+            style = type.quranBody(quranFont, 22.sp),
+            color = colors.ink,
+            maxLines = 5,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!text.translation.isNullOrBlank()) {
+            Spacer(Modifier.height(QhSpacing.x2))
+            Text(
+                text = text.translation,
+                style = type.callout,
+                color = colors.inkSecondary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (!text.source.isNullOrBlank()) {
+            Spacer(Modifier.height(QhSpacing.x1))
+            Text(text = text.source, style = type.label, color = colors.inkTertiary)
+        }
+        Spacer(Modifier.height(QhSpacing.x3))
+        Text(text = "${copy.dayAyahMeaning} ›", style = type.callout, color = colors.primary)
+    }
+}
+
+/** "Review": "N passages ≈ M min"; before the lesson a tap opens it, after it the card offers the old passages and the hard ayahs. */
+@Composable
+private fun ReviewTodayCard(review: ReviewCardUi, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
+    val summary = if (review.passages > 0) copy.reviewSummary(review.passages, review.minutes) else copy.reviewNothing
+    if (!review.lessonDone) {
+        LessonLinkRow(
+            icon = Icons.Rounded.Repeat,
+            title = copy.cardTitle(TodayCardId.REVIEW),
+            subtitle = summary,
+            onClick = actions.openLesson,
+            modifier = modifier,
+        )
+        return
+    }
+    val colors = QhTheme.colors
+    QhCard(modifier = modifier.fillMaxWidth()) {
+        Text(copy.cardTitle(TodayCardId.REVIEW), style = QhTheme.type.title2, color = colors.ink)
+        Text(summary, style = QhTheme.type.callout, color = colors.inkSecondary)
+        Spacer(Modifier.height(QhSpacing.x3))
+        QhButton(
+            text = copy.reviewListenOld,
+            onClick = actions.openListenOld,
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Tonal,
+            size = QhButtonSize.M,
+            icon = Icons.Rounded.Headphones,
+        )
+        if (review.hasHard) {
+            Spacer(Modifier.height(QhSpacing.x2))
+            QhButton(
+                text = copy.reviewHard,
+                onClick = actions.openHardDrill,
+                modifier = Modifier.fillMaxWidth(),
+                variant = QhButtonVariant.Tonal,
+                size = QhButtonSize.M,
+                icon = Icons.Rounded.Repeat,
+            )
+        }
+    }
+}
+
+/** "Listen": the place the person stopped at and a play / pause button; "Playing · ..." while the player sounds. */
+@Composable
+private fun ListenTodayCard(place: ListenPlace, home: HomeUi, copy: TodayCopy, modifier: Modifier) {
+    val colors = QhTheme.colors
+    val player = koinViewModel<PlayerViewModel>()
+    val mini by player.mini.collectAsStateWithLifecycle()
+    val playing = mini?.isPlaying == true
+    val shown = mini?.takeIf { playing }
+    val surah = shown?.surah ?: place.surah
+    val ayah = shown?.ayah ?: place.ayah
+    val name = shown?.name ?: home.rows.firstOrNull { it.number == surah }?.name ?: "№ $surah"
+    val line = if (playing) copy.listenPlaying("$name $ayah") else copy.listenFrom("$name $ayah")
+    val title = copy.cardTitle(TodayCardId.LISTEN)
+    val action = if (playing) copy.listenPause else copy.listenPlay
+    val onToggle: () -> Unit = {
+        val active = mini
+        if (active != null && active.surah == place.surah) player.toggle() else player.listenFrom(place.surah, place.ayah)
+    }
+    QhCard(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = QhSpacing.minTouch),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = QhTheme.type.title2, color = colors.ink)
+                Text(line, style = QhTheme.type.callout, color = colors.inkSecondary)
+            }
+            QhIconButton(
+                icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                contentDescription = "$action. $line",
+                onClick = onToggle,
+                tint = colors.primary,
+            )
+        }
     }
 }
 

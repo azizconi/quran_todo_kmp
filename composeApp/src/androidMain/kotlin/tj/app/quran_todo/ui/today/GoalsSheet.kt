@@ -1,21 +1,26 @@
 package tj.app.quran_todo.ui.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -25,17 +30,19 @@ import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.QhSwitchRow
-import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.i18n.TodayCopy
-import tj.app.quran_todo.ui.i18n.rememberA11yCopy
+import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.settings.ValueStepper
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
+/** The analytics `source` of a change made in the goals sheet. */
+internal const val SourceGoalsSheet = "goals_sheet"
+
 /**
- * "My goals" as a sheet (tap on the goal strip): per goal a switch and a stepper; Memorize shows "Lesson ≈ N min" and "Change plan"
- * instead of a stepper. Turning a goal off never erases anything (the footer says so).
+ * "My goals" as a sheet (tap on the goal strip): first a summary (per goal the measure, today's value and the path), "Edit" in the top
+ * row switches to the form with a switch and a stepper per goal. Turning a goal off never erases anything (the footer says so).
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -45,16 +52,47 @@ internal fun GoalsSheet(
     viewModel: TodayViewModel,
     onChangePlan: () -> Unit,
     onOpenMyGoals: () -> Unit,
+    onMakeKhatm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var editing by rememberSaveable { mutableStateOf(false) }
     QhSheet(onDismiss = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(copy.myGoalsTitle, style = QhTheme.type.headline, color = QhTheme.colors.ink)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(copy.myGoalsTitle, style = QhTheme.type.headline, color = QhTheme.colors.ink, modifier = Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .heightIn(min = QhSpacing.minTouch)
+                        .pressable(onClick = { editing = !editing }, role = Role.Button, shape = QhTheme.shapes.full)
+                        .padding(horizontal = QhSpacing.x3),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(if (editing) copy.done else copy.goalsEdit, style = QhTheme.type.title2, color = QhTheme.colors.primary)
+                }
+            }
             Spacer(Modifier.height(QhSpacing.x4))
-            GoalsForm(ui = ui, copy = copy, viewModel = viewModel, onChangePlan = {
+            val changePlan = {
                 onDismiss()
                 onChangePlan()
-            })
+            }
+            if (editing) {
+                GoalsForm(ui = ui, copy = copy, viewModel = viewModel, source = SourceGoalsSheet, onChangePlan = changePlan)
+            } else {
+                GoalsSummary(
+                    ui = ui,
+                    copy = copy,
+                    viewModel = viewModel,
+                    onChangePlan = changePlan,
+                    onMakeKhatm = {
+                        onDismiss()
+                        onMakeKhatm()
+                    },
+                )
+            }
             Spacer(Modifier.height(QhSpacing.x3))
             LinkRow(title = copy.myGoalsScreenTitle, onClick = {
                 onDismiss()
@@ -62,6 +100,144 @@ internal fun GoalsSheet(
             })
         }
     }
+}
+
+/** The summary of the sheet: per enabled goal the measure of the day, today's value and the path. */
+@Composable
+private fun GoalsSummary(
+    ui: TodayUi,
+    copy: TodayCopy,
+    viewModel: TodayViewModel,
+    onChangePlan: () -> Unit,
+    onMakeKhatm: () -> Unit,
+) {
+    val colors = QhTheme.colors
+    val goals = GoalRings.Order.filter { it in ui.goals.enabled }
+    if (goals.isEmpty()) {
+        Text(copy.goalsFooter, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = Modifier.padding(horizontal = QhSpacing.x2))
+        return
+    }
+    QhCard(contentPadding = PaddingValues(0.dp)) {
+        goals.forEachIndexed { index, goal ->
+            if (index > 0) QhRowDivider(startIndent = QhSpacing.x4)
+            val ring = ui.strip.rings.firstOrNull { it.goal == goal }
+            val measure = when (goal) {
+                Goal.READ -> ui.goals.pages
+                Goal.MEANING -> ui.goals.ayahs
+                Goal.MEMORIZE -> ui.memorize.minutes
+            }
+            val path = pathLine(goal, ui, copy)
+            Column(Modifier.fillMaxWidth().padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3)) {
+                Text(copy.goalName(goal), style = QhTheme.type.title2, color = colors.ink)
+                Spacer(Modifier.height(QhSpacing.x1))
+                SummaryLine(copy.goalMeasureCaption, copy.measureLine(goal, measure))
+                if (ring != null) SummaryLine(copy.goalTodayCaption, copy.ringValue(ring))
+                if (path != null) SummaryLine(copy.goalPathCaption, path)
+                if (goal == Goal.READ && ui.paths[Goal.READ] is GoalPathUi.WholeQuran) {
+                    LinkLine("${copy.pathMakeKhatm} ›", onMakeKhatm)
+                }
+                if (goal == Goal.MEMORIZE) {
+                    MemorizeMeasureRow(ui = ui, copy = copy, viewModel = viewModel, source = SourceGoalsSheet, onChangePlan = onChangePlan)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryLine(caption: String, value: String) {
+    val colors = QhTheme.colors
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        Text(caption, style = QhTheme.type.callout, color = colors.inkTertiary, modifier = Modifier.weight(0.38f))
+        Text(value, style = QhTheme.type.callout, color = colors.ink, modifier = Modifier.weight(0.62f))
+    }
+}
+
+/** The line of the path of [goal] ("Left 120 p., about 2 months"), null while there is nothing to say. */
+@Composable
+internal fun pathLine(goal: Goal, ui: TodayUi, copy: TodayCopy): String? {
+    val language = LocalAppLanguage.current
+    return when (val path = ui.paths[goal]) {
+        null -> null
+        is GoalPathUi.Khatm -> copy.pathKhatm(path.pagesLeft, path.daysLeft)
+        is GoalPathUi.WholeQuran -> copy.pathWholeQuran(path.daysAtPace, ui.goals.pages)
+        is GoalPathUi.Meaning -> copy.pathMeaning(path.percent)
+        is GoalPathUi.Memorize -> {
+            val date = path.finishEpochDay?.let { planCopy(language).dateLabel(it, ui.today) }
+            copy.pathMemorize(path.covered, path.total, date)
+        }
+        GoalPathUi.NoPlan -> copy.pathNoPlan
+    }
+}
+
+/**
+ * The measure line of Memorize (phase 4, decision 6): a plan without a date has a stepper of minutes and "about N new ayahs a day";
+ * a plan with a date says "By date: N ayahs a day" and a link to the plan; without a plan the link makes one.
+ */
+@Composable
+internal fun MemorizeMeasureRow(
+    ui: TodayUi,
+    copy: TodayCopy,
+    viewModel: TodayViewModel,
+    source: String,
+    onChangePlan: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = QhTheme.colors
+    val memorize = ui.memorize
+    Column(modifier.fillMaxWidth()) {
+        when {
+            memorize.noPlan -> LinkLine("${copy.makePlan} ›", onChangePlan)
+            memorize.dateMode -> {
+                val perDay = memorize.perDay
+                val line = if (perDay != null) "${copy.byDatePerDay(perDay)} · ${copy.changePlanLink} ›" else "${copy.changePlanLink} ›"
+                LinkLine(line, onChangePlan)
+            }
+            else -> Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+            ) {
+                val perDay = memorize.perDay
+                Text(
+                    text = if (perDay != null) copy.newPerDay(perDay) else copy.measureLine(Goal.MEMORIZE, memorize.minutes),
+                    style = QhTheme.type.callout,
+                    color = colors.inkSecondary,
+                    modifier = Modifier.weight(1f),
+                )
+                MeasureStepper(Goal.MEMORIZE, memorize.minutes, copy, viewModel, source)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinkLine(text: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = QhSpacing.minTouch)
+            .pressable(onClick = onClick, role = Role.Button),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = QhTheme.type.callout, color = QhTheme.colors.primary)
+    }
+}
+
+/** A stepper along the scale of the measure of [goal] ([GoalMeasure.stepUp] / [GoalMeasure.stepDown]). */
+@Composable
+internal fun MeasureStepper(goal: Goal, value: Int, copy: TodayCopy, viewModel: TodayViewModel, source: String) {
+    val down = GoalMeasure.stepDown(goal, value)
+    val up = GoalMeasure.stepUp(goal, value)
+    ValueStepper(
+        value = value,
+        onDecrease = { viewModel.stepMeasure(goal, false, source) },
+        onIncrease = { viewModel.stepMeasure(goal, true, source) },
+        canDecrease = down != value,
+        canIncrease = up != value,
+        decreaseLabel = copy.stepperDescription(false, goal, down),
+        increaseLabel = copy.stepperDescription(true, goal, up),
+    )
 }
 
 /** A text row with a chevron: at least 48 dp high. */
@@ -84,70 +260,63 @@ internal fun LinkRow(title: String, onClick: () -> Unit, modifier: Modifier = Mo
 
 /**
  * The goals form shared by the sheet and `MyGoalsScreen`: a card of rows (switch + stepper per goal) and the footer
- * [TodayCopy.goalsFooter].
+ * [TodayCopy.goalsFooter]. [source] is the analytics place of the edits; [pathAsFooter] puts the path of each goal under its row.
  */
 @Composable
 internal fun GoalsForm(
     ui: TodayUi,
     copy: TodayCopy,
     viewModel: TodayViewModel,
+    source: String,
     onChangePlan: () -> Unit,
     modifier: Modifier = Modifier,
+    pathAsFooter: Boolean = false,
 ) {
-    val a11y = rememberA11yCopy(LocalAppLanguage.current)
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
         QhCard(contentPadding = PaddingValues(0.dp)) {
-            val noPlan = ui.strip.rings.firstOrNull { it.goal == Goal.MEMORIZE }?.state == RingState.NO_PLAN
             GoalRings.Order.forEachIndexed { index, goal ->
                 if (index > 0) QhRowDivider(startIndent = QhSpacing.x4)
                 val enabled = goal in ui.goals.enabled
-                val lessonMinutes = ui.strip.rings.firstOrNull { it.goal == Goal.MEMORIZE }?.target?.takeIf { it > 0 } ?: ui.goals.minutes
                 val description: String? = when (goal) {
                     Goal.READ -> copy.pagesPerDay(ui.goals.pages)
                     Goal.MEANING -> copy.ayahsPerDay(ui.goals.ayahs)
-                    Goal.MEMORIZE -> if (noPlan) null else copy.lessonMinutes(lessonMinutes)
+                    Goal.MEMORIZE -> if (ui.memorize.noPlan) null else copy.lessonMinutes(ui.memorize.minutes)
                 }
+                val path = if (pathAsFooter && enabled) pathLine(goal, ui, copy) else null
                 Column {
                     QhSwitchRow(
                         title = copy.goalName(goal),
                         description = description,
                         checked = enabled,
-                        onCheckedChange = { viewModel.setGoalEnabled(goal, it) },
+                        onCheckedChange = { viewModel.setGoalEnabled(goal, it, source) },
                     )
                     when {
                         !enabled -> Unit
-                        goal == Goal.MEMORIZE -> Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = QhSpacing.minTouch)
-                                .pressable(onClick = onChangePlan, role = Role.Button)
-                                .padding(horizontal = QhSpacing.x4),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text("${if (noPlan) copy.makePlan else copy.changePlan} ›", style = QhTheme.type.callout, color = colors.primary)
-                        }
+                        goal == Goal.MEMORIZE -> MemorizeMeasureRow(
+                            ui = ui,
+                            copy = copy,
+                            viewModel = viewModel,
+                            source = source,
+                            onChangePlan = onChangePlan,
+                            modifier = Modifier.padding(horizontal = QhSpacing.x4),
+                        )
                         else -> Row(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(start = QhSpacing.x4, end = QhSpacing.x4, bottom = QhSpacing.x2),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            val value = if (goal == Goal.READ) ui.goals.pages else ui.goals.ayahs
-                            val min = if (goal == Goal.READ) GoalMeasure.PAGES_MIN else GoalMeasure.AYAHS_MIN
-                            val max = if (goal == Goal.READ) GoalMeasure.PAGES_MAX else GoalMeasure.AYAHS_MAX
-                            val set: (Int) -> Unit = if (goal == Goal.READ) viewModel::setPages else viewModel::setAyahs
-                            ValueStepper(
-                                value = value,
-                                onDecrease = { set((value - 1).coerceAtLeast(min)) },
-                                onIncrease = { set((value + 1).coerceAtMost(max)) },
-                                canDecrease = value > min,
-                                canIncrease = value < max,
-                                decreaseLabel = a11y.wheelLess,
-                                increaseLabel = a11y.wheelMore,
-                            )
+                            MeasureStepper(goal, if (goal == Goal.READ) ui.goals.pages else ui.goals.ayahs, copy, viewModel, source)
                         }
+                    }
+                    if (path != null) {
+                        Text(
+                            text = path,
+                            style = QhTheme.type.callout,
+                            color = colors.inkSecondary,
+                            modifier = Modifier.padding(start = QhSpacing.x4, end = QhSpacing.x4, bottom = QhSpacing.x3),
+                        )
                     }
                 }
             }

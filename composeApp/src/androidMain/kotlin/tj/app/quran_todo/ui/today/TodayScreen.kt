@@ -124,10 +124,17 @@ fun TodayScreen(
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
 
-    val reorder = rememberTodayReorder(listState, ui.cards) { from, to -> viewModel.moveCard(from, to) }
+    val reorder = rememberTodayReorder(listState, ui.cards) { from, to -> viewModel.moveCard(from, to, SourceEdit) }
     val displayed = reorder.order(ui.cards)
     val dragging = reorder.dragged != null
     LaunchedEffect(dragging) { if (dragging) reorder.autoScroll(expandedBarPx.toFloat()) }
+
+    // Motion 7: a tick on entering the edit mode, however it was entered (the button, the long-press menu, the accessibility action).
+    var wasEditing by remember { mutableStateOf(editing) }
+    LaunchedEffect(editing) {
+        if (editing && !wasEditing) haptics.perform(HapticKind.Tick)
+        wasEditing = editing
+    }
 
     BackHandler(enabled = editing) { viewModel.finishEditing() }
     // Nothing left to add: the sheet closes by itself.
@@ -186,7 +193,7 @@ fun TodayScreen(
                         copy = copy,
                         onHide = {
                             haptics.perform(HapticKind.Tick)
-                            viewModel.setTodayTabVisible(false)
+                            viewModel.setTodayTabVisible(false, SourceEmpty)
                             actions.todayTabVisibleChanged(false)
                         },
                         onAdd = { addOpen = true },
@@ -226,7 +233,7 @@ fun TodayScreen(
                             title = copy.showTabToggle,
                             checked = ui.tabs.todayVisible,
                             onCheckedChange = { visible ->
-                                viewModel.setTodayTabVisible(visible)
+                                viewModel.setTodayTabVisible(visible, SourceEdit)
                                 actions.todayTabVisibleChanged(visible)
                             },
                         )
@@ -253,10 +260,7 @@ fun TodayScreen(
                         .heightIn(min = QhSpacing.minTouch)
                         .clip(QhTheme.shapes.full)
                         .pressable(
-                            onClick = {
-                                if (!editing) haptics.perform(HapticKind.Tick)
-                                viewModel.toggleEditing()
-                            },
+                            onClick = { viewModel.toggleEditing() },
                             shape = QhTheme.shapes.full,
                         )
                         .padding(horizontal = QhSpacing.x4),
@@ -279,6 +283,7 @@ fun TodayScreen(
             viewModel = viewModel,
             onChangePlan = actions.openPlan,
             onOpenMyGoals = actions.openMyGoals,
+            onMakeKhatm = actions.openKhatm,
             onDismiss = { goalsOpen = false },
         )
     }
@@ -286,7 +291,7 @@ fun TodayScreen(
         AddCardSheet(
             groups = ui.addable,
             copy = copy,
-            onAdd = viewModel::addCard,
+            onAdd = { viewModel.addCard(it, SourceSheet) },
             onOpenMyGoals = actions.openMyGoals,
             onDismiss = { addOpen = false },
         )
@@ -351,7 +356,7 @@ private fun LazyItemScope.TodayCardFrame(
     var menu by remember { mutableStateOf(false) }
     val title = copy.cardTitle(id)
 
-    val lift by animateFloatAsState(if (held) 1.03f else 1f, QhMotion.snappy<Float>().orSnap(), label = "card-lift")
+    val lift by animateFloatAsState(if (held && !reduced) 1.03f else 1f, QhMotion.snappy<Float>().orSnap(), label = "card-lift")
     val elevation by animateDpAsState(if (held) 14.dp else 0.dp, QhMotion.snappy<androidx.compose.ui.unit.Dp>().orSnap(), label = "card-elevation")
 
     Box(
@@ -374,10 +379,10 @@ private fun LazyItemScope.TodayCardFrame(
             .semantics {
                 customActions = buildList {
                     if (!editing) add(CustomAccessibilityAction(copy.editScreen) { viewModel.startEditing(); true })
-                    add(CustomAccessibilityAction(copy.removeCard) { viewModel.removeCard(id); true })
-                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveUp}") { viewModel.moveCardUp(id); true })
-                    if (index < count - 1) add(CustomAccessibilityAction("${copy.move}: ${copy.moveDown}") { viewModel.moveCardDown(id); true })
-                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveFirst}") { viewModel.moveCardFirst(id); true })
+                    add(CustomAccessibilityAction(copy.removeCard) { viewModel.removeCard(id, SourceMenu); true })
+                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveUp}") { viewModel.moveCardUp(id, SourceMenu); true })
+                    if (index < count - 1) add(CustomAccessibilityAction("${copy.move}: ${copy.moveDown}") { viewModel.moveCardDown(id, SourceMenu); true })
+                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveFirst}") { viewModel.moveCardFirst(id, SourceMenu); true })
                 }
             },
     ) {
@@ -409,7 +414,7 @@ private fun LazyItemScope.TodayCardFrame(
                     .pressable(
                         onClick = {
                             haptics.perform(HapticKind.Tick)
-                            viewModel.removeCard(id)
+                            viewModel.removeCard(id, SourceEdit)
                         },
                         shape = CircleShape,
                         highlight = false,
@@ -439,7 +444,7 @@ private fun LazyItemScope.TodayCardFrame(
                 onClick = {
                     menu = false
                     haptics.perform(HapticKind.Tick)
-                    viewModel.removeCard(id)
+                    viewModel.removeCard(id, SourceMenu)
                 },
             )
             DropdownMenuItem(
@@ -447,7 +452,7 @@ private fun LazyItemScope.TodayCardFrame(
                 enabled = index > 0,
                 onClick = {
                     menu = false
-                    viewModel.moveCardUp(id)
+                    viewModel.moveCardUp(id, SourceMenu)
                 },
             )
             DropdownMenuItem(
@@ -455,7 +460,7 @@ private fun LazyItemScope.TodayCardFrame(
                 enabled = index < count - 1,
                 onClick = {
                     menu = false
-                    viewModel.moveCardDown(id)
+                    viewModel.moveCardDown(id, SourceMenu)
                 },
             )
             DropdownMenuItem(
@@ -463,9 +468,15 @@ private fun LazyItemScope.TodayCardFrame(
                 enabled = index > 0,
                 onClick = {
                     menu = false
-                    viewModel.moveCardFirst(id)
+                    viewModel.moveCardFirst(id, SourceMenu)
                 },
             )
         }
     }
 }
+
+// The analytics `source` of the edits of the cards: the edit mode, the long-press menu (and the accessibility actions), the "+" sheet, the empty state.
+private const val SourceEdit = "edit"
+private const val SourceMenu = "menu"
+private const val SourceSheet = "sheet"
+private const val SourceEmpty = "empty"

@@ -49,6 +49,7 @@ class DeepLinkRoutesTest {
         assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://season"))
         assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://today"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Memorize)), route("quranhifz://memorize"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.MySurahs)), route("quranhifz://memorize/surahs"))
     }
 
     @Test
