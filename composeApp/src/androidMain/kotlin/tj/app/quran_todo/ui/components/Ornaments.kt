@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -347,27 +348,11 @@ private fun DrawScope.drawPartialPath(path: Path, fraction: Float, color: Color,
 // -- Medallion ---------------------------------------------------------------------------------------
 
 /**
- * The outline of a medallion with [lobes] petal-shaped lobes: points on a circle of 0.90 [radius],
- * neighbours joined by a quadratic curve bulging to 1.06 [radius] at the middle of their angle, so
- * the outer edge of the curve reaches about 0.97 [radius].
+ * The outline of a medallion: a plain circle of [MedallionExtent] × [radius]. It used to have 12 petal-shaped lobes, which
+ * read as a star motif (plan 3: number badges are one simple round shape, as on iOS).
  */
-private fun medallionPath(center: Offset, radius: Float, lobes: Int = 12): Path {
-    val step = 2.0 * PI / lobes
-    fun point(k: Int, r: Float, angleOffset: Double = 0.0): Offset {
-        val angle = -PI / 2 + k * step + angleOffset
-        return Offset(center.x + r * cos(angle).toFloat(), center.y + r * sin(angle).toFloat())
-    }
-    val path = Path()
-    val first = point(0, radius * 0.90f)
-    path.moveTo(first.x, first.y)
-    for (k in 0 until lobes) {
-        val control = point(k, radius * 1.06f, angleOffset = step / 2)
-        val next = point(k + 1, radius * 0.90f)
-        path.quadraticTo(control.x, control.y, next.x, next.y)
-    }
-    path.close()
-    return path
-}
+private fun medallionPath(center: Offset, radius: Float): Path =
+    Path().apply { addOval(Rect(center = center, radius = radius * MedallionExtent)) }
 
 /** Radius of the medallion outline relative to the radius passed to [medallionPath]. */
 private const val MedallionExtent = 0.97f
@@ -385,7 +370,7 @@ private fun DrawScope.drawMedallion(
 }
 
 /**
- * A 12-lobed medallion in a [size] box, outlined with [strokeWidth]. [fill] paints the silhouette
+ * A round medallion in a [size] box, outlined with [strokeWidth]. [fill] paints the silhouette
  * behind the line (transparent by default).
  */
 @Composable
@@ -673,7 +658,7 @@ fun SurahCartouche(
 
 
 /**
- * An ayah-number rosette: a circle with eight petals and the number inside, ringed by the ayah's
+ * An ayah-number badge: a plain circle with the number inside, ringed by the ayah's
  * status (gold: memorizing, emerald: memorized). A terracotta dot marks a [weak] ayah.
  */
 @Composable
@@ -705,18 +690,10 @@ fun AyahRosette(
             val radius = this.size.minDimension / 2f
             val hairline = 1.dp.toPx()
             val ringStroke = 2.dp.toPx()
-            // Petals first, then the central disc over their inner halves.
-            repeat(8) { index ->
-                val angle = -PI / 2 + index * PI / 4
-                val petalCenter = Offset(
-                    center.x + radius * 0.62f * cos(angle).toFloat(),
-                    center.y + radius * 0.62f * sin(angle).toFloat(),
-                )
-                drawCircle(petalFill, radius * 0.2f, petalCenter)
-                drawCircle(petalLine, radius * 0.2f, petalCenter, style = Stroke(hairline))
-            }
-            drawCircle(petalFill, radius * 0.62f)
-            drawCircle(petalLine, radius * 0.62f, style = Stroke(hairline))
+            // One plain round badge (plan 3: no petals or teeth, they read as a star motif), the same shape as on iOS.
+            val discRadius = radius - ringStroke - hairline
+            drawCircle(petalFill, discRadius)
+            drawCircle(petalLine, discRadius, style = Stroke(hairline * 1.4f))
             if (ringColor.alpha > 0f) {
                 drawCircle(ringColor, radius - ringStroke / 2f, style = Stroke(ringStroke))
             }
