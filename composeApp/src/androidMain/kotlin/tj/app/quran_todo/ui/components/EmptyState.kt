@@ -14,12 +14,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.ink.InkId
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
  * A calm empty or error state: an illustration (by default the mihrab arch drawing itself in 900ms
  * with a calligraphy word inside), a [title], an optional [message] and an optional action button.
+ *
+ * [ink] (phase 5) puts one of the nine line drawings of the app in place of the default illustration; it follows the text size and
+ * is hidden at the largest sizes. An [illustration] of its own is used when [ink] is null.
  */
 @Composable
 fun EmptyState(
@@ -28,7 +32,8 @@ fun EmptyState(
     message: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    illustration: @Composable () -> Unit = { MihrabCalligraphy(width = 88.dp) },
+    ink: InkId? = null,
+    illustration: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     Column(
@@ -38,7 +43,11 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        illustration()
+        when {
+            ink != null -> InkIllustration(ink)
+            illustration != null -> illustration()
+            else -> MihrabCalligraphy(width = 88.dp)
+        }
         Spacer(Modifier.height(QhSpacing.x5))
         Text(
             text = title,

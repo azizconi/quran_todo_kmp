@@ -9,6 +9,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +59,7 @@ import tj.app.quran_todo.ui.i18n.downloadsCopy
 import tj.app.quran_todo.ui.i18n.pagesCopy
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.undo.UndoState
 
 /**
  * State and actions of "Downloads and storage". The files on disk are the truth about what is downloaded ([DownloadStorage] is read
@@ -81,6 +86,30 @@ class DownloadsViewModel(
 
     /** One-shot events. */
     val events: Flow<DownloadsEvent> = eventChannel.receiveAsFlow()
+
+    private val completedFlow = MutableSharedFlow<String>(extraBufferCapacity = 16)
+
+    /**
+     * The id of a row whose download has just finished in this session (movement no. 30: the ring turns into a check, "Success" is felt
+     * once). Only the transition from "downloading" to "complete" is reported: nothing for what was complete when the screen opened.
+     */
+    val completed: SharedFlow<String> = completedFlow.asSharedFlow()
+
+    private val completionTracker = DownloadCompletionTracker()
+
+    /**
+     * The deferred deletion (decision 9): [deleteWithUndo] hides the row and the files go when the window of "Undo" ends; a process that
+     * is killed in the window deletes them at the next start.
+     */
+    private val deletion = DownloadDeletion(
+        scope = viewModelScope,
+        store = manager.prefs.pendingDeletes,
+        executor = { job -> if (job.pages) manager.deletePages(job.pageNumbers) else manager.delete(job.keys) },
+        io = Dispatchers.IO,
+    )
+
+    /** What the bar of "Undo" shows after [deleteWithUndo]. */
+    val deleteUndo: StateFlow<UndoState<DownloadDeleteJob>> = deletion.state
 
     fun setLanguage(next: AppLanguage) {
         language.value = next
@@ -143,15 +172,21 @@ class DownloadsViewModel(
      * The files that are downloaded, read again (off the main thread) when the set changes; at most about three times a second: the
      * audio by its cache key, and next to it the pinned pages of the mushaf by [PageKeys] (task F3a).
      */
-    private val files: Flow<Map<String, Long>> = combine(manager.storage.revision, manager.pages.revision) { audio, pages -> audio xor pages }
-        .sample(FILES_SAMPLE_MS)
-        .onStart { emit(0L) }
-        .mapLatest { filesNow() }
-        .flowOn(Dispatchers.IO)
+    private val files: Flow<Map<String, Long>> = combine(
+        combine(manager.storage.revision, manager.pages.revision) { audio, pages -> audio xor pages }
+            .sample(FILES_SAMPLE_MS)
+            .onStart { emit(0L) }
+            .mapLatest { filesNow() }
+            .flowOn(Dispatchers.IO),
+        deletion.hiddenKeys,
+    ) { all, hidden -> if (hidden.isEmpty()) all else all - hidden }
 
     /** Every downloaded file now: the audio by its cache key and the pinned pages by [PageKeys]. */
     private fun filesNow(): Map<String, Long> =
         manager.storage.snapshot() + manager.pages.pinnedSnapshot().mapKeys { (page, _) -> PageKeys.of(page) }
+
+    /** [filesNow] without the files whose deletion waits for the end of the window of "Undo": for the screen they are already gone. */
+    private fun visibleFilesNow(): Map<String, Long> = filesNow() - deletion.hiddenKeys.value
 
     /** The editions that are stored whole (6236 ayahs in the database), read again when one is downloaded or deleted. */
     private val downloadedTranslations: Flow<Set<String>> = references.translationChanges
@@ -292,6 +327,29 @@ class DownloadsViewModel(
     init {
         refreshCache()
         viewModelScope.launch(Dispatchers.IO) { references.checkTranslationUpdates() }
+        // The files of a deletion that was cut short by the end of the process (or of another instance of this screen).
+        viewModelScope.launch { deletion.runLeftovers() }
+        viewModelScope.launch {
+            ui.filter { it.loaded }.collect { ui ->
+                val rows = buildList {
+                    ui.planAll?.let(::add)
+                    addAll(ui.planRows)
+                    ui.pagesAll?.let(::add)
+                    addAll(ui.pagesJuz)
+                    addAll(ui.juz)
+                    addAll(ui.surahs)
+                }
+                val active = rows.filter { it.queue is RowQueue.Active || it.queue is RowQueue.Paused || it.queue is RowQueue.Waiting }.mapTo(HashSet()) { it.id }
+                val complete = rows.filter { it.state is RowState.Complete }.mapTo(HashSet()) { it.id }
+                completionTracker.update(active, complete).forEach { completedFlow.tryEmit(it) }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        // The scope is cancelled: a waiting deletion cannot run out its window any more, so it is done now.
+        deletion.finishNow()
+        super.onCleared()
     }
 
     private fun build(defs: Defs, status: Status, options: Options, cacheBytes: Long, metrics: TextMetrics?): DownloadsUi {
@@ -333,6 +391,11 @@ class DownloadsViewModel(
                 estimateBytes = def.estimate,
                 state = state,
                 queue = rowQueue,
+                ring = when (rowQueue) {
+                    is RowQueue.Active -> ringOf(rowQueue.done, rowQueue.total)
+                    is RowQueue.Paused -> ringOf(rowQueue.done, rowQueue.total)
+                    else -> null
+                },
             )
         }
 
@@ -382,6 +445,8 @@ class DownloadsViewModel(
         )
     }
 
+    private fun ringOf(done: Int, total: Int): Float = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
+
     /** The bytes still to come of the translations in [pending]. */
     private fun translationBytes(pending: List<DownloadRequest>): Long = pending
         .filter { it.kind == DownloadKind.TRANSLATION }
@@ -426,7 +491,7 @@ class DownloadsViewModel(
     fun download(rowId: String) {
         val defs = latest ?: return
         val def = defs.all[rowId] ?: return
-        val state = rowState(def.keys, filesNow())
+        val state = rowState(def.keys, visibleFilesNow())
         if (state is RowState.Complete) return
         val have = (state as? RowState.Partial)?.bytes ?: 0L
         val missing = ((def.estimate ?: 0L) - have).coerceAtLeast(0L)
@@ -434,16 +499,7 @@ class DownloadsViewModel(
             eventChannel.trySend(DownloadsEvent.NotEnoughSpace)
             return
         }
-        val copy = downloadsCopy(language.value)
-        val pagesText = pagesCopy(language.value)
-        val title = when (def.kind) {
-            DownloadKind.SURAH -> def.name
-            DownloadKind.JUZ -> copy.juzTitleLabel(def.number)
-            DownloadKind.PLAN -> copy.sectionPlan
-            DownloadKind.PAGES -> if (def.number == 0) pagesText.downloadsAllTitle else pagesText.juzRowTitle(def.number)
-            // Translations are not rows of this list: they have their own section.
-            DownloadKind.TRANSLATION -> def.name
-        }
+        val title = titleOf(def)
         val request = DownloadRequest(
             id = def.id,
             kind = def.kind,
@@ -455,6 +511,20 @@ class DownloadsViewModel(
             pages = def.pages,
         )
         manager.enqueue(request, def.estimate ?: 0L)
+    }
+
+    /** The title of the row in the language of the app (the name of the request and of the line of the bar of "Undo"). */
+    private fun titleOf(def: RowDef): String {
+        val copy = downloadsCopy(language.value)
+        val pagesText = pagesCopy(language.value)
+        return when (def.kind) {
+            DownloadKind.SURAH -> def.name
+            DownloadKind.JUZ -> copy.juzTitleLabel(def.number)
+            DownloadKind.PLAN -> copy.sectionPlan
+            DownloadKind.PAGES -> if (def.number == 0) pagesText.downloadsAllTitle else pagesText.juzRowTitle(def.number)
+            // Translations are not rows of this list: they have their own section.
+            DownloadKind.TRANSLATION -> def.name
+        }
     }
 
     /** The person tapped "Download whole" on a translation (or "Retry" on a failed one). */
@@ -506,6 +576,37 @@ class DownloadsViewModel(
             }
             eventChannel.trySend(DownloadsEvent.Deleted)
         }
+    }
+
+    /**
+     * Deletes the downloaded files of one row with "Undo" (decision 8, 9): the row is gone from the screen at once and [deleteUndo]
+     * says what the bar shows; the files are removed when the window ends, at the next deletion, when the screen goes away, or (if the
+     * process is killed) at the next start. No confirmation: the bar is the way back.
+     */
+    fun deleteWithUndo(rowId: String) {
+        val def = latest?.all?.get(rowId) ?: return
+        deletion.delete(
+            DownloadDeleteJob(
+                rowId = rowId,
+                name = titleOf(def),
+                pages = def.kind == DownloadKind.PAGES,
+                keys = if (def.kind == DownloadKind.PAGES) emptyList() else def.keys,
+                pageNumbers = def.pages,
+            ),
+        )
+    }
+
+    /** "Undo" on the bar: the files stay and the row is shown again. */
+    fun undoDelete() {
+        deletion.undo()
+    }
+
+    /** The next action of the screen: the deletion that waits is done now (a bar that stays until then is closed by the screen). */
+    fun commitDelete() = deletion.commitNow()
+
+    /** True while a screen reader is on: the bar stays until the next action instead of 10 seconds. */
+    fun setScreenReaderOn(on: Boolean) {
+        deletion.windowMs = tj.app.quran_todo.ui.undo.windowFor(on)
     }
 
     /** "Delete all downloads": asked for audio is not wanted any more, so the queue goes too. */

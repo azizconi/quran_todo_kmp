@@ -80,6 +80,13 @@ object AnalyticsScreens {
     val SCROLL = registered.register("scroll")
     val BOOKMARKS = registered.register("bookmarks")
 
+    /** Phase 5: the four steps of the welcome for people who updated, and the card "Share an ayah". */
+    val UPDATE_WELCOME_CHANGES = registered.register("update_welcome_changes")
+    val UPDATE_WELCOME_GOALS = registered.register("update_welcome_goals")
+    val UPDATE_WELCOME_SCREEN = registered.register("update_welcome_screen")
+    val UPDATE_WELCOME_READY = registered.register("update_welcome_ready")
+    val SHARE_CARD = registered.register("share_card")
+
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")
 }
@@ -173,6 +180,19 @@ object AnalyticsParams {
 
     /** Which setting changed (`setting_changed`): a word of [AnalyticsValues] `SETTING_KEY_*`. Not `value`, `title` or `text`. */
     val KEY = registered.register("key")
+
+    // Phase 5 (cleaning and beauty): closed words only.
+    /** The look of a share card (`share_card`): the `analyticsName` of a `ShareTemplate` (`dark`, `paper`, `emerald`, `arabic_only`, `blur`, `minimal`). */
+    val TEMPLATE = registered.register("template")
+
+    /** The language of the app as its code (`translation_migrated`, `translation_kept_previous`): `ru`, `tg`, `uz`, `en`, `tr`. */
+    val LANGUAGE = registered.register("language")
+
+    /** Where a translation came from before the migration: `legacy_default` or `chosen`. */
+    val FROM_ORIGIN = registered.register("from_origin")
+
+    /** Whether the person changed anything in the welcome: `yes` or `no`. */
+    val CHANGED = registered.register("changed")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -353,6 +373,39 @@ object AnalyticsEvents {
 
     /** The Today tab was shown or hidden: `today_tab` is `shown` or `hidden`, `source` the place. */
     val TODAY_TAB_VISIBILITY = event("today_tab_visibility", AnalyticsParams.TODAY_TAB, AnalyticsParams.SOURCE)
+
+    // Phase 5: the welcome for people who updated, "Undo", downloads, share cards, the translation upgrade, the Live Activity.
+    // Registered by package K so the packages that write them do not touch the catalog at the same time.
+
+    /** The welcome came on screen (once). */
+    val UPDATE_WELCOME_SHOWN = event("update_welcome_shown")
+
+    /** "Keep as it is" was pressed (or the welcome was closed) on [AnalyticsParams.STEP]: `changes`, `goals`, `screen` or `ready`. */
+    val UPDATE_WELCOME_STEP_SKIPPED = event("update_welcome_step_skipped", AnalyticsParams.STEP)
+
+    /** The last button of the welcome; `changed` is `yes` when anything differs from what was filled in; `goals` the set after it. */
+    val UPDATE_WELCOME_COMPLETED = event("update_welcome_completed", AnalyticsParams.CHANGED, AnalyticsParams.GOALS, AnalyticsParams.TODAY_TAB)
+
+    /** A row was removed (`kind`: `bookmark`, `note`, `card`, `plan_surah`, `download`, `tarawih_night`); `source` says where: `edit`, `menu`, `sheet`. */
+    val ITEM_DELETED = event("item_deleted", AnalyticsParams.KIND, AnalyticsParams.SOURCE)
+
+    /** "Undo" brought the row back; `source` is `undo`. */
+    val ITEM_RESTORED = event("item_restored", AnalyticsParams.KIND, AnalyticsParams.SOURCE)
+
+    /** A download finished in this session; `kind` is the kind of the request (`surah`, `juz`, `plan`, `pages`, `translation`). */
+    val DOWNLOAD_COMPLETED = event("download_completed", AnalyticsParams.KIND)
+
+    /** A share card was sent; `template` is the `analyticsName` of the look. */
+    val SHARE_CARD = event("share_card", AnalyticsParams.TEMPLATE)
+
+    /** The migration changed the translation of a language: `language`, and where it came from (`from_origin`). */
+    val TRANSLATION_MIGRATED = event("translation_migrated", AnalyticsParams.LANGUAGE, AnalyticsParams.FROM_ORIGIN)
+
+    /** The person kept the previous edition in the welcome. */
+    val TRANSLATION_KEPT_PREVIOUS = event("translation_kept_previous", AnalyticsParams.LANGUAGE)
+
+    /** The Live Activity of listening (iOS): `action` is `start`, `end` or `open`. */
+    val LIVE_ACTIVITY = event("live_activity", AnalyticsParams.ACTION)
 }
 
 /**
@@ -627,6 +680,49 @@ object AnalyticsValues {
     val SHEET_LANGUAGE = registered.registerOnce("language")
     val SHEET_BACKUP = registered.registerOnce("backup")
     val SHEET_REMINDER_TIME = registered.registerOnce("reminder_time")
+
+    // Phase 5: the `source` of `item_deleted` / `item_restored` and the places the welcome writes goals from.
+    val SOURCE_EDIT = registered.registerOnce("edit")
+    val SOURCE_MENU = registered.registerOnce("menu")
+    val SOURCE_SHEET = registered.registerOnce("sheet")
+    val SOURCE_UNDO = registered.registerOnce("undo")
+    val SOURCE_UPDATE_WELCOME = registered.registerOnce("update_welcome")
+
+    // The `kind` of `item_deleted` / `item_restored`: the names of `UndoKind`.
+    val ITEM_BOOKMARK = registered.registerOnce("bookmark")
+    val ITEM_NOTE = registered.registerOnce("note")
+    val ITEM_CARD = registered.registerOnce("card")
+    val ITEM_PLAN_SURAH = registered.registerOnce("plan_surah")
+    val ITEM_DOWNLOAD = registered.registerOnce("download")
+    val ITEM_TARAWIH_NIGHT = registered.registerOnce("tarawih_night")
+
+    // The steps of the welcome (`update_welcome_step_skipped.step`).
+    val STEP_CHANGES = registered.registerOnce("changes")
+    val STEP_GOALS = registered.registerOnce("goals")
+    val STEP_SCREEN = registered.registerOnce("screen")
+    val STEP_READY = registered.registerOnce("ready")
+
+    // Where a migrated translation came from (`translation_migrated.from_origin`) and the actions of the Live Activity.
+    val ORIGIN_LEGACY_DEFAULT = registered.registerOnce("legacy_default")
+    val ORIGIN_CHOSEN = registered.registerOnce("chosen")
+    val LIVE_START = registered.registerOnce("start")
+    val LIVE_END = registered.registerOnce("end")
+    val LIVE_OPEN = registered.registerOnce("open")
+
+    // The kinds of a download request (`download_completed.kind`): the `analyticsName` of `DownloadKind`.
+    val DOWNLOAD_SURAH = registered.registerOnce("surah")
+    val DOWNLOAD_JUZ = registered.registerOnce("juz")
+    val DOWNLOAD_PLAN = registered.registerOnce("plan")
+    val DOWNLOAD_PAGES = registered.registerOnce("pages")
+    val DOWNLOAD_TRANSLATION = registered.registerOnce("translation")
+
+    // The looks of a share card (`share_card.template`): the `analyticsName` of `ShareTemplate`.
+    val TEMPLATE_DARK = registered.registerOnce("dark")
+    val TEMPLATE_PAPER = registered.registerOnce("paper")
+    val TEMPLATE_EMERALD = registered.registerOnce("emerald")
+    val TEMPLATE_ARABIC_ONLY = registered.registerOnce("arabic_only")
+    val TEMPLATE_BLUR = registered.registerOnce("blur")
+    val TEMPLATE_MINIMAL = registered.registerOnce("minimal")
 
     // The `key` of `setting_changed` (wave C3a).
     val SETTING_KEY_HAPTICS = registered.registerOnce("haptics")

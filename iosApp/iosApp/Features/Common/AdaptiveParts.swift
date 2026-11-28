@@ -97,28 +97,3 @@ struct AdaptiveIconRow<Leading: View, Content: View, Trailing: View>: View {
         }
     }
 }
-
-/// A bottom bar «Карточка убрана · Отменить» (as the notes screen has).
-struct UndoBar: View {
-    let message: String
-    let actionTitle: String
-    let onUndo: () -> Void
-    @Environment(\.qh) private var qh
-
-    var body: some View {
-        HStack(spacing: QhSpacing.x2) {
-            Text(message).qhText({ $0.callout }, color: { $0.bg }).fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, QhSpacing.x3)
-            Spacer(minLength: 0)
-            Button(action: onUndo) {
-                Text(actionTitle).qhText({ $0.label }, color: { $0.gold })
-                    .padding(.horizontal, QhSpacing.x3).frame(minHeight: QhSpacing.minTouch)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.leading, QhSpacing.x4).padding(.trailing, QhSpacing.x2)
-        .background(qh.colors.ink, in: RoundedRectangle(cornerRadius: QhSpacing.x4, style: .continuous))
-        .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x2)
-        .accessibilityElement(children: .contain)
-    }
-}

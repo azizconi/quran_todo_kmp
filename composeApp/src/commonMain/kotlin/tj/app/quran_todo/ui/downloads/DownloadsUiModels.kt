@@ -43,7 +43,15 @@ data class RowUi(
     val estimateBytes: Long?,
     val state: RowState,
     val queue: RowQueue,
+    /**
+     * The progress of the ring of the row while it downloads (0..1); null when the row is not being downloaded. The ring turns into a
+     * check when the row completes (movement no. 30, [DownloadsViewModel.completed]).
+     */
+    val ring: Float? = null,
 )
+
+/** The name the plan gives the row of the downloads. */
+typealias DownloadRowUi = RowUi
 
 /**
  * One row of the section "Translations" (task F4a): the edition chosen for the language of the interface, and every other edition that

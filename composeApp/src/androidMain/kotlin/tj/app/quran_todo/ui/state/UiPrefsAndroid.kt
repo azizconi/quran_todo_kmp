@@ -23,6 +23,7 @@ internal fun UiPrefs.Companion.readOnboarding(context: Context): OnboardingFlags
         completed = prefs.getBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, false),
         v2Started = prefs.getBoolean(UiPrefs.KEY_ONBOARDING_V2_STARTED, false),
         whatsNewShown = prefs.getBoolean(UiPrefs.KEY_WHATS_NEW_SHOWN, false),
+        updateWelcomeShown = prefs.getBoolean(UiPrefs.KEY_UPDATE_WELCOME_SHOWN, false),
     )
 }
 

@@ -544,6 +544,13 @@ class UiPrefs(
         prefs.putBoolean(KEY_WHATS_NEW_SHOWN, true)
     }
 
+    /** The welcome for people who updated (phase 5, A) was shown or closed: it never comes again. */
+    fun updateWelcomeShown(): Boolean = prefs.getBoolean(KEY_UPDATE_WELCOME_SHOWN, false)
+
+    fun setUpdateWelcomeShown() {
+        prefs.putBoolean(KEY_UPDATE_WELCOME_SHOWN, true)
+    }
+
     private val _hifzHintMode = MutableStateFlow(
         prefs.getString(KEY_HIFZ_HINT_MODE, null)
             .let(HifzHintMode::fromStoredName)
@@ -858,6 +865,7 @@ class UiPrefs(
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_ONBOARDING_V2_STARTED = "onboarding_v2_started"
         const val KEY_WHATS_NEW_SHOWN = "whats_new_shown"
+        const val KEY_UPDATE_WELCOME_SHOWN = "update_welcome_v3_shown"
         const val KEY_HIFZ_HINT_MODE = "hifz_hint_mode"
         const val KEY_ANALYTICS_ENABLED = "analytics_enabled"
         const val KEY_RECITER = "reciter"
@@ -884,7 +892,13 @@ class UiPrefs(
  * The onboarding v2 flags. [completed]: the person went through the onboarding (or was recognised as an existing user).
  * [v2Started]: the onboarding v2 screen was shown at least once on this install. [whatsNewShown]: the "What's new" sheet was shown.
  */
-data class OnboardingFlags(val completed: Boolean, val v2Started: Boolean, val whatsNewShown: Boolean)
+data class OnboardingFlags(
+    val completed: Boolean,
+    val v2Started: Boolean,
+    val whatsNewShown: Boolean,
+    /** The welcome for people who updated (phase 5, A) was shown or closed (`update_welcome_v3_shown`). */
+    val updateWelcomeShown: Boolean = false,
+)
 
 /** The foreground time counted for the lesson of [day] (an epoch day), in milliseconds. */
 data class LessonClock(val day: Int, val accumulatedMs: Long)

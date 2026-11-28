@@ -73,6 +73,9 @@ import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.AnimatedCheckmark
 import tj.app.quran_todo.ui.components.ArabesqueLattice
 import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.InkIllustration
+import tj.app.quran_todo.ui.ink.InkId
 import tj.app.quran_todo.ui.components.AyahWheel
 import tj.app.quran_todo.ui.components.Calligraphy
 import tj.app.quran_todo.ui.components.CalligraphyText
@@ -232,6 +235,7 @@ private fun CatalogList(
             item("slider") { Section("Slider") { SliderDemo() } }
             item("skeleton") { Section("Skeleton") { SkeletonDemo() } }
             item("empty") { Section("Empty state") { EmptyDemo() } }
+            item("ink") { Section("Иллюстрации (9)") { InkDemo() } }
             item("toast") { Section("Toast") { ToastDemo() } }
             item("sheet") { Section("Sheet") { SheetDemo() } }
             item("celebration") { Section("Celebration") { CelebrationDemo() } }
@@ -766,6 +770,7 @@ private fun SkeletonDemo() {
         SkeletonRow()
         SkeletonRow()
         Skeleton(Modifier.fillMaxWidth().height(96.dp), QhTheme.shapes.lg)
+        AyahSkeleton(Modifier.padding(top = QhSpacing.x3))
     }
 }
 
@@ -778,6 +783,26 @@ private fun EmptyDemo() {
             actionLabel = "Clear search",
             onAction = {},
         )
+    }
+}
+
+/** All nine drawings of the app (phase 5): "Replay" draws them again; the size follows the font scale of the system. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InkDemo() {
+    var round by remember { mutableStateOf(0) }
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+        QhButton("Replay", { round++ }, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+            for (id in InkId.entries) {
+                androidx.compose.runtime.key(id, round) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        InkIllustration(id)
+                        Text(id.catalogCode, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
+                    }
+                }
+            }
+        }
     }
 }
 

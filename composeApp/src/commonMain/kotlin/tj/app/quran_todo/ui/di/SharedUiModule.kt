@@ -35,6 +35,12 @@ import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
+import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
+import tj.app.quran_todo.data.translation.NoTranslationUpgrade
+import tj.app.quran_todo.data.translation.TranslationUpgradeSource
+import tj.app.quran_todo.hifz.HifzRepository
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import tj.app.quran_todo.hifz.EpochDayTicker
 
 /**
@@ -190,4 +196,17 @@ val sharedUiModule = module {
         )
     }
     factory { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
+    // Phase 5 (package K): the translation offer of the welcome. The stub says "nothing was upgraded"; package T binds the real source.
+    single<TranslationUpgradeSource> { NoTranslationUpgrade }
+    // Phase 5: the welcome for people who updated.
+    factory {
+        val hifz = get<HifzRepository>()
+        UpdateWelcomeViewModel(
+            uiPrefs = get(),
+            todayPrefs = get(),
+            hasPlan = hifz.plan().map { it != null }.catch { emit(false) },
+            hasKhatm = hifz.khatm().map { it != null }.catch { emit(false) },
+            translation = get(),
+        )
+    }
 }
