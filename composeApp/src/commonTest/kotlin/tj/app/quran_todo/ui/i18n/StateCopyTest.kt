@@ -108,6 +108,12 @@ class StateCopyTest {
         assertEquals("Завтра — Аль-Мульк 6–10", ru.tomorrow("Аль-Мульк 6–10"))
         assertEquals("Загружаем…", ru.loadingSlow)
         assertEquals("Отменить", ru.undo)
+        assertEquals("Закладка удалена", ru.undoRemoved(UndoKind.BOOKMARK))
+        assertEquals("Заметка удалена", ru.undoRemoved(UndoKind.NOTE))
+        assertEquals("Карточка убрана", ru.undoRemoved(UndoKind.CARD))
+        assertEquals("Сура убрана из плана", ru.undoRemoved(UndoKind.PLAN_SURAH))
+        assertEquals("Загрузка удалена", ru.undoRemoved(UndoKind.DOWNLOAD))
+        assertEquals("Ночь удалена", ru.undoRemoved(UndoKind.TARAWIH_NIGHT))
     }
 
     @Test

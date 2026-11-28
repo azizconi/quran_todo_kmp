@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.ui.i18n.consentCopy
 import tj.app.quran_todo.ui.i18n.trustCopy
 import tj.app.quran_todo.ui.i18n.trustCopyIos
 
@@ -40,5 +41,20 @@ class TrustCopyIosTest {
             assertFalse(text.contains("Firebase", ignoreCase = true), "$language names Firebase")
             assertFalse(text.contains("microphone", ignoreCase = true) || text.contains("микрофон", ignoreCase = true), "$language names the microphone")
         }
+    }
+
+    @Test
+    fun consentTextIsTheSameEverywhereAndIosPromisesNoCrashReports() {
+        AppLanguage.entries.forEach { language ->
+            val consent = consentCopy(language)
+            listOf(trustCopy(language), trustCopyIos(language)).forEach {
+                assertEquals(consent.toggle, it.analyticsTitle)
+                assertEquals(consent.body, it.analyticsDescription)
+            }
+        }
+        val en = trustCopyIos(AppLanguage.EN)
+        assertFalse(en.analyticsDescription.contains("crash", ignoreCase = true))
+        val statistics = en.privacyPoints[3].text
+        assertTrue(statistics.contains("off by default") && statistics.contains("only if you turn them on"))
     }
 }

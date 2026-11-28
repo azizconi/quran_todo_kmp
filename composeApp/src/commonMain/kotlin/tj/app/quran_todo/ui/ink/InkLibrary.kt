@@ -45,7 +45,7 @@ object InkLibrary {
         ),
     )
 
-    // I-11: an open book on a rehal and a qalam (240 x 200).
+    // I-11: an open book on a rehal and a reed pen (qalam) standing beside it: a thin shaft and a slanted nib cut (240 x 200).
     private val bookQalam = InkDrawing(
         id = InkId.BOOK_QALAM,
         width = 240f,
@@ -55,8 +55,9 @@ object InkLibrary {
             ink("M120 62V116"),
             soft("M58 74C72 71 86 71 100 74M58 86C72 83 86 83 100 86M58 98C72 95 86 95 100 98M140 74C154 71 168 71 182 74M140 86C154 83 168 83 182 86", alpha = 0.45f),
             ink("M82 120L160 178M158 120L80 178M66 178H174"),
-            ink("M44 150L206 70M206 70L214 66L209 76ZM44 150L38 156"),
-            gold("M30 190H210"),
+            ink("M223 75L205 156L211.5 172L229 76.6Z"),
+            soft("M211.5 172L208.5 161", alpha = 0.7f),
+            gold("M30 190H236"),
         ),
     )
 
@@ -123,18 +124,17 @@ object InkLibrary {
         ),
     )
 
-    // I-41: a small chest with a scroll standing behind it (240 x 200).
+    // I-41: a small chest: a domed lid, two bands and a clasp (240 x 200).
     private val chest = InkDrawing(
         id = InkId.CHEST,
         width = 240f,
         height = 200f,
         strokes = listOf(
-            ink("M140 56v34M164 56v34M140 56a12 5 0 0 1 24 0a12 5 0 0 1-24 0"),
-            soft("M146 68h12M146 78h12", alpha = 0.5f),
-            paper("M62 118v-10a58 24 0 0 1 116 0v10v52H62z"),
-            ink("M62 118v-10a58 24 0 0 1 116 0v10v52H62z"),
-            soft("M62 118h116M92 118v52M148 118v52", alpha = 0.5f),
-            ink("M113 112h14v16h-14z"),
+            ink("M62 170V112C62 94 90 84 120 84C150 84 178 94 178 112V170Z"),
+            ink("M62 124H178"),
+            soft("M92 89V170M148 89V170", alpha = 0.5f),
+            ink("M111 117h18v17h-18z"),
+            soft("M120 123v6", alpha = 0.6f),
             gold("M44 176h152"),
         ),
     )
@@ -153,11 +153,79 @@ object InkLibrary {
         ),
     )
 
-    /** The nine drawings in the order of [InkId]. */
-    val all: List<InkDrawing> = listOf(rehalArch, bookRibbon, bookQalam, openBook, archGold, shelf, lantern, chest, horizon)
+    /** The nine drawings in the order of [InkId], each cut to its strokes (see [fitted]). */
+    val all: List<InkDrawing> =
+        listOf(rehalArch, bookRibbon, bookQalam, openBook, archGold, shelf, lantern, chest, horizon).map(::fitted)
 
     private val byId: Map<InkId, InkDrawing> = all.associateBy { it.id }
 
     /** The drawing of [id]. */
     fun drawing(id: InkId): InkDrawing = byId.getValue(id)
+
+    /** The margin kept around the strokes, as a share of the long side of the strokes. */
+    const val MARGIN_SHARE = 0.04f
+
+    /**
+     * [raw] with its box cut to the real bounds of its strokes plus [MARGIN_SHARE] of the long side on every side: the paths are moved
+     * to the new origin, so the drawing fills its box and [InkMotion.extent] gives the long side 160 pt (64 pt) of the drawing itself,
+     * not of a box with wide empty margins. The platforms read only `width`, `height` and the paths, so they need no change.
+     */
+    private fun fitted(raw: InkDrawing): InkDrawing {
+        var minX = Float.MAX_VALUE
+        var minY = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for (stroke in raw.strokes) {
+            val b = InkPath.bounds(stroke.segments)
+            minX = minOf(minX, b[0]); minY = minOf(minY, b[1]); maxX = maxOf(maxX, b[2]); maxY = maxOf(maxY, b[3])
+        }
+        val margin = MARGIN_SHARE * maxOf(maxX - minX, maxY - minY)
+        val dx = margin - minX
+        val dy = margin - minY
+        return InkDrawing(
+            id = raw.id,
+            width = (maxX - minX) + 2 * margin,
+            height = (maxY - minY) + 2 * margin,
+            strokes = raw.strokes.map { InkStroke(it.role, pathData(it.segments, dx, dy), it.widthPt, it.alpha, it.closedFill) },
+        )
+    }
+
+    /** The segments as an absolute SVG path (M / L / C / Z), moved by ([dx], [dy]). */
+    private fun pathData(segments: InkSegments, dx: Float, dy: Float): String {
+        val out = StringBuilder()
+        var at = 0
+        for (command in segments.commands) {
+            when (command) {
+                InkSegments.MOVE -> { out.append('M'); at = appendPoints(out, segments.points, at, 1, dx, dy) }
+                InkSegments.LINE -> { out.append('L'); at = appendPoints(out, segments.points, at, 1, dx, dy) }
+                InkSegments.CUBIC -> { out.append('C'); at = appendPoints(out, segments.points, at, 3, dx, dy) }
+                InkSegments.CLOSE -> out.append('Z')
+            }
+        }
+        return out.toString()
+    }
+
+    private fun appendPoints(out: StringBuilder, points: FloatArray, from: Int, count: Int, dx: Float, dy: Float): Int {
+        var i = from
+        repeat(count) { n ->
+            if (n > 0) out.append(' ')
+            out.append(number(points[i] + dx)).append(' ').append(number(points[i + 1] + dy))
+            i += 2
+        }
+        return i
+    }
+
+    /** A number with at most two decimals and never an exponent. */
+    private fun number(value: Float): String {
+        val hundredths = kotlin.math.round(value * 100f).toLong()
+        val sign = if (hundredths < 0) "-" else ""
+        val abs = kotlin.math.abs(hundredths)
+        val fraction = (abs % 100).toInt()
+        val whole = abs / 100
+        return when {
+            fraction == 0 -> "$sign$whole"
+            fraction % 10 == 0 -> "$sign$whole.${fraction / 10}"
+            else -> "$sign$whole.${fraction.toString().padStart(2, '0')}"
+        }
+    }
 }
