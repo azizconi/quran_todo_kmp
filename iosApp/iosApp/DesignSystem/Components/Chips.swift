@@ -121,3 +121,13 @@ private struct ChipsPreview: View {
         .padding()
     }
 }
+
+private struct QhSingleLineUnlessLarge: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    func body(content: Content) -> some View { content.lineLimit(dynamicType.isAccessibilitySize ? nil : 1) }
+}
+
+extension View {
+    /// One line, but wrapping at the accessibility Dynamic Type sizes so a label is never cut. For Latin/Cyrillic labels (not Arabic).
+    func qhSingleLine() -> some View { modifier(QhSingleLineUnlessLarge()) }
+}

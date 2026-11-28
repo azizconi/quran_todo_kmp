@@ -200,7 +200,7 @@ struct GoToSheetContent: View {
                 Text(t.title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 field(label: t.surah) {
                     HStack {
-                        Text(row(surah)?.name ?? "\(surah)").qhText({ $0.title2 }).lineLimit(1)
+                        Text(row(surah)?.name ?? "\(surah)").qhText({ $0.title2 }).qhSingleLine()
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
                     }
@@ -268,7 +268,7 @@ struct GoToSheetContent: View {
                 ForEach(shown) { s in
                     HStack(spacing: QhSpacing.x3) {
                         Text("\(s.number)").qhText({ $0.callout }, color: { $0.inkTertiary }).monospacedDigit().frame(width: 32, alignment: .leading)
-                        Text(s.name).qhText({ $0.title2 }).lineLimit(1)
+                        Text(s.name).qhText({ $0.title2 }).qhSingleLine()
                         Spacer(minLength: 0)
                         Text(s.arabic).qhArabic(qh.type.quranInline(ReadingPrefs.shared.face, size: 20), color: qh.colors.inkSecondary).lineLimit(1)
                         if s.number == surah { Image(systemName: "checkmark").foregroundStyle(qh.colors.primary).fontWeight(.bold) }

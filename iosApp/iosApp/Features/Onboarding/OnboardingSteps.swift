@@ -229,7 +229,7 @@ struct LanguageCard: View {
             Text(monogram).qhText({ $0.label.weight("Bold") }, color: { selected ? $0.onPrimary : $0.inkSecondary })
                 .frame(width: 40, height: 40)
                 .background(selected ? qh.colors.primary : qh.colors.surfaceMuted, in: Circle())
-            Text(nativeName).qhText({ $0.title2 }, color: { selected ? $0.onPrimaryContainer : $0.ink }).lineLimit(1)
+            Text(nativeName).qhText({ $0.title2 }, color: { selected ? $0.onPrimaryContainer : $0.ink }).qhSingleLine()
             Spacer(minLength: 0)
             if selected {
                 Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(qh.colors.primary)
@@ -511,7 +511,7 @@ struct AddSurahSheet: View {
             List(rows, id: \.number) { row in
                 HStack(spacing: QhSpacing.x3) {
                     SurahNumberBadge(number: Int(row.number), status: .notStarted, size: 36)
-                    Text(row.name).qhText({ $0.title2 }).lineLimit(1)
+                    Text(row.name).qhText({ $0.title2 }).qhSingleLine()
                     Spacer(minLength: 0)
                     Text(row.arabicName).qhArabic(qh.type.quranInline(.amiri), color: qh.colors.primary)
                 }

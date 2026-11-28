@@ -108,7 +108,7 @@ struct TranslationEditionSheet: View {
                 Text(edition.scriptDiffersFromInterface ? "\(name) \u{00B7} \(t.cyrillicMark)" : name).qhText({ $0.title2 }).lineLimit(2)
                 if author != name { Text(author).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2) }
                 if edition.origin == TranslationOrigin.quranEnc {
-                    Text(t.quranEnc(version: edition.version)).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1)
+                    Text(t.quranEnc(version: edition.version)).qhText({ $0.callout }, color: { $0.inkSecondary }).qhSingleLine()
                 }
                 if stored {
                     HStack(spacing: 4) {
@@ -217,7 +217,7 @@ struct TranslationSearchView: View {
         }
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).qhText({ $0.title2 }, color: { $0.primary }).lineLimit(1)
+                Text(title).qhText({ $0.title2 }, color: { $0.primary }).qhSingleLine()
                 Text(marked).qhText({ $0.body }).lineLimit(6)
             }
             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x3).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)

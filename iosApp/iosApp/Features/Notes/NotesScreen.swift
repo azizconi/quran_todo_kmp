@@ -106,7 +106,7 @@ struct NotesScreen: View {
         return HStack(spacing: QhSpacing.x1) {
             QhCard(onTap: { router.openReader(Int(note.surah), ayah: Int(note.ayah), origin: "search") }) {
                 HStack {
-                    Text(title).qhText({ $0.title2 }).lineLimit(1)
+                    Text(title).qhText({ $0.title2 }).qhSingleLine()
                     Spacer(minLength: QhSpacing.x2)
                     Text(date).qhText({ $0.label }, color: { $0.inkSecondary })
                 }

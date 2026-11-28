@@ -324,7 +324,7 @@ private struct JuzCell: View {
         let done = item.percent >= 100
         VStack(alignment: .leading, spacing: QhSpacing.x1) {
             HStack {
-                Text(p.juzName(juz: item.juz)).qhText({ $0.callout.weight("SemiBold") }).lineLimit(1)
+                Text(p.juzName(juz: item.juz)).qhText({ $0.callout.weight("SemiBold") }).qhSingleLine()
                 Spacer(minLength: QhSpacing.x2)
                 Text(verbatim: item.arabicName).qhArabic(qh.type.quranInline(LessonArabic.face, size: 17), color: qh.colors.inkSecondary).lineLimit(1)
                     .environment(\.layoutDirection, .rightToLeft)

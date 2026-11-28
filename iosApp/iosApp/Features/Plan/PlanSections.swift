@@ -102,14 +102,14 @@ struct QueueRow: View {
             SurahNumberBadge(number: Int(row.surah), status: row.learned ? .learned : .notStarted,
                              learnedFraction: row.learned ? 1 : 0, size: 36)
             VStack(alignment: .leading, spacing: 0) {
-                Text(row.name).qhText({ $0.title2 }, color: { row.learned ? $0.inkTertiary : $0.ink }).lineLimit(1)
-                Text(subtitle).qhText({ $0.callout }, color: { row.learned ? $0.inkTertiary : $0.inkSecondary }).lineLimit(1)
+                Text(row.name).qhText({ $0.title2 }, color: { row.learned ? $0.inkTertiary : $0.ink }).qhSingleLine()
+                Text(subtitle).qhText({ $0.callout }, color: { row.learned ? $0.inkTertiary : $0.inkSecondary }).qhSingleLine()
             }
             Spacer(minLength: 0)
             if row.learned {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 18)).foregroundStyle(qh.colors.inkTertiary)
             } else if row.current {
-                Text(c.currentMark).qhText({ $0.label }, color: { $0.gold }).lineLimit(1)
+                Text(c.currentMark).qhText({ $0.label }, color: { $0.gold }).qhSingleLine()
                     .padding(.horizontal, 8).padding(.vertical, 2)
                     .background(qh.colors.goldContainer, in: Capsule())
             }
