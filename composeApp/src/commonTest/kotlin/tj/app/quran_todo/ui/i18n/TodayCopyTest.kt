@@ -176,4 +176,94 @@ class TodayCopyTest {
         assertEquals("Today", tabsCopy(AppLanguage.EN).tabToday)
         assertEquals(5, names.toSet().size)
     }
+
+    private fun phase4(language: AppLanguage): Map<String, String> {
+        val c = todayCopy(language)
+        val out = linkedMapOf<String, String>()
+        out["pathMakeKhatm"] = c.pathMakeKhatm
+        out["pathNoPlan"] = c.pathNoPlan
+        out["measureLess"] = c.measureLess
+        out["measureMore"] = c.measureMore
+        out["changePlanLink"] = c.changePlanLink
+        out["reviewNothing"] = c.reviewNothing
+        out["reviewListenOld"] = c.reviewListenOld
+        out["reviewHard"] = c.reviewHard
+        out["mySurahsTitle"] = c.mySurahsTitle
+        out["mySurahsLearning"] = c.mySurahsLearning
+        out["mySurahsLearned"] = c.mySurahsLearned
+        out["mySurahsEmpty"] = c.mySurahsEmpty
+        out["listenPlay"] = c.listenPlay
+        out["listenPause"] = c.listenPause
+        out["dayAyahMeaning"] = c.dayAyahMeaning
+        out["resetCards"] = c.resetCards
+        out["resetCardsTitle"] = c.resetCardsTitle
+        out["resetCardsBody"] = c.resetCardsBody
+        out["resetCardsConfirm"] = c.resetCardsConfirm
+        out["cancel"] = c.cancel
+        out["goalsEdit"] = c.goalsEdit
+        out["goalMeasureCaption"] = c.goalMeasureCaption
+        out["goalTodayCaption"] = c.goalTodayCaption
+        out["goalPathCaption"] = c.goalPathCaption
+        out["sectionGoalsAndScreen"] = c.sectionGoalsAndScreen
+        for (n in listOf(1, 2, 5, 11, 21)) {
+            out["pathKhatm.$n"] = c.pathKhatm(n, n * 20)
+            out["pathWholeQuran.$n"] = c.pathWholeQuran(n * 40, n)
+            out["pathMeaning.$n"] = c.pathMeaning(n)
+            out["pathMemorize.$n"] = c.pathMemorize(n, 564, "14.03") + c.pathMemorize(n, 564, null)
+            out["newPerDay.$n"] = c.newPerDay(n)
+            out["byDatePerDay.$n"] = c.byDatePerDay(n)
+            out["reviewSummary.$n"] = c.reviewSummary(n, n + 3)
+            out["mySurahsSummary.$n"] = c.mySurahsSummary(n, n + 1)
+            out["mySurahRow.$n"] = c.mySurahRow(n, 40)
+            out["listenFrom.$n"] = c.listenFrom("Al-Baqarah $n")
+            out["listenPlaying.$n"] = c.listenPlaying("Al-Baqarah $n")
+            for (goal in Goal.entries) {
+                out["measureLine.$goal.$n"] = c.measureLine(goal, n)
+                out["stepper.$goal.$n"] = c.stepperDescription(up = n % 2 == 0, goal = goal, value = n)
+            }
+        }
+        return out
+    }
+
+    @Test
+    fun theStringsOfPhase4AreInAllFiveLanguagesWithoutBannedWordsOrStars() {
+        val banned = Regex("(?i)\\bfree\\b|no ads|бесплатно|без рекламы|[\u2605\u2606\u2726\u2727\u2728]")
+        for (language in AppLanguage.entries) {
+            for ((name, text) in phase4(language)) {
+                assertTrue(text.isNotBlank(), "$language: $name is blank")
+                assertTrue('{' !in text && '}' !in text, "$language: $name has an unfilled placeholder: $text")
+                assertTrue(!banned.containsMatchIn(text), "$language: $name has a banned word or a star: $text")
+            }
+        }
+    }
+
+    @Test
+    fun theNewTextsDifferBetweenLanguages() {
+        val ru = phase4(AppLanguage.RU)
+        for (language in AppLanguage.entries - AppLanguage.RU) {
+            val other = phase4(language)
+            for (name in listOf("resetCards", "resetCardsBody", "mySurahsEmpty", "reviewListenOld", "pathMakeKhatm", "dayAyahMeaning")) {
+                assertNotEquals(ru.getValue(name), other.getValue(name), "$language: $name equals the Russian one")
+            }
+        }
+    }
+
+    @Test
+    fun theRussianTextsOfPhase4AreExact() {
+        val ru = todayCopy(AppLanguage.RU)
+        assertEquals("Вернуть карточки как было", ru.resetCards)
+        assertEquals("Учу 3 · Выучено 12", ru.mySurahsSummary(3, 12))
+        assertEquals("12 из 40 аятов", ru.mySurahRow(12, 40))
+        assertEquals("41 из 564 аятов · к 14.03", ru.pathMemorize(41, 564, "14.03"))
+        assertEquals("Смысл всего Корана: 3 %", ru.pathMeaning(3))
+        assertEquals("Читать: 2 стр.", ru.measureLine(Goal.READ, 2))
+        assertEquals("Смысл: 5 аятов", ru.measureLine(Goal.MEANING, 5))
+        assertEquals("Учить: 6 мин", ru.measureLine(Goal.MEMORIZE, 6))
+        assertEquals("≈ 5 новых аятов в день", ru.newPerDay(5))
+        assertEquals("3 отрывка ≈ 8 мин", ru.reviewSummary(3, 8))
+        assertEquals("Слушать с места · Аль-Бакара 255", ru.listenFrom("Аль-Бакара 255"))
+        assertEquals("Играет · Аль-Бакара 255", ru.listenPlaying("Аль-Бакара 255"))
+        assertEquals("Мои суры", ru.cardTitle(TodayCardId.MY_SURAHS))
+        assertEquals("Слушать", ru.cardTitle(TodayCardId.LISTEN))
+    }
 }

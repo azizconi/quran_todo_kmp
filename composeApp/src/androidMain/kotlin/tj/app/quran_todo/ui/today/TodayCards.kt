@@ -178,6 +178,17 @@ internal fun TodayCardBody(
             onClick = actions.openNotes,
             modifier = modifier,
         )
+
+        // Phase 4 stubs (package K): the real cards come with package AT.
+        TodayCardId.MY_SURAHS -> LessonLinkRow(
+            icon = Icons.Rounded.Timeline,
+            title = copy.cardTitle(id),
+            subtitle = copy.mySurahsSummary(ui.mySurahs.learning, ui.mySurahs.learned),
+            onClick = actions.openMySurahs,
+            modifier = modifier,
+        )
+
+        TodayCardId.LISTEN -> Unit
     }
 }
 

@@ -173,4 +173,37 @@ class OnboardingCopyTest {
         }
         assertTrue(scanned > 0 || !File("src/androidMain").exists(), "the sources were not found")
     }
+
+    @Test
+    fun theStringsOfPhase4AreInEveryLanguageWithoutBannedWordsOrStars() {
+        val banned = Regex("(?i)\\bfree\\b|no ads|бесплатно|без рекламы|[\u2605\u2606\u2726\u2727\u2728]")
+        for (language in AppLanguage.entries) {
+            val copy = onboardingCopy(language)
+            val patterns = strings(copy).filterKeys { it.endsWith("Fmt") || it == "stepOf" }.keys
+            val texts = strings(copy).filterKeys { it !in patterns }.values + listOf(
+                copy.measureRead(1), copy.measureRead(2), copy.measureRead(5),
+                copy.measureMeaning(1), copy.measureMeaning(5), copy.measureMemorize(6),
+                copy.perDayHint(1), copy.perDayHint(2), copy.perDayHint(5), copy.perDayHint(11),
+                copy.continueReading(2, 255),
+            )
+            for (text in texts) {
+                assertTrue(text.isNotBlank(), "$language has a blank string")
+                assertFalse(banned.containsMatchIn(text), "$language: $text")
+                assertFalse("{" in text, "$language: placeholder left in $text")
+            }
+            assertTrue("2:255" in copy.continueReading(2, 255))
+        }
+    }
+
+    @Test
+    fun theMeasureLinesAndThePaceHintFollowTheRussianPluralRules() {
+        assertEquals("Читать: 2 стр.", russian.measureRead(2))
+        assertEquals("Смысл: 5 аятов", russian.measureMeaning(5))
+        assertEquals("Учить: 6 мин", russian.measureMemorize(6))
+        assertEquals("≈ 1 новый аят в день", russian.perDayHint(1))
+        assertEquals("≈ 2 новых аята в день", russian.perDayHint(2))
+        assertEquals("≈ 5 новых аятов в день", russian.perDayHint(5))
+        assertEquals("≈ 21 новый аят в день", russian.perDayHint(21))
+        assertEquals("Продолжить с 2:255", russian.continueReading(2, 255))
+    }
 }

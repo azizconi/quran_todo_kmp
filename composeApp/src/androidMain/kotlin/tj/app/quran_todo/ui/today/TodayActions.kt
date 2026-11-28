@@ -35,6 +35,12 @@ data class TodayActions(
     val openNotes: () -> Unit = {},
     /** The action of the season card ([SeasonCard.action]: Ramadan hub, nights, lesson, reader, summary); the shell maps it. */
     val openSeason: (SeasonCard) -> Unit = {},
+    /** "My surahs" (`Dest.MySurahs`): the card "Learning N · Learned M". */
+    val openMySurahs: () -> Unit = {},
+    /** "Listen to the old" (`ListenOldSheet`): the review card after the lesson. */
+    val openListenOld: () -> Unit = {},
+    /** "Hard ayahs" (`Dest.HardDrill`): the review card with difficult ayahs. */
+    val openHardDrill: () -> Unit = {},
     /** "My goals and screen" (`Dest.MyGoals`): the strip, the empty state and the "My goals" links of the screen use it. */
     val openMyGoals: () -> Unit = {},
     /**

@@ -29,6 +29,12 @@ struct TodayActions {
     var openNotes: () -> Void = {}
     /// The action of the season card (Ramadan hub, nights, lesson, reader, summary); the shell maps it.
     var openSeason: (_ card: SeasonCard) -> Void = { _ in }
+    /// "My surahs" (`Route.mySurahs`): the card "Learning N · Learned M".
+    var openMySurahs: () -> Void = {}
+    /// "Listen to the old" (the sheet of the old passages): the review card after the lesson.
+    var openListenOld: () -> Void = {}
+    /// "Hard ayahs" (the drill): the review card with difficult ayahs.
+    var openHardDrill: () -> Void = {}
     /// "My goals and screen" (`Route.myGoals`); the strip, the empty state and the "My goals" links of the screen use it.
     var openMyGoals: () -> Void = {}
     /// The person switched the Today tab on or off (the screen already wrote it through `TodayViewModel.setTodayTabVisible`): the shell

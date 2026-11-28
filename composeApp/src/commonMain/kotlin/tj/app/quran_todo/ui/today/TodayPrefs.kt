@@ -15,6 +15,8 @@ data class TodaySettings(
     val pages: Int = GoalMeasure.PAGES_DEFAULT,
     val ayahs: Int = GoalMeasure.AYAHS_DEFAULT,
     val minutes: Int = GoalMeasure.MINUTES_DEFAULT,
+    /** The minutes were saved once (onboarding or a step on the screen); until then the lesson's own estimate is the measure. */
+    val minutesSaved: Boolean = false,
     /** The cards the person arranged; null until they did ([TodayLayout.default] then). */
     val storedCards: List<TodayCardId>? = null,
     val todayVisible: Boolean = true,
@@ -53,6 +55,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         pages = GoalMeasure.pages(prefs.getInt(KEY_PAGES, GoalMeasure.PAGES_DEFAULT)),
         ayahs = GoalMeasure.ayahs(prefs.getInt(KEY_AYAHS, GoalMeasure.AYAHS_DEFAULT)),
         minutes = GoalMeasure.minutes(prefs.getInt(KEY_MINUTES, GoalMeasure.MINUTES_DEFAULT)),
+        minutesSaved = prefs.contains(KEY_MINUTES),
         storedCards = if (prefs.contains(KEY_CARDS)) TodayLayout.decode(prefs.getString(KEY_CARDS, null)) else null,
         todayVisible = prefs.getBoolean(KEY_TODAY_VISIBLE, true),
         todayFirst = prefs.getBoolean(KEY_TODAY_FIRST, true),
@@ -85,7 +88,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
     fun setMinutes(value: Int) {
         val v = GoalMeasure.minutes(value)
         prefs.putInt(KEY_MINUTES, v)
-        _settings.update { it.copy(minutes = v) }
+        _settings.update { it.copy(minutes = v, minutesSaved = true) }
     }
 
     // -- cards ------------------------------------------------------------------------------------------------------
@@ -150,6 +153,16 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         prefs.putString(KEY_MEANING_TODAY, state.ayahs.joinToString(","))
     }
 
+    /**
+     * Every ayah the person ever met with its meaning (phase 4, decision 11): a bit set over the 6236 ayahs of the feed, 780 bytes, kept
+     * as base64 under [KEY_MEANING_SEEN]. The count starts at phase 4: older reading is not known.
+     */
+    internal fun readMeaningSeen(): MeaningSeen = MeaningSeen.decode(prefs.getString(KEY_MEANING_SEEN, null))
+
+    internal fun writeMeaningSeen(seen: MeaningSeen) {
+        prefs.putString(KEY_MEANING_SEEN, seen.encode())
+    }
+
     private fun decodeInts(text: String?): Set<Int> =
         text.orEmpty().split(',').mapNotNullTo(LinkedHashSet()) { it.trim().toIntOrNull() }
 
@@ -164,6 +177,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         const val KEY_ACTIVITY_DAY = "day_activity_day"
         const val KEY_PAGES_TODAY = "day_pages"
         const val KEY_MEANING_TODAY = "day_meaning"
+        const val KEY_MEANING_SEEN = "meaning_seen"
         const val KEY_USE_DAYS = "use_days"
         const val KEY_USE_LAST_DAY = "use_last_day"
         const val KEY_TIP_DISMISSED = "today_tip_dismissed"

@@ -18,6 +18,9 @@ enum class DeepLinkKind {
 
     /** Stage 3: «Закладки» (`bookmarks`). */
     BOOKMARKS,
+
+    /** Phase 4: "My surahs", the lists "Learning" / "Learned" (`memorize/surahs`). */
+    MY_SURAHS,
 }
 
 /**
@@ -49,6 +52,7 @@ data class DeepLinkTarget(
             DeepLinkKind.TODAY, DeepLinkKind.LESSON, DeepLinkKind.MEMORIZE, DeepLinkKind.PLAN, DeepLinkKind.KHATM, DeepLinkKind.RAMADAN,
             DeepLinkKind.RAMADAN_NIGHTS, DeepLinkKind.RAMADAN_PRAYERS, DeepLinkKind.RAMADAN_SUMMARY, DeepLinkKind.SEASON,
             DeepLinkKind.TARAWIH, DeepLinkKind.QUIZ, DeepLinkKind.PROGRESS, DeepLinkKind.DRILL, DeepLinkKind.ANALYTICS,
+            DeepLinkKind.MY_SURAHS,
             -> TabId.TODAY
         }
 }
@@ -83,7 +87,7 @@ object DeepLink {
             "lesson" -> DeepLinkTarget(DeepLinkKind.LESSON)
             "progress" -> DeepLinkTarget(DeepLinkKind.PROGRESS)
             "today" -> DeepLinkTarget(DeepLinkKind.TODAY)
-            "memorize" -> DeepLinkTarget(DeepLinkKind.MEMORIZE)
+            "memorize" -> DeepLinkTarget(if (sub == "surahs") DeepLinkKind.MY_SURAHS else DeepLinkKind.MEMORIZE)
             "settings" -> DeepLinkTarget(
                 when (sub) {
                     "text" -> DeepLinkKind.SETTINGS_TEXT
@@ -140,6 +144,7 @@ object DeepLink {
             DeepLinkKind.GOALS -> "settings/goals"
             DeepLinkKind.TODAY -> "today"
             DeepLinkKind.MEMORIZE -> "memorize"
+            DeepLinkKind.MY_SURAHS -> "memorize/surahs"
             DeepLinkKind.FEATURES -> "features"
             DeepLinkKind.DOWNLOADS -> "downloads"
             DeepLinkKind.ABOUT -> "about"

@@ -38,7 +38,8 @@ object AnalyticsScreens {
     val ONBOARDING = registered.register("onboarding")
     val ONBOARDING_LANGUAGE = registered.register("onboarding_language")
     val ONBOARDING_READING_MODE = registered.register("onboarding_reading_mode")
-    val ONBOARDING_PRESET = registered.register("onboarding_preset")
+    val ONBOARDING_GOALS = registered.register("onboarding_goals")
+    val ONBOARDING_MEASURES = registered.register("onboarding_measures")
     val ONBOARDING_KNOWN = registered.register("onboarding_known")
     val ONBOARDING_READY = registered.register("onboarding_ready")
 
@@ -54,6 +55,9 @@ object AnalyticsScreens {
     val TAB_TODAY = registered.register("today")
     val MEMORIZE = registered.register("memorize")
     val MY_GOALS = registered.register("my_goals")
+
+    /** Phase 4: the list of surahs "Learning" / "Learned" behind the card "My surahs". */
+    val MY_SURAHS = registered.register("my_surahs")
 
     val READER = registered.register("reader")
     val MUSHAF = registered.register("mushaf")
@@ -128,6 +132,11 @@ object AnalyticsParams {
     val LESSON_DAYS = registered.register("lesson_days")
     val COUNT = registered.register("count")
 
+    /** Phase 4: the goals as one word of [AnalyticsValues] `GOALS_*`; the card of the Today screen (`CARD_*` words); the Today tab (`shown` / `hidden`). */
+    val GOALS = registered.register("goals")
+    val CARD = registered.register("card")
+    val TODAY_TAB = registered.register("today_tab")
+
     /** The way of reading the person ended up with (`book` or `scroll`, see [AnalyticsValues]). */
     val READER = registered.register("reader")
 
@@ -189,7 +198,7 @@ object AnalyticsEvents {
     val ONBOARDING_COMPLETED = event(
         "onboarding_completed",
         AnalyticsParams.GOAL, AnalyticsParams.PRESET, AnalyticsParams.PACE, AnalyticsParams.KNOWN,
-        AnalyticsParams.REMINDER, AnalyticsParams.ACTION, AnalyticsParams.READER,
+        AnalyticsParams.REMINDER, AnalyticsParams.ACTION, AnalyticsParams.READER, AnalyticsParams.GOALS, AnalyticsParams.TODAY_TAB,
     )
 
     /** The onboarding step "How do you want to read?" came on screen; `mode` is the preselected way of reading. Once per entry. */
@@ -327,6 +336,23 @@ object AnalyticsEvents {
 
     /** "Show tips again" was tapped. */
     val TIPS_RESET = event("tips_reset")
+
+    // Phase 4 (first run and editors). Closed words only: no card text, no number of ayahs.
+
+    /** The set of goals changed after the first run; `goals` is the new set (`GOALS_*`), `source` the place (`today`, `my_goals`). */
+    val GOALS_CHANGED = event("goals_changed", AnalyticsParams.GOALS, AnalyticsParams.SOURCE)
+
+    /** The measure of a goal was stepped: `goal` is `read`, `meaning` or `memorize`, `setting_value` the new number as text. */
+    val GOAL_MEASURE_SET = event("goal_measure_set", AnalyticsParams.GOAL, AnalyticsParams.SETTING_VALUE, AnalyticsParams.SOURCE)
+
+    /** A card of the Today screen was added, removed, moved or the cards were reset: `action` (`add`, `remove`, `move`, `reset`), `card` (`TODAY_CARD_*`). */
+    val TODAY_CARD_EDIT = event("today_card_edit", AnalyticsParams.ACTION, AnalyticsParams.CARD, AnalyticsParams.SOURCE)
+
+    /** The edit mode of the Today screen was entered or left: `setting_value` is `on` or `off`. */
+    val TODAY_EDIT_MODE = event("today_edit_mode", AnalyticsParams.SETTING_VALUE)
+
+    /** The Today tab was shown or hidden: `today_tab` is `shown` or `hidden`, `source` the place. */
+    val TODAY_TAB_VISIBILITY = event("today_tab_visibility", AnalyticsParams.TODAY_TAB, AnalyticsParams.SOURCE)
 }
 
 /**
@@ -409,6 +435,43 @@ object AnalyticsValues {
     val THEME_LIGHT = registered.register("light")
     val THEME_DARK = registered.register("dark")
     val THEME_SYSTEM = registered.register("system")
+
+    // Phase 4: the goals of a person as one word (`onboarding_completed.goals`, `goals_changed.goals`), in the order read, meaning, memorize.
+    val GOAL_READ = registered.registerOnce("read")
+    val GOAL_MEANING = registered.registerOnce("meaning")
+    val GOAL_MEMORIZE = registered.registerOnce("memorize")
+    val GOALS_NONE = registered.registerOnce("none")
+    val GOALS_READ_MEANING = registered.register("read_meaning")
+    val GOALS_READ_MEMORIZE = registered.register("read_memorize")
+    val GOALS_MEANING_MEMORIZE = registered.register("meaning_memorize")
+    val GOALS_ALL = registered.register("read_meaning_memorize")
+
+    // The Today tab (`today_tab`).
+    val TAB_SHOWN = registered.register("shown")
+    val TAB_HIDDEN = registered.register("hidden")
+
+    // The places of the Today editors (`source` of the events above).
+    val SOURCE_TODAY = registered.registerOnce("today")
+    val SOURCE_MY_GOALS = registered.registerOnce("my_goals")
+
+    // What was done to a card (`today_card_edit.action`).
+    val EDIT_ADD = registered.registerOnce("add")
+    val EDIT_REMOVE = registered.registerOnce("remove")
+    val EDIT_MOVE = registered.registerOnce("move")
+    val EDIT_RESET = registered.registerOnce("reset")
+
+    // The cards of the Today screen (`today_card_edit.card`): the keys of `TodayCardId`.
+    val TODAY_CARD_CONTINUE = registered.registerOnce("continue")
+    val TODAY_CARD_KHATM = registered.registerOnce("khatm")
+    val TODAY_CARD_MEANING_FEED = registered.registerOnce("meaning_feed")
+    val TODAY_CARD_DAY_AYAH = registered.registerOnce("day_ayah")
+    val TODAY_CARD_LESSON = registered.registerOnce("lesson")
+    val TODAY_CARD_PLAN = registered.registerOnce("plan")
+    val TODAY_CARD_REVIEW = registered.registerOnce("review")
+    val TODAY_CARD_PROGRESS = registered.registerOnce("progress")
+    val TODAY_CARD_NOTES = registered.registerOnce("notes")
+    val TODAY_CARD_MY_SURAHS = registered.registerOnce("my_surahs")
+    val TODAY_CARD_LISTEN = registered.registerOnce("listen")
 
     // Onboarding state.
     val ONB_IN_PROGRESS = registered.register("in_progress")

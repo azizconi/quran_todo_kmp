@@ -13,6 +13,12 @@ enum class TodayCardId(val key: String, val goal: Goal?) {
     REVIEW("review", Goal.MEMORIZE),
     PROGRESS("progress", Goal.MEMORIZE),
     NOTES("notes", null),
+
+    /** Phase 4: "Learning N · Learned M", opens the list of surahs. Only in the "+" sheet, never in [TodayLayout.default]. */
+    MY_SURAHS("my_surahs", Goal.MEMORIZE),
+
+    /** Phase 4: "Listen from where you stopped". Only in the "+" sheet, never in [TodayLayout.default]. */
+    LISTEN("listen", null),
     ;
 
     companion object {

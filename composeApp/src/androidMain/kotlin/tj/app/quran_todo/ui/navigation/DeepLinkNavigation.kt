@@ -48,6 +48,8 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
+            // phase 4: "My surahs" has no screen on Android until package AT: the home tab
+            DeepLinkKind.MY_SURAHS,
             -> emptyList()
 
             DeepLinkKind.BOOKMARKS -> listOf(Dest.Bookmarks)

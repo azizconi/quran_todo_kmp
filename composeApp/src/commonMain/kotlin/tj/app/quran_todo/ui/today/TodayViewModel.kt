@@ -3,7 +3,9 @@ package tj.app.quran_todo.ui.today
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,9 +17,24 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.LanguageStorage
+import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.translation.TranslationChoice
+import tj.app.quran_todo.domain.repository.QuranReferenceRepository
+import tj.app.quran_todo.hifz.model.AyahRange
+import tj.app.quran_todo.hifz.model.HifzPlan
+import tj.app.quran_todo.hifz.model.SurahHifzStatus
+import tj.app.quran_todo.hifz.schedule.PlanForecast
+import kotlinx.coroutines.flow.first
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.schedule.LessonPlan
@@ -55,6 +72,42 @@ enum class HorizonPhase {
 @Immutable
 data class TodayDate(val epochDay: Int, val weekday: Int, val hijri: HijriDate)
 
+/**
+ * The measure line of the goal Memorize (phase 4, decisions 6 and 10): the [minutes] of the day (the saved ones, or the lesson's own
+ * estimate until they are saved), the new ayahs a day ([perDay], null without a plan), and what the stepper may do. [editable] is true
+ * for a plan without a target date: the stepper changes `dailyNewAyahs`. [dateMode] is a plan with a target date: no stepper, the line
+ * says "By date: N ayahs a day".
+ */
+@Immutable
+data class MemorizeMeasureUi(
+    val minutes: Int = GoalMeasure.MINUTES_DEFAULT,
+    val perDay: Int? = null,
+    val editable: Boolean = false,
+    val noPlan: Boolean = true,
+    val dateMode: Boolean = false,
+)
+
+/** The content of the "Review" card: "N passages ≈ M min" of what is still to repeat today; [lessonDone] after the lesson, [hasHard] with difficult ayahs. */
+@Immutable
+data class ReviewCardUi(
+    val passages: Int = 0,
+    val minutes: Int = 0,
+    val lessonDone: Boolean = false,
+    val hasHard: Boolean = false,
+)
+
+/** The content of the "My surahs" card: "Learning N · Learned M". */
+@Immutable
+data class MySurahsSummary(val learning: Int = 0, val learned: Int = 0)
+
+/** Where "Listen from where you stopped" starts: the place the person stopped at (Al-Fatihah 1 on a fresh start). */
+@Immutable
+data class ListenPlace(val surah: Int, val ayah: Int)
+
+/** The ayah of the day as the card shows it: the Arabic text, the translation of the chosen edition (never cut here) and its source line. */
+@Immutable
+data class DayAyahText(val arabic: String, val translation: String?, val source: String?)
+
 /** Everything the Today screen draws. */
 @Immutable
 data class TodayUi(
@@ -81,6 +134,14 @@ data class TodayUi(
     val tabs: TabConfig = TabConfig.Default,
     /** The "all done" line was already celebrated today (the success haptic and the animation play once a day). */
     val allDoneCelebrated: Boolean = false,
+    /** The path of every enabled goal (khatm / whole Quran, meaning percent, forecast). */
+    val paths: Map<Goal, GoalPathUi> = emptyMap(),
+    val memorize: MemorizeMeasureUi = MemorizeMeasureUi(),
+    val review: ReviewCardUi = ReviewCardUi(),
+    val mySurahs: MySurahsSummary = MySurahsSummary(),
+    val listenPlace: ListenPlace = ListenPlace(1, 1),
+    /** The ayah of the day with its translation; null until the Quran is loaded. */
+    val dayAyahText: DayAyahText? = null,
 )
 
 /**
@@ -96,6 +157,10 @@ class TodayViewModel(
     private val ticker: EpochDayTicker,
     private val home: HomeViewModel,
     private val calendar: IslamicCalendar,
+    /** The translations of the ayah of the day; without it the card shows the Arabic only. */
+    private val reference: QuranReferenceRepository? = null,
+    /** The language of the app at the start (the saved or the device one when null); [setLanguage] follows later changes. */
+    language: AppLanguage? = null,
     /** The day the debug build moved "today" to; a flow of null in a release build. */
     debugDay: StateFlow<Int?> = MutableStateFlow(null),
     private val minuteOfDay: () -> Int = ::currentMinuteOfDay,
@@ -113,7 +178,32 @@ class TodayViewModel(
 
     private val editing = MutableStateFlow(false)
 
+    private val languageState = MutableStateFlow(language ?: LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage())
+
+    /** The language of the app changed: the translation of the ayah of the day follows. */
+    fun setLanguage(next: AppLanguage) {
+        languageState.value = next
+    }
+
+    @kotlin.concurrent.Volatile
+    private var latestLesson: LessonPlan? = null
+    private var paceJob: Job? = null
+
     private val khatm: Flow<KhatmState?> = hifz.khatm().catch { emit(null) }
+
+    private val extras: Flow<Extras> = combine(
+        combine(
+            hifz.plan().catch { emit(null) },
+            hifz.forecast(ticker.day).catch { emit(null) },
+            hifz.surahStatuses().catch { emit(emptyMap()) },
+        ) { plan, forecast, statuses -> Triple(plan, forecast, statuses) },
+        combine(
+            hifz.hardAyahs().map { hard -> hard.values.any { it.isNotEmpty() } }.catch { emit(false) },
+            activity.meaningSeen.map { it.count },
+            dayAyahText(),
+            uiPrefs.lastReadPosition,
+        ) { hasHard, seen, text, position -> Tail(hasHard, seen, text, position) },
+    ) { (plan, forecast, statuses), tail -> Extras(plan, forecast, statuses, tail.hasHard, tail.meaningSeen, tail.dayText, tail.position) }
 
     private val inputs: Flow<Inputs> = combine(
         combine(todayPrefs.settings, uiPrefs.onboardingGoals, editing, today, minutes, ::Basics),
@@ -125,7 +215,8 @@ class TodayViewModel(
             ::HifzInputs,
         ),
         combine(activity.state, continueArabic()) { done, arabic -> done to arabic },
-    ) { basics, hifzInputs, (done, arabic) -> Inputs(basics, hifzInputs, done, arabic) }
+        extras,
+    ) { basics, hifzInputs, (done, arabic), extras -> Inputs(basics, hifzInputs, done, arabic, extras) }
 
     val ui: StateFlow<TodayUi> = inputs
         .map { build(it) }
@@ -147,7 +238,19 @@ class TodayViewModel(
 
     private class HifzInputs(val hasPlan: Boolean, val khatm: KhatmState?, val lesson: LessonPlan?, val returnInfo: ReturnInfo?)
 
-    private class Inputs(val basics: Basics, val hifz: HifzInputs, val done: DayActivityState, val arabic: String?)
+    private class Tail(val hasHard: Boolean, val meaningSeen: Int, val dayText: DayAyahText?, val position: LastReadPosition?)
+
+    private class Extras(
+        val plan: HifzPlan?,
+        val forecast: PlanForecast?,
+        val statuses: Map<Int, SurahHifzStatus>,
+        val hasHard: Boolean,
+        val meaningSeen: Int,
+        val dayText: DayAyahText?,
+        val position: LastReadPosition?,
+    )
+
+    private class Inputs(val basics: Basics, val hifz: HifzInputs, val done: DayActivityState, val arabic: String?, val extras: Extras)
 
     private fun build(inputs: Inputs): TodayUi {
         val basics = inputs.basics
@@ -155,6 +258,8 @@ class TodayViewModel(
         val day = basics.today
         val goals = GoalsResolver.state(settings, basics.onboardingGoals, inputs.hifz.hasPlan, inputs.hifz.khatm != null)
         val cards = TodayLayout.visible(settings.storedCards, goals.enabled)
+        val extras = inputs.extras
+        latestLesson = inputs.hifz.lesson
         return TodayUi(
             loaded = true,
             today = day,
@@ -171,7 +276,74 @@ class TodayViewModel(
             dayAyah = DayAyah.pick(day),
             tabs = settings.tabs,
             allDoneCelebrated = settings.allDoneDay == day,
+            paths = GoalPaths.of(goals, inputs.hifz.khatm, extras.forecast, extras.meaningSeen, day),
+            memorize = memorizeMeasure(settings, goals, inputs.hifz.lesson, extras.plan, extras.forecast),
+            review = reviewCard(inputs.hifz.lesson, extras.hasHard),
+            mySurahs = MySurahsSummary(
+                learning = extras.statuses.count { it.value == SurahHifzStatus.LEARNING },
+                learned = extras.statuses.count { it.value == SurahHifzStatus.LEARNED },
+            ),
+            listenPlace = listenPlaceOf(extras.position),
+            dayAyahText = extras.dayText,
         )
+    }
+
+    /**
+     * The minutes are the saved ones, or the lesson's own estimate until they were saved (old installs, decision 10). With a plan that
+     * has a target date the stepper is off and the line is the pace the date needs.
+     */
+    private fun memorizeMeasure(settings: TodaySettings, goals: GoalsState, lesson: LessonPlan?, plan: HifzPlan?, forecast: PlanForecast?): MemorizeMeasureUi {
+        val estimate = lesson?.totalMinutes?.takeIf { it > 0 }
+        val minutes = if (settings.minutesSaved) goals.minutes else GoalMeasure.minutes(estimate ?: goals.minutes)
+        val dateMode = plan?.targetEpochDay != null
+        return MemorizeMeasureUi(
+            minutes = minutes,
+            perDay = if (plan == null) null else if (dateMode) forecast?.requiredPerDay ?: plan.dailyNewAyahs else plan.dailyNewAyahs,
+            editable = plan != null && !dateMode,
+            noPlan = plan == null,
+            dateMode = dateMode,
+        )
+    }
+
+    private fun reviewCard(lesson: LessonPlan?, hasHard: Boolean): ReviewCardUi {
+        lesson ?: return ReviewCardUi(hasHard = hasHard)
+        val left = (lesson.recent + lesson.old).filter { !it.done }
+        val seconds = left.sumOf { it.estimateSeconds }
+        return ReviewCardUi(
+            passages = left.size,
+            minutes = if (left.isEmpty()) 0 else ((seconds + 59) / 60).coerceAtLeast(1),
+            lessonDone = lesson.isComplete,
+            hasHard = hasHard,
+        )
+    }
+
+    private fun listenPlaceOf(position: LastReadPosition?): ListenPlace {
+        val surah = position?.surah?.takeIf { it in 1..QuranFacts.SURAH_COUNT } ?: return ListenPlace(1, 1)
+        val ayah = (position.ayahInSurah ?: 1).coerceIn(1, QuranFacts.ayahCount(surah))
+        return ListenPlace(surah, ayah)
+    }
+
+    /** The ayah of the day with its Arabic text and the translation of the edition chosen for the language (the text is never changed). */
+    private fun dayAyahText(): Flow<DayAyahText?> = combine(
+        languageState,
+        today.map { DayAyah.pick(it) }.distinctUntilChanged(),
+        home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
+    ) { language, ref, quran -> Triple(language, ref, quran) }
+        .mapLatest { (language, ref, quran) -> loadDayText(language, ref, quran) }
+        .flowOn(Dispatchers.Default)
+
+    private suspend fun loadDayText(language: AppLanguage, ref: DayAyah.Ref, quran: List<SurahWithAyahs>): DayAyahText? {
+        val entity = quran.firstOrNull { it.surah.number == ref.surah }?.ayahs?.firstOrNull { it.numberInSurah == ref.ayah } ?: return null
+        val arabic = cutBismillah(ref.surah, ref.ayah, entity.text).trim().takeIf { it.isNotEmpty() } ?: return null
+        val translation = try {
+            reference?.getAyahTranslations(ref.surah, language, QuranFacts.ayahCount(ref.surah))?.get(entity.number)?.takeIf { it.isNotBlank() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            null
+        }
+        val source = translation?.let { TranslationChoice.selection.editionFor(language).name.of(language) }
+        return DayAyahText(arabic = arabic, translation = translation, source = source)
     }
 
     /** The Arabic text of the last-read ayah, from the loaded Quran; off the main thread. */
@@ -192,67 +364,198 @@ class TodayViewModel(
     // -- Edit mode -----------------------------------------------------------------------------------------------------
 
     fun startEditing() {
-        editing.value = true
+        setEditing(true)
     }
 
     fun finishEditing() {
-        editing.value = false
+        setEditing(false)
     }
 
     fun toggleEditing() {
-        editing.value = !editing.value
+        setEditing(!editing.value)
+    }
+
+    private fun setEditing(value: Boolean) {
+        if (editing.value == value) return
+        editing.value = value
+        AppTelemetry.logEvent(AnalyticsEvents.TODAY_EDIT_MODE, mapOf(AnalyticsParams.SETTING_VALUE to if (value) AnalyticsValues.ON else AnalyticsValues.OFF))
     }
 
     // -- Goals ---------------------------------------------------------------------------------------------------------
 
     /** Switches a goal on or off. Its cards leave or come back; plans and progress are not touched. The first change saves the derived set. */
-    fun setGoalEnabled(goal: Goal, enabled: Boolean) {
+    fun setGoalEnabled(goal: Goal, enabled: Boolean) = setGoalEnabled(goal, enabled, AnalyticsValues.SOURCE_TODAY)
+
+    /** [source] is the place the change was made in (`AnalyticsValues.SOURCE_TODAY`, `SOURCE_MY_GOALS`): it goes to the `goals_changed` event. */
+    fun setGoalEnabled(goal: Goal, enabled: Boolean, source: String) {
         val current = ui.value.goals
         if (current.explicit && (goal in current.enabled) == enabled) return
         val next = if (enabled) current.enabled + goal else current.enabled - goal
         todayPrefs.saveGoals(next)
         val stored = todayPrefs.settings.value.storedCards
         if (enabled && stored != null) todayPrefs.saveCards(TodayLayout.enable(stored, goal))
+        AppTelemetry.logEvent(
+            AnalyticsEvents.GOALS_CHANGED,
+            mapOf(AnalyticsParams.GOALS to Goal.analyticsValue(next), AnalyticsParams.SOURCE to source),
+        )
     }
 
-    fun setPages(value: Int) = todayPrefs.setPages(value)
+    fun setPages(value: Int) = setPages(value, AnalyticsValues.SOURCE_TODAY)
 
-    fun setAyahs(value: Int) = todayPrefs.setAyahs(value)
+    fun setPages(value: Int, source: String) {
+        todayPrefs.setPages(value)
+        logMeasure(Goal.READ, todayPrefs.settings.value.pages, source)
+    }
 
-    fun setMinutes(value: Int) = todayPrefs.setMinutes(value)
+    fun setAyahs(value: Int) = setAyahs(value, AnalyticsValues.SOURCE_TODAY)
+
+    fun setAyahs(value: Int, source: String) {
+        todayPrefs.setAyahs(value)
+        logMeasure(Goal.MEANING, todayPrefs.settings.value.ayahs, source)
+    }
+
+    /** Only saves the minutes of the day; [setLessonMinutes] also changes the pace of the plan. */
+    fun setMinutes(value: Int) = setMinutes(value, AnalyticsValues.SOURCE_TODAY)
+
+    fun setMinutes(value: Int, source: String) {
+        todayPrefs.setMinutes(value)
+        logMeasure(Goal.MEMORIZE, todayPrefs.settings.value.minutes, source)
+    }
+
+    /**
+     * The minutes of the day were stepped (decision 6): they are saved at once, and a plan without a target date gets the new ayahs a
+     * day that fit them (`MemorizePace`), through `setPlan` with the same queue, so the start of the plan does not move. After a pause of
+     * [PACE_DEBOUNCE_MS] (a quick run of taps counts once). A plan with a date, or no plan, keeps its pace.
+     */
+    fun setLessonMinutes(value: Int) = setLessonMinutes(value, AnalyticsValues.SOURCE_TODAY)
+
+    fun setLessonMinutes(value: Int, source: String) {
+        val minutes = GoalMeasure.minutes(value)
+        todayPrefs.setMinutes(minutes)
+        logMeasure(Goal.MEMORIZE, minutes, source)
+        paceJob?.cancel()
+        paceJob = viewModelScope.launch {
+            delay(PACE_DEBOUNCE_MS)
+            try {
+                applyPace(minutes)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                AppTelemetry.logError(throwable = error, context = "today_pace_failed")
+            }
+        }
+    }
+
+    private suspend fun applyPace(minutes: Int) {
+        val plan = hifz.plan().first() ?: return
+        if (plan.targetEpochDay != null) return
+        val lesson = latestLesson
+        val start = lesson?.newBlock?.let { it.surah to it.startAyah } ?: lesson?.tomorrow?.newPassage?.let { it.surah to it.startAyah } ?: return
+        val last = QuranFacts.ayahCount(start.first)
+        val perDay = MemorizePace.perDayFor(
+            minutes = minutes,
+            range = { n -> AyahRange(start.first, start.second, (start.second + n - 1).coerceAtMost(last)) },
+            estimate = { range -> hifz.estimateMinutes(range.surah, range.startAyah, range.endAyah, isNew = true) },
+        )
+        if (perDay == plan.dailyNewAyahs) return
+        hifz.setPlan(
+            scope = plan.scope,
+            surahOrder = plan.surahOrder,
+            dailyNewAyahs = perDay,
+            targetEpochDay = null,
+            manzilDays = plan.manzilDays,
+            today = today.value,
+        )
+    }
+
+    /** One step of the measure of [goal]: the pages, ayahs or minutes of the day go up or down along `GoalMeasure.steps`; nothing at the end of the scale. */
+    fun stepMeasure(goal: Goal, up: Boolean) = stepMeasure(goal, up, AnalyticsValues.SOURCE_TODAY)
+
+    fun stepMeasure(goal: Goal, up: Boolean, source: String) {
+        val state = ui.value
+        val current = when (goal) {
+            Goal.READ -> state.goals.pages
+            Goal.MEANING -> state.goals.ayahs
+            Goal.MEMORIZE -> state.memorize.minutes
+        }
+        val next = if (up) GoalMeasure.stepUp(goal, current) else GoalMeasure.stepDown(goal, current)
+        if (next == current) return
+        when (goal) {
+            Goal.READ -> setPages(next, source)
+            Goal.MEANING -> setAyahs(next, source)
+            Goal.MEMORIZE -> setLessonMinutes(next, source)
+        }
+    }
+
+    private fun logMeasure(goal: Goal, value: Int, source: String) {
+        AppTelemetry.logEvent(
+            AnalyticsEvents.GOAL_MEASURE_SET,
+            mapOf(AnalyticsParams.GOAL to goal.key, AnalyticsParams.SETTING_VALUE to value.toString(), AnalyticsParams.SOURCE to source),
+        )
+    }
 
     // -- Cards ---------------------------------------------------------------------------------------------------------
 
-    private fun editCards(change: (List<TodayCardId>) -> List<TodayCardId>) {
+    private fun editCards(action: String, card: TodayCardId?, source: String, change: (List<TodayCardId>) -> List<TodayCardId>) {
         val goals = ui.value.goals.enabled
         val stored = todayPrefs.settings.value.storedCards
         val shown = TodayLayout.visible(stored, goals)
         val next = change(shown)
         if (next == shown) return
         todayPrefs.saveCards(TodayLayout.commit(stored, next, goals))
+        logCardEdit(action, card, source)
     }
 
-    fun removeCard(id: TodayCardId) = editCards { TodayLayout.remove(it, id) }
+    private fun logCardEdit(action: String, card: TodayCardId?, source: String) {
+        val params = buildMap {
+            put(AnalyticsParams.ACTION, action)
+            card?.let { put(AnalyticsParams.CARD, it.key) }
+            put(AnalyticsParams.SOURCE, source)
+        }
+        AppTelemetry.logEvent(AnalyticsEvents.TODAY_CARD_EDIT, params)
+    }
 
-    fun addCard(id: TodayCardId) = editCards { TodayLayout.add(it, id) }
+    fun removeCard(id: TodayCardId) = removeCard(id, AnalyticsValues.SOURCE_TODAY)
+    fun removeCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_REMOVE, id, source) { TodayLayout.remove(it, id) }
 
-    fun moveCard(from: Int, to: Int) = editCards { TodayLayout.move(it, from, to) }
+    fun addCard(id: TodayCardId) = addCard(id, AnalyticsValues.SOURCE_TODAY)
+    fun addCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_ADD, id, source) { TodayLayout.add(it, id) }
 
-    fun moveCardUp(id: TodayCardId) = editCards { TodayLayout.moveUp(it, id) }
+    fun moveCard(from: Int, to: Int) = moveCard(from, to, AnalyticsValues.SOURCE_TODAY)
+    fun moveCard(from: Int, to: Int, source: String) = editCards(AnalyticsValues.EDIT_MOVE, null, source) { TodayLayout.move(it, from, to) }
 
-    fun moveCardDown(id: TodayCardId) = editCards { TodayLayout.moveDown(it, id) }
+    fun moveCardUp(id: TodayCardId) = moveCardUp(id, AnalyticsValues.SOURCE_TODAY)
+    fun moveCardUp(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_MOVE, id, source) { TodayLayout.moveUp(it, id) }
 
-    fun moveCardFirst(id: TodayCardId) = editCards { TodayLayout.moveFirst(it, id) }
+    fun moveCardDown(id: TodayCardId) = moveCardDown(id, AnalyticsValues.SOURCE_TODAY)
+    fun moveCardDown(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_MOVE, id, source) { TodayLayout.moveDown(it, id) }
 
-    /** Back to the cards the goals give by default. */
-    fun resetCards() = todayPrefs.resetCards()
+    fun moveCardFirst(id: TodayCardId) = moveCardFirst(id, AnalyticsValues.SOURCE_TODAY)
+    fun moveCardFirst(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_MOVE, id, source) { TodayLayout.moveFirst(it, id) }
+
+    /** Back to the cards the goals give by default ("Reset the cards"). */
+    fun resetCards() = resetCards(AnalyticsValues.SOURCE_TODAY)
+
+    fun resetCards(source: String) {
+        todayPrefs.resetCards()
+        logCardEdit(AnalyticsValues.EDIT_RESET, null, source)
+    }
 
     // -- Tabs ----------------------------------------------------------------------------------------------------------
 
     /** Shows or hides the Today tab. Hiding it (the empty state, the last row of the edit mode) also ends the edit mode. */
-    fun setTodayTabVisible(visible: Boolean) {
+    fun setTodayTabVisible(visible: Boolean) = setTodayTabVisible(visible, AnalyticsValues.SOURCE_TODAY)
+
+    fun setTodayTabVisible(visible: Boolean, source: String) {
+        val was = todayPrefs.settings.value.todayVisible
         todayPrefs.setTodayVisible(visible)
         if (!visible) editing.value = false
+        if (was != visible) {
+            AppTelemetry.logEvent(
+                AnalyticsEvents.TODAY_TAB_VISIBILITY,
+                mapOf(AnalyticsParams.TODAY_TAB to if (visible) AnalyticsValues.TAB_SHOWN else AnalyticsValues.TAB_HIDDEN, AnalyticsParams.SOURCE to source),
+            )
+        }
     }
 
     /** Today first (true) or second (false) on the bar. */
@@ -267,6 +570,9 @@ class TodayViewModel(
 
     private companion object {
         const val MINUTE_TICK_MS = 5 * 60 * 1000L
+
+        /** A pause after the last tap of the minutes stepper before the pace of the plan is counted. */
+        const val PACE_DEBOUNCE_MS = 150L
 
         /** 0 for Monday up to 6 for Sunday (1 January 1970 was a Thursday). */
         fun weekdayOf(epochDay: Int): Int = (((epochDay + 3) % 7) + 7) % 7

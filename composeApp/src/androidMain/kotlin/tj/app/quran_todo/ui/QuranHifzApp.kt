@@ -584,6 +584,8 @@ private fun AppNavigation() {
                                     OnboardingExit.Reader -> navController.navigate(
                                         ReaderRouting.route(Dest.Reader(surah = 1, origin = OnboardingOrigin), uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value),
                                     )
+                                    // Phase 4 stub (package K): the scroll from Al-Fatihah 1:1; the real screens come with package AO.
+                                    OnboardingExit.Scroll -> navController.navigate(Dest.Feed(1, 1))
                                     OnboardingExit.Later -> Unit
                                 }
                             },

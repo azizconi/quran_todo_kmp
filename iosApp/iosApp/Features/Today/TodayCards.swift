@@ -14,6 +14,8 @@ enum TodayCardStyle {
         case .review: return "arrow.triangle.2.circlepath"
         case .progress: return "chart.bar"
         case .notes: return "note.text"
+        case .mySurahs: return "list.bullet.rectangle"
+        case .listen: return "headphones"
         }
     }
 }
@@ -50,6 +52,11 @@ struct TodayCardContent: View {
         case .meaningFeed:
             // Opens «Листать» at the one shared place (surah 0 = continue there).
             link(card, subtitle: meaningSubtitle(ui)) { actions.openFeed(0, 0) }
+        // Phase 4 stubs (package K): the real cards come with package IT.
+        case .mySurahs:
+            link(card, subtitle: copy.today.mySurahsSummary(learning: ui.mySurahs.learning, learned: ui.mySurahs.learned), action: actions.openMySurahs)
+        case .listen:
+            EmptyView()
         case .dayAyah:
             link(card, subtitle: "\(ui.dayAyah.surah):\(ui.dayAyah.ayah) · \(copy.today.cardHint(card: card))") {
                 actions.openDayAyah(Int(ui.dayAyah.surah), Int(ui.dayAyah.ayah))
