@@ -43,12 +43,15 @@ final class TarawihAndVoiceCopyTests: XCTestCase {
     func testEveryLanguageHasAllTextsAndNoOpenPlaceholders() {
         for language in languages {
             let t = VoiceCopy.of(language)
+            let s = SeasonUiCopy(language: language)
             let all = [t.reciteAloud, t.listening, t.checking, t.done, t.cancel, t.introTitle, t.introBody, t.deniedTitle, t.deniedBody,
-                       t.tarawihTitle, t.tarawihBeta, t.tarawihLead, t.tarawihManualTitle, t.tarawihSave, t.tarawihBetaNote,
-                       t.tarawihBetaSwitch, t.tarawihListenBody, t.failed, t.interrupted, t.tarawihMarkKhatm, t.tarawihNoKhatm]
+                       t.failed, t.interrupted,
+                       s.tarawihTitle, s.tarawihBeta, s.tarawihManualTitle, s.tarawihSave, s.tarawihBetaNote,
+                       s.tarawihListenBody, s.tarawihMarkKhatm, s.tarawihNoKhatm]
             XCTAssertTrue(all.allSatisfy { !$0.isEmpty }, "\(language)")
             let filled = [t.wordsReached(3, of: 8), t.downloading(40), t.resultClean("x"), t.suggestion("x"), t.introDownload(megabytes: 23),
-                          t.night(2), t.place(surah: "Al-Baqarah", ayah: 5), t.summary(range: "2:1-5", pages: 2), t.readSoFar("2:1-5")]
+                          s.tarawihNight(n: 2), s.tarawihPlace(surah: "Al-Baqarah", ayah: 5), s.tarawihSummary(range: "2:1-5", pages: 2),
+                          s.tarawihReadSoFar(range: "2:1-5")]
             for text in filled { XCTAssertFalse(text.contains("{"), "\(language): \(text)") }
             XCTAssertTrue(t.wordsReached(3, of: 8).contains("3") && t.wordsReached(3, of: 8).contains("8"))
             XCTAssertEqual(t.mistakes(missed: 0, replaced: 0, extra: 0), "")
@@ -59,7 +62,8 @@ final class TarawihAndVoiceCopyTests: XCTestCase {
     func testNoForbiddenPromoLines() {
         for language in languages {
             let t = VoiceCopy.of(language)
-            let text = [t.introBody, t.tarawihLead, t.tarawihBetaNote, t.tarawihListenBody].joined(separator: " ").lowercased()
+            let s = SeasonUiCopy(language: language)
+            let text = [t.introBody, s.tarawihBetaNote, s.tarawihListenBody].joined(separator: " ").lowercased()
             for banned in ["бесплатно", "без рекламы", "no ads", "free,"] { XCTAssertFalse(text.contains(banned)) }
         }
     }
