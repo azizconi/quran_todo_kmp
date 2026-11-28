@@ -1,18 +1,268 @@
 import ComposeApp
 import SwiftUI
 
-/// The root of the Today tab. STUB of package K (the init signature is final); package I1 replaces the body: the large title, the date line,
-/// the horizon band, the goal strip, the cards in the person's order, the season card and the tip, with the edit mode.
+/// The root of the Today tab (phase 2): the large title, the date line, the horizon band, the goal strip, the cards in the person's order,
+/// the season card and the one-time tip, with an edit mode (wiggle, "-", reorder, "+ Add a card", the switch of the tab). The shell wraps it
+/// in its own `NavigationStack`; every navigation goes through `TodayActions`.
 struct TodayScreen: View {
     let actions: TodayActions
     @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var model = TodayModel()
+    @State private var home = HomeModel()
+    @State private var season = SeasonCardModel()
+    @State private var goalsOpen = false
+    @State private var addOpen = false
+    @State private var listenOpen = false
+    @State private var confirmResume = false
 
     init(actions: TodayActions) {
         self.actions = actions
     }
 
     var body: some View {
-        Text(copy.today.title)
-            .navigationTitle(copy.today.title)
+        let ui = model.ui.value
+        Group {
+            if ui.loaded && ui.empty {
+                emptyState
+            } else {
+                list(ui)
+            }
+        }
+        .qhListBackground()
+        .navigationTitle(copy.today.title)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if ui.loaded && !ui.empty {
+                    Button(ui.editing ? copy.today.done : copy.today.edit) { toggleEditing(ui) }
+                }
+            }
+        }
+        .sheet(isPresented: $goalsOpen) { GoalsSheet(model: model, actions: actions) { goalsOpen = false } }
+        .sheet(isPresented: $addOpen) { AddCardSheet(model: model, actions: actions) { addOpen = false } }
+        .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { listenOpen = false }) }
+        .alert(copy.pause.resumeTitle, isPresented: $confirmResume) {
+            Button(copy.pause.resumeConfirm) { home.resumePlan() }
+            Button(copy.pause.cancel, role: .cancel) {}
+        } message: {
+            Text(copy.pause.resumeBody)
+        }
+        .onAppear { QhHaptics.shared.prepare() }
+        .onDisappear { if model.ui.value.editing { model.vm.finishEditing() } }
+    }
+
+    // MARK: List
+
+    private func list(_ ui: TodayUi_) -> some View {
+        let cards = Array(ui.cards)
+        let editing = ui.editing
+        return List {
+            if !ui.loaded {
+                Skeleton(shape: qh.shapes.lgShape).frame(height: 120).row()
+            } else {
+                header(ui).row(top: 0, bottom: QhSpacing.x2)
+                if !typeSize.isAccessibilitySize, let _ = ui.date {
+                    HorizonBand(phase: ui.horizon).row(bottom: QhSpacing.x3)
+                }
+                if !ui.strip.rings.isEmpty {
+                    GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
+                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { goalsOpen = true })
+                        .row(bottom: QhSpacing.x3)
+                } else {
+                    Button { goalsOpen = true } label: {
+                        Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
+                            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+                    }
+                    .buttonStyle(.plain).row()
+                }
+                ForEach(Array(cards.enumerated()), id: \.element) { index, card in
+                    cardRow(card, index: index, ui: ui)
+                        .row(bottom: QhSpacing.x3)
+                        .moveDisabled(!editing)
+                }
+                .onMove { source, destination in move(source, destination) }
+                if !editing {
+                    seasonCard.row(bottom: QhSpacing.x3)
+                    if ui.tipVisible {
+                        TodayTipCard { model.vm.dismissTip() }.row(bottom: QhSpacing.x3)
+                    }
+                } else {
+                    editRows(ui)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .environment(\.editMode, .constant(editing ? .active : .inactive))
+        .qhAnimation(QhMotion.snappy, value: cards)
+        .qhAnimation(QhMotion.snappy, value: editing)
+    }
+
+    private func header(_ ui: TodayUi_) -> some View {
+        Group {
+            if let date = ui.date {
+                Text(copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
+                    .qhText({ $0.callout }, color: { $0.inkSecondary })
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+    }
+
+    // MARK: Cards
+
+    private func cardRow(_ card: TodayCardId, index: Int, ui: TodayUi_) -> some View {
+        let title = copy.today.cardTitle(card: card)
+        let editing = ui.editing
+        return TodayEditChrome(editing: editing, index: index, removeLabel: copy.today.removeCardDescription(title: title),
+                               onRemove: { remove(card) }) {
+            TodayCardContent(card: card, ui: ui, home: home, actions: actions, listenOpen: $listenOpen, confirmResume: $confirmResume)
+        }
+        .modifier(CardMenu(editing: editing, title: title, first: index == 0, last: index == ui.cards.count - 1,
+                           onEdit: { startEditing() }, onRemove: { remove(card) },
+                           onUp: { move(card) { model.vm.moveCardUp(id: card) } },
+                           onDown: { move(card) { model.vm.moveCardDown(id: card) } },
+                           onFirst: { move(card) { model.vm.moveCardFirst(id: card) } }))
+    }
+
+    @ViewBuilder private var seasonCard: some View {
+        let open: () -> Void = {
+            if let card = season.ui.value.card { actions.openSeason(card) }
+        }
+        SeasonHomeCard(onOpenRamadan: open, onOpenNights: open, onOpenSummary: open, onOpenLesson: open, onOpenReader: { _, _ in open() })
+    }
+
+    // MARK: Edit mode
+
+    @ViewBuilder private func editRows(_ ui: TodayUi_) -> some View {
+        Button { addOpen = true } label: {
+            Label(copy.today.addCard, systemImage: "plus")
+                .qhText({ $0.title2 }, color: { $0.primary })
+                .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+                .padding(.horizontal, QhSpacing.card)
+                .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .moveDisabled(true)
+        .row(bottom: QhSpacing.x3)
+        Toggle(isOn: Binding(
+            get: { ui.tabs.todayVisible },
+            set: { setTabVisible($0) },
+        )) {
+            Text(copy.today.showTabToggle).qhText({ $0.title2 })
+        }
+        .tint(qh.colors.primary)
+        .padding(.horizontal, QhSpacing.card)
+        .frame(minHeight: QhSpacing.minTouch)
+        .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .moveDisabled(true)
+        .row(bottom: QhSpacing.x3)
+    }
+
+    private func toggleEditing(_ ui: TodayUi_) {
+        if !ui.editing { QhHaptics.shared.perform(.tick) }
+        model.vm.toggleEditing()
+    }
+
+    private func startEditing() {
+        QhHaptics.shared.perform(.tick)
+        model.vm.startEditing()
+    }
+
+    private func remove(_ card: TodayCardId) {
+        QhHaptics.shared.perform(.segment)
+        withQhAnimation(QhMotion.snappy) { model.vm.removeCard(id: card) }
+    }
+
+    private func move(_ card: TodayCardId, _ change: () -> Void) {
+        QhHaptics.shared.perform(.segment)
+        withQhAnimation(QhMotion.snappy) { change() }
+    }
+
+    /// `onMove` gives the destination before the removal; the view model wants the final index.
+    private func move(_ source: IndexSet, _ destination: Int) {
+        guard let from = source.first else { return }
+        let to = destination > from ? destination - 1 : destination
+        QhHaptics.shared.perform(.segment)
+        model.vm.moveCard(from: Int32(from), to: Int32(to))
+    }
+
+    private func setTabVisible(_ visible: Bool) {
+        QhHaptics.shared.perform(visible ? .segment : .tick)
+        model.vm.setTodayTabVisible(visible: visible)
+        actions.todayTabVisibleChanged(visible)
+    }
+
+    // MARK: Empty state
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label { Text(copy.today.emptyTitle).qhText({ $0.title1 }) } icon: { Image(systemName: "rectangle.stack") }
+        } description: {
+            Text(copy.today.emptyBody).qhText({ $0.body }, color: { $0.inkSecondary })
+        } actions: {
+            QhButton(copy.today.emptyHide, variant: .primary, size: .m) { setTabVisible(false) }
+            QhButton(copy.today.addCard, variant: .tonal, size: .m) { addOpen = true }
+        }
+    }
+}
+
+// MARK: - Helpers
+
+/// The long-press menu of a card with a preview (outside the edit mode) and the same actions for VoiceOver.
+private struct CardMenu: ViewModifier {
+    let editing: Bool
+    let title: String
+    let first: Bool
+    let last: Bool
+    let onEdit: () -> Void
+    let onRemove: () -> Void
+    let onUp: () -> Void
+    let onDown: () -> Void
+    let onFirst: () -> Void
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    func body(content: Content) -> some View {
+        let c = copy.today
+        Group {
+            if editing {
+                content
+            } else {
+                content.contextMenu {
+                    Button { onEdit() } label: { Label(c.editScreen, systemImage: "pencil") }
+                    Menu {
+                        Button { onUp() } label: { Label(c.moveUp, systemImage: "arrow.up") }.disabled(first)
+                        Button { onDown() } label: { Label(c.moveDown, systemImage: "arrow.down") }.disabled(last)
+                        Button { onFirst() } label: { Label(c.moveFirst, systemImage: "arrow.up.to.line") }.disabled(first)
+                    } label: { Label(c.move, systemImage: "arrow.up.arrow.down") }
+                    Button(role: .destructive) { onRemove() } label: { Label(c.removeCard, systemImage: "minus.circle") }
+                } preview: {
+                    Text(title).qhText({ $0.title1 })
+                        .padding(QhSpacing.cardLarge)
+                        .frame(minWidth: 260, alignment: .leading)
+                        .background(qh.colors.surface)
+                }
+            }
+        }
+        .accessibilityAction(named: Text(c.editScreen), onEdit)
+        .accessibilityAction(named: Text(c.removeCard), onRemove)
+        .accessibilityAction(named: Text("\(c.move): \(c.moveUp)"), onUp)
+        .accessibilityAction(named: Text("\(c.move): \(c.moveDown)"), onDown)
+        .accessibilityAction(named: Text("\(c.move): \(c.moveFirst)"), onFirst)
+    }
+}
+
+extension View {
+    /// A row of the Today list that draws its own surface: screen-wide insets, no separator, no row background.
+    func row(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
+        listRowInsets(EdgeInsets(top: top, leading: QhSpacing.screen, bottom: bottom, trailing: QhSpacing.screen))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 }
