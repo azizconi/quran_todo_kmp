@@ -52,7 +52,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.AnalyticsScreens
@@ -438,17 +442,15 @@ private fun AppNavigation() {
         // The graph is set up and the screen is still: not in the middle of a transition (the first frames of a cold start).
         // No time limit: a link that arrives while the app is busy (a transition, the onboarding) waits for its turn and is dropped
         // only after it has been opened.
-        while (!navController.isIdle()) delay(OpenRequestPollMillis)
+        navController.awaitIdle(requireHome = false)
         ReminderOpenRequests.consume(request)
-        run {
-            // Back from the lesson lands on the Quran tab (home).
-            if (request.target == ReminderTarget.Lesson && navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
-                selectTab(MainTab.Quran)
-            }
-            // The card of the season is on the Lesson tab.
-            if (request.target == ReminderTarget.Season) selectTab(MainTab.Lesson)
-            navController.openFromReminder(request.target, uiPrefs)
+        // Back from the lesson lands on the Quran tab (home).
+        if (request.target == ReminderTarget.Lesson && navController.currentBackStack.value.any { it.destination.hasRoute<Dest.Home>() }) {
+            selectTab(MainTab.Quran)
         }
+        // The card of the season is on the Lesson tab.
+        if (request.target == ReminderTarget.Season) selectTab(MainTab.Lesson)
+        navController.openFromReminder(request.target, uiPrefs)
     }
 
     // A `quranhifz://` link (UX26): the stack is cleared to the tab root, the tab is switched, then the screens are pushed.
@@ -464,9 +466,7 @@ private fun AppNavigation() {
     LaunchedEffect(linkRequest) {
         val request = linkRequest ?: return@LaunchedEffect
         // The link waits (no time limit) until the navigation is idle and the tab root is on the stack, and is consumed once it is opened.
-        while (!navController.isIdle() || navController.currentBackStack.value.none { it.destination.hasRoute<Dest.Home>() }) {
-            delay(OpenRequestPollMillis)
-        }
+        navController.awaitIdle(requireHome = true)
         openDeepLink(request.target)
         DeepLinkRequests.consume(request)
     }
@@ -790,6 +790,24 @@ private fun AnimatedContentScope.ProvideNavScope(content: @Composable () -> Unit
 private fun NavController.isIdle(): Boolean =
     currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
 
+private fun Lifecycle.stateFlow() = callbackFlow {
+    val observer = LifecycleEventObserver { _, _ -> trySend(currentState) }
+    addObserver(observer)
+    trySend(currentState)
+    awaitClose { removeObserver(observer) }
+}
+
+/** Suspends (no time limit, no polling) until the current screen is RESUMED and, if asked, the tab root is on the stack. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private suspend fun NavController.awaitIdle(requireHome: Boolean) {
+    kotlinx.coroutines.flow.combine(
+        currentBackStack,
+        currentBackStackEntryFlow.flatMapLatest { it.lifecycle.stateFlow() },
+    ) { stack, state ->
+        state == Lifecycle.State.RESUMED && (!requireHome || stack.any { it.destination.hasRoute<Dest.Home>() })
+    }.first { it }
+}
+
 private fun NavController.navigateOnce(route: Dest, builder: NavOptionsBuilder.() -> Unit = {}) {
     if (isIdle()) navigate(route, builder)
 }
@@ -817,7 +835,6 @@ private fun NavController.goHome() {
 /** [savedTab] before any tab was chosen. */
 private const val NoTabChosen = -1
 
-private const val OpenRequestPollMillis = 40L
 
 /** Origin of the reader opened by the last onboarding button: it matches no shared element, so the reader simply slides in. */
 private const val OnboardingOrigin = "onboarding"
