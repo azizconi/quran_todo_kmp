@@ -134,7 +134,7 @@ class TodayCopyTest {
         assertEquals("1 аят со смыслом в день", ru.ayahsPerDay(1))
         assertEquals("3 аята со смыслом в день", ru.ayahsPerDay(3))
         assertEquals("5 аятов на сегодня", ru.meaningToday(5))
-        assertEquals("Урок ≈6 мин", ru.lessonMinutes(6))
+        assertEquals("Урок: 6 мин", ru.lessonMinutes(6))
     }
 
     @Test
@@ -145,7 +145,7 @@ class TodayCopyTest {
         assertEquals("✓", ru.ringValue(reading.copy(state = RingState.DONE)))
         assertEquals("пауза", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.PAUSED)))
         assertEquals("Составить план", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.NO_PLAN)))
-        assertEquals("≈4 мин", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, minutesLeft = 4)))
+        assertEquals("1 из 2 мин", ru.ringValue(reading.copy(goal = Goal.MEMORIZE)))
         assertEquals("3 из 5 аятов", ru.ringValue(GoalRingUi(Goal.MEANING, 0.6f, current = 3, target = 5, state = RingState.ACTIVE)))
         assertEquals("3 из 5 аятов сегодня", ru.meaningProgress(3, 5))
         assertEquals("1 из 21 аята сегодня", ru.meaningProgress(1, 21))
@@ -251,19 +251,69 @@ class TodayCopyTest {
     @Test
     fun theRussianTextsOfPhase4AreExact() {
         val ru = todayCopy(AppLanguage.RU)
-        assertEquals("Вернуть карточки как было", ru.resetCards)
+        assertEquals("Карточки по умолчанию", ru.resetCards)
         assertEquals("Учу 3 · Выучено 12", ru.mySurahsSummary(3, 12))
         assertEquals("12 из 40 аятов", ru.mySurahRow(12, 40))
         assertEquals("41 из 564 аятов · к 14.03", ru.pathMemorize(41, 564, "14.03"))
         assertEquals("Смысл всего Корана: 3 %", ru.pathMeaning(3))
         assertEquals("Читать: 2 стр.", ru.measureLine(Goal.READ, 2))
-        assertEquals("Смысл: 5 аятов", ru.measureLine(Goal.MEANING, 5))
+        assertEquals("Понимать: 5 аятов", ru.measureLine(Goal.MEANING, 5))
         assertEquals("Учить: 6 мин", ru.measureLine(Goal.MEMORIZE, 6))
         assertEquals("≈ 5 новых аятов в день", ru.newPerDay(5))
         assertEquals("3 отрывка ≈ 8 мин", ru.reviewSummary(3, 8))
-        assertEquals("Слушать с места · Аль-Бакара 255", ru.listenFrom("Аль-Бакара 255"))
+        assertEquals("Слушать: Аль-Бакара 255", ru.listenFrom("Аль-Бакара 255"))
         assertEquals("Играет · Аль-Бакара 255", ru.listenPlaying("Аль-Бакара 255"))
         assertEquals("Мои суры", ru.cardTitle(TodayCardId.MY_SURAHS))
         assertEquals("Слушать", ru.cardTitle(TodayCardId.LISTEN))
+    }
+
+    @Test
+    fun aGoalHasOneNameOnEveryLineThatNamesIt() {
+        for (language in AppLanguage.entries) {
+            val copy = todayCopy(language)
+            for (goal in Goal.entries) {
+                assertTrue(copy.measureLine(goal, 3).startsWith(copy.goalName(goal) + ": "), "$language $goal: ${copy.measureLine(goal, 3)}")
+            }
+        }
+        val ru = todayCopy(AppLanguage.RU)
+        assertEquals(listOf("Учить", "Читать", "Понимать"), Goal.displayOrder.map { ru.goalName(it) })
+    }
+
+    @Test
+    fun theOnboardingNamesAndTheTodayNamesOfTheGoalsAgree() {
+        for (language in AppLanguage.entries) {
+            val today = todayCopy(language)
+            val onboarding = onboardingCopy(language)
+            assertEquals(today.goalName(Goal.READ), onboarding.measureReadLabel, "$language read")
+            assertEquals(today.goalName(Goal.MEANING), onboarding.measureMeaningLabel, "$language meaning")
+            assertEquals(today.goalName(Goal.MEMORIZE), onboarding.measureMemorizeLabel, "$language memorize")
+            assertEquals(today.goalName(Goal.READ), onboarding.goalReadTitle, "$language read card")
+            assertEquals(today.goalName(Goal.MEANING), onboarding.goalMeaningTitle, "$language meaning card")
+            assertEquals(today.goalName(Goal.MEMORIZE), onboarding.goalMemorizeTitle, "$language memorize card")
+        }
+        assertEquals("Что вы хотите делать с Кораном?", onboardingCopy(AppLanguage.RU).goalsTitle)
+    }
+
+    @Test
+    fun theSubtitleWithoutThePictureDoesNotPointAtOne() {
+        for (language in AppLanguage.entries) {
+            val copy = onboardingCopy(language)
+            assertTrue(copy.screenSubtitleNoPreview.isNotBlank(), "$language")
+            assertNotEquals(copy.screenSubtitle, copy.screenSubtitleNoPreview, "$language")
+        }
+    }
+
+    @Test
+    fun theUndoBarAndTheMenuReadAsWholePhrases() {
+        val ru = todayCopy(AppLanguage.RU)
+        assertEquals("Карточка «Повторение» убрана", ru.cardRemoved("Повторение"))
+        assertEquals("Отменить", ru.undo)
+        assertEquals("Переместить выше", ru.moveUpAction)
+        assertEquals("Переместить в начало", ru.moveFirstAction)
+        assertEquals("Аль-Фатиха, аят 1", ru.listenPlaceLabel("Аль-Фатиха", 1))
+        assertEquals("Мухаммад · 47:7", ru.dayAyahReference("Мухаммад", 47, 7))
+        // A learned surah says its ayahs once ("7 аятов"), not "7 из 7".
+        assertEquals("7 аятов", ru.mySurahRow(7, 7))
+        assertEquals("3 из 7 аятов", ru.mySurahRow(3, 7))
     }
 }

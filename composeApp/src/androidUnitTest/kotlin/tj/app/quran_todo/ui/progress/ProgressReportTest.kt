@@ -199,7 +199,7 @@ class ProgressReportTest {
             Дней с занятиями: 5/7
             Дней подряд: 3 дня
             План: Свои суры
-            Прогноз окончания: ~1 ноября
+            Прогноз окончания: ≈ 1 ноября
         """.trimIndent()
         assertEquals(expected, doc(AppLanguage.RU).toPlainText())
     }
@@ -224,7 +224,7 @@ class ProgressReportTest {
         assertEquals("Days with practice: 5/7", lines[12])
         assertEquals("Days in a row: 3 days", lines[13])
         assertEquals("Plan: My surahs", lines[14])
-        assertEquals("Expected finish: ~November 1", lines[15])
+        assertEquals("Expected finish: ≈ November 1", lines[15])
         assertEquals(16, lines.size)
     }
 
@@ -370,18 +370,18 @@ class ProgressReportTest {
             }
         }
         assertEquals(
-            listOf("Прогноз окончания: ~9 декабря", "Отставание от срока: 12 аятов"),
+            listOf("Прогноз окончания: ≈ 9 декабря", "Отставание от срока: 12 аятов"),
             planLines(AppLanguage.RU, lines[2]),
         )
-        assertEquals(listOf("Прогноз окончания: ~9 декабря", "Идёт по графику"), planLines(AppLanguage.RU, lines[5]))
-        assertEquals(listOf("Прогноз окончания: ~9 декабря", "Опережает срок"), planLines(AppLanguage.RU, lines[4]))
-        assertEquals(listOf("Прогноз окончания: ~9 декабря", "Для срока нужно 7 аятов в день"), planLines(AppLanguage.RU, lines[3]))
+        assertEquals(listOf("Прогноз окончания: ≈ 9 декабря", "Идёт по графику"), planLines(AppLanguage.RU, lines[5]))
+        assertEquals(listOf("Прогноз окончания: ≈ 9 декабря", "Опережает срок"), planLines(AppLanguage.RU, lines[4]))
+        assertEquals(listOf("Прогноз окончания: ≈ 9 декабря", "Для срока нужно 7 аятов в день"), planLines(AppLanguage.RU, lines[3]))
         assertEquals(listOf("все суры плана пройдены"), planLines(AppLanguage.RU, lines[0]))
     }
 
     @Test
     fun aDateInAnotherYearGetsItsYear() {
         val line = PlanLineUi(PlanStatus.Finish, HifzScope.JUZ_30, today + 120)
-        assertEquals(listOf("Прогноз окончания: ~27 февраля 2027"), planLines(AppLanguage.RU, line))
+        assertEquals(listOf("Прогноз окончания: ≈ 27 февраля 2027"), planLines(AppLanguage.RU, line))
     }
 }

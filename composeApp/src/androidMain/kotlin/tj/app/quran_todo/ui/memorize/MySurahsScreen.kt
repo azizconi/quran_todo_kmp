@@ -60,6 +60,8 @@ import tj.app.quran_todo.ui.today.MySurahsViewModel
 fun MySurahsScreen(
     onBack: () -> Unit,
     onOpenSurah: (surah: Int) -> Unit,
+    /** The action of the empty state: opens the plan, where the surahs to learn are chosen. */
+    onOpenPlan: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MySurahsViewModel = koinViewModel(),
 ) {
@@ -90,7 +92,9 @@ fun MySurahsScreen(
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
             if (ui.isEmpty) {
-                item(key = "empty") { EmptyState(title = copy.mySurahsTitle, message = copy.mySurahsEmpty) }
+                item(key = "empty") {
+                    EmptyState(title = copy.mySurahsTitle, message = copy.mySurahsEmpty, actionLabel = copy.mySurahsEmptyAction, onAction = onOpenPlan)
+                }
             }
             surahSection(key = "learning", title = copy.mySurahsLearning, rows = ui.learning, copy = copy, onOpenSurah = onOpenSurah)
             surahSection(key = "learned", title = copy.mySurahsLearned, rows = ui.learned, copy = copy, onOpenSurah = onOpenSurah)

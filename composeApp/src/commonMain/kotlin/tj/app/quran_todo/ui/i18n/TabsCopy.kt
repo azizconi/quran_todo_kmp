@@ -57,7 +57,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         barDescription = "Разделы",
         planChange = "Изменить",
         planRowPattern = "{name} · пройдено {share}",
-        planFinishPattern = "закончите ~{date}",
+        planFinishPattern = "закончите ≈ {date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
 
@@ -71,7 +71,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         barDescription = "Sections",
         planChange = "Change",
         planRowPattern = "{name} · {share} covered",
-        planFinishPattern = "finish ~{date}",
+        planFinishPattern = "finish ≈ {date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
 
@@ -85,7 +85,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         barDescription = "Бахшҳо",
         planChange = "Тағйир додан",
         planRowPattern = "{name} · гузашта {share}",
-        planFinishPattern = "анҷом ~{date}",
+        planFinishPattern = "анҷом ≈ {date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
 
@@ -99,7 +99,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         barDescription = "Bo‘limlar",
         planChange = "O‘zgartirish",
         planRowPattern = "{name} · o‘tilgan {share}",
-        planFinishPattern = "tugatasiz ~{date}",
+        planFinishPattern = "tugatasiz ≈ {date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
 
@@ -113,7 +113,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         barDescription = "Bölümler",
         planChange = "Değiştir",
         planRowPattern = "{name} · geçilen {share}",
-        planFinishPattern = "bitiş ~{date}",
+        planFinishPattern = "bitiş ≈ {date}",
         planRowDescriptionPattern = "{text}. {change}",
     )
 }

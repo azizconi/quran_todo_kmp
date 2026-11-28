@@ -50,8 +50,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.today.Goal
 
-/** The order of the cards: the same as the stated priority of the first action (Memorize first is for the last step, not for the list). */
-private val GoalCards = listOf(Goal.READ, Goal.MEANING, Goal.MEMORIZE)
+/** The order of the cards: the one order of the goals on every screen ([Goal.displayOrder]). */
+private val GoalCards = Goal.displayOrder
 
 /**
  * Step 2 (phase 4): what the person came for, one or more. Three outlined cards (Read, Understand, Memorize); a tap switches a goal on or

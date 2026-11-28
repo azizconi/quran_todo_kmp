@@ -1,6 +1,8 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.hifz.model.PlanPause
+import tj.app.quran_todo.ui.i18n.todayCopy
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.LessonTomorrow
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
@@ -113,12 +115,36 @@ class GoalRingsTest {
         val start = ring(strip(setOf(Goal.MEMORIZE), lesson = lesson(total = 10, remaining = 10)), Goal.MEMORIZE)
         assertEquals(RingState.ACTIVE, start.state)
         assertEquals(0f, start.fraction)
-        assertEquals(10, start.minutesLeft)
+        // The ring counts toward the goal (6 minutes), not the estimate of the lesson (10).
+        assertEquals(0, start.current)
+        assertEquals(6, start.target)
+        assertEquals(6, start.minutesLeft)
 
         val partway = ring(strip(setOf(Goal.MEMORIZE), lesson = lesson(total = 10, remaining = 4)), Goal.MEMORIZE)
         assertEquals(RingState.ACTIVE, partway.state)
         assertEquals(0.6f, partway.fraction)
-        assertEquals(4, partway.minutesLeft)
+        assertEquals(4, partway.current)
+        assertEquals(6, partway.target)
+        assertEquals(2, partway.minutesLeft)
+    }
+
+    @Test
+    fun theLessonRingFollowsTheGoalMinutesTheStepperSets() {
+        val goals = GoalsState(enabled = setOf(Goal.MEMORIZE))
+        val lesson = lesson(total = 7, remaining = 7)
+        val six = GoalRings.of(goals, DayActivityState(today), lesson, null, today, null, memorizeMinutes = 6).rings.single()
+        val eight = GoalRings.of(goals, DayActivityState(today), lesson, null, today, null, memorizeMinutes = 8).rings.single()
+        assertEquals(6, six.target)
+        assertEquals(8, eight.target)
+        assertEquals("0 из 6 мин", todayCopy(AppLanguage.RU).ringValue(six))
+    }
+
+    @Test
+    fun aRingNeverLooksFinishedBeforeTheLessonIs() {
+        val almost = ring(strip(setOf(Goal.MEMORIZE), lesson = lesson(total = 100, remaining = 1)), Goal.MEMORIZE)
+        assertEquals(RingState.ACTIVE, almost.state)
+        assertEquals(5, almost.current)
+        assertEquals(1, almost.minutesLeft)
     }
 
     @Test

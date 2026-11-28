@@ -153,4 +153,18 @@ class TodayLayoutTest {
         assertEquals(mySurahs, added.last())
         assertEquals(added, TodayLayout.decode(TodayLayout.encode(added)))
     }
+
+    @Test
+    fun aRemovedCardComesBackToItsPlace() {
+        val shown = listOf(c, k, f, d)
+        val without = TodayLayout.remove(shown, k)
+        assertEquals(shown, TodayLayout.insert(without, k, 1))
+        assertEquals(listOf(k, c, f, d), TodayLayout.insert(without, k, -3))
+        assertEquals(listOf(c, f, d, k), TodayLayout.insert(without, k, 99))
+        // A card that is there already is not doubled.
+        assertEquals(shown, TodayLayout.insert(shown, k, 0))
+        // Through the stored list (the order of the goals' own cards is kept).
+        val goals = setOf(Goal.READ, Goal.MEANING)
+        assertEquals(shown, TodayLayout.commit(without, TodayLayout.insert(TodayLayout.visible(without, goals), k, 1), goals))
+    }
 }

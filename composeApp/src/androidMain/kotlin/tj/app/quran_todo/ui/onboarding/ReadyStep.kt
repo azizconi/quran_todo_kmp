@@ -7,6 +7,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import tj.app.quran_todo.ui.today.todayCardIcon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSwitchRow
 import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.OnboardingCopy
 import tj.app.quran_todo.ui.i18n.TabsCopy
 import tj.app.quran_todo.ui.i18n.TodayCopy
@@ -37,6 +41,7 @@ import tj.app.quran_todo.ui.today.GoalStrip
 import tj.app.quran_todo.ui.today.GoalStripUi
 import tj.app.quran_todo.ui.today.QuranStripRow
 import tj.app.quran_todo.ui.today.TabBarPreview
+import tj.app.quran_todo.ui.today.TodayCardId
 
 /** From this font scale on the mini-Today is hidden: the tab bar preview stays, nothing is cut. */
 private const val HideMiniTodayFontScale = 1.8f
@@ -67,11 +72,18 @@ internal fun ReadyStep(
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
-    val haptics = LocalHaptics.current
     val showMini = LocalDensity.current.fontScale < HideMiniTodayFontScale
     val todayVisible = ui.todayVisible
     StepColumn {
-        StepHeader(copy.screenTitle, if (todayVisible) copy.screenSubtitle else copy.screenSubtitleQuran)
+        // Without the small picture (large text) the subtitle must not point at it: it speaks of the bar only.
+        StepHeader(
+            copy.screenTitle,
+            when {
+                !showMini -> copy.screenSubtitleNoPreview
+                todayVisible -> copy.screenSubtitle
+                else -> copy.screenSubtitleQuran
+            },
+        )
         if (showMini) {
             AnimatedContent(
                 targetState = todayVisible,
@@ -97,33 +109,15 @@ internal fun ReadyStep(
                                 enabled = false,
                             )
                         }
-                        QhCard(contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
-                            ui.preview.cards.forEach { card ->
-                                Text(
-                                    text = todayCopy.cardTitle(card),
-                                    style = QhTheme.type.title2,
-                                    color = colors.ink,
-                                    modifier = Modifier.padding(vertical = QhSpacing.x2),
-                                )
-                            }
+                        // One full-width row with its icon per card, as on the real screen (and on iOS).
+                        ui.preview.cards.forEach { card ->
+                            PreviewRow(icon = todayCardIcon(card), title = todayCopy.cardTitle(card))
                         }
                     } else {
-                        QhCard(contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
-                            Text(
-                                text = tabsCopy.tabQuran,
-                                style = QhTheme.type.title1,
-                                color = colors.ink,
-                                modifier = Modifier.padding(bottom = QhSpacing.x1),
-                            )
-                            ui.preview.quranStrip.forEach { row ->
-                                when (row) {
-                                    is QuranStripRow.Lesson -> Text(
-                                        text = todayCopy.quranStripLesson(row.minutes),
-                                        style = QhTheme.type.title2,
-                                        color = colors.primary,
-                                        modifier = Modifier.padding(vertical = QhSpacing.x2),
-                                    )
-                                }
+                        Text(text = tabsCopy.tabQuran, style = QhTheme.type.title1, color = colors.ink)
+                        ui.preview.quranStrip.forEach { row ->
+                            when (row) {
+                                is QuranStripRow.Lesson -> PreviewRow(icon = todayCardIcon(TodayCardId.LESSON), title = todayCopy.quranStripLesson(row.minutes))
                             }
                         }
                     }
@@ -137,14 +131,15 @@ internal fun ReadyStep(
             settings = tabsCopy.tabSettings,
             description = tabsCopy.barDescription,
         )
+        // The bar is a picture too: a visible line says so (the screen reader gets the description of the bar itself).
+        if (showMini) Text(text = todayCopy.tabsPreviewCaption, style = QhTheme.type.callout, color = colors.inkSecondary)
         QhCard(contentPadding = PaddingValues(0.dp)) {
             QhSwitchRow(
                 title = copy.screenTodayToggle,
                 checked = todayVisible,
-                onCheckedChange = {
-                    haptics.perform(HapticKind.Segment)
-                    onTodayVisible(it)
-                },
+                // Showing or hiding a tab is a light action of the grammar: a tick (not the selection feedback of a segment).
+                haptic = HapticKind.Tick,
+                onCheckedChange = onTodayVisible,
             )
         }
         Text(text = copy.screenFooter, style = QhTheme.type.callout, color = colors.inkSecondary)
@@ -157,6 +152,18 @@ internal fun ReadyStep(
                 icon = Icons.Rounded.Shield,
                 iconTint = colors.inkSecondary,
             )
+        }
+    }
+}
+
+/** A card of the picture of the Today screen: the icon of the card and its name on a full-width row. */
+@Composable
+private fun PreviewRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    val colors = QhTheme.colors
+    QhCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
+            Text(text = title, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
         }
     }
 }

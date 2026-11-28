@@ -59,7 +59,7 @@ class LessonWidgetModelTest {
     @Test
     fun startSaysTheNewPassageAndTheRepetitionsLikeTheCard() {
         val model = LessonWidgetBuilder.build(start, streakDays = 7, language = AppLanguage.RU)
-        assertEquals("Урок дня · ~12 мин", model.title)
+        assertEquals("Урок дня · ≈12 мин", model.title)
         assertEquals("Новое: An-Naba 1–5 · 2 повторения", model.detail)
         assertEquals("7 дней подряд", model.streak)
         assertEquals("Начать урок", model.action)
@@ -68,13 +68,13 @@ class LessonWidgetModelTest {
             "New: An-Naba 1–5 · 2 reviews",
             LessonWidgetBuilder.build(start, 0, AppLanguage.EN).detail,
         )
-        assertEquals("Today’s lesson · ~12 min", LessonWidgetBuilder.build(start, 0, AppLanguage.EN).title)
+        assertEquals("Today’s lesson · ≈12 min", LessonWidgetBuilder.build(start, 0, AppLanguage.EN).title)
     }
 
     @Test
     fun continueCountsOnlyWhatIsLeft() {
         val model = LessonWidgetBuilder.build(continuing, streakDays = 1, language = AppLanguage.RU)
-        assertEquals("Урок дня · ещё ~7 мин", model.title)
+        assertEquals("Урок дня · ещё ≈7 мин", model.title)
         // The new passage is done: only the repetitions that are left (1 recent + 2 old = 3).
         assertEquals("3 повторения", model.detail)
         assertEquals("Продолжить урок", model.action)

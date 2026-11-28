@@ -27,10 +27,22 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +72,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -120,6 +134,21 @@ fun TodayScreen(
     val estimatedBarPx = statusBarTop + with(density) { (56.dp + QhTheme.type.display.lineHeight.toDp() + QhSpacing.x2).roundToPx() }
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
     val topPadding = with(density) { expandedBarPx.toDp() } + contentPadding.calculateTopPadding() + QhSpacing.x2
+
+    // "Card removed · Undo" (UX26 §1: a reversible delete is at once and can be taken back for ten seconds).
+    val snackbarHost = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removeWithUndo: (TodayCardId, String) -> Unit = { id, source ->
+        val index = ui.cards.indexOf(id)
+        val removedMessage = copy.cardRemoved(copy.cardTitle(id))
+        val undoLabel = copy.undo
+        viewModel.removeCard(id, source)
+        scope.launch {
+            snackbarHost.currentSnackbarData?.dismiss()
+            val result = snackbarHost.showSnackbar(message = removedMessage, actionLabel = undoLabel, withDismissAction = false, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) viewModel.restoreCard(id, index.coerceAtLeast(0), source)
+        }
+    }
 
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
@@ -213,6 +242,7 @@ fun TodayScreen(
                     viewModel = viewModel,
                     reorder = reorder,
                     order = displayed,
+                    onRemove = removeWithUndo,
                 )
             }
             if (editing) {
@@ -232,6 +262,7 @@ fun TodayScreen(
                         QhSwitchRow(
                             title = copy.showTabToggle,
                             checked = ui.tabs.todayVisible,
+                            haptic = HapticKind.Tick,
                             onCheckedChange = { visible ->
                                 viewModel.setTodayTabVisible(visible, SourceEdit)
                                 actions.todayTabVisibleChanged(visible)
@@ -274,6 +305,20 @@ fun TodayScreen(
                 }
             },
         )
+
+        SnackbarHost(
+            hostState = snackbarHost,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = contentPadding.calculateBottomPadding() + QhSpacing.x2, start = QhSpacing.screen, end = QhSpacing.screen),
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                containerColor = colors.ink,
+                contentColor = colors.bg,
+                actionColor = colors.bg,
+            )
+        }
     }
 
     if (goalsOpen) {
@@ -346,6 +391,7 @@ private fun LazyItemScope.TodayCardFrame(
     viewModel: TodayViewModel,
     reorder: TodayReorderState,
     order: List<TodayCardId>,
+    onRemove: (TodayCardId, String) -> Unit,
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
@@ -379,14 +425,24 @@ private fun LazyItemScope.TodayCardFrame(
             .semantics {
                 customActions = buildList {
                     if (!editing) add(CustomAccessibilityAction(copy.editScreen) { viewModel.startEditing(); true })
-                    add(CustomAccessibilityAction(copy.removeCard) { viewModel.removeCard(id, SourceMenu); true })
-                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveUp}") { viewModel.moveCardUp(id, SourceMenu); true })
-                    if (index < count - 1) add(CustomAccessibilityAction("${copy.move}: ${copy.moveDown}") { viewModel.moveCardDown(id, SourceMenu); true })
-                    if (index > 0) add(CustomAccessibilityAction("${copy.move}: ${copy.moveFirst}") { viewModel.moveCardFirst(id, SourceMenu); true })
+                    add(CustomAccessibilityAction(copy.removeCard) { onRemove(id, SourceMenu); true })
+                    if (index > 0) add(CustomAccessibilityAction(copy.moveUpAction) { viewModel.moveCardUp(id, SourceMenu); true })
+                    if (index < count - 1) add(CustomAccessibilityAction(copy.moveDownAction) { viewModel.moveCardDown(id, SourceMenu); true })
+                    if (index > 0) add(CustomAccessibilityAction(copy.moveFirstAction) { viewModel.moveCardFirst(id, SourceMenu); true })
                 }
             },
     ) {
-        TodayCardBody(id = id, ui = ui, home = home, homeViewModel = homeViewModel, actions = actions, copy = copy)
+        // In the edit mode the content is inset: the badge "−" sits in the corner and the drag handle in its own column to the right,
+        // so neither covers a title, a chevron, a button or the Arabic text.
+        TodayCardBody(
+            id = id,
+            ui = ui,
+            home = home,
+            homeViewModel = homeViewModel,
+            actions = actions,
+            copy = copy,
+            modifier = if (editing) Modifier.padding(start = EditInsetStart, top = EditInsetTop, end = QhSpacing.minTouch) else Modifier,
+        )
 
         if (editing) {
             // The overlay takes every touch, so a card cannot be opened in the edit mode; the drag lives on the handle only.
@@ -409,13 +465,11 @@ private fun LazyItemScope.TodayCardFrame(
             Box(
                 Modifier
                     .align(Alignment.TopStart)
-                    .offset(x = (-14).dp, y = (-14).dp)
+                    .offset(x = (-10).dp, y = (-10).dp)
                     .size(QhSpacing.minTouch)
                     .pressable(
-                        onClick = {
-                            haptics.perform(HapticKind.Tick)
-                            viewModel.removeCard(id, SourceEdit)
-                        },
+                        // No feedback: removing a card is not a "light" action of the grammar of phase 0.
+                        onClick = { onRemove(id, SourceEdit) },
                         shape = CircleShape,
                         highlight = false,
                     )
@@ -434,21 +488,15 @@ private fun LazyItemScope.TodayCardFrame(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
                 text = { Text(copy.editScreen) },
+                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                 onClick = {
                     menu = false
                     viewModel.startEditing()
                 },
             )
             DropdownMenuItem(
-                text = { Text(copy.removeCard) },
-                onClick = {
-                    menu = false
-                    haptics.perform(HapticKind.Tick)
-                    viewModel.removeCard(id, SourceMenu)
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("${copy.move}: ${copy.moveUp}") },
+                text = { Text(copy.moveUpAction) },
+                leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
                 enabled = index > 0,
                 onClick = {
                     menu = false
@@ -456,7 +504,8 @@ private fun LazyItemScope.TodayCardFrame(
                 },
             )
             DropdownMenuItem(
-                text = { Text("${copy.move}: ${copy.moveDown}") },
+                text = { Text(copy.moveDownAction) },
+                leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
                 enabled = index < count - 1,
                 onClick = {
                     menu = false
@@ -464,16 +513,32 @@ private fun LazyItemScope.TodayCardFrame(
                 },
             )
             DropdownMenuItem(
-                text = { Text("${copy.move}: ${copy.moveFirst}") },
+                text = { Text(copy.moveFirstAction) },
+                leadingIcon = { Icon(Icons.Rounded.VerticalAlignTop, contentDescription = null) },
                 enabled = index > 0,
                 onClick = {
                     menu = false
                     viewModel.moveCardFirst(id, SourceMenu)
                 },
             )
+            // The destructive item is last, set apart and in the error colour (M3 menus).
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(copy.removeCard) },
+                leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+                colors = MenuDefaults.itemColors(textColor = colors.danger, leadingIconColor = colors.danger),
+                onClick = {
+                    menu = false
+                    onRemove(id, SourceMenu)
+                },
+            )
         }
     }
 }
+
+/** The inset of the content of a card in the edit mode: the "−" badge in the corner, the drag handle in the column on the right. */
+private val EditInsetStart = 8.dp
+private val EditInsetTop = 8.dp
 
 // The analytics `source` of the edits of the cards: the edit mode, the long-press menu (and the accessibility actions), the "+" sheet, the empty state.
 private const val SourceEdit = "edit"

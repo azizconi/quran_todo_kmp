@@ -72,6 +72,8 @@ internal fun LanguageStep(
     copy: OnboardingCopy,
     language: AppLanguage,
     onSelectLanguage: (AppLanguage) -> Unit,
+    /** The name of Al-Fatihah in the language of the app (from the catalog); null until the names are loaded. */
+    surahName: String? = null,
 ) {
     val colors = QhTheme.colors
     val scroll = rememberScrollState()
@@ -166,13 +168,13 @@ internal fun LanguageStep(
             }
         }
         Spacer(Modifier.height(QhSpacing.x4))
-        TextSizeSection(copy = copy, language = language, onChosen = reveal)
+        TextSizeSection(copy = copy, language = language, surahName = surahName, onChosen = reveal)
     }
 }
 
 /** The live ayah and the three size buttons ("Normal", "Large", "Extra large"); one tap sets the text step and both reading sizes. */
 @Composable
-private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage, onChosen: () -> Unit = {}) {
+private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage, surahName: String?, onChosen: () -> Unit = {}) {
     val colors = QhTheme.colors
     val form = rememberSettingsCopy(language).form
     val uiPrefs = koinInject<UiPrefs>()
@@ -197,7 +199,7 @@ private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage, onChose
     )
     Spacer(Modifier.height(QhSpacing.x3))
     ReaderPreviewCard(
-        caption = "Al-Fātiḥah · 1:2",
+        caption = if (surahName == null) "1:2" else "$surahName · 1:2",
         ayahs = listOf(FatihaSecondAyah),
         fontStyle = fontStyle,
         fontSize = arabicSize,
@@ -216,21 +218,17 @@ private fun TextSizeSection(copy: OnboardingCopy, language: AppLanguage, onChose
 /** The three sizes as big buttons; they stack at a large font scale. The chosen one (all three values equal) is solid. */
 @Composable
 private fun SizeButtons(form: SettingsFormCopy, active: TextPreset?, onChoose: (TextPreset) -> Unit) {
-    val stacked = LocalDensity.current.fontScale > 1.3f
-    val buttons: @Composable (Modifier) -> Unit = { modifier ->
+    // Always one under another and full width: three side-by-side pills cut "Normal / Large / Extra large" to "Обыч…" even at the normal font.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
         TextPresets.all.forEach { preset ->
             QhButton(
                 text = form.presetName(preset.id),
                 onClick = { onChoose(preset) },
-                modifier = modifier,
+                modifier = Modifier.fillMaxWidth(),
                 variant = if (preset.id == active?.id) QhButtonVariant.Primary else QhButtonVariant.Tonal,
                 size = QhButtonSize.L,
+                maxLines = 2,
             )
         }
-    }
-    if (stacked) {
-        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) { buttons(Modifier.fillMaxWidth()) }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) { buttons(Modifier.weight(1f)) }
     }
 }

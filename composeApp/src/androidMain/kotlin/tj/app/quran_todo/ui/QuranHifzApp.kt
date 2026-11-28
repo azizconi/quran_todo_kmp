@@ -167,12 +167,12 @@ private const val MinReadingFontSize = ReadingSizes.MIN
 private const val MaxReadingFontSize = ReadingSizes.MAX
 
 /**
- * True until the onboarding v2 is passed. People who used an older version (the language and the reading font saved by it) are
+ * True until the onboarding v2 is passed (also in the session that passes it: the flag is read again, not only the snapshot of the launch). People who used an older version (the language and the reading font saved by it) are
  * existing users: they never see it, and the first call marks them as having passed it (see [OnboardingGate]). Shared by the app
  * root, `MainActivity` and the splash screen, which does not wait for data when onboarding is next; reads the stored state
  * directly, so it works before Compose and Koin are up.
  */
-internal fun needsOnboarding(): Boolean = OnboardingStartup.current().gate.showsOnboarding
+internal fun needsOnboarding(): Boolean = OnboardingStartup.stillNeeded()
 
 /**
  * Root of the Android UI: owns language, theme, font and settings state, provides the `Local*` values
@@ -646,6 +646,7 @@ private fun AppNavigation() {
                         MySurahsScreen(
                             onBack = { navController.popOnce() },
                             onOpenSurah = { surah -> openReader(Dest.Reader(surah = surah, origin = "my_surahs")) },
+                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                         )
                     }
                 }

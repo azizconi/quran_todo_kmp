@@ -30,4 +30,15 @@ internal object OnboardingStartup {
     suspend fun await(): OnboardingStartState = resolved.await()
 
     fun current(): OnboardingStartState = resolved.get()
+
+    /**
+     * Whether the onboarding is still ahead: the snapshot of the launch ([current]) says "show" **and** the flag "passed" was not
+     * written since ([OnboardingGate.stillNeeded]). The flag is read again every time (an in-memory read of the SharedPreferences), so
+     * a link or a reminder tap right after the first run, in the same process, opens at once.
+     */
+    fun stillNeeded(): Boolean {
+        val decided = current().gate
+        if (!decided.showsOnboarding) return false
+        return OnboardingGate.stillNeeded(decided, UiPrefs.readOnboarding(AndroidContextHolder.context).completed)
+    }
 }

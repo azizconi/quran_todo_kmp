@@ -108,7 +108,7 @@ class OnboardingCopyTest {
         assertEquals(listOf("1 неделя", "2 недели", "5 недель", "11 недель", "21 неделя"), listOf(1, 2, 5, 11, 21).map { span(SpanUnit.Week, it) })
         assertEquals(listOf("1 месяц", "2 месяца", "5 месяцев", "11 месяцев", "21 месяц"), listOf(1, 2, 5, 11, 21).map { span(SpanUnit.Month, it) })
         assertEquals(listOf("1 год", "2 года", "5 лет", "11 лет", "21 год"), listOf(1, 2, 5, 11, 21).map { span(SpanUnit.Year, it) })
-        assertEquals("≈ 4 месяца · ~14 марта", russian.forecast(PaceSpan(SpanUnit.Month, 4), "14 марта"))
+        assertEquals("≈ 4 месяца · ≈ 14 марта", russian.forecast(PaceSpan(SpanUnit.Month, 4), "14 марта"))
     }
 
     @Test
@@ -129,7 +129,7 @@ class OnboardingCopyTest {
         val english = onboardingCopy(AppLanguage.EN)
         assertEquals("1 week", english.span(PaceSpan(SpanUnit.Week, 1)))
         assertEquals("3 weeks", english.span(PaceSpan(SpanUnit.Week, 3)))
-        assertEquals("Lesson 1: An-Nas 1–6 · ~6 min", english.readyLesson("An-Nas 1–6", 6))
+        assertEquals("Lesson 1: An-Nas 1–6 · ≈6 min", english.readyLesson("An-Nas 1–6", 6))
         assertEquals("Lesson 1: An-Nas 1–6", english.readyLesson("An-Nas 1–6", null))
         assertEquals("Marked: 1 surah", english.knownCount(1))
         assertEquals("Marked: 3 surahs", english.knownCount(3))
@@ -198,7 +198,7 @@ class OnboardingCopyTest {
     @Test
     fun theMeasureLinesAndThePaceHintFollowTheRussianPluralRules() {
         assertEquals("Читать: 2 стр.", russian.measureRead(2))
-        assertEquals("Смысл: 5 аятов", russian.measureMeaning(5))
+        assertEquals("Понимать: 5 аятов", russian.measureMeaning(5))
         assertEquals("Учить: 6 мин", russian.measureMemorize(6))
         assertEquals("≈ 1 новый аят в день", russian.perDayHint(1))
         assertEquals("≈ 2 новых аята в день", russian.perDayHint(2))

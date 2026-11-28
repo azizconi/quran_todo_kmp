@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -56,6 +58,8 @@ enum class QhButtonVariant {
     Danger,
 }
 
+private const val LargeFontScale = 1.5f
+
 /** Heights of [QhButton]. The touch target is always at least 48dp. */
 enum class QhButtonSize(internal val height: Dp, internal val horizontalPadding: Dp) {
     L(56.dp, 28.dp),
@@ -78,10 +82,14 @@ fun QhButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     haptic: HapticKind? = null,
+    /** The label wraps up to this many lines; one by default (a short action). */
+    maxLines: Int = 1,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val shape = QhTheme.shapes.full
+    // At a large font the visible button is the touch target too (48 dp), not a 36 dp pill inside it.
+    val minHeight = if (LocalDensity.current.fontScale >= LargeFontScale) maxOf(size.height, QhSpacing.minTouch) else size.height
     val targetContainer = when {
         !enabled -> if (variant == QhButtonVariant.Ghost) Color.Transparent else colors.surfaceMuted
         variant == QhButtonVariant.Primary -> colors.primary
@@ -109,7 +117,7 @@ fun QhButton(
         modifier
             .minimumInteractiveComponentSize()
             .then(if (withShadow) Modifier.softShadow(shape) else Modifier)
-            .heightIn(min = size.height)
+            .heightIn(min = minHeight)
             .pressable(
                 onClick = onClick,
                 haptic = haptic,
@@ -130,7 +138,7 @@ fun QhButton(
             if (icon != null) {
                 AnimatedGlyph(icon, tint = content, modifier = Modifier.size(QhSpacing.iconInline))
             }
-            Text(text, style = textStyle, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = textStyle, color = content, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         if (loading) DotSpinner(content)
     }

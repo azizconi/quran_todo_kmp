@@ -60,6 +60,10 @@ import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSwitchRow
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.pressable
+import androidx.compose.ui.semantics.Role
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTabsCopy
@@ -91,6 +95,7 @@ fun MyGoalsScreen(
     val back = rememberSettingsCopy(language).native.back
     val colors = QhTheme.colors
     val density = LocalDensity.current
+    val haptics = LocalHaptics.current
 
     val scrollState = rememberScrollState()
     val topBarState = rememberQhTopBarState(scrollState)
@@ -107,6 +112,7 @@ fun MyGoalsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     resetOpen = false
+                    haptics.perform(HapticKind.Success)
                     viewModel.resetCards(SourceMyGoals)
                 }) { Text(copy.resetCardsConfirm) }
             },
@@ -135,6 +141,7 @@ fun MyGoalsScreen(
                 QhSwitchRow(
                     title = copy.showTabToggle,
                     checked = ui.tabs.todayVisible,
+                    haptic = HapticKind.Tick,
                     onCheckedChange = { visible ->
                         viewModel.setTodayTabVisible(visible, SourceMyGoals)
                         actions.todayTabVisibleChanged(visible)
@@ -177,7 +184,17 @@ fun MyGoalsScreen(
             }
 
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhNavRow(title = copy.resetCards, onClick = { resetOpen = true })
+                // An action, not a screen to go to: no chevron.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = QhSpacing.minTouch)
+                        .pressable(onClick = { resetOpen = true }, role = Role.Button)
+                        .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(copy.resetCards, style = QhTheme.type.title2, color = colors.primary)
+                }
             }
         }
 

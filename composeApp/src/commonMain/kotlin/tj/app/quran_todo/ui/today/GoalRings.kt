@@ -53,7 +53,7 @@ data class GoalStripUi(
 /** The rings of the goal strip (plan section 1). Pure. */
 object GoalRings {
     /** The strip shows the rings in this order, the same as the first cards of the screen: lesson, reading, meaning. */
-    val Order: List<Goal> = listOf(Goal.MEMORIZE, Goal.READ, Goal.MEANING)
+    val Order: List<Goal> = Goal.displayOrder
 
     fun of(
         goals: GoalsState,
@@ -62,13 +62,15 @@ object GoalRings {
         khatm: KhatmState?,
         today: Int,
         returnInfo: ReturnInfo? = null,
+        /** The minutes of the day the person set (the lesson ring's target); by default the saved ones of [goals]. */
+        memorizeMinutes: Int = goals.minutes,
     ): GoalStripUi {
         val day = activity.on(today)
         val rings = Order.filter { it in goals.enabled }.map { goal ->
             when (goal) {
                 Goal.READ -> reading(goals.pages, day, khatm, today)
                 Goal.MEANING -> meaning(goals.ayahs, day)
-                Goal.MEMORIZE -> memorize(lesson)
+                Goal.MEMORIZE -> memorize(lesson, memorizeMinutes)
             }
         }
         val allDone = rings.isNotEmpty() && rings.all { it.satisfied }
@@ -102,12 +104,19 @@ object GoalRings {
         )
     }
 
-    private fun memorize(lesson: LessonPlan?): GoalRingUi {
-        fun ring(state: RingState, fraction: Float, total: Int = 0, left: Int = 0) = GoalRingUi(
+    /**
+     * The lesson ring, like the two others, counts toward the **goal** the person set: its target is the minutes of the day ("2 of 6
+     * min"), not the estimate of today's lesson, so the ring never contradicts the stepper. The part done is the share of the lesson
+     * that is done, scaled to the goal minutes. Today's own estimate ("about 7 min") lives on the lesson card only. After the lesson
+     * the ring is [RingState.DONE] (a check mark). Paused / no plan / finished plans keep their own states.
+     */
+    private fun memorize(lesson: LessonPlan?, goalMinutes: Int): GoalRingUi {
+        val target = GoalMeasure.minutes(goalMinutes)
+        fun ring(state: RingState, fraction: Float, current: Int = 0, left: Int = 0) = GoalRingUi(
             goal = Goal.MEMORIZE,
             fraction = fraction,
-            current = (total - left).coerceAtLeast(0),
-            target = total,
+            current = current,
+            target = target,
             state = state,
             minutesLeft = left,
         )
@@ -121,10 +130,12 @@ object GoalRings {
                 else -> ring(RingState.DONE, 1f)
             }
         }
+        if (lesson.isComplete) return ring(RingState.DONE, 1f, current = target)
         val total = lesson.totalMinutes.coerceAtLeast(0)
-        if (lesson.isComplete) return ring(RingState.DONE, 1f, total = total)
         val left = lesson.remainingMinutes.coerceAtLeast(0)
         val fraction = if (total <= 0) 0f else ((total - left).toFloat() / total).coerceIn(0f, 1f)
-        return ring(RingState.ACTIVE, fraction, total = total, left = left)
+        // Not "done" while the lesson is not: at most one minute short of the goal.
+        val current = kotlin.math.round(fraction * target).toInt().coerceIn(0, target - 1)
+        return ring(RingState.ACTIVE, fraction, current = current, left = target - current)
     }
 }
