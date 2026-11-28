@@ -161,7 +161,7 @@ extension MushafContent {
     func ayahActions(for ref: AyahRef) -> AyahSheetActions {
         AyahSheetActions(
             listenFrom: { _, _ in model.vm.listenFrom(key: ref.kotlin) },
-            scrollFrom: { surah, ayah in router.feed = FeedRequest(surah: surah, ayah: ayah) },
+            scrollFrom: { surah, ayah in router.openScroll(surah: Int(surah), ayah: Int(ayah)) },
             openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
             openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
             checkFromHere: { _, _ in startCheck(from: ref) })
@@ -184,7 +184,7 @@ extension MushafContent {
         let first = MushafPages.shared.firstAyahOf(page: Int32(page))
         let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
         appearanceSheet = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.feed = FeedRequest(surah: ref.surah, ayah: ref.ayah) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.openScroll(surah: Int(ref.surah), ayah: Int(ref.ayah)) }
     }
 
     func goToRows() -> [GoToSurahRow] {

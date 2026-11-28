@@ -689,7 +689,7 @@ private struct ReaderContent: View {
             if model.ayahs.indices.contains(index) {
                 AyahSheet(surah: model.number, ayah: Int(model.ayahs[index].numberInSurah), actions: AyahSheetActions(
                     listenFrom: { _, _ in following = true; model.vm.listenFrom(index: Int32(index)) },
-                    scrollFrom: { surah, ayah in router.feed = FeedRequest(surah: surah, ayah: ayah) },
+                    scrollFrom: { surah, ayah in router.openScroll(surah: Int(surah), ayah: Int(ayah)) },
                     openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
                     openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
                     checkFromHere: { _, _ in startRecall(at: index) }))
@@ -731,7 +731,7 @@ private struct ReaderContent: View {
     private func openOneByOne() {
         let ayah = max(Int(truncating: model.currentAyah.value), 1)
         sheet = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.feed = FeedRequest(surah: model.number, ayah: ayah) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.openScroll(surah: Int(model.number), ayah: Int(ayah)) }
     }
 
     private func openPages() {
