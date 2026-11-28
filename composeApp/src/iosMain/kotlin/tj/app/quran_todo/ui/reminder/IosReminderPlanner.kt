@@ -30,6 +30,7 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
+import tj.app.quran_todo.ayahnotif.IosAyahNotifPlanner
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -80,6 +81,7 @@ class IosReminderPlanner(
                 } catch (error: Exception) {
                     AppTelemetry.logError(throwable = error, context = "reminder_plan_failed")
                 }
+                planAyahs()
             }
         }
     }
@@ -88,6 +90,23 @@ class IosReminderPlanner(
     suspend fun syncNow() {
         lock.withLock { job?.cancel() }
         plan()
+        planAyahs()
+    }
+
+    /**
+     * The ayah notifications (docs/redesign/AYAH_NOTIFICATIONS_PLAN.md), after the lesson reminder and the seasons: they take what is left
+     * of the 64 pending requests. Their own switch; a failure does not touch the lesson reminder.
+     */
+    private suspend fun planAyahs() {
+        try {
+            val center = UNUserNotificationCenter.currentNotificationCenter()
+            registerCategory(center)
+            IosAyahNotifPlanner.plan(center, absence)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AppTelemetry.logError(throwable = error, context = "ayah_notif_plan_failed")
+        }
     }
 
     /** The app came to the foreground: the days away restart from today. */
@@ -186,7 +205,8 @@ class IosReminderPlanner(
         val language = LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage()
         val snooze = UNNotificationAction.actionWithIdentifier(ACTION_SNOOZE, reminderCopy(language).snoozeAction, UNNotificationActionOptionNone)
         val category = UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(snooze), emptyList<String>(), UNNotificationCategoryOptionNone)
-        center.setNotificationCategories(setOf(category))
+        // The set replaces every category of the app: the one of the ayah notifications goes with it.
+        center.setNotificationCategories(setOf(category, IosAyahNotifPlanner.category(language)))
     }
 
     /** True when notifications are allowed; asks once when the person was not asked yet (the reminder was just turned on). */
