@@ -56,7 +56,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhSearchField
 import tj.app.quran_todo.ui.components.QhSheet
@@ -344,7 +347,12 @@ internal fun AddSurahSheet(
             )
             Spacer(Modifier.height(QhSpacing.x2))
             if (results.isEmpty()) {
-                EmptyState(title = copy.noResults, modifier = Modifier.height(SheetListHeight))
+                StateView(
+                    StateScreen.SEARCH,
+                    StateKind.EMPTY,
+                    modifier = Modifier.height(SheetListHeight),
+                    title = rememberStateCopy().searchEmpty(query),
+                ) { query = "" }
             } else {
                 LazyColumn(Modifier.height(SheetListHeight)) {
                     items(results, key = { it.number }) { row ->

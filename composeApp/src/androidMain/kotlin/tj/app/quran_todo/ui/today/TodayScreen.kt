@@ -38,11 +38,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,7 +77,14 @@ import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.QhSwitchRow
+import tj.app.quran_todo.ui.components.LoadingGateBox
 import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoBar
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.rememberUndoHandle
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
@@ -135,19 +137,12 @@ fun TodayScreen(
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
     val topPadding = with(density) { expandedBarPx.toDp() } + contentPadding.calculateTopPadding() + QhSpacing.x2
 
-    // "Card removed · Undo" (UX26 §1: a reversible delete is at once and can be taken back for ten seconds).
-    val snackbarHost = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    // "Card removed · Undo" (movement no. 29): the card goes at once and can be taken back until the window ends.
+    val undo = rememberUndoHandle<RemovedCard>(UndoKind.CARD, onRestore = { viewModel.restoreCard(it.id, it.index, it.source) })
     val removeWithUndo: (TodayCardId, String) -> Unit = { id, source ->
-        val index = ui.cards.indexOf(id)
-        val removedMessage = copy.cardRemoved(copy.cardTitle(id))
-        val undoLabel = copy.undo
+        val index = ui.cards.indexOf(id).coerceAtLeast(0)
         viewModel.removeCard(id, source)
-        scope.launch {
-            snackbarHost.currentSnackbarData?.dismiss()
-            val result = snackbarHost.showSnackbar(message = removedMessage, actionLabel = undoLabel, withDismissAction = false, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) viewModel.restoreCard(id, index.coerceAtLeast(0), source)
-        }
+        undo.offer(RemovedCard(id, index, source), source)
     }
 
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
@@ -184,7 +179,8 @@ fun TodayScreen(
         ) {
             if (!ui.loaded) {
                 item(key = "loading") {
-                    Skeleton(Modifier.fillMaxWidth().height(120.dp), QhTheme.shapes.lg)
+                    // The rule of waiting: nothing for 300 ms, then the placeholder, after 5 s the line "Loading...".
+                    LoadingGateBox(loading = true, skeleton = { Skeleton(Modifier.fillMaxWidth().height(120.dp), QhTheme.shapes.lg) }) {}
                 }
                 return@LazyColumn
             }
@@ -306,19 +302,12 @@ fun TodayScreen(
             },
         )
 
-        SnackbarHost(
-            hostState = snackbarHost,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = contentPadding.calculateBottomPadding() + QhSpacing.x2, start = QhSpacing.screen, end = QhSpacing.screen),
-        ) { data ->
-            Snackbar(
-                snackbarData = data,
-                containerColor = colors.ink,
-                contentColor = colors.bg,
-                actionColor = colors.bg,
-            )
-        }
+        UndoBar(
+            handle = undo,
+            kind = UndoKind.CARD,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            bottom = contentPadding.calculateBottomPadding() + QhSpacing.x2,
+        )
     }
 
     if (goalsOpen) {
@@ -343,33 +332,12 @@ fun TodayScreen(
     }
 }
 
-/** "Hide the Today tab?": no card is left. */
+/** No card is left: the state "Today, empty" (a symbol, never a drawing) with "Change the screen", and the quiet "Hide the Today tab". */
 @Composable
 private fun EmptyToday(copy: TodayCopy, onHide: () -> Unit, onAdd: () -> Unit) {
-    val colors = QhTheme.colors
-    val stacked = LocalDensity.current.fontScale >= 1.5f
-    QhCard(Modifier.fillMaxWidth()) {
-        Text(copy.emptyTitle, style = QhTheme.type.title1, color = colors.ink)
-        Spacer(Modifier.height(QhSpacing.x1))
-        Text(copy.emptyBody, style = QhTheme.type.callout, color = colors.inkSecondary)
-        Spacer(Modifier.height(QhSpacing.x4))
-        val hide: @Composable (Modifier) -> Unit = { m ->
-            QhButton(copy.emptyHide, onClick = onHide, modifier = m, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
-        }
-        val add: @Composable (Modifier) -> Unit = { m ->
-            QhButton(copy.addCard, onClick = onAdd, modifier = m, size = QhButtonSize.M)
-        }
-        if (stacked) {
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                add(Modifier.fillMaxWidth())
-                hide(Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                add(Modifier.weight(1f))
-                hide(Modifier.weight(1f))
-            }
-        }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        StateView(StateScreen.TODAY, StateKind.EMPTY) { onAdd() }
+        QhButton(copy.emptyHide, onClick = onHide, variant = QhButtonVariant.Ghost, size = QhButtonSize.M, maxLines = 2)
     }
 }
 
@@ -539,6 +507,9 @@ private fun LazyItemScope.TodayCardFrame(
 /** The inset of the content of a card in the edit mode: the "−" badge in the corner, the drag handle in the column on the right. */
 private val EditInsetStart = 8.dp
 private val EditInsetTop = 8.dp
+
+/** A card taken off the screen: where it was, so "Undo" puts it back in the same place. */
+private data class RemovedCard(val id: TodayCardId, val index: Int, val source: String)
 
 // The analytics `source` of the edits of the cards: the edit mode, the long-press menu (and the accessibility actions), the "+" sheet, the empty state.
 private const val SourceEdit = "edit"

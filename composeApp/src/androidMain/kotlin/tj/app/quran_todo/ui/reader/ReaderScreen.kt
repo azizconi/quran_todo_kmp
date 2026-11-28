@@ -98,7 +98,11 @@ import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.common.SurahNames
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.Skeleton
@@ -266,25 +270,16 @@ private fun ReaderLoading(copy: ReaderCopy, failed: Boolean, onRetry: () -> Unit
             modifier = Modifier.padding(start = 4.dp),
         )
         if (failed) {
-            EmptyState(
-                title = copy.notLoaded,
+            // A reading error gets a symbol, never a drawing.
+            StateView(
+                StateScreen.GENERAL,
+                StateKind.ERROR,
                 modifier = Modifier.padding(top = QhSpacing.x12),
-                actionLabel = copy.retry,
-                onAction = onRetry,
-            )
+                title = copy.notLoaded,
+            ) { onRetry() }
         } else {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x6),
-                verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
-            ) {
-                Skeleton(Modifier.fillMaxWidth().height(80.dp), QhTheme.shapes.lg)
-                Skeleton(Modifier.fillMaxWidth(0.5f).height(20.dp))
-                Skeleton(Modifier.fillMaxWidth().height(60.dp))
-                Skeleton(Modifier.fillMaxWidth().height(60.dp))
-                Skeleton(Modifier.fillMaxWidth(0.8f).height(60.dp))
-            }
+            // Ayahs on paper after 300 ms, "Loading..." after 5 s; still under reduced motion.
+            LoadingGateBox(loading = true, modifier = Modifier.padding(top = QhSpacing.x6), skeleton = { AyahSkeleton(lines = 5) }) {}
         }
     }
 }

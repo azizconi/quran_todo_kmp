@@ -36,7 +36,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
@@ -93,7 +95,8 @@ fun MySurahsScreen(
         ) {
             if (ui.isEmpty) {
                 item(key = "empty") {
-                    EmptyState(title = copy.mySurahsTitle, message = copy.mySurahsEmpty, actionLabel = copy.mySurahsEmptyAction, onAction = onOpenPlan)
+                    // No button "Start a lesson" exists on this screen: it opens the plan, where the surahs to learn are chosen.
+                    StateView(StateScreen.MY_SURAHS, StateKind.EMPTY) { onOpenPlan() }
                 }
             }
             surahSection(key = "learning", title = copy.mySurahsLearning, rows = ui.learning, copy = copy, onOpenSurah = onOpenSurah)

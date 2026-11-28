@@ -68,7 +68,11 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.hifz.model.SurahCoverage
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.home.components.HomeSkeleton
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.QhSegmentedControl
@@ -356,6 +360,11 @@ private fun HomeContent(
             wasVisible = visible
         }
     }
+    val clearSearch: () -> Unit = {
+        query = ""
+        actions.setQuery("")
+        actions.setTranslationQuery("")
+    }
     // Back leaves search mode first (clears the field and the focus); only then does it leave the app.
     BackHandler(enabled = searchMode) {
         query = ""
@@ -398,18 +407,18 @@ private fun HomeContent(
 
             when (ui.phase) {
                 HomePhase.Loading -> {
-                    item(key = "skeleton-top", contentType = "skeleton") { HomeSkeletonTop() }
-                    items(SkeletonRowCount, key = { "skeleton-row-$it" }) { HomeSkeletonRow() }
+                    item(key = "skeleton", contentType = "skeleton") {
+                        LoadingGateBox(loading = true, skeleton = { HomeSkeleton(SkeletonRowCount) }) {}
+                    }
                 }
 
                 HomePhase.Error -> item(key = "error", contentType = "error") {
-                    EmptyState(
-                        title = copy.loadErrorTitle,
-                        message = copy.loadErrorBody,
-                        actionLabel = copy.retry,
-                        onAction = actions.retry,
+                    StateView(
+                        StateScreen.GENERAL,
+                        StateKind.ERROR,
                         modifier = Modifier.fillParentMaxHeight(0.7f),
-                    )
+                        message = copy.loadErrorBody,
+                    ) { actions.retry() }
                 }
 
                 HomePhase.Content -> {
@@ -560,6 +569,8 @@ private fun HomeContent(
                                         isSearching = listing.isSearching,
                                         filter = listing.filter,
                                         copy = copy,
+                                        query = query,
+                                        onClearSearch = clearSearch,
                                         modifier = rowAnimation(),
                                     )
                                 }
@@ -592,6 +603,8 @@ private fun HomeContent(
                                         isSearching = true,
                                         filter = SurahFilter.All,
                                         copy = copy,
+                                        query = query,
+                                        onClearSearch = clearSearch,
                                         modifier = rowAnimation(),
                                         searchBody = mushaf.juzNoResultsBody,
                                     )

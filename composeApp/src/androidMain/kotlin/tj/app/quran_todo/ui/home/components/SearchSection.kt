@@ -50,6 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSearchField
 import tj.app.quran_todo.ui.components.QhSegmentedControl
@@ -274,10 +278,24 @@ internal fun ListEmptyState(
     modifier: Modifier = Modifier,
     /** Replaces the hint of an empty search (the "Juz" tab hints at juz numbers, not at surah names). */
     searchBody: String? = null,
+    /** What was typed: the title of the empty search names it. */
+    query: String = "",
+    /** The button "Clear search" of the empty search. */
+    onClearSearch: () -> Unit = {},
 ) {
-    val (title, body) = when {
-        isSearching -> copy.noResultsTitle to (searchBody ?: copy.noResultsBody)
-        filter == SurahFilter.Learning -> copy.emptyLearningTitle to copy.emptyLearningBody
+    if (isSearching) {
+        // The state "Search, empty": a symbol (never a drawing), the query in the title, one button.
+        StateView(
+            StateScreen.SEARCH,
+            StateKind.EMPTY,
+            modifier = modifier.padding(top = QhSpacing.x8),
+            title = rememberStateCopy().searchEmpty(query.trim()),
+            message = searchBody ?: copy.noResultsBody,
+        ) { onClearSearch() }
+        return
+    }
+    val (title, body) = when (filter) {
+        SurahFilter.Learning -> copy.emptyLearningTitle to copy.emptyLearningBody
         else -> copy.emptyLearnedTitle to copy.emptyLearnedBody
     }
     EmptyState(title = title, message = body, modifier = modifier.padding(top = QhSpacing.x8))

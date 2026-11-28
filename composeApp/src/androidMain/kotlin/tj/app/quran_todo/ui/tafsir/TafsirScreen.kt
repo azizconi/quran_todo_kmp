@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -56,6 +57,13 @@ import tj.app.quran_todo.ui.i18n.rememberTafsirCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.theme.QhSpacing
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
@@ -77,6 +85,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val load by viewModel.load.collectAsState()
     val page by viewModel.page.collectAsState()
     val surahName by viewModel.surahName.collectAsState()
+    val stateCopy = rememberStateCopy(language)
 
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -162,12 +171,21 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
             when (val state = load) {
-                TafsirLoad.Loading -> LoadingLine(copy)
-                TafsirLoad.Missing -> NeedInternet(copy, onRetry = viewModel::retry)
+                TafsirLoad.Loading -> LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
+                // No network and no copy on the phone: the lantern; "Download for offline reading" fetches the chapter again (and keeps it).
+                TafsirLoad.Missing -> StateView(StateScreen.TAFSIR, StateKind.OFFLINE) { viewModel.retry() }
                 is TafsirLoad.Ready -> {
                     val passage = page?.passage
                     if (page != null && passage == null) {
-                        Text(copy.noCommentary, style = type.callout, color = colors.inkSecondary)
+                        StateView(
+                            StateScreen.TAFSIR,
+                            StateKind.EMPTY,
+                            title = stateCopy.tafsirEmpty(copy.chip(source)),
+                        ) {
+                            // "Another tafsir": the next book of the chips.
+                            val books = TafsirSource.chipsFor(language)
+                            books.getOrNull((books.indexOf(source) + 1) % books.size.coerceAtLeast(1))?.let(viewModel::select)
+                        }
                     } else if (passage != null) {
                         PassageNotes(copy, source, viewModel.surah, passage, language)
                         PassageText(
@@ -222,8 +240,8 @@ private fun PassageText(
     }
     val shown = blocks
     if (shown == null) {
-        // The HTML of a long text takes a moment to read: the same line as for the network, no jump.
-        CircularProgressIndicator(Modifier.size(20.dp), color = colors.primary, strokeWidth = 2.dp)
+        // The HTML of a long text takes a moment to read: the same skeleton as for the network, no jump.
+        LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
@@ -270,18 +288,15 @@ private fun withArabicFont(text: AnnotatedString, family: FontFamily): Annotated
     }
 }
 
+/** Five lines of a paragraph (the commentary is not ayahs: no circle with a number), shimmering; static under reduced motion. */
 @Composable
-private fun LoadingLine(copy: TafsirCopy) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        CircularProgressIndicator(Modifier.size(20.dp), color = QhTheme.colors.primary, strokeWidth = 2.dp)
-        Text(copy.loading, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
+private fun ParagraphSkeleton() {
+    Column(
+        Modifier.fillMaxWidth().clearAndSetSemantics { },
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+    ) {
+        ParagraphWidths.forEach { width -> Skeleton(Modifier.fillMaxWidth(width).height(16.dp)) }
     }
 }
 
-@Composable
-private fun NeedInternet(copy: TafsirCopy, onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        Text(copy.needInternet, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary)
-        QhButton(text = copy.retry, onClick = onRetry, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
-    }
-}
+private val ParagraphWidths = floatArrayOf(1f, 0.96f, 0.99f, 0.93f, 0.6f)

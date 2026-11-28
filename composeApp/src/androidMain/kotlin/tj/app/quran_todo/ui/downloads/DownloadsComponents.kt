@@ -1,6 +1,19 @@
 package tj.app.quran_todo.ui.downloads
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.CircularProgressIndicator
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +178,10 @@ internal fun QueueCard(
                     Text(text = details, style = QhTheme.type.callout, color = colors.inkSecondary)
                 }
             }
-            if (failure.isNotEmpty()) {
+            if (failure.isNotEmpty() && !queue.hasActive) {
+                // Everything left in the queue failed: the state "Error" of the downloads, with "Retry".
+                StateView(StateScreen.DOWNLOADS, StateKind.ERROR, message = failure) { onRetry() }
+            } else if (failure.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                     Text(
                         text = failure,
@@ -317,14 +333,6 @@ internal fun DownloadRow(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (line.done) {
-                        Icon(
-                            Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = colors.learned,
-                            modifier = Modifier.size(QhSpacing.iconInline - 4.dp),
-                        )
-                    }
                     Text(
                         text = line.text,
                         style = QhTheme.type.callout.tabular(),
@@ -338,6 +346,7 @@ internal fun DownloadRow(
                     QhLinearProgress(progress = progress, height = 4.dp)
                 }
             }
+            RowStatusMark(row)
             RowButtons(row, copy, title, actions)
         }
         QhRowDivider(startIndent = QhSpacing.screen + 40.dp + QhSpacing.x3)
@@ -380,6 +389,56 @@ private fun rowLine(row: RowUi, copy: DownloadsCopy, language: AppLanguage): Row
             progress = fraction(queue.done, queue.total),
         )
         RowQueue.Failed -> RowLine(onDevice.text, failed = true)
+    }
+}
+
+/** What the trailing mark of a row shows (movement no. 30). */
+private enum class Mark { None, Ring, Check }
+
+/**
+ * Movement no. 30: while the row downloads its ring fills ([RowUi.ring]); when the download is complete the ring turns into a check
+ * ([AnimatedContent]). The "Success" haptic is not played here but once by the screen, from [DownloadsViewModel.completed]. Under
+ * reduce motion the check replaces the ring at once. A row that was complete before shows the check without any movement.
+ */
+@Composable
+private fun RowStatusMark(row: RowUi) {
+    val colors = QhTheme.colors
+    val reduced = LocalReducedMotion.current
+    val mark = when {
+        row.ring != null -> Mark.Ring
+        row.state is RowState.Complete && row.queue == RowQueue.None -> Mark.Check
+        else -> Mark.None
+    }
+    val progress = row.ring ?: 0f
+    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+        AnimatedContent(
+            targetState = mark,
+            transitionSpec = {
+                if (reduced) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    (fadeIn(tween(200)) + scaleIn(tween(250), initialScale = 0.6f)) togetherWith fadeOut(tween(120))
+                }
+            },
+            label = "download-mark",
+        ) { shown ->
+            when (shown) {
+                Mark.Ring -> CircularProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.size(24.dp),
+                    color = colors.primary,
+                    trackColor = colors.hairline,
+                    strokeWidth = 3.dp,
+                )
+                Mark.Check -> Icon(
+                    Icons.Rounded.CheckCircle,
+                    contentDescription = null,
+                    tint = colors.learned,
+                    modifier = Modifier.size(24.dp),
+                )
+                Mark.None -> Spacer(Modifier.size(24.dp))
+            }
+        }
     }
 }
 

@@ -1,10 +1,5 @@
 package tj.app.quran_todo.ui.bookmarks
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +17,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
@@ -31,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,25 +38,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.components.EmptyState
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
-import tj.app.quran_todo.ui.i18n.ReadingCopy
 import tj.app.quran_todo.ui.i18n.analyticsCopy
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoBar
+import tj.app.quran_todo.ui.undo.undoRowMotion
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.rememberUndoHandle
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -88,6 +85,9 @@ fun BookmarksScreen(
     val backLabel = remember(language) { analyticsCopy(language).back }
     LaunchedEffect(viewModel, language) { viewModel.setLanguage(language) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    // The row is removed at once; "Undo" writes the same bookmark back (movement no. 29).
+    val store = koinInject<BookmarkStore>()
+    val undo = rememberUndoHandle<Bookmark>(UndoKind.BOOKMARK, onRestore = { store.restore(it) })
 
     val density = LocalDensity.current
     val listState = rememberLazyListState()
@@ -101,7 +101,9 @@ fun BookmarksScreen(
     Box(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
         if (ui.rows.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(top = topPadding), contentAlignment = Alignment.Center) {
-                EmptyState(title = copy.bookmarksTitle, message = copy.bookmarksEmpty)
+                StateView(StateScreen.BOOKMARKS, StateKind.EMPTY) {
+                    onOpenReader(Dest.Reader(surah = 1, ayah = 1, origin = Origin.SEARCH))
+                }
             }
         } else {
             LazyColumn(
@@ -117,10 +119,11 @@ fun BookmarksScreen(
             ) {
                 items(ui.rows, key = { "${it.surah}:${it.ayah}" }) { row ->
                     BookmarkItem(
+                        modifier = undoRowMotion(),
                         row = row,
                         deleteLabel = deleteLabel,
                         onOpen = { onOpenReader(Dest.Reader(surah = row.surah, ayah = row.ayah, origin = Origin.SEARCH)) },
-                        onDelete = { viewModel.remove(row.surah, row.ayah) },
+                        onDelete = { store.remove(row.surah, row.ayah)?.let { undo.offer(it) } },
                     )
                 }
             }
@@ -140,20 +143,14 @@ fun BookmarksScreen(
                 )
             },
         )
-        UndoBar(
-            visible = ui.canUndo,
-            copy = copy,
-            onUndo = viewModel::undo,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = navigationBottom + QhSpacing.x4, start = QhSpacing.screen, end = QhSpacing.screen),
-        )
+        UndoBar(handle = undo, kind = UndoKind.BOOKMARK, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BookmarkItem(
+    modifier: Modifier = Modifier,
     row: BookmarkRow,
     deleteLabel: String,
     onOpen: () -> Unit,
@@ -172,6 +169,7 @@ private fun BookmarkItem(
         },
     )
     SwipeToDismissBox(
+        modifier = modifier,
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
@@ -235,40 +233,6 @@ private fun BookmarkItem(
                 filled = false,
                 tint = colors.inkSecondary,
             )
-        }
-    }
-}
-
-@Composable
-private fun UndoBar(
-    visible: Boolean,
-    copy: ReadingCopy,
-    onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = QhTheme.colors
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
-        modifier = modifier,
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .clip(RoundedCornerShape(QhSpacing.x4))
-                .background(colors.ink)
-                .padding(start = QhSpacing.x4, end = QhSpacing.x2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = copy.bookmarkRemoved,
-                style = QhTheme.type.callout,
-                color = colors.bg,
-                modifier = Modifier.weight(1f).padding(vertical = QhSpacing.x3),
-            )
-            TextButton(onClick = onUndo) { Text(text = copy.undo, style = QhTheme.type.label, color = colors.gold) }
         }
     }
 }

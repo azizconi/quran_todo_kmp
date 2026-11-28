@@ -48,7 +48,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.Skeleton
@@ -139,21 +142,26 @@ fun MemorizeScreen(
         ) {
             val card = ui.lesson
             when {
-                ui.phase == HomePhase.Error -> EmptyState(
-                    title = copy.loadErrorTitle,
-                    message = copy.loadErrorBody,
-                    actionLabel = copy.retry,
-                    onAction = viewModel::retry,
+                ui.phase == HomePhase.Error -> StateView(
+                    StateScreen.GENERAL,
+                    StateKind.ERROR,
                     modifier = Modifier.fillMaxWidth().height(360.dp),
-                )
+                    message = copy.loadErrorBody,
+                ) { viewModel.retry() }
 
-                card == null -> Skeleton(
-                    Modifier
-                        .padding(horizontal = QhSpacing.screen)
-                        .fillMaxWidth()
-                        .height(196.dp),
-                    QhTheme.shapes.lg,
-                )
+                // The rule of waiting: nothing for 300 ms, then the placeholder of the card, after 5 s the line "Loading...".
+                card == null -> LoadingGateBox(
+                    loading = true,
+                    skeleton = {
+                        Skeleton(
+                            Modifier
+                                .padding(horizontal = QhSpacing.screen)
+                                .fillMaxWidth()
+                                .height(196.dp),
+                            QhTheme.shapes.lg,
+                        )
+                    },
+                ) {}
 
                 else -> {
                     LessonCard(

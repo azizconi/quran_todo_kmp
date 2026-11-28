@@ -56,6 +56,12 @@ import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.reader.components.AdaptiveActionBar
 import tj.app.quran_todo.ui.reader.components.LabeledAction
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateAction
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 
@@ -222,26 +228,14 @@ internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = M
     }
 }
 
-/** What a page shows while its layout and font are on the way: quiet bars where the lines will be. */
+/** What a page shows while its layout and font are on the way: the skeleton of ayahs, after the rule of waiting. */
 @Composable
 internal fun PageSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = QhSpacing.screen + 8.dp),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x6, Alignment.CenterVertically),
-    ) {
-        repeat(SkeletonLines) { index ->
-            Skeleton(
-                Modifier
-                    .fillMaxWidth(if (index == SkeletonLines - 1) 0.6f else 1f)
-                    .height(12.dp),
-            )
-        }
+    // The rule of waiting: nothing for 300 ms (a page that is ready at once never flashes), then lines of ayahs on paper.
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        LoadingGateBox(loading = true, skeleton = { AyahSkeleton(lines = 5) }) {}
     }
 }
-
-private const val SkeletonLines = 12
 
 /**
  * The page is not on the phone and cannot be fetched: "Page not loaded. The internet is needed once", with "Retry" and "Open as text"
@@ -254,26 +248,10 @@ internal fun PageMissing(
     onOpenText: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = QhSpacing.x8),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = copy.notLoaded,
-            style = QhTheme.type.title2,
-            color = QhTheme.colors.ink,
-            textAlign = TextAlign.Center,
-        )
-        Column(
-            Modifier.padding(top = QhSpacing.x5),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-        ) {
-            QhButton(text = copy.retry, onClick = onRetry, size = QhButtonSize.M)
-            QhButton(text = copy.openAsText, onClick = onOpenText, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+    // A reading error gets a symbol, never a drawing (the reader has none): "The pages did not load" with "Retry" and "Read as text".
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        StateView(StateScreen.MUSHAF, StateKind.ERROR) { action ->
+            if (action == StateAction.RETRY) onRetry() else onOpenText()
         }
     }
 }
