@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -43,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -148,6 +152,17 @@ fun TodayScreen(
                 }
                 return@LazyColumn
             }
+            // The date sits under the large title and scrolls with the list; it may wrap at large text sizes.
+            ui.date?.let { date ->
+                item(key = "date") {
+                    Text(
+                        text = copy.dateLine(date.weekday, date.hijri),
+                        style = QhTheme.type.callout,
+                        color = colors.inkSecondary,
+                        modifier = Modifier.padding(horizontal = QhSpacing.x1),
+                    )
+                }
+            }
             // Hidden at accessibility text sizes: the band is decoration and the text needs the room.
             if (!stackedText) {
                 item(key = "horizon") { HorizonBand(ui.horizon, copy) }
@@ -228,7 +243,6 @@ fun TodayScreen(
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
-            overline = ui.date?.let { copy.dateLine(it.weekday, it.hijri) },
             modifier = Modifier.onSizeChanged { size ->
                 // Only an unscrolled bar is fully expanded.
                 if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) expandedBarPx = size.height
@@ -302,8 +316,8 @@ private fun EmptyToday(copy: TodayCopy, onHide: () -> Unit, onAdd: () -> Unit) {
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                hide(Modifier.weight(1f))
                 add(Modifier.weight(1f))
+                hide(Modifier.weight(1f))
             }
         }
     }
@@ -370,16 +384,27 @@ private fun LazyItemScope.TodayCardFrame(
         TodayCardBody(id = id, ui = ui, home = home, homeViewModel = homeViewModel, actions = actions, copy = copy)
 
         if (editing) {
-            // The overlay takes every touch, so a card cannot be opened in the edit mode; it carries the drag.
+            // The overlay takes every touch, so a card cannot be opened in the edit mode; the drag lives on the handle only.
             Box(
                 Modifier
                     .matchParentSize()
-                    .reorderHandle(reorder, id) { order }
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .semantics { contentDescription = title },
             )
             Box(
                 Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(QhSpacing.minTouch)
+                    .reorderHandle(reorder, id, immediate = true) { order }
+                    .semantics { contentDescription = "${copy.move}: $title" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.DragHandle, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(28.dp))
+            }
+            Box(
+                Modifier
                     .align(Alignment.TopStart)
+                    .offset(x = (-14).dp, y = (-14).dp)
                     .size(QhSpacing.minTouch)
                     .pressable(
                         onClick = {
@@ -413,6 +438,7 @@ private fun LazyItemScope.TodayCardFrame(
                 text = { Text(copy.removeCard) },
                 onClick = {
                     menu = false
+                    haptics.perform(HapticKind.Tick)
                     viewModel.removeCard(id)
                 },
             )

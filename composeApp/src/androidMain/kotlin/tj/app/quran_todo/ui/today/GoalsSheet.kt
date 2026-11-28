@@ -98,14 +98,15 @@ internal fun GoalsForm(
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
         QhCard(contentPadding = PaddingValues(0.dp)) {
-            Goal.entries.forEachIndexed { index, goal ->
+            val noPlan = ui.strip.rings.firstOrNull { it.goal == Goal.MEMORIZE }?.state == RingState.NO_PLAN
+            GoalRings.Order.forEachIndexed { index, goal ->
                 if (index > 0) QhRowDivider(startIndent = QhSpacing.x4)
                 val enabled = goal in ui.goals.enabled
                 val lessonMinutes = ui.strip.rings.firstOrNull { it.goal == Goal.MEMORIZE }?.target?.takeIf { it > 0 } ?: ui.goals.minutes
-                val description = when (goal) {
+                val description: String? = when (goal) {
                     Goal.READ -> copy.pagesPerDay(ui.goals.pages)
                     Goal.MEANING -> copy.ayahsPerDay(ui.goals.ayahs)
-                    Goal.MEMORIZE -> copy.lessonMinutes(lessonMinutes)
+                    Goal.MEMORIZE -> if (noPlan) null else copy.lessonMinutes(lessonMinutes)
                 }
                 Column {
                     QhSwitchRow(
@@ -125,7 +126,7 @@ internal fun GoalsForm(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text("${copy.changePlan} ›", style = QhTheme.type.callout, color = colors.primary)
+                            Text("${if (noPlan) copy.makePlan else copy.changePlan} ›", style = QhTheme.type.callout, color = colors.primary)
                         }
                         else -> Row(
                             Modifier

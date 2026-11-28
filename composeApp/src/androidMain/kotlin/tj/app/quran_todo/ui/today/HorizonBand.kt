@@ -59,8 +59,8 @@ internal fun HorizonBand(phase: HorizonPhase, copy: TodayCopy, modifier: Modifie
     Box(
         modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(QhTheme.shapes.md)
+            .height(12.dp)
+            .clip(QhTheme.shapes.full)
             .semantics { contentDescription = copy.horizonDescription(phase) },
     ) {
         Canvas(Modifier.matchParentSize()) {

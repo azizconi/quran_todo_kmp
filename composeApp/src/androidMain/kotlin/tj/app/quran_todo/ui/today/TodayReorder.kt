@@ -7,7 +7,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
@@ -148,18 +150,25 @@ internal fun rememberTodayReorder(
     return state
 }
 
-/** A long press then a drag on this node moves [id] in the list. Put it on the overlay of a card in the edit mode. */
-internal fun Modifier.reorderHandle(state: TodayReorderState, id: TodayCardId, cards: () -> List<TodayCardId>): Modifier =
-    pointerInput(state, id) {
-        detectDragGesturesAfterLongPress(
-            onDragStart = { state.begin(id, cards()) },
-            onDrag = { change, amount ->
-                change.consume()
-                state.dragBy(amount.y)
-            },
-            onDragEnd = { state.end() },
-            onDragCancel = { state.end() },
-        )
+/** A long press then a drag on this node (or, with [immediate], a plain drag: the visible handle) moves [id] in the list. Put it on the overlay of a card in the edit mode. */
+internal fun Modifier.reorderHandle(
+    state: TodayReorderState,
+    id: TodayCardId,
+    immediate: Boolean = false,
+    cards: () -> List<TodayCardId>,
+): Modifier =
+    pointerInput(state, id, immediate) {
+        val onDragStart: (Offset) -> Unit = { state.begin(id, cards()) }
+        val onDrag: (androidx.compose.ui.input.pointer.PointerInputChange, Offset) -> Unit = { change, amount ->
+            change.consume()
+            state.dragBy(amount.y)
+        }
+        if (immediate) {
+            // The visible drag handle: a drag starts at once, no long press needed.
+            detectDragGestures(onDragStart = onDragStart, onDrag = onDrag, onDragEnd = { state.end() }, onDragCancel = { state.end() })
+        } else {
+            detectDragGesturesAfterLongPress(onDragStart = onDragStart, onDrag = onDrag, onDragEnd = { state.end() }, onDragCancel = { state.end() })
+        }
     }
 
 /** The card wiggles by +-1.2 degrees (motion 7), each with its own phase. Nothing under reduced motion (the caller draws an outline). */

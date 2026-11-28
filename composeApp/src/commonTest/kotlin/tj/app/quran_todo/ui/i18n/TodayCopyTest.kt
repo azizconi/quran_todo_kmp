@@ -54,6 +54,10 @@ class TodayCopyTest {
         out["memorizeTitle"] = c.memorizeTitle
         out["quranStripLessonDone"] = c.quranStripLessonDone
         out["whatsNewTabsLine"] = c.whatsNewTabsLine
+        out["lessonCardTitle"] = c.lessonCardTitle
+        out["tabsPreviewCaption"] = c.tabsPreviewCaption
+        out["goalsRowSummary"] = c.goalsRowSummary("A, B", todayFirst = true, todayVisible = true) + c.goalsRowSummary("A", false, false)
+        out["meaningProgress"] = c.meaningProgress(3, 5)
         for (weekday in 0..6) out["weekday$weekday"] = c.weekdayName(weekday)
         for (month in 1..12) out["month$month"] = c.hijriMonthName(month)
         out["dateLine"] = c.dateLine(4, HijriDate(1448, 6, 7))
@@ -114,8 +118,8 @@ class TodayCopyTest {
         assertEquals("С возвращением", ru.welcomeBack)
         assertEquals("Скрыть вкладку «Сегодня»?", ru.emptyTitle)
         assertEquals("Приложение будет открываться на «Коране»", ru.emptyBody)
-        assertEquals("Вкладка «Сегодня» — показывать", ru.showTabToggle)
-        assertEquals("Пятница · 7 джумада-ахира", ru.dateLine(4, HijriDate(1448, 6, 7)))
+        assertEquals("Показывать вкладку «Сегодня»", ru.showTabToggle)
+        assertEquals("Пятница · 7 джумада-ль-ахира", ru.dateLine(4, HijriDate(1448, 6, 7)))
         assertEquals("Это ваш экран. Уберите лишнее или скройте вкладку", ru.tipText)
     }
 
@@ -130,18 +134,24 @@ class TodayCopyTest {
         assertEquals("1 аят со смыслом в день", ru.ayahsPerDay(1))
         assertEquals("3 аята со смыслом в день", ru.ayahsPerDay(3))
         assertEquals("5 аятов на сегодня", ru.meaningToday(5))
-        assertEquals("Урок ≈ 6 мин", ru.lessonMinutes(6))
+        assertEquals("Урок ≈6 мин", ru.lessonMinutes(6))
     }
 
     @Test
     fun ringValuesReadAsTheStripShowsThem() {
         val ru = todayCopy(AppLanguage.RU)
         val reading = GoalRingUi(Goal.READ, 0.5f, current = 1, target = 2, state = RingState.ACTIVE)
-        assertEquals("1/2 стр.", ru.ringValue(reading))
+        assertEquals("1 из 2 стр.", ru.ringValue(reading))
         assertEquals("✓", ru.ringValue(reading.copy(state = RingState.DONE)))
         assertEquals("пауза", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.PAUSED)))
         assertEquals("Составить план", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.NO_PLAN)))
         assertEquals("≈4 мин", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, minutesLeft = 4)))
+        assertEquals("3 из 5 аятов", ru.ringValue(GoalRingUi(Goal.MEANING, 0.6f, current = 3, target = 5, state = RingState.ACTIVE)))
+        assertEquals("3 из 5 аятов сегодня", ru.meaningProgress(3, 5))
+        assertEquals("1 из 21 аята сегодня", ru.meaningProgress(1, 21))
+        assertEquals("Урок на сегодня · ≈5 мин", ru.quranStripLesson(5))
+        assertEquals("Читать, Учить · «Сегодня» первая", ru.goalsRowSummary("Читать, Учить", todayFirst = true, todayVisible = true))
+        assertEquals("Читать · «Сегодня» скрыта", ru.goalsRowSummary("Читать", todayFirst = false, todayVisible = false))
     }
 
     @Test

@@ -3,12 +3,14 @@
 package tj.app.quran_todo.ui.today
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -102,7 +104,7 @@ internal fun TodayCardBody(
             }
         }
 
-        TodayCardId.LESSON -> LessonTodayCard(home, homeViewModel, actions, modifier)
+        TodayCardId.LESSON -> LessonTodayCard(home, homeViewModel, actions, copy, modifier)
 
         TodayCardId.PLAN -> PlanRow(row = home.planRow, onClick = actions.openPlan, modifier = modifier)
 
@@ -117,11 +119,12 @@ internal fun TodayCardBody(
         }
 
         TodayCardId.MEANING_FEED -> {
-            val seen = ui.strip.rings.firstOrNull { it.goal == Goal.MEANING }?.current ?: 0
+            val ring = ui.strip.rings.firstOrNull { it.goal == Goal.MEANING }
+            val seen = ring?.current ?: 0
             LessonLinkRow(
                 icon = Icons.Rounded.AutoStories,
                 title = copy.cardTitle(id),
-                subtitle = if (seen > 0) copy.meaningToday(seen) else copy.cardHint(id),
+                subtitle = if (seen > 0 && ring != null) copy.meaningProgress(seen, ring.target) else copy.cardHint(id),
                 onClick = { actions.openFeed(0, 0) },
                 modifier = modifier,
             )
@@ -272,6 +275,7 @@ private fun LessonTodayCard(
     home: HomeUi,
     homeViewModel: HomeUiViewModel,
     actions: TodayActions,
+    copy: TodayCopy,
     modifier: Modifier,
 ) {
     val language = LocalAppLanguage.current
@@ -284,28 +288,36 @@ private fun LessonTodayCard(
         Skeleton(modifier.fillMaxWidth().height(196.dp), QhTheme.shapes.lg)
         return
     }
-    LessonCard(
-        card = card,
-        copy = homeCopy,
-        onOpenLesson = {
-            haptics.perform(HapticKind.Tick)
-            homeViewModel.onLessonCardTap()
-            actions.openLesson()
-        },
-        onOpenPlan = {
-            homeViewModel.onLessonCardPlanTap()
-            actions.openPlan()
-        },
-        modifier = modifier,
-        onListenOld = { listenOpen = true },
-        listening = listening,
-        onResumePlan = homeViewModel::resumePlan,
-        onShortLesson = {
-            haptics.perform(HapticKind.Tick)
-            homeViewModel.onLessonCardTap()
-            actions.openLesson()
-        },
-    )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        Text(
+            text = copy.lessonCardTitle.uppercase(),
+            style = QhTheme.type.overline,
+            color = QhTheme.colors.primary,
+            modifier = Modifier.padding(horizontal = QhSpacing.x1),
+        )
+        LessonCard(
+            card = card,
+            copy = homeCopy,
+            onOpenLesson = {
+                haptics.perform(HapticKind.Tick)
+                homeViewModel.onLessonCardTap()
+                actions.openLesson()
+            },
+            onOpenPlan = {
+                homeViewModel.onLessonCardPlanTap()
+                actions.openPlan()
+            },
+            modifier = Modifier,
+            onListenOld = { listenOpen = true },
+            listening = listening,
+            onResumePlan = homeViewModel::resumePlan,
+            onShortLesson = {
+                haptics.perform(HapticKind.Tick)
+                homeViewModel.onLessonCardTap()
+                actions.openLesson()
+            },
+        )
+    }
     if (listenOpen) ListenOldSheet(onDismiss = { listenOpen = false })
 }
 

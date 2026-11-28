@@ -399,27 +399,13 @@ private fun HomeContent(
                         item(key = "strip-$index", contentType = "lesson-strip") {
                             FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x3) {
                                 val text = when (row) {
-                                    is QuranStripRow.Continue ->
-                                        if (row.item.isFresh) todayCopy.continueFresh
-                                        else "${copy.continueLabel} · ${row.item.name} ${row.item.surah}:${row.item.ayah}"
                                     is QuranStripRow.Lesson ->
                                         if (row.done) todayCopy.quranStripLessonDone else todayCopy.quranStripLesson(row.minutes)
                                 }
                                 LessonStripCard(
-                                    strip = LessonStripUi(text, done = row is QuranStripRow.Lesson && row.done),
-                                    // One action per row: the reader, the lesson cover, or "Memorize" once the day is done.
+                                    strip = LessonStripUi(text, done = row.done),
+                                    // One action per row: the lesson cover, or "Memorize" once the day is done.
                                     onClick = when (row) {
-                                        is QuranStripRow.Continue -> {
-                                            {
-                                                open(
-                                                    Dest.Reader(
-                                                        surah = row.item.surah,
-                                                        ayah = if (row.item.isFresh) null else row.item.ayah,
-                                                        origin = Origin.HERO,
-                                                    ),
-                                                )
-                                            }
-                                        }
                                         is QuranStripRow.Lesson -> if (row.done) onOpenMemorize else onOpenLesson
                                     },
                                     modifier = Modifier
