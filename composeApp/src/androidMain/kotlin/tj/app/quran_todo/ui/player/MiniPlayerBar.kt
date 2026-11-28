@@ -25,7 +25,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,7 +139,7 @@ internal fun MiniPlayerBar(
                 }
             }
         }
-        BarIconButton(Icons.Rounded.SkipNext, nextLabel, onNext)
+        BarIconButton(Icons.Rounded.FastForward, nextLabel, onNext)
         BarIconButton(Icons.Rounded.Close, copy.stop, onStop)
     }
 }

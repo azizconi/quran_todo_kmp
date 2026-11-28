@@ -37,7 +37,7 @@ import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -210,7 +210,7 @@ internal fun ScrollBottomBar(
             .padding(horizontal = QhSpacing.x1),
     ) {
         BarButton(
-            icon = if (listening) Icons.Rounded.Stop else Icons.Rounded.Headphones,
+            icon = if (listening) Icons.Rounded.Pause else Icons.Rounded.Headphones,
             label = if (listening) stopLabel else listenLabel,
             enabled = enabled,
             active = listening,

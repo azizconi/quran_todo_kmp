@@ -7,6 +7,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -48,6 +58,9 @@ import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 
 /** How much of the next ayah peeks out under the current one. */
 internal val PeekHeight = 40.dp
+
+/** The faded edge of the text strip where an ayah goes on. */
+private val FadeEdge = 24.dp
 
 /** The air between the text strip and the peek of the next ayah. */
 private val PeekGap = 8.dp
@@ -116,56 +129,108 @@ internal fun ScrollPage(
             }
             return@Box
         }
-        val size = textSize
+        val bodySize = textSize
         // The viewport of the text is the strip between the top bar and the peek of the next ayah; a long ayah scrolls inside it
         // (clipped by the scroll, so it never runs under the pill or the peek) and a swipe past its end goes on to the pager.
-        Column(
+        // A short ayah sits in the middle of the strip. The edges that go on are faded and a thin scrollbar shows the place.
+        val scroll = rememberScrollState()
+        val barColor = colors.inkSecondary.copy(alpha = 0.55f)
+        // The arabic stops growing past 1.3 of the font scale: at the big sizes of the system it would push the translation away.
+        val fontScale = LocalDensity.current.fontScale
+        val arabicCap = maxOf(1f, fontScale / 1.3f)
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
                 .padding(top = topSpace, bottom = bottomSpace + peekSpace + PeekGap)
-                .verticalScroll(rememberScrollState())
-                .padding(start = QhSpacing.screen, end = EndInset, top = QhSpacing.x2, bottom = QhSpacing.x2)
-                .semantics(mergeDescendants = true) {},
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    val edge = FadeEdge.toPx()
+                    if (scroll.canScrollBackward) {
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = edge),
+                            size = Size(size.width, edge),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                    if (scroll.canScrollForward) {
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - edge, endY = size.height),
+                            topLeft = Offset(0f, size.height - edge),
+                            size = Size(size.width, edge),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                    if (scroll.maxValue > 0) {
+                        val track = size.height
+                        val thumb = (track * track / (track + scroll.maxValue)).coerceAtLeast(24.dp.toPx())
+                        val top = (track - thumb) * scroll.value / scroll.maxValue
+                        val width = 2.dp.toPx()
+                        drawRoundRect(
+                            barColor,
+                            topLeft = Offset(size.width - width - 2.dp.toPx(), top),
+                            size = Size(width, thumb),
+                            cornerRadius = CornerRadius(width / 2f),
+                        )
+                    }
+                },
         ) {
-            if (showArabic) {
+            Column(
+                Modifier
+                    .verticalScroll(scroll)
+                    .heightIn(min = maxHeight)
+                    .padding(start = QhSpacing.screen, end = EndInset, top = QhSpacing.x2, bottom = QhSpacing.x2)
+                    .semantics(mergeDescendants = true) {},
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (showArabic) {
+                    Text(
+                        text = displayQuranText(ayah.arabic),
+                        style = type.quranBody(quranFamily, (arabicSize * 0.72f / arabicCap).sp),
+                        color = colors.inkSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                if (!reduced) translationY = pageOffset() * ArabicLag * this.size.height
+                            },
+                    )
+                }
+                val translation = ayah.translation
+                val markColor = colors.inkSecondary
                 Text(
-                    text = displayQuranText(ayah.arabic),
-                    style = type.quranBody(quranFamily, (arabicSize * 0.72f).sp),
-                    color = colors.inkSecondary,
+                    // The QuranEnc footnote marks small and raised, as in the reader; the characters stay as they are.
+                    text = if (translation != null) {
+                        buildAnnotatedString { append(translation); styleFootnoteMarks(translation, markColor) }
+                    } else {
+                        buildAnnotatedString { append(copy.noTranslation) }
+                    },
+                    style = type.body.copy(fontSize = (bodySize * 1.35f).sp, lineHeight = (bodySize * 1.35f * 1.5f).sp),
+                    color = if (translation != null) colors.ink else colors.inkTertiary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .graphicsLayer {
-                            if (!reduced) translationY = pageOffset() * ArabicLag * this.size.height
-                        },
+                        .padding(top = if (showArabic) QhSpacing.x6 else 0.dp),
+                )
+                Text(
+                    text = ayah.reference,
+                    style = type.label,
+                    color = colors.inkSecondary,
+                    modifier = Modifier.padding(top = QhSpacing.x4, bottom = QhSpacing.x2),
                 )
             }
-            val translation = ayah.translation
-            val markColor = colors.inkSecondary
-            Text(
-                // The QuranEnc footnote marks small and raised, as in the reader; the characters stay as they are.
-                text = if (translation != null) {
-                    buildAnnotatedString { append(translation); styleFootnoteMarks(translation, markColor) }
-                } else {
-                    buildAnnotatedString { append(copy.noTranslation) }
-                },
-                style = type.body.copy(fontSize = (size * 1.35f).sp, lineHeight = (size * 1.35f * 1.5f).sp),
-                color = if (translation != null) colors.ink else colors.inkTertiary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (showArabic) QhSpacing.x6 else 0.dp),
-            )
-            Text(
-                text = ayah.reference,
-                style = type.label,
-                color = colors.inkTertiary,
-                modifier = Modifier.padding(top = QhSpacing.x4, bottom = QhSpacing.x2),
+        }
+        // While a long ayah goes on below, a small arrow stands instead of the peek of the next one.
+        if (isCurrent && scroll.canScrollForward) {
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = reading.ayahContinues,
+                tint = colors.inkSecondary,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace + 8.dp).size(28.dp),
             )
         }
-        if (isCurrent && peek != null) {
+        if (isCurrent && peek != null && !scroll.canScrollForward) {
             NextPeek(
                 text = peek,
                 hint = if (showHint) reading.scrollHint else null,

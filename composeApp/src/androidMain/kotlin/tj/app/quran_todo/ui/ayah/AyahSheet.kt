@@ -130,7 +130,7 @@ fun AyahSheet(
             ) {
                 if (current == AyahPage.Main) {
                     // -- The ayah ----------------------------------------------------------------------------------
-                    SheetTitle("${ui.surahName} · ${reader.ayah} $ayah")
+                    SheetTitle("${ui.surahName} · ${reader.ayah.lowercase()} $ayah")
                     ui.stateLine?.let { line ->
                         Text(
                             text = line,

@@ -258,10 +258,10 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Слушает, пока вы читаете. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
     ),
     FeatureId.MEANINGS to f(
-        "Смыслы: аят за аятом", "Листайте вверх, как ленту: один аят и его смысл на экране.",
-        "Откройте вкладку «Коран» и нажмите на карточку «Смыслы: аят за аятом».",
-        "Выберите, с какого места начать: «Продолжить» или «Выбрать суру».",
-        "Листайте вверх: следующий аят и его перевод.",
+        "Листать", "Один аят на экране: перевод крупно, арабский над ним.",
+        "Откройте вкладку «Коран» и нажмите «Листать».",
+        "Коснитесь названия суры сверху, чтобы выбрать суру и аят.",
+        "Листайте вверх — следующий аят.",
     ),
     FeatureId.TAFSIR to f(
         "Тафсир", "Объяснение аята знающими людьми, не выходя из чтения.",
@@ -456,10 +456,10 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "It listens while you read. It may miss a word or mark one wrongly, especially in noise. It does not check vowel marks or tajweed rules and does not replace a teacher. Your voice never leaves the phone and is not saved.",
     ),
     FeatureId.MEANINGS to f(
-        "Meanings: ayah by ayah", "Swipe up like a feed: one ayah and its meaning on the screen.",
-        "Open the Quran tab and tap the Meanings: ayah by ayah card.",
-        "Choose where to start: Continue or Choose a surah.",
-        "Swipe up for the next ayah and its translation.",
+        "Scroll", "One ayah on the screen: the translation large, the Arabic above it.",
+        "Open the Quran tab and tap Scroll.",
+        "Tap the surah name at the top to choose a surah and an ayah.",
+        "Swipe up for the next ayah.",
     ),
     FeatureId.TAFSIR to f(
         "Tafsir", "An explanation of the ayah by scholars, without leaving your reading.",
@@ -654,10 +654,10 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Ҳангоми хондани шумо гӯш мекунад. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
     ),
     FeatureId.MEANINGS to f(
-        "Маъноҳо: оят ба оят", "Мисли лента боло варақ занед: як оят ва маънои он дар экран.",
-        "Бахши «Қуръон»-ро кушоед ва корти «Маъноҳо: оят ба оят»-ро пахш кунед.",
-        "Интихоб кунед, аз куҷо оғоз кардан: «Идома додан» ё «Интихоби сура».",
-        "Боло варақ занед: ояти навбатӣ ва тарҷумаи он.",
+        "Варақ задан", "Як оят дар экран: тарҷума калон, арабӣ болояш.",
+        "Бахши «Қуръон»-ро кушоед ва «Варақ задан»-ро пахш кунед.",
+        "Номи сураро дар боло пахш кунед, то сура ва оятро интихоб кунед.",
+        "Боло варақ занед: ояти навбатӣ.",
     ),
     FeatureId.TAFSIR to f(
         "Тафсир", "Шарҳи оят аз тарафи донишмандон, бе баромадан аз хондан.",
@@ -852,10 +852,10 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "O‘qiyotganingizda tinglaydi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
     ),
     FeatureId.MEANINGS to f(
-        "Ma’nolar: oyatma-oyat", "Lentadek yuqoriga varaqlang: ekranda bitta oyat va uning ma’nosi.",
-        "“Qur’on” bo‘limini oching va “Ma’nolar: oyatma-oyat” kartasini bosing.",
-        "Qayerdan boshlashni tanlang: “Davom etish” yoki “Sura tanlash”.",
-        "Yuqoriga varaqlang: keyingi oyat va uning tarjimasi.",
+        "Varaqlash", "Ekranda bitta oyat: tarjima yirik, arabcha matn uning tepasida.",
+        "“Qur’on” bo‘limini oching va “Varaqlash” tugmasini bosing.",
+        "Sura va oyatni tanlash uchun tepadagi sura nomini bosing.",
+        "Yuqoriga varaqlang: keyingi oyat.",
     ),
     FeatureId.TAFSIR to f(
         "Tafsir", "Oyatning olimlar tomonidan sharhi, o‘qishdan chiqmasdan.",
@@ -1050,10 +1050,10 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Siz okurken dinler. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
     ),
     FeatureId.MEANINGS to f(
-        "Anlamlar: ayet ayet", "Akış gibi yukarı kaydırın: ekranda bir ayet ve anlamı.",
-        "Kur’an sekmesini açın ve Anlamlar: ayet ayet kartına dokunun.",
-        "Nereden başlayacağınızı seçin: Devam et ya da Sure seç.",
-        "Yukarı kaydırın: sıradaki ayet ve çevirisi.",
+        "Kaydır", "Ekranda tek bir ayet: çeviri büyük, Arapça metin üstünde.",
+        "Kur’an sekmesini açın ve Kaydır düğmesine dokunun.",
+        "Sure ve ayet seçmek için üstteki sure adına dokunun.",
+        "Yukarı kaydırın: sıradaki ayet.",
     ),
     FeatureId.TAFSIR to f(
         "Tefsir", "Ayetin âlimler tarafından açıklaması, okumadan çıkmadan.",
