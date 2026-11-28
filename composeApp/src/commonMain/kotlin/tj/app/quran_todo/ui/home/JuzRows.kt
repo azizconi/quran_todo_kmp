@@ -33,7 +33,7 @@ data class JuzRowUi(
     /** Memorized ayahs / all ayahs of the juz. */
     val fraction: Float get() = if (ayahCount <= 0) 0f else (coveredCount.toFloat() / ayahCount).coerceIn(0f, 1f)
 
-    /** The badge of the row: a solid medallion when the whole juz is memorized, the ring while some of it is. */
+    /** The badge of the row: a solid round badge when the whole juz is memorized, the ring while some of it is. */
     val status: SurahTodoStatus?
         get() = when {
             ayahCount > 0 && coveredCount >= ayahCount -> SurahTodoStatus.LEARNED

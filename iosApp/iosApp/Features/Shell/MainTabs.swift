@@ -5,7 +5,6 @@ import SwiftUI
 /// own `NavigationStack(path:)` driven by the `Router`. Pushed screens come from `Route.screen()` (App/Router.swift). One `HomeModel` serves
 /// the Quran tab, the Memorize screen (through the environment) and the mini player slot.
 struct MainTabs: View {
-    let whatsNewPending: Bool
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
@@ -40,7 +39,6 @@ struct MainTabs: View {
         .environment(home)
         .tint(qh.colors.primary)
         .miniPlayerAccessory(home)
-        .whatsNewHost(pending: whatsNewPending, atHome: router.isAtHome)
         .similarSheetHost()
         .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0) }
         // The lesson over any tab: closing it (router.closeLesson / pop at its root) returns where it was opened.

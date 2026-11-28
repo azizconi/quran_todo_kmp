@@ -71,8 +71,7 @@ class MainTabActions(
     val openSources: () -> Unit,
     val openDownloads: () -> Unit,
     val openNotes: () -> Unit,
-    /** UX26-E: the catalog of the features and «Text and font», pushed from the Settings tab. */
-    val openFeatures: () -> Unit = {},
+    /** UX26-E: «Text and font», pushed from the Settings tab. */
     val openTextSize: () -> Unit = {},
     val openLesson: () -> Unit,
     /** Phase 2: the pushed «Заучивание» (`Dest.Memorize`); the done lesson strip of the Quran tab opens it. */
@@ -171,7 +170,6 @@ fun MainTabs(
                         onOpenPlan = actions.openPlan,
                         onOpenDownloads = actions.openDownloads,
                         onOpenNotes = actions.openNotes,
-                        onOpenFeatures = actions.openFeatures,
                         onOpenTextSize = actions.openTextSize,
                         onOpenMyGoals = actions.openMyGoals,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),

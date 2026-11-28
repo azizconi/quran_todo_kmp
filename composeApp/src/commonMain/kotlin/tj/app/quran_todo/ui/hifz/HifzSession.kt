@@ -9,7 +9,7 @@ enum class HifzPhase {
     /** Not part of the session: shown as it always is, only dimmed. */
     Outside,
 
-    /** Answered: revealed again, with its mark on the rosette. */
+    /** Answered: revealed again, with its mark on the number ring. */
     Done,
 
     /** The ayah being recalled. The only one the person can touch. */

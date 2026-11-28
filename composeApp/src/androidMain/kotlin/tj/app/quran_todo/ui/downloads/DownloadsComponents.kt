@@ -446,7 +446,7 @@ private fun RowStatusMark(row: RowUi) {
 private fun RowBadge(row: RowUi) {
     val colors = QhTheme.colors
     when (row.kind) {
-        // The plain medallion: the filled one means "memorized" on the home screen, and downloaded is not that.
+        // The plain round badge: the filled one means "memorized" on the home screen, and downloaded is not that.
         DownloadKind.SURAH -> SurahNumberBadge(number = row.number, status = null, learnedFraction = 0f, size = 40.dp)
         DownloadKind.JUZ -> Box(
             Modifier

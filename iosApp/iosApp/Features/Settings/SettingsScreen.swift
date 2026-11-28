@@ -50,8 +50,10 @@ struct SettingsScreen: View {
             }
             ICloudSettingsSection(model: model)
             help(s, f)
-            // iOS has no analytics SDK (AppTelemetry is a no-op here), so there is no analytics switch: it would be a lie.
+            // The consent for usage statistics: off until the person agrees (the same switch as on Android, the same words).
             SettingsSection(title: f.sectionPrivacySources) {
+                QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: trust.analyticsDescription,
+                            icon: "chart.bar", iconTint: qh.colors.learned)
                 QhNavRow(title: s.privacyPolicy, description: trust.privacyRowDescription, icon: "hand.raised", iconTint: qh.colors.gold) {
                     router.push(.privacy)
                 }
@@ -169,17 +171,10 @@ struct SettingsScreen: View {
         }
     }
 
-    /// 7. Help: the catalog, the lesson in three steps, the tips again.
+    /// 7. Help: the lesson in three steps.
     private func help(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         SettingsSection(title: f.sectionHelp) {
-            QhNavRow(title: f.featuresRow, description: f.featuresRowSubtitle, icon: "square.grid.2x2", iconTint: qh.colors.primary) {
-                router.push(.features)
-            }
             QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { sheet = .lessonIntro }
-            QhNavRow(title: s.showTipsAgain, description: s.showTipsAgainDescription, icon: "lightbulb", iconTint: qh.colors.gold) {
-                SettingsTips.showAgain()
-                toaster.show(s.tipsWillShowAgain, kind: .success)
-            }
         }
     }
 
@@ -198,7 +193,7 @@ struct SettingsScreen: View {
         }
     }
 
-    /// «Как устроен урок»: the intro of the lesson (the same words as the catalog), opened by hand, never on its own.
+    /// «Как устроен урок»: the intro of the lesson (the same words as the intros of the features), opened by hand, never on its own.
     private var lessonIntro: some View {
         let features = copy.s7Features
         return FeatureIntroSheet(icon: "graduationcap", title: features.title(id: .lesson), oneLine: features.oneLine(id: .lesson),
@@ -234,6 +229,10 @@ struct SettingsScreen: View {
             // The theme's own haptics are still off at this moment: let the person feel the new state.
             if on { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         })
+    }
+
+    private var analyticsBinding: Binding<Bool> {
+        Binding(get: { model.analyticsEnabled.value.boolValue }, set: { model.vm.setAnalyticsEnabled(value: $0) })
     }
 
     private var reduceMotionBinding: Binding<Bool> {
@@ -284,16 +283,6 @@ enum SettingsSheetKind: String, Identifiable {
 
 enum BackupAction { case save, share, restore }
 private enum ExportIntent { case save, share }
-
-/// «Показать подсказки снова»: the inline hints, the TipKit tips (reset at the next launch) and the first-visit intros of the features.
-@MainActor
-enum SettingsTips {
-    static func showAgain() {
-        HintFlags.shared.resetAll()
-        IosUi.shared.uiPrefs.resetFeatureIntros()
-        QhTips.requestReset()
-    }
-}
 
 /// "Save to a file": the system's document picker in export mode over the temporary copy (the file is copied where the person chooses).
 @MainActor

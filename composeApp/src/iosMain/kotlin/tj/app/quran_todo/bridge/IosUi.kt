@@ -54,7 +54,6 @@ import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
-import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
 import kotlin.reflect.KClass
 
@@ -115,7 +114,6 @@ object IosUi {
     fun downloads(): DownloadsViewModel = create(DownloadsViewModel::class) { koin.get() }
     fun translationSearch(): TranslationSearchViewModel = create(TranslationSearchViewModel::class) { koin.get() }
     fun onboarding(): OnboardingViewModel = create(OnboardingViewModel::class) { koin.get() }
-    fun whatsNew(): WhatsNewViewModel = create(WhatsNewViewModel::class) { koin.get() }
     /** Phase 5: the welcome for people who updated (goals, measures, tabs, translation line, consent line). */
     fun updateWelcome(): UpdateWelcomeViewModel = create(UpdateWelcomeViewModel::class) { koin.get() }
     /** The Today tab (phase 2): goals, rings, cards, edit mode. */

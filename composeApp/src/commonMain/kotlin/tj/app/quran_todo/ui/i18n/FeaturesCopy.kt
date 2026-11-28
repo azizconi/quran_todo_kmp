@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.features.FeatureId
-import tj.app.quran_todo.ui.features.FeatureSection
 
 /** The words of one feature in the catalog and in its first-visit intro: the name, what it is in one line, three steps, an optional honest note. */
 @Immutable
@@ -23,7 +22,7 @@ class FeatureText(
 }
 
 /**
- * The "Features" catalog and the first-visit intros of the features (UX26): one name per feature, a line that says what it is, and three
+ * The first-visit intros of the features (UX26; the catalog screen is gone): one name per feature, a line that says what it is, and three
  * steps of how it works. The same words on Android and iOS (iOS reads them through `IosCopy.featuresCopy()`).
  *
  * Russian is written first, for a person who is not used to apps: plain words, no jargon. The Tajik, Uzbek and Turkish wording
@@ -32,32 +31,14 @@ class FeatureText(
 @Immutable
 class FeaturesCopy(
     val language: AppLanguage,
-    /** The title of the catalog screen: "Features". */
-    val catalogTitle: String,
-    val catalogSubtitle: String,
     /** The heading over the three steps. */
     val howItWorks: String,
     /** The button that closes an intro and goes to the feature. */
     val start: String,
-    /** The button of a catalog row. */
-    val open: String,
-    /** The row of the settings that shows every intro once more. */
-    val showTipsAgain: String,
-    /** The toast after [showTipsAgain]. */
-    val tipsReset: String,
     /** The button that closes an intro without going anywhere. */
     val gotIt: String,
-    /** The title of the screen of the text sizes (`quranhifz://settings/text`): "Text and font". */
-    val textAndFont: String,
-    /** The badge of a feature that exists on iPhone only. */
-    val iosOnly: String,
-    /** The badge of a feature that needs the subscription (a daily use is free). */
-    val plusBadge: String,
-    private val sections: Map<FeatureSection, String>,
     private val texts: Map<FeatureId, FeatureText>,
 ) {
-    fun sectionTitle(section: FeatureSection): String = sections.getValue(section)
-
     fun text(id: FeatureId): FeatureText = texts.getValue(id)
 
     fun title(id: FeatureId): String = text(id).title
@@ -74,97 +55,44 @@ class FeaturesCopy(
 private fun f(title: String, line: String, s1: String, s2: String, s3: String, note: String? = null) =
     FeatureText(title, line, listOf(s1, s2, s3), note)
 
-private fun sections(learn: String, read: String, khatm: String, sound: String, data: String) = mapOf(
-    FeatureSection.LEARN to learn,
-    FeatureSection.READ to read,
-    FeatureSection.KHATM_SEASONS to khatm,
-    FeatureSection.SOUND to sound,
-    FeatureSection.DATA to data,
-)
-
 fun featuresCopy(language: AppLanguage): FeaturesCopy = when (language) {
     AppLanguage.RU -> FeaturesCopy(
         language = language,
-        catalogTitle = "Возможности",
-        catalogSubtitle = "Всё, что умеет приложение, и как этим пользоваться",
         howItWorks = "Как это работает",
         start = "Начать",
-        open = "Открыть",
-        showTipsAgain = "Показать подсказки снова",
-        tipsReset = "Подсказки появятся снова",
         gotIt = "Понятно",
-        textAndFont = "Текст и шрифт",
-        iosOnly = "Только на iPhone",
-        plusBadge = "Hifz+",
-        sections = sections("Учёба", "Чтение", "Хатм и сезоны", "Звук", "Данные"),
         texts = russianTexts,
     )
 
     AppLanguage.EN -> FeaturesCopy(
         language = language,
-        catalogTitle = "Features",
-        catalogSubtitle = "Everything the app can do, and how to use it",
         howItWorks = "How it works",
         start = "Start",
-        open = "Open",
-        showTipsAgain = "Show tips again",
-        tipsReset = "The tips will show again",
         gotIt = "Got it",
-        textAndFont = "Text and font",
-        iosOnly = "iPhone only",
-        plusBadge = "Hifz+",
-        sections = sections("Learning", "Reading", "Khatm and seasons", "Sound", "Data"),
         texts = englishTexts,
     )
 
     AppLanguage.TG -> FeaturesCopy(
         language = language,
-        catalogTitle = "Имкониятҳо",
-        catalogSubtitle = "Ҳар он чи барнома карда метавонад ва тарзи истифодаи он",
         howItWorks = "Чӣ тавр кор мекунад",
         start = "Оғоз",
-        open = "Кушодан",
-        showTipsAgain = "Маслиҳатҳоро аз нав нишон диҳед",
-        tipsReset = "Маслиҳатҳо дубора нишон дода мешаванд",
         gotIt = "Фаҳмидам",
-        textAndFont = "Матн ва хат",
-        iosOnly = "Танҳо дар iPhone",
-        plusBadge = "Hifz+",
-        sections = sections("Омӯзиш", "Хондан", "Хатм ва мавсимҳо", "Садо", "Маълумот"),
         texts = tajikTexts,
     )
 
     AppLanguage.UZ -> FeaturesCopy(
         language = language,
-        catalogTitle = "Imkoniyatlar",
-        catalogSubtitle = "Ilova nimalarni qila oladi va ulardan qanday foydalanish",
         howItWorks = "Bu qanday ishlaydi",
         start = "Boshlash",
-        open = "Ochish",
-        showTipsAgain = "Maslahatlarni qayta ko‘rsatish",
-        tipsReset = "Maslahatlar yana ko‘rsatiladi",
         gotIt = "Tushunarli",
-        textAndFont = "Matn va shrift",
-        iosOnly = "Faqat iPhone’da",
-        plusBadge = "Hifz+",
-        sections = sections("O‘rganish", "O‘qish", "Xatm va mavsumlar", "Ovoz", "Ma’lumotlar"),
         texts = uzbekTexts,
     )
 
     AppLanguage.TR -> FeaturesCopy(
         language = language,
-        catalogTitle = "Özellikler",
-        catalogSubtitle = "Uygulamanın yapabildiği her şey ve nasıl kullanılacağı",
         howItWorks = "Nasıl çalışır",
         start = "Başla",
-        open = "Aç",
-        showTipsAgain = "İpuçlarını yeniden göster",
-        tipsReset = "İpuçları yeniden gösterilecek",
         gotIt = "Anladım",
-        textAndFont = "Metin ve yazı tipi",
-        iosOnly = "Yalnızca iPhone",
-        plusBadge = "Hifz+",
-        sections = sections("Öğrenme", "Okuma", "Hatim ve mevsimler", "Ses", "Veriler"),
         texts = turkishTexts,
     )
 }

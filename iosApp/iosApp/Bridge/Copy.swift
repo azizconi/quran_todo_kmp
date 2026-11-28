@@ -48,7 +48,6 @@ final class Copy {
     var updateWelcome: UpdateWelcomeCopy { cached("updateWelcome") { IosCopy.shared.updateWelcomeCopy() } }
     /// Phase 5: the line about the anonymous statistics (the switch is off by default).
     var consent: ConsentCopy { cached("consent") { IosCopy.shared.consentCopy() } }
-    var whatsNew: WhatsNewCopy { cached("whatsNew") { IosCopy.shared.whatsNewCopy() } }
     var welcomeBack: WelcomeBackCopy { cached("welcomeBack") { IosCopy.shared.welcomeBackCopy() } }
     var mushaf: MushafCopy { cached("mushaf") { IosCopy.shared.mushafCopy() } }
     var quiz: QuizCopy { cached("quiz") { IosCopy.shared.quizCopy() } }

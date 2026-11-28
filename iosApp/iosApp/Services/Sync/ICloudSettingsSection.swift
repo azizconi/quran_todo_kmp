@@ -24,12 +24,6 @@ struct ICloudSettingsSection: View {
         SettingsSection(title: t.sectionTitle, footnote: note ?? t.footnote) {
             QhSwitchRow(title: t.syncTitle, isOn: switchBinding(t), description: statusLine(t), icon: "icloud",
                         iconTint: qh.colors.primary)
-            if plus && center.isEnabled {
-                QhNavRow(title: t.syncNow, icon: "arrow.triangle.2.circlepath.icloud", iconTint: qh.colors.primary) {
-                    Task { await syncNow(t) }
-                }
-                .disabled(center.isSyncing)
-            }
             QhNavRow(title: t.driveTitle, description: driveLine(t), icon: "icloud.and.arrow.up", iconTint: qh.colors.primary) {
                 guard requirePlus() else { return }
                 Task { await saveCopy(t) }
@@ -100,15 +94,6 @@ struct ICloudSettingsSection: View {
         guard plus else { return t.needsPlus }
         guard let lastCopy else { return t.driveDescription }
         return t.driveLast(date: lastCopy.formatted(date: .abbreviated, time: .shortened))
-    }
-
-    private func syncNow(_ t: SyncCopy) async {
-        center.refreshAvailability()
-        switch center.availability {
-        case .signedOut: note = t.signedOut
-        case .unavailable: note = t.unavailable
-        case .ready: _ = await center.sync()
-        }
     }
 
     private func saveCopy(_ t: SyncCopy) async {

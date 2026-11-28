@@ -72,7 +72,7 @@ import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.AnimatedCheckmark
 import tj.app.quran_todo.ui.components.ArabesqueLattice
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.components.AyahSkeleton
 import tj.app.quran_todo.ui.components.InkIllustration
 import tj.app.quran_todo.ui.ink.InkId
@@ -80,7 +80,7 @@ import tj.app.quran_todo.ui.components.AyahWheel
 import tj.app.quran_todo.ui.components.Calligraphy
 import tj.app.quran_todo.ui.components.CalligraphyText
 import tj.app.quran_todo.ui.components.EmptyState
-import tj.app.quran_todo.ui.components.Medallion
+import tj.app.quran_todo.ui.components.RoundMark
 import tj.app.quran_todo.ui.components.MihrabCalligraphy
 import tj.app.quran_todo.ui.components.OrnamentDivider
 import tj.app.quran_todo.ui.components.ProgressRing
@@ -227,7 +227,7 @@ private fun CatalogList(
             item("status") { Section("Status pill") { StatusDemo() } }
             item("badges") { Section("Surah number badge") { BadgesDemo() } }
             item("ornaments") { Section("Ornaments") { OrnamentsDemo() } }
-            item("rosettes") { Section("Ayah rosette") { RosettesDemo() } }
+            item("number-rings") { Section("Ayah number ring") { NumberRingsDemo() } }
             item("progress") { Section("Progress ring and bar") { ProgressDemo() } }
             item("counter") { Section("Animated counter") { CounterDemo() } }
             item("wheel") { Section("Ayah wheel") { WheelDemo() } }
@@ -543,9 +543,9 @@ private fun OrnamentsDemo() {
     var replay by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
-            Medallion(size = 24.dp)
-            Medallion(size = 48.dp)
-            Medallion(size = 72.dp, strokeWidth = 2.dp, fill = QhTheme.colors.goldContainer)
+            RoundMark(size = 24.dp)
+            RoundMark(size = 48.dp)
+            RoundMark(size = 72.dp, strokeWidth = 2.dp, fill = QhTheme.colors.goldContainer)
             key(replay) { AnimatedCheckmark(size = 48.dp) }
             QhButton("Replay", { replay++ }, variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
         }
@@ -599,17 +599,17 @@ private fun OrnamentsDemo() {
     }
 }
 
-// -- Rosettes --------------------------------------------------------------------------------------
+// -- Number rings --------------------------------------------------------------------------------------
 
 @Composable
-private fun RosettesDemo() {
+private fun NumberRingsDemo() {
     Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
-        AyahRosette(1)
-        AyahRosette(12, status = AyahTodoStatus.LEARNING)
-        AyahRosette(55, status = AyahTodoStatus.LEARNED)
-        AyahRosette(7, weak = true)
-        AyahRosette(286, status = AyahTodoStatus.LEARNED, weak = true)
-        AyahRosette(255, size = 56.dp, status = AyahTodoStatus.LEARNING)
+        AyahNumberRing(1)
+        AyahNumberRing(12, status = AyahTodoStatus.LEARNING)
+        AyahNumberRing(55, status = AyahTodoStatus.LEARNED)
+        AyahNumberRing(7, weak = true)
+        AyahNumberRing(286, status = AyahTodoStatus.LEARNED, weak = true)
+        AyahNumberRing(255, size = 56.dp, status = AyahTodoStatus.LEARNING)
     }
 }
 

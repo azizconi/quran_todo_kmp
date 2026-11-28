@@ -284,7 +284,6 @@ class AnalyticsCatalogTest {
         assertEquals(listOf("key", "setting_value"), events.getValue("setting_changed"))
         assertEquals(emptyList(), events.getValue("rate_app_tapped"))
         assertEquals(listOf("to"), events.getValue("analytics_consent_changed"))
-        assertEquals(emptyList(), events.getValue("tips_reset"))
         // `key` and `sheet` are not reserved by GA4 and not stripped by the gate as free text.
         for (param in listOf("key", "sheet", "setting_value")) {
             assertTrue(param in AnalyticsParams.all, "'$param' is not registered")
@@ -301,10 +300,10 @@ class AnalyticsCatalogTest {
             AnalyticsValues.SHEET_TAJWEED_LEGEND, AnalyticsValues.SHEET_SIMILAR, AnalyticsValues.SHEET_LISTEN_OLD,
             AnalyticsValues.SHEET_RECALL_HINT, AnalyticsValues.SHEET_RECALL_GRADE, AnalyticsValues.SHEET_LESSON_EXIT,
             AnalyticsValues.SHEET_REPORT, AnalyticsValues.SHEET_PAUSE_PLAN, AnalyticsValues.SHEET_ADD_SURAH,
-            AnalyticsValues.SHEET_TARGET_DATE, AnalyticsValues.SHEET_WHATS_NEW, AnalyticsValues.SHEET_TYPOGRAPHY,
+            AnalyticsValues.SHEET_TARGET_DATE, AnalyticsValues.SHEET_TYPOGRAPHY,
             AnalyticsValues.SHEET_LANGUAGE, AnalyticsValues.SHEET_BACKUP, AnalyticsValues.SHEET_REMINDER_TIME,
         )
-        assertEquals(21, sheets.size)
+        assertEquals(20, sheets.size)
         assertNoDuplicates("sheets", sheets)
         assertWellFormed("sheet", sheets, MaxTelemetryParamValueLength)
         val known = AnalyticsValues.all.toSet()
@@ -376,9 +375,10 @@ class AnalyticsCatalogTest {
             Dest.Onboarding, Dest.Home, Dest.Reader(1), Dest.Mushaf(1), Dest.Lesson, Dest.Plan, Dest.Quiz, Dest.TellApart(),
             Dest.Memorize, Dest.Progress, Dest.MySurahs, Dest.MyGoals, Dest.Khatm(), Dest.Ramadan, Dest.RamadanNights,
             Dest.RamadanSummary, Dest.KhatmByPrayers, Dest.Feed(), Dest.Bookmarks, Dest.ProgressDetails, Dest.Notes, Dest.Settings,
-            Dest.Features, Dest.TextSize, Dest.Downloads, Dest.HardDrill, Dest.Privacy, Dest.Sources, Dest.Tafsir(1, 1), Dest.Catalog,
+            Dest.TextSize, Dest.Downloads, Dest.HardDrill, Dest.Privacy, Dest.Sources, Dest.Tafsir(1, 1), Dest.Catalog,
         )
-        assertEquals(30, dests.size)
+        assertEquals(29, dests.size)
+        assertEquals(dests.map { it::class }.toSet(), destScreenNames.keys, "every Dest has exactly one screen name")
         val names = dests.map { it.analyticsName }
         for (name in names) {
             assertTrue(snakeCase.matches(name), "'$name' is not snake_case")

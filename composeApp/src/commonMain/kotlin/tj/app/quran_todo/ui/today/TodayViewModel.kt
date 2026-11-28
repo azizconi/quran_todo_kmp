@@ -497,14 +497,21 @@ class TodayViewModel(
 
     // -- Cards ---------------------------------------------------------------------------------------------------------
 
-    private fun editCards(action: String, card: TodayCardId?, source: String, change: (List<TodayCardId>) -> List<TodayCardId>) {
+    /** [log] is false for the remove and the undo: the screen reports them as `item_deleted` / `item_restored` (one event, not two). */
+    private fun editCards(
+        action: String,
+        card: TodayCardId?,
+        source: String,
+        log: Boolean = true,
+        change: (List<TodayCardId>) -> List<TodayCardId>,
+    ) {
         val goals = ui.value.goals.enabled
         val stored = todayPrefs.settings.value.storedCards
         val shown = TodayLayout.visible(stored, goals)
         val next = change(shown)
         if (next == shown) return
         todayPrefs.saveCards(TodayLayout.commit(stored, next, goals))
-        logCardEdit(action, card, source)
+        if (log) logCardEdit(action, card, source)
     }
 
     private fun logCardEdit(action: String, card: TodayCardId?, source: String) {
@@ -517,7 +524,7 @@ class TodayViewModel(
     }
 
     fun removeCard(id: TodayCardId) = removeCard(id, AnalyticsValues.SOURCE_TODAY)
-    fun removeCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_REMOVE, id, source) { TodayLayout.remove(it, id) }
+    fun removeCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_REMOVE, id, source, log = false) { TodayLayout.remove(it, id) }
 
     /**
      * "Undo" of [removeCard]: puts [card] back at [index] of the cards on the screen (the index it had before it was removed), through
@@ -526,7 +533,7 @@ class TodayViewModel(
     fun restoreCard(card: TodayCardId, index: Int) = restoreCard(card, index, AnalyticsValues.SOURCE_TODAY)
 
     fun restoreCard(card: TodayCardId, index: Int, source: String) =
-        editCards(AnalyticsValues.EDIT_ADD, card, source) { TodayLayout.insert(it, card, index) }
+        editCards(AnalyticsValues.EDIT_ADD, card, source, log = false) { TodayLayout.insert(it, card, index) }
 
     fun addCard(id: TodayCardId) = addCard(id, AnalyticsValues.SOURCE_TODAY)
     fun addCard(id: TodayCardId, source: String) = editCards(AnalyticsValues.EDIT_ADD, id, source) { TodayLayout.add(it, id) }

@@ -334,26 +334,26 @@ private struct OrnamentsPage: View {
             .frame(maxWidth: .infinity)
             QhButton("Replay", variant: .tonal, size: .s) { replay += 1 }
         }
-        CatalogGroup(title: "Mihrab, medallion, checkmark") {
+        CatalogGroup(title: "Mihrab, round mark, checkmark") {
             HStack(alignment: .center, spacing: QhSpacing.x6) {
                 MihrabCalligraphy(width: 96).id(replay)
                 VStack(spacing: QhSpacing.x3) {
-                    HStack { Medallion(size: 56); Medallion(size: 56, fill: qh.colors.goldContainer) }
+                    HStack { RoundMark(size: 56); RoundMark(size: 56, fill: qh.colors.goldContainer) }
                     AnimatedCheckmark(size: 40).id(replay)
                 }
             }
             .frame(maxWidth: .infinity)
         }
-        CatalogGroup(title: "Badges and rosettes") {
+        CatalogGroup(title: "Badges and number rings") {
             HStack(spacing: QhSpacing.x4) {
                 SurahNumberBadge(number: 1, status: .notStarted, size: 48)
                 SurahNumberBadge(number: 36, status: .learning, learnedFraction: 0.6, size: 48)
                 SurahNumberBadge(number: 114, status: .learned, size: 48)
             }
             HStack(spacing: QhSpacing.x4) {
-                AyahRosette(number: 1, size: 40)
-                AyahRosette(number: 12, status: .learning, size: 40)
-                AyahRosette(number: 255, status: .learned, weak: true, size: 40)
+                AyahNumberRing(number: 1, size: 40)
+                AyahNumberRing(number: 12, status: .learning, size: 40)
+                AyahNumberRing(number: 255, status: .learned, weak: true, size: 40)
             }
         }
         CatalogGroup(title: "Divider, cartouche") {

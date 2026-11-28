@@ -126,10 +126,6 @@ sealed interface Dest {
     @Serializable
     data object Settings : Dest
 
-    /** The catalog of the features ("Features"): what each one is, in one line, and a button to open it (UX26). */
-    @Serializable
-    data object Features : Dest
-
     /** "Text and font": the size of the text of the app, of the Arabic and of the translation, with a live preview (UX26). */
     @Serializable
     data object TextSize : Dest

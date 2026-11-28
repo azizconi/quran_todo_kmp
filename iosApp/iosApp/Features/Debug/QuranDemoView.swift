@@ -126,7 +126,7 @@ private struct QuranTextDemo: View {
                 ForEach(ayahs) { ayah in
                     let isPicked = ayah.id == picked
                     HStack(alignment: .top, spacing: 12) {
-                        AyahRosette(number: ayah.ayah, status: nil, weak: ayah.ayah == 3 && ayah.surah == 1)
+                        AyahNumberRing(number: ayah.ayah, status: nil, weak: ayah.ayah == 3 && ayah.surah == 1)
                         QuranText(
                             ayah: ayah, face: face, readingSize: size, showTajweed: tajweed,
                             currentWord: ayah.id == 1001 ? current % max(ayah.wordCount, 1) : nil,
@@ -224,7 +224,7 @@ private struct ScrollDemo: View {
                     ForEach(ayahs) { ayah in
                         VStack(spacing: 0) {
                             HStack(alignment: .top, spacing: 12) {
-                                AyahRosette(number: ayah.ayah, status: ayah.ayah < 20 ? .learned : nil)
+                                AyahNumberRing(number: ayah.ayah, status: ayah.ayah < 20 ? .learned : nil)
                                 QuranText(ayah: ayah, face: face, readingSize: size, showTajweed: tajweed).equatable()
                             }
                             .padding(.horizontal, QhSpacing.screen)

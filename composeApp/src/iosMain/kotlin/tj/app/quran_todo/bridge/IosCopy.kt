@@ -98,8 +98,6 @@ import tj.app.quran_todo.ui.i18n.consentCopy
 import tj.app.quran_todo.ui.i18n.shareCardCopy
 import tj.app.quran_todo.ui.i18n.stateCopy
 import tj.app.quran_todo.ui.i18n.updateWelcomeCopy
-import tj.app.quran_todo.ui.whatsnew.WhatsNewCopy
-import tj.app.quran_todo.ui.whatsnew.whatsNewCopy
 
 /**
  * The copy (every string of the UI layer) in the current language of the app, for SwiftUI: `IosCopy.shared.homeCopy().lessonTitle`.
@@ -162,7 +160,6 @@ object IosCopy {
     fun translationCopy(): TranslationCopy = translationCopy(language.value)
     fun trustCopy(): TrustCopy = trustCopyIos(language.value)
     fun welcomeBackCopy(): WelcomeBackCopy = welcomeBackCopy(language.value)
-    fun whatsNewCopy(): WhatsNewCopy = whatsNewCopy(language.value)
     /** Phase 5: the words of the empty, offline and error states, the bar of "Undo" and the loading line. */
     fun stateCopy(): StateCopy = stateCopy(language.value)
     /** Phase 5: the card "Share an ayah". */

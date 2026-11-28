@@ -814,12 +814,6 @@ class UiPrefs(
         _featureIntrosSeen.value = next
     }
 
-    /** "Show tips again": every intro will be shown once more. */
-    fun resetFeatureIntros() {
-        prefs.remove(KEY_FEATURE_INTROS)
-        _featureIntrosSeen.value = emptySet()
-    }
-
     /** The day (epoch day) of the last use of the free daily voice check, and how many were used that day (see `VoiceAllowance`). */
     internal var voiceCheckDay: Long
         get() = prefs.getLong(KEY_VOICE_CHECK_DAY, -1L)

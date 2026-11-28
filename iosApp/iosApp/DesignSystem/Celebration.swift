@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A small, calm celebration: 14 gold and emerald round petals fly out radially and fade over about a second, with a soft ring.
+/// A small, calm celebration: 14 gold and emerald round dots fly out radially and fade over about a second, with a soft ring.
 /// Use it for "memorized" and at the end of a session, no more often than it really happens.
 ///
 /// Draws centred in its bounds and may overflow them; it never intercepts touches. Fires every time `trigger` changes after the
@@ -72,7 +72,7 @@ struct CelebrationBurst: View {
     }
 }
 
-/// Small deterministic generator so one trigger always draws the same petals.
+/// Small deterministic generator so one trigger always draws the same dots.
 struct SplitMix {
     var state: UInt64
     init(seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
@@ -92,7 +92,7 @@ struct SplitMix {
         var body: some View {
             VStack(spacing: 40) {
                 ZStack {
-                    Medallion(size: 64, color: .green)
+                    RoundMark(size: 64, color: .green)
                     CelebrationBurst(trigger: n)
                 }.frame(width: 160, height: 160)
                 QhButton("Celebrate", size: .m) { n += 1 }

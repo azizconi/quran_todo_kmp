@@ -79,7 +79,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 
 // The motif is Arabic calligraphy in the bundled Amiri Quran font (the bismillah ligature, iqra, a
-// word of praise), the mihrab arch, a 12-lobed medallion, an ogee lattice and a rhombus. Pointed
+// word of praise), the mihrab arch, an ogee lattice and a rhombus. Pointed
 // radial figures are deliberately absent: neither drawn ones, nor icons, nor sparkles.
 
 // -- Calligraphy -----------------------------------------------------------------------------------
@@ -345,36 +345,36 @@ private fun DrawScope.drawPartialPath(path: Path, fraction: Float, color: Color,
 }
 
 
-// -- Medallion ---------------------------------------------------------------------------------------
+// -- Round mark ----------------------------------------------------------------------------
 
 /**
- * The outline of a medallion: a plain circle of [MedallionExtent] × [radius]. It used to have 12 petal-shaped lobes, which
- * read as a star motif (plan 3: number badges are one simple round shape, as on iOS).
+ * The outline of a round mark: a plain circle of [RoundMarkExtent] × [radius] (plan 3: number badges are one simple round shape,
+ * as on iOS).
  */
-private fun medallionPath(center: Offset, radius: Float): Path =
-    Path().apply { addOval(Rect(center = center, radius = radius * MedallionExtent)) }
+private fun roundMarkPath(center: Offset, radius: Float): Path =
+    Path().apply { addOval(Rect(center = center, radius = radius * RoundMarkExtent)) }
 
-/** Radius of the medallion outline relative to the radius passed to [medallionPath]. */
-private const val MedallionExtent = 0.97f
+/** Radius of the round badge outline relative to the radius passed to [roundMarkPath]. */
+private const val RoundMarkExtent = 0.97f
 
-private fun DrawScope.drawMedallion(
+private fun DrawScope.drawRoundMark(
     center: Offset,
     radius: Float,
     stroke: Color,
     strokeWidth: Float,
     fill: Color = Color.Transparent,
 ) {
-    val path = medallionPath(center, radius)
+    val path = roundMarkPath(center, radius)
     if (fill.alpha > 0f) drawPath(path, fill)
     drawPath(path, stroke, style = Stroke(width = strokeWidth, join = StrokeJoin.Round))
 }
 
 /**
- * A round medallion in a [size] box, outlined with [strokeWidth]. [fill] paints the silhouette
+ * A round round badge in a [size] box, outlined with [strokeWidth]. [fill] paints the silhouette
  * behind the line (transparent by default).
  */
 @Composable
-fun Medallion(
+fun RoundMark(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
     color: Color = QhTheme.colors.gold,
@@ -383,9 +383,9 @@ fun Medallion(
 ) {
     Canvas(modifier.size(size)) {
         val stroke = strokeWidth.toPx()
-        drawMedallion(
+        drawRoundMark(
             center = center,
-            radius = (this.size.minDimension / 2f - stroke) / MedallionExtent,
+            radius = (this.size.minDimension / 2f - stroke) / RoundMarkExtent,
             stroke = color,
             strokeWidth = stroke,
             fill = fill,
@@ -396,10 +396,10 @@ fun Medallion(
 // -- Surah number badge ----------------------------------------------------------------------------
 
 /**
- * A medallion with the surah number inside; its look carries the status without relying on color
+ * A round badge with the surah number inside; its look carries the status without relying on color
  * alone: no status is a hairline outline, `LEARNING` is a gold outline with a ring arc of
- * [learnedFraction] (memorized ayahs / all ayahs) around a slightly smaller medallion, `LEARNED` is a
- * solid emerald medallion. The medallion "pops" (`bouncy()`) when it becomes learned.
+ * [learnedFraction] (memorized ayahs / all ayahs) around a slightly smaller round badge, `LEARNED` is a
+ * solid emerald round badge. The round badge "pops" (`bouncy()`) when it becomes learned.
  */
 @Composable
 fun SurahNumberBadge(
@@ -447,9 +447,9 @@ fun SurahNumberBadge(
     }
 
     val density = LocalDensity.current
-    // Numerals are part of the ornament: keep them the size of the medallion, independent of font scale.
+    // Numerals are part of the ornament: keep them the size of the round badge, independent of font scale.
     val numberSize = with(density) { (size * if (number >= 100) 0.27f else 0.32f).toSp() }
-    val medallionFill = colors.learned
+    val markFill = colors.learned
     val track = colors.learning
 
     Box(
@@ -480,12 +480,12 @@ fun SurahNumberBadge(
                     )
                 }
             }
-            drawMedallion(
+            drawRoundMark(
                 center = center,
                 radius = this.size.minDimension * lerp(0.44f, 0.38f, ringAlpha),
                 stroke = outline,
                 strokeWidth = this.size.minDimension * 0.034f,
-                fill = medallionFill.copy(alpha = fillAlpha),
+                fill = markFill.copy(alpha = fillAlpha),
             )
         }
         Text(
@@ -498,7 +498,7 @@ fun SurahNumberBadge(
     }
 }
 
-// -- Lattice, divider, cartouche, rosette ----------------------------------------------------------
+// -- Lattice, divider, cartouche, number ring ----------------------------------------------------------
 
 /**
  * A repeating ogee lattice in 1dp lines at 5-9% alpha, made of two mirrored sine waves per column
@@ -662,7 +662,7 @@ fun SurahCartouche(
  * status (gold: memorizing, emerald: memorized). A terracotta dot marks a [weak] ayah.
  */
 @Composable
-fun AyahRosette(
+fun AyahNumberRing(
     number: Int,
     modifier: Modifier = Modifier,
     status: AyahTodoStatus? = null,
@@ -677,12 +677,12 @@ fun AyahRosette(
             null -> Color.Transparent
         },
         animationSpec = QhMotion.snappy<Color>().orSnap(),
-        label = "rosette-ring",
+        label = "number-ring",
     )
     val density = LocalDensity.current
     val numberSize = with(density) { (size * if (number >= 100) 0.27f else 0.32f).toSp() }
-    val petalFill = colors.goldContainer
-    val petalLine = colors.gold.copy(alpha = 0.7f)
+    val discFill = colors.goldContainer
+    val discLine = colors.gold.copy(alpha = 0.7f)
     val dot = colors.due
 
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
@@ -690,10 +690,10 @@ fun AyahRosette(
             val radius = this.size.minDimension / 2f
             val hairline = 1.dp.toPx()
             val ringStroke = 2.dp.toPx()
-            // One plain round badge (plan 3: no petals or teeth, they read as a star motif), the same shape as on iOS.
+            // One plain round badge (plan 3), the same shape as on iOS.
             val discRadius = radius - ringStroke - hairline
-            drawCircle(petalFill, discRadius)
-            drawCircle(petalLine, discRadius, style = Stroke(hairline * 1.4f))
+            drawCircle(discFill, discRadius)
+            drawCircle(discLine, discRadius, style = Stroke(hairline * 1.4f))
             if (ringColor.alpha > 0f) {
                 drawCircle(ringColor, radius - ringStroke / 2f, style = Stroke(ringStroke))
             }

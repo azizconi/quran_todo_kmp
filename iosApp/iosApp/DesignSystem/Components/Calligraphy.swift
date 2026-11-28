@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The motif is Arabic calligraphy in the bundled Amiri Quran font (the bismillah ligature, iqra, a word of praise), the mihrab arch,
-// a 12-lobed medallion, an ogee lattice and a rhombus. Pointed radial figures are deliberately absent: neither drawn ones, nor icons.
+// an ogee lattice and a rhombus. Pointed radial figures are deliberately absent: neither drawn ones, nor icons.
 
 /// Phrases the app writes as calligraphy; all of them are shaped by Amiri Quran.
 enum Calligraphy {

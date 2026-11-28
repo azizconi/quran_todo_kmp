@@ -34,7 +34,6 @@ import tj.app.quran_todo.ui.translation.TranslationSearchViewModel
 import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayViewModel
-import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.settings.UserSettingsStorage
@@ -198,7 +197,6 @@ val sharedUiModule = module {
             todayPrefs = get(),
         )
     }
-    factory { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
     // Phase 5 (package K): the translation offer of the welcome. the source of what the migration did to the translation.
     single<TranslationUpgradeSource> {
         StoredTranslationUpgrade(

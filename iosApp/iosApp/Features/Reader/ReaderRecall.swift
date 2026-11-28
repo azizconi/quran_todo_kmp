@@ -157,7 +157,7 @@ final class ReaderRecall: RecallActions {
 
 // MARK: - A row of the reader in the mode
 
-/// One ayah of the reader while the mode runs: the rosette with the answer mark, the text (hidden or not by phase and hint level) and,
+/// One ayah of the reader while the mode runs: the number ring with the answer mark, the text (hidden or not by phase and hint level) and,
 /// under the ayah being recalled, the controls. An ayah outside the session is dimmed.
 struct RecallRowView: View {
     @Environment(\.qh) private var qh
@@ -182,7 +182,7 @@ struct RecallRowView: View {
             let state = rowState(session)
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    HifzRosette(number: ayah.ayah, status: status, weak: weak, state: state, copy: recall.copy)
+                    HifzNumberRing(number: ayah.ayah, status: status, weak: weak, state: state, copy: recall.copy)
                         .frame(height: QhSpacing.minTouch)
                     HifzAyahContent(state: state, ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, translation: translation,
                                     hiddenLabel: recall.copy.hiddenText,

@@ -279,7 +279,7 @@ private const val BISMILLAH_SHARE = 0.92f
 /** The tallest line box of a name or a Bismillah in a reading font, in screen glyph sizes: a line place is at least 1.5, the frame is 0.84 of it. */
 private const val TITLE_HEIGHT_EM = 1.3f
 
-/** The circle of an ayah end in a reading font: its diameter in glyph sizes, and the size of the number in it (as in the rosette of the list). */
+/** The circle of an ayah end in a reading font: its diameter in glyph sizes, and the size of the number in it (as in the number ring of the list). */
 private const val MARKER_EM = 0.78f
 private const val MARKER_NUMBER = 0.34f
 private const val MARKER_NUMBER_WIDE = 0.28f

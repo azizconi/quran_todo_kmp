@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// The picture of a wallpaper: 430 x 932 points, drawn at scale 3 it is 1290 x 2796 pixels. No logo. The top third stays empty (the clock
-/// of the lock screen sits there). The only ornaments are a thin frame and soft colour fields: no stars, no rosettes.
+/// of the lock screen sits there). The only ornaments are a thin frame and soft colour fields: no stars, no number rings.
 struct WallpaperCard: View {
     static let size = CGSize(width: 430, height: 932)
     static let scale: CGFloat = 3

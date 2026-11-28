@@ -25,9 +25,9 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
  * The top of a feature screen (UX26-I): one plain line that says what the feature is (`FeaturesCopy.oneLine`) and a visible
- * "How it works" button that opens the intro of the feature again, with the same texts as the catalog and as iOS. [autoIntro] shows that
+ * "How it works" button that opens the intro of the feature again, with the same texts as iOS. [autoIntro] shows that
  * intro by itself the first time the person opens the screen; it is meant only for the features whose first screen depends on something
- * the person does elsewhere (the khatm by prayers), and the seen flag is `UiPrefs.featureIntrosSeen` (reset by "Show tips again").
+ * the person does elsewhere (the khatm by prayers), and the seen flag is `UiPrefs.featureIntrosSeen`.
  */
 @Composable
 internal fun FeatureLead(id: FeatureId, modifier: Modifier = Modifier, autoIntro: Boolean = false) {
@@ -52,5 +52,5 @@ internal fun FeatureLead(id: FeatureId, modifier: Modifier = Modifier, autoIntro
             size = QhButtonSize.M,
         )
     }
-    if (sheet) FeatureDetailSheet(id = id, onDismiss = { sheet = false }, onOpen = null)
+    if (sheet) FeatureDetailSheet(id = id, onDismiss = { sheet = false })
 }

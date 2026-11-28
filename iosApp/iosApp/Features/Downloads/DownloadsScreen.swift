@@ -277,7 +277,7 @@ struct DownloadsScreen: View {
 
     private func askTitle(_ d: DownloadsCopy) -> String {
         switch ask {
-        case .deleteRow, .deleteTranslation: return d.deleteTitle
+        case .deleteTranslation: return d.deleteTitle
         case .deleteAll: return d.deleteAllTitle
         case .clearCache: return d.cacheClearTitle
         case .cancelAll: return d.cancelAllTitle
@@ -287,7 +287,7 @@ struct DownloadsScreen: View {
 
     private func askConfirm(_ a: DownloadsAsk, _ d: DownloadsCopy) -> String {
         switch a {
-        case .deleteRow, .deleteTranslation: return d.deleteConfirm
+        case .deleteTranslation: return d.deleteConfirm
         case .deleteAll: return d.deleteAllConfirm
         case .clearCache: return d.cacheClearConfirm
         case .cancelAll: return d.cancelAllConfirm
@@ -296,7 +296,6 @@ struct DownloadsScreen: View {
 
     private func askMessage(_ a: DownloadsAsk, _ d: DownloadsCopy, _ ui: DownloadsUi) -> String {
         switch a {
-        case let .deleteRow(row): return d.deleteBodyLabel(title: row.displayTitle(d), bytes: row.bytesOnPhone)
         case let .deleteTranslation(row): return copy.s7Translation.deleteBody(name: row.name)
         case .deleteAll: return d.deleteAllBodyLabel(bytes: ui.storage.downloadsBytes)
         case .clearCache: return d.cacheClearBody
@@ -306,7 +305,6 @@ struct DownloadsScreen: View {
 
     private func confirm(_ a: DownloadsAsk) {
         switch a {
-        case let .deleteRow(row): model.vm.delete(rowId: row.id)
         case let .deleteTranslation(row): model.vm.deleteTranslation(key: row.key)
         case .deleteAll: model.vm.deleteAll()
         case .clearCache: model.vm.clearCache()

@@ -46,6 +46,8 @@ internal object DeepLinkRoutes {
         }
         val stack: List<Dest> = when (target.kind) {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
+            // the catalog of the features is gone: its old links open the settings
+            DeepLinkKind.FEATURES,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
             -> emptyList()
@@ -59,7 +61,6 @@ internal object DeepLinkRoutes {
 
             DeepLinkKind.LESSON -> listOf(Dest.Lesson)
             DeepLinkKind.SETTINGS_TEXT -> listOf(Dest.TextSize)
-            DeepLinkKind.FEATURES -> listOf(Dest.Features)
             DeepLinkKind.DOWNLOADS -> listOf(Dest.Downloads)
             DeepLinkKind.ABOUT -> listOf(Dest.Privacy)
             DeepLinkKind.SOURCES -> listOf(Dest.Sources)

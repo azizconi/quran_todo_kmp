@@ -8,7 +8,6 @@ import tj.app.quran_todo.ui.state.OnboardingFlags
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.update.UpdateWelcomeGate
-import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
 
 /**
  * The start-of-app decisions for SwiftUI (the iOS twin of `OnboardingGateAndroid` / `OnboardingStartup`): reads the stored flags
@@ -36,9 +35,6 @@ object IosStartup {
         if (gate == OnboardingGate.ExistingUser) prefs.putBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, true)
         return gate
     }
-
-    /** Whether the one-time "What's new" sheet is due: read after [resolveGate] (it marks an existing user as passed). */
-    fun whatsNewPending(): Boolean = WhatsNewGate.pending(flags())
 
     /**
      * Whether the welcome for people who updated is due (phase 5, A): [gate] is the result of [resolveGate] of this launch. Saved goals

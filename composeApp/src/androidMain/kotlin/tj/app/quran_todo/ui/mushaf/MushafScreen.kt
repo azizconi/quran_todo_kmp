@@ -648,7 +648,7 @@ private fun ReadyPage(
     onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
-    // The digits of the ayah-end circle are those of the rosette of the list.
+    // The digits of the ayah-end circle are those of the number ring of the list.
     val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
     val family = remember(loaded.page.number, loaded.font) { fonts.familyFor(loaded.page.number, loaded.font) }
     // A page that comes back (the pager lets go of the pages away from the one on screen) finds its measured layout again.

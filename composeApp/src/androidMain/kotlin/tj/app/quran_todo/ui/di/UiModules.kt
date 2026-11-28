@@ -50,7 +50,6 @@ import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
-import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.settings.UserSettingsStorage
@@ -296,11 +295,6 @@ val onboardingUiModule = module {
     }
 }
 
-val whatsNewUiModule = module {
-    // "What's new: the lesson of the day" for people who updated: only reads whether a plan exists.
-    viewModel { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
-}
-
 val updateWelcomeUiModule = module {
     // Phase 5 (package K): the source of what the migration did to the translation.
     single<TranslationUpgradeSource> {
@@ -378,6 +372,5 @@ val uiModules = listOf(
     readingUiModule,
     drillUiModule,
     onboardingUiModule,
-    whatsNewUiModule,
     updateWelcomeUiModule,
 )

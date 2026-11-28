@@ -61,6 +61,7 @@ import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.AnalyticsScreens
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.destScreenNames
 import tj.app.quran_todo.common.analytics.TelemetryUserProperties
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -156,14 +157,11 @@ import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.reader.ReaderScreen
-import tj.app.quran_todo.ui.features.FeaturesScreen
 import tj.app.quran_todo.ui.settings.TextSizeScreen
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.update.UpdateWelcomeHost
 import tj.app.quran_todo.ui.update.updateWelcomePendingAtLaunch
-import tj.app.quran_todo.ui.whatsnew.WhatsNewGate
-import tj.app.quran_todo.ui.whatsnew.WhatsNewHost
 
 private const val MinReadingFontSize = ReadingSizes.MIN
 private const val MaxReadingFontSize = ReadingSizes.MAX
@@ -487,14 +485,11 @@ private fun AppNavigation() {
         DeepLinkRequests.consume(request)
     }
 
-    // "What's new: the lesson of the day" for people who updated: decided once, now that needsOnboarding() has marked them. A link from
-    // the reminder in this launch puts it off to the next one.
-    // The welcome for people who updated (phase 5, A) replaces it: someone who gets the welcome does not get the sheet (the welcome marks
-    // both as seen), and a link in this launch puts the welcome off to the next one as well.
+    // The welcome for people who updated (phase 5, A): decided once, now that needsOnboarding() has marked them. A link from the
+    // reminder in this launch puts it off to the next one.
     val updateWelcomePending = remember { updateWelcomePendingAtLaunch(todayPrefs) }
-    val whatsNewPending = remember { WhatsNewGate.pending(OnboardingStartup.current().flags) && !updateWelcomePending }
-    var whatsNewSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
-    LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) whatsNewSuppressed = true }
+    var welcomeSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
+    LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) welcomeSuppressed = true }
 
     // The "Listen to the old" sheet of the review card: the shell owns it, the card only asks.
     var listenOldOpen by rememberSaveable { mutableStateOf(false) }
@@ -543,7 +538,6 @@ private fun AppNavigation() {
             openSources = { navController.navigateOnce(Dest.Sources) },
             openDownloads = { navController.navigateOnce(Dest.Downloads) },
             openNotes = { navController.navigateOnce(Dest.Notes) },
-            openFeatures = { navController.navigateOnce(Dest.Features) },
             openTextSize = { navController.navigateOnce(Dest.TextSize) },
             openLesson = { navController.navigateOnce(Dest.Lesson) },
             openMemorize = { navController.navigateOnce(Dest.Memorize) },
@@ -599,7 +593,6 @@ private fun AppNavigation() {
                                     )
                                     // Phase 4 stub (package K): the scroll from Al-Fatihah 1:1; the real screens come with package AO.
                                     OnboardingExit.Scroll -> navController.navigate(Dest.Feed(1, 1))
-                                    OnboardingExit.Later -> Unit
                                 }
                             },
                         )
@@ -814,14 +807,6 @@ private fun AppNavigation() {
                         DrillScreen(onBack = { navController.popOnce() })
                     }
                 }
-                composable<Dest.Features> {
-                    ProvideNavScope {
-                        FeaturesScreen(
-                            onBack = { navController.popOnce() },
-                            onOpen = { target -> openDeepLink(target) },
-                        )
-                    }
-                }
                 composable<Dest.TextSize> {
                     ProvideNavScope { TextSizeScreen(onBack = { navController.popOnce() }) }
                 }
@@ -865,17 +850,8 @@ private fun AppNavigation() {
 
     if (listenOldOpen) ListenOldSheet(onDismiss = { listenOldOpen = false })
 
-    WhatsNewHost(
-        pending = whatsNewPending,
-        atHome = atHomeDestination,
-        suppressed = whatsNewSuppressed,
-        onOpenLesson = { navController.navigateOnce(Dest.Lesson) },
-        onOpenPlan = { navController.navigateOnce(Dest.Plan) },
-        onOpenFeatures = { navController.navigateOnce(Dest.Features) },
-    )
-
     // Phase 5 (A): the welcome for people who updated, a full-screen dialog over everything, once, never on a new install.
-    UpdateWelcomeHost(pending = updateWelcomePending, atHome = atHomeDestination, suppressed = whatsNewSuppressed)
+    UpdateWelcomeHost(pending = updateWelcomePending, atHome = atHomeDestination, suppressed = welcomeSuppressed)
 }
 
 /** Gives the screen of a NavHost entry its [LocalNavAnimatedVisibilityScope] for shared elements. */
@@ -986,35 +962,7 @@ private fun NavController.openFromReminder(target: ReminderTarget, uiPrefs: UiPr
     }
 }
 
-private fun NavDestination.screenName(): String? = when {
-    hasRoute<Dest.Onboarding>() -> AnalyticsScreens.ONBOARDING
-    hasRoute<Dest.Home>() -> AnalyticsScreens.TAB_LESSON
-    hasRoute<Dest.Reader>() -> AnalyticsScreens.READER
-    hasRoute<Dest.Mushaf>() -> AnalyticsScreens.MUSHAF
-    hasRoute<Dest.Lesson>() -> AnalyticsScreens.LESSON
-    hasRoute<Dest.Plan>() -> AnalyticsScreens.PLAN
-    hasRoute<Dest.Quiz>() -> AnalyticsScreens.QUIZ
-    hasRoute<Dest.TellApart>() -> AnalyticsScreens.TELL_APART
-    hasRoute<Dest.Progress>() -> AnalyticsScreens.TAB_PROGRESS
-    hasRoute<Dest.Memorize>() -> AnalyticsScreens.MEMORIZE
-    hasRoute<Dest.MyGoals>() -> AnalyticsScreens.MY_GOALS
-    hasRoute<Dest.MySurahs>() -> AnalyticsScreens.MY_SURAHS
-    hasRoute<Dest.Khatm>() -> AnalyticsScreens.KHATM
-    hasRoute<Dest.Feed>() -> AnalyticsScreens.FEED
-    hasRoute<Dest.Bookmarks>() -> AnalyticsScreens.BOOKMARKS
-    hasRoute<Dest.ProgressDetails>() -> AnalyticsScreens.PROGRESS_DETAILS
-    hasRoute<Dest.Notes>() -> AnalyticsScreens.NOTES
-    hasRoute<Dest.HardDrill>() -> AnalyticsScreens.HARD_DRILL
-    hasRoute<Dest.Settings>() -> AnalyticsScreens.SETTINGS
-    hasRoute<Dest.Features>() -> null
-    hasRoute<Dest.TextSize>() -> null
-    hasRoute<Dest.Downloads>() -> AnalyticsScreens.DOWNLOADS
-    hasRoute<Dest.Privacy>() -> AnalyticsScreens.PRIVACY
-    hasRoute<Dest.Sources>() -> AnalyticsScreens.SOURCES
-    hasRoute<Dest.Tafsir>() -> AnalyticsScreens.TAFSIR
-    hasRoute<Dest.Catalog>() -> AnalyticsScreens.CATALOG
-    else -> null
-}
+private fun NavDestination.screenName(): String? = destScreenNames.entries.firstOrNull { hasRoute(it.key) }?.value
 
 private fun loadAppSettings(): AppSettings {
     val todayEpochDay = currentLocalDate().toEpochDays()

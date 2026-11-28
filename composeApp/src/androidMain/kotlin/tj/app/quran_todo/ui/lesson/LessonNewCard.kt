@@ -83,7 +83,7 @@ import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.hifz.model.ReviewGrade
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSwitchRow
@@ -588,7 +588,7 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
 }
 
 /**
- * The passage as the reader shows it: a rosette with the number, the Arabic text. [current] is the ayah being heard
+ * The passage as the reader shows it: a number ring with the number, the Arabic text. [current] is the ayah being heard
  * (a wash and a gold bar, and the list scrolls it into the middle); a tap on an ayah calls [onTap] when it is given.
  */
 @Composable
@@ -734,7 +734,7 @@ private fun PassageRow(
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
     ) {
         // U9: the number sits in the line of the text (at the start side), so a short ayah takes a short row.
-        AyahRosette(number = number, size = 30.dp, modifier = Modifier.padding(top = QhSpacing.x2))
+        AyahNumberRing(number = number, size = 30.dp, modifier = Modifier.padding(top = QhSpacing.x2))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
             if (follow != null) {
                 FollowedArabicText(

@@ -12,11 +12,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.ink.InkId
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+
+/** The font scale from which the action of an empty state spans the width (AX3). */
+private const val WideButtonFontScale = 1.5f
 
 /**
  * A calm empty or error state: an illustration (by default the mihrab arch drawing itself in 900ms
@@ -67,9 +71,12 @@ fun EmptyState(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(QhSpacing.x5))
+            // From AX3 (font scale 1.5) the button is full width, like QhEmptyState on iOS.
+            val wide = LocalDensity.current.fontScale >= WideButtonFontScale
             QhButton(
                 text = actionLabel,
                 onClick = onAction,
+                modifier = if (wide) Modifier.fillMaxWidth() else Modifier,
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
             )

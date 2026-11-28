@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -42,23 +42,23 @@ internal fun markColor(mark: AyahMark): Color = with(QhTheme.colors) {
 }
 
 /**
- * The rosette of an ayah in the mode. An answered ayah carries a small round mark of its answer on the rosette
+ * The number ring of an ayah in the mode. An answered ayah carries a small round mark of its answer on the number ring
  * (a glyph as well as a color) and its name next to it; the mark of the ayah answered last pops in.
  */
 @Composable
-fun HifzRosette(
+fun HifzNumberRing(
     number: Int,
     status: AyahTodoStatus?,
     weak: Boolean,
     state: HifzRowState,
     modifier: Modifier = Modifier,
-    /** The name of the answer next to the rosette; the compact rows of the lesson leave it out (the mark on the rosette says it). */
+    /** The name of the answer next to the number ring; the compact rows of the lesson leave it out (the mark on the number ring says it). */
     showLabel: Boolean = true,
 ) {
     val mark = state.mark
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box {
-            AyahRosette(number = number, status = status, weak = weak)
+            AyahNumberRing(number = number, status = status, weak = weak)
             if (mark != null) {
                 AnswerMark(
                     mark = mark,
