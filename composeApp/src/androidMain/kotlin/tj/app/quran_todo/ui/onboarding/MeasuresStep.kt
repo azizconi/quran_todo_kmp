@@ -127,7 +127,8 @@ private fun MeasureRow(copy: OnboardingCopy, todayCopy: TodayCopy, goal: Goal, v
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = QhTheme.type.title2, color = colors.ink)
-            if (unit.isNotEmpty()) Text(unit, style = QhTheme.type.callout, color = colors.inkSecondary)
+            // Minutes carry their unit under the number in the stepper: not twice.
+            if (unit.isNotEmpty() && goal != Goal.MEMORIZE) Text(unit, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
         ValueStepper(
             value = value,
