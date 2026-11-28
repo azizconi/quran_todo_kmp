@@ -167,19 +167,20 @@ private struct RingView: View {
                 .stroke(complete ? qh.colors.learned : qh.colors.primary, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if complete && ring.state != .paused {
-                Image(systemName: "checkmark").qhIcon(16, weight: .bold, relativeTo: .body)
+                Image(systemName: "checkmark").font(.system(size: diameter * 0.3, weight: .bold))
                     .foregroundStyle(qh.colors.learned)
             } else if ring.state == .paused {
-                Image(systemName: "pause.fill").qhIcon(16, weight: .semibold, relativeTo: .body)
+                Image(systemName: "pause.fill").font(.system(size: diameter * 0.3, weight: .semibold))
                     .foregroundStyle(qh.colors.inkSecondary)
             } else if ring.state == .noPlan {
-                Image(systemName: "plus").qhIcon(16, weight: .semibold, relativeTo: .body)
+                Image(systemName: "plus").font(.system(size: diameter * 0.3, weight: .semibold))
                     .foregroundStyle(qh.colors.primary)
             } else {
-                Image(systemName: Self.icon(ring.goal)).qhIcon(16, weight: .semibold, relativeTo: .body)
+                Image(systemName: Self.icon(ring.goal)).font(.system(size: diameter * 0.3, weight: .semibold))
                     .foregroundStyle(qh.colors.inkSecondary)
             }
         }
+        // The glyph follows the ring, not the text size: the ring is capped, so a text-scaled glyph would spill out of it.
         .frame(width: diameter, height: diameter)
         .accessibilityHidden(true)
     }

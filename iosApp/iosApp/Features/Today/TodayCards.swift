@@ -59,7 +59,7 @@ struct TodayCardContent: View {
     /// "Seen N of M ayahs" from the meaning ring; the plain target line when the ring is not on the strip.
     private func meaningSubtitle(_ ui: TodayUi_) -> String {
         guard let ring = ui.strip.rings.first(where: { $0.goal == .meaning }) else { return copy.today.meaningToday(count: ui.goals.ayahs) }
-        return copy.today.pending_meaningProgress(seen: ring.current, target: ring.target)
+        return copy.today.meaningProgress(seen: ring.current, target: ring.target)
     }
 
     private func link(_ card: TodayCardId, subtitle: String, action: @escaping () -> Void) -> some View {
@@ -74,7 +74,7 @@ struct TodayCardContent: View {
         if let lesson = home.ui.value.lesson {
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(copy.today.pending_lessonCardTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                    Text(copy.today.lessonCardTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
@@ -89,10 +89,11 @@ struct TodayCardContent: View {
 
     // MARK: Continue (motion #1)
 
-    /// The same hero as the Quran tab (`ContinueRowView`): overline, Arabic surah name, page and ayah line, chevron and "Listen".
+    /// The same hero as the Quran tab (`ContinueRowView`): overline, Arabic surah name, page and ayah line, chevron and "Listen", plus
+    /// the ayah where the person stopped (as on Android).
     @ViewBuilder private var continueCard: some View {
         if let item = home.ui.value.continueItem {
-            ContinueRowView(item: item, playing: isPlaying(item.surah)) {
+            ContinueRowView(item: item, playing: isPlaying(item.surah), arabicLine: ui.continueArabic) {
                 actions.openReader(item, reduced ? nil : QhZoomID.continueReading)
             } onListen: {
                 home.listen(surah: Int(item.surah), readAyah: Int(item.ayah))

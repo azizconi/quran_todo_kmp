@@ -19,7 +19,7 @@ struct LessonCardView: View {
     @Binding var listenOpen: Bool
     @Binding var confirmResume: Bool
     /// The zoom source of the card's body (phase 2: the lesson cover zooms out of the card on Today). The card of Today passes its id, the
-    /// "Memorize" screen passes nil so two cards never share one source. Not used by this view yet.
+    /// "Memorize" screen passes nil so two cards never share one source.
     var zoomSourceID: String? = nil
 
     var body: some View {

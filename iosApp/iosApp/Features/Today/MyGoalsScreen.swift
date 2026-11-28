@@ -88,10 +88,10 @@ struct MyGoalsScreen: View {
             .qhAnimation(QhMotion.snappy, value: order)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            Text(copy.today.pending_tabsPreviewCaption).qhText({ $0.callout }, color: { $0.inkSecondary })
+            Text(copy.today.tabsPreviewCaption).qhText({ $0.callout }, color: { $0.inkSecondary })
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(copy.today.pending_tabsPreviewCaption): \(order.map(name).joined(separator: ", "))")
+        .accessibilityLabel("\(copy.today.tabsPreviewCaption): \(order.map(name).joined(separator: ", "))")
     }
 
     private func icon(_ tab: TabId) -> String {

@@ -54,7 +54,7 @@ struct GoalsSections: View {
                 }
                 Button { beforeNavigate(actions.openPlan) } label: {
                     HStack(spacing: QhSpacing.x1) {
-                        Text(noPlan ? copy.today.pending_makePlan : copy.today.changePlan).qhText({ $0.callout }, color: { $0.primary })
+                        Text(noPlan ? copy.today.makePlan : copy.today.changePlan).qhText({ $0.callout }, color: { $0.primary })
                         Image(systemName: "chevron.forward").qhIcon(12, weight: .semibold, relativeTo: .footnote)
                             .foregroundStyle(qh.colors.primary).accessibilityHidden(true)
                     }

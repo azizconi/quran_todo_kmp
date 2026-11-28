@@ -108,6 +108,8 @@ struct ContinueRowView: View {
     @Environment(\.qh) private var qh
     let item: ContinueUi
     let playing: Bool
+    /// The ayah where the person stopped, in the reading face (Today shows it; the Quran tab does not).
+    var arabicLine: String? = nil
     let onRead: () -> Void
     let onListen: () -> Void
 
@@ -143,6 +145,20 @@ struct ContinueRowView: View {
                 .accessibilityLabel(item.isFresh ? "\(title). \(secondLine)"
                                     : "\(copy.home.continuePlace(surahName: item.name, surah: item.surah, ayah: item.ayah)). \(secondLine)")
                 .accessibilityAddTraits(.isButton)
+                if let arabicLine, !item.isFresh {
+                    let face = ReadingPrefs.shared.face
+                    Button(action: onRead) {
+                        Text(QuranGlyphs.prepare(arabicLine, face: face))
+                            .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
+                            .multilineTextAlignment(.trailing)
+                            .lineLimit(3)
+                            // Under the right-to-left environment `.leading` is the right edge, where an Arabic line starts.
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.layoutDirection, .rightToLeft)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!item.canOpen)
+                }
                 if !item.isFresh {
                     QhLinearProgress(progress: Double(item.progress), trackColor: qh.colors.surface.opacity(0.7))
                         .padding(.top, QhSpacing.x1)

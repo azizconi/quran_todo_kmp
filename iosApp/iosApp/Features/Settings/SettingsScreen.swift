@@ -100,7 +100,7 @@ struct SettingsScreen: View {
     private var goalsSummary: String {
         let ui = todayModel.ui.value
         let names = todayGoalOrder.filter { ui.goals.has(goal: $0) }.map { copy.today.goalName(goal: $0) }.joined(separator: ", ")
-        return copy.today.pending_goalsRowSummary(goals: names, todayFirst: ui.tabs.todayFirst, todayVisible: ui.tabs.todayVisible)
+        return copy.today.goalsRowSummary(goals: names, todayFirst: ui.tabs.todayFirst, todayVisible: ui.tabs.todayVisible)
     }
 
     /// 1. What people come for: the text size and the language. The row says the current values in one line.
