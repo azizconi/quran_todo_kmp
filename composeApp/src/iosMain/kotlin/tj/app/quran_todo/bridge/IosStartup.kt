@@ -40,6 +40,10 @@ object IosStartup {
      * Whether the welcome for people who updated is due (phase 5, A): [gate] is the result of [resolveGate] of this launch. Saved goals
      * ([tj.app.quran_todo.ui.today.TodayPrefs.KEY_GOALS]) mean the screen is already the person's own.
      */
-    fun updateWelcomePending(gate: OnboardingGate): Boolean =
-        UpdateWelcomeGate.pending(flags(), goalsExplicit = prefs.contains(TodayPrefs.KEY_GOALS), launchGate = gate)
+    fun updateWelcomePending(gate: OnboardingGate): Boolean {
+        val pending = UpdateWelcomeGate.pending(flags(), goalsExplicit = prefs.contains(TodayPrefs.KEY_GOALS), launchGate = gate)
+        // People who update come to read: the Quran is the first tab behind the welcome already (written once, never over a stored choice).
+        if (pending && !prefs.contains(TodayPrefs.KEY_TODAY_FIRST)) prefs.putBoolean(TodayPrefs.KEY_TODAY_FIRST, false)
+        return pending
+    }
 }

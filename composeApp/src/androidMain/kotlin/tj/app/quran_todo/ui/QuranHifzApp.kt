@@ -432,6 +432,10 @@ private fun AppNavigation() {
     // The tab of Home (U14, phase 2). Saved by its key, never by position (a rotation, a process death); empty until the person or a
     // deep entry chose one, so the app opens on the first tab of the bar (Today by default). A saved Today while it is hidden is the Quran.
     val todayPrefs = koinInject<TodayPrefs>()
+    // The welcome for people who updated (phase 5, A): decided once, now that needsOnboarding() has marked them. Before the tabs are read:
+    // for an updater it writes "the Quran is first", so the bar behind the welcome never flips. A link from the reminder in this launch
+    // puts the welcome off to the next one.
+    val updateWelcomePending = remember { updateWelcomePendingAtLaunch(todayPrefs) }
     val todaySettings by todayPrefs.settings.collectAsState()
     val tabConfig = todaySettings.tabs
     var savedTab by rememberSaveable { mutableStateOf(NoTabChosen) }
@@ -485,9 +489,6 @@ private fun AppNavigation() {
         DeepLinkRequests.consume(request)
     }
 
-    // The welcome for people who updated (phase 5, A): decided once, now that needsOnboarding() has marked them. A link from the
-    // reminder in this launch puts it off to the next one.
-    val updateWelcomePending = remember { updateWelcomePendingAtLaunch(todayPrefs) }
     var welcomeSuppressed by remember { mutableStateOf(openRequest != null || linkRequest != null) }
     LaunchedEffect(openRequest, linkRequest) { if (openRequest != null || linkRequest != null) welcomeSuppressed = true }
 

@@ -91,7 +91,10 @@ import tj.app.quran_todo.ui.today.TodayPrefs
  */
 internal fun updateWelcomePendingAtLaunch(todayPrefs: TodayPrefs): Boolean {
     val start = OnboardingStartup.current()
-    return UpdateWelcomeGate.pending(start.flags, goalsExplicit = todayPrefs.settings.value.storedGoals != null, launchGate = start.gate)
+    val pending = UpdateWelcomeGate.pending(start.flags, goalsExplicit = todayPrefs.settings.value.storedGoals != null, launchGate = start.gate)
+    // People who update come to read: the Quran is the first tab behind the welcome already (written once, never over a stored choice).
+    if (pending) todayPrefs.defaultQuranFirst()
+    return pending
 }
 
 /**

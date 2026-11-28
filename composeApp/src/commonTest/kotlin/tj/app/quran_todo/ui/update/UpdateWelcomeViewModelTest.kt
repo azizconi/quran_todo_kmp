@@ -137,6 +137,72 @@ class UpdateWelcomeViewModelTest {
         assertEquals("update_welcome_v3_shown", UiPrefs.KEY_UPDATE_WELCOME_SHOWN)
     }
 
+    // -- the Quran is first for people who updated ---------------------------------------------------------------------
+
+    @Test
+    fun theQuranIsFirstUntilThePersonChoosesTheTabs() {
+        val ui = Fixture().vm.ui.value
+        assertFalse(ui.todayFirst, "people who update come to read")
+        assertTrue(ui.todayVisible, "Today stays on the bar, second")
+        assertEquals(listOf(TabId.QURAN, TabId.TODAY, TabId.SETTINGS), ui.preview.tabs.order())
+    }
+
+    @Test
+    fun aStoredChoiceOfTheTabsIsNotOverridden() {
+        val store = MemoryKeyValueStore()
+        TodayPrefs(store).setTodayFirst(true)
+        assertTrue(Fixture(store = store).vm.ui.value.todayFirst)
+    }
+
+    @Test
+    fun skipWritesTheQuranFirstDefaultWhenNothingWasStored() {
+        val f = Fixture()
+        assertFalse(f.todayPrefs.settings.value.todayFirstStored)
+        f.vm.skip()
+        assertTrue(f.todayPrefs.settings.value.todayFirstStored)
+        assertFalse(f.todayPrefs.settings.value.todayFirst)
+        // The older stored value of the tabs is read back the same way after a restart.
+        assertFalse(TodayPrefs(f.store).settings.value.todayFirst)
+    }
+
+    @Test
+    fun skipLeavesAStoredTodayFirstAlone() {
+        val store = MemoryKeyValueStore()
+        TodayPrefs(store).setTodayFirst(true)
+        val f = Fixture(store = store)
+        f.vm.skip()
+        assertTrue(f.todayPrefs.settings.value.todayFirst)
+    }
+
+    @Test
+    fun finishWithoutEditsAlsoWritesTheQuranFirstDefault() = runTest {
+        val f = Fixture()
+        assertEquals(FinishResult.Done, f.vm.finish())
+        assertTrue(f.todayPrefs.settings.value.todayFirstStored)
+        assertFalse(f.todayPrefs.settings.value.todayFirst)
+        assertTrue(f.todayPrefs.settings.value.todayVisible)
+    }
+
+    @Test
+    fun theUpdaterGetsTheQuranFirstAsSoonAsTheWelcomeIsPending() {
+        val store = MemoryKeyValueStore()
+        val today = TodayPrefs(store)
+        today.defaultQuranFirst()
+        assertFalse(today.settings.value.todayFirst)
+        assertTrue(today.settings.value.todayFirstStored)
+        // Once the person chose Today first, the default never takes it back.
+        today.setTodayFirst(true)
+        today.defaultQuranFirst()
+        assertTrue(today.settings.value.todayFirst)
+    }
+
+    @Test
+    fun theFirstTabRuleOfTheGate() {
+        assertFalse(UpdateWelcomeGate.startsTodayFirst(stored = false, value = true))
+        assertTrue(UpdateWelcomeGate.startsTodayFirst(stored = true, value = true))
+        assertFalse(UpdateWelcomeGate.startsTodayFirst(stored = true, value = false))
+    }
+
     @Test
     fun finishWithoutEditsSavesTheFilledInGoalsAndLeavesTheCards() = runTest {
         val f = Fixture(hasPlan = true)
