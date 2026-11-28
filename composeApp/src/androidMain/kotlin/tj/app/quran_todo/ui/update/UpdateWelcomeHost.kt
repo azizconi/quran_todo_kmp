@@ -34,6 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
@@ -124,8 +125,8 @@ private const val StepMoveMillis = 380
 private const val StepSlideFraction = 0.12f
 private const val ReducedStepMillis = 150
 
-/** The demo pages of Android (no Live Activity here). */
-private val Demos = UpdateDemos.forPlatform(liveActivity = false)
+/** The demo pages. */
+private val Demos = UpdateDemos.all
 
 /** The moves of the welcome that both the dialog (system back) and the screen (buttons) need. */
 private class WelcomeNav(
@@ -216,7 +217,12 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
             index = pageIndex,
             progressLabel = copy.stepOf(pageIndex + 1, pageCount),
             backLabel = settings.native.back,
+            closeLabel = copy.keepAsIs,
             onBack = { nav.back() },
+            onClose = {
+                viewModel.skip()
+                onClose()
+            },
         )
         AnimatedContent(
             targetState = ui.step,
@@ -252,9 +258,9 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
                     onStep = { goal, up -> stepMeasure(viewModel, ui, goal, up) },
                 )
 
-                UpdateStep.Screen -> ScreenPage(copy, ui, viewModel)
+                UpdateStep.Screen -> ScreenPage(copy, tabsCopy, ui, viewModel)
 
-                UpdateStep.Ready -> ReadyPage(copy, onboarding.finishFailed.takeIf { failed }, ui, consent.toggle, consent.body, todayCopy, tabsCopy, viewModel)
+                UpdateStep.Ready -> ReadyPage(copy, onboarding, onboarding.finishFailed.takeIf { failed }, ui, consent.toggle, consent.body, todayCopy, tabsCopy, viewModel)
             }
         }
         Column(
@@ -343,11 +349,11 @@ private fun DemoCarousel(copy: UpdateWelcomeCopy, pager: PagerState, visible: Bo
             ) {
                 if (height != null) {
                     val scene = remember(demo) { sceneOf(demo) }
-                    if (scene != null) {
+                    run {
                         DemoPicture(
                             demo = demo,
                             active = visible && pager.currentPage == page,
-                            description = words.description,
+                            description = words.spoken,
                             anchorBottom = demo != UpdateDemo.OFFLINE,
                             modifier = Modifier
                                 .height(height)
@@ -391,7 +397,9 @@ private fun TopRow(
     index: Int,
     progressLabel: String,
     backLabel: String,
+    closeLabel: String,
     onBack: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val colors = QhTheme.colors
     Row(
@@ -432,7 +440,9 @@ private fun TopRow(
                 )
             }
         }
-        Box(Modifier.width(SideSlot))
+        Box(Modifier.width(SideSlot), contentAlignment = Alignment.CenterEnd) {
+            QhIconButton(icon = Icons.Rounded.Close, contentDescription = closeLabel, onClick = onClose, filled = false)
+        }
     }
 }
 

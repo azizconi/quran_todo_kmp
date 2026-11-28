@@ -20,19 +20,19 @@ enum class UpdateDemo(
     val posterT: Float,
 ) {
     /** Three tabs, the Quran first: a finger taps between them. */
-    TABS("tabs", 4200, 0.30f),
+    TABS("tabs", 4200, 0.18f),
 
     /** "Scroll": an ayah and its translation moving up. */
-    SCROLL("scroll", 3800, 0.20f),
+    SCROLL("scroll", 3800, 0.24f),
 
     /** Translations in your language inside the app, no internet: an open book and a crossed cloud. */
-    OFFLINE("offline", 3600, 0.55f),
+    OFFLINE("offline", 3600, 0.58f),
 
     /** Today: the rings fill, the cards rise. */
-    TODAY("today", 4000, 0.62f),
+    TODAY("today", 4000, 0.80f),
 
     /** Listen: play is pressed, the highlight walks from word to word, sound waves. */
-    LISTEN("listen", 4200, 0.55f),
+    LISTEN("listen", 4200, 0.52f),
 
     /** The bookmark: a ribbon drops onto a page, "continue" jumps back to it. */
     BOOKMARK("bookmark", 4400, 0.28f),
@@ -40,20 +40,14 @@ enum class UpdateDemo(
     /** An ayah as a picture (Android: a card; iOS: a wallpaper). */
     SHARE("share", 4000, 0.62f),
 
-    /** iOS only: the lock-screen banner with the surah while listening. */
-    LIVE("live", 4000, 0.60f),
-
     /** Undo: a row slides away, the bar appears, the row comes back. */
-    UNDO("undo", 4400, 0.30f),
+    UNDO("undo", 4400, 0.46f),
     ;
-
-    /** The page exists on iOS only (see [UpdateDemos.forPlatform]). */
-    val iosOnly: Boolean get() = this == LIVE
 }
 
 object UpdateDemos {
-    /** The demos of a platform, in the order of the pages: the Live Activity page exists on iOS only. */
-    fun forPlatform(liveActivity: Boolean): List<UpdateDemo> = UpdateDemo.entries.filter { liveActivity || !it.iosOnly }
+    /** The demos in the order of the pages (the same on both platforms; the Live Activity page was dropped). */
+    val all: List<UpdateDemo> = UpdateDemo.entries.toList()
 }
 
 /**

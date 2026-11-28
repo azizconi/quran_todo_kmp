@@ -159,7 +159,7 @@ class StateCopyTest {
             for (demo in tj.app.quran_todo.ui.update.UpdateDemo.entries) {
                 val words = copy.demo(demo)
                 assertTrue(words.caption.split(' ').size <= 8, "$language ${demo.name}: one short sentence, at most eight words")
-                assertTrue(words.title.isNotBlank() && words.description.isNotBlank())
+                assertTrue(words.title.isNotBlank() && words.spoken.isNotBlank())
             }
             assertTrue(copy.stepOf(2, 4).contains("2") && copy.stepOf(2, 4).contains("4"))
         }

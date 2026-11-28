@@ -20,7 +20,7 @@ import tj.app.quran_todo.ui.update.Pen.Companion.ScreenW
 // its own track. No text inside the pictures except real Arabic, so every language shares them. Phone screen units: 142 x 258.
 
 /** The scene of a demo for Android. */
-internal fun sceneOf(demo: UpdateDemo): (Pen.() -> Unit)? = when (demo) {
+internal fun sceneOf(demo: UpdateDemo): Pen.() -> Unit = when (demo) {
     UpdateDemo.TABS -> Pen::sceneTabs
     UpdateDemo.SCROLL -> Pen::sceneScroll
     UpdateDemo.OFFLINE -> Pen::sceneOffline
@@ -29,7 +29,6 @@ internal fun sceneOf(demo: UpdateDemo): (Pen.() -> Unit)? = when (demo) {
     UpdateDemo.BOOKMARK -> Pen::sceneBookmark
     UpdateDemo.SHARE -> Pen::sceneShare
     UpdateDemo.UNDO -> Pen::sceneUndo
-    UpdateDemo.LIVE -> null
 }
 
 private fun gx(x: Float) = Pen.PhoneX + Pen.Bezel + x
@@ -112,7 +111,7 @@ internal fun Pen.sceneTabs() {
     val pulses = listOf(DemoTimeline.pulse(t, 0.70f, 0.80f), DemoTimeline.pulse(t, 0.24f, 0.33f), DemoTimeline.pulse(t, 0.47f, 0.56f))
     phone {
         for (i in 0..2) {
-            val w = (1f - abs(sel - i)).coerceIn(0f, 1f)
+            val w = (1f - 1.5f * abs(sel - i)).coerceIn(0f, 1f)
             layer(w) {
                 shifted((i - sel) * 18f, 0f) {
                     when (i) {
@@ -255,7 +254,7 @@ internal fun Pen.sceneOffline() {
     }
     // The check: it works.
     val pop = DemoTimeline.easeOutBack(p(0.52f, 0.66f))
-    if (pop > 0f) {
+    if (pop > 0.002f) {
         transformed({ scale(pop, pop, pivot = Offset(214f, 192f)) }) {
             dot(214f, 192f, 15f, c.surface)
             dot(214f, 192f, 12.5f, c.primary)
@@ -438,7 +437,7 @@ internal fun Pen.sceneShare() {
     }
     layer(out) {
         // The veil, and the picture that grows out of the ayah and settles in the middle.
-        val veil = DemoTimeline.easeInOut(p(0.18f, 0.30f)) * 0.55f
+        val veil = DemoTimeline.easeInOut(p(0.18f, 0.30f)) * 0.45f
         rr(-600f, -600f, 1500f, 1500f, 0f, c.bg, veil)
         val g = DemoTimeline.easeOut(p(0.19f, 0.38f))
         if (g > 0f) {
@@ -462,7 +461,7 @@ internal fun Pen.sceneShare() {
             val pop = DemoTimeline.easeOutBack(p(0.40f + k * 0.04f, 0.52f + k * 0.04f))
             val cx = 100f + k * 50f
             val cy = 236f
-            if (pop > 0f) {
+            if (pop > 0.002f) {
                 val press = if (k == 0) DemoTimeline.pulse(t, 0.66f, 0.72f) else 0f
                 val sc = pop * (1f - 0.12f * press)
                 transformed({ scale(sc, sc, pivot = Offset(cx, cy)) }) {

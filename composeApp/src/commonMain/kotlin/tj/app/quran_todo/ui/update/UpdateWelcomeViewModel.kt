@@ -62,6 +62,8 @@ data class UpdateWelcomeUi(
     /** Memorize is off but a plan exists: the note "the cards go, the plan stays". */
     val showKeepPlanNote: Boolean = false,
     val finishing: Boolean = false,
+    /** The person has a reading place: the first card of Today then continues from it; without one it says "Start with Al-Fatihah". */
+    val readingStarted: Boolean = false,
 ) {
     val stepCount: Int get() = UpdateWelcomeFlow.count
     val stepIndex: Int get() = UpdateWelcomeFlow.index(step)
@@ -140,6 +142,7 @@ class UpdateWelcomeViewModel(
             analytics = e.analytics ?: uiPrefs.analyticsEnabled.value,
             showKeepPlanNote = base.hasPlan && Goal.MEMORIZE !in goals,
             finishing = e.finishing,
+            readingStarted = lastRead != null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UpdateWelcomeUi())
 

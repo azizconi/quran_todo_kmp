@@ -2,19 +2,16 @@ package tj.app.quran_todo.ui.update
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class UpdateDemoTest {
     private fun near(expected: Float, actual: Float, eps: Float = 0.001f) = assertTrue(kotlin.math.abs(expected - actual) <= eps, "$expected vs $actual")
 
     @Test
-    fun androidHasNoLiveActivityPageAndIosHasIt() {
-        assertFalse(UpdateDemo.LIVE in UpdateDemos.forPlatform(liveActivity = false))
-        assertTrue(UpdateDemo.LIVE in UpdateDemos.forPlatform(liveActivity = true))
-        assertEquals(8, UpdateDemos.forPlatform(false).size)
-        assertEquals(9, UpdateDemos.forPlatform(true).size)
-        assertEquals(UpdateDemo.TABS, UpdateDemos.forPlatform(false).first())
+    fun theDemosAreEightInOrderAndTheLiveActivityIsGone() {
+        assertEquals(8, UpdateDemos.all.size)
+        assertEquals(UpdateDemo.TABS, UpdateDemos.all.first())
+        assertTrue(UpdateDemo.entries.none { it.name == "LIVE" })
     }
 
     @Test

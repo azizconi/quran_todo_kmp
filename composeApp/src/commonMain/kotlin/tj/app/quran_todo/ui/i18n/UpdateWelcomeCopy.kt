@@ -9,7 +9,7 @@ import tj.app.quran_todo.ui.update.UpdateDemo
 
 /** One page of the demos: a short title, one short sentence under it, and what a screen reader says about the moving picture. */
 @Immutable
-class UpdateDemoCopy(val title: String, val caption: String, val description: String)
+class UpdateDemoCopy(val title: String, val caption: String, val spoken: String)
 
 /**
  * The words of the welcome for people who updated (phase 5, A; W2: every new thing is a short looping demo). Very short plain words:
@@ -64,7 +64,7 @@ class UpdateWelcomeCopy(
     fun allTexts(): List<String> = listOf(
         whatsNew, goalsTitle, goalsHint, keepPlanNote, screenTitle, tabToday, tabQuran, tabQuranHint, tabTodayHint, showToday, readyTitle,
         readyHint, previewDescription, translationNow("x"), keepPrevious("x"), next, done, keepAsIs, stepOf(1, 4),
-    ) + UpdateDemo.entries.flatMap { listOf(demo(it).title, demo(it).caption, demo(it).description) }
+    ) + UpdateDemo.entries.flatMap { listOf(demo(it).title, demo(it).caption, demo(it).spoken) }
 }
 
 @Composable
@@ -87,7 +87,6 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
             Triple("Слушайте аяты", "Слово за словом, вместе с чтецом", "Нажимают кнопку, подсветка идёт от слова к слову."),
             Triple("Закладка", "Вернитесь туда, где остановились", "Закладка падает на страницу, кнопка возвращает к ней."),
             Triple("Аят картинкой", "Поделитесь красивой карточкой", "Аят становится картинкой, которой можно поделиться."),
-            Triple("На экране блокировки", "Сура видна, пока звучит чтение", "Плашка с сурой на заблокированном экране."),
             Triple("Удалили случайно?", "Верните одним нажатием", "Строка уходит, внизу появляется кнопка, строка возвращается."),
         ),
         goalsTitle = "Что вы делаете с Кораном?",
@@ -120,7 +119,6 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
             Triple("Listen to the ayahs", "Word by word, with the reciter", "Play is pressed and the highlight walks from word to word."),
             Triple("Bookmark", "Go back to where you stopped", "A ribbon drops onto a page and a button jumps back to it."),
             Triple("Ayah as a picture", "Share a beautiful card", "An ayah becomes a picture you can share."),
-            Triple("On the lock screen", "The surah shows while it plays", "A banner with the surah on the locked screen."),
             Triple("Deleted by mistake?", "Bring it back with one tap", "A row slides away, a button appears, the row comes back."),
         ),
         goalsTitle = "What do you do with the Quran?",
@@ -153,7 +151,6 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
             Triple("Оятҳоро гӯш кунед", "Калима ба калима бо қорӣ", "Тугма пахш мешавад, равшангӣ аз калима ба калима мегузарад."),
             Triple("Хатбарак", "Ба ҷое баргардед, ки монда будед", "Хатбарак ба саҳифа меафтад, тугма ба он бармегардонад."),
             Triple("Оят ҳамчун расм", "Корти зебоеро мубодила кунед", "Оят ба расм табдил меёбад, ки онро мубодила кардан мумкин аст."),
-            Triple("Дар экрани қулфшуда", "Сура ҳангоми хониш намоён аст", "Лавҳаи сура дар экрани қулфшуда."),
             Triple("Тасодуфан нест кардед?", "Бо як пахш баргардонед", "Сатр меравад, тугма пайдо мешавад, сатр бармегардад."),
         ),
         goalsTitle = "Бо Қуръон чӣ кор мекунед?",
@@ -186,7 +183,6 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
             Triple("Oyatlarni tinglang", "So‘zma-so‘z, qori bilan birga", "Tugma bosiladi, belgi so‘zdan so‘zga o‘tadi."),
             Triple("Xatcho‘p", "To‘xtagan joyingizga qayting", "Xatcho‘p sahifaga tushadi, tugma unga qaytaradi."),
             Triple("Oyat rasm sifatida", "Chiroyli kartochkani ulashing", "Oyat ulashish mumkin bo‘lgan rasmga aylanadi."),
-            Triple("Qulf ekranida", "Sura tinglayotganda ko‘rinib turadi", "Qulflangan ekranda sura lavhasi."),
             Triple("Tasodifan o‘chirdingizmi?", "Bir bosishda qaytaring", "Qator ketadi, tugma chiqadi, qator qaytadi."),
         ),
         goalsTitle = "Qur’on bilan nima qilasiz?",
@@ -219,7 +215,6 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
             Triple("Ayetleri dinleyin", "Kelime kelime, kâriyle birlikte", "Oynat’a basılır, vurgu kelimeden kelimeye geçer."),
             Triple("Yer imi", "Kaldığınız yere dönün", "Yer imi sayfaya düşer, düğme oraya geri götürür."),
             Triple("Ayet resim olarak", "Güzel bir kartı paylaşın", "Ayet paylaşılabilir bir resme dönüşür."),
-            Triple("Kilit ekranında", "Sure çalarken görünür", "Kilitli ekranda sure şeridi."),
             Triple("Yanlışlıkla mı sildiniz?", "Tek dokunuşla geri alın", "Satır kayar, düğme belirir, satır geri gelir."),
         ),
         goalsTitle = "Kur’an ile ne yapıyorsunuz?",

@@ -70,6 +70,7 @@ import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.onboarding.HideMiniTodayFontScale
 import tj.app.quran_todo.ui.onboarding.MeasureRows
 import tj.app.quran_todo.ui.onboarding.ReadyPreview
+import tj.app.quran_todo.ui.today.TabBarPreview
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.today.Goal
@@ -226,7 +227,7 @@ private fun CheckBadge(visible: Boolean, modifier: Modifier = Modifier) {
 // -- The first tab: the Quran or Today, as two pictures ----------------------------------------------------------------
 
 @Composable
-internal fun ScreenPage(copy: UpdateWelcomeCopy, ui: UpdateWelcomeUi, viewModel: UpdateWelcomeViewModel) {
+internal fun ScreenPage(copy: UpdateWelcomeCopy, tabsCopy: TabsCopy, ui: UpdateWelcomeUi, viewModel: UpdateWelcomeViewModel) {
     val wide = LocalDensity.current.fontScale < WideTilesFontScale
     // Without Today on the bar the Quran is the main tab whatever the choice says.
     val todayMain = ui.todayVisible && ui.todayFirst
@@ -264,6 +265,14 @@ internal fun ScreenPage(copy: UpdateWelcomeCopy, ui: UpdateWelcomeUi, viewModel:
                 today(Modifier.fillMaxWidth())
             }
         }
+        // The bar as it will be.
+        TabBarPreview(
+            tabs = ui.preview.tabs,
+            today = tabsCopy.tabToday,
+            quran = tabsCopy.tabQuran,
+            settings = tabsCopy.tabSettings,
+            description = tabsCopy.barDescription,
+        )
         QhCard(contentPadding = PaddingValues(0.dp)) {
             QhSwitchRow(
                 title = copy.showToday,
@@ -380,6 +389,7 @@ private fun TilePicture(kind: TileKind, modifier: Modifier) {
 @Composable
 internal fun ReadyPage(
     copy: UpdateWelcomeCopy,
+    onboarding: OnboardingCopy,
     error: String?,
     ui: UpdateWelcomeUi,
     consentTitle: String,
@@ -390,10 +400,11 @@ internal fun ReadyPage(
 ) {
     val colors = QhTheme.colors
     val showMini = LocalDensity.current.fontScale < HideMiniTodayFontScale
-    PageColumn(copy.readyTitle, copy.readyHint) {
+    PageColumn(copy.readyTitle, if (showMini) copy.readyHint else null) {
         if (showMini) {
             PhoneFrame(copy.previewDescription) {
-                ReadyPreview(todayCopy = todayCopy, tabsCopy = tabsCopy, preview = ui.preview, todayVisible = ui.todayVisible, showMini = true)
+                ReadyPreview(todayCopy = todayCopy, tabsCopy = tabsCopy, preview = ui.preview, todayVisible = ui.todayVisible, showMini = true,
+                    firstCardTitle = onboarding.startReadFromStart.takeIf { !ui.readingStarted })
             }
         }
         ui.translation?.let { offer ->
