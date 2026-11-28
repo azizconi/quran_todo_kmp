@@ -49,7 +49,13 @@ data class TrustCopy(
 fun rememberTrustCopy(language: AppLanguage = LocalAppLanguage.current): TrustCopy =
     remember(language) { trustCopy(language) }
 
-fun trustCopy(language: AppLanguage): TrustCopy = when (language) {
+fun trustCopy(language: AppLanguage): TrustCopy {
+    // One text for the consent switch everywhere: the welcome and both Settings use [ConsentCopy].
+    val consent = consentCopy(language)
+    return baseTrustCopy(language).copy(analyticsTitle = consent.toggle, analyticsDescription = consent.body)
+}
+
+private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
     AppLanguage.EN -> TrustCopy(
         sectionPrivacy = "Privacy",
         analyticsTitle = "Help improve the app",

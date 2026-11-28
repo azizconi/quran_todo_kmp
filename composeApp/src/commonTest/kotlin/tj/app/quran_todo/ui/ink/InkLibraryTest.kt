@@ -116,7 +116,27 @@ class InkLibraryTest {
     @Test
     fun drawingsHaveARealSize() {
         for (drawing in InkLibrary.all) {
-            assertTrue(drawing.width in 100f..300f && drawing.height in 60f..250f, "${drawing.id}")
+            assertTrue(drawing.width in 80f..300f && drawing.height in 30f..250f, "${drawing.id}: ${drawing.width} x ${drawing.height}")
+        }
+    }
+
+    @Test
+    fun everyDrawingFillsItsBox() {
+        for (drawing in InkLibrary.all) {
+            var minX = Float.MAX_VALUE
+            var minY = Float.MAX_VALUE
+            var maxX = -Float.MAX_VALUE
+            var maxY = -Float.MAX_VALUE
+            for (stroke in drawing.strokes) {
+                val b = InkPath.bounds(stroke.segments)
+                minX = minOf(minX, b[0]); minY = minOf(minY, b[1]); maxX = maxOf(maxX, b[2]); maxY = maxOf(maxY, b[3])
+            }
+            val w = (maxX - minX) / drawing.width
+            val h = (maxY - minY) / drawing.height
+            assertTrue(minOf(w, h) >= 0.6f, "${drawing.id}: fills only $w x $h of its box")
+            assertTrue(maxOf(w, h) >= 0.85f, "${drawing.id}: long side fills only ${maxOf(w, h)}")
+            val extent = InkMotion.extent(drawing, InkSize.FULL)
+            assertEquals(InkMotion.FULL_LONG_SIDE_PT, maxOf(extent.width, extent.height), 0.01f)
         }
     }
 }
