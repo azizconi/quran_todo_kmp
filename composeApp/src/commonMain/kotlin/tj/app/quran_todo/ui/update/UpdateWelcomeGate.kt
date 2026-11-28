@@ -16,6 +16,9 @@ object UpdateWelcomeGate {
     /** The same from the stored [flags]. */
     fun pending(flags: OnboardingFlags, goalsExplicit: Boolean, launchGate: OnboardingGate): Boolean =
         pending(flags.completed, goalsExplicit, flags.updateWelcomeShown, launchGate)
+
+    /** The first tab the welcome starts from: a stored choice stays; otherwise people who update get the Quran first (Today is information). */
+    fun startsTodayFirst(stored: Boolean, value: Boolean): Boolean = if (stored) value else false
 }
 
 /** The four steps of the welcome. Each has a screen of its own in the analytics. */

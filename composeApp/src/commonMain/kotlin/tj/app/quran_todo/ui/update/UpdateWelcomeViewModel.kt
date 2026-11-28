@@ -47,8 +47,11 @@ data class UpdateWelcomeUi(
     val ayahs: Int = GoalMeasure.AYAHS_DEFAULT,
     val minutes: Int = GoalMeasure.MINUTES_DEFAULT,
     val todayVisible: Boolean = true,
-    /** Today is the first tab (false: the Quran is first). Without Today on the bar the Quran is the main tab whatever this says. */
-    val todayFirst: Boolean = true,
+    /**
+     * Today is the first tab (false: the Quran is first). People who update come to read, so this starts false unless they stored a choice.
+     * Without Today on the bar the Quran is the main tab whatever this says.
+     */
+    val todayFirst: Boolean = false,
     /** What the last step draws (the rings, the first cards, the bar); built by [OnboardingPreview.of]. */
     val preview: ScreenPreviewUi = ScreenPreviewUi(),
     /** The migration changed the translation of the language: the line of the last step; null when there is nothing to say. */
@@ -59,6 +62,8 @@ data class UpdateWelcomeUi(
     /** Memorize is off but a plan exists: the note "the cards go, the plan stays". */
     val showKeepPlanNote: Boolean = false,
     val finishing: Boolean = false,
+    /** The person has a reading place: the first card of Today then continues from it; without one it says "Start with Al-Fatihah". */
+    val readingStarted: Boolean = false,
 ) {
     val stepCount: Int get() = UpdateWelcomeFlow.count
     val stepIndex: Int get() = UpdateWelcomeFlow.index(step)
@@ -100,7 +105,7 @@ class UpdateWelcomeViewModel(
     )
 
     /** What was filled in: the goals as the Today screen derives them, and the measures and tabs as saved. */
-    private class Base(val goals: Set<Goal>, val pages: Int, val ayahs: Int, val minutes: Int, val todayVisible: Boolean, val todayFirst: Boolean, val hasPlan: Boolean, val storedCards: List<TodayCardId>?, val minutesSaved: Boolean)
+    private class Base(val goals: Set<Goal>, val pages: Int, val ayahs: Int, val minutes: Int, val todayVisible: Boolean, val todayFirst: Boolean, val todayFirstStored: Boolean, val hasPlan: Boolean, val storedCards: List<TodayCardId>?, val minutesSaved: Boolean)
 
     private val edits = MutableStateFlow(Edits())
     private val offer = MutableStateFlow<TranslationUpgradeOffer?>(null)
@@ -110,7 +115,7 @@ class UpdateWelcomeViewModel(
 
     private val base: Flow<Base> = combine(todayPrefs.settings, uiPrefs.onboardingGoals, hasPlan, hasKhatm) { settings, onboarding, plan, khatm ->
         val state = GoalsResolver.state(settings, onboarding, plan, khatm)
-        Base(state.enabled, state.pages, state.ayahs, state.minutes, settings.todayVisible, settings.todayFirst, plan, settings.storedCards, settings.minutesSaved)
+        Base(state.enabled, state.pages, state.ayahs, state.minutes, settings.todayVisible, UpdateWelcomeGate.startsTodayFirst(settings.todayFirstStored, settings.todayFirst), settings.todayFirstStored, plan, settings.storedCards, settings.minutesSaved)
     }
 
     val ui: StateFlow<UpdateWelcomeUi> = combine(base, edits, offer, lastRead) { base, e, offer, lastRead ->
@@ -137,6 +142,7 @@ class UpdateWelcomeViewModel(
             analytics = e.analytics ?: uiPrefs.analyticsEnabled.value,
             showKeepPlanNote = base.hasPlan && Goal.MEMORIZE !in goals,
             finishing = e.finishing,
+            readingStarted = lastRead != null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UpdateWelcomeUi())
 
@@ -216,6 +222,7 @@ class UpdateWelcomeViewModel(
     fun skip() {
         val step = edits.value.step
         AppTelemetry.logEvent(AnalyticsEvents.UPDATE_WELCOME_STEP_SKIPPED, mapOf(AnalyticsParams.STEP to step.analyticsName))
+        todayPrefs.defaultQuranFirst()
         markSeen()
         finished = true
     }
@@ -284,7 +291,8 @@ class UpdateWelcomeViewModel(
             todayPrefs.setMinutes(minutes)
         }
         if (todayVisible != base.todayVisible) { todayPrefs.setTodayVisible(todayVisible); changed = true }
-        if (todayFirst != base.todayFirst) { todayPrefs.setTodayFirst(todayFirst); changed = true }
+        // Nothing stored yet: the Quran-first default is written either way, so the tab never flips back to Today by itself.
+        if (todayFirst != base.todayFirst || !base.todayFirstStored) { todayPrefs.setTodayFirst(todayFirst); if (todayFirst != base.todayFirst) changed = true }
         cardsAfter(base.goals, goals, base.storedCards)?.let(todayPrefs::saveCards)
 
         val current = offer.value

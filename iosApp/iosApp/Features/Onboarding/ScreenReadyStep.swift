@@ -48,6 +48,8 @@ struct ScreenReadyStep: View {
 struct ScreenPreviewPanel: View {
     let preview: ScreenPreviewUi
     let todayVisible: Bool
+    /// The title of the first card when it differs from the card's name (the welcome: «Начать с Аль-Фатихи» without a reading place).
+    var firstCardTitle: String? = nil
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
@@ -59,7 +61,7 @@ struct ScreenPreviewPanel: View {
                     .allowsHitTesting(false)
                     .accessibilityRemoveTraits(.isButton)
                 ForEach(Array(preview.cards), id: \.self) { card in
-                    cardRow(TodayCardStyle.icon(card), copy.today.cardTitle(card: card))
+                    cardRow(TodayCardStyle.icon(card), (card.key == "continue" ? firstCardTitle : nil) ?? copy.today.cardTitle(card: card))
                 }
             } else {
                 Text(copy.tabs.tabQuran).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)

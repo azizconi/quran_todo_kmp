@@ -119,6 +119,8 @@ internal fun ReadyPreview(
     preview: ScreenPreviewUi,
     todayVisible: Boolean,
     showMini: Boolean,
+    /** The title of the first card when it differs from the card's name (the welcome: "Start with Al-Fatihah" without a reading place). */
+    firstCardTitle: String? = null,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -150,7 +152,7 @@ internal fun ReadyPreview(
                         }
                         // One full-width row with its icon per card, as on the real screen (and on iOS).
                         preview.cards.forEach { card ->
-                            PreviewRow(icon = todayCardIcon(card), title = todayCopy.cardTitle(card))
+                            PreviewRow(icon = todayCardIcon(card), title = if (card == TodayCardId.CONTINUE && firstCardTitle != null) firstCardTitle else todayCopy.cardTitle(card))
                         }
                     } else {
                         Text(text = tabsCopy.tabQuran, style = QhTheme.type.title1, color = colors.ink)

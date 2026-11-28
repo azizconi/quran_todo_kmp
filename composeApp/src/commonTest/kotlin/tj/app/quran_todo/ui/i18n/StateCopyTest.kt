@@ -68,12 +68,7 @@ class StateCopyTest {
     fun noBannedWordsInAnyLanguage() {
         for (language in AppLanguage.entries) {
             val texts = allTexts(language) + consentCopy(language).let { listOf(it.toggle, it.body) } +
-                updateWelcomeCopy(language).let { c ->
-                    listOf(
-                        c.changesTitle, c.goalsTitle, c.goalsHint, c.keepPlanNote, c.screenTitle, c.mainTabLabel, c.tabToday, c.tabQuran,
-                        c.showToday, c.readyTitle, c.readyHint, c.translationNow("x"), c.keepPrevious("x"), c.next, c.done, c.keepAsIs, c.stepOf(1, 4),
-                    ) + c.changesLines.flatMap { listOf(it.title, it.body) }
-                }
+                updateWelcomeCopy(language).allTexts()
             for (text in texts) for (word in banned) {
                 assertTrue(!word.containsMatchIn(text), "$language: '$text' has the banned '${word.pattern}'")
             }
@@ -158,10 +153,14 @@ class StateCopyTest {
     }
 
     @Test
-    fun theWelcomeHasFourThreeLineStepsInEveryLanguage() {
+    fun theWelcomeHasADemoWithShortWordsInEveryLanguage() {
         for (language in AppLanguage.entries) {
             val copy = updateWelcomeCopy(language)
-            assertEquals(3, copy.changesLines.size, "$language: three lines, three tabs")
+            for (demo in tj.app.quran_todo.ui.update.UpdateDemo.entries) {
+                val words = copy.demo(demo)
+                assertTrue(words.caption.split(' ').size <= 8, "$language ${demo.name}: one short sentence, at most eight words")
+                assertTrue(words.title.isNotBlank() && words.spoken.isNotBlank())
+            }
             assertTrue(copy.stepOf(2, 4).contains("2") && copy.stepOf(2, 4).contains("4"))
         }
     }

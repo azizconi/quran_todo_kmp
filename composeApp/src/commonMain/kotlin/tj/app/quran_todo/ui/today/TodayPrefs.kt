@@ -21,6 +21,8 @@ data class TodaySettings(
     val storedCards: List<TodayCardId>? = null,
     val todayVisible: Boolean = true,
     val todayFirst: Boolean = true,
+    /** The person (or the welcome for people who updated) wrote [todayFirst] once; until then it is only the default. */
+    val todayFirstStored: Boolean = false,
     /** Distinct days the Today screen was opened, and the last of them. */
     val useDays: Int = 0,
     val useLastDay: Int = 0,
@@ -59,6 +61,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         storedCards = if (prefs.contains(KEY_CARDS)) TodayLayout.decode(prefs.getString(KEY_CARDS, null)) else null,
         todayVisible = prefs.getBoolean(KEY_TODAY_VISIBLE, true),
         todayFirst = prefs.getBoolean(KEY_TODAY_FIRST, true),
+        todayFirstStored = prefs.contains(KEY_TODAY_FIRST),
         useDays = prefs.getInt(KEY_USE_DAYS, 0),
         useLastDay = prefs.getInt(KEY_USE_LAST_DAY, 0),
         tipDismissed = prefs.getBoolean(KEY_TIP_DISMISSED, false),
@@ -114,7 +117,15 @@ class TodayPrefs(private val prefs: KeyValueStore) {
 
     fun setTodayFirst(value: Boolean) {
         prefs.putBoolean(KEY_TODAY_FIRST, value)
-        _settings.update { it.copy(todayFirst = value) }
+        _settings.update { it.copy(todayFirst = value, todayFirstStored = true) }
+    }
+
+    /**
+     * People who updated open the app to read: until they choose themselves, the Quran is the first tab. Writes `todayFirst = false`
+     * once when nothing was stored; a stored choice is never touched. A new install does not call this (the onboarding writes its own).
+     */
+    fun defaultQuranFirst() {
+        if (!_settings.value.todayFirstStored) setTodayFirst(false)
     }
 
     // -- tip and celebration ----------------------------------------------------------------------------------------
