@@ -109,7 +109,7 @@ struct MiniPlayButton: View {
                     DotSpinner(color: qh.colors.onPrimary)
                 } else {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 14, weight: .bold))
-                        .id(player.isPlaying).transition(.scale(scale: 0.5).combined(with: .opacity))
+                        .contentTransition(reduced ? .identity : .symbolEffect(.replace))
                 }
             }
             .foregroundStyle(qh.colors.onPrimary)
