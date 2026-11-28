@@ -44,8 +44,8 @@ private extension AnyTransition {
     }
 }
 
-/// The first run (UX26-I): «Язык и текст» (language and a comfortable size on a live ayah) -> Preset -> Known -> Ready, which opens the
-/// first lesson. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen.
+/// The first run (phase 4): «Язык и текст» -> Goals -> Measures -> Known (only with Memorize) -> «Ваш экран готов», whose one button is the
+/// first action of the goals. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen.
 struct OnboardingView: View {
     let onFinished: (OnboardingExit) -> Void
 
@@ -67,12 +67,10 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
-                    // Package K compatibility shim until package IO: the old preset UI stands in the "Goals" step, and the "Measures"
-                    // step, which has no UI here yet, is passed over (see the `onChange` below).
-                    case .goals: PresetStep(model: model, ui: ui)
-                    case .measures: Color.clear
+                    case .goals: GoalsStep(model: model, ui: ui)
+                    case .measures: MeasuresStep(model: model, ui: ui)
                     case .known: KnownStep(model: model, ui: ui)
-                    case .ready: ReadyStep(model: model, ui: ui)
+                    case .ready: ScreenReadyStep(model: model, ui: ui)
                     }
                 }
                 .id(step)
@@ -89,11 +87,6 @@ struct OnboardingView: View {
             model.vm.setLanguage(next: env.language)
         }
         .onChange(of: copy.language) { _, language in model.vm.setLanguage(next: language) }
-        // The shim of package K: the goal Memorize is chosen for the person, and "Measures" is passed over in the direction of travel.
-        .task { if model.ui.value.goals.isEmpty { model.vm.toggleGoal(goal: .memorize) } }
-        .onChange(of: step) { old, new in
-            if new == .measures { model.vm.goTo(step: old == .goals ? .known : .goals) }
-        }
     }
 
     private var backLabel: String {
@@ -137,6 +130,17 @@ struct OnboardingView: View {
         .qhAnimation(QhMotion.snappy, value: index > 0)
     }
 
+    private func firstActionLabel(_ ui: OnboardingUi, _ c: OnboardingCopy) -> String {
+        switch ui.firstAction {
+        case .lesson: return c.readyStart
+        case .readFromStart: return c.startReadFromStart
+        case .continueReading:
+            let place = ui.continuePlace
+            return c.continueReading(surah: place?.surah ?? 1, ayah: place?.ayahInSurah?.int32Value ?? 1)
+        case .scroll: return c.startScroll
+        }
+    }
+
     private func footer(ui: OnboardingUi, step: OnboardingStep, c: OnboardingCopy) -> some View {
         let sel = ui.selection
         let known = sel.known
@@ -144,18 +148,16 @@ struct OnboardingView: View {
         var note: String?
         var enabled = true
         var loading = false
-        var secondary: String?
         var onPrimary: () -> Void = { forward = true; model.vm.next() }
-        var onSecondary: () -> Void = {}
 
         switch step {
         case .language:
             primary = c.start
         case .goals:
-            enabled = sel.preset != nil && !sel.queue.isEmpty && !ui.finishing
-            onPrimary = { forward = true; model.vm.goTo(step: .known) }
+            enabled = !ui.goals.isEmpty
+            note = ui.goals.isEmpty ? c.goalsNeedOne : nil
         case .measures:
-            enabled = false
+            enabled = ui.goals.contains(.memorize) ? !sel.queue.isEmpty : true
         case .known:
             if OnboardingPlanMath.shared.nothingToLearn(selection: sel) {
                 enabled = false
@@ -170,11 +172,10 @@ struct OnboardingView: View {
                 note = known.isEmpty ? nil : c.knownCount(count: Int32(known.count))
             }
         case .ready:
-            primary = c.readyStart
+            primary = firstActionLabel(ui, c)
             loading = ui.finishing
-            secondary = c.later
-            onPrimary = { model.vm.finish(exit: .lesson) }
-            onSecondary = { model.vm.finish(exit: .later) }
+            enabled = !ui.finishing
+            onPrimary = { model.vm.finish() }
         }
         return VStack(spacing: QhSpacing.x2) {
             if let note {
@@ -182,15 +183,10 @@ struct OnboardingView: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
             QhButton(primary, loading: loading, fullWidth: true, action: onPrimary).disabled(!enabled)
-            if let secondary {
-                QhButton(secondary, variant: .text, size: .m, fullWidth: true, action: onSecondary).disabled(ui.finishing)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
-            }
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x2)
         .background(qh.colors.bg)
         .qhAnimation(QhMotion.gentle, value: note)
-        .qhAnimation(QhMotion.gentle, value: secondary)
     }
 }

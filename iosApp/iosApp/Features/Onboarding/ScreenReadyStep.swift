@@ -1,0 +1,79 @@
+import ComposeApp
+import SwiftUI
+
+/// Step 5 (phase 4): «Ваш экран готов». A read-only preview of the Today the goals give (the rings at zero and the first cards) or of the
+/// Quran tab with its strip while Today is off, the tab bar, the «Показывать вкладку «Сегодня»» switch and a caption. The one button of the
+/// first action lives in the footer of `OnboardingView`.
+struct ScreenReadyStep: View {
+    let model: OnboardingModel
+    let ui: OnboardingUi
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var spring: Animation { reduced ? .easeInOut(duration: QhMotion.short) : QhMotion.snappy }
+
+    var body: some View {
+        let c = copy.onboarding
+        StepColumn(title: c.screenTitle, subtitle: c.screenSubtitle) {
+            if !typeSize.isAccessibilitySize {
+                miniScreen
+            }
+            TabBarPreview(tabs: ui.preview.tabs)
+            Toggle(isOn: Binding(get: { ui.todayVisible }, set: setVisible)) {
+                Text(c.screenTodayToggle).qhText({ $0.title2 })
+            }
+            .tint(qh.colors.primary)
+            .frame(minHeight: QhSpacing.minTouch)
+            .padding(.horizontal, QhSpacing.card)
+            .background(qh.colors.surface, in: qh.shapes.lgShape)
+            Text(c.screenFooter).qhText({ $0.callout }, color: { $0.inkSecondary })
+        }
+        .qhAnimation(spring, value: ui.todayVisible)
+    }
+
+    private func setVisible(_ value: Bool) {
+        QhHaptics.shared.perform(.segment)
+        withQhAnimation(spring) { model.vm.setTodayVisible(value: value) }
+    }
+
+    // MARK: The small screen
+
+    @ViewBuilder private var miniScreen: some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            if ui.todayVisible {
+                GoalStripView(strip: GoalStripUi(rings: ui.preview.rings, allDone: false, welcomeBack: false),
+                              allDoneCelebrated: true, onCelebrated: {}, onTap: {})
+                    .allowsHitTesting(false)
+                    .accessibilityRemoveTraits(.isButton)
+                ForEach(Array(ui.preview.cards), id: \.self) { card in
+                    cardRow(TodayCardStyle.icon(card), copy.today.cardTitle(card: card))
+                }
+            } else {
+                Text(copy.tabs.tabQuran).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
+                ForEach(Array(ui.preview.quranStrip.enumerated()), id: \.offset) { _, row in
+                    if case .lesson(let lesson) = onEnum(of: row) {
+                        cardRow("graduationcap", lesson.done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: lesson.minutes))
+                    }
+                }
+                cardRow("book", copy.tabs.tabQuran)
+            }
+        }
+        .id(ui.todayVisible)
+        .transition(.opacity)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func cardRow(_ icon: String, _ title: String) -> some View {
+        HStack(spacing: QhSpacing.x3) {
+            Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body)
+                .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
+            Text(title).qhText({ $0.body }).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(QhSpacing.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(qh.colors.surface, in: qh.shapes.mdShape)
+        .accessibilityElement(children: .combine)
+    }
+}
