@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -182,9 +182,10 @@ internal fun MushafTopBar(
                 onClick = onCheck,
                 enabled = !checking,
             )
+            // «Aa»: the view of the reading (stage 3); the pages are one of its five rows.
             LabeledAction(
-                icon = Icons.Rounded.Article,
-                label = goTo.labelText,
+                icon = Icons.Rounded.TextFields,
+                label = goTo.labelView,
                 contentDescription = textLabel,
                 onClick = onText,
                 enabled = !checking,
@@ -330,5 +331,47 @@ internal fun SystemBarsFocusEffect(hidden: Boolean) {
             controller.hide(WindowInsetsCompat.Type.statusBars())
         }
         onDispose { controller?.show(WindowInsetsCompat.Type.statusBars()) }
+    }
+}
+
+/**
+ * «Aa» of the pages (stage 3): the same five rows of the view of reading as in the text reader, with «Страницы» ticked, and the link
+ * «Шрифт и оформление». A text view hands over to the text reader; «По одному аяту» to «Листать».
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MushafViewSheet(
+    copy: tj.app.quran_todo.ui.i18n.ReadingCopy,
+    onPick: (tj.app.quran_todo.ui.reader.ReaderView) -> Unit,
+    onOneByOne: () -> Unit,
+    onOpenTextSize: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    tj.app.quran_todo.ui.components.QhSheet(onDismiss = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            tj.app.quran_todo.ui.reader.components.SheetTitle(copy.viewTitle)
+            tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                tj.app.quran_todo.ui.reader.ReaderView.Offered.forEachIndexed { index, option ->
+                    if (index > 0) tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                    tj.app.quran_todo.ui.reader.components.ViewRow(
+                        text = copy.view(option),
+                        selected = option == tj.app.quran_todo.ui.reader.ReaderView.PAGES,
+                        onClick = { onPick(option) },
+                    )
+                }
+                tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                tj.app.quran_todo.ui.reader.components.ViewRow(text = copy.viewOneByOne, selected = false, onClick = onOneByOne)
+            }
+            tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                tj.app.quran_todo.ui.components.QhNavRow(
+                    title = copy.fontLink,
+                    onClick = {
+                        onDismiss()
+                        onOpenTextSize()
+                    },
+                    icon = Icons.Rounded.TextFields,
+                )
+            }
+        }
     }
 }

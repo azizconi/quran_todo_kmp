@@ -130,17 +130,19 @@ fun AyahRow(
      * a wash and the words can be tapped to play from them. Null for every other row, which is then drawn exactly as before.
      */
     follow: WordFollow? = null,
-    /** The row "Listen from here / Repeat / More" is open under this ayah (a tap on the ayah, U19). */
-    actionsOpen: Boolean = false,
-    onListen: (Int) -> Unit = {},
-    onRepeat: (Int) -> Unit = {},
+    /** The view «Только перевод»: the Arabic is not shown until a tap, and the tap on the ayah shows or hides it instead of opening the sheet. */
+    arabicHidden: Boolean = false,
+    tapReveals: Boolean = false,
+    tapToShowArabic: String = "",
+    onToggleArabic: (Int) -> Unit = {},
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
     val marked = model.current || model.flash
     val highlight by animateFloatAsState(
         targetValue = if (marked) 1f else 0f,
-        animationSpec = if (reduced) tween(0) else tween(QhMotion.Short + 40),
+        // Motion №17: the wash of the ayah that sounds takes 200 ms (150 ms under reduced motion).
+        animationSpec = if (reduced) tween(150) else tween(200),
         label = "ayah-highlight",
     )
     val index = model.index
@@ -158,7 +160,7 @@ fun AyahRow(
             .then(
                 if (hifz == null) {
                     Modifier.pressable(
-                        onClick = { onSelect(index) },
+                        onClick = { if (tapReveals) onToggleArabic(index) else onSelect(index) },
                         onLongClick = { onMore(index) },
                         scale = 0.995f,
                         onClickLabel = copy.selectAyah(number),
@@ -223,7 +225,15 @@ fun AyahRow(
                 }
             }
             if (hifz == null) {
-                if (follow != null || meaningsOn) {
+                if (arabicHidden) {
+                    // «Только перевод»: a quiet line in the place of the Arabic; a tap on the ayah shows it.
+                    Text(
+                        text = tapToShowArabic,
+                        style = QhTheme.type.callout,
+                        color = colors.inkTertiary,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else if (follow != null || meaningsOn) {
                     FollowedArabicText(
                         surah = model.ayah.surahNumber,
                         ayahInSurah = number,
@@ -260,13 +270,6 @@ fun AyahRow(
                 } else if (translationMissing) {
                     TranslationMissingNote(copy = copy, onRetry = onRetryTranslation)
                 }
-                AyahActionRow(
-                    visible = actionsOpen,
-                    copy = rememberAyahActionsCopy(),
-                    onListen = { onListen(index) },
-                    onRepeat = { onRepeat(index) },
-                    onMore = { onMore(index) },
-                )
             } else {
                 HifzAyahContent(
                     state = hifz,

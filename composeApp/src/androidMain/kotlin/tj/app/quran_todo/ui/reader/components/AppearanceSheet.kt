@@ -86,6 +86,11 @@ import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.motion.rememberThemeSwitcher
 import tj.app.quran_todo.ui.motion.themeRevealOriginTracker
 import tj.app.quran_todo.ui.reader.BismillahText
+import tj.app.quran_todo.ui.reader.ReaderView
+import tj.app.quran_todo.ui.i18n.ReadingCopy
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.layout.heightIn
 import tj.app.quran_todo.ui.settings.ThemeSegments
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedSettingsRows
@@ -116,7 +121,10 @@ fun AppearanceSheet(
     previewArabic: String,
     prefs: SurahReaderPreferences,
     copy: ReaderCopy,
-    onTranslation: (Boolean) -> Unit,
+    /** The view of the reading (stage 3): the four stored ones and, as the fifth row, «По одному аяту» (a jump into «Листать»). */
+    view: ReaderView,
+    onView: (ReaderView) -> Unit,
+    onOneByOne: () -> Unit,
     onDismiss: () -> Unit,
     /** UX26-J: the translation of the same ayah as [previewArabic] (null: none yet), shown under it at its own size. */
     previewTranslation: String? = null,
@@ -124,6 +132,7 @@ fun AppearanceSheet(
     onOpenTextSize: () -> Unit = {},
 ) {
     val voice = rememberReaderVoiceCopy()
+    val reading = rememberReadingCopy()
     val colors = QhTheme.colors
     val settings = LocalAppSettings.current
     val setSettings = LocalAppSettingsSetter.current
@@ -164,6 +173,15 @@ fun AppearanceSheet(
 
             if (tab == 0) {
 
+            // The view of the reading: five rows, one chosen.
+            ViewPicker(
+                title = reading.viewTitle,
+                view = view,
+                copy = reading,
+                onView = onView,
+                onOneByOne = onOneByOne,
+            )
+
             // Preview: the ayah and its translation, each at its own size, so the two sliders below can be judged by eye.
             Column(
                 Modifier
@@ -190,7 +208,7 @@ fun AppearanceSheet(
                         .fillMaxWidth()
                         .fadeBottomWhen(arabicCut),
                 )
-                if (prefs.showTranslation && !previewTranslation.isNullOrBlank()) {
+                if (view.showsTranslation && !previewTranslation.isNullOrBlank()) {
                     FootnoteText(
                         text = previewTranslation,
                         footnotes = null,
@@ -205,7 +223,7 @@ fun AppearanceSheet(
 
             // Arabic size: its own slider with the buttons of a step, so the size can be set without dragging.
             SizeSlider(
-                title = voice.arabicText,
+                title = reading.arabicSize,
                 value = size,
                 range = MinFontSize..MaxFontSize,
                 sliderValue = sliderValue,
@@ -221,22 +239,15 @@ fun AppearanceSheet(
                 FontCarousel()
             }
 
-            // Translation
+            // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhSwitchRow(
-                    title = copy.translation,
-                    checked = prefs.showTranslation,
-                    onCheckedChange = onTranslation,
-                )
-                QhRowDivider(startIndent = QhSpacing.card)
-                // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
                 TranslationEditionRow()
             }
 
             // Size of the translation: only while the translation is on.
-            if (prefs.showTranslation) {
+            if (view.showsTranslation) {
                 SizeSlider(
-                    title = copy.translationSize,
+                    title = reading.translationSize,
                     value = translationSize,
                     range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
                     sliderValue = translationSlider,
@@ -250,7 +261,7 @@ fun AppearanceSheet(
             // The one place where the text of the whole app is set (E): the same sizes, the three quick choices, the font.
             QhCard(contentPadding = PaddingValues(0.dp)) {
                 QhNavRow(
-                    title = voice.textAndFont,
+                    title = reading.fontLink,
                     onClick = {
                         onDismiss()
                         onOpenTextSize()
@@ -305,6 +316,45 @@ fun AppearanceSheet(
             MarksLegend(goTo)
             }
         }
+    }
+}
+
+/** The five rows of the view of reading; the chosen one has a check, the fifth leaves for «Листать». */
+@Composable
+private fun ViewPicker(
+    title: String,
+    view: ReaderView,
+    copy: ReadingCopy,
+    onView: (ReaderView) -> Unit,
+    onOneByOne: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        QhSectionHeader(title)
+        QhCard(contentPadding = PaddingValues(0.dp)) {
+            ReaderView.Offered.forEachIndexed { index, option ->
+                if (index > 0) QhRowDivider(startIndent = QhSpacing.card)
+                ViewRow(copy.view(option), selected = option == view, onClick = { onView(option) })
+            }
+            QhRowDivider(startIndent = QhSpacing.card)
+            ViewRow(copy.viewOneByOne, selected = false, onClick = onOneByOne)
+        }
+    }
+}
+
+@Composable
+internal fun ViewRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .pressable(onClick = onClick, haptic = HapticKind.Segment, role = Role.RadioButton)
+            .semantics { this.selected = selected }
+            .padding(horizontal = QhSpacing.card),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.weight(1f))
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
     }
 }
 

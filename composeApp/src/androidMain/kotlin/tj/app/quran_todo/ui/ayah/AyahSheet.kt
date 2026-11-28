@@ -1,24 +1,82 @@
 package tj.app.quran_todo.ui.ayah
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.utils.getQuranFontFamily
+import tj.app.quran_todo.ui.components.LocalToaster
+import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhSheet
+import tj.app.quran_todo.ui.components.ToastKind
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import tj.app.quran_todo.ui.i18n.readerCopy
+import tj.app.quran_todo.ui.i18n.rememberTafsirCopy
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.ui.reader.components.SheetTitle
+import tj.app.quran_todo.ui.reader.components.rememberSheetCloser
+import tj.app.quran_todo.ui.similar.SimilarIcon
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.rememberArabicSize
+
+/** The pages of the sheet: the ayah with its actions, «Учить этот аят» and the note. */
+private enum class AyahPage { Main, Learn, Note }
 
 /**
- * The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3). This is the contract stub of package K: it shows the title,
- * the Arabic and the translation as stored; package S replaces the body with the three round buttons and the rows, keeping this signature.
+ * The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3): the ayah (Arabic and the translation as stored, with its
+ * source), three round buttons — «Слушать отсюда», «Закладка» (the ribbon fills, a success tick) and «Поделиться» (text, link) — and the
+ * rows «Смысл и тафсир», «Учить этот аят», «Заметка», «Похожие аяты», «Листать отсюда». The sheet never navigates by itself: every
+ * jump is a closure of [actions].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,12 +88,221 @@ fun AyahSheet(
     viewModel: AyahSheetViewModel = koinViewModel(key = "ayah-$surah-$ayah") { parametersOf(surah, ayah) },
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val language = LocalAppLanguage.current
+    val copy = rememberReadingCopy()
+    val reader = remember(language) { readerCopy(language) }
     val colors = QhTheme.colors
-    QhSheet(onDismiss = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(bottom = QhSpacing.x4), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-            Text(text = "${ui.surahName} · $ayah", style = QhTheme.type.title2, color = colors.ink)
-            if (ui.arabic.isNotEmpty()) Text(text = ui.arabic, style = QhTheme.type.body, color = colors.ink)
-            ui.translation?.let { Text(text = it, style = QhTheme.type.body, color = colors.inkSecondary) }
+    val haptics = LocalHaptics.current
+    val toaster = LocalToaster.current
+    val context = LocalContext.current
+    val reduced = LocalReducedMotion.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val close = rememberSheetCloser(sheetState, onDismiss)
+    var page by remember { mutableStateOf(AyahPage.Main) }
+    var shareOpen by remember { mutableStateOf(false) }
+    val tafsirLabel = rememberTafsirCopy().sheetRow
+
+    val arabicSize = rememberArabicSize(24f)
+    val quranFamily = getQuranFontFamily()
+    val type = QhTheme.type
+    val arabicStyle = remember(type, quranFamily, arabicSize) { type.quranBody(quranFamily, arabicSize) }
+
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_AYAH_ACTIONS) {
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                if (reduced) {
+                    fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+                } else {
+                    val forward = targetState.ordinal > initialState.ordinal
+                    val shift: (Int) -> Int = { width -> if (forward) width / 5 else -width / 5 }
+                    (slideInHorizontally(tween(260)) { shift(it) } + fadeIn(tween(220))) togetherWith
+                        (slideOutHorizontally(tween(200)) { -shift(it) } + fadeOut(tween(120)))
+                }
+            },
+            label = "ayah-sheet-page",
+        ) { current ->
+            Column(
+                Modifier
+                    .heightIn(max = 640.dp)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (current == AyahPage.Main) {
+                    // -- The ayah ----------------------------------------------------------------------------------
+                    SheetTitle("${ui.surahName} · ${reader.ayah} $ayah")
+                    ui.stateLine?.let { line ->
+                        Text(
+                            text = line,
+                            style = QhTheme.type.callout,
+                            color = if (ui.stateDue) colors.due else colors.inkSecondary,
+                        )
+                    }
+                    if (ui.arabic.isNotEmpty()) {
+                        Text(
+                            text = displayQuranText(ui.arabic),
+                            style = arabicStyle,
+                            color = colors.ink,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = QhSpacing.x3),
+                        )
+                    }
+                    // The translation is shown as stored, whole (no cut); its source is always named under it.
+                    ui.translation?.let { translation ->
+                        Text(
+                            text = translation,
+                            style = QhTheme.type.body,
+                            color = colors.inkSecondary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = QhSpacing.x2),
+                        )
+                        ui.translationSource?.takeIf { it.isNotBlank() }?.let { source ->
+                            Text(
+                                text = source,
+                                style = QhTheme.type.callout,
+                                color = colors.inkTertiary,
+                                modifier = Modifier.padding(top = QhSpacing.x1),
+                            )
+                        }
+                    }
+
+                    // -- Three round buttons, one after another (№20) -------------------------------------------------
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = QhSpacing.x4),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                    ) {
+                        Cascade(0) {
+                            RoundAction(
+                                label = copy.listenHere,
+                                haptic = HapticKind.Tick,
+                                onClick = {
+                                    viewModel.log(AnalyticsValues.AYAH_LISTEN_FROM_HERE)
+                                    actions.onListenFrom(surah, ayah)
+                                    close()
+                                },
+                            ) { tint -> Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp)) }
+                        }
+                        Cascade(40) {
+                            RoundAction(
+                                label = if (ui.bookmarked) copy.bookmarked else copy.bookmark,
+                                active = ui.bookmarked,
+                                onClick = {
+                                    // «Успех» only when the ribbon is set; taking it off is silent.
+                                    if (viewModel.toggleBookmark()) haptics.perform(HapticKind.Success)
+                                },
+                            ) { tint -> BookmarkRibbon(filled = ui.bookmarked, tint = tint) }
+                        }
+                        Cascade(80) {
+                            Box {
+                                RoundAction(
+                                    label = copy.share,
+                                    onClick = { shareOpen = true },
+                                ) { tint -> Icon(Icons.Rounded.Share, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp)) }
+                                ShareMenu(
+                                    expanded = shareOpen,
+                                    copy = copy,
+                                    onText = {
+                                        shareOpen = false
+                                        viewModel.log(AnalyticsValues.AYAH_SHARE)
+                                        context.shareAyahText(viewModel.shareText(language))
+                                    },
+                                    onLink = {
+                                        shareOpen = false
+                                        viewModel.log(AnalyticsValues.AYAH_SHARE)
+                                        context.shareAyahText(viewModel.shareLink())
+                                    },
+                                    onDismiss = { shareOpen = false },
+                                )
+                            }
+                        }
+                    }
+
+                    // -- The rows -----------------------------------------------------------------------------------------
+                    Spacer(Modifier.height(QhSpacing.x3))
+                    SheetRow(Icons.AutoMirrored.Rounded.MenuBook, tafsirLabel, onClick = {
+                        viewModel.log(AnalyticsValues.AYAH_TAFSIR)
+                        actions.onOpenTafsir(surah, ayah)
+                        close()
+                    })
+                    SheetRow(Icons.Rounded.School, copy.learnThis, detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN }, onClick = {
+                        page = AyahPage.Learn
+                    })
+                    SheetRow(
+                        icon = Icons.AutoMirrored.Rounded.StickyNote2,
+                        title = copy.note,
+                        detail = ui.note.takeIf { it.isNotBlank() },
+                        onClick = { page = AyahPage.Note },
+                    )
+                    if (ui.similarCount > 0) {
+                        SheetRow(SimilarIcon, copy.similar(ui.similarCount), onClick = {
+                            viewModel.log(AnalyticsValues.AYAH_SIMILAR)
+                            actions.onOpenSimilar(surah, ayah)
+                            close()
+                        })
+                    }
+                    SheetRow(Icons.Rounded.SwipeVertical, copy.scrollFrom, onClick = {
+                        actions.onScrollFrom(surah, ayah)
+                        close()
+                    })
+                } else {
+                    // -- A page: back arrow and its title -------------------------------------------------------------
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        QhIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = reader.back,
+                            onClick = { page = AyahPage.Main },
+                            filled = false,
+                            modifier = Modifier.offset(x = (-12).dp),
+                        )
+                        Text(
+                            text = if (current == AyahPage.Learn) copy.learnThis else copy.note,
+                            style = QhTheme.type.title1,
+                            color = colors.ink,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
+                    Spacer(Modifier.height(QhSpacing.x2))
+                    if (current == AyahPage.Learn) {
+                        AyahLearnPage(
+                            ui = ui,
+                            copy = copy,
+                            onLearnFromSurah = {
+                                viewModel.learnFromSurah()
+                                close()
+                            },
+                            onMarkKnown = {
+                                viewModel.markKnown()
+                                close()
+                            },
+                            onForget = {
+                                viewModel.forget()
+                                close()
+                            },
+                            onCheckFromHere = actions.onCheckFromHere?.let { check ->
+                                {
+                                    viewModel.log(AnalyticsValues.AYAH_CHECK_FROM_HERE)
+                                    check(surah, ayah)
+                                    close()
+                                }
+                            },
+                        )
+                    } else {
+                        androidx.compose.runtime.key(ui.loaded) { NoteEditor(
+                            initial = ui.note,
+                            copy = reader,
+                            onSave = { text ->
+                                viewModel.saveNote(text)
+                                toaster.show(if (text.isBlank()) reader.noteRemoved else reader.noteSaved, ToastKind.Success)
+                            },
+                            onSavedAndClose = close,
+                        ) }
+                    }
+                }
+            }
         }
     }
 }
