@@ -344,6 +344,7 @@ struct ListenSettingsSheet: View {
                     Text(l.echoSwitchHint)
                 }
             }
+            .qhListBackground()
             .navigationTitle(c.settingsTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

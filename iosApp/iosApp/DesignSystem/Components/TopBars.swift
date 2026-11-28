@@ -5,8 +5,21 @@ import SwiftUI
 
 extension View {
     /// Navigation bar look of the new UI for screens that use the system bar (UX26): on iOS 26 the bar draws no background so the
-    /// system scroll-edge glass shows; on every version the page background is the system grouped one (nothing is painted here).
+    /// system scroll-edge glass shows; on every version the page background is the `qh.colors.bg` token.
     func qhNavigationStyle() -> some View { modifier(QhNavigationStyle()) }
+}
+
+extension View {
+    /// Paints the app background token behind a `Form` / `List` (dark mode: the system grouped background is pure black, the token is
+    /// near-black; in light mode the token equals the grouped background, so nothing changes).
+    func qhListBackground() -> some View { modifier(QhListBackground()) }
+}
+
+private struct QhListBackground: ViewModifier {
+    @Environment(\.qh) private var qh
+    func body(content: Content) -> some View {
+        content.scrollContentBackground(.hidden).background(qh.colors.bg.ignoresSafeArea())
+    }
 }
 
 private struct QhNavigationStyle: ViewModifier {
@@ -15,9 +28,9 @@ private struct QhNavigationStyle: ViewModifier {
         if #available(iOS 26.0, *) {
             content
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-                .scrollContentBackground(.hidden)
+                .qhListBackground()
         } else {
-            content.scrollContentBackground(.hidden)
+            content.qhListBackground()
         }
     }
 }

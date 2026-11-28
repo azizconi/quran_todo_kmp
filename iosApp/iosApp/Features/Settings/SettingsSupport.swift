@@ -106,9 +106,9 @@ extension View {
     @ViewBuilder
     func qhSettingsForm() -> some View {
         if #available(iOS 26.0, *) {
-            toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            toolbarBackgroundVisibility(.hidden, for: .navigationBar).qhListBackground()
         } else {
-            self
+            qhListBackground()
         }
     }
 }
