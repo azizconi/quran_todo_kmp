@@ -36,6 +36,7 @@ struct QuranTabView: View {
             if listTab == 0 && query.trimmingCharacters(in: .whitespaces).isEmpty {
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
+            ToolbarItem(placement: .topBarTrailing) { moreMenu }
         }
         .qhNavigationStyle()
         .miniPlayerInset(home)
@@ -76,6 +77,18 @@ struct QuranTabView: View {
                 Text(copy.home.filterMenu(value: labels[safe: filter] ?? labels[0]))
             }
         }
+    }
+
+    /// «⋯»: Закладки, Заметки, Загрузки (stage 3). Each row says what it opens in words.
+    private var moreMenu: some View {
+        Menu {
+            Button { router.openBookmarks(in: .quran) } label: { Label(copy.reading.bookmarksTitle, systemImage: "bookmark") }
+            Button { router.push(.notes) } label: { Label(copy.analyticsCopy.notesRowTitle, systemImage: "note.text") }
+            Button { router.push(.downloads) } label: { Label(copy.s7Downloads.title, systemImage: "arrow.down.circle") }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel(copy.reading.bookmarksTitle)
     }
 
     private var sheetBinding: Binding<SheetItem?> {
@@ -182,16 +195,19 @@ private struct QuranList: View {
             QuranStripSection(ui: ui)
                 .staggeredEnter(index: 0, state: stagger)
                 .plainRow()
-            if let item = ui.continueItem {
-                ContinueRowView(item: item, playing: isPlaying(item.surah)) {
-                    router.openReader(Int(item.surah), ayah: item.isFresh ? nil : Int(item.ayah), origin: "hero")
-                } onListen: {
-                    home.listen(surah: Int(item.surah), readAyah: Int(item.ayah))
+            // «Читать» / «Листать» and the one place line: they replace the «Продолжить» row and the feed card (stage 3).
+            ScrollEntryButtons(item: ui.continueItem) {
+                if let item = ui.continueItem, !item.isFresh {
+                    router.openReader(Int(item.surah), ayah: Int(item.ayah), origin: "hero")
+                } else {
+                    router.openReader(1, origin: "hero")
                 }
-                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x3)
-                .staggeredEnter(index: 0, state: stagger)
-                .plainRow()
+            } onScroll: {
+                router.openScroll()
             }
+            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x3)
+            .staggeredEnter(index: 0, state: stagger)
+            .plainRow()
             if !ui.recent.isEmpty {
                 RecentSection(recent: ui.recent) { surah in
                     router.openReader(Int(surah), origin: "recent")
@@ -202,11 +218,6 @@ private struct QuranList: View {
                 .staggeredEnter(index: 1, state: stagger)
                 .plainRow()
             }
-            FeedEntryCard()
-                .padding(.horizontal, QhSpacing.screen)
-                .padding(.bottom, QhSpacing.x3)
-                .staggeredEnter(index: 2, state: stagger)
-                .plainRow()
             QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz], selection: $listTab)
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, QhSpacing.x3)

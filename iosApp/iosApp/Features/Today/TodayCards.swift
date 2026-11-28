@@ -48,6 +48,7 @@ struct TodayCardContent: View {
         case .notes:
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openNotes)
         case .meaningFeed:
+            // Opens «Листать» at the one shared place (surah 0 = continue there).
             link(card, subtitle: meaningSubtitle(ui)) { actions.openFeed(0, 0) }
         case .dayAyah:
             link(card, subtitle: "\(ui.dayAyah.surah):\(ui.dayAyah.ayah) · \(copy.today.cardHint(card: card))") {
@@ -58,8 +59,17 @@ struct TodayCardContent: View {
 
     /// "Seen N of M ayahs" from the meaning ring; the plain target line when the ring is not on the strip.
     private func meaningSubtitle(_ ui: TodayUi_) -> String {
-        guard let ring = ui.strip.rings.first(where: { $0.goal == .meaning }) else { return copy.today.meaningToday(count: ui.goals.ayahs) }
-        return copy.today.meaningProgress(seen: ring.current, target: ring.target)
+        let progress: String
+        if let ring = ui.strip.rings.first(where: { $0.goal == .meaning }) {
+            progress = copy.today.meaningProgress(seen: ring.current, target: ring.target)
+        } else {
+            progress = copy.today.meaningToday(count: ui.goals.ayahs)
+        }
+        // The ayah of the shared place first: «Аль-Бакара · 255 · …».
+        if let item = home.ui.value.continueItem, !item.isFresh {
+            return "\(copy.reading.quranFrom(name: item.name, ayah: item.ayah)) · \(progress)"
+        }
+        return progress
     }
 
     private func link(_ card: TodayCardId, subtitle: String, action: @escaping () -> Void) -> some View {
