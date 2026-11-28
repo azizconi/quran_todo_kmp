@@ -17,6 +17,11 @@ struct TextSizeScreen: View {
         let f = copy.s7Settings.form
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
         Form {
+            // At accessibility sizes a pinned preview would take most of the screen and cut the ayah; it becomes the first
+            // section and scrolls away with the form instead.
+            if dynamicType.isAccessibilitySize {
+                Section { preview(f).listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+            }
             presets(f)
             appText(f)
             arabic(f)
@@ -25,7 +30,9 @@ struct TextSizeScreen: View {
         .qhSettingsForm()
         .navigationTitle(f.textAndFont)
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .top, spacing: 0) { pinnedPreview(f) }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !dynamicType.isAccessibilitySize { pinnedPreview(f) }
+        }
         .task(id: edition.key) {
             translation = try? await ReadingPreviewSource.shared.translation(language: copy.language)
         }
@@ -62,21 +69,21 @@ struct TextSizeScreen: View {
             get: { all.firstIndex { $0.id == current?.id } },
             set: { if let i = $0 { QhHaptics.shared.perform(.segment); model.apply(preset: all[i]) } }
         )
-        return Section(f.presetsTitle) {
-            if dynamicType.isAccessibilitySize {
-                LabeledContent(f.presetsTitle) {
-                    Picker(f.presetsTitle, selection: selection) {
-                        ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
-                    }
-                    .pickerStyle(.menu).labelsHidden()
-                }
-            } else {
+        if dynamicType.isAccessibilitySize {
+            // One labelled menu row; a section header with the same words above it would say it twice.
+            return AnyView(Section {
                 Picker(f.presetsTitle, selection: selection) {
                     ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
                 }
-                .pickerStyle(.segmented).labelsHidden()
-            }
+                .pickerStyle(.menu)
+            })
         }
+        return AnyView(Section(f.presetsTitle) {
+            Picker(f.presetsTitle, selection: selection) {
+                ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
+            }
+            .pickerStyle(.segmented).labelsHidden()
+        })
     }
 
     // MARK: Text of the app

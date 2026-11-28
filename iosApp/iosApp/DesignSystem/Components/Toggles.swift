@@ -45,17 +45,22 @@ private struct RowText: View {
     }
 }
 
-/// The leading icon plus the text block.
+/// The leading icon plus the text block. At accessibility text sizes the icon goes above the text (as in the system Settings), so the
+/// text gets the full width and words never break in the middle.
 private struct RowLabel: View {
     @Environment(\.qh) private var qh
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicType
     let title: String
     var description: String?
     var icon: String?
     var iconTint: Color?
 
     var body: some View {
-        HStack(spacing: QhSpacing.x3) {
+        let layout = dynamicType.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x2))
+            : AnyLayout(HStackLayout(spacing: QhSpacing.x3))
+        layout {
             if let icon { QhIconTile(icon: icon, tint: isEnabled ? iconTint : qh.colors.inkTertiary) }
             RowText(title: title, description: description)
         }
