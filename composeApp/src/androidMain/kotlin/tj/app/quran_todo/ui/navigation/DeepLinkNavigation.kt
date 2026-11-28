@@ -46,6 +46,8 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.PROGRESS, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON,
             // no screen of their own on Android: the closest tab root
             DeepLinkKind.TARAWIH, DeepLinkKind.WALLPAPER,
+            // phase 2 kinds: package A2 gives them the home tab and their stacks
+            DeepLinkKind.TODAY, DeepLinkKind.MEMORIZE, DeepLinkKind.GOALS,
             -> emptyList()
 
             DeepLinkKind.LESSON -> listOf(Dest.Lesson)

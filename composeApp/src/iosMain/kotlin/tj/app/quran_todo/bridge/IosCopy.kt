@@ -36,6 +36,8 @@ import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.i18n.SimilarCopy
 import tj.app.quran_todo.ui.i18n.SummaryExtrasCopy
 import tj.app.quran_todo.ui.i18n.TabsCopy
+import tj.app.quran_todo.ui.i18n.TodayCopy
+import tj.app.quran_todo.ui.i18n.todayCopy
 import tj.app.quran_todo.ui.i18n.TafsirCopy
 import tj.app.quran_todo.ui.i18n.TajweedCopy
 import tj.app.quran_todo.ui.i18n.TransferCopy
@@ -131,6 +133,7 @@ object IosCopy {
     fun similarCopy(): SimilarCopy = similarCopy(language.value)
     fun summaryExtrasCopy(): SummaryExtrasCopy = summaryExtrasCopy(language.value)
     fun tabsCopy(): TabsCopy = tabsCopy(language.value)
+    fun todayCopy(): TodayCopy = todayCopy(language.value)
     fun featuresCopy(): FeaturesCopy = featuresCopy(language.value)
     fun tafsirCopy(): TafsirCopy = tafsirCopy(language.value)
     fun tajweedCopy(): TajweedCopy = tajweedCopy(language.value)

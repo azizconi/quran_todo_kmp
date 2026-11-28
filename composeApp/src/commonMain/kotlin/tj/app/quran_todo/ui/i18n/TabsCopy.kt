@@ -13,6 +13,8 @@ class TabsCopy(
     val language: AppLanguage,
     /** The "Lesson" tab. */
     val tabLesson: String,
+    /** The "Today" tab (phase 2). */
+    val tabToday: String,
     val tabQuran: String,
     val tabProgress: String,
     /** The "Settings" tab (UX26). */
@@ -48,6 +50,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
     AppLanguage.RU -> TabsCopy(
         language = language,
         tabLesson = "Урок",
+        tabToday = "Сегодня",
         tabQuran = "Коран",
         tabProgress = "Прогресс",
         tabSettings = "Настройки",
@@ -61,6 +64,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
     AppLanguage.EN -> TabsCopy(
         language = language,
         tabLesson = "Lesson",
+        tabToday = "Today",
         tabQuran = "Quran",
         tabProgress = "Progress",
         tabSettings = "Settings",
@@ -74,6 +78,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
     AppLanguage.TG -> TabsCopy(
         language = language,
         tabLesson = "Дарс",
+        tabToday = "Имрӯз",
         tabQuran = "Қуръон",
         tabProgress = "Пешрафт",
         tabSettings = "Танзимот",
@@ -87,6 +92,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
     AppLanguage.UZ -> TabsCopy(
         language = language,
         tabLesson = "Dars",
+        tabToday = "Bugun",
         tabQuran = "Qur'on",
         tabProgress = "Natija",
         tabSettings = "Sozlamalar",
@@ -100,6 +106,7 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
     AppLanguage.TR -> TabsCopy(
         language = language,
         tabLesson = "Ders",
+        tabToday = "Bugün",
         tabQuran = "Kur'an",
         tabProgress = "İlerleme",
         tabSettings = "Ayarlar",

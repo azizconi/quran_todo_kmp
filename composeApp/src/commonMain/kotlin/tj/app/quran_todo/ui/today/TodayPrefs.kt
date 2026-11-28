@@ -1,0 +1,172 @@
+package tj.app.quran_todo.ui.today
+
+import androidx.compose.runtime.Immutable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import tj.app.quran_todo.ui.platform.KeyValueStore
+
+/** Everything [TodayPrefs] keeps, read as one value. */
+@Immutable
+data class TodaySettings(
+    /** The goals the person saved; null until they did ([GoalsResolver] derives them then). */
+    val storedGoals: Set<Goal>? = null,
+    val pages: Int = GoalMeasure.PAGES_DEFAULT,
+    val ayahs: Int = GoalMeasure.AYAHS_DEFAULT,
+    val minutes: Int = GoalMeasure.MINUTES_DEFAULT,
+    /** The cards the person arranged; null until they did ([TodayLayout.default] then). */
+    val storedCards: List<TodayCardId>? = null,
+    val todayVisible: Boolean = true,
+    val todayFirst: Boolean = true,
+    /** Distinct days the Today screen was opened, and the last of them. */
+    val useDays: Int = 0,
+    val useLastDay: Int = 0,
+    val tipDismissed: Boolean = false,
+    /** The epoch day the "all done" line was celebrated on (0: never). */
+    val allDoneDay: Int = 0,
+) {
+    val tabs: TabConfig get() = TabConfig(todayVisible, todayFirst)
+}
+
+/** The one-time tip of the Today screen (plan 3, 2.3, item 4): shown from the third distinct day of use until it is closed. */
+object TodayTip {
+    const val SHOW_FROM_DAY = 3
+
+    /** The count of distinct days after the screen was used on [today]: the same count on the same day, one more on a later day. */
+    fun countUse(useDays: Int, lastDay: Int, today: Int): Int = if (today == lastDay && useDays > 0) useDays else useDays + 1
+
+    fun visible(useDays: Int, dismissed: Boolean): Boolean = !dismissed && useDays >= SHOW_FROM_DAY
+}
+
+/**
+ * The device-local settings of the Today screen: goals and their measure, the arranged cards, the tab (shown, first), the tip and the
+ * day of the celebration. Nothing here is backed up or synced in phase 2. It shares the file of [tj.app.quran_todo.ui.state.UiPrefs]
+ * ([tj.app.quran_todo.ui.state.UiPrefs.PREFS_NAME]) and registers as a single next to it.
+ */
+class TodayPrefs(private val prefs: KeyValueStore) {
+    private val _settings = MutableStateFlow(read())
+    val settings: StateFlow<TodaySettings> = _settings.asStateFlow()
+
+    private fun read(): TodaySettings = TodaySettings(
+        storedGoals = if (prefs.contains(KEY_GOALS)) Goal.decode(prefs.getString(KEY_GOALS, null)) else null,
+        pages = GoalMeasure.pages(prefs.getInt(KEY_PAGES, GoalMeasure.PAGES_DEFAULT)),
+        ayahs = GoalMeasure.ayahs(prefs.getInt(KEY_AYAHS, GoalMeasure.AYAHS_DEFAULT)),
+        minutes = GoalMeasure.minutes(prefs.getInt(KEY_MINUTES, GoalMeasure.MINUTES_DEFAULT)),
+        storedCards = if (prefs.contains(KEY_CARDS)) TodayLayout.decode(prefs.getString(KEY_CARDS, null)) else null,
+        todayVisible = prefs.getBoolean(KEY_TODAY_VISIBLE, true),
+        todayFirst = prefs.getBoolean(KEY_TODAY_FIRST, true),
+        useDays = prefs.getInt(KEY_USE_DAYS, 0),
+        useLastDay = prefs.getInt(KEY_USE_LAST_DAY, 0),
+        tipDismissed = prefs.getBoolean(KEY_TIP_DISMISSED, false),
+        allDoneDay = prefs.getInt(KEY_ALL_DONE_DAY, 0),
+    )
+
+    // -- goals ------------------------------------------------------------------------------------------------------
+
+    /** Saves the goals (the person chose; from now on they are not derived any more). */
+    fun saveGoals(enabled: Set<Goal>) {
+        prefs.putString(KEY_GOALS, Goal.encode(enabled))
+        _settings.update { it.copy(storedGoals = enabled) }
+    }
+
+    fun setPages(value: Int) {
+        val v = GoalMeasure.pages(value)
+        prefs.putInt(KEY_PAGES, v)
+        _settings.update { it.copy(pages = v) }
+    }
+
+    fun setAyahs(value: Int) {
+        val v = GoalMeasure.ayahs(value)
+        prefs.putInt(KEY_AYAHS, v)
+        _settings.update { it.copy(ayahs = v) }
+    }
+
+    fun setMinutes(value: Int) {
+        val v = GoalMeasure.minutes(value)
+        prefs.putInt(KEY_MINUTES, v)
+        _settings.update { it.copy(minutes = v) }
+    }
+
+    // -- cards ------------------------------------------------------------------------------------------------------
+
+    fun saveCards(cards: List<TodayCardId>) {
+        val list = cards.distinct()
+        prefs.putString(KEY_CARDS, TodayLayout.encode(list))
+        _settings.update { it.copy(storedCards = list) }
+    }
+
+    /** Back to the cards derived from the goals. */
+    fun resetCards() {
+        prefs.remove(KEY_CARDS)
+        _settings.update { it.copy(storedCards = null) }
+    }
+
+    // -- tabs -------------------------------------------------------------------------------------------------------
+
+    fun setTodayVisible(value: Boolean) {
+        prefs.putBoolean(KEY_TODAY_VISIBLE, value)
+        _settings.update { it.copy(todayVisible = value) }
+    }
+
+    fun setTodayFirst(value: Boolean) {
+        prefs.putBoolean(KEY_TODAY_FIRST, value)
+        _settings.update { it.copy(todayFirst = value) }
+    }
+
+    // -- tip and celebration ----------------------------------------------------------------------------------------
+
+    /** The Today screen was used on [today]: counts the distinct days of use. */
+    fun recordUseDay(today: Int) {
+        val current = _settings.value
+        val days = TodayTip.countUse(current.useDays, current.useLastDay, today)
+        if (days == current.useDays && today == current.useLastDay) return
+        prefs.putInt(KEY_USE_DAYS, days)
+        prefs.putInt(KEY_USE_LAST_DAY, today)
+        _settings.update { it.copy(useDays = days, useLastDay = today) }
+    }
+
+    fun dismissTip() {
+        prefs.putBoolean(KEY_TIP_DISMISSED, true)
+        _settings.update { it.copy(tipDismissed = true) }
+    }
+
+    fun markAllDone(today: Int) {
+        prefs.putInt(KEY_ALL_DONE_DAY, today)
+        _settings.update { it.copy(allDoneDay = today) }
+    }
+
+    // -- what was done today (written by [DailyActivity]) -----------------------------------------------------------
+
+    internal fun readActivity(): DayActivityState = DayActivityState(
+        day = prefs.getInt(KEY_ACTIVITY_DAY, 0),
+        pages = decodeInts(prefs.getString(KEY_PAGES_TODAY, null)),
+        ayahs = decodeInts(prefs.getString(KEY_MEANING_TODAY, null)),
+    )
+
+    internal fun writeActivity(state: DayActivityState) {
+        prefs.putInt(KEY_ACTIVITY_DAY, state.day)
+        prefs.putString(KEY_PAGES_TODAY, state.pages.joinToString(","))
+        prefs.putString(KEY_MEANING_TODAY, state.ayahs.joinToString(","))
+    }
+
+    private fun decodeInts(text: String?): Set<Int> =
+        text.orEmpty().split(',').mapNotNullTo(LinkedHashSet()) { it.trim().toIntOrNull() }
+
+    companion object {
+        const val KEY_GOALS = "goals_enabled"
+        const val KEY_PAGES = "goal_pages"
+        const val KEY_AYAHS = "goal_ayahs"
+        const val KEY_MINUTES = "goal_minutes"
+        const val KEY_CARDS = "today_cards"
+        const val KEY_TODAY_VISIBLE = "tab_today_visible"
+        const val KEY_TODAY_FIRST = "tab_today_first"
+        const val KEY_ACTIVITY_DAY = "day_activity_day"
+        const val KEY_PAGES_TODAY = "day_pages"
+        const val KEY_MEANING_TODAY = "day_meaning"
+        const val KEY_USE_DAYS = "use_days"
+        const val KEY_USE_LAST_DAY = "use_last_day"
+        const val KEY_TIP_DISMISSED = "today_tip_dismissed"
+        const val KEY_ALL_DONE_DAY = "goals_all_done_day"
+    }
+}

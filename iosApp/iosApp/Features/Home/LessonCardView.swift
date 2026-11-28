@@ -17,6 +17,9 @@ struct LessonCardView: View {
     /// The sheet of "Listen to the old" and the question of "Continue now" belong to the tab's list (a card of several rows cannot own them).
     @Binding var listenOpen: Bool
     @Binding var confirmResume: Bool
+    /// The zoom source of the card's body (phase 2: the lesson cover zooms out of the card on Today). The card of Today passes its id, the
+    /// "Memorize" screen passes nil so two cards never share one source. Not used by this view yet.
+    var zoomSourceID: String? = nil
 
     var body: some View {
         Group {

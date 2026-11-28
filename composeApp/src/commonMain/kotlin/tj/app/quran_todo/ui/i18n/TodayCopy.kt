@@ -1,0 +1,297 @@
+package tj.app.quran_todo.ui.i18n
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.khatm.HijriDate
+import tj.app.quran_todo.ui.today.Goal
+import tj.app.quran_todo.ui.today.GoalRingUi
+import tj.app.quran_todo.ui.today.HorizonPhase
+import tj.app.quran_todo.ui.today.RingState
+import tj.app.quran_todo.ui.today.TodayCardId
+
+/**
+ * Strings of the Today tab (phase 2): the title and the date line, the cards and the goal rings, the edit mode and the empty state,
+ * the one-time tip, "My goals", the strip of the Quran tab and the "What's new" line about the three tabs, in ru, en, tg, uz and tr.
+ * Each string keeps its five translations on one line, in that order: `t(ru, en, tg, uz, tr)`. Plurals of Russian go through
+ * [russianPlural]; the other languages do not change the noun after a number.
+ */
+@Immutable
+class TodayCopy(val language: AppLanguage) {
+    private fun t(ru: String, en: String, tg: String, uz: String, tr: String): String = when (language) {
+        AppLanguage.RU -> ru
+        AppLanguage.EN -> en
+        AppLanguage.TG -> tg
+        AppLanguage.UZ -> uz
+        AppLanguage.TR -> tr
+    }
+
+    private fun String.fill(vararg values: Pair<String, Any>): String =
+        values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
+
+    // -- title and date ------------------------------------------------------------------------------------------------
+
+    val title: String get() = t("Сегодня", "Today", "Имрӯз", "Bugun", "Bugün")
+
+    /** [weekday] is 0 for Monday up to 6 for Sunday. */
+    fun weekdayName(weekday: Int): String {
+        val names = when (language) {
+            AppLanguage.RU -> listOf("Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье")
+            AppLanguage.EN -> listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+            AppLanguage.TG -> listOf("Душанбе", "Сешанбе", "Чоршанбе", "Панҷшанбе", "Ҷумъа", "Шанбе", "Якшанбе")
+            AppLanguage.UZ -> listOf("Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba")
+            AppLanguage.TR -> listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+        }
+        return names[((weekday % 7) + 7) % 7]
+    }
+
+    /** The name of the Hijri [month] (1..12) as it stands after a day number ("7 jumada al-akhirah"). */
+    fun hijriMonthName(month: Int): String {
+        val names = when (language) {
+            AppLanguage.RU -> listOf(
+                "мухаррама", "сафара", "раби-уль-авваля", "раби-уль-ахира", "джумада-уль-уля", "джумада-ахира",
+                "раджаба", "шаабана", "рамадана", "шаввала", "зуль-каада", "зуль-хиджжи",
+            )
+            AppLanguage.EN -> listOf(
+                "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",
+                "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul Qadah", "Dhul Hijjah",
+            )
+            AppLanguage.TG -> listOf(
+                "Муҳаррам", "Сафар", "Рабеъ-ул-аввал", "Рабеъ-ус-сонӣ", "Ҷумоди-ул-аввал", "Ҷумоди-ус-сонӣ",
+                "Раҷаб", "Шабон", "Рамазон", "Шаввол", "Зулқаъда", "Зулҳиҷҷа",
+            )
+            AppLanguage.UZ -> listOf(
+                "Muharram", "Safar", "Rabiul-avval", "Rabiul-oxir", "Jumodul-avval", "Jumodul-oxir",
+                "Rajab", "Sha‘bon", "Ramazon", "Shavvol", "Zulqa‘da", "Zulhijja",
+            )
+            AppLanguage.TR -> listOf(
+                "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
+                "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce",
+            )
+        }
+        return names[(month - 1).coerceIn(0, 11)]
+    }
+
+    /** "Friday · 7 jumada al-akhirah": the line under the title. */
+    fun dateLine(weekday: Int, hijri: HijriDate): String = "${weekdayName(weekday)} · ${hijri.day} ${hijriMonthName(hijri.month)}"
+
+    fun horizonDescription(phase: HorizonPhase): String = when (phase) {
+        HorizonPhase.DAWN -> t("Рассвет", "Dawn", "Субҳ", "Tong", "Şafak")
+        HorizonPhase.DAY -> t("День", "Day", "Рӯз", "Kun", "Gündüz")
+        HorizonPhase.SUNSET -> t("Закат", "Sunset", "Ғуруб", "Shom", "Gün batımı")
+        HorizonPhase.NIGHT -> t("Ночь", "Night", "Шаб", "Tun", "Gece")
+    }
+
+    // -- cards ---------------------------------------------------------------------------------------------------------
+
+    fun cardTitle(card: TodayCardId): String = when (card) {
+        TodayCardId.CONTINUE -> t("Продолжить чтение", "Continue reading", "Идомаи хониш", "O‘qishni davom ettirish", "Okumaya devam et")
+        TodayCardId.KHATM -> t("Хатм", "Khatm", "Хатм", "Xatm", "Hatim")
+        TodayCardId.MEANING_FEED -> t("Листать смыслы", "Browse the meanings", "Варақ задани маъноҳо", "Ma’nolarni varaqlash", "Anlamlara göz at")
+        TodayCardId.DAY_AYAH -> t("Аят дня", "Ayah of the day", "Ояти рӯз", "Kun oyati", "Günün ayeti")
+        TodayCardId.LESSON -> t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
+        TodayCardId.PLAN -> t("Мой план", "My plan", "Нақшаи ман", "Mening rejam", "Planım")
+        TodayCardId.REVIEW -> t("Повторение", "Review", "Такрор", "Takrorlash", "Tekrar")
+        TodayCardId.PROGRESS -> t("Прогресс", "Progress", "Пешрафт", "Natija", "İlerleme")
+        TodayCardId.NOTES -> t("Последние заметки", "Recent notes", "Қайдҳои охирин", "So‘nggi qaydlar", "Son notlar")
+    }
+
+    /** One line about the card, for the "Add a card" sheet. */
+    fun cardHint(card: TodayCardId): String = when (card) {
+        TodayCardId.CONTINUE -> t("С того места, где вы остановились", "From where you stopped", "Аз ҷое, ки истодаед", "To‘xtagan joyingizdan", "Kaldığınız yerden")
+        TodayCardId.KHATM -> t("Чтение по плану на каждый день", "Daily reading by your plan", "Хониш аз рӯи нақша ҳар рӯз", "Har kuni reja bo‘yicha o‘qish", "Planınıza göre günlük okuma")
+        TodayCardId.MEANING_FEED -> t("Один аят на экран, смысл первым", "One ayah per screen, meaning first", "Як оят дар як экран, аввал маъно", "Har ekranda bitta oyat, avval ma’no", "Her ekranda bir ayet, önce anlam")
+        TodayCardId.DAY_AYAH -> t("Один аят в день со смыслом и тафсиром", "One ayah a day with meaning and tafsir", "Як оят дар як рӯз бо маъно ва тафсир", "Kuniga bitta oyat, ma’no va tafsir bilan", "Günde bir ayet, anlam ve tefsirle")
+        TodayCardId.LESSON -> t("Новое, недавнее и старое на сегодня", "New, recent and old for today", "Нав, наздик ва кӯҳна барои имрӯз", "Bugun uchun yangi, yaqin va eski", "Bugün için yeni, yakın ve eski")
+        TodayCardId.PLAN -> t("Что учим, в каком порядке и в каком темпе", "What you learn, in which order and at what pace", "Чӣ меомӯзед, бо кадом тартиб ва суръат", "Nima o‘rganiladi, qaysi tartib va sur’atda", "Ne öğrenilir, hangi sırayla ve hangi hızla")
+        TodayCardId.REVIEW -> t("Повторение выученного", "Repeat what you have memorized", "Такрори ёдгирифта", "Yodlanganni takrorlash", "Ezberlenenleri tekrar")
+        TodayCardId.PROGRESS -> t("Неделя и карта сур", "The week and the map of surahs", "Ҳафта ва харитаи сураҳо", "Hafta va suralar xaritasi", "Hafta ve sure haritası")
+        TodayCardId.NOTES -> t("Ваши записи к аятам", "Your notes on ayahs", "Қайдҳои шумо ба оятҳо", "Oyatlarga yozgan qaydlaringiz", "Ayetlere notlarınız")
+    }
+
+    /** The line of the "Continue reading" card before anything was read. */
+    val continueFresh: String get() = t("Начните с суры «Аль-Фатиха»", "Start with Al-Fatihah", "Аз сураи «Фотиҳа» оғоз кунед", "Fotiha surasidan boshlang", "Fâtiha suresiyle başlayın")
+
+    /** "5 ayahs for today" on the card "Browse the meanings". */
+    fun meaningToday(count: Int): String = when (language) {
+        AppLanguage.RU -> "$count " + russianPlural(count, "аят", "аята", "аятов") + " на сегодня"
+        AppLanguage.EN -> if (count == 1) "1 ayah for today" else "$count ayahs for today"
+        AppLanguage.TG -> "$count оят барои имрӯз"
+        AppLanguage.UZ -> "Bugun uchun $count ta oyat"
+        AppLanguage.TR -> "Bugün için $count ayet"
+    }
+
+    // -- goals and rings -----------------------------------------------------------------------------------------------
+
+    fun goalName(goal: Goal): String = when (goal) {
+        Goal.READ -> t("Читать", "Read", "Хондан", "O‘qish", "Okumak")
+        Goal.MEANING -> t("Понимать смысл", "Understand the meaning", "Фаҳмидани маъно", "Ma’noni tushunish", "Anlamı kavramak")
+        Goal.MEMORIZE -> t("Учить наизусть", "Memorize", "Аз ёд кардан", "Yod olish", "Ezberlemek")
+    }
+
+    /** The caption of a ring of the strip. */
+    fun ringName(goal: Goal): String = when (goal) {
+        Goal.READ -> t("Чтение", "Reading", "Хониш", "O‘qish", "Okuma")
+        Goal.MEANING -> t("Смысл", "Meaning", "Маъно", "Ma’no", "Anlam")
+        Goal.MEMORIZE -> t("Урок", "Lesson", "Дарс", "Dars", "Ders")
+    }
+
+    private val pagesShort: String get() = t("стр.", "p.", "саҳ.", "bet", "sf.")
+    private val ayahsShort: String get() = t("аят.", "ay.", "оят", "oyat", "ayet")
+
+    fun minutesShort(minutes: Int): String = t("$minutes мин", "$minutes min", "$minutes дақ.", "$minutes daq.", "$minutes dk")
+
+    val pausedWord: String get() = t("пауза", "paused", "танаффус", "pauza", "mola")
+    val makePlan: String get() = t("Составить план", "Make a plan", "Нақша созед", "Reja tuzing", "Plan yap")
+    val doneWord: String get() = t("готово", "done", "тайёр", "tayyor", "tamam")
+
+    /** The value under the ring: "1/2 стр.", "✓", "пауза", "Составить план", "≈4 мин". */
+    fun ringValue(ring: GoalRingUi): String = when (ring.state) {
+        RingState.DONE, RingState.PLAN_FINISHED -> "✓"
+        RingState.PAUSED -> pausedWord
+        RingState.NO_PLAN -> makePlan
+        RingState.ACTIVE -> when (ring.goal) {
+            Goal.READ -> "${ring.current}/${ring.target} $pagesShort"
+            Goal.MEANING -> "${ring.current}/${ring.target} $ayahsShort"
+            Goal.MEMORIZE -> if (ring.minutesLeft > 0) "≈" + minutesShort(ring.minutesLeft) else "–"
+        }
+    }
+
+    /** The spoken form of a ring: "Reading: 1/2 p." or "Lesson: done". */
+    fun ringDescription(ring: GoalRingUi): String {
+        val value = if (ring.state == RingState.DONE || ring.state == RingState.PLAN_FINISHED) doneWord else ringValue(ring)
+        return "${ringName(ring.goal)}: $value"
+    }
+
+    /** The line that replaces the strip when every ring is satisfied. */
+    val allDoneLine: String get() = t(
+        "На сегодня всё — да благословит Аллах ваш труд",
+        "That is all for today. May Allah bless your effort",
+        "Барои имрӯз ҳамааш тайёр — Аллоҳ заҳмататонро баракат диҳад",
+        "Bugunga hammasi tayyor — Alloh mehnatingizga baraka bersin",
+        "Bugünlük hepsi tamam — Allah emeğinize bereket versin",
+    )
+
+    val welcomeBack: String get() = t("С возвращением", "Welcome back", "Хуш омадед", "Xush kelibsiz", "Tekrar hoş geldiniz")
+    val welcomeBackBody: String get() = t(
+        "Продолжим с того места, где остановились",
+        "Let us pick up where you left off",
+        "Аз ҷое, ки истода будед, идома медиҳем",
+        "To‘xtagan joyingizdan davom etamiz",
+        "Kaldığınız yerden devam edelim",
+    )
+
+    /** The spoken hint of the strip: a tap opens "My goals". */
+    val stripHint: String get() = t("Открывает «Мои цели»", "Opens “My goals”", "«Ҳадафҳои ман»-ро мекушояд", "“Maqsadlarim”ni ochadi", "“Hedeflerim”i açar")
+
+    // -- edit mode -----------------------------------------------------------------------------------------------------
+
+    val edit: String get() = t("Изменить", "Edit", "Таҳрир", "Tahrirlash", "Düzenle")
+    val done: String get() = t("Готово", "Done", "Тайёр", "Tayyor", "Bitti")
+    val editScreen: String get() = t("Изменить экран", "Edit screen", "Таҳрири экран", "Ekranni tahrirlash", "Ekranı düzenle")
+    val addCard: String get() = t("Добавить карточку", "Add a card", "Илова кардани корт", "Karta qo‘shish", "Kart ekle")
+    val removeCard: String get() = t("Убрать карточку", "Remove card", "Бардоштани корт", "Kartani olib tashlash", "Kartı kaldır")
+    fun removeCardDescription(title: String): String = t("Убрать «{card}»", "Remove “{card}”", "Бардоштани «{card}»", "“{card}”ni olib tashlash", "“{card}” kartını kaldır").fill("card" to title)
+    val move: String get() = t("Переместить", "Move", "Ҷойивазкунӣ", "Ko‘chirish", "Taşı")
+    val moveUp: String get() = t("Выше", "Up", "Боло", "Yuqoriga", "Yukarı")
+    val moveDown: String get() = t("Ниже", "Down", "Поён", "Pastga", "Aşağı")
+    val moveFirst: String get() = t("В начало", "To the top", "Ба аввал", "Boshiga", "En başa")
+
+    /** The last row of the edit mode, with a switch. */
+    val showTabToggle: String get() = t("Вкладка «Сегодня» — показывать", "Show the “Today” tab", "Ҷадвали «Имрӯз»-ро нишон додан", "“Bugun” bo‘limini ko‘rsatish", "“Bugün” sekmesini göster")
+
+    val addSheetEmpty: String get() = t("Все карточки уже на экране", "All the cards are already on the screen", "Ҳамаи кортҳо аллакай дар экран ҳастанд", "Barcha kartalar allaqachon ekranda", "Tüm kartlar zaten ekranda")
+    val addGroupAny: String get() = t("Для любой цели", "For any goal", "Барои ҳар ҳадаф", "Istalgan maqsad uchun", "Her hedef için")
+    val addSheetGoalsLink: String get() = t("Другие карточки — в «Моих целях»", "More cards: turn on goals in “My goals”", "Кортҳои дигар — дар «Ҳадафҳои ман»", "Boshqa kartalar — “Maqsadlarim”da", "Diğer kartlar “Hedeflerim” içinde")
+
+    // -- empty state and tip ---------------------------------------------------------------------------------------------
+
+    val emptyTitle: String get() = t("Скрыть вкладку «Сегодня»?", "Hide the “Today” tab?", "Ҷадвали «Имрӯз» пинҳон карда шавад?", "“Bugun” bo‘limi yashirilsinmi?", "“Bugün” sekmesi gizlensin mi?")
+    val emptyBody: String get() = t("Приложение будет открываться на «Коране»", "The app will open on “Quran”", "Барнома дар «Қуръон» кушода мешавад", "Ilova “Qur’on”da ochiladi", "Uygulama “Kur’an” sekmesinde açılacak")
+    val emptyHide: String get() = t("Скрыть", "Hide", "Пинҳон кардан", "Yashirish", "Gizle")
+
+    val tipText: String get() = t(
+        "Это ваш экран. Уберите лишнее или скройте вкладку",
+        "This is your screen. Remove what you do not need, or hide the tab",
+        "Ин экрани шумост. Иловаро бардоред ё ҷадвалро пинҳон кунед",
+        "Bu sizning ekraningiz. Keraksizini olib tashlang yoki bo‘limni yashiring",
+        "Bu sizin ekranınız. Gereksizi kaldırın ya da sekmeyi gizleyin",
+    )
+    val tipClose: String get() = t("Закрыть", "Close", "Пӯшидан", "Yopish", "Kapat")
+
+    // -- my goals ------------------------------------------------------------------------------------------------------
+
+    val myGoalsTitle: String get() = t("Мои цели", "My goals", "Ҳадафҳои ман", "Maqsadlarim", "Hedeflerim")
+    val myGoalsScreenTitle: String get() = t("Мои цели и экран", "My goals and screen", "Ҳадафҳо ва экрани ман", "Maqsadlar va ekran", "Hedefler ve ekran")
+
+    fun pagesPerDay(count: Int): String = when (language) {
+        AppLanguage.RU -> "$count " + russianPlural(count, "страница", "страницы", "страниц") + " в день"
+        AppLanguage.EN -> if (count == 1) "1 page a day" else "$count pages a day"
+        AppLanguage.TG -> "$count саҳифа дар як рӯз"
+        AppLanguage.UZ -> "Kuniga $count bet"
+        AppLanguage.TR -> "Günde $count sayfa"
+    }
+
+    fun ayahsPerDay(count: Int): String = when (language) {
+        AppLanguage.RU -> "$count " + russianPlural(count, "аят", "аята", "аятов") + " со смыслом в день"
+        AppLanguage.EN -> if (count == 1) "1 ayah with meaning a day" else "$count ayahs with meaning a day"
+        AppLanguage.TG -> "$count оят бо маъно дар як рӯз"
+        AppLanguage.UZ -> "Kuniga ma’nosi bilan $count ta oyat"
+        AppLanguage.TR -> "Günde anlamıyla $count ayet"
+    }
+
+    fun lessonMinutes(minutes: Int): String =
+        t("Урок ≈ $minutes мин", "Lesson ≈ $minutes min", "Дарс ≈ $minutes дақ.", "Dars ≈ $minutes daq.", "Ders ≈ $minutes dk")
+
+    val changePlan: String get() = t("Изменить план", "Change plan", "Тағйири нақша", "Rejani o‘zgartirish", "Planı değiştir")
+    val goalsFooter: String get() = t(
+        "Данные не стираются: выключенную цель можно включить снова",
+        "Nothing is erased: you can turn a goal back on",
+        "Маълумот нест намешавад: ҳадафро дубора фаъол кардан мумкин",
+        "Ma’lumotlar o‘chmaydi: maqsadni qayta yoqish mumkin",
+        "Hiçbir şey silinmez: hedefi yeniden açabilirsiniz",
+    )
+
+    val tabsSection: String get() = t("Вкладки", "Tabs", "Ҷадвалҳо", "Bo‘limlar", "Sekmeler")
+    val firstTab: String get() = t("Первая вкладка", "First tab", "Ҷадвали аввал", "Birinchi bo‘lim", "İlk sekme")
+    val tabsHint: String get() = t(
+        "Карточки и вкладки можно менять в любой момент",
+        "Cards and tabs can be changed at any time",
+        "Кортҳо ва ҷадвалҳоро дар ҳар лаҳза иваз кардан мумкин",
+        "Karta va bo‘limlarni istalgan payt o‘zgartirish mumkin",
+        "Kartları ve sekmeleri istediğiniz zaman değiştirebilirsiniz",
+    )
+
+    // -- Memorize screen -----------------------------------------------------------------------------------------------
+
+    val memorizeTitle: String get() = t("Заучивание", "Memorize", "Аз ёд кардан", "Yodlash", "Ezber")
+
+    // -- the strip of the Quran tab (Today hidden) -----------------------------------------------------------------------
+
+    fun quranStripLesson(minutes: Int): String =
+        if (minutes > 0) t("Урок на сегодня · $minutes мин", "Today’s lesson · $minutes min", "Дарси имрӯза · $minutes дақ.", "Bugungi dars · $minutes daq.", "Bugünün dersi · $minutes dk")
+        else t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
+
+    val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · тайёр", "Bugungi dars · tayyor", "Bugünün dersi · tamam")
+
+    // -- what is new -----------------------------------------------------------------------------------------------------
+
+    /** The line of "What's new" about the three tabs. */
+    val whatsNewTabsLine: String get() = t(
+        "Три вкладки: «Сегодня», «Коран» и «Настройки». Урок и прогресс теперь на «Сегодня», а экран можно собрать под себя.",
+        "Three tabs: “Today”, “Quran” and “Settings”. The lesson and progress now live on “Today”, and you can arrange the screen your way.",
+        "Се ҷадвал: «Имрӯз», «Қуръон» ва «Танзимот». Дарс ва пешрафт акнун дар «Имрӯз» ҳастанд ва экранро ба ихтиёри худ мураттаб кардан мумкин аст.",
+        "Uchta bo‘lim: “Bugun”, “Qur’on” va “Sozlamalar”. Dars va natija endi “Bugun”da, ekranni o‘zingizga moslab sozlashingiz mumkin.",
+        "Üç sekme: “Bugün”, “Kur’an” ve “Ayarlar”. Ders ve ilerleme artık “Bugün” sekmesinde; ekranı kendinize göre düzenleyebilirsiniz.",
+    )
+}
+
+fun todayCopy(language: AppLanguage): TodayCopy = TodayCopy(language)
+
+@Composable
+fun rememberTodayCopy(): TodayCopy {
+    val language = LocalAppLanguage.current
+    return remember(language) { todayCopy(language) }
+}

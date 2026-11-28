@@ -23,4 +23,10 @@ object SharedKeys {
      * destination. Used with `sharedBoundsKey(SharedKeys.ContinueReading)`; no screen uses it yet.
      */
     const val ContinueReading = "continue-reading"
+
+    /** The goal strip of the Today tab (a ring grows into "My goals"). */
+    const val GoalStrip = "goal-strip"
+
+    /** A card of the Today tab by its `TodayCardId.key`: for the cards that open a full screen other than the reader and the lesson. */
+    fun todayCard(key: String) = "today-card-$key"
 }

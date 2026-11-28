@@ -55,8 +55,19 @@ sealed interface Dest {
         val ayah: Int = 0,
     ) : Dest
 
+    /**
+     * "Memorize" (phase 2): the lesson world as a goal, a pushed screen over the home tab: today's lesson, "My plan", the quiz, how
+     * the lesson works, and a row that pushes [Progress].
+     */
+    @Serializable
+    data object Memorize : Dest
+
     @Serializable
     data object Progress : Dest
+
+    /** "My goals and screen" (phase 2): the goals and their measure, the tabs, and the way to "Memorize"; the first row of the settings. */
+    @Serializable
+    data object MyGoals : Dest
 
     /** The reading plan (khatm): the plan, the days, a new end date, a manual mark, delete (task F5b). */
     @Serializable

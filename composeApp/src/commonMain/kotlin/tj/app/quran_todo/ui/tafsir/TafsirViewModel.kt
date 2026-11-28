@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.tafsir
 
 import androidx.lifecycle.ViewModel
+import tj.app.quran_todo.ui.today.DailyActivity
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import tj.app.quran_todo.ui.platform.IO
@@ -61,6 +62,8 @@ class TafsirViewModel(
     private val reference: QuranReferenceRepository,
     private val uiPrefs: UiPrefs,
     private val store: TafsirChapters,
+    /** What the person did today (the goal rings of the Today tab): an opened commentary counts as an ayah met with its meaning. */
+    activity: DailyActivity? = null,
 ) : ViewModel() {
     val surah: Int = route.surah.coerceIn(1, QuranFacts.SURAH_COUNT)
     val ayahCount: Int = QuranFacts.ayahCount(surah)
@@ -69,6 +72,10 @@ class TafsirViewModel(
 
     /** The ayah that is open. */
     val ayah: StateFlow<Int> = _ayah
+
+    init {
+        activity?.recordMeaning(surah, _ayah.value)
+    }
 
     fun go(delta: Int) = _ayah.update { (it + delta).coerceIn(1, ayahCount.coerceAtLeast(1)) }
 

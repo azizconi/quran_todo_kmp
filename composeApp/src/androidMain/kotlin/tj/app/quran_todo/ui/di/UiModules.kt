@@ -38,7 +38,12 @@ import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.settings.TransferIo
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tafsir.TafsirViewModel
+import tj.app.quran_todo.ui.today.DailyActivity
+import tj.app.quran_todo.ui.today.TodayPrefs
+import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
+import tj.app.quran_todo.hifz.EpochDayTicker
+import tj.app.quran_todo.season.DebugDay
 
 /**
  * One Koin module per feature (docs/redesign/ANDROID_REDESIGN.md, 4.2). Phase 1/2 tasks register the
@@ -66,6 +71,7 @@ val homeUiModule = module {
             reference = get(),
             uiPrefs = get(),
             store = TafsirStore.shared,
+            activity = get(),
         )
     }
 }
@@ -88,6 +94,7 @@ val readerUiModule = module {
             hifz = get(),
             ticker = get(),
             wordTimings = WordTimingsStore.shared,
+            activity = get(),
         )
     }
 }
@@ -106,6 +113,7 @@ val mushafUiModule = module {
             hifz = get(),
             ticker = get(),
             store = MushafPageStore.shared,
+            activity = get(),
         )
     }
 }
@@ -250,6 +258,28 @@ val whatsNewUiModule = module {
     viewModel { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
 }
 
+val todayUiModule = module {
+    // The Today tab (phase 2): the settings and what was done today are singles (the readers write the activity), the view model
+    // reads them. The shared view models, the hifz repository and the ticker come in through Koin, never koinViewModel.
+    single { TodayPrefs(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
+    single {
+        val ticker = get<EpochDayTicker>()
+        DailyActivity(prefs = get(), today = { ticker.day.value })
+    }
+    viewModel {
+        TodayViewModel(
+            hifz = get(),
+            uiPrefs = get(),
+            todayPrefs = get(),
+            activity = get(),
+            ticker = get(),
+            home = get(),
+            calendar = get(),
+            debugDay = DebugDay.override,
+        )
+    }
+}
+
 /** App-wide singletons shared by all screens. */
 val appUiModule = module {
     single { UiPrefs(SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME)) }
@@ -258,6 +288,7 @@ val appUiModule = module {
 
 val uiModules = listOf(
     appUiModule,
+    todayUiModule,
     homeUiModule,
     planUiModule,
     readerUiModule,

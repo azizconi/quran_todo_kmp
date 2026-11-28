@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.navigation
 
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.data.bundled.QuranFacts
+import tj.app.quran_todo.ui.today.TabId
 
 /**
  * What a `quranhifz://` link can open (UX26). One list for both platforms: iOS `Router.open(url:)` and Android `MainActivity` ask
@@ -11,6 +12,9 @@ enum class DeepLinkKind {
     QURAN, LESSON, PROGRESS, SETTINGS, SETTINGS_TEXT, FEATURES, DOWNLOADS, ABOUT, SOURCES, NOTES, PLAN, KHATM,
     RAMADAN, RAMADAN_NIGHTS, RAMADAN_PRAYERS, RAMADAN_SUMMARY, SEASON, TARAWIH, DRILL, QUIZ, ANALYTICS,
     READER, FOLLOW, FEED, WALLPAPER, LISTEN, MUSHAF, TAFSIR,
+
+    /** Phase 2: the home tab (`today`), the "Memorize" screen (`memorize`) and "My goals and screen" (`settings/goals`). */
+    TODAY, MEMORIZE, GOALS,
 }
 
 /**
@@ -26,6 +30,7 @@ data class DeepLinkTarget(
     /**
      * The tab the target lives on: where the stack is cleared to, and what the bar shows. The lesson itself opens over the Quran tab
      * (back from it lands on the Quran), the other lesson-world screens (plan, quiz, khatm, Ramadan) belong to the Lesson tab.
+     * Phase 2: kept until package Z; the shells read [home] instead.
      */
     val tab: MainTab
         get() = when (kind) {
@@ -40,9 +45,36 @@ data class DeepLinkTarget(
 
             DeepLinkKind.PROGRESS, DeepLinkKind.DRILL, DeepLinkKind.ANALYTICS -> MainTab.Progress
 
+            // Phase 2 kinds, until the shells (A2, I2) read [home]: Today is the Quran tab here, "memorize" the lesson tab.
+            DeepLinkKind.TODAY -> MainTab.Quran
+            DeepLinkKind.MEMORIZE -> MainTab.Lesson
+            DeepLinkKind.GOALS -> MainTab.Settings
+
             DeepLinkKind.SETTINGS, DeepLinkKind.SETTINGS_TEXT, DeepLinkKind.FEATURES, DeepLinkKind.DOWNLOADS, DeepLinkKind.ABOUT,
             DeepLinkKind.SOURCES, DeepLinkKind.NOTES,
             -> MainTab.Settings
+        }
+
+    /**
+     * Phase 2 (three tabs): where the link lands. Settings links and "My goals" land on [TabId.SETTINGS], "quran" and the places of the
+     * Quran (reader, mushaf, feed, tafsir, listen, wallpaper, follow) on [TabId.QURAN]; every other link opens over the *home tab*, the
+     * first tab of the bar ([TabId.TODAY] by default, the Quran when Today is hidden): the shell resolves [TabId.TODAY] through
+     * `TabConfig.resolve`.
+     */
+    val home: TabId
+        get() = when (kind) {
+            DeepLinkKind.QURAN, DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.FEED, DeepLinkKind.WALLPAPER,
+            DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR,
+            -> TabId.QURAN
+
+            DeepLinkKind.SETTINGS, DeepLinkKind.SETTINGS_TEXT, DeepLinkKind.FEATURES, DeepLinkKind.DOWNLOADS, DeepLinkKind.ABOUT,
+            DeepLinkKind.SOURCES, DeepLinkKind.NOTES, DeepLinkKind.GOALS,
+            -> TabId.SETTINGS
+
+            DeepLinkKind.TODAY, DeepLinkKind.LESSON, DeepLinkKind.MEMORIZE, DeepLinkKind.PLAN, DeepLinkKind.KHATM, DeepLinkKind.RAMADAN,
+            DeepLinkKind.RAMADAN_NIGHTS, DeepLinkKind.RAMADAN_PRAYERS, DeepLinkKind.RAMADAN_SUMMARY, DeepLinkKind.SEASON,
+            DeepLinkKind.TARAWIH, DeepLinkKind.QUIZ, DeepLinkKind.PROGRESS, DeepLinkKind.DRILL, DeepLinkKind.ANALYTICS,
+            -> TabId.TODAY
         }
 }
 
@@ -74,7 +106,15 @@ object DeepLink {
             "quran" -> DeepLinkTarget(DeepLinkKind.QURAN)
             "lesson" -> DeepLinkTarget(DeepLinkKind.LESSON)
             "progress" -> DeepLinkTarget(DeepLinkKind.PROGRESS)
-            "settings" -> DeepLinkTarget(if (sub == "text") DeepLinkKind.SETTINGS_TEXT else DeepLinkKind.SETTINGS)
+            "today" -> DeepLinkTarget(DeepLinkKind.TODAY)
+            "memorize" -> DeepLinkTarget(DeepLinkKind.MEMORIZE)
+            "settings" -> DeepLinkTarget(
+                when (sub) {
+                    "text" -> DeepLinkKind.SETTINGS_TEXT
+                    "goals" -> DeepLinkKind.GOALS
+                    else -> DeepLinkKind.SETTINGS
+                },
+            )
             "features" -> DeepLinkTarget(DeepLinkKind.FEATURES)
             "downloads" -> DeepLinkTarget(DeepLinkKind.DOWNLOADS)
             "about" -> DeepLinkTarget(DeepLinkKind.ABOUT)
@@ -120,6 +160,9 @@ object DeepLink {
             DeepLinkKind.PROGRESS -> "progress"
             DeepLinkKind.SETTINGS -> "settings"
             DeepLinkKind.SETTINGS_TEXT -> "settings/text"
+            DeepLinkKind.GOALS -> "settings/goals"
+            DeepLinkKind.TODAY -> "today"
+            DeepLinkKind.MEMORIZE -> "memorize"
             DeepLinkKind.FEATURES -> "features"
             DeepLinkKind.DOWNLOADS -> "downloads"
             DeepLinkKind.ABOUT -> "about"

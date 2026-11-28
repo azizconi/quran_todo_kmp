@@ -29,6 +29,7 @@ import tj.app.quran_todo.ui.reminder.ReminderPlanner
 import tj.app.quran_todo.ui.settings.TransferFiles
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tafsir.TafsirChapters
+import tj.app.quran_todo.ui.today.TodayPrefs
 
 /**
  * The iOS bindings of the platform interfaces that `sharedUiModule` needs. The ones marked TODO(IOS-S2) in `IosPlatformStubs.kt` are
@@ -36,6 +37,8 @@ import tj.app.quran_todo.ui.tafsir.TafsirChapters
  */
 val iosUiPlatformModule = module {
     single { UiPrefs(iosPrefs(UiPrefs.PREFS_NAME)) }
+    // Phase 2: the settings of the Today tab, in the same file as UiPrefs.
+    single { TodayPrefs(iosPrefs(UiPrefs.PREFS_NAME)) }
     includes(iosPlaybackModule)
     single<TransferFiles> { IosTransferFiles }
     single<HijriConverter> { IosHijriConverter }

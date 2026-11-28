@@ -50,6 +50,11 @@ object AnalyticsScreens {
     /** The fourth tab (UX26): the settings as a tab root. The pushed settings screens keep [SETTINGS]. */
     val TAB_SETTINGS = registered.register("tab_settings")
 
+    /** Phase 2 (plan 3): the "Today" tab, the pushed "Memorize" screen (the lesson world as a goal) and "My goals and screen". */
+    val TAB_TODAY = registered.register("today")
+    val MEMORIZE = registered.register("memorize")
+    val MY_GOALS = registered.register("my_goals")
+
     val READER = registered.register("reader")
     val MUSHAF = registered.register("mushaf")
     val LESSON = registered.register("lesson")
