@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.navigation
 
+import androidx.compose.ui.unit.times
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
@@ -203,18 +206,25 @@ private fun TabItem(
                     },
             )
         }
-        // The word under the icon grows with the system font only up to 1.3x (the bar is four quarters wide, a longer word would be cut
-        // or broken in the middle); a label with two words may take two lines, centred.
+        // The word under the icon grows with the system font only up to 1.5x; a single word never breaks in the middle: when it still
+        // does not fit the quarter of the bar (e.g. «Sozlamalar»), it is shrunk step by step. A label with two words may take two lines.
         val density = LocalDensity.current
         val capped = remember(density) { Density(density.density, fontScale = minOf(density.fontScale, TabLabelMaxFontScale)) }
+        val singleWord = !label.contains(' ')
+        var shrink by remember(label, capped.fontScale) { mutableFloatStateOf(1f) }
+        val base = QhTheme.type.label
         CompositionLocalProvider(LocalDensity provides capped) {
             Text(
                 text = label,
-                style = QhTheme.type.label,
+                style = if (shrink < 1f && base.fontSize.isSpecified) base.copy(fontSize = base.fontSize * shrink) else base,
                 color = tint,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = if (singleWord) 1 else 2,
+                softWrap = !singleWord,
                 overflow = TextOverflow.Clip,
+                onTextLayout = { layout ->
+                    if (singleWord && layout.didOverflowWidth && shrink > TabLabelMinShrink) shrink = maxOf(TabLabelMinShrink, shrink * 0.92f)
+                },
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -225,4 +235,7 @@ private fun TabItem(
 private const val TabBounceScale = 1.15f
 
 /** The largest font scale of the tab words. */
-private const val TabLabelMaxFontScale = 1.3f
+private const val TabLabelMaxFontScale = 1.5f
+
+/** The smallest share of its size a single-word tab label is shrunk to so it fits without breaking. */
+private const val TabLabelMinShrink = 0.7f

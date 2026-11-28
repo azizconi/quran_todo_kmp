@@ -77,7 +77,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -452,10 +454,12 @@ private fun ReaderContent(
             }
         }
     }
+    LaunchedEffect(following) { if (following) goToPinned = null }
     val playingHere = player.active && (player.isPlaying || player.isPreparing)
     val followTarget = if (following && playingHere) player.index else null
     LaunchedEffect(followTarget) {
         val target = followTarget ?: return@LaunchedEffect
+        goToPinned = null
         listState.bringAyahTo(target + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
     }
     // Previous/next while nothing plays moves the picked ayah: make sure it can be seen.
@@ -515,10 +519,17 @@ private fun ReaderContent(
         statuses.values.count { it == AyahTodoStatus.LEARNED }.toFloat() / total.coerceAtLeast(1)
     }
 
+    var goToJob by remember { mutableStateOf<Job?>(null) }
     fun scrollToAyah(index: Int) {
         goToPinned = index
+        goToJob?.cancel()
         // Above the reading line (ReadingLine.kt), so the ayah that was asked for is the one that is counted and saved.
-        scope.launch { listState.bringAyahTo(index + HeaderItems, fraction = GoToFraction, animate = !reduced, onlyIfHidden = false) }
+        // The pin is released by the first scroll after the go-to animation ends (drag, TalkBack, keyboard, following).
+        goToJob = scope.launch {
+            listState.bringAyahTo(index + HeaderItems, fraction = GoToFraction, animate = !reduced, onlyIfHidden = false)
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.drop(1).first()
+            goToPinned = null
+        }
     }
 
     // «Слушать»: pauses while this surah plays, otherwise starts from the ayah on top (the strip and the «⋯» menu share it).
@@ -535,6 +546,7 @@ private fun ReaderContent(
         listState = listState,
         headerItems = HeaderItems,
         bringToFocus = { ayahIndex ->
+            goToPinned = null
             listState.bringAyahTo(ayahIndex + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
         },
         startIndex = { player.highlightIndex(prefs.highlightPlayingAyah) ?: firstVisibleAyah.value.coerceAtLeast(0) },
