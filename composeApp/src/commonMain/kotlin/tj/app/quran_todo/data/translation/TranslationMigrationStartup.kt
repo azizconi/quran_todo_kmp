@@ -29,6 +29,16 @@ object TranslationMigrationStartup {
                 markDone = { UserSettingsStorage.saveTranslationMigrationDone(true) },
             )
             TranslationMigration.runQuietly(migration)
+            // Step 2 (phase 5): the old defaults give way to the bundled editions; it needs the choices step 1 pinned.
+            TranslationMigrationV2.runQuietly(
+                TranslationMigrationV2(
+                    choices = TranslationChoice.store,
+                    readPrevious = UserSettingsStorage::getTranslationPreviousV2Json,
+                    writePrevious = UserSettingsStorage::saveTranslationPreviousV2Json,
+                    isDone = UserSettingsStorage::isTranslationMigrationV2Done,
+                    markDone = { UserSettingsStorage.saveTranslationMigrationV2Done(true) },
+                ),
+            )
         }
     }
 }

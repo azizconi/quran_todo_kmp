@@ -36,7 +36,10 @@ import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayViewModel
 import tj.app.quran_todo.ui.whatsnew.WhatsNewViewModel
 import tj.app.quran_todo.ui.update.UpdateWelcomeViewModel
-import tj.app.quran_todo.data.translation.NoTranslationUpgrade
+import tj.app.quran_todo.common.i18n.LanguageStorage
+import tj.app.quran_todo.common.settings.UserSettingsStorage
+import tj.app.quran_todo.data.translation.StoredTranslationUpgrade
+import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationUpgradeSource
 import tj.app.quran_todo.hifz.HifzRepository
 import kotlinx.coroutines.flow.catch
@@ -196,8 +199,15 @@ val sharedUiModule = module {
         )
     }
     factory { WhatsNewViewModel(hifz = get(), uiPrefs = get()) }
-    // Phase 5 (package K): the translation offer of the welcome. The stub says "nothing was upgraded"; package T binds the real source.
-    single<TranslationUpgradeSource> { NoTranslationUpgrade }
+    // Phase 5 (package K): the translation offer of the welcome. the source of what the migration did to the translation.
+    single<TranslationUpgradeSource> {
+        StoredTranslationUpgrade(
+            choices = TranslationChoice.store,
+            readPrevious = UserSettingsStorage::getTranslationPreviousV2Json,
+            writePrevious = UserSettingsStorage::saveTranslationPreviousV2Json,
+            language = { LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage() },
+        )
+    }
     // Phase 5: the welcome for people who updated.
     factory {
         val hifz = get<HifzRepository>()

@@ -1,6 +1,12 @@
 package tj.app.quran_todo.data.translation
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.code
@@ -103,4 +109,67 @@ class TranslationMigration(
             }
         }
     }
+}
+
+/**
+ * The second one-time step (phase 5, owner request C). Step 1 pinned the old default edition (Kuliev, Elmalili, Ayati, Saheeh of
+ * Tanzil, Sodiq of quran.com) as if the person had chosen it, so the only mark of "never really chosen" is
+ * [TranslationEdition.isLegacyDefault]. This step moves every such choice to the bundled QuranEnc edition of the edition's language
+ * ([TranslationCatalog.defaultFor]) and writes the old key into `translation_previous_v2` (language code to key), so that the welcome
+ * can offer to keep it ([TranslationUpgradeSource]). A choice of any other edition is explicit and is never touched. The Room cache of
+ * the old edition is not deleted. Safe to repeat: the flag stops it, and a second run would find no legacy choice anyway.
+ *
+ * Whether the old edition may come back is decided later, by [StoredTranslationUpgrade] (iOS has no Tanzil; Tajik has no way back).
+ */
+class TranslationMigrationV2(
+    private val choices: TranslationChoiceStore,
+    private val readPrevious: () -> String?,
+    private val writePrevious: (String) -> Unit,
+    private val isDone: () -> Boolean,
+    private val markDone: () -> Unit,
+) {
+    /** Returns how many languages were moved. */
+    fun runOnce(): Int {
+        if (isDone()) return 0
+        val moved = mutableMapOf<String, String>()
+        choices.choices().forEach { (code, key) ->
+            val language = AppLanguage.entries.firstOrNull { it.code == code } ?: return@forEach
+            val edition = TranslationCatalog.byKey(key) ?: return@forEach
+            if (!edition.isLegacyDefault) return@forEach
+            choices.select(language, TranslationCatalog.defaultFor(edition.language))
+            moved[code] = key
+        }
+        if (moved.isNotEmpty()) {
+            writePrevious(PreviousEditions.encode(PreviousEditions.decode(readPrevious()) + moved))
+        }
+        markDone()
+        moved.keys.forEach { code ->
+            AppTelemetry.logEvent(
+                AnalyticsEvents.TRANSLATION_MIGRATED,
+                mapOf(AnalyticsParams.LANGUAGE to code, AnalyticsParams.FROM_ORIGIN to AnalyticsValues.ORIGIN_LEGACY_DEFAULT),
+            )
+        }
+        return moved.size
+    }
+
+    companion object {
+        /** Never throws; a failure goes to the telemetry and leaves the flag unset, so that the next start tries again. */
+        fun runQuietly(migration: TranslationMigrationV2) {
+            try {
+                migration.runOnce()
+            } catch (error: Throwable) {
+                AppTelemetry.logError(throwable = error, context = "translation_migration_v2_failed")
+            }
+        }
+    }
+}
+
+/** The JSON of `translation_previous_v2`: language code to the key of the edition the person had before the second step. */
+internal object PreviousEditions {
+    private val serializer = MapSerializer(String.serializer(), String.serializer())
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun decode(text: String?): Map<String, String> = runCatching { json.decodeFromString(serializer, text ?: "{}") }.getOrDefault(emptyMap())
+
+    fun encode(map: Map<String, String>): String = json.encodeToString(serializer, map)
 }

@@ -1,6 +1,12 @@
 package tj.app.quran_todo.data.translation
 
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.code
+import tj.app.quran_todo.sources.DataSources
+import tj.app.quran_todo.sources.SourceProfile
 
 /**
  * What the welcome for people who updated says about the translation (phase 5, C): the translation of [language] was changed to
@@ -19,8 +25,8 @@ class TranslationUpgradeOffer(
 )
 
 /**
- * Where the welcome asks for the translation offer and where it sends the answer. Package T implements it on top of the migration
- * state; until then [NoTranslationUpgrade] answers "nothing to say", so the welcome shows no translation line.
+ * Where the welcome asks for the translation offer and where it sends the answer. [StoredTranslationUpgrade] implements it on top of
+ * the state of [TranslationMigrationV2]; [NoTranslationUpgrade] answers "nothing to say" (tests, previews).
  */
 interface TranslationUpgradeSource {
     /** The offer for the person's language, or null when the migration did not change their translation. */
@@ -30,9 +36,47 @@ interface TranslationUpgradeSource {
     suspend fun keepPrevious(offer: TranslationUpgradeOffer)
 }
 
-/** The stub of package K: nothing was upgraded. */
+/** Nothing was upgraded. */
 object NoTranslationUpgrade : TranslationUpgradeSource {
     override suspend fun offer(): TranslationUpgradeOffer? = null
 
     override suspend fun keepPrevious(offer: TranslationUpgradeOffer) = Unit
+}
+
+/**
+ * The real source: the offer exists for the language of the app when the second step moved its translation and the choice is still the
+ * new bundled edition. Tajik cannot go back; elsewhere "keep" is offered only when the [profile] allows the old edition.
+ */
+class StoredTranslationUpgrade(
+    private val choices: TranslationChoiceStore,
+    private val readPrevious: () -> String?,
+    private val writePrevious: (String) -> Unit,
+    private val language: () -> AppLanguage,
+    private val profile: () -> SourceProfile = { DataSources.profile },
+) : TranslationUpgradeSource {
+    override suspend fun offer(): TranslationUpgradeOffer? {
+        val language = language()
+        val previousKey = PreviousEditions.decode(readPrevious())[language.code] ?: return null
+        val previous = TranslationCatalog.byKey(previousKey) ?: return null
+        val current = choices.editionFor(language)
+        // The person already picked something else: nothing to say.
+        if (current.key != TranslationCatalog.defaultFor(previous.language).key) return null
+        return TranslationUpgradeOffer(
+            language = language,
+            newEditionKey = current.key,
+            newEditionName = current.name.of(language),
+            previousKey = previous.key,
+            canKeepPrevious = language != AppLanguage.TG && profile().translationAllowed(previous),
+            previousEditionName = previous.name.of(language),
+        )
+    }
+
+    override suspend fun keepPrevious(offer: TranslationUpgradeOffer) {
+        val key = offer.previousKey ?: return
+        if (!offer.canKeepPrevious) return
+        val edition = TranslationCatalog.byKey(key) ?: return
+        choices.select(offer.language, edition)
+        writePrevious(PreviousEditions.encode(PreviousEditions.decode(readPrevious()) - offer.language.code))
+        AppTelemetry.logEvent(AnalyticsEvents.TRANSLATION_KEPT_PREVIOUS, mapOf(AnalyticsParams.LANGUAGE to offer.language.code))
+    }
 }
