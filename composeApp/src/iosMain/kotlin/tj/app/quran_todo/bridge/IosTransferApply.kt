@@ -15,6 +15,7 @@ import tj.app.quran_todo.common.theme.ThemeStorage
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.hifz.backup.BackupSettings
 import tj.app.quran_todo.ui.settings.SettingsViewModel
+import tj.app.quran_todo.ui.bookmarks.Bookmark
 import tj.app.quran_todo.ui.settings.TransferSettingsTarget
 import tj.app.quran_todo.ui.settings.applyTo
 import tj.app.quran_todo.ui.state.HifzHintMode
@@ -62,6 +63,7 @@ object IosTransferApply {
                 override fun setReminderMinuteOfDay(value: Int) = viewModel.setReminderMinuteOfDay(value)
                 override fun setReminderEnabled(value: Boolean) = viewModel.setReminderEnabled(value)
                 override fun setTranslationChoice(choice: Map<String, String>) = TranslationChoice.store.restore(choice)
+                override fun mergeBookmarks(bookmarks: List<Bookmark>) = viewModel.mergeBookmarks(bookmarks)
             },
         )
     }

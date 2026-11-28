@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home
 
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -165,7 +166,7 @@ fun QuranTab(
     // Frozen while another screen is on top or a transition is running, so the cards do not reorder
     // under the shared element animation; fresh as soon as the screen is resumed again.
     val ui by viewModel.ui.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
-    val player by viewModel.player.collectAsStateWithLifecycle()
+    val player by koinViewModel<PlayerViewModel>().mini.collectAsStateWithLifecycle()
 
     val actions = remember(viewModel, translationViewModel, onOpenReader) {
         HomeActions(

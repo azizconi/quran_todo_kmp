@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.ui.bookmarks.Bookmark
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -254,6 +255,7 @@ fun SettingsScreen(
                 override fun setReminderMinuteOfDay(value: Int) = viewModel.setReminderMinuteOfDay(value)
                 override fun setReminderEnabled(value: Boolean) = viewModel.setReminderEnabled(value)
                 override fun setTranslationChoice(choice: Map<String, String>) = TranslationChoice.store.restore(choice)
+                override fun mergeBookmarks(bookmarks: List<Bookmark>) = viewModel.mergeBookmarks(bookmarks)
             },
         )
         viewModel.consumePendingSettings()

@@ -305,16 +305,6 @@ class UiPrefs(
         _translationTextSize.value = clamped
     }
 
-    /** The translation feed (task L): the 0-based place (over the 6236 ayahs) the person stopped at; null before the first scroll. */
-    @Deprecated("The place is shared by the three ways to read: use readingPlace.")
-    fun feedIndex(): Int? = _readingPlace.value?.feedIndex
-
-    @Deprecated("The place is shared by the three ways to read: use saveReadingPlace(.., ReadingSurface.SCROLL).")
-    fun saveFeedIndex(index: Int) {
-        val position = FeedMath.positionOf(index)
-        saveReadingPlace(position.surah, position.ayah, ReadingSurface.SCROLL)
-    }
-
     /** The Arabic text above the translation in the feed (a tap on the page shows or hides it). On by default. */
     private val _feedShowArabic = MutableStateFlow(prefs.getBoolean(KEY_FEED_SHOW_ARABIC, true))
     val feedShowArabic: StateFlow<Boolean> = _feedShowArabic.asStateFlow()

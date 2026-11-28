@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -197,7 +198,7 @@ private fun ContinueCard(
     val type = QhTheme.type
     val language = LocalAppLanguage.current
     val homeCopy = remember(language) { homeCopy(language) }
-    val player by homeViewModel.player.collectAsStateWithLifecycle()
+    val player by koinViewModel<PlayerViewModel>().mini.collectAsStateWithLifecycle()
     val playing = player?.let { it.surah == item.surah && it.isPlaying } == true
     val quranFont = getQuranFontFamily()
     val origin = Origin.TODAY

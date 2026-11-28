@@ -48,14 +48,12 @@ import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.CheckAction
 import tj.app.quran_todo.ui.hifz.CheckRouting
 import tj.app.quran_todo.ui.hifz.CheckSaved
-import tj.app.quran_todo.ui.home.MiniPlayerUi
 import tj.app.quran_todo.ui.mushaf.data.LoadedPage
 import tj.app.quran_todo.ui.mushaf.data.MushafPageProvider
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.playback.PlaybackController
 import tj.app.quran_todo.ui.reader.AyahSchedule
 import tj.app.quran_todo.ui.reader.GoToTarget
-import tj.app.quran_todo.ui.reader.components.AyahSheetModel
 import tj.app.quran_todo.ui.reader.splitBismillah
 import tj.app.quran_todo.ui.reading.ReadingSurface
 import tj.app.quran_todo.ui.state.ReaderLayout
@@ -284,43 +282,11 @@ class MushafViewModel(
         }
     }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The mini player of the app (the same pill as on the home screen); null before anything was started and after it was stopped. */
-    val miniPlayer: StateFlow<MiniPlayerUi?> = combine(playback.nowPlaying, core, names) { now, core, names ->
-        now?.let {
-            MiniPlayerUi(
-                surah = it.surahNumber,
-                name = names[it.surahNumber].orEmpty(),
-                ayah = it.ayahs.getOrNull(core.index)?.numberInSurah ?: 1,
-                speed = SurahReaderPreferences.load().playbackSpeed,
-                isPlaying = core.isPlaying,
-                isPreparing = core.isPreparing,
-                hasError = core.hasError,
-            )
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** Position inside the playing ayah, 0..1; read only by the ring of the mini player. */
-    val playbackProgress: StateFlow<Float> = playback.state
-        .map { if (it.durationMs > 0) (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) else 0f }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0f)
-
     /** Audio plays right now (keeps the screen awake). */
     val anythingPlaying: StateFlow<Boolean> = playback.state
         .map { it.isPlaying }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), playback.state.value.isPlaying)
-
-    /** The play button of the mini player (the same pill as on the home screen). */
-    fun togglePlayback() {
-        val now = playback.nowPlaying.value
-        if (now != null && !playback.isSoundOn(now.surahNumber)) {
-            ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_MINIPLAYER)
-        }
-        playback.toggle()
-    }
-
-    fun stopPlayback() = playback.stop()
 
     /**
      * The play button of the top bar: pauses or resumes what is on; when nothing is, starts at [from] (the picked ayah), otherwise at the
@@ -391,44 +357,6 @@ class MushafViewModel(
 
     fun closeSheet() {
         sheetKey.value = null
-    }
-
-    /** What the sheet of the ayah shows; null while the text is not there or no sheet is open. */
-    val sheet: StateFlow<AyahSheetModel?> = sheetKey.flatMapLatest { key ->
-        if (key == null) {
-            flowOf(null)
-        } else {
-            combine(
-                hifz.surahCoverage(key.surah),
-                ayahNoteDao.getBySurahNumber(key.surah),
-                names,
-            ) { coverage, notes, names ->
-                val ayah = surahOf(key.surah)?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: return@combine null
-                AyahSheetModel(
-                    ayah = ayah,
-                    index = key.ayah - 1,
-                    surahName = names[key.surah].orEmpty(),
-                    arabic = splitBismillah(key.surah, key.ayah, ayah.text),
-                    translation = null,
-                    learned = key.ayah in coverage.coveredAyahs,
-                    status = when (key.ayah) {
-                        in coverage.learnedAyahs -> tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus.LEARNED
-                        in coverage.coveredAyahs -> tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus.LEARNING
-                        else -> null
-                    },
-                    hard = key.ayah in coverage.hardAyahs,
-                    schedule = scheduleOf(coverage, key.ayah),
-                    note = notes.firstOrNull { it.ayahNumber == ayah.number }?.note.orEmpty(),
-                )
-            }
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    private fun scheduleOf(coverage: tj.app.quran_todo.hifz.model.SurahCoverage, ayah: Int): AyahSchedule? {
-        val passage = coverage.passages.firstOrNull { ayah in it } ?: return null
-        if (passage.stage == PassageStage.OLD) return AyahSchedule.Circle
-        val days = (passage.nextDueEpochDay ?: return AyahSchedule.Circle) - ticker.day.value
-        return if (days <= 0) AyahSchedule.Due else AyahSchedule.InDays(days)
     }
 
     private val eventChannel = Channel<MushafEvent>(Channel.BUFFERED)

@@ -45,10 +45,10 @@ struct BookmarksScreen: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparatorTint(qh.colors.hairline)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) { remove(row) } label: { Label(t.bookmarkRemoved, systemImage: "trash") }
+                                Button(role: .destructive) { remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
                             }
                             .contextMenu {
-                                Button(role: .destructive) { remove(row) } label: { Label(t.bookmarkRemoved, systemImage: "trash") }
+                                Button(role: .destructive) { remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
                             }
                     }
                 }

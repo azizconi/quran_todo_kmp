@@ -167,15 +167,6 @@ class HomeUiViewModel internal constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, assemble(base.value, "", SurahFilter.All))
 
-    /** The mini player; null when nothing was started or after it was stopped. */
-    val player: StateFlow<MiniPlayerUi?> = combine(
-        playback.nowPlaying,
-        playback.state.map { PlayerCore(it.index, it.isPlaying, it.isPreparing, it.hasError) }.distinctUntilChanged(),
-        base.map { it.rows }.distinctUntilChanged(),
-        resumeTick,
-    ) { now, core, rows, _ -> miniPlayerOf(now, core, rows) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, miniPlayerOf(playback.nowPlaying.value, playerCoreNow(), base.value.rows))
-
     /**
      * "Listen to the old" while the queue plays or stands (the card says "Listening to the old · 2 of 5"), null otherwise: the
      * passage it is at (from 1), how many there are, and whether the sound is on.
@@ -189,14 +180,6 @@ class HomeUiViewModel internal constructor(
     }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    /** Position inside the playing ayah, 0..1. Collected only by the mini player so nothing else recomposes. */
-    val playbackProgress: StateFlow<Float> = playback.state
-        .map { state ->
-            if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
-        }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(PlaybackStopTimeoutMillis), 0f)
 
     init {
         home.loadChapterNames(language.value)
@@ -378,16 +361,6 @@ class HomeUiViewModel internal constructor(
         ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_QURAN_TAB)
     }
 
-    fun togglePlayback() {
-        val playing = playback.nowPlaying.value
-        if (playing != null && !playback.isSoundOn(playing.surahNumber)) {
-            ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_MINIPLAYER)
-        }
-        playback.toggle()
-    }
-
-    fun stopPlayback() = playback.stop()
-
     // -- Assembly ----------------------------------------------------------------------------
 
     private fun assemble(base: HomeBase, query: String, filter: SurahFilter): HomeUi = HomeUi(
@@ -460,28 +433,8 @@ class HomeUiViewModel internal constructor(
         return HomeStateBuilder.searchIndex(rows).also { cachedSearch = rows to it }
     }
 
-    private fun playerCoreNow() = playback.state.value.let { PlayerCore(it.index, it.isPlaying, it.isPreparing, it.hasError) }
-
-    private fun miniPlayerOf(
-        now: NowPlaying?,
-        core: PlayerCore,
-        rows: List<SurahRowUi>,
-    ): MiniPlayerUi? {
-        now ?: return null
-        return MiniPlayerUi(
-            surah = now.surahNumber,
-            name = rows.firstOrNull { it.number == now.surahNumber }?.name ?: "",
-            ayah = now.ayahs.getOrNull(core.index)?.numberInSurah ?: 1,
-            speed = SurahReaderPreferences.load().playbackSpeed,
-            isPlaying = core.isPlaying,
-            isPreparing = core.isPreparing,
-            hasError = core.hasError,
-        )
-    }
-
     private companion object {
         const val QueryDebounceMillis = 120L
-        const val PlaybackStopTimeoutMillis = 3_000L
     }
 }
 
@@ -555,5 +508,3 @@ private class PrefsSnapshot(
     val pinned: Set<Int>,
     val goals: Set<String>,
 )
-
-private data class PlayerCore(val index: Int, val isPlaying: Boolean, val isPreparing: Boolean, val hasError: Boolean)

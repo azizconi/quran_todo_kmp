@@ -4,7 +4,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsScreens
 
 /**
  * The three tabs of the app (plan 3, 2.1) as an identity, independent of their order on the bar. It is stored and mapped by [key],
- * never by position. The old `MainTab` keeps compiling until package Z removes it.
+ * never by position.
  */
 enum class TabId(
     val key: String,

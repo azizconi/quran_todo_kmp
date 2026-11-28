@@ -116,7 +116,7 @@ sealed interface Dest {
     data object Notes : Dest
 
     /**
-     * The settings. Since UX26 they are the root of the fourth tab ([MainTab.Settings]), so nothing on Android pushes this destination any
+     * The settings. Since UX26 they are the root of the fourth tab ([tj.app.quran_todo.ui.today.TabId.SETTINGS]), so nothing on Android pushes this destination any
      * more; it stays for the iOS router, which maps it to `Route.settings`.
      */
     @Serializable

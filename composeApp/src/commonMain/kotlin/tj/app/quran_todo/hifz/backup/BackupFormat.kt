@@ -201,7 +201,16 @@ data class BackupSettings(
      * app does not know is dropped on import. The text of the translation is not in the file.
      */
     val translationChoice: Map<String, String>? = null,
+    /**
+     * The ayahs marked with the ribbon (stage 3, `BookmarkStore`): optional, an older copy has none and the phone keeps its own. An
+     * imported list is merged with the phone's (the same place stays once); a place that does not exist is dropped on import.
+     */
+    val bookmarks: List<BackupBookmark> = emptyList(),
 )
+
+/** One bookmark of the backup: [surah]:[ayah] and when it was saved (epoch milliseconds). */
+@Serializable
+data class BackupBookmark(val surah: Int, val ayah: Int, val savedAtMs: Long = 0L)
 
 /** The database part of a backup: what `HifzRepository` reads and writes. */
 data class BackupData(

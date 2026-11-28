@@ -31,34 +31,6 @@ data class DeepLinkTarget(
     val page: Int? = null,
 ) {
     /**
-     * The tab the target lives on: where the stack is cleared to, and what the bar shows. The lesson itself opens over the Quran tab
-     * (back from it lands on the Quran), the other lesson-world screens (plan, quiz, khatm, Ramadan) belong to the Lesson tab.
-     * Phase 2: kept until package Z; the shells read [home] instead.
-     */
-    val tab: MainTab
-        get() = when (kind) {
-            DeepLinkKind.QURAN, DeepLinkKind.LESSON, DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.FEED,
-            DeepLinkKind.WALLPAPER, DeepLinkKind.LISTEN, DeepLinkKind.MUSHAF, DeepLinkKind.TAFSIR, DeepLinkKind.BOOKMARKS,
-            -> MainTab.Quran
-
-            DeepLinkKind.PLAN, DeepLinkKind.KHATM, DeepLinkKind.RAMADAN, DeepLinkKind.RAMADAN_NIGHTS,
-            DeepLinkKind.RAMADAN_PRAYERS, DeepLinkKind.RAMADAN_SUMMARY, DeepLinkKind.SEASON, DeepLinkKind.TARAWIH,
-            DeepLinkKind.QUIZ,
-            -> MainTab.Lesson
-
-            DeepLinkKind.PROGRESS, DeepLinkKind.DRILL, DeepLinkKind.ANALYTICS -> MainTab.Progress
-
-            // Phase 2 kinds, until the shells (A2, I2) read [home]: Today is the Quran tab here, "memorize" the lesson tab.
-            DeepLinkKind.TODAY -> MainTab.Quran
-            DeepLinkKind.MEMORIZE -> MainTab.Lesson
-            DeepLinkKind.GOALS -> MainTab.Settings
-
-            DeepLinkKind.SETTINGS, DeepLinkKind.SETTINGS_TEXT, DeepLinkKind.FEATURES, DeepLinkKind.DOWNLOADS, DeepLinkKind.ABOUT,
-            DeepLinkKind.SOURCES, DeepLinkKind.NOTES,
-            -> MainTab.Settings
-        }
-
-    /**
      * Phase 2 (three tabs): where the link lands. Settings links and "My goals" land on [TabId.SETTINGS], "quran" and the places of the
      * Quran (reader, mushaf, feed, tafsir, listen, wallpaper, follow) on [TabId.QURAN]; every other link opens over the *home tab*, the
      * first tab of the bar ([TabId.TODAY] by default, the Quran when Today is hidden): the shell resolves [TabId.TODAY] through

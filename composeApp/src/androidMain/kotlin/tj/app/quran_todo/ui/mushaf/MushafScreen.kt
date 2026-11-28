@@ -92,6 +92,7 @@ import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.CheckSaved
 import tj.app.quran_todo.ui.hifz.HifzPhase
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.home.components.MiniPlayerMargin
 import tj.app.quran_todo.ui.home.components.miniPlayerHeight
 import tj.app.quran_todo.ui.i18n.hifzCopy
@@ -180,8 +181,9 @@ fun MushafScreen(
     val names by viewModel.names.collectAsState()
     val arabicNames by viewModel.arabicNames.collectAsState()
     val playing by viewModel.playing.collectAsState()
-    val miniPlayer by viewModel.miniPlayer.collectAsState()
-    val progress = viewModel.playbackProgress.collectAsState()
+    val playerViewModel = koinViewModel<PlayerViewModel>()
+    val miniPlayer by playerViewModel.mini.collectAsState()
+    val progress = playerViewModel.progress.collectAsState()
     val anythingPlaying by viewModel.anythingPlaying.collectAsState()
     val check by viewModel.check.collectAsState()
     val askingToLeave by viewModel.exitPrompt.collectAsState()
@@ -467,8 +469,8 @@ fun MushafScreen(
                 val target = playingPage ?: return@MiniPlayerHost
                 scope.launch { if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1) }
             },
-            onToggle = viewModel::togglePlayback,
-            onStop = viewModel::stopPlayback,
+            onToggle = playerViewModel::toggle,
+            onStop = playerViewModel::stop,
             // The pill stands on the page number strip, not over it.
             bottomInset = navInset + footHeight - MiniPlayerMargin,
             modifier = Modifier.align(Alignment.BottomCenter),

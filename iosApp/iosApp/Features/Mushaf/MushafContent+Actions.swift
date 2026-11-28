@@ -64,7 +64,7 @@ extension MushafContent {
             let focused = !chrome && model.check.value == nil
             let topInset = focused ? max(proxy.safeAreaInsets.top, 24) + 4 : max(proxy.safeAreaInsets.top, 100)
             let reserve: CGFloat = focused ? max(proxy.safeAreaInsets.bottom, 12) + 22
-                : 64 + (model.check.value != nil || model.miniPlayer.value != nil ? 88 : 0) + (readAlong.state != .idle ? 130 : 0)
+                : 64 + (model.check.value != nil || model.player.mini.value != nil ? 88 : 0) + (readAlong.state != .idle ? 130 : 0)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(1...total, id: \.self) { n in

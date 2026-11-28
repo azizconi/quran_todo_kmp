@@ -11,18 +11,17 @@ final class HomeModel {
     @ObservationIgnored private var eventTask: FlowEvents<HomeEvent>?
 
     let ui: FlowState<HomeUi>
-    let player: FlowState<MiniPlayerUi?>
+    /// The one player of the app (the mini player): the cards only ask whether a surah sounds now.
+    @ObservationIgnored private let playerState = PlayerStateModel()
+    var player: FlowState<MiniPlayerUi?> { playerState.mini }
     let listening: FlowState<ListeningUi?>
-    let playbackProgress: FlowState<KotlinFloat>
 
     var vm: HomeUiViewModel { holder.vm }
 
     init() {
         let vm = holder.vm
         ui = FlowState(vm.ui)
-        player = FlowState(vm.player)
         listening = FlowState(vm.listening)
-        playbackProgress = FlowState(vm.playbackProgress)
         vm.setLanguage(next: IosUi.shared.language.value)
     }
 
@@ -45,8 +44,6 @@ final class HomeModel {
     func togglePin(_ surah: Int) { vm.togglePin(surah: Int32(surah)) }
     func resumePlan() { vm.resumePlan() }
     func listen(surah: Int, readAyah: Int) { vm.listen(surah: Int32(surah), readAyah: Int32(readAyah)) }
-    func togglePlayback() { vm.togglePlayback() }
-    func stopPlayback() { vm.stopPlayback() }
     func applyStatus(surah: Int, target: SurahTarget) { vm.applyStatus(surah: Int32(surah), target: target) }
     func coverage(surah: Int) -> SkieSwiftFlow<SurahCoverage> { vm.coverage(surah: Int32(surah)) }
 }

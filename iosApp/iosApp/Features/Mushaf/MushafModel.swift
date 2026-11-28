@@ -10,8 +10,8 @@ final class MushafModel {
     let names: FlowState<[KotlinInt: String]>
     let arabicNames: FlowState<[KotlinInt: String]>
     let playing: FlowState<AyahKey?>
-    let miniPlayer: FlowState<MiniPlayerUi?>
-    let progress: FlowState<KotlinFloat>
+    /// The one player of the app: the pill over the pages reads and drives it.
+    let player = PlayerStateModel()
     let anything: FlowState<KotlinBoolean>
     let check: FlowState<PageCheck?>
     let exitPrompt: FlowState<KotlinBoolean>
@@ -27,8 +27,6 @@ final class MushafModel {
         names = FlowState(vm.names)
         arabicNames = FlowState(vm.arabicNames)
         playing = FlowState(vm.playing)
-        miniPlayer = FlowState(vm.miniPlayer)
-        progress = FlowState(vm.playbackProgress)
         anything = FlowState(vm.anythingPlaying)
         check = FlowState(vm.check)
         exitPrompt = FlowState(vm.exitPrompt)

@@ -64,6 +64,18 @@ class BookmarkStore(private val prefs: KeyValueStore, private val nowMs: () -> L
         write((state.value + bookmark).sortedByDescending { it.savedAtMs }.take(MAX))
     }
 
+    /** A backup came in: its bookmarks join the phone's (the same place stays once, the newer date wins), newest first, at most [MAX]. */
+    fun merge(imported: List<Bookmark>) {
+        val byPlace = LinkedHashMap<Pair<Int, Int>, Bookmark>()
+        for (bookmark in state.value + imported) {
+            if (!isValid(bookmark.surah, bookmark.ayah)) continue
+            val key = bookmark.surah to bookmark.ayah
+            val known = byPlace[key]
+            if (known == null || bookmark.savedAtMs > known.savedAtMs) byPlace[key] = bookmark
+        }
+        write(byPlace.values.sortedByDescending { it.savedAtMs }.take(MAX))
+    }
+
     private fun write(list: List<Bookmark>) {
         prefs.putString(KEY, encode(list))
         state.value = list

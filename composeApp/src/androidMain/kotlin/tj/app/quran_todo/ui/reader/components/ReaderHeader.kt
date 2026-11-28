@@ -77,7 +77,7 @@ fun ReaderHeader(
     onTitleClick: () -> Unit,
     goToLabel: String,
     modifier: Modifier = Modifier,
-    /** UX26-J: the labelled actions under the meta line ([ReaderActionStrip]); null shows none. */
+    /** UX26-J: the labelled actions under the meta line; null shows none. */
     strip: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors

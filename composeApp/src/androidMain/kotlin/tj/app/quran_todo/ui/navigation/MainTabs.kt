@@ -36,7 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.home.HomeUiViewModel
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.home.QuranTab
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
 import tj.app.quran_todo.ui.home.components.listBottomPadding
@@ -129,9 +129,9 @@ fun MainTabs(
     val reduced = LocalReducedMotion.current
     val holder = rememberSaveableStateHolder()
 
-    val viewModel = koinViewModel<HomeUiViewModel>()
-    val player by viewModel.player.collectAsStateWithLifecycle()
-    val playbackProgress = viewModel.playbackProgress.collectAsState()
+    val viewModel = koinViewModel<PlayerViewModel>()
+    val player by viewModel.mini.collectAsStateWithLifecycle()
+    val playbackProgress = viewModel.progress.collectAsState()
 
     val barVisible = WindowInsets.ime.getBottom(density) == 0
     val chrome = LocalBottomChrome.current
@@ -186,8 +186,8 @@ fun MainTabs(
                 onOpen = { current ->
                     actions.openReader(Dest.Reader(surah = current.surah, ayah = current.ayah, origin = Origin.PLAYER))
                 },
-                onToggle = viewModel::togglePlayback,
-                onStop = viewModel::stopPlayback,
+                onToggle = viewModel::toggle,
+                onStop = viewModel::stop,
                 // The bar below owns the navigation-bar inset; with the keyboard up the player rides above it.
                 bottomInset = 0.dp,
                 modifier = Modifier

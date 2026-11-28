@@ -10,7 +10,6 @@ object SharedKeys {
     fun surahArabic(origin: String, surah: Int) = "surah-arabic-$origin-$surah"
     fun surahBadge(origin: String, surah: Int) = "surah-badge-$origin-$surah"
 
-    const val PlayerDock = "player-dock"
     const val PlayButton = "player-play"
     const val ProgressRing = "progress-ring"
     const val SettingsIcon = "settings-icon"

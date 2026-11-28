@@ -206,7 +206,13 @@ class PlayerViewModel(
         playback.start(complete, loaded, rules, fromIndex = index, autoplay = true)
     }
 
-    fun toggle() = playback.toggle()
+    fun toggle() {
+        val now = playback.nowPlaying.value
+        if (now != null && !playback.isSoundOn(now.surahNumber)) {
+            ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.AUDIO_SOURCE_MINIPLAYER)
+        }
+        playback.toggle()
+    }
 
     fun next() = playback.next()
 
