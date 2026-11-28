@@ -287,6 +287,7 @@ struct KhatmByPrayersScreen: View {
                         }
                     }
                 }
+                .qhListBackground()
                 .navigationTitle(c.cityTitle)
                 .navigationBarTitleDisplayMode(.inline)
             }

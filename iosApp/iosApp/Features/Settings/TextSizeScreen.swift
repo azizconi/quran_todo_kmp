@@ -44,7 +44,7 @@ struct TextSizeScreen: View {
         .frame(height: previewHeight > 0 ? min(previewHeight, 320) : 180)
         .padding(.horizontal, QhSpacing.screen)
         .padding(.vertical, QhSpacing.x2)
-        .background(.bar)
+        .background(qh.colors.bg)
     }
 
     private func preview(_ f: SettingsFormCopy) -> some View {
