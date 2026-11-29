@@ -304,7 +304,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
     AboutScaffold(title = copy.prayersTitle, backLabel = khatmCopy.back, onBack = onBack) { stagger ->
         if (!ui.loaded) return@AboutScaffold
         // The first screen depends on the prayer times and a city, so the intro opens by itself the first time.
-        FeatureLead(FeatureId.KHATM_PRAYERS, Modifier.staggeredEnter(0, stagger), autoIntro = true)
+        FeatureLead(FeatureId.KHATM_PRAYERS, Modifier.staggeredEnter(0, stagger))
         val inMonth = ui.phase == RamadanPhase.DURING
         if (!inMonth) {
             OffSeasonState(

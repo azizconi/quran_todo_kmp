@@ -119,15 +119,6 @@ private fun Swatch(
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
         SwatchDisc(preview = preview, selected = selected, pop = pop, ring = ring)
-        Text(
-            text = label,
-            style = QhTheme.type.label,
-            color = if (selected) colors.ink else colors.inkSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

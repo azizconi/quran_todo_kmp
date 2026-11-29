@@ -81,7 +81,7 @@ internal fun ReminderSection(language: AppLanguage, modifier: Modifier = Modifie
         }
     }
 
-    SettingsSection(title = copy.sectionTitle, modifier = modifier, footnote = copy.footnote) {
+    SettingsSection(title = null, modifier = modifier) {
         QhSwitchRow(
             title = copy.toggleTitle,
             checked = enabled,

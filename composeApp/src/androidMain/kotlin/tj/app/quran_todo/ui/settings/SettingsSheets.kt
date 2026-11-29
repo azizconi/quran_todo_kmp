@@ -172,14 +172,12 @@ internal fun BackupSheet(
             Spacer(Modifier.height(QhSpacing.x2))
             QhNavRow(
                 title = transfer.saveTitle,
-                description = transfer.saveDescription,
                 onClick = { onDismiss(); onSave() },
                 icon = Icons.Rounded.SaveAlt,
                 iconTint = colors.primary,
             )
             QhNavRow(
                 title = transfer.shareTitle,
-                description = transfer.shareDescription,
                 onClick = { onDismiss(); onShare() },
                 icon = Icons.Rounded.Share,
                 iconTint = colors.gold,
@@ -190,6 +188,13 @@ internal fun BackupSheet(
                 onClick = { onDismiss(); onRestore() },
                 icon = Icons.Rounded.FileOpen,
                 iconTint = colors.danger,
+            )
+            // The one place of this line (it is no longer repeated on the Data page).
+            Text(
+                text = transfer.footnote,
+                style = QhTheme.type.callout,
+                color = colors.inkSecondary,
+                modifier = Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x2),
             )
         }
     }

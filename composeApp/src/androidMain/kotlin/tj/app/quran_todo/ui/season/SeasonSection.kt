@@ -35,7 +35,7 @@ internal fun SeasonSection(language: AppLanguage, modifier: Modifier = Modifier)
         pending = null
         if (granted && kind != null) controller.setEnabled(kind, true)
     }
-    SettingsSection(title = copy.settingsTitle, modifier = modifier, footnote = copy.settingsFooter) {
+    SettingsSection(title = null, modifier = modifier) {
         SeasonNotifyKind.entries.forEachIndexed { index, kind ->
             if (index > 0) QhRowDivider()
             QhSwitchRow(
