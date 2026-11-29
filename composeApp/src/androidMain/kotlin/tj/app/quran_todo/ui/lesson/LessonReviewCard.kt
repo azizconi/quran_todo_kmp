@@ -34,7 +34,9 @@ import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
+import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.i18n.rememberLessonCardCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -55,9 +57,32 @@ internal fun ReviewCard(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     }
 }
 
-internal fun reviewOverline(card: LessonCard.Review, copy: LessonCopy): String {
-    val block = if (card.block == LessonBlock.Old) copy.stepOld else copy.stepRecent
-    return "$block · ${copy.stepProgress(card.position, card.total)}"
+/**
+ * The title of a repetition (phase 6): "Recent · Al-Mulk 1-15 · ≈4 min", "Yesterday's · ..." for the passage learned yesterday, and
+ * "Old · p. 562-563 · ≈5 min" for the Old block (the pages of the passage; the surah when its pages are not known).
+ */
+@Composable
+internal fun rememberReviewTitle(viewModel: LessonViewModel, copy: LessonCopy, card: LessonCard.Review): String {
+    val language = LocalAppLanguage.current
+    val cardCopy = rememberLessonCardCopy()
+    val names by viewModel.chapterNames.collectAsState()
+    val item = card.item
+    val surahName = viewModel.surahTitle(item.surah, language, names)
+    return remember(card.key, card.block, item, cardCopy, copy, surahName) {
+        val name = when {
+            card.block == LessonBlock.Old -> copy.stepOld
+            item.yesterday -> cardCopy.yesterdayTitle
+            else -> copy.stepRecent
+        }
+        val first = item.firstPage
+        val last = item.lastPage
+        val detail = if (card.block == LessonBlock.Old && first != null && last != null) {
+            cardCopy.pages((minOf(first, last)..maxOf(first, last)).toList())
+        } else {
+            LessonSummaryBuilder.rangeText(surahName, item.startAyah, item.endAyah)
+        }
+        cardCopy.blockTitle(name, detail, HifzConstants.minutes(item.estimateSeconds).coerceAtLeast(1))
+    }
 }
 
 @Composable
@@ -92,7 +117,14 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             style = QhCardStyle.Hero,
             contentPadding = PaddingValues(QhSpacing.cardLarge),
         ) {
-            Text(text = reviewOverline(card, copy).uppercase(), style = type.overline, color = colors.gold)
+            Text(text = rememberReviewTitle(viewModel, copy, card).uppercase(), style = type.overline, color = colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(
+                text = copy.stepProgress(card.position, card.total),
+                style = type.callout,
+                color = colors.inkSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x1),
+            )
             if (arabic.isNotEmpty()) {
                 Text(
                     text = displayQuranText(arabic),

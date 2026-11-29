@@ -24,10 +24,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.heightIn
+import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -103,6 +105,7 @@ fun LessonScreen(
     onOpenQuiz: () -> Unit,
     onHome: () -> Unit,
     onOpenDrill: () -> Unit,
+    onReadMeaning: (MeaningTarget) -> Unit = {},
 ) {
     val viewModel = koinViewModel<LessonViewModel>()
     val ticker = koinInject<EpochDayTicker>()
@@ -166,11 +169,11 @@ fun LessonScreen(
 
     var showExit by rememberSaveable { mutableStateOf(false) }
     var introOpen by rememberSaveable { mutableStateOf(false) }
-    val opened = working?.progress?.let { progress ->
-        progress.phase == CardPhase.Recall && progress.recall?.let { it.index > 0 || it.revealed } == true
-    } == true
-    BackHandler(enabled = opened) { showExit = true }
-    val onBackPressed = { if (opened) showExit = true else onBack() }
+    // Phase 6: once the person has acted (listened, taken a hint, answered) the cross and the back button ask first.
+    val acted by viewModel.needsExitConfirm.collectAsState()
+    val asksExit = acted && ui is LessonUi.Working && welcome == null
+    BackHandler(enabled = asksExit) { showExit = true }
+    val onBackPressed = { if (asksExit) showExit = true else onBack() }
 
     Box(
         Modifier
@@ -232,12 +235,13 @@ fun LessonScreen(
                 onHome = onHome,
                 onOpenDrill = onOpenDrill,
                 onOpenQuiz = onOpenQuiz,
+                onReadMeaning = onReadMeaning,
             )
         }
 
         if (introOpen) LessonIntroSheet(onDismiss = { introOpen = false })
         if (showExit) {
-            ExitSheet(copy = copy, onStay = { showExit = false }, onLeave = {
+            ExitDialog(copy = copy, onStay = { showExit = false }, onLeave = {
                 showExit = false
                 viewModel.onLeaveConfirmed()
                 onBack()
@@ -257,6 +261,7 @@ private fun LessonBody(
     onHome: () -> Unit = {},
     onOpenDrill: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
+    onReadMeaning: (MeaningTarget) -> Unit = {},
 ) {
     val work = ui as? LessonUi.Working
     val reduced = LocalReducedMotion.current
@@ -279,6 +284,8 @@ private fun LessonBody(
                         onListenSettings = { settingsOpen = true },
                         onHowItWorks = onHowItWorks,
                     )
+                } else if (ui is LessonUi.Summary) {
+                    SummaryMoreMenu(viewModel = viewModel, onOpenDrill = onOpenDrill, onOpenQuiz = onOpenQuiz)
                 }
             },
         )
@@ -319,8 +326,7 @@ private fun LessonBody(
                     copy = copy,
                     summary = state,
                     onHome = onHome,
-                    onOpenDrill = onOpenDrill,
-                    onOpenQuiz = onOpenQuiz,
+                    onReadMeaning = onReadMeaning,
                 )
                 else -> Unit
             }
@@ -361,37 +367,27 @@ private fun LessonEmpty(
     }
 }
 
-/** "Leave the lesson? What you did is saved." */
-@OptIn(ExperimentalMaterial3Api::class)
+/** "Leave the lesson? Your progress is saved." A system dialog with "Leave" and "Stay" (phase 6). */
 @Composable
-private fun ExitSheet(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit) {
+private fun ExitDialog(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit) {
     val colors = QhTheme.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    fun hideThen(after: () -> Unit) {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { after() }
-    }
-    QhSheet(onDismiss = onStay, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_LESSON_EXIT) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = copy.exitTitle,
-                style = QhTheme.type.title1,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(text = copy.exitBody, style = QhTheme.type.body, color = colors.inkSecondary)
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                QhButton(text = copy.stay, onClick = { hideThen(onStay) }, modifier = Modifier.fillMaxWidth())
-                QhButton(
-                    text = copy.leave,
-                    onClick = { hideThen(onLeave) },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = QhButtonVariant.Tonal,
-                    size = QhButtonSize.M,
-                )
+    val listenCopy = rememberLessonListenCopy()
+    AlertDialog(
+        onDismissRequest = onStay,
+        containerColor = colors.surface,
+        title = { Text(text = copy.exitTitle, style = QhTheme.type.title1, color = colors.ink) },
+        text = { Text(text = listenCopy.exitProgressSaved, style = QhTheme.type.body, color = colors.inkSecondary) },
+        confirmButton = {
+            TextButton(onClick = onLeave, modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+                Text(text = copy.leave, style = QhTheme.type.label, color = colors.primary)
             }
-        }
-    }
+        },
+        dismissButton = {
+            TextButton(onClick = onStay, modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+                Text(text = copy.stay, style = QhTheme.type.label, color = colors.primary)
+            }
+        },
+    )
 }
 
 /** The recall copy is shared with the reader; the lesson only picks it by language. */
