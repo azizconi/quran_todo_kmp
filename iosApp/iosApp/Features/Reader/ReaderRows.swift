@@ -430,8 +430,7 @@ struct ReaderRowHost: View, Equatable {
             let hidden = !recallPresent && view == .translation && translation != nil && !model.isRevealed(index)
             let follow = !recallPresent && Int(truncating: player.followIndex ?? -1) == index
             let marked = recallPresent ? false : (model.highlightIndex() == index || flashed || readHere)
-            let hasLine = marks?.hasLine == true
-            let markText = hasLine ? copy.mushaf.markLine(marks: marks!) : nil
+            let markText = readerMarkLine(marks, index: index, surah: model.number, copy: copy)
             let practice = model.practice.value
             let range: ClosedRange<Int>? = practice.rangeEnabled ? (Int(practice.startAyah) - 1)...(Int(practice.endAyah) - 1) : nil
             let data = AyahRowData(
@@ -453,4 +452,15 @@ struct ReaderRowHost: View, Equatable {
             AyahRowView(data: data, sajdaValue: marks?.sajda, callbacks: callbacks).equatable()
         }
     }
+}
+
+/// The quiet line «Джуз 2 · Хизб 3» above an ayah: only where a juz or a whole hizb starts inside the list (no quarters, no page). It is not
+/// the first line of a surah unless a juz or hizb starts exactly at its ayah 1 and the surah is not the first.
+@MainActor func readerMarkLine(_ marks: AyahMarks?, index: Int, surah: Int, copy: Copy) -> MarkLine? {
+    guard let marks else { return nil }
+    if index == 0 && surah == 1 { return nil }
+    let quarter = marks.hizbQuarter.map { Int($0.int32Value) }
+    let hizb: KotlinInt? = (quarter.map { ($0 - 1) % 4 == 0 } ?? false) ? marks.hizbQuarter : nil
+    guard marks.juz != nil || hizb != nil else { return nil }
+    return copy.mushaf.markLine(marks: AyahMarks(juz: marks.juz, hizbQuarter: hizb, page: nil, sajda: nil))
 }

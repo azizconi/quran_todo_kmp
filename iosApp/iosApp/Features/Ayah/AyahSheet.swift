@@ -18,7 +18,7 @@ final class AyahSheetStateModel {
 }
 
 /// The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3, package IS): «Аль-Бакара · 255» with one line of the Arabic, three round buttons (listen from here, the bookmark ribbon, share) that come in one after another (motion
-/// 20), then the rows (meaning and tafsir, learn this ayah, «Листать» from here, note, similar ayahs). The host presents it in a `.sheet`
+/// 20), then the rows (meaning and tafsir (one calm tile colour for every row), learn this ayah, «Листать» from here, note, similar ayahs). The host presents it in a `.sheet`
 /// and gives the jumps as closures (`AyahSheetActions`): the sheet never navigates by itself.
 struct AyahSheet: View {
     @Environment(\.qh) private var qh
@@ -106,18 +106,18 @@ struct AyahSheet: View {
         }
     }
 
-    /// The white card of rows, in the order of the mockup: meaning and tafsir, learn this ayah, scroll from here, the note, similar ayahs.
+    /// The white card of rows, in the order of the mockup: meaning and tafsir (one calm tile colour for every row), learn this ayah, scroll from here, the note, similar ayahs.
     private func rows(_ ui: AyahSheetUi, _ r: ReadingCopy, _ reader: ReaderCopy) -> some View {
         VStack(spacing: 0) {
             AyahSheetRow(icon: "book.pages", tile: qh.colors.primary, title: r.meaningTafsir) { later { actions.openTafsir(surah, ayah) } }
             AyahSheetDivider()
-            AyahSheetRow(icon: "graduationcap", tile: qh.colors.gold, title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
+            AyahSheetRow(icon: "graduationcap", tile: qh.colors.primary, title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
             AyahSheetDivider()
-            AyahSheetRow(icon: "text.alignleft", tile: Color(red: 0.247, green: 0.498, blue: 0.604), title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
+            AyahSheetRow(icon: "text.alignleft", tile: qh.colors.primary, title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
             AyahSheetDivider()
             AyahSheetRow(icon: "mic", tile: qh.colors.primary, title: VoiceCopy.of(copy.language).readFromHere) { readAloudHere() }
             AyahSheetDivider()
-            AyahSheetRow(icon: "note.text", tile: qh.colors.inkSecondary, title: r.note,
+            AyahSheetRow(icon: "note.text", tile: qh.colors.primary, title: r.note,
                          trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
                          chevron: noteOpen ? "chevron.up" : "chevron.down") {
                 withQhAnimation(QhMotion.gentle) { noteOpen.toggle() }
@@ -125,7 +125,7 @@ struct AyahSheet: View {
             if noteOpen { noteEditor(reader).padding(.horizontal, QhSpacing.x4) }
             if ui.similarCount > 0 {
                 AyahSheetDivider()
-                AyahSheetRow(icon: nil, tile: Color(red: 0.42, green: 0.357, blue: 0.584), title: r.similar(count: ui.similarCount), similar: true) {
+                AyahSheetRow(icon: nil, tile: qh.colors.primary, title: r.similar(count: ui.similarCount), similar: true) {
                     later { actions.openSimilar(surah, ayah) }
                 }
             }
