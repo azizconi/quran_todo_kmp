@@ -96,9 +96,29 @@ sealed interface LessonUi {
          * that continues yesterday's, the last ayah of yesterday's. Null in every other phase and card.
          */
         val linkAyah: AyahEntity? = null,
+        /**
+         * How many times "Read" of a part is repeated now: the setting "Repeats per part" (3, 5 or 10), or [NewSteps.REDO_READS] while the
+         * part is read again after "With a mistake" (`progress.redo > 0`). The screens draw "Repeat 2 of N" and the dots from this, not
+         * from [NewSteps.READ_REPEATS].
+         */
+        val readRepeats: Int = NewSteps.READ_REPEATS,
     ) : LessonUi {
         /** The part the person is on; null for a repetition. */
         val chunk: NewChunk? get() = chunks.getOrNull(chunkIndex)
+
+        /** The Quran text of the card is there. Without it a recall cannot start and nothing is graded. */
+        val textLoaded: Boolean get() = surah != null && ayahs.isNotEmpty()
+
+        /** The part is being read again after "With a mistake" (`Read` with 2 repeats, then the Recall of the same part again). */
+        val isRedo: Boolean get() = card is LessonCard.New && progress.redo > 0
+
+        /**
+         * The Recall of a part is finished and some ayah was answered "With a mistake": the next step is to read the part again
+         * ([LessonViewModel.nextChunk] does it), not to go on to the next part. The button should say so ([LessonListenCopy.redoButton]).
+         */
+        val partRedoPending: Boolean
+            get() = card is LessonCard.New && !recallIsGraded && progress.phase == CardPhase.Recall &&
+                progress.recall?.let { it.finished && it.hardAyahs.isNotEmpty() } == true && progress.redo < NewSteps.MAX_REDO_ROUNDS
 
         /** The passage has more than one part, so it ends with "Whole" (graded). */
         val hasWhole: Boolean get() = card is LessonCard.New && NewChunks.hasWhole(chunks)
@@ -108,7 +128,7 @@ sealed interface LessonUi {
          * of a part of a longer passage is not (the person goes on to [LessonViewModel.nextChunk]).
          */
         val recallIsGraded: Boolean
-            get() = card is LessonCard.Review || NewSteps.isGraded(progress.step, chunks.size)
+            get() = textLoaded && (card is LessonCard.Review || NewSteps.isGraded(progress.step, chunks.size))
     }
 
     /**
@@ -150,13 +170,23 @@ sealed interface LessonEvent {
 class LessonViewModel(
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
-    private val home: HomeViewModel,
-    private val surahViewModel: SurahViewModel,
+    private val text: LessonText,
     private val uiPrefs: UiPrefs,
     private val playback: PlaybackController,
     /** The on-device counters of what the app is used for: a lesson step counts as memorising. */
     private val ledger: UsageLedger? = null,
 ) : ViewModel() {
+    /** The constructor of the app: the text comes from the two shared view models. */
+    constructor(
+        hifz: HifzRepository,
+        ticker: EpochDayTicker,
+        home: HomeViewModel,
+        surahViewModel: SurahViewModel,
+        uiPrefs: UiPrefs,
+        playback: PlaybackController,
+        ledger: UsageLedger? = null,
+    ) : this(hifz, ticker, SharedLessonText(home, surahViewModel), uiPrefs, playback, ledger)
+
     // -- Data -------------------------------------------------------------------------------------------
 
     private val rawLesson: Flow<LessonPlan> = hifz.lesson(ticker.day)
@@ -183,6 +213,25 @@ class LessonViewModel(
     /** Days in a row with a record in the log, for the summary. */
     val streak: StateFlow<Int> = hifz.streak(ticker.day)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    // -- The first lessons -----------------------------------------------------------------------------------
+
+    /** How many lessons (days with a graded card) are in the log. */
+    val completedLessons: StateFlow<Int> = ticker.day
+        .flatMapLatest { day -> hifz.reviewLog(0, day) }
+        .map { log -> LessonTelemetry.lessonDays(log) }
+        .distinctUntilChanged()
+        .catch { emit(0) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /**
+     * "Similar to ... - compare" is shown only after the first [FirstLessonsWithoutCompare] completed lessons: a beginner has enough to
+     * do with the passage itself. False while the number is not known yet.
+     */
+    val showSimilarCompare: StateFlow<Boolean> = completedLessons
+        .map { it >= FirstLessonsWithoutCompare }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     // -- Welcome back (task U17) ------------------------------------------------------------------------
 
@@ -258,24 +307,27 @@ class LessonViewModel(
         .catch { emit(emptySet()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    private val quran: StateFlow<List<SurahWithAyahs>> = home.uiState
-        .map { it.completeQuran }
-        .distinctUntilChanged { old, new -> old === new }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, home.uiState.value.completeQuran)
+    private val quran: StateFlow<List<SurahWithAyahs>> = text.completeQuran
+        .stateIn(viewModelScope, SharingStarted.Eagerly, text.completeQuranNow())
 
-    val chapterNames: StateFlow<Map<Int, ChapterNameModel>> = surahViewModel.chapterNames
+    val chapterNames: StateFlow<Map<Int, ChapterNameModel>> = text.chapterNames
 
-    private val russianNames: StateFlow<Map<Int, String>> = home.uiState
-        .map { state -> state.surahList.associate { it.surahNumber to it.name } }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, home.uiState.value.surahList.associate { it.surahNumber to it.name })
+    private val russianNames: StateFlow<Map<Int, String>> = text.surahNames
+        .stateIn(viewModelScope, SharingStarted.Eagerly, text.surahNamesNow())
 
     private var language: AppLanguage = AppLanguage.RU
 
     fun onLanguage(language: AppLanguage) {
         this.language = language
-        surahViewModel.loadChapterNames(language)
+        text.loadChapterNames(language)
     }
+
+    // -- Repeats per part -------------------------------------------------------------------------------------
+
+    /** "Repeats per part" of "Read": 3, 5 or 10 (default 3). Drawn in "My plan"; read by the next step of the lesson. */
+    val readRepeats: StateFlow<Int> = uiPrefs.lessonReadRepeats
+
+    fun setReadRepeats(value: Int) = uiPrefs.setLessonReadRepeats(value)
 
     // -- Translation (Listen and Read) --------------------------------------------------------------------
 
@@ -285,18 +337,18 @@ class LessonViewModel(
     fun setTranslationOn(on: Boolean) = uiPrefs.setLessonTranslation(on)
 
     /** Translations by global ayah number, from the same source and edition as the reader ([SurahViewModel]). */
-    val translations: StateFlow<Map<Int, String>> = surahViewModel.ayahTranslations
+    val translations: StateFlow<Map<Int, String>> = text.translations
 
     /** QuranEnc footnotes of [translations] by global ayah number (task F4b). */
-    val footnotes: StateFlow<Map<Int, String>> = surahViewModel.ayahFootnotes
+    val footnotes: StateFlow<Map<Int, String>> = text.footnotes
 
     /** "Translation not loaded · Retry": the chip is on and the translation of [surah] could not be loaded. */
-    val translationFailedSurah: StateFlow<Int?> = surahViewModel.translationFailedSurah
+    val translationFailedSurah: StateFlow<Int?> = text.translationFailedSurah
 
     /** Loads the translation of the card's surah (the reader's rule: once per surah and edition); [force] is the "Retry". */
     fun ensureTranslations(work: LessonUi.Working, language: AppLanguage, force: Boolean = false) {
         val surah = work.surah ?: return
-        surahViewModel.loadTranslations(work.card.range.surah, language, surah.ayahs.size, force)
+        text.loadTranslations(work.card.range.surah, language, surah.ayahs.size, force)
     }
 
     /** The name of a surah by the one rule of the Android UI ([SurahNames]). */
@@ -315,8 +367,15 @@ class LessonViewModel(
 
     // -- Position inside the card -----------------------------------------------------------------------
 
-    private val progress = MutableStateFlow<CardProgress?>(null)
+    // The position is kept in the preferences too: leaving the lesson and coming back (or the process dying) goes on at the same part.
+    // The key of the card holds the day and the range, so a position of another card or day is simply not used.
+    private val progress = MutableStateFlow<CardProgress?>(CardProgress.decode(uiPrefs.lessonCardProgress()))
     private val saving = MutableStateFlow(false)
+
+    private fun setProgress(value: CardProgress?) {
+        progress.value = value
+        uiPrefs.setLessonCardProgress(value?.encode())
+    }
 
     /** The position inside the current card, as text for `rememberSaveable`; empty when there is none. */
     val progressText: Flow<String> = progress.map { it?.encode().orEmpty() }.distinctUntilChanged()
@@ -326,7 +385,7 @@ class LessonViewModel(
 
     /** Puts back a position the screen saved as text (a process death); used only before anything else was done. */
     fun restore(text: String) {
-        if (progress.value == null) progress.value = CardProgress.decode(text)
+        if (progress.value == null) setProgress(CardProgress.decode(text))
     }
 
     private val celebrating = MutableStateFlow(false)
@@ -373,11 +432,20 @@ class LessonViewModel(
     private fun currentCard(plan: LessonPlan): LessonCard? = lastContext.let { LessonCards.current(plan, it.reviewFirst, it.focus) }
 
     /** What the screen shows. */
-    val ui: StateFlow<LessonUi> = combine(lesson, progress, quran, celebrating, dayContext) { plan, saved, quran, closedNow, context ->
-        buildUi(plan, saved, quran, closedNow, context)
+    val ui: StateFlow<LessonUi> = combine(
+        lesson, progress, quran, combine(celebrating, uiPrefs.lessonReadRepeats) { closed, repeats -> closed to repeats }, dayContext,
+    ) { plan, saved, quran, (closedNow, repeats), context ->
+        buildUi(plan, saved, quran, closedNow, context, repeats)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LessonUi.Loading)
 
-    private fun buildUi(plan: LessonPlan?, saved: CardProgress?, quran: List<SurahWithAyahs>, closedNow: Boolean, context: DayContext): LessonUi {
+    private fun buildUi(
+        plan: LessonPlan?,
+        saved: CardProgress?,
+        quran: List<SurahWithAyahs>,
+        closedNow: Boolean,
+        context: DayContext,
+        readRepeatsSetting: Int = NewSteps.READ_REPEATS,
+    ): LessonUi {
         plan ?: return LessonUi.Loading
         if (plan.isEmpty) return if (plan.hasPlan) LessonUi.NothingToday(plan) else LessonUi.NoPlan
         val steps = LessonCards.steps(plan, context.reviewFirst)
@@ -389,7 +457,7 @@ class LessonViewModel(
             .sortedBy { it.numberInSurah }
         val isNew = card is LessonCard.New
         val chunks = if (isNew) NewChunks.of(ayahs.map { it.numberInSurah }) { number -> ayahs.firstOrNull { it.numberInSurah == number }?.text?.length ?: 0 } else emptyList()
-        val own = CardProgressFit.of(saved?.takeIf { it.key == card.key } ?: CardProgress.first(card), isNew, chunks)
+        val own = CardProgressFit.of(saved?.takeIf { it.key == card.key } ?: CardProgress.first(card), isNew, chunks, card.range)
         val link = context.link?.takeIf { isNew && it.surah == card.range.surah }
         val linkAyahs = link?.let { range ->
             surah?.ayahs.orEmpty().filter { it.numberInSurah in range.startAyah..range.endAyah }.sortedBy { it.numberInSurah }
@@ -404,6 +472,7 @@ class LessonViewModel(
             plan, card, own, surah, ayahs, context.reviewFirst, steps,
             linkAyahs = if (chunkIndex == 0) linkAyahs else emptyList(),
             chunks = chunks, chunkIndex = chunkIndex, linkAyah = linkAyah,
+            readRepeats = if (own.redo > 0) NewSteps.REDO_READS else readRepeatsSetting,
         )
     }
 
@@ -444,9 +513,10 @@ class LessonViewModel(
     }
 
     /**
-     * "Next": goes on to the next step of the card. A new passage goes Listen, Read (3 repeats), Recall of a part; from a finished Recall
-     * of a part it goes to the next part ([nextChunk]) or to "Whole". A repetition goes from its Intro to Recall. Recall of a card that is
-     * graded (a repetition, the only part, "Whole") is finished by [finishRecall], not by this.
+     * "Next": goes on to the next step of the card. A new passage goes Listen, Read (3, 5 or 10 repeats), Recall of a part; from a
+     * finished Recall of a part it goes to the next part ([nextChunk]), to "Whole", or, after "With a mistake", back to reading the part.
+     * A repetition goes from its Intro to Recall. Recall of a card that is graded (a repetition, the only part, "Whole") is finished by
+     * [finishRecall], not by this.
      */
     fun next(work: LessonUi.Working) {
         val progress = work.progress
@@ -455,21 +525,41 @@ class LessonViewModel(
             return
         }
         when (progress.phase) {
-            CardPhase.Listen, CardPhase.Read -> NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1))?.let { moveTo(work, it) }
+            CardPhase.Listen, CardPhase.Read -> advance(work)
             CardPhase.Recall -> if (!work.recallIsGraded && progress.recall?.finished == true) nextChunk(work)
             CardPhase.Whole, CardPhase.Intro -> Unit
         }
     }
 
+    /** The step after Listen or Read: the next repeat, the Recall, and in a part that is read again after a mistake only [NewSteps.REDO_READS] repeats. */
+    private fun advance(work: LessonUi.Working) {
+        val progress = work.progress
+        val step = if (progress.phase == CardPhase.Read && progress.redo > 0) {
+            if (progress.repeat < NewSteps.REDO_READS) NewStep(CardPhase.Read, progress.chunk, progress.repeat + 1) else NewStep(CardPhase.Recall, progress.chunk)
+        } else {
+            NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1), uiPrefs.lessonReadRepeats.value)
+        }
+        step?.let { moveTo(work, it) }
+    }
+
     /**
-     * After the Recall of a part: the Listen of the next part, or "Whole" after the last one. Ignored while the Recall is not finished, for
-     * a Recall that is graded and for any other phase.
+     * After the Recall of a part. With no ayah answered "With a mistake" (or after [NewSteps.MAX_REDO_ROUNDS] rounds): the Listen of the
+     * next part, or "Whole" after the last one. With a mistake: the part is read again [NewSteps.REDO_READS] times with the text and then
+     * recalled again; the ayahs of the mistake are kept for the difficult ayahs of the passage. Ignored while the Recall is not finished,
+     * for a Recall that is graded and for any other phase.
      */
     fun nextChunk(work: LessonUi.Working) {
         val progress = work.progress
         if (work.card !is LessonCard.New || progress.phase != CardPhase.Recall || work.recallIsGraded) return
-        if (progress.recall?.finished != true) return
-        NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1))?.let { moveTo(work, it) }
+        val session = progress.recall ?: return
+        if (!session.finished) return
+        val partHard = progress.partHard + session.hardAyahs
+        maybeFirstValue()
+        if (session.hardAyahs.isNotEmpty() && progress.redo < NewSteps.MAX_REDO_ROUNDS) {
+            moveTo(work, NewStep(CardPhase.Read, progress.chunk, 1), redo = progress.redo + 1, partHard = partHard)
+            return
+        }
+        NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1))?.let { moveTo(work, it, redo = 0, partHard = partHard) }
     }
 
     /** Jumps to a phase of the card, in the part the person is on (the step chips; "Whole" of a new passage). */
@@ -483,9 +573,12 @@ class LessonViewModel(
         moveTo(work, NewStep(CardPhase.Listen, chunk))
     }
 
-    private fun moveTo(work: LessonUi.Working, step: NewStep) {
-        stopAudio()
-        ledger?.add(UsageKind.MEMORISING, 1)
+    /**
+     * Moves to [step]. [redo] is the number of re-reads of the part after a mistake (kept while the person stays in the same part, 0 in
+     * Listen, in another part and in Whole), [partHard] the ayahs with a mistake of the parts before (kept by default). A Recall or a Whole
+     * cannot start while the text of the card is not loaded (there are no ayahs to answer): the step is ignored.
+     */
+    private fun moveTo(work: LessonUi.Working, step: NewStep, redo: Int? = null, partHard: Set<Int>? = null) {
         val old = work.progress
         val session = when (step.phase) {
             CardPhase.Recall, CardPhase.Whole ->
@@ -494,7 +587,17 @@ class LessonViewModel(
                     ?: newSession(work, step)
             else -> null
         }
-        progress.value = CardProgress.at(work.card.key, step, session)
+        if ((step.phase == CardPhase.Recall || step.phase == CardPhase.Whole) && session == null) return
+        stopAudio()
+        markActed()
+        if (LessonTelemetry.countsAsMemorising(work.card, step)) ledger?.add(UsageKind.MEMORISING, 1)
+        if (work.card is LessonCard.New) LessonTelemetry.partStep(step)?.let { AppTelemetry.logEvent(AnalyticsEvents.LESSON_PART_STEP, it) }
+        val keptRedo = when {
+            redo != null -> redo
+            step.phase == CardPhase.Listen || step.phase == CardPhase.Whole || step.chunk != old.chunk -> 0
+            else -> old.redo
+        }
+        setProgress(CardProgress.at(work.card.key, step, session, partHard ?: old.partHard, keptRedo))
     }
 
     private fun newSession(work: LessonUi.Working, step: NewStep): HifzSession? {
@@ -508,7 +611,8 @@ class LessonViewModel(
         val old = work.progress
         val phase = if (old.phase == CardPhase.Whole) CardPhase.Whole else CardPhase.Recall
         val step = NewStep(phase, if (phase == CardPhase.Whole) 0 else old.chunk)
-        progress.value = CardProgress.at(work.card.key, step, newSession(work, step))
+        val session = newSession(work, step) ?: return
+        setProgress(CardProgress.at(work.card.key, step, session, old.partHard, old.redo))
     }
 
     /** How much of a hidden ayah stays readable (the five levels of the hint). Drill and quiz use it; the lesson has its own [hintStep]. */
@@ -550,7 +654,7 @@ class LessonViewModel(
         val next = session.hintStep(position)
         if (next == session) return null
         markActed()
-        progress.value = current.copy(recall = next)
+        setProgress(current.copy(recall = next))
         return HintLadder.stepAt(next.items[position].hint)
     }
 
@@ -576,7 +680,7 @@ class LessonViewModel(
         if (next == session) return
         markActed()
         if (stopsAudio) stopAudio()
-        progress.value = current.copy(recall = next)
+        setProgress(current.copy(recall = next))
     }
 
     // -- Writing ----------------------------------------------------------------------------------------
@@ -587,18 +691,27 @@ class LessonViewModel(
     /**
      * Grades the card: [grade] for the passage and [hard] (numbers in the surah) as its difficult ayahs. A new passage
      * is stored by `completeNew`, a repetition goes to `review`. The lesson recomputes by itself and moves on to the
-     * next card; the position inside this card is dropped with the card.
+     * next card; the position inside this card is dropped with the card. The ayahs that were answered "With a mistake" in the Recall of
+     * the parts of a new passage are added to [hard].
      */
     fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>) = submit(card, grade, hard, markHard = false)
 
     /** Like the three-argument [submit]; [markHard] also puts the one-tap "Hard" mark on the passage (it comes first next time). */
-    fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>, markHard: Boolean) {
+    fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>, markHard: Boolean) =
+        write(card, grade, hard + partHardOf(card), markHard)
+
+    /** The ayahs with a mistake in the Recall of the earlier parts of [card] (new passage only). */
+    private fun partHardOf(card: LessonCard): Set<Int> =
+        if (card is LessonCard.New) progress.value?.takeIf { it.key == card.key }?.partHard.orEmpty() else emptySet()
+
+    private fun write(card: LessonCard, grade: ReviewGrade, hard: Set<Int>, markHard: Boolean) {
         if (saving.value) return
         saving.value = true
         markActed()
         viewModelScope.launch {
             try {
-                val today = ticker.day.value
+                // The day of the plan the card was built for: a lesson that runs past midnight still writes the day it was started on.
+                val today = card.day.takeIf { it > 0 } ?: ticker.day.value
                 val passageId: Long? = when (card) {
                     is LessonCard.New ->
                         (hifz.completeNew(card.item.surah, card.item.startAyah, card.item.endAyah, grade, hard, today) as? NewPassageResult.Created)?.passageId
@@ -610,10 +723,13 @@ class LessonViewModel(
                 // "Hard" is one more write after the grade (a remembered grade takes the mark off, so the mark must come second).
                 if (markHard && passageId != null) hifz.markHardFirst(passageId)
                 stopAudio()
+                maybeFirstValue()
                 // Hold the controls until the lesson has moved to the next card (the database flow is asynchronous).
                 withTimeoutOrNull(NextCardTimeoutMillis) {
                     lesson.filterNotNull().first { plan -> currentCard(plan)?.key != card.key }
                 }
+                // The card is written: its position is no longer needed, and a saved one must never apply to what comes next.
+                if (progress.value?.key == card.key) setProgress(null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -628,12 +744,23 @@ class LessonViewModel(
     /**
      * Finishes the graded Recall that is on screen (a repetition, the only part of a short passage, or "Whole"): the grade of the passage
      * comes from the answers to its ayahs ([PassageResults.of]); [rating] is "Change" ("I remember it all" / "It was hard"); [markHard] is
-     * the one-tap "Hard" mark of the passage, which puts it first in its block next time. Ignored while some ayah is not answered.
+     * the one-tap "Hard" mark of the passage, which puts it first in its block next time. "I remember it all" takes the mark and the
+     * difficult ayahs away, whatever the switch said. Ignored while some ayah is not answered or while the text is not loaded.
      */
     fun finishRecall(work: LessonUi.Working, rating: PassageRating? = null, markHard: Boolean = false) {
+        if (!work.textLoaded) return
         val session = work.progress.recall ?: return
         val result = PassageResults.of(session, rating) ?: return
-        submit(work.card, result.grade, result.hard, markHard)
+        val remembered = rating == PassageRating.ALL_REMEMBERED
+        val hard = if (remembered) result.hard else result.hard + partHardOf(work.card)
+        write(work.card, result.grade, hard, markHard && !remembered)
+    }
+
+    /** `first_value_reached`: once per install, the first time a part of a passage was recalled to its end. */
+    private fun maybeFirstValue() {
+        if (uiPrefs.firstValueLogged()) return
+        uiPrefs.setFirstValueLogged()
+        AppTelemetry.logEvent(AnalyticsEvents.FIRST_VALUE_REACHED)
     }
 
     // -- Telemetry --------------------------------------------------------------------------------------
@@ -867,5 +994,8 @@ class LessonViewModel(
     private companion object {
         /** The most the controls wait for the lesson to show the next card after a result was written. */
         const val NextCardTimeoutMillis = 2_500L
+
+        /** "Similar to ... - compare" appears after this many completed lessons. */
+        const val FirstLessonsWithoutCompare = 3
     }
 }

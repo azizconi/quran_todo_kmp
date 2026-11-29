@@ -154,7 +154,7 @@ class NewChunksTest {
     fun brokenTextsOfTheNewVersionAreNotAPosition() {
         assertNull(CardProgress.decode("c2~new~1~0~1"))
         assertNull(CardProgress.decode("c2~new~1~x~1~"))
-        assertNull(CardProgress.decode("c2~new~1~0~4~"), "a repeat past the last one")
+        assertNull(CardProgress.decode("c2~new~1~0~11~"), "a repeat past the last one")
         assertNull(CardProgress.decode("c2~new~2~0~1~"), "Recall without its session")
         assertNull(CardProgress.decode("c2~new~4~0~1~"), "Whole without its session")
         assertNull(CardProgress.decode("c2~~1~0~1~"))

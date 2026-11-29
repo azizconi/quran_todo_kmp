@@ -17,6 +17,7 @@ import tj.app.quran_todo.common.settings.UserSettingsStorage
 import tj.app.quran_todo.common.theme.ThemeStorage
 import tj.app.quran_todo.ui.lesson.LessonDurations
 import tj.app.quran_todo.ui.lesson.LessonStopwatch
+import tj.app.quran_todo.ui.lesson.NewSteps
 import tj.app.quran_todo.ui.platform.KeyValueStore
 import tj.app.quran_todo.ui.reader.ReaderView
 import tj.app.quran_todo.ui.reading.ReadingPlace
@@ -580,6 +581,35 @@ class UiPrefs(
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_AYAH_REPEATS, previous, next) { it.toString() }
     }
 
+    /**
+     * "Read" phase of a new passage: how many times every part is read with the text ("Repeats per part": 3, 5 or 10, default 3). Not in
+     * the backup file.
+     */
+    private val _lessonReadRepeats = MutableStateFlow(NewSteps.normalizeRepeats(prefs.getInt(KEY_LESSON_READ_REPEATS, NewSteps.READ_REPEATS)))
+    val lessonReadRepeats: StateFlow<Int> = _lessonReadRepeats.asStateFlow()
+
+    fun setLessonReadRepeats(value: Int) {
+        val next = NewSteps.normalizeRepeats(value)
+        prefs.putInt(KEY_LESSON_READ_REPEATS, next)
+        _lessonReadRepeats.value = next
+    }
+
+    /**
+     * The position inside the card the lesson is on, as text ([tj.app.quran_todo.ui.lesson.CardProgress.encode]; its key holds the day and
+     * the range of the card, so it never applies to another card). Kept here so that leaving the lesson and coming back, or the process
+     * dying, goes on at the same part. Null when there is none. Not in the backup file.
+     */
+    fun lessonCardProgress(): String? = prefs.getString(KEY_LESSON_CARD_PROGRESS, null)?.takeIf { it.isNotEmpty() }
+
+    fun setLessonCardProgress(text: String?) {
+        if (text.isNullOrEmpty()) prefs.remove(KEY_LESSON_CARD_PROGRESS) else prefs.putString(KEY_LESSON_CARD_PROGRESS, text)
+    }
+
+    /** `first_value_reached` was logged: the very first part of a passage was recalled (once per install). Not in the backup file. */
+    fun firstValueLogged(): Boolean = prefs.getBoolean(KEY_FIRST_VALUE_LOGGED, false)
+
+    fun setFirstValueLogged() = prefs.putBoolean(KEY_FIRST_VALUE_LOGGED, true)
+
     /** "Listen" phase of the lesson: how many times the whole new passage sounds after that (1..4, default 2). */
     private val _lessonPassageRepeats = MutableStateFlow(
         prefs.getInt(KEY_LESSON_PASSAGE_REPEATS, DEFAULT_LESSON_PASSAGE_REPEATS).coerceIn(LESSON_PASSAGE_REPEATS_RANGE),
@@ -864,6 +894,9 @@ class UiPrefs(
         const val KEY_ANALYTICS_ENABLED = "analytics_enabled"
         const val KEY_RECITER = "reciter"
         const val KEY_LESSON_AYAH_REPEATS = "lesson_ayah_repeats"
+        const val KEY_LESSON_READ_REPEATS = "lesson_read_repeats"
+        const val KEY_LESSON_CARD_PROGRESS = "lesson_card_progress"
+        const val KEY_FIRST_VALUE_LOGGED = "first_value_logged"
         const val KEY_LESSON_PASSAGE_REPEATS = "lesson_passage_repeats"
         const val KEY_LESSON_ECHO = "lesson_echo"
         const val KEY_LESSON_TRANSLATION = "lesson_translation"

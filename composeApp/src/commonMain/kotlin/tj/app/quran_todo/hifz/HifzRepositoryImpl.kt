@@ -139,16 +139,19 @@ class HifzRepositoryImpl(
     }
 
     override fun lesson(today: Int): Flow<LessonPlan> = observeWithMetrics(PASSAGES, HARD, PLAN, LOG, META) { metrics ->
+        val passages = loadPassages()
         LessonBuilder.build(
             LessonInput(
                 today = today,
                 plan = loadPlan(),
-                passages = loadPassages(),
+                passages = passages,
                 todayLog = dao.getLog(today, today).map { it.toDomain() },
                 metrics = metrics,
                 pause = PlanPauses.covering(loadPauses(), today),
                 lighterUntil = dao.getMeta(LighterWeek.META_KEY)?.toIntOrNull(),
                 hardFirst = HardFirst.decode(dao.getMeta(HardFirst.META_KEY)),
+                yesterdayLog = dao.getLog(today - 1, today - 1).map { it.toDomain() },
+                firstEver = passages.isEmpty() && dao.getLogDays(today).isEmpty(),
             ),
         )
     }
@@ -163,12 +166,14 @@ class HifzRepositoryImpl(
         }
     }
 
-    /** Takes the mark off [passageId] when [grade] was a remembered one, and drops the marks of passages that no longer exist. */
-    private suspend fun settleHardFirst(passageId: Long, grade: ReviewGrade, passages: List<Passage>) {
+    /**
+     * Takes the mark off [passageId] when [grade] was a remembered one, and drops the marks of passages that no longer exist. A mark of a
+     * passage that was merged into [passageId] ([absorbed]) is not lost: the merged passage carries it (that part was not repeated now).
+     */
+    private suspend fun settleHardFirst(passageId: Long, grade: ReviewGrade, passages: List<Passage>, absorbed: List<Long> = emptyList()) {
         val before = HardFirst.decode(dao.getMeta(HardFirst.META_KEY))
         if (before.isEmpty()) return
-        val alive = passages.mapTo(HashSet()) { it.id }
-        val after = HardFirst.afterReview(before, passageId, grade).filter { it in alive }
+        val after = HardFirst.settle(before, passageId, grade, absorbed, passages.mapTo(HashSet()) { it.id })
         if (after == before) return
         if (after.isEmpty()) dao.deleteMeta(HardFirst.META_KEY) else dao.upsertMeta(HifzMetaEntity(HardFirst.META_KEY, HardFirst.encode(after)))
     }
@@ -378,8 +383,11 @@ class HifzRepositoryImpl(
             val outcome = PassageOps.review(before, passageId, grade, hardAyahs, today, metrics) ?: return@write null
             val after = persist(before, outcome.passages)
             val was = outcome.before
+            // The records of today that name a passage swallowed by the merge now name the merged one, so the lesson still sees them as
+            // done (no second "lesson completed") and the card of the merged passage is not asked for again.
+            if (outcome.absorbed.isNotEmpty()) dao.rewriteLogPassage(outcome.absorbed, passageId, today)
             insertLog(passageId, was.surah, was.startAyah, was.endAyah, outcome.kind, grade, today)
-            settleHardFirst(passageId, grade, after)
+            settleHardFirst(passageId, grade, after, outcome.absorbed)
             mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
             val now = after.first { it.id == passageId }
             ReviewResult(

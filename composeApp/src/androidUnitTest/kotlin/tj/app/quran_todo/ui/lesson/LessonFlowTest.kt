@@ -48,7 +48,8 @@ class LessonFlowTest {
     fun theNewPassageComesFirst() {
         val card = LessonCards.current(plan(new = newBlock(), recent = listOf(item(1)), old = listOf(item(2))))
         assertIs<LessonCard.New>(card)
-        assertEquals("new", card.key)
+        assertEquals("new:${card.item.surah}:${card.item.startAyah}-${card.item.endAyah}:${card.day}", card.key)
+        assertTrue(card.day > 0, "the card carries the day of the plan")
         assertEquals(LessonBlock.New, card.block)
     }
 
@@ -66,7 +67,7 @@ class LessonFlowTest {
         val card = LessonCards.current(plan(recent = listOf(item(1)), old = listOf(item(2))))
         assertIs<LessonCard.Review>(card)
         assertEquals(LessonBlock.Recent, card.block)
-        assertEquals("p1", card.key)
+        assertEquals("p1:${card.item.startAyah}-${card.item.endAyah}:${card.day}", card.key)
     }
 
     @Test
@@ -210,7 +211,7 @@ class LessonFlowTest {
     @Test
     fun theFirstProgressOfACardStartsAtItsFirstPhase() {
         val card = LessonCard.New(newBlock())
-        assertEquals(CardProgress("new", CardPhase.Listen), CardProgress.first(card))
+        assertEquals(CardProgress(card.key, CardPhase.Listen), CardProgress.first(card))
     }
 
     // -- The sound of "Listen" ---------------------------------------------------------------------------------

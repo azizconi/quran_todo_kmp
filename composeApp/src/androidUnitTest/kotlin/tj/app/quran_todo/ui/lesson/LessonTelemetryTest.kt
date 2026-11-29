@@ -47,13 +47,13 @@ class LessonTelemetryTest {
     }
 
     @Test
-    fun thePhaseSaysWhetherRecallHadStarted() {
-        for (phase in listOf(CardPhase.Listen, CardPhase.Read, CardPhase.Intro)) {
-            assertEquals("before_recall", LessonTelemetry.abandoned(working(newCard, phase))?.phase, "$phase")
-        }
+    fun thePhaseIsThePhaseOfTheCard() {
+        assertEquals("listen", LessonTelemetry.abandoned(working(newCard, CardPhase.Listen))?.phase)
+        assertEquals("read", LessonTelemetry.abandoned(working(newCard, CardPhase.Read))?.phase)
         assertEquals("recall", LessonTelemetry.abandoned(working(newCard, CardPhase.Recall))?.phase)
+        assertEquals("whole", LessonTelemetry.abandoned(working(newCard, CardPhase.Whole))?.phase)
         assertEquals(
-            LessonTelemetry.Exit("old", "before_recall"),
+            LessonTelemetry.Exit("old", "intro"),
             LessonTelemetry.abandoned(working(review(LessonBlock.Old), CardPhase.Intro)),
         )
         assertEquals(

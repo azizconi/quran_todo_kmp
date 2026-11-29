@@ -72,9 +72,30 @@ data class LessonListenCopy(
     private val ayahOfPattern: String,
     /** The range line of a card during the parts: "Ayahs 4-6 · part 2 of 2" (`{r}` the range, `{a}` the part, `{b}` the parts). */
     private val partRangeFmt: String,
+    /** After "With a mistake" in a part: read it with the text 2 more times, then recall it again. */
+    val redoHint: String,
+    /** The button that goes back to reading the part after a mistake. */
+    val redoButton: String,
 ) {
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
+
+    /**
+     * The one counter of "Listen" and "Read": "Ayah 1 of 3 · 2 more times" ([left] the repeats still to come, 0 leaves the place only).
+     * It replaces the second counter ("repeat 1 of 3") so the screen has one line, not two.
+     */
+    fun ayahProgressLeft(ayah: Int, ayahs: Int, left: Int): String {
+        val place = ayahOf(ayah, ayahs)
+        if (left <= 0) return place
+        val more = when (language) {
+            AppLanguage.RU -> "ещё $left ${russianPlural(left, "раз", "раза", "раз")}"
+            AppLanguage.EN -> if (left == 1) "1 more time" else "$left more times"
+            AppLanguage.TG -> "боз $left маротиба"
+            AppLanguage.UZ -> "yana $left marta"
+            AppLanguage.TR -> "$left kez daha"
+        }
+        return "$place · $more"
+    }
 
     fun ayahProgress(ayah: Int, ayahs: Int, repeat: Int, repeats: Int): String =
         ayahProgressPattern.fill("a" to ayah, "n" to ayahs, "r" to repeat, "m" to repeats)
@@ -155,6 +176,8 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         hintsTakenFmt = "Подсказок: {n}. Можно отметить «С ошибкой»",
         ayahOfPattern = "Аят {a} из {n}",
         partRangeFmt = "{r} · часть {a} из {b}",
+        redoHint = "Была ошибка. Прочитайте часть по тексту ещё 2 раза и вспомните снова",
+        redoButton = "Читать ещё раз",
     )
     AppLanguage.EN -> LessonListenCopy(
         language = language,
@@ -188,6 +211,8 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         hintsTakenFmt = "Hints: {n}. You can mark “With a mistake”",
         ayahOfPattern = "Ayah {a} of {n}",
         partRangeFmt = "{r} · part {a} of {b}",
+        redoHint = "There was a mistake. Read the part with the text 2 more times, then recall it again",
+        redoButton = "Read again",
     )
     AppLanguage.TG -> LessonListenCopy(
         language = language,
@@ -221,6 +246,8 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         hintsTakenFmt = "Ишораҳо: {n}. Метавонед «Бо хато» қайд кунед",
         ayahOfPattern = "Оят {a} аз {n}",
         partRangeFmt = "{r} · қисми {a} аз {b}",
+        redoHint = "Хато шуд. Қисмро аз рӯи матн боз 2 маротиба хонед ва дубора аз ёд кунед",
+        redoButton = "Боз хондан",
     )
     AppLanguage.UZ -> LessonListenCopy(
         language = language,
@@ -254,6 +281,8 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         hintsTakenFmt = "Maslahatlar: {n}. «Xato bilan» deb belgilash mumkin",
         ayahOfPattern = "Oyat {a} / {n}",
         partRangeFmt = "{r} · {a}-qism, jami {b}",
+        redoHint = "Xato bo‘ldi. Qismni matn bo‘yicha yana 2 marta o‘qing va qaytadan eslang",
+        redoButton = "Yana o‘qish",
     )
     AppLanguage.TR -> LessonListenCopy(
         language = language,
@@ -287,5 +316,7 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         hintsTakenFmt = "İpuçları: {n}. «Hatalı» olarak işaretleyebilirsiniz",
         ayahOfPattern = "Ayet {a} / {n}",
         partRangeFmt = "{r} · bölüm {a} / {b}",
+        redoHint = "Hata oldu. Bölümü metinden 2 kez daha okuyun, sonra yine ezberden okuyun",
+        redoButton = "Tekrar oku",
     )
 }

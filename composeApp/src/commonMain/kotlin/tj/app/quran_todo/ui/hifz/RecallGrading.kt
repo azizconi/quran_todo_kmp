@@ -8,17 +8,21 @@ import tj.app.quran_todo.hifz.schedule.LessonPlan
 
 /** The rules that turn the per-ayah answers of a recall session into a grade of the passage. */
 object RecallGrading {
+    /** A passage with fewer ayahs than this is never graded "forgot" by the answers (one mistake in one or two ayahs is "hard"). */
+    const val MIN_AYAHS_FOR_FORGOT = 3
+
     /**
      * The grade the sheet at the end of a recall starts with (the person may choose another one):
      * - nothing was hard: [ReviewGrade.GOOD];
      * - some ayahs were hard: [ReviewGrade.HARD];
-     * - half of the ayahs or more were hard: [ReviewGrade.FORGOT].
+     * - half of the ayahs or more were hard: [ReviewGrade.FORGOT], but only for a passage of at least [MIN_AYAHS_FOR_FORGOT] ayahs: with
+     *   one or two ayahs a single mistake is half or all of the passage, and "forgot" would be too harsh a word for it ([ReviewGrade.HARD]).
      *
      * [total] is the number of ayahs of the passage, [hard] how many of them were answered "hard".
      */
     fun suggest(total: Int, hard: Int): ReviewGrade = when {
         total <= 0 || hard <= 0 -> ReviewGrade.GOOD
-        hard * 2 >= total -> ReviewGrade.FORGOT
+        total >= MIN_AYAHS_FOR_FORGOT && hard * 2 >= total -> ReviewGrade.FORGOT
         else -> ReviewGrade.HARD
     }
 

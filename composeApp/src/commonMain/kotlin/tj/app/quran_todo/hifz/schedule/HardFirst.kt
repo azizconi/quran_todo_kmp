@@ -31,6 +31,17 @@ object HardFirst {
     /** The ids that are left when [grade] was given to [id]: the mark goes when the grade clears it. */
     fun afterReview(ids: List<Long>, id: Long, grade: ReviewGrade): List<Long> = if (clearsOn(grade)) remove(ids, id) else ids
 
+    /**
+     * The marks after the repetition of [id] with [grade]: the mark of [id] goes when the grade clears it; the marks of passages that are
+     * not [alive] any more go; and when a passage that was merged into [id] ([absorbed]) had a mark, [id] carries it (that part was not
+     * repeated now, so its mark must not be lost with the merge).
+     */
+    fun settle(ids: List<Long>, id: Long, grade: ReviewGrade, absorbed: List<Long>, alive: Set<Long>): List<Long> {
+        val carried = absorbed.any { it in ids }
+        val after = afterReview(ids, id, grade).filter { it in alive }
+        return if (carried) add(after, id) else after
+    }
+
     /** Marked ones first, the others after them; each group keeps its order. */
     fun <T> markedFirst(items: List<T>, marked: Set<Long>, idOf: (T) -> Long): List<T> =
         items.filter { idOf(it) in marked } + items.filter { idOf(it) !in marked }

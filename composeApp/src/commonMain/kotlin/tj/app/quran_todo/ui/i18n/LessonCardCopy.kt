@@ -37,6 +37,8 @@ class LessonCardCopy(
     val reviewFirstLine: String,
     /** The link at the end of the list that opens the one-sheet explanation of the lesson. */
     val howItWorks: String,
+    /** A line of the "How the lesson works" sheet: the app does not replace a teacher. */
+    val teacherNote: String,
     // Phase 6: the titles of the blocks
     /** The title of the Recent block when its passage was learned yesterday ("Yesterday's"). */
     val yesterdayTitle: String,
@@ -115,6 +117,7 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Вернуть Недавнее",
         reviewFirstLine = "Сегодня начнём с повторения",
         howItWorks = "Как устроен урок",
+        teacherNote = "Приложение помогает, но не заменяет учителя — сдавайте выученное устазу",
         yesterdayTitle = "Вчерашнее",
         pagesFmt = "стр. {p}",
         cycleFmt = "Весь выученный текст за {days}",
@@ -137,6 +140,7 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Bring back Recent",
         reviewFirstLine = "Today we start with review",
         howItWorks = "How the lesson works",
+        teacherNote = "The app helps but does not replace a teacher — recite what you learned to your ustaz",
         yesterdayTitle = "Yesterday's",
         pagesFmt = "p. {p}",
         cycleFmt = "All you have learned in {days}",
@@ -159,6 +163,7 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Бозгардонидани «Навакак»",
         reviewFirstLine = "Имрӯз аз такрор оғоз мекунем",
         howItWorks = "Дарс чӣ тавр кор мекунад",
+        teacherNote = "Барнома кӯмак мекунад, аммо ҷои омӯзгорро намегирад — ёдгирифтаро ба устоз супоред",
         yesterdayTitle = "Дирӯза",
         pagesFmt = "саҳ. {p}",
         cycleFmt = "Тамоми матни аз бар кардашуда дар {days}",
@@ -181,6 +186,7 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "«Yaqinda»ni qaytarish",
         reviewFirstLine = "Bugun takrordan boshlaymiz",
         howItWorks = "Dars qanday ishlaydi",
+        teacherNote = "Ilova yordam beradi, ammo ustozning o‘rnini bosmaydi — yodlaganingizni ustozga topshiring",
         yesterdayTitle = "Kechagi",
         pagesFmt = "bet {p}",
         cycleFmt = "Yodlangan butun matn {days} ichida",
@@ -203,6 +209,7 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Yakın zamandakini geri getir",
         reviewFirstLine = "Bugün tekrarla başlıyoruz",
         howItWorks = "Ders nasıl işler",
+        teacherNote = "Uygulama yardımcı olur ama hocanın yerini tutmaz — ezberlediğinizi hocanıza okuyun",
         yesterdayTitle = "Dünkü",
         pagesFmt = "s. {p}",
         cycleFmt = "Ezberlenen tüm metin {days} içinde",

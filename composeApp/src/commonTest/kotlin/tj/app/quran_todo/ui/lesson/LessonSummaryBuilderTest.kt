@@ -45,20 +45,20 @@ class LessonSummaryBuilderTest {
     @Test
     fun aLessonWithANewPassageNamesItAndOffersTheMeaning() {
         val ui = build(plan(new = new()))
-        assertEquals("An-Nas 1–6 learned", ui.learnedTitle)
+        assertEquals("An-Nas 1–6 — new for today", ui.learnedTitle)
         assertEquals(AyahRange(114, 1, 6), ui.learned)
         assertEquals(MeaningTarget(114, 1), ui.meaningTarget)
-        assertEquals("Recite them in your prayer today", ui.salahLine)
+        assertEquals("If you are sure, recite them in your prayer today", ui.salahLine)
         assertEquals(6, ui.ayahsToday)
         assertEquals(7, ui.minutesToday)
         assertEquals(4, ui.streakDays)
     }
 
     @Test
-    fun aNewPassageComesBackTomorrowAndInThreeDays() {
+    fun aNewPassageComesBackTomorrowAndInFourDays() {
         val ui = build(plan(new = new()))
-        assertEquals(listOf(1, 3), ui.nextReviewDays)
-        assertEquals("We'll repeat it tomorrow and in 3 days", ui.nextReviewLine)
+        assertEquals(listOf(1, 4), ui.nextReviewDays)
+        assertEquals("We'll repeat it tomorrow and in 4 days", ui.nextReviewLine)
     }
 
     @Test
@@ -89,7 +89,7 @@ class LessonSummaryBuilderTest {
             item(3, 11, 15, PassageStage.R3, done = false),
         )
         val ui = build(plan(new = new(), recent = recent))
-        assertEquals(listOf(1, 3), ui.nextReviewDays)
+        assertEquals(listOf(1, 4), ui.nextReviewDays)
         assertEquals(6 + 10, ui.ayahsToday)
         assertEquals(listOf(7, 14), LessonSummaryBuilder.nextDays(newLearned = false, repeated = listOf(PassageStage.R14, PassageStage.R7, PassageStage.OLD)))
         assertEquals(emptyList(), LessonSummaryBuilder.nextDays(newLearned = false, repeated = listOf(PassageStage.OLD)))
@@ -123,7 +123,7 @@ class LessonSummaryBuilderTest {
             val ui = LessonSummaryBuilder.build(plan(new = new()), 3, 600, c, ::nameOf)
             assertTrue(assertNotNull(ui.learnedTitle).contains("An-Nas"), "$language")
             assertTrue(assertNotNull(ui.salahLine).isNotBlank(), "$language")
-            assertTrue(assertNotNull(ui.nextReviewLine).contains("3"), "$language")
+            assertTrue(assertNotNull(ui.nextReviewLine).contains("4"), "$language")
             assertTrue(c.lessonDone.isNotBlank() && c.readMeaning.isNotBlank() && c.doneButton.isNotBlank(), "$language")
             assertTrue(c.ayahsTodayLabel(6).isNotBlank() && c.minutesLabel(7).isNotBlank() && c.streakLabel(4).isNotBlank(), "$language")
         }

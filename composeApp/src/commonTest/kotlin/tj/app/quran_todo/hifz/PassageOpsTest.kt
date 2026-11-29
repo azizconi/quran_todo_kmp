@@ -116,7 +116,7 @@ class PassageOpsTest {
         assertEquals(PassageStage.OLD, merged.stage)
         assertNull(merged.nextDueEpochDay)
         assertEquals(10, merged.learnedEpochDay)
-        assertNull(merged.lastReviewedEpochDay, "a never reviewed part makes the merged passage the oldest")
+        assertEquals(today, merged.lastReviewedEpochDay, "the repetition that triggered the merge happened today")
         assertEquals(1 + 2 + 3, merged.lapses)
         assertEquals(mapOf(3 to 1), merged.hard)
         assertEquals(2, outcome.passages.size)
@@ -128,8 +128,10 @@ class PassageOpsTest {
             Fx.passage(1, 2, 1, 3, PassageStage.OLD, last = 300),
             Fx.passage(2, 2, 4, 5, PassageStage.R30, due = today),
         )
-        val merged = review(list, 2, ReviewGrade.GOOD).passages.single()
-        assertEquals(300, merged.lastReviewedEpochDay)
+        // The merge helper alone keeps the smaller day; a merge caused by a repetition today is "repeated today".
+        val old = list.map { if (it.id == 2L) it.copy(stage = PassageStage.OLD, nextDueEpochDay = null, lastReviewedEpochDay = 350) else it }
+        assertEquals(300, PassageOps.mergeOld(old, 2, Fx.flat).single().lastReviewedEpochDay)
+        assertEquals(today, review(list, 2, ReviewGrade.GOOD).passages.single().lastReviewedEpochDay)
     }
 
     @Test
