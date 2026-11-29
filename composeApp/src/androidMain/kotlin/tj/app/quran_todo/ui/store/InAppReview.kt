@@ -8,13 +8,15 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
 import java.util.concurrent.TimeUnit
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AppTelemetry
 
 /**
  * The Google Play in-app review card (the stars and the review text in a sheet over the app).
  *
- * It is asked for at a happy moment: on the summary of a finished lesson. Only after the person has finished lessons on
- * [MinLessonDays] different days, at least [MinDaysSinceInstall] days after the install, and not again for [AskAgainDays] days.
+ * It is asked for at a happy moment ([ReviewMoment]): a finished lesson, a 7-day streak, a finished juz, the summary of Ramadan; the
+ * rule is [ReviewRules] (lesson days, days since install, a quiet period after an ask and after an error).
  * Play has its own quota on top of this and may show nothing at all, so the app never tells the person a card is coming and
  * never waits for it. The "Rate the app" row of the settings keeps opening the store listing, which always works.
  */
@@ -25,29 +27,44 @@ object InAppReview {
     private const val KEY_LAST_LESSON_DAY = "review_last_lesson_day"
     private const val KEY_LAST_ASKED_AT = "review_last_asked_at"
 
-    private const val MinLessonDays = 3
-    private const val MinDaysSinceInstall = 3L
-    private const val AskAgainDays = 90L
+    private const val KEY_LAST_ERROR_AT = "review_last_error_at"
 
     /**
-     * Counts the finished lesson (once per calendar day) and, when the conditions above hold, asks Play for the review card.
+     * Counts the finished lesson (once per calendar day) and, when [ReviewRules] allow, asks Play for the review card.
      * Safe to call from a coroutine of the lesson screen: every failure is swallowed.
      */
-    suspend fun onLessonFinished(context: Context) {
+    suspend fun onLessonFinished(context: Context) = onMoment(context, ReviewMoment.LESSON)
+
+    /** The person was shown an error (a failed save, a failed download ...): no card for [ReviewRules.QUIET_AFTER_ERROR_MS]. */
+    fun noteError(context: Context) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_LAST_ERROR_AT, System.currentTimeMillis()).apply()
+    }
+
+    /**
+     * A happy moment came (a finished lesson, a 7-day streak, a finished juz, the summary of Ramadan). Asks Play for the card when
+     * [ReviewRules] allow it; never right after an error. Every failure is swallowed.
+     */
+    suspend fun onMoment(context: Context, moment: ReviewMoment) {
         val activity = context.findActivity() ?: return
         val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val today = TimeUnit.MILLISECONDS.toDays(now)
 
         var lessonDays = prefs.getInt(KEY_LESSON_DAYS, 0)
-        if (prefs.getLong(KEY_LAST_LESSON_DAY, -1L) != today) {
+        if (moment == ReviewMoment.LESSON && prefs.getLong(KEY_LAST_LESSON_DAY, -1L) != today) {
             lessonDays += 1
             prefs.edit().putInt(KEY_LESSON_DAYS, lessonDays).putLong(KEY_LAST_LESSON_DAY, today).apply()
         }
-        if (lessonDays < MinLessonDays) return
-        if (daysSince(installTime(activity), now) < MinDaysSinceInstall) return
-        val lastAsked = prefs.getLong(KEY_LAST_ASKED_AT, 0L)
-        if (lastAsked > 0L && daysSince(lastAsked, now) < AskAgainDays) return
+        val allowed = ReviewRules.mayAsk(
+            moment = moment,
+            now = now,
+            installedAt = installTime(activity),
+            lastAskedAt = prefs.getLong(KEY_LAST_ASKED_AT, 0L),
+            lastErrorAt = prefs.getLong(KEY_LAST_ERROR_AT, 0L),
+            lessonDays = lessonDays,
+        )
+        if (!allowed) return
 
         try {
             val manager = ReviewManagerFactory.create(activity)
@@ -55,7 +72,10 @@ object InAppReview {
             if (activity.isFinishing || activity.isDestroyed) return
             manager.launchReview(activity, info)
             prefs.edit().putLong(KEY_LAST_ASKED_AT, now).apply()
-            AppTelemetry.logEvent(name = "review_prompt_requested", params = mapOf("lesson_days" to lessonDays.toString()))
+            AppTelemetry.logEvent(
+                name = AnalyticsEvents.REVIEW_PROMPT_REQUESTED,
+                params = mapOf(AnalyticsParams.LESSON_DAYS to lessonDays.toString(), AnalyticsParams.SOURCE to moment.analyticsName),
+            )
         } catch (error: Exception) {
             // No Play Store, no Play services, an app not installed from Play: the card simply does not appear.
             Log.w(TAG, "The review card could not be requested", error)
@@ -68,7 +88,6 @@ object InAppReview {
         0L
     }
 
-    private fun daysSince(timeMillis: Long, now: Long): Long = TimeUnit.MILLISECONDS.toDays(now - timeMillis)
 }
 
 internal tailrec fun Context.findActivity(): Activity? = when (this) {

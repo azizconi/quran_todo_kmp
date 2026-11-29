@@ -232,7 +232,7 @@ object AnalyticsEvents {
     val TELEMETRY_INITIALIZED = event("telemetry_initialized")
     val NON_FATAL_ERROR = event("non_fatal_error", AnalyticsParams.CONTEXT, AnalyticsParams.TYPE)
     val APP_UPDATE_OFFERED = event("app_update_offered", AnalyticsParams.TYPE)
-    val REVIEW_PROMPT_REQUESTED = event("review_prompt_requested", AnalyticsParams.LESSON_DAYS)
+    val REVIEW_PROMPT_REQUESTED = event("review_prompt_requested", AnalyticsParams.LESSON_DAYS, AnalyticsParams.SOURCE)
 
     val ONBOARDING_STEP = event("onboarding_step", AnalyticsParams.STEP)
     val ONBOARDING_COMPLETED = event(
@@ -418,6 +418,15 @@ object AnalyticsEvents {
 
     /** A share card was sent; `template` is the `analyticsName` of the look. */
     val SHARE_CARD = event("share_card", AnalyticsParams.TEMPLATE)
+
+    /** Every goal of the day was done (once per day, when the Today screen celebrates it). No parameters. */
+    val GOAL_DAY_COMPLETED = event("goal_day_completed")
+
+    /** The first of: a lesson finished, two pages read, five ayahs in "Scroll" on the day of install. Once per install; `source` is `lesson`, `pages` or `feed`. */
+    val FIRST_VALUE_REACHED = event("first_value_reached", AnalyticsParams.SOURCE)
+
+    /** A link of the app that came from a share was opened; `kind` is the closed word of the place (`reader`, `feed`, ...). */
+    val SHARE_LINK_OPENED = event("share_link_opened", AnalyticsParams.KIND)
 
     /** The migration changed the translation of a language: `language`, and where it came from (`from_origin`). */
     val TRANSLATION_MIGRATED = event("translation_migrated", AnalyticsParams.LANGUAGE, AnalyticsParams.FROM_ORIGIN)
@@ -793,6 +802,22 @@ object AnalyticsValues {
     // Where a migrated translation came from (`translation_migrated.from_origin`) and the actions of the Live Activity.
     val ORIGIN_LEGACY_DEFAULT = registered.registerOnce("legacy_default")
     val ORIGIN_CHOSEN = registered.registerOnce("chosen")
+    val ORIGIN_RETIRED = registered.registerOnce("retired")
+
+    // The sources of `first_value_reached` and of `review_prompt_requested.source`.
+    val FIRST_VALUE_LESSON = registered.registerOnce("lesson")
+    val FIRST_VALUE_PAGES = registered.registerOnce("pages")
+    val FIRST_VALUE_FEED = registered.registerOnce("feed")
+    val REVIEW_LESSON = registered.registerOnce("lesson")
+    val REVIEW_STREAK_7 = registered.registerOnce("streak_7")
+    val REVIEW_JUZ_DONE = registered.registerOnce("juz_done")
+    val REVIEW_RAMADAN_SUMMARY = registered.registerOnce("ramadan_summary")
+
+    // The places of `share_link_opened.kind`.
+    val SHARE_KIND_READER = registered.registerOnce("reader")
+    val SHARE_KIND_FEED = registered.registerOnce("feed")
+    val SHARE_KIND_MUSHAF = registered.registerOnce("mushaf")
+    val SHARE_KIND_OTHER = registered.registerOnce("other")
     val LIVE_START = registered.registerOnce("start")
     val LIVE_END = registered.registerOnce("end")
     val LIVE_OPEN = registered.registerOnce("open")

@@ -2,6 +2,7 @@ package tj.app.quran_todo.data.translation
 
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.code
@@ -56,6 +57,17 @@ class StoredTranslationUpgrade(
 ) : TranslationUpgradeSource {
     override suspend fun offer(): TranslationUpgradeOffer? {
         val language = language()
+        // A person who picked a retired edition by hand (Diyanet, Ozturk, Porokhova) is moved now, and the welcome says so once.
+        val moved = choices.moveRetiredChoices()
+        if (moved.isNotEmpty()) {
+            writePrevious(PreviousEditions.encode(PreviousEditions.decode(readPrevious()) + moved))
+            moved.forEach { (code, key) ->
+                AppTelemetry.logEvent(
+                    AnalyticsEvents.TRANSLATION_MIGRATED,
+                    mapOf(AnalyticsParams.LANGUAGE to code, AnalyticsParams.FROM_ORIGIN to AnalyticsValues.ORIGIN_RETIRED),
+                )
+            }
+        }
         val previousKey = PreviousEditions.decode(readPrevious())[language.code] ?: return null
         val previous = TranslationCatalog.byKey(previousKey) ?: return null
         val current = choices.editionFor(language)

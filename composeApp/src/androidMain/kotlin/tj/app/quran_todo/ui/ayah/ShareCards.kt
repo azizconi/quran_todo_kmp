@@ -209,14 +209,15 @@ internal object ShareCardImage {
             AnnotatedString(content.label("-")),
             TextStyle(fontFamily = uiFont, fontSize = referencePx.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = look.accent),
         )
-        val brandPx = 24f * k
+        // The modest signature at the bottom of every look: the name of the app, in the case of its logo, no ornament.
+        val brandPx = 28f * k
         val brand = layout(
-            AnnotatedString("QURAN HIFZ"),
+            AnnotatedString(ShareCardContent.SIGNATURE),
             TextStyle(
                 fontFamily = uiFont,
                 fontSize = brandPx.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (4f * k).sp,
+                letterSpacing = (1f * k).sp,
                 textAlign = TextAlign.Center,
                 color = look.muted,
             ),

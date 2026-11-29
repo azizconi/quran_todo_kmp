@@ -143,7 +143,8 @@ class AyahSheetViewModelTest {
         val text = vm.shareText(AppLanguage.RU)
         assertTrue("Аллах — нет божества, кроме Него." in text)
         assertTrue("Коран 2:255" in text, text)
-        assertTrue(text.endsWith("\nQuranEnc.com · версия 1.0"), text)
+        assertTrue("\nQuranEnc.com · версия 1.0\n— Quran Hifz\n" in text, text)
+        assertTrue(text.endsWith(tj.app.quran_todo.ui.reader.ShareLinks.APP_URL), text)
         assertEquals("quranhifz://reader/2/255", vm.shareLink())
         // Without a translation there is no source line.
         val plain = model(FakeSource(translation = null)).shareText(AppLanguage.EN)

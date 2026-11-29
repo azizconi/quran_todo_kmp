@@ -1,5 +1,9 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.ui.today.TabId
@@ -32,6 +36,8 @@ data class DeepLinkTarget(
     val surah: Int? = null,
     val ayah: Int? = null,
     val page: Int? = null,
+    /** The link carries `src=share`: it came from a shared ayah or card. Not part of the place; see [DeepLink.noteOpened]. */
+    val fromShare: Boolean = false,
 ) {
     /**
      * Phase 2 (three tabs): where the link lands. Settings links and "My goals" land on [TabId.SETTINGS], "quran" and the places of the
@@ -71,8 +77,35 @@ object DeepLink {
 
     private const val Prefix = "$SCHEME://"
 
+    /** The query mark of a link that a share put out (`quranhifz://reader/2/255?src=share`). */
+    const val SHARE_MARK = "src=share"
+
     /** The target of [url], or null when it is not a link of the app or points at a place that does not exist. */
     fun parse(url: String): DeepLinkTarget? {
+        val target = parsePlace(url) ?: return null
+        val rest = url.trim().substringAfter("://", "").substringBefore('#')
+        val shared = '?' in rest && parseQuery(rest.substringAfter('?'))["src"].equals("share", ignoreCase = true)
+        return if (shared) target.copy(fromShare = true) else target
+    }
+
+    /**
+     * Call once when the app opens [target] (the router of either platform): a link that a share put out is counted as
+     * `share_link_opened` (`kind`: `reader`, `feed`, `mushaf` or `other`). Other links log nothing; without the
+     * consent of the person the telemetry drops the event.
+     */
+    fun noteOpened(target: DeepLinkTarget) {
+        if (!target.fromShare) return
+        AppTelemetry.logEvent(AnalyticsEvents.SHARE_LINK_OPENED, mapOf(AnalyticsParams.KIND to shareKind(target.kind)))
+    }
+
+    private fun shareKind(kind: DeepLinkKind): String = when (kind) {
+        DeepLinkKind.READER -> AnalyticsValues.SHARE_KIND_READER
+        DeepLinkKind.FEED -> AnalyticsValues.SHARE_KIND_FEED
+        DeepLinkKind.MUSHAF -> AnalyticsValues.SHARE_KIND_MUSHAF
+        else -> AnalyticsValues.SHARE_KIND_OTHER
+    }
+
+    private fun parsePlace(url: String): DeepLinkTarget? {
         val trimmed = url.trim()
         if (!trimmed.startsWith(Prefix, ignoreCase = true)) return null
         val rest = trimmed.substring(Prefix.length).substringBefore('#')
@@ -172,6 +205,9 @@ object DeepLink {
         }
         return Prefix + path
     }
+
+    /** [build] with the mark of a share: the link a shared ayah or card carries, so that opening it is counted ([noteOpened]). */
+    fun buildForShare(target: DeepLinkTarget): String = build(target) + "?" + SHARE_MARK
 
     private fun withPlace(name: String, target: DeepLinkTarget): String {
         val surah = target.surah ?: return name

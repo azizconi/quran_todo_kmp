@@ -62,6 +62,9 @@ class ShareCardContent(
     fun translationFor(template: ShareTemplate): String? = if (template.showsTranslation) translation else null
 
     companion object {
+        /** The signature line at the bottom of the card (the name of the app; the same on every look and in every language). */
+        const val SIGNATURE = "Quran Hifz"
+
         /** The most ayahs one card holds (a longer text would not stay readable on a phone screen). */
         const val MAX_AYAHS = 8
 

@@ -358,8 +358,11 @@ object TranslationCatalog {
      * that the old key still resolves for the migration and the welcome ("your translation was replaced").
      *
      * `tg` = Ayati (Tanzil): 2:127 says Isroil instead of Ismoil, 10:40 has an OCR artifact.
+     * `tr.diyanet` = Diyanet (Tanzil): 19:58 error confirmed in the review of 2026-11-29. `tr.ozturk` = Yasar Nuri Ozturk and
+     * `ru.porokhova` = Porokhova: not of an authoritative body (AGENTS.md rule), withdrawn with the others. People on them are moved to
+     * the bundled QuranEnc edition of the language ([StoredTranslationUpgrade] says so once).
      */
-    val retiredKeys: Set<String> = setOf("tg")
+    val retiredKeys: Set<String> = setOf("tg", "tr.diyanet", "tr.ozturk", "ru.porokhova")
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
 
