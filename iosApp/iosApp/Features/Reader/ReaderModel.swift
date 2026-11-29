@@ -181,7 +181,8 @@ final class ReaderModel {
             quranLabel: copy.reader.quranRef,
             surahNumber: Int32(number),
             ayahNumberInSurah: ayah.numberInSurah,
-            surahName: title(copy: copy)
+            surahName: title(copy: copy),
+            sourceLine: nil
         )
     }
 }
