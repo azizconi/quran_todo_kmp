@@ -123,6 +123,15 @@ struct AyahRowCallbacks {
     var more: (Int) -> Void
     var retryTranslation: () -> Void
     var wordTap: (Int, Int, Int?) -> Void
+    /// A mark of a footnote was tapped: the screen shows the one sheet for it.
+    var openNote: (FootnoteNote) -> Void = { _ in }
+}
+
+/// The note behind a footnote mark of a translation, for the one sheet the screen owns.
+struct FootnoteNote: Identifiable, Equatable {
+    let number: Int
+    let text: String
+    var id: Int { number }
 }
 
 struct AyahRowView: View, Equatable {
@@ -142,7 +151,7 @@ struct AyahRowView: View, Equatable {
             }
             arabic
             if let t = data.translation, !t.isEmpty {
-                FootnotedText(text: t, footnotes: data.footnotes).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
+                FootnotedTextCore(text: t, footnotes: data.footnotes, onOpen: callbacks.openNote).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
             } else if data.translationMissing {
                 HStack(spacing: 0) {
                     Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -223,14 +232,21 @@ struct AyahRowView: View, Equatable {
     }
 
     @ViewBuilder private var shownArabic: some View {
-        let tappable = data.follow || data.meaningsOn
-        if data.follow || data.meaningsOn || data.voiceWord != nil {
+        if data.follow || data.voiceWord != nil {
+            // Only the ayah that sounds (or is read aloud) owns a word clock.
             FollowedQuranText(ayah: data.ayah, face: data.face, size: CGFloat(data.size), tajweed: data.tajweed, playing: data.playing,
-                              tappable: tappable, anchoredWord: data.meaningWord, voiceWord: data.voiceWord, endSign: endSign) { word, startMs in
+                              tappable: true, anchoredWord: data.meaningWord, voiceWord: data.voiceWord, endSign: endSign) { word, startMs in
                 callbacks.wordTap(data.index, word, startMs)
             }
+        } else if data.meaningsOn {
+            // Word meanings: the words can be tapped, but there is no clock (and no timings to ask for) for an ayah that is silent.
+            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed,
+                      anchoredWord: data.meaningWord, endSign: endSign,
+                      onWordTap: { word in callbacks.wordTap(data.index, word, nil) })
+                .equatable()
         } else {
-            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign)
+            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign,
+                      single: true)
                 .equatable()
         }
     }
@@ -263,66 +279,178 @@ struct SimilarMarkButton: View {
 /// The split and the notes come from the shared Kotlin code (`TranslationFootnotes`), so both platforms read the marks by one rule.
 /// Known gap: VoiceOver reads a mark as its characters ("[2]"); a per-run spoken label needs a UIKit text view.
 struct FootnotedText: View {
-    @Environment(\.qh) private var qh
-    @Environment(Copy.self) private var copy
     let text: String
     let footnotes: String?
-    @State private var opened: Int?
+    @Environment(Copy.self) private var copy
+    @State private var opened: FootnoteNote?
+
+    var body: some View {
+        FootnotedTextCore(text: text, footnotes: footnotes) { opened = $0 }
+            .sheet(item: $opened) { note in FootnoteSheetContent(note: note, title: copy.footnote.sheetTitle(number: Int32(note.number))) }
+    }
+}
+
+/// The text of a footnote sheet (one per screen in the reader, one per `FootnotedText` elsewhere).
+struct FootnoteSheetContent: View {
+    let note: FootnoteNote
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x3) {
+            Text(title).qhText({ $0.title2 }, color: { $0.primary })
+            ScrollView { Text(note.text).qhText({ $0.body }, color: { $0.ink }).frame(maxWidth: .infinity, alignment: .leading) }
+        }
+        .padding(QhSpacing.screen)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .presentationDetents([.medium, .large])
+    }
+}
+
+private final class FootnoteParsed {
+    let notes: [Int: String]
+    let text: AttributedString?
+    init(notes: [Int: String], text: AttributedString?) { self.notes = notes; self.text = text }
+}
+
+private enum FootnoteCache {
+    static let cache: NSCache<NSString, FootnoteParsed> = {
+        let c = NSCache<NSString, FootnoteParsed>()
+        c.countLimit = 1200
+        return c
+    }()
+}
+
+/// The translation with its marks, without a sheet of its own (`onOpen` gets the note). The split and the notes are worked out once per
+/// text and size and kept, so a row that scrolls in does no Kotlin work.
+struct FootnotedTextCore: View {
+    @Environment(\.qh) private var qh
+    let text: String
+    let footnotes: String?
+    let onOpen: (FootnoteNote) -> Void
     /// The reader's translation size (13...26, 16 is the old `body` step); the line height keeps the 1.5 ratio of `body`.
     private var size: CGFloat { CGFloat(ReadingPrefs.shared.translationSize) }
 
-    private var notes: [Int: String] {
-        guard let footnotes, !footnotes.isEmpty else { return [:] }
-        var out: [Int: String] = [:]
-        for (key, value) in TranslationFootnotes.shared.parse(notes: footnotes) { out[key.intValue] = value }
-        return out
-    }
-
-    private func attributed(_ notes: [Int: String]) -> AttributedString {
-        var out = AttributedString()
-        for segment in TranslationFootnotes.shared.split(text: text) {
-            if let marker = segment as? TranslationSegmentMarker {
-                var mark = AttributedString(marker.raw)
-                if notes[Int(marker.number)] != nil {
-                    mark.baselineOffset = 6
-                    mark.font = .custom("Manrope-SemiBold", size: size * 0.7, relativeTo: .caption2)
-                    mark.link = URL(string: "footnote://\(marker.number)")
-                }
-                out += mark
-            } else if let plain = segment as? TranslationSegmentPlain {
-                out += AttributedString(plain.text)
-            }
+    private func parsed() -> FootnoteParsed {
+        let size = self.size
+        let key = "\(Int(size))|\(text.utf8.count)|\(text.hashValue)|\(footnotes?.hashValue ?? 0)" as NSString
+        if let hit = FootnoteCache.cache.object(forKey: key) { return hit }
+        var notes: [Int: String] = [:]
+        if let footnotes, !footnotes.isEmpty {
+            for (k, value) in TranslationFootnotes.shared.parse(notes: footnotes) { notes[k.intValue] = value }
         }
-        return out
+        var attributed: AttributedString?
+        if !notes.isEmpty, text.contains("[") {
+            var out = AttributedString()
+            for segment in TranslationFootnotes.shared.split(text: text) {
+                if let marker = segment as? TranslationSegmentMarker {
+                    var mark = AttributedString(marker.raw)
+                    if notes[Int(marker.number)] != nil {
+                        mark.baselineOffset = 6
+                        mark.font = .custom("Manrope-SemiBold", size: size * 0.7, relativeTo: .caption2)
+                        mark.link = URL(string: "footnote://\(marker.number)")
+                    }
+                    out += mark
+                } else if let plain = segment as? TranslationSegmentPlain {
+                    out += AttributedString(plain.text)
+                }
+            }
+            attributed = out
+        }
+        let made = FootnoteParsed(notes: notes, text: attributed)
+        FootnoteCache.cache.setObject(made, forKey: key)
+        return made
     }
 
     var body: some View {
-        let notes = self.notes
-        let sheetShown = Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })
+        let size = self.size
         Group {
-            if notes.isEmpty || !text.contains("[") {
-                Text(text)
+            if text.contains("[") {
+                let parsed = parsed()
+                if let attributed = parsed.text {
+                    Text(attributed)
+                        .tint(qh.colors.primary)
+                        .environment(\.openURL, OpenURLAction { url in
+                            guard url.scheme == "footnote", let host = url.host, let number = Int(host) else { return .systemAction }
+                            onOpen(FootnoteNote(number: number, text: parsed.notes[number] ?? ""))
+                            return .handled
+                        })
+                } else {
+                    Text(text)
+                }
             } else {
-                Text(attributed(notes))
-                    .tint(qh.colors.primary)
-                    .environment(\.openURL, OpenURLAction { url in
-                        guard url.scheme == "footnote", let host = url.host, let number = Int(host) else { return .systemAction }
-                        opened = number
-                        return .handled
-                    })
+                Text(text)
             }
         }
         .qhText({ $0.body.sized(size) }, color: { $0.inkSecondary })
-        .sheet(isPresented: sheetShown) {
-            VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                if let number = opened {
-                    Text(copy.footnote.sheetTitle(number: Int32(number))).qhText({ $0.title2 }, color: { $0.primary })
-                    ScrollView { Text(notes[number] ?? "").qhText({ $0.body }, color: { $0.ink }).frame(maxWidth: .infinity, alignment: .leading) }
-                }
-            }
-            .padding(QhSpacing.screen)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .presentationDetents([.medium, .large])
+    }
+}
+
+// MARK: - The row of the reader (builds its own data)
+
+/// What a row of the reader does when it is tapped, held or a word / footnote mark of it is tapped. Not part of the comparison of a row.
+struct ReaderRowActions {
+    var select: (Int) -> Void
+    var more: (Int) -> Void
+    var wordTap: (Int, Int, Int?) -> Void
+    var openNote: (FootnoteNote) -> Void
+}
+
+/// One ayah of the text reader. It builds its `AyahRowData` itself from the model, so the screen above (which re-runs whenever the
+/// reading line, the bar or the dock change) hands over a few small values and does no per-row work; a row is drawn again only when
+/// something it READS changes (the observable model and prefs) or one of these values does.
+struct ReaderRowHost: View, Equatable {
+    let model: ReaderModel
+    let index: Int
+    /// The check mode has an object (its rows are drawn by the screen); the row only needs to know there is one.
+    let recallPresent: Bool
+    let flashed: Bool
+    /// The voice has got to this ayah / to this word of it ("Follow my reading").
+    let readHere: Bool
+    let voiceWord: Int?
+    let meaningWord: Int?
+    /// The first ayah in view carries the hint of «Только перевод».
+    let hintRow: Bool
+    let actions: ReaderRowActions
+    @Environment(Copy.self) private var copy
+
+    static func == (a: ReaderRowHost, b: ReaderRowHost) -> Bool {
+        a.model === b.model && a.index == b.index && a.recallPresent == b.recallPresent && a.flashed == b.flashed && a.readHere == b.readHere
+            && a.voiceWord == b.voiceWord && a.meaningWord == b.meaningWord && a.hintRow == b.hintRow
+    }
+
+    var body: some View {
+        let prefs = ReadingPrefs.shared
+        let ayahs = model.ayahs
+        if ayahs.indices.contains(index), let plain = model.display(at: index, tajweed: prefs.tajweed) {
+            let ayah = ayahs[index]
+            let player = model.player.value
+            let marks = model.marks(at: index)
+            let view = model.view.value
+            let translation = view.showsTranslation ? model.translation(ayah) : nil
+            let hidden = !recallPresent && view == .translation && translation != nil && !model.isRevealed(index)
+            let follow = !recallPresent && Int(truncating: player.followIndex ?? -1) == index
+            let marked = recallPresent ? false : (model.highlightIndex() == index || flashed || readHere)
+            let hasLine = marks?.hasLine == true
+            let markText = hasLine ? copy.mushaf.markLine(marks: marks!) : nil
+            let practice = model.practice.value
+            let range: ClosedRange<Int>? = practice.rangeEnabled ? (Int(practice.startAyah) - 1)...(Int(practice.endAyah) - 1) : nil
+            let data = AyahRowData(
+                index: index, number: Int(ayah.numberInSurah), ayah: plain, translation: translation,
+                footnotes: view.showsTranslation ? model.footnotesOf(ayah) : nil,
+                status: rdStatus(model.statusOf(ayah)), weak: model.isWeak(ayah), hasNote: model.hasNote(ayah),
+                marked: marked, range: rangePosition(index, range),
+                markLine: markText.map { [$0.start, $0.end] }, markSpoken: markText?.spoken ?? "",
+                arabicHidden: hidden, revealHint: hidden && hintRow,
+                translationMissing: index == 0 && model.translationMissing.value.boolValue,
+                follow: follow, playing: player.active && player.isPlaying,
+                meaningsOn: prefs.wordMeanings && !recallPresent, meaningWord: meaningWord,
+                tajweed: prefs.tajweed, face: prefs.face, size: prefs.size,
+                similar: prefs.similarMarks && !recallPresent && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
+                voiceWord: voiceWord
+            )
+            let callbacks = AyahRowCallbacks(select: actions.select, more: actions.more, retryTranslation: { model.vm.retryTranslation() },
+                                             wordTap: actions.wordTap, openNote: actions.openNote)
+            AyahRowView(data: data, sajdaValue: marks?.sajda, callbacks: callbacks).equatable()
         }
     }
 }

@@ -36,6 +36,9 @@ final class TajweedService {
     @ObservationIgnored private var lastFailure = Date.distantPast
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
     @ObservationIgnored private var built: [Int: QuranAyahDisplay] = [:]
+    /// The plain ayahs a screen asked to colour while the surah was still being read, and the surahs being aligned right now.
+    @ObservationIgnored private var waiting: [Int: [QuranAyahDisplay]] = [:]
+    @ObservationIgnored private var aligning = Set<Int>()
 
     private nonisolated static let marker = "ready"
     private nonisolated static let markerContent = "tajweed-v1 6236"
@@ -124,14 +127,55 @@ final class TajweedService {
         order.append(surah)
         while order.count > Self.maxSurahs { memory[order.removeFirst()] = nil }
         version += 1
+        if let plains = waiting.removeValue(forKey: surah) { prewarm(plains) }
+    }
+
+    /// Moves the rules onto the text of a whole surah OFF the main thread (the Kotlin alignment is the slow part), so the rows find every
+    /// ayah ready while the list scrolls. `plains` are the ayahs of one surah as the screen draws them. Asks for the surah when it is not
+    /// in memory yet and does the work when it has arrived.
+    func prewarm(_ plains: [QuranAyahDisplay]) {
+        guard availability == .ready, let first = plains.first else { return }
+        let number = first.surah
+        guard let markup = memory[number] else { waiting[number] = plains; load(surah: number); return }
+        let todo = plains.filter { plain in
+            built[plain.id].map { $0.text != plain.text } ?? true
+        }
+        guard !todo.isEmpty, !aligning.contains(number) else { return }
+        aligning.insert(number)
+        let theirs = markup.ayahs
+        Task.detached(priority: .userInitiated) { [weak self] in
+            var out: [QuranAyahDisplay] = []
+            out.reserveCapacity(todo.count)
+            for plain in todo where theirs.indices.contains(plain.ayah - 1) {
+                out.append(Self.align(plain, theirs: theirs[plain.ayah - 1]))
+            }
+            await MainActor.run { [out] in
+                guard let self else { return }
+                self.aligning.remove(number)
+                for display in out { self.built[display.id] = display }
+                self.version += 1
+            }
+        }
+    }
+
+    private nonisolated static func align(_ plain: QuranAyahDisplay, theirs: TajweedAyah) -> QuranAyahDisplay {
+        let moved = TajweedAlignment.shared.align(theirs: theirs, ours: plain.text)
+        let spans = moved.compactMap { span -> TajweedRun? in
+            guard let rule = TajweedRule(rawValue: Character(UnicodeScalar(UInt8(truncatingIfNeeded: span.rule.code)))) else { return nil }
+            return TajweedRun(rule: rule, start: Int(span.range.first), end: Int(span.range.last) + 1)
+        }
+        let ranges = AyahWordsKt.wordRanges(text: plain.text).map { Int($0.first)..<(Int($0.last) + 1) }
+        return QuranAyahDisplay(surah: plain.surah, ayah: plain.ayah, displayText: plain.text, ranges: ranges, tajweed: spans)
     }
 
     /// The ayah with its tajweed runs when the surah is in memory (never waits: asks for the surah and returns nil), else nil.
-    func tajweedDisplay(for plain: QuranAyahDisplay) -> QuranAyahDisplay? {
+    /// With `compute: false` (the reader, which `prewarm`s the surah off the main thread) only what is ready is returned.
+    func tajweedDisplay(for plain: QuranAyahDisplay, compute: Bool = true) -> QuranAyahDisplay? {
         guard availability == .ready else { return nil }
-        guard let surah = memory[plain.surah] else { load(surah: plain.surah); return nil }
         let key = plain.id
         if let hit = built[key], hit.text == plain.text { return hit }
+        guard let surah = memory[plain.surah] else { load(surah: plain.surah); return nil }
+        guard compute else { return nil }
         guard surah.ayahs.indices.contains(plain.ayah - 1) else { return nil }
         let spans: [TajweedRun]
         if let cached = surah.aligned[plain.ayah], cached.text == plain.text {

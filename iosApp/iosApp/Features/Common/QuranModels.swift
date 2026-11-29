@@ -77,6 +77,18 @@ struct QuranAyahDisplay: Identifiable, Hashable, Sendable {
     let words: [QuranWordDisplay]
     let tajweed: [TajweedRun]
 
+    /// Cheap on purpose (rows compare it on every pass): the words and the runs follow from the text, so the id, the text and the
+    /// number of tajweed runs tell two displays apart. Never the deep arrays.
+    static func == (a: QuranAyahDisplay, b: QuranAyahDisplay) -> Bool {
+        a.surah == b.surah && a.ayah == b.ayah && a.tajweed.count == b.tajweed.count && a.text == b.text
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(surah)
+        hasher.combine(ayah)
+        hasher.combine(tajweed.count)
+    }
+
     var id: Int { surah * 1000 + ayah }
     var wordCount: Int { words.count }
     var wordTexts: [String] { words.map(\.text) }
