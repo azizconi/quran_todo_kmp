@@ -316,6 +316,9 @@ val updateWelcomeUiModule = module {
             hasKhatm = hifz.khatm().map { it != null }.catch { emit(false) },
             translation = get(),
             lessonMinutes = hifz.lesson(get<EpochDayTicker>().day).map<LessonPlan, Int?> { it.totalMinutes.takeIf { m -> m > 0 } }.catch { emit(null) },
+            // The goals are derived from the plan: wait for the one-time import of the old progress, or a plan that is still being
+            // imported reads as "no plan" and Memorize would be dropped.
+            ready = tj.app.quran_todo.HifzStartup.importDone,
         )
     }
 }

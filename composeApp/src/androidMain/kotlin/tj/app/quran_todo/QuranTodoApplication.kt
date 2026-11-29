@@ -32,6 +32,8 @@ class QuranTodoApplication: Application() {
         super.onCreate()
         AndroidContextHolder.context = this
         warmUpPreferences()
+        // An error toast keeps the Play review card away for a while.
+        tj.app.quran_todo.ui.components.Toaster.onError = { tj.app.quran_todo.ui.store.InAppReview.noteError(this) }
         // The onboarding decision (flags in the SharedPreferences) is made here, not on the main thread: the splash waits for it.
         Thread(OnboardingStartup::resolveInBackground, "onboarding-startup").start()
         AppTelemetry.initialize()
@@ -74,6 +76,9 @@ class QuranTodoApplication: Application() {
                 "downloads_prefs",
                 "quran_todo_cloud_sync",
                 "debug_today",
+                "reminder_absence", // ReminderAbsenceStore: read when the reminders are planned
+                tj.app.quran_todo.ayahnotif.AyahNotifPrefs.PREFS_NAME,
+                "ayah_notif_alarm",
             ).forEach { name -> getSharedPreferences(name, MODE_PRIVATE) }
         }, "prefs-warmup").start()
     }

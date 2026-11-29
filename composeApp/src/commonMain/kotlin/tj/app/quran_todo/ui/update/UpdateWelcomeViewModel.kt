@@ -95,6 +95,8 @@ class UpdateWelcomeViewModel(
      * welcome shows it too; "Keep as it is" then leaves on Today exactly what the pictures said.
      */
     lessonMinutes: Flow<Int?> = flowOf(null),
+    /** False while the import of the older progress still runs: the plan may not be visible yet, so the goals are not shown or decided. */
+    ready: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
 
     /** The person's edits; null means "as it was filled in". */
@@ -127,7 +129,7 @@ class UpdateWelcomeViewModel(
         Base(state.enabled, state.pages, state.ayahs, minutes, settings.todayVisible, UpdateWelcomeGate.startsTodayFirst(settings.todayFirstStored, settings.todayFirst), settings.todayFirstStored, plan, settings.storedCards, settings.minutesSaved)
     }
 
-    val ui: StateFlow<UpdateWelcomeUi> = combine(base, edits, offer, lastRead) { base, e, offer, lastRead ->
+    val ui: StateFlow<UpdateWelcomeUi> = combine(base, edits, offer, lastRead, ready) { base, e, offer, lastRead, ready ->
         val goals = e.goals ?: base.goals
         val pages = e.pages ?: base.pages
         val ayahs = e.ayahs ?: base.ayahs
@@ -135,7 +137,7 @@ class UpdateWelcomeViewModel(
         val todayVisible = e.todayVisible ?: base.todayVisible
         val todayFirst = e.todayFirst ?: base.todayFirst
         UpdateWelcomeUi(
-            loaded = true,
+            loaded = ready,
             step = e.step,
             goals = goals,
             pages = pages,

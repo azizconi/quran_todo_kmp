@@ -92,47 +92,6 @@ internal fun StepHeader(title: String, subtitle: String, modifier: Modifier = Mo
     }
 }
 
-/**
- * A choice card (a goal, a preset): tinted with a primary outline when [selected], dimmed and not pressable when not [enabled].
- * [role] is a radio button for a single choice. The content is laid out in a column.
- */
-@Composable
-internal fun ChoiceCard(
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    role: Role = Role.RadioButton,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
-) {
-    val colors = QhTheme.colors
-    val shape = QhTheme.shapes.lg
-    val container by animateColorAsState(
-        targetValue = if (selected) colors.primaryContainer else colors.surface,
-        animationSpec = QhMotion.snappy<Color>().orSnap(),
-        label = "choice-container",
-    )
-    val outline by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.hairline,
-        animationSpec = QhMotion.snappy<Color>().orSnap(),
-        label = "choice-outline",
-    )
-    Column(
-        modifier
-            .fillMaxWidth()
-            .pressable(onClick = onClick, haptic = HapticKind.Segment, enabled = enabled, shape = shape, highlight = false, role = role)
-            .semantics(mergeDescendants = true) { this.selected = selected }
-            .graphicsLayer { alpha = if (enabled) 1f else 0.6f }
-            .clip(shape)
-            .background(container)
-            .border(if (selected) 2.dp else 1.dp, outline, shape)
-            .animateContentSize(QhMotion.gentle<IntSize>().orSnap())
-            .padding(QhSpacing.cardLarge),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
-        content = content,
-    )
-}
-
 /** Index of the theme segment: 0 light, 1 dark, 2 follow the system. */
 internal fun themeSegment(followsSystem: Boolean, mode: ThemeMode): Int = when {
     followsSystem -> 2

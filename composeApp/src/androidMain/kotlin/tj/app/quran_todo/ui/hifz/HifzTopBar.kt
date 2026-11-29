@@ -36,18 +36,6 @@ import tj.app.quran_todo.ui.reader.components.ReaderTopBarRowHeight
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The eye button of the reader's top bar: starts the memorize mode at the ayah the reader is on. */
-@Composable
-fun HifzEyeButton(mode: HifzMode, modifier: Modifier = Modifier) {
-    QhIconButton(
-        icon = Icons.Rounded.Visibility,
-        contentDescription = mode.copy.eyeAction,
-        onClick = mode::start,
-        filled = false,
-        modifier = modifier,
-    )
-}
-
 /**
  * The top bar of the mode. It takes the place of the reader's bar (same height, status bar included) with a
  * `goldContainer` background: a close button, "Memorize mode · 4 / 10" with the number rolling, the surah and
@@ -85,7 +73,7 @@ private fun HifzTopBarContent(mode: HifzMode, session: HifzSession) {
     val copy = mode.copy
     val title = QhTheme.type.title2
     val position = (session.index + 1).coerceAtMost(session.size)
-    val ayahNumber = (session.current ?: session.items.last()).inSurah
+    val ayahNumber = (session.current ?: session.items.lastOrNull())?.inSurah ?: return
     Column(
         Modifier
             .fillMaxWidth()

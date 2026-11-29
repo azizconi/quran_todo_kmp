@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -207,7 +208,11 @@ fun HifzAyahContent(
             .then(
                 if (covered && somethingHidden) {
                     val hiddenLabel = state.copy.hiddenText
-                    Modifier.clearAndSetSemantics { contentDescription = hiddenLabel }
+                    // TalkBack: the hidden ayah is read as a button that reveals it (the same as a tap).
+                    Modifier.clearAndSetSemantics {
+                        contentDescription = hiddenLabel
+                        if (canPeek) onClick(label = state.copy.reveal) { latestState.host?.reveal(); true }
+                    }
                 } else {
                     Modifier
                 },

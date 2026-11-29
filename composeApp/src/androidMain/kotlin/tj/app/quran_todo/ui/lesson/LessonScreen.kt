@@ -160,7 +160,8 @@ fun LessonScreen(
     // A finished lesson is the happy moment for the Google Play review card (InAppReview decides whether it is due). The short wait
     // lets the summary and its celebration play first.
     val context = LocalContext.current
-    val finished = ui is LessonUi.Summary
+    // Only the visit that finished the lesson counts (not an open of an already finished day).
+    val finished = (ui as? LessonUi.Summary)?.closedNow == true
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
         delay(ReviewPromptDelayMillis)
