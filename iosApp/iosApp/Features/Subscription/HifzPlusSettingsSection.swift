@@ -1,23 +1,31 @@
 import ComposeApp
 import SwiftUI
 
-/// The Hifz+ row of Settings: one row. Without Hifz+ it opens the paywall (which has «Restore» and «Code»); with Hifz+ it opens
-/// the Hifz+ screen (status, manage, restore, code, support ID). Hidden when the store is not available.
+/// The Hifz+ card at the very top of Settings (the owner's design: the paid benefits are seen first, never hidden in a list). Without
+/// Hifz+ it shows what is paid and opens the paywall (which has «Restore» and «Code»); with Hifz+ it says «active», offers the
+/// benefits as quick actions and opens the Hifz+ screen (status, manage, restore, code, support ID). Hidden when the store is
+/// not available: no card, no fake prices.
 struct HifzPlusSettingsSection: View {
-    @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
     @State private var showPaywall = false
     @State private var showScreen = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
 
     var body: some View {
-        let t = HifzPlusCopy.of(copy.language)
         Group {
             if store.isAvailable {
-                SettingsSection(title: t.settingsSection) {
-                    QhNavRow(title: "Hifz+", description: HifzPlusStatus.line(store, t), icon: "plus.circle", iconTint: qh.colors.gold) {
-                        if store.isPlus { showScreen = true } else { showPaywall = true }
-                    }
+                Section {
+                    HifzPlusCard(
+                        isPlus: store.isPlus,
+                        statusLine: store.isPlus ? HifzPlusStatus.line(store, HifzPlusCopy.of(copy.language)) : nil,
+                        freeCheckLeft: !store.isPlus && IosUi.shared.voiceAllowance.canUse(today: Int64(LessonToday.epochDay)),
+                        open: { if store.isPlus { showScreen = true } else { showPaywall = true } },
+                        checkByVoice: { router.openLesson() },
+                        iCloud: { router.push(.settingsPage(.data)) }
+                    )
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             }
         }
