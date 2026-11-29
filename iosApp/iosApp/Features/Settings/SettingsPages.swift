@@ -114,41 +114,38 @@ struct SettingsPageScreen: View {
     private func readingAndTranslation(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
         return Group {
-            SettingsSection(title: f.translationEdition) {
+            SettingsSection(title: "") {
                 // The edition name is long («Центр «Рувад»»), so it is the row's second line, not a trailing value that wraps under the icon.
                 QhNavRow(title: f.translationEdition, description: edition.name.of(language: copy.language),
                          icon: "character.book.closed", iconTint: qh.colors.gold) { sheet = .translation }
                 QhSwitchRow(title: s.translation, isOn: readerBinding(\.showTranslation, model.setShowTranslation),
-                            description: s.translationDescription, icon: "text.alignleft", iconTint: qh.colors.primary)
+                            icon: "text.alignleft", iconTint: qh.colors.primary)
             }
             SettingsSection(title: f.sectionReadingSound) {
                 QhValueRow(title: s.reciter, value: model.reciter.value.shortName(language: env.language),
                            icon: "waveform", iconTint: qh.colors.gold) { sheet = .reciter }
                 QhSwitchRow(title: s.highlightAyah, isOn: readerBinding(\.highlightPlayingAyah, model.setHighlight),
-                            description: s.highlightAyahDescription, icon: "highlighter", iconTint: qh.colors.gold)
+                            icon: "highlighter", iconTint: qh.colors.gold)
                 QhSwitchRow(title: s.keepScreenOn,
                             isOn: Binding(get: { model.keepScreenOn.value.boolValue }, set: { model.vm.setKeepScreenOn(value: $0) }),
-                            description: s.keepScreenOnDescription, icon: "eye", iconTint: qh.colors.learned)
+                            icon: "eye", iconTint: qh.colors.learned)
                 QhSwitchRow(title: s.autoplay, isOn: readerBinding(\.autoplayOnOpen, model.setAutoplay),
-                            description: s.autoplayDescription, icon: "play.circle", iconTint: qh.colors.primary)
+                            icon: "play.circle", iconTint: qh.colors.primary)
             }
         }
     }
 
     /// Text and look: the text size and font screen, the language, the theme, the palette, vibration, less motion.
     private func textAndLook(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
-        let reading = ReadingPrefs.shared
-        return Group {
+                return Group {
             SettingsSection(title: "") {
                 QhNavRow(title: f.textAndFont,
-                         description: f.summary(arabic: Int32(reading.size), translation: Int32(reading.translationSize),
-                                                step: model.uiTextStep.value.int32Value),
                          icon: "textformat.size", iconTint: qh.colors.due) { router.push(.textSize) }
                 QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) {
                     sheet = .language
                 }
             }
-            SettingsSection(title: f.sectionLook) {
+            SettingsSection(title: "") {
                 Picker(selection: themeBinding) {
                     Text(s.themeSystem).tag(ThemeChoice.system)
                     Text(s.themeLight).tag(ThemeChoice.light)
@@ -167,7 +164,7 @@ struct SettingsPageScreen: View {
                         IosTransferApply.shared.refreshWidget()
                     }
                 }
-                QhSwitchRow(title: s.haptics, isOn: hapticsBinding, description: s.hapticsDescription,
+                QhSwitchRow(title: s.haptics, isOn: hapticsBinding,
                             icon: "iphone.radiowaves.left.and.right", iconTint: qh.colors.primary)
             }
         }
@@ -179,7 +176,7 @@ struct SettingsPageScreen: View {
             ReminderSection(model: model)
             AyahNotifSection()
             SeasonSettingsSection()
-            SettingsSection(title: f.calendar) { HijriOffsetRow(model: model) }
+            SettingsSection(title: "") { HijriOffsetRow(model: model) }
         }
     }
 
@@ -187,12 +184,12 @@ struct SettingsPageScreen: View {
     private func dataAndBackup(_ s: SettingsCopy, _ transfer: TransferCopy) -> some View {
         let trust = copy.trust
         return Group {
-            SettingsSection(title: s.sectionData, footnote: copy.transferFootnote) {
+            SettingsSection(title: s.sectionData) {
                 QhValueRow(title: copy.s7Downloads.title, value: audioBytes.map { copy.s7Downloads.sizeLabel(bytes: $0) } ?? "…",
                            icon: "arrow.down.circle", iconTint: qh.colors.primary) {
                     router.push(.downloads)
                 }
-                QhNavRow(title: copy.analyticsCopy.notesRowTitle, description: copy.analyticsCopy.notesRowBody,
+                QhNavRow(title: copy.analyticsCopy.notesRowTitle,
                          icon: "note.text", iconTint: qh.colors.gold) {
                     router.push(.notes)
                 }
@@ -216,26 +213,19 @@ struct SettingsPageScreen: View {
     /// About: how the lesson works, the sources, the privacy policy, the rating, the version.
     private func about(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         let trust = copy.trust
-        return Group {
-            SettingsSection(title: f.sectionHelp) {
-                QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { sheet = .lessonIntro }
+        return SettingsSection(title: "") {
+            QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { sheet = .lessonIntro }
+            QhNavRow(title: s.privacyPolicy, icon: "hand.raised", iconTint: qh.colors.gold) {
+                router.push(.privacy)
             }
-            SettingsSection(title: f.sectionPrivacySources) {
-                QhNavRow(title: s.privacyPolicy, description: trust.privacyRowDescription, icon: "hand.raised", iconTint: qh.colors.gold) {
-                    router.push(.privacy)
-                }
-                QhNavRow(title: trust.sourcesRowTitle, description: trust.sourcesRowDescription, icon: "books.vertical",
-                         iconTint: qh.colors.primary) { router.push(.sources) }
+            QhNavRow(title: trust.sourcesRowTitle, icon: "books.vertical", iconTint: qh.colors.primary) { router.push(.sources) }
+            if !SettingsLinks.versionLabel.isEmpty {
+                QhValueRow(title: s.version, value: SettingsLinks.versionLabel, icon: "info.circle", iconTint: qh.colors.primary)
             }
-            SettingsSection(title: s.sectionAbout) {
-                if !SettingsLinks.versionLabel.isEmpty {
-                    QhValueRow(title: s.version, value: SettingsLinks.versionLabel, icon: "info.circle", iconTint: qh.colors.primary)
-                }
-                // No dead button: the rate row appears once the app has an App Store id (SettingsLinks.appStoreId).
-                if let review = SettingsLinks.reviewURL {
-                    QhNavRow(title: s.rateApp, description: s.rateAppDescription, icon: "hand.thumbsup", iconTint: qh.colors.gold) {
-                        if !SettingsLinks.open(review) { toaster.show(s.storeUnavailable, kind: .error) }
-                    }
+            // No dead button: the rate row appears once the app has an App Store id (SettingsLinks.appStoreId).
+            if let review = SettingsLinks.reviewURL {
+                QhNavRow(title: s.rateApp, icon: "hand.thumbsup", iconTint: qh.colors.gold) {
+                    if !SettingsLinks.open(review) { toaster.show(s.storeUnavailable, kind: .error) }
                 }
             }
         }
@@ -293,8 +283,8 @@ struct SettingsPageScreen: View {
 
     // MARK: Backup
 
-    private func lastBackupLine(_ transfer: TransferCopy) -> String {
-        guard let at = model.lastExportAt.value else { return transfer.backupDescription }
+    private func lastBackupLine(_ transfer: TransferCopy) -> String? {
+        guard let at = model.lastExportAt.value else { return nil }
         return transfer.lastBackupLabel(epochMillis: at.int64Value, nowMillis: Int64(Date().timeIntervalSince1970 * 1000),
                                         zone: .companion.currentSystemDefault())
     }

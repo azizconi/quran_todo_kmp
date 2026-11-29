@@ -18,7 +18,6 @@ struct RamadanHubScreen: View {
         ScrollView {
             VStack(spacing: QhSpacing.section) {
                 if ui.loaded {
-                    FeatureLeadText(id: .ramadan)
                     let headline: String = {
                         switch ui.phase {
                         case .during: return c.hubDay(day: ui.day)
@@ -132,7 +131,6 @@ struct RamadanNightsScreen: View {
         let c = copy.season
         ScrollView {
             VStack(spacing: QhSpacing.x3) {
-                FeatureLeadText(id: .tenNights)
                 if !ui.loaded {
                     Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
                 } else if ui.phase != .during || ui.nights.isEmpty {
@@ -214,7 +212,6 @@ struct KhatmByPrayersScreen: View {
         let k = copy.khatm
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                FeatureLeadText(id: .khatmPrayers)
                 if ui.loaded && ui.phase != .during {
                     // Out of Ramadan: how long to wait and what the screen will be; the city can be chosen ahead of time.
                     OffSeasonCard(headline: c.offSeasonHeadline(phase: ui.phase, daysUntil: ui.daysUntil), message: c.prayersOff,
@@ -260,7 +257,6 @@ struct KhatmByPrayersScreen: View {
         .qhNavigationStyle()
         .featureHowItWorks(.khatmPrayers, icon: "clock")
         // The first screen depends on the prayer times and a city, so the intro opens by itself the first time.
-        .featureAutoIntro(.khatmPrayers, icon: "clock")
         .task { khatm.bind(toaster: env.toaster, copy: copy) }
         .sheet(isPresented: $pickingCity) {
             NavigationStack {
@@ -336,7 +332,6 @@ struct RamadanSummaryScreen: View {
         let c = copy.season
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                FeatureLeadText(id: .ramadanSummary)
                 if !ui.loaded {
                     Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
                 } else if let summary = ui.summary, !summary.isEmpty {

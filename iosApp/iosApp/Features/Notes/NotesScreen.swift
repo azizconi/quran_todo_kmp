@@ -36,7 +36,6 @@ struct NotesScreen: View {
                 } else if ui.total == 0 {
                     // Nothing yet: the first line says what notes are, the empty state teaches the first one and goes to where it is made.
                     VStack(spacing: 0) {
-                        FeatureLeadText(id: .notes).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
                         QhStateView(screen: .notes, kind: .empty, onAction: { router.selectedTab = .quran })
                         .frame(maxHeight: .infinity)
                     }
@@ -69,7 +68,6 @@ struct NotesScreen: View {
 
     private func list(_ ui: NotesUi, _ t: AnalyticsCopy) -> some View {
         List {
-            FeatureLeadSection(id: .notes)
             Section {
                 QhSearchField(text: $query, placeholder: t.notesSearch, clearLabel: t.notesSearchClear)
                     .listRowInsets(EdgeInsets(top: 0, leading: QhSpacing.screen, bottom: QhSpacing.x2, trailing: QhSpacing.screen))

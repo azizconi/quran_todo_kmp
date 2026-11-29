@@ -29,7 +29,6 @@ struct HijriOffsetRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.hijriOffsetTitle).qhText({ $0.body })
                     Text(s.valueDescription(offset: Int32(offset))).qhText({ $0.body }, color: { $0.primary })
-                    Text(s.hijriOffsetDescription).qhText({ $0.label.weight("Regular") }, color: { $0.inkSecondary })
                 }
             }
         }

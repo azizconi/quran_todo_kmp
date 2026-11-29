@@ -20,10 +20,10 @@ struct ICloudSettingsSection: View {
 
     var body: some View {
         let t = SyncCopyKt.syncCopy(language: copy.language)
-        SettingsSection(title: t.sectionTitle, footnote: note ?? t.footnote) {
+        SettingsSection(title: t.sectionTitle, footnote: note) {
             QhSwitchRow(title: t.syncTitle, isOn: switchBinding(t), description: statusLine(t), icon: "icloud",
                         iconTint: qh.colors.primary)
-            QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "icloud.and.arrow.down",
+            QhNavRow(title: t.restoreTitle, icon: "icloud.and.arrow.down",
                      iconTint: qh.colors.primary) {
                 guard requirePlus() else { return }
                 center.refreshAvailability()

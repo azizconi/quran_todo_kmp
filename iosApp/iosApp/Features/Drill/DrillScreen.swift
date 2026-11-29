@@ -61,10 +61,6 @@ struct DrillScreen: View {
                                      trackColor: qh.colors.gold.opacity(0.25))
                 }
                 .padding(.horizontal, QhSpacing.screen)
-                // The first card says what the hard places are; later cards do not repeat it.
-                if card.index == 0 {
-                    FeatureLeadText(id: .hardPlaces).padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
-                }
             }
             ZStack {
                 switch onEnum(of: ui) {

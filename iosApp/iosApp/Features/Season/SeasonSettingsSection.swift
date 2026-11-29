@@ -8,17 +8,34 @@ struct SeasonSettingsSection: View {
     @Environment(Copy.self) private var copy
     @Environment(\.toaster) private var toaster
     @State private var on: Set<SeasonNotifyKind> = []
+    @State private var showPage = false
 
     private var controller: SeasonNotifyController { IosUi.shared.seasonNotify }
 
     var body: some View {
         let c = copy.season
-        SettingsSection(title: c.settingsTitle, footnote: c.settingsFooter) {
-            ForEach(Array(SeasonNotifyKind.allCases.enumerated()), id: \.offset) { _, kind in
-                QhSwitchRow(title: c.notifyLabel(kind: kind), isOn: binding(kind), icon: "calendar", iconTint: qh.colors.primary)
+        let words = SettingsRootCopy.of(copy.language)
+        SettingsSection(title: "") {
+            QhValueRow(title: c.settingsTitle, value: on.isEmpty ? words.off : "\(on.count)", icon: "calendar",
+                       iconTint: qh.colors.primary) { showPage = true }
+        }
+        .navigationDestination(isPresented: $showPage) { page(c) }
+        .task { refresh() }
+    }
+
+    /// The five switches, one page below the Reminders page.
+    private func page(_ c: SeasonUiCopy) -> some View {
+        Form {
+            SettingsSection(title: "") {
+                ForEach(Array(SeasonNotifyKind.allCases.enumerated()), id: \.offset) { _, kind in
+                    QhSwitchRow(title: c.notifyLabel(kind: kind), isOn: binding(kind), icon: "calendar", iconTint: qh.colors.primary)
+                }
             }
         }
-        .task { refresh() }
+        .qhSettingsForm()
+        .navigationTitle(c.settingsTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { refresh() }
     }
 
     private func refresh() {

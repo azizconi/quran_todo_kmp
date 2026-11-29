@@ -68,11 +68,6 @@ struct QuizScreen: View {
                 }
                 .padding(.horizontal, QhSpacing.screen)
             }
-            // The first question of a test says what a test is; later questions do not repeat it.
-            if let session, !session.finished, session.answers.isEmpty, !isTell {
-                FeatureLeadText(id: .quiz)
-                    .padding(.horizontal, QhSpacing.x4).padding(.top, QhSpacing.x2)
-            }
             ZStack {
                 switch onEnum(of: ui) {
                 case .loading:

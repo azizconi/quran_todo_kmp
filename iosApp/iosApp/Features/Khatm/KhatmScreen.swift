@@ -25,7 +25,6 @@ struct KhatmScreen: View {
         ScrollView {
             VStack(spacing: QhSpacing.section) {
                 if ui.loaded {
-                    FeatureLeadText(id: .khatm).staggeredEnter(index: 0, state: stagger)
                     // Taraweeh with me is offered in Shaaban, in Ramadan and for the three days of Eid only.
                     if SeasonWindows.tarawihIsOpen() {
                         TarawihRow(onOpen: { router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)

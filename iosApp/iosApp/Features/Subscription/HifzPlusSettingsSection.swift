@@ -7,7 +7,6 @@ import SwiftUI
 /// not available: no card, no fake prices.
 struct HifzPlusSettingsSection: View {
     @Environment(Copy.self) private var copy
-    @Environment(Router.self) private var router
     @State private var showPaywall = false
     @State private var showScreen = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
@@ -18,11 +17,8 @@ struct HifzPlusSettingsSection: View {
                 Section {
                     HifzPlusCard(
                         isPlus: store.isPlus,
-                        statusLine: store.isPlus ? HifzPlusStatus.line(store, HifzPlusCopy.of(copy.language)) : nil,
-                        freeCheckLeft: !store.isPlus && IosUi.shared.voiceAllowance.canUse(today: Int64(LessonToday.epochDay)),
-                        open: { if store.isPlus { showScreen = true } else { showPaywall = true } },
-                        checkByVoice: { router.openLesson() },
-                        iCloud: { router.push(.settingsPage(.data)) }
+                        statusLine: store.expiresAt.map { HifzPlusCopy.of(copy.language).until($0.formatted(date: .abbreviated, time: .omitted)) },
+                        open: { if store.isPlus { showScreen = true } else { showPaywall = true } }
                     )
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -76,7 +72,7 @@ struct HifzPlusScreen: View {
         let t = HifzPlusCopy.of(copy.language)
         NavigationStack {
             Form {
-                SettingsSection(title: t.settingsSection, footnote: HifzPlusStatus.line(store, t)) {
+                SettingsSection(title: "") {
                     if store.isPlus {
                         QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
                             _ = SettingsLinks.open(HifzPlusStore.manageURL)

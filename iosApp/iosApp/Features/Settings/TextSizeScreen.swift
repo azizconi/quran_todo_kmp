@@ -100,8 +100,6 @@ struct TextSizeScreen: View {
             }
         } header: {
             Text(f.appTextTitle).textCase(nil)
-        } footer: {
-            Text(f.systemFootnoteIos)
         }
     }
 

@@ -18,7 +18,7 @@ struct AyahNotifSection: View {
     var body: some View {
         let language = copy.language
         let c = IosAyahNotif.shared.words(language: language)
-        SettingsSection(title: c.featureTitle, footnote: enabled ? c.note : c.featureSubtitle) {
+        SettingsSection(title: "") {
             QhSwitchRow(title: c.featureTitle, isOn: enabledBinding, icon: "book", iconTint: qh.colors.primary)
             if enabled {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {

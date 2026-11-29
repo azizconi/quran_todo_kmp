@@ -52,7 +52,9 @@ struct SettingsScreen: View {
         let names = todayGoalOrder.filter { ui.goals.has(goal: $0) }.map { copy.today.goalName(goal: $0) }
         // As in the mockup: «Читать, понимать» — the first name as is, the rest in lower case.
         let shown = names.enumerated().map { $0.offset == 0 ? $0.element : $0.element.lowercased() }
-        return shown.isEmpty ? words.noGoals : shown.joined(separator: ", ")
+        // A cut-off list is noise: one goal by name, several by count.
+        if shown.isEmpty { return words.noGoals }
+        return shown.count == 1 ? shown[0] : "\(shown.count)"
     }
 
     /// The time of the daily lesson reminder, or «Off».
