@@ -49,7 +49,6 @@ fun HifzOverlays(mode: HifzMode) {
     val viewModel = mode.viewModel
     val session = mode.session
     val askingToLeave by viewModel.exitPrompt.collectAsState()
-    val saving by viewModel.saving.collectAsState()
 
     BackHandler(enabled = session != null) { viewModel.requestExit() }
     // Reciting from memory takes time; the screen must not go dark in the middle of it.
@@ -65,30 +64,16 @@ fun HifzOverlays(mode: HifzMode) {
         LeaveSheet(mode = mode, session = session)
     }
 
+    // The grade follows from the answers by the rule of the lesson (RecallGrading): no sheet, the result is written a moment after
+    // the last answer, once the last ayah has folded.
     val finished = session?.finished == true
-    var gradeReady by remember { mutableStateOf(false) }
     LaunchedEffect(finished) {
         if (finished) {
             if (!reduced) delay(GradeDelayMillis)
-            gradeReady = true
-        } else {
-            gradeReady = false
+            val done = viewModel.session.value
+            val result = done?.let { RecallGrading.resultOf(it) }
+            if (result != null) viewModel.finish(result.grade, result.hard)
         }
-    }
-    if (session != null && finished && gradeReady) {
-        val range = if (session.firstAyah == session.lastAyah) {
-            "${copy.ayah} ${session.firstAyah}"
-        } else {
-            "${copy.ayah} ${session.firstAyah}–${session.lastAyah}"
-        }
-        RecallGradeSheet(
-            session = session,
-            title = "${mode.surahName} · $range",
-            copy = copy,
-            busy = saving,
-            onConfirm = viewModel::finish,
-            onDismiss = viewModel::exit,
-        )
     }
 }
 

@@ -128,7 +128,7 @@ struct LessonScreen: View {
         if welcome != nil { return copy.welcomeBack.title }
         if let working { return working.card.block.name(c) }
         if case .summary = onEnum(of: ui) { return c.summaryTitle }
-        return copy.tabs.tabLesson
+        return c.title
     }
 
     /// «≈6 min · then Old»: the shared rule (no «step x of y»).

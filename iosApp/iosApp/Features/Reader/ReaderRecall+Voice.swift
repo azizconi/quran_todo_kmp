@@ -17,7 +17,7 @@ extension ReaderRecall {
     private var plus: Bool { HifzPlusStore.shared.isPlus }
     private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
 
-    /// The mic of the check controls under the ayah being recalled. Without Hifz+ it says first: "1 a day is free".
+    /// The mic of the check controls under the ayah being recalled. Without Hifz+ it says first: "One check today, no subscription".
     func recallVoice(rv: ReaderVoiceCopy, copy: VoiceCopy) -> RecallVoice? {
         // No store, no Hifz+ entry point (the free daily check is part of it).
         guard HifzPlusStore.shared.isAvailable else { return nil }
@@ -81,7 +81,7 @@ extension ReaderRecall {
     }
 }
 
-/// The sheets and dialogs of the voice check: the first-time intro, the reason before the paywall, the dialog of a red word.
+/// The sheets and dialogs of the voice check: the first-time intro, the explanation of the limit before the paywall, the dialog of a red word.
 struct ReaderVoiceHost: ViewModifier {
     @Environment(Copy.self) private var copy
     let recall: ReaderRecall?
@@ -100,9 +100,12 @@ struct ReaderVoiceHost: ViewModifier {
                     recall?.beginVoice()
                 }
             }
-            .alert(rv.paywallReason, isPresented: Binding(get: { recall?.voicePrompt == .paywall }, set: { if !$0, recall?.voicePrompt == .paywall { recall?.voicePrompt = nil } })) {
-                Button(voiceCopy.plusBadge) { recall?.voicePrompt = nil; showPaywall = true }
-                Button(voiceCopy.cancel, role: .cancel) { recall?.voicePrompt = nil }
+            // The daily check is used up: the explanation is a sheet of the app, not a system alert; «Подробнее о Hifz+» leads to the paywall.
+            .hifzPlusLimitSheet(isPresented: Binding(get: { recall?.voicePrompt == .paywall },
+                                                     set: { if !$0, recall?.voicePrompt == .paywall { recall?.voicePrompt = nil } }),
+                                showPaywall: $showPaywall)
+            .onChange(of: recall?.voicePrompt) { _, prompt in
+                if prompt == .learnMore { recall?.voicePrompt = nil; showPaywall = true }
             }
             .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
             .confirmationDialog(rv.markCorrect, isPresented: Binding(get: { recall?.redWord != nil }, set: { if !$0 { recall?.redWord = nil } }),

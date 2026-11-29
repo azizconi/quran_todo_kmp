@@ -14,7 +14,10 @@ extension MushafContent {
             .onChange(of: playing) { _, now in followSound(now) }
             .onChange(of: check?.finished) { _, finished in
                 if finished == true {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) { if model.check.value?.finished == true { gradeOpen = true } }
+                    // The grade follows from the answers (the same rule as the lesson): no sheet, the result is written at once.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + (QhMotion.reduced ? 0 : 0.48)) {
+                        if let done = model.check.value, done.finished { model.vm.finishCheck(grade: done.suggestedGrade, hard: done.hardAyahs) }
+                    }
                 }
             }
             .onChange(of: model.anything.value.boolValue) { _, on in
@@ -52,9 +55,6 @@ extension MushafContent {
             }
             .sheet(isPresented: Binding(get: { model.exitPrompt.value.boolValue }, set: { if !$0 { model.vm.dismissExitPrompt() } })) {
                 MushafLeaveSheet(model: model)
-            }
-            .sheet(isPresented: $gradeOpen, onDismiss: { if model.check.value?.finished == true { model.vm.exitCheck() } }) {
-                if let check = model.check.value { MushafGradeSheet(model: model, check: check, title: gradeTitle(check)) }
             }
     }
 
@@ -191,9 +191,6 @@ extension MushafContent {
         (1...114).map { n in GoToSurahRow(number: n, name: model.name(n), alternatives: [], arabic: model.arabic(n)) }
     }
 
-    func gradeTitle(_ check: PageCheck) -> String {
-        "\(model.name(Int(check.items.first?.key.surah ?? 1))) \u{00B7} \(copy.pages.pageOf(page: check.page))"
-    }
 }
 
 // MARK: - Zoom

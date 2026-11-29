@@ -5,6 +5,8 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -150,6 +152,7 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
     Column(Modifier.fillMaxSize()) {
         // Debug builds only (F7 prototype): "Check by voice"; null, so nothing, in a release build.
         VoiceProtoHook.passageEntry?.invoke(work.ayahs)
+        AyahProgress(session = session, listenCopy = listenCopy)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             RecallBody(
                 work = work,
@@ -319,7 +322,6 @@ private fun RecallBody(
                     ayah = ayah,
                     level = item.hint,
                     style = focusStyle,
-                    label = listenCopy.ayahOf(state.index + 1, session.size),
                     hiddenLabel = hiddenLabel,
                     modifier = Modifier.graphicsLayer { translationX = if (state.index == shaking) shake.value else 0f },
                 )
@@ -331,12 +333,73 @@ private fun RecallBody(
     }
 }
 
+/**
+ * The progress of the recall, pinned under the bar: one segment per ayah (filled as the ayahs are answered, the one in focus outlined;
+ * gold for an ayah answered "With a mistake") and the counter "Ayah 2 of 6", whose number rolls up when the next ayah comes (with
+ * reduced motion it is replaced without moving).
+ */
+@Composable
+private fun AyahProgress(session: HifzSession, listenCopy: LessonListenCopy) {
+    val colors = QhTheme.colors
+    val reduced = LocalReducedMotion.current
+    val size = session.size
+    if (size <= 0) return
+    val shown = (session.index + 1).coerceAtMost(size)
+    val label = listenCopy.ayahOf(shown, size)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = QhSpacing.screen)
+            .padding(top = QhSpacing.x2),
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+    ) {
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            for (position in 0 until size) {
+                val item = session.items.getOrNull(position)
+                val answered = position < session.index
+                val current = position == session.index
+                val fill by animateColorAsState(
+                    targetValue = when {
+                        answered && item?.mark == AyahMark.HARD -> colors.gold
+                        answered -> colors.learned
+                        else -> colors.surfaceMuted
+                    },
+                    animationSpec = if (reduced) snap() else tween(QhMotion.Medium),
+                    label = "recall-segment",
+                )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(if (size > 24) 4.dp else 6.dp)
+                        .clip(QhTheme.shapes.full)
+                        .background(fill)
+                        .then(if (current) Modifier.border(1.dp, colors.primary, QhTheme.shapes.full) else Modifier),
+                )
+            }
+        }
+        AnimatedContent(
+            targetState = label,
+            transitionSpec = {
+                if (reduced) {
+                    fadeIn(snap()) togetherWith fadeOut(snap())
+                } else {
+                    (slideInVertically(tween(QhMotion.Medium, easing = QhMotion.EmphasizedDecelerate)) { it } + fadeIn(tween(QhMotion.Medium))) togetherWith
+                        (slideOutVertically(tween(QhMotion.Medium, easing = QhMotion.EmphasizedAccelerate)) { -it } + fadeOut(tween(QhMotion.Short)))
+                }.using(SizeTransform(clip = true))
+            },
+            label = "recall-counter",
+        ) { text ->
+            Text(text = text, style = QhTheme.type.label, color = colors.inkSecondary)
+        }
+    }
+}
+
 /** Where the top of the focused ayah rests, as a fraction of the visible height (the upper third). */
 private const val FocusTopFraction = 0.16f
 
-/** The ayah in focus: "Ayah 2 of 6" over a large number ring and the text (1.25 times the reading size) at the step of the hint it has. */
+/** The ayah in focus: a large number ring and the text (1.25 times the reading size) at the step of the hint it has. */
 @Composable
-private fun FocusAyah(ayah: AyahEntity, level: Int, style: TextStyle, label: String, hiddenLabel: String, modifier: Modifier = Modifier) {
+private fun FocusAyah(ayah: AyahEntity, level: Int, style: TextStyle, hiddenLabel: String, modifier: Modifier = Modifier) {
     val arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text))
     Column(
         modifier
@@ -344,7 +407,6 @@ private fun FocusAyah(ayah: AyahEntity, level: Int, style: TextStyle, label: Str
             .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
-        Text(text = label, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             AyahNumberRing(number = ayah.numberInSurah, size = 44.dp, modifier = Modifier.padding(top = QhSpacing.x2))
             HintedAyah(arabic = arabic, level = level, arabicStyle = style, hiddenLabel = hiddenLabel, modifier = Modifier.weight(1f))

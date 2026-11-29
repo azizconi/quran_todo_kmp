@@ -73,7 +73,8 @@ internal object DeepLinkRoutes {
             DeepLinkKind.RAMADAN_SUMMARY -> listOf(Dest.Ramadan, Dest.RamadanSummary)
             DeepLinkKind.DRILL -> listOf(Dest.Progress, Dest.HardDrill)
             DeepLinkKind.QUIZ -> listOf(Dest.Quiz)
-            DeepLinkKind.ANALYTICS -> listOf(Dest.Progress, Dest.ProgressDetails)
+            // The old detailed analytics are gone (APP_SPEC 12): an old link opens Progress.
+            DeepLinkKind.ANALYTICS -> listOf(Dest.Progress)
             DeepLinkKind.READER, DeepLinkKind.FOLLOW, DeepLinkKind.LISTEN -> reader()
             // `scroll` and the old `feed` links are the same kind: «Листать» on the place, or on the shared place without one
             DeepLinkKind.FEED -> listOf(Dest.Feed(surah = target.surah ?: 0, ayah = target.ayah ?: 0))

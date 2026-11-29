@@ -28,7 +28,6 @@ val destScreenNames: Map<KClass<out Dest>, String> = mapOf(
     Dest.KhatmByPrayers::class to AnalyticsScreens.KHATM_BY_PRAYERS,
     Dest.Feed::class to AnalyticsScreens.FEED,
     Dest.Bookmarks::class to AnalyticsScreens.BOOKMARKS,
-    Dest.ProgressDetails::class to AnalyticsScreens.PROGRESS_DETAILS,
     Dest.Notes::class to AnalyticsScreens.NOTES,
     Dest.Settings::class to AnalyticsScreens.SETTINGS,
     Dest.SettingsPage::class to AnalyticsScreens.SETTINGS_PAGE,

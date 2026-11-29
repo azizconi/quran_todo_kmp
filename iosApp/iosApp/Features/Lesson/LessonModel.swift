@@ -65,6 +65,7 @@ final class LessonModel {
         events = FlowEvents(vm.eventFlow) { event in
             switch onEnum(of: event) {
             case .saveFailed: toaster.show(copy.lessonCopy.saveFailed, kind: .error)
+            case .audioUnavailable: toaster.show(copy.lessonCopy.audioUnavailable, kind: .info)
             }
         }
     }

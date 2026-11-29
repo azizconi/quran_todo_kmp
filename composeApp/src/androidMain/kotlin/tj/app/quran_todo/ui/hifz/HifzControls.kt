@@ -357,13 +357,14 @@ internal fun AnswerPills(host: RecallHost, item: HifzItem, position: Int, early:
     val hardFirst = item.suggestsHard
     if (fontScale > LargeFontScale) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            RememberedPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
+            // The lesson's order: "With a mistake" first (left), "I remember" last (right).
             HardPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
+            RememberedPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
         }
     } else {
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RememberedPill(copy, hardFirst, onMark, Modifier.weight(1f))
             HardPill(copy, hardFirst, onMark, Modifier.weight(1f))
+            RememberedPill(copy, hardFirst, onMark, Modifier.weight(1f))
         }
     }
 }

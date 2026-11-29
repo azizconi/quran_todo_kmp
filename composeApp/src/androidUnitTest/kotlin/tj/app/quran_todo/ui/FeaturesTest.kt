@@ -12,8 +12,6 @@ class FeaturesTest {
         val flags = listOf(
             Features.AYAH_CARD_STYLE,
             Features.HARD_DRILL_FROM_LESSON,
-            Features.HARD_DRILL_FROM_ANALYTICS,
-            Features.PROGRESS_DETAILS,
         )
         flags.forEach { assertFalse(it) }
     }

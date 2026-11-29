@@ -82,8 +82,8 @@ class StateSpec(
  * (decision 1); search, an empty Today and the errors of reading get a symbol (decision 5); the reader never has a drawing.
  */
 object StateCatalog {
-    private fun drawing(screen: StateScreen, kind: StateKind, ink: InkId, action: StateAction?) =
-        StateSpec(screen, kind, ink, null, null, action)
+    private fun drawing(screen: StateScreen, kind: StateKind, ink: InkId, action: StateAction?, secondary: StateAction? = null) =
+        StateSpec(screen, kind, ink, null, null, action, secondary)
 
     private fun symbol(
         screen: StateScreen,
@@ -115,7 +115,8 @@ object StateCatalog {
         drawing(StateScreen.SCROLL, StateKind.SUCCESS, InkId.HORIZON, null),
         // Tafsir
         drawing(StateScreen.TAFSIR, StateKind.EMPTY, InkId.OPEN_BOOK, StateAction.OTHER_TAFSIR),
-        drawing(StateScreen.TAFSIR, StateKind.OFFLINE, InkId.LANTERN, StateAction.DOWNLOAD_FOR_OFFLINE),
+        // "Try again" first, "Download the tafsir for later" second (mockup Offline).
+        drawing(StateScreen.TAFSIR, StateKind.OFFLINE, InkId.LANTERN, StateAction.RETRY, StateAction.DOWNLOAD_FOR_OFFLINE),
         // Memorize, my surahs, plan, progress
         drawing(StateScreen.MEMORIZE, StateKind.EMPTY, InkId.REHAL_ARCH, StateAction.MAKE_PLAN),
         drawing(StateScreen.MEMORIZE, StateKind.SUCCESS, InkId.ARCH_GOLD, StateAction.REPEAT_MORE),

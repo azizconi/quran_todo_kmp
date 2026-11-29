@@ -410,8 +410,9 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val running = progress?.takeIf { !it.done }
     // "Next" turns into the main button once this part was played (the play button used, or the sound ran through).
     var played by rememberSaveable(work.card.key, work.chunkIndex) { mutableStateOf(false) }
-    LaunchedEffect(audio.playing, finished) {
-        if (audio.playing || finished) played = true
+    // Also when the sound failed (no network, not downloaded): "Next" is the main button, the part is read by the text.
+    LaunchedEffect(audio.playing, finished, audio.hasError) {
+        if (audio.playing || finished || audio.hasError) played = true
     }
     // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
     val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, shown.size, 1, ayahRepeats)

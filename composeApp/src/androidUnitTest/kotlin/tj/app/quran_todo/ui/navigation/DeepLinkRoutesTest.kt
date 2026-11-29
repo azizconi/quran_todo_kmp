@@ -65,7 +65,7 @@ class DeepLinkRoutesTest {
     fun progressScreensAreOverTheHomeTab() {
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress)), route("quranhifz://progress"))
         assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress, Dest.HardDrill)), route("quranhifz://drill"))
-        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress, Dest.ProgressDetails)), route("quranhifz://analytics"))
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Progress)), route("quranhifz://analytics"))
     }
 
     @Test

@@ -187,7 +187,6 @@ fun MushafScreen(
     val anythingPlaying by viewModel.anythingPlaying.collectAsState()
     val check by viewModel.check.collectAsState()
     val askingToLeave by viewModel.exitPrompt.collectAsState()
-    val saving by viewModel.saving.collectAsState()
     val sheetAyah by viewModel.sheetAyah.collectAsState()
     var viewSheetOpen by rememberSaveable { mutableStateOf(false) }
     val reading = rememberReadingCopy()
@@ -567,32 +566,19 @@ fun MushafScreen(
     if (running != null && askingToLeave && !running.finished) {
         CheckLeaveSheet(running, hifzText, onKeepGoing = viewModel::dismissExitPrompt, onLeave = viewModel::exitCheck)
     }
-    // The grade sheet comes up a moment after the last answer, once the last ayah has been shown again.
-    var gradeReady by remember { mutableStateOf(false) }
+    // The grade follows from the answers by the rule of the lesson (RecallGrading): no sheet. It is written a moment after the last
+    // answer, once the last ayah has been shown again.
     val finished = running?.finished == true
     LaunchedEffect(finished) {
         if (finished) {
             if (!reduced) delay(GradeDelayMillis)
-            gradeReady = true
-        } else {
-            gradeReady = false
+            val done = viewModel.check.value
+            if (done != null && done.finished) viewModel.finishCheck(done.suggestedGrade, done.hardAyahs)
         }
-    }
-    if (running != null && finished && gradeReady) {
-        val first = running.items.first().key
-        val title = "${names[first.surah].orEmpty()} · ${mushafText.pageLabel(running.page)}"
-        PageGradeSheet(
-            check = running,
-            title = title,
-            copy = hifzText,
-            busy = saving,
-            onConfirm = viewModel::finishCheck,
-            onDismiss = viewModel::exitCheck,
-        )
     }
 }
 
-/** The grade sheet waits this long after the last answer. */
+/** The result is written this long after the last answer. */
 private const val GradeDelayMillis = 480L
 
 /** Room the check panel takes at the foot of the body. */

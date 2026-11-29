@@ -25,17 +25,4 @@ object Features {
      * and the data stay.
      */
     const val HARD_DRILL_FROM_LESSON = false
-
-    /**
-     * The drill of the hard ayahs from the detailed analytics ("Hard places" section of `Dest.ProgressDetails`). Off: that section
-     * shows the list of places without the "Train" button.
-     */
-    const val HARD_DRILL_FROM_ANALYTICS = false
-
-    /**
-     * The detailed analytics (`Dest.ProgressDetails`: year calendar, by surah and juz, forecast). Off: the progress screen has no "In
-     * detail" row, so nothing leads to the route. The route, the logic and the data stay. (The list of notes, `Dest.Notes`, has no
-     * entrance in the progress screens: it opens from the settings only, and that entrance is not under a flag.)
-     */
-    const val PROGRESS_DETAILS = false
 }

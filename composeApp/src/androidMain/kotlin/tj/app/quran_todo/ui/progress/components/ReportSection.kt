@@ -3,7 +3,6 @@ package tj.app.quran_todo.ui.progress.components
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.PaddingValues
-import tj.app.quran_todo.ui.Features
 import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhRowDivider
 import androidx.compose.material.icons.rounded.BarChart
@@ -49,14 +48,12 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The card at the bottom of the page: "In detail" (the analytics screen: year calendar, by surah and juz, forecast) and the report for
- * the teacher, which opens the choice of the period.
+ * The card at the bottom of the page: the report for the teacher, which opens the choice of the period (and, after Ramadan, its summary).
  */
 @Composable
 internal fun ReportSection(
     copy: ProgressCopy,
     analytics: AnalyticsCopy,
-    onOpenDetails: () -> Unit,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     /** Non-null for the weeks after Ramadan: the row that opens «Итоги Рамадана». */
@@ -64,17 +61,6 @@ internal fun ReportSection(
 ) {
     QhCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
         Column {
-            // Hidden by Features.PROGRESS_DETAILS: the row, the route and the data stay.
-            if (Features.PROGRESS_DETAILS) {
-                QhNavRow(
-                    title = analytics.detailsTitle,
-                    description = analytics.detailsBody,
-                    onClick = onOpenDetails,
-                    icon = Icons.Rounded.BarChart,
-                    iconTint = QhTheme.colors.primary,
-                )
-                QhRowDivider()
-            }
             if (ramadanSummary != null) {
                 QhNavRow(
                     title = copy.ramadanSummary,

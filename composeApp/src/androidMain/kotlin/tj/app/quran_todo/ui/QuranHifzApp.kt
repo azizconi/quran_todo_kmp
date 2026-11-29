@@ -151,7 +151,6 @@ import tj.app.quran_todo.ui.onboarding.OnboardingStartup
 import tj.app.quran_todo.ui.onboarding.OnboardingScreen
 import tj.app.quran_todo.ui.plan.PlanScreen
 import tj.app.quran_todo.ui.notes.NotesScreen
-import tj.app.quran_todo.ui.progress.analytics.AnalyticsScreen
 import tj.app.quran_todo.ui.quiz.QuizMode
 import tj.app.quran_todo.ui.quiz.QuizScreen
 import tj.app.quran_todo.ui.similar.SimilarSheetHost
@@ -265,7 +264,7 @@ fun QuranHifzApp() {
     }
 
     val systemReducedMotion = rememberSystemReducedMotion()
-    val userReducedMotion by uiPrefs.reduceMotion.collectAsState()
+    // Motion follows the system only (animator scale 0): the app has no toggle of its own for it any more.
     val hapticsEnabled by uiPrefs.hapticsEnabled.collectAsState()
     val uiTextStep by uiPrefs.uiTextStep.collectAsState()
     val toaster = rememberToaster()
@@ -355,13 +354,13 @@ fun QuranHifzApp() {
             UserSettingsStorage.saveExamModeEnabled(next.examModeEnabled)
             UserSettingsStorage.saveReadingFontSize(next.readingFontSize)
         },
-        LocalReducedMotion provides (systemReducedMotion || userReducedMotion),
+        LocalReducedMotion provides systemReducedMotion,
         LocalToaster provides toaster,
     ) {
         QhTheme(
             mode = themeMode,
             palette = themePalette,
-            reducedMotion = userReducedMotion,
+            reducedMotion = systemReducedMotion,
             hapticsEnabled = hapticsEnabled,
             textStep = uiTextStep,
         ) {
@@ -567,7 +566,6 @@ private fun AppNavigation() {
             // A khatm is read in pages: the pages open whatever mode the reader is in.
             openMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
             openDrill = { navController.navigateOnce(Dest.HardDrill) },
-            openDetails = { navController.navigateOnce(Dest.ProgressDetails) },
             openCatalog = if (isDebuggable) {
                 { navController.navigateOnce(Dest.Catalog) }
             } else {
@@ -628,6 +626,8 @@ private fun AppNavigation() {
                             onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                             onOpenQuiz = { navController.navigateOnce(Dest.Quiz) },
                             onOpenProgress = { navController.navigateOnce(Dest.Progress) },
+                            onOpenMySurahs = { navController.navigateOnce(Dest.MySurahs) },
+                            onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
                         )
                     }
                 }
@@ -638,7 +638,6 @@ private fun AppNavigation() {
                             onOpenReader = openReader,
                             onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                             onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
-                            onOpenDetails = { navController.navigateOnce(Dest.ProgressDetails) },
                             onOpenRamadanSummary = { navController.navigateOnce(Dest.RamadanSummary) },
                         )
                     }
@@ -740,16 +739,6 @@ private fun AppNavigation() {
                             onBack = { navController.popOnce() },
                             onOpenReader = openReader,
                             mode = QuizMode.TellApart(focus = AyahKey(route.surah, route.ayah).takeIf { route.surah > 0 }),
-                        )
-                    }
-                }
-                composable<Dest.ProgressDetails> {
-                    ProvideNavScope {
-                        AnalyticsScreen(
-                            onBack = { navController.popOnce() },
-                            onOpenReader = openReader,
-                            onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
-                            onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                         )
                     }
                 }

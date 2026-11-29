@@ -119,8 +119,11 @@ struct WallpaperScreen: View {
                         .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .strokeBorder(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 2 : 1))
                     if locked {
-                        Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
-                            .frame(width: 18, height: 18).background(.black.opacity(0.6), in: Circle()).padding(3)
+                        // A small gold «Hifz+» label, not a lock: the style is part of Hifz+, nothing is shut.
+                        Text(t.plusBadge).font(.custom("Manrope-Bold", size: 9, relativeTo: .caption2)).lineLimit(1)
+                            .foregroundStyle(qh.isDark ? Color.black.opacity(0.8) : Color.white)
+                            .padding(.horizontal, 5).padding(.vertical, 2).background(qh.colors.gold, in: Capsule()).padding(3)
+                            .accessibilityHidden(true)
                     }
                 }
                 Text(t.name(style)).font(.custom("Manrope-SemiBold", size: 10.5, relativeTo: .caption2))

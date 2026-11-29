@@ -247,6 +247,8 @@ private struct ListenPhase: View {
             }
         }
         .onChange(of: audio.playing) { _, playing in if playing { played = true } }
+        // The sound failed (no network, not downloaded): «Next» is the main button, the part is read by the text.
+        .onChange(of: audio.hasError) { _, failed in if failed { played = true } }
         .onChange(of: work.chunkIndex) { _, _ in played = false }
     }
 

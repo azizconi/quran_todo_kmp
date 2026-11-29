@@ -49,7 +49,6 @@ struct MushafContent: View {
     @State var chrome = true
     @State var sheet: AyahRef?
     @State var appearanceSheet = false
-    @State var gradeOpen = false
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
     @State var focusHint = false

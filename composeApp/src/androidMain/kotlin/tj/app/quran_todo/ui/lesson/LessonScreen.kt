@@ -149,6 +149,7 @@ fun LessonScreen(
         viewModel.eventFlow.collect { event ->
             when (event) {
                 LessonEvent.SaveFailed -> toaster.show(copy.saveFailed, ToastKind.Error)
+                LessonEvent.AudioUnavailable -> toaster.show(copy.audioUnavailable, ToastKind.Info)
             }
         }
     }

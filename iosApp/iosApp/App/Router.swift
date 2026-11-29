@@ -49,7 +49,6 @@ enum Route: Hashable {
     case ramadanNights
     case ramadanSummary
     case khatmByPrayers
-    case progressDetails
     case notes
     case settings
     case downloads
@@ -87,7 +86,6 @@ enum Route: Hashable {
         case .ramadanNights: return "ramadan_nights"
         case .ramadanSummary: return "ramadan_summary"
         case .khatmByPrayers: return "khatm_by_prayers"
-        case .progressDetails: return "progress_details"
         case .notes: return "notes"
         case .settings: return "settings"
         case .downloads: return "downloads"
@@ -121,7 +119,6 @@ enum Route: Hashable {
         case .ramadanNights: return DestRamadanNights.shared
         case .ramadanSummary: return DestRamadanSummary.shared
         case .khatmByPrayers: return DestKhatmByPrayers.shared
-        case .progressDetails: return DestProgressDetails.shared
         case .notes: return DestNotes.shared
         case .settings: return DestSettings.shared
         case .downloads: return DestDownloads.shared
@@ -155,7 +152,6 @@ enum Route: Hashable {
         case is DestRamadanNights: self = .ramadanNights
         case is DestRamadanSummary: self = .ramadanSummary
         case is DestKhatmByPrayers: self = .khatmByPrayers
-        case is DestProgressDetails: self = .progressDetails
         case is DestNotes: self = .notes
         case is DestSettings: self = .settings
         case is DestDownloads: self = .downloads
@@ -180,7 +176,7 @@ extension Route {
         switch self {
         case .lesson: LessonScreen()
         case .memorize: MemorizeScreen()
-        case .progress: ProgressTabRoot()
+        case .progress: ProgressRoot()
         case .myGoals: MyGoalsRouteScreen()
         case .mySurahs: MySurahsScreen()
         case .reader: ReaderScreen(route: self)
@@ -194,7 +190,6 @@ extension Route {
         case .ramadanNights: RamadanNightsScreen()
         case .ramadanSummary: RamadanSummaryScreen()
         case .khatmByPrayers: KhatmByPrayersScreen()
-        case .progressDetails: AnalyticsScreen()
         case .notes: NotesScreen()
         case .hardDrill: DrillScreen()
         case .settings: SettingsScreen()
@@ -505,7 +500,7 @@ final class Router {
         case .ramadanSummary: openStack([.ramadan, .ramadanSummary], in: home)
         case .tarawih: showTarawih = true
         case .drill: openStack([.progress, .hardDrill], in: home)
-        case .analytics: openStack([.progress, .progressDetails], in: home)
+        case .analytics: openStack([.progress], in: home)
         case .feed: openScroll(surah: surah, ayah: ayah)
         case .wallpaper: if let surah { wallpaper = WallpaperRequest(surah: surah, ayah: ayah ?? 1) }
         case .listen:

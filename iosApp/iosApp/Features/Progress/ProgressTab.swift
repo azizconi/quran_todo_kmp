@@ -16,12 +16,12 @@ final class ProgressModel {
     }
 }
 
-/// The root of the Progress tab (UX26-H): a system large title over an inset grouped list. Sections, top to bottom: the ring with the
+/// The Progress screen (UX26-H): a system large title over an inset grouped list. Sections, top to bottom: the ring with the
 /// plan line and two small numbers, «Мой план», the week («N дней подряд» above a Swift Charts bar chart), «Трудные места» (the only entry
 /// to the drill), the map (collapsed, with a Суры/Джузы switch), the report for the teacher, the weakest surah, and after Ramadan its
-/// summary. No share icon in the bar and no «Подробно» row: the analytics screen stays behind its route and the deep link. With nothing
+/// summary. No share icon in the bar and no «Подробно» row (the old analytics screen is gone; its old link opens this screen). With nothing
 /// learned yet it invites to make a plan instead.
-struct ProgressTabRoot: View {
+struct ProgressRoot: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh

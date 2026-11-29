@@ -220,16 +220,20 @@ private fun ColumnScope.SummaryButtons(
     val colors = QhTheme.colors
     val target = ui?.meaningTarget
     val doneIsPrimary = ui?.doneIsPrimary ?: true
-    if (target != null) {
-        QhButton(
-            text = extras.readMeaning,
-            variant = if (doneIsPrimary) QhButtonVariant.Tonal else QhButtonVariant.Primary,
-            onClick = { onReadMeaning(target) },
-            modifier = Modifier.fillMaxWidth(),
-            haptic = HapticKind.Tick,
-            maxLines = 2,
-        )
+    val meaning: @Composable () -> Unit = {
+        if (target != null) {
+            QhButton(
+                text = extras.readMeaning,
+                variant = if (doneIsPrimary) QhButtonVariant.Tonal else QhButtonVariant.Primary,
+                onClick = { onReadMeaning(target) },
+                modifier = Modifier.fillMaxWidth(),
+                haptic = HapticKind.Tick,
+                maxLines = 2,
+            )
+        }
     }
+    // The one filled button goes first: "Done" above "Meaning" when it is the primary one, the other way round otherwise.
+    if (!doneIsPrimary) meaning()
     ui?.salahLine?.let { text ->
         Text(text = text, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
     }
@@ -240,6 +244,7 @@ private fun ColumnScope.SummaryButtons(
         variant = if (target == null || doneIsPrimary) QhButtonVariant.Primary else QhButtonVariant.Ghost,
         size = if (target != null && !doneIsPrimary) QhButtonSize.M else QhButtonSize.L,
     )
+    if (doneIsPrimary) meaning()
 }
 
 /** The thin gold line over the numbers: a path that is drawn from one end as far as [progress] (0..1) says. */

@@ -50,8 +50,23 @@ data class ReaderVoiceCopy(
     val markCorrect: String,
     /** Under the summary of a check with red words. */
     val redWordHint: String,
+    /** "One check today, no subscription": said while the free check of the day is still there. */
     val freePerDay: String,
     val paywallReason: String,
+    // The Hifz+ block next to the voice check (iOS only; the Android app has no Hifz+): a title, three benefit lines, two buttons
+    val plusTitle: String,
+    val plusBenefit1Title: String,
+    val plusBenefit1Body: String,
+    val plusBenefit2Title: String,
+    val plusBenefit2Body: String,
+    val plusBenefit3Title: String,
+    val plusBenefit3Body: String,
+    val plusCheckNow: String,
+    val plusLearnMore: String,
+    // The sheet in the app that explains the limit before the paywall
+    val limitTitle: String,
+    val limitBody: String,
+    val limitNotNow: String,
     // Mushaf zoom
     val zoomIn: String,
     val zoomOut: String,
@@ -81,8 +96,14 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         followInfo = "Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.", followInfoLabel = "Как это работает",
         resumeAction = "Продолжить",
         redWordHint = "Слово красное, но вы прочитали его верно? Нажмите на него.",
-        markCorrect = "Я прочитал верно", freePerDay = "1 раз в день бесплатно",
-        paywallReason = "Проверьте себя голосом — 1 раз в день бесплатно",
+        markCorrect = "Прочитано верно", freePerDay = "Сегодня одна проверка — без подписки",
+        paywallReason = "Проверьте себя голосом — сегодня одна проверка без подписки",
+        plusTitle = "Проверка чтения голосом",
+        plusBenefit1Title = "Читайте вслух", plusBenefit1Body = "Приложение слушает и сверяет с текстом",
+        plusBenefit2Title = "Видно, где сбились", plusBenefit2Body = "Ошибки отмечаются спокойно, без оценок",
+        plusBenefit3Title = "Повторите сразу", plusBenefit3Body = "Трудное место можно прочитать ещё раз",
+        plusCheckNow = "Проверить сейчас", plusLearnMore = "Подробнее о Hifz+",
+        limitTitle = "Проверка на сегодня использована", limitBody = "Завтра будет ещё одна проверка без подписки. С Hifz+ можно проверять голосом сколько угодно.", limitNotNow = "Не сейчас",
         zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб",
     )
     AppLanguage.EN -> ReaderVoiceCopy(
@@ -97,8 +118,14 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         followInfo = "It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.", followInfoLabel = "How it works",
         resumeAction = "Continue",
         redWordHint = "A word is red but you read it right? Tap it.",
-        markCorrect = "I read it right", freePerDay = "1 a day is free",
-        paywallReason = "Check yourself by voice — 1 a day is free",
+        markCorrect = "I read it right", freePerDay = "One check today — no subscription",
+        paywallReason = "Check yourself by voice — one check today without a subscription",
+        plusTitle = "Check your recitation by voice",
+        plusBenefit1Title = "Read aloud", plusBenefit1Body = "The app listens and matches the text",
+        plusBenefit2Title = "See where you slipped", plusBenefit2Body = "Mistakes are marked calmly, with no scores",
+        plusBenefit3Title = "Repeat at once", plusBenefit3Body = "Read a hard place again right away",
+        plusCheckNow = "Check now", plusLearnMore = "Learn more about Hifz+",
+        limitTitle = "Today’s check is used", limitBody = "There will be another check without a subscription tomorrow. With Hifz+ you can check by voice as often as you like.", limitNotNow = "Not now",
         zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom",
     )
     AppLanguage.TG -> ReaderVoiceCopy(
@@ -114,8 +141,14 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         followInfoLabel = "Чӣ тавр кор мекунад",
         resumeAction = "Давом додан",
         redWordHint = "Калима сурх аст, аммо шумо онро дуруст хондед? Онро пахш кунед.",
-        markCorrect = "Ман дуруст хондам", freePerDay = "Рӯзе 1 бор ройгон",
-        paywallReason = "Худро бо овоз санҷед — рӯзе 1 бор ройгон",
+        markCorrect = "Ман дуруст хондам", freePerDay = "Имрӯз як санҷиш — бе обуна",
+        paywallReason = "Худро бо овоз санҷед — имрӯз як санҷиш бе обуна",
+        plusTitle = "Санҷиши хониш бо овоз",
+        plusBenefit1Title = "Бо овози баланд хонед", plusBenefit1Body = "Барнома гӯш мекунад ва бо матн муқоиса мекунад",
+        plusBenefit2Title = "Мебинед, ки дар куҷо хато шуд", plusBenefit2Body = "Хатоҳо оромона қайд мешаванд, бе баҳо",
+        plusBenefit3Title = "Фавран такрор кунед", plusBenefit3Body = "Ҷойи душворро дубора хондан мумкин аст",
+        plusCheckNow = "Ҳозир санҷед", plusLearnMore = "Дар бораи Hifz+ бештар",
+        limitTitle = "Санҷиши имрӯза истифода шуд", limitBody = "Фардо боз як санҷиш бе обуна ҳаст. Бо Hifz+ бо овоз ҳар қадар хоҳед санҷида метавонед.", limitNotNow = "Не ҳозир",
         zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза",
     )
     AppLanguage.UZ -> ReaderVoiceCopy(
@@ -131,8 +164,14 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         followInfoLabel = "Qanday ishlaydi",
         resumeAction = "Davom etish",
         redWordHint = "So‘z qizil, lekin to‘g‘ri o‘qidingizmi? Uni bosing.",
-        markCorrect = "To‘g‘ri o‘qidim", freePerDay = "Kuniga 1 marta bepul",
-        paywallReason = "O‘zingizni ovoz bilan tekshiring — kuniga 1 marta bepul",
+        markCorrect = "To‘g‘ri o‘qidim", freePerDay = "Bugun bitta tekshiruv — obunasiz",
+        paywallReason = "O‘zingizni ovoz bilan tekshiring — bugun bitta tekshiruv obunasiz",
+        plusTitle = "Ovoz bilan o‘qishni tekshirish",
+        plusBenefit1Title = "Ovoz chiqarib o‘qing", plusBenefit1Body = "Ilova tinglaydi va matn bilan solishtiradi",
+        plusBenefit2Title = "Qayerda adashganingiz ko‘rinadi", plusBenefit2Body = "Xatolar xotirjam belgilanadi, baholarsiz",
+        plusBenefit3Title = "Darrov takrorlang", plusBenefit3Body = "Qiyin joyni yana o‘qish mumkin",
+        plusCheckNow = "Hozir tekshirish", plusLearnMore = "Hifz+ haqida batafsil",
+        limitTitle = "Bugungi tekshiruv ishlatildi", limitBody = "Ertaga obunasiz yana bitta tekshiruv bo‘ladi. Hifz+ bilan ovoz orqali istalgancha tekshirish mumkin.", limitNotNow = "Hozir emas",
         zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish",
     )
     AppLanguage.TR -> ReaderVoiceCopy(
@@ -148,8 +187,14 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         followInfoLabel = "Nasıl çalışır",
         resumeAction = "Devam et",
         redWordHint = "Kelime kırmızı ama doğru okudunuz mu? Dokunun.",
-        markCorrect = "Doğru okudum", freePerDay = "Günde 1 kez ücretsiz",
-        paywallReason = "Kendinizi sesle sınayın — günde 1 kez ücretsiz",
+        markCorrect = "Doğru okudum", freePerDay = "Bugün bir kontrol — abonelik olmadan",
+        paywallReason = "Kendinizi sesle sınayın — bugün abonelik olmadan bir kontrol",
+        plusTitle = "Okumayı sesle kontrol",
+        plusBenefit1Title = "Sesli okuyun", plusBenefit1Body = "Uygulama dinler ve metinle karşılaştırır",
+        plusBenefit2Title = "Nerede takıldığınız görünür", plusBenefit2Body = "Hatalar sakince işaretlenir, not verilmez",
+        plusBenefit3Title = "Hemen tekrarlayın", plusBenefit3Body = "Zor yer hemen yeniden okunabilir",
+        plusCheckNow = "Şimdi kontrol et", plusLearnMore = "Hifz+ hakkında daha fazla",
+        limitTitle = "Bugünkü kontrol kullanıldı", limitBody = "Yarın abonelik olmadan bir kontrol daha var. Hifz+ ile istediğiniz kadar sesle kontrol edebilirsiniz.", limitNotNow = "Şimdi değil",
         zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla",
     )
 }
