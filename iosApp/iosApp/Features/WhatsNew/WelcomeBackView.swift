@@ -31,6 +31,7 @@ struct WelcomeBackView: View {
                 }
                 QhButton(c.catchUp, fullWidth: true, action: onCatchUp)
                 QhButton(c.lighter, variant: .tonal, fullWidth: true, action: onLighter)
+                Text(c.lighterNote).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             .padding(.horizontal, QhSpacing.screen)
             .padding(.vertical, QhSpacing.x4)

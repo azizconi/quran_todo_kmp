@@ -130,6 +130,12 @@ struct PassageHeader: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let overline { Text(overline).qhText({ $0.label }, color: { $0.inkSecondary }) }
                 Text(title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
+                // "Ayahs 1–3" is not said (the rings show the numbers); a passage of several parts still names the part.
+                if work.chunks.count > 1 && work.progress.phase != .whole {
+                    Text(LessonDays.shared.rangeLine(copy: copy.lessonCopy, listenCopy: copy.lessonListenCopy, range: range, chunks: work.chunks,
+                                                     chunkIndex: Int32(work.chunkIndex), onWhole: false))
+                        .qhText({ $0.callout }, color: { $0.inkSecondary })
+                }
             }
             Spacer(minLength: QhSpacing.x3)
             if !arabic.isEmpty {
@@ -149,7 +155,7 @@ struct PhaseHint: View {
     let text: String
 
     var body: some View {
-        if model.completedLessons.value.intValue == 0 {
+        if model.isFirstLesson.value.boolValue {
             Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, QhSpacing.screen)

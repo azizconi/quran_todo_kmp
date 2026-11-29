@@ -19,6 +19,7 @@ final class LessonModel {
     let showSimilarCompare: FlowState<KotlinBoolean>
     /// Lessons done so far: the one-line «what to do» of a step is shown in the very first lesson only.
     let completedLessons: FlowState<KotlinInt>
+    let isFirstLesson: FlowState<KotlinBoolean>
     let readRepeats: FlowState<KotlinInt>
     let translations: FlowState<[KotlinInt: String]>
     let translationFailedSurah: FlowState<KotlinInt?>
@@ -46,6 +47,7 @@ final class LessonModel {
         translationOn = FlowState(vm.translationOn)
         showSimilarCompare = FlowState(vm.showSimilarCompare)
         completedLessons = FlowState(vm.completedLessons)
+        isFirstLesson = FlowState(vm.isFirstLesson)
         readRepeats = FlowState(vm.readRepeats)
         translations = FlowState(vm.translations)
         translationFailedSurah = FlowState(vm.translationFailedSurah)

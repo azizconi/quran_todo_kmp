@@ -380,7 +380,7 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val lessonListenCopy = rememberLessonListenCopy()
     val progress by viewModel.listenProgress.collectAsState()
     // The line of what to do is for the first lesson only (no lesson completed yet).
-    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
+    val firstLesson = viewModel.isFirstLesson.collectAsState().value
     // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
     val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
@@ -610,7 +610,7 @@ internal fun rememberChunkAyahs(work: LessonUi.Working): List<AyahEntity> =
 private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val audio by viewModel.audioState.collectAsState()
     // The line of what to do is for the first lesson only (no lesson completed yet).
-    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
+    val firstLesson = viewModel.isFirstLesson.collectAsState().value
     // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
     val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)

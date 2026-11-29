@@ -141,7 +141,7 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
 
     val arabicStyle = rememberLessonArabicStyle()
     // The line of what to do is for the first lesson only; a repetition keeps its counter ("2 of 5") alone.
-    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
+    val firstLesson = viewModel.isFirstLesson.collectAsState().value
     val reviewCounter = (work.card as? LessonCard.Review)?.takeIf { it.total > 1 }?.let { copy.stepProgress(it.position, it.total) }
     val hintText = when {
         work.progress.phase == CardPhase.Whole -> listenCopy.wholeHint

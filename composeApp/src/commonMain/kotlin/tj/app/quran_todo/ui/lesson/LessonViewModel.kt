@@ -228,6 +228,17 @@ class LessonViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /**
+     * True only once the log is read and holds no lesson yet: the step hints ("Listen and repeat…") are for the first lesson only. False
+     * while loading, so a returning person never sees them flash.
+     */
+    val isFirstLesson: StateFlow<Boolean> = ticker.day
+        .flatMapLatest { day -> hifz.reviewLog(0, day) }
+        .map { log -> LessonTelemetry.lessonDays(log) == 0 }
+        .distinctUntilChanged()
+        .catch { emit(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /**
      * "Similar to ... - compare" is shown only after the first [FirstLessonsWithoutCompare] completed lessons: a beginner has enough to
      * do with the passage itself. False while the number is not known yet.
      */
