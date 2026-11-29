@@ -167,6 +167,8 @@ struct BackupSheet: View {
                         QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "doc.badge.arrow.up", iconTint: qh.colors.danger) {
                             choose(.restore); dismiss()
                         }
+                        // The copy in iCloud Drive (Hifz+) is a row of this sheet, not a block of Settings of its own.
+                        if HifzPlusStore.shared.isAvailable { ICloudDriveCopyRow() }
                     }
                 }
                 .qhInList()

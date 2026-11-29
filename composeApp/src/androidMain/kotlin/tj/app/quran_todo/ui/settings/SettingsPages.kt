@@ -191,7 +191,6 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
     val textStep by uiPrefs.uiTextStep.collectAsState()
     val translationSize by viewModel.translationTextSize.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
-    val reduceMotion by viewModel.reduceMotion.collectAsState()
     val followsSystem by viewModel.themeFollowsSystem.collectAsState()
     val hapticsDemo = rememberHaptics(enabled = true)
     var languageSheet by remember { mutableStateOf(false) }
@@ -252,15 +251,6 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
                 },
                 icon = Icons.Rounded.Vibration,
                 iconTint = colors.primary,
-            )
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.reduceMotion,
-                description = copy.reduceMotionDescription,
-                checked = reduceMotion,
-                onCheckedChange = viewModel::setReduceMotion,
-                icon = Icons.Rounded.Animation,
-                iconTint = colors.gold,
             )
         }
     }

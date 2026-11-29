@@ -155,10 +155,11 @@ struct AnswerPills: View {
             content: hardFirst ? c.onDanger : c.ink,
             dot: hardFirst ? nil : c.due, haptic: .segment
         ) { answer(.hard) }
+        // The lesson's order: «С ошибкой» first (left), «Помню» last (right).
         if typeSize.isAccessibilitySize {
-            VStack(spacing: 8) { remembered; hard }
+            VStack(spacing: 8) { hard; remembered }
         } else {
-            HStack(spacing: 8) { remembered; hard }
+            HStack(spacing: 8) { hard; remembered }
         }
     }
 

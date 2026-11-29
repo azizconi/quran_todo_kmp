@@ -61,7 +61,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import tj.app.quran_todo.ui.components.LoadingGateBox
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateAction
 import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.components.LocalToaster
+import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.states.StateScreen
 import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -77,6 +80,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val viewModel = koinViewModel<TafsirViewModel>(parameters = { parametersOf(route) })
     val language = LocalAppLanguage.current
     val copy = rememberTafsirCopy(language)
+    val toaster = LocalToaster.current
     val settingsCopy = rememberSettingsCopy(language)
     LaunchedEffect(language) { viewModel.onLanguage(language) }
 
@@ -172,8 +176,16 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
         ) {
             when (val state = load) {
                 TafsirLoad.Loading -> LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
-                // No network and no copy on the phone: the lantern; "Download for offline reading" fetches the chapter again (and keeps it).
-                TafsirLoad.Missing -> StateView(StateScreen.TAFSIR, StateKind.OFFLINE) { viewModel.retry() }
+                // No network and no copy on the phone: the lantern; "Try again" asks once more, "Download the tafsir for later" keeps
+                // trying quietly in the background and says so.
+                TafsirLoad.Missing -> StateView(StateScreen.TAFSIR, StateKind.OFFLINE) { action ->
+                    if (action == StateAction.DOWNLOAD_FOR_OFFLINE) {
+                        viewModel.downloadLater()
+                        toaster.show(copy.downloadLaterNote, ToastKind.Info)
+                    } else {
+                        viewModel.retry()
+                    }
+                }
                 is TafsirLoad.Ready -> {
                     val passage = page?.passage
                     if (page != null && passage == null) {

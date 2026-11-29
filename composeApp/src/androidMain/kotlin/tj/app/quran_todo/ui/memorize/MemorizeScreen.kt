@@ -60,6 +60,22 @@ import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.home.components.LessonCard
 import tj.app.quran_todo.ui.home.components.PlanRow
 import tj.app.quran_todo.ui.home.components.QuizRow
+import androidx.compose.material.icons.rounded.CollectionsBookmark
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.components.QhButtonSize
+import tj.app.quran_todo.ui.components.QhButtonVariant
+import tj.app.quran_todo.ui.components.QhCard
+import tj.app.quran_todo.ui.components.QhLinearProgress
+import tj.app.quran_todo.ui.home.PlanRowUi
+import tj.app.quran_todo.ui.i18n.ayahShareLabel
+import tj.app.quran_todo.ui.today.TodayCardId
 import tj.app.quran_todo.ui.home.components.listBottomPadding
 import tj.app.quran_todo.ui.i18n.homeCopy
 import tj.app.quran_todo.ui.i18n.pauseCopy
@@ -82,6 +98,8 @@ fun MemorizeScreen(
     onOpenPlan: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenProgress: () -> Unit,
+    onOpenMySurahs: () -> Unit,
+    onOpenDrill: () -> Unit,
 ) {
     val viewModel = koinViewModel<HomeUiViewModel>()
     val language = LocalAppLanguage.current
@@ -114,6 +132,7 @@ fun MemorizeScreen(
     val ticker = koinInject<EpochDayTicker>()
     val todayCopy = rememberTodayCopy()
     val progressLabels = remember(language) { progressCopy(language) }
+    val lessonCardCopy = rememberLessonCardCopy()
 
     val scrollState = rememberScrollState()
     val topBarState = rememberQhTopBarState(scrollState)
@@ -146,7 +165,6 @@ fun MemorizeScreen(
                     StateScreen.GENERAL,
                     StateKind.ERROR,
                     modifier = Modifier.fillMaxWidth().height(360.dp),
-                    message = copy.loadErrorBody,
                 ) { viewModel.retry() }
 
                 // The rule of waiting: nothing for 300 ms, then the placeholder of the card, after 5 s the line "Loading...".
@@ -191,43 +209,63 @@ fun MemorizeScreen(
                         onFullLesson = { uiPrefs.setShortLessonDay(null) },
                         sharedKey = null,
                     )
-                    // "My plan": always there; with a plan that runs it says "Juz Amma · covered 10 of 564 · finish ~2 March" (U15).
-                    PlanRow(
-                        row = ui.planRow,
-                        onClick = onOpenPlan,
-                        modifier = Modifier
-                            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
-                            .staggeredEnter(1, stagger),
-                    )
-                    // "Check · 5 questions on what you know": a row of its own under the plan, also while the plan is paused.
-                    if (ui.quizReady) {
-                        QuizRow(
-                            onClick = onOpenQuiz,
+                    // The goal of the plan: its name, a gold-free bar and "41 of 564 ayahs" (the same numbers as "My plan").
+                    ui.planRow?.let { row ->
+                        GoalCard(
+                            row = row,
                             modifier = Modifier
-                                .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
-                                .staggeredEnter(2, stagger),
+                                .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x3)
+                                .staggeredEnter(1, stagger),
                         )
                     }
-                    // "How the lesson works": the explanation is asked for, never shown by itself.
-                    LessonLinkRow(
-                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
-                        title = rememberLessonCardCopy().howItWorks,
-                        subtitle = null,
-                        onClick = { introOpen = true },
-                        modifier = Modifier
-                            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
-                            .staggeredEnter(3, stagger),
-                    )
-                    // "Progress": the pushed Progress screen.
-                    LessonLinkRow(
-                        icon = Icons.Rounded.BarChart,
-                        title = progressLabels.title,
-                        subtitle = null,
-                        onClick = onOpenProgress,
-                        modifier = Modifier
-                            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
-                            .staggeredEnter(3, stagger),
-                    )
+                    // The list of the screen, in the order of the mockup. "Review" opens the sheet "Listen to the old".
+                    val rows = buildList<@Composable (Modifier) -> Unit> {
+                        add { m -> PlanRow(row = null, onClick = onOpenPlan, modifier = m) }
+                        add { m ->
+                            LessonLinkRow(Icons.Rounded.CollectionsBookmark, todayCopy.mySurahsTitle, null, onOpenMySurahs, m)
+                        }
+                        add { m ->
+                            LessonLinkRow(
+                                Icons.Rounded.Repeat,
+                                todayCopy.cardTitle(TodayCardId.REVIEW),
+                                lessonCardCopy.reviewRowHint,
+                                { listenOpen = true },
+                                m,
+                            )
+                        }
+                        add { m -> LessonLinkRow(Icons.Rounded.Flag, progressLabels.hardTitle, null, onOpenDrill, m) }
+                        if (ui.quizReady) add { m -> QuizRow(onClick = onOpenQuiz, modifier = m) }
+                        add { m -> LessonLinkRow(Icons.Rounded.BarChart, progressLabels.title, null, onOpenProgress, m) }
+                    }
+                    rows.forEachIndexed { index, row ->
+                        row(
+                            Modifier
+                                .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
+                                .staggeredEnter((2 + index).coerceAtMost(4), stagger),
+                        )
+                    }
+                    // "How the lesson works": asked for, never shown by itself; the caption says the order of the lesson.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x4)
+                            .staggeredEnter(4, stagger),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        QhButton(
+                            text = lessonCardCopy.howItWorks,
+                            onClick = { introOpen = true },
+                            variant = QhButtonVariant.Ghost,
+                            size = QhButtonSize.M,
+                            maxLines = 2,
+                        )
+                        Text(
+                            text = lessonCardCopy.howItWorksCaption,
+                            style = QhTheme.type.callout,
+                            color = colors.inkSecondary,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
@@ -252,4 +290,25 @@ fun MemorizeScreen(
 
     if (listenOpen) ListenOldSheet(onDismiss = { listenOpen = false })
     if (introOpen) LessonIntroSheet(onDismiss = { introOpen = false })
+}
+
+/** The goal of the plan under the lesson: "Juz Amma", the bar of what is covered and "41 of 564 ayahs". */
+@Composable
+private fun GoalCard(row: PlanRowUi, modifier: Modifier = Modifier) {
+    val language = LocalAppLanguage.current
+    val colors = QhTheme.colors
+    val name = remember(language, row) { progressCopy(language).scopeName(row.scope) }
+    val share = remember(language, row) { ayahShareLabel(row.covered, row.total, language) }
+    val progress = if (row.total > 0) (row.covered.toFloat() / row.total).coerceIn(0f, 1f) else 0f
+    QhCard(modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$name. $share" }) {
+        Text(text = name, style = QhTheme.type.title2, color = colors.ink)
+        QhLinearProgress(
+            progress = progress,
+            modifier = Modifier.padding(top = QhSpacing.x3),
+            height = 8.dp,
+            color = colors.gold,
+            trackColor = colors.surfaceMuted,
+        )
+        Text(text = share, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x2))
+    }
 }

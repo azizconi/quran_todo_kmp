@@ -137,7 +137,6 @@ private struct ReaderContent: View {
     @State private var sheetAfter: ReaderSheet?
     @State private var recall: ReaderRecall?
     @State private var scrollTarget: Int?
-    @State private var gradeReady = false
     @State private var readAlong = ReadAlong()
     /// The bar goes away while the person reads downwards and comes back going up (`HeaderAutoHide`).
     @State private var headerHidden = false
@@ -239,14 +238,6 @@ private struct ReaderContent: View {
                                      set: { if !$0 { recall?.dismissExitPrompt() } })) {
             if let recall { RecallLeaveSheet(recall: recall) }
         }
-        .sheet(isPresented: Binding(get: { gradeReady && recall?.session?.finished == true },
-                                     set: { if !$0 { gradeReady = false; if recall?.session?.finished == true { recall?.exit() } } })) {
-            if let recall, let session = recall.session {
-                RecallGradeSheet(session: session, title: recallPassageTitle(session), copy: recall.copy, busy: recall.saving, initial: nil) { grade, hard in
-                    recall.finish(grade, hard: hard)
-                }
-            }
-        }
     }
 
     /// What the screen reacts to: the check mode, the audio and the voice, the first task, the flash.
@@ -257,8 +248,8 @@ private struct ReaderContent: View {
         return content
         .onChange(of: recall?.session?.finished) { _, finished in
             if finished == true {
-                DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.48)) { if recall?.session?.finished == true { gradeReady = true } }
-            } else { gradeReady = false }
+                DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.48)) { recall?.finishWithSuggested() }
+            }
         }
         .onChange(of: recall?.ended) { _, ended in if ended == true { withQhAnimation(QhMotion.gentle) { recall = nil } } }
         .onChange(of: recall?.active) { _, on in if on == true { meaning = nil; setHeader(hidden: false); IdleLock.set(true, owner: self.model) } }

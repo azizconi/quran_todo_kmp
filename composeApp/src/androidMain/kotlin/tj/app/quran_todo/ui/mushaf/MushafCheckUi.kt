@@ -41,8 +41,6 @@ import tj.app.quran_todo.ui.components.QhChip
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.hifz.AyahMark
-import tj.app.quran_todo.ui.hifz.GradeOptions
-import tj.app.quran_todo.ui.hifz.RecallGrading
 import tj.app.quran_todo.ui.i18n.HifzCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -151,99 +149,6 @@ internal fun CheckLeaveSheet(check: PageCheck, copy: HifzCopy, onKeepGoing: () -
                     size = QhButtonSize.M,
                 )
             }
-        }
-    }
-}
-
-/**
- * The grade sheet at the end of the check of a page: the grade of what was checked (the one that follows from the answers is
- * suggested) and the ayahs answered "hard" as chips that a tap unmarks or marks. [title] says what was checked ("Al-Baqarah · p. 3").
- * [onConfirm] gets the grade and the hard ayahs.
- */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-internal fun PageGradeSheet(
-    check: PageCheck,
-    title: String,
-    copy: HifzCopy,
-    busy: Boolean,
-    onConfirm: (grade: ReviewGrade, hard: Set<AyahKey>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val colors = QhTheme.colors
-    val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var hard by remember { mutableStateOf(check.hardAyahs) }
-    var picked by remember { mutableStateOf<ReviewGrade?>(null) }
-    val suggested = RecallGrading.suggest(check.size, hard.size)
-    val grade = picked ?: suggested
-    // The chips say "Ayah 3" for one surah and "112:3" when the page holds several surahs.
-    val oneSurah = check.items.map { it.key.surah }.distinct().size == 1
-
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 640.dp)) {
-            Column(
-                Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = copy.gradeTitle,
-                    style = QhTheme.type.title1,
-                    color = colors.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    text = title,
-                    style = QhTheme.type.callout,
-                    color = colors.inkSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Column(Modifier.padding(top = 8.dp)) {
-                    GradeOptions(selected = grade, copy = copy, onPick = { picked = it })
-                }
-                Text(
-                    text = if (grade == suggested) copy.gradeSuggested else copy.gradeChosen,
-                    style = QhTheme.type.label,
-                    color = colors.inkSecondary,
-                )
-                Text(
-                    text = copy.hardAyahsTitle,
-                    style = QhTheme.type.title2,
-                    color = colors.ink,
-                    modifier = Modifier
-                        .padding(top = 16.dp)
-                        .semantics { heading() },
-                )
-                Text(text = copy.hardAyahsHint, style = QhTheme.type.callout, color = colors.inkSecondary)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    check.items.forEach { item ->
-                        val on = item.key in hard
-                        QhChip(
-                            label = if (oneSurah) "${copy.ayah} ${item.key.ayah}" else item.key.text,
-                            selected = on,
-                            onClick = { hard = if (on) hard - item.key else hard + item.key },
-                        )
-                    }
-                }
-            }
-            QhButton(
-                text = copy.done,
-                onClick = {
-                    // Slide the sheet out first so the result does not make it vanish.
-                    scope.launch { sheetState.hide() }.invokeOnCompletion { onConfirm(grade, hard) }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                loading = busy,
-                enabled = !busy,
-            )
         }
     }
 }

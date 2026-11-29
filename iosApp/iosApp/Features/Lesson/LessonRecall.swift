@@ -26,6 +26,7 @@ struct LessonRecallStage: View {
     @State private var answering = false
     @State private var voice = LessonVoice()
     @State private var showPaywall = false
+    @State private var showLimit = false
     @State private var showIntro = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
     private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
@@ -53,6 +54,8 @@ struct LessonRecallStage: View {
         // The microphone never listens in the background.
         .onChange(of: scenePhase) { _, phase in if phase != .active { voice.reset() } }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
+        // The daily check is used up: an explanation in the app first, then the paywall.
+        .hifzPlusLimitSheet(isPresented: $showLimit, showPaywall: $showPaywall)
         .sheet(isPresented: $showIntro) {
             VoiceIntroSheet(copy: voiceCopy, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
                 VoiceIntro.markSeen()
@@ -75,6 +78,18 @@ struct LessonRecallStage: View {
         let done = Array(session.items.prefix(index))
         let recallVoice = makeVoice(voiceCopy, session: session, displays: displays, surah: surah)
         let overlay = voice.overlay
+        VStack(spacing: 0) {
+            // Pinned under the bar: a segment per ayah and the counter «Аят 2 из 6», whose number rolls when the next ayah comes.
+            AyahProgressStrip(session: session, label: l.ayahOf(place: Int32(min(index + 1, session.items.count)), ayahs: Int32(session.items.count)))
+            focusScroll(session: session, displays: displays, voiceCopy: voiceCopy, surah: surah, recallVoice: recallVoice, overlay: overlay,
+                        review: review, isWhole: isWhole, done: done, current: current, index: index, l: l, c: c)
+        }
+    }
+
+    @ViewBuilder
+    private func focusScroll(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], voiceCopy: VoiceCopy, surah: Int,
+                             recallVoice: RecallVoice?, overlay: RecallVoiceOverlay?, review: LessonCardReview?, isWhole: Bool,
+                             done: [ComposeApp.HifzItem], current: ComposeApp.HifzItem?, index: Int, l: LessonListenCopy, c: LessonCopy) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -97,6 +112,13 @@ struct LessonRecallStage: View {
                                   onFlaggedWord: { voice.clear(word: $0) })
                             .id("focus-\(index)")
                             .transition(reduced ? .opacity : .push(from: .bottom))
+                    }
+                    // «Hifz+ без замков» under the first ayah, before the check has started, for a person who does not have Hifz+ yet.
+                    if HifzPlusModule.isRelevant, index == 0, !session.revealed, !session.finished, voice.session.phase == .idle {
+                        HifzPlusModule(freeCheckLeft: allowance.canUse(today: today),
+                                       checkNow: { voiceTapped = true; startVoice(session: session, displays: displays, surah: surah) },
+                                       learnMore: { showPaywall = true })
+                            .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x3)
                     }
                     Color.clear.frame(height: QhSpacing.x4).id("end")
                 }
@@ -310,7 +332,7 @@ struct LessonRecallStage: View {
     private func startVoice(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) {
         guard session.current != nil else { return }
         // Recite aloud: Hifz+ without a limit, one free check a day without it; when that is used up the button opens the paywall.
-        guard store.isPlus || allowance.canUse(today: today) else { showPaywall = true; return }
+        guard store.isPlus || allowance.canUse(today: today) else { showLimit = true; return }
         guard VoiceIntro.seen else { showIntro = true; return }
         beginVoice(session: session, displays: displays, surah: surah)
     }
@@ -333,6 +355,45 @@ extension LessonModel {
     }
 }
 
+// MARK: - The progress strip
+
+/// One segment per ayah (filled as the ayahs are answered: green «I remember», gold «With a mistake»; the one in focus has an outline)
+/// and the counter «Ayah 2 of 6». The number rolls (`numericText`); with Reduce Motion it is replaced without moving.
+private struct AyahProgressStrip: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    let session: ComposeApp.HifzSession
+    let label: String
+
+    var body: some View {
+        let count = session.items.count
+        let index = Int(session.index)
+        if count > 0 {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                HStack(spacing: 3) {
+                    ForEach(0..<count, id: \.self) { position in segment(position, index: index, count: count) }
+                }
+                .accessibilityHidden(true)
+                Text(label).qhText({ $0.label }, color: { $0.inkSecondary })
+                    .contentTransition(reduced ? .identity : .numericText())
+                    .animation(reduced ? nil : QhMotion.gentle, value: label)
+            }
+            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func segment(_ position: Int, index: Int, count: Int) -> some View {
+        let answered = position < index
+        let mistake = answered && position < session.items.count && session.items[position].mark == ComposeApp.AyahMark.hard
+        let fill: Color = mistake ? qh.colors.gold : (answered ? qh.colors.learned : qh.colors.surfaceMuted)
+        return Capsule().fill(fill)
+            .frame(height: count > 24 ? 4 : 6)
+            .overlay { if position == index { Capsule().stroke(qh.colors.primary, lineWidth: 1) } }
+            .animation(reduced ? nil : QhMotion.gentle, value: answered)
+    }
+}
+
 // MARK: - The ayah in focus
 
 /// The ayah being recalled, large. Its words stay behind a blur except the ones the hint ladder opened (the first word from the second step,
@@ -345,7 +406,7 @@ private struct FocusAyah: View {
     let ayah: QuranAyahDisplay
     let level: Int
     let hiddenLabel: String
-    /// «Ayah 2 of 6» above the ayah.
+    /// «Ayah 2 of 6»: only for VoiceOver here; the visible counter is the strip under the bar.
     let place: String
     var voice: RecallVoiceOverlay?
     let shake: Int
@@ -385,8 +446,6 @@ private struct FocusAyah: View {
         let letter: String? = level == 1 ? HintLadder.shared.firstLetter(words: ayah.wordTexts) : nil
         let covered = keep.count < ayah.wordCount && voice == nil
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            Text(place).qhText({ $0.label }, color: { $0.inkSecondary })
-                .accessibilityHidden(true)
             HStack(alignment: .top, spacing: QhSpacing.x3) {
                 AyahNumberRing(number: ayah.ayah, size: 40).padding(.top, QhSpacing.x2)
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {

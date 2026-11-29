@@ -68,12 +68,12 @@ class HifzCopyTest {
     @Test
     fun theTwoAnswersAreRememberedAndSlipped() {
         assertEquals("Помню", hifzCopy(AppLanguage.RU).label(AyahMark.REMEMBERED))
-        assertEquals("Ошибся", hifzCopy(AppLanguage.RU).label(AyahMark.HARD))
+        assertEquals("С ошибкой", hifzCopy(AppLanguage.RU).label(AyahMark.HARD))
         assertEquals("I remember", hifzCopy(AppLanguage.EN).label(AyahMark.REMEMBERED))
-        assertEquals("I slipped", hifzCopy(AppLanguage.EN).label(AyahMark.HARD))
-        assertEquals("Adashdim", hifzCopy(AppLanguage.UZ).label(AyahMark.HARD))
-        assertEquals("Хато кардам", hifzCopy(AppLanguage.TG).label(AyahMark.HARD))
-        assertEquals("Yanıldım", hifzCopy(AppLanguage.TR).label(AyahMark.HARD))
+        assertEquals("With a mistake", hifzCopy(AppLanguage.EN).label(AyahMark.HARD))
+        assertEquals("Xato bilan", hifzCopy(AppLanguage.UZ).label(AyahMark.HARD))
+        assertEquals("Бо хато", hifzCopy(AppLanguage.TG).label(AyahMark.HARD))
+        assertEquals("Hatalı", hifzCopy(AppLanguage.TR).label(AyahMark.HARD))
     }
 
     @Test

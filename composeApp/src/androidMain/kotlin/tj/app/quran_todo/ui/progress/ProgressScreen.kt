@@ -99,16 +99,12 @@ import tj.app.quran_todo.ui.theme.qhColors
 @OptIn(KoinExperimentalAPI::class)
 @Composable
 fun ProgressScreen(
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    /** The detailed analytics (`Dest.ProgressDetails`): year calendar, by surah and juz, forecast. */
-    onOpenDetails: () -> Unit,
     /** UX26-H: «Итоги Рамадана» (a row after Ramadan). */
     onOpenRamadanSummary: () -> Unit = {},
-    /** The room the tab scaffold needs under the last section (the floating mini player); only read when [onBack] is null. */
-    tabBottomSpace: Dp = 0.dp,
 ) {
     val viewModel = koinViewModel<ProgressViewModel>()
     val language = LocalAppLanguage.current
@@ -127,11 +123,9 @@ fun ProgressScreen(
         ui = ui,
         copy = copy,
         onBack = onBack,
-        tabBottomSpace = tabBottomSpace,
         onOpenReader = onOpenReader,
         onOpenPlan = onOpenPlan,
         onOpenDrill = onOpenDrill,
-        onOpenDetails = onOpenDetails,
         onOpenRamadanSummary = onOpenRamadanSummary,
         onShareReport = { sheetOpen = true },
     )
@@ -208,12 +202,10 @@ private fun rememberReportSharing(
 private fun ProgressContent(
     ui: ProgressUi,
     copy: ProgressCopy,
-    onBack: (() -> Unit)?,
-    tabBottomSpace: Dp,
+    onBack: () -> Unit,
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    onOpenDetails: () -> Unit,
     onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
 ) {
@@ -230,8 +222,7 @@ private fun ProgressContent(
     }
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
     val topPadding = with(density) { expandedBarPx.toDp() } + QhSpacing.x2
-    // As a tab root the bar of the tabs owns the navigation-bar inset; only the floating player needs room.
-    val navigationBottom = if (onBack == null) tabBottomSpace else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
         Modifier
@@ -247,7 +238,6 @@ private fun ProgressContent(
                 onOpenReader = onOpenReader,
                 onOpenPlan = onOpenPlan,
                 onOpenDrill = onOpenDrill,
-                onOpenDetails = onOpenDetails,
                 onOpenRamadanSummary = onOpenRamadanSummary,
                 onShareReport = onShareReport,
                 scrollState = scrollState,
@@ -263,15 +253,13 @@ private fun ProgressContent(
                 // Only an unscrolled bar is fully expanded.
                 if (scrollState.value == 0) expandedBarPx = size.height
             },
-            navigation = onBack?.let { back ->
-                {
-                    QhIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = copy.back,
-                        onClick = back,
-                        filled = false,
-                    )
-                }
+            navigation = {
+                QhIconButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = copy.back,
+                    onClick = onBack,
+                    filled = false,
+                )
             },
         )
     }
@@ -284,7 +272,6 @@ private fun Body(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    onOpenDetails: () -> Unit,
     onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
     scrollState: ScrollState,
@@ -356,7 +343,6 @@ private fun Body(
         ReportSection(
             copy = copy,
             analytics = remember(language) { analyticsCopy(language) },
-            onOpenDetails = onOpenDetails,
             onShare = onShareReport,
             ramadanSummary = if (showRamadan) onOpenRamadanSummary else null,
             modifier = Modifier.staggeredEnter(5, stagger),

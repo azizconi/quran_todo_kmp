@@ -95,7 +95,6 @@ class MainTabActions(
     val openNights: () -> Unit,
     val openMushaf: (page: Int) -> Unit,
     val openDrill: () -> Unit,
-    val openDetails: () -> Unit,
     /** UX26-H: «Итоги Рамадана» row of the Progress tab (after Ramadan). */
     val openRamadanSummary: () -> Unit = {},
     /** Non-null in debug builds only. */

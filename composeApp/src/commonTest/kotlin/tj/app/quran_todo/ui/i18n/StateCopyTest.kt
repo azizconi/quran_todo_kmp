@@ -82,12 +82,12 @@ class StateCopyTest {
             stateCopy(AppLanguage.RU).offline,
         )
         val tafsir = stateCopy(AppLanguage.RU).text(StateScreen.TAFSIR, StateKind.OFFLINE)!!
-        assertEquals(stateCopy(AppLanguage.RU).offline, tafsir.title + " " + tafsir.message)
-        // In every language the whole sentence is the title and the message of the tafsir state.
+        assertEquals(stateCopy(AppLanguage.RU).offline, tafsir.title + ". " + tafsir.message)
+        // In every language the whole sentence is the title (no dot at its end) and the message of the tafsir state.
         for (language in AppLanguage.entries) {
             val copy = stateCopy(language)
             val state = copy.text(StateScreen.TAFSIR, StateKind.OFFLINE)!!
-            assertEquals(copy.offline, state.title + " " + state.message, "$language")
+            assertEquals(copy.offline, state.title + ". " + state.message, "$language")
         }
     }
 
@@ -171,6 +171,40 @@ class StateCopyTest {
                 assertTrue(words.title.isNotBlank() && words.spoken.isNotBlank())
             }
             assertTrue(copy.stepOf(2, 4).contains("2") && copy.stepOf(2, 4).contains("4"))
+        }
+    }
+
+    @Test
+    fun offlineTafsirHasTryAgainFirstAndDownloadForLaterSecondWithoutATrailingDot() {
+        val spec = assertNotNull(StateCatalog.spec(StateScreen.TAFSIR, StateKind.OFFLINE))
+        assertEquals(tj.app.quran_todo.ui.states.StateAction.RETRY, spec.action)
+        assertEquals(tj.app.quran_todo.ui.states.StateAction.DOWNLOAD_FOR_OFFLINE, spec.secondaryAction)
+        for (language in AppLanguage.entries) {
+            val text = assertNotNull(stateCopy(language).text(StateScreen.TAFSIR, StateKind.OFFLINE))
+            assertTrue(!text.title.endsWith("."), "$language: no dot at the end of the title")
+            assertTrue(!text.secondaryAction.isNullOrBlank(), language.name)
+        }
+        val ru = assertNotNull(stateCopy(AppLanguage.RU).text(StateScreen.TAFSIR, StateKind.OFFLINE))
+        assertEquals("Попробовать снова", ru.action)
+        assertEquals("Скачать тафсир на потом", ru.secondaryAction)
+    }
+
+    @Test
+    fun emptyNotesSaysWhatTheMockupSays() {
+        val ru = assertNotNull(stateCopy(AppLanguage.RU).text(StateScreen.NOTES, StateKind.EMPTY))
+        assertEquals("Здесь будут ваши мысли об аятах", ru.title)
+        assertEquals("Нажмите на аят во время чтения и выберите «Заметка»", ru.message)
+    }
+
+    @Test
+    fun theVoiceCheckLinesAreNeutralAndPlain() {
+        val ru = readerVoiceCopy(AppLanguage.RU)
+        assertEquals("Прочитано верно", ru.markCorrect)
+        assertEquals("Сегодня одна проверка — без подписки", ru.freePerDay)
+        for (language in AppLanguage.entries) {
+            val copy = readerVoiceCopy(language)
+            listOf(copy.plusTitle, copy.plusBenefit1Title, copy.plusBenefit2Title, copy.plusBenefit3Title, copy.plusCheckNow, copy.plusLearnMore, copy.limitTitle, copy.limitBody, copy.limitNotNow)
+                .forEach { assertTrue(it.isNotBlank(), language.name) }
         }
     }
 }

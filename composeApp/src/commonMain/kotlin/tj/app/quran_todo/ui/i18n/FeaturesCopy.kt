@@ -336,7 +336,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Check yourself", "The text is hidden: you recall the ayah yourself, then check.",
         "Open a surah and turn on Check yourself.",
         "Read from memory while the text is closed.",
-        "Open the ayah, compare, and mark I remember or I slipped.",
+        "Open the ayah, compare, and mark I remember or With a mistake.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Recite aloud", "Recite a passage aloud: the app listens and shows where you stumbled.",
@@ -534,7 +534,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Худро санҷед", "Матн пинҳон аст: шумо оятро худатон ба ёд меоред ва сипас месанҷед.",
         "Сураро кушоед ва «Худро санҷед»-ро фаъол кунед.",
         "То даме ки матн пӯшида аст, аз ёд хонед.",
-        "Оятро кушоед, муқоиса кунед ва «Дар ёд дорам» ё «Хато кардам»-ро қайд намоед.",
+        "Оятро кушоед, муқоиса кунед ва «Дар ёд дорам» ё «Бо хато»-ро қайд намоед.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Бо овоз хондан", "Порчаро бо овози баланд хонед: барнома гӯш мекунад ва нишон медиҳад, ки дар куҷо рафтед.",
@@ -732,7 +732,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "O‘zingizni tekshiring", "Matn yashirin: oyatni o‘zingiz eslaysiz, keyin tekshirasiz.",
         "Surani oching va “O‘zingizni tekshiring”ni yoqing.",
         "Matn yopiq turganda yoddan o‘qing.",
-        "Oyatni oching, solishtiring va “Esimda” yoki “Adashdim”ni belgilang.",
+        "Oyatni oching, solishtiring va “Esimda” yoki “Xato bilan”ni belgilang.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Ovoz chiqarib o‘qish", "Parchani ovoz chiqarib o‘qing: ilova tinglaydi va qayerda to‘xtalganingizni ko‘rsatadi.",
@@ -930,7 +930,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Kendinizi sınayın", "Metin gizli: ayeti kendiniz hatırlarsınız, sonra kontrol edersiniz.",
         "Bir sureyi açın ve Kendinizi sınayın’ı açın.",
         "Metin kapalıyken ezberden okuyun.",
-        "Ayeti açın, karşılaştırın ve Hatırlıyorum ya da Yanıldım’ı işaretleyin.",
+        "Ayeti açın, karşılaştırın ve Hatırlıyorum ya da Hatalı’yı işaretleyin.",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Sesli oku", "Bir bölümü sesli okuyun: uygulama dinler ve nerede takıldığınızı gösterir.",

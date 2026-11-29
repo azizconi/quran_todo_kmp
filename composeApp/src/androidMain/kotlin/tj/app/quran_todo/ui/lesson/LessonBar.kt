@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.i18n.LessonCopy
-import tj.app.quran_todo.ui.i18n.rememberTabsCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -73,7 +72,7 @@ internal fun LessonTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = QhTheme.colors
-    val shown = title ?: rememberTabsCopy().tabLesson
+    val shown = title ?: copy.title
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
     TopAppBar(
         title = {

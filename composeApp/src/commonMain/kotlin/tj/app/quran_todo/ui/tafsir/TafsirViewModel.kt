@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.tafsir.TafsirChapter
@@ -134,6 +136,36 @@ class TafsirViewModel(
     /** "Retry" of "An internet connection is needed to load the commentary": past the memory of the failed request. */
     fun retry() = retries.update { it + 1 }
 
+    private val _savedForLater = MutableStateFlow(false)
+
+    /** "Download the tafsir for later" was pressed and the quiet attempts in the background have not finished yet. */
+    val savedForLater: StateFlow<Boolean> = _savedForLater
+
+    /**
+     * "Download the tafsir for later": the surah is fetched in the background as soon as the network is there. The app has no network
+     * monitor, so it tries again a few times, quietly, while this screen is open (the answer is cached by the store, so the next
+     * opening is offline too); when it arrives the screen shows it by itself.
+     */
+    fun downloadLater() {
+        if (_savedForLater.value) return
+        _savedForLater.value = true
+        val wanted = source.value
+        viewModelScope.launch {
+            try {
+                for (waitMillis in LaterWaitsMillis) {
+                    delay(waitMillis)
+                    val chapter = withContext(Dispatchers.IO) { runCatching { store.load(wanted, surah, force = true) }.getOrNull() }
+                    if (chapter != null) {
+                        retry()
+                        return@launch
+                    }
+                }
+            } finally {
+                _savedForLater.value = false
+            }
+        }
+    }
+
     // -- The ayah ------------------------------------------------------------------------------------------------
 
     private val quranSurah = homeViewModel.uiState.map { state -> state.completeQuran.firstOrNull { it.surah.number == surah } }
@@ -173,3 +205,6 @@ class TafsirViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "№ $surah")
 }
+
+/** The waits between the quiet attempts of [TafsirViewModel.downloadLater]: 15 s, 45 s, 2 min, 5 min, 10 min. */
+private val LaterWaitsMillis = listOf(15_000L, 45_000L, 120_000L, 300_000L, 600_000L)

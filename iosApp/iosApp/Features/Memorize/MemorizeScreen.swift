@@ -4,6 +4,7 @@ import SwiftUI
 /// «Заучивание» (phase 2, `Route.memorize`): the lesson world as a pushed screen over the home tab. A system large title over an
 /// inset-grouped `List`: the day (`LessonCardView`, no zoom source: the zoom belongs to the Today card), «Мой план», «Тест» when it is
 /// ready, «Как устроен урок», and «Прогресс ›» that pushes the Progress screen. The reading plan and the season card live on Today.
+/// Order of the mockup: the lesson, the goal card with its bar, then «Мой план», «Мои суры», «Повторение», «Трудные места», «Тест», «Прогресс».
 struct MemorizeScreen: View {
     @Environment(HomeModel.self) private var home
     @Environment(Router.self) private var router
@@ -34,23 +35,41 @@ struct MemorizeScreen: View {
                             LessonCardView(card: card, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume)
                         }
                     }
+                    if let row = ui.planRow {
+                        Section { GoalCardView(row: row) }
+                    }
+                    // The list of the screen, in the order of the mockup. «Повторение» opens the sheet «Слушать старое».
                     Section {
-                        PlanRowView(row: ui.planRow) { router.push(.plan) }
+                        PlanRowView(row: nil) { router.push(.plan) }
+                        LessonLinkRow(icon: "books.vertical", title: copy.today.mySurahsTitle, subtitle: nil) { router.push(.mySurahs) }
+                        LessonLinkRow(icon: "repeat", title: copy.today.cardTitle(card: .review), subtitle: copy.lessonCard.reviewRowHint) {
+                            listenOpen = true
+                        }
+                        LessonLinkRow(icon: "exclamationmark.circle", title: copy.progress.hardTitle, subtitle: nil) { router.push(.hardDrill) }
                         if ui.quizReady {
                             QuizRowView { router.push(.quiz) }
                         }
+                        LessonLinkRow(icon: "chart.bar", title: copy.progress.title, subtitle: nil) { router.push(.progress) }
                     }
+                    // «Как устроен урок»: asked for, never shown by itself; the caption says the order of the lesson.
                     Section {
-                        LessonLinkRow(icon: "questionmark.circle", title: copy.lessonCard.howItWorks, subtitle: nil) { introOpen = true }
+                        VStack(spacing: QhSpacing.x1) {
+                            Button { introOpen = true } label: {
+                                Text(copy.lessonCard.howItWorks).qhText({ $0.callout }, color: { $0.primary })
+                                    .multilineTextAlignment(.center).frame(minHeight: QhSpacing.minTouch)
+                            }
+                            .buttonStyle(.plain)
+                            Text(copy.lessonCard.howItWorksCaption).qhText({ $0.label }, color: { $0.inkTertiary })
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
                     }
                 } else {
                     Section {
                         Skeleton(shape: qh.shapes.lgShape).frame(height: 196).listRowBackground(Color.clear)
                     }
                 }
-            }
-            Section {
-                LessonLinkRow(icon: "chart.bar", title: copy.progress.title, subtitle: nil) { router.push(.progress) }
             }
         }
         .listStyle(.insetGrouped)
@@ -134,5 +153,26 @@ struct QuizRowView: View {
 
     var body: some View {
         LessonLinkRow(icon: "checklist", title: copy.quiz.title, subtitle: copy.quiz.entrySubtitle(questions: 5), action: onTap)
+    }
+}
+
+/// The goal of the plan under the lesson: its name, the bar of what is covered and «41 из 564 аятов» (the same numbers as «Мой план»).
+struct GoalCardView: View {
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+    let row: PlanRowUi
+
+    var body: some View {
+        let name = copy.progress.scopeName(scope: row.scope)
+        let share = HomeCopyKt.ayahShareLabel(covered: row.covered, total: row.total, language: copy.language)
+        let fraction = row.total > 0 ? min(max(Double(row.covered) / Double(row.total), 0), 1) : 0
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Text(name).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
+            QhLinearProgress(progress: fraction, height: 8, color: qh.colors.gold)
+            Text(share).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, QhSpacing.x2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name). \(share)")
     }
 }

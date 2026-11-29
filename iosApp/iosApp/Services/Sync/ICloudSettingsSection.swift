@@ -1,7 +1,8 @@
 import ComposeApp
 import SwiftUI
 
-/// The iCloud block of Settings (Hifz+): the sync switch with its status, the copy in iCloud Drive, and the restore from it.
+/// The iCloud block of Settings (Hifz+): the sync switch with its status and the restore from iCloud Drive. The copy to iCloud Drive is a
+/// row of the backup sheet ([ICloudDriveCopyRow]), not a block of its own.
 /// Without Hifz+ the rows open the paywall; without iCloud (not signed in, or no entitlement at run time) a calm note is shown and
 /// nothing is changed. The plain file export / import below stays free for everyone.
 struct ICloudSettingsSection: View {
@@ -13,8 +14,6 @@ struct ICloudSettingsSection: View {
     @State private var showPaywall = false
     @State private var showRestore = false
     @State private var note: String?
-    @State private var savingCopy = false
-    @State private var lastCopy: Date? = ICloudDrive.lastBackup
 
     private var center: SyncCenter { SyncCenter.shared }
     private var plus: Bool { HifzPlusStore.shared.isPlus }
@@ -24,11 +23,6 @@ struct ICloudSettingsSection: View {
         SettingsSection(title: t.sectionTitle, footnote: note ?? t.footnote) {
             QhSwitchRow(title: t.syncTitle, isOn: switchBinding(t), description: statusLine(t), icon: "icloud",
                         iconTint: qh.colors.primary)
-            QhNavRow(title: t.driveTitle, description: driveLine(t), icon: "icloud.and.arrow.up", iconTint: qh.colors.primary) {
-                guard requirePlus() else { return }
-                Task { await saveCopy(t) }
-            }
-            .disabled(savingCopy)
             QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "icloud.and.arrow.down",
                      iconTint: qh.colors.primary) {
                 guard requirePlus() else { return }
@@ -88,6 +82,33 @@ struct ICloudSettingsSection: View {
         if center.isSyncing { return t.statusSyncing }
         guard let last = center.lastSyncAt else { return t.statusNever }
         return t.statusLast(date: last.formatted(date: .abbreviated, time: .shortened))
+    }
+
+}
+
+/// «Копия в iCloud Drive» as a row of the backup sheet (Hifz+): saves a copy there. Without Hifz+ it opens the paywall; without iCloud a
+/// calm note replaces the line under the title and nothing is changed.
+struct ICloudDriveCopyRow: View {
+    @Environment(\.qh) private var qh
+    @Environment(Copy.self) private var copy
+    @Environment(\.toaster) private var toaster
+
+    @State private var showPaywall = false
+    @State private var savingCopy = false
+    @State private var note: String?
+    @State private var lastCopy: Date? = ICloudDrive.lastBackup
+
+    private var center: SyncCenter { SyncCenter.shared }
+    private var plus: Bool { HifzPlusStore.shared.isPlus }
+
+    var body: some View {
+        let t = SyncCopyKt.syncCopy(language: copy.language)
+        QhNavRow(title: t.driveTitle, description: note ?? driveLine(t), icon: "icloud.and.arrow.up", iconTint: qh.colors.primary) {
+            guard plus else { showPaywall = true; return }
+            Task { await saveCopy(t) }
+        }
+        .disabled(savingCopy)
+        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
     }
 
     private func driveLine(_ t: SyncCopy) -> String {

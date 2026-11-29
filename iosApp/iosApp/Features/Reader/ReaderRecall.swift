@@ -29,7 +29,7 @@ final class ReaderRecall: RecallActions {
     // The voice check ("Check yourself by voice"): the microphone for the ayah being recalled.
     let voice = VoiceCheck()
     /// What the screen must show before the check can start: the one-time intro, or the reason for the paywall.
-    enum VoicePrompt: Equatable { case intro, paywall }
+    enum VoicePrompt: Equatable { case intro, paywall, learnMore }
     var voicePrompt: VoicePrompt?
     /// The red word the person tapped: the dialog "I read it right" is open for it.
     var redWord: Int?
@@ -98,6 +98,12 @@ final class ReaderRecall: RecallActions {
     func requestExit() { vm.requestExit() }
     func dismissExitPrompt() { vm.dismissExitPrompt() }
     func exit() { vm.exit() }
+    /// The result of a finished recall is written at once: the grade follows from the answers (the rule of the lesson), no sheet.
+    func finishWithSuggested() {
+        guard let s = session, s.finished else { return }
+        finish(s.suggestedGrade, hard: s.hardAyahs)
+    }
+
     func finish(_ grade: ReviewGrade, hard: Set<Int>) {
         vm.finish(grade: ReaderRecall.kotlinGrade(grade), hard: Set(hard.map { KotlinInt(int: Int32($0)) }))
     }
@@ -189,6 +195,13 @@ struct RecallRowView: View {
                                     voice: recall.voice.overlay?.inSurah == ayah.ayah ? recall.voice.overlay : nil,
                                     onReveal: { recall.reveal() }, onPeekAyah: { recall.peekAyah(position: state.position) },
                                     onFlaggedWord: { word in recall.redWord = word })
+                    // «Hifz+ без замков»: under the first ayah, before the check has started, for a person who does not have Hifz+ yet.
+                    if HifzPlusModule.isRelevant, session.index == 0, !session.revealed, session.current?.inSurah == ayah.ayah,
+                       recall.voice.session.phase == .idle {
+                        HifzPlusModule(freeCheckLeft: IosUi.shared.voiceAllowance.canUse(today: VoiceDay.today),
+                                       checkNow: { recall.startVoice() }, learnMore: { recall.voicePrompt = .learnMore })
+                            .padding(.vertical, QhSpacing.x2)
+                    }
                     RecallControlsHost(host: recall, inSurah: ayah.ayah,
                                        voice: recall.recallVoice(rv: copy.readerVoice, copy: VoiceCopy.of(copy.language)))
                 }

@@ -147,8 +147,6 @@ struct SettingsPageScreen: View {
                 }
                 QhSwitchRow(title: s.haptics, isOn: hapticsBinding, description: s.hapticsDescription,
                             icon: "iphone.radiowaves.left.and.right", iconTint: qh.colors.primary)
-                QhSwitchRow(title: s.reduceMotion, isOn: reduceMotionBinding, description: s.reduceMotionDescription,
-                            icon: "figure.walk.motion", iconTint: qh.colors.gold)
             }
         }
     }
@@ -261,10 +259,6 @@ struct SettingsPageScreen: View {
 
     private var analyticsBinding: Binding<Bool> {
         Binding(get: { model.analyticsEnabled.value.boolValue }, set: { model.vm.setAnalyticsEnabled(value: $0) })
-    }
-
-    private var reduceMotionBinding: Binding<Bool> {
-        Binding(get: { model.reduceMotion.value.boolValue }, set: { env.setReduceMotion($0) })
     }
 
     private func readerBinding(_ keyPath: KeyPath<SurahReaderPreferences, Bool>, _ set: @escaping (Bool) -> Void) -> Binding<Bool> {

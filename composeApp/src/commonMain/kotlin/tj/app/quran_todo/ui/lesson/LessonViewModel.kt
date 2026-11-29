@@ -156,6 +156,9 @@ data class WelcomeBackUi(
 /** One-off things the screen reacts to with a toast. */
 sealed interface LessonEvent {
     data object SaveFailed : LessonEvent
+
+    /** The recitation could not be played (not downloaded and no connection): a calm line, the lesson goes on by the text. */
+    data object AudioUnavailable : LessonEvent
 }
 
 /**
@@ -900,6 +903,13 @@ class LessonViewModel(
     val listenProgress: StateFlow<ListenProgress?> = _listenProgress
 
     init {
+        // The sound failed (the surah is not downloaded and there is no network): one calm line per failure, the lesson reads on.
+        viewModelScope.launch {
+            audioHolder
+                .flatMapLatest { it?.state?.map { sound -> sound.hasError } ?: flowOf(false) }
+                .distinctUntilChanged()
+                .collect { failed -> if (failed) events.trySend(LessonEvent.AudioUnavailable) }
+        }
         viewModelScope.launch {
             combine(listenRun, playback.nowPlaying, playback.state) { run, now, state -> Triple(run, now?.surahNumber, state) }
                 .collect { (run, surah, state) ->

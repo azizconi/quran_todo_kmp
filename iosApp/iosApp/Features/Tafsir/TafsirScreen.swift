@@ -36,6 +36,7 @@ struct TafsirScreen: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(AppEnvironment.self) private var env
 
     private var model: TafsirModel {
         if let made = box.value { return made }
@@ -106,9 +107,11 @@ struct TafsirScreen: View {
                 QhLoadingGate(loading: true, skeleton: { TafsirParagraphSkeleton(label: copy.state.loadingSlow) }) { EmptyView() }
             case .missing:
                 // The sentence of "no network" is the one of the plan: the tafsir needs the network, the rest of the app does not.
-                QhStateView(screen: .tafsir, kind: .offline)
-                QhButton(t.retry, variant: .tonal, size: .m, fullWidth: typeSize >= .accessibility3) { model.vm.retry() }
-                    .frame(maxWidth: .infinity)
+                // «Попробовать снова» is the main button; «Скачать тафсир на потом» keeps trying quietly and says so.
+                QhStateView(screen: .tafsir, kind: .offline, onAction: { model.vm.retry() }, onSecondary: QhSecondaryAction {
+                    model.vm.downloadLater()
+                    env.toaster.show(t.downloadLaterNote, kind: .info)
+                })
             case .ready(let state):
                 if let page, page.passage == nil {
                     QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source)), onAction: {
