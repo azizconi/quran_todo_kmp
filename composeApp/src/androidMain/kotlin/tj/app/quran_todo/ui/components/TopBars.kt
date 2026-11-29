@@ -171,7 +171,8 @@ fun QhLargeTopBar(
                     layout(placeable.width, height) { placeable.placeRelative(0, 0) }
                 }
                 .clipToBounds()
-                .graphicsLayer { alpha = (1f - state.collapsedFraction * 1.4f).coerceIn(0f, 1f) },
+                // Gone within the first 40% of the collapse: no ghost of the large title under the compact bar.
+                .graphicsLayer { alpha = overlineAlpha(state.collapsedFraction) },
         ) {
             // At a large font scale a long word does not fit the width: the title steps down until it does, it is never cut.
             var fit by remember(title) { mutableStateOf(1f) }
