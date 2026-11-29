@@ -106,6 +106,9 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
 fun SurahSheet(
     initialPage: SurahSheetPage,
     surahName: String,
+    /** What the header of the reader no longer says: the meaning of the name and "Meccan · 7 ayahs". Blank: no line. */
+    meaning: String = "",
+    meta: String = "",
     status: SurahTodoStatus?,
     /** How many ayahs of the surah are covered by passages; "not started" with some asks first. */
     learnedAyahs: Int,
@@ -145,6 +148,7 @@ fun SurahSheet(
                     }
                 } else if (current == SurahSheetPage.Menu) {
                     SheetTitle(surahName)
+                    SurahFacts(meaning = meaning, meta = meta, status = status.label(copy))
                 } else {
                     SheetTitle(copy.surahStatusTitle)
                 }
@@ -190,6 +194,17 @@ internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
     SurahTodoStatus.LEARNED -> copy.learned
     SurahTodoStatus.LEARNING -> copy.learning
     null -> copy.notStarted
+}
+
+/** The meaning of the name, the place of revelation, the count of ayahs and the status, in two quiet lines under the title. */
+@Composable
+private fun SurahFacts(meaning: String, meta: String, status: String) {
+    val colors = QhTheme.colors
+    Column(Modifier.padding(top = QhSpacing.x1)) {
+        if (meaning.isNotBlank()) Text(meaning, style = QhTheme.type.body, color = colors.inkSecondary)
+        val line = listOf(meta, status).filter { it.isNotBlank() }.joinToString(" · ")
+        if (line.isNotBlank()) Text(line, style = QhTheme.type.callout, color = colors.inkSecondary)
+    }
 }
 
 @Composable

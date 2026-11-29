@@ -209,33 +209,32 @@ fun AyahSheet(
                         }
                     }
 
-                    // -- The rows: a white card, a coloured tile per row (the order of the mockup) ---------------------------
+                    // -- The rows: a white card, one calm tile colour for all rows (the order of the mockup) ---------------------------
                     Spacer(Modifier.height(QhSpacing.x1))
                     SheetRowsCard {
-                        ColorRow(Icons.AutoMirrored.Rounded.MenuBook, colors.primary, copy.meaningTafsir, onClick = {
+                        ColorRow(Icons.AutoMirrored.Rounded.MenuBook, copy.meaningTafsir, onClick = {
                             viewModel.log(AnalyticsValues.AYAH_TAFSIR)
                             actions.onOpenTafsir(surah, ayah)
                             close()
                         })
                         ColorRow(
-                            Icons.Rounded.School, colors.gold, copy.learnThis,
+                            Icons.Rounded.School, copy.learnThis,
                             detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN },
                             onClick = { page = AyahPage.Learn },
                         )
-                        ColorRow(Icons.Rounded.SwipeVertical, ScrollTileColor, copy.scrollFrom, onClick = {
+                        ColorRow(Icons.Rounded.SwipeVertical, copy.scrollFrom, onClick = {
                             actions.onScrollFrom(surah, ayah)
                             close()
                         })
                         ColorRow(
                             icon = Icons.AutoMirrored.Rounded.StickyNote2,
-                            tile = colors.inkSecondary,
-                            title = copy.note,
+                                            title = copy.note,
                             detail = ui.note.takeIf { it.isNotBlank() },
                             onClick = { page = AyahPage.Note },
                             last = ui.similarCount <= 0,
                         )
                         if (ui.similarCount > 0) {
-                            ColorRow(SimilarIcon, SimilarTileColor, copy.similar(ui.similarCount), onClick = {
+                            ColorRow(SimilarIcon, copy.similar(ui.similarCount), onClick = {
                                 viewModel.log(AnalyticsValues.AYAH_SIMILAR)
                                 actions.onOpenSimilar(surah, ayah)
                                 close()

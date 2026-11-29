@@ -19,8 +19,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,10 +34,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.i18n.GoToCopy
-import tj.app.quran_todo.ui.i18n.MushafCopy
 import tj.app.quran_todo.ui.i18n.ReaderCopy
 import tj.app.quran_todo.ui.motion.pressable
-import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -48,17 +44,13 @@ val ReaderTopBarRowHeight = 64.dp
 
 /**
  * The reader's top bar, as in the mockup: round glass buttons (back, «Aa», «⋯») over the text, which fades out into the page
- * colour under them, and the surah name always in the middle with "Juz 3 · p. 42" under it. A tap on the title opens "Go to".
+ * colour under them, and the surah name always in the middle (the juz and the page are only in the scrub bubble). A tap on the title opens "Go to".
  * There are no captions under the buttons and no counter: the scrubber on the right edge says where in the surah the reader is.
- *
- * [place] is a derived state, so the line under the name only recomposes when the juz or the page of the top ayah really changes.
  */
 @Composable
 fun ReaderTopBar(
     surahName: String,
-    place: State<MushafPlace?>,
     copy: ReaderCopy,
-    mushaf: MushafCopy,
     goTo: GoToCopy,
     onBack: () -> Unit,
     onTextSettings: () -> Unit,
@@ -116,7 +108,6 @@ fun ReaderTopBar(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
-                PlaceLine(place = place, mushaf = mushaf)
             }
             GlassButton(contentDescription = copy.textSettings, onClick = onTextSettings) {
                 Text(text = "Aa", style = QhTheme.type.title2, color = colors.ink, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
@@ -147,20 +138,4 @@ private fun GlassButton(contentDescription: String, onClick: () -> Unit, content
     ) {
         content()
     }
-}
-
-/**
- * "Juz 3 · p. 42" for the ayah on top. This leaf is the only thing that recomposes while reading, and only when the value really
- * changed (a data class compares equal), so scrolling inside one page does not touch it.
- */
-@Composable
-private fun PlaceLine(place: State<MushafPlace?>, mushaf: MushafCopy) {
-    val current = place.value ?: return
-    val text = remember(current, mushaf) { "${mushaf.juzLabel(current.juz)} · ${mushaf.pageLabel(current.page)}" }
-    Text(
-        text = text,
-        style = QhTheme.type.callout,
-        color = QhTheme.colors.inkSecondary,
-        textAlign = TextAlign.Center,
-    )
 }
