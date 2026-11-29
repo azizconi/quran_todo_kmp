@@ -24,6 +24,10 @@ data class ContinueUi(
     val canOpen: Boolean,
     /** The mushaf page the place is on (the second line of the Continue row); 0 when unknown. */
     val page: Int = 0,
+    /** The juz (1..30) the place is in; 0 when unknown. The Today card shows "Juz N · P %". */
+    val juz: Int = 0,
+    /** How far the place is through its juz (0..1); [progress] stays the share of the surah. */
+    val juzProgress: Float = 0f,
 ) {
     val progress: Float get() = if (isFresh || ayahCount <= 0) 0f else (ayah.toFloat() / ayahCount).coerceIn(0f, 1f)
 }

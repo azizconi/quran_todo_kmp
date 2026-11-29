@@ -130,6 +130,8 @@ object HomeRows {
         }
         val row = rowsByNumber[surah] ?: return null
         val fresh = known == null
+        val at = (ayah ?: 1).coerceIn(1, row.ayahCount.coerceAtLeast(1))
+        val juz = tj.app.quran_todo.ui.common.JuzIndex.juzOf(row.number, at)
         return ContinueUi(
             surah = row.number,
             name = row.name,
@@ -139,7 +141,26 @@ object HomeRows {
             ayahCount = row.ayahCount,
             isFresh = fresh,
             canOpen = row.canOpen,
-            page = MushafPages.pageOf(row.number, (ayah ?: 1).coerceIn(1, row.ayahCount.coerceAtLeast(1))),
+            page = MushafPages.pageOf(row.number, at),
+            juz = juz,
+            juzProgress = if (fresh) 0f else juzFraction(juz, row.number, at),
         )
+    }
+
+    /** The share of juz [juz] read up to and including [surah]:[ayah], by ayah count. */
+    private fun juzFraction(juz: Int, surah: Int, ayah: Int): Float {
+        val range = tj.app.quran_todo.ui.common.JuzIndex.range(juz)
+        val total = tj.app.quran_todo.ui.common.JuzIndex.ayahCount(juz)
+        if (total <= 0) return 0f
+        var done = 0
+        for (s in range.surahs) {
+            val ayahs = range.ayahsOf(s) ?: continue
+            done += when {
+                s < surah -> ayahs.count()
+                s == surah -> (ayah - ayahs.first + 1).coerceIn(0, ayahs.count())
+                else -> 0
+            }
+        }
+        return (done.toFloat() / total).coerceIn(0f, 1f)
     }
 }

@@ -109,47 +109,17 @@ internal fun TodayCardBody(
             if (item == null) {
                 Skeleton(modifier.fillMaxWidth().height(148.dp), QhTheme.shapes.lg)
             } else {
-                ContinueCard(item, ui.continueArabic, copy, homeViewModel, actions, modifier)
+                ContinueGreenCard(item, ui.continueArabic, copy, actions, modifier)
             }
         }
 
         TodayCardId.LESSON -> LessonTodayCard(home, homeViewModel, actions, copy, modifier)
 
-        TodayCardId.PLAN -> PlanRow(row = home.planRow, onClick = actions.openPlan, modifier = modifier)
+        TodayCardId.PLAN -> PlanHalfCard(home, copy, actions, modifier)
 
-        TodayCardId.KHATM -> if (Features.READING_PLAN) {
-            KhatmHomeCards(
-                onOpenKhatm = actions.openKhatm,
-                onOpenKhatmPicker = actions.openKhatmPicker,
-                onOpenMushaf = actions.openMushaf,
-                modifier = modifier,
-                showReadingPlanEntry = true,
-            )
-        }
+        TodayCardId.KHATM -> if (Features.READING_PLAN) KhatmHalfCard(ui, copy, actions, modifier)
 
-        TodayCardId.MEANING_FEED -> {
-            // Stage 3: the line names the shared reading place and what is left of the goal «Понимать» today.
-            val ring = ui.strip.rings.firstOrNull { it.goal == Goal.MEANING }
-            val seen = ring?.current ?: 0
-            val place by koinInject<UiPrefs>().readingPlace.collectAsStateWithLifecycle()
-            val readingCopy = rememberReadingCopy()
-            val progress = when {
-                ring == null -> null
-                seen > 0 -> copy.meaningProgress(seen, ring.target)
-                ring.target > 0 -> copy.meaningToday(ring.target)
-                else -> null
-            }
-            val placeLine = place?.let { at ->
-                readingCopy.quranFrom(home.rows.firstOrNull { it.number == at.surah }?.name ?: "№ ${at.surah}", at.ayah)
-            }
-            LessonLinkRow(
-                icon = Icons.Rounded.AutoStories,
-                title = copy.cardTitle(id),
-                subtitle = listOfNotNull(placeLine, progress).joinToString(" · ").ifEmpty { copy.cardHint(id) },
-                onClick = { actions.openFeed(0, 0) },
-                modifier = modifier,
-            )
-        }
+        TodayCardId.MEANING_FEED -> MeaningFeedCard(ui, copy, actions, modifier)
 
         TodayCardId.DAY_AYAH -> {
             val text = ui.dayAyahText
@@ -325,108 +295,6 @@ private fun ListenTodayCard(place: ListenPlace, home: HomeUi, copy: TodayCopy, m
     }
 }
 
-/**
- * "Continue": the surah, the place and the real mushaf line of the ayah the person stopped at. Grows into the reader (motion 1):
- * the shared keys use `Origin.TODAY`, which the reader header matches when the shell opens the reader with that origin.
- */
-@Composable
-private fun ContinueCard(
-    item: ContinueUi,
-    arabic: String?,
-    copy: TodayCopy,
-    homeViewModel: HomeUiViewModel,
-    actions: TodayActions,
-    modifier: Modifier,
-) {
-    val colors = QhTheme.colors
-    val type = QhTheme.type
-    val language = LocalAppLanguage.current
-    val homeCopy = remember(language) { homeCopy(language) }
-    val player by koinViewModel<PlayerViewModel>().mini.collectAsStateWithLifecycle()
-    val playing = player?.let { it.surah == item.surah && it.isPlaying } == true
-    val quranFont = getQuranFontFamily()
-    val origin = Origin.TODAY
-    val title = if (item.isFresh) item.name else "${item.name} ${item.surah}:${item.ayah}"
-    val position = heroPositionText(item, homeCopy)
-    val line = if (item.isFresh || item.page <= 0) position else "${homeCopy.mushafPage(item.page)} · $position"
-
-    QhCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .sharedBoundsKey(SharedKeys.surahContainer(origin, item.surah), SharedResize.Remeasure),
-        onClick = { actions.openReader(item) },
-        style = QhCardStyle.Hero,
-        contentPadding = PaddingValues(QhSpacing.cardLarge),
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = if (item.isFresh) copy.continueFresh else homeCopy.continueLabel,
-                    style = type.label,
-                    color = colors.primary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(QhSpacing.x2))
-                Text(
-                    text = title,
-                    style = type.headline,
-                    color = colors.ink,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.sharedBoundsKey(SharedKeys.surahTitle(origin, item.surah), SharedResize.Scale),
-                )
-            }
-            if (item.arabicName.isNotBlank()) {
-                Spacer(Modifier.width(QhSpacing.x3))
-                Text(
-                    text = item.arabicName,
-                    style = type.quranHeader(quranFont, 30.sp),
-                    color = colors.primary,
-                    maxLines = 1,
-                    modifier = Modifier.sharedBoundsKey(SharedKeys.surahArabic(origin, item.surah), SharedResize.Scale),
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.inkTertiary,
-                modifier = Modifier.size(QhSpacing.iconBar),
-            )
-        }
-        if (!arabic.isNullOrBlank()) {
-            Spacer(Modifier.height(QhSpacing.x3))
-            Text(
-                text = displayQuranText(arabic),
-                style = type.quranBody(quranFont, 22.sp),
-                color = colors.ink,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        Spacer(Modifier.height(QhSpacing.x2))
-        Text(text = line, style = type.callout, color = colors.inkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        if (!item.isFresh) {
-            Spacer(Modifier.height(QhSpacing.x3))
-            QhLinearProgress(
-                progress = item.progress,
-                trackColor = colors.surface.copy(alpha = 0.7f),
-                modifier = Modifier.semantics { contentDescription = position },
-            )
-        }
-        Spacer(Modifier.height(QhSpacing.x4))
-        QhButton(
-            text = if (playing) homeCopy.pause else homeCopy.listen,
-            onClick = { homeViewModel.listen(item.surah, item.ayah) },
-            modifier = Modifier.fillMaxWidth(),
-            variant = if (LocalFirstCard.current) QhButtonVariant.Primary else QhButtonVariant.Tonal,
-            size = QhButtonSize.M,
-            icon = Icons.Rounded.Headphones,
-        )
-    }
-}
-
 /** True for the first card of the Today list (and outside the list): its button is the one filled button of the screen. */
 internal val LocalFirstCard = androidx.compose.runtime.compositionLocalOf { true }
 
@@ -449,6 +317,10 @@ private fun LessonTodayCard(
     val card = home.lesson
     if (card == null) {
         Skeleton(modifier.fillMaxWidth().height(196.dp), QhTheme.shapes.lg)
+        return
+    }
+    if (card.isCompact()) {
+        LessonRowCard(card, homeViewModel, actions, copy, modifier)
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {

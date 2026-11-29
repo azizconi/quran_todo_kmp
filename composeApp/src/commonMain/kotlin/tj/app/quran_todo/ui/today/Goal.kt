@@ -17,9 +17,9 @@ enum class Goal(
     companion object {
         /**
          * The one order the goals are listed in on every screen of both platforms (the goal cards of the first run, the measures, the
-         * goals sheet, "My goals", the rings, the toggles): Memorize, Read, Understand. The enum order of [Goal] is only the stored order.
+         * goals sheet, "My goals", the rings, the toggles): Read, Understand, Memorize (as in the mockups). The enum order of [Goal] is only the stored order.
          */
-        val displayOrder: List<Goal> = listOf(MEMORIZE, READ, MEANING)
+        val displayOrder: List<Goal> = listOf(READ, MEANING, MEMORIZE)
 
         fun fromKey(key: String?): Goal? = entries.firstOrNull { it.key == key?.trim() }
 
