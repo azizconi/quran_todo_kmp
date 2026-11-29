@@ -1,732 +1,270 @@
 package tj.app.quran_todo.ui.settings
 
-import tj.app.quran_todo.ui.bookmarks.Bookmark
-import android.content.ActivityNotFoundException
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Contrast
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.TrackChanges
-import tj.app.quran_todo.ui.today.GoalRings
-import tj.app.quran_todo.ui.today.TodayViewModel
-import androidx.compose.material.icons.rounded.Highlight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.School
-import org.koin.compose.koinInject
-import tj.app.quran_todo.ui.features.FeatureDetailSheet
-import tj.app.quran_todo.ui.features.FeatureId
-import tj.app.quran_todo.ui.state.UiPrefs
-import tj.app.quran_todo.ui.translation.TranslationSheet
-import tj.app.quran_todo.ui.translation.rememberChosenEdition
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Source
-import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import tj.app.quran_todo.ui.i18n.readerCopy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
-import tj.app.quran_todo.common.analytics.AnalyticsEvents
-import tj.app.quran_todo.common.analytics.AnalyticsValues
-import tj.app.quran_todo.common.analytics.AppTelemetry
-import tj.app.quran_todo.common.audio.Reciter
-import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.common.i18n.LocalAppLanguageSetter
-import tj.app.quran_todo.common.settings.LocalAppSettings
-import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
-import tj.app.quran_todo.common.settings.SurahReaderPreferences
-import tj.app.quran_todo.common.theme.LocalReadingFontStyle
-import tj.app.quran_todo.common.theme.LocalReadingFontStyleSetter
-import tj.app.quran_todo.common.theme.LocalThemeMode
-import tj.app.quran_todo.common.theme.LocalThemeModeSetter
-import tj.app.quran_todo.common.theme.LocalThemePalette
-import tj.app.quran_todo.common.theme.LocalThemePaletteSetter
-import tj.app.quran_todo.common.theme.ReadingFontStyle
-import tj.app.quran_todo.common.theme.ThemeMode
-import tj.app.quran_todo.data.translation.TranslationChoice
-import tj.app.quran_todo.common.theme.ThemePalette
-import tj.app.quran_todo.hifz.backup.BackupFormat
-import tj.app.quran_todo.ui.components.LocalToaster
-import tj.app.quran_todo.ui.components.OrnamentDivider
-import tj.app.quran_todo.ui.components.QhIconButton
+import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhLargeTopBar
-import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhRowDivider
-import tj.app.quran_todo.ui.components.QhIconTile
-import tj.app.quran_todo.ui.components.QhSwitchRow
-import tj.app.quran_todo.ui.components.QhValueRow
-import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
-import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.haptics.rememberHaptics
-import tj.app.quran_todo.ui.i18n.SettingsCopy
-import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
-import tj.app.quran_todo.ui.i18n.rememberConsentCopy
-import tj.app.quran_todo.ui.i18n.rememberTrustCopy
+import tj.app.quran_todo.ui.i18n.rememberSettingsHubCopy
 import tj.app.quran_todo.ui.i18n.rememberTodayCopy
-import androidx.compose.material.icons.rounded.Tune
-import tj.app.quran_todo.ui.motion.LocalReducedMotion
-import tj.app.quran_todo.ui.motion.QhMotion
-import tj.app.quran_todo.ui.motion.SharedKeys
-import tj.app.quran_todo.ui.motion.StaggerState
-import tj.app.quran_todo.ui.motion.rememberSharedSettled
-import tj.app.quran_todo.ui.motion.rememberStaggerState
-import tj.app.quran_todo.ui.motion.rememberThemeSwitcher
-import tj.app.quran_todo.ui.motion.sharedElementKey
-import tj.app.quran_todo.ui.motion.staggeredEnter
-import tj.app.quran_todo.ui.reminder.ReminderSection
-import tj.app.quran_todo.ayahnotif.AyahNotifSection
-import tj.app.quran_todo.ui.i18n.rememberSeasonCopy
-import tj.app.quran_todo.ui.state.HIJRI_OFFSET_RANGE
-import androidx.compose.material.icons.rounded.CalendarMonth
-import tj.app.quran_todo.ui.season.SeasonSection
-import tj.app.quran_todo.ui.state.HifzHintMode
-import tj.app.quran_todo.ui.i18n.analyticsCopy
-import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.ui.motion.pressable
+import tj.app.quran_todo.ui.navigation.SettingsPageId
+import tj.app.quran_todo.ui.reminder.formatReminderTime
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
-
-private enum class SettingsSheet { Language, Translation, Backup, LessonIntro }
-
-
+import tj.app.quran_todo.ui.today.GoalRings
+import tj.app.quran_todo.ui.today.TodayViewModel
+import tj.app.quran_todo.ui.translation.rememberChosenEdition
 
 /**
- * The settings screen (docs/redesign/ANDROID_REDESIGN.md, 6.6): a large title over grouped cards of
- * rows with colored icon tiles. Language, theme, palette, font and `AppSettings` go through the
- * root's setters, reader and Android-only preferences through [SettingsViewModel], so the whole UI
- * follows each change at once. A language switch crossfades the content.
+ * The root of the Settings tab, minimal: the large title, one card with the features (the best of the app first), and one rounded
+ * group of six rows (colored tile, title, the current value, chevron). Everything else lives one tap down, on the pages
+ * [SettingsPageId] and `Dest.MyGoals`. From a font scale of 1.3 the value goes under the title, so nothing is cut.
  */
-@OptIn(KoinExperimentalAPI::class, ExperimentalMaterial3Api::class)
+@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun SettingsScreen(
-    /** Null when the screen is the root of the Settings tab (UX26): no back arrow. */
-    onBack: (() -> Unit)?,
-    onOpenPrivacy: () -> Unit,
-    onOpenSources: () -> Unit,
-    onOpenPlan: () -> Unit,
-    onOpenDownloads: () -> Unit,
-    onOpenNotes: () -> Unit = {},
-    /** UX26-E: «Text and font» (pushed over the Settings tab). */
-    onOpenTextSize: () -> Unit = {},
-    /** Phase 2: «Мои цели и экран» (`Dest.MyGoals`), the first row. */
-    onOpenMyGoals: () -> Unit = {},
+    onOpenMyGoals: () -> Unit,
+    onOpenPage: (SettingsPageId) -> Unit,
     /** The bottom space of the list as a tab: the mini player is the only thing over it (the bar owns the navigation inset). Null: a pushed screen. */
     tabBottomSpace: Dp? = null,
 ) {
-    val viewModel = koinViewModel<SettingsViewModel>()
     val language = LocalAppLanguage.current
-    val setLanguage = LocalAppLanguageSetter.current
-    val fontStyle = LocalReadingFontStyle.current
-    val setFontStyle = LocalReadingFontStyleSetter.current
-    val settings = LocalAppSettings.current
-    val setSettings = LocalAppSettingsSetter.current
-    val toaster = LocalToaster.current
-    val context = LocalContext.current
-    val reduced = LocalReducedMotion.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-
     val copy = rememberSettingsCopy(language)
-    val latestCopy by rememberUpdatedState(copy)
-    val latestSettings by rememberUpdatedState(settings)
+    val hub = rememberSettingsHubCopy()
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val prefs = koinInject<UiPrefs>()
 
-    var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
-
-    // "Transfer and backup": the system pickers. The result goes to the ViewModel, which reads, checks and writes off the main thread.
-    val saveLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument(BackupFormat.MIME_TYPE),
-    ) { uri -> viewModel.exportToFile(uri?.toString()) }
-    val openLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri -> viewModel.importFrom(uri?.toString()) }
-
-    val translationTextSize by viewModel.translationTextSize.collectAsState()
-    val importPrompt by viewModel.importPrompt.collectAsState()
-
-    // Settings of an imported file come into the root state through its setters (the whole UI follows at once), then are consumed.
-    val latestSetLanguage by rememberUpdatedState(setLanguage)
-    val latestSetFontStyle by rememberUpdatedState(setFontStyle)
-    val latestSetSettings by rememberUpdatedState(setSettings)
-    val latestThemeModeSetter by rememberUpdatedState(LocalThemeModeSetter.current)
-    val latestPaletteSetter by rememberUpdatedState(LocalThemePaletteSetter.current)
-    val pendingSettings by viewModel.pendingSettings.collectAsState()
-    LaunchedEffect(pendingSettings) {
-        val imported = pendingSettings ?: return@LaunchedEffect
-        imported.applyTo(
-            object : TransferSettingsTarget {
-                override fun setLanguage(language: AppLanguage) = latestSetLanguage(language)
-                override fun setThemeMode(mode: ThemeMode) = latestThemeModeSetter(mode)
-                override fun setThemeFollowsSystem(value: Boolean) = viewModel.setThemeFollowsSystem(value)
-                override fun setPalette(palette: ThemePalette) = latestPaletteSetter(palette)
-                override fun setReadingFont(style: ReadingFontStyle) = latestSetFontStyle(style)
-                override fun setAppSettings(dailyGoal: Int?, readingFontSize: Int?) {
-                    latestSetSettings(
-                        latestSettings.copy(
-                            dailyGoal = dailyGoal ?: latestSettings.dailyGoal,
-                            readingFontSize = readingFontSize ?: latestSettings.readingFontSize,
-                        ),
-                    )
-                }
-                override fun updateReader(change: (SurahReaderPreferences) -> SurahReaderPreferences) =
-                    viewModel.updateReaderPreferences(change)
-                override fun setReaderLayout(layout: ReaderLayout) = viewModel.setReaderLayout(layout, AnalyticsValues.SOURCE_RESTORE)
-                override fun setKeepScreenOn(value: Boolean) = viewModel.setKeepScreenOn(value)
-                override fun setTranslationTextSize(value: Int) = viewModel.setTranslationTextSize(value)
-                override fun setReciter(reciter: Reciter) = viewModel.setReciter(reciter)
-                override fun setHifzHintMode(mode: HifzHintMode) = viewModel.setHifzHintMode(mode)
-                override fun setLessonAyahRepeats(value: Int) = viewModel.setLessonAyahRepeats(value)
-                override fun setLessonPassageRepeats(value: Int) = viewModel.setLessonPassageRepeats(value)
-                override fun setHapticsEnabled(value: Boolean) = viewModel.setHapticsEnabled(value)
-                override fun setReduceMotion(value: Boolean) = viewModel.setReduceMotion(value)
-                override fun setTajweed(value: Boolean) = viewModel.setTajweed(value)
-
-                override fun setWordMeanings(value: Boolean) = viewModel.setWordMeanings(value)
-                override fun setSimilarMarks(value: Boolean) = viewModel.setSimilarMarks(value)
-
-                override fun setTafsirSource(key: String) = viewModel.setTafsirSource(key)
-                override fun setReminderMinuteOfDay(value: Int) = viewModel.setReminderMinuteOfDay(value)
-                override fun setReminderEnabled(value: Boolean) = viewModel.setReminderEnabled(value)
-                override fun setTranslationChoice(choice: Map<String, String>) = TranslationChoice.store.restore(choice)
-                override fun mergeBookmarks(bookmarks: List<Bookmark>) = viewModel.mergeBookmarks(bookmarks)
-            },
-        )
-        viewModel.consumePendingSettings()
+    // The values on the right: the active goals, the translation, the reminder time.
+    val todayCopy = rememberTodayCopy()
+    val goalsUi by koinViewModel<TodayViewModel>().ui.collectAsState()
+    val goalsValue = GoalRings.Order.filter { it in goalsUi.goals.enabled }.joinToString(", ") { todayCopy.goalName(it) }
+    val edition = rememberChosenEdition(language)
+    val reminderOn by prefs.reminderEnabled.collectAsState()
+    val reminderMinute by prefs.reminderMinuteOfDay.collectAsState()
+    val reminderValue = if (reminderOn) {
+        formatReminderTime(reminderMinute, android.text.format.DateFormat.is24HourFormat(context))
+    } else {
+        hub.off
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            val text = latestCopy
-            when (event) {
-                SettingsEvent.ExportSaved -> toaster.show(text.transfer.exportSaved, ToastKind.Success)
-                SettingsEvent.ExportFailed -> toaster.show(text.transfer.exportFailed, ToastKind.Error)
-                is SettingsEvent.ShareReady -> {
-                    val chooser = TransferIo.shareIntent(android.net.Uri.parse(event.location), event.fileName, text.transfer.shareChooserTitle)
-                    try {
-                        context.startActivity(chooser)
-                    } catch (_: ActivityNotFoundException) {
-                        toaster.show(text.transfer.exportFailed, ToastKind.Error)
-                    }
-                }
-                is SettingsEvent.ImportRejected -> toaster.show(
-                    when (event.problem) {
-                        ImportProblem.NotABackup -> text.transfer.importNotBackup
-                        ImportProblem.NewerVersion -> text.transfer.importNewer
-                        ImportProblem.Corrupted -> text.transfer.importCorrupt
-                        ImportProblem.OutOfRange -> text.transfer.importOutOfRange
-                        ImportProblem.Unreadable -> text.transfer.importUnreadable
-                    },
-                    ToastKind.Error,
-                )
-                SettingsEvent.ImportDone -> toaster.show(text.transfer.importDone, ToastKind.Success)
-                SettingsEvent.ImportFailed -> toaster.show(text.transfer.importFailed, ToastKind.Error)
-            }
-        }
-    }
-
-    // The bar floats over the list: reserve its expanded height (the estimate is exact for one-line
-    // titles, so the list does not jump when the first measurement arrives).
     val scrollState = rememberScrollState()
     val topBarState = rememberQhTopBarState(scrollState)
-    val stagger = rememberStaggerState()
     val statusBarTop = WindowInsets.statusBars.getTop(density)
     val estimatedBarPx = statusBarTop + with(density) {
         (56.dp + QhTheme.type.display.lineHeight.toDp() + QhSpacing.x2).roundToPx()
     }
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
-    val listTopPadding = with(density) { expandedBarPx.toDp() } + QhSpacing.x2
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    // The bar title swaps halfway through the content crossfade.
-    var barTitle by remember { mutableStateOf(copy.native.settingsTitle) }
-    LaunchedEffect(copy.native.settingsTitle) {
-        if (barTitle != copy.native.settingsTitle) {
-            if (!reduced) delay(CrossfadeMillis / 2L)
-            barTitle = copy.native.settingsTitle
-        }
-    }
+    val stacked = density.fontScale >= StackedValueFontScale
 
     Box(
         Modifier
             .fillMaxSize()
             .background(QhTheme.colors.bg),
     ) {
-        Crossfade(
-            targetState = language,
-            animationSpec = if (reduced) snap() else tween(CrossfadeMillis),
-            label = "settings-language",
-        ) { shownLanguage ->
-            SettingsContent(
-                language = shownLanguage,
-                viewModel = viewModel,
-                scrollState = scrollState,
-                topPadding = listTopPadding,
-                stagger = stagger,
-                onOpenTextSize = onOpenTextSize,
-                onOpenTranslation = { sheet = SettingsSheet.Translation },
-                onOpenLessonIntro = { sheet = SettingsSheet.LessonIntro },
-                onOpenLanguage = { sheet = SettingsSheet.Language },
-                onOpenBackup = { sheet = SettingsSheet.Backup },
-                onOpenPrivacy = onOpenPrivacy,
-                onOpenSources = onOpenSources,
-                onOpenPlan = onOpenPlan,
-                onOpenDownloads = onOpenDownloads,
-                onOpenNotes = onOpenNotes,
-                onOpenMyGoals = onOpenMyGoals,
-                bottomSpace = tabBottomSpace,
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(
+                    top = with(density) { expandedBarPx.toDp() } + QhSpacing.x2,
+                    bottom = tabBottomSpace ?: (navigationBottom + QhSpacing.x8),
+                )
+                .padding(horizontal = QhSpacing.screen),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
+        ) {
+            FeaturesCard(
+                title = hub.featuresTitle,
+                subtitle = hub.featuresSubtitle,
+                onClick = { onOpenPage(SettingsPageId.Features) },
             )
+            QhCard(contentPadding = PaddingValues(0.dp)) {
+                HubRow(hub.rowGoals, goalsValue, Icons.Rounded.TrackChanges, TileGoals, stacked, onOpenMyGoals)
+                QhRowDivider()
+                HubRow(
+                    hub.rowReading, hub.translationValue(edition.name.of(language)), Icons.Rounded.MenuBook, TileReading, stacked,
+                    { onOpenPage(SettingsPageId.Reading) },
+                )
+                QhRowDivider()
+                HubRow(hub.rowLook, null, Icons.Rounded.TextFields, TileLook, stacked, { onOpenPage(SettingsPageId.Look) })
+                QhRowDivider()
+                HubRow(hub.rowReminders, reminderValue, Icons.Rounded.Alarm, TileReminders, stacked, { onOpenPage(SettingsPageId.Reminders) })
+                QhRowDivider()
+                HubRow(hub.rowData, null, Icons.Rounded.Storage, TileData, stacked, { onOpenPage(SettingsPageId.Data) })
+                QhRowDivider()
+                HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, { onOpenPage(SettingsPageId.About) })
+            }
         }
         QhLargeTopBar(
-            title = barTitle,
+            title = copy.native.settingsTitle,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->
                 // Only an unscrolled bar is fully expanded.
                 if (scrollState.value == 0) expandedBarPx = size.height
             },
-            navigation = onBack?.let { back ->
-                {
-                    QhIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = copy.native.back,
-                        onClick = back,
-                        filled = false,
-                    )
-                }
-            },
-        )
-    }
-
-    when (sheet) {
-        SettingsSheet.Language -> {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            LanguageSheet(
-                copy = copy,
-                selected = language,
-                onSelect = { next ->
-                    setLanguage(next)
-                    // Let the check land before the sheet leaves.
-                    scope.launch {
-                        delay(if (reduced) 0L else 260L)
-                        sheetState.hide()
-                    }.invokeOnCompletion { sheet = null }
-                },
-                onDismiss = { sheet = null },
-                sheetState = sheetState,
-            )
-        }
-
-        SettingsSheet.Translation -> TranslationSheet(onDismiss = { sheet = null })
-
-        SettingsSheet.LessonIntro -> FeatureDetailSheet(id = FeatureId.LESSON, onDismiss = { sheet = null })
-
-        SettingsSheet.Backup -> BackupSheet(
-            copy = copy,
-            onSave = { saveLauncher.launch(BackupFormat.fileName(System.currentTimeMillis())) },
-            onShare = viewModel::exportForShare,
-            onRestore = { openLauncher.launch(arrayOf(BackupFormat.MIME_TYPE, "*/*")) },
-            onDismiss = { sheet = null },
-        )
-
-        null -> Unit
-    }
-
-    importPrompt?.let { prompt ->
-        ImportDialog(
-            copy = copy,
-            prompt = prompt,
-            onConfirm = viewModel::confirmReplace,
-            onDismiss = viewModel::dismissImportPrompt,
         )
     }
 }
 
-private const val CrossfadeMillis = 240
+/** From this font scale the value of a row goes under its title (the settings of the app are read at 2.0 too). */
+private const val StackedValueFontScale = 1.3f
+
+// The tiles of the six rows (docs: owner's canvas). Solid colors with a white icon read on every palette and in the dark theme.
+private val TileGoals = Color(0xFF0E6B52)
+private val TileReading = Color(0xFF3F7F9A)
+private val TileLook = Color(0xFF5B6660)
+private val TileReminders = Color(0xFF6A7F3A)
+private val TileData = Color(0xFF7B6A58)
+private val TileAbout = Color(0xFF2F4A42)
+private val TileFeatures = Color(0xFFA97B2C)
 
 @Composable
-private fun SettingsContent(
-    language: AppLanguage,
-    viewModel: SettingsViewModel,
-    scrollState: ScrollState,
-    topPadding: Dp,
-    stagger: StaggerState,
-    onOpenTextSize: () -> Unit,
-    onOpenTranslation: () -> Unit,
-    onOpenLessonIntro: () -> Unit,
-    onOpenLanguage: () -> Unit,
-    onOpenBackup: () -> Unit,
-    onOpenPrivacy: () -> Unit,
-    onOpenSources: () -> Unit,
-    onOpenPlan: () -> Unit,
-    onOpenDownloads: () -> Unit,
-    onOpenNotes: () -> Unit,
-    onOpenMyGoals: () -> Unit,
-    bottomSpace: Dp?,
-) {
-    val copy = rememberSettingsCopy(language)
-    val transfer = copy.transfer
-    val trust = rememberTrustCopy(language)
-    val consent = rememberConsentCopy(language)
-    val colors = QhTheme.colors
-    val context = LocalContext.current
-    val toaster = LocalToaster.current
-
-    val themeMode = LocalThemeMode.current
-    val palette = LocalThemePalette.current
-    // Theme and palette changes ripple out from the finger (circular reveal).
-    val themeSwitcher = rememberThemeSwitcher()
-    val fontStyle = LocalReadingFontStyle.current
-    val settings = LocalAppSettings.current
-    val setSettings = LocalAppSettingsSetter.current
-
-    val reader by viewModel.readerPreferences.collectAsState()
-    val keepScreenOn by viewModel.keepScreenOn.collectAsState()
-    val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
-    val reduceMotion by viewModel.reduceMotion.collectAsState()
-    val followsSystem by viewModel.themeFollowsSystem.collectAsState()
-    val analyticsEnabled by viewModel.analyticsEnabled.collectAsState()
-    val lastExportAt by viewModel.lastExportAt.collectAsState()
-    val transferBusy by viewModel.transferBusy.collectAsState()
-
-    val hapticsDemo = rememberHaptics(enabled = true)
-    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val versionLabel = remember { appVersionLabel(context) }
-    val themeIndex = when {
-        followsSystem -> 2
-        themeMode == ThemeMode.DARK -> 1
-        else -> 0
-    }
-
-    Column(
+private fun SolidTile(icon: ImageVector, color: Color, size: Dp, iconSize: Dp, radius: Dp) {
+    Box(
         Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(top = topPadding, bottom = bottomSpace ?: (navigationBottom + QhSpacing.x8))
-            .padding(horizontal = QhSpacing.screen),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
+            .size(size)
+            .clip(RoundedCornerShape(radius))
+            .background(color),
+        contentAlignment = Alignment.Center,
     ) {
-        val form = copy.form
-        val uiPrefs = koinInject<UiPrefs>()
-        val textStep by uiPrefs.uiTextStep.collectAsState()
-        val translationSize by viewModel.translationTextSize.collectAsState()
-        val edition = rememberChosenEdition(language)
-
-        // 1. What people come for: the text size and the language (the row says the current values in one line).
-        SettingsSection("", Modifier.staggeredEnter(0, stagger)) {
-            val todayCopy = rememberTodayCopy()
-            val goalsUi by koinViewModel<TodayViewModel>().ui.collectAsState()
-            val goalsSummary = todayCopy.goalsRowSummary(
-                goals = GoalRings.Order.filter { it in goalsUi.goals.enabled }.joinToString(", ") { todayCopy.goalName(it) },
-                todayFirst = goalsUi.tabs.todayFirst,
-                todayVisible = goalsUi.tabs.todayVisible,
-            )
-            QhNavRow(
-                title = todayCopy.myGoalsScreenTitle,
-                description = goalsSummary.ifBlank { null },
-                onClick = onOpenMyGoals,
-                icon = Icons.Rounded.TrackChanges,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
-            QhNavRow(
-                title = form.textAndFont,
-                description = form.summary(settings.readingFontSize, translationSize, textStep),
-                onClick = onOpenTextSize,
-                icon = Icons.Rounded.TextFields,
-                iconTint = colors.due,
-            )
-            QhRowDivider()
-            QhValueRow(
-                title = copy.language,
-                value = language.nativeName(),
-                onClick = onOpenLanguage,
-                icon = Icons.Rounded.Language,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
-            QhValueRow(
-                title = form.translationEdition,
-                value = edition.name.of(language),
-                onClick = onOpenTranslation,
-                icon = Icons.Rounded.Translate,
-                iconTint = colors.gold,
-            )
-        }
-
-        // 2. Reading and sound. Each label says what happens when the switch is on.
-        SettingsSection(form.sectionReadingSound, Modifier.staggeredEnter(1, stagger)) {
-            SoundVoiceRows(language = language, reciterTitle = copy.reciter)
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.translation,
-                description = copy.translationDescription,
-                checked = reader.showTranslation,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(showTranslation = on) } },
-                icon = Icons.Rounded.Translate,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.highlightAyah,
-                description = copy.highlightAyahDescription,
-                checked = reader.highlightPlayingAyah,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(highlightPlayingAyah = on) } },
-                icon = Icons.Rounded.Highlight,
-                iconTint = colors.gold,
-            )
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.keepScreenOn,
-                description = copy.keepScreenOnDescription,
-                checked = keepScreenOn,
-                onCheckedChange = viewModel::setKeepScreenOn,
-                icon = Icons.Rounded.Visibility,
-                iconTint = colors.learned,
-            )
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.autoplay,
-                description = copy.autoplayDescription,
-                checked = reader.autoplayOnOpen,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(autoplayOnOpen = on) } },
-                icon = Icons.Rounded.PlayCircle,
-                iconTint = colors.primary,
-            )
-            // Package J adds «Звук при выключенном экране» here (the step against battery saving); the room is left on purpose.
-        }
-
-        // 3. Reminders: the daily one, the seasonal ones, and the calendar (the Hijri correction), so it stays findable.
-        ReminderSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
-        AyahNotifSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
-        SeasonSection(language = language, modifier = Modifier.staggeredEnter(2, stagger))
-        SettingsSection(form.calendar, Modifier.staggeredEnter(2, stagger)) {
-            val seasonCopy = rememberSeasonCopy(language)
-            val hijriOffset by viewModel.hijriOffset.collectAsState()
-            StepperRow(
-                title = seasonCopy.hijriOffsetTitle,
-                description = seasonCopy.hijriOffsetDescription,
-                icon = Icons.Rounded.CalendarMonth,
-                tint = colors.gold,
-                value = hijriOffset,
-                onDecrease = { viewModel.setHijriOffset(hijriOffset - 1) },
-                onIncrease = { viewModel.setHijriOffset(hijriOffset + 1) },
-                canDecrease = hijriOffset > HIJRI_OFFSET_RANGE.first,
-                canIncrease = hijriOffset < HIJRI_OFFSET_RANGE.last,
-                decreaseLabel = seasonCopy.hijriOffsetEarlier,
-                increaseLabel = seasonCopy.hijriOffsetLater,
-            )
-        }
-
-        // 4. The look: theme, palette, vibration, less motion.
-        SettingsSection(form.sectionLook, Modifier.staggeredEnter(3, stagger)) {
-            SettingsBlock(title = copy.theme, icon = Icons.Rounded.Contrast, tint = colors.gold) {
-                ThemeSegments(
-                    copy = copy,
-                    selectedIndex = themeIndex,
-                    onSelect = { index ->
-                        when (index) {
-                            0 -> themeSwitcher.switch(ThemeMode.LIGHT)
-                            1 -> themeSwitcher.switch(ThemeMode.DARK)
-                            else -> themeSwitcher.reveal { viewModel.setThemeFollowsSystem(true) }
-                        }
-                    },
-                )
-                // The palette is the second row of the same block.
-                Text(text = copy.palette, style = QhTheme.type.callout, color = colors.inkSecondary)
-                PaletteSwatches(
-                    selected = palette,
-                    onSelect = themeSwitcher::switchPalette,
-                    labelOf = { copy.paletteLabel(it) },
-                )
-            }
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.haptics,
-                description = copy.hapticsDescription,
-                checked = hapticsEnabled,
-                onCheckedChange = { on ->
-                    viewModel.setHapticsEnabled(on)
-                    // The theme's own haptics are still off at this moment: let the person feel the new state.
-                    if (on) hapticsDemo.perform(HapticKind.Success)
-                },
-                icon = Icons.Rounded.Vibration,
-                iconTint = colors.primary,
-            )
-            QhRowDivider()
-            QhSwitchRow(
-                title = copy.reduceMotion,
-                description = copy.reduceMotionDescription,
-                checked = reduceMotion,
-                onCheckedChange = viewModel::setReduceMotion,
-                icon = Icons.Rounded.Animation,
-                iconTint = colors.gold,
-            )
-        }
-
-        // 5. Data: what is on the phone, the notes, the backup copy (a file the person keeps or sends, not a hidden copy).
-        SettingsSection(
-            title = copy.sectionData,
-            modifier = Modifier.staggeredEnter(4, stagger),
-            footnote = transfer.footnote,
-        ) {
-            DownloadsRow(language = language, onClick = onOpenDownloads)
-            QhRowDivider()
-            val analytics = remember(language) { analyticsCopy(language) }
-            QhNavRow(
-                title = analytics.notesRowTitle,
-                description = analytics.notesRowBody,
-                onClick = onOpenNotes,
-                icon = Icons.Rounded.EditNote,
-                iconTint = colors.gold,
-            )
-            QhRowDivider()
-            QhNavRow(
-                title = transfer.backupTitle,
-                description = lastExportAt?.let { transfer.lastBackupLabel(it, System.currentTimeMillis()) }
-                    ?: transfer.backupDescription,
-                onClick = onOpenBackup,
-                icon = Icons.Rounded.SaveAlt,
-                iconTint = colors.primary,
-                enabled = !transferBusy,
-            )
-        }
-
-        // 6. Help: the lesson in three steps.
-        SettingsSection(form.sectionHelp, Modifier.staggeredEnter(5, stagger)) {
-            QhNavRow(
-                title = form.lessonHowRow,
-                onClick = onOpenLessonIntro,
-                icon = Icons.Rounded.School,
-                iconTint = colors.gold,
-            )
-        }
-
-        // 7. Privacy and sources. Android keeps its analytics opt-out here.
-        SettingsSection(form.sectionPrivacySources, Modifier.staggeredEnter(6, stagger)) {
-            QhSwitchRow(
-                title = consent.toggle,
-                description = consentDescription(consent, language),
-                checked = analyticsEnabled,
-                onCheckedChange = viewModel::setAnalyticsEnabled,
-                icon = Icons.Rounded.BarChart,
-                iconTint = colors.learned,
-            )
-            QhRowDivider()
-            QhNavRow(
-                title = copy.privacyPolicy,
-                description = trust.privacyRowDescription,
-                onClick = onOpenPrivacy,
-                icon = Icons.Rounded.PrivacyTip,
-                iconTint = colors.gold,
-            )
-            QhRowDivider()
-            QhNavRow(
-                title = trust.sourcesRowTitle,
-                description = trust.sourcesRowDescription,
-                onClick = onOpenSources,
-                icon = Icons.Rounded.Source,
-                iconTint = colors.primary,
-            )
-        }
-
-        // 8. About: the version once, and the rating.
-        SettingsSection(copy.sectionAbout, Modifier.staggeredEnter(7, stagger)) {
-            if (versionLabel.isNotEmpty()) {
-                QhValueRow(
-                    title = copy.version,
-                    value = versionLabel,
-                    icon = Icons.Rounded.Info,
-                    iconTint = colors.primary,
-                )
-                QhRowDivider()
-            }
-            QhNavRow(
-                title = copy.rateApp,
-                description = copy.rateAppDescription,
-                onClick = {
-                    AppTelemetry.logEvent(AnalyticsEvents.RATE_APP_TAPPED)
-                    if (!openStoreListing(context)) toaster.show(copy.storeUnavailable, ToastKind.Error)
-                },
-                icon = Icons.Rounded.ThumbUp,
-                iconTint = colors.gold,
-            )
-        }
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
     }
 }
 
-private fun SettingsCopy.paletteLabel(palette: ThemePalette): String = when (palette) {
-    ThemePalette.FOREST -> paletteForest
-    ThemePalette.SAND -> paletteSand
-    ThemePalette.OCEAN -> paletteOcean
+/** The big card on top: what the app can do. It opens the page of the features. */
+@Composable
+private fun FeaturesCard(title: String, subtitle: String, onClick: () -> Unit) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(QhTheme.shapes.xl)
+            .background(colors.surface)
+            .pressable(onClick = onClick, shape = QhTheme.shapes.xl, role = Role.Button)
+            .heightIn(min = 72.dp)
+            .padding(QhSpacing.x4),
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3 + 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SolidTile(Icons.Rounded.GridView, TileFeatures, size = 52.dp, iconSize = 28.dp, radius = 14.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = title, style = QhTheme.type.title1, color = colors.ink)
+            Text(text = subtitle, style = QhTheme.type.callout, color = colors.inkSecondary)
+        }
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.inkTertiary,
+            modifier = Modifier.size(QhSpacing.iconBar),
+        )
+    }
 }
 
-internal fun speedLabel(speed: Float): String {
-    val whole = speed.toInt()
-    return (if (speed == whole.toFloat()) whole.toString() else speed.toString()) + "×"
+/** One row of the group: a 30dp tile, the title, the short current value (right of the title, or under it from font scale 1.3), a chevron. */
+@Composable
+private fun HubRow(
+    title: String,
+    value: String?,
+    icon: ImageVector,
+    tile: Color,
+    stacked: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = QhTheme.colors
+    val shownValue = value?.takeIf { it.isNotBlank() }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .pressable(onClick = onClick, scale = 0.99f, role = Role.Button)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SolidTile(icon, tile, size = 30.dp, iconSize = 18.dp, radius = 8.dp)
+        Column(Modifier.weight(1f)) {
+            Text(text = title, style = QhTheme.type.title2, color = colors.ink)
+            if (stacked && shownValue != null) {
+                Text(text = shownValue, style = QhTheme.type.callout, color = colors.inkSecondary)
+            }
+        }
+        if (!stacked && shownValue != null) {
+            Text(
+                text = shownValue,
+                style = QhTheme.type.callout,
+                color = colors.inkSecondary,
+                textAlign = TextAlign.End,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
+        }
+        Spacer(Modifier.width(0.dp))
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = colors.inkTertiary,
+            modifier = Modifier.size(QhSpacing.iconBar),
+        )
+    }
 }
-
-internal fun repeatLabel(count: Int): String =
-    if (count == SurahReaderPreferences.RepeatForever) "∞" else "$count×"

@@ -70,6 +70,7 @@ object AnalyticsScreens {
     val NOTES = registered.register("notes")
     val HARD_DRILL = registered.register("hard_drill")
     val SETTINGS = registered.register("settings")
+    val SETTINGS_PAGE = registered.register("settings_page")
     val DOWNLOADS = registered.register("downloads")
     val PRIVACY = registered.register("privacy")
     val SOURCES = registered.register("sources")

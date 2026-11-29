@@ -31,6 +31,7 @@ val destScreenNames: Map<KClass<out Dest>, String> = mapOf(
     Dest.ProgressDetails::class to AnalyticsScreens.PROGRESS_DETAILS,
     Dest.Notes::class to AnalyticsScreens.NOTES,
     Dest.Settings::class to AnalyticsScreens.SETTINGS,
+    Dest.SettingsPage::class to AnalyticsScreens.SETTINGS_PAGE,
     Dest.TextSize::class to AnalyticsScreens.TEXT_SIZE,
     Dest.Downloads::class to AnalyticsScreens.DOWNLOADS,
     Dest.HardDrill::class to AnalyticsScreens.HARD_DRILL,

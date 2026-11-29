@@ -126,6 +126,13 @@ sealed interface Dest {
     @Serializable
     data object Settings : Dest
 
+    /**
+     * Android: a page pushed over the Settings tab ("Reading and translation", "Text and look", "Reminders", "Data and backup", "About",
+     * the list of features). The first sixth page of the root, "My goals and screen", is [MyGoals].
+     */
+    @Serializable
+    data class SettingsPage(val page: SettingsPageId) : Dest
+
     /** "Text and font": the size of the text of the app, of the Arabic and of the translation, with a live preview (UX26). */
     @Serializable
     data object TextSize : Dest
@@ -173,3 +180,7 @@ object Origin {
     const val NEXT = "next"
     const val SCROLL = "scroll"
 }
+
+/** The pages of [Dest.SettingsPage]. */
+@Serializable
+enum class SettingsPageId { Reading, Look, Reminders, Data, About, Features }
