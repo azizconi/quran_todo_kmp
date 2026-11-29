@@ -60,6 +60,8 @@ enum Route: Hashable {
     case textSize
     /// «Закладки» (stage 3): the bookmarked ayahs; `quranhifz://bookmarks`.
     case bookmarks
+    /// A sub-screen of Settings (Goals aside): reading, text and look, reminders, data, about.
+    case settingsPage(SettingsPage)
 
     /// The text reader on [surah] with the usual optional arguments. Use `Router.openReader` to honour the mode "Pages".
     static func reader(_ surah: Int, ayah: Int? = nil, origin: String = "list", hifz: Bool = false,
@@ -95,6 +97,7 @@ enum Route: Hashable {
         case .tafsir: return "tafsir"
         case .textSize: return "text_size"
         case .bookmarks: return "bookmarks"
+        case let .settingsPage(page): return "settings_\(page.rawValue)"
         }
     }
 
@@ -128,6 +131,7 @@ enum Route: Hashable {
         case let .tafsir(surah, ayah, id): return DestTafsir(surah: Int32(surah), ayah: Int32(ayah), tafsirId: id)
         case .textSize: return DestTextSize.shared
         case .bookmarks: return DestBookmarks.shared
+        case .settingsPage: return DestSettings.shared
         }
     }
 
@@ -199,6 +203,7 @@ extension Route {
         case .sources: SourcesScreen()
         case .textSize: TextSizeScreen()
         case .bookmarks: BookmarksScreen()
+        case let .settingsPage(page): SettingsPageScreen(page: page)
         }
     }
 
@@ -213,7 +218,7 @@ extension Route {
     /// The routes that live on the Settings tab's stack.
     var isSettingsRoute: Bool {
         switch self {
-        case .settings, .downloads, .privacy, .sources, .notes, .textSize: return true
+        case .settings, .downloads, .privacy, .sources, .notes, .textSize, .settingsPage: return true
         default: return false
         }
     }
@@ -485,11 +490,11 @@ final class Router {
         case .progress: openStack([.progress], in: home)
         case .goals: openStack([.myGoals], in: .settings)
         case .lesson: openLesson()
-        case .settingsText: openStack([.textSize], in: .settings)
-        case .downloads: openStack([.downloads], in: .settings)
-        case .about: openStack([.privacy], in: .settings)
-        case .sources: openStack([.sources], in: .settings)
-        case .notes: openStack([.notes], in: .settings)
+        case .settingsText: openStack([.settingsPage(.look), .textSize], in: .settings)
+        case .downloads: openStack([.settingsPage(.data), .downloads], in: .settings)
+        case .about: openStack([.settingsPage(.about), .privacy], in: .settings)
+        case .sources: openStack([.settingsPage(.about), .sources], in: .settings)
+        case .notes: openStack([.settingsPage(.data), .notes], in: .settings)
         case .plan: openStack([.plan], in: home)
         case .khatm: openStack([.khatm(pickTarget: false)], in: home)
         case .quiz: openStack([.quiz], in: home)
