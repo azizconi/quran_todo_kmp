@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// The pages of the mushaf (S5.3): a horizontal pager of 604 pages that turns right to left, each page its own font fitted to the block,
-/// tap an ayah to mark it, long press for its sheet, "Check yourself" on a page, the mini player at the bottom, the page follows the sound.
+/// tap an ayah to open its sheet, "Check yourself" on a page, the mini player at the bottom, the page follows the sound.
 struct MushafScreen: View {
     let route: Route
     @State private var box = LazyModelBox<MushafModel>()
@@ -58,6 +58,8 @@ struct MushafContent: View {
     @State var pan = CGSize.zero
     @State var panBase = CGSize.zero
     @State var pageSize = CGSize.zero
+    /// The option «Масштаб» of the «...» menu: the control, the pinch and the double tap exist only with it on.
+    @State var zoomOn = IosUi.shared.uiPrefs.mushafZoomOn.value.boolValue
     /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
     @State var readAlong = ReadAlong()
 
@@ -85,12 +87,9 @@ struct MushafContent: View {
         ZStack(alignment: .bottom) {
             pager(page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
-                if check == nil, zoom > 1 || chrome {
-                    HStack(spacing: QhSpacing.x2) {
-                        if let selected, chrome { selectedChip(selected) }
-                        MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) })
-                    }
-                    .transition(.opacity)
+                if check == nil, zoomOn, chrome {
+                    MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) })
+                        .transition(.opacity)
                 }
                 if readAlong.state != .idle, check == nil {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
