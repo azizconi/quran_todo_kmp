@@ -57,7 +57,24 @@ struct LanguageStep: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
-    private static let order: [AppLanguage] = [.ru, .en, .tg, .uz, .tr]
+    /// The phone's language first, then Русский and Тоҷикӣ, then the rest.
+    private static var order: [AppLanguage] {
+        var result: [AppLanguage] = []
+        let code = Locale.preferredLanguages.first.flatMap { Locale(identifier: $0).language.languageCode?.identifier }
+        var device: AppLanguage?
+        switch code {
+        case "ru": device = .ru
+        case "tg": device = .tg
+        case "uz": device = .uz
+        case "tr": device = .tr
+        case "en": device = .en
+        default: device = nil
+        }
+        for option in [device, .ru, .tg, .en, .uz, .tr] {
+            if let option, !result.contains(option) { result.append(option) }
+        }
+        return result
+    }
 
     var body: some View {
         let c = copy.onboarding
@@ -133,13 +150,28 @@ private struct TextSizeBlock: View {
         let c = copy.onboarding
         let f = copy.s7Settings.form
         let edition = TranslationChoiceModel.shared.edition(for: language)
-        let layout = dynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: QhSpacing.x2)) : AnyLayout(HStackLayout(spacing: QhSpacing.x2))
         VStack(spacing: QhSpacing.x3) {
             QhSectionHeader(c.textTitle)
             Text(c.textHint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
             ReadingPreview(uiSample: f.previewUiSample, arabic: ReadingPreviewSource.shared.ARABIC, face: reading.face,
                            arabicSize: CGFloat(reading.size), translation: translation, translationSize: CGFloat(reading.translationSize))
-            layout {
+            // In a row while every full word fits on one line; otherwise one under another (never cut).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: QhSpacing.x2) { presetButtons(f, row: true) }
+                VStack(spacing: QhSpacing.x2) { presetButtons(f, row: false) }
+            }
+        }
+        .onAppear {
+            let step = Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value)
+            chosen = TextPresets.shared.match(uiStep: step, arabic: Int32(reading.size), translation: Int32(reading.translationSize))?.id
+        }
+        .task(id: edition.key) {
+            translation = try? await ReadingPreviewSource.shared.translation(language: language)
+        }
+    }
+
+    @ViewBuilder
+    private func presetButtons(_ f: SettingsFormCopy, row: Bool) -> some View {
                 ForEach(TextPresets.shared.all, id: \.id) { preset in
                     let selected = chosen == preset.id
                     Button {
@@ -153,6 +185,7 @@ private struct TextSizeBlock: View {
                         Text(f.presetName(id: preset.id))
                             .qhText({ $0.title2 }, color: { selected ? $0.onPrimary : $0.ink })
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: row, vertical: true)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .padding(.horizontal, QhSpacing.x2)
                             .background(selected ? qh.colors.primary : qh.colors.primaryContainer,
@@ -161,15 +194,6 @@ private struct TextSizeBlock: View {
                     .buttonStyle(.borderless)
                     .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                 }
-            }
-        }
-        .onAppear {
-            let step = Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value)
-            chosen = TextPresets.shared.match(uiStep: step, arabic: Int32(reading.size), translation: Int32(reading.translationSize))?.id
-        }
-        .task(id: edition.key) {
-            translation = try? await ReadingPreviewSource.shared.translation(language: language)
-        }
     }
 }
 

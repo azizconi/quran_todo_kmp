@@ -33,6 +33,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -256,15 +259,21 @@ private fun RecallBody(
             )
         }
     }
-    // The newest answer comes into view above the bar.
-    LaunchedEffect(index) {
+    // The ayah in focus rests in the upper third of the screen: the answers above it scroll out of the way, and a spacer below
+    // gives the scroll room, so the text is not left at the bottom with empty space under it.
+    var viewportHeight by remember { mutableIntStateOf(0) }
+    var focusTop by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(index, viewportHeight, focusTop) {
+        if (viewportHeight == 0 || focusTop < 0) return@LaunchedEffect
         delay(if (reduced) 0L else 120L)
-        if (reduced) scroll.scrollTo(scroll.maxValue) else scroll.animateScrollTo(scroll.maxValue)
+        val target = (focusTop - viewportHeight * FocusTopFraction).toInt().coerceIn(0, scroll.maxValue)
+        if (reduced) scroll.scrollTo(target) else scroll.animateScrollTo(target)
     }
 
     Column(
         Modifier
             .fillMaxSize()
+            .onSizeChanged { viewportHeight = it.height }
             .verticalScroll(scroll),
     ) {
         header()
@@ -286,7 +295,7 @@ private fun RecallBody(
         if (index < session.size) Spacer(Modifier.height(QhSpacing.x4))
         AnimatedContent(
             targetState = focus,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().onGloballyPositioned { focusTop = it.positionInParent().y.toInt() },
             transitionSpec = {
                 val spec = when {
                     reduced -> fadeIn(tween(QhMotion.Short)) togetherWith fadeOut(tween(QhMotion.Instant))
@@ -318,9 +327,12 @@ private fun RecallBody(
                 Spacer(Modifier.height(1.dp))
             }
         }
-        Spacer(Modifier.height(QhSpacing.x4))
+        Spacer(Modifier.height(with(density) { (viewportHeight * (1f - FocusTopFraction)).toDp() }.coerceAtLeast(QhSpacing.x4)))
     }
 }
+
+/** Where the top of the focused ayah rests, as a fraction of the visible height (the upper third). */
+private const val FocusTopFraction = 0.16f
 
 /** The ayah in focus: "Ayah 2 of 6" over a large number ring and the text (1.25 times the reading size) at the step of the hint it has. */
 @Composable
