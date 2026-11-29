@@ -3,8 +3,8 @@ import Foundation
 import Observation
 
 /// The one microphone loop of every voice feature (the lesson's "Recite aloud", "Follow my reading" in the reader, "Taraweeh with me"):
-/// it owns the capture (`RecitationAudioCapture`), the serial queue the engine runs on, the tick loop that feeds a follower about once a
-/// second, the input level for the "I hear you" pulse and the permission. Nothing is recorded to disk and nothing is sent anywhere: the
+/// it owns the capture (`RecitationAudioCapture`), the serial queue the engine runs on, the tick loop that feeds a follower about every
+/// second and a half (slower on a hot phone), the input level for the "I hear you" pulse and the permission. Nothing is recorded to disk and nothing is sent anywhere: the
 /// samples go from the capture to the follower and are dropped.
 ///
 /// What the owner brings is the follower: `push` receives the 16 kHz mono chunks (on `queue`), `tick` runs the engine (on `queue`) and
@@ -35,7 +35,10 @@ final class MicLoop {
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var step: (@MainActor () async -> Void)?
     @ObservationIgnored private var wantsRunning = false
-    @ObservationIgnored private var observer: NSObjectProtocol?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    /// True while the loop is paused because the phone is too hot (`ProcessInfo.thermalState == .critical`): the state is `interrupted`
+    /// and the loop goes on by itself when the phone has cooled down. The line to show is `VoiceThermalCopy.paused`.
+    private(set) var pausedByHeat = false
     @ObservationIgnored private var generation = 0
 
     init(label: String) { queue = DispatchQueue(label: label, qos: .userInitiated) }
@@ -74,6 +77,7 @@ final class MicLoop {
             Task { @MainActor in self?.level = min(1, peak * 3) }
         }
         capture.onEvent = { [weak self] event in Task { @MainActor in self?.captured(event) } }
+        pausedByHeat = false
         step = { [weak self] in
             let value = await withCheckedContinuation { (continuation: CheckedContinuation<T, Never>) in
                 queue.async { continuation.resume(returning: tick()) }
@@ -141,6 +145,13 @@ final class MicLoop {
         loop?.cancel()
         loop = nil
         level = 0
+        if case .failed(let why) = event {
+            // The samples cannot be converted: that is a failure of the capture, not an interruption to wait out.
+            NSLog("MICLOOP capture failed: \(why)")
+            wantsRunning = false
+            set(.failed)
+            return
+        }
         set(.interrupted)
         if case .routeChanged = event, resumesByItself {
             // The headphones came or went: the engine reads the new route when it starts again.
@@ -155,22 +166,69 @@ final class MicLoop {
 
     private func observe() {
         removeObserver()
-        observer = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-            let options = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt
-            guard raw == AVAudioSession.InterruptionType.ended.rawValue,
-                  let options, AVAudioSession.InterruptionOptions(rawValue: options).contains(.shouldResume) else { return }
-            Task { @MainActor in
-                guard let self, self.resumesByItself else { return }
-                self.resume()
-            }
-        }
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+                let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                let options = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt
+                guard raw == AVAudioSession.InterruptionType.ended.rawValue,
+                      let options, AVAudioSession.InterruptionOptions(rawValue: options).contains(.shouldResume) else { return }
+                Task { @MainActor in
+                    guard let self, self.resumesByItself else { return }
+                    self.resume()
+                }
+            },
+            center.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.thermalChanged() }
+            },
+            // The model failed twice in a row (`OnnxHearing`): nothing more can be heard.
+            center.addObserver(forName: .recitationHearingFailed, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.hearingFailed() }
+            },
+        ]
     }
 
     private func removeObserver() {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
-        observer = nil
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
     }
+
+    private func hearingFailed() {
+        guard wantsRunning, state == .running || state == .interrupted else { return }
+        capture.stop()
+        loop?.cancel()
+        loop = nil
+        level = 0
+        wantsRunning = false
+        set(.failed)
+    }
+
+    /// A hot phone: the loop slows down at `serious` (see `tickInterval`), pauses at `critical` and goes on when it is cool again.
+    private func thermalChanged() {
+        let thermal = ProcessInfo.processInfo.thermalState
+        if thermal == .critical, state == .running {
+            capture.stop()
+            loop?.cancel()
+            loop = nil
+            level = 0
+            pausedByHeat = true
+            set(.interrupted)
+        } else if pausedByHeat, thermal == .nominal || thermal == .fair, state == .interrupted {
+            pausedByHeat = false
+            resume()
+        }
+    }
+
+    /// The pause between two runs: 1.5 s, twice that when the phone is hot. The shared follower skips a run that has less than a second
+    /// of new audio, and a run that took long is never followed at once by another (at least `minimumGap`).
+    private var tickInterval: Duration {
+        switch ProcessInfo.processInfo.thermalState {
+        case .serious, .critical: return .seconds(3)
+        default: return .milliseconds(1500)
+        }
+    }
+
+    private let minimumGap: Duration = .milliseconds(500)
 
     private func runLoop() {
         loop?.cancel()
@@ -181,7 +239,7 @@ final class MicLoop {
                 await step()
                 if Task.isCancelled { return }
                 let spent = ContinuousClock.now - started
-                try? await Task.sleep(for: max(.milliseconds(100), .seconds(1) - spent))
+                try? await Task.sleep(for: max(self.minimumGap, self.tickInterval - spent))
             }
         }
     }

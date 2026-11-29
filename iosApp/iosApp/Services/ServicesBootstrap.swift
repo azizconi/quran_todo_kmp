@@ -42,6 +42,9 @@ enum ServicesBootstrap {
             scheduleRefresh()
         }
 
+        // The speech model download is a background session: create it now, so a transfer of an earlier run is picked up again.
+        ModelDownloader.shared.activate()
+
         SyncCenter.shared.start()
         IosServicesRuntime.shared.onLaunch()
         IosUsage.shared.runWeeklySummaryIfDue()
@@ -76,13 +79,18 @@ enum ServicesBootstrap {
     }
 }
 
-/// Only for the transfer of files of background `URLSession` events: forwards them to the shared layer.
+/// Only for the transfer of files of background `URLSession` events: the speech model session is ours, the others go to the shared layer.
 final class ServicesAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
-        IosServicesRuntime.shared.handleBackgroundSessionEvents(completion: completionHandler)
+        if identifier == ModelDownloader.identifier {
+            // The speech model: the downloader calls the handler when its session has delivered the events.
+            ModelDownloader.shared.setBackgroundCompletion(completionHandler)
+        } else {
+            IosServicesRuntime.shared.handleBackgroundSessionEvents(completion: completionHandler)
+        }
     }
 }

@@ -2,6 +2,11 @@ import AVFoundation
 import ComposeApp
 import Foundation
 
+extension Notification.Name {
+    /// Posted (from the engine queue) when the phoneme model failed twice in a row: the microphone loop ends in its `failed` state.
+    static let recitationHearingFailed = Notification.Name("RecitationHearingFailed")
+}
+
 /// The recitation engine on iOS (IOS_PRO_PLAN 6.7): glues the shared Kotlin logic (`LogMel`, `PhonemeHearing`, `LiveFollower`,
 /// `RecitationBench` in `common/voice/`) to ONNX Runtime (`OnnxHearing`) and the microphone (`RecitationAudioCapture`).
 /// No UI and no gating here; the debug screen and the bench are in `Features/Debug/`.

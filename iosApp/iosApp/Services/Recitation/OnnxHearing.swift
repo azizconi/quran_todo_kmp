@@ -16,8 +16,9 @@ final class OnnxHearing: NSObject, Hearing {
     private var session: OpaquePointer?
     private var memoryInfo: OpaquePointer?
     private let lock = NSLock()
+    private var failures = 0
 
-    init(modelPath: String, threads: Int = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount))) throws {
+    init(modelPath: String, threads: Int = min(2, max(1, ProcessInfo.processInfo.activeProcessorCount))) throws {
         guard let base = OrtGetApiBase(), let apiPointer = base.pointee.GetApi(UInt32(ORT_API_VERSION)) else {
             throw OrtError(description: "ONNX Runtime API \(ORT_API_VERSION) is not available")
         }
@@ -28,7 +29,7 @@ final class OnnxHearing: NSObject, Hearing {
         try check(api.CreateSessionOptions(&options))
         defer { api.ReleaseSessionOptions(options) }
         try check(api.SetIntraOpNumThreads(options, Int32(threads)))
-        try check(api.SetSessionGraphOptimizationLevel(options, ORT_ENABLE_ALL))
+        try check(api.SetSessionGraphOptimizationLevel(options, ORT_ENABLE_EXTENDED))
         try check(api.CreateSession(env, modelPath, options, &session))
         try check(api.CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &memoryInfo))
     }
@@ -41,8 +42,15 @@ final class OnnxHearing: NSObject, Hearing {
 
     func hear(mel: KotlinFloatArray, frames: Int32) -> String {
         lock.lock(); defer { lock.unlock() }
-        do { return try run(mel: mel, frames: Int(frames)) } catch {
+        do {
+            let script = try run(mel: mel, frames: Int(frames))
+            failures = 0
+            return script
+        } catch {
+            // Not a silent empty answer: the loop that owns the microphone listens for this and ends in its `failed` state.
             NSLog("RECITATION hear failed: \(error)")
+            failures += 1
+            if failures == 2 { NotificationCenter.default.post(name: .recitationHearingFailed, object: nil, userInfo: ["error": "\(error)"]) }
             return ""
         }
     }
@@ -90,22 +98,22 @@ final class OnnxHearing: NSObject, Hearing {
                 }
             }
         }
-        guard let output else { return "" }
+        guard let output else { throw OrtError(description: "the model gave no output") }
 
         var info: OpaquePointer?
         try check(api.GetTensorTypeAndShape(output, &info))
         defer { api.ReleaseTensorTypeAndShapeInfo(info) }
         var rank = 0
         try check(api.GetDimensionsCount(info, &rank))
-        guard rank == 3 else { return "" }
+        guard rank == 3 else { throw OrtError(description: "output rank \(rank), expected 3") }
         var dims = [Int64](repeating: 0, count: rank)
         try check(api.GetDimensions(info, &dims, rank))
         let steps = Int(dims[1]), classes = Int(dims[2])
-        guard steps > 0, classes > 1 else { return "" }
+        guard steps > 0, classes > 1 else { throw OrtError(description: "output shape \(steps) x \(classes)") }
 
         var data: UnsafeMutableRawPointer?
         try check(api.GetTensorMutableData(output, &data))
-        guard let data else { return "" }
+        guard let data else { throw OrtError(description: "no output data") }
         let values = data.bindMemory(to: Float.self, capacity: steps * classes)
 
         var out = String.UnicodeScalarView()
