@@ -569,8 +569,10 @@ private fun DrawScope.drawLineBars(
     layout ?: return
     val paint = color.copy(alpha = color.alpha * alpha)
     for (line in 0 until layout.lineCount) {
-        val left = layout.getLineLeft(line)
-        val right = layout.getLineRight(line)
+        // Every line but the last runs the full width of the text, as the real line of Arabic does; the last keeps its own length.
+        val last = line == layout.lineCount - 1
+        val left = if (last) layout.getLineLeft(line) else 0f
+        val right = if (last) layout.getLineRight(line) else layout.size.width.toFloat()
         if (right - left < 6.dp.toPx()) continue
         val top = layout.getLineTop(line)
         val lineHeight = layout.getLineBottom(line) - top
