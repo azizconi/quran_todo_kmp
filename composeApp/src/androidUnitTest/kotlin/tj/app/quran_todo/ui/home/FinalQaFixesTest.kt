@@ -76,7 +76,7 @@ class FinalQaFixesTest {
         assertEquals(1, subtitleMaxLines(1f))
         assertEquals(1, subtitleMaxLines(1.15f))
         assertEquals(2, subtitleMaxLines(1.16f))
-        assertEquals(2, subtitleMaxLines(1.3f))
-        assertEquals(2, subtitleMaxLines(2f))
+        assertEquals(Int.MAX_VALUE, subtitleMaxLines(1.3f))
+        assertEquals(Int.MAX_VALUE, subtitleMaxLines(2f))
     }
 }

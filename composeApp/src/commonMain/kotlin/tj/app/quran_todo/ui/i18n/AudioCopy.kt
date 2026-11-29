@@ -26,6 +26,8 @@ data class AudioCopy(
      * the playback. The Tajik, Uzbek and Turkish lines should be checked by a native speaker.
      */
     val backgroundTitle: String,
+    /** The button of the settings: the sound breaks off with the screen off; it opens the system screen that lifts the limit. */
+    val backgroundHelp: String,
     val backgroundAllowed: String,
     val backgroundRestricted: String,
     val backgroundOpenSettings: String,
@@ -62,6 +64,7 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMujawwad = "Melodic reading (mujawwad)",
         groupTeachingHint = "Slow, with pauses to repeat",
         backgroundTitle = "Sound with the screen off",
+        backgroundHelp = "If the sound cuts off, tap here and we will help",
         backgroundAllowed = "Allowed",
         backgroundRestricted = "Limited by the system",
         backgroundOpenSettings = "Open settings",
@@ -94,6 +97,7 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMujawwad = "Распевное чтение (муджаввад)",
         groupTeachingHint = "Медленно, с паузами для повтора",
         backgroundTitle = "Звук при выключенном экране",
+        backgroundHelp = "Если звук обрывается — нажмите, поможем",
         backgroundAllowed = "Разрешено",
         backgroundRestricted = "Ограничено системой",
         backgroundOpenSettings = "Открыть настройки",
@@ -126,6 +130,7 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMujawwad = "Қироати оҳангин (муҷаввад)",
         groupTeachingHint = "Суст, бо таваққуф барои такрор",
         backgroundTitle = "Садо ҳангоми хомӯш будани экран",
+        backgroundHelp = "Агар садо қатъ шавад — пахш кунед, кӯмак мекунем",
         backgroundAllowed = "Иҷозат дода шудааст",
         backgroundRestricted = "Аз ҷониби система маҳдуд",
         backgroundOpenSettings = "Кушодани танзимот",
@@ -158,6 +163,7 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMujawwad = "Navoli o‘qish (mujavvad)",
         groupTeachingHint = "Sekin, takrorlash uchun pauzalar bilan",
         backgroundTitle = "Ekran o‘chiq paytida ovoz",
+        backgroundHelp = "Ovoz uzilsa — bosing, yordam beramiz",
         backgroundAllowed = "Ruxsat berilgan",
         backgroundRestricted = "Tizim cheklagan",
         backgroundOpenSettings = "Sozlamalarni ochish",
@@ -190,6 +196,7 @@ fun audioCopy(language: AppLanguage): AudioCopy = when (language) {
         groupMujawwad = "Makamlı okuyuş (mücevved)",
         groupTeachingHint = "Yavaş, tekrar için duraklamalarla",
         backgroundTitle = "Ekran kapalıyken ses",
+        backgroundHelp = "Ses kesilirse — dokunun, yardım edelim",
         backgroundAllowed = "İzin verildi",
         backgroundRestricted = "Sistem tarafından kısıtlı",
         backgroundOpenSettings = "Ayarları aç",

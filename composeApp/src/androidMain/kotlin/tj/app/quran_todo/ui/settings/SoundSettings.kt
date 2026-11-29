@@ -62,6 +62,7 @@ import tj.app.quran_todo.ui.components.DotSpinner
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSheet
+import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhValueRow
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.haptics.HapticKind
@@ -103,11 +104,10 @@ internal fun SoundVoiceRows(language: AppLanguage, reciterTitle: String) {
     // UX26-J: «Звук при выключенном экране»: allowed or limited by the system, and the same action as the card of the reader.
     val audio = rememberAudioCopy(language)
     val context = LocalContext.current
-    val allowed = rememberBackgroundSoundAllowed()
     QhRowDivider()
-    QhValueRow(
-        title = audio.backgroundTitle,
-        value = if (allowed) audio.backgroundAllowed else audio.backgroundRestricted,
+    // Not a status row: a button that helps when the sound breaks off with the screen off; it opens the system battery screen.
+    QhNavRow(
+        title = audio.backgroundHelp,
         onClick = { BackgroundSound.openSettings(context) },
         icon = Icons.Rounded.BatteryChargingFull,
         iconTint = QhTheme.colors.gold,

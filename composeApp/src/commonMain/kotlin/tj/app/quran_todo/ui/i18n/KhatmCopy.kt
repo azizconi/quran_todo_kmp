@@ -22,6 +22,8 @@ data class KhatmCopy(
     val cardCompleteTitle: String,
     val cardCompleteBody: String,
     val progressPattern: String,
+    /** The ring of the card on Today: «Осталось {n} стр.». */
+    val pagesLeftPattern: String,
     val behindPattern: String,
     val aheadPattern: String,
     val readButton: String,
@@ -99,6 +101,8 @@ data class KhatmCopy(
     /** "Khatm: read today · tomorrow pages 141–160". */
     fun cardDone(first: Int, last: Int): String = cardDonePattern.fill("pages" to pages(first, last))
 
+    fun pagesLeft(n: Int): String = pagesLeftPattern.fill("n" to n)
+
     fun progress(read: Int, total: Int): String = progressPattern.fill("read" to read, "total" to total)
 
     fun behind(pages: Int): String = behindPattern.fill("pages" to plan.pagesLabel(pages.toFloat()))
@@ -139,6 +143,7 @@ fun khatmCopy(language: AppLanguage): KhatmCopy = when (language) {
         cardCompleteTitle = "Хатм завершён",
         cardCompleteBody = "Все страницы плана прочитаны.",
         progressPattern = "Прочитано {read} из {total} стр.",
+        pagesLeftPattern = "Осталось {n} стр.",
         behindPattern = "Отстаёте на {pages}",
         aheadPattern = "Опережаете на {pages}",
         readButton = "Читать",
@@ -202,6 +207,7 @@ fun khatmCopy(language: AppLanguage): KhatmCopy = when (language) {
         cardCompleteTitle = "Khatm complete",
         cardCompleteBody = "Every page of the plan is read.",
         progressPattern = "{read} of {total} pages read",
+        pagesLeftPattern = "{n} pages left",
         behindPattern = "{pages} behind",
         aheadPattern = "{pages} ahead",
         readButton = "Read",
@@ -265,6 +271,7 @@ fun khatmCopy(language: AppLanguage): KhatmCopy = when (language) {
         cardCompleteTitle = "Хатм анҷом ёфт",
         cardCompleteBody = "Ҳамаи саҳифаҳои нақша хонда шуданд.",
         progressPattern = "{read} аз {total} саҳ. хонда шуд",
+        pagesLeftPattern = "{n} саҳ. монд",
         behindPattern = "{pages} қафо",
         aheadPattern = "{pages} пеш",
         readButton = "Хондан",
@@ -328,6 +335,7 @@ fun khatmCopy(language: AppLanguage): KhatmCopy = when (language) {
         cardCompleteTitle = "Xatm yakunlandi",
         cardCompleteBody = "Rejadagi barcha sahifalar o‘qildi.",
         progressPattern = "{total} sahifadan {read} tasi o‘qildi",
+        pagesLeftPattern = "{n} sahifa qoldi",
         behindPattern = "{pages} orqada",
         aheadPattern = "{pages} oldinda",
         readButton = "O‘qish",
@@ -391,6 +399,7 @@ fun khatmCopy(language: AppLanguage): KhatmCopy = when (language) {
         cardCompleteTitle = "Hatim tamamlandı",
         cardCompleteBody = "Plandaki tüm sayfalar okundu.",
         progressPattern = "{total} sayfadan {read} okundu",
+        pagesLeftPattern = "{n} sayfa kaldı",
         behindPattern = "{pages} geride",
         aheadPattern = "{pages} önde",
         readButton = "Oku",
