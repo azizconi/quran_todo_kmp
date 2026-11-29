@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import org.koin.mp.KoinPlatform
@@ -46,6 +48,11 @@ internal object LessonWidgetUpdater {
     const val ACTION_MIDNIGHT = "tj.app.quran_todo.widget.MIDNIGHT"
 
     private const val REQUEST_MIDNIGHT = 9120
+    private const val REQUEST_MIDNIGHT_WINDOW = 9121
+    const val EXTRA_PLANNED_AT = "tj.app.quran_todo.widget.PLANNED_AT"
+    private const val WINDOW_MILLIS = 10L * 60L * 1000L
+    private const val STATE_PREFS = "widget_alarm_state"
+    private const val KEY_LAST_CLAIMED = "last_claimed_planned_at"
 
     /** The redraw comes a few seconds after midnight, so the clock of the day has surely turned. */
     private const val MIDNIGHT_SLACK_MS = 5_000L
@@ -97,21 +104,40 @@ internal object LessonWidgetUpdater {
     fun scheduleMidnight(context: Context, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.currentSystemDefault()): Long {
         val at = now + EpochDays.millisUntilNextMidnight(Instant.fromEpochMilliseconds(now), zone) + MIDNIGHT_SLACK_MS
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return at
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, pending(context, PendingIntent.FLAG_UPDATE_CURRENT) ?: return at)
+        // Two copies of the same moment, the first to arrive is taken ([claim]), like the lesson reminder (ReminderAlarms): `setWindow` is on
+        // time while the phone is awake, `setAndAllowWhileIdle` comes in Doze.
+        val window = pending(context, REQUEST_MIDNIGHT_WINDOW, PendingIntent.FLAG_UPDATE_CURRENT, at) ?: return at
+        val idle = pending(context, REQUEST_MIDNIGHT, PendingIntent.FLAG_UPDATE_CURRENT, at) ?: return at
+        alarms.setWindow(AlarmManager.RTC, at, WINDOW_MILLIS, window)
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, idle)
         return at
     }
 
     fun cancelMidnight(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val pending = pending(context, PendingIntent.FLAG_NO_CREATE) ?: return
-        alarms.cancel(pending)
-        pending.cancel()
+        listOf(REQUEST_MIDNIGHT, REQUEST_MIDNIGHT_WINDOW).forEach { request ->
+            val pending = pending(context, request, PendingIntent.FLAG_NO_CREATE, null) ?: return@forEach
+            alarms.cancel(pending)
+            pending.cancel()
+        }
     }
 
-    private fun pending(context: Context, flag: Int): PendingIntent? = PendingIntent.getBroadcast(
+    /** True for the first of the two copies of the midnight alarm (the same planned moment); written at once, the process may end right after. */
+    fun claim(context: Context, intent: Intent): Boolean {
+        val planned = intent.getLongExtra(EXTRA_PLANNED_AT, 0L)
+        if (planned == 0L) return true
+        val prefs = context.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE)
+        if (planned == prefs.getLong(KEY_LAST_CLAIMED, 0L)) return false
+        prefs.edit().putLong(KEY_LAST_CLAIMED, planned).commit()
+        return true
+    }
+
+    private fun pending(context: Context, request: Int, flag: Int, plannedAt: Long?): PendingIntent? = PendingIntent.getBroadcast(
         context,
-        REQUEST_MIDNIGHT,
-        Intent(context, LessonWidgetSystemReceiver::class.java).setAction(ACTION_MIDNIGHT),
+        request,
+        Intent(context, LessonWidgetSystemReceiver::class.java).setAction(ACTION_MIDNIGHT).also {
+            if (plannedAt != null) it.putExtra(EXTRA_PLANNED_AT, plannedAt)
+        },
         flag or PendingIntent.FLAG_IMMUTABLE,
     )
 
@@ -129,16 +155,22 @@ class LessonWidgetSystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
         val app = context.applicationContext
+        // The midnight alarm is set twice; the second copy of the same moment is dropped.
+        if (action == LessonWidgetUpdater.ACTION_MIDNIGHT && !LessonWidgetUpdater.claim(app, intent)) return
         val pending = goAsync()
         scope.launch {
             try {
-                if (LessonWidgetUpdater.hasWidgets(app)) {
-                    // The next midnight first, so nothing that goes wrong while drawing can lose the following days.
-                    LessonWidgetUpdater.scheduleMidnight(app)
-                    LessonWidgetUpdater.refresh(app)
-                } else {
-                    LessonWidgetUpdater.cancelMidnight(app)
+                withTimeout(WORK_TIMEOUT_MS) {
+                    if (LessonWidgetUpdater.hasWidgets(app)) {
+                        // The next midnight first, so nothing that goes wrong while drawing can lose the following days.
+                        LessonWidgetUpdater.scheduleMidnight(app)
+                        LessonWidgetUpdater.refresh(app)
+                    } else {
+                        LessonWidgetUpdater.cancelMidnight(app)
+                    }
                 }
+            } catch (_: TimeoutCancellationException) {
+                AppTelemetry.logEvent("widget_receiver_timeout")
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -151,5 +183,6 @@ class LessonWidgetSystemReceiver : BroadcastReceiver() {
 
     private companion object {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        const val WORK_TIMEOUT_MS = 8_000L
     }
 }

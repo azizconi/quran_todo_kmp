@@ -25,6 +25,8 @@ data class AyahNotifSettings(
     val enabled: Boolean = false,
     val frequency: AyahFrequency = AyahFrequency.THREE_A_WEEK,
     val slot: AyahSlot = AyahSlot.MORNING,
+    /** Hide the text of the ayah on the lock screen (the title stays). Off by default. */
+    val hideOnLockScreen: Boolean = false,
 )
 
 /**
@@ -66,16 +68,20 @@ object AyahNotifSchedule {
      * reminder when it is on; an ayah closer than [LESSON_GAP_MINUTES] moves an hour earlier, or an hour later when earlier is quiet.
      */
     fun minuteOfDay(slot: AyahSlot, fajrMinute: Int? = null, lessonReminderMinute: Int? = null): Int {
+        // The morning ayah never comes before Fajr: with a prayer city the floor is that day's Fajr (and never before 06:00, the end of the
+        // quiet hours); without a city (no prayer-time source) the fixed morning minute 07:30 is used, which is after 06:00 and is moved
+        // later, never earlier, by the lesson reminder.
+        val floor = if (slot == AyahSlot.MORNING) maxOf(QUIET_UNTIL, fajrMinute ?: 0) else 0
         val base = when (slot) {
             AyahSlot.MORNING -> fajrMinute?.let { (it + AFTER_FAJR_MINUTES).coerceIn(MORNING_EARLIEST, MORNING_LATEST) } ?: MORNING_MINUTE
             AyahSlot.EVENING -> EVENING_MINUTE
-        }
+        }.coerceAtLeast(floor)
         val lesson = lessonReminderMinute ?: return base
         if (kotlin.math.abs(base - lesson) >= LESSON_GAP_MINUTES) return base
         val earlier = lesson - LESSON_GAP_MINUTES
         val later = lesson + LESSON_GAP_MINUTES
         return when {
-            earlier >= 0 && !isQuiet(earlier) -> earlier
+            earlier >= floor && !isQuiet(earlier) -> earlier
             later < 24 * 60 && !isQuiet(later) -> later
             else -> base
         }

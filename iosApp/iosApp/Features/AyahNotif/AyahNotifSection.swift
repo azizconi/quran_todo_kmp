@@ -12,6 +12,7 @@ struct AyahNotifSection: View {
     @State private var enabled = IosAyahNotif.shared.enabled
     @State private var frequency = Int(IosAyahNotif.shared.frequencyIndex)
     @State private var slot = Int(IosAyahNotif.shared.slotIndex)
+    @State private var hideOnLock = IosAyahNotif.shared.hideOnLockScreen
     @State private var blocked = false
 
     var body: some View {
@@ -28,6 +29,7 @@ struct AyahNotifSection: View {
                     Text(c.timeLabel).qhText({ $0.body }, color: { $0.ink })
                     QhSegmentedControl(options: IosAyahNotif.shared.slotTitles(language: language), selection: slotBinding)
                 }
+                QhSwitchRow(title: c.hideOnLockScreen, isOn: hideOnLockBinding, icon: "lock", iconTint: qh.colors.primary)
                 QhButton(c.sample, variant: .tonal, size: .s) {
                     IosAyahNotif.shared.showSample { _ in }
                 }
@@ -84,8 +86,16 @@ struct AyahNotifSection: View {
         })
     }
 
+    private var hideOnLockBinding: Binding<Bool> {
+        Binding(get: { hideOnLock }, set: { value in
+            hideOnLock = value
+            IosAyahNotif.shared.setHideOnLockScreen(on: value)
+        })
+    }
+
     private func refreshBlocked() async {
         enabled = IosAyahNotif.shared.enabled
+        hideOnLock = IosAyahNotif.shared.hideOnLockScreen
         let status = await NotificationPermission.status()
         blocked = enabled && status == .denied
     }

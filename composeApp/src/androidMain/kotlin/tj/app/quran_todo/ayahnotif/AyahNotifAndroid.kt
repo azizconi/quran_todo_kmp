@@ -3,7 +3,12 @@ package tj.app.quran_todo.ayahnotif
 import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.TimeZone
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.reminder.ReminderChannel
@@ -18,6 +23,13 @@ import tj.app.quran_todo.ui.state.readReminder
  * without Koin modules of their own), the language, the planner of the person's settings and whether a notification can be posted.
  */
 object AyahNotifAndroid {
+    /** For work that must outlive a screen (the settings, the offer): never crashes the app, an error goes to the log. */
+    val appScope: CoroutineScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error ->
+            AppTelemetry.logError(throwable = error, context = "ayah_notif_scope_failed")
+        },
+    )
+
     @Volatile
     private var instance: AyahNotifPrefs? = null
 

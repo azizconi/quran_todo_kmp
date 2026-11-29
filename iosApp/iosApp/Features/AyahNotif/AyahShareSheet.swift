@@ -12,6 +12,38 @@ enum AyahShareSheet {
         top.present(sheet, animated: true)
     }
 
+    /// Presents the sheet when the app is in front and the navigation after a tap has settled: the app is active, the link of the tap was taken
+    /// by the shell (`linkConsumed`; a cold start lays out its first screen first) and no view controller is in a transition, for three
+    /// checks in a row. Gives up waiting after five seconds and presents anyway, so a share is never lost.
+    @MainActor
+    static func presentWhenSettled(text: String, linkConsumed: @MainActor () -> Bool) async {
+        var calm = 0
+        for _ in 0..<50 {
+            try? await Task.sleep(for: .milliseconds(100))
+            if isSettled(linkConsumed: linkConsumed()) {
+                calm += 1
+                if calm >= 3 { break }
+            } else {
+                calm = 0
+            }
+        }
+        present(text: text)
+    }
+
+    @MainActor
+    private static func isSettled(linkConsumed: Bool) -> Bool {
+        guard linkConsumed, UIApplication.shared.applicationState == .active, let top = topController() else { return false }
+        return !inTransition(top) && !inTransition(top.view.window?.rootViewController)
+    }
+
+    @MainActor
+    private static func inTransition(_ controller: UIViewController?) -> Bool {
+        guard let controller else { return false }
+        if controller.transitionCoordinator != nil || controller.isBeingPresented || controller.isBeingDismissed
+            || controller.isMovingToParent || controller.isMovingFromParent { return true }
+        return controller.children.contains(where: { inTransition($0) }) || inTransition(controller.presentedViewController)
+    }
+
     @MainActor
     private static func topController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes

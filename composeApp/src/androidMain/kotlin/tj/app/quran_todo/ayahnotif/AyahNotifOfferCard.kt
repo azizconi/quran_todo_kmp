@@ -8,8 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -37,7 +35,7 @@ fun AyahNotifOfferCard(onDone: () -> Unit, modifier: Modifier = Modifier, langua
         if (granted) {
             prefs.setEnabled(true)
             AyahNotifAnalytics.settingsChanged(prefs.settings.value)
-            CoroutineScope(Dispatchers.Default).launch { ReminderSync.sync(app) }
+            AyahNotifAndroid.appScope.launch { ReminderSync.sync(app) }
         }
         AyahNotifAnalytics.offer(if (granted) AyahNotifAnalytics.ANSWER_YES else AyahNotifAnalytics.ANSWER_NO)
         onDone()

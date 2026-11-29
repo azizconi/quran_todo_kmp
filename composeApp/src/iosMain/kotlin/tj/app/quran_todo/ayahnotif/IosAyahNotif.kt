@@ -41,6 +41,11 @@ object IosAyahNotif {
 
     fun setFrequencyIndex(index: Int) = change { AyahFrequency.entries.getOrNull(index)?.let(prefs::setFrequency) }
 
+    /** "Hide the ayah on the lock screen" (off by default). */
+    val hideOnLockScreen: Boolean get() = prefs.settings.value.hideOnLockScreen
+
+    fun setHideOnLockScreen(on: Boolean) = change { prefs.setHideOnLockScreen(on) }
+
     fun setSlotIndex(index: Int) = change { AyahSlot.entries.getOrNull(index)?.let(prefs::setSlot) }
 
     private fun change(block: () -> Unit) {
@@ -64,7 +69,10 @@ object IosAyahNotif {
     fun recordOpenDay() = prefs.recordOpenDay(EpochDays.now())
 
     fun shouldOffer(justFinished: Boolean, onboardingDone: Boolean, lessonReminderAskedToday: Boolean): Boolean =
-        AyahNotifOffer.shouldOffer(prefs.settings.value, prefs.offerAnswered, prefs.openDays, justFinished, onboardingDone, lessonReminderAskedToday)
+        AyahNotifOffer.shouldOffer(
+            prefs.settings.value, prefs.offerAnswered, prefs.openDays, justFinished, onboardingDone, lessonReminderAskedToday,
+            language = IosAyahNotifPlanner.currentLanguage(),
+        )
 
     fun offerShown() = AyahNotifAnalytics.offer(AyahNotifAnalytics.ANSWER_SHOWN)
 

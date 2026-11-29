@@ -235,13 +235,68 @@ class AyahNotifTest {
     @Test
     fun theOfferComesOnceToSomeoneWhoCameBack() {
         val off = AyahNotifSettings()
-        assertTrue(AyahNotifOffer.shouldOffer(off, false, 3, justFinished = true, onboardingDone = true, lessonReminderAskedToday = false))
-        assertFalse(AyahNotifOffer.shouldOffer(off, false, 2, true, true, false))
-        assertFalse(AyahNotifOffer.shouldOffer(off, true, 9, true, true, false))
-        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, false, true, false))
-        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, true, false, false))
-        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, true, true, true))
-        assertFalse(AyahNotifOffer.shouldOffer(AyahNotifSettings(enabled = true), false, 9, true, true, false))
+        val ru = AppLanguage.RU
+        assertTrue(AyahNotifOffer.shouldOffer(off, false, 3, justFinished = true, onboardingDone = true, lessonReminderAskedToday = false, language = ru))
+        assertFalse(AyahNotifOffer.shouldOffer(off, false, 2, true, true, false, ru))
+        assertFalse(AyahNotifOffer.shouldOffer(off, true, 9, true, true, false, ru))
+        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, false, true, false, ru))
+        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, true, false, false, ru))
+        assertFalse(AyahNotifOffer.shouldOffer(off, false, 9, true, true, true, ru))
+        assertFalse(AyahNotifOffer.shouldOffer(AyahNotifSettings(enabled = true), false, 9, true, true, false, ru))
+    }
+
+    @Test
+    fun theOfferIsOnlyInLanguagesWhoseTextsWereReadByANativeSpeaker() {
+        assertEquals(setOf(AppLanguage.RU, AppLanguage.EN), AyahNotifOffer.NATIVE_REVIEWED)
+        val off = AyahNotifSettings()
+        AppLanguage.entries.forEach { language ->
+            val expected = language in AyahNotifOffer.NATIVE_REVIEWED
+            assertEquals(expected, AyahNotifOffer.shouldOffer(off, false, 9, true, true, false, language), language.name)
+        }
+    }
+
+    @Test
+    fun thePlacesThatTheTeacherRemovedAreGoneAndTheReplacementsAreThere() {
+        val removed = listOf("2:216", "2:222", "4:104", "2:218", "18:58", "6:12", "73:4", "18:24", "65:7", "93:1", "2:156", "25:70", "41:35", "65:2")
+        val keys = AyahNotifPicks.all.map { it.key }.toSet()
+        removed.forEach { assertFalse(it in keys, "$it must not be a place any more") }
+        assertTrue(AyahNotifPicks.all.none { it.surah == 93 && it.from < 3 })
+        assertTrue(AyahNotifPicks.all.none { it.surah == 2 && it.from == 156 })
+        val references = AyahNotifPicks.all.map { it.reference }.toSet()
+        listOf("25:71", "41:34–35", "15:49–50", "65:3", "93:3–5", "2:155–157").forEach { assertTrue(it in references, it) }
+        assertEquals(1, AyahNotifPicks.all.count { it.surah == 41 && it.from == 34 }, "41:34 is not kept twice")
+        // The four on review stay until the teacher answers.
+        listOf("3:186", "3:147", "2:250", "71:28").forEach { assertTrue(it in keys, it) }
+        // No ayah is in two places.
+        val covered = AyahNotifPicks.all.flatMap { pick -> pick.ayahs.map { pick.surah to it } }
+        assertEquals(covered.size, covered.toSet().size, "an ayah is in two places")
+    }
+
+    @Test
+    fun theMorningIsNeverBeforeFajrNorBeforeSix() {
+        for (fajr in 0 until 24 * 60 step 5) {
+            val minute = AyahNotifSchedule.minuteOfDay(AyahSlot.MORNING, fajrMinute = fajr)
+            assertTrue(minute >= fajr, "fajr $fajr, got $minute")
+            assertTrue(minute >= AyahNotifSchedule.QUIET_UNTIL, "fajr $fajr, got $minute")
+            for (lesson in listOf(fajr + 20, fajr + 60, fajr + 90, fajr - 30)) {
+                if (lesson !in 0 until 24 * 60) continue
+                val moved = AyahNotifSchedule.minuteOfDay(AyahSlot.MORNING, fajrMinute = fajr, lessonReminderMinute = lesson)
+                assertTrue(moved >= fajr, "fajr $fajr, lesson $lesson, got $moved")
+            }
+        }
+        // Without a prayer city: the fixed 07:30, after 06:00.
+        assertEquals(AyahNotifSchedule.MORNING_MINUTE, AyahNotifSchedule.minuteOfDay(AyahSlot.MORNING))
+        // A later Fajr (northern winter) moves the ayah with it.
+        assertEquals(7 * 60 + 40 + 30, AyahNotifSchedule.minuteOfDay(AyahSlot.MORNING, fajrMinute = 7 * 60 + 40))
+    }
+
+    @Test
+    fun theLockScreenSettingIsOffByDefaultAndStored() {
+        val store = MemoryKeyValueStore()
+        val prefs = AyahNotifPrefs(store)
+        assertFalse(prefs.settings.value.hideOnLockScreen)
+        prefs.setHideOnLockScreen(true)
+        assertTrue(AyahNotifPrefs(store).settings.value.hideOnLockScreen)
     }
 
     // -- the words ----------------------------------------------------------------------------------------------------------
