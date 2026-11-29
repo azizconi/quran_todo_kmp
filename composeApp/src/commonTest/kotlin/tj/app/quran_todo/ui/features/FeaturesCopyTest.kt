@@ -66,4 +66,30 @@ class FeaturesCopyTest {
             }
         }
     }
+    @Test
+    fun noLineSendsPeopleToTabsThatAreGone() {
+        // The app has three tabs: Today, Quran, Settings. «Урок» and «Прогресс» are pushed screens now.
+        val gone = listOf(
+            "вкладку «Урок»", "вкладку «Прогресс»", "вкладка «Урок»", "вкладка «Прогресс»",
+            "Lesson tab", "Progress tab",
+            "Бахши «Дарс»", "Бахши «Пешрафт»",
+            "“Dars” bo‘limi", "“Natija” bo‘limi",
+            "Ders sekmesi", "İlerleme sekmesi",
+        )
+        AppLanguage.entries.forEach { language ->
+            val copy = featuresCopy(language)
+            FeatureId.entries.forEach { id ->
+                val all = listOf(copy.title(id), copy.oneLine(id)) + copy.steps(id) + listOfNotNull(copy.note(id))
+                all.forEach { text ->
+                    gone.forEach { assertFalse(text.contains(it, ignoreCase = true), "$language $id: $text") }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theSelfCheckMarkIsCalledWithMistake() {
+        val check = featuresCopy(AppLanguage.RU).steps(FeatureId.CHECK).joinToString(" ")
+        assertTrue("«С ошибкой»" in check && "Ошибся" !in check)
+    }
 }
