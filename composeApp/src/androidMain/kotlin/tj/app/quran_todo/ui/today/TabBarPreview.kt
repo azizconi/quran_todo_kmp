@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +109,7 @@ private fun TabBarPreviewRow(tabs: TabConfig, today: String, quran: String, sett
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Icon(icon, contentDescription = null, tint = if (first) colors.primary else colors.inkSecondary)
-                    Text(label, style = QhTheme.type.overline, color = if (first) colors.primary else colors.inkSecondary, textAlign = TextAlign.Center, maxLines = 2)
+                    Text(label, style = QhTheme.type.overline.copy(letterSpacing = 0.sp), color = if (first) colors.primary else colors.inkSecondary, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
         }

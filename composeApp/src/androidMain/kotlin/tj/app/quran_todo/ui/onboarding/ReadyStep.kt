@@ -234,7 +234,7 @@ private fun MiniGlassBar(order: List<TabId>, today: String, quran: String, setti
             ) {
                 Text(
                     label,
-                    style = QhTheme.type.overline,
+                    style = QhTheme.type.overline.copy(letterSpacing = 0.sp),
                     color = if (index == 0) colors.primary else colors.inkSecondary,
                 )
             }

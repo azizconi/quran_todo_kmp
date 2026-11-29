@@ -78,7 +78,7 @@ struct MySurahsScreen: View {
                 }
             } header: {
                 Text(title)
-            }
+            }.qhRows()
         }
     }
 }

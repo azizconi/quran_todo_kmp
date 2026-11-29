@@ -55,7 +55,7 @@ struct ProgressRoot: View {
         Section {
             Skeleton(shape: qh.shapes.lgShape).frame(height: 220)
             Skeleton(shape: qh.shapes.lgShape).frame(height: 120)
-        }
+        }.qhRows()
         .accessibilityHidden(true)
     }
 
@@ -70,7 +70,7 @@ struct ProgressRoot: View {
             })
             .frame(maxWidth: .infinity)
             .padding(.vertical, QhSpacing.x4)
-        }
+        }.qhRows()
     }
 
     @ViewBuilder
@@ -96,7 +96,7 @@ struct ProgressRoot: View {
             Text(p.hardTitle).textCase(nil)
         } footer: {
             Text(p.hardBody)
-        }
+        }.qhRows()
         // 5. The map, collapsed.
         Section {
             QuranMapRows(cells: ui.cells, juz: ui.juz,
@@ -104,7 +104,7 @@ struct ProgressRoot: View {
                          onOpenJuz: { juz in
                              router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map")
                          })
-        }
+        }.qhRows()
         // 6. The report for the teacher: the only report entry. 8. After Ramadan: its summary.
         SettingsSection(title: "") {
             QhNavRow(title: p.reportAction, description: p.reportRowBody, icon: "square.and.arrow.up", iconTint: qh.colors.primary) { reportOpen = true }
@@ -118,7 +118,7 @@ struct ProgressRoot: View {
         if let weak = ui.weakest {
             Section {
                 Text(p.weakest(name: weak.name, percent: weak.percent)).qhText({ $0.callout }, color: { $0.inkSecondary })
-            }
+            }.qhRows()
         }
     }
 }

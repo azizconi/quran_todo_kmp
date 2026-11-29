@@ -20,6 +20,9 @@ import tj.app.quran_todo.ui.lesson.LessonStopwatch
 import tj.app.quran_todo.ui.lesson.NewSteps
 import tj.app.quran_todo.ui.platform.KeyValueStore
 import tj.app.quran_todo.ui.reader.ReaderView
+import tj.app.quran_todo.ui.today.Goal
+import tj.app.quran_todo.ui.today.GoalsResolver
+import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.reading.ReadingPlace
 import tj.app.quran_todo.ui.reading.ReadingPlaces
 import tj.app.quran_todo.ui.reading.ReadingSurface
@@ -202,9 +205,27 @@ class UiPrefs(
      */
     private val _readerView = MutableStateFlow(
         ReaderView.fromKey(prefs.getString(KEY_READER_VIEW, null))?.takeIf { it.layout == _readerLayout.value }
-            ?: ReaderView.derive(_readerLayout.value, legacy.showTranslation() ?: false),
+            ?: ReaderView.derive(_readerLayout.value, legacy.showTranslation() ?: meaningDefaultTranslation()),
     )
     val readerView: StateFlow<ReaderView> = _readerView.asStateFlow()
+
+    /**
+     * True while the person never chose a view (no `reader_view`, no old translation flag) and the goal «Понимать» is on: the reader
+     * then opens as the Arabic with the translation. A saved choice is never overridden.
+     */
+    fun meaningDefaultTranslation(): Boolean {
+        if (prefs.contains(KEY_READER_VIEW) || legacy.showTranslation() != null) return false
+        val stored = if (prefs.contains(TodayPrefs.KEY_GOALS)) Goal.decode(prefs.getString(TodayPrefs.KEY_GOALS, null)) else null
+        val onboarding = prefs.getString(KEY_ONBOARDING_GOALS, null).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        return Goal.MEANING in GoalsResolver.resolve(stored, onboarding, hasPlan = false, hasKhatm = false)
+    }
+
+    /** Brings the (unsaved) default view up to date with the goals each time a reader opens; does nothing once a view was chosen. */
+    fun applyGoalDefaultView() {
+        if (prefs.contains(KEY_READER_VIEW) || legacy.showTranslation() != null || _readerLayout.value != ReaderLayout.LIST) return
+        val next = if (meaningDefaultTranslation()) ReaderView.ARABIC_TRANSLATION else ReaderView.ARABIC
+        if (_readerView.value != next) _readerView.value = next
+    }
 
     /** For callers that do not say where the change comes from (the iOS app); the Android screens pass their own source. */
     fun setReaderLayout(value: ReaderLayout) = setReaderLayout(value, AnalyticsValues.SOURCE_UNKNOWN)

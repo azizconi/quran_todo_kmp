@@ -41,7 +41,7 @@ struct GoalsSections: View {
                     if last { Text(copy.today.goalsFooter).fixedSize(horizontal: false, vertical: true) }
                 }
                 .qhText({ $0.callout }, color: { $0.inkSecondary })
-            }
+            }.qhRows()
         }
     }
 
@@ -165,7 +165,7 @@ struct GoalsSheet: View {
                 } else {
                     List {
                         ForEach(enabled, id: \.self) { goal in summary(goal, ui) }
-                        Section { screenLink }
+                        Section { screenLink }.qhRows()
                     }
                 }
             }
@@ -198,7 +198,7 @@ struct GoalsSheet: View {
 
     @ViewBuilder private var form: some View {
         GoalsSections(model: model, actions: actions, place: TodayPlace.goalsSheet, beforeNavigate: navigate)
-        Section { screenLink }
+        Section { screenLink }.qhRows()
     }
 
     /// One goal: its name, then the measure of the day, what was done today and the path.
@@ -218,7 +218,7 @@ struct GoalsSheet: View {
             }
         } header: {
             Text(copy.today.goalName(goal: goal))
-        }
+        }.qhRows()
     }
 
     /// "Read: 2 p."; for Memorize the minutes, or the pace of the date when the plan has one.

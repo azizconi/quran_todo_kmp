@@ -103,7 +103,7 @@ struct TarawihScreen: View {
             Text(fromListening ? s.tarawihAfterTitle : s.tarawihManualTitle).textCase(nil)
         } footer: {
             Text(fromListening ? s.tarawihAfterBody : s.tarawihFeedsKhatm)
-        }
+        }.qhRows()
     }
 
     private var rangeText: String {
@@ -140,7 +140,7 @@ struct TarawihScreen: View {
             }
         } header: {
             Text(s.tarawihNights).textCase(nil)
-        }
+        }.qhRows()
     }
 
     private func nightRow(_ s: SeasonUiCopy, _ night: TarawihNight, number: Int) -> some View {
@@ -195,7 +195,7 @@ struct TarawihScreen: View {
                 Text(s.tarawihBetaNote)
                 Text(s.tarawihScreenOn)
             }
-        }
+        }.qhRows()
     }
 
     // MARK: Actions

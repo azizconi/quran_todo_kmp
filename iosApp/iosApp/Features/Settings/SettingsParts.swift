@@ -128,7 +128,7 @@ struct LanguageSheet: View {
                             .accessibilityLabel(language.nativeLabel)
                             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                         }
-                    }
+                    }.qhRows()
                 }
                 .qhInList()
             }
@@ -169,7 +169,7 @@ struct BackupSheet: View {
                         }
                         // The copy in iCloud Drive (Hifz+) is a row of this sheet, not a block of Settings of its own.
                         if HifzPlusStore.shared.isAvailable { ICloudDriveCopyRow() }
-                    }
+                    }.qhRows()
                 }
                 .qhInList()
             }
@@ -211,7 +211,7 @@ struct ReciterSheet: View {
                             Text(audio.groupTitle(group: group)).textCase(nil)
                         } footer: {
                             if group == .teaching { Text(audio.groupTeachingHint) }
-                        }
+                        }.qhRows()
                     }
                 }
                 .qhInList()

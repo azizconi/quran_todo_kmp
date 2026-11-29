@@ -29,7 +29,8 @@ struct MockSurface<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0, content: content)
             .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Tall enough for its neighbour: the pair «My plan» | «Khatm» is one height (alone in a list it stays as high as its content).
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(color ?? qh.colors.surface, in: MockCard.shape)
             .contentShape(MockCard.shape)
     }

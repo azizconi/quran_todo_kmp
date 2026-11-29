@@ -29,7 +29,7 @@ struct MyGoalsScreen: View {
                 Text(copy.today.tabsSection)
             } footer: {
                 Text(copy.today.tabsHint).qhText({ $0.callout }, color: { $0.inkSecondary })
-            }
+            }.qhRows()
             Section {
                 Button { confirmReset = true } label: {
                     Text(copy.today.resetCards).qhText({ $0.title2 }, color: { $0.primary })
@@ -37,7 +37,7 @@ struct MyGoalsScreen: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-            }
+            }.qhRows()
             Section {
                 Button(action: actions.openMemorize) {
                     HStack {
@@ -50,7 +50,7 @@ struct MyGoalsScreen: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-            }
+            }.qhRows()
         }
         .qhListBackground(grouped: true)
         .confirmationDialog(copy.today.resetCardsTitle, isPresented: $confirmReset, titleVisibility: .visible) {

@@ -17,7 +17,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -168,14 +171,18 @@ fun QhLargeTopBar(
                     layout(placeable.width, height) { placeable.placeRelative(0, 0) }
                 }
                 .clipToBounds()
-                .graphicsLayer { alpha = (1f - state.collapsedFraction * 1.4f).coerceIn(0f, 1f) },
+                // Gone within the first 40% of the collapse: no ghost of the large title under the compact bar.
+                .graphicsLayer { alpha = overlineAlpha(state.collapsedFraction) },
         ) {
+            // At a large font scale a long word does not fit the width: the title steps down until it does, it is never cut.
+            var fit by remember(title) { mutableStateOf(1f) }
             Text(
                 text = title,
-                style = type.display,
+                style = type.display.copy(fontSize = type.display.fontSize * fit, lineHeight = type.display.lineHeight * fit),
                 color = colors.ink,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Clip,
+                onTextLayout = { layout -> if (layout.hasVisualOverflow && fit > 0.4f) fit *= 0.92f },
                 modifier = Modifier
                     .padding(start = QhSpacing.screen, end = QhSpacing.screen, bottom = QhSpacing.x2)
                     .semantics { heading() },
