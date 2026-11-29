@@ -44,7 +44,7 @@ internal fun SettingsSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title, Modifier.padding(horizontal = QhSpacing.x1))
+        QhSectionHeader(title)
         Spacer(Modifier.height(QhSpacing.x2))
         QhCard(contentPadding = PaddingValues(0.dp), content = content)
         if (footnote != null) {
@@ -52,7 +52,7 @@ internal fun SettingsSection(
                 text = footnote,
                 style = QhTheme.type.callout,
                 color = QhTheme.colors.inkSecondary,
-                modifier = Modifier.padding(start = QhSpacing.x1, end = QhSpacing.x1, top = QhSpacing.x2),
+                modifier = Modifier.padding(top = QhSpacing.x2),
             )
         }
     }

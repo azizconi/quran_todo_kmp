@@ -52,7 +52,7 @@ struct MyGoalsScreen: View {
                 .buttonStyle(.plain)
             }
         }
-        .qhListBackground()
+        .qhListBackground(grouped: true)
         .confirmationDialog(copy.today.resetCardsTitle, isPresented: $confirmReset, titleVisibility: .visible) {
             Button(copy.today.resetCardsConfirm, role: .destructive) {
                 QhHaptics.shared.perform(.success)

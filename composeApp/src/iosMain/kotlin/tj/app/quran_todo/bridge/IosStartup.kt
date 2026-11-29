@@ -23,14 +23,18 @@ object IosStartup {
         updateWelcomeShown = prefs.getBoolean(UiPrefs.KEY_UPDATE_WELCOME_SHOWN, false),
     )
 
-    /** The gate; an existing user (an older version saved language and font) is written down as having passed it on the spot. */
+    /**
+     * The gate. iOS has no older version whose users could "update" into this one, so the Android rule «language and font saved, onboarding
+     * never started = an existing user» is switched off here ([v2Started] is passed as true): a fresh install always shows the onboarding,
+     * even when the language or the font was saved before it was marked as started (a language chosen on its first step, a relaunch).
+     */
     fun resolveGate(): OnboardingGate {
         val flags = flags()
         val gate = OnboardingGate.decide(
             completed = flags.completed,
             languageSaved = LanguageStorage.getSavedLanguage() != null,
             fontSaved = ThemeStorage.getSavedReadingFontStyle() != null,
-            v2Started = flags.v2Started,
+            v2Started = true,
         )
         if (gate == OnboardingGate.ExistingUser) prefs.putBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, true)
         return gate

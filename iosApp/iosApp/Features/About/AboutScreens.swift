@@ -49,7 +49,7 @@ struct PrivacyScreen: View {
         }
         .navigationTitle(t.privacyTitle)
         .navigationBarTitleDisplayMode(.large)
-        .qhNavigationStyle()
+        .qhNavigationStyle(grouped: true)
         .task { stagger.markPlayed() }
     }
 }
@@ -89,7 +89,7 @@ struct SourcesScreen: View {
         }
         .navigationTitle(t.sourcesTitle)
         .navigationBarTitleDisplayMode(.large)
-        .qhNavigationStyle()
+        .qhNavigationStyle(grouped: true)
         .task { stagger.markPlayed() }
     }
 
@@ -97,14 +97,14 @@ struct SourcesScreen: View {
         SourcesLicensedKt.sourceGroupsFor(profile: DataSources.shared.profile).map { group in
             guard group.id == .libraries else { return group }
             var items = group.items.filter { item in !Self.androidOnly.contains { item.title.hasPrefix($0) } }
-            items.append(SourceItem(title: "SKIE", author: "Touchlab", provider: nil, url: "https://skie.touchlab.co", license: "Apache 2.0", note: nil))
+            items.append(SourceItem(title: "SKIE", author: "Touchlab", provider: nil, url: "https://skie.touchlab.co", license: "Apache 2.0", note: nil, plain: nil))
             // iOS only (Hifz+): the voice check runs a speech model on the phone; purchases go through RevenueCat.
-            items.append(SourceItem(title: "ONNX Runtime", author: "Microsoft", provider: nil, url: "https://onnxruntime.ai", license: "MIT", note: nil))
+            items.append(SourceItem(title: "ONNX Runtime", author: "Microsoft", provider: nil, url: "https://onnxruntime.ai", license: "MIT", note: nil, plain: nil))
             items.append(SourceItem(title: "Hisnlabs tajweed-v2 (speech model for the voice check, int8)", author: "Hisnlabs",
                                     provider: "huggingface.co/Hisnlabs/tajweed-v2", url: "https://huggingface.co/Hisnlabs/tajweed-v2",
-                                    license: "Apache 2.0", note: nil))
+                                    license: "Apache 2.0", note: nil, plain: nil))
             items.append(SourceItem(title: "RevenueCat purchases-ios (subscriptions)", author: "RevenueCat", provider: nil,
-                                    url: "https://github.com/RevenueCat/purchases-ios", license: "MIT", note: nil))
+                                    url: "https://github.com/RevenueCat/purchases-ios", license: "MIT", note: nil, plain: nil))
             return SourceGroup(id: group.id, items: items)
         }
     }
@@ -132,9 +132,9 @@ struct SourcesScreen: View {
 
     private func row(_ item: SourceItem, _ t: TrustCopy) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(item.title).qhText({ $0.title2 })
+            Text(item.shownTitle(language: copy.language)).qhText({ $0.title2 })
             if let author = item.author { Text(author).qhText({ $0.callout }, color: { $0.inkSecondary }) }
-            if let provider = item.provider { Text(provider).qhText({ $0.label }, color: { $0.inkTertiary }) }
+            if let provider = item.shownProvider() { Text(provider).qhText({ $0.label }, color: { $0.inkTertiary }) }
             if let license = item.license {
                 Text("\(t.licenseLabel): \(license)").qhText({ $0.label }, color: { $0.inkSecondary })
             }

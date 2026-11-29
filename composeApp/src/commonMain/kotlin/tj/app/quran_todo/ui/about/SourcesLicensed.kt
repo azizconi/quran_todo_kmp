@@ -47,6 +47,7 @@ internal val CpfairTajweedItem = SourceItem(
     provider = "github.com/cpfair/quran-tajweed",
     url = "https://github.com/cpfair/quran-tajweed",
     license = "CC BY 4.0",
+    plain = SourcePlain.TajweedMarkup,
 )
 
 internal val QuranFoundationWordsItem = SourceItem(

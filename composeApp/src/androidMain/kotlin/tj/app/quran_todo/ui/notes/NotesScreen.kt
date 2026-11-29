@@ -223,14 +223,16 @@ private fun NoteRow(
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
+            // The red shows only while the row is being swiped, never at rest (the card has rounded corners).
+            val swiping = state.dismissDirection == SwipeToDismissBoxValue.EndToStart && state.progress > 0.01f
             Box(
                 Modifier
                     .fillMaxSize()
                     .clip(shape)
-                    .background(colors.danger),
+                    .then(if (swiping) Modifier.background(colors.danger) else Modifier),
                 contentAlignment = Alignment.CenterEnd,
             ) {
-                Icon(
+                if (swiping) Icon(
                     imageVector = Icons.Rounded.Delete,
                     contentDescription = null,
                     tint = colors.onDanger,

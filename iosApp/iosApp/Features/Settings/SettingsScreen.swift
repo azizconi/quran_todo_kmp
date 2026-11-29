@@ -19,23 +19,23 @@ struct SettingsScreen: View {
         Form {
             HifzPlusSettingsSection()
             SettingsSection(title: "") {
-                QhValueRow(title: copy.today.myGoalsScreenTitle, value: goalsValue(words), icon: "target", iconTint: qh.colors.primary) {
+                QhValueRow(title: copy.today.myGoalsScreenTitle, value: goalsValue(words), icon: "target", iconTint: SettingsTiles.goals) {
                     router.push(.myGoals, in: .settings)
                 }
-                QhValueRow(title: words.reading, value: TranslationChoiceModel.shared.edition(for: copy.language).name.of(language: copy.language),
-                           icon: "character.book.closed", iconTint: qh.colors.gold) {
+                QhValueRow(title: words.reading, value: SettingsHubCopyKt.shortEditionName(name: TranslationChoiceModel.shared.edition(for: copy.language).name.of(language: copy.language)),
+                           icon: "character.book.closed", iconTint: SettingsTiles.reading) {
                     router.push(.settingsPage(.reading))
                 }
-                QhValueRow(title: words.textLook, value: "", icon: "textformat.size", iconTint: qh.colors.due) {
+                QhValueRow(title: words.textLook, value: "", icon: "textformat.size", iconTint: SettingsTiles.look) {
                     router.push(.settingsPage(.look))
                 }
-                QhValueRow(title: words.reminders, value: reminderValue(words), icon: "bell", iconTint: qh.colors.learned) {
+                QhValueRow(title: words.reminders, value: reminderValue(words), icon: "bell", iconTint: SettingsTiles.reminders) {
                     router.push(.settingsPage(.reminders))
                 }
-                QhValueRow(title: words.data, value: "", icon: "externaldrive", iconTint: qh.colors.primary) {
+                QhValueRow(title: words.data, value: "", icon: "externaldrive", iconTint: SettingsTiles.data) {
                     router.push(.settingsPage(.data))
                 }
-                QhValueRow(title: words.about, value: "", icon: "info.circle", iconTint: qh.colors.inkSecondary) {
+                QhValueRow(title: words.about, value: "", icon: "info.circle", iconTint: SettingsTiles.about) {
                     router.push(.settingsPage(.about))
                 }
             }

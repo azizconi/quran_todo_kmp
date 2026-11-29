@@ -59,6 +59,7 @@ struct MainTabs: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
                 }
             )
+            .environment(\.qhZoomNamespace, zoomNamespace)
         }
         .fullScreenCover(isPresented: $router.showTarawih) {
             NavigationStack {

@@ -129,7 +129,7 @@ private fun LazyListScope.surahSection(
     onOpenSurah: (Int) -> Unit,
 ) {
     if (rows.isEmpty()) return
-    item(key = "$key-header") { QhSectionHeader(title = title, modifier = Modifier.padding(top = QhSpacing.x2, start = QhSpacing.x1)) }
+    item(key = "$key-header") { QhSectionHeader(title = title, modifier = Modifier.padding(top = QhSpacing.x2)) }
     items(rows, key = { "$key-${it.surah}" }) { row ->
         val colors = QhTheme.colors
         QhCard(contentPadding = PaddingValues(0.dp)) {

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import org.koin.compose.koinInject
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.ui.home.components.LessonLinkRow
+import tj.app.quran_todo.ui.home.components.LessonTile
 import tj.app.quran_todo.ui.i18n.rememberLessonCardCopy
 import tj.app.quran_todo.ui.i18n.rememberSeasonUiCopy
 import tj.app.quran_todo.ui.i18n.rememberTabsCopy
@@ -151,7 +152,7 @@ fun MemorizeScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(colors.bg),
+            .background(colors.bgGrouped),
     ) {
         Column(
             Modifier
@@ -222,7 +223,7 @@ fun MemorizeScreen(
                     val rows = buildList<@Composable (Modifier) -> Unit> {
                         add { m -> PlanRow(row = null, onClick = onOpenPlan, modifier = m) }
                         add { m ->
-                            LessonLinkRow(Icons.Rounded.CollectionsBookmark, todayCopy.mySurahsTitle, null, onOpenMySurahs, m)
+                            LessonLinkRow(Icons.Rounded.CollectionsBookmark, todayCopy.mySurahsTitle, null, onOpenMySurahs, m, LessonTile.Blue)
                         }
                         add { m ->
                             LessonLinkRow(
@@ -231,11 +232,12 @@ fun MemorizeScreen(
                                 lessonCardCopy.reviewRowHint,
                                 { listenOpen = true },
                                 m,
+                                LessonTile.Gold,
                             )
                         }
-                        add { m -> LessonLinkRow(Icons.Rounded.Flag, progressLabels.hardTitle, null, onOpenDrill, m) }
+                        add { m -> LessonLinkRow(Icons.Rounded.Flag, progressLabels.hardTitle, null, onOpenDrill, m, LessonTile.Red) }
                         if (ui.quizReady) add { m -> QuizRow(onClick = onOpenQuiz, modifier = m) }
-                        add { m -> LessonLinkRow(Icons.Rounded.BarChart, progressLabels.title, null, onOpenProgress, m) }
+                        add { m -> LessonLinkRow(Icons.Rounded.BarChart, progressLabels.title, null, onOpenProgress, m, LessonTile.Blue) }
                     }
                     rows.forEachIndexed { index, row ->
                         row(
@@ -271,6 +273,7 @@ fun MemorizeScreen(
         }
 
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = todayCopy.memorizeTitle,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->

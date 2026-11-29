@@ -109,7 +109,6 @@ fun QhCard(
                 } else {
                     Modifier
                         .background(colors.surface)
-                        .border(1.dp, colors.hairline, shape)
                 },
             ),
     ) {

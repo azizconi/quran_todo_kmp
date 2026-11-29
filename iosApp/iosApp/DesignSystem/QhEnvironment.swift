@@ -4,12 +4,19 @@ import SwiftUI
 
 private struct QhInBarKey: EnvironmentKey { static let defaultValue = false }
 private struct QhInListKey: EnvironmentKey { static let defaultValue = false }
+private struct QhRowTileKey: EnvironmentKey { static let defaultValue: Color? = nil }
 
 extension EnvironmentValues {
     /// True inside `QhBottomBar`: `QhButton` uses the glass styles on iOS 26.
     var qhInBar: Bool {
         get { self[QhInBarKey.self] }
         set { self[QhInBarKey.self] = newValue }
+    }
+
+    /// The colour every icon tile of a settings page takes (one colour per page, as the hub row that opens it); nil = each row's own.
+    var qhRowTile: Color? {
+        get { self[QhRowTileKey.self] }
+        set { self[QhRowTileKey.self] = newValue }
     }
 
     /// True for content placed in a `List`/`Form` row: `QhCard` draws no background or padding (the row provides it).

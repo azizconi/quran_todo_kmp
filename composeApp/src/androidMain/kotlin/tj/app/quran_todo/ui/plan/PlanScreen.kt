@@ -415,7 +415,7 @@ private fun PlanContent(
 @Composable
 private fun PlanSection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title, Modifier.padding(horizontal = QhSpacing.x1))
+        QhSectionHeader(title)
         Spacer(Modifier.height(QhSpacing.x2))
         QhCard(contentPadding = PaddingValues(QhSpacing.card)) {
             Column(

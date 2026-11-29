@@ -100,7 +100,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
     val topPadding = with(density) { expandedBarPx.toDp() } + QhSpacing.x2
 
-    Box(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
+    Box(Modifier.fillMaxSize().background(QhTheme.colors.bgGrouped)) {
         Column(Modifier.fillMaxSize().padding(top = topPadding)) {
             // Pinned: stays while the sliders scroll. At large sizes it scrolls inside its own frame instead of cutting the text.
             Box(
@@ -184,6 +184,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
             }
         }
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = form.textAndFont,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size -> if (scrollState.value == 0) expandedBarPx = size.height },

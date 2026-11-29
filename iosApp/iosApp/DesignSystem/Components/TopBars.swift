@@ -6,31 +6,37 @@ import SwiftUI
 extension View {
     /// Navigation bar look of the new UI for screens that use the system bar (UX26): on iOS 26 the bar draws no background so the
     /// system scroll-edge glass shows; on every version the page background is the `qh.colors.bg` token.
-    func qhNavigationStyle() -> some View { modifier(QhNavigationStyle()) }
+    func qhNavigationStyle(grouped: Bool = false) -> some View { modifier(QhNavigationStyle(grouped: grouped)) }
 }
 
 extension View {
     /// Paints the app background token behind a `Form` / `List` (dark mode: the system grouped background is pure black, the token is
     /// near-black; in light mode the token equals the grouped background, so nothing changes).
-    func qhListBackground() -> some View { modifier(QhListBackground()) }
+    /// `grouped` = the warmer background of Settings, its pages, Goals and Memorize (`bgGrouped`).
+    func qhListBackground(grouped: Bool = false) -> some View { modifier(QhListBackground(grouped: grouped)) }
 }
 
 private struct QhListBackground: ViewModifier {
     @Environment(\.qh) private var qh
+    var grouped = false
     func body(content: Content) -> some View {
-        content.scrollContentBackground(.hidden).background(qh.colors.bg.ignoresSafeArea())
+        content.scrollContentBackground(.hidden)
+            // Room under the floating tab bar: the last row never ends beneath it.
+            .contentMargins(.bottom, QhSpacing.x6, for: .scrollContent)
+            .background((grouped ? qh.colors.bgGrouped : qh.colors.bg).ignoresSafeArea())
     }
 }
 
 private struct QhNavigationStyle: ViewModifier {
     @Environment(\.qh) private var qh
+    var grouped = false
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
                 .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-                .qhListBackground()
+                .qhListBackground(grouped: grouped)
         } else {
-            content.qhListBackground()
+            content.qhListBackground(grouped: grouped)
         }
     }
 }

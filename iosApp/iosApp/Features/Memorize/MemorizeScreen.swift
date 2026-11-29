@@ -41,15 +41,15 @@ struct MemorizeScreen: View {
                     // The list of the screen, in the order of the mockup. «Повторение» opens the sheet «Слушать старое».
                     Section {
                         PlanRowView(row: nil) { router.push(.plan) }
-                        LessonLinkRow(icon: "books.vertical", title: copy.today.mySurahsTitle, subtitle: nil) { router.push(.mySurahs) }
-                        LessonLinkRow(icon: "repeat", title: copy.today.cardTitle(card: .review), subtitle: copy.lessonCard.reviewRowHint) {
+                        LessonLinkRow(icon: "books.vertical", title: copy.today.mySurahsTitle, subtitle: nil, tile: LessonTile.blue) { router.push(.mySurahs) }
+                        LessonLinkRow(icon: "repeat", title: copy.today.cardTitle(card: .review), subtitle: copy.lessonCard.reviewRowHint, tile: LessonTile.gold) {
                             listenOpen = true
                         }
-                        LessonLinkRow(icon: "exclamationmark.circle", title: copy.progress.hardTitle, subtitle: nil) { router.push(.hardDrill) }
+                        LessonLinkRow(icon: "exclamationmark.circle", title: copy.progress.hardTitle, subtitle: nil, tile: LessonTile.red) { router.push(.hardDrill) }
                         if ui.quizReady {
                             QuizRowView { router.push(.quiz) }
                         }
-                        LessonLinkRow(icon: "chart.bar", title: copy.progress.title, subtitle: nil) { router.push(.progress) }
+                        LessonLinkRow(icon: "chart.bar", title: copy.progress.title, subtitle: nil, tile: LessonTile.blue) { router.push(.progress) }
                     }
                     // «Как устроен урок»: asked for, never shown by itself; the caption says the order of the lesson.
                     Section {
@@ -74,7 +74,7 @@ struct MemorizeScreen: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(qh.colors.bg.ignoresSafeArea())
+        .background(qh.colors.bgGrouped.ignoresSafeArea())
         .environment(\.defaultMinListRowHeight, 1)
         .navigationTitle(copy.today.memorizeTitle)
         .navigationBarTitleDisplayMode(.large)
@@ -94,6 +94,14 @@ struct MemorizeScreen: View {
     }
 }
 
+/// The tile colours of the rows of the Memorize list.
+enum LessonTile {
+    static let green = Color(argb: 0xFF0E6B52)
+    static let blue = Color(argb: 0xFF3F7F9A)
+    static let gold = Color(argb: 0xFFA97B2C)
+    static let red = Color(argb: 0xFFB4442E)
+}
+
 /// A row of the list that opens something: an icon, a title, an optional line under it and the system chevron. At least 48 high; at
 /// accessibility sizes the text simply wraps.
 struct LessonLinkRow: View {
@@ -101,13 +109,17 @@ struct LessonLinkRow: View {
     let icon: String
     let title: String
     let subtitle: String?
+    /// The solid colour of the 30 pt tile; the mockup gives each row its own (Memorize.dc.html).
+    var tile: Color = LessonTile.green
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             AdaptiveIconRow {
-                Image(systemName: icon).qhIcon(20, weight: .semibold, relativeTo: .title3).foregroundStyle(qh.colors.primary)
-                    .frame(minWidth: 28, alignment: .leading).accessibilityHidden(true)
+                Image(systemName: icon).qhIcon(16, weight: .semibold, relativeTo: .callout).foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

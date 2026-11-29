@@ -40,6 +40,8 @@ extension Color {
 struct QhColors: Equatable {
     /// Screen background (paper by day, ink by night).
     var bg: Color
+    /// Background of Settings, its pages, Goals and Memorize (a warmer paper by day; equal to `bg` at night).
+    var bgGrouped: Color
     /// Cards, sheets, the player.
     var surface: Color
     /// Search field, inactive chips, progress track.
@@ -85,30 +87,10 @@ struct QhColors: Equatable {
     var scrim: Color
     var isDark: Bool
 
-    /// The paper palette (the brand's own surfaces, ink and hairlines). With `chrome` the backgrounds, text and separators are the
-    /// dynamic system colours instead (UX26: screens outside the reading surfaces look like a stock iOS app); brand, gold, status
-    /// colours and the reader paper stay from the palette.
+    /// The paper palette: the one set of colours of the mockups for every screen. `chrome` is kept for the call sites and ignored
+    /// (the system grouped greys made every screen a different background).
     static func resolve(dark: Bool, palette: QhThemePalette, chrome: Bool = false) -> QhColors {
-        let paper = resolvePaper(dark: dark, palette: palette)
-        return chrome ? paper.asChrome() : paper
-    }
-
-    /// The same tokens with the neutral ones mapped to dynamic system colours.
-    fileprivate func asChrome() -> QhColors {
-        var c = self
-        // Dark mode is a near-black of the palette hue (the system grouped background is pure #000, which glares on OLED next to
-        // the #1C1C1E cards); text contrast on it stays above 15:1.
-        c.bg = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x0D / 255, green: 0x13 / 255, blue: 0x11 / 255, alpha: 1) : .systemGroupedBackground })
-        c.surface = Color(uiColor: .secondarySystemGroupedBackground)
-        c.surfaceMuted = Color(uiColor: .tertiarySystemFill)
-        c.surfaceStrong = Color(uiColor: .secondarySystemFill)
-        c.hairline = Color(uiColor: .separator)
-        c.ink = Color(uiColor: .label)
-        // The system secondaryLabel is 3.3:1 on the grouped background in light mode; captions need 4.5:1, so light mode uses a
-        // slightly darker grey of the same hue. Dark mode keeps the system colour (6:1).
-        c.inkSecondary = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .secondaryLabel : UIColor(red: 0x5E / 255, green: 0x5E / 255, blue: 0x63 / 255, alpha: 1) })
-        c.inkTertiary = Color(uiColor: .tertiaryLabel)
-        return c
+        resolvePaper(dark: dark, palette: palette)
     }
 
     private static func resolvePaper(dark: Bool, palette: QhThemePalette) -> QhColors {
@@ -117,13 +99,14 @@ struct QhColors: Equatable {
         let primary = Color(argb: dark ? brand.primaryDark : brand.primaryLight)
         return QhColors(
             bg: Color(argb: dark ? brand.bgDark : brand.bgLight),
-            surface: pick(0xFFFFFDF9, 0xFF141C19),
-            surfaceMuted: pick(0xFFEFEADF, 0xFF1A2420),
-            surfaceStrong: pick(0xFFE6E0D2, 0xFF212C27),
-            hairline: pick(0xFFE2DBCB, 0xFF27322D),
+            bgGrouped: Color(argb: dark ? brand.bgDark : brand.bgGroupedLight),
+            surface: pick(0xFFFFFFFF, 0xFF141C19),
+            surfaceMuted: pick(0xFFECE7DD, 0xFF1A2420),
+            surfaceStrong: pick(0xFFECE5D8, 0xFF212C27),
+            hairline: pick(0xFFE6E0D4, 0xFF27322D),
             ink: pick(0xFF16201C, 0xFFECF2EE),
-            inkSecondary: pick(0xFF5D6862, 0xFFA7B3AC),
-            inkTertiary: pick(0xFF8B938E, 0xFF76837C),
+            inkSecondary: pick(0xFF4E5A55, 0xFFA7B3AC),
+            inkTertiary: pick(0xFF69736E, 0xFF76837C),
             primary: primary,
             onPrimary: dark ? Color(argb: brand.onPrimaryDark) : .white,
             primaryContainer: Color(argb: dark ? brand.primaryContainerDark : brand.primaryContainerLight),
@@ -140,7 +123,7 @@ struct QhColors: Equatable {
             danger: pick(0xFFB3412F, 0xFFF08A7A),
             onDanger: dark ? Color(argb: UInt32(0xFF3A140D)) : .white,
             readerBg: Color(argb: dark ? brand.readerBgDark : brand.readerBgLight),
-            readerSurface: pick(0xFFFFFDF9, 0xFF191815),
+            readerSurface: pick(0xFFFFFFFF, 0xFF141C19),
             readerHighlight: primary.opacity(dark ? 0.12 : 0.07),
             scrim: Color.black.opacity(dark ? 0.56 : 0.36),
             isDark: dark
@@ -152,25 +135,25 @@ struct QhColors: Equatable {
 private struct BrandTokens {
     let primaryLight, primaryDark, onPrimaryDark: UInt32
     let primaryContainerLight, primaryContainerDark: UInt32
-    let bgLight, bgDark, readerBgLight, readerBgDark: UInt32
+    let bgLight, bgGroupedLight, bgDark, readerBgLight, readerBgDark: UInt32
 
     static func of(_ palette: QhThemePalette) -> BrandTokens {
         switch palette {
         case .forest:
             return BrandTokens(primaryLight: 0xFF0E6B52, primaryDark: 0xFF58CDA2, onPrimaryDark: 0xFF003324,
-                               primaryContainerLight: 0xFFD5EBDF, primaryContainerDark: 0xFF10392C,
-                               bgLight: 0xFFF6F3EC, bgDark: 0xFF0D1311,
-                               readerBgLight: 0xFFFBF8F2, readerBgDark: 0xFF11100E)
+                               primaryContainerLight: 0xFFE6F1EC, primaryContainerDark: 0xFF10392C,
+                               bgLight: 0xFFFAF7F1, bgGroupedLight: 0xFFF3EFE7, bgDark: 0xFF0D1311,
+                               readerBgLight: 0xFFFAF7F1, readerBgDark: 0xFF0D1311)
         case .sand:
             return BrandTokens(primaryLight: 0xFF8C6A1E, primaryDark: 0xFFE3C278, onPrimaryDark: 0xFF3A2A06,
                                primaryContainerLight: 0xFFF2E5C2, primaryContainerDark: 0xFF3B3019,
-                               bgLight: 0xFFF7F2E6, bgDark: 0xFF13110C,
-                               readerBgLight: 0xFFFBF6EA, readerBgDark: 0xFF12100B)
+                               bgLight: 0xFFF9F5EA, bgGroupedLight: 0xFFF2EDE0, bgDark: 0xFF13110C,
+                               readerBgLight: 0xFFF9F5EA, readerBgDark: 0xFF13110C)
         case .ocean:
             return BrandTokens(primaryLight: 0xFF1A6579, primaryDark: 0xFF7DCBDF, onPrimaryDark: 0xFF00303B,
                                primaryContainerLight: 0xFFD3E9EF, primaryContainerDark: 0xFF12333D,
-                               bgLight: 0xFFF2F5F5, bgDark: 0xFF0C1214,
-                               readerBgLight: 0xFFF8FAFA, readerBgDark: 0xFF0F1213)
+                               bgLight: 0xFFF5F8F8, bgGroupedLight: 0xFFEEF2F2, bgDark: 0xFF0C1214,
+                               readerBgLight: 0xFFF5F8F8, readerBgDark: 0xFF0C1214)
         }
     }
 }

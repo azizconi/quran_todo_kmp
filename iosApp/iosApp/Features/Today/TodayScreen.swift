@@ -51,7 +51,9 @@ struct TodayScreen: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .onAppear { QhHaptics.shared.prepare() }
+        .onAppear { QhHaptics.shared.prepare(); model.vm.setLanguage(next: copy.language) }
+        // The ayah of the day and "Browse the meanings" read the translation of the current language, not a cached one.
+        .onChange(of: copy.language) { _, language in model.vm.setLanguage(next: language) }
         .onDisappear {
             undo = nil
             if model.ui.value.editing { model.vm.finishEditing() }
@@ -142,8 +144,13 @@ struct TodayScreen: View {
     }
 
     private func header(_ ui: TodayUi_) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: QhSpacing.x2) {
+        // From AX1 the date and «Edit» stand one under the other so neither is cut: the date wraps, the button keeps its word.
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x1))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: QhSpacing.x2))
+        return VStack(alignment: .leading, spacing: 0) {
+            layout {
                 if ui.editing {
                     Button { addOpen = true } label: {
                         Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(qh.colors.ink)
@@ -160,7 +167,7 @@ struct TodayScreen: View {
                         .qhText({ $0.callout }, color: { $0.inkSecondary })
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: QhSpacing.x2)
+                if !stacked { Spacer(minLength: QhSpacing.x2) }
                 if ui.loaded && !ui.empty {
                     Button { toggleEditing(ui) } label: {
                         Text(ui.editing ? copy.today.done : copy.today.edit)

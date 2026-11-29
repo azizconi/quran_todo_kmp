@@ -48,7 +48,7 @@ struct DownloadsScreen: View {
         .listSectionSpacing(QhSpacing.x4)
         .navigationTitle(d.title)
         .navigationBarTitleDisplayMode(typeSize.isAccessibilitySize ? .inline : .large)
-        .qhNavigationStyle()
+        .qhNavigationStyle(grouped: true)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: d.searchPlaceholder)
         .task { model.bind(env: env); model.bindCompleted() }
         .onAppear { model.vm.refreshCache(); model.syncScreenReader() }

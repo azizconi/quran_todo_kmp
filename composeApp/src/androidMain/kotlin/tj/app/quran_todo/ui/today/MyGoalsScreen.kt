@@ -142,7 +142,7 @@ fun MyGoalsScreen(
         )
     }
 
-    Box(modifier.fillMaxSize().background(colors.bg)) {
+    Box(modifier.fillMaxSize().background(colors.bgGrouped)) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -199,6 +199,7 @@ fun MyGoalsScreen(
         }
 
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = copy.myGoalsScreenTitle,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size -> if (scrollState.value == 0) expandedBarPx = size.height },

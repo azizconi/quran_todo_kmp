@@ -37,7 +37,7 @@ data class AyahNotifCopy(
         AyahSlot.EVENING -> evening
     }
 
-    /** "Перевод смыслов: Центр перевода «Руввод»". */
+    /** "Перевод смыслов: Центр перевода «Рувад»". */
     fun shareSource(author: String): String = shareSourceFormat.replace("%s", author)
 }
 

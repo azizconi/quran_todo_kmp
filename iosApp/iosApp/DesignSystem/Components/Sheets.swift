@@ -37,6 +37,7 @@ private struct QhSheetBody<Content: View>: View {
                     ToolbarItem(placement: .confirmationAction) { closeButton }
                 }
         }
+        .presentationBackground(qh.colors.surface)
     }
 
     @ViewBuilder private var closeButton: some View {

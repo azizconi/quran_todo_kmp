@@ -126,10 +126,24 @@ struct QhButton: View {
         } else {
             switch variant {
             case .primary, .danger: button.buttonStyle(.borderedProminent)
-            case .tonal: button.buttonStyle(.bordered)
+            case .tonal: button.buttonStyle(QhTonalButtonStyle(fill: qh.colors.primaryContainer, labelPadding: size == .l ? 14 : 8))
             case .text: button.buttonStyle(.borderless)
             }
         }
+    }
+}
+
+/// The tonal button of the mockup: a capsule in `primaryContainer` (one tint everywhere, not the system's tint at 15%).
+private struct QhTonalButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    let fill: Color
+    let labelPadding: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 16).padding(.vertical, labelPadding)
+            .background(fill.opacity(isEnabled ? 1 : 0.5), in: Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

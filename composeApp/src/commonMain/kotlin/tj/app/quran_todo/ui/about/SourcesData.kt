@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.translation.TranslationCatalog
 import tj.app.quran_todo.data.translation.TranslationOrigin
 
@@ -26,7 +27,38 @@ data class SourceItem(
     /** Short, untranslated license name such as "Apache 2.0". */
     val license: String? = null,
     val note: SourceNote? = null,
+    /** Items whose technical title is shown in plain words in the language of the app (see [shownTitle]). */
+    val plain: SourcePlain? = null,
 )
+
+/** Rows of the list that are written in plain words in every language instead of a file name or a service tag. */
+enum class SourcePlain { SimilarVerses, TajweedMarkup }
+
+/** The title the person reads: plain words in [language] for a technical row, the title as published otherwise. */
+fun SourceItem.shownTitle(language: AppLanguage): String = when (plain) {
+    SourcePlain.SimilarVerses -> when (language) {
+        AppLanguage.RU -> "Похожие аяты: найдены самим приложением по тексту Tanzil"
+        AppLanguage.TG -> "Оятҳои монанд: худи барнома аз матни Tanzil ёфтааст"
+        AppLanguage.UZ -> "O‘xshash oyatlar: ilovaning o‘zi Tanzil matnidan topgan"
+        AppLanguage.TR -> "Benzer ayetler: uygulama Tanzil metninden kendisi buldu"
+        else -> "Similar verses: found by the app in the Tanzil text"
+    }
+    SourcePlain.TajweedMarkup -> when (language) {
+        AppLanguage.RU -> "Цветная разметка таджвида"
+        AppLanguage.TG -> "Рангубории таҷвид"
+        AppLanguage.UZ -> "Tajvidning rangli belgilari"
+        AppLanguage.TR -> "Tecvidin renkli işaretleri"
+        else -> "Tajweed colour marks"
+    }
+    null -> title
+}
+
+/** The line under the title: none for the app's own work, no technical tag for the colours of tajweed. */
+fun SourceItem.shownProvider(): String? = when (plain) {
+    SourcePlain.SimilarVerses -> null
+    SourcePlain.TajweedMarkup -> provider?.substringBeforeLast(" · ")
+    null -> provider
+}
 
 data class SourceGroup(val id: SourceGroupId, val items: List<SourceItem>)
 
@@ -51,12 +83,13 @@ val SourceGroups: List<SourceGroup> = listOf(
             // Similar verses (task F6): our own index, made from the Tanzil text above; no outside list is used.
             SourceItem(
                 title = "Similar verses: computed by the app from the Tanzil text",
-                provider = "scripts/build_mutashabihat.py",
+                plain = SourcePlain.SimilarVerses,
             ),
             SourceItem(
                 title = "Tajweed markup (quran-tajweed)",
                 provider = "$IslamicNetwork · api.alquran.cloud · quran-tajweed",
                 url = "https://alquran.cloud",
+                plain = SourcePlain.TajweedMarkup,
             ),
         ),
     ),
