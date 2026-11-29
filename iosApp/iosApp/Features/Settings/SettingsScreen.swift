@@ -50,7 +50,9 @@ struct SettingsScreen: View {
     private func goalsValue(_ words: SettingsRootCopy) -> String {
         let ui = todayModel.ui.value
         let names = todayGoalOrder.filter { ui.goals.has(goal: $0) }.map { copy.today.goalName(goal: $0) }
-        return names.isEmpty ? words.noGoals : names.joined(separator: ", ")
+        // As in the mockup: «Читать, понимать» — the first name as is, the rest in lower case.
+        let shown = names.enumerated().map { $0.offset == 0 ? $0.element : $0.element.lowercased() }
+        return shown.isEmpty ? words.noGoals : shown.joined(separator: ", ")
     }
 
     /// The time of the daily lesson reminder, or «Off».

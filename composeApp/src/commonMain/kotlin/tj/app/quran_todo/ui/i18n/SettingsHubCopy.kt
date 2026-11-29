@@ -31,7 +31,7 @@ class SettingsHubCopy(
     val featuresRowDescription: String,
     private val translationValueTemplate: String,
 ) {
-    /** The value of «Чтение и перевод»: "Перевод: Рувад". */
+    /** The value of «Чтение и перевод»: just the short edition name ("Рувад"); the row title already says it is the translation and a prefix gets cut on phones. */
     fun translationValue(name: String): String = translationValueTemplate.replace("{name}", shortEditionName(name))
 }
 
@@ -52,7 +52,7 @@ fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {
         featuresPageTitle = "Возможности",
         featuresIntro = "Что есть в приложении. Нажмите на возможность, чтобы увидеть, как она работает.",
         featuresRowDescription = "Что есть в приложении и как этим пользоваться",
-        translationValueTemplate = "Перевод: {name}",
+        translationValueTemplate = "{name}",
     )
 
     AppLanguage.EN -> SettingsHubCopy(
@@ -63,7 +63,7 @@ fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {
         featuresPageTitle = "Features",
         featuresIntro = "What the app can do. Tap a feature to see how it works.",
         featuresRowDescription = "What the app can do and how to use it",
-        translationValueTemplate = "Translation: {name}",
+        translationValueTemplate = "{name}",
     )
 
     AppLanguage.TG -> SettingsHubCopy(
@@ -74,7 +74,7 @@ fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {
         featuresPageTitle = "Имкониятҳо",
         featuresIntro = "Барнома чӣ кор карда метавонад. Ба имконият зер кунед, то тарзи кори онро бинед.",
         featuresRowDescription = "Дар барнома чӣ ҳаст ва чӣ тавр истифода бурдан",
-        translationValueTemplate = "Тарҷума: {name}",
+        translationValueTemplate = "{name}",
     )
 
     AppLanguage.UZ -> SettingsHubCopy(
@@ -85,7 +85,7 @@ fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {
         featuresPageTitle = "Imkoniyatlar",
         featuresIntro = "Ilova nimalarga qodir. Qanday ishlashini ko‘rish uchun imkoniyatni bosing.",
         featuresRowDescription = "Ilovada nimalar bor va ulardan qanday foydalanish",
-        translationValueTemplate = "Tarjima: {name}",
+        translationValueTemplate = "{name}",
     )
 
     AppLanguage.TR -> SettingsHubCopy(
@@ -96,7 +96,7 @@ fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {
         featuresPageTitle = "Özellikler",
         featuresIntro = "Uygulamanın neler yaptığı. Nasıl çalıştığını görmek için bir özelliğe dokunun.",
         featuresRowDescription = "Uygulamada neler var ve nasıl kullanılır",
-        translationValueTemplate = "Meal: {name}",
+        translationValueTemplate = "{name}",
     )
 }
 
