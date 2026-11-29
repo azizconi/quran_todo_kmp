@@ -70,7 +70,41 @@ data class FeedCopy(
     val retry: String,
     val voiceMissing: String,
     val locked: String,
+    // Package QS: «Листать» as in the mockups
+    /** The accessibility label of the back button (a chevron) and of the close of the picker. */
+    val backToQuran: String,
+    /** The bottom bar button on Android: «Сохранить» / «Сохранено». */
+    val save: String,
+    val saved: String,
+    // The picker «Перейти»
+    val goSearchHint: String,
+    val chipStart: String,
+    val chipPlace: String,
+    val chipDay: String,
+    /** Pattern with `{name}`, `{count}` and `{juz}`: "Al-Baqarah · 286 ayahs · juz 3". */
+    val goInfoPattern: String,
+    /** Pattern with `{ref}`: the button "Scroll from 2:255". */
+    val goButtonPattern: String,
+    // The end of a surah
+    /** Pattern with `{name}`: the chip "Al-Fatihah is read". */
+    val endReadPattern: String,
+    val endNext: String,
+    /** Pattern with `{name}` and `{count}`: "Al-Baqarah · 286 ayahs". */
+    val endNextPattern: String,
+    /** Pattern with `{ref}`: the peek under the end page, "Keep scrolling · 2:1". */
+    val endPeekPattern: String,
 ) {
+    fun goInfo(name: String, count: String, juz: Int): String =
+        goInfoPattern.replace("{name}", name).replace("{count}", count).replace("{juz}", juz.toString())
+
+    fun goButton(reference: String): String = goButtonPattern.replace("{ref}", reference)
+
+    fun endRead(name: String): String = endReadPattern.replace("{name}", name)
+
+    fun endNextLine(name: String, count: String): String = endNextPattern.replace("{name}", name).replace("{count}", count)
+
+    fun endPeek(reference: String): String = endPeekPattern.replace("{ref}", reference)
+
     fun juz(juz: Int, percent: Int): String = juzPattern.replace("{juz}", juz.toString()).replace("{percent}", percent.toString())
 
     fun plan(percent: Int): String = planPattern.replace("{percent}", percent.toString())
@@ -126,9 +160,22 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
         ayahPattern = "Аят {ref}",
         loadFailed = "Не удалось загрузить текст",
         noTranslation = "Перевода этого аята нет на телефоне",
-        retry = "Повторить",
+        retry = "Ещё раз",
         voiceMissing = "На телефоне нет голоса для этого языка",
         locked = "Входит в Hifz+",
+        backToQuran = "Назад к Корану",
+        save = "Сохранить",
+        saved = "Сохранено",
+        goSearchHint = "Сура или номер, например 2:255",
+        chipStart = "Начало суры",
+        chipPlace = "Где остановились",
+        chipDay = "Аят дня",
+        goInfoPattern = "{name} · {count} · джуз {juz}",
+        goButtonPattern = "Листать с {ref}",
+        endReadPattern = "{name} прочитана",
+        endNext = "Следующая сура",
+        endNextPattern = "{name} · {count}",
+        endPeekPattern = "Листайте дальше · {ref}",
     )
 
     AppLanguage.EN -> FeedCopy(
@@ -164,9 +211,22 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
         ayahPattern = "Ayah {ref}",
         loadFailed = "Could not load the text",
         noTranslation = "This ayah has no translation on the phone",
-        retry = "Try again",
+        retry = "Retry",
         voiceMissing = "No voice for this language on the phone",
         locked = "Part of Hifz+",
+        backToQuran = "Back to the Quran",
+        save = "Save",
+        saved = "Saved",
+        goSearchHint = "Surah or number, e.g. 2:255",
+        chipStart = "Start of surah",
+        chipPlace = "Where I stopped",
+        chipDay = "Ayah of the day",
+        goInfoPattern = "{name} · {count} · juz {juz}",
+        goButtonPattern = "Scroll from {ref}",
+        endReadPattern = "{name} is read",
+        endNext = "Next surah",
+        endNextPattern = "{name} · {count}",
+        endPeekPattern = "Keep scrolling · {ref}",
     )
 
     AppLanguage.TG -> FeedCopy(
@@ -205,6 +265,19 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
         retry = "Бори дигар",
         voiceMissing = "Дар телефон барои ин забон овоз нест",
         locked = "Дар Hifz+ ҳаст",
+        backToQuran = "Бозгашт ба Қуръон",
+        save = "Нигоҳ доштан",
+        saved = "Нигоҳ дошта шуд",
+        goSearchHint = "Сура ё рақам, масалан 2:255",
+        chipStart = "Аввали сура",
+        chipPlace = "Ҷое ки истодем",
+        chipDay = "Ояти рӯз",
+        goInfoPattern = "{name} · {count} · ҷузъ {juz}",
+        goButtonPattern = "Варақ задан аз {ref}",
+        endReadPattern = "{name} хонда шуд",
+        endNext = "Сураи навбатӣ",
+        endNextPattern = "{name} · {count}",
+        endPeekPattern = "Варақ занед · {ref}",
     )
 
     AppLanguage.UZ -> FeedCopy(
@@ -243,6 +316,19 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
         retry = "Qayta urinish",
         voiceMissing = "Telefonda bu til uchun ovoz yo‘q",
         locked = "Hifz+ tarkibida",
+        backToQuran = "Qur’onga qaytish",
+        save = "Saqlash",
+        saved = "Saqlandi",
+        goSearchHint = "Sura yoki raqam, masalan 2:255",
+        chipStart = "Sura boshi",
+        chipPlace = "Qolgan joy",
+        chipDay = "Kun oyati",
+        goInfoPattern = "{name} · {count} · {juz}-juz",
+        goButtonPattern = "{ref} dan varaqlash",
+        endReadPattern = "{name} o‘qildi",
+        endNext = "Keyingi sura",
+        endNextPattern = "{name} · {count}",
+        endPeekPattern = "Varaqlang · {ref}",
     )
 
     AppLanguage.TR -> FeedCopy(
@@ -281,5 +367,18 @@ fun feedCopy(language: AppLanguage): FeedCopy = when (language) {
         retry = "Tekrar dene",
         voiceMissing = "Telefonda bu dil için ses yok",
         locked = "Hifz+ içinde",
+        backToQuran = "Kur’an’a dön",
+        save = "Kaydet",
+        saved = "Kaydedildi",
+        goSearchHint = "Sure veya numara, örn. 2:255",
+        chipStart = "Sure başı",
+        chipPlace = "Kaldığım yer",
+        chipDay = "Günün ayeti",
+        goInfoPattern = "{name} · {count} · {juz}. cüz",
+        goButtonPattern = "{ref} yerinden kaydır",
+        endReadPattern = "{name} okundu",
+        endNext = "Sonraki sure",
+        endNextPattern = "{name} · {count}",
+        endPeekPattern = "Kaydırmaya devam · {ref}",
     )
 }

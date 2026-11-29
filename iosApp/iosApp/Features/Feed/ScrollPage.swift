@@ -51,10 +51,8 @@ struct ScrollAyahPage: View {
                 .padding(.top, topInset)
                 .padding(.bottom, bottomInset)
             } else if failed {
-                VStack(spacing: QhSpacing.x2) {
-                    Text(copy.loadFailed).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                    Button(copy.retry, action: onRetry).qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
-                }
+                // The shared error state of the app: the generic words and the button «Ещё раз».
+                QhStateView(screen: .general, kind: .error, onAction: onRetry)
             } else {
                 // The ayah is not here yet: nothing for 300 ms, then lines of ayahs, "Loading…" after 5 s.
                 QhLoadingGate(loading: true, skeleton: { AyahSkeleton(lines: 4, label: appCopy.state.loadingSlow) }) { EmptyView() }

@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -105,7 +112,7 @@ internal fun ScrollPage(
     val reduced = LocalReducedMotion.current
     val quranFamily = getQuranFontFamily()
     val arabicSize = LocalAppSettings.current.readingFontSize
-    val peekSpace = PeekHeight + (if (showHint) 24.dp else 0.dp)
+    val peekSpace = PeekHeight + (if (showHint) 44.dp else 0.dp)
     Box(
         Modifier
             .fillMaxSize()
@@ -116,18 +123,8 @@ internal fun ScrollPage(
         if (ayah == null) {
             // The text of this surah is not there yet (it appears in a moment), or it could not be read.
             if (isCurrent && translationMissing) {
-                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = copy.loadFailed, style = type.body, color = colors.inkSecondary, textAlign = TextAlign.Center)
-                    Text(
-                        text = copy.retry,
-                        style = type.callout,
-                        color = colors.primary,
-                        modifier = Modifier
-                            .pressable(onClick = onRetry, shape = QhTheme.shapes.md)
-                            .heightIn(min = QhSpacing.minTouch)
-                            .padding(QhSpacing.x3),
-                    )
-                }
+                // The shared error state of the app: the generic words and the button «Ещё раз».
+                StateView(StateScreen.GENERAL, StateKind.ERROR, modifier = Modifier.align(Alignment.Center)) { onRetry() }
             } else {
                 // The text is on its way: the lines of an ayah on paper after 300 ms, "Loading..." after 5 s (still under reduced motion).
                 LoadingGateBox(
@@ -271,13 +268,27 @@ private fun NextPeek(text: String, hint: String?, modifier: Modifier = Modifier)
         }
     }
     val background = colors.bg
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxWidth().graphicsLayer { translationY = hop.value }, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (hint != null) {
+            // The first time only (mockup ScrollFirst): a green chip «↑ Листайте вверх» over the peek of the next ayah.
+            Row(
+                Modifier
+                    .padding(bottom = QhSpacing.x2)
+                    .clip(QhTheme.shapes.full)
+                    .background(colors.primaryContainer)
+                    .padding(start = QhSpacing.x3, end = QhSpacing.x3 + 2.dp, top = QhSpacing.x1 + 2.dp, bottom = QhSpacing.x1 + 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(16.dp))
+                Text(text = hint, style = QhTheme.type.label, color = colors.onPrimaryContainer)
+            }
+        }
         Box(
             Modifier
                 .fillMaxWidth()
                 .height40()
                 .semantics { invisibleToUser() }
-                .graphicsLayer { translationY = hop.value }
                 .clipToBounds()
                 .drawWithContent {
                     drawContent()
@@ -292,15 +303,6 @@ private fun NextPeek(text: String, hint: String?, modifier: Modifier = Modifier)
                 maxLines = 2,
                 overflow = TextOverflow.Clip,
                 modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (hint != null) {
-            Text(
-                text = hint,
-                style = QhTheme.type.label,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = QhSpacing.x1),
             )
         }
     }

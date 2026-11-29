@@ -185,46 +185,9 @@ struct ContinueRowView: View {
     }
 }
 
-// MARK: - Recent
-
-/// The "Recent" chips: pinned first with a pin, long press opens the surah sheet.
-struct RecentSection: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-    let recent: [RecentUi]
-    let onOpen: (Int32) -> Void
-    let onLongPress: (Int32) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            QhSectionHeader(copy.home.recent).padding(.horizontal, QhSpacing.screen)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: QhSpacing.x2) {
-                    ForEach(recent, id: \.surah) { item in
-                        HStack(spacing: 6) {
-                            if item.pinned {
-                                Image(systemName: "pin.fill").qhIcon(11, weight: .semibold).foregroundStyle(qh.colors.gold)
-                            }
-                            Text(item.name).qhText({ $0.callout.weight("SemiBold") }).lineLimit(1)
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: QhSpacing.minTouch - 8)
-                        .background(qh.colors.surface, in: qh.shapes.full)
-                        .overlay { qh.shapes.full.stroke(qh.colors.hairline, lineWidth: 1) }
-                        .pressable(shape: Capsule(), onLongPress: { onLongPress(item.surah) }) { onOpen(item.surah) }
-                        .accessibilityLabel(item.pinned ? "\(item.name), \(copy.home.pinned)" : item.name)
-                        .accessibilityHint(copy.home.open)
-                    }
-                }
-                .padding(.horizontal, QhSpacing.screen)
-            }
-        }
-    }
-}
-
 // MARK: - Rows
 
-/// The actions of a surah row. A swipe, a long press (context menu) and the visible «...» button all offer the same set.
+/// The actions of a surah row. A swipe and a long press (context menu) offer the same set; VoiceOver has them as an action.
 struct SurahActions {
     let listen: () -> Void
     let togglePin: () -> Void
@@ -232,7 +195,7 @@ struct SurahActions {
     let openSheet: () -> Void
 }
 
-/// The items of the «...» menu and of the context menu of a surah row.
+/// The items of the context menu of a surah row.
 struct SurahActionItems: View {
     @Environment(Copy.self) private var copy
     let row: SurahRowUi
@@ -285,6 +248,7 @@ struct SurahRowView: View {
                     let nameLayout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
                     nameLayout {
                         Text(row.name).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
+                        statusMark
                         if row.isPinned {
                             Image(systemName: "pin.fill").qhIcon(12, weight: .regular).foregroundStyle(qh.colors.gold)
                         }
@@ -319,14 +283,18 @@ struct SurahRowView: View {
             .accessibilityHint(copy.home.open)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: Text(copy.home.sheetStatus)) { actions.openSheet() }
-            // The visible twin of the swipe and the long press (from AX1 the long press and the VoiceOver action stay, the button goes).
-            if !stacked { Menu { SurahActionItems(row: row, actions: actions) } label: {
-                Image(systemName: "ellipsis").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.inkSecondary)
-                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("\(copy.home.surahActions): \(row.name)")
-            .padding(.trailing, QhSpacing.x2) }
+        }
+    }
+
+    /// The text mark after the name (mockup Quran): «✓ выучено» in green, «• учу» in amber; nothing for a surah not started.
+    @ViewBuilder private var statusMark: some View {
+        switch row.status {
+        case .some(.learned):
+            Text("\u{2713} \(copy.home.statusLearned.lowercased())").qhText({ $0.label }, color: { $0.learned })
+        case .some(.learning):
+            Text("\u{2022} \(copy.home.statusLearning.lowercased())").qhText({ $0.label }, color: { $0.learning })
+        default:
+            EmptyView()
         }
     }
 }

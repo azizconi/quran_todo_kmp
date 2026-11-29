@@ -72,17 +72,13 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The search field and the three segments. Lives in a sticky list header: [stuck] is true while it is
- * pinned under the top bar (it then gets a hairline). The segments fold away ([showFilters] = false)
- * while the person searches, because a search looks through everything.
+ * The search field, directly under the title (mockup Quran). Lives in a sticky list header: [stuck] is true while it is
+ * pinned under the top bar (it then gets a hairline). There are no status filters any more (OWNER_FEEDBACK item 4).
  */
 @Composable
 internal fun SearchHeader(
     query: String,
     onQueryChange: (String) -> Unit,
-    filter: SurahFilter,
-    onFilterChange: (SurahFilter) -> Unit,
-    showFilters: Boolean,
     copy: HomeCopy,
     focusRequester: FocusRequester,
     onFocusChange: (Boolean) -> Unit,
@@ -91,8 +87,8 @@ internal fun SearchHeader(
     /** The hint of the field; null is the surah hint (the "Juz" tab says "Juz number or name"). */
     placeholder: String? = null,
     /**
-     * While the person searches the tabs above the list have folded away, and the filters ([showFilters]) have no meaning:
-     * the "Surahs / Juz" switch takes their place under the field ([showTabs]), so a query can be tried on both lists.
+     * While the person searches the tabs above the list have folded away: the "Surahs / Juz" switch takes their place under the field
+     * ([showTabs]), so a query can be tried on both lists.
      */
     showTabs: Boolean = false,
     tabs: @Composable () -> Unit = {},
@@ -100,7 +96,6 @@ internal fun SearchHeader(
     val colors = QhTheme.colors
     val keyboard = LocalSoftwareKeyboardController.current
     val reduced = LocalReducedMotion.current
-    val labels = listOf(copy.filterAll, copy.filterLearning, copy.filterLearned)
     Column(
         modifier
             .fillMaxWidth()
@@ -127,29 +122,6 @@ internal fun SearchHeader(
             onSearch = { keyboard?.hide() },
         )
         AnimatedVisibility(
-            visible = showFilters,
-            enter = if (reduced) {
-                EnterTransition.None
-            } else {
-                expandVertically(QhMotion.gentle<IntSize>()) + fadeIn(QhMotion.snappy())
-            },
-            exit = if (reduced) {
-                ExitTransition.None
-            } else {
-                shrinkVertically(QhMotion.gentle<IntSize>()) + fadeOut(QhMotion.snappy())
-            },
-        ) {
-            Column {
-                Spacer(Modifier.height(QhSpacing.x3))
-                FilterMenu(
-                    labels = labels,
-                    selected = filter.ordinal,
-                    pattern = copy,
-                    onSelect = { onFilterChange(SurahFilter.entries[it]) },
-                )
-            }
-        }
-        AnimatedVisibility(
             visible = showTabs,
             enter = if (reduced) {
                 EnterTransition.None
@@ -165,51 +137,6 @@ internal fun SearchHeader(
             Column {
                 Spacer(Modifier.height(QhSpacing.x3))
                 tabs()
-            }
-        }
-    }
-}
-
-/**
- * The status filter as a labelled menu button, "Filter: All": the choice is named on the button itself, the three choices open under it.
- */
-@Composable
-private fun FilterMenu(labels: List<String>, selected: Int, pattern: HomeCopy, onSelect: (Int) -> Unit) {
-    val colors = QhTheme.colors
-    var open by remember { mutableStateOf(false) }
-    Box {
-        Row(
-            Modifier
-                .heightIn(min = 48.dp)
-                .clip(QhTheme.shapes.full)
-                .clickable(role = Role.Button) { open = true }
-                .padding(horizontal = QhSpacing.x2),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x1),
-        ) {
-            Icon(Icons.Rounded.FilterList, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
-            Text(
-                pattern.filterMenu(labels[selected]),
-                style = QhTheme.type.callout,
-                color = colors.primary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconBar))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            labels.forEachIndexed { index, label ->
-                DropdownMenuItem(
-                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
-                    leadingIcon = {
-                        if (index == selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary)
-                    },
-                    onClick = {
-                        open = false
-                        onSelect(index)
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                )
             }
         }
     }
