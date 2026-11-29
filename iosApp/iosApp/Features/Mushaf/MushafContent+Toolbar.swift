@@ -47,6 +47,9 @@ extension MushafContent {
                 if typeSize.isAccessibilitySize {
                     Button { openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
                 }
+                Toggle(isOn: Binding(get: { zoomOn }, set: { setZoomOn($0) })) {
+                    Label(rv.mushafZoomSwitch, systemImage: "plus.magnifyingglass")
+                }
                 Divider()
                 Button { gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
             } label: {
