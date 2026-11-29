@@ -1,16 +1,17 @@
 package tj.app.quran_todo.ui.today
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,11 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,33 +36,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.TodayCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
-import tj.app.quran_todo.ui.motion.QhMotion
-import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The size of one ring and of its stroke. */
+/** The size of one ring and of its stroke (mockup: 56 with a stroke of 6). */
 private val RingSize = 56.dp
 private val RingStroke = 6.dp
 
+/** The colour of the ring of each goal (mockup): green for reading, blue for the meaning, gold for the lesson. */
+@Composable
+internal fun goalRingColor(goal: Goal): Color {
+    val colors = QhTheme.colors
+    val dark = colors.isDark
+    return when (goal) {
+        Goal.READ -> colors.primary
+        Goal.MEANING -> if (dark) Color(0xFF7FB3C9) else Color(0xFF3F7F9A)
+        Goal.MEMORIZE -> if (dark) colors.gold else Color(0xFFA97B2C)
+    }
+}
+
 /**
- * The goal strip (motions 4 and 5): one ring per enabled goal in the order Memorize, Read, Meaning. A ring fills on a spring, the
- * number in it rolls, and a ring that completes plays the segment tick. When every ring is done the rings shrink into a gold line with
- * [TodayCopy.allDoneLine]; the success haptic plays once a day ([celebrated] / [onCelebrated]). A tap opens "My goals".
+ * The goal strip (motions 4 and 5): one ring per enabled goal in the order Read, Meaning, Lesson, each in its own colour. The rings
+ * fill one after another, the value under the name rolls, a ring that completes pops its check and plays the segment tick. When
+ * every ring is done the rings stay and two lines appear under them ("That is all for today." and the blessing); the success haptic
+ * plays once a day ([celebrated] / [onCelebrated]). A tap opens "My goals". Reduced motion: no fill sequence, no roll, no pop.
  *
  * At accessibility text sizes (font scale 1.5 and up) the rings stack as rows so nothing is cut.
  */
@@ -92,47 +100,39 @@ internal fun GoalStrip(
         }
     }
 
-    QhCard(
+    MockCard(
         modifier = modifier.fillMaxWidth(),
         onClick = if (enabled) onClick else null,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(QhSpacing.card),
     ) {
         if (strip.welcomeBack) {
             Text(copy.welcomeBack, style = QhTheme.type.title2, color = colors.ink)
             Text(copy.welcomeBackBody, style = QhTheme.type.callout, color = colors.inkSecondary)
             Spacer(Modifier.height(QhSpacing.x3))
         }
-        val transition = updateTransition(strip.allDone, label = "goals-all-done")
-        transition.AnimatedContent(
-            transitionSpec = {
-                if (reduced) {
-                    fadeIn(tween(150)) togetherWith fadeOut(tween(150))
-                } else {
-                    (fadeIn(tween(260, delayMillis = 180)) + scaleIn(tween(260, delayMillis = 180), initialScale = 0.92f)) togetherWith
-                        (fadeOut(tween(160)) + scaleOut(tween(220), targetScale = 0.6f))
-                }
-            },
-            contentAlignment = Alignment.Center,
-        ) { done ->
-            if (done) {
-                AllDoneLine(copy)
-            } else if (stacked) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                    strip.rings.forEach { ring -> Ring(ring, copy, stacked = true, suppressTick = false) }
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-                    strip.rings.forEach { ring ->
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { Ring(ring, copy, stacked = false, suppressTick = false) }
-                    }
+        if (stacked) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                strip.rings.forEachIndexed { index, ring -> Ring(ring, index, copy, stacked = true) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                strip.rings.forEachIndexed { index, ring ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { Ring(ring, index, copy, stacked = false) }
                 }
             }
+        }
+        AnimatedVisibility(
+            visible = strip.allDone,
+            enter = if (reduced) fadeIn(tween(150)) else fadeIn(tween(320, delayMillis = 200)) + slideInVertically(tween(320, delayMillis = 200)) { it / 3 },
+            exit = fadeOut(tween(150)),
+        ) {
+            AllDoneLines(copy)
         }
     }
 }
 
+/** "That is all for today." and the blessing, under the rings that stay. */
 @Composable
-private fun AllDoneLine(copy: TodayCopy) {
+private fun AllDoneLines(copy: TodayCopy) {
     val colors = QhTheme.colors
     Column(
         Modifier
@@ -140,43 +140,54 @@ private fun AllDoneLine(copy: TodayCopy) {
             .semantics(mergeDescendants = true) { contentDescription = copy.allDoneLine },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth(0.5f)
-                .height(6.dp)
-                .background(colors.gold, QhTheme.shapes.full),
-        )
         Spacer(Modifier.height(QhSpacing.x3))
-        Text(
-            text = copy.allDoneLine,
-            style = QhTheme.type.title2,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-        )
+        Text(copy.allDoneTitle, style = QhTheme.type.title2, color = colors.ink, textAlign = TextAlign.Center)
+        Text(copy.allDoneBlessing, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTick: Boolean) {
+private fun Ring(ring: GoalRingUi, index: Int, copy: TodayCopy, stacked: Boolean) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
+    val reduced = LocalReducedMotion.current
+    val accent = goalRingColor(ring.goal)
     val target = when (ring.state) {
         RingState.DONE, RingState.PLAN_FINISHED -> 1f
         RingState.NO_PLAN -> 0f
         else -> ring.fraction.coerceIn(0f, 1f)
     }
-    val fraction by animateFloatAsState(target, QhMotion.gentle<Float>().orSnap(), label = "ring-fraction")
+    // The rings fill one after another (180 ms apart); a change of the value later starts at once.
+    var first by remember { mutableStateOf(true) }
+    val fraction by animateFloatAsState(
+        targetValue = target,
+        animationSpec = if (reduced) tween(0) else tween(durationMillis = 700, delayMillis = if (first) index * 180 else 0, easing = FastOutSlowInEasing),
+        label = "ring-fraction",
+    )
+    LaunchedEffect(Unit) { first = false }
 
     // The segment tick when this ring completes while it is on the screen.
     var wasSatisfied by remember { mutableStateOf(ring.satisfied) }
     LaunchedEffect(ring.satisfied) {
-        if (ring.satisfied && !wasSatisfied && !suppressTick) haptics.perform(HapticKind.Segment)
+        if (ring.satisfied && !wasSatisfied) haptics.perform(HapticKind.Segment)
         wasSatisfied = ring.satisfied
     }
 
     val done = ring.state == RingState.DONE || ring.state == RingState.PLAN_FINISHED
-    val accent = if (done) colors.learned else colors.primary
     val dim = ring.state == RingState.PAUSED || ring.state == RingState.NO_PLAN
+    // The check pops to 1.15 and settles; a ring that is done at the start just shows it.
+    val pop = remember { Animatable(if (done) 1f else 0f) }
+    LaunchedEffect(done, reduced) {
+        if (!done) {
+            pop.snapTo(0f)
+        } else if (reduced || pop.value >= 1f) {
+            pop.snapTo(1f)
+        } else {
+            pop.animateTo(1.15f, tween(180))
+            pop.animateTo(1f, tween(120))
+        }
+    }
+
     val disc: @Composable () -> Unit = {
         Box(Modifier.size(RingSize), contentAlignment = Alignment.Center) {
             val track = colors.hairline
@@ -187,33 +198,41 @@ private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTi
                 val arc = Size(size.width - stroke, size.height - stroke)
                 drawArc(track, 0f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
                 if (fraction > 0f) {
-                    drawArc(
-                        accent.copy(alpha = alpha),
-                        -90f,
-                        360f * fraction,
-                        false,
-                        Offset(inset, inset),
-                        arc,
-                        style = Stroke(stroke, cap = StrokeCap.Round),
-                    )
+                    drawArc(accent.copy(alpha = alpha), -90f, 360f * fraction, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
                 }
             }
-            when (ring.state) {
-                RingState.DONE, RingState.PLAN_FINISHED ->
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.learned, modifier = Modifier.size(24.dp))
-                RingState.NO_PLAN ->
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(24.dp))
-                RingState.PAUSED ->
-                    Icon(Icons.Rounded.Pause, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(24.dp))
-                RingState.ACTIVE ->
-                    Icon(goalIcon(ring.goal), contentDescription = null, tint = colors.ink, modifier = Modifier.size(24.dp))
+            // The centre is empty; only a finished ring has its check, a paused or empty one a quiet mark.
+            when {
+                done -> Icon(
+                    Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                )
+                ring.state == RingState.NO_PLAN -> Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(22.dp))
+                ring.state == RingState.PAUSED -> Icon(Icons.Rounded.Pause, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(22.dp))
+                else -> Unit
             }
         }
     }
     val labels: @Composable (Modifier, TextAlign) -> Unit = { modifier, align ->
+        val value = copy.ringValue(ring)
         Column(modifier) {
-            Text(copy.ringValue(ring), style = QhTheme.type.label, color = colors.ink, textAlign = align)
-            Text(copy.ringName(ring.goal), style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = align)
+            // The name above, the value under it (it rolls up when it changes).
+            Text(copy.ringName(ring.goal), style = QhTheme.type.label, color = colors.ink, textAlign = align, modifier = Modifier.fillMaxWidth())
+            if (reduced) {
+                Text(value, style = QhTheme.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = colors.inkSecondary, textAlign = align, modifier = Modifier.fillMaxWidth())
+            } else {
+                AnimatedContent(
+                    targetState = value,
+                    transitionSpec = {
+                        (slideInVertically(tween(260)) { it } + fadeIn(tween(260))) togetherWith (slideOutVertically(tween(200)) { -it } + fadeOut(tween(150)))
+                    },
+                    label = "ring-value",
+                ) { text ->
+                    Text(text, style = QhTheme.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = colors.inkSecondary, textAlign = align, modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
     val semantic = Modifier.clearAndSetSemantics { contentDescription = copy.ringDescription(ring) }
@@ -229,14 +248,8 @@ private fun Ring(ring: GoalRingUi, copy: TodayCopy, stacked: Boolean, suppressTi
     } else {
         Column(semantic, horizontalAlignment = Alignment.CenterHorizontally) {
             disc()
-            Spacer(Modifier.height(QhSpacing.x2))
+            Spacer(Modifier.height(8.dp))
             labels(Modifier, TextAlign.Center)
         }
     }
-}
-
-private fun goalIcon(goal: Goal): ImageVector = when (goal) {
-    Goal.MEMORIZE -> Icons.Rounded.School
-    Goal.READ -> Icons.Rounded.MenuBook
-    Goal.MEANING -> Icons.Rounded.Lightbulb
 }

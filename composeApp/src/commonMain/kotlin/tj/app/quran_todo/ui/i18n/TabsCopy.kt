@@ -16,7 +16,6 @@ class TabsCopy(
     /** The "Today" tab (phase 2). */
     val tabToday: String,
     val tabQuran: String,
-    val tabProgress: String,
     /** The "Settings" tab (UX26). */
     val tabSettings: String,
     /** Spoken name of the bar. */
@@ -52,7 +51,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Урок",
         tabToday = "Сегодня",
         tabQuran = "Коран",
-        tabProgress = "Прогресс",
         tabSettings = "Настройки",
         barDescription = "Разделы",
         planChange = "Изменить",
@@ -66,7 +64,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Lesson",
         tabToday = "Today",
         tabQuran = "Quran",
-        tabProgress = "Progress",
         tabSettings = "Settings",
         barDescription = "Sections",
         planChange = "Change",
@@ -80,7 +77,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Дарс",
         tabToday = "Имрӯз",
         tabQuran = "Қуръон",
-        tabProgress = "Пешрафт",
         tabSettings = "Танзимот",
         barDescription = "Бахшҳо",
         planChange = "Тағйир додан",
@@ -94,7 +90,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Dars",
         tabToday = "Bugun",
         tabQuran = "Qur'on",
-        tabProgress = "Natija",
         tabSettings = "Sozlamalar",
         barDescription = "Bo‘limlar",
         planChange = "O‘zgartirish",
@@ -108,7 +103,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         tabLesson = "Ders",
         tabToday = "Bugün",
         tabQuran = "Kur'an",
-        tabProgress = "İlerleme",
         tabSettings = "Ayarlar",
         barDescription = "Bölümler",
         planChange = "Değiştir",

@@ -327,7 +327,7 @@ private struct GoalsPage: View {
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let order: [Goal] = [.memorize, .read, .meaning]
+    private static let order: [Goal] = [.read, .meaning, .memorize]
 
     var body: some View {
         let c = all.onboarding

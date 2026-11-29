@@ -171,18 +171,19 @@ internal fun Modifier.reorderHandle(
         }
     }
 
-/** The card wiggles by +-1.2 degrees (motion 7), each with its own phase. Nothing under reduced motion (the caller draws an outline). */
+/** The card wiggles by +-0.6 degrees (motion 7), each with its own phase. Nothing under reduced motion (the caller draws an outline). */
 @Composable
 internal fun Modifier.wiggle(enabled: Boolean, phase: Int): Modifier {
     if (!enabled || LocalReducedMotion.current) return this
     val transition = rememberInfiniteTransition(label = "wiggle")
     val angle by transition.animateFloat(
-        initialValue = -1.2f,
-        targetValue = 1.2f,
+        initialValue = -0.6f,
+        targetValue = 0.6f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 130, easing = LinearEasing),
+            // The mockup: two alternating periods (0.26 s and 0.30 s), each card with its own start.
+            animation = tween(durationMillis = if (phase % 2 == 0) 260 else 300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
-            initialStartOffset = StartOffset((phase * 37) % 130),
+            initialStartOffset = StartOffset((phase * 60) % 260),
         ),
         label = "wiggle-angle",
     )

@@ -141,7 +141,7 @@ class TodayCopyTest {
         val ru = todayCopy(AppLanguage.RU)
         val reading = GoalRingUi(Goal.READ, 0.5f, current = 1, target = 2, state = RingState.ACTIVE)
         assertEquals("1 из 2 стр.", ru.ringValue(reading))
-        assertEquals("✓", ru.ringValue(reading.copy(state = RingState.DONE)))
+        assertEquals("Готово", ru.ringValue(reading.copy(state = RingState.DONE)))
         assertEquals("пауза", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.PAUSED)))
         assertEquals("Составить план", ru.ringValue(reading.copy(goal = Goal.MEMORIZE, state = RingState.NO_PLAN)))
         assertEquals("1 из 2 мин", ru.ringValue(reading.copy(goal = Goal.MEMORIZE)))
@@ -275,7 +275,7 @@ class TodayCopyTest {
             }
         }
         val ru = todayCopy(AppLanguage.RU)
-        assertEquals(listOf("Учить", "Читать", "Понимать"), Goal.displayOrder.map { ru.goalName(it) })
+        assertEquals(listOf("Читать", "Понимать", "Учить"), Goal.displayOrder.map { ru.goalName(it) })
     }
 
     @Test

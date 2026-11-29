@@ -19,22 +19,12 @@ struct MyGoalsScreen: View {
         Form {
             GoalsSections(model: model, actions: actions, place: TodayPlace.myGoals)
             Section {
-                AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible))
-                if ui.tabs.todayVisible {
-                    // A segmented picker in a Form shows no label, so the caption is its own line.
-                    VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                        Text(copy.today.firstTab).qhText({ $0.callout }, color: { $0.inkSecondary })
-                            .fixedSize(horizontal: false, vertical: true)
-                        Picker(copy.today.firstTab, selection: Binding(get: { ui.tabs.todayFirst }, set: setFirst)) {
-                            Text(copy.tabs.tabToday).tag(true)
-                            Text(copy.tabs.tabQuran).tag(false)
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .accessibilityLabel(copy.today.firstTab)
-                    }
+                NavigationLink {
+                    TabsScreen(model: model, actions: actions)
+                } label: {
+                    Text(copy.today.tabsSection).qhText({ $0.title2 }).frame(minHeight: QhSpacing.minTouch, alignment: .leading)
                 }
-                TabBarPreview(tabs: ui.tabs)
+                AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible))
             } header: {
                 Text(copy.today.tabsSection)
             } footer: {

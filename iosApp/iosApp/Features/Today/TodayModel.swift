@@ -14,8 +14,8 @@ final class TodayModel {
     init() { ui = FlowState(holder.vm.ui) }
 }
 
-/// The goals in the order of the rings (Memorize, Read, Meaning).
-let todayGoalOrder: [Goal] = [.memorize, .read, .meaning]
+/// The goals in the order of the rings and of every list (Read, Meaning, Memorize).
+let todayGoalOrder: [Goal] = [.read, .meaning, .memorize]
 
 /// The last fraction each ring drew, so a ring that comes back on screen animates from where it was (motion #4).
 @MainActor

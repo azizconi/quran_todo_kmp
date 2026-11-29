@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -59,11 +61,12 @@ private fun TabBarPreviewRow(tabs: TabConfig, today: String, quran: String, sett
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(QhSpacing.x4)
-            .clip(QhTheme.shapes.md)
-            .background(colors.surfaceMuted)
-            .heightIn(min = QhSpacing.minTouch)
-            .padding(horizontal = QhSpacing.x2)
+            .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2)
+            .clip(QhTheme.shapes.full)
+            .background(colors.surface)
+            .border(0.5.dp, colors.hairline, QhTheme.shapes.full)
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 4.dp)
             .clearAndSetSemantics {
                 contentDescription = description + ": " + order.joinToString(", ") {
                     when (it) {
@@ -95,12 +98,17 @@ private fun TabBarPreviewRow(tabs: TabConfig, today: String, quran: String, sett
                 enter = expandHorizontally(QhMotion.snappy()) + fadeIn(),
                 exit = shrinkHorizontally(QhMotion.snappy()) + fadeOut(),
             ) {
+                // The first tab is picked out, as the selected one of the real bar.
+                val first = id == order.first()
                 Column(
-                    Modifier.padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x2),
+                    Modifier
+                        .clip(QhTheme.shapes.full)
+                        .background(if (first) colors.primary.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent)
+                        .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(icon, contentDescription = null, tint = colors.primary)
-                    Text(label, style = QhTheme.type.overline, color = colors.inkSecondary, textAlign = TextAlign.Center, maxLines = 2)
+                    Icon(icon, contentDescription = null, tint = if (first) colors.primary else colors.inkSecondary)
+                    Text(label, style = QhTheme.type.overline, color = if (first) colors.primary else colors.inkSecondary, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
         }

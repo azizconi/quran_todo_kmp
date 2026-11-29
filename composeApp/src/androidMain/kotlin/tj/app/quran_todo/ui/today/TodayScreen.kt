@@ -11,6 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -206,19 +209,16 @@ fun TodayScreen(
                 }
                 return@LazyColumn
             }
-            // The date sits under the large title and scrolls with the list; it may wrap at large text sizes.
-            ui.date?.let { date ->
-                item(key = "date") {
-                    Text(
-                        text = copy.dateLine(date.weekday, date.hijri),
-                        style = QhTheme.type.callout,
-                        color = colors.inkSecondary,
-                        modifier = Modifier.padding(horizontal = QhSpacing.x1),
-                    )
-                }
-            }
             item(key = "strip") {
-                GoalStrip(
+                if (editing) {
+                    EditRow(
+                        title = copy.stripRowTitle,
+                        subtitle = copy.stripRowHint,
+                        icon = Icons.Rounded.DonutLarge,
+                        accent = TileAccent.Soft,
+                        modifier = Modifier.padding(start = 6.dp, top = 6.dp),
+                    )
+                } else GoalStrip(
                     strip = ui.strip,
                     copy = copy,
                     celebrated = ui.allDoneCelebrated,
@@ -243,21 +243,26 @@ fun TodayScreen(
                     )
                 }
             }
-            items(displayed, key = { it.key }) { id ->
-                TodayCardFrame(
-                    id = id,
-                    index = displayed.indexOf(id),
-                    count = displayed.size,
-                    ui = ui,
-                    home = home,
-                    homeViewModel = homeViewModel,
-                    actions = actions,
-                    copy = copy,
-                    viewModel = viewModel,
-                    reorder = reorder,
-                    order = displayed,
-                    onRemove = removeWithUndo,
-                )
+            // Outside the edit mode "Khatm" and "My plan" side by side stand as a pair of half-width cards (the mockup).
+            val groups = if (editing) displayed.map { listOf(it) } else pairedGroups(displayed)
+            items(groups, key = { it.first().key }) { group ->
+                if (group.size == 2) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                        group.forEach { id ->
+                            TodayCardFrame(
+                                id = id, index = displayed.indexOf(id), count = displayed.size, ui = ui, home = home, homeViewModel = homeViewModel,
+                                actions = actions, copy = copy, viewModel = viewModel, reorder = reorder, order = displayed, onRemove = removeWithUndo,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                    }
+                } else {
+                    val id = group.first()
+                    TodayCardFrame(
+                        id = id, index = displayed.indexOf(id), count = displayed.size, ui = ui, home = home, homeViewModel = homeViewModel,
+                        actions = actions, copy = copy, viewModel = viewModel, reorder = reorder, order = displayed, onRemove = removeWithUndo,
+                    )
+                }
             }
             if (editing) {
                 item(key = "add-card") {
@@ -266,13 +271,12 @@ fun TodayScreen(
                         onClick = { addOpen = true },
                         modifier = Modifier.fillMaxWidth(),
                         variant = QhButtonVariant.Tonal,
-                        size = QhButtonSize.M,
-                        icon = Icons.Rounded.Add,
+                        size = QhButtonSize.L,
                         haptic = HapticKind.Tick,
                     )
                 }
                 item(key = "tab-toggle") {
-                    QhCard(contentPadding = PaddingValues(0.dp)) {
+                    MockCard(contentPadding = PaddingValues(0.dp)) {
                         QhSwitchRow(
                             title = copy.showTabToggle,
                             checked = ui.tabs.todayVisible,
@@ -283,6 +287,14 @@ fun TodayScreen(
                             },
                         )
                     }
+                }
+                item(key = "tab-caption") {
+                    Text(
+                        text = copy.showTabCaption,
+                        style = QhTheme.type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
+                        color = colors.inkTertiary,
+                        modifier = Modifier.padding(horizontal = QhSpacing.x4),
+                    )
                 }
             } else {
                 if (ayahNotifOffer) {
@@ -298,6 +310,10 @@ fun TodayScreen(
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
+            overline = ui.date?.let { date -> copy.dateLine(date.weekday, date.hijri) },
+            navigation = if (editing) {
+                { GlassRoundButton(Icons.Rounded.Add, copy.addCard) { addOpen = true } }
+            } else null,
             modifier = Modifier.onSizeChanged { size ->
                 // Only an unscrolled bar is fully expanded.
                 if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) expandedBarPx = size.height
@@ -315,7 +331,7 @@ fun TodayScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = if (editing) copy.done else copy.editScreen,
+                        text = if (editing) copy.done else copy.edit,
                         style = QhTheme.type.title2,
                         color = colors.primary,
                     )
@@ -345,7 +361,8 @@ fun TodayScreen(
     }
     if (addOpen) {
         AddCardSheet(
-            groups = ui.addable,
+            shown = ui.cards,
+            goals = ui.goals.enabled,
             copy = copy,
             onAdd = { viewModel.addCard(it, SourceSheet) },
             onOpenMyGoals = actions.openMyGoals,
@@ -382,6 +399,7 @@ private fun LazyItemScope.TodayCardFrame(
     reorder: TodayReorderState,
     order: List<TodayCardId>,
     onRemove: (TodayCardId, String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
@@ -396,7 +414,8 @@ private fun LazyItemScope.TodayCardFrame(
     val elevation by animateDpAsState(if (held) 14.dp else 0.dp, QhMotion.snappy<androidx.compose.ui.unit.Dp>().orSnap(), label = "card-elevation")
 
     Box(
-        Modifier
+        modifier
+            .then(if (editing) Modifier.padding(start = 6.dp, top = 6.dp) else Modifier)
             .then(if (held) Modifier.zIndex(1f) else Modifier.animateItem())
             .graphicsLayer {
                 translationY = reorder.translationOf(id)
@@ -422,29 +441,31 @@ private fun LazyItemScope.TodayCardFrame(
                 }
             },
     ) {
-        // In the edit mode the content is inset: the badge "−" sits in the corner and the drag handle in its own column to the right,
-        // so neither covers a title, a chevron, a button or the Arabic text.
-        // One filled button on the screen: the first card's. The others are tonal.
-        androidx.compose.runtime.CompositionLocalProvider(LocalFirstCard provides (index == 0)) {
-            TodayCardBody(
-                id = id,
-                ui = ui,
-                home = home,
-                homeViewModel = homeViewModel,
-                actions = actions,
-                copy = copy,
-                modifier = if (editing) Modifier.padding(start = EditInsetStart, top = EditInsetTop, end = QhSpacing.minTouch) else Modifier,
+        // The edit mode shows every card as one collapsed row (tile, name, caption, handle); the drag lives on the handle only.
+        if (editing) {
+            EditRow(
+                title = title,
+                subtitle = editCaption(id, ui, home, copy),
+                icon = todayCardIcon(id),
+                accent = if (id == TodayCardId.CONTINUE) TileAccent.Solid else if (id == TodayCardId.KHATM) TileAccent.Gold else TileAccent.Soft,
+                modifier = Modifier.semantics { contentDescription = title },
             )
+        } else {
+            // One filled button on the screen: the first card's. The others are tonal.
+            androidx.compose.runtime.CompositionLocalProvider(LocalFirstCard provides (index == 0)) {
+                TodayCardBody(
+                    id = id,
+                    ui = ui,
+                    home = home,
+                    homeViewModel = homeViewModel,
+                    actions = actions,
+                    copy = copy,
+                    modifier = if (modifier == Modifier) Modifier else Modifier.fillMaxHeight(),
+                )
+            }
         }
 
         if (editing) {
-            // The overlay takes every touch, so a card cannot be opened in the edit mode; the drag lives on the handle only.
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .semantics { contentDescription = title },
-            )
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
@@ -458,7 +479,7 @@ private fun LazyItemScope.TodayCardFrame(
             Box(
                 Modifier
                     .align(Alignment.TopStart)
-                    .offset(x = (-10).dp, y = (-10).dp)
+                    .offset(x = (-12).dp, y = (-12).dp)
                     .size(QhSpacing.minTouch)
                     .pressable(
                         // No feedback: removing a card is not a "light" action of the grammar of phase 0.
@@ -470,10 +491,10 @@ private fun LazyItemScope.TodayCardFrame(
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.size(24.dp).clip(CircleShape).background(colors.danger),
+                    Modifier.size(24.dp).clip(CircleShape).background(colors.bg).padding(2.dp).clip(CircleShape).background(colors.ink),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Remove, contentDescription = null, tint = colors.onDanger, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Remove, contentDescription = null, tint = colors.bg, modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -529,9 +550,6 @@ private fun LazyItemScope.TodayCardFrame(
     }
 }
 
-/** The inset of the content of a card in the edit mode: the "−" badge in the corner, the drag handle in the column on the right. */
-private val EditInsetStart = 8.dp
-private val EditInsetTop = 8.dp
 
 /** A card taken off the screen: where it was, so "Undo" puts it back in the same place. */
 private data class RemovedCard(val id: TodayCardId, val index: Int, val source: String)

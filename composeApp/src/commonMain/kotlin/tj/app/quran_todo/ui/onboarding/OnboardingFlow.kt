@@ -12,6 +12,8 @@ enum class OnboardingStep {
     Language,
     Goals,
     Measures,
+
+    /** No longer a step of the path: "What do you already know?" is a row of [Measures] that opens a sheet. Kept so a saved name still parses. */
     Known,
     Ready,
 }
@@ -38,16 +40,14 @@ data class FlowPosition(val step: OnboardingStep) {
 }
 
 /**
- * The step machine, without Compose: one straight path, the same on Android and iOS. The path depends on the goals: the step
- * [OnboardingStep.Known] is there only for [Goal.MEMORIZE], so the bar has 4 or 5 segments.
+ * The step machine, without Compose: one straight path, the same on Android and iOS. Four steps for every set of goals (mockups): "What do you already know?" is a row inside the measures step.
  */
 object OnboardingFlow {
-    /** The steps of the path for [goals]: Language, Goals, Measures, then Known (only with Memorize), then Ready. */
+    /** The steps of the path for [goals]: Language, Goals, Measures, Ready. */
     fun path(goals: Set<Goal>): List<OnboardingStep> = buildList {
         add(OnboardingStep.Language)
         add(OnboardingStep.Goals)
         add(OnboardingStep.Measures)
-        if (Goal.MEMORIZE in goals) add(OnboardingStep.Known)
         add(OnboardingStep.Ready)
     }
 

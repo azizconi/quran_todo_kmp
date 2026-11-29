@@ -1,45 +1,56 @@
 import ComposeApp
 import SwiftUI
 
-/// Step 3 (phase 4): the measure of each chosen goal, in a native Form. A stepper per goal over the shared scales (`GoalMeasure.steps`);
-/// the button at the end of the scale is off and makes no haptic. Memorize also shows «≈ N новых аятов в день» and «Что учить».
+/// Step 3 (mockup «How much a day?»): one white card per chosen goal with its tile, its name, the value in green and a segmented control of
+/// three or four amounts (pages 1/2/4/10, ayahs 3/5/10, minutes 3/6/12). Under them «What do you already know?» (Memorize only; it opens
+/// the list of known surahs in a sheet) and the note «This is a guide, not a promise». The old menu «What to learn» is gone: the list starts
+/// with Juz Amma and is changed in «My plan».
 struct MeasuresStep: View {
     let model: OnboardingModel
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var adding = false
+    @State private var knownOpen = false
 
-    private static let order: [Goal] = [.memorize, .read, .meaning]
+    private static let order: [Goal] = todayGoalOrder
 
     var body: some View {
         let c = copy.onboarding
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(c.measuresTitle).qhText({ $0.headline }).accessibilityAddTraits(.isHeader)
-                    Text(c.measuresSubtitle).qhText({ $0.body }, color: { $0.inkSecondary })
-                }
-                .listRowBackground(Color.clear)
-                // 4 pt so the first glyph is not cut by the cell and the title aligns with the 20 pt margin of the other steps.
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: QhSpacing.x1, trailing: 4))
-            }
+        StepColumn(title: c.measuresTitle, subtitle: c.measuresSubtitle) {
             ForEach(Self.order.filter { ui.goals.contains($0) }, id: \.self) { goal in
-                Section {
-                    stepperRow(goal, c)
-                    if goal == .memorize { memorizeRows(c) }
-                }
+                MeasureCardView(goal: goal, value: value(goal), onStep: { up in
+                    QhHaptics.shared.perform(.step)
+                    model.vm.stepMeasure(goal: goal, up: up)
+                })
             }
+            if ui.goals.contains(.memorize) {
+                Button { knownOpen = true } label: {
+                    HStack(spacing: QhSpacing.x2) {
+                        Text(c.knownTitle).qhText({ $0.body }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: QhSpacing.x2)
+                        Text(ui.selection.known.isEmpty ? c.knownNone : c.knownCount(count: Int32(ui.selection.known.count)))
+                            .qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.trailing)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                    .background(qh.colors.surface, in: MockCard.shape)
+                    .contentShape(MockCard.shape)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isButton)
+            }
+            Text(c.measuresNote).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, QhSpacing.x2)
         }
-        .qhListBackground()
-        .scrollIndicators(.hidden)
-        .sheet(isPresented: $adding) {
-            AddSurahSheet(catalog: ui.catalog, taken: Set(ui.selection.customQueue.map(\.int32Value))) { model.vm.addCustom(surah: $0) }
+        .sheet(isPresented: $knownOpen) {
+            NavigationStack {
+                KnownStep(model: model, ui: ui)
+                    .navigationTitle(c.knownTitle).navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { knownOpen = false } } }
+            }
+            .presentationDetents([.large])
         }
     }
-
-    // MARK: Stepper rows
 
     private func value(_ goal: Goal) -> Int32 {
         switch goal {
@@ -48,90 +59,54 @@ struct MeasuresStep: View {
         case .memorize: return ui.minutes
         }
     }
+}
 
-    private func label(_ goal: Goal, _ c: OnboardingCopy) -> String {
-        let v = value(goal)
-        switch goal {
-        case .read: return c.measureRead(pages: v)
-        case .meaning: return c.measureMeaning(ayahs: v)
-        case .memorize: return c.measureMemorize(minutes: v)
-        }
-    }
+/// One measure card (mockup): tile, name, the value in green and the segmented control of the usual amounts. The control picks the amount
+/// nearest to the saved value; a tap steps along the shared scale until it reaches the amount.
+private struct MeasureCardView: View {
+    let goal: Goal
+    let value: Int32
+    let onStep: (Bool) -> Void
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
 
-    @ViewBuilder private func stepperRow(_ goal: Goal, _ c: OnboardingCopy) -> some View {
-        MeasureStepperRow(goal: goal, value: value(goal), label: label(goal, c)) { up in
-            QhHaptics.shared.perform(.step)
-            model.vm.stepMeasure(goal: goal, up: up)
-        }
-    }
-
-    // MARK: Memorize: the pace hint and the list to learn
-
-    @ViewBuilder private func memorizeRows(_ c: OnboardingCopy) -> some View {
-        if let perDay = ui.perDayForMinutes?.int32Value {
-            Text(c.perDayHint(perDay: perDay))
-                .qhText({ $0.callout }, color: { $0.inkSecondary })
-                .contentTransition(.numericText(value: Double(perDay)))
-                .qhAnimation(QhMotion.snappy, value: perDay)
-        }
-        presetPicker(c)
-        if ui.selection.preset == .custom {
-            if !ui.selection.customQueue.isEmpty {
-                Text(c.customOrderHint).qhText({ $0.callout }, color: { $0.inkSecondary })
-                WrapChips {
-                    ForEach(Array(ui.selection.customQueue.enumerated()), id: \.element) { index, number in
-                        let surah = ui.surahName(number: number.int32Value) ?? "\(number)"
-                        RemovableChip(label: "\(index + 1). \(surah)", removeLabel: c.remove(name: surah)) {
-                            model.vm.removeCustom(surah: number.int32Value)
-                        }
-                    }
-                }
+    var body: some View {
+        let c = copy.onboarding
+        let (name, icon, line, segments): (String, String, String, [Int32]) = {
+            switch goal {
+            case .read: return (c.measureReadLabel, "book", c.measureRead(pages: value), c.measureSegmentsRead.map { $0.int32Value })
+            case .meaning: return (c.measureMeaningLabel, "text.quote", c.measureMeaning(ayahs: value), c.measureSegmentsMeaning.map { $0.int32Value })
+            default: return (c.measureMemorizeLabel, "graduationcap", c.measureMemorize(minutes: value), c.measureSegmentsMemorize.map { $0.int32Value })
             }
-            QhButton(copy.plan.addSurah, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { adding = true }
-        }
-    }
-
-    /// «Что учить»: the menu picker; at accessibility sizes the title sits above an inline list so no option is cut.
-    @ViewBuilder private func presetPicker(_ c: OnboardingCopy) -> some View {
-        let selection = Binding(get: { ui.selection.preset ?? .juzAmma }, set: choose)
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                Text(c.whatToLearnTitle).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
-                Picker(c.whatToLearnTitle, selection: selection) {
-                    ForEach(PresetChoice.allCases, id: \.self) { preset in
-                        Text(name(preset, c)).fixedSize(horizontal: false, vertical: true).tag(preset)
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-                .tint(qh.colors.primary)
+        }()
+        let amount = line.hasPrefix("\(name): ") ? String(line.dropFirst(name.count + 2)) : line
+        let nearest = segments.indices.min(by: { abs(segments[$0] - value) < abs(segments[$1] - value) }) ?? 0
+        let selection = Binding<Int>(get: { nearest }, set: { index in moveTo(segments[index]) })
+        MockSurface(padding: EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)) {
+            HStack(spacing: 12) {
+                Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary)
+                    .frame(width: 36, height: 36).background(qh.colors.primaryContainer, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(name).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Text(amount).qhText({ $0.title2 }, color: { $0.primary }).multilineTextAlignment(.trailing)
+                    .contentTransition(.numericText(value: Double(value)))
+                    .qhAnimation(QhMotion.snappy, value: value)
             }
-        } else {
-            Picker(c.whatToLearnTitle, selection: selection) {
-                ForEach(PresetChoice.allCases, id: \.self) { preset in
-                    Text(name(preset, c)).tag(preset)
-                }
-            }
-            .pickerStyle(.menu)
-            .tint(qh.colors.primary)
-            .frame(minHeight: QhSpacing.minTouch)
+            QhSegmentedControl(options: segments.map { String($0) }, selection: selection)
+                .padding(.top, 12)
+                .accessibilityLabel(name)
         }
     }
 
-    private func choose(_ preset: PresetChoice) {
-        guard preset != ui.selection.preset else { return }
-        QhHaptics.shared.perform(.segment)
-        withQhAnimation(QhMotion.snappy) { model.vm.choosePreset(preset: preset) }
-        if preset == .custom && ui.selection.customQueue.isEmpty { adding = true }
-    }
-
-    private func name(_ preset: PresetChoice, _ c: OnboardingCopy) -> String {
-        switch preset {
-        case .juzAmma: return c.presetJuzAmma
-        case .juzTabarak: return c.presetJuzTabarak
-        case .fromStart: return c.presetFromStart
-        default: return c.presetChoose
-        }
+    /// Steps along the scale of the goal until [target] is reached.
+    private func moveTo(_ target: Int32) {
+        let steps = GoalMeasure.shared.steps(goal: goal).map { $0.int32Value }
+        guard let b = steps.firstIndex(of: target) else { return }
+        let a = steps.lastIndex(where: { $0 <= value }) ?? 0
+        let up = b > a || (b == a && value < target)
+        let count = max(abs(b - a), steps[a] != value ? 1 : 0)
+        for _ in 0..<count { onStep(up) }
     }
 }
 

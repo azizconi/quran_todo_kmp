@@ -104,8 +104,11 @@ data class MySurahsSummary(val learning: Int = 0, val learned: Int = 0)
 @Immutable
 data class ListenPlace(val surah: Int, val ayah: Int)
 
-/** The ayah of the day as the card shows it: the Arabic text, the translation of the chosen edition (never cut here) and its source line. */
+/** The ayah of the shared reading place with the translation of the chosen edition (never cut). */
 @Immutable
+data class FeedAyahUi(val surah: Int, val ayah: Int, val translation: String)
+
+/** The ayah of the day as the card shows it: the Arabic text, the translation of the chosen edition (never cut here) and its source line. */
 data class DayAyahText(val arabic: String, val translation: String?, val source: String?)
 
 /** Everything the Today screen draws. */
@@ -142,6 +145,8 @@ data class TodayUi(
     val listenPlace: ListenPlace = ListenPlace(1, 1),
     /** The ayah of the day with its translation; null until the Quran is loaded. */
     val dayAyahText: DayAyahText? = null,
+    /** The ayah of the shared reading place with its translation (the card "Browse the meanings"); null while unknown. */
+    val feedAyah: FeedAyahUi? = null,
 )
 
 /**
@@ -202,8 +207,9 @@ class TodayViewModel(
             activity.meaningSeen.map { it.count },
             dayAyahText(),
             uiPrefs.lastReadPosition,
-        ) { hasHard, seen, text, position -> Tail(hasHard, seen, text, position) },
-    ) { (plan, forecast, statuses), tail -> Extras(plan, forecast, statuses, tail.hasHard, tail.meaningSeen, tail.dayText, tail.position) }
+            feedAyahText(),
+        ) { hasHard, seen, text, position, feed -> Tail(hasHard, seen, text, position, feed) },
+    ) { (plan, forecast, statuses), tail -> Extras(plan, forecast, statuses, tail.hasHard, tail.meaningSeen, tail.dayText, tail.position, tail.feed) }
 
     private val inputs: Flow<Inputs> = combine(
         combine(todayPrefs.settings, uiPrefs.onboardingGoals, editing, today, minutes, ::Basics),
@@ -238,7 +244,7 @@ class TodayViewModel(
 
     private class HifzInputs(val hasPlan: Boolean, val khatm: KhatmState?, val lesson: LessonPlan?, val returnInfo: ReturnInfo?)
 
-    private class Tail(val hasHard: Boolean, val meaningSeen: Int, val dayText: DayAyahText?, val position: LastReadPosition?)
+    private class Tail(val hasHard: Boolean, val meaningSeen: Int, val dayText: DayAyahText?, val position: LastReadPosition?, val feed: FeedAyahUi?)
 
     private class Extras(
         val plan: HifzPlan?,
@@ -248,6 +254,7 @@ class TodayViewModel(
         val meaningSeen: Int,
         val dayText: DayAyahText?,
         val position: LastReadPosition?,
+        val feed: FeedAyahUi?,
     )
 
     private class Inputs(val basics: Basics, val hifz: HifzInputs, val done: DayActivityState, val arabic: String?, val extras: Extras)
@@ -286,6 +293,7 @@ class TodayViewModel(
             ),
             listenPlace = listenPlaceOf(extras.position),
             dayAyahText = extras.dayText,
+            feedAyah = extras.feed,
         )
     }
 
@@ -346,6 +354,26 @@ class TodayViewModel(
         val source = translation?.let { TranslationChoice.selection.editionFor(language).name.of(language) }
         return DayAyahText(arabic = arabic, translation = translation, source = source)
     }
+
+    /** The translation of the ayah of the shared reading place (the card "Browse the meanings"); null without a place or a translation. */
+    private fun feedAyahText(): Flow<FeedAyahUi?> = combine(
+        languageState,
+        uiPrefs.readingPlace,
+        home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
+    ) { language, place, quran -> Triple(language, place, quran) }
+        .mapLatest { (language, place, quran) ->
+            val at = place ?: return@mapLatest null
+            val entity = quran.firstOrNull { it.surah.number == at.surah }?.ayahs?.firstOrNull { it.numberInSurah == at.ayah } ?: return@mapLatest null
+            val text = try {
+                reference?.getAyahTranslations(at.surah, language, QuranFacts.ayahCount(at.surah))?.get(entity.number)?.takeIf { it.isNotBlank() }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                null
+            } ?: return@mapLatest null
+            FeedAyahUi(at.surah, at.ayah, text)
+        }
+        .flowOn(Dispatchers.Default)
 
     /** The Arabic text of the last-read ayah, from the loaded Quran; off the main thread. */
     private fun continueArabic(): Flow<String?> = combine(
