@@ -3,6 +3,7 @@ import SwiftUI
 private struct Shimmer: ViewModifier {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.scenePhase) private var scenePhase
     @State private var phase: CGFloat = -1
 
     func body(content: Content) -> some View {
@@ -18,10 +19,20 @@ private struct Shimmer: ViewModifier {
                 }
             }
             .clipped()
-            .onAppear {
-                guard !reduced else { return }
-                withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) { phase = 1.6 }
-            }
+            // The sweep runs only while the block is on the screen and the app is in front (no repeating animation in the background).
+            .onAppear { setRunning(scenePhase == .active) }
+            .onDisappear { setRunning(false) }
+            .onChange(of: scenePhase) { _, now in setRunning(now == .active) }
+    }
+
+    private func setRunning(_ run: Bool) {
+        if run && !reduced {
+            withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) { phase = 1.6 }
+        } else {
+            var stop = Transaction(animation: nil)
+            stop.disablesAnimations = true
+            withTransaction(stop) { phase = -1 }
+        }
     }
 }
 

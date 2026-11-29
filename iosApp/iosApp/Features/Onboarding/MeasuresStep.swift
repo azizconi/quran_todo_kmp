@@ -118,25 +118,14 @@ struct MeasureStepperRow: View {
     let label: String
     /// `true` for «+», `false` for «−».
     let onStep: (Bool) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        let text = Text(label)
-            .qhText({ $0.title2 })
-            .contentTransition(.numericText(value: Double(value)))
-            .qhAnimation(QhMotion.snappy, value: value)
         let atTop = GoalMeasure.shared.atTop(goal: goal, value: value)
         let atBottom = GoalMeasure.shared.atBottom(goal: goal, value: value)
-        let up: (() -> Void)? = atTop ? nil : { onStep(true) }
-        let down: (() -> Void)? = atBottom ? nil : { onStep(false) }
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                text.fixedSize(horizontal: false, vertical: true)
-                LargeStepButtons(label: label, onUp: up, onDown: down)
-            }
-        } else {
-            Stepper(onIncrement: up, onDecrement: down) { text }
-                .frame(minHeight: QhSpacing.minTouch)
+        QhStepper(accessibilityLabel: label, onUp: atTop ? nil : { onStep(true) }, onDown: atBottom ? nil : { onStep(false) }) {
+            Text(label)
+                .qhText({ $0.title2 })
+                .contentTransition(.numericText(value: Double(value)))
+                .qhAnimation(QhMotion.snappy, value: value)
         }
     }
 }

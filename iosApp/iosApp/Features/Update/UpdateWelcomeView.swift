@@ -48,7 +48,13 @@ struct UpdateWelcomeView: View {
         }
         .background(qh.colors.bg.ignoresSafeArea())
         .qhAnimation(QhMotion.enter(0.38), value: ui.step)
-        .onAppear { model.vm.shown() }
+        .onAppear {
+            model.vm.shown()
+            #if DEBUG
+            // QA and screenshots: `-qhUpdateSkip 3` goes straight to the third step (the goals).
+            for _ in 0..<UserDefaults.standard.integer(forKey: "qhUpdateSkip") { model.next() }
+            #endif
+        }
         .onChange(of: ui.step) { _, _ in UIAccessibility.post(notification: .screenChanged, argument: nil) }
         // A swipe down (or any other way out) is "Keep as it is"; after a button it does nothing.
         .onDisappear { model.keepAsIs() }
@@ -106,10 +112,8 @@ struct UpdateWelcomeView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(c.stepOf(step: Int32(index + 1), total: Int32(total)))
-            QhIconButton(icon: "xmark", label: c.keepAsIs, filled: false) {
-                model.keepAsIs()
-                dismiss()
-            }
+            // The same «keep as is» is the text button under «Next»: one exit per page, so the corner stays empty (it balances the back button).
+            Color.clear.frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch).accessibilityHidden(true)
         }
         .padding(.horizontal, QhSpacing.x2)
         .qhAnimation(QhMotion.snappy, value: index > 0)
@@ -127,7 +131,7 @@ struct UpdateWelcomeView: View {
 
     private func footer(_ ui: UpdateWelcomeUi, _ c: UpdateWelcomeCopy) -> some View {
         let last = ui.step == .ready
-        return VStack(spacing: QhSpacing.x1) {
+        return VStack(spacing: QhSpacing.x3) {
             if model.failed {
                 Text(copy.onboarding.finishFailed).qhText({ $0.callout }, color: { $0.danger }).multilineTextAlignment(.center)
             }
@@ -141,14 +145,15 @@ struct UpdateWelcomeView: View {
                 }
             }
             .disabled(!ui.canContinue || ui.finishing)
-            QhButton(c.keepAsIs, variant: .text, fullWidth: true) {
+            QhButton(c.keepAsIs, variant: .text, size: .m, fullWidth: true) {
                 model.keepAsIs()
                 dismiss()
             }
+            .frame(minHeight: 44)
             .disabled(ui.finishing)
         }
         .padding(.horizontal, QhSpacing.screen)
-        .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x2)
+        .padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x2)
         .background(qh.colors.bg)
     }
 }
@@ -328,23 +333,46 @@ private struct GoalsPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let order: [Goal] = [.read, .meaning, .memorize]
+    /// The width the tile row is offered (0 until measured).
+    @State private var rowWidth: CGFloat = 0
+
+    /// Whether every title wraps in at most two lines and keeps each word whole inside a tile of a three-in-a-row layout. An estimate in
+    /// the system font with a margin: the tile's inner width is a third of the row minus two gaps and the side padding.
+    private static func fitsInRow(_ titles: [String], rowWidth: CGFloat) -> Bool {
+        let inner = (rowWidth - 2 * QhSpacing.x3) / 3 - 2 * QhSpacing.x3
+        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))
+        for title in titles {
+            let longest = title.split(separator: " ").map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+            if longest * 1.02 > inner { return false }
+            let box = (title as NSString).boundingRect(with: CGSize(width: inner / 1.02, height: .greatestFiniteMagnitude),
+                                                       options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+            if box.height > font.lineHeight * 2.5 { return false }
+        }
+        return true
+    }
 
     var body: some View {
         let c = all.onboarding
         PageColumn(title: copy.goalsTitle, hint: copy.goalsHint) {
             // Three tiles side by side only up to the default text size: a word such as "Understand" must have room inside its tile.
-            let stacked = typeSize <= .large
+            // ...and only while every title fits in two lines with no word broken (tg, uz and tr words are long): else a column of rows.
+            let titles = Self.order.map { title($0, c) }
+            let stacked = typeSize <= .large && (rowWidth == 0 || Self.fitsInRow(titles, rowWidth: rowWidth))
             let tiles = ForEach(Self.order, id: \.self) { goal in
                 GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: stacked) {
                     QhHaptics.shared.perform(.segment)
                     model.vm.toggleGoal(goal: goal)
                 }
             }
-            if stacked {
-                HStack(spacing: QhSpacing.x3) { tiles }
-            } else {
-                VStack(spacing: QhSpacing.x3) { tiles }
+            Group {
+                if stacked {
+                    // One height for the three tiles: the row is as tall as its tallest tile and each tile fills it.
+                    HStack(alignment: .top, spacing: QhSpacing.x3) { tiles }.fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: QhSpacing.x3) { tiles }
+                }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
             // The measure of a goal only while that goal is on: compact rows under the tiles.
             ForEach(Self.order.filter { ui.goals.contains($0) }, id: \.self) { goal in
                 MeasureStepperRow(goal: goal, value: value(goal), label: label(goal, c)) { up in
@@ -447,7 +475,7 @@ private struct GoalTile: View {
                     .padding(QhSpacing.cardLarge)
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: stacked ? .infinity : nil, alignment: stacked ? .top : .center)
             .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
             .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 2.5 : 1) }
             .overlay(alignment: .topTrailing) { CheckBadge(visible: selected).padding(QhSpacing.x2) }
@@ -740,7 +768,7 @@ private struct MiniTabBar: View {
                         .foregroundStyle(on ? qh.colors.primary : qh.colors.inkTertiary)
                         .frame(width: 44, height: 22)
                         .background(on ? qh.colors.primaryContainer : Color.clear, in: Capsule())
-                    Text(name(tab)).qhText({ $0.overline }, color: { _ in on ? qh.colors.primary : qh.colors.inkSecondary }).tracking(0).lineLimit(1)
+                    Text(name(tab)).qhText({ $0.overline }, color: { _ in on ? qh.colors.primary : qh.colors.inkSecondary }).tracking(0).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
             }

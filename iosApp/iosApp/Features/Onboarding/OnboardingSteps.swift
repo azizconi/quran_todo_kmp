@@ -37,7 +37,7 @@ struct RemovableChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(label).qhText({ $0.label }, color: { $0.onPrimaryContainer }).lineLimit(1)
+            Text(label).qhText({ $0.label }, color: { $0.onPrimaryContainer }).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(qh.colors.onPrimaryContainer)
         }
         .padding(.horizontal, 12)

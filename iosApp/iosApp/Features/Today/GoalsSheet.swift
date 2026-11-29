@@ -108,7 +108,6 @@ struct MeasureStepper: View {
 
     @Environment(Copy.self) private var copy
     @Environment(\.qhReduceMotion) private var reduced
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let label = VStack(alignment: .leading, spacing: 2) {
@@ -123,16 +122,7 @@ struct MeasureStepper: View {
         }
         .qhAnimation(QhMotion.snappy, value: title)
         .qhAnimation(QhMotion.snappy, value: note)
-        // At accessibility sizes the label sits above the stepper instead of breaking one word per line.
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                label
-                LargeStepButtons(label: title, onUp: { step(up: true) }, onDown: { step(up: false) })
-            }
-        } else {
-            Stepper(onIncrement: { step(up: true) }, onDecrement: { step(up: false) }) { label }
-                .accessibilityLabel(title)
-        }
+        QhStepper(accessibilityLabel: title, accessibilityValue: note, onUp: { step(up: true) }, onDown: { step(up: false) }) { label }
     }
 
     private func step(up: Bool) {

@@ -23,7 +23,10 @@ struct ComingSoonBody: View {
         VStack(spacing: QhSpacing.x4) {
             MihrabCalligraphy(width: 88)
             Text(title).qhText({ $0.title1 }).multilineTextAlignment(.center)
-            Text("Coming in \(stage)").qhText({ $0.callout }, color: { $0.inkSecondary })
+            #if DEBUG
+            // A developer's placeholder (nothing routes here in a release): no user-facing English line.
+            Text("Stage \(stage)").qhText({ $0.callout }, color: { $0.inkSecondary })
+            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(qh.colors.bg)

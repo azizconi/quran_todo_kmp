@@ -201,7 +201,7 @@ struct QhIconLabelButton: View {
     var body: some View {
         VStack(spacing: 2) {
             Image(systemName: icon).qhIcon(18, weight: .semibold)
-            Text(label).qhText({ $0.label.sized(10.5) }, color: { c in tint ?? c.inkSecondary }).lineLimit(1)
+            Text(label).qhText({ $0.label.sized(10.5) }, color: { c in tint ?? c.inkSecondary }).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
         }
         .foregroundStyle(tint ?? qh.colors.ink)
         .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch)
@@ -215,8 +215,10 @@ struct QhIconLabelButton: View {
 /// Three pulsing dots; static under Reduce Motion.
 struct DotSpinner: View {
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.scenePhase) private var scenePhase
     let color: Color
     @State private var on = false
+    @State private var running = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -224,10 +226,13 @@ struct DotSpinner: View {
                 Circle().fill(color).frame(width: 6, height: 6)
                     .opacity(reduced ? 0.7 : (on ? 1 : 0.3))
                     .scaleEffect(reduced ? 0.85 : (on ? 1 : 0.7))
-                    .animation(reduced ? nil : .linear(duration: 0.45).repeatForever(autoreverses: true).delay(Double(i) * 0.15), value: on)
+                    .animation(reduced || !running ? nil : .linear(duration: 0.45).repeatForever(autoreverses: true).delay(Double(i) * 0.15), value: on)
             }
         }
-        .onAppear { on = true }
+        // Pulses only while on the screen and the app is in front.
+        .onAppear { running = scenePhase == .active; on = running }
+        .onDisappear { running = false; on = false }
+        .onChange(of: scenePhase) { _, now in running = now == .active; on = running }
         .accessibilityHidden(true)
     }
 }

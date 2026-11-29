@@ -27,44 +27,6 @@ struct AdaptiveToggleRow: View {
     }
 }
 
-/// «−» and «+» as two large buttons (56 pt, growing with Dynamic Type) for the accessibility sizes, where the system stepper stays small.
-/// A nil closure is the end of the scale: that button is off. VoiceOver gets one adjustable element.
-struct LargeStepButtons: View {
-    let label: String
-    let onUp: (() -> Void)?
-    let onDown: (() -> Void)?
-    @Environment(\.qh) private var qh
-    @ScaledMetric(relativeTo: .title2) private var side: CGFloat = 56
-
-    var body: some View {
-        HStack(spacing: QhSpacing.x4) {
-            button("minus", onDown)
-            button("plus", onUp)
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: onUp?()
-            case .decrement: onDown?()
-            @unknown default: break
-            }
-        }
-    }
-
-    private func button(_ symbol: String, _ action: (() -> Void)?) -> some View {
-        Button { action?() } label: {
-            Image(systemName: symbol).qhIcon(24, weight: .semibold, relativeTo: .title2)
-                .foregroundStyle(action == nil ? qh.colors.inkTertiary : qh.colors.primary)
-                .frame(width: side, height: side)
-                .background(action == nil ? qh.colors.surfaceMuted : qh.colors.primaryContainer, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(action == nil)
-    }
-}
-
 /// A row «icon · text · trailing mark». At accessibility sizes the icon (and the trailing mark when [keepTrailing]) sit above the text,
 /// which then has the full width and wraps on whole words; a chevron ([keepTrailing] false) is dropped there, the whole row is the button.
 struct AdaptiveIconRow<Leading: View, Content: View, Trailing: View>: View {
