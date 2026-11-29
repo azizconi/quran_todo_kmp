@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,6 +87,8 @@ internal fun GoalStrip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** A tap on the «Урок» ring once today's lesson is done opens its summary (the lesson card is gone then). */
+    onLessonSummary: (() -> Unit)? = null,
 ) {
     if (strip.rings.isEmpty()) return
     val colors = QhTheme.colors
@@ -106,12 +109,16 @@ internal fun GoalStrip(
     ) {
         if (stacked) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                strip.rings.forEachIndexed { index, ring -> Ring(ring, index, copy, stacked = true) }
+                strip.rings.forEachIndexed { index, ring ->
+                    Box(Modifier.lessonSummaryTap(ring, enabled, onLessonSummary)) { Ring(ring, index, copy, stacked = true) }
+                }
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                 strip.rings.forEachIndexed { index, ring ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { Ring(ring, index, copy, stacked = false) }
+                    Box(Modifier.weight(1f).lessonSummaryTap(ring, enabled, onLessonSummary), contentAlignment = Alignment.TopCenter) {
+                        Ring(ring, index, copy, stacked = false)
+                    }
                 }
             }
         }
@@ -140,6 +147,14 @@ private fun AllDoneLines(copy: TodayCopy) {
         Text(copy.allDoneBlessing, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
     }
 }
+
+/** The «Урок» ring of a finished lesson takes its own tap (the summary); every other ring leaves the tap to the card («Мои цели»). */
+private fun Modifier.lessonSummaryTap(ring: GoalRingUi, enabled: Boolean, onLessonSummary: (() -> Unit)?): Modifier =
+    if (enabled && onLessonSummary != null && ring.goal == Goal.MEMORIZE && ring.state == RingState.DONE) {
+        clickable(onClick = onLessonSummary)
+    } else {
+        this
+    }
 
 @Composable
 private fun Ring(ring: GoalRingUi, index: Int, copy: TodayCopy, stacked: Boolean) {

@@ -232,6 +232,10 @@ fun TodayScreen(
                         goalsOpen = true
                     },
                     enabled = !editing,
+                    onLessonSummary = {
+                        haptics.perform(HapticKind.Tick)
+                        actions.openLesson()
+                    },
                 )
             }
             if (ui.empty) {
