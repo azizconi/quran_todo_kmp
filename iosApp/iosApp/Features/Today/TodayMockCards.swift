@@ -61,7 +61,6 @@ struct ContinueGreenCard: View {
     var body: some View {
         let on = qh.colors.onPrimary
         let title = item.isFresh ? item.name : "\(item.name) · \(item.surah):\(item.ayah)"
-        let percent = Int((item.juzProgress * 100).rounded())
         MockButton(action: onOpen) {
             MockSurface(color: qh.colors.primary, padding: EdgeInsets(top: 16, leading: 18, bottom: 18, trailing: 18)) {
                 Text(copy.today.cardTitle(card: .continue)).qhText({ $0.label }, color: { _ in on.opacity(0.78) })
@@ -80,25 +79,11 @@ struct ContinueGreenCard: View {
                 }
                 if item.isFresh {
                     Text(copy.today.continueFresh).qhText({ $0.label }, color: { _ in on.opacity(0.9) }).padding(.top, 6)
-                } else if item.juz > 0 {
-                    HStack(spacing: 10) {
-                        GeometryReader { proxy in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(on.opacity(0.25))
-                                Capsule().fill(on).frame(width: proxy.size.width * CGFloat(min(max(item.juzProgress, 0), 1)))
-                            }
-                        }
-                        .frame(height: 4)
-                        Text(copy.today.continueJuz(juz: item.juz, percent: Int32(percent)))
-                            .qhText({ $0.label }, color: { _ in on.opacity(0.9) })
-                            .fixedSize(horizontal: true, vertical: false)
-                    }
-                    .padding(.top, 6)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.isFresh ? "\(title). \(copy.today.continueFresh)" : "\(copy.today.cardTitle(card: .continue)). \(title). \(copy.today.continueJuz(juz: item.juz, percent: Int32(percent)))")
+        .accessibilityLabel(item.isFresh ? "\(title). \(copy.today.continueFresh)" : "\(copy.today.cardTitle(card: .continue)). \(title)")
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -156,7 +141,6 @@ struct MeaningFeedCard: View {
     @Environment(\.qh) private var qh
 
     var body: some View {
-        let count = Int(ui.strip.rings.first(where: { $0.goal == .meaning })?.target ?? ui.goals.ayahs)
         let feed = ui.feedAyah
         MockButton(action: onOpen) {
             MockSurface {
@@ -172,13 +156,11 @@ struct MeaningFeedCard: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(feed.map { "\($0.surah):\($0.ayah)" } ?? "")
-                    Spacer(minLength: 8)
-                    if count > 0 { Text(copy.today.meaningToday(count: Int32(count))).multilineTextAlignment(.trailing) }
+                // Only the place of the quote; the count for today is in the «Смысл» ring.
+                if let feed {
+                    Text("\(feed.surah):\(feed.ayah)").qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+                        .padding(.top, 8)
                 }
-                .qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
-                .padding(.top, 8)
             }
         }
         .accessibilityElement(children: .combine)

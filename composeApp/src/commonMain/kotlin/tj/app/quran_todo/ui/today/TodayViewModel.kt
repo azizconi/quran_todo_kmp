@@ -265,6 +265,9 @@ class TodayViewModel(
         val day = basics.today
         val goals = GoalsResolver.state(settings, basics.onboardingGoals, inputs.hifz.hasPlan, inputs.hifz.khatm != null)
         val cards = TodayLayout.visible(settings.storedCards, goals.enabled)
+        // The lesson card is there only while a lesson waits (the "Lesson" ring shows the check, and opens the summary). While editing
+        // every card of the layout stays, so the places the screen reports are the places of the stored list.
+        val shownCards = if (basics.editing || inputs.hifz.lesson?.isComplete != true) cards else cards.filter { it != TodayCardId.LESSON }
         val extras = inputs.extras
         latestLesson = inputs.hifz.lesson
         val memorize = memorizeMeasure(settings, goals, inputs.hifz.lesson, extras.plan, extras.forecast)
@@ -275,7 +278,7 @@ class TodayViewModel(
             horizon = HorizonPhase.of(basics.minuteOfDay),
             goals = goals,
             strip = GoalRings.of(goals, inputs.done, inputs.hifz.lesson, inputs.hifz.khatm, day, inputs.hifz.returnInfo, memorizeMinutes = memorize.minutes),
-            cards = cards,
+            cards = shownCards,
             addable = TodayLayout.addable(cards, goals.enabled),
             editing = basics.editing,
             tipVisible = TodayTip.visible(settings.useDays, settings.tipDismissed),

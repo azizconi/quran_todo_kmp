@@ -333,8 +333,10 @@ class UpdateWelcomeViewModel(
          */
         fun cardsAfter(before: Set<Goal>, after: Set<Goal>, stored: List<TodayCardId>?): List<TodayCardId>? {
             if (before == after || stored == null) return null
+            // The old full default is "not edited" too: it keeps following the goals, so nothing is written.
+            if (TodayLayout.isLegacyDefault(stored, before)) return null
             val default = TodayLayout.default(after)
-            val inSomeDefault = TodayLayout.default(Goal.entries.toSet()).toSet()
+            val inSomeDefault = TodayLayout.default(Goal.entries.toSet()).toSet() + TodayLayout.legacyDefault(Goal.entries.toSet())
             val pinned = stored.filter { it !in inSomeDefault && TodayLayout.allowed(it, after) }
             return default + pinned.filter { it !in default }
         }

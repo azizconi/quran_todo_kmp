@@ -12,6 +12,8 @@ struct GoalStripView: View {
     let allDoneCelebrated: Bool
     let onCelebrated: () -> Void
     let onTap: () -> Void
+    /// The «Урок» ring tapped when the lesson is done: the lesson card is gone from the screen, so the ring opens the summary.
+    var onLessonSummary: (() -> Void)? = nil
 
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
@@ -26,13 +28,6 @@ struct GoalStripView: View {
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                if strip.welcomeBack && !strip.allDone {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(copy.today.welcomeBack).qhText({ $0.title2 })
-                        Text(copy.today.welcomeBackBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
                 rings
                 if strip.allDone { allDone }
             }
@@ -45,6 +40,11 @@ struct GoalStripView: View {
         .accessibilityElement(children: .combine)
         .accessibilityHint(copy.today.stripHint)
         .accessibilityAddTraits(.isButton)
+        .accessibilityActions {
+            if let onLessonSummary, strip.rings.contains(where: { $0.goal == .memorize && $0.state == .done }) {
+                Button(copy.lessonCard.lessonSummary, action: onLessonSummary)
+            }
+        }
         // Every time the Today tab is shown again the rings draw once more, one after another (not more than once in 2 s).
         .onChange(of: router?.selectedTab) { _, tab in
             if tab == .today { replay() }
@@ -76,6 +76,10 @@ struct GoalStripView: View {
         layout {
             ForEach(Array(list.enumerated()), id: \.element.goal) { index, ring in
                 RingView(ring: ring, index: index, playTick: playTick).frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if ring.goal == .memorize, ring.state == .done, let onLessonSummary { onLessonSummary() } else { onTap() }
+                    }
             }
         }
     }

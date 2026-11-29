@@ -32,8 +32,21 @@ data class AddableGroup(val goal: Goal?, val cards: List<TodayCardId>)
 
 /** The order of the cards on the Today screen. Pure: every edit returns a new list. */
 object TodayLayout {
-    /** The cards a person with [goals] gets before editing anything. */
+    /**
+     * The cards a person with [goals] gets before editing anything: the lesson (memorizers), where they stopped, the ayah of the day.
+     * The plan, the khatm, the meaning feed, the review and the progress are only in the "+" sheet.
+     */
     fun default(goals: Set<Goal>): List<TodayCardId> {
+        val list = if (Goal.MEMORIZE in goals) {
+            listOf(TodayCardId.LESSON, TodayCardId.CONTINUE, TodayCardId.DAY_AYAH)
+        } else {
+            listOf(TodayCardId.CONTINUE, TodayCardId.DAY_AYAH)
+        }
+        return list.filter { allowed(it, goals) }
+    }
+
+    /** The cards the screen had before the calm default (2.0.x): eight for memorizers, four for the others. Only for the migration. */
+    fun legacyDefault(goals: Set<Goal>): List<TodayCardId> {
         val list = if (Goal.MEMORIZE in goals) {
             listOf(
                 TodayCardId.LESSON, TodayCardId.CONTINUE, TodayCardId.PLAN,
@@ -46,11 +59,23 @@ object TodayLayout {
         return list.filter { allowed(it, goals) }
     }
 
+    /**
+     * True when [stored] is exactly the old default: the old list of [goals], or the old list of all goals (kept while a goal is off).
+     * Such a list was never arranged by the person.
+     */
+    fun isLegacyDefault(stored: List<TodayCardId>, goals: Set<Goal>): Boolean {
+        val list = stored.distinct()
+        return list == legacyDefault(goals) || list == legacyDefault(Goal.entries.toSet())
+    }
+
     fun allowed(card: TodayCardId, goals: Set<Goal>): Boolean = card.goal == null || card.goal in goals
 
-    /** The stored list ([stored] null: not edited, so [default]) without the cards of disabled goals and without repeats. The data stays in the store. */
-    fun visible(stored: List<TodayCardId>?, goals: Set<Goal>): List<TodayCardId> =
-        (stored ?: default(goals)).filter { allowed(it, goals) }.distinct()
+    /** The stored list ([stored] null or the old default: not edited, so [default]) without the cards of disabled goals and without repeats. The data stays in the store. */
+    fun visible(stored: List<TodayCardId>?, goals: Set<Goal>): List<TodayCardId> {
+        // A stored list that is exactly the old default counts as "not edited": the person gets the calm default.
+        val list = if (stored == null || isLegacyDefault(stored, goals)) default(goals) else stored
+        return list.filter { allowed(it, goals) }.distinct()
+    }
 
     /** The cards of a stored comma list (unknown keys are dropped); null when nothing is stored. */
     fun decode(text: String?): List<TodayCardId>? {

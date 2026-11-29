@@ -29,12 +29,38 @@ class TodayLayoutTest {
 
     @Test
     fun defaultsPerGoalSet() {
-        assertEquals(listOf(c, k, f, d), TodayLayout.default(setOf(Goal.READ, Goal.MEANING)))
-        assertEquals(listOf(c, k), TodayLayout.default(setOf(Goal.READ)))
-        assertEquals(listOf(c, f, d), TodayLayout.default(setOf(Goal.MEANING)))
-        assertEquals(listOf(l, c, p, r, g), TodayLayout.default(setOf(Goal.MEMORIZE)))
-        assertEquals(listOf(l, c, p, k, f, d, r, g), TodayLayout.default(Goal.entries.toSet()))
+        assertEquals(listOf(c, d), TodayLayout.default(setOf(Goal.READ, Goal.MEANING)))
+        assertEquals(listOf(c), TodayLayout.default(setOf(Goal.READ)))
+        assertEquals(listOf(c, d), TodayLayout.default(setOf(Goal.MEANING)))
+        assertEquals(listOf(l, c), TodayLayout.default(setOf(Goal.MEMORIZE)))
+        assertEquals(listOf(l, c, d), TodayLayout.default(Goal.entries.toSet()))
         assertEquals(listOf(c), TodayLayout.default(emptySet()))
+    }
+
+    @Test
+    fun theOldDefaultIsNotEditedAndGivesTheNewOne() {
+        val all = Goal.entries.toSet()
+        assertEquals(listOf(l, c, p, k, f, d, r, g), TodayLayout.legacyDefault(all))
+        for (goals in listOf(all, setOf(Goal.MEMORIZE), setOf(Goal.READ, Goal.MEANING), setOf(Goal.READ), emptySet())) {
+            val old = TodayLayout.legacyDefault(goals)
+            assertTrue(TodayLayout.isLegacyDefault(old, goals), "$goals")
+            assertEquals(TodayLayout.default(goals), TodayLayout.visible(old, goals), "$goals")
+        }
+        // The full old list stored while a goal is off: what the goals allow of it is the old default of those goals.
+        assertEquals(TodayLayout.default(setOf(Goal.READ)), TodayLayout.visible(TodayLayout.legacyDefault(all), setOf(Goal.READ)))
+    }
+
+    @Test
+    fun aListThePersonEditedStays() {
+        val goals = setOf(Goal.MEMORIZE)
+        // one card removed
+        assertEquals(listOf(l, c, p, g), TodayLayout.visible(listOf(l, c, p, g), goals))
+        // reordered
+        assertEquals(listOf(c, l, p, r, g), TodayLayout.visible(listOf(c, l, p, r, g), goals))
+        // a card added to the old default
+        assertEquals(listOf(l, c, p, r, g, n), TodayLayout.visible(listOf(l, c, p, r, g, n), goals))
+        // the new default stored as the person's own stays as it is
+        assertEquals(listOf(l, c), TodayLayout.visible(listOf(l, c), goals))
     }
 
     @Test
@@ -48,13 +74,14 @@ class TodayLayoutTest {
 
     @Test
     fun enablingAGoalInsertsItsMissingCardsAtTheirPlaces() {
-        // the person removed the khatm card and re-enabled the goal later
-        val withoutRead = listOf(c, f, d)
-        assertEquals(listOf(c, k, f, d), TodayLayout.enable(withoutRead, Goal.READ))
-        // memorize cards go in front of the others, in their default order
-        assertEquals(listOf(l, c, p, k, f, d, r, g), TodayLayout.enable(listOf(c, k, f, d), Goal.MEMORIZE))
+        // the person removed the lesson card and re-enabled the goal later
+        assertEquals(listOf(l, c, d), TodayLayout.enable(listOf(c, d), Goal.MEMORIZE))
+        // the ayah of the day goes back after the others
+        assertEquals(listOf(c, d), TodayLayout.enable(listOf(c), Goal.MEANING))
         // a goal whose cards are all there changes nothing
         assertEquals(listOf(c, k, f, d), TodayLayout.enable(listOf(c, k, f, d), Goal.READ))
+        // the cards that are only in the "+" sheet do not come back by themselves
+        assertEquals(listOf(c), TodayLayout.enable(listOf(c), Goal.READ))
     }
 
     @Test
@@ -66,8 +93,8 @@ class TodayLayoutTest {
         assertEquals(listOf(l, c, p, k), kept)
         // a reorder of the visible cards leaves the hidden ones where they were
         assertEquals(listOf(l, k, p, c), TodayLayout.commit(stored, listOf(k, c), setOf(Goal.READ)))
-        // switching the goal on finds them; only the cards that were never there come in
-        assertEquals(listOf(l, c, p, k, r, g), TodayLayout.visible(TodayLayout.enable(kept, Goal.MEMORIZE), setOf(Goal.READ, Goal.MEMORIZE)))
+        // switching the goal on finds them
+        assertEquals(listOf(l, c, p, k), TodayLayout.visible(TodayLayout.enable(kept, Goal.MEMORIZE), setOf(Goal.READ, Goal.MEMORIZE)))
     }
 
     @Test
@@ -110,7 +137,10 @@ class TodayLayoutTest {
         assertEquals(listOf(f, d), groups[2].cards)
         // nothing of a disabled goal is offered, and a group without cards is left out
         val none = TodayLayout.addable(TodayLayout.default(setOf(Goal.READ)) + n, setOf(Goal.READ))
-        assertEquals(listOf(AddableGroup(null, listOf(TodayCardId.LISTEN))), none)
+        assertEquals(listOf(AddableGroup(null, listOf(TodayCardId.LISTEN)), AddableGroup(Goal.READ, listOf(k))), none)
+        // the cards that left the default are still offered
+        val memorize = TodayLayout.addable(TodayLayout.default(setOf(Goal.MEMORIZE)), setOf(Goal.MEMORIZE))
+        assertEquals(listOf(p, r, g, TodayCardId.MY_SURAHS), memorize.first { it.goal == Goal.MEMORIZE }.cards)
     }
 
     @Test

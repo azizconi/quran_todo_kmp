@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The card of the season under the lesson (`SeasonHomeCard.kt`): one card at a time chosen by the date, one button, and a close button
+/// The card of the season under the lesson (`SeasonHomeCard.kt`): one quiet row at a time chosen by the date (the whole row is the button), and a close button
 /// that hides it until tomorrow. The card of a khatm goal (the ten days, the Hijri year) makes the plan through `KhatmViewModel.create`.
 struct SeasonHomeCard: View {
     @Environment(Copy.self) private var copy
@@ -21,24 +21,36 @@ struct SeasonHomeCard: View {
             let c = copy.season
             let title = c.cardTitle(card: card)
             let body = c.cardBody(card: card)
+            let tappable = c.cardAction(card: card) != nil
             QhCard(style: festive(card) ? .hero : .standard) {
-                VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                    HStack(alignment: .top, spacing: QhSpacing.x2) {
-                        VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                            Text(title).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
-                            Text(body).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+                // One quiet row: the title and the line under it, a chevron; the whole row opens the place (no second button).
+                HStack(alignment: .center, spacing: QhSpacing.x2) {
+                    Button { act(card) } label: {
+                        HStack(alignment: .center, spacing: QhSpacing.x2) {
+                            VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                                Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                                Text(body).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            if tappable {
+                                Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                                    .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                            }
                         }
-                        Spacer(minLength: 0)
-                        Button { model.vm.dismiss() } label: {
-                            Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
-                                .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(c.dismiss)
+                        .frame(minHeight: QhSpacing.minTouch)
+                        .contentShape(Rectangle())
                     }
-                    if let label = c.cardAction(card: card) {
-                        QhButton(label, variant: .tonal, size: .m, fullWidth: true) { act(card) }
+                    .buttonStyle(.plain)
+                    .disabled(!tappable)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(tappable ? .isButton : [])
+                    Button { model.vm.dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(c.dismiss)
                 }
             }
             .accessibilityElement(children: .contain)

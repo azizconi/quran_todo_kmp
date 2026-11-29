@@ -439,4 +439,11 @@ class UpdateWelcomeViewModelTest {
         // NOTES and LISTEN belong to no goal and are in no default: kept. MY_SURAHS needs Memorize: gone. LESSON is a default card: not "pinned".
         assertEquals(TodayLayout.default(after) + listOf(TodayCardId.NOTES, TodayCardId.LISTEN), result)
     }
+
+    @Test
+    fun theOldFullDefaultStaysUnwrittenWhenGoalsChange() {
+        val before = setOf(Goal.MEMORIZE)
+        val stored = TodayLayout.legacyDefault(before)
+        assertNull(UpdateWelcomeViewModel.cardsAfter(before, setOf(Goal.READ, Goal.MEANING), stored))
+    }
 }

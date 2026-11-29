@@ -2,7 +2,7 @@ import ComposeApp
 import SwiftUI
 
 /// The root of the Today tab (phase 2): the large title, the date line, the goal strip, the cards in the person's order,
-/// the season card and the one-time tip, with an edit mode (wiggle, "-", reorder, "+ Add a card", the switch of the tab). The shell wraps it
+/// the season card, with an edit mode (wiggle, "-", reorder, "+ Add a card", the switch of the tab). The shell wraps it
 /// in its own `NavigationStack`; every navigation goes through `TodayActions`.
 struct TodayScreen: View {
     let actions: TodayActions
@@ -77,7 +77,8 @@ struct TodayScreen: View {
                         .moveDisabled(true)
                 } else if !ui.strip.rings.isEmpty {
                     GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
-                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() })
+                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() },
+                                  onLessonSummary: { actions.openLesson(nil) })
                         .disabled(editing)
                         .row(bottom: QhSpacing.x3)
                 } else {
@@ -123,9 +124,6 @@ struct TodayScreen: View {
                             .transition(.opacity)
                     }
                     seasonCard.row(bottom: QhSpacing.x3)
-                    if ui.tipVisible {
-                        TodayTipRow(visible: ui.tipVisible) { model.vm.dismissTip() }.row(bottom: QhSpacing.x3)
-                    }
                 } else {
                     editRows(ui)
                 }
