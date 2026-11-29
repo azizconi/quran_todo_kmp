@@ -10,10 +10,10 @@ extension MushafContent {
             Button { gotoSheet = true } label: {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
-                        Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1)
+                        Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1).minimumScaleFactor(0.85)
                         Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
                     }
-                    Text(copy.mushaf.placeText(place: model.place(of: page))).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
+                    Text(copy.mushaf.placeText(place: model.place(of: page))).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -31,7 +31,7 @@ extension MushafContent {
                 .accessibilityLabel(rv.follow)
             }
             Button { appearanceSheet = true } label: {
-                Text(ReaderText.appearanceButton(copy.language)).font(.custom("Manrope-Bold", size: 15)).foregroundStyle(qh.colors.ink)
+                Text(verbatim: "Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink)
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(copy.reader.textSettings)
@@ -47,9 +47,11 @@ extension MushafContent {
                 if typeSize.isAccessibilitySize {
                     Button { openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
                 }
-                Toggle(isOn: Binding(get: { zoomOn }, set: { setZoomOn($0) })) {
-                    Label(rv.mushafZoomSwitch, systemImage: "plus.magnifyingglass")
+                // A Button, not a Toggle: a Toggle inside this toolbar menu crashed SwiftUI when the bar was built (iOS 26 simulator).
+                Button { setZoomOn(!zoomOn) } label: {
+                    Label(rv.mushafZoomSwitch, systemImage: zoomOn ? "checkmark" : "plus.magnifyingglass")
                 }
+                .accessibilityAddTraits(zoomOn ? .isSelected : [])
                 Divider()
                 Button { gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
             } label: {
