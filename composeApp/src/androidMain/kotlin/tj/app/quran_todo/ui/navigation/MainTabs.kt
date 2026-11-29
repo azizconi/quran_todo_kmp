@@ -49,6 +49,7 @@ import tj.app.quran_todo.ui.today.TabId
 import tj.app.quran_todo.ui.today.TodayActions
 import tj.app.quran_todo.ui.today.TodayScreen
 import androidx.compose.foundation.layout.PaddingValues
+import tj.app.quran_todo.ui.navigation.SettingsPageId
 import tj.app.quran_todo.ui.settings.SettingsScreen
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -78,6 +79,8 @@ class MainTabActions(
     val openMemorize: () -> Unit = {},
     /** Phase 2: «Мои цели и экран» (`Dest.MyGoals`), the first row of the Settings. */
     val openMyGoals: () -> Unit = {},
+    /** The pages one tap under the root of the Settings tab (`Dest.SettingsPage`). */
+    val openSettingsPage: (SettingsPageId) -> Unit = {},
     /** Phase 2: everything the Today tab asks the shell to do. */
     val today: TodayActions = TodayActions.None,
     val openPlan: () -> Unit,
@@ -164,14 +167,8 @@ fun MainTabs(
                     )
 
                     TabId.SETTINGS -> SettingsScreen(
-                        onBack = null,
-                        onOpenPrivacy = actions.openPrivacy,
-                        onOpenSources = actions.openSources,
-                        onOpenPlan = actions.openPlan,
-                        onOpenDownloads = actions.openDownloads,
-                        onOpenNotes = actions.openNotes,
-                        onOpenTextSize = actions.openTextSize,
                         onOpenMyGoals = actions.openMyGoals,
+                        onOpenPage = actions.openSettingsPage,
                         tabBottomSpace = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
                     )
                 }
