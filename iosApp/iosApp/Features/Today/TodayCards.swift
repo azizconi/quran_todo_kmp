@@ -168,7 +168,7 @@ struct TodayCardContent: View {
 
     // MARK: Ayah of the day (phase 4)
 
-    /// «Аят дня»: the Arabic in the reading face, the translation (cut by lines only, never edited), its source and «Смысл и тафсир ›».
+    /// «Аят дня»: the Arabic in the reading face, the translation (cut by lines only, never edited), its place and its source (the whole card opens the meaning).
     @ViewBuilder private var dayAyahCard: some View {
         let ref = ui.dayAyah
         let open = { actions.openDayAyah(Int(ref.surah), Int(ref.ayah)) }
@@ -207,7 +207,6 @@ struct TodayCardContent: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    linkAction("text.book.closed", copy.today.dayAyahMeaning, open)
                 }
             }
         } else {
