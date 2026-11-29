@@ -8,10 +8,29 @@ import tj.app.quran_todo.hifz.model.ReviewLogEntry
 import kotlin.math.abs
 
 /** One passage of the manzil portion of the day. */
-class ManzilItem(val passage: Passage, val done: Boolean, val grade: ReviewGrade?)
+class ManzilItem(
+    val passage: Passage,
+    val done: Boolean,
+    val grade: ReviewGrade?,
+    /** The mushaf page the passage starts on and the page its last ayah starts on; null when a page is not known. */
+    val firstPage: Int? = null,
+    val lastPage: Int? = null,
+)
 
-/** The portion of the manzil circle for one day: [quota] is the weight (characters) the day has to cover. */
-class ManzilPortion(val quota: Int, val items: List<ManzilItem>)
+/**
+ * The portion of the manzil circle for one day: [quota] is the weight (characters) the day has to cover. A portion made by pages
+ * ([Manzil.portionByPages]) also lists the [pages] it covers (sorted), the [pageQuota] it aimed at and the length of the circle
+ * ([cycleDays], "all the learned text in N days"); a portion made by characters has no pages.
+ */
+class ManzilPortion(
+    val quota: Int,
+    val items: List<ManzilItem>,
+    val pages: List<Int> = emptyList(),
+    val pageQuota: Int = 0,
+    val cycleDays: Int = 0,
+) {
+    val byPages: Boolean get() = pageQuota > 0
+}
 
 /**
  * The manzil: the circle of the OLD passages. There is no cursor, so a new OLD passage in the middle of the
@@ -93,6 +112,7 @@ object Manzil {
         manzilDays: Int,
         metrics: TextMetrics,
         today: Int,
+        hardFirst: Set<Long> = emptySet(),
     ): ManzilPortion {
         val byId = passages.associateBy { it.id }
         // The last OLD record of today per passage.
@@ -109,7 +129,7 @@ object Manzil {
         var covered = donePassages.sumOf { metrics.weight(it) }
 
         val picks = ArrayList<Passage>()
-        val queue = old.filter { it.id !in doneGrades && isEligible(it, today, manzilDays) }.sortedWith(PRIORITY)
+        val queue = old.filter { it.id !in doneGrades && isEligible(it, today, manzilDays) }.sortedWith(priority(hardFirst))
         for (passage in queue) {
             if (covered >= quota) break
             picks += passage
@@ -119,8 +139,79 @@ object Manzil {
         val items = (donePassages.map { ManzilItem(it, done = true, grade = doneGrades[it.id]) } +
             picks.map { ManzilItem(it, done = false, grade = null) })
             .sortedWith(compareBy({ it.passage.surah }, { it.passage.startAyah }))
-        return ManzilPortion(quota, items)
+        return ManzilPortion(quota, items, cycleDays = manzilDays)
     }
+
+    /** The mushaf pages a passage covers (the page of its first ayah to the page of its last one; an ayah is on the page it starts on). */
+    fun pagesOf(passage: Passage, metrics: TextMetrics): IntRange? {
+        val first = metrics.pageOrNull(passage.surah, passage.startAyah) ?: return null
+        val last = metrics.pageOrNull(passage.surah, passage.endAyah) ?: return null
+        return first..maxOf(first, last)
+    }
+
+    /**
+     * The day's portion by whole mushaf pages (phase 6): the pages of all OLD passages are counted (a page once, however many
+     * passages sit on it), the day covers `ceil(pages / manzilDays)` of them, at least one. The same rules as [portion] decide who is
+     * picked (eligible, hard first, the oldest first, the mushaf order, the passage that crosses the quota is taken whole, what was
+     * repeated today counts), and then every eligible passage that lies completely on the pages already covered joins, so a page is
+     * not left half done. Items are in the order of the mushaf, each with its page range.
+     *
+     * When the page of any passage of the circle is not known (a data error) the portion is made by characters, as [portion] does.
+     */
+    fun portionByPages(
+        passages: List<Passage>,
+        todayLog: List<ReviewLogEntry>,
+        manzilDays: Int,
+        metrics: TextMetrics,
+        today: Int,
+        hardFirst: Set<Long> = emptySet(),
+    ): ManzilPortion {
+        val byId = passages.associateBy { it.id }
+        val doneGrades = LinkedHashMap<Long, ReviewGrade>()
+        for (entry in todayLog) {
+            if (entry.kind == ReviewKind.OLD && entry.passageId != null) doneGrades[entry.passageId] = entry.grade
+        }
+        val donePassages = doneGrades.keys.mapNotNull { byId[it] }
+        val old = passages.filter { it.stage == PassageStage.OLD }
+        val circle = old + donePassages.filter { it.stage != PassageStage.OLD }
+        // Pages are read from the text each time (a passage that is not stored yet has the id 0, so ids are not keys here).
+        val allPages = HashSet<Int>()
+        for (passage in circle) {
+            val range = pagesOf(passage, metrics) ?: return portion(passages, todayLog, manzilDays, metrics, today, hardFirst)
+            allPages.addAll(range.toList())
+        }
+        fun rangeOf(passage: Passage): IntRange = pagesOf(passage, metrics)!!
+
+        val total = allPages.size
+        val pageQuota = if (total <= 0) 0 else ((total + manzilDays.coerceAtLeast(1) - 1) / manzilDays.coerceAtLeast(1)).coerceAtLeast(1)
+        val covered = HashSet<Int>()
+        for (passage in donePassages) covered.addAll(rangeOf(passage).toList())
+
+        val picks = ArrayList<Passage>()
+        val queue = old.filter { it.id !in doneGrades && isEligible(it, today, manzilDays) }.sortedWith(priority(hardFirst))
+        for (passage in queue) {
+            if (covered.size >= pageQuota) break
+            picks += passage
+            covered.addAll(rangeOf(passage).toList())
+        }
+        for (passage in queue) {
+            if (passage in picks) continue
+            if (rangeOf(passage).all { it in covered }) picks += passage
+        }
+
+        fun item(p: Passage, done: Boolean) = ManzilItem(
+            p, done, if (done) doneGrades[p.id] else null,
+            firstPage = rangeOf(p).first, lastPage = rangeOf(p).last,
+        )
+        val items = (donePassages.map { item(it, true) } + picks.map { item(it, false) })
+            .sortedWith(compareBy({ it.passage.surah }, { it.passage.startAyah }))
+        val charQuota = quota(circle.sumOf { metrics.weight(it) }, manzilDays)
+        return ManzilPortion(charQuota, items, pages = covered.sorted(), pageQuota = pageQuota, cycleDays = manzilDays)
+    }
+
+    /** The order the circle picks in: marked "Hard" first, then the oldest, then the mushaf. */
+    fun priority(hardFirst: Set<Long>): Comparator<Passage> =
+        if (hardFirst.isEmpty()) PRIORITY else compareBy<Passage> { it.id !in hardFirst }.then(PRIORITY)
 
     /**
      * Never reviewed, or the last repetition was [manzilDays] or more days ago. A last repetition "in the future" (the clock

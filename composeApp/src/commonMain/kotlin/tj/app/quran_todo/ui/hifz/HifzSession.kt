@@ -28,7 +28,7 @@ enum class AyahMark { REMEMBERED, HARD }
  * [peeks] counts the peeks at the ayah while it was being recalled (task F2a): a tap on a hidden word is one, holding the whole
  * ayah is [WholeAyahPeeks]; [peeked] are the words (indices of `displayWords`) a tap opened, they stay open until the ayah is
  * answered. [hideStep] is the step of "Hide more" of the progressive hint (0 = the whole ayah, [RecallHints.ProgressiveSteps] =
- * hidden entirely). An ayah that was peeked at [RecallHints.PeeksSuggestHard] times or more is offered "Hard".
+ * hidden entirely). [hint] is the step of the [HintLadder] of the lesson; every step counts as one peek. An ayah that was peeked at [RecallHints.PeeksSuggestHard] times or more is offered "Hard".
  */
 @Immutable
 data class HifzItem(
@@ -38,6 +38,8 @@ data class HifzItem(
     val peeks: Int = 0,
     val peeked: Set<Int> = emptySet(),
     val hideStep: Int = 0,
+    /** The step of the lesson's [HintLadder] reached on this ayah (0 = none yet, [HintLadder.STEPS] = the ayah is shown). */
+    val hint: Int = 0,
 ) {
     /** The two answers are offered with "Hard" first: the ayah was peeked at at least twice. */
     val suggestsHard: Boolean get() = peeks >= RecallHints.PeeksSuggestHard
@@ -148,6 +150,18 @@ data class HifzSession(
         return withItem(position, item.copy(hideStep = next))
     }
 
+    /**
+     * The next step of the [HintLadder] on the ayah at [position] (the lesson's "Hint" button): counts as one peek; the last step shows
+     * the ayah ([revealed]). Ignored for another ayah, after the reveal and when the ladder is at its end.
+     */
+    fun hintStep(position: Int): HifzSession {
+        val item = items.getOrNull(position) ?: return this
+        if (finished || position != index || revealed || item.hint >= HintLadder.STEPS) return this
+        val next = item.hint + 1
+        val stepped = withItem(position, item.copy(hint = next, peeks = item.peeks + 1))
+        return if (HintLadder.shows(next)) stepped.copy(revealed = true) else stepped
+    }
+
     private fun withItem(position: Int, item: HifzItem): HifzSession {
         val changed = items.toMutableList()
         changed[position] = item
@@ -166,11 +180,15 @@ data class HifzSession(
             append(':').append(item.peeks)
             append(':').append(item.peeked.sorted().joinToString("."))
             append(':').append(item.hideStep)
+            append(':').append(item.hint)
         }
     }
 
     companion object {
-        private const val CodecVersion = "h3"
+        private const val CodecVersion = "h4"
+
+        /** The version before the hint ladder: peeks and hide step, no hint step. It is still read. */
+        private const val CodecVersionH3 = "h3"
 
         /** The first version of the text form: no peeks and no hide step. It is still read. */
         private const val CodecVersionOld = "h2"
@@ -181,7 +199,7 @@ data class HifzSession(
             val parts = text.split('|')
             if (parts.size != 5) return null
             val version = parts[0]
-            if (version != CodecVersion && version != CodecVersionOld) return null
+            if (version != CodecVersion && version != CodecVersionH3 && version != CodecVersionOld) return null
             val surah = parts[1].toIntOrNull() ?: return null
             val index = parts[2].toIntOrNull() ?: return null
             val revealed = when (parts[3]) {
@@ -192,7 +210,7 @@ data class HifzSession(
             if (parts[4].isEmpty()) return null
             val items = parts[4].split(',').map { entry ->
                 val fields = entry.split(':')
-                if (fields.size != if (version == CodecVersion) 6 else 3) return null
+                if (fields.size != when (version) { CodecVersion -> 7; CodecVersionH3 -> 6; else -> 3 }) return null
                 val number = fields[0].toIntOrNull() ?: return null
                 val inSurah = fields[1].toIntOrNull() ?: return null
                 val ordinal = fields[2].toIntOrNull() ?: return null
@@ -205,7 +223,8 @@ data class HifzSession(
                     fields[4].split('.').mapTo(LinkedHashSet()) { it.toIntOrNull()?.takeIf { word -> word >= 0 } ?: return null }
                 }
                 val step = fields[5].toIntOrNull()?.takeIf { it in 0..RecallHints.ProgressiveSteps } ?: return null
-                HifzItem(number, inSurah, mark, peeks, peeked, step)
+                val hint = if (version == CodecVersion) fields[6].toIntOrNull()?.takeIf { it in 0..HintLadder.STEPS } ?: return null else 0
+                HifzItem(number, inSurah, mark, peeks, peeked, step, hint)
             }
             if (index !in 0..items.size) return null
             return HifzSession(surah, items, index, revealed && index < items.size)

@@ -27,6 +27,13 @@ data class LessonItem(
     val overdueDays: Int,
     /** Seconds of one calm recitation of the passage (the audio of "Listen to the old", task F1b); display only. */
     val listenSeconds: Int = 0,
+    /** The mushaf pages the passage covers (the page of its first ayah and of its last); null when a page is not known. */
+    val firstPage: Int? = null,
+    val lastPage: Int? = null,
+    /** The passage was learned yesterday (the ladder step R1): the card says "Yesterday's". */
+    val yesterday: Boolean = false,
+    /** Marked "Hard" ([HardFirst]): it comes first in its block until it is repeated and remembered. */
+    val hardFirst: Boolean = false,
 )
 
 enum class LessonNewState {
@@ -97,6 +104,12 @@ data class LessonPlan(
     val isEmpty: Boolean,
     val tomorrow: LessonTomorrow,
     val paused: PlanPause? = null,
+    /**
+     * The mushaf pages the Old block of today covers (sorted; empty when the block is made by characters or is empty) and the length of
+     * the circle in days: "Old · p. 562-563" and "All the learned text in 7 days".
+     */
+    val oldPages: List<Int> = emptyList(),
+    val oldCycleDays: Int = 0,
 )
 
 class LessonInput(
@@ -110,6 +123,8 @@ class LessonInput(
     val pause: PlanPause? = null,
     /** The last day of "a lighter week" (task U17, [LighterWeek]): until then the new passage is planned at half the pace. */
     val lighterUntil: Int? = null,
+    /** The passages marked "Hard" ([HardFirst]); they come first in Recent and Old. */
+    val hardFirst: List<Long> = emptyList(),
 )
 
 /**
@@ -121,7 +136,7 @@ class LessonInput(
  * never throws one out. The first repetition always fits. The budget does not depend on the Old block or on the new
  * passage, so the Recent block is the same before and after they are done.
  *
- * The **manzil portion** ([Manzil.portion]) goes into the lesson whole, done and not done: it is the promise that nothing
+ * The **manzil portion** ([Manzil.portionByPages], whole mushaf pages) goes into the lesson whole, done and not done: it is the promise that nothing
  * learned is forgotten, and the length of the circle (`manzilDays`) is what keeps it small, not the budget.
  *
  * The new passage is moved to the next day **only when a recent repetition was cut** (a real backlog: the person has to catch
@@ -152,7 +167,8 @@ object LessonBuilder {
         // Without a plan nobody chose the circle length: it is suggested from the weight of the old passages, as onboarding does.
         val manzilDays = plan?.manzilDays
             ?: Manzil.suggestedDays(input.passages.filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) })
-        val portion = Manzil.portion(input.passages, todayLog, manzilDays, metrics, today)
+        val hardMarks = input.hardFirst.toSet()
+        val portion = Manzil.portionByPages(input.passages, todayLog, manzilDays, metrics, today, hardMarks)
         val portionIds = portion.items.map { it.passage.id }.toSet()
 
         // --- Recent: done today + due ---
@@ -162,7 +178,7 @@ object LessonBuilder {
         val doneIds = lastReviewEntry.keys
         val recentPending = input.passages
             .filter { p -> p.stage != PassageStage.OLD && p.id !in doneIds && (p.nextDueEpochDay ?: Int.MAX_VALUE) <= today }
-            .sortedWith(compareBy({ it.nextDueEpochDay }, { it.surah }, { it.startAyah }))
+            .sortedWith(compareBy({ it.id !in hardMarks }, { it.nextDueEpochDay }, { it.surah }, { it.startAyah }))
 
         // --- New ---
         val newToday = todayLog.lastOrNull { it.kind == ReviewKind.NEW }
@@ -247,11 +263,17 @@ object LessonBuilder {
             estimateSeconds = reviewEstimate(p),
             overdueDays = if (done) 0 else maxOf(0, today - (p.nextDueEpochDay ?: today)),
             listenSeconds = HifzConstants.listenSeconds(metrics.weight(p)),
+            firstPage = metrics.pageOrNull(p.surah, p.startAyah),
+            lastPage = metrics.pageOrNull(p.surah, p.endAyah),
+            yesterday = p.learnedEpochDay == today - 1,
+            hardFirst = p.id in hardMarks,
         )
 
         val recentItems = recentDone.map { (p, grade) -> item(p, done = true, grade = grade) } +
             recentAccepted.map { item(it, done = false, grade = null) }
+        // The marked passages that are still to do go first; the rest keeps the order of the mushaf (what is done keeps its place).
         val oldItems = portion.items.map { item(it.passage, it.done, it.grade) }
+            .let { all -> all.filter { it.hardFirst && !it.done } + all.filterNot { it.hardFirst && !it.done } }
 
         val pendingNew = newBlock?.state == LessonNewState.PENDING
         val isEmpty = recentItems.isEmpty() && oldItems.isEmpty() &&
@@ -259,7 +281,7 @@ object LessonBuilder {
         val isComplete = !isEmpty && recentItems.all { it.done } && oldItems.all { it.done } && !pendingNew
 
         val tomorrowLadder = input.passages.count { it.stage != PassageStage.OLD && (it.nextDueEpochDay ?: Int.MAX_VALUE) <= today + 1 }
-        val tomorrowOld = Manzil.portion(input.passages, emptyList(), manzilDays, metrics, today + 1).items.size
+        val tomorrowOld = Manzil.portionByPages(input.passages, emptyList(), manzilDays, metrics, today + 1).items.size
         val tomorrowDue = tomorrowLadder + tomorrowOld
 
         return LessonPlan(
@@ -276,6 +298,8 @@ object LessonBuilder {
             isComplete = isComplete,
             isEmpty = isEmpty,
             tomorrow = LessonTomorrow(newPassage = next, dueCount = tomorrowDue),
+            oldPages = portion.pages,
+            oldCycleDays = if (portion.items.isEmpty()) 0 else manzilDays,
         )
     }
 
@@ -292,7 +316,7 @@ object LessonBuilder {
             ?: Manzil.suggestedDays(input.passages.filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) })
         val back = pause.resumeEpochDay
         val dueLadder = input.passages.count { it.stage != PassageStage.OLD && (it.nextDueEpochDay ?: Int.MAX_VALUE) <= back }
-        val dueOld = Manzil.portion(input.passages, emptyList(), manzilDays, metrics, back).items.size
+        val dueOld = Manzil.portionByPages(input.passages, emptyList(), manzilDays, metrics, back).items.size
         return LessonPlan(
             today = input.today,
             hasPlan = plan != null,

@@ -42,6 +42,9 @@ class TextMetrics(metrics: List<AyahMetric>) {
     /** Mushaf page the ayah starts on. */
     fun page(surah: Int, ayah: Int): Int = pages[surah]!![ayah]
 
+    /** Mushaf page the ayah starts on; null when the surah or the ayah is unknown or its page is not known (below 1). */
+    fun pageOrNull(surah: Int, ayah: Int): Int? = if (ayah < 1) null else pages.getOrNull(surah)?.getOrNull(ayah)?.takeIf { it >= 1 }
+
     /** Characters of one ayah. */
     fun chars(surah: Int, ayah: Int): Int = chars(surah, ayah, ayah)
 

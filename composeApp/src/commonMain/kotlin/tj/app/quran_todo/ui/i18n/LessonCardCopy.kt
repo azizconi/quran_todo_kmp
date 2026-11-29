@@ -37,7 +37,41 @@ class LessonCardCopy(
     val reviewFirstLine: String,
     /** The link at the end of the list that opens the one-sheet explanation of the lesson. */
     val howItWorks: String,
+    // Phase 6: the titles of the blocks
+    /** The title of the Recent block when its passage was learned yesterday ("Yesterday's"). */
+    val yesterdayTitle: String,
+    private val pagesFmt: String,
+    private val cycleFmt: String,
 ) {
+    /** "p. 562–563" or "p. 562, 600": the pages of the Old block, runs of following pages joined with an en dash. */
+    fun pages(pages: List<Int>): String {
+        val sorted = pages.distinct().sorted()
+        val runs = ArrayList<String>()
+        var i = 0
+        while (i < sorted.size) {
+            var j = i
+            while (j + 1 < sorted.size && sorted[j + 1] == sorted[j] + 1) j++
+            runs += if (j == i) "${sorted[i]}" else "${sorted[i]}–${sorted[j]}"
+            i = j + 1
+        }
+        return pagesFmt.replace("{p}", runs.joinToString(", "))
+    }
+
+    /** "All the learned text in 7 days": the line of the circle of the Old block. */
+    fun cycleLine(days: Int): String = cycleFmt.replace("{days}", daysWord(days))
+
+    /** "Old · p. 562–563 · ≈5 min": the parts that exist are joined with a middle dot. */
+    fun blockTitle(name: String, detail: String?, minutes: Int?): String =
+        listOfNotNull(name, detail?.takeIf { it.isNotBlank() }, minutes?.let { minutes(it) }).joinToString(" · ")
+
+    private fun daysWord(n: Int): String = when (language) {
+        AppLanguage.RU -> "$n ${russianPlural(n, "день", "дня", "дней")}"
+        AppLanguage.EN -> "$n ${if (n == 1) "day" else "days"}"
+        AppLanguage.TG -> "$n рӯз"
+        AppLanguage.UZ -> "$n kun"
+        AppLanguage.TR -> "$n gün"
+    }
+
     /** "Continue: Recent". */
     fun continueBlock(block: String): String = continueBlockFmt.replace("{block}", block)
 
@@ -81,6 +115,9 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Вернуть Недавнее",
         reviewFirstLine = "Сегодня начнём с повторения",
         howItWorks = "Как устроен урок",
+        yesterdayTitle = "Вчерашнее",
+        pagesFmt = "стр. {p}",
+        cycleFmt = "Весь выученный текст за {days}",
     )
 
     AppLanguage.EN -> LessonCardCopy(
@@ -100,6 +137,9 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Bring back Recent",
         reviewFirstLine = "Today we start with review",
         howItWorks = "How the lesson works",
+        yesterdayTitle = "Yesterday's",
+        pagesFmt = "p. {p}",
+        cycleFmt = "All you have learned in {days}",
     )
 
     AppLanguage.TG -> LessonCardCopy(
@@ -119,6 +159,9 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Бозгардонидани «Навакак»",
         reviewFirstLine = "Имрӯз аз такрор оғоз мекунем",
         howItWorks = "Дарс чӣ тавр кор мекунад",
+        yesterdayTitle = "Дирӯза",
+        pagesFmt = "саҳ. {p}",
+        cycleFmt = "Тамоми матни аз бар кардашуда дар {days}",
     )
 
     AppLanguage.UZ -> LessonCardCopy(
@@ -138,6 +181,9 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "«Yaqinda»ni qaytarish",
         reviewFirstLine = "Bugun takrordan boshlaymiz",
         howItWorks = "Dars qanday ishlaydi",
+        yesterdayTitle = "Kechagi",
+        pagesFmt = "bet {p}",
+        cycleFmt = "Yodlangan butun matn {days} ichida",
     )
 
     AppLanguage.TR -> LessonCardCopy(
@@ -157,5 +203,8 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         fullLesson = "Yakın zamandakini geri getir",
         reviewFirstLine = "Bugün tekrarla başlıyoruz",
         howItWorks = "Ders nasıl işler",
+        yesterdayTitle = "Dünkü",
+        pagesFmt = "s. {p}",
+        cycleFmt = "Ezberlenen tüm metin {days} içinde",
     )
 }

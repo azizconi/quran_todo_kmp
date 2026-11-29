@@ -215,6 +215,15 @@ interface HifzRepository {
     ): ReviewResult?
 
     /**
+     * The passages marked "Hard" with one tap on the card of the result ([HardFirst], key `hard_first` of `hifz_meta`), oldest mark
+     * first. The lesson puts them first in Recent and Old; [review] and [completeNew] take the mark off after a remembered (GOOD) grade.
+     */
+    fun hardFirst(): Flow<List<Long>>
+
+    /** Marks the passage [passageId] "Hard" (comes first next time). For a new passage, call it after [completeNew] with its id. */
+    suspend fun markHardFirst(passageId: Long)
+
+    /**
      * "Check yourself" (the reader): only a CHECK record and the difficult ayahs of the passages that cover the marked ayahs.
      * Stages and due days do not change.
      */

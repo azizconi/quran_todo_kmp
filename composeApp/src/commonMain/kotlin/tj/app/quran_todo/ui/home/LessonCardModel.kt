@@ -8,6 +8,9 @@ import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.LighterWeek
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.WelcomeBack
+import tj.app.quran_todo.ui.i18n.LessonCardCopy
+import tj.app.quran_todo.ui.lesson.LessonBlock
+import tj.app.quran_todo.ui.lesson.LessonDayBlock
 import tj.app.quran_todo.ui.lesson.LessonDays
 import tj.app.quran_todo.ui.lesson.LessonDayUi
 import tj.app.quran_todo.ui.lesson.LessonOrder
@@ -58,6 +61,10 @@ data class LessonLineUi(
     val doneCount: Int,
     /** The Old line only: every passage of the portion was listened to today ("Listened"), which changes nothing else. */
     val listened: Boolean = false,
+    /** The Recent line only: the passage that is next was learned yesterday ("Yesterday's"). */
+    val yesterday: Boolean = false,
+    /** The Old line only: the mushaf pages of today's portion; empty when it is not counted in pages. */
+    val pages: List<Int> = emptyList(),
 ) {
     val done: Boolean get() = doneCount >= count
 }
@@ -72,6 +79,31 @@ data class OldListenUi(
     val minutes: Int,
     val listened: Boolean,
 )
+
+/**
+ * The titles of the blocks of the day (phase 6): "New · Al-Mulk 1-5 · ≈6 min", "Recent · Al-Mulk 1-15 · ≈4 min" ("Yesterday's"
+ * when the passage was learned yesterday) and "Old · p. 562-563 · ≈5 min". Pure; the names of the blocks come from `HomeCopy`.
+ */
+object LessonBlockTitles {
+    fun of(
+        block: LessonDayBlock,
+        blockName: String,
+        copy: LessonCardCopy,
+        rangeText: (surahName: String, start: Int, end: Int) -> String,
+    ): String = when (block.block) {
+        LessonBlock.New -> copy.blockTitle(blockName, rangeText(block.surahName, block.startAyah, block.endAyah), block.minutes)
+        LessonBlock.Recent -> copy.blockTitle(
+            name = if (block.yesterday) copy.yesterdayTitle else blockName,
+            detail = rangeText(block.surahName, block.startAyah, block.endAyah),
+            minutes = block.minutes,
+        )
+        LessonBlock.Old -> copy.blockTitle(blockName, block.pages.takeIf { it.isNotEmpty() }?.let(copy::pages) ?: block.surahName, block.minutes)
+    }
+
+    /** The line under the Old block: "All the learned text in 7 days"; null when there is no circle length. */
+    fun cycleLine(block: LessonDayBlock, copy: LessonCardCopy): String? =
+        if (block.block == LessonBlock.Old && block.cycleDays > 0) copy.cycleLine(block.cycleDays) else null
+}
 
 /** What waits tomorrow: the next new passage (null if none) and how many repetitions are due. */
 @Immutable
@@ -194,6 +226,7 @@ object LessonCardBuilder {
                         endAyah = head.endAyah,
                         count = lesson.recent.size,
                         doneCount = lesson.recent.count { it.done },
+                        yesterday = (lesson.recent.firstOrNull { !it.done } ?: head).yesterday,
                     ),
                 )
             }
@@ -208,6 +241,7 @@ object LessonCardBuilder {
                         count = lesson.old.size,
                         doneCount = lesson.old.count { it.done },
                         listened = oldListen?.listened == true,
+                        pages = lesson.oldPages,
                     ),
                 )
             }

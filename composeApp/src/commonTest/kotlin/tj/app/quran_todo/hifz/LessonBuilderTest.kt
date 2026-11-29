@@ -36,9 +36,9 @@ class LessonBuilderTest {
 
     @Test
     fun theEstimatesFollowTheFormula() {
-        // 500 characters: 500 / 5.7 = 87.7 s of recitation; a repetition x2 + 15 s, a new passage x7 + 15 s.
+        // 500 characters: 500 / 5.7 = 87.7 s of recitation; a repetition x2 + 15 s, a new passage x7 x1.25 (the parts) + 15 s.
         assertEquals(191, reviewSeconds500)
-        assertEquals(752, HifzConstants.newSeconds(600))
+        assertEquals(937, HifzConstants.newSeconds(600))
     }
 
     // ---- empty / plan ----
@@ -62,9 +62,9 @@ class LessonBuilderTest {
         val block = assertNotNull(lesson.newBlock)
         assertEquals(LessonNewState.PENDING, block.state)
         assertEquals(Triple(114, 1, 6), Triple(block.surah, block.startAyah, block.endAyah))
-        assertEquals(752, block.estimateSeconds)
-        assertEquals(13, lesson.totalMinutes)
-        assertEquals(13, lesson.remainingMinutes)
+        assertEquals(937, block.estimateSeconds)
+        assertEquals(16, lesson.totalMinutes)
+        assertEquals(16, lesson.remainingMinutes)
         assertFalse(lesson.isComplete)
         assertFalse(lesson.isEmpty)
         assertTrue(lesson.hasPlan)
@@ -120,11 +120,11 @@ class LessonBuilderTest {
 
     @Test
     fun withoutAPlanTheOldCircleIsStillThere() {
-        val old = listOf(Fx.passage(1, 2, 1, 5), Fx.passage(2, 2, 6, 10), Fx.passage(3, 2, 11, 15))
+        val old = listOf(Fx.passage(1, 2, 1, 5), Fx.passage(2, 2, 11, 15), Fx.passage(3, 2, 21, 25)) // one passage a page
         val lesson = lesson(null, old)
         assertFalse(lesson.hasPlan)
         assertNull(lesson.newBlock)
-        // 3 passages of 500, manzilDays defaults to 7: quota 215, one passage.
+        // 3 passages on 3 pages, manzilDays defaults to 7: a page a day, one passage.
         assertEquals(1, lesson.old.size)
         assertFalse(lesson.isEmpty)
         assertEquals(1, lesson.tomorrow.dueCount, "tomorrow's turn of the circle")
@@ -132,7 +132,7 @@ class LessonBuilderTest {
 
     @Test
     fun tomorrowCountsTheNextTurnOfTheCircleAfterTodaysIsDone() {
-        val old = listOf(Fx.passage(1, 2, 1, 5), Fx.passage(2, 2, 6, 10), Fx.passage(3, 2, 11, 15))
+        val old = listOf(Fx.passage(1, 2, 1, 5), Fx.passage(2, 2, 11, 15), Fx.passage(3, 2, 21, 25)) // one passage a page
         val outcome = PassageOps.review(old, 1, ReviewGrade.GOOD, emptySet(), today, m)!!
         val log = listOf(Fx.logOf(outcome.before, ReviewKind.OLD, ReviewGrade.GOOD, today))
         val recentDue = recent(4, due = today + 1)
@@ -214,7 +214,7 @@ class LessonBuilderTest {
 
     @Test
     fun theNewPassageIsKeptEvenWhenItPushesTheLessonPastTheBudgetIfNoRepetitionWasCut() {
-        // 3 repetitions (573 s) + one old (191 s) + new (752 s) = 1516 s > 1500 s, but nothing of the repetitions was cut:
+        // 3 repetitions (573 s) + one old (191 s) + new (937 s) = 1701 s > 1500 s, but nothing of the repetitions was cut:
         // the person chose the pace, the new passage stays.
         val passages = overdueRecents(3) + Fx.passage(20, 3, 1, 5)
         val lesson = lesson(plan114, passages)
@@ -224,7 +224,7 @@ class LessonBuilderTest {
         assertEquals(0, lesson.deferredCount)
         assertFalse(lesson.catchingUp)
         assertEquals(764, lesson.old.sumOf { it.estimateSeconds } + lesson.recent.sumOf { it.estimateSeconds })
-        assertEquals(26, lesson.totalMinutes, "1516 s: past the 25 minutes, and that is fine")
+        assertEquals(29, lesson.totalMinutes, "1701 s: past the 25 minutes, and that is fine")
     }
 
     @Test
@@ -293,7 +293,7 @@ class LessonBuilderTest {
         val old = (1..6).map { Fx.passage(100L + it, 3, 5 * (it - 1) + 1, 5 * it) }
         val passages = overdueRecents(12) + old
         val plan = Fx.plan(listOf(114), manzilDays = 2)
-        val portion = Manzil.portion(passages, emptyList(), 2, m, today)
+        val portion = Manzil.portionByPages(passages, emptyList(), 2, m, today)
         val lesson = lesson(plan, passages)
         assertEquals(portion.items.map { it.passage.id }, lesson.old.map { it.passageId })
         assertTrue(lesson.catchingUp, "the recent block was cut")
@@ -302,7 +302,7 @@ class LessonBuilderTest {
 
     @Test
     fun learningTheNewPassageDoesNotShrinkTheRecentBlock() {
-        // Five repetitions (955 s) and a new passage of 752 s together are past 1500 s. The budget of the recent block does not
+        // Five repetitions (955 s) and a new passage of 937 s together are past 1500 s. The budget of the recent block does not
         // depend on the new passage: the same five stay after it is learned.
         val recents = overdueRecents(5)
         val before = lesson(plan114, recents)
@@ -344,7 +344,7 @@ class LessonBuilderTest {
         assertEquals(LessonNewState.PENDING, lesson.newBlock?.state)
         assertFalse(lesson.catchingUp)
         assertEquals(0, lesson.deferredCount)
-        assertEquals(23, lesson.totalMinutes) // 573 + 752 = 1325 s = 22.1 minutes, rounded up
+        assertEquals(26, lesson.totalMinutes) // 573 + 937 = 1510 s = 25.2 minutes, rounded up
     }
 
     @Test

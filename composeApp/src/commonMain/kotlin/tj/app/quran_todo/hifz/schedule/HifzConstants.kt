@@ -27,6 +27,12 @@ object HifzConstants {
     /** New passage: 3 times per ayah + 2 times the whole passage + reading + recalling. */
     const val NEW_MULTIPLIER = 7
 
+    /**
+     * A new passage goes in parts of 2-3 ayahs, every part with its own "Read" (3 repeats) and "Recall" (phase 6): about a quarter
+     * more time than the plain multiplier.
+     */
+    const val NEW_PARTS_FACTOR = 1.25
+
     /** A repetition (the ladder and the manzil): recall once, check against the text. */
     const val REVIEW_MULTIPLIER = 2
 
@@ -85,7 +91,8 @@ object HifzConstants {
     }
 
     /** Estimate of a new passage of [chars] characters, in seconds. */
-    fun newSeconds(chars: Int): Int = ceil(recitationSeconds(chars) * NEW_MULTIPLIER).toInt() + CARD_OVERHEAD_SECONDS
+    fun newSeconds(chars: Int): Int =
+        ceil(recitationSeconds(chars) * NEW_MULTIPLIER * NEW_PARTS_FACTOR).toInt() + CARD_OVERHEAD_SECONDS
 
     /** Estimate of a repetition of [chars] characters, in seconds. */
     fun reviewSeconds(chars: Int): Int =
