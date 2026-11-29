@@ -5,9 +5,10 @@ import SwiftUI
 /// ayah is in focus: the one being recalled is large, the ones answered are small above it, the ones to come are not on screen.
 ///
 /// - The bottom bar holds «Hint» (every tap opens the next step of the ladder for THIS ayah: the first letter, the first word, the sound,
-///   the ayah; motion 23) and two equal answers «I remember» / «With a mistake» (motions 24 and 25). The voice check ("Recite aloud") stays.
+///   the ayah; motion 23) and two equal answers, «With a mistake» (tonal) on the left and «I remember» (filled) on the right, never
+///   swapped (motions 24 and 25). The voice check ("Recite aloud") stays.
 /// - After the last ayah: a Recall that is not graded (a part of a longer passage) goes on with one button; a graded one (a repetition,
-///   the only part, "All together") shows the result row: the line the answers give, the one-tap «Hard», «Change» and «Next».
+///   the only part, "All together") shows the result row: «You remember every ayah» / «With a mistake: 2 of 6», when it comes back, the one-tap «Hard», «Change» and «Next».
 /// - The link ayah (the last of the part before) is shown dimmed above the first ayah; it is not graded.
 struct LessonRecallStage: View {
     let model: LessonModel
@@ -40,6 +41,10 @@ struct LessonRecallStage: View {
             }
         }
         .onChange(of: copy.language, initial: true) { _, _ in rc = RecallCopy(copy.hifzKotlinCopy, hints: copy.hintsCopy) }
+        // «Hard» starts ON when half of the ayahs or more had a mistake (the grade is FORGOT), OFF otherwise; the person can switch it.
+        .onChange(of: work.progress.recall.map { PassageResults.shared.hardByDefault(session: $0) } ?? false, initial: true) { _, on in
+            markedHard = on
+        }
         // A new ayah of the session ends the voice check of the one before.
         .onChange(of: work.progress.recall?.index) { _, _ in voice.reset() }
         .onDisappear { voice.reset() }
@@ -71,7 +76,8 @@ struct LessonRecallStage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if work.card is LessonCardNew { StepRow(work: work) }
                     PassageHeader(model: model, work: work, overline: review.map { ReviewCard.overline($0, copy: copy) })
-                    PhaseHint(model: model, text: isWhole ? l.wholeHint : c.recallStepHint, showsChip: false)
+                    // «Text is hidden» goes when every ayah is answered: nothing is hidden any more.
+                    if !session.finished { PhaseHint(model: model, text: isWhole ? l.wholeHint : c.recallStepHint, showsChip: false) }
                     if let link = work.linkAyah { linkRow(link, label: l.linkAyah(ayah: link.numberInSurah)) }
                     ForEach(done, id: \.inSurah) { item in
                         if let display = displays.first(where: { $0.ayah == Int(item.inSurah) }) {
@@ -82,6 +88,7 @@ struct LessonRecallStage: View {
                     }
                     if let current, let display = displays.first(where: { $0.ayah == Int(current.inSurah) }) {
                         FocusAyah(ayah: display, level: Int(current.hint), hiddenLabel: rc.hiddenText,
+                                  place: l.ayahOf(place: Int32(index + 1), ayahs: Int32(session.items.count)),
                                   voice: overlay?.inSurah == display.ayah ? overlay : nil, shake: shake,
                                   onFlaggedWord: { voice.clear(word: $0) })
                             .id("focus-\(index)")
@@ -148,7 +155,7 @@ struct LessonRecallStage: View {
             RecallVoiceSummaryLine(summary: summary, voice: recallVoice.copy, recall: rc, redWordHint: recallVoice.redWordHint)
         }
         if suggestsHard {
-            Text(rc.peeked(Int(item.peeks))).qhText({ $0.label }, color: { $0.inkSecondary })
+            Text(l.hintsTaken(count: Int32(item.peeks))).qhText({ $0.label }, color: { $0.inkSecondary })
         }
         if recallVoice != nil, let voiceNote, level == 0, !finished {
             Text(voiceNote).qhText({ $0.label }, color: { $0.inkSecondary })
@@ -170,8 +177,9 @@ struct LessonRecallStage: View {
             QhBarAction(icon: "mic", label: recallVoice.copy.reciteAloud, badge: recallVoice.phase == .locked ? recallVoice.copy.plusBadge : nil,
                         iconOnly: false) { recallVoice.onStart() }
         }
-        let remembered = QhButton(l.markRemembered, variant: suggestsHard ? .tonal : .primary, size: .l, fullWidth: true) { answer(item, remembered: true) }
-        let mistake = QhButton(l.markMistake, variant: suggestsHard ? .primary : .tonal, size: .l, fullWidth: true) { answer(item, remembered: false) }
+        // The colours never swap: «With a mistake» is the tonal one on the left (above «I remember» when stacked), «I remember» the filled one.
+        let remembered = QhButton(l.markRemembered, variant: .primary, size: .l, fullWidth: true) { answer(item, remembered: true) }
+        let mistake = QhButton(l.markMistake, variant: .tonal, size: .l, fullWidth: true) { answer(item, remembered: false) }
         if stacked {
             VStack(spacing: QhSpacing.x2) { remembered; mistake }.disabled(answering)
         } else {
@@ -221,11 +229,11 @@ struct LessonRecallStage: View {
         let review = work.card as? LessonCardReview
         let days: Int? = result.flatMap { ComposeApp.RecallGrading.shared.returnDays(stage: review?.item.stage, grade: $0.grade) }.map { Int(truncating: $0) }
         VStack(alignment: .leading, spacing: 0) {
-            // The main line is when the passage comes back; the grade the answers give is the smaller one under it.
-            if let days { Text(rc.returns(days: days)).qhText({ $0.title2 }) }
+            // Line 1: what the answers say («You remember every ayah» / «With a mistake: 2 of 6»); line 2: when it comes back.
             if let result {
-                Text(rc.result(ReviewGrade(result.grade))).qhText({ $0.callout }, color: { $0.inkSecondary })
+                Text(l.resultLine(result: result, total: Int32(session.items.count))).qhText({ $0.title2 })
             }
+            if let days { Text(l.returnLine(days: Int32(days))).qhText({ $0.callout }, color: { $0.inkSecondary }) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -241,7 +249,8 @@ struct LessonRecallStage: View {
 
     /// «Hard»: one tap marks the whole passage, it comes first next time; a second tap takes the mark off.
     private func hardToggle(_ l: LessonListenCopy) -> some View {
-        QhButton(markedHard ? l.markedHard : l.markHard, variant: .tonal, size: .m, icon: markedHard ? "flag.fill" : "flag") {
+        // Off: tonal with an empty flag; on: filled with a check (not colour alone).
+        QhButton(markedHard ? l.markedHard : l.markHard, variant: markedHard ? .primary : .tonal, size: .m, icon: markedHard ? "checkmark" : "flag") {
             QhHaptics.shared.perform(.segment)
             withQhAnimation(QhMotion.snappy) { markedHard.toggle() }
         }
@@ -329,6 +338,8 @@ private struct FocusAyah: View {
     let ayah: QuranAyahDisplay
     let level: Int
     let hiddenLabel: String
+    /// «Ayah 2 of 6» above the ayah.
+    let place: String
     var voice: RecallVoiceOverlay?
     let shake: Int
     var onFlaggedWord: (Int) -> Void = { _ in }
@@ -336,10 +347,12 @@ private struct FocusAyah: View {
     @State private var hidden: CGFloat
     @State private var keep: Set<Int>
 
-    init(ayah: QuranAyahDisplay, level: Int, hiddenLabel: String, voice: RecallVoiceOverlay?, shake: Int, onFlaggedWord: @escaping (Int) -> Void) {
+    init(ayah: QuranAyahDisplay, level: Int, hiddenLabel: String, place: String, voice: RecallVoiceOverlay?, shake: Int,
+         onFlaggedWord: @escaping (Int) -> Void) {
         self.ayah = ayah
         self.level = level
         self.hiddenLabel = hiddenLabel
+        self.place = place
         self.voice = voice
         self.shake = shake
         self.onFlaggedWord = onFlaggedWord
@@ -353,16 +366,23 @@ private struct FocusAyah: View {
         Set(HintLadder.shared.shownWords(level: Int32(level), wordCount: Int32(wordCount)).map { Int(truncating: $0) })
     }
 
-    private var size: CGFloat { min(LessonArabic.lessonSize + 6, 44) }
+    /// The ayah in focus is `RecallFocus.SCALE` (1.25) times the Arabic text of the lesson, capped by the largest reading size (shared rule).
+    private var size: CGFloat {
+        let base = LessonArabic.lessonSize
+        return base * CGFloat(RecallFocus.shared.scaleFor(readingSize: Int32(base.rounded())))
+    }
 
     var body: some View {
-        let veil = QuranVeil(hidden: hidden, shown: keep.union(voice?.revealed ?? []), letters: false, peeked: [], coveredAlpha: 0.35)
+        let veil = QuranVeil(hidden: hidden, shown: keep.union(voice?.revealed ?? []), letters: false, peeked: [], coveredAlpha: 0.6)
         let flagged = voice?.flagged ?? []
         let letter: String? = level == 1 ? HintLadder.shared.firstLetter(words: ayah.wordTexts) : nil
         let covered = keep.count < ayah.wordCount && voice == nil
-        HStack(alignment: .top, spacing: QhSpacing.x3) {
-            AyahNumberRing(number: ayah.ayah, size: 34).padding(.top, QhSpacing.x2)
-            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            Text(place).qhText({ $0.label }, color: { $0.inkSecondary })
+                .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: QhSpacing.x3) {
+                AyahNumberRing(number: ayah.ayah, size: 40).padding(.top, QhSpacing.x2)
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 if let letter {
                     Text(verbatim: letter).qhArabic(qh.type.quranInline(LessonArabic.face, size: size), color: qh.colors.primary)
                         .environment(\.layoutDirection, .rightToLeft)
@@ -372,6 +392,7 @@ private struct FocusAyah: View {
                 QuranText(ayah: ayah, face: LessonArabic.face, readingSize: size, showTajweed: false, flaggedWords: flagged, veil: veil,
                           onWordTap: flagged.isEmpty ? nil : { word in if flagged.contains(word) { onFlaggedWord(word) } })
                     .equatable()
+                }
             }
         }
         .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
@@ -387,7 +408,7 @@ private struct FocusAyah: View {
             }
         }
         .animation(reduced ? .easeOut(duration: 0.15) : .easeOut(duration: 0.25), value: level)
-        .modifier(HiddenText(hidden: covered, label: hiddenLabel))
+        .modifier(HiddenText(hidden: covered, label: "\(place). \(hiddenLabel)"))
         .onChange(of: level) { _, new in
             if reduced {
                 keep = Self.keepSet(new, wordCount: ayah.wordCount)

@@ -32,7 +32,8 @@ struct ReviewCard: View {
         } else {
             parts.append(item.yesterday ? copy.lessonCard.yesterdayTitle : c.stepRecent)
         }
-        parts.append(c.stepProgress(done: card.position, total: card.total))
+        // «1 of 1» says nothing: the place shows only when there are several repetitions.
+        if card.total > 1 { parts.append(c.stepProgress(done: card.position, total: card.total)) }
         return parts.joined(separator: " · ")
     }
 }
@@ -56,7 +57,8 @@ private struct ReviewIntro: View {
             VStack(spacing: QhSpacing.x5) {
                 QhCard(style: .hero, padding: QhSpacing.cardLarge) {
                     VStack(spacing: 0) {
-                        Text(ReviewCard.overline(card, copy: copy).uppercased()).qhText({ $0.overline }, color: { $0.gold })
+                        // Sentence case, no tracking, the secondary ink (gold on the mint card is under 4.5:1).
+                        Text(ReviewCard.overline(card, copy: copy)).qhText({ $0.label }, color: { $0.inkSecondary })
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if !arabic.isEmpty {
                             Text(verbatim: QuranGlyphs.prepare(arabic, face: LessonArabic.face))
@@ -68,7 +70,7 @@ private struct ReviewIntro: View {
                         }
                         Text(title).qhText({ $0.headline }).multilineTextAlignment(.center)
                             .padding(.top, QhSpacing.x2).accessibilityAddTraits(.isHeader)
-                        Text("\(c.range(start: range.startAyah, end: range.endAyah)) · \(c.ayahCount(count: range.ayahCount))")
+                        Text(c.range(start: range.startAyah, end: range.endAyah))
                             .qhText({ $0.body }, color: { $0.inkSecondary })
                         if listened {
                             // Listening is a help: the card is still to be recalled, it only says the passage was heard today.

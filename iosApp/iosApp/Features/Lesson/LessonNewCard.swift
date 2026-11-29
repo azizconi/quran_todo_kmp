@@ -50,21 +50,24 @@ struct StepRow: View {
     @Namespace private var underline
     let work: LessonUiWorking
 
+    private var onWhole: Bool { work.progress.phase == .whole }
+
+    /// "All together" is a step of the last part's row and of the whole passage only (not of the parts before).
+    private var showsWhole: Bool { work.hasWhole && (onWhole || work.chunkIndex >= work.chunks.count - 1) }
+
     private var current: Int {
         switch work.progress.phase {
         case .listen: return 0
         case .read: return 1
         case .recall: return 2
-        case .whole: return work.hasWhole ? 3 : 2
+        case .whole: return showsWhole ? 3 : 2
         default: return 0
         }
     }
 
     var body: some View {
         let l = copy.lessonListenCopy
-        let names = [l.stepListen, l.stepRead, l.stepRecall] + (work.hasWhole ? [l.stepWhole] : [])
-        let parts = work.chunks.count
-        let partLine: String? = parts > 1 && work.progress.phase != .whole ? l.part(part: Int32(work.chunkIndex + 1), parts: Int32(parts)) : nil
+        let names = [l.stepListen, l.stepRead, l.stepRecall] + (showsWhole ? [l.stepWhole] : [])
         VStack(alignment: .leading, spacing: QhSpacing.x1) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: QhSpacing.x2) {
@@ -78,10 +81,6 @@ struct StepRow: View {
                     }
                 }
             }
-            if let partLine {
-                Text(partLine).qhText({ $0.label }, color: { $0.inkSecondary })
-                    .contentTransition(reduced ? .identity : .numericText())
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, QhSpacing.screen)
@@ -90,15 +89,20 @@ struct StepRow: View {
         .onChange(of: current) { _, _ in QhHaptics.shared.perform(.tick) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(copy.lessonCopy.stepsLabel)
-        .accessibilityValue(Text([names[min(current, names.count - 1)], partLine].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityValue(Text(names[min(current, names.count - 1)]))
     }
 
+    /// A step that is behind carries a check (not colour alone); the current one is bold with the underline.
     private func cell(index: Int, name: String) -> some View {
         let isCurrent = index == current
+        let isDone = index < current
         return VStack(alignment: .leading, spacing: 4) {
-            Text(name).qhText({ $0.callout }, color: { isCurrent ? $0.primary : $0.inkSecondary })
-                .fontWeight(isCurrent ? .bold : .regular)
-                .lineLimit(1)
+            HStack(spacing: 4) {
+                if isDone { Image(systemName: "checkmark").qhIcon(12, weight: .bold, relativeTo: .callout).foregroundStyle(qh.colors.learned) }
+                Text(name).qhText({ $0.callout }, color: { isCurrent ? $0.primary : $0.inkSecondary })
+                    .fontWeight(isCurrent ? .bold : .regular)
+                    .lineLimit(1)
+            }
             ZStack {
                 Capsule().fill(Color.clear).frame(height: 3)
                 if isCurrent {
@@ -125,9 +129,10 @@ struct PassageHeader: View {
         let c = copy.lessonCopy
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 0) {
-                if let overline { Text(overline.uppercased()).qhText({ $0.overline }, color: { $0.gold }) }
+                if let overline { Text(overline).qhText({ $0.label }, color: { $0.inkSecondary }) }
                 Text(title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
-                Text("\(c.range(start: range.startAyah, end: range.endAyah)) · \(c.ayahCount(count: range.ayahCount))")
+                Text(LessonDays.shared.rangeLine(copy: c, listenCopy: copy.lessonListenCopy, range: range, chunks: work.chunks,
+                                                 chunkIndex: Int32(work.chunkIndex), onWhole: work.progress.phase == .whole))
                     .qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             Spacer(minLength: QhSpacing.x3)
@@ -197,6 +202,8 @@ private struct ListenPhase: View {
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var prefs = LessonListenPrefs()
+    /// "Next" turns into the main button once this part was played (the play button used, or the sound ran through).
+    @State private var played = false
 
     var body: some View {
         let c = copy.lessonCopy
@@ -204,7 +211,9 @@ private struct ListenPhase: View {
         let progress = model.listenProgress.value
         let running = progress.flatMap { $0.done ? nil : $0 }
         let ayahRepeats = Int(truncating: prefs.ayahRepeats.value)
-        let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) } ?? c.listenHint(ayahRepeats: Int32(ayahRepeats))
+        // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
+        let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) }
+            ?? copy.lessonListenCopy.ayahProgress(ayah: 1, ayahs: Int32(work.shownAyahs.count), repeat: 1, repeats: Int32(ayahRepeats))
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil,
                       playing: audio.playing, onTap: nil) {
             StepRow(work: work)
@@ -222,29 +231,44 @@ private struct ListenPhase: View {
             }
         }
         // The whole sequence has played to its end by itself: on to "Read" (leaving, pausing or restarting never gets here).
-        .onChange(of: progress?.done == true) { _, finished in if finished { model.vm.onListenFinished(work: work) } }
+        .onChange(of: progress?.done == true) { _, finished in
+            if finished {
+                played = true
+                model.vm.onListenFinished(work: work)
+            }
+        }
+        .onChange(of: audio.playing) { _, playing in if playing { played = true } }
+        .onChange(of: work.chunkIndex) { _, _ in played = false }
     }
 
+    /// Play with the echo ring on its own line, then «Restart» (icon and text in one row, a standard button) and «Next» in one row (one
+    /// under the other at accessibility sizes). «Next» is quiet (tonal) until the part was played once, then it is the filled one.
     @ViewBuilder
     private func controls(c: LessonCopy, audio: RecallAudioState) -> some View {
-        let replay = QhBarAction(icon: "arrow.counterclockwise", label: c.listenReplay, iconOnly: typeSize.isAccessibilitySize) {
+        let restart = QhButton(c.listenReplay, variant: .tonal, size: .l, icon: "arrow.counterclockwise", fullWidth: true) {
+            QhHaptics.shared.perform(.segment)
             model.vm.replayListen(work: work)
         }
         let play = ZStack {
             EchoRing(remaining: Int(audio.silenceSeconds), total: Int(audio.silenceTotalSeconds), active: audio.yourTurn)
-            PlayButton(size: 56, playing: audio.playing, label: audio.playing ? c.listenPause : c.listenPlay) { model.vm.toggleListen(work: work) }
+            PlayButton(size: 56, playing: audio.playing, label: audio.playing ? c.listenPause : c.listenPlay) {
+                played = true
+                model.vm.toggleListen(work: work)
+            }
         }
         .frame(width: 64, height: 64)
-        let next = QhButton(c.next, size: .l, fullWidth: true) { model.vm.next(work: work) }
+        .frame(maxWidth: .infinity)
+        let next = QhButton(c.next, variant: played ? .primary : .tonal, size: .l, fullWidth: true) { model.vm.next(work: work) }
+            .qhAnimation(QhMotion.snappy, value: played)
+        play
         if typeSize.isAccessibilitySize {
             VStack(spacing: QhSpacing.x2) {
                 next
-                HStack(spacing: QhSpacing.x3) { replay; play }
+                restart
             }
         } else {
             HStack(spacing: QhSpacing.x2) {
-                replay
-                play
+                restart
                 next
             }
         }
