@@ -103,7 +103,7 @@ struct TodayScreen: View {
                             if group.count == 2 {
                                 HStack(alignment: .top, spacing: QhSpacing.x3) {
                                     ForEach(group, id: \.self) { card in
-                                        cardRow(card, index: cards.firstIndex(of: card) ?? 0, ui: ui).frame(maxWidth: .infinity)
+                                        cardRow(card, index: cards.firstIndex(of: card) ?? 0, ui: ui).frame(maxWidth: .infinity, maxHeight: .infinity)
                                     }
                                 }
                                 .fixedSize(horizontal: false, vertical: true)
@@ -165,6 +165,8 @@ struct TodayScreen: View {
                     Text(typeSize.isAccessibilitySize ? "\(copy.today.weekdayName(weekday: date.weekday)) · \(date.hijri.day)"
                          : copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
                         .qhText({ $0.callout }, color: { $0.inkSecondary })
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.85)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !stacked { Spacer(minLength: QhSpacing.x2) }
