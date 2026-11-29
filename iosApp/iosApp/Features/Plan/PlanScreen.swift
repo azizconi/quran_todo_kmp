@@ -108,7 +108,7 @@ struct PlanScreen: View {
                           onAdd: { model.vm.add(surah: Int32($0)) }, onClose: { addSurah = false })
         }
         .qhSheet(isPresented: $pauseSheet, detents: [.medium, .large]) {
-            let active = model.pause.value.flatMap { Int(ui.today) >= Int($0.fromEpochDay) && Int(ui.today) <= Int($0.untilEpochDay) ? $0 : nil }
+            let active = activePause(today: Int(ui.today))
             PauseSheet(pause: active, today: Int(ui.today), onConfirm: { days in
                 pauseSheet = false
                 model.vm.pausePlan(days: Int32(days))
@@ -123,7 +123,7 @@ struct PlanScreen: View {
             Button(c.cancel, role: .cancel) {}
         } message: { Text(c.deleteBody) }
         .confirmationDialog(c.unsavedTitle, isPresented: $askUnsaved, titleVisibility: .visible) {
-            if ui.canSave { Button(c.save) { model.vm.save() } }
+            if ui.canSave { Button(c.save) { model.vm.save(silent: false) } }
             Button(c.discard, role: .destructive) { router.pop() }
             Button(c.keepEditing, role: .cancel) {}
         } message: { Text(c.unsavedBody) }
@@ -244,7 +244,7 @@ struct PlanScreen: View {
         .animation(QhMotion.reduced ? nil : QhMotion.gentle, value: ui.queue.map(\.surah))
         .animation(QhMotion.reduced ? nil : QhMotion.gentle, value: expanded)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            SaveBar(label: ui.hasSavedPlan ? c.save : c.create, enabled: ui.canSave && ui.dirty) { model.vm.save() }
+            SaveBar(label: ui.hasSavedPlan ? c.save : c.create, enabled: ui.canSave && ui.dirty) { model.vm.save(silent: false) }
         }
     }
 
@@ -367,5 +367,16 @@ private struct ReadRepeatsCard: View {
             .pickerStyle(.segmented)
             .labelsHidden()
         }
+    }
+}
+
+
+private extension PlanScreen {
+    /// The pause that covers [today], if any (split out: the inline closure was too slow to type-check).
+    func activePause(today: Int) -> PlanPause? {
+        guard let pause = model.pause.value else { return nil }
+        let from = Int(pause.fromEpochDay)
+        let until = Int(pause.untilEpochDay)
+        return today >= from && today <= until ? pause : nil
     }
 }
