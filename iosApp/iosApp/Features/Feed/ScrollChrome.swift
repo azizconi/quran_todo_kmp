@@ -2,7 +2,7 @@ import ComposeApp
 import Observation
 import SwiftUI
 
-// The glass chrome of «Листать»: the pill with the place at the top, the scale of the surah at the right, the bar with three named
+// The glass chrome of «Листать»: the pill with the place at the top, the scale of the surah at the right, three round icon
 // buttons at the bottom, and the preview of the «Поделиться» card. A tap on the page hides all of it (a clean screen to read).
 
 /// A round glass button of the top row (back «‹», «⋯»).
@@ -142,11 +142,11 @@ struct ScrollScale: View {
     }
 }
 
-/// The bar of three named buttons: «Слушать», «Сохранить», «Поделиться». Two by two at the largest text sizes, so no name is cut.
+/// Three round glass buttons at the bottom, «Слушать», «Сохранить», «Поделиться»: icons only, like «‹» and «⋯» at the top, so the ayah
+/// stays the only text on the screen. The names are for VoiceOver and the long press (the large content viewer of the system).
 struct ScrollBottomBar: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @Environment(\.dynamicTypeSize) private var typeSize
     let listening: Bool
     let bookmarked: Bool
     let listenLabel: String
@@ -157,43 +157,32 @@ struct ScrollBottomBar: View {
     let onSave: () -> Void
     let onShare: () -> Void
 
+    static let size: CGFloat = 52
+
     var body: some View {
-        // One row at every size: the bar stops growing at the first accessibility size (a bar that grows further eats the ayah and
-        // breaks the words), and a long press on a button shows its name large (the large content viewer of the system).
-        QhBottomBar {
-            HStack(spacing: 0) { listen; save; share }
+        HStack(spacing: QhSpacing.x6) {
+            item(symbol: listening ? "pause.fill" : "headphones", label: listenLabel, active: listening, action: onListen)
+            item(symbol: bookmarked ? "bookmark.fill" : "bookmark", label: saveLabel, active: bookmarked, bounce: bookmarked, action: onSave)
+            item(symbol: "square.and.arrow.up", label: shareLabel, active: false, action: onShare)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-
-    private var listen: some View {
-        item(symbol: listening ? "pause.fill" : "headphones", label: listenLabel, active: listening, action: onListen)
-    }
-
-    private var save: some View {
-        item(symbol: bookmarked ? "bookmark.fill" : "bookmark", label: saveLabel, active: bookmarked, bounce: bookmarked, action: onSave)
-    }
-
-    private var share: some View {
-        item(symbol: "square.and.arrow.up", label: shareLabel, active: false, action: onShare)
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, QhSpacing.x2)
     }
 
     private func item(symbol: String, label: String, active: Bool, bounce: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: symbol).qhIcon(20, weight: .regular, relativeTo: .body)
-                    .contentTransition(reduced ? .identity : .symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: reduced ? false : bounce)
-                Text(label).qhText({ $0.label }, color: { _ in active ? qh.colors.primary : qh.colors.ink })
-                    .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
-            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch + 8)
-            .contentShape(Rectangle())
+            Image(systemName: symbol).qhIcon(20, weight: .medium)
+                .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+                .symbolEffect(.bounce, value: reduced ? false : bounce)
+                .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
+                .frame(width: Self.size, height: Self.size)
+                .qhGlass(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
+        .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityShowsLargeContentViewer { Image(systemName: symbol); Text(label) }
     }
 }

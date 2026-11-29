@@ -20,7 +20,6 @@ struct FeedScreen: View {
 
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(Copy.self) private var copy
     @LazyModel private var model = FeedModel()
@@ -49,10 +48,9 @@ struct FeedScreen: View {
 
     private var pageCount: Int { Int(ScrollPages.shared.COUNT) }
     private var current: Int { position ?? Int(model.ui.value.page) }
-    private var largeText: Bool { dynamicTypeSize.isAccessibilitySize }
     private var showChrome: Bool { chromeVisible || voiceOver }
     /// The room the bottom bar takes, so a page keeps its text and the peek of the next ayah above it.
-    private var barSpace: CGFloat { largeText ? 116 : 96 }
+    private var barSpace: CGFloat { 72 }
 
     var body: some View {
         let ui = model.ui.value

@@ -210,7 +210,10 @@ private fun GlassIconButton(icon: ImageVector, label: String, onClick: () -> Uni
     }
 }
 
-/** The bar at the bottom: «Слушать», «Сохранить», «Поделиться», each with its name. */
+/**
+ * Three round glass buttons at the bottom, «Слушать», «Сохранить», «Поделиться»: icons only, like «‹» and «⋯» at the top, so the ayah
+ * stays the only text on the screen. The names are what TalkBack reads (and the click label).
+ */
 @Composable
 internal fun ScrollBottomBar(
     listening: Boolean,
@@ -228,11 +231,9 @@ internal fun ScrollBottomBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier
-            .fillMaxWidth()
-            .widthIn(max = 560.dp)
-            .scrollGlass(QhTheme.shapes.xl)
-            .padding(horizontal = QhSpacing.x1),
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x6, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         BarButton(
             icon = if (listening) Icons.Rounded.Pause else Icons.Rounded.Headphones,
@@ -241,7 +242,6 @@ internal fun ScrollBottomBar(
             active = listening,
             haptic = HapticKind.Tick,
             onClick = onListen,
-            modifier = Modifier.weight(1f),
         )
         BarButton(
             icon = if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -250,7 +250,6 @@ internal fun ScrollBottomBar(
             active = bookmarked,
             haptic = null,
             onClick = onSave,
-            modifier = Modifier.weight(1f),
             state = if (bookmarked) bookmarkedLabel else null,
         )
         BarButton(
@@ -260,7 +259,6 @@ internal fun ScrollBottomBar(
             active = false,
             haptic = null,
             onClick = onShare,
-            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -273,28 +271,30 @@ private fun BarButton(
     active: Boolean,
     haptic: HapticKind?,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     state: String? = null,
 ) {
     val colors = QhTheme.colors
     val tint = when {
         !enabled -> colors.inkTertiary
         active -> colors.primary
-        else -> colors.inkSecondary
+        else -> colors.ink
     }
-    Column(
-        modifier
-            .heightIn(min = 60.dp)
-            .pressable(onClick = onClick, haptic = haptic, enabled = enabled, shape = QhTheme.shapes.lg)
-            .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x2)
-            .semantics(mergeDescendants = true) { if (state != null) stateDescription = state },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Box(
+        Modifier
+            .size(BarButtonSize)
+            .scrollGlass(CircleShape)
+            .pressable(onClick = onClick, haptic = haptic, enabled = enabled, shape = CircleShape, onClickLabel = label)
+            .semantics {
+                contentDescription = label
+                if (state != null) stateDescription = state
+            },
+        contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-        Text(text = label, style = QhTheme.type.label, color = tint, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+private val BarButtonSize = 56.dp
 
 /**
  * The thin scale of the surah at the right edge: the part that is read is filled; a tap shows «Аят 255 из 286 · джуз 3» for a moment.
