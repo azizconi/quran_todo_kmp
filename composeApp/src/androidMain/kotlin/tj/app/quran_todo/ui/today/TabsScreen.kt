@@ -159,12 +159,6 @@ internal fun TabsScreen(
                     Text(firstName, style = QhTheme.type.body, color = colors.inkSecondary)
                 }
             }
-            Text(
-                copy.tabsFirstCaption,
-                style = QhTheme.type.label.copy(fontWeight = FontWeight.Normal),
-                color = colors.inkTertiary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-            )
             Box(
                 Modifier
                     .padding(top = 18.dp)

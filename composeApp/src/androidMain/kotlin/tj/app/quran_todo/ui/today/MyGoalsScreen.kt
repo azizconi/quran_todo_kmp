@@ -158,7 +158,6 @@ fun MyGoalsScreen(
             GoalsForm(ui = ui, copy = copy, viewModel = viewModel, source = SourceMyGoals, onChangePlan = actions.openPlan, pathAsFooter = true)
 
             Spacer(Modifier.height(QhSpacing.x2))
-            QhSectionHeader(title = copy.tabsSection)
             QhCard(contentPadding = PaddingValues(0.dp)) {
                 QhNavRow(title = copy.tabsSection, onClick = { tabsOpen = true })
                 QhRowDivider(startIndent = QhSpacing.x4)
@@ -172,12 +171,6 @@ fun MyGoalsScreen(
                     },
                 )
             }
-            Text(
-                text = copy.tabsHint,
-                style = QhTheme.type.callout,
-                color = colors.inkSecondary,
-                modifier = Modifier.padding(horizontal = QhSpacing.x2),
-            )
 
             QhCard(contentPadding = PaddingValues(0.dp)) {
                 QhNavRow(title = copy.memorizeTitle, onClick = actions.openMemorize)

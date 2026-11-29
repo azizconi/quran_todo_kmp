@@ -34,6 +34,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.compose.BackHandler
+import tj.app.quran_todo.season.SeasonNotifyController
+import tj.app.quran_todo.season.SeasonNotifyKind
+import tj.app.quran_todo.ui.i18n.rememberSeasonUiCopy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -117,7 +122,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
     var translationSheet by remember { mutableStateOf(false) }
 
     AboutScaffold(title = hub.rowReading, backLabel = copy.native.back, onBack = onBack) {
-        SettingsSection(copy.translation) {
+        SettingsSection(null) {
             QhValueRow(
                 title = form.translationEdition,
                 value = edition.name.of(language),
@@ -128,7 +133,6 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhRowDivider()
             QhSwitchRow(
                 title = copy.translation,
-                description = copy.translationDescription,
                 checked = reader.showTranslation,
                 onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(showTranslation = on) } },
                 icon = Icons.Rounded.Translate,
@@ -141,7 +145,6 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhRowDivider()
             QhSwitchRow(
                 title = copy.highlightAyah,
-                description = copy.highlightAyahDescription,
                 checked = reader.highlightPlayingAyah,
                 onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(highlightPlayingAyah = on) } },
                 icon = Icons.Rounded.Highlight,
@@ -150,7 +153,6 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhRowDivider()
             QhSwitchRow(
                 title = copy.keepScreenOn,
-                description = copy.keepScreenOnDescription,
                 checked = keepScreenOn,
                 onCheckedChange = viewModel::setKeepScreenOn,
                 icon = Icons.Rounded.Visibility,
@@ -159,7 +161,6 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhRowDivider()
             QhSwitchRow(
                 title = copy.autoplay,
-                description = copy.autoplayDescription,
                 checked = reader.autoplayOnOpen,
                 onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(autoplayOnOpen = on) } },
                 icon = Icons.Rounded.PlayCircle,
@@ -201,10 +202,9 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
     }
 
     AboutScaffold(title = hub.rowLook, backLabel = copy.native.back, onBack = onBack) {
-        SettingsSection(form.textAndFont) {
+        SettingsSection(null) {
             QhNavRow(
                 title = form.textAndFont,
-                description = form.summary(settings.readingFontSize, translationSize, textStep),
                 onClick = onOpenTextSize,
                 icon = Icons.Rounded.TextFields,
                 iconTint = colors.due,
@@ -218,7 +218,7 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
                 iconTint = colors.primary,
             )
         }
-        SettingsSection(form.sectionLook) {
+        SettingsSection(null) {
             SettingsBlock(title = copy.theme, icon = Icons.Rounded.Contrast, tint = colors.gold) {
                 ThemeSegments(
                     copy = copy,
@@ -242,7 +242,6 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
             QhRowDivider()
             QhSwitchRow(
                 title = copy.haptics,
-                description = copy.hapticsDescription,
                 checked = hapticsEnabled,
                 onCheckedChange = { on ->
                     viewModel.setHapticsEnabled(on)
@@ -285,15 +284,36 @@ internal fun SettingsRemindersPage(onBack: () -> Unit) {
     val colors = QhTheme.colors
     val seasonCopy = rememberSeasonCopy(language)
     val hijriOffset by viewModel.hijriOffset.collectAsState()
+    val seasonUi = rememberSeasonUiCopy(language)
+    val seasonNotify = koinInject<SeasonNotifyController>()
+    val seasonOn by seasonNotify.notify.collectAsState()
+    // The five seasonal switches live one level down, on this same route (no new destination).
+    var seasonal by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = seasonal) { seasonal = false }
+
+    if (seasonal) {
+        AboutScaffold(title = seasonUi.settingsTitle, backLabel = copy.native.back, onBack = { seasonal = false }) {
+            SeasonSection(language = language)
+        }
+        return
+    }
 
     AboutScaffold(title = hub.rowReminders, backLabel = copy.native.back, onBack = onBack) {
         ReminderSection(language = language)
         AyahNotifSection(language = language)
-        SeasonSection(language = language)
-        SettingsSection(copy.form.calendar) {
+        SettingsSection(null) {
+            QhValueRow(
+                title = seasonUi.settingsTitle,
+                value = if (seasonOn.isEmpty()) hub.off else SeasonNotifyKind.entries.filter { it in seasonOn }.joinToString(", ") { seasonUi.notifyLabel(it) },
+                onClick = { seasonal = true },
+                icon = Icons.Rounded.CalendarMonth,
+                iconTint = colors.primary,
+            )
+        }
+        SettingsSection(null) {
             StepperRow(
                 title = seasonCopy.hijriOffsetTitle,
-                description = seasonCopy.hijriOffsetDescription,
+                description = null,
                 icon = Icons.Rounded.CalendarMonth,
                 tint = colors.gold,
                 value = hijriOffset,
@@ -426,13 +446,12 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
     }
 
     AboutScaffold(title = hub.rowData, backLabel = copy.native.back, onBack = onBack) {
-        SettingsSection(title = copy.sectionData, footnote = transfer.footnote) {
+        SettingsSection(title = null) {
             DownloadsRow(language = language, onClick = onOpenDownloads)
             QhRowDivider()
             val analytics = remember(language) { analyticsCopy(language) }
             QhNavRow(
                 title = analytics.notesRowTitle,
-                description = analytics.notesRowBody,
                 onClick = onOpenNotes,
                 icon = Icons.Rounded.EditNote,
                 iconTint = colors.gold,
@@ -440,15 +459,14 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
             QhRowDivider()
             QhNavRow(
                 title = transfer.backupTitle,
-                description = lastExportAt?.let { transfer.lastBackupLabel(it, System.currentTimeMillis()) }
-                    ?: transfer.backupDescription,
+                description = lastExportAt?.let { transfer.lastBackupLabel(it, System.currentTimeMillis()) },
                 onClick = { backupSheet = true },
                 icon = Icons.Rounded.SaveAlt,
                 iconTint = colors.primary,
                 enabled = !transferBusy,
             )
         }
-        SettingsSection(copy.form.sectionPrivacySources) {
+        SettingsSection(null) {
             // Android keeps its analytics opt-out here, with the line about crash reports.
             QhSwitchRow(
                 title = consent.toggle,
@@ -500,7 +518,7 @@ internal fun SettingsAboutPage(
     var lessonIntro by remember { mutableStateOf(false) }
 
     AboutScaffold(title = hub.rowAbout, backLabel = copy.native.back, onBack = onBack) {
-        SettingsSection(copy.form.sectionHelp) {
+        SettingsSection(null) {
             QhNavRow(
                 title = hub.featuresPageTitle,
                 description = hub.featuresRowDescription,
@@ -515,11 +533,9 @@ internal fun SettingsAboutPage(
                 icon = Icons.Rounded.School,
                 iconTint = colors.gold,
             )
-        }
-        SettingsSection(copy.form.sectionPrivacySources) {
+            QhRowDivider()
             QhNavRow(
                 title = copy.privacyPolicy,
-                description = trust.privacyRowDescription,
                 onClick = onOpenPrivacy,
                 icon = Icons.Rounded.PrivacyTip,
                 iconTint = colors.gold,
@@ -527,13 +543,11 @@ internal fun SettingsAboutPage(
             QhRowDivider()
             QhNavRow(
                 title = trust.sourcesRowTitle,
-                description = trust.sourcesRowDescription,
                 onClick = onOpenSources,
                 icon = Icons.Rounded.Source,
                 iconTint = colors.primary,
             )
-        }
-        SettingsSection(copy.sectionAbout) {
+            QhRowDivider()
             if (versionLabel.isNotEmpty()) {
                 QhValueRow(
                     title = copy.version,
@@ -545,7 +559,6 @@ internal fun SettingsAboutPage(
             }
             QhNavRow(
                 title = copy.rateApp,
-                description = copy.rateAppDescription,
                 onClick = {
                     AppTelemetry.logEvent(AnalyticsEvents.RATE_APP_TAPPED)
                     if (!openStoreListing(context)) toaster.show(copy.storeUnavailable, ToastKind.Error)

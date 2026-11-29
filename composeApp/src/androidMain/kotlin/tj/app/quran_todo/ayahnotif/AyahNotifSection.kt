@@ -71,7 +71,7 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
         if (granted) apply { prefs.setEnabled(true) }
     }
 
-    SettingsSection(title = copy.featureTitle, modifier = modifier, footnote = if (settings.enabled) copy.note else copy.featureSubtitle) {
+    SettingsSection(title = null, modifier = modifier) {
         QhSwitchRow(
             title = copy.featureTitle,
             checked = settings.enabled,

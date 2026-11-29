@@ -38,14 +38,17 @@ import tj.app.quran_todo.ui.theme.tabular
  */
 @Composable
 internal fun SettingsSection(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     footnote: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title)
-        Spacer(Modifier.height(QhSpacing.x2))
+        // A null title is a list with no header (the page title already says what it is).
+        if (title != null) {
+            QhSectionHeader(title)
+            Spacer(Modifier.height(QhSpacing.x2))
+        }
         QhCard(contentPadding = PaddingValues(0.dp), content = content)
         if (footnote != null) {
             Text(
