@@ -18,6 +18,10 @@ struct GoalStripView: View {
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var linesShown = false
+    /// Raised each time the Today tab comes back: the rings play their sequence again (mockup MotionRings).
+    @State private var playTick = 0
+    @State private var lastPlay = Date.distantPast
+    @Environment(Router.self) private var router: Router?
 
     var body: some View {
         Button(action: onTap) {
@@ -41,6 +45,10 @@ struct GoalStripView: View {
         .accessibilityElement(children: .combine)
         .accessibilityHint(copy.today.stripHint)
         .accessibilityAddTraits(.isButton)
+        // Every time the Today tab is shown again the rings draw once more, one after another (not more than once in 2 s).
+        .onChange(of: router?.selectedTab) { _, tab in
+            if tab == .today { replay() }
+        }
         .task(id: strip.allDone) {
             guard strip.allDone else { linesShown = false; return }
             if allDoneCelebrated { linesShown = true; return }
@@ -49,6 +57,12 @@ struct GoalStripView: View {
             QhHaptics.shared.perform(.success)
             onCelebrated()
         }
+    }
+
+    private func replay() {
+        guard Date().timeIntervalSince(lastPlay) > 2 else { return }
+        lastPlay = Date()
+        playTick += 1
     }
 
     // MARK: Rings
@@ -61,7 +75,7 @@ struct GoalStripView: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: QhSpacing.x2))
         layout {
             ForEach(Array(list.enumerated()), id: \.element.goal) { index, ring in
-                RingView(ring: ring, index: index).frame(maxWidth: .infinity)
+                RingView(ring: ring, index: index, playTick: playTick).frame(maxWidth: .infinity)
             }
         }
     }
@@ -86,6 +100,7 @@ struct GoalStripView: View {
 private struct RingView: View {
     let ring: GoalRingUi
     let index: Int
+    let playTick: Int
 
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
@@ -123,12 +138,11 @@ private struct RingView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(copy.today.ringDescription(ring: ring))
         .onAppear {
-            drawn = RingMemory.last[ring.goal] ?? 0
             ready = true
-            // The first time on the screen the rings fill one after another.
-            animate(to: fraction, delay: RingMemory.last[ring.goal] == nil ? Double(index) * 0.18 : 0)
             pop = complete ? 1 : 0
+            play()
         }
+        .onChange(of: playTick) { _, _ in play() }
         .onChange(of: fraction) { old, new in
             animate(to: new, delay: 0)
             if ready, new >= 1, old < 1 { QhHaptics.shared.perform(.segment) }
@@ -145,9 +159,16 @@ private struct RingView: View {
                 .stroke(accent.opacity(ring.state == .paused || ring.state == .noPlan ? 0.45 : 1), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             // The centre is empty; only a finished ring has its check, a paused or empty one a quiet mark.
-            if complete {
+            if ring.state != .paused && ring.state != .noPlan {
+                // The dash of a ring that is not done yet fades out while the check pops in (mockup rgDash / rgDone).
+                Capsule().fill(qh.colors.inkTertiary.opacity(0.55)).frame(width: 14, height: 3)
+                    .opacity(complete ? 0 : 1)
+                    .animation(reduced ? QhMotion.fade : QhMotion.standard(0.2), value: complete)
+                    .accessibilityHidden(true)
                 Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(accent)
                     .scaleEffect(reduced ? 1 : max(pop, 0.001))
+                    .opacity(complete ? 1 : 0)
+                    .animation(reduced ? QhMotion.fade : QhMotion.standard(0.2), value: complete)
             } else if ring.state == .paused {
                 Image(systemName: "pause.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
             } else if ring.state == .noPlan {
@@ -159,9 +180,31 @@ private struct RingView: View {
         .accessibilityHidden(true)
     }
 
+    /// The sequence: the ring empties without animation, then fills one after another (0.18 s between rings) with an emphasized spring
+    /// that overshoots a little. Reduced motion: it is set at once (the check and the numbers cross-fade).
+    private func play() {
+        let value = fraction
+        RingMemory.last[ring.goal] = value
+        if reduced { drawn = value; return }
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) { drawn = 0 }
+        let delay = 0.08 + Double(index) * 0.18
+        Task { @MainActor in
+            await Task.yield()
+            withAnimation(.spring(response: 0.75, dampingFraction: 0.78).delay(delay)) { drawn = value }
+            // A finished ring pops its check when its line has closed.
+            if complete {
+                pop = 0.001
+                try? await Task.sleep(nanoseconds: UInt64((delay + 0.5) * 1_000_000_000))
+                popCheck(true)
+            }
+        }
+    }
+
     private func animate(to value: Double, delay: Double) {
         RingMemory.last[ring.goal] = value
-        if reduced { drawn = value } else { withAnimation(.easeOut(duration: 0.7).delay(delay)) { drawn = value } }
+        if reduced { drawn = value } else { withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(delay)) { drawn = value } }
     }
 
     /// The check pops to 1.15 and settles.

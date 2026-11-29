@@ -253,7 +253,9 @@ final class Router {
     var quranPath: [Route] = []
     var settingsPath: [Route] = []
     /// The id of the card each route zooms out of (set by `openReader(zoomID:)`); survives the Pages-mode reroute to `.mushaf`.
-    var zoomSources: [Route: String] = [:]
+    var zoomSources: [String: String] = [:]
+    /// The card «Листать» zooms out of (the Quran tab card); nil: the plain cover.
+    var feedZoomSource: String?
     /// The card the lesson cover zooms out of; nil: a plain cover.
     var lessonZoomSource: String?
     /// The lesson is a full-screen cover over any tab (closing returns where it was opened); its own pushes (plan, quiz, reader...) go here.
@@ -352,14 +354,23 @@ final class Router {
                                                 lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
         if readAlong { pendingReadAlong = ReadAlongRequest(surah: surah, ayah: ayah ?? 1) }
         let route = Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: origin)
-        if let zoomID { zoomSources[route] = zoomID } else { zoomSources[route] = nil }
-        if zoomSources.count > 24 { zoomSources = zoomSources.filter { $0.key == route } }
+        // Keyed by the stable key of the destination (not the whole route), so a route that was rebuilt still finds its card; the entry
+        // goes when the same screen is opened without a card, and old ones only when no stack holds their screen any more.
+        if let key = route.zoomKey {
+            if let zoomID { zoomSources[key] = zoomID } else { zoomSources[key] = nil }
+            if zoomSources.count > 24 {
+                let live = Set((todayPath + quranPath + settingsPath + lessonSessionPath).compactMap { $0.zoomKey } + [key])
+                zoomSources = zoomSources.filter { live.contains($0.key) }
+            }
+        }
         push(route, in: tab)
     }
 
     /// «Листать» over the app at [surah]:[ayah] (both nil: continue from the one shared reading place). The reader, the ayah sheet
     /// («Листать отсюда») and the player call this; it is the same cover as `quranhifz://scroll/S/A`.
     func openScroll(surah: Int? = nil, ayah: Int? = nil) {
+        // The card of the Quran tab is the only source: the other entrances (reader, link, player, Today) get the plain cover.
+        feedZoomSource = (surah == nil && selectedTab == .quran && !QhMotion.reduced) ? QhQuranZoom.scroll : nil
         feed = FeedRequest(surah: surah, ayah: surah == nil ? nil : ayah)
     }
 

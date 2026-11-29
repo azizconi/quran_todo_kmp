@@ -246,10 +246,10 @@ struct TodayCardContent: View {
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
-                                   zoomSourceID: QhZoomID.lesson)
+                                   zoomSourceID: QhZoomID.lessonCard)
                 }
             }
-            .qhZoomSource(QhZoomID.lesson)
+            .qhZoomSource(QhZoomID.lessonCard)
         } else {
             Skeleton(shape: qh.shapes.lgShape).frame(height: 196)
         }
@@ -293,6 +293,7 @@ struct TodayEditChrome<Content: View>: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @State private var tilt = false
+    @State private var visible = false
 
     var body: some View {
         let amplitude = 0.6
@@ -327,8 +328,11 @@ struct TodayEditChrome<Content: View>: View {
             }
         }
         .rotationEffect(.degrees(editing && !reduced ? (tilt ? amplitude : -amplitude) : 0))
-        .onChange(of: editing, initial: true) { _, now in
-            if now && !reduced {
+        // The wiggle repeats forever, so it runs only for a card that is on the screen (a lazy row that scrolls away stops it).
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
+        .onChange(of: editing && visible && !reduced, initial: true) { _, now in
+            if now {
                 let delay = Double(index % 5) * 0.06
                 let period = index % 2 == 0 ? 0.26 : 0.30
                 withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true).delay(delay)) { tilt = true }

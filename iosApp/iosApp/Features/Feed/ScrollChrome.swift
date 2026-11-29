@@ -47,11 +47,22 @@ struct ScrollTopBar<MenuContent: View>: View {
             Spacer(minLength: 0)
             Button(action: onPick) {
                 HStack(spacing: 6) {
-                    Text("\(surahName) \u{00B7} \(ayah)")
-                        .qhText({ $0.callout.weight("SemiBold") })
-                        .contentTransition(reduced ? .identity : .numericText())
-                        .animation(reduced ? nil : QhMotion.snappy, value: ayah)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                    // Mockup MotionScroll (scRoll): only the number rolls; the name of the surah stays (it cross-fades when the surah changes).
+                    HStack(spacing: 4) {
+                        Text(surahName)
+                            .qhText({ $0.callout.weight("SemiBold") })
+                            .contentTransition(.opacity)
+                            .animation(reduced ? QhMotion.fade : QhMotion.standard(QhMotion.short), value: surahName)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text("\u{00B7}").qhText({ $0.callout.weight("SemiBold") }).accessibilityHidden(true)
+                        Text("\(ayah)")
+                            .qhText({ $0.callout.weight("SemiBold") })
+                            .qhTabular()
+                            .contentTransition(reduced ? .opacity : .numericText(value: Double(ayah)))
+                            .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.45), value: ayah)
+                            .fixedSize()
+                    }
+                    .accessibilityHidden(true)
                     Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
                 }
                 .padding(.horizontal, QhSpacing.x4)
@@ -96,11 +107,11 @@ struct ScrollScale: View {
                 .frame(width: 28, height: height, alignment: .trailing)
             Capsule().fill(qh.colors.primary).frame(width: 3, height: max(height * f, 3))
                 .frame(width: 28, height: height, alignment: .topTrailing)
-                .animation(reduced ? nil : QhMotion.gentle, value: f)
+                .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.5), value: f)
             Circle().fill(qh.colors.primary).frame(width: 9, height: 9)
                 .frame(width: 28, height: 9, alignment: .trailing)
                 .offset(y: height * f - 4.5)
-                .animation(reduced ? nil : QhMotion.gentle, value: f)
+                .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.5), value: f)
             if showTip {
                 Text(tip)
                     .qhText({ $0.label.weight("SemiBold") })
