@@ -258,7 +258,7 @@ class PlanViewModel(
     // -- Saving -------------------------------------------------------------------------------
 
     /** Saves the draft as the plan of the person. */
-    fun save() {
+    fun save(silent: Boolean = false) {
         val state = ui.value
         val current = draft.value ?: return
         if (!state.canSave) return
@@ -284,7 +284,8 @@ class PlanViewModel(
                 )
                 // The plan is running from now on; the card of the lesson tab corrects it to "done" for a plan that is finished.
                 PlanTelemetry.publish(AnalyticsValues.PLAN_ACTIVE, state.perDay)
-                eventChannel.trySend(PlanEvent.Saved)
+                // A silent save (the plan that exists is saved as it is edited) does not close the screen or toast.
+                if (!silent) eventChannel.trySend(PlanEvent.Saved)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {

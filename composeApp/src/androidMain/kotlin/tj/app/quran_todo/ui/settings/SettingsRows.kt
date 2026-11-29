@@ -147,32 +147,6 @@ internal fun <T> ChipChoiceBlock(
 }
 
 /**
- * The frame of a settings row with a custom [body] in the middle, laid out exactly like the design
- * system's rows (16dp inset, 12dp gaps, 56dp minimum height, 32dp icon tile).
- */
-@Composable
-internal fun SettingsRowFrame(
-    icon: ImageVector,
-    tint: Color,
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
-    body: @Composable ColumnScope.() -> Unit,
-) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QhIconTile(icon, tint = tint)
-        Column(Modifier.weight(1f), content = body)
-        if (trailing != null) trailing()
-    }
-}
-
-/**
  * A row with a stepper on the right. The description sits under the whole header row, so the title
  * keeps room next to the 136dp stepper.
  */

@@ -54,16 +54,16 @@ class UpdateWelcomeGateTest {
     }
 
     @Test
-    fun theStepsAreFourInOrder() {
-        assertEquals(listOf(UpdateStep.Changes, UpdateStep.Goals, UpdateStep.Screen, UpdateStep.Ready), UpdateWelcomeFlow.path)
+    fun theStepsAreThreeInOrder() {
+        assertEquals(listOf(UpdateStep.Changes, UpdateStep.Goals, UpdateStep.Ready), UpdateWelcomeFlow.path)
         assertEquals(UpdateStep.Goals, UpdateWelcomeFlow.next(UpdateStep.Changes))
         assertEquals(null, UpdateWelcomeFlow.next(UpdateStep.Ready))
         assertEquals(null, UpdateWelcomeFlow.back(UpdateStep.Changes))
-        assertEquals(UpdateStep.Screen, UpdateWelcomeFlow.back(UpdateStep.Ready))
-        assertEquals(4, UpdateWelcomeFlow.count)
+        assertEquals(UpdateStep.Goals, UpdateWelcomeFlow.back(UpdateStep.Ready))
+        assertEquals(3, UpdateWelcomeFlow.count)
         // Every step has its own screen name in the catalogue.
         val names = UpdateStep.entries.map { it.screenName }
-        assertEquals(4, names.toSet().size)
+        assertEquals(UpdateStep.entries.size, names.toSet().size)
         assertTrue(names.all { it.startsWith("update_welcome_") })
     }
 }

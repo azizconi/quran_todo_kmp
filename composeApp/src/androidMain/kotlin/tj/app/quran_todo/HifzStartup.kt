@@ -17,6 +17,11 @@ import tj.app.quran_todo.hifz.HifzRepository
 object HifzStartup {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private val done = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** True once the import has ended, with success or an error (an error is retried at the next start; waiting longer would not help). */
+    val importDone: kotlinx.coroutines.flow.StateFlow<Boolean> get() = done
+
     /** [repository] is resolved on the background thread too, so that creating it does not slow the start of the app. */
     fun importLegacyInBackground(repository: () -> HifzRepository) {
         scope.launch {
@@ -26,6 +31,8 @@ object HifzStartup {
                 throw cancelled
             } catch (error: Throwable) {
                 AppTelemetry.logError(throwable = error, context = "hifz_legacy_import_failed")
+            } finally {
+                done.value = true
             }
         }
     }

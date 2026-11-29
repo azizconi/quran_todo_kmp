@@ -56,8 +56,9 @@ internal fun createPlaybackController(context: Context, prefs: UiPrefs): Playbac
     )
     // UX26-J: "playing since T" is kept while sound runs; a flag still set when the process starts means the system killed the playback.
     val killTracker = PlaybackKillTracker.get(appContext)
-    killTracker.onProcessStart()
-    scope.launch {
+    // Both the start check and the flag writes are `commit()` disk writes: they run on the IO dispatcher, never on the main thread.
+    scope.launch(Dispatchers.IO) {
+        killTracker.onProcessStart()
         controller.state
             .map { it.isPlaying || it.isPreparing || it.pauseRemainingSeconds > 0 }
             .distinctUntilChanged()

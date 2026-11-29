@@ -440,7 +440,7 @@ class FeedViewModel(
         moved = true
         prefs.savePlace(value)
         resume.value = value
-        activity?.recordMeaningIndex(value)
+        activity?.recordFeedAyah(value)
     }
 
     /**

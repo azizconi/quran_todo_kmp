@@ -8,8 +8,8 @@ class UpdateDemoTest {
     private fun near(expected: Float, actual: Float, eps: Float = 0.001f) = assertTrue(kotlin.math.abs(expected - actual) <= eps, "$expected vs $actual")
 
     @Test
-    fun theDemosAreEightInOrderAndTheLiveActivityIsGone() {
-        assertEquals(8, UpdateDemos.all.size)
+    fun theDemosAreThreeInOrderAndTheLiveActivityIsGone() {
+        assertEquals(3, UpdateDemos.all.size)
         assertEquals(UpdateDemo.TABS, UpdateDemos.all.first())
         assertTrue(UpdateDemo.entries.none { it.name == "LIVE" })
     }

@@ -266,7 +266,7 @@ class AyahSheetViewModel internal constructor(
     }
 
     /** «Поделиться → Ссылка»: `quranhifz://reader/S/A`. */
-    fun shareLink(): String = DeepLink.build(DeepLinkTarget(DeepLinkKind.READER, surah = surah, ayah = ayah))
+    fun shareLink(): String = DeepLink.buildForShare(DeepLinkTarget(DeepLinkKind.READER, surah = surah, ayah = ayah))
 
     /** An action of the sheet for the telemetry ([AnalyticsValues.AYAH_COPY] ...). */
     fun log(action: String) = log(action, AnalyticsValues.PLACE_READER)
@@ -334,7 +334,7 @@ internal fun translationSourceLine(language: AppLanguage): String {
         return ""
     }
     val origin = when (edition.origin) {
-        TranslationOrigin.QURAN_ENC -> translationCopy(language).quranEnc(edition.version)
+        TranslationOrigin.QURAN_ENC -> translationCopy(language).quranEnc(null)
         TranslationOrigin.ALQURAN_CLOUD -> "alquran.cloud"
         TranslationOrigin.QURAN_COM -> "quran.com"
     }

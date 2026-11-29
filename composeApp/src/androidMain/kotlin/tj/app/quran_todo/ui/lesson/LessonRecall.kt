@@ -178,7 +178,19 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
                     session = session,
                     saving = saving,
                 )
-                finished -> QhButton(text = copy.next, onClick = { viewModel.nextChunk(workState.value) }, modifier = Modifier.fillMaxWidth())
+                finished -> {
+                    // After a mistake the next step is to read the part again, and the button says so.
+                    val redo = work.partRedoPending
+                    if (redo) {
+                        Text(text = listenCopy.redoHint, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
+                    }
+                    QhButton(
+                        text = if (redo) listenCopy.redoButton else copy.next,
+                        onClick = { viewModel.nextChunk(workState.value) },
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 2,
+                    )
+                }
                 else -> AnswerBar(
                     viewModel = viewModel,
                     listenCopy = listenCopy,

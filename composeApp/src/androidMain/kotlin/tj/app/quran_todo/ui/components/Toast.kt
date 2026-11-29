@@ -97,6 +97,7 @@ class Toaster {
 
     fun show(message: String, kind: ToastKind = ToastKind.Info, durationMillis: Long = DefaultDurationMillis) {
         current = ToastData(++nextId, message, kind, durationMillis)
+        if (kind == ToastKind.Error) onError?.invoke()
     }
 
     /** Hides whatever is on screen. */
@@ -110,6 +111,10 @@ class Toaster {
 
     companion object {
         const val DefaultDurationMillis = 3_000L
+
+        /** Called on every error toast; the app uses it to keep the Play review card away after a failure. */
+        @Volatile
+        var onError: (() -> Unit)? = null
     }
 }
 

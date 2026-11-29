@@ -46,8 +46,11 @@ enum class UpdateDemo(
 }
 
 object UpdateDemos {
-    /** The demos in the order of the pages (the same on both platforms; the Live Activity page was dropped). */
-    val all: List<UpdateDemo> = UpdateDemo.entries.toList()
+    /**
+     * The demos in the order of the pages: three, the ones that matter (the tabs, Today, and the listening of the lesson); eight pages was a
+     * wall. The other entries of [UpdateDemo] stay for the pictures that other screens reuse.
+     */
+    val all: List<UpdateDemo> = listOf(UpdateDemo.TABS, UpdateDemo.TODAY, UpdateDemo.LISTEN)
 }
 
 /**

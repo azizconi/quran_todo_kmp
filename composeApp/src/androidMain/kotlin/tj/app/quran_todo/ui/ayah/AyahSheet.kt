@@ -109,7 +109,8 @@ fun AyahSheet(
     val type = QhTheme.type
     val arabicStyle = remember(type, quranFamily, arabicSize) { type.quranBody(quranFamily, arabicSize) }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_AYAH_ACTIONS) {
+    // The share card replaces this sheet (no sheet on a sheet): this one is taken off while the card is open, and closing the card ends both.
+    if (!cardOpen) QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_AYAH_ACTIONS) {
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -321,7 +322,10 @@ fun AyahSheet(
         } else {
             ShareCardSheet(
                 content = content,
-                onDismiss = { cardOpen = false },
+                onDismiss = {
+                    cardOpen = false
+                    onDismiss()
+                },
                 onText = {
                     viewModel.log(AnalyticsValues.AYAH_SHARE)
                     context.shareAyahText(viewModel.shareText(language))

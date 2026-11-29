@@ -37,6 +37,7 @@ import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
+import tj.app.quran_todo.ui.components.ProgressRing
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.ui.components.QhIconTile
@@ -160,15 +161,21 @@ private fun KhatmCard(
         onClick = onOpen,
         contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
     ) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-            QhIconTile(Icons.AutoMirrored.Rounded.MenuBook, tint = colors.primary)
+        // The ring is the card: the share of the plan that is read, and «N pages left» beside it. Nothing is cut at a large font.
+        val left = (state.plan.totalPages - KhatmMath.pagesRead(state)).coerceAtLeast(0)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            ProgressRing(progress = KhatmMath.fraction(state), size = 56.dp, strokeWidth = 5.dp) {
+                Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+            }
             Column(Modifier.weight(1f)) {
-                Text(headline, style = QhTheme.type.title2, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(progress, style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(headline, style = QhTheme.type.title2, color = colors.ink)
+                Text(
+                    if (status == KhatmToday.Complete) progress else "${copy.pagesLeft(left)}${progress.substringAfter(copy.progress(KhatmMath.pagesRead(state), state.plan.totalPages), "")}",
+                    style = QhTheme.type.callout,
+                    color = colors.inkSecondary,
+                )
             }
         }
-        Spacer(Modifier.height(QhSpacing.x3))
-        QhLinearProgress(progress = KhatmMath.fraction(state))
         if (status is KhatmToday.Overdue) {
             Spacer(Modifier.height(QhSpacing.x3))
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {

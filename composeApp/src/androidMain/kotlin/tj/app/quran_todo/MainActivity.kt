@@ -111,6 +111,7 @@ class MainActivity : ComponentActivity() {
         if (restored || needsOnboarding()) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val target = DeepLink.parse(url) ?: return
+        DeepLink.noteOpened(target)
         DeepLinkRequests.post(target)
     }
 

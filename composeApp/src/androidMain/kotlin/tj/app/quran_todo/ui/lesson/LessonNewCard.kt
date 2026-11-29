@@ -398,6 +398,8 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val lessonListenCopy = rememberLessonListenCopy()
     val progress by viewModel.listenProgress.collectAsState()
     val translationOn by viewModel.translationOn.collectAsState()
+    // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
+    val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
     val shown = rememberChunkAyahs(work)
     // The whole sequence has played to its end by itself: on to "Read" (leaving the phase, pausing or restarting never gets here).
@@ -422,7 +424,7 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             onTap = null,
             modifier = Modifier.weight(1f),
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
-            similarHints = true,
+            similarHints = showSimilar,
             translation = translation,
             linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
             linkTitle = copy.linkTitle,
@@ -630,12 +632,17 @@ internal fun rememberChunkAyahs(work: LessonUi.Working): List<AyahEntity> =
 private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val audio by viewModel.audioState.collectAsState()
     val translationOn by viewModel.translationOn.collectAsState()
+    // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
+    val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
     val listenCopy = rememberLessonListenCopy()
     val shown = rememberChunkAyahs(work)
     val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
-    val repeat = work.progress.repeat.coerceIn(1, NewSteps.READ_REPEATS)
-    val last = repeat >= NewSteps.READ_REPEATS
+    val repeats = work.readRepeats
+    val repeat = work.progress.repeat.coerceIn(1, repeats)
+    val last = repeat >= repeats
+    // One counter: "Ayah 1 of 3 · 2 more times" (the place in the part, then the repeats that are left).
+    val ayahIndex = (shown.indexOfFirst { it.numberInSurah == audio.ayah }.takeIf { audio.active && it >= 0 } ?: 0) + 1
     Column(Modifier.fillMaxSize()) {
         PassageList(
             ayahs = shown,
@@ -644,7 +651,7 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
             onTap = { viewModel.toggleListenAyah(work, it) },
             modifier = Modifier.weight(1f),
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
-            similarHints = true,
+            similarHints = showSimilar,
             translation = translation,
             linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
             linkTitle = copy.linkTitle,
@@ -662,7 +669,7 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
             },
         )
         LessonBottomBar {
-            ReadRepeatLine(text = listenCopy.readRepeat(repeat, NewSteps.READ_REPEATS), repeat = repeat)
+            ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat), repeat = repeat, repeats = repeats)
             val pause: @Composable (Modifier) -> Unit = { modifier ->
                 BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = viewModel::stopAudio, modifier = modifier)
             }
@@ -682,11 +689,11 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
 
 /** "Repeat 1 of 3" and one dot per repeat: the ones done are filled. */
 @Composable
-private fun ReadRepeatLine(text: String, repeat: Int) {
+private fun ReadRepeatLine(text: String, repeat: Int, repeats: Int) {
     val colors = QhTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
         Text(text = text, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
-        repeat(NewSteps.READ_REPEATS) { index ->
+        repeat(repeats) { index ->
             Box(
                 Modifier
                     .size(10.dp)

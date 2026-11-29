@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -40,6 +42,8 @@ fun LabeledAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** Drawn instead of the [icon] when given: «Aa» of the text view (a letter pair reads as text size, which an icon of two glyphs did not). */
+    glyph: String? = null,
 ) {
     val colors = QhTheme.colors
     Column(
@@ -51,12 +55,18 @@ fun LabeledAction(
             .padding(horizontal = 3.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = colors.ink,
-            modifier = Modifier.size(QhSpacing.iconBar),
-        )
+        if (glyph != null) {
+            Box(Modifier.size(QhSpacing.iconBar).clearAndSetSemantics { this.contentDescription = contentDescription }, contentAlignment = Alignment.Center) {
+                Text(text = glyph, style = QhTheme.type.title2, color = colors.ink, maxLines = 1)
+            }
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = colors.ink,
+                modifier = Modifier.size(QhSpacing.iconBar),
+            )
+        }
         if (LocalActionLabels.current) Text(
             text = label,
             style = QhTheme.type.label.copy(fontSize = 11.sp, lineHeight = 14.sp),

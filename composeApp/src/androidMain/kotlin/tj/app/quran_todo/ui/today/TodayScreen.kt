@@ -217,10 +217,6 @@ fun TodayScreen(
                     )
                 }
             }
-            // Hidden at accessibility text sizes: the band is decoration and the text needs the room.
-            if (!stackedText) {
-                item(key = "horizon") { HorizonBand(ui.horizon, copy) }
-            }
             item(key = "strip") {
                 GoalStrip(
                     strip = ui.strip,
@@ -319,7 +315,7 @@ fun TodayScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = if (editing) copy.done else copy.edit,
+                        text = if (editing) copy.done else copy.editScreen,
                         style = QhTheme.type.title2,
                         color = colors.primary,
                     )
@@ -428,15 +424,18 @@ private fun LazyItemScope.TodayCardFrame(
     ) {
         // In the edit mode the content is inset: the badge "−" sits in the corner and the drag handle in its own column to the right,
         // so neither covers a title, a chevron, a button or the Arabic text.
-        TodayCardBody(
-            id = id,
-            ui = ui,
-            home = home,
-            homeViewModel = homeViewModel,
-            actions = actions,
-            copy = copy,
-            modifier = if (editing) Modifier.padding(start = EditInsetStart, top = EditInsetTop, end = QhSpacing.minTouch) else Modifier,
-        )
+        // One filled button on the screen: the first card's. The others are tonal.
+        androidx.compose.runtime.CompositionLocalProvider(LocalFirstCard provides (index == 0)) {
+            TodayCardBody(
+                id = id,
+                ui = ui,
+                home = home,
+                homeViewModel = homeViewModel,
+                actions = actions,
+                copy = copy,
+                modifier = if (editing) Modifier.padding(start = EditInsetStart, top = EditInsetTop, end = QhSpacing.minTouch) else Modifier,
+            )
+        }
 
         if (editing) {
             // The overlay takes every touch, so a card cannot be opened in the edit mode; the drag lives on the handle only.

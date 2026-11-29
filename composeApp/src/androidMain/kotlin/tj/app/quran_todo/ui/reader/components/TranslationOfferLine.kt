@@ -24,8 +24,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The one-time question between the surah header and the first ayah (UX_PLAN U22): "Show the translation under the ayahs?" with
- * "Yes" and "No". An inline line, not a dialog; it folds away once [visible] turns false.
+ * The one-time hint between the surah header and the first ayah: where the translation is turned on («Aa»), with one button to dismiss
+ * it. An inline line, not a dialog and not a question; it folds away once [visible] turns false.
  */
 @Composable
 fun TranslationOfferLine(
@@ -54,14 +54,9 @@ fun TranslationOfferLine(
                 color = QhTheme.colors.inkSecondary,
                 modifier = Modifier.weight(1f),
             )
+            // A one-time hint, not a question: the translation is a setting of «Aa», and the line only says where it is.
             QhButton(
                 text = copy.yes,
-                onClick = { onAnswer(true) },
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.S,
-            )
-            QhButton(
-                text = copy.no,
                 onClick = { onAnswer(false) },
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.S,

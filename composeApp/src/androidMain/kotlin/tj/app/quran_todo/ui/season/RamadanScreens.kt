@@ -446,6 +446,13 @@ fun RamadanSummaryScreen(onBack: () -> Unit) {
         if (!ui.loaded) return@AboutScaffold
         FeatureLead(FeatureId.RAMADAN_SUMMARY, Modifier.staggeredEnter(0, stagger))
         val summary = ui.summary
+        val worthy = summary != null && !summary.isEmpty
+        androidx.compose.runtime.LaunchedEffect(worthy) {
+            if (worthy) {
+                kotlinx.coroutines.delay(2_000)
+                tj.app.quran_todo.ui.store.InAppReview.onMoment(context, tj.app.quran_todo.ui.store.ReviewMoment.RAMADAN_SUMMARY)
+            }
+        }
         if (summary == null || summary.isEmpty) {
             // Before the month there is nothing yet; in the month the summary comes near its end; after it, no marks were made.
             val line = when (ui.phase) {

@@ -357,7 +357,6 @@ fun SettingsScreen(
                     )
                 }
             },
-            actions = { HeaderGear() },
         )
     }
 
@@ -715,49 +714,6 @@ private fun SettingsContent(
                 iconTint = colors.gold,
             )
         }
-    }
-}
-
-/**
- * The settings icon in the header: the landing point of the home screen's shared gear. It is a pure
- * decoration, so it is drawn as a soft icon tile like the ones in the rows (not as a round button),
- * has no press behavior and is hidden from accessibility services.
- *
- * Only the gear flies (`SharedKeys.SettingsIcon`). The tile behind it is not shared: it fades in once the
- * gear has landed and fades out as soon as the way back starts, so no shape jumps in flight. The gear
- * leaves in ink and turns emerald together with the tile.
- */
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-private fun HeaderGear() {
-    val colors = QhTheme.colors
-    val settled = rememberSharedSettled()
-    val tile by animateFloatAsState(
-        targetValue = if (settled) 1f else 0f,
-        animationSpec = tween(QhMotion.Medium, delayMillis = if (settled) 40 else 0, easing = QhMotion.Emphasized),
-        label = "settings-gear-tile",
-    )
-    Box(
-        Modifier
-            .size(QhSpacing.minTouch)
-            .clearAndSetSemantics { },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(32.dp)
-                .graphicsLayer { alpha = tile }
-                .clip(QhTheme.shapes.sm)
-                .background(colors.primary.copy(alpha = 0.14f)),
-        )
-        Icon(
-            Icons.Rounded.Settings,
-            contentDescription = null,
-            tint = lerp(colors.ink, colors.primary, tile),
-            modifier = Modifier
-                .size(18.dp)
-                .sharedElementKey(SharedKeys.SettingsIcon),
-        )
     }
 }
 

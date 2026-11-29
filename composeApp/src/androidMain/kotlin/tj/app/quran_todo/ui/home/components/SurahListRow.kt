@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,7 +99,12 @@ internal class RowTexts(
 internal const val LargeFontScale = 1.15f
 
 /** One line with an ellipsis at the usual size, two lines for large text ("Opening · 7 ayahs" must stay readable). */
-internal fun subtitleMaxLines(fontScale: Float): Int = if (fontScale > LargeFontScale) 2 else 1
+internal fun subtitleMaxLines(fontScale: Float): Int = when {
+    // From 1.3 nothing is cut: at 200% the line wraps as far as it needs.
+    fontScale >= 1.3f -> Int.MAX_VALUE
+    fontScale > LargeFontScale -> 2
+    else -> 1
+}
 
 /**
  * A surah row: the numbered round badge (its shape and fill carry the status, its arc the progress), the
@@ -171,7 +176,7 @@ internal fun SurahListRow(
                         text = row.name,
                         style = type.title2,
                         color = colors.ink,
-                        maxLines = 2,
+                        maxLines = if (LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
@@ -205,7 +210,7 @@ internal fun SurahListRow(
         }
         IconButton(onClick = { onMore(row.number) }, enabled = row.canOpen, modifier = Modifier.size(48.dp)) {
             Icon(
-                Icons.Rounded.MoreHoriz,
+                Icons.Rounded.MoreVert,
                 contentDescription = "${texts.actions}: ${row.name}",
                 tint = colors.inkSecondary,
                 modifier = Modifier.size(QhSpacing.iconBar),

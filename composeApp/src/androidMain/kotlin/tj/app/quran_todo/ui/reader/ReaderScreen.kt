@@ -132,6 +132,8 @@ import tj.app.quran_todo.ui.i18n.rememberGoToCopy
 import tj.app.quran_todo.ui.playback.WordFollow
 import tj.app.quran_todo.ui.reader.components.AyahRow
 import tj.app.quran_todo.ui.reader.components.TranslationOfferLine
+import tj.app.quran_todo.ui.components.hints.InlineHint
+import tj.app.quran_todo.ui.i18n.rememberTajweedCopy
 import tj.app.quran_todo.ui.reader.components.AyahRowModel
 import tj.app.quran_todo.ui.ayah.AyahSheet
 import tj.app.quran_todo.ui.ayah.AyahSheetActions
@@ -956,6 +958,7 @@ private fun ReaderList(
                     data = headerData,
                     status = status,
                     statusLabel = statusLabel,
+                    showNotStarted = tj.app.quran_todo.ui.state.OnboardingGoal.MEMORIZE in koinInject<UiPrefs>().onboardingGoals.collectAsState().value,
                     learnedFraction = learnedFraction,
                     celebration = celebration,
                     headerStyle = headerStyle,
@@ -965,6 +968,14 @@ private fun ReaderList(
                     onTitleClick = onOpenGoTo,
                     goToLabel = rememberGoToCopy().title,
                 )
+                val tajweedOn by koinInject<UiPrefs>().tajweed.collectAsState()
+                if (tajweedOn) {
+                    InlineHint(
+                        id = "tajweed_colours_first",
+                        text = rememberTajweedCopy().firstHint,
+                        modifier = Modifier.padding(horizontal = QhSpacing.screen),
+                    )
+                }
                 TranslationOfferLine(
                     visible = offerTranslation,
                     copy = rememberAyahActionsCopy(),

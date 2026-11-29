@@ -27,22 +27,22 @@ fun rememberAyahActionsCopy(language: AppLanguage = LocalAppLanguage.current): A
 fun ayahActionsCopy(language: AppLanguage): AyahActionsCopy = when (language) {
     AppLanguage.RU -> AyahActionsCopy(
         listen = "Слушать", repeat = "Повтор", more = "Ещё",
-        offerQuestion = "Показать перевод под аятами?", yes = "Да", no = "Нет",
+        offerQuestion = "Перевод включается кнопкой «Aa»", yes = "Понятно", no = "Нет",
     )
     AppLanguage.EN -> AyahActionsCopy(
         listen = "Listen", repeat = "Repeat", more = "More",
-        offerQuestion = "Show the translation under the ayahs?", yes = "Yes", no = "No",
+        offerQuestion = "Turn the translation on with the “Aa” button", yes = "Got it", no = "No",
     )
     AppLanguage.TG -> AyahActionsCopy(
         listen = "Шунидан", repeat = "Такрор", more = "Бештар",
-        offerQuestion = "Тарҷумаро дар зери оятҳо нишон диҳем?", yes = "Ҳа", no = "Не",
+        offerQuestion = "Тарҷума бо тугмаи «Aa» фаъол мешавад", yes = "Фаҳмидам", no = "Не",
     )
     AppLanguage.UZ -> AyahActionsCopy(
         listen = "Tinglash", repeat = "Takror", more = "Yana",
-        offerQuestion = "Oyatlar ostida tarjima ko'rsatilsinmi?", yes = "Ha", no = "Yo'q",
+        offerQuestion = "Tarjima “Aa” tugmasi orqali yoqiladi", yes = "Tushunarli", no = "Yo'q",
     )
     AppLanguage.TR -> AyahActionsCopy(
         listen = "Dinle", repeat = "Tekrar", more = "Diğer",
-        offerQuestion = "Ayetlerin altında çeviri gösterilsin mi?", yes = "Evet", no = "Hayır",
+        offerQuestion = "Çeviri “Aa” düğmesiyle açılır", yes = "Anladım", no = "Hayır",
     )
 }

@@ -165,6 +165,7 @@ fun ReaderTopBar(
             LabeledAction(
                 icon = Icons.Rounded.TextFields,
                 label = goTo.labelView,
+                glyph = "Aa",
                 contentDescription = copy.textSettings,
                 onClick = onTextSettings,
             )

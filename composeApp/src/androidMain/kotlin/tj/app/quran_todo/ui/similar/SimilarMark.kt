@@ -40,17 +40,24 @@ fun SimilarMark(surah: Int, ayah: Int, modifier: Modifier = Modifier) {
     val store = koinInject<SimilarStore>()
     val index by store.index.collectAsState()
     val key = remember(surah, ayah) { AyahKey(surah, ayah) }
-    if (index?.has(key) != true) return
+    val current = index
+    if (current?.has(key) != true) return
     val copy = rememberSimilarCopy()
     val description = copy.markDescription
-    Box(
+    val count = current.count(key)
+    // A labelled chip, not a bare icon: «Похожие · 2» says what it is and what a tap opens.
+    val label = if (count > 0) "${copy.chipWord} · $count" else copy.chipWord
+    Row(
         modifier
-            .size(QhSpacing.minTouch)
+            .heightIn(min = QhSpacing.minTouch)
             .pressable(onClick = { store.openSheet(key) }, shape = QhTheme.shapes.full, role = Role.Button, onClickLabel = description)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
+            .semantics { contentDescription = "$description: $count" }
+            .padding(horizontal = QhSpacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x1),
     ) {
-        Icon(imageVector = SimilarIcon, contentDescription = null, tint = QhTheme.colors.inkSecondary, modifier = Modifier.size(22.dp))
+        Icon(imageVector = SimilarIcon, contentDescription = null, tint = QhTheme.colors.inkSecondary, modifier = Modifier.size(18.dp))
+        Text(text = label, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary, maxLines = 1)
     }
 }
 

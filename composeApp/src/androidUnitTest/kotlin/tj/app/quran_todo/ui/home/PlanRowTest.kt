@@ -80,7 +80,8 @@ class PlanRowTest {
     @Test
     fun theTextSaysCoveredAndTheFinishDayInRussian() {
         val text = planRowText(assertNotNull(row()), tabsCopy(AppLanguage.RU))
-        assertTrue(text.endsWith(" · пройдено 10 из 564 аятов · закончите ≈ 2 марта 2027"), text)
+        // The end date is in «My plan»; the row on Today stays short.
+        assertTrue(text.endsWith(" · пройдено 10 из 564 аятов"), text)
         assertTrue("выучено" !in text)
     }
 
@@ -100,7 +101,7 @@ class PlanRowTest {
         for (language in AppLanguage.entries) {
             val copy = tabsCopy(language)
             assertTrue(copy.planChange.isNotBlank() && copy.tabLesson.isNotBlank() && copy.tabQuran.isNotBlank(), "$language")
-            assertTrue("≈" in planRowText(model, copy), "$language")
+            assertTrue(planRowText(model, copy).isNotBlank(), "$language")
         }
     }
 }

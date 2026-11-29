@@ -67,6 +67,7 @@ fun ReaderHeader(
     data: ReaderHeaderData,
     status: SurahTodoStatus?,
     statusLabel: String,
+    showNotStarted: Boolean = true,
     learnedFraction: Float,
     celebration: Int,
     headerStyle: TextStyle,
@@ -182,7 +183,8 @@ fun ReaderHeader(
                     color = colors.inkSecondary,
                     textAlign = TextAlign.Center,
                 )
-                Box {
+                // «Not started» is for people who memorize; for others it is noise (a surah that was started or learned still shows).
+                if (status != null || showNotStarted) Box {
                     StatusPill(
                         status = status.toQhStatus(),
                         label = statusLabel,

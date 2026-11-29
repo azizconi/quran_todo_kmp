@@ -209,8 +209,8 @@ private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahT
         onClick = { actions.openDayAyah(surah, ayah) },
     ) {
         Text(
-            text = "$title · ${copy.dayAyahReference(surahName, surah, ayah)}".uppercase(),
-            style = type.overline,
+            text = "$title · ${copy.dayAyahReference(surahName, surah, ayah)}",
+            style = type.label,
             color = colors.primary,
         )
         Spacer(Modifier.height(QhSpacing.x2))
@@ -361,8 +361,8 @@ private fun ContinueCard(
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = (if (item.isFresh) copy.continueFresh else homeCopy.continueLabel).uppercase(),
-                    style = type.overline,
+                    text = if (item.isFresh) copy.continueFresh else homeCopy.continueLabel,
+                    style = type.label,
                     color = colors.primary,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
@@ -420,12 +420,15 @@ private fun ContinueCard(
             text = if (playing) homeCopy.pause else homeCopy.listen,
             onClick = { homeViewModel.listen(item.surah, item.ayah) },
             modifier = Modifier.fillMaxWidth(),
-            variant = QhButtonVariant.Tonal,
+            variant = if (LocalFirstCard.current) QhButtonVariant.Primary else QhButtonVariant.Tonal,
             size = QhButtonSize.M,
             icon = Icons.Rounded.Headphones,
         )
     }
 }
+
+/** True for the first card of the Today list (and outside the list): its button is the one filled button of the screen. */
+internal val LocalFirstCard = androidx.compose.runtime.compositionLocalOf { true }
 
 /**
  * Today's lesson card. The lesson screen grows out of it (`SharedKeys.LessonCard`, motion 2) and opening it plays a light tick.
@@ -449,13 +452,7 @@ private fun LessonTodayCard(
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-        Text(
-            text = copy.lessonCardTitle.uppercase(),
-            style = QhTheme.type.overline,
-            color = QhTheme.colors.primary,
-            // Lined up with the card's own content, which also keeps it clear of the edit-mode "−" badge at the top-start corner.
-            modifier = Modifier.padding(horizontal = QhSpacing.cardLarge),
-        )
+        // No caption over the card: the card says it itself (a caption that repeats the title is noise).
         LessonCard(
             card = card,
             copy = homeCopy,
@@ -526,7 +523,7 @@ internal fun TodaySeasonCard(actions: TodayActions, modifier: Modifier = Modifie
         }
         if (act != null && label != null) {
             Spacer(Modifier.height(QhSpacing.x3))
-            QhButton(text = label, onClick = act, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+            QhButton(text = label, onClick = act, modifier = Modifier.fillMaxWidth(), variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
         }
     }
 }
