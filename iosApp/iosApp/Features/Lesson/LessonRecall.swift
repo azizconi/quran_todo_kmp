@@ -96,7 +96,7 @@ struct LessonRecallStage: View {
                     if work.card is LessonCardNew { StepRow(work: work) }
                     PassageHeader(model: model, work: work, overline: review.map { ReviewCard.overline($0, copy: copy) })
                     // «Text is hidden» goes when every ayah is answered: nothing is hidden any more.
-                    if !session.finished { PhaseHint(model: model, text: isWhole ? l.wholeHint : c.recallStepHint, showsChip: false) }
+                    if !session.finished { PhaseHint(model: model, text: isWhole ? l.wholeHint : c.recallStepHint) }
                     if let link = work.linkAyah { linkRow(link, label: l.linkAyah(ayah: link.numberInSurah)) }
                     ForEach(done, id: \.inSurah) { item in
                         if let display = displays.first(where: { $0.ayah == Int(item.inSurah) }) {
