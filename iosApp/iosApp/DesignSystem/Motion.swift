@@ -35,6 +35,14 @@ enum QhMotion {
     /// For things leaving the screen.
     static func exit(_ duration: Double = short) -> Animation { .timingCurve(0.3, 0, 0.8, 0.15, duration: duration) }
 
+    /// The mockups' arrival curve `cubic-bezier(0.2, 0.9, 0.25, 1.15)`: fast in, a slight overshoot, settles (MotionScroll, MotionLesson,
+    /// MotionZoom, MotionRings).
+    static func arrive(_ duration: Double = 0.55) -> Animation { .timingCurve(0.2, 0.9, 0.25, 1.15, duration: duration) }
+    /// The mockups' standard curve `cubic-bezier(0.4, 0, 0.2, 1)` (things that leave, fades).
+    static func standard(_ duration: Double = medium) -> Animation { .timingCurve(0.4, 0, 0.2, 1, duration: duration) }
+    /// What every movement becomes under Reduce Motion: a short cross-fade.
+    static let fade = Animation.easeOut(duration: 0.15)
+
     /// Control points for UIKit/CoreAnimation use.
     static let emphasizedTiming = CAMediaTimingFunction(controlPoints: 0.2, 0, 0, 1)
     static let enterTiming = CAMediaTimingFunction(controlPoints: 0.05, 0.7, 0.1, 1)

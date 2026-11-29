@@ -14,6 +14,8 @@ extension EnvironmentValues {
 
 enum QhZoomID {
     static let lesson = "zoom.lesson"
+    /// The full lesson card of Today (the variant with the buttons): a source of its own, so the two variants never share an id.
+    static let lessonCard = "zoom.lesson.card"
     /// The compact lesson card on top of the Quran tab (a source of its own: both tabs are alive at once).
     static let lessonStrip = "zoom.lesson.strip"
     /// The «Продолжить» card of the Today screen (phase 2); pairs with the reader or the lesson it continues.
@@ -22,6 +24,16 @@ enum QhZoomID {
 }
 
 extension Route {
+    /// The stable key of a zoom destination: the screen, not the whole route value (origin, ayah and range may differ between the card
+    /// that opened it and the route the stack holds). Every mushaf page is one key, since the Pages mode reroutes the reader to it.
+    var zoomKey: String? {
+        switch self {
+        case let .reader(surah, _, _, _, _, _): return "reader.\(surah)"
+        case .mushaf: return "mushaf"
+        default: return nil
+        }
+    }
+
     /// The source that pairs with this destination, nil for routes that keep the push.
     /// [remembered] is the id the opener recorded in `router.zoomSources` (the Today card): it wins, and it also holds for the mushaf the
     /// Pages mode sends the reader to. Without it only a surah row of the Quran tab is a source.
@@ -57,7 +69,7 @@ private struct ZoomDestination: ViewModifier {
 
     @ViewBuilder func body(content: Content) -> some View {
         // Reduced motion (the system flag or the toggle of the app) keeps the plain push.
-        if !reduced, let namespace, let id = route.zoomSourceID(from: tab, remembered: router.zoomSources[route]) {
+        if !reduced, let namespace, let id = route.zoomSourceID(from: tab, remembered: route.zoomKey.flatMap { router.zoomSources[$0] }) {
             content.navigationTransition(.zoom(sourceID: id, in: namespace))
         } else {
             content

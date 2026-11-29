@@ -286,16 +286,31 @@ private struct LessonBody: View {
     private var cardKey: String { work?.card.key ?? "summary" }
 
     var body: some View {
-        ZStack {
-            card
-                .id(cardKey)
-                .transition(reduced ? .opacity : .asymmetric(
-                    insertion: .modifier(active: SlideFade(x: 132, opacity: 0), identity: SlideFade(x: 0, opacity: 1)),
-                    removal: .modifier(active: SlideFade(x: -132, opacity: 0), identity: SlideFade(x: 0, opacity: 1))))
+        VStack(spacing: 0) {
+            if let step = currentStep, step.total > 1 {
+                LessonSegments(done: Int(step.done), total: Int(step.total))
+                    .padding(.horizontal, 20).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x1)
+                    .transition(.opacity)
+            }
+            // Mockup MotionLesson: the card that is done leaves UP (-420, fading, 0.4 s standard curve), the next one rises from below
+            // (+380) with the arrival curve (a slight overshoot). Reduced motion: a short cross-fade, no movement.
+            ZStack {
+                card
+                    .id(cardKey)
+                    .transition(reduced ? .opacity : .asymmetric(
+                        insertion: .modifier(active: SlideFade(y: 380, opacity: 0), identity: SlideFade(y: 0, opacity: 1)),
+                        removal: .modifier(active: SlideFade(y: -420, opacity: 0), identity: SlideFade(y: 0, opacity: 1))))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-        .animation(reduced ? .easeOut(duration: QhMotion.short) : QhMotion.enter(QhMotion.long), value: cardKey)
+        .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.6), value: cardKey)
+    }
+
+    /// The step of the block the card belongs to: its «done of total» fills the segments at the top.
+    private var currentStep: LessonStep? {
+        guard let work else { return nil }
+        return work.steps.first { $0.block == work.card.block }
     }
 
     @ViewBuilder private var card: some View {
@@ -310,11 +325,39 @@ private struct LessonBody: View {
     }
 }
 
-/// Slide from a third of the width and fade (the Android card change: 420 ms decelerate in, 280 ms accelerate out).
+/// Moves the card up or down and fades it (the card change of MotionLesson).
 private struct SlideFade: ViewModifier {
-    let x: CGFloat
+    let y: CGFloat
     let opacity: Double
-    func body(content: Content) -> some View { content.offset(x: x).opacity(opacity) }
+    func body(content: Content) -> some View { content.offset(y: y).opacity(opacity) }
+}
+
+/// The segments of the block at the top (mockup `lsSeg`): one per card, the done ones filled; the newest fills from the left with the
+/// arrival curve when a card is done. Reduced motion: the fill is a cross-fade. At most 20 segments (a long block fills in steps).
+private struct LessonSegments: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    let done: Int
+    let total: Int
+
+    var body: some View {
+        let count = min(max(total, 1), 20)
+        let filled = total <= 20 ? done : Int((Double(done) / Double(total) * Double(count)).rounded(.down))
+        HStack(spacing: 6) {
+            ForEach(0..<count, id: \.self) { i in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(qh.colors.surfaceStrong)
+                    Capsule().fill(qh.colors.primary)
+                        .scaleEffect(x: i < filled ? 1 : 0, anchor: .leading)
+                        .opacity(reduced ? (i < filled ? 1 : 0) : 1)
+                }
+                .frame(height: 5)
+                .clipShape(Capsule())
+            }
+        }
+        .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.5), value: filled)
+        .accessibilityHidden(true)
+    }
 }
 
 // MARK: - Loading and empty

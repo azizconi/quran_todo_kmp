@@ -13,6 +13,8 @@ struct ScrollAyahPage: View {
     let translationSize: CGFloat
     let face: QhQuranFace
     let failed: Bool
+    /// The page has come to rest on the screen: its parts play their arrival (Arabic, translation, reference).
+    var arrived: Bool = true
     let copy: FeedCopy
     /// Raised once for the first-time bounce of the peek.
     let bounceTrigger: Int
@@ -65,6 +67,7 @@ struct ScrollAyahPage: View {
                 if !long || atBottom { peek } else { continuesArrow }
             }
             .animation(reduced ? nil : .easeOut(duration: 0.2), value: atBottom)
+            .feedArrive(arrived, index: 2)
             .padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom)
         }
     }
@@ -131,6 +134,7 @@ struct ScrollAyahPage: View {
                     .frame(maxWidth: .infinity)
                     // Read aloud with the voice of the app's language it would be gibberish; the translation is the screen's text.
                     .accessibilityHidden(true)
+                    .feedArrive(arrived, index: 0)
                     .scrollTransition(axis: .vertical) { view, phase in
                         // Depth: the Arabic drifts a little against the page while it scrolls (motion 13).
                         view.offset(y: phase.value * drift)
@@ -142,7 +146,13 @@ struct ScrollAyahPage: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, showArabic ? QhSpacing.x6 : 0)
+                .feedArrive(arrived, index: 1)
             Text(ayah.reference).qhText({ $0.label }, color: { $0.inkSecondary }).qhTabular().padding(.top, QhSpacing.x4)
+                .feedArrive(arrived, index: 2)
+        }
+        // Depth while the page goes (mockup MotionScroll): the text softens a little (small view, no layout change).
+        .scrollTransition(axis: .vertical) { view, phase in
+            view.blur(radius: reduced ? 0 : abs(phase.value) * 4)
         }
         .accessibilityElement(children: .combine)
     }

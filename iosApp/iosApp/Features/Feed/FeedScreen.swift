@@ -89,10 +89,16 @@ struct FeedScreen: View {
             guard let page else { return }
             model.onPagerPage(page)
         }
+        // A jump (the picker, a far link) or a first page does not go through the scroll phases: once it stands still the page arrives.
+        .task(id: position) {
+            try? await Task.sleep(nanoseconds: settledPage == nil ? 350_000_000 : 450_000_000)
+            guard !Task.isCancelled, !scrolling, let page = position, settledPage != page else { return }
+            settledPage = page
+        }
         // The sound turns the pages (the view model moves the page of the screen; a swipe by hand takes the lead back).
         .onChange(of: ui.page) { _, page in
             guard followSound, !scrolling, position != Int(page) else { return }
-            withQhAnimation(QhMotion.gentle) { position = Int(page) }
+            withQhAnimation(QhMotion.arrive(0.6)) { position = Int(page) }
         }
         .onChange(of: ui.listening) { _, on in if on { followSound = true } }
         .task(id: ui.hintVisible) {
@@ -179,6 +185,7 @@ struct FeedScreen: View {
                     translationSize: translationSize,
                     face: face,
                     failed: index == Int(ui.index) && ui.translationMissing && ayah == nil,
+                    arrived: settledPage == page,
                     copy: t,
                     bounceTrigger: bounceTrigger,
                     topInset: top,
@@ -213,6 +220,7 @@ struct FeedScreen: View {
                     peekText: first?.translation,
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
                     onKhatm: { markKhatm(t) },
+                    arrived: settledPage == page,
                     onNext: { if let next { jump(next, 1) } },
                     topInset: top,
                     bottomInset: barSpace + bottom
@@ -226,9 +234,15 @@ struct FeedScreen: View {
                 }
             }
         }
-        // The page leaves squeezed to 0.96 and fading, the next one grows in (mockup MotionScroll); reduced motion: a plain fade.
-        .scrollTransition(axis: .vertical) { view, phase in
-            view.opacity(1 - abs(phase.value) * 0.85).scaleEffect(reduced ? 1 : 1 - 0.04 * abs(phase.value))
+        // Mockup MotionScroll: the page that goes recedes (scale 0.94, opacity 0.55, a little up), the one that comes rises from below
+        // at 0.55; its parts then arrive on settle (`feedArrive`). Reduced motion: a plain cross-fade, no movement.
+        .scrollTransition(.interactive, axis: .vertical) { view, phase in
+            let v = phase.value
+            let a = abs(v)
+            return view
+                .opacity(1 - a * (reduced ? 0.6 : 0.45))
+                .scaleEffect(reduced ? 1 : 1 - 0.06 * a, anchor: v < 0 ? .bottom : .top)
+                .offset(y: reduced ? 0 : (v > 0 ? v * 28 : v * 18))
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { doubleTap() }
@@ -364,13 +378,15 @@ struct FeedScreen: View {
 
     private func step(_ delta: Int) {
         let next = min(max(current + delta, 0), pageCount - 1)
-        withQhAnimation(QhMotion.snappy) { position = next }
+        withQhAnimation(QhMotion.arrive(0.6)) { position = next }
     }
 
     private func jump(_ surah: Int, _ ayah: Int) {
         model.vm.onPicked(surah: Int32(surah), ayah: Int32(ayah))
         let index = FeedMath.shared.indexOf(surah: Int32(surah), ayah: Int32(ayah))
-        position = Int(ScrollPages.shared.pageOfIndex(index: index))
+        let page = Int(ScrollPages.shared.pageOfIndex(index: index))
+        // A near page is scrolled to; a far one would fly through the whole lazy stack, so it is set at once and arrives on settle.
+        if abs(page - current) <= 2 { withQhAnimation(QhMotion.arrive(0.6)) { position = page } } else { position = page }
     }
 
     private func markKhatm(_ t: FeedCopy) {
@@ -392,10 +408,12 @@ struct FeedScreen: View {
 private struct FeedZoomCover: ViewModifier {
     @Environment(\.qhZoomNamespace) private var namespace
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(Router.self) private var router
 
     @ViewBuilder func body(content: Content) -> some View {
-        if !reduced, let namespace {
-            content.navigationTransition(.zoom(sourceID: QhQuranZoom.scroll, in: namespace))
+        // Only a cover opened from the card has a source; from the reader, a link or the player it is the plain cover.
+        if !reduced, let namespace, let id = router.feedZoomSource {
+            content.navigationTransition(.zoom(sourceID: id, in: namespace))
         } else {
             content
         }
