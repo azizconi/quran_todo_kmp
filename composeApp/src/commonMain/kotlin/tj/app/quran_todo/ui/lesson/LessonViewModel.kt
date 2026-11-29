@@ -756,11 +756,9 @@ class LessonViewModel(
         write(work.card, result.grade, hard, markHard && !remembered)
     }
 
-    /** `first_value_reached`: once per install, the first time a part of a passage was recalled to its end. */
+    /** `first_value_reached` with source `lesson`: one flag for every way ([tj.app.quran_todo.common.analytics.FirstValue]). */
     private fun maybeFirstValue() {
-        if (uiPrefs.firstValueLogged()) return
-        uiPrefs.setFirstValueLogged()
-        AppTelemetry.logEvent(AnalyticsEvents.FIRST_VALUE_REACHED)
+        ledger?.firstValue?.lessonCompleted()
     }
 
     // -- Telemetry --------------------------------------------------------------------------------------

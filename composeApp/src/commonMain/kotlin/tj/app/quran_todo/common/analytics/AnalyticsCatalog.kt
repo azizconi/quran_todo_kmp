@@ -300,9 +300,6 @@ object AnalyticsEvents {
     /** A step of a part of a new passage was reached (`part` the number of the part, `step` one of the lesson step values: listen, read, recall, whole). */
     val LESSON_PART_STEP = event("lesson_part_step", AnalyticsParams.PART, AnalyticsParams.STEP)
 
-    /** The first part of a passage was recalled for the first time on this install: the first real use of the app. Once per install. */
-    val FIRST_VALUE_REACHED = event("first_value_reached")
-
     /** A tap on the main card of the lesson tab; `state` is the face of the card at the moment of the tap. */
     val LESSON_CARD_TAP = event("lesson_card_tap", AnalyticsParams.STATE)
 
