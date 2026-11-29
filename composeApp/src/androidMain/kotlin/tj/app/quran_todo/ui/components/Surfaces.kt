@@ -63,10 +63,10 @@ fun Modifier.softShadow(
 
 /** Card looks. */
 enum class QhCardStyle {
-    /** `surface` with a hairline outline; flat. */
+    /** `surface`, flat, no outline. */
     Standard,
 
-    /** Gradient `primaryContainer -> surface`, an ogee lattice, a gold hairline and the soft shadow. */
+    /** Same flat look as [Standard] (mockups: one card style); kept so callers still compile. */
     Hero,
 }
 
@@ -96,23 +96,14 @@ fun QhCard(
     } else {
         Modifier
     }
+    // The mockups have one card look: flat white, radius 26, no border, no pattern, no shadow. Hero keeps only the quiet press
+    // (no highlight); the one solid-green card draws its own colour.
     Box(
         modifier
-            .then(if (hero) Modifier.softShadow(shape) else Modifier)
             .then(interaction)
             .clip(shape)
-            .then(
-                if (hero) {
-                    Modifier
-                        .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surface)))
-                        .border(1.dp, colors.gold.copy(alpha = 0.3f), shape)
-                } else {
-                    Modifier
-                        .background(colors.surface)
-                },
-            ),
+            .background(colors.surface),
     ) {
-        if (hero) ArabesqueLattice(Modifier.matchParentSize())
         Column(Modifier.padding(contentPadding), content = content)
     }
 }

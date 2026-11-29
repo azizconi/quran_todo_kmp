@@ -37,7 +37,7 @@ struct QhCard<Content: View>: View {
     var onLongPress: (() -> Void)?
     @ViewBuilder var content: () -> Content
 
-    private static var cornerRadius: CGFloat { 20 }
+    private static var cornerRadius: CGFloat { 26 }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
@@ -54,19 +54,8 @@ struct QhCard<Content: View>: View {
             let card = VStack(alignment: .leading, spacing: 0, content: content)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(padding)
-                .background {
-                    ZStack {
-                        if hero {
-                            LinearGradient(colors: [qh.colors.primaryContainer, qh.colors.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            ArabesqueLattice()
-                        } else {
-                            qh.colors.surface
-                        }
-                    }
-                    .clipShape(shape)
-                }
-                .overlay { if hero { shape.strokeBorder(qh.colors.gold.opacity(0.3), lineWidth: 1) } }
-                .qhSoftShadow(enabled: hero)
+                // The mockups have one card look: flat white, radius 26, no border, pattern or shadow (hero included).
+                .background { qh.colors.surface.clipShape(shape) }
 
             if let onTap {
                 card.pressable(shape: shape, highlight: !hero, onLongPress: onLongPress, action: onTap)
