@@ -7,6 +7,27 @@ enum SettingsPage: String, Hashable {
     case reading, look, reminders, data, about
 }
 
+/// The tile colours of the settings (Settings.dc.html): the hub row and every row of the page it opens share one colour.
+enum SettingsTiles {
+    static let goals = Color(argb: 0xFF0E6B52)
+    static let reading = Color(argb: 0xFF3F7F9A)
+    static let look = Color(argb: 0xFF5B6660)
+    static let reminders = Color(argb: 0xFF6A7F3A)
+    static let data = Color(argb: 0xFF7B6A58)
+    static let about = Color(argb: 0xFF2F4A42)
+    static let features = Color(argb: 0xFFA97B2C)
+
+    static func color(for page: SettingsPage) -> Color {
+        switch page {
+        case .reading: return reading
+        case .look: return look
+        case .reminders: return reminders
+        case .data: return data
+        case .about: return about
+        }
+    }
+}
+
 /// One sub-screen of Settings: a pushed `Form` with the rows of its theme. Language, theme and palette go through `AppEnvironment`
 /// (the whole UI follows at once, theme and palette with the circular reveal); everything else through the Kotlin `SettingsViewModel`.
 ///
@@ -42,6 +63,7 @@ struct SettingsPageScreen: View {
             }
         }
         .qhSettingsForm()
+        .environment(\.qhRowTile, SettingsTiles.color(for: page))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .task {

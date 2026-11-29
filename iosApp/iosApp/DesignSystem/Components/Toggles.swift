@@ -1,19 +1,21 @@
 import SwiftUI
 
-/// The iOS Settings style tile: a 28pt continuous rounded square filled with `tint`, an SF Symbol inside. Leading icon of settings rows.
+/// The tile of a settings row (the mockup): a 30 pt rounded square (radius 8) in a solid colour with a white line icon. A page can set one
+/// colour for all its rows (`qhRowTile`). Leading icon of settings rows; the width is the same in every row, so the text starts at one x.
 struct QhIconTile: View {
     @Environment(\.qh) private var qh
+    @Environment(\.qhRowTile) private var pageTile
     let icon: String
     var tint: Color?
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 30
 
     var body: some View {
-        let color = tint ?? qh.colors.primary
+        let color = pageTile ?? tint ?? qh.colors.primary
         Image(systemName: icon)
-            .qhIcon(14, weight: .semibold, relativeTo: .body)
-            .foregroundStyle(qh.isDark ? Color.black.opacity(0.75) : Color.white)
+            .qhIcon(15, weight: .semibold, relativeTo: .body)
+            .foregroundStyle(Color.white)
             .frame(width: side, height: side)
-            .background(color, in: RoundedRectangle(cornerRadius: side * 0.23, style: .continuous))
+            .background(color, in: RoundedRectangle(cornerRadius: side * 8 / 30, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -147,9 +149,12 @@ struct QhNavRow: View {
     }
 }
 
-/// A settings row that shows a `value` on the right (`LabeledContent`); with `action` it is a button with a chevron.
+/// A settings row that shows a `value` on the right; with `action` it is a button with a chevron. The title is never squeezed by the value
+/// (it is laid out first and wraps only between words); the value is grey, right-aligned and is the first to be truncated. From
+/// the larger text sizes the value goes under the title.
 struct QhValueRow: View {
     @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     let value: String
     var description: String?
@@ -157,17 +162,26 @@ struct QhValueRow: View {
     var iconTint: Color?
     var action: (() -> Void)?
 
+    private var stacked: Bool { typeSize >= .xxxLarge }
+
     var body: some View {
-        let row = LabeledContent {
-            HStack(spacing: QhSpacing.x1) {
-                Text(value).qhText({ $0.body }, color: { $0.inkSecondary })
-                if action != nil {
-                    Image(systemName: "chevron.right").qhIcon(13, weight: .semibold, relativeTo: .footnote)
-                        .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+        let row = HStack(spacing: QhSpacing.x2) {
+            if stacked {
+                RowLabel(title: title, description: description ?? (value.isEmpty ? nil : value), icon: icon, iconTint: iconTint)
+                Spacer(minLength: QhSpacing.x2)
+            } else {
+                RowLabel(title: title, description: description, icon: icon, iconTint: iconTint)
+                    .layoutPriority(1)
+                Spacer(minLength: QhSpacing.x2)
+                if !value.isEmpty {
+                    Text(value).qhText({ $0.body }, color: { $0.inkSecondary })
+                        .lineLimit(1).truncationMode(.tail).multilineTextAlignment(.trailing)
                 }
             }
-        } label: {
-            RowLabel(title: title, description: description, icon: icon, iconTint: iconTint)
+            if action != nil {
+                Image(systemName: "chevron.right").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                    .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+            }
         }
         .modifier(QhSettingsRowFrame())
         if let action {

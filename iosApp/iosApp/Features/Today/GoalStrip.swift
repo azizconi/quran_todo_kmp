@@ -55,8 +55,11 @@ struct GoalStripView: View {
 
     @ViewBuilder private var rings: some View {
         let list = Array(strip.rings)
-        // The rings stay in one row at every size (at AX the names are shorter and wrap under the ring).
-        HStack(alignment: .top, spacing: QhSpacing.x2) {
+        // Side by side in one row; from AX1 one under the other, so a name is never broken into syllables (wrapping, not smaller text).
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .center, spacing: QhSpacing.x4))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: QhSpacing.x2))
+        layout {
             ForEach(Array(list.enumerated()), id: \.element.goal) { index, ring in
                 RingView(ring: ring, index: index).frame(maxWidth: .infinity)
             }
@@ -105,7 +108,6 @@ private struct RingView: View {
                     .qhText({ $0.label }, color: { $0.ink })
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(copy.today.ringValue(ring: ring))
                     .qhText({ $0.label }, color: { $0.inkSecondary })
@@ -137,7 +139,7 @@ private struct RingView: View {
     private var ringShape: some View {
         let accent = goalRingColor(ring.goal, qh)
         return ZStack {
-            Circle().stroke(qh.colors.hairline, lineWidth: 6)
+            Circle().stroke(qh.colors.surfaceStrong, lineWidth: 6)
             Circle()
                 .trim(from: 0, to: max(drawn, 0.0001))
                 .stroke(accent.opacity(ring.state == .paused || ring.state == .noPlan ? 0.45 : 1), style: StrokeStyle(lineWidth: 6, lineCap: .round))

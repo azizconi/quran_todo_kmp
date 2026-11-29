@@ -84,6 +84,7 @@ extension AppLanguage {
 /// A system `Section` of the settings `Form`: `SettingsSection(title: "Appearance") { row; row }`, with an optional footnote. An empty
 /// `title` draws no header. The headers keep the case they are written in (capitals of Cyrillic are hard to read).
 struct SettingsSection<Content: View>: View {
+    @Environment(\.qh) private var qh
     let title: String
     var footnote: String?
     @ViewBuilder var content: () -> Content
@@ -92,8 +93,10 @@ struct SettingsSection<Content: View>: View {
         Section {
             // The rows know they sit in a `Form` (the flag is set here, not on the `Form`: sheets opened from the rows must not inherit it).
             content().qhInList()
+                .listRowBackground(qh.colors.surface)
+                .listRowSeparatorTint(qh.colors.hairline)
         } header: {
-            if !title.isEmpty { Text(title).textCase(nil) }
+            if !title.isEmpty { Text(title).textCase(nil).foregroundStyle(qh.colors.inkSecondary) }
         } footer: {
             if let footnote { Text(footnote) }
         }
@@ -106,9 +109,9 @@ extension View {
     @ViewBuilder
     func qhSettingsForm() -> some View {
         if #available(iOS 26.0, *) {
-            toolbarBackgroundVisibility(.hidden, for: .navigationBar).qhListBackground()
+            toolbarBackgroundVisibility(.hidden, for: .navigationBar).qhListBackground(grouped: true)
         } else {
-            qhListBackground()
+            qhListBackground(grouped: true)
         }
     }
 }

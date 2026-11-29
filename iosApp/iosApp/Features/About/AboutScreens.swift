@@ -49,7 +49,7 @@ struct PrivacyScreen: View {
         }
         .navigationTitle(t.privacyTitle)
         .navigationBarTitleDisplayMode(.large)
-        .qhNavigationStyle()
+        .qhNavigationStyle(grouped: true)
         .task { stagger.markPlayed() }
     }
 }
@@ -89,7 +89,7 @@ struct SourcesScreen: View {
         }
         .navigationTitle(t.sourcesTitle)
         .navigationBarTitleDisplayMode(.large)
-        .qhNavigationStyle()
+        .qhNavigationStyle(grouped: true)
         .task { stagger.markPlayed() }
     }
 
@@ -132,9 +132,9 @@ struct SourcesScreen: View {
 
     private func row(_ item: SourceItem, _ t: TrustCopy) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(SourcesDataKt.shownTitle(item, language: copy.language)).qhText({ $0.title2 })
+            Text(item.shownTitle(language: copy.language)).qhText({ $0.title2 })
             if let author = item.author { Text(author).qhText({ $0.callout }, color: { $0.inkSecondary }) }
-            if let provider = SourcesDataKt.shownProvider(item) { Text(provider).qhText({ $0.label }, color: { $0.inkTertiary }) }
+            if let provider = item.shownProvider() { Text(provider).qhText({ $0.label }, color: { $0.inkTertiary }) }
             if let license = item.license {
                 Text("\(t.licenseLabel): \(license)").qhText({ $0.label }, color: { $0.inkSecondary })
             }
