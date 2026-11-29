@@ -24,6 +24,11 @@ struct HifzPlusCopy {
     let purchaseFailed: String
     let restoredNothing: String
     let restoredOk: String
+    /// Ask to Buy: the purchase waits for a parent's approval (not an error).
+    let pendingApproval: String
+    let pendingApprovalNote: String
+    /// The reassurance line when notifications are off: the reminder cannot come.
+    let reassuranceNoNotifications: String
     let ok: String
     let lifetimeNoteTitle: String
     let lifetimeNoteBody: String
@@ -118,6 +123,9 @@ struct HifzPlusCopy {
         purchaseFailed: "Не удалось оформить покупку. Попробуйте ещё раз.",
         restoredNothing: "Покупок для восстановления не найдено.",
         restoredOk: "Hifz+ восстановлен.",
+        pendingApproval: "Ожидает одобрения",
+        pendingApprovalNote: "Покупку должен подтвердить взрослый из семейного доступа. Когда её одобрят, Hifz+ включится сам.",
+        reassuranceNoNotifications: "Сегодня платить не нужно · Включите уведомления, чтобы мы напомнили",
         ok: "Хорошо",
         lifetimeNoteTitle: "У вас уже есть подписка",
         lifetimeNoteBody: "Чтобы не платить дважды, сначала отмените подписку в настройках Apple ID.",
@@ -157,6 +165,9 @@ struct HifzPlusCopy {
         purchaseFailed: "The purchase did not go through. Please try again.",
         restoredNothing: "There are no purchases to restore.",
         restoredOk: "Hifz+ is restored.",
+        pendingApproval: "Waiting for approval",
+        pendingApprovalNote: "A family organizer needs to approve this purchase. Hifz+ turns on by itself once they do.",
+        reassuranceNoNotifications: "Nothing to pay today · Turn on notifications so we can remind you",
         ok: "OK",
         lifetimeNoteTitle: "You already have a subscription",
         lifetimeNoteBody: "To avoid paying twice, cancel the subscription in your Apple ID settings first.",
@@ -191,6 +202,9 @@ struct HifzPlusCopy {
         purchaseFailed: "Харид анҷом нашуд. Боз кӯшиш кунед.",
         restoredNothing: "Харидҳо барои барқарор кардан ёфт нашуданд.",
         restoredOk: "Hifz+ барқарор шуд.",
+        pendingApproval: "Мунтазири тасдиқ",
+        pendingApprovalNote: "Харидро ташкилкунандаи оила бояд тасдиқ кунад. Пас аз тасдиқ Hifz+ худ фаъол мешавад.",
+        reassuranceNoNotifications: "Имрӯз пардохт нест · Огоҳиномаҳоро фаъол кунед, то ёдрас кунем",
         ok: "Хуб",
         lifetimeNoteTitle: "Шумо аллакай обуна доред",
         lifetimeNoteBody: "Барои дубора пардохт накардан, аввал обунаро дар танзимоти Apple ID бекор кунед.",
@@ -225,6 +239,9 @@ struct HifzPlusCopy {
         purchaseFailed: "Xarid amalga oshmadi. Qayta urinib ko‘ring.",
         restoredNothing: "Tiklash uchun xaridlar topilmadi.",
         restoredOk: "Hifz+ tiklandi.",
+        pendingApproval: "Tasdiqlash kutilmoqda",
+        pendingApprovalNote: "Xaridni oila tashkilotchisi tasdiqlashi kerak. Tasdiqlangach, Hifz+ o‘zi yoqiladi.",
+        reassuranceNoNotifications: "Bugun to‘lov yo‘q · Eslatishimiz uchun bildirishnomalarni yoqing",
         ok: "Yaxshi",
         lifetimeNoteTitle: "Sizda allaqachon obuna bor",
         lifetimeNoteBody: "Ikki marta to‘lamaslik uchun avval obunani Apple ID sozlamalarida bekor qiling.",
@@ -259,6 +276,9 @@ struct HifzPlusCopy {
         purchaseFailed: "Satın alma tamamlanamadı. Lütfen tekrar deneyin.",
         restoredNothing: "Geri yüklenecek satın alma bulunamadı.",
         restoredOk: "Hifz+ geri yüklendi.",
+        pendingApproval: "Onay bekleniyor",
+        pendingApprovalNote: "Bu satın alımı aile düzenleyicisinin onaylaması gerekiyor. Onaylanınca Hifz+ kendiliğinden açılır.",
+        reassuranceNoNotifications: "Bugün ödeme yok · Hatırlatabilmemiz için bildirimleri açın",
         ok: "Tamam",
         lifetimeNoteTitle: "Zaten bir aboneliğiniz var",
         lifetimeNoteBody: "İki kez ödememek için önce aboneliği Apple Kimliği ayarlarından iptal edin.",

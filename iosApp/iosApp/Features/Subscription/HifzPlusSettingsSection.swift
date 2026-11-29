@@ -1,34 +1,23 @@
 import ComposeApp
 import SwiftUI
 
-/// The Hifz+ block of Settings: status (opens the paywall), restore, manage, redeem a code, the App User ID for support.
+/// The Hifz+ row of Settings: one row. Without Hifz+ it opens the paywall (which has «Restore» and «Code»); with Hifz+ it opens
+/// the Hifz+ screen (status, manage, restore, code, support ID). Hidden when the store is not available.
 struct HifzPlusSettingsSection: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
-    @Environment(\.toaster) private var toaster
     @State private var showPaywall = false
+    @State private var showScreen = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
 
     var body: some View {
         let t = HifzPlusCopy.of(copy.language)
-        SettingsSection(title: t.settingsSection) {
-            QhNavRow(title: "Hifz+", description: status(t), icon: "plus.circle", iconTint: qh.colors.gold) {
-                showPaywall = true
-            }
-            QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) {
-                Task { await store.restore() }
-            }
-            // Nothing to manage without a subscription; the row would only push «Чтение и звук» further down.
-            if store.isPlus {
-                QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
-                    _ = SettingsLinks.open(HifzPlusStore.manageURL)
-                }
-            }
-            QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { store.redeemCode() }
-            if let id = store.appUserID {
-                QhValueRow(title: t.userID, value: String(id.suffix(8)), icon: "number", iconTint: qh.colors.inkSecondary) {
-                    UIPasteboard.general.string = id
-                    toaster.show(t.userIDCopied, kind: .success)
+        Group {
+            if store.isAvailable {
+                SettingsSection(title: t.settingsSection) {
+                    QhNavRow(title: "Hifz+", description: HifzPlusStatus.line(store, t), icon: "plus.circle", iconTint: qh.colors.gold) {
+                        if store.isPlus { showScreen = true } else { showPaywall = true }
+                    }
                 }
             }
         }
@@ -41,14 +30,13 @@ struct HifzPlusSettingsSection: View {
             #endif
         }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
-        .alert("Hifz+", isPresented: Binding(get: { store.message != nil && !showPaywall }, set: { if !$0 { store.message = nil } })) {
-            Button(t.ok, role: .cancel) {}
-        } message: {
-            Text(text(for: store.message, t))
-        }
+        .sheet(isPresented: $showScreen) { HifzPlusScreen() }
     }
+}
 
-    private func status(_ t: HifzPlusCopy) -> String {
+enum HifzPlusStatus {
+    @MainActor
+    static func line(_ store: HifzPlusStore, _ t: HifzPlusCopy) -> String {
         guard store.isPlus else { return t.rowInactive }
         if let end = store.expiresAt {
             return t.rowActive + " · " + t.until(end.formatted(date: .abbreviated, time: .omitted))
@@ -56,12 +44,60 @@ struct HifzPlusSettingsSection: View {
         return t.rowActive + " · " + t.lifetimeStatus
     }
 
-    private func text(for message: HifzPlusMessage?, _ t: HifzPlusCopy) -> String {
+    @MainActor
+    static func text(for message: HifzPlusMessage?, _ t: HifzPlusCopy) -> String {
         switch message {
         case .restoredNothing: return t.restoredNothing
         case .restoredOk: return t.restoredOk
         case .purchaseFailed: return t.purchaseFailed
+        case .pendingApproval: return t.pendingApproval + ". " + t.pendingApprovalNote
         default: return t.unavailable
+        }
+    }
+}
+
+/// The Hifz+ screen of a subscriber: status, manage, restore purchases, enter a code, the support ID.
+struct HifzPlusScreen: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.dismiss) private var dismiss
+    @Environment(Copy.self) private var copy
+    @Environment(\.toaster) private var toaster
+    private var store: HifzPlusStore { HifzPlusStore.shared }
+
+    var body: some View {
+        let t = HifzPlusCopy.of(copy.language)
+        NavigationStack {
+            Form {
+                SettingsSection(title: t.settingsSection, footnote: HifzPlusStatus.line(store, t)) {
+                    if store.isPlus {
+                        QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
+                            _ = SettingsLinks.open(HifzPlusStore.manageURL)
+                        }
+                    }
+                    QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) {
+                        Task { await store.restore() }
+                    }
+                    .disabled(store.busy)
+                    QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { store.redeemCode() }
+                    if let id = store.appUserID {
+                        QhValueRow(title: t.userID, value: String(id.suffix(8)), icon: "number", iconTint: qh.colors.inkSecondary) {
+                            UIPasteboard.general.string = id
+                            toaster.show(t.userIDCopied, kind: .success)
+                        }
+                    }
+                }
+            }
+            .qhSettingsForm()
+            .navigationTitle("Hifz+")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { Button(t.close) { dismiss() } }
+            }
+        }
+        .alert("Hifz+", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
+            Button(t.ok, role: .cancel) {}
+        } message: {
+            Text(HifzPlusStatus.text(for: store.message, t))
         }
     }
 }

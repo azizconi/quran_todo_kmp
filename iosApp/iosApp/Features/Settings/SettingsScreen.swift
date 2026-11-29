@@ -49,12 +49,16 @@ struct SettingsScreen: View {
                          icon: "square.and.arrow.down", iconTint: qh.colors.primary) { sheet = .backup }
                     .disabled(model.busy.value.boolValue)
             }
-            ICloudSettingsSection(model: model)
+            // iCloud sync is a Hifz+ feature: hidden while Hifz+ is not available (a Release build without a store key).
+            if HifzPlusStore.shared.isAvailable { ICloudSettingsSection(model: model) }
             help(s, f)
             // The consent for usage statistics: off until the person agrees (the same switch as on Android, the same words).
             SettingsSection(title: f.sectionPrivacySources) {
-                QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: copy.consent.body,
-                            icon: "chart.bar", iconTint: qh.colors.learned)
+                // Nothing to switch while the Firebase package is not linked: the backend is a no-op, so the toggle would promise nothing.
+                if FirebaseTelemetryBackend.isLinked {
+                    QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: copy.consent.body,
+                                icon: "chart.bar", iconTint: qh.colors.learned)
+                }
                 QhNavRow(title: s.privacyPolicy, description: trust.privacyRowDescription, icon: "hand.raised", iconTint: qh.colors.gold) {
                     router.push(.privacy)
                 }

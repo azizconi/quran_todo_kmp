@@ -56,16 +56,22 @@ enum ServicesBootstrap {
 
     private static func handleRefresh(_ task: BGAppRefreshTask) {
         scheduleRefresh()
+        // The system may call the expiration handler on any queue while the Kotlin callback arrives on another: one lock decides who completes the task.
+        let lock = NSLock()
         var finished = false
-        task.expirationHandler = {
-            if !finished { task.setTaskCompleted(success: false) }
+        func finish(success: Bool) {
+            lock.lock()
+            let first = !finished
             finished = true
+            lock.unlock()
+            if first { task.setTaskCompleted(success: success) }
         }
-        IosServicesRuntime.shared.refreshReminders { ok in
-            DispatchQueue.main.async {
-                if !finished { task.setTaskCompleted(success: ok.boolValue) }
-                finished = true
-            }
+        let job = IosServicesRuntime.shared.refreshReminders { ok in
+            finish(success: ok.boolValue)
+        }
+        task.expirationHandler = {
+            job.cancel(cause: nil)
+            finish(success: false)
         }
     }
 }

@@ -70,6 +70,11 @@ struct SystemTrialNotificationCenter: TrialNotificationCenter {
 /// comes from the transaction), cancelled when the person cancels the subscription, when it ends, or when there is no trial.
 enum TrialReminder {
     static let identifier = "tj.app.quran-todo.hifz-plus.trial-ending"
+    /// Notifications are switched off for the app: the paywall then asks to turn them on instead of promising a reminder.
+    static func remindersDenied(center: TrialNotificationCenter = SystemTrialNotificationCenter()) async -> Bool {
+        await center.authorization() == .denied
+    }
+
     /// How long before the end of the trial the reminder comes.
     static let leadTime: TimeInterval = 2 * 86_400
 

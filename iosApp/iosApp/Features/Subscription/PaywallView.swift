@@ -7,6 +7,7 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
     @State private var selected: PlanKind = .year
+    @State private var notificationsDenied = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
 
     var body: some View {
@@ -21,6 +22,7 @@ struct PaywallView: View {
             }
         }
         .onAppear { store.language = copy.language; store.start() }
+        .task { notificationsDenied = await TrialReminder.remindersDenied() }
         .alert(alertTitle(t), isPresented: alertBinding) {
             alertButtons(t)
         } message: {
@@ -49,7 +51,7 @@ struct PaywallView: View {
             lifetimeLine(t, offers.lifetime).padding(.top, QhSpacing.x2).redacted(reason: pending ? .placeholder : [])
             Spacer(minLength: QhSpacing.x4)
             cta(t, offers)
-            Text(selected == .lifetime ? " " : t.reassurance)
+            Text(selected == .lifetime ? " " : (notificationsDenied ? t.reassuranceNoNotifications : t.reassurance))
                 .qhText({ $0.label }, color: { $0.inkSecondary })
                 .multilineTextAlignment(.center)
                 .padding(.top, QhSpacing.x2)
@@ -265,13 +267,18 @@ struct PaywallView: View {
     }
 
     private func alertTitle(_ t: HifzPlusCopy) -> String {
-        store.message == .lifetimeWhileSubscribed ? t.lifetimeNoteTitle : "Hifz+"
+        switch store.message {
+        case .lifetimeWhileSubscribed: return t.lifetimeNoteTitle
+        case .pendingApproval: return t.pendingApproval
+        default: return "Hifz+"
+        }
     }
 
     private func alertText(_ t: HifzPlusCopy) -> String? {
         switch store.message {
         case .unavailable: return t.unavailable
         case .purchaseFailed: return t.purchaseFailed
+        case .pendingApproval: return t.pendingApprovalNote
         case .restoredNothing: return t.restoredNothing
         case .restoredOk: return t.restoredOk
         case .lifetimeWhileSubscribed: return t.lifetimeNoteBody
