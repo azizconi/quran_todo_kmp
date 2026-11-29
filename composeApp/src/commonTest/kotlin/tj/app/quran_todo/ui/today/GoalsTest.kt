@@ -117,28 +117,6 @@ class GoalsTest {
     }
 
     @Test
-    fun theTipComesOnTheThirdDistinctDay() {
-        assertEquals(1, TodayTip.countUse(0, 0, 100))
-        assertEquals(1, TodayTip.countUse(1, 100, 100))
-        assertEquals(2, TodayTip.countUse(1, 100, 101))
-        assertEquals(3, TodayTip.countUse(2, 101, 105))
-        assertFalse(TodayTip.visible(2, dismissed = false))
-        assertTrue(TodayTip.visible(3, dismissed = false))
-        assertFalse(TodayTip.visible(9, dismissed = true))
-
-        val prefs = TodayPrefs(MemoryKeyValueStore())
-        prefs.recordUseDay(10)
-        prefs.recordUseDay(10)
-        prefs.recordUseDay(11)
-        assertEquals(2, prefs.settings.value.useDays)
-        prefs.recordUseDay(15)
-        assertEquals(3, prefs.settings.value.useDays)
-        assertTrue(TodayTip.visible(prefs.settings.value.useDays, prefs.settings.value.tipDismissed))
-        prefs.dismissTip()
-        assertFalse(TodayTip.visible(prefs.settings.value.useDays, prefs.settings.value.tipDismissed))
-    }
-
-    @Test
     fun allDoneDayIsRemembered() {
         val prefs = TodayPrefs(MemoryKeyValueStore())
         assertEquals(0, prefs.settings.value.allDoneDay)

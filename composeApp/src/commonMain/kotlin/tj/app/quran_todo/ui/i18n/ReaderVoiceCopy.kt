@@ -22,15 +22,11 @@ data class ReaderVoiceCopy(
     /** The short label of the mushaf toolbar. */
     val followShort: String,
     val checkYourself: String,
-    val pagesAction: String,
     val textAction: String,
-    val feedFromPlace: String,
-    val feedFromAyah: String,
     /** With the ellipsis: it opens a sheet. */
     val goToAyahMenu: String,
     // "Aa"
     val textAndFont: String,
-    val arabicText: String,
     val smaller: String,
     val larger: String,
     // Player
@@ -52,7 +48,6 @@ data class ReaderVoiceCopy(
     val redWordHint: String,
     /** "One check today, no subscription": said while the free check of the day is still there. */
     val freePerDay: String,
-    val paywallReason: String,
     // The Hifz+ block next to the voice check (iOS only; the Android app has no Hifz+): a title, three benefit lines, two buttons
     val plusTitle: String,
     val plusBenefit1Title: String,
@@ -87,9 +82,9 @@ fun rememberReaderVoiceCopy(language: AppLanguage = LocalAppLanguage.current): R
 fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
     AppLanguage.RU -> ReaderVoiceCopy(
         listenAction = "Слушать", follow = "Следить за чтением", followShort = "Следить", checkYourself = "Проверьте себя",
-        pagesAction = "Страницы", textAction = "Текст",
-        feedFromPlace = "Смыслы с этого места", feedFromAyah = "Смыслы с этого аята", goToAyahMenu = "Перейти к аяту…",
-        textAndFont = "Текст и шрифт…", arabicText = "Арабский текст", smaller = "Меньше", larger = "Больше",
+        textAction = "Текст",
+        goToAyahMenu = "Перейти к аяту…",
+        textAndFont = "Текст и шрифт…", smaller = "Меньше", larger = "Больше",
         repeatPattern = "Повтор {n} из {total}",
         followIntro = "Вы читаете вслух, а подсветка идёт за вашим голосом.",
         listeningPattern = "Слушаю · аят {n}", stop = "Стоп", louder = "Не слышно? Читайте громче и ближе к телефону",
@@ -98,7 +93,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         resumeAction = "Продолжить",
         redWordHint = "Слово красное, но вы прочитали его верно? Нажмите на него.",
         markCorrect = "Прочитано верно", freePerDay = "Сегодня одна проверка — без подписки",
-        paywallReason = "Проверьте себя голосом — сегодня одна проверка без подписки",
         plusTitle = "Проверка чтения голосом",
         plusBenefit1Title = "Читайте вслух", plusBenefit1Body = "Приложение слушает и сверяет с текстом",
         plusBenefit2Title = "Видно, где сбились", plusBenefit2Body = "Ошибки отмечаются спокойно, без оценок",
@@ -109,9 +103,9 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
     )
     AppLanguage.EN -> ReaderVoiceCopy(
         listenAction = "Listen", follow = "Follow my reading", followShort = "Follow", checkYourself = "Check yourself",
-        pagesAction = "Pages", textAction = "Text",
-        feedFromPlace = "Meanings from here", feedFromAyah = "Meanings from this ayah", goToAyahMenu = "Go to ayah…",
-        textAndFont = "Text and font…", arabicText = "Arabic text", smaller = "Smaller", larger = "Larger",
+        textAction = "Text",
+        goToAyahMenu = "Go to ayah…",
+        textAndFont = "Text and font…", smaller = "Smaller", larger = "Larger",
         repeatPattern = "Repeat {n} of {total}",
         followIntro = "You read aloud and the highlight follows your voice.",
         listeningPattern = "Listening · ayah {n}", stop = "Stop", louder = "Can't hear you? Read louder and closer to the phone",
@@ -120,7 +114,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         resumeAction = "Continue",
         redWordHint = "A word is red but you read it right? Tap it.",
         markCorrect = "I read it right", freePerDay = "One check today — no subscription",
-        paywallReason = "Check yourself by voice — one check today without a subscription",
         plusTitle = "Check your recitation by voice",
         plusBenefit1Title = "Read aloud", plusBenefit1Body = "The app listens and matches the text",
         plusBenefit2Title = "See where you slipped", plusBenefit2Body = "Mistakes are marked calmly, with no scores",
@@ -131,9 +124,9 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
     )
     AppLanguage.TG -> ReaderVoiceCopy(
         listenAction = "Шунидан", follow = "Пайравӣ аз хондан", followShort = "Пайравӣ", checkYourself = "Худро санҷед",
-        pagesAction = "Саҳифаҳо", textAction = "Матн",
-        feedFromPlace = "Маъноҳо аз ин ҷо", feedFromAyah = "Маъноҳо аз ин оят", goToAyahMenu = "Гузариш ба оят…",
-        textAndFont = "Матн ва ҳарфҳо…", arabicText = "Матни арабӣ", smaller = "Хурдтар", larger = "Калонтар",
+        textAction = "Матн",
+        goToAyahMenu = "Гузариш ба оят…",
+        textAndFont = "Матн ва ҳарфҳо…", smaller = "Хурдтар", larger = "Калонтар",
         repeatPattern = "Такрор {n} аз {total}",
         followIntro = "Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад.",
         listeningPattern = "Гӯш мекунам · оят {n}", stop = "Қатъ", louder = "Садо намеояд? Баландтар ва наздиктар ба телефон хонед",
@@ -143,7 +136,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         resumeAction = "Давом додан",
         redWordHint = "Калима сурх аст, аммо шумо онро дуруст хондед? Онро пахш кунед.",
         markCorrect = "Ман дуруст хондам", freePerDay = "Имрӯз як санҷиш — бе обуна",
-        paywallReason = "Худро бо овоз санҷед — имрӯз як санҷиш бе обуна",
         plusTitle = "Санҷиши хониш бо овоз",
         plusBenefit1Title = "Бо овози баланд хонед", plusBenefit1Body = "Барнома гӯш мекунад ва бо матн муқоиса мекунад",
         plusBenefit2Title = "Мебинед, ки дар куҷо хато шуд", plusBenefit2Body = "Хатоҳо оромона қайд мешаванд, бе баҳо",
@@ -154,9 +146,9 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
     )
     AppLanguage.UZ -> ReaderVoiceCopy(
         listenAction = "Tinglash", follow = "O‘qishni kuzatish", followShort = "Kuzatish", checkYourself = "O‘zingizni tekshiring",
-        pagesAction = "Sahifalar", textAction = "Matn",
-        feedFromPlace = "Ma’nolar shu joydan", feedFromAyah = "Ma’nolar shu oyatdan", goToAyahMenu = "Oyatga o‘tish…",
-        textAndFont = "Matn va shrift…", arabicText = "Arabcha matn", smaller = "Kichikroq", larger = "Kattaroq",
+        textAction = "Matn",
+        goToAyahMenu = "Oyatga o‘tish…",
+        textAndFont = "Matn va shrift…", smaller = "Kichikroq", larger = "Kattaroq",
         repeatPattern = "Takror {n} / {total}",
         followIntro = "Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi.",
         listeningPattern = "Tinglayapman · {n}-oyat", stop = "To‘xtatish", louder = "Eshitilmayaptimi? Balandroq va telefonga yaqinroq o‘qing",
@@ -166,7 +158,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         resumeAction = "Davom etish",
         redWordHint = "So‘z qizil, lekin to‘g‘ri o‘qidingizmi? Uni bosing.",
         markCorrect = "To‘g‘ri o‘qidim", freePerDay = "Bugun bitta tekshiruv — obunasiz",
-        paywallReason = "O‘zingizni ovoz bilan tekshiring — bugun bitta tekshiruv obunasiz",
         plusTitle = "Ovoz bilan o‘qishni tekshirish",
         plusBenefit1Title = "Ovoz chiqarib o‘qing", plusBenefit1Body = "Ilova tinglaydi va matn bilan solishtiradi",
         plusBenefit2Title = "Qayerda adashganingiz ko‘rinadi", plusBenefit2Body = "Xatolar xotirjam belgilanadi, baholarsiz",
@@ -177,9 +168,9 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
     )
     AppLanguage.TR -> ReaderVoiceCopy(
         listenAction = "Dinle", follow = "Okumayı izle", followShort = "İzle", checkYourself = "Kendinizi sınayın",
-        pagesAction = "Sayfalar", textAction = "Metin",
-        feedFromPlace = "Meâller buradan", feedFromAyah = "Meâller bu ayetten", goToAyahMenu = "Ayete git…",
-        textAndFont = "Metin ve yazı tipi…", arabicText = "Arapça metin", smaller = "Daha küçük", larger = "Daha büyük",
+        textAction = "Metin",
+        goToAyahMenu = "Ayete git…",
+        textAndFont = "Metin ve yazı tipi…", smaller = "Daha küçük", larger = "Daha büyük",
         repeatPattern = "Döngü {n} / {total}",
         followIntro = "Siz sesli okursunuz, vurgu sesinizi izler.",
         listeningPattern = "Dinliyorum · ayet {n}", stop = "Durdur", louder = "Sesiniz duyulmuyor mu? Daha yüksek sesle ve telefona yakın okuyun",
@@ -189,7 +180,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         resumeAction = "Devam et",
         redWordHint = "Kelime kırmızı ama doğru okudunuz mu? Dokunun.",
         markCorrect = "Doğru okudum", freePerDay = "Bugün bir kontrol — abonelik olmadan",
-        paywallReason = "Kendinizi sesle sınayın — bugün abonelik olmadan bir kontrol",
         plusTitle = "Okumayı sesle kontrol",
         plusBenefit1Title = "Sesli okuyun", plusBenefit1Body = "Uygulama dinler ve metinle karşılaştırır",
         plusBenefit2Title = "Nerede takıldığınız görünür", plusBenefit2Body = "Hatalar sakince işaretlenir, not verilmez",

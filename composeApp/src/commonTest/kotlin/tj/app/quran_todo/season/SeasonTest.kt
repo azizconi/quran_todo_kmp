@@ -500,7 +500,7 @@ class SeasonUiCopyTest {
         for (language in AppLanguage.entries) {
             val copy = SeasonUiCopy(language)
             val texts = mutableListOf(copy.dismiss, copy.hubTitle, copy.hubDay(3), copy.hubBefore(2), copy.hubAfter, copy.nightsRow, copy.prayersRow,
-                copy.summaryRow, copy.settingsTitle, copy.settingsFooter, copy.channelName, copy.channelDescription, copy.cityHint, copy.perPrayer(5),
+                copy.summaryRow, copy.settingsTitle, copy.channelName, copy.channelDescription, copy.cityHint, copy.perPrayer(5),
                 copy.pagesLeft(300, 10), copy.captionToggle, copy.shareText(RamadanSummary(10, false, 2, 3, 4), true))
             SeasonCardKind.entries.forEach { kind ->
                 val card = SeasonCard(kind, number = 5)

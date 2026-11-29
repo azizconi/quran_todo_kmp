@@ -16,9 +16,6 @@ data class ListenCopy(
     val language: AppLanguage,
 
     // The echo mode
-    val echoChip: String,
-    val echoTitle: String,
-    val echoHint: String,
     val echoSwitch: String,
     val echoSwitchHint: String,
     val yourTurn: String,
@@ -97,9 +94,6 @@ fun listenCopy(language: AppLanguage): ListenCopy {
     return when (language) {
         AppLanguage.RU -> ListenCopy(
             language = language,
-            echoChip = "Эхо",
-            echoTitle = "Эхо",
-            echoHint = "Чтец читает аят, затем идёт тишина чуть длиннее аята: повторите вслух. Цифра — сколько раз на каждый аят.",
             echoSwitch = "Повторяю за чтецом",
             echoSwitchHint = "После каждого чтения — тишина: повторите вслух.",
             yourTurn = reader.yourTurn,
@@ -131,9 +125,6 @@ fun listenCopy(language: AppLanguage): ListenCopy {
         )
         AppLanguage.EN -> ListenCopy(
             language = language,
-            echoChip = "Echo",
-            echoTitle = "Echo",
-            echoHint = "The reciter reads an ayah, then comes a silence a little longer than the ayah: repeat it aloud. The number is how many times per ayah.",
             echoSwitch = "I repeat after the reciter",
             echoSwitchHint = "After every reading there is a silence: repeat it aloud.",
             yourTurn = reader.yourTurn,
@@ -165,9 +156,6 @@ fun listenCopy(language: AppLanguage): ListenCopy {
         )
         AppLanguage.TG -> ListenCopy(
             language = language,
-            echoChip = "Акси садо",
-            echoTitle = "Акси садо",
-            echoHint = "Қорӣ оятро мехонад, баъд сукути аз оят каме дарозтар меояд: бо овоз такрор кунед. Рақам — чанд маротиба барои ҳар оят.",
             echoSwitch = "Аз паси қорӣ такрор мекунам",
             echoSwitchHint = "Пас аз ҳар хондан сукут меояд: бо овоз такрор кунед.",
             yourTurn = reader.yourTurn,
@@ -199,9 +187,6 @@ fun listenCopy(language: AppLanguage): ListenCopy {
         )
         AppLanguage.UZ -> ListenCopy(
             language = language,
-            echoChip = "Aks-sado",
-            echoTitle = "Aks-sado",
-            echoHint = "Qori oyatni o‘qiydi, so‘ng oyatdan biroz uzunroq sukunat keladi: ovoz chiqarib takrorlang. Raqam — har oyat necha marta.",
             echoSwitch = "Qoridan keyin takrorlayman",
             echoSwitchHint = "Har o‘qishdan keyin sukunat: ovoz chiqarib takrorlang.",
             yourTurn = reader.yourTurn,
@@ -233,9 +218,6 @@ fun listenCopy(language: AppLanguage): ListenCopy {
         )
         AppLanguage.TR -> ListenCopy(
             language = language,
-            echoChip = "Yankı",
-            echoTitle = "Yankı",
-            echoHint = "Okuyucu ayeti okur, ardından ayetten biraz uzun bir sessizlik gelir: sesli tekrar edin. Sayı, her ayetin kaç kez tekrarlanacağıdır.",
             echoSwitch = "Okuyucudan sonra tekrar ederim",
             echoSwitchHint = "Her okumadan sonra sessizlik: sesli tekrar edin.",
             yourTurn = reader.yourTurn,

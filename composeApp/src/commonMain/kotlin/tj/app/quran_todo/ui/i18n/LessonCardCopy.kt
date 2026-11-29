@@ -17,8 +17,6 @@ class LessonCardCopy(
     val continueMemorizing: String,
     val lessonSummary: String,
     val quietInvite: String,
-    /** One line under the lesson: what "Recent" means (the passages of the last days). */
-    val recentHint: String,
     /** One line under the lesson: what "Old" means (the review circle). */
     val oldHint: String,
     // UX26-D: the card shows the day as a short list
@@ -109,7 +107,6 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         continueMemorizing = "Продолжить заучивание",
         lessonSummary = "Итоги урока",
         quietInvite = "Хотите заучивать? Составьте план — урок появится здесь",
-        recentHint = "Недавнее — то, что вы выучили за последние дни",
         oldHint = "Повторение — давно выученное, чтобы не забылось",
         startLesson = "Начать урок",
         continueBlockFmt = "Продолжить: {block}",
@@ -134,7 +131,6 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         continueMemorizing = "Continue memorizing",
         lessonSummary = "Lesson summary",
         quietInvite = "Want to memorize? Make a plan — the lesson will appear here",
-        recentHint = "Recent — what you learned in the last few days",
         oldHint = "Review — learned long ago, reviewed so it is not forgotten",
         startLesson = "Start the lesson",
         continueBlockFmt = "Continue: {block}",
@@ -159,7 +155,6 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         continueMemorizing = "Давоми ҳифз",
         lessonSummary = "Хулосаи дарс",
         quietInvite = "Мехоҳед ҳифз кунед? Нақша созед — дарс дар ин ҷо пайдо мешавад",
-        recentHint = "Нав ёдгирифта — он чӣ дар рӯзҳои охир аз бар кардед",
         oldHint = "Такрор — аз бар кардаи қаблӣ, то фаромӯш нашавад",
         startLesson = "Оғози дарс",
         continueBlockFmt = "Давом додан: {block}",
@@ -184,7 +179,6 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         continueMemorizing = "Yodlashni davom ettirish",
         lessonSummary = "Dars yakunlari",
         quietInvite = "Yodlamoqchimisiz? Reja tuzing — dars shu yerda paydo bo‘ladi",
-        recentHint = "Yaqinda — so‘nggi kunlarda yodlaganlaringiz",
         oldHint = "Takror — anchadan beri yodlanganlar, esdan chiqmasligi uchun",
         startLesson = "Darsni boshlash",
         continueBlockFmt = "Davom etish: {block}",
@@ -209,7 +203,6 @@ fun lessonCardCopy(language: AppLanguage): LessonCardCopy = when (language) {
         continueMemorizing = "Ezbere devam et",
         lessonSummary = "Ders özeti",
         quietInvite = "Ezberlemek ister misiniz? Bir plan yapın — ders burada görünecek",
-        recentHint = "Yakın zamanda — son günlerde ezberledikleriniz",
         oldHint = "Tekrar — uzun zaman önce ezberlenenler, unutulmasın diye",
         startLesson = "Derse başla",
         continueBlockFmt = "Devam et: {block}",

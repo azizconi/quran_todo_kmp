@@ -41,7 +41,6 @@ class SeasonUiCopy(val language: AppLanguage) {
     val readAction: String get() = t("Читать", "Read", "Хондан", "O'qish", "Oku")
     val createAction: String get() = t("Создать план", "Create plan", "Сохтани нақша", "Reja tuzish", "Plan oluştur")
     val goalAction: String get() = t("Поставить цель", "Set the goal", "Мақсад гузоштан", "Maqsad qo'yish", "Hedef koy")
-    val planCreated: String get() = t("План создан", "Plan created", "Нақша сохта шуд", "Reja tuzildi", "Plan oluşturuldu")
 
     private val eidWish: String get() = "تقبل الله منا ومنكم"
 
@@ -186,7 +185,6 @@ class SeasonUiCopy(val language: AppLanguage) {
     val kindDua: String get() = t("Дуа из Корана", "Prayer from the Quran", "Дуо аз Қуръон", "Qur'ondan duo", "Kur'an'dan dua")
     val markDone: String get() = t("Прочитал", "Done", "Хондам", "O'qidim", "Okudum")
     val markDoneUndo: String get() = t("Прочитано", "Read", "Хонда шуд", "O'qildi", "Okundu")
-    val nightsEmpty: String get() = t("Откроется перед Рамаданом.", "Opens before Ramadan.", "Пеш аз Рамазон кушода мешавад.", "Ramazon oldidan ochiladi.", "Ramazan öncesinde açılır.")
 
     // -- the khatm by prayers -----------------------------------------------------------------------------------------------
 
@@ -284,7 +282,6 @@ class SeasonUiCopy(val language: AppLanguage) {
     // -- the settings and the notifications ---------------------------------------------------------------------------------
 
     val settingsTitle: String get() = t("Сезонные напоминания", "Seasonal reminders", "Ёддоштҳои мавсимӣ", "Mavsumiy eslatmalar", "Mevsimsel hatırlatmalar")
-    val settingsFooter: String get() = t("Только на этом телефоне, ничего не отправляется.", "On this phone only, nothing is sent.", "Танҳо дар ин телефон, чизе фиристода намешавад.", "Faqat shu telefonda, hech narsa yuborilmaydi.", "Yalnızca bu telefonda, hiçbir şey gönderilmez.")
 
     fun notifyLabel(kind: SeasonNotifyKind): String = when (kind) {
         SeasonNotifyKind.RAMADAN -> t("Рамадан: вечера и нечётные ночи", "Ramadan: evenings and odd nights", "Рамазон: шомгоҳон ва шабҳои тоқ", "Ramazon: kechqurunlar va toq kechalar", "Ramazan: akşamlar ve tek geceler")

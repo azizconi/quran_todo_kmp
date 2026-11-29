@@ -9,7 +9,6 @@ import tj.app.quran_todo.common.i18n.AppLanguage
 class SyncCopy internal constructor(
     val sectionTitle: String,
     val syncTitle: String,
-    val syncDescription: String,
     /** Under the switch while it is off. */
     val statusOff: String,
     val statusNever: String,
@@ -44,7 +43,6 @@ fun syncCopy(language: AppLanguage): SyncCopy = when (language) {
     AppLanguage.RU -> SyncCopy(
         sectionTitle = "iCloud",
         syncTitle = "Синхронизация через iCloud",
-        syncDescription = "Прогресс, хатм и настройки на всех ваших устройствах",
         statusOff = "Выключено",
         statusNever = "Ещё не синхронизировано",
         statusSyncing = "Синхронизация…",
@@ -72,7 +70,6 @@ fun syncCopy(language: AppLanguage): SyncCopy = when (language) {
     AppLanguage.EN -> SyncCopy(
         sectionTitle = "iCloud",
         syncTitle = "Sync with iCloud",
-        syncDescription = "Progress, khatm and settings on all your devices",
         statusOff = "Off",
         statusNever = "Not synced yet",
         statusSyncing = "Syncing…",
@@ -100,7 +97,6 @@ fun syncCopy(language: AppLanguage): SyncCopy = when (language) {
     AppLanguage.TG -> SyncCopy(
         sectionTitle = "iCloud",
         syncTitle = "Ҳамоҳангсозӣ тавассути iCloud",
-        syncDescription = "Пешрафт, хатм ва танзимот дар ҳамаи дастгоҳҳои шумо",
         statusOff = "Хомӯш",
         statusNever = "Ҳанӯз ҳамоҳанг нашудааст",
         statusSyncing = "Ҳамоҳангсозӣ…",
@@ -128,7 +124,6 @@ fun syncCopy(language: AppLanguage): SyncCopy = when (language) {
     AppLanguage.UZ -> SyncCopy(
         sectionTitle = "iCloud",
         syncTitle = "iCloud orqali sinxronlash",
-        syncDescription = "Natija, xatm va sozlamalar barcha qurilmalaringizda",
         statusOff = "O‘chiq",
         statusNever = "Hali sinxronlanmagan",
         statusSyncing = "Sinxronlanmoqda…",
@@ -156,7 +151,6 @@ fun syncCopy(language: AppLanguage): SyncCopy = when (language) {
     AppLanguage.TR -> SyncCopy(
         sectionTitle = "iCloud",
         syncTitle = "iCloud ile eşitle",
-        syncDescription = "İlerleme, hatim ve ayarlar tüm cihazlarınızda",
         statusOff = "Kapalı",
         statusNever = "Henüz eşitlenmedi",
         statusSyncing = "Eşitleniyor…",

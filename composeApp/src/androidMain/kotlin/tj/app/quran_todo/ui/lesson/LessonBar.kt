@@ -51,10 +51,6 @@ import tj.app.quran_todo.ui.theme.QhTheme
 /** "New", "Recent", "Old" in the language of the app. */
 internal fun blockName(block: LessonBlock, copy: LessonCopy): String = copy.blockName(block)
 
-/** "≈6 min · then Old" for the card [work] is on (shared rule: [LessonDays.barSubtitle]); null where the day has no such block. */
-internal fun barSubtitle(copy: LessonCopy, work: LessonUi.Working): String? =
-    LessonDays.barSubtitle(copy, work.plan, work.steps, work.card.block)
-
 /**
  * The bar of the lesson (UX26-K): close at the start (it asks first mid-block, the caller's [onClose]), the block as the title with
  * "≈6 min · then Old" under it, and "⋯" at the end. When [titleMenu] is given the title is a button with a visible arrow that opens it

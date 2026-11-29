@@ -25,28 +25,14 @@ data class TodaySettings(
     val todayFirst: Boolean = true,
     /** The person (or the welcome for people who updated) wrote [todayFirst] once; until then it is only the default. */
     val todayFirstStored: Boolean = false,
-    /** Distinct days the Today screen was opened, and the last of them. */
-    val useDays: Int = 0,
-    val useLastDay: Int = 0,
-    val tipDismissed: Boolean = false,
     /** The epoch day the "all done" line was celebrated on (0: never). */
     val allDoneDay: Int = 0,
 ) {
     val tabs: TabConfig get() = TabConfig(todayVisible, todayFirst)
 }
 
-/** The one-time tip of the Today screen (plan 3, 2.3, item 4): shown from the third distinct day of use until it is closed. */
-object TodayTip {
-    const val SHOW_FROM_DAY = 3
-
-    /** The count of distinct days after the screen was used on [today]: the same count on the same day, one more on a later day. */
-    fun countUse(useDays: Int, lastDay: Int, today: Int): Int = if (today == lastDay && useDays > 0) useDays else useDays + 1
-
-    fun visible(useDays: Int, dismissed: Boolean): Boolean = !dismissed && useDays >= SHOW_FROM_DAY
-}
-
 /**
- * The device-local settings of the Today screen: goals and their measure, the arranged cards, the tab (shown, first), the tip and the
+ * The device-local settings of the Today screen: goals and their measure, the arranged cards, the tab (shown, first) and the
  * day of the celebration. Nothing here is backed up or synced in phase 2. It shares the file of [tj.app.quran_todo.ui.state.UiPrefs]
  * ([tj.app.quran_todo.ui.state.UiPrefs.PREFS_NAME]) and registers as a single next to it.
  */
@@ -64,9 +50,6 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         todayVisible = prefs.getBoolean(KEY_TODAY_VISIBLE, true),
         todayFirst = prefs.getBoolean(KEY_TODAY_FIRST, true),
         todayFirstStored = prefs.contains(KEY_TODAY_FIRST),
-        useDays = prefs.getInt(KEY_USE_DAYS, 0),
-        useLastDay = prefs.getInt(KEY_USE_LAST_DAY, 0),
-        tipDismissed = prefs.getBoolean(KEY_TIP_DISMISSED, false),
         allDoneDay = prefs.getInt(KEY_ALL_DONE_DAY, 0),
     )
 
@@ -130,22 +113,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         if (!_settings.value.todayFirstStored) setTodayFirst(false)
     }
 
-    // -- tip and celebration ----------------------------------------------------------------------------------------
-
-    /** The Today screen was used on [today]: counts the distinct days of use. */
-    fun recordUseDay(today: Int) {
-        val current = _settings.value
-        val days = TodayTip.countUse(current.useDays, current.useLastDay, today)
-        if (days == current.useDays && today == current.useLastDay) return
-        prefs.putInt(KEY_USE_DAYS, days)
-        prefs.putInt(KEY_USE_LAST_DAY, today)
-        _settings.update { it.copy(useDays = days, useLastDay = today) }
-    }
-
-    fun dismissTip() {
-        prefs.putBoolean(KEY_TIP_DISMISSED, true)
-        _settings.update { it.copy(tipDismissed = true) }
-    }
+    // -- celebration -----------------------------------------------------------------------------------------
 
     fun markAllDone(today: Int) {
         // Once per day: the celebration may be asked for again on the same day.
@@ -195,9 +163,6 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         const val KEY_PAGES_TODAY = "day_pages"
         const val KEY_MEANING_TODAY = "day_meaning"
         const val KEY_MEANING_SEEN = "meaning_seen"
-        const val KEY_USE_DAYS = "use_days"
-        const val KEY_USE_LAST_DAY = "use_last_day"
-        const val KEY_TIP_DISMISSED = "today_tip_dismissed"
         const val KEY_ALL_DONE_DAY = "goals_all_done_day"
     }
 }

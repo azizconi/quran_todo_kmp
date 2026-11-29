@@ -24,7 +24,6 @@ class TabsCopy(
     val planChange: String,
     private val planRowPattern: String,
     private val planFinishPattern: String,
-    private val planRowDescriptionPattern: String,
 ) {
     /**
      * "Juz Amma · covered 10 of 564 · finish ~2 March": [finish] is the date, null when the pace gives none (then the last part
@@ -35,8 +34,6 @@ class TabsCopy(
         return if (finish == null) head else head + " · " + planFinishPattern.fill("date" to finish)
     }
 
-    /** The spoken form of the row: the text and that it leads to the plan. */
-    fun planRowDescription(text: String): String = planRowDescriptionPattern.fill("text" to text, "change" to planChange)
 }
 
 private fun String.fill(vararg values: Pair<String, Any>): String {
@@ -56,7 +53,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         planChange = "Изменить",
         planRowPattern = "{name} · пройдено {share}",
         planFinishPattern = "закончите ≈ {date}",
-        planRowDescriptionPattern = "{text}. {change}",
     )
 
     AppLanguage.EN -> TabsCopy(
@@ -69,7 +65,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         planChange = "Change",
         planRowPattern = "{name} · {share} covered",
         planFinishPattern = "finish ≈ {date}",
-        planRowDescriptionPattern = "{text}. {change}",
     )
 
     AppLanguage.TG -> TabsCopy(
@@ -82,7 +77,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         planChange = "Тағйир додан",
         planRowPattern = "{name} · гузашта {share}",
         planFinishPattern = "анҷом ≈ {date}",
-        planRowDescriptionPattern = "{text}. {change}",
     )
 
     AppLanguage.UZ -> TabsCopy(
@@ -95,7 +89,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         planChange = "O‘zgartirish",
         planRowPattern = "{name} · o‘tilgan {share}",
         planFinishPattern = "tugatasiz ≈ {date}",
-        planRowDescriptionPattern = "{text}. {change}",
     )
 
     AppLanguage.TR -> TabsCopy(
@@ -108,7 +101,6 @@ fun tabsCopy(language: AppLanguage): TabsCopy = when (language) {
         planChange = "Değiştir",
         planRowPattern = "{name} · geçilen {share}",
         planFinishPattern = "bitiş ≈ {date}",
-        planRowDescriptionPattern = "{text}. {change}",
     )
 }
 

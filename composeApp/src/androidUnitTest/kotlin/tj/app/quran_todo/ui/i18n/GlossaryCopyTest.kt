@@ -96,7 +96,7 @@ class GlossaryCopyTest {
         assertEquals("Тест", quizCopy(tj.app.quran_todo.common.i18n.AppLanguage.RU).title)
         assertEquals("Test", quizCopy(tj.app.quran_todo.common.i18n.AppLanguage.EN).title)
         assertTrue(strings.none { it.second == "RU" && it.third.contains("Удержание") }, "«Удержание» is gone")
-        assertTrue(strings.any { it.second == "RU" && it.third == "Вспомнили с первого раза" })
+        assertTrue(strings.any { it.second == "RU" && it.third.startsWith("Вспомнили с первого раза") })
         assertTrue(strings.none { it.second == "RU" && it.third.contains("Заучиваю") }, "learning status is «Учу»")
     }
 

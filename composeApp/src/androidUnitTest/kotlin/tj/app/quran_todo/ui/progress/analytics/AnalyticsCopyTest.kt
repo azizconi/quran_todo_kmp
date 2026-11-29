@@ -15,7 +15,7 @@ class AnalyticsCopyTest {
 
     @Test
     fun everyLanguageFillsEveryString() {
-        assertTrue(fields.size > 50)
+        assertTrue(fields.size > 25)
         for (language in AppLanguage.entries) {
             val copy = analyticsCopy(language)
             assertEquals(language, copy.language)

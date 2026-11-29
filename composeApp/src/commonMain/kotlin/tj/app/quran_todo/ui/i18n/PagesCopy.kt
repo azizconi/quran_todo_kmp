@@ -17,10 +17,6 @@ import tj.app.quran_todo.common.i18n.LocalAppLanguage
 @Immutable
 data class PagesCopy(
     val language: AppLanguage,
-    /** The label of the switch on the pages: "Open as text". */
-    val openAsText: String,
-    /** The label of the switch in the reader: "Open as pages". */
-    val openAsPages: String,
     /** What a page that is neither on the phone nor reachable says. */
     val notLoaded: String,
     val retry: String,
@@ -55,7 +51,6 @@ data class PagesCopy(
 fun pagesCopy(language: AppLanguage): PagesCopy = when (language) {
     AppLanguage.RU -> PagesCopy(
         language = language,
-        openAsText = "Открыть текстом", openAsPages = "Открыть страницами",
         notLoaded = "Страница не загружена. Нужен интернет один раз", retry = "Ещё раз",
         pageOfPattern = "Страница {n} из 604",
         downloadsSection = "Страницы мусхафа",
@@ -65,7 +60,6 @@ fun pagesCopy(language: AppLanguage): PagesCopy = when (language) {
     )
     AppLanguage.EN -> PagesCopy(
         language = language,
-        openAsText = "Open as text", openAsPages = "Open as pages",
         notLoaded = "Page not loaded. The internet is needed once", retry = "Retry",
         pageOfPattern = "Page {n} of 604",
         downloadsSection = "Mushaf pages",
@@ -75,7 +69,6 @@ fun pagesCopy(language: AppLanguage): PagesCopy = when (language) {
     )
     AppLanguage.TG -> PagesCopy(
         language = language,
-        openAsText = "Бо матн кушодан", openAsPages = "Бо саҳифаҳо кушодан",
         notLoaded = "Саҳифа бор нашудааст. Як бор интернет лозим аст", retry = "Бори дигар",
         pageOfPattern = "Саҳифаи {n} аз 604",
         downloadsSection = "Саҳифаҳои мусҳаф",
@@ -85,7 +78,6 @@ fun pagesCopy(language: AppLanguage): PagesCopy = when (language) {
     )
     AppLanguage.UZ -> PagesCopy(
         language = language,
-        openAsText = "Matn ko‘rinishida ochish", openAsPages = "Sahifalar ko‘rinishida ochish",
         notLoaded = "Sahifa yuklanmagan. Bir marta internet kerak", retry = "Qayta urinish",
         pageOfPattern = "604 betdan {n}-bet",
         downloadsSection = "Mushaf sahifalari",
@@ -95,7 +87,6 @@ fun pagesCopy(language: AppLanguage): PagesCopy = when (language) {
     )
     AppLanguage.TR -> PagesCopy(
         language = language,
-        openAsText = "Metin olarak aç", openAsPages = "Sayfalar olarak aç",
         notLoaded = "Sayfa yüklenmedi. Bir kez internet gerekir", retry = "Tekrar dene",
         pageOfPattern = "604 sayfadan {n}. sayfa",
         downloadsSection = "Mushaf sayfaları",

@@ -122,32 +122,6 @@ object LessonDays {
         )
     }
 
-    /** The minutes of [block] of [plan] (the whole block), 0 when the block has nothing today. */
-    fun blockMinutes(plan: LessonPlan, block: LessonBlock): Int = when (block) {
-        LessonBlock.New -> plan.newBlock?.takeIf { it.state != LessonNewState.DEFERRED }
-            ?.let { HifzConstants.minutes(it.estimateSeconds).coerceAtLeast(1) } ?: 0
-        LessonBlock.Recent -> plan.recent.takeIf { it.isNotEmpty() }
-            ?.let { HifzConstants.minutes(it.sumOf { item -> item.estimateSeconds }).coerceAtLeast(1) } ?: 0
-        LessonBlock.Old -> plan.old.takeIf { it.isNotEmpty() }
-            ?.let { HifzConstants.minutes(it.sumOf { item -> item.estimateSeconds }).coerceAtLeast(1) } ?: 0
-    }
-
-    /** The block that comes after [block] in [steps] (the order of the day), or null when [block] is the last one or not one of them. */
-    fun nextBlock(steps: List<LessonStep>, block: LessonBlock): LessonBlock? {
-        val index = steps.indexOfFirst { it.block == block }
-        return if (index < 0) null else steps.getOrNull(index + 1)?.block
-    }
-
-    /**
-     * The subtitle of the bar of the lesson: "≈4 min" and, when another block follows, "≈4 min · then Old". Null where the day has no
-     * such block (a screen then shows no subtitle). Both platforms draw this line as it is.
-     */
-    fun barSubtitle(copy: LessonCopy, plan: LessonPlan, steps: List<LessonStep>, block: LessonBlock): String? {
-        if (steps.none { it.block == block }) return null
-        val minutes = blockMinutes(plan, block)
-        return if (minutes > 0) copy.barSubtitle(minutes, nextBlock(steps, block)) else null
-    }
-
     /**
      * The range line under the surah name of a card: "Ayahs 4–6 · part 2 of 2" while a part of a new passage is on, "Ayahs 1–6" for the
      * whole passage, a repetition and a passage of one part. No count of ayahs (the range says it).

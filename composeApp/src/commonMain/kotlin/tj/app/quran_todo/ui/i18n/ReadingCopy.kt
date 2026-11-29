@@ -95,10 +95,6 @@ data class ReadingCopy(
     // The buttons of the Quran tab
     val quranRead: String,
     val quranScroll: String,
-    /** One line under «Читать»: what it opens. */
-    val quranReadSub: String,
-    /** One line under «Листать». */
-    val quranScrollSub: String,
     /** «Продолжить» of the row that goes on from the shared place. */
     val quranContinueWord: String,
     /** `{name}` the surah, `{ayah}` the ayah: «Аль-Бакара · 255». */
@@ -136,10 +132,6 @@ data class ReadingCopy(
     fun quranFrom(name: String, ayah: Int): String = quranFromPattern.replace("{name}", name).replace("{ayah}", ayah.toString())
 
     /** The line under the two buttons of the Quran tab: «Продолжим с: Аль-Фатиха · 6». */
-    /** The row of the Quran tab: «Продолжить · Аль-Бакара 255». */
-    fun quranContinueRow(name: String, ayah: Int): String = "$quranContinueWord · $name $ayah"
-
-    fun quranContinue(name: String, ayah: Int): String = "$quranContinuePrefix ${quranFrom(name, ayah)}"
 
     /** Every string of the copy, for the tests that look for empty or forbidden words. */
     fun all(): List<String> = listOf(
@@ -149,7 +141,7 @@ data class ReadingCopy(
         menuSurahTafsir, menuBookmark, listenHere, bookmark, bookmarked, share, shareImage, shareText, shareLink, meaningTafsir, learnThis,
         learnFromSurah, alreadyKnow, checkFromHere, removeLearned, note, similarPattern, scrollFrom, scrollTitle, scrollHint, scrollListen,
         scrollShare, scrollArabic, scrollTextSize, surahEndPattern, surahEndTitle, ayahOfPattern, bookmarksTitle, bookmarksEmpty,
-        bookmarkRemoved, deleteBookmark, undo, quranRead, quranScroll, quranReadSub, quranScrollSub, quranContinueWord, quranFromPattern, ayahContinues, quranContinuePrefix,
+        bookmarkRemoved, deleteBookmark, undo, quranRead, quranScroll, quranContinueWord, quranFromPattern, ayahContinues, quranContinuePrefix,
     )
 }
 
@@ -219,8 +211,6 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         undo = "Отменить",
         quranRead = "Читать",
         quranScroll = "Листать",
-        quranReadSub = "Страница с аятами",
-        quranScrollSub = "По одному аяту",
         quranContinueWord = "Продолжить",
         quranFromPattern = "{name} · {ayah}",
         ayahContinues = "Аят продолжается",
@@ -289,8 +279,6 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         undo = "Undo",
         quranRead = "Read",
         quranScroll = "Scroll",
-        quranReadSub = "A page of ayahs",
-        quranScrollSub = "One ayah at a time",
         quranContinueWord = "Continue",
         quranFromPattern = "{name} · {ayah}",
         ayahContinues = "The ayah continues",
@@ -359,8 +347,6 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         undo = "Бекор кардан",
         quranRead = "Хондан",
         quranScroll = "Варақ задан",
-        quranReadSub = "Саҳифа бо оятҳо",
-        quranScrollSub = "Яктоӣ-яктоӣ оят",
         quranContinueWord = "Давом додан",
         quranFromPattern = "{name} · {ayah}",
         ayahContinues = "Оят давом дорад",
@@ -429,8 +415,6 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         undo = "Bekor qilish",
         quranRead = "O‘qish",
         quranScroll = "Varaqlash",
-        quranReadSub = "Oyatlar bilan sahifa",
-        quranScrollSub = "Birma-bir oyat",
         quranContinueWord = "Davom etish",
         quranFromPattern = "{name} · {ayah}",
         ayahContinues = "Oyat davom etadi",
@@ -499,8 +483,6 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         undo = "Geri al",
         quranRead = "Oku",
         quranScroll = "Kaydır",
-        quranReadSub = "Ayetlerle sayfa",
-        quranScrollSub = "Tek tek ayet",
         quranContinueWord = "Devam et",
         quranFromPattern = "{name} · {ayah}",
         ayahContinues = "Ayet devam ediyor",

@@ -126,8 +126,6 @@ data class TodayUi(
     /** The cards the "+" sheet offers, grouped by goal. */
     val addable: List<AddableGroup> = emptyList(),
     val editing: Boolean = false,
-    /** The one-time tip (third distinct day of use, not closed yet). */
-    val tipVisible: Boolean = false,
     /** No card is left: the screen asks "Hide the Today tab?". */
     val empty: Boolean = false,
     /** The Arabic text of the ayah the person stopped at (Al-Fatihah 1 on a fresh start); null until the Quran is loaded. */
@@ -229,11 +227,6 @@ class TodayViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, TodayUi(today = today.value, tabs = todayPrefs.settings.value.tabs))
 
-    init {
-        // The days the screen was used: the third distinct one shows the tip.
-        viewModelScope.launch { today.collect { todayPrefs.recordUseDay(it) } }
-    }
-
     private class Basics(
         val settings: TodaySettings,
         val onboardingGoals: Set<String>,
@@ -281,7 +274,6 @@ class TodayViewModel(
             cards = shownCards,
             addable = TodayLayout.addable(cards, goals.enabled),
             editing = basics.editing,
-            tipVisible = TodayTip.visible(settings.useDays, settings.tipDismissed),
             empty = cards.isEmpty(),
             continueArabic = inputs.arabic,
             dayAyah = DayAyah.pick(day),
@@ -611,9 +603,7 @@ class TodayViewModel(
     /** Today first (true) or second (false) on the bar. */
     fun setTodayTabFirst(first: Boolean) = todayPrefs.setTodayFirst(first)
 
-    // -- Tip and celebration -------------------------------------------------------------------------------------------
-
-    fun dismissTip() = todayPrefs.dismissTip()
+    // -- Celebration -------------------------------------------------------------------------------------------
 
     /** The "all done" line was shown and celebrated: it does not play again today. */
     fun markAllDoneCelebrated() = todayPrefs.markAllDone(today.value)

@@ -91,11 +91,9 @@ import tj.app.quran_todo.ui.i18n.trustCopyIos
 import tj.app.quran_todo.ui.i18n.welcomeBackCopy
 import tj.app.quran_todo.ui.i18n.widgetCopy
 import tj.app.quran_todo.ui.i18n.ConsentCopy
-import tj.app.quran_todo.ui.i18n.ShareCardCopy
 import tj.app.quran_todo.ui.i18n.StateCopy
 import tj.app.quran_todo.ui.i18n.UpdateWelcomeCopy
 import tj.app.quran_todo.ui.i18n.consentCopy
-import tj.app.quran_todo.ui.i18n.shareCardCopy
 import tj.app.quran_todo.ui.i18n.stateCopy
 import tj.app.quran_todo.ui.i18n.updateWelcomeCopy
 
@@ -162,8 +160,6 @@ object IosCopy {
     fun welcomeBackCopy(): WelcomeBackCopy = welcomeBackCopy(language.value)
     /** Phase 5: the words of the empty, offline and error states, the bar of "Undo" and the loading line. */
     fun stateCopy(): StateCopy = stateCopy(language.value)
-    /** Phase 5: the card "Share an ayah". */
-    fun shareCardCopy(): ShareCardCopy = shareCardCopy(language.value)
     /** Phase 5: the welcome for people who updated. */
     fun updateWelcomeCopy(): UpdateWelcomeCopy = updateWelcomeCopy(language.value)
     /** Phase 5: the line about the anonymous statistics (the switch is off by default). */

@@ -18,9 +18,7 @@ data class TrustCopy(
     val sectionPrivacy: String,
     val analyticsTitle: String,
     val analyticsDescription: String,
-    val privacyRowDescription: String,
     val sourcesRowTitle: String,
-    val sourcesRowDescription: String,
     // Privacy screen
     val privacyTitle: String,
     val privacyIntro: String,
@@ -60,9 +58,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
         sectionPrivacy = "Privacy",
         analyticsTitle = "Help improve the app",
         analyticsDescription = "Send anonymous usage statistics and crash reports. No personal data.",
-        privacyRowDescription = "What is stored and what is sent",
         sourcesRowTitle = "Sources",
-        sourcesRowDescription = "Quran text, translations, audio, fonts",
         privacyTitle = "Privacy",
         privacyIntro = "The short version. The full text is in the privacy policy.",
         privacyPoints = listOf(
@@ -118,9 +114,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
         sectionPrivacy = "Конфиденциальность",
         analyticsTitle = "Помочь улучшать приложение",
         analyticsDescription = "Отправлять анонимную статистику использования и отчёты о сбоях. Без личных данных.",
-        privacyRowDescription = "Что хранится и что отправляется",
         sourcesRowTitle = "Источники",
-        sourcesRowDescription = "Текст Корана, переводы, аудио, шрифты",
         privacyTitle = "Конфиденциальность",
         privacyIntro = "Коротко о главном. Полный текст — в политике конфиденциальности.",
         privacyPoints = listOf(
@@ -176,9 +170,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
         sectionPrivacy = "Махфият",
         analyticsTitle = "Ба беҳтар шудани барнома кумак кунед",
         analyticsDescription = "Омори беномии истифода ва ҳисоботи хатоҳо фиристода шавад. Бе маълумоти шахсӣ.",
-        privacyRowDescription = "Чӣ нигоҳ дошта ва чӣ фиристода мешавад",
         sourcesRowTitle = "Сарчашмаҳо",
-        sourcesRowDescription = "Матни Қуръон, тарҷумаҳо, аудио, шрифтҳо",
         privacyTitle = "Махфият",
         privacyIntro = "Муҳимтаринҳо мухтасар. Матни пурра — дар сиёсати махфият.",
         privacyPoints = listOf(
@@ -234,9 +226,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
         sectionPrivacy = "Maxfiylik",
         analyticsTitle = "Ilovani yaxshilashga yordam bering",
         analyticsDescription = "Anonim foydalanish statistikasi va xatolik hisobotlari yuborilsin. Shaxsiy ma’lumotlarsiz.",
-        privacyRowDescription = "Nima saqlanadi va nima yuboriladi",
         sourcesRowTitle = "Manbalar",
-        sourcesRowDescription = "Qur’on matni, tarjimalar, audio, shriftlar",
         privacyTitle = "Maxfiylik",
         privacyIntro = "Eng muhimi qisqacha. To‘liq matn — maxfiylik siyosatida.",
         privacyPoints = listOf(
@@ -292,9 +282,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
         sectionPrivacy = "Gizlilik",
         analyticsTitle = "Uygulamayı geliştirmeye yardım edin",
         analyticsDescription = "Anonim kullanım istatistikleri ve çökme raporları gönderilsin. Kişisel veri olmadan.",
-        privacyRowDescription = "Neler saklanır, neler gönderilir",
         sourcesRowTitle = "Kaynaklar",
-        sourcesRowDescription = "Kur’an metni, mealler, ses, yazı tipleri",
         privacyTitle = "Gizlilik",
         privacyIntro = "Önemli olanlar kısaca. Tam metin gizlilik politikasındadır.",
         privacyPoints = listOf(

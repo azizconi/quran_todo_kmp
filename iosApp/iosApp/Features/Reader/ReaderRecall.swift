@@ -154,7 +154,7 @@ final class ReaderRecall: RecallActions {
             hardAyahsHint: k.hardAyahsHint, done: k.done, hintChipFmt: k.hintChipFmt, hintTitle: k.hintTitle, hintSubtitle: k.hintSubtitle,
             hintNames: hintNames, hintInfos: hintInfos, hideMore: k.hideMore, hiddenShareFmt: k.hiddenShareFmt, peekedFmt: k.peekedFmt,
             resultFmt: k.resultFmt, change: k.change, returnsTomorrow: k.returnsTomorrow, returnsInDaysFmt: k.returnsInDaysFmt,
-            lessonGradeHint: "", dismiss: k.keepGoing
+            dismiss: k.keepGoing
         )
         c.wordCount = { n in HifzCopyKt.wordCountLabel(n: Int32(n), language: language) }
         return c

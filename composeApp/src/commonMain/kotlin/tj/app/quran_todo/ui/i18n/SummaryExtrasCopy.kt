@@ -17,7 +17,6 @@ data class SummaryExtrasCopy(
     val askOtherTime: String,
     val askYes: String,
     val askNo: String,
-    private val takesAboutFmt: String,
     private val surahCompleteFmt: String,
     // Phase 6: the end of the lesson
     private val learnedFmt: String,
@@ -103,16 +102,6 @@ data class SummaryExtrasCopy(
     /** "Surah An-Nas is complete" (task U13). */
     fun surahComplete(name: String): String = surahCompleteFmt.replace("{name}", name)
 
-    /** "Your lesson takes about 12 minutes". */
-    fun takesAbout(minutes: Int): String = takesAboutFmt.replace("{min}", "$minutes ${minuteWord(minutes)}")
-
-    private fun minuteWord(n: Int): String = when (language) {
-        AppLanguage.RU -> if (n % 10 == 1 && n % 100 != 11) "минуты" else "минут"
-        AppLanguage.EN -> if (n == 1) "minute" else "minutes"
-        AppLanguage.TG -> "дақиқа"
-        AppLanguage.UZ -> "daqiqa"
-        AppLanguage.TR -> "dakika"
-    }
 }
 
 @Composable
@@ -126,7 +115,6 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         askOtherTime = "Другое…",
         askYes = "Напоминать",
         askNo = "Не сейчас",
-        takesAboutFmt = "Ваш урок занимает около {min}",
         surahCompleteFmt = "Сура {name} пройдена полностью",
         learnedFmt = "{range} выучено",
         lessonDone = "Урок выполнен",
@@ -144,7 +132,6 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         askOtherTime = "Other…",
         askYes = "Remind me",
         askNo = "Not now",
-        takesAboutFmt = "Your lesson takes about {min}",
         surahCompleteFmt = "Surah {name} is complete",
         learnedFmt = "{range} learned",
         lessonDone = "Lesson done",
@@ -162,7 +149,6 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         askOtherTime = "Вақти дигар…",
         askYes = "Ёдрас кунед",
         askNo = "Ҳозир не",
-        takesAboutFmt = "Дарси шумо тақрибан {min} давом мекунад",
         surahCompleteFmt = "Сураи {name} пурра гузашта шуд",
         learnedFmt = "{range} ёд гирифта шуд",
         lessonDone = "Дарс иҷро шуд",
@@ -180,7 +166,6 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         askOtherTime = "Boshqa vaqt…",
         askYes = "Eslatib turing",
         askNo = "Hozir emas",
-        takesAboutFmt = "Darsingiz taxminan {min} davom etadi",
         surahCompleteFmt = "{name} surasi to‘liq o‘tildi",
         learnedFmt = "{range} yodlandi",
         lessonDone = "Dars bajarildi",
@@ -198,7 +183,6 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         askOtherTime = "Başka saat…",
         askYes = "Hatırlat",
         askNo = "Şimdi değil",
-        takesAboutFmt = "Dersiniz yaklaşık {min} sürüyor",
         surahCompleteFmt = "{name} suresi baştan sona tamamlandı",
         learnedFmt = "{range} ezberlendi",
         lessonDone = "Ders tamamlandı",
