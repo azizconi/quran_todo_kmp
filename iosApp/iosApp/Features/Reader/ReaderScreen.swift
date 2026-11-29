@@ -586,7 +586,7 @@ private struct ReaderContent: View {
                 if IosUi.shared.bookmarkStore.toggle(surah: Int32(model.number), ayah: Int32(current)) { QhHaptics.shared.perform(.success) }
             } label: { Label(r.menuBookmark, systemImage: marked ? "bookmark.fill" : "bookmark") }
             Divider()
-            Button { sheet = .surah(status: true) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
+            Button { sheet = .surah(status: false) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
         } label: {
             Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink)
                 .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
