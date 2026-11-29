@@ -5,7 +5,7 @@ import SwiftUI
 // The glass chrome of «Листать»: the pill with the place at the top, the scale of the surah at the right, the bar with three named
 // buttons at the bottom, and the preview of the «Поделиться» card. A tap on the page hides all of it (a clean screen to read).
 
-/// A round glass button of the top row (close, «⋯»).
+/// A round glass button of the top row (back «‹», «⋯»).
 struct ScrollRoundGlass<Content: View>: View {
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
@@ -18,7 +18,7 @@ struct ScrollRoundGlass<Content: View>: View {
     }
 }
 
-/// The top row: close, the glass pill «Аль-Бакара · 255 ▾» (it opens the picker of the surah and the ayah), and «⋯».
+/// The top row: back to the Quran «‹», the glass pill «Аль-Бакара · 255 ▾» (it opens the picker of the surah and the ayah), and «⋯».
 struct ScrollTopBar<MenuContent: View>: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
@@ -40,7 +40,7 @@ struct ScrollTopBar<MenuContent: View>: View {
     var body: some View {
         HStack(spacing: QhSpacing.x2) {
             Button(action: onClose) {
-                ScrollRoundGlass { Image(systemName: "xmark").qhIcon(16, weight: .semibold).foregroundStyle(qh.colors.ink) }
+                ScrollRoundGlass { Image(systemName: "chevron.backward").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.ink) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(closeLabel)

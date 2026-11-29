@@ -78,6 +78,7 @@ struct FeedScreen: View {
             }
         }
         .qhReadingSurface()
+        .modifier(FeedZoomCover())
         .onAppear {
             model.setLanguage(copy.language)
             model.start(request)
@@ -102,7 +103,10 @@ struct FeedScreen: View {
         }
         .onDisappear { model.clear() }
         .sheet(isPresented: Binding(get: { ui.picking }, set: { if !$0 { model.vm.closePicker() } })) {
-            GoToSheetContent(surahs: goToSurahs(ui), currentSurah: Int(ui.place.surah)) { surah, ayah in jump(surah, ayah) }
+            ScrollPickerSheet(
+                surahNames: ui.surahNames, currentSurah: Int(ui.place.surah), currentAyah: Int(ui.place.ayah),
+                resumeIndex: ui.resumeIndex.map { $0.intValue }
+            ) { surah, ayah in jump(surah, ayah) }
         }
         .sheet(item: $sharing) { target in
             ScrollShareSheet(target: target) { wallpaper = WallpaperRequest(surah: target.surah, ayah: target.ayah) }
@@ -195,14 +199,21 @@ struct FeedScreen: View {
             case .surahEnd(let end):
                 let surah = Int(end.surah)
                 let names = ui.surahNames
-                let arabic = names.first { Int($0.number) == surah }?.arabic ?? ""
                 let name = names.first { Int($0.number) == surah }?.name ?? "\u{2116} \(surah)"
+                let next = end.next.map { Int(truncating: $0) }
+                let nextInfo = next.flatMap { n in names.first { Int($0.number) == n } }
+                let nextName = nextInfo?.name ?? next.map { "\u{2116} \($0)" }
+                let first = next.flatMap { model.ayah(at: Int(FeedMath.shared.indexOf(surah: Int32($0), ayah: 1))) }
                 ScrollSurahEndPage(
-                    arabicName: arabic,
-                    surahName: name,
-                    nextLine: end.next != nil ? ui.nextSurahName.map { copy.reading.surahEnd(next: $0) } : nil,
+                    readLine: t.endRead(name: name),
+                    nextArabic: nextInfo?.arabic,
+                    nextLine: next.flatMap { n in nextName.map { t.endNextLine(name: $0, count: HomeCopyKt.ayahCountLabel(n: QuranFacts.shared.ayahCount(surah: Int32(n)), language: copy.language)) } },
+                    nextLabel: t.endNext,
+                    peekTitle: next.map { t.endPeek(reference: "\($0):1") },
+                    peekText: first?.translation,
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
                     onKhatm: { markKhatm(t) },
+                    onNext: { if let next { jump(next, 1) } },
                     topInset: top,
                     bottomInset: barSpace + bottom
                 )
@@ -214,6 +225,10 @@ struct FeedScreen: View {
                     }
                 }
             }
+        }
+        // The page leaves squeezed to 0.96 and fading, the next one grows in (mockup MotionScroll); reduced motion: a plain fade.
+        .scrollTransition(axis: .vertical) { view, phase in
+            view.opacity(1 - abs(phase.value) * 0.85).scaleEffect(reduced ? 1 : 1 - 0.04 * abs(phase.value))
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { doubleTap() }
@@ -234,7 +249,7 @@ struct FeedScreen: View {
         let place = ui.place
         VStack(spacing: 0) {
             ScrollTopBar(
-                surahName: place.surahName, ayah: Int(place.ayah), closeLabel: t.close, menuLabel: t.menu, pickHint: t.choosePlace,
+                surahName: place.surahName, ayah: Int(place.ayah), closeLabel: t.backToQuran, menuLabel: t.menu, pickHint: t.choosePlace,
                 onClose: onClose, onPick: { model.vm.openPicker() }
             ) { moreMenu(ui, r) }
             .padding(.top, QhSpacing.x2)
@@ -249,13 +264,18 @@ struct FeedScreen: View {
         .padding(.trailing, QhSpacing.x1)
         .transition(.opacity)
         if ui.hintVisible {
-            Text(r.scrollHint).qhText({ $0.callout.weight("SemiBold") }, color: { $0.inkSecondary })
-                .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x2)
-                .qhGlass(in: Capsule())
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, barSpace + 52)
-                .transition(.opacity)
-                .accessibilityHidden(true)
+            // The first time only (mockup ScrollFirst): a green chip «↑ Листайте вверх» over the peek of the next ayah.
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.up").qhIcon(13, weight: .bold)
+                Text(r.scrollHint).qhText({ $0.callout.weight("SemiBold") }, color: { $0.onPrimaryContainer })
+            }
+            .foregroundStyle(qh.colors.onPrimaryContainer)
+            .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
+            .background(qh.colors.primaryContainer, in: Capsule())
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, barSpace + 52)
+            .transition(.opacity)
+            .accessibilityHidden(true)
         }
         VStack {
             Spacer(minLength: 0)
@@ -361,18 +381,23 @@ struct FeedScreen: View {
         }
     }
 
-    private func goToSurahs(_ ui: FeedUi) -> [GoToSurahRow] {
-        if ui.surahNames.isEmpty {
-            return (1...114).map { GoToSurahRow(number: $0, name: "\u{2116} \($0)", alternatives: [], arabic: "") }
-        }
-        return ui.surahNames.map {
-            GoToSurahRow(number: Int($0.number), name: $0.name, alternatives: $0.alternatives, arabic: $0.arabic)
-        }
-    }
-
     private func say(_ text: String) {
         withAnimation { notice = text }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { withAnimation { notice = nil } }
     }
 }
 
+
+/// The zoom of the «Листать» cover out of its card on the Quran tab (mockup MotionZoom); nothing when motion is reduced.
+private struct FeedZoomCover: ViewModifier {
+    @Environment(\.qhZoomNamespace) private var namespace
+    @Environment(\.qhReduceMotion) private var reduced
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if !reduced, let namespace {
+            content.navigationTransition(.zoom(sourceID: QhQuranZoom.scroll, in: namespace))
+        } else {
+            content
+        }
+    }
+}

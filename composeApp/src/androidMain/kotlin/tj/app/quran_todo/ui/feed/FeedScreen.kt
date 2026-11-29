@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +62,8 @@ import tj.app.quran_todo.ui.i18n.rememberGoToCopy
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.SharedResize
+import tj.app.quran_todo.ui.motion.sharedBoundsKey
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.ayahShareText
 import tj.app.quran_todo.ui.reader.components.GoToSheet
@@ -81,6 +84,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * - a tap hides or shows the bars, a double tap sets the bookmark (a pen draws the ribbon), a long press opens the preview of «Поделиться»;
  * - the sound goes on from ayah to ayah and the pager follows it with the same spring; on the end page of a surah it stops.
  */
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun FeedScreen(
     route: Dest.Feed,
@@ -195,7 +199,7 @@ fun FeedScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(colors.bg)) {
+    Box(Modifier.fillMaxSize().sharedBoundsKey(QuranCardKeys.Scroll, SharedResize.Remeasure).background(colors.bg)) {
         VerticalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
@@ -203,6 +207,18 @@ fun FeedScreen(
             key = { it },
             flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.25f, snapAnimationSpec = if (reduced) tween(150) else QhMotion.snappy()),
         ) { page ->
+          // The page leaves with a squeeze to 0.96 and a fade, the next one grows in (mockup MotionScroll); under reduced motion: fade only.
+          Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                val away = abs(pagerState.currentPage - page + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
+                alpha = 1f - away * 0.85f
+                if (!reduced) {
+                    val scale = 1f - 0.04f * away
+                    scaleX = scale
+                    scaleY = scale
+                }
+            },
+          ) {
             when (val item = ScrollPages.itemAt(page)) {
                 is ScrollItem.Ayah -> {
                     val peek = peekOf(page, ui, reading)
@@ -251,6 +267,7 @@ fun FeedScreen(
                     },
                 )
             }
+          }
         }
 
         // The ribbon of the bookmark, drawn by the pen at the corner, under the pill (it stays when the bars are hidden).
@@ -324,7 +341,9 @@ fun FeedScreen(
                     listenLabel = reading.scrollListen,
                     stopLabel = readerCopy(language).pause,
                     reading = reading,
-                    bookmarkedLabel = reading.bookmarked,
+                    saveLabel = copy.save,
+                    savedLabel = copy.saved,
+                    bookmarkedLabel = copy.saved,
                     onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
                     onSave = setBookmark,
                     onShare = { current?.let { cardAyah = it } },
@@ -370,14 +389,14 @@ fun FeedScreen(
 
     if (ui.picking) {
         val goToCopy = rememberGoToCopy(language)
-        val surahs = remember(ui.surahNames) {
-            ui.surahNames.map { GoToSurah(number = it.number, name = it.name, alternatives = it.alternatives, arabic = it.arabic) }
-        }
-        GoToSheet(
-            surahs = surahs.ifEmpty { (1..114).map { GoToSurah(number = it, name = "№ $it") } },
+        ScrollPickerSheet(
+            surahNames = ui.surahNames,
             currentSurah = place.surah,
-            copy = goToCopy,
-            onGoTo = { target -> viewModel.onPicked(target.surah, target.ayah) },
+            currentAyah = place.ayah,
+            resumeIndex = ui.resumeIndex,
+            copy = copy,
+            goTo = goToCopy,
+            onGo = { target -> viewModel.onPicked(target.surah, target.ayah) },
             onDismiss = viewModel::closePicker,
         )
     }

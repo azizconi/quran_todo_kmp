@@ -1,6 +1,10 @@
 package tj.app.quran_todo.ui.feed
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,7 +36,7 @@ import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Remove
@@ -106,7 +110,7 @@ internal fun ScrollTopBar(
 ) {
     val colors = QhTheme.colors
     Row(modifier.fillMaxWidth().padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Icons.Rounded.Close, copy.close, onClose)
+        GlassIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, copy.backToQuran, onClose)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Row(
                 Modifier
@@ -117,14 +121,33 @@ internal fun ScrollTopBar(
                     .padding(start = QhSpacing.x4, end = QhSpacing.x2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "$surahName · $ayah",
-                    style = QhTheme.type.title2,
-                    color = colors.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "$surahName · ",
+                        style = QhTheme.type.title2,
+                        color = colors.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // The number rolls in the pill (mockup MotionScroll): the new one comes from below, the old one leaves upwards.
+                    val reduced = LocalReducedMotion.current
+                    AnimatedContent(
+                        targetState = ayah,
+                        transitionSpec = {
+                            if (reduced) {
+                                fadeIn(tween(QhMotion.Short)) togetherWith fadeOut(tween(QhMotion.Short))
+                            } else {
+                                val up = targetState > initialState
+                                (slideInVertically(QhMotion.snappy()) { if (up) it else -it } + fadeIn(tween(QhMotion.Short))) togetherWith
+                                    (slideOutVertically(QhMotion.snappy()) { if (up) -it else it } + fadeOut(tween(QhMotion.Short)))
+                            }
+                        },
+                        label = "pill-ayah",
+                    ) { number ->
+                        Text(text = number.toString(), style = QhTheme.type.title2, color = colors.ink, maxLines = 1)
+                    }
+                }
                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(24.dp))
             }
         }
@@ -196,6 +219,8 @@ internal fun ScrollBottomBar(
     listenLabel: String,
     stopLabel: String,
     reading: ReadingCopy,
+    saveLabel: String,
+    savedLabel: String,
     bookmarkedLabel: String,
     onListen: () -> Unit,
     onSave: () -> Unit,
@@ -220,7 +245,7 @@ internal fun ScrollBottomBar(
         )
         BarButton(
             icon = if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-            label = if (bookmarked) reading.bookmarked else reading.bookmark,
+            label = if (bookmarked) savedLabel else saveLabel,
             enabled = enabled,
             active = bookmarked,
             haptic = null,

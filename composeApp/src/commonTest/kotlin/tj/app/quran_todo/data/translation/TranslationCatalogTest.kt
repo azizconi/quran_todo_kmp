@@ -213,7 +213,7 @@ class TranslationCatalogTest {
     @Test
     fun diyanetOzturkAndPorokhovaAreRetiredAndTheDefaultsAreQuranEnc() {
         // 19:58 of Diyanet is a confirmed error; Ozturk and Porokhova are not of an authoritative body (AGENTS.md).
-        listOf("tr.diyanet", "tr.ozturk", "ru.porokhova").forEach { key ->
+        listOf("tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov").forEach { key ->
             val edition = assertNotNull(TranslationCatalog.byKey(key), key)
             assertTrue(TranslationCatalog.isRetired(edition), key)
             assertTrue(TranslationCatalog.offered().none { it.key == key }, key)

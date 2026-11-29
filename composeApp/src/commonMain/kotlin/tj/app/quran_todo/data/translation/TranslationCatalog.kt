@@ -361,8 +361,10 @@ object TranslationCatalog {
      * `tr.diyanet` = Diyanet (Tanzil): 19:58 error confirmed in the review of 2026-11-29. `tr.ozturk` = Yasar Nuri Ozturk and
      * `ru.porokhova` = Porokhova: not of an authoritative body (AGENTS.md rule), withdrawn with the others. People on them are moved to
      * the bundled QuranEnc edition of the language ([StoredTranslationUpgrade] says so once).
+     * `ru.krachkovsky` = Krachkovsky (academic orientalist) and `ru.sablukov` = Sablukov (missionary translation): neither is
+     * published or reviewed by a recognized Islamic body nor accepted by Sunni scholars (AGENTS.md rule), withdrawn on 2026-11-29.
      */
-    val retiredKeys: Set<String> = setOf("tg", "tr.diyanet", "tr.ozturk", "ru.porokhova")
+    val retiredKeys: Set<String> = setOf("tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov")
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
 
