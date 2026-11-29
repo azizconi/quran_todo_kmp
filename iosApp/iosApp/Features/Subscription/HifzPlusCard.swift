@@ -22,15 +22,17 @@ struct HifzPlusCard: View {
             Button(action: open) {
                 HStack(alignment: .center, spacing: QhSpacing.x3) {
                     if !dynamicType.isAccessibilitySize { tile }
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 2) {
                         if dynamicType.isAccessibilitySize { tile }
-                        Text(isPlus ? words.plusActive : "Hifz+").qhText({ $0.headline }, color: { $0.ink })
+                        Text(isPlus ? words.plusActive : "Hifz+").qhText({ $0.title2 }, color: { $0.ink })
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(isPlus ? (statusLine ?? "") : words.plusBenefits).qhText({ $0.body }, color: { $0.inkSecondary })
-                            .fixedSize(horizontal: false, vertical: true)
+                        subtitle(words)
                         if freeCheckLeft {
-                            Text(words.plusFreeCheck).qhText({ $0.label }, color: { $0.gold })
-                                .fixedSize(horizontal: false, vertical: true)
+                            // A small gold second line, only where it fits in one line.
+                            ViewThatFits(in: .horizontal) {
+                                Text(words.plusFreeCheck).qhText({ $0.label }, color: { $0.gold }).lineLimit(1).fixedSize()
+                                EmptyView()
+                            }
                         }
                     }
                     Spacer(minLength: QhSpacing.x2)
@@ -53,16 +55,25 @@ struct HifzPlusCard: View {
                 .padding(QhSpacing.x2)
             }
         }
-        .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(qh.colors.gold.opacity(0.45), lineWidth: 1))
+        .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func subtitle(_ words: SettingsRootCopy) -> some View {
+        let text = isPlus ? (statusLine ?? "") : words.plusBenefits
+        if dynamicType.isAccessibilitySize {
+            Text(text).qhText({ $0.body }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(text).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(1).minimumScaleFactor(0.85)
+        }
     }
 
     private var tile: some View {
         Image(systemName: "mic.fill")
             .qhIcon(22, weight: .semibold, relativeTo: .title2)
             .foregroundStyle(qh.isDark ? Color.black.opacity(0.75) : Color.white)
-            .frame(width: 48, height: 48)
-            .background(qh.colors.gold, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(width: 52, height: 52)
+            .background(qh.colors.gold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityHidden(true)
     }
 

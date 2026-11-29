@@ -27,23 +27,23 @@ struct SettingsRootCopy {
         switch language {
         case .ru:
             return make(["Чтение и перевод", "Текст и оформление", "Напоминания", "Данные и копия", "О приложении", "Выкл.", "—",
-                         "Hifz+ · активен", "Проверка чтения голосом, история ошибок, копия в iCloud, обои",
+                         "Hifz+ · активен", "Проверка голосом, копия в iCloud",
                          "Сегодня одна проверка — без подписки", "Проверить голосом", "Копия в iCloud"])
         case .tg:
             return make(["Хониш ва тарҷума", "Матн ва намуд", "Ёдоварӣ", "Маълумот ва нусха", "Дар бораи барнома", "Хомӯш", "—",
-                         "Hifz+ · фаъол", "Санҷиши хониш бо овоз, таърихи хатоҳо, нусха дар iCloud, тасвирҳо",
+                         "Hifz+ · фаъол", "Санҷиш бо овоз, нусха дар iCloud",
                          "Имрӯз як санҷиш — бе обуна", "Бо овоз санҷед", "Нусха дар iCloud"])
         case .uz:
             return make(["O‘qish va tarjima", "Matn va ko‘rinish", "Eslatmalar", "Ma’lumot va zaxira nusxa", "Ilova haqida", "O‘chiq", "—",
-                         "Hifz+ · faol", "Ovoz bilan tekshirish, xatolar tarixi, iCloud nusxasi, fon rasmlari",
+                         "Hifz+ · faol", "Ovoz bilan tekshirish, iCloud nusxasi",
                          "Bugun bitta tekshiruv — obunasiz", "Ovoz bilan tekshirish", "iCloud nusxasi"])
         case .tr:
             return make(["Okuma ve çeviri", "Metin ve görünüm", "Hatırlatmalar", "Veri ve yedek", "Uygulama hakkında", "Kapalı", "—",
-                         "Hifz+ · etkin", "Sesle okuma kontrolü, hata geçmişi, iCloud yedeği, duvar kâğıtları",
+                         "Hifz+ · etkin", "Sesle kontrol, iCloud yedeği",
                          "Bugün bir kontrol — abonelik olmadan", "Sesle kontrol et", "iCloud yedeği"])
         default:
             return make(["Reading and translation", "Text and appearance", "Reminders", "Data and backup", "About the app", "Off", "—",
-                         "Hifz+ · active", "Voice check of your recitation, mistakes history, iCloud copy, wallpapers",
+                         "Hifz+ · active", "Voice check, iCloud copy",
                          "One check today — no subscription needed", "Check by voice", "iCloud copy"])
         }
     }
