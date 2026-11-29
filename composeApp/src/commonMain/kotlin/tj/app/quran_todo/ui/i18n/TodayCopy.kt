@@ -509,6 +509,12 @@ class TodayCopy(val language: AppLanguage) {
     /** "Ан-Наба 1–5 · ≈6 мин": the row of the lesson card. */
     fun lessonLine(place: String, minutes: Int): String = if (minutes > 0) "$place · ≈${minutesShort(minutes)}" else place
 
+    /** "An-Naba 1–5": the place of the lesson row (one ayah: "An-Naba 1"). */
+    fun lessonPlace(surahName: String, start: Int, end: Int): String = if (start == end) "$surahName $start" else "$surahName $start–$end"
+
+    /** "41 of 564 ayahs": the line of the "My plan" half card. */
+    fun planShare(covered: Int, total: Int): String = ayahShareLabel(covered, total, language)
+
     val lessonStart: String get() = t("Начать", "Start", "Оғоз", "Boshlash", "Başla")
 
     /** The footer of the card of the meanings: "5 ayahs for today" after the reference. */

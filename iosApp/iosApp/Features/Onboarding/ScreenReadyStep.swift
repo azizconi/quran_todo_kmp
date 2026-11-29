@@ -20,13 +20,15 @@ struct ScreenReadyStep: View {
         let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? c.screenSubtitleNoPreview : c.screenSubtitle) : c.screenSubtitleQuran
         StepColumn(title: c.screenTitle, subtitle: subtitle) {
             if !typeSize.isAccessibilitySize {
-                miniScreen
+                miniScreen.frame(maxWidth: .infinity)
+            } else {
+                TabBarPreview(tabs: ui.preview.tabs)
             }
-            TabBarPreview(tabs: ui.preview.tabs)
             AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Binding(get: { ui.todayVisible }, set: setVisible))
-            .padding(.horizontal, QhSpacing.card)
-            .background(qh.colors.surface, in: qh.shapes.lgShape)
-            Text(c.screenFooter).qhText({ $0.callout }, color: { $0.inkSecondary })
+                .padding(.horizontal, QhSpacing.card)
+                .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Text(c.screenFooter).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+                .padding(.horizontal, QhSpacing.x2)
         }
         .qhAnimation(spring, value: ui.todayVisible)
     }
@@ -43,8 +45,9 @@ struct ScreenReadyStep: View {
     }
 }
 
-/// The little Today the goals give (the rings at zero and the first cards) or, with Today off, the Quran tab with its strip. Read only.
-/// Shared by the last step of the first run and the welcome after an update.
+/// The screen in a small frame (216x363, radius 26, drawn at phone size and scaled by 0.55): the title, the rings at zero, the green
+/// «Continue» card, the lesson and the glass tab bar; with Today off, the Quran tab with its lesson row. A picture: nothing in it is
+/// clickable. Shared by the last step of the first run and the welcome after an update.
 struct ScreenPreviewPanel: View {
     let preview: ScreenPreviewUi
     let todayVisible: Bool
@@ -54,40 +57,83 @@ struct ScreenPreviewPanel: View {
     @Environment(\.qh) private var qh
 
     var body: some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            if todayVisible {
-                GoalStripView(strip: GoalStripUi(rings: preview.rings, allDone: false, welcomeBack: false),
-                              allDoneCelebrated: true, onCelebrated: {}, onTap: {})
-                    .allowsHitTesting(false)
-                    .accessibilityRemoveTraits(.isButton)
-                ForEach(Array(preview.cards), id: \.self) { card in
-                    cardRow(TodayCardStyle.icon(card), (card.key == "continue" ? firstCardTitle : nil) ?? copy.today.cardTitle(card: card))
-                }
-            } else {
-                Text(copy.tabs.tabQuran).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
-                ForEach(Array(preview.quranStrip.enumerated()), id: \.offset) { _, row in
-                    if case .lesson(let lesson) = onEnum(of: row) {
-                        cardRow("graduationcap", lesson.done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: lesson.minutes))
-                    }
-                }
-                // The first thing on the Quran tab of a new reader (nothing is read yet).
-                cardRow("book", copy.home.startWithFatiha)
-            }
+        let frame = MockCard.shape
+        ZStack(alignment: .topLeading) {
+            miniContent
+                .frame(width: 390, height: 660, alignment: .topLeading)
+                .scaleEffect(0.55, anchor: .topLeading)
+                .id(todayVisible)
+                .transition(.opacity)
         }
-        .id(todayVisible)
-        .transition(.opacity)
-        .accessibilityElement(children: .contain)
+        .frame(width: 216, height: 363, alignment: .topLeading)
+        .background(qh.colors.bg)
+        .clipShape(frame)
+        .overlay(frame.strokeBorder(qh.colors.hairline, lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.12), radius: 16, y: 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(copy.onboarding.screenTitle)
     }
 
-    private func cardRow(_ icon: String, _ title: String) -> some View {
-        HStack(spacing: QhSpacing.x3) {
-            Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body)
-                .foregroundStyle(qh.colors.primary).frame(width: 28).accessibilityHidden(true)
-            Text(title).qhText({ $0.body }).frame(maxWidth: .infinity, alignment: .leading)
+    private var miniContent: some View {
+        let cardTitle = firstCardTitle ?? copy.today.cardTitle(card: .continue)
+        return ZStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 12) {
+                if todayVisible {
+                    Text(copy.today.title).qhText({ $0.display }).padding(.leading, 8).padding(.bottom, 8)
+                    if !preview.rings.isEmpty {
+                        GoalStripView(strip: GoalStripUi(rings: preview.rings, allDone: false, welcomeBack: false),
+                                      allDoneCelebrated: true, onCelebrated: {}, onTap: {})
+                    }
+                    MockSurface(color: qh.colors.primary, padding: EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20)) {
+                        Text(cardTitle).font(.system(size: 20, weight: .semibold)).foregroundStyle(qh.colors.onPrimary)
+                        Text(copy.today.continueFresh).font(.system(size: 15)).foregroundStyle(qh.colors.onPrimary.opacity(0.9))
+                    }
+                    MockSurface {
+                        Text(copy.today.lessonCardTitle).qhText({ $0.label }, color: { $0.gold })
+                    }
+                } else {
+                    Text(copy.tabs.tabQuran).qhText({ $0.display }).padding(.leading, 8).padding(.bottom, 8)
+                    ForEach(Array(preview.quranStrip.enumerated()), id: \.offset) { _, row in
+                        if case .lesson(let lesson) = onEnum(of: row) {
+                            MockSurface {
+                                Text(lesson.done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: lesson.minutes))
+                                    .qhText({ $0.title2 })
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 60)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            glassBar
+                .padding(.horizontal, 22).padding(.bottom, 26)
         }
-        .padding(QhSpacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(qh.colors.surface, in: qh.shapes.mdShape)
-        .accessibilityElement(children: .combine)
+        // The picture does not follow Dynamic Type: it is a scaled screen.
+        .environment(\.dynamicTypeSize, .large)
+    }
+
+    /// The tab bar of the mini screen: a glass capsule, the first tab picked out.
+    private var glassBar: some View {
+        let order = Array(preview.tabs.order())
+        return HStack(spacing: 0) {
+            ForEach(Array(order.enumerated()), id: \.offset) { index, tab in
+                Text(name(tab)).font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(index == 0 ? qh.colors.primary : qh.colors.inkSecondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(index == 0 ? qh.colors.primary.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .padding(4)
+            }
+        }
+        .frame(height: 62)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(qh.colors.hairline, lineWidth: 0.5))
+    }
+
+    private func name(_ tab: TabId) -> String {
+        switch tab {
+        case .today: return copy.tabs.tabToday
+        case .quran: return copy.tabs.tabQuran
+        case .settings: return copy.tabs.tabSettings
+        }
     }
 }

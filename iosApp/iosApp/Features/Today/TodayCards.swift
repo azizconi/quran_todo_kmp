@@ -30,6 +30,7 @@ struct TodayCardContent: View {
     @Binding var confirmResume: Bool
 
     @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
 
@@ -38,11 +39,9 @@ struct TodayCardContent: View {
         case .continue: continueCard
         case .lesson: lessonCard
         case .khatm:
-            KhatmHomeCards(onOpenKhatm: actions.openKhatm, onOpenKhatmPicker: actions.openKhatmPicker, onOpenMushaf: actions.openMushaf)
+            KhatmHalfCard(ui: ui, onOpen: actions.openKhatm)
         case .plan:
-            QhCard(padding: QhSpacing.card) {
-                PlanRowView(row: home.ui.value.planRow, onTap: actions.openPlan)
-            }
+            PlanHalfCard(row: home.ui.value.planRow, onOpen: actions.openPlan)
         case .review: reviewCard
         case .progress:
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openProgress)
@@ -50,7 +49,7 @@ struct TodayCardContent: View {
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openNotes)
         case .meaningFeed:
             // Opens «Листать» at the one shared place (surah 0 = continue there).
-            link(card, subtitle: meaningSubtitle(ui)) { actions.openFeed(0, 0) }
+            MeaningFeedCard(ui: ui) { actions.openFeed(0, 0) }
         case .mySurahs:
             link(card, subtitle: copy.today.mySurahsSummary(learning: ui.mySurahs.learning, learned: ui.mySurahs.learned), action: actions.openMySurahs)
         case .listen: listenCard
@@ -240,7 +239,10 @@ struct TodayCardContent: View {
     // MARK: Lesson (motion #2)
 
     @ViewBuilder private var lessonCard: some View {
-        if let lesson = home.ui.value.lesson {
+        if let lesson = home.ui.value.lesson, LessonRowCard.fits(lesson) {
+            LessonRowCard(card: lesson) { router.openLesson(zoomSource: reduced ? nil : QhZoomID.lesson) }
+                .qhZoomSource(QhZoomID.lesson)
+        } else if let lesson = home.ui.value.lesson {
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
@@ -259,10 +261,8 @@ struct TodayCardContent: View {
     /// the ayah where the person stopped (as on Android).
     @ViewBuilder private var continueCard: some View {
         if let item = home.ui.value.continueItem {
-            ContinueRowView(item: item, playing: isPlaying(item.surah), arabicLine: ui.continueArabic) {
+            ContinueGreenCard(item: item, arabic: ui.continueArabic) {
                 actions.openReader(item, reduced ? nil : QhZoomID.continueReading)
-            } onListen: {
-                home.listen(surah: Int(item.surah), readAyah: Int(item.ayah))
             }
             .qhZoomSource(QhZoomID.continueReading)
         } else {
@@ -276,13 +276,18 @@ struct TodayCardContent: View {
     }
 }
 
-/// Edit-mode look of a card (motion #7): it wiggles (`+-1.2 deg`, 0.13 s, each card with its own phase), or, under Reduce Motion, gets a
-/// stroke frame; a "-" button at the corner removes it. The card does not react to taps while editing.
+/// Edit-mode look of a card (mockup, motion #7): the card collapses into one row (tile, name, caption; the system handle is at the
+/// right edge), wiggles by +-0.6 degrees (0.26 s and 0.30 s, each row with its own start) or, under Reduce Motion, gets a stroke frame;
+/// a dark "-" at the top left removes it. The row does not react to taps while editing.
 struct TodayEditChrome<Content: View>: View {
     let editing: Bool
     let index: Int
     let removeLabel: String
-    let onRemove: () -> Void
+    let title: String
+    let subtitle: String
+    let icon: String
+    let tile: EditTile
+    let onRemove: (() -> Void)?
     @ViewBuilder var content: () -> Content
 
     @Environment(\.qh) private var qh
@@ -290,39 +295,46 @@ struct TodayEditChrome<Content: View>: View {
     @State private var tilt = false
 
     var body: some View {
-        let amplitude = (index % 2 == 0 ? 1.2 : -1.2)
-        content()
-            .allowsHitTesting(!editing)
-            .overlay {
-                if editing && reduced {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(qh.colors.primary.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-                        .allowsHitTesting(false)
-                }
+        let amplitude = 0.6
+        Group {
+            if editing {
+                EditCollapsedRow(title: title, subtitle: subtitle, icon: icon, tile: tile)
+            } else {
+                content()
             }
-            .overlay(alignment: .topLeading) {
-                if editing {
-                    Button(action: onRemove) {
-                        Image(systemName: "minus.circle.fill").qhIcon(26, weight: .regular, relativeTo: .title2)
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(qh.colors.onDanger, qh.colors.danger)
-                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .offset(x: -22, y: -22)
-                    .accessibilityLabel(removeLabel)
-                    .transition(.scale.combined(with: .opacity))
-                }
+        }
+        .overlay {
+            if editing && reduced {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(qh.colors.primary.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .allowsHitTesting(false)
             }
-            .rotationEffect(.degrees(editing && !reduced ? (tilt ? amplitude : -amplitude) : 0))
-            .onChange(of: editing, initial: true) { _, now in
-                if now && !reduced {
-                    let delay = Double(index % 5) * 0.03
-                    withAnimation(.easeInOut(duration: 0.13).repeatForever(autoreverses: true).delay(delay)) { tilt = true }
-                } else {
-                    withAnimation(nil) { tilt = false }
+        }
+        .overlay(alignment: .topLeading) {
+            if editing, let onRemove {
+                Button(action: onRemove) {
+                    Image(systemName: "minus").font(.system(size: 12, weight: .bold)).foregroundStyle(qh.colors.bg)
+                        .frame(width: 24, height: 24)
+                        .background(qh.colors.ink, in: Circle())
+                        .overlay(Circle().strokeBorder(qh.colors.bg, lineWidth: 2))
+                        .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .offset(x: -18, y: -18)
+                .accessibilityLabel(removeLabel)
+                .transition(.scale.combined(with: .opacity))
             }
+        }
+        .rotationEffect(.degrees(editing && !reduced ? (tilt ? amplitude : -amplitude) : 0))
+        .onChange(of: editing, initial: true) { _, now in
+            if now && !reduced {
+                let delay = Double(index % 5) * 0.06
+                let period = index % 2 == 0 ? 0.26 : 0.30
+                withAnimation(.easeInOut(duration: period).repeatForever(autoreverses: true).delay(delay)) { tilt = true }
+            } else {
+                withAnimation(nil) { tilt = false }
+            }
+        }
     }
 }

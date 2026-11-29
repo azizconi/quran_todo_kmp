@@ -31,15 +31,8 @@ struct TodayScreen: View {
         let ui = model.ui.value
         list(ui)
         .qhListBackground()
-        .navigationTitle(copy.today.title)
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if ui.loaded && !ui.empty {
-                    Button(ui.editing ? copy.today.done : copy.today.editScreen) { toggleEditing(ui) }
-                }
-            }
-        }
+        // The mockup draws its own header: the date row with "Edit" (and "+" in the edit mode), then the large title.
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $goalsOpen) { GoalsSheet(model: model, actions: actions) { goalsOpen = false } }
         .sheet(isPresented: $addOpen) { AddCardSheet(model: model, actions: actions) { addOpen = false } }
         .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { listenOpen = false }) }
@@ -74,8 +67,13 @@ struct TodayScreen: View {
             if !ui.loaded {
                 Skeleton(shape: qh.shapes.lgShape).frame(height: 120).row()
             } else {
-                header(ui).row(top: 0, bottom: QhSpacing.x2)
-                if !ui.strip.rings.isEmpty {
+                header(ui).row(top: QhSpacing.x2, bottom: QhSpacing.x2)
+                if !ui.strip.rings.isEmpty && editing {
+                    EditCollapsedRow(title: copy.today.stripRowTitle, subtitle: copy.today.stripRowHint, icon: "circle.dashed", tile: .soft)
+                        .padding(.leading, 6).padding(.top, 6)
+                        .row(bottom: QhSpacing.x3)
+                        .moveDisabled(true)
+                } else if !ui.strip.rings.isEmpty {
                     GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
                                   onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() })
                         .disabled(editing)
@@ -88,13 +86,34 @@ struct TodayScreen: View {
                     .buttonStyle(.plain).row()
                 }
                 if ui.empty { emptyState.row(bottom: QhSpacing.x3) }
-                ForEach(Array(cards.enumerated()), id: \.element) { index, card in
-                    cardRow(card, index: index, ui: ui)
-                        .row(top: editing ? QhSpacing.x3 : 0, bottom: QhSpacing.x3)
-                        .moveDisabled(!editing)
+                if editing {
+                    ForEach(Array(cards.enumerated()), id: \.element) { index, card in
+                        cardRow(card, index: index, ui: ui)
+                            .padding(.leading, 6).padding(.top, 6)
+                            .row(top: 0, bottom: QhSpacing.x2)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                    .onMove { source, destination in move(source, destination) }
+                } else {
+                    // «Khatm» and «My plan» side by side stand as a pair of half-width cards (the mockup).
+                    ForEach(pairedGroups(cards), id: \.[0]) { group in
+                        Group {
+                            if group.count == 2 {
+                                HStack(alignment: .top, spacing: QhSpacing.x3) {
+                                    ForEach(group, id: \.self) { card in
+                                        cardRow(card, index: cards.firstIndex(of: card) ?? 0, ui: ui).frame(maxWidth: .infinity)
+                                    }
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                            } else {
+                                cardRow(group[0], index: cards.firstIndex(of: group[0]) ?? 0, ui: ui)
+                            }
+                        }
+                        .row(top: 0, bottom: QhSpacing.x3)
+                        .moveDisabled(true)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
                 }
-                .onMove { source, destination in move(source, destination) }
                 if !editing {
                     if ayahNotifOffer {
                         QhCard { AyahNotifOfferCard { withQhAnimation(QhMotion.snappy) { ayahNotifOffer = false } } }
@@ -123,17 +142,77 @@ struct TodayScreen: View {
     }
 
     private func header(_ ui: TodayUi_) -> some View {
-        Group {
-            if let date = ui.date {
-                // From AX1 the date is short: the weekday and the day of the month, without the name of the month.
-                Text(typeSize.isAccessibilitySize ? "\(copy.today.weekdayName(weekday: date.weekday)) · \(date.hijri.day)"
-                     : copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
-                    .qhText({ $0.callout }, color: { $0.inkSecondary })
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: QhSpacing.x2) {
+                if ui.editing {
+                    Button { addOpen = true } label: {
+                        Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(qh.colors.ink)
+                            .frame(width: 44, height: 44)
+                            .background(.thinMaterial, in: Circle())
+                            .overlay(Circle().strokeBorder(qh.colors.hairline, lineWidth: 0.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(copy.today.addCard)
+                } else if let date = ui.date {
+                    // From AX1 the date is short: the weekday and the day of the month, without the name of the month.
+                    Text(typeSize.isAccessibilitySize ? "\(copy.today.weekdayName(weekday: date.weekday)) · \(date.hijri.day)"
+                         : copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
+                        .qhText({ $0.callout }, color: { $0.inkSecondary })
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: QhSpacing.x2)
+                if ui.loaded && !ui.empty {
+                    Button { toggleEditing(ui) } label: {
+                        Text(ui.editing ? copy.today.done : copy.today.edit)
+                            .font(.system(size: 17, weight: ui.editing ? .bold : .semibold))
+                            .foregroundStyle(qh.colors.primary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(minHeight: 44)
+            Text(copy.today.title).qhText({ $0.display })
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// Adjacent «Khatm» and «My plan» stand together as one pair; every other card is a group of one.
+    private func pairedGroups(_ cards: [TodayCardId]) -> [[TodayCardId]] {
+        var result: [[TodayCardId]] = []
+        var i = 0
+        while i < cards.count {
+            let a = cards[i]
+            if i + 1 < cards.count, (a == .khatm && cards[i + 1] == .plan) || (a == .plan && cards[i + 1] == .khatm) {
+                result.append([a, cards[i + 1]])
+                i += 2
+            } else {
+                result.append([a])
+                i += 1
             }
         }
+        return result
+    }
+
+    /// The caption of a collapsed row of the edit mode: the place, the lesson line or the hint of the card.
+    private func editCaption(_ card: TodayCardId, _ ui: TodayUi_) -> String {
+        switch card {
+        case .continue:
+            if let item = home.ui.value.continueItem { return item.isFresh ? item.name : "\(item.name) · \(item.surah):\(item.ayah)" }
+        case .lesson:
+            if let lesson = home.ui.value.lesson, LessonRowCard.fits(lesson),
+               let line = lesson.lines.first(where: { $0.kind == .theNew }) ?? lesson.lines.first {
+                return copy.today.lessonLine(place: copy.today.lessonPlace(surahName: line.surahName, start: line.startAyah, end: line.endAyah),
+                                             minutes: lesson.minutes)
+            }
+        case .meaningFeed:
+            return copy.today.meaningToday(count: ui.goals.ayahs)
+        default: break
+        }
+        return copy.today.cardHint(card: card)
     }
 
     // MARK: Cards
@@ -142,6 +221,8 @@ struct TodayScreen: View {
         let title = copy.today.cardTitle(card: card)
         let editing = ui.editing
         return TodayEditChrome(editing: editing, index: index, removeLabel: copy.today.removeCardDescription(title: title),
+                               title: title, subtitle: editCaption(card, ui), icon: TodayCardStyle.icon(card),
+                               tile: card == .continue ? .solid : (card == .khatm ? .gold : .soft),
                                onRemove: { remove(card, place: TodayPlace.edit) }) {
             TodayCardContent(card: card, ui: ui, home: home, actions: cardActions, listenOpen: $listenOpen, confirmResume: $confirmResume)
         }
@@ -173,31 +254,28 @@ struct TodayScreen: View {
     // MARK: Edit mode
 
     @ViewBuilder private func editRows(_ ui: TodayUi_) -> some View {
-        Button { addOpen = true } label: {
-            Label(copy.today.addCard, systemImage: "plus")
-                .qhText({ $0.title2 }, color: { $0.primary })
-                .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-                .padding(.horizontal, QhSpacing.card)
-                .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .moveDisabled(true)
-        .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
-        .row(bottom: QhSpacing.x3)
+        QhButton(copy.today.addCard, variant: .tonal, size: .l, fullWidth: true, haptic: .tick) { addOpen = true }
+            .moveDisabled(true)
+            .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
+            .row(top: QhSpacing.x2, bottom: QhSpacing.x3)
         Toggle(isOn: Binding(
             get: { ui.tabs.todayVisible },
             set: { setTabVisible($0, place: TodayPlace.edit) },
         )) {
-            Text(copy.today.showTabToggle).qhText({ $0.title2 })
+            Text(copy.today.showTabToggle).qhText({ $0.body })
         }
         .tint(qh.colors.primary)
         .padding(.horizontal, QhSpacing.card)
-        .frame(minHeight: QhSpacing.minTouch)
-        .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frame(minHeight: 52)
+        .background(qh.colors.surface, in: MockCard.shape)
         .moveDisabled(true)
         .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
-        .row(bottom: QhSpacing.x3)
+        .row(bottom: QhSpacing.x2)
+        Text(copy.today.showTabCaption).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+            .padding(.horizontal, QhSpacing.card)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .moveDisabled(true)
+            .row(bottom: QhSpacing.x3)
     }
 
     private func openGoals() {

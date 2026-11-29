@@ -5,6 +5,8 @@ import SwiftUI
 /// Used by "My goals and screen" and by the "Your screen is ready" step of the first run (phase 4).
 struct TabBarPreview: View {
     let tabs: TabConfig
+    /// The line under the bar; «This is how it looks at the bottom» on the Tabs screen, the shared caption elsewhere.
+    var caption: String? = nil
 
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
@@ -22,6 +24,9 @@ struct TabBarPreview: View {
                     }
                     .foregroundStyle(tab == order.first ? qh.colors.primary : qh.colors.inkSecondary)
                     .frame(maxWidth: .infinity)
+                    // The first tab is picked out, as the selected one of the real bar.
+                    .padding(.vertical, 2)
+                    .background(tab == order.first ? qh.colors.primary.opacity(0.12) : Color.clear, in: Capsule())
                     .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -30,15 +35,16 @@ struct TabBarPreview: View {
             .padding(.vertical, QhSpacing.x2)
             .padding(.horizontal, QhSpacing.x2)
             .frame(maxWidth: .infinity)
-            .background(qh.colors.surface, in: Capsule())
-            .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
+            .background(.regularMaterial, in: Capsule())
+            .overlay { Capsule().strokeBorder(qh.colors.hairline, lineWidth: 0.5) }
             .qhAnimation(QhMotion.snappy, value: order)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            Text(copy.today.tabsPreviewCaption).qhText({ $0.callout }, color: { $0.inkSecondary })
+            Text(caption ?? copy.today.tabsPreviewCaption).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+                .frame(maxWidth: .infinity, alignment: .center)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(copy.today.tabsPreviewCaption): \(order.map(name).joined(separator: ", "))")
+        .accessibilityLabel("\(caption ?? copy.today.tabsPreviewCaption): \(order.map(name).joined(separator: ", "))")
     }
 
     private func icon(_ tab: TabId) -> String {

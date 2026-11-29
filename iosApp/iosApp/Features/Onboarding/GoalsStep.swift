@@ -10,6 +10,9 @@ struct GoalsStep: View {
     var body: some View {
         let c = copy.onboarding
         StepColumn(title: c.goalsTitle, subtitle: c.goalsSubtitle) {
+            // The rehal under a mihrab arch (a line drawing, no stars); it gives way to the text at large sizes.
+            InkIllustration(.rehalArch, animate: false)
+                .frame(maxWidth: .infinity)
             GoalCards(goals: ui.goals) { model.vm.toggleGoal(goal: $0) }
         }
     }
@@ -76,17 +79,19 @@ private struct GoalChoiceCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shape = qh.shapes.lgShape
+        let shape = MockCard.shape
         let texts = VStack(alignment: .leading, spacing: 4) {
-            Text(title).qhText({ $0.title1 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             Text(hint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The tile: 48 with a radius of 14; solid green when the goal is chosen.
         let symbol = Image(systemName: icon)
             .qhIcon(24, weight: .semibold, relativeTo: .title2)
-            .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkSecondary)
-            .frame(minWidth: 32, alignment: .leading)
+            .foregroundStyle(selected ? qh.colors.onPrimary : qh.colors.primary)
+            .frame(width: 48, height: 48)
+            .background(selected ? qh.colors.primary : qh.colors.primaryContainer, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityHidden(true)
         Button(action: action) {
             Group {
@@ -101,8 +106,8 @@ private struct GoalChoiceCard: View {
             }
             .padding(QhSpacing.card)
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-            .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
-            .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
+            .background(qh.colors.surface, in: shape)
+            .overlay { shape.strokeBorder(selected ? qh.colors.primary : Color.clear, lineWidth: 2) }
             .contentShape(shape)
         }
         .buttonStyle(PressScaleStyle(reduced: reduced))
