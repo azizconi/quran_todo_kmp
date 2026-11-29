@@ -16,8 +16,8 @@ import tj.app.quran_todo.ui.i18n.rememberTabsCopy
 /** The words of the row, one string: "Juz Amma · covered 10 of 564 · finish ~2 March" (UX task U15). Pure of Compose. */
 internal fun planRowText(row: PlanRowUi, copy: TabsCopy): String {
     val language = copy.language
-    val finish = row.finishEpochDay?.let { planCopy(language).dateLabel(it, row.today) }
-    return copy.planRow(progressCopy(language).scopeName(row.scope), row.covered, row.total, finish)
+    // The end date is in «My plan» (its forecast says it); on the Today list the row stays short.
+    return copy.planRow(progressCopy(language).scopeName(row.scope), row.covered, row.total, null)
 }
 
 /**

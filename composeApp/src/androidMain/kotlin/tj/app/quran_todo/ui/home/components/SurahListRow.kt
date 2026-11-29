@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -205,7 +205,7 @@ internal fun SurahListRow(
         }
         IconButton(onClick = { onMore(row.number) }, enabled = row.canOpen, modifier = Modifier.size(48.dp)) {
             Icon(
-                Icons.Rounded.MoreHoriz,
+                Icons.Rounded.MoreVert,
                 contentDescription = "${texts.actions}: ${row.name}",
                 tint = colors.inkSecondary,
                 modifier = Modifier.size(QhSpacing.iconBar),

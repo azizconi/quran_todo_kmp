@@ -291,6 +291,7 @@ private fun LessonBody(
                 text = day.next?.takeIf { day.started }?.let { cc.continueBlock(blockName(it, lc)) } ?: cc.startLesson,
                 onClick = onOpenLesson,
                 modifier = Modifier.fillMaxWidth(),
+                variant = if (tj.app.quran_todo.ui.today.LocalFirstCard.current) QhButtonVariant.Primary else QhButtonVariant.Tonal,
                 size = QhButtonSize.L,
                 icon = Icons.Rounded.PlayArrow,
                 haptic = HapticKind.Tick,

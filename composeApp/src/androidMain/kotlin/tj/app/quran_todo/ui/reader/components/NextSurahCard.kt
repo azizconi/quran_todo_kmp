@@ -68,8 +68,8 @@ fun NextSurahCard(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = copy.nextSurah.uppercase(),
-                        style = QhTheme.type.overline,
+                        text = copy.nextSurah,
+                        style = QhTheme.type.label,
                         color = colors.inkSecondary,
                     )
                     Text(

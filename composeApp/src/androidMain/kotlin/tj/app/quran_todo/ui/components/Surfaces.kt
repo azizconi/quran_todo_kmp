@@ -119,7 +119,7 @@ fun QhCard(
 }
 
 /**
- * A section heading: an uppercase `overline` with an optional [trailing] slot (a count, a link).
+ * A section heading: a quiet `label` (sentence case, never capitals) with an optional [trailing] slot (a count, a link).
  * Announced as a heading by accessibility services.
  */
 @Composable
@@ -130,8 +130,8 @@ fun QhSectionHeader(
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = title.uppercase(),
-            style = QhTheme.type.overline,
+            text = title,
+            style = QhTheme.type.label,
             color = QhTheme.colors.inkSecondary,
             modifier = Modifier
                 .weight(1f)
