@@ -13,7 +13,7 @@ extension MushafContent {
                         Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1).minimumScaleFactor(0.85)
                         Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
                     }
-                    Text(copy.mushaf.placeText(place: model.place(of: page))).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1).minimumScaleFactor(0.85)
+                    placeLine(page: page)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -59,6 +59,25 @@ extension MushafContent {
             }
             .accessibilityLabel(copy.reader.more)
         }
+    }
+
+    /// "Juz 1 · Hizb 1 · p. 1" under the title; where the bar is too narrow (long surah names, tg/uz/tr) the hizb goes first, then the juz,
+    /// so the page number, shown nowhere else on the pages, is never cut.
+    @ViewBuilder func placeLine(page: Int) -> some View {
+        let place = model.place(of: page)
+        let m = copy.mushaf
+        let sep = " · "
+        ViewThatFits(in: .horizontal) {
+            placeText(m.placeText(place: place))
+            placeText(m.juzLabel(juz: place.juz) + sep + m.pageLabel(page: place.page))
+            placeText(m.pageLabel(page: place.page))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(m.placeText(place: place))
+    }
+
+    private func placeText(_ s: String) -> some View {
+        Text(s).qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1).fixedSize(horizontal: true, vertical: false)
     }
 
     /// Back to the list reader, at the ayah that is selected or the first one of the page.
