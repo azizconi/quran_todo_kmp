@@ -65,8 +65,12 @@ class UsageLedger(
             row[kind.ordinal] = (row[kind.ordinal] + amount).coerceAtMost(MAX_PER_DAY)
             prune(day)
             store.putString(KEY, encode(days))
+            if (kind == UsageKind.READING) firstValue.readingToday(row[kind.ordinal])
         }
     }
+
+    /** The first value of the install (`first_value_reached`): the lesson, the pages and the feed report here; it fires once. */
+    val firstValue: FirstValue = FirstValue(store, today)
 
     /** The sums of the last [windowDays] days up to and including today. */
     fun totals(windowDays: Int): UsageTotals = lock.withLock {

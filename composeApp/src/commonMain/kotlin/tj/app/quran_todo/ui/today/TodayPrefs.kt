@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.ui.platform.KeyValueStore
 
 /** Everything [TodayPrefs] keeps, read as one value. */
@@ -146,6 +148,10 @@ class TodayPrefs(private val prefs: KeyValueStore) {
     }
 
     fun markAllDone(today: Int) {
+        // Once per day: the celebration may be asked for again on the same day.
+        if (prefs.getInt(KEY_ALL_DONE_DAY, 0) != today) {
+            AppTelemetry.logEvent(AnalyticsEvents.GOAL_DAY_COMPLETED)
+        }
         prefs.putInt(KEY_ALL_DONE_DAY, today)
         _settings.update { it.copy(allDoneDay = today) }
     }

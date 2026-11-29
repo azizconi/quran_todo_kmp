@@ -234,16 +234,16 @@ class AyahSheetViewModel internal constructor(
         val copy = readerCopy(language)
         val current = ui.value
         val arabic = rawArabic.value?.let { cutBismillah(surah, ayah, it) } ?: current.arabic
-        val text = ayahShareText(
+        val sourceLine = current.translationSource?.takeIf { current.translation != null && it.isNotBlank() }
+        return ayahShareText(
             arabic = arabic,
             translation = current.translation,
             quranLabel = copy.quranRef,
             surahNumber = surah,
             ayahNumberInSurah = ayah,
             surahName = current.surahName,
+            sourceLine = sourceLine,
         )
-        val sourceLine = current.translationSource?.takeIf { current.translation != null && it.isNotBlank() }
-        return if (sourceLine == null) text else "$text\n$sourceLine"
     }
 
     /**

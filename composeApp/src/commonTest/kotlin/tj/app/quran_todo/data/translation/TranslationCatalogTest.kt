@@ -163,7 +163,7 @@ class TranslationCatalogTest {
     fun popularEditionsComeFirst() {
         // The bundled default first, then the editions the app used before, the popular ones first.
         assertEquals(listOf("russian_rwwad", "ru.kuliev", "ru.abuadel", "ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).take(4).map { it.remoteId })
-        assertEquals(listOf("turkish_rwwad", "tr.diyanet", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(3).map { it.remoteId })
+        assertEquals(listOf("turkish_rwwad", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(2).map { it.remoteId })
         assertEquals(listOf("tajik_arifi", "139"), TranslationCatalog.editionsOf(AppLanguage.TG).take(2).map { it.remoteId })
         assertEquals(listOf("uzbek_sadiq", "55"), TranslationCatalog.editionsOf(AppLanguage.UZ).take(2).map { it.remoteId })
         assertEquals(listOf("english_saheeh", "en.sahih", "85"), TranslationCatalog.editionsOf(AppLanguage.EN).take(3).map { it.remoteId })
@@ -208,5 +208,19 @@ class TranslationCatalogTest {
         }
         // No default is retired.
         AppLanguage.entries.forEach { assertTrue(!TranslationCatalog.isRetired(TranslationCatalog.defaultFor(it)), "$it") }
+    }
+
+    @Test
+    fun diyanetOzturkAndPorokhovaAreRetiredAndTheDefaultsAreQuranEnc() {
+        // 19:58 of Diyanet is a confirmed error; Ozturk and Porokhova are not of an authoritative body (AGENTS.md).
+        listOf("tr.diyanet", "tr.ozturk", "ru.porokhova").forEach { key ->
+            val edition = assertNotNull(TranslationCatalog.byKey(key), key)
+            assertTrue(TranslationCatalog.isRetired(edition), key)
+            assertTrue(TranslationCatalog.offered().none { it.key == key }, key)
+        }
+        assertEquals(TranslationOrigin.QURAN_ENC, TranslationCatalog.defaultFor(AppLanguage.TR).origin)
+        assertEquals(TranslationOrigin.QURAN_ENC, TranslationCatalog.defaultFor(AppLanguage.RU).origin)
+        assertEquals("qe:turkish_rwwad", TranslationCatalog.defaultFor(AppLanguage.TR).key)
+        assertEquals("qe:russian_rwwad", TranslationCatalog.defaultFor(AppLanguage.RU).key)
     }
 }

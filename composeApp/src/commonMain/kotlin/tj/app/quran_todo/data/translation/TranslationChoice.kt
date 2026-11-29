@@ -64,6 +64,20 @@ class TranslationChoiceStore(
         AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null
     }
 
+    /**
+     * Moves every stored choice of a retired edition to the bundled default of that edition's language and returns what was moved
+     * (code of the interface language to the retired key). Safe to repeat: the second call finds nothing.
+     */
+    fun moveRetiredChoices(): Map<String, String> {
+        val moved = stored().filter { (code, key) ->
+            AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key)?.let(TranslationCatalog::isRetired) == true
+        }
+        if (moved.isEmpty()) return emptyMap()
+        val replaced = moved.mapValues { (_, key) -> TranslationCatalog.defaultFor(TranslationCatalog.byKey(key)!!.language).key }
+        save(stored() + replaced)
+        return moved
+    }
+
     /** Takes the choices of a backup; a language that the file does not mention keeps its choice. A retired edition is not taken back. */
     fun restore(choices: Map<String, String>) {
         val valid = choices.filter { (code, key) ->

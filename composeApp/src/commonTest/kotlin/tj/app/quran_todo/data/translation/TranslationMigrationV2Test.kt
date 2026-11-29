@@ -115,4 +115,17 @@ class TranslationMigrationV2Test {
         choices.select(AppLanguage.RU, edition("ru.abuadel"))
         assertNull(upgrade(AppLanguage.RU).offer())
     }
+
+    @Test
+    fun aHandPickedRetiredEditionIsMovedAndTheWelcomeSaysSo() = runTest {
+        choices.select(AppLanguage.TR, edition("tr.diyanet"))
+        val source = upgrade(AppLanguage.TR)
+        val offer = assertNotNull(source.offer())
+        assertEquals("tr.diyanet", offer.previousKey)
+        assertEquals("qe:turkish_rwwad", offer.newEditionKey)
+        assertFalse(offer.canKeepPrevious, "a retired edition has no way back")
+        assertEquals("qe:turkish_rwwad", choices.editionFor(AppLanguage.TR).key)
+        source.keepPrevious(offer)
+        assertEquals("qe:turkish_rwwad", choices.editionFor(AppLanguage.TR).key)
+    }
 }

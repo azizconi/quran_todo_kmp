@@ -34,7 +34,7 @@ fun resolveInitialAyahIndex(
 
 /**
  * Text that copy and share put out for one ayah: Arabic, translation (when there is one) and the reference
- * "Al-Baqarah, Quran 2:255" ([surahName] is left out when null).
+ * "Al-Baqarah, Quran 2:255" ([surahName] is left out when null), then the signature "— Quran Hifz" and the link of the app.
  */
 fun ayahShareText(
     arabic: String,
@@ -43,6 +43,8 @@ fun ayahShareText(
     surahNumber: Int,
     ayahNumberInSurah: Int,
     surahName: String? = null,
+    /** The line of the translation source ("Translation: ..."), put after the reference and before the signature; null for none. */
+    sourceLine: String? = null,
 ): String = buildString {
     append(arabic.trim())
     translation?.trim()?.takeIf { it.isNotEmpty() }?.let {
@@ -59,6 +61,23 @@ fun ayahShareText(
     append(surahNumber)
     append(':')
     append(ayahNumberInSurah)
+    sourceLine?.trim()?.takeIf { it.isNotEmpty() }?.let {
+        append('\n')
+        append(it)
+    }
+    // The signature and the link: a shared ayah tells where it came from.
+    append("\n— ")
+    append(ShareLinks.APP_NAME)
+    append("\n")
+    append(ShareLinks.APP_URL)
+}
+
+/** What a shared text and card say about the app. The https link of the app is one place: it changes here when the domain of App Links / Universal Links is chosen. */
+object ShareLinks {
+    const val APP_NAME = "Quran Hifz"
+
+    /** The store page of the app; opens on any phone (the Play page offers the app to Android, and is the one known listing for now). */
+    const val APP_URL = "https://play.google.com/store/apps/details?id=tj.app.quran_todo"
 }
 
 /** "1:05" style time of the audio position. */

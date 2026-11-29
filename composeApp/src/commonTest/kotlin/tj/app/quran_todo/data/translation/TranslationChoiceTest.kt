@@ -73,7 +73,7 @@ class TranslationChoiceTest {
         val before = store.revision.value
         store.select(AppLanguage.RU, edition("ru.abuadel"))
         assertEquals(before + 1, store.revision.value)
-        store.restore(mapOf("tr" to "tr.diyanet"))
+        store.restore(mapOf("tr" to "qc:210"))
         assertEquals(before + 2, store.revision.value)
     }
 
@@ -109,5 +109,18 @@ class TranslationChoiceTest {
         fresh.restore(mapOf("tg" to "tg", "ru" to "ru.osmanov"))
         assertEquals("qe:tajik_arifi", fresh.editionFor(AppLanguage.TG).key)
         assertEquals(mapOf("ru" to "ru.osmanov"), fresh.choices())
+    }
+
+    @Test
+    fun moveRetiredChoicesReplacesThemWithTheBundledEditionOfTheirLanguage() {
+        stored = """{"tr":"tr.diyanet","ru":"ru.porokhova","en":"en","tg":"tr.ozturk"}"""
+        val moved = store.moveRetiredChoices()
+        assertEquals(mapOf("tr" to "tr.diyanet", "ru" to "ru.porokhova", "tg" to "tr.ozturk"), moved)
+        assertEquals("qe:turkish_rwwad", store.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:russian_rwwad", store.editionFor(AppLanguage.RU).key)
+        // Ozturk shown under a Tajik interface was a Turkish text: it becomes the Turkish bundled edition.
+        assertEquals("qe:turkish_rwwad", store.choices()["tg"])
+        assertEquals("en", store.choices()["en"])
+        assertTrue(store.moveRetiredChoices().isEmpty(), "safe to repeat")
     }
 }
