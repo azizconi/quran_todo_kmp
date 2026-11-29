@@ -233,8 +233,8 @@ object IosServicesRuntime {
     }
 
     /** The `BGAppRefreshTask`: plans the next days again; [done] gets true when it finished. */
-    fun refreshReminders(done: (Boolean) -> Unit) {
-        scope.launch {
+    fun refreshReminders(done: (Boolean) -> Unit): Job {
+        return scope.launch {
             val ok = try {
                 planner().syncNow()
                 true

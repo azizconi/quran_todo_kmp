@@ -17,9 +17,20 @@ struct QuranHifzApp: App {
         let debugBuild = false
         #endif
         let info = Bundle.main
+        // The Quran Foundation client secret is NOT in the bundle (anyone can read an Info.plist). Without it the profile has no
+        // Quran Foundation credentials and the features that need the token (word timings and word meanings, QF-hosted reciters)
+        // fall back as documented in IosSources.
+        // TODO(token proxy): when the owner runs a token proxy, read its URL from the Info.plist key `QF_TOKEN_PROXY_URL` and
+        // let the Kotlin client fetch the token from it instead of using a secret.
+        #if DEBUG
+        // Local runs only: the secret comes from the scheme's environment (QF_CLIENT_SECRET), never from a file in the app.
+        let debugSecret = ProcessInfo.processInfo.environment["QF_CLIENT_SECRET"]
+        #else
+        let debugSecret: String? = nil
+        #endif
         IosSources.shared.configure(debug: debugBuild,
                                     clientId: info.object(forInfoDictionaryKey: "QFClientId") as? String,
-                                    clientSecret: info.object(forInfoDictionaryKey: "QFClientSecret") as? String,
+                                    clientSecret: debugSecret,
                                     environment: info.object(forInfoDictionaryKey: "QFEnvironment") as? String)
         KoinInitializerKt.InitKoinIos()
         ServicesBootstrap.register()
@@ -93,6 +104,7 @@ struct QuranHifzApp: App {
 struct AppRoot: View {
     @State private var onboarding: Bool
     @State private var showUpdateWelcome = false
+    @State private var showAutoPaywall = false
     private let updateWelcomePending: Bool
     @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
@@ -126,5 +138,17 @@ struct AppRoot: View {
         .sheet(isPresented: $showUpdateWelcome) {
             UpdateWelcomeView()
         }
+        // The paywall comes once, after the first finished lesson: when the lesson cover is closed and the request is waiting.
+        .onChange(of: router.showLesson) { _, _ in presentAutoPaywallIfDue() }
+        .onChange(of: HifzPlusStore.shared.autoPaywallPending) { _, _ in presentAutoPaywallIfDue() }
+        .fullScreenCover(isPresented: $showAutoPaywall) { PaywallView() }
+    }
+
+    private func presentAutoPaywallIfDue() {
+        let store = HifzPlusStore.shared
+        guard store.autoPaywallPending, !router.showLesson, !onboarding, !showUpdateWelcome else { return }
+        store.consumeAutoPaywall()
+        guard store.isAvailable, !store.isPlus else { return }
+        showAutoPaywall = true
     }
 }

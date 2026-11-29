@@ -104,6 +104,8 @@ struct PaywallOffers: Equatable {
 /// A short message the paywall or the Settings section shows after an action.
 enum HifzPlusMessage: Equatable {
     case unavailable, purchaseFailed, restoredNothing, restoredOk
+    /// Ask to Buy: a family organizer has to approve the purchase. Not an error.
+    case pendingApproval
     /// A subscription is running and the person tapped Lifetime (App Store guideline 3.1.2(b)).
     case lifetimeWhileSubscribed
 }
@@ -134,6 +136,20 @@ final class HifzPlusStore {
 
     /// True when RevenueCat is configured (a key is present).
     let isLive: Bool
+
+    /// Hifz+ may be shown at all: the store is live, or this is a Debug build (placeholder prices for design and QA). A Release build
+    /// without a key does not compile (Run Script), and if one slips through, every entry point to Hifz+ is hidden.
+    var isAvailable: Bool {
+        #if DEBUG
+        return true
+        #else
+        return isLive
+        #endif
+    }
+
+    /// The paywall that appears once, after the first finished lesson (see `lessonCompleted()`). The root view shows it.
+    private(set) var autoPaywallPending = false
+    @ObservationIgnored private static let autoPaywallShownKey = "hifzPlus.autoPaywallShown"
 
     @ObservationIgnored private var packages: [PlanKind: Package] = [:]
     /// Promotional discounts offered to this person, by the plan they belong to.
@@ -219,9 +235,30 @@ final class HifzPlusStore {
             }
             if !result.userCancelled { apply(result.customerInfo) }
         } catch {
-            message = .purchaseFailed
+            if let code = error as? ErrorCode, code == .paymentPendingError {
+                message = .pendingApproval
+            } else if let code = error as? ErrorCode, code == .purchaseCancelledError {
+                // The person closed the sheet: nothing to say.
+            } else {
+                message = .purchaseFailed
+            }
         }
     }
+
+    // MARK: Paywall after the first lesson
+
+    /// Call when a lesson is finished (the summary appears). The first time, and only for a person without Hifz+ in a build where
+    /// Hifz+ is available, it asks the root view to show the paywall once the lesson is closed. Never shown twice.
+    func lessonCompleted() {
+        guard isAvailable, !isPlus else { return }
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.autoPaywallShownKey) else { return }
+        defaults.set(true, forKey: Self.autoPaywallShownKey)
+        autoPaywallPending = true
+    }
+
+    /// The root view took the request (it shows the paywall now).
+    func consumeAutoPaywall() { autoPaywallPending = false }
 
     func restore() async {
         guard isLive else { message = .unavailable; return }

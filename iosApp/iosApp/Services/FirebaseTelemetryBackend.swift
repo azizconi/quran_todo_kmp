@@ -12,6 +12,15 @@ import Foundation
 ///   `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
 /// - names and values arrive already cleaned by the shared gate, so they are passed on as they are.
 enum FirebaseTelemetryBackend {
+    /// The Firebase package is linked (the analytics switch in Settings is shown only then).
+    static var isLinked: Bool {
+        #if canImport(FirebaseAnalytics)
+        return true
+        #else
+        return false
+        #endif
+    }
+
     /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
     static func register() {
         #if canImport(FirebaseAnalytics)
