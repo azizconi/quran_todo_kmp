@@ -524,7 +524,7 @@ private fun ListenControls(
             text = copy.next,
             onClick = onNext,
             modifier = modifier,
-            variant = if (played) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+            variant = QhButtonVariant.Primary,
             maxLines = 2,
         )
     }

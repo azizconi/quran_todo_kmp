@@ -253,7 +253,7 @@ private struct ListenPhase: View {
     }
 
     /// Play with the echo ring on its own line, then «Restart» (icon and text in one row, a standard button) and «Next» in one row (one
-    /// under the other at accessibility sizes). «Next» is quiet (tonal) until the part was played once, then it is the filled one.
+    /// under the other at accessibility sizes). «Next» is the filled main button, «Restart» the tonal one.
     @ViewBuilder
     private func controls(c: LessonCopy, audio: RecallAudioState) -> some View {
         let restart = QhButton(c.listenReplay, variant: .tonal, size: .l, icon: "arrow.counterclockwise", fullWidth: true) {
@@ -269,8 +269,7 @@ private struct ListenPhase: View {
         }
         .frame(width: 64, height: 64)
         .frame(maxWidth: .infinity)
-        let next = QhButton(c.next, variant: played ? .primary : .tonal, size: .l, fullWidth: true) { model.vm.next(work: work) }
-            .qhAnimation(QhMotion.snappy, value: played)
+        let next = QhButton(c.next, size: .l, fullWidth: true) { model.vm.next(work: work) }
         play
         if typeSize.isAccessibilitySize {
             VStack(spacing: QhSpacing.x2) {
