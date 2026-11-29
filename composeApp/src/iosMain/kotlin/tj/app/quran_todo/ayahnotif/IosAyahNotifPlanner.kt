@@ -19,6 +19,7 @@ import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionForeground
 import platform.UserNotifications.UNNotificationCategory
+import platform.UserNotifications.UNNotificationCategoryOptionHiddenPreviewsShowTitle
 import platform.UserNotifications.UNNotificationCategoryOptionNone
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
@@ -65,6 +66,8 @@ object IosAyahNotifPlanner {
 
     val prefs: AyahNotifPrefs by lazy { AyahNotifPrefs(iosPrefs(AyahNotifPrefs.PREFS_NAME)) }
 
+    fun currentLanguage(): AppLanguage = language()
+
     private fun language(): AppLanguage = LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage()
 
     /** The category with "Read" and "Share"; both open the app (the share sheet needs it). */
@@ -72,6 +75,14 @@ object IosAyahNotifPlanner {
         val copy = ayahNotifCopy(language)
         val read = UNNotificationAction.actionWithIdentifier(ACTION_READ, copy.readAction, UNNotificationActionOptionForeground)
         val share = UNNotificationAction.actionWithIdentifier(ACTION_SHARE, copy.shareAction, UNNotificationActionOptionForeground)
+        // "Hide the ayah text on the lock screen": the preview body is replaced by a short placeholder and the title stays. The system applies
+        // this where previews are hidden (the lock screen, per the person's "Show Previews" setting); the category is read when the
+        // notification is shown, so the setting also covers the ones already planned.
+        if (prefs.settings.value.hideOnLockScreen) {
+            return UNNotificationCategory.categoryWithIdentifier(
+                CATEGORY, listOf(read, share), emptyList<String>(), copy.hiddenPlaceholder, UNNotificationCategoryOptionHiddenPreviewsShowTitle,
+            )
+        }
         return UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(read, share), emptyList<String>(), UNNotificationCategoryOptionNone)
     }
 
@@ -88,7 +99,7 @@ object IosAyahNotifPlanner {
         val today = now.date.toEpochDays()
         val nowMinute = now.hour * 60 + now.minute
         val language = language()
-        val pool = AyahNotifContent.pool(language)
+        val pool = AyahNotifContent.poolForApp(language)
         val koin = KoinPlatform.getKoin()
         val uiPrefs = koin.get<UiPrefs>()
         val planner = AyahNotifPlanning.planner(
@@ -117,7 +128,7 @@ object IosAyahNotifPlanner {
             val components = componentsOf(calendar, item.epochDay, item.minuteOfDay)
             val date = calendar.dateFromComponents(components) ?: continue
             if (date.timeIntervalSinceNow < MIN_LEAD_SECONDS) continue
-            val notice = AyahNotifContent.notice(item.pick, item.text, names(item.pick.surah), language)
+            val notice = AyahNotifContent.notice(item.pick, item.text, names(item.pick.surah), language, AyahNotifContent.editionOfApp(language))
             add(center, idOf(item.epochDay), notice, UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false))
             added += AyahShown(item.epochDay, item.minuteOfDay, item.pick.key, item.pick.theme)
         }
@@ -131,10 +142,10 @@ object IosAyahNotifPlanner {
         if (!allowed(center)) return false
         val language = language()
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toEpochDays()
-        val (pick, text) = AyahNotifPicker(AyahNotifContent.pool(language), prefs.seed()).pick(today, prefs.history(), emptySet()) ?: return false
+        val (pick, text) = AyahNotifPicker(AyahNotifContent.poolForApp(language), prefs.seed()).pick(today, prefs.history(), emptySet()) ?: return false
         val koin = KoinPlatform.getKoin()
         val names = ReminderSurahNames(koin.get(), koin.get()).forLanguage(language)
-        val notice = AyahNotifContent.notice(pick, text, names(pick.surah), language)
+        val notice = AyahNotifContent.notice(pick, text, names(pick.surah), language, AyahNotifContent.editionOfApp(language))
         add(center, "$ID_PREFIX-sample", notice, UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(seconds.toDouble(), repeats = false))
         return true
     }

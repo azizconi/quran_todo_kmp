@@ -19,6 +19,8 @@ class AyahNotifPrefs(private val store: KeyValueStore) {
     fun setFrequency(value: AyahFrequency) = write { putString(KEY_FREQUENCY, value.analyticsName) }
     fun setSlot(value: AyahSlot) = write { putString(KEY_SLOT, value.analyticsName) }
 
+    fun setHideOnLockScreen(on: Boolean) = write { putBoolean(KEY_HIDE_ON_LOCK, on) }
+
     private fun write(block: KeyValueStore.() -> Unit) {
         store.block()
         _settings.value = readSettings()
@@ -29,6 +31,7 @@ class AyahNotifPrefs(private val store: KeyValueStore) {
         frequency = AyahFrequency.entries.firstOrNull { it.analyticsName == store.getString(KEY_FREQUENCY, null) }
             ?: AyahFrequency.THREE_A_WEEK,
         slot = AyahSlot.entries.firstOrNull { it.analyticsName == store.getString(KEY_SLOT, null) } ?: AyahSlot.MORNING,
+        hideOnLockScreen = store.getBoolean(KEY_HIDE_ON_LOCK, false),
     )
 
     // -- history and order ----------------------------------------------------------------------------------------------------
@@ -72,6 +75,7 @@ class AyahNotifPrefs(private val store: KeyValueStore) {
         private const val KEY_ENABLED = "enabled"
         private const val KEY_FREQUENCY = "frequency"
         private const val KEY_SLOT = "slot"
+        private const val KEY_HIDE_ON_LOCK = "hide_on_lock_screen"
         private const val KEY_HISTORY = "history"
         private const val KEY_SEED = "seed"
         private const val KEY_OPEN_DAYS = "open_days"

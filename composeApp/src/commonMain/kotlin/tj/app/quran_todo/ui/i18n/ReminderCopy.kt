@@ -62,7 +62,7 @@ data class ReminderCopy(
             AppLanguage.TR -> listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
         }
 
-    /** The gentle text for a person who has been away for a few days (task U18): "Coming back is easy: your lesson is waiting, ~5 min". */
+    /** The gentle text for a person who has been away for a few days (task U18): "Your lesson is waiting · ~5 min". */
     fun gentleBody(minutes: Int): String =
         gentleFmt.fill("min" to homeCopy(language).lessonMinutes(minutes.coerceAtLeast(1)))
 
@@ -129,7 +129,7 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         leftFmt = "Осталось: {what} · {min}",
         readingFmt = "Продолжить чтение: {name}, аят {a}",
         readingNoAyahFmt = "Продолжить чтение: {name}",
-        gentleFmt = "Вернуться легко: урок ждёт, {min}",
+        gentleFmt = "Урок ждёт вас · {min}",
     )
     AppLanguage.EN -> ReminderCopy(
         language = language,
@@ -154,7 +154,7 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         leftFmt = "Left: {what} · {min}",
         readingFmt = "Continue reading: {name}, ayah {a}",
         readingNoAyahFmt = "Continue reading: {name}",
-        gentleFmt = "Coming back is easy: your lesson is waiting, {min}",
+        gentleFmt = "Your lesson is waiting · {min}",
     )
     AppLanguage.TG -> ReminderCopy(
         language = language,
@@ -179,7 +179,7 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         leftFmt = "Боқӣ мондааст: {what} · {min}",
         readingFmt = "Хонишро идома диҳед: {name}, оят {a}",
         readingNoAyahFmt = "Хонишро идома диҳед: {name}",
-        gentleFmt = "Баргаштан осон аст: дарс интизор аст, {min}",
+        gentleFmt = "Дарс интизори шумост · {min}",
     )
     AppLanguage.UZ -> ReminderCopy(
         language = language,
@@ -204,7 +204,7 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         leftFmt = "Qoldi: {what} · {min}",
         readingFmt = "O'qishni davom ettiring: {name}, {a}-oyat",
         readingNoAyahFmt = "O'qishni davom ettiring: {name}",
-        gentleFmt = "Qaytish oson: dars kutmoqda, {min}",
+        gentleFmt = "Dars sizni kutmoqda · {min}",
     )
     AppLanguage.TR -> ReminderCopy(
         language = language,
@@ -229,6 +229,6 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         leftFmt = "Kalan: {what} · {min}",
         readingFmt = "Okumaya devam et: {name}, ayet {a}",
         readingNoAyahFmt = "Okumaya devam et: {name}",
-        gentleFmt = "Dönmek kolay: dersin seni bekliyor, {min}",
+        gentleFmt = "Dersiniz sizi bekliyor · {min}",
     )
 }

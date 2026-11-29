@@ -52,8 +52,11 @@ internal object AyahNotifSync {
         }
     }
 
-    fun millisOf(epochDay: Int, minuteOfDay: Int, zone: ZoneId): Long =
-        LocalDate.ofEpochDay(epochDay.toLong()).atStartOfDay(zone).plusMinutes(minuteOfDay.toLong()).toInstant().toEpochMilli()
+    /** The wall-clock time in [zone] (like `ReminderTime`), not "midnight plus minutes": on a day the clocks change it is still the right hour. */
+    fun millisOf(epochDay: Int, minuteOfDay: Int, zone: ZoneId): Long {
+        val minute = minuteOfDay.coerceIn(0, 24 * 60 - 1)
+        return LocalDate.ofEpochDay(epochDay.toLong()).atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
+    }
 
     /** True for the first of the two copies of an alarm; written at once (`commit`), the process may end right after. */
     fun claim(context: Context, intent: Intent): Boolean {

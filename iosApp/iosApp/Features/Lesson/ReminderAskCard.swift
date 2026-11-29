@@ -70,7 +70,7 @@ struct ReminderAskCard: View {
     }
 
     private func accept() async {
-        let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
         IosUi.shared.uiPrefs.setReminderAsked(value: true)
         if granted {
             let controller = IosLessonBridge.shared.reminderController()

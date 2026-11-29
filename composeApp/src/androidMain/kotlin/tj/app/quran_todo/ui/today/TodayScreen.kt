@@ -164,6 +164,7 @@ fun TodayScreen(
                 justFinished = true,
                 onboardingDone = true,
                 lessonReminderAskedToday = false,
+                language = language,
             )
         }
     }

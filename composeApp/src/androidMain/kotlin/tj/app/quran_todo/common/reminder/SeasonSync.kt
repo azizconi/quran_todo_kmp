@@ -37,6 +37,11 @@ internal object SeasonSync {
     const val EXTRA_LINK = "tj.app.quran_todo.season.LINK"
     const val HORIZON_DAYS = 60
     private const val REQUEST_FIRE = 9301
+    private const val REQUEST_FIRE_WINDOW = 9302
+    const val EXTRA_PLANNED_AT = "tj.app.quran_todo.season.PLANNED_AT"
+    private const val WINDOW_MILLIS = 10L * 60L * 1000L
+    private const val STATE_PREFS = "season_alarm_state"
+    private const val KEY_LAST_CLAIMED = "last_claimed_planned_at"
     private const val NOTIFICATION_BASE = 9310
     private const val CHANNEL_ID = "season_reminder"
     private const val MIN_LEAD_MILLIS = 5_000L
@@ -58,28 +63,47 @@ internal object SeasonSync {
         }
     }
 
-    fun triggerMillis(notice: SeasonNotice, zone: ZoneId): Long =
-        LocalDate.ofEpochDay(notice.epochDay.toLong()).atStartOfDay(zone).plusMinutes(notice.minuteOfDay.toLong()).toInstant().toEpochMilli()
+    /** The wall-clock time of the notice in [zone] (like `ReminderTime`): on a day the clocks change the notice still comes at its hour. */
+    fun triggerMillis(notice: SeasonNotice, zone: ZoneId): Long {
+        val minute = notice.minuteOfDay.coerceIn(0, 24 * 60 - 1)
+        return LocalDate.ofEpochDay(notice.epochDay.toLong()).atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
+    }
 
-    private fun pending(context: Context, notice: SeasonNotice?, flags: Int): PendingIntent? {
+    private fun pending(context: Context, request: Int, notice: SeasonNotice?, plannedAt: Long?, flags: Int): PendingIntent? {
         val intent = Intent(context, SeasonReceiver::class.java).setAction(ACTION_FIRE)
         if (notice != null) {
             intent.putExtra(EXTRA_TOPIC, notice.topic.name).putExtra(EXTRA_NUMBER, notice.number).putExtra(EXTRA_LINK, notice.link.name)
         }
-        return PendingIntent.getBroadcast(context, REQUEST_FIRE, intent, flags or PendingIntent.FLAG_IMMUTABLE)
+        if (plannedAt != null) intent.putExtra(EXTRA_PLANNED_AT, plannedAt)
+        return PendingIntent.getBroadcast(context, request, intent, flags or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    /** Two copies of the same moment, the first to arrive is taken ([claim]), like the lesson reminder (`ReminderAlarms`). */
     private fun schedule(context: Context, notice: SeasonNotice, atMillis: Long) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val intent = pending(context, notice, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, intent)
+        val window = pending(context, REQUEST_FIRE_WINDOW, notice, atMillis, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
+        val idle = pending(context, REQUEST_FIRE, notice, atMillis, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, atMillis, WINDOW_MILLIS, window)
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, idle)
     }
 
     private fun cancel(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val intent = pending(context, null, PendingIntent.FLAG_NO_CREATE) ?: return
-        alarms.cancel(intent)
-        intent.cancel()
+        listOf(REQUEST_FIRE, REQUEST_FIRE_WINDOW).forEach { request ->
+            val intent = pending(context, request, null, null, PendingIntent.FLAG_NO_CREATE) ?: return@forEach
+            alarms.cancel(intent)
+            intent.cancel()
+        }
+    }
+
+    /** True for the first of the two copies of an alarm; written at once (`commit`), the process may end right after. */
+    fun claim(context: Context, intent: Intent): Boolean {
+        val planned = intent.getLongExtra(EXTRA_PLANNED_AT, 0L)
+        if (planned == 0L) return true
+        val prefs = context.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE)
+        if (planned == prefs.getLong(KEY_LAST_CLAIMED, 0L)) return false
+        prefs.edit().putLong(KEY_LAST_CLAIMED, planned).commit()
+        return true
     }
 
     /** Posts the notice of a fired alarm, when notifications are allowed. */

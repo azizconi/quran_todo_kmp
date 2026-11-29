@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,11 +18,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.reminder.ReminderSync
@@ -58,7 +61,9 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
     fun apply(change: () -> Unit) {
         change()
         AyahNotifAnalytics.settingsChanged(prefs.settings.value)
-        scope.launch(Dispatchers.Default) { ReminderSync.sync(app) }
+        scope.launch(Dispatchers.Default) {
+            runCatching { ReminderSync.sync(app) }.onFailure { AppTelemetry.logError(throwable = it, context = "ayah_notif_settings_sync_failed") }
+        }
     }
 
     val requestPermission = rememberReminderPermissionRequest { granted ->
@@ -84,10 +89,27 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
                 apply { prefs.setSlot(AyahSlot.entries[it]) }
             }
             QhRowDivider()
+            QhSwitchRow(
+                title = copy.hideOnLockScreen,
+                checked = settings.hideOnLockScreen,
+                onCheckedChange = { on -> apply { prefs.setHideOnLockScreen(on) } },
+                icon = Icons.Rounded.Lock,
+                iconTint = QhTheme.colors.primary,
+            )
+            QhRowDivider()
             Row(Modifier.fillMaxWidth().padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3)) {
                 QhButton(
                     text = copy.sample,
-                    onClick = { scope.launch { withContext(Dispatchers.Default) { AyahNotifNotifier.showSample(app) } } },
+                    onClick = {
+                        scope.launch {
+                            val shown = runCatching { withContext(Dispatchers.Default) { AyahNotifNotifier.showSample(app) } }
+                                .onFailure { AppTelemetry.logError(throwable = it, context = "ayah_notif_sample_failed") }
+                            // A failure or a refusal is said, not swallowed: the button must never do nothing without a word.
+                            if (shown.getOrNull() != true) {
+                                Toast.makeText(context, if (shown.isFailure) copy.sampleFailed else copy.blocked, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.S,
                 )

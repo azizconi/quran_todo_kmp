@@ -49,13 +49,6 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
             let how = action == ayah.ACTION_SHARE ? IosAyahNotif.shared.actionShare
                 : action == ayah.ACTION_READ ? IosAyahNotif.shared.actionRead : IosAyahNotif.shared.actionTap
             IosAyahNotif.shared.opened(theme: theme, action: how)
-            if action == ayah.ACTION_SHARE, let share = content.userInfo[ayah.KEY_SHARE] as? String {
-                // After the app is in front: a short wait lets a cold start lay out its first screen.
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(700))
-                    AyahShareSheet.present(text: share)
-                }
-            }
         }
         await MainActor.run {
             if let onLink {
@@ -65,6 +58,10 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
                 // (`UIApplication.open` -> `onOpenURL`), or the place would open twice.
                 pendingURL = url
             }
+        }
+        if isAyah, action == ayah.ACTION_SHARE, let share = content.userInfo[ayah.KEY_SHARE] as? String {
+            // Not a fixed wait: the sheet comes when the app is active, the shell has taken the link and the navigation has settled.
+            await AyahShareSheet.presentWhenSettled(text: share) { NotificationRouter.shared.pendingURL == nil }
         }
     }
 

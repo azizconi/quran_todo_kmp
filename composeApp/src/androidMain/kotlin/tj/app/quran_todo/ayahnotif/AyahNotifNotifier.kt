@@ -48,7 +48,7 @@ internal object AyahNotifNotifier {
         if (ReminderAbsenceStore.daysAway(context, today) == 0) return false
         val language = AyahNotifAndroid.language()
         val history = prefs.history()
-        val item = AyahNotifAndroid.planner(context, AyahNotifContent.pool(language), prefs.seed())
+        val item = AyahNotifAndroid.planner(context, AyahNotifContent.poolForApp(language), prefs.seed())
             .pickFor(today, plannedMinute, AyahNotifHistory.past(history, today, now)) ?: return false
         post(context, item, language)
         prefs.setHistory(AyahNotifHistory.past(history, today, now) + AyahShown(today, plannedMinute, item.pick.key, item.pick.theme))
@@ -62,7 +62,7 @@ internal object AyahNotifNotifier {
         val prefs = AyahNotifAndroid.prefs(context)
         val language = AyahNotifAndroid.language()
         val today = AyahNotifSync.today()
-        val item = AyahNotifPicker(AyahNotifContent.pool(language), prefs.seed()).pick(today, prefs.history(), emptySet())
+        val item = AyahNotifPicker(AyahNotifContent.poolForApp(language), prefs.seed()).pick(today, prefs.history(), emptySet())
             ?.let { PlannedAyah(today, 0, it.first, it.second) } ?: return false
         post(context, item, language)
         return true
@@ -72,11 +72,12 @@ internal object AyahNotifNotifier {
     private suspend fun post(context: Context, item: PlannedAyah, language: AppLanguage) {
         val koin = KoinPlatform.getKoin()
         val names = ReminderSurahNames(koin.get(), koin.get()).forLanguage(language)
-        val notice = AyahNotifContent.notice(item.pick, item.text, names(item.pick.surah), language)
+        val notice = AyahNotifContent.notice(item.pick, item.text, names(item.pick.surah), language, AyahNotifContent.editionOfApp(language))
         val copy = ayahNotifCopy(language)
         ensureChannel(context, language)
         val theme = item.pick.theme.analyticsName
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val tap = open(context, REQUEST_TAP, notice.link, theme, AyahNotifAnalytics.ACTION_TAP)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_quran)
             .setColor(ACCENT)
             .setContentTitle(notice.title)
@@ -85,10 +86,22 @@ internal object AyahNotifNotifier {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
-            .setContentIntent(open(context, REQUEST_TAP, notice.link, theme, AyahNotifAnalytics.ACTION_TAP))
+            .setContentIntent(tap)
             .addAction(0, copy.readAction, open(context, REQUEST_READ, notice.link, theme, AyahNotifAnalytics.ACTION_READ))
             .addAction(0, copy.shareAction, share(context, notice.shareText, theme))
-            .build()
+        if (AyahNotifAndroid.prefs(context).settings.value.hideOnLockScreen) {
+            // "Hide the ayah text on the lock screen": private on a locked screen, whose public version is the title alone.
+            val public = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_quran)
+                .setColor(ACCENT)
+                .setContentTitle(notice.title)
+                .setContentText(copy.hiddenPlaceholder)
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build()
+            builder.setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)
+        }
+        val notification = builder.build()
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
         } catch (_: SecurityException) {

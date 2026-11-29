@@ -9,6 +9,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSCalendar
@@ -69,19 +71,15 @@ class IosReminderPlanner(
     private val lock = SyncLock()
     private var job: Job? = null
 
+    /** One planning at a time: `plan()` and `planAyahs()` remove and add the same pending requests, so two runs must not interleave. */
+    private val planMutex = Mutex()
+
     override fun sync() {
         lock.withLock {
             job?.cancel()
             job = scope.launch {
                 delay(DEBOUNCE_MS)
-                try {
-                    plan()
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    AppTelemetry.logError(throwable = error, context = "reminder_plan_failed")
-                }
-                planAyahs()
+                planAll()
             }
         }
     }
@@ -89,8 +87,20 @@ class IosReminderPlanner(
     /** Plans at once and returns when done (the background refresh waits for it). */
     suspend fun syncNow() {
         lock.withLock { job?.cancel() }
-        plan()
-        planAyahs()
+        planAll()
+    }
+
+    private suspend fun planAll() {
+        planMutex.withLock {
+            try {
+                plan()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                AppTelemetry.logError(throwable = error, context = "reminder_plan_failed")
+            }
+            planAyahs()
+        }
     }
 
     /**
@@ -131,7 +141,7 @@ class IosReminderPlanner(
         }
         // Everything planned earlier goes first: the result does not depend on what was planned before.
         center.removePendingNotificationRequestsWithIdentifiers(
-            (today - 1..today + HORIZON_DAYS + 1).map(::idOf) + LEGACY_ID,
+            (today - 1..today + HORIZON_DAYS + 1).map(::idOf) + LEGACY_ID + SNOOZE_ID,
         )
         if (!prefs.reminderEnabled.value) return
         registerCategory(center)
@@ -250,6 +260,9 @@ class IosReminderPlanner(
         const val THREAD = "hifz.lesson"
         const val ACTION_SNOOZE = "hifz.snooze"
         private const val LEGACY_ID = "daily_hifz_reminder"
+
+        /** The "In an hour" notification (`NotificationRouter.snooze`): goes with the others when the reminder is planned again. */
+        const val SNOOZE_ID = "$ID_PREFIX.snooze"
         private const val DEBOUNCE_MS = 400L
         private const val MIN_LEAD_SECONDS = 5.0
 
