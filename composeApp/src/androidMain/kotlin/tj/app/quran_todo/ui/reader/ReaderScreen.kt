@@ -136,6 +136,9 @@ import tj.app.quran_todo.ui.components.hints.InlineHint
 import tj.app.quran_todo.ui.i18n.rememberTajweedCopy
 import tj.app.quran_todo.ui.reader.components.AyahRowModel
 import tj.app.quran_todo.ui.ayah.AyahSheet
+import tj.app.quran_todo.ui.feed.QuranCardKeys
+import tj.app.quran_todo.ui.motion.SharedResize
+import tj.app.quran_todo.ui.motion.sharedBoundsKey
 import tj.app.quran_todo.ui.ayah.AyahSheetActions
 import tj.app.quran_todo.ui.player.ListenDock
 import tj.app.quran_todo.ui.bookmarks.BookmarkStore
@@ -287,6 +290,7 @@ private fun ReaderLoading(copy: ReaderCopy, failed: Boolean, onRetry: () -> Unit
 }
 
 @Composable
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 private fun ReaderContent(
     viewModel: ReaderViewModel,
     surah: SurahWithAyahs,
@@ -583,6 +587,8 @@ private fun ReaderContent(
     Box(
         Modifier
             .fillMaxSize()
+            // The card «Читать» of the Quran tab zooms into the reader (no-op under reduced motion).
+            .sharedBoundsKey(QuranCardKeys.Read, SharedResize.Remeasure)
             .background(colors.readerBg)
             .nestedScroll(headerScroll),
     ) {
