@@ -26,8 +26,8 @@ struct ProgressTabRoot: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = ProgressModel()
-    @State private var ramadan = RamadanModel()
+    @LazyModel private var model = ProgressModel()
+    @LazyModel private var ramadan = RamadanModel()
     @State private var reportOpen = false
 
     var body: some View {

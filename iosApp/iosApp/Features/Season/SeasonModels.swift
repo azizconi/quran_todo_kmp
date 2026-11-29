@@ -38,37 +38,11 @@ func seasonClock(_ minuteOfDay: Int) -> String {
     String(format: "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60)
 }
 
-/// A Hifz+ screen for people without Hifz+: the same text everywhere, one button to the paywall.
+/// All of Ramadan is free: the ten nights, the khatm by prayers and the rest open for everyone. The wrapper stays so the screens keep their shape.
 struct SeasonPlusGate<Content: View>: View {
-    @Environment(Copy.self) private var copy
-    @State private var showPaywall = false
-    private var store: HifzPlusStore { HifzPlusStore.shared }
-    /// What the screen gives, under "Included in Hifz+".
+    /// What the screen gives (unused now that nothing is gated).
     var about: String? = nil
     @ViewBuilder var content: () -> Content
 
-    var body: some View {
-        if store.isPlus {
-            content()
-        } else {
-            QhCard(style: .hero, padding: QhSpacing.cardLarge) {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(copy.season.plusBadge).qhText({ $0.overline }, color: { $0.primary })
-                    Text(copy.season.needPlus).qhText({ $0.title2 })
-                    if let about {
-                        Text(about).qhText({ $0.body }, color: { $0.inkSecondary })
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    QhButton(copy.season.plusBadge, size: .m, fullWidth: true) { showPaywall = true }
-                }
-            }
-            .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
-            // A quiet preview of what opens, so the screen is not empty; it cannot be used without Hifz+.
-            VStack(alignment: .leading, spacing: QhSpacing.x3) { content() }
-                .disabled(true)
-                .opacity(0.45)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
+    var body: some View { content() }
 }

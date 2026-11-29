@@ -33,7 +33,7 @@ struct PlanScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = PlanModel()
+    @LazyModel private var model = PlanModel()
     @State private var stagger = StaggerState(screen: "plan")
     @State private var expanded = false
     @State private var pickDate = false
@@ -214,6 +214,8 @@ struct PlanScreen: View {
                 .plan(top: QhSpacing.section)
             PlanSectionRow(title: c.sectionOld, index: 2, stagger: stagger) { OldCard(ui: ui, model: model) }
                 .plan(top: QhSpacing.section)
+            PlanSectionRow(title: LessonText.repeatsPerPart(copy.language), index: 2, stagger: stagger) { ReadRepeatsCard() }
+                .plan(top: QhSpacing.section)
             PlanSectionRow(title: c.sectionForecast, index: 3, stagger: stagger) { ForecastCard(ui: ui) }
                 .plan(top: QhSpacing.section)
 
@@ -345,5 +347,25 @@ private struct SaveBar: View {
                                        .init(color: qh.colors.bg, location: 1)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
             )
+    }
+}
+
+
+/// «Repeats per part: 3 / 5 / 10»: how many times a part of a new passage is read in the lesson (saved at once, a setting of the lesson).
+private struct ReadRepeatsCard: View {
+    @Environment(Copy.self) private var copy
+    @LazyModel private var repeats = FlowState(IosUi.shared.uiPrefs.lessonReadRepeats)
+
+    var body: some View {
+        let current = Int(truncating: repeats.value)
+        QhCard {
+            Picker(LessonText.repeatsPerPart(copy.language), selection: Binding(
+                get: { current },
+                set: { IosUi.shared.uiPrefs.setLessonReadRepeats(value: Int32($0)) })) {
+                ForEach([3, 5, 10], id: \.self) { Text("\($0)").tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+        }
     }
 }

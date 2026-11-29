@@ -49,6 +49,10 @@ struct LessonSummaryView: View {
                         Text(next).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                             .opacity(shown || reduced ? 1 : 0)
                     }
+                    if let counts = ui?.countsLine {
+                        Text(counts).qhText({ $0.title2 }, color: { $0.primary }).multilineTextAlignment(.center)
+                            .opacity(shown || reduced ? 1 : 0)
+                    }
                     if let surah = finishedSurah {
                         Text(extras.surahComplete(name: model.surahTitle(surah, language: language)))
                             .qhText({ $0.title1 }).multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -70,14 +74,18 @@ struct LessonSummaryView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             QhBottomBarLike {
-                if let meaning {
+                let doneFirst = ui?.doneIsPrimary ?? true
+                if let meaning, !doneFirst {
                     QhButton(extras.readMeaning, fullWidth: true) { openMeaning(meaning) }
                 }
                 if let salah = ui?.salahLine {
                     Text(salah).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
-                QhButton(extras.doneButton, variant: meaning == nil ? .primary : .tonal, fullWidth: true) { router.closeLesson() }
+                QhButton(extras.doneButton, variant: (meaning == nil || doneFirst) ? .primary : .tonal, fullWidth: true) { router.closeLesson() }
+                if let meaning, doneFirst {
+                    QhButton(extras.readMeaning, variant: .tonal, fullWidth: true) { openMeaning(meaning) }
+                }
             }
         }
         .task {
@@ -113,8 +121,8 @@ struct LessonSummaryView: View {
     @ViewBuilder
     private func numbers(ui: LessonSummaryUi, extras: SummaryExtrasCopy) -> some View {
         let ayahs = Int(ui.ayahsToday), minutes = Int(ui.minutesToday), days = Int(ui.streakDays)
-        let items: [(Int, String)] = [
-            (ayahs, extras.ayahsTodayLabel(n: Int32(ayahs))),
+        // «Learned: 3 · Repeated: 6» is its own line above when the shared summary has it; the big number is then not repeated.
+        let items: [(Int, String)] = (ui.countsLine != nil ? [] : [(ayahs, extras.ayahsTodayLabel(n: Int32(ayahs)))]) + [
             (minutes, extras.minutesLabel(n: Int32(minutes))),
             (days, extras.streakLabel(n: Int32(days))),
         ]

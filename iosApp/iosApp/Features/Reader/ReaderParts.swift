@@ -173,7 +173,10 @@ struct ReaderHeaderView: View {
                 HStack(spacing: QhSpacing.x2) {
                     Text(meta).qhText({ $0.callout }, color: { $0.inkSecondary })
                     ZStack {
-                        StatusPill(status: rdStatus(status), label: statusLabel(reader, status), onTap: onStatus)
+                        // «Not started» is only for people whose goal is to memorize; a surah with a status is always shown.
+                        if status != nil || ReaderText.memorizeGoalOn {
+                            StatusPill(status: rdStatus(status), label: statusLabel(reader, status), onTap: onStatus)
+                        }
                         CelebrationBurst(trigger: celebration, radius: 90).allowsHitTesting(false)
                     }
                 }

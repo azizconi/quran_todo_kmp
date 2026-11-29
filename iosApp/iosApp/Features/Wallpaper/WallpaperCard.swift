@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The picture of a wallpaper: 430 x 932 points, drawn at scale 3 it is 1290 x 2796 pixels. No logo. The top third stays empty (the clock
+/// The picture of a wallpaper: 430 x 932 points, drawn at scale 3 it is 1290 x 2796 pixels. No logo, only the name «Quran Hifz» small at the bottom. The top third stays empty (the clock
 /// of the lock screen sits there). The only ornaments are a thin frame and soft colour fields: no stars, no number rings.
 struct WallpaperCard: View {
     static let size = CGSize(width: 430, height: 932)
@@ -29,6 +29,10 @@ struct WallpaperCard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style == .arabicOnly ? .center : .top)
                 Color.clear.frame(height: 88)
             }
+        }
+        .overlay(alignment: .bottom) {
+            // A modest signature (the name of the app, no logo, no ornament) so a shared picture can be traced back.
+            Text(verbatim: "Quran Hifz").font(ui("SemiBold", 11)).tracking(1.6).foregroundStyle(palette.tertiary).padding(.bottom, 44)
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .clipped()

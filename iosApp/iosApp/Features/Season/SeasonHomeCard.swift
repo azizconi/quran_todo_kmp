@@ -7,8 +7,8 @@ struct SeasonHomeCard: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = SeasonCardModel()
-    @State private var khatm = KhatmModel()
+    @LazyModel private var model = SeasonCardModel()
+    @LazyModel private var khatm = KhatmModel()
     let onOpenRamadan: () -> Void
     let onOpenNights: () -> Void
     /// «Итоги Рамадана» (the card of Eid al-Fitr).
@@ -37,7 +37,7 @@ struct SeasonHomeCard: View {
                         .accessibilityLabel(c.dismiss)
                     }
                     if let label = c.cardAction(card: card) {
-                        QhButton(label, size: .m, fullWidth: true) { act(card) }
+                        QhButton(label, variant: .tonal, size: .m, fullWidth: true) { act(card) }
                     }
                 }
             }

@@ -180,7 +180,7 @@ struct TodayCardContent: View {
                     Button(action: open) {
                         VStack(alignment: .leading, spacing: QhSpacing.x2) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(copy.today.cardTitle(card: .dayAyah).uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                                Text(copy.today.cardTitle(card: .dayAyah)).qhText({ $0.title2 }, color: { $0.primary })
                                     .fixedSize(horizontal: false, vertical: true)
                                     .accessibilityAddTraits(.isHeader)
                                 Spacer(minLength: QhSpacing.x2)
@@ -243,9 +243,6 @@ struct TodayCardContent: View {
         if let lesson = home.ui.value.lesson {
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(copy.today.lessonCardTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
                     LessonCardView(card: lesson, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume,
                                    zoomSourceID: QhZoomID.lesson)
                 }

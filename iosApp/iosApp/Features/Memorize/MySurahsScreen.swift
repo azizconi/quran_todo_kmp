@@ -24,7 +24,7 @@ struct MySurahsScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var model = MySurahsModel()
+    @LazyModel private var model = MySurahsModel()
 
     var body: some View {
         let ui = model.ui.value

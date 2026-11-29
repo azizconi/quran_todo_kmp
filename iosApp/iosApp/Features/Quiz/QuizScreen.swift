@@ -47,7 +47,7 @@ struct QuizScreen: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @State private var model = QuizModel()
+    @LazyModel private var model = QuizModel()
     @State private var started = false
     @State private var askLeave = false
 

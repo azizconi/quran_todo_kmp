@@ -1,3 +1,4 @@
+import ComposeApp
 import SwiftUI
 import Observation
 
@@ -21,6 +22,8 @@ final class Toaster {
 
     func show(_ message: String, kind: ToastKind = .info, duration: Double = Toaster.defaultDuration) {
         nextId += 1
+        // An error on screen keeps the store's rate card away for a while (`ReviewRules.QUIET_AFTER_ERROR_MS`).
+        if kind == .error { IosUi.shared.reviewPrompt.noteError() }
         // No haptic here: the caller decides (a "Copied" toast is not a success moment, and callers already play `.success`).
         current = ToastData(id: nextId, message: message, kind: kind, duration: duration)
     }

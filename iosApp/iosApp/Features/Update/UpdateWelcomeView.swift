@@ -11,11 +11,17 @@ struct UpdateWelcomeView: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @State private var model = UpdateWelcomeModel()
+    @LazyModel private var model = UpdateWelcomeModel()
     /// The demo page on the screen (the id of the page in the carousel).
     @State private var demoPage: Int? = 0
 
-    private let demos: [UpdateDemo] = Array(UpdateDemos.shared.all)
+    /// Three demos only (the tabs, Today, the lesson's listening); a shorter shared list is taken as it is.
+    private let demos: [UpdateDemo] = {
+        let all = Array(UpdateDemos.shared.all)
+        if all.count <= 3 { return all }
+        let keep = ["tabs", "today", "listen"]
+        return all.filter { keep.contains($0.analyticsName) }
+    }()
 
     private var page: Int { demoPage ?? 0 }
 
@@ -54,6 +60,10 @@ struct UpdateWelcomeView: View {
         if ui.step == .changes && page < demos.count - 1 {
             QhHaptics.shared.perform(.step)
             withQhAnimation(QhMotion.gentle) { demoPage = page + 1 }
+        } else if ui.step == .goals {
+            // «What to open first?» is gone: the Quran tab is the default, so the goals lead straight to the ready page.
+            model.next()
+            model.next()
         } else {
             model.next()
         }
@@ -62,6 +72,9 @@ struct UpdateWelcomeView: View {
     private func goBack(_ ui: UpdateWelcomeUi) {
         if ui.step == .changes && page > 0 {
             withQhAnimation(QhMotion.gentle) { demoPage = page - 1 }
+        } else if ui.step == .ready {
+            model.back()
+            model.back()
         } else {
             model.back()
         }
@@ -71,8 +84,9 @@ struct UpdateWelcomeView: View {
 
     /// One row of dots for the whole welcome: the demos, then goals, the tab and ready.
     private func topRow(_ ui: UpdateWelcomeUi, _ c: UpdateWelcomeCopy) -> some View {
-        let total = demos.count + Int(ui.stepCount) - 1
-        let index = ui.step == .changes ? page : demos.count + Int(ui.stepIndex) - 1
+        // The step «What to open first?» is skipped, so it has no dot.
+        let total = demos.count + Int(ui.stepCount) - 2
+        let index = ui.step == .changes ? page : demos.count + Int(ui.stepIndex) - (ui.step == .ready ? 2 : 1)
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
@@ -692,8 +706,10 @@ private struct MiniQuran: View {
         let face = ReadingPrefs.shared.face
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text(copy.tabs.tabQuran).qhText({ $0.headline })
-            MiniRow(icon: "book", title: readingStarted ? copy.today.cardTitle(card: .`continue`) : copy.onboarding.startReadFromStart,
-                    highlighted: true)
+            // The two real action cards of the Quran tab, as the person will see them.
+            ScrollEntryButtons(item: nil, onRead: {}, onScroll: {})
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             ForEach(0..<4, id: \.self) { i in
                 HStack(spacing: QhSpacing.x3) {
                     Text("\(i + 1)").qhText({ $0.overline }, color: { $0.primary })

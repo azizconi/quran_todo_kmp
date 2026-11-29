@@ -112,7 +112,7 @@ struct LessonLinkRow: View {
     }
 }
 
-/// «My plan»: always there. With a plan that runs it says «Juz Amma · covered 10 of 564 · finish ~2 March»; otherwise it is the way in.
+/// «My plan»: always there. With a plan that runs it says «Juz Amma · covered 10 of 564»; otherwise it is the way in.
 struct PlanRowView: View {
     @Environment(Copy.self) private var copy
     let row: PlanRowUi?
@@ -120,8 +120,8 @@ struct PlanRowView: View {
 
     var body: some View {
         let text: String? = row.map { row in
-            let finish = row.finishEpochDay.map { copy.plan.dateLabel(epochDay: Int32(truncating: $0), today: row.today) }
-            return copy.tabs.planRow(name: copy.progress.scopeName(scope: row.scope), covered: row.covered, total: row.total, finish: finish)
+            // The end date of the plan lives in «My plan» (the pace card), not on the row.
+            return copy.tabs.planRow(name: copy.progress.scopeName(scope: row.scope), covered: row.covered, total: row.total, finish: nil)
         }
         LessonLinkRow(icon: "flag", title: copy.home.myPlan, subtitle: text, action: onTap)
     }

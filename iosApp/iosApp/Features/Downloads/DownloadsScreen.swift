@@ -6,7 +6,7 @@ import SwiftUI
 struct DownloadsScreen: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
-    @State private var model = DownloadsModel()
+    @LazyModel private var model = DownloadsModel()
     @State private var query = ""
     @State private var ask: DownloadsAsk?
     @Environment(\.dynamicTypeSize) private var typeSize

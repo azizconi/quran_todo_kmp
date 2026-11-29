@@ -31,7 +31,8 @@ extension MushafContent {
                 .accessibilityLabel(rv.follow)
             }
             Button { appearanceSheet = true } label: {
-                Text("Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+                Text(ReaderText.appearanceButton(copy.language)).font(.custom("Manrope-Bold", size: 15)).foregroundStyle(qh.colors.ink)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(copy.reader.textSettings)
             Menu {

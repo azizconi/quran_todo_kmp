@@ -179,7 +179,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Слушает, пока вы читаете, и показывает, до какого слова вы дошли. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
     ),
     FeatureId.VOICE_CHECK to f(
-        "Проверьте себя голосом", "Текст скрыт, вы читаете по памяти вслух, и слова проступают по мере правильного чтения.",
+        "Проверьте себя голосом", "Текст скрыт, вы читаете по памяти вслух, и слова проступают по мере чтения.",
         "Откройте суру и включите «Проверьте себя».",
         "Нажмите на микрофон и читайте по памяти.",
         "Верные слова проступают, ошибки краснеют. Одна проверка в день бесплатна, дальше нужен Hifz+.",
@@ -377,7 +377,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "It listens while you read and shows the word you have reached. It may miss a word or mark one wrongly, especially in noise. It does not check vowel marks or tajweed rules and does not replace a teacher. Your voice never leaves the phone and is not saved.",
     ),
     FeatureId.VOICE_CHECK to f(
-        "Check yourself by voice", "The text is hidden, you recite from memory aloud, and words appear as you read them right.",
+        "Check yourself by voice", "The text is hidden, you recite from memory aloud, and words appear as you read.",
         "Open a surah and turn on Check yourself.",
         "Tap the microphone and recite from memory.",
         "Right words appear, mistakes turn red. One check a day is free, more needs Hifz+.",
@@ -575,7 +575,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Ҳангоми хондани шумо гӯш мекунад ва нишон медиҳад, ки ба кадом калима расидед. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
     ),
     FeatureId.VOICE_CHECK to f(
-        "Худро бо овоз санҷед", "Матн пинҳон аст, шумо аз ёд бо овози баланд мехонед ва калимаҳо ҳангоми хондани дуруст падид меоянд.",
+        "Худро бо овоз санҷед", "Матн пинҳон аст, шумо аз ёд бо овози баланд мехонед ва калимаҳо ҳангоми хондан падид меоянд.",
         "Сураро кушоед ва «Худро санҷед»-ро фаъол кунед.",
         "Микрофонро пахш кунед ва аз ёд хонед.",
         "Калимаҳои дуруст падид меоянд, хатоҳо сурх мешаванд. Як санҷиш дар як рӯз ройгон аст, бештар Hifz+ мехоҳад.",
@@ -773,7 +773,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "O‘qiyotganingizda tinglaydi va qaysi so‘zga yetganingizni ko‘rsatadi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
     ),
     FeatureId.VOICE_CHECK to f(
-        "O‘zingizni ovoz bilan tekshiring", "Matn yashirin, siz yoddan ovoz chiqarib o‘qiysiz, to‘g‘ri o‘qilgan so‘zlar ko‘rinib boradi.",
+        "O‘zingizni ovoz bilan tekshiring", "Matn yashirin, siz yoddan ovoz chiqarib o‘qiysiz, so‘zlar o‘qigan sari ko‘rinib boradi.",
         "Surani oching va “O‘zingizni tekshiring”ni yoqing.",
         "Mikrofonni bosing va yoddan o‘qing.",
         "To‘g‘ri so‘zlar ko‘rinadi, xatolar qizarib qoladi. Kuniga bitta tekshiruv bepul, ortig‘i uchun Hifz+ kerak.",
@@ -971,7 +971,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         note = "Siz okurken dinler ve hangi kelimeye ulaştığınızı gösterir. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
     ),
     FeatureId.VOICE_CHECK to f(
-        "Kendinizi sesle sınayın", "Metin gizli, ezberden sesli okursunuz, doğru okuduğunuz kelimeler belirir.",
+        "Kendinizi sesle sınayın", "Metin gizli, ezberden sesli okursunuz, okudukça kelimeler belirir.",
         "Bir sureyi açın ve Kendinizi sınayın’ı açın.",
         "Mikrofona dokunun ve ezberden okuyun.",
         "Doğru kelimeler belirir, hatalar kızarır. Günde bir kontrol ücretsizdir, fazlası için Hifz+ gerekir.",

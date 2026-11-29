@@ -9,13 +9,15 @@ import SwiftUI
 final class LessonModel {
     @ObservationIgnored private let holder = VMHolder { IosUi.shared.lesson() }
     @ObservationIgnored private var events: FlowEvents<LessonEvent>?
-    @ObservationIgnored private var progressTask: Task<Void, Never>?
 
     let ui: FlowState<LessonUi>
     let welcomeBack: FlowState<WelcomeBackUi?>
     let lighterWeekUntil: FlowState<KotlinInt?>
     let listenedToday: FlowState<Set<KotlinLong>>
     let translationOn: FlowState<KotlinBoolean>
+    /// The comparison with a similar ayah is offered only after the first lessons (the shared rule).
+    let showSimilarCompare: FlowState<KotlinBoolean>
+    let readRepeats: FlowState<KotlinInt>
     let translations: FlowState<[KotlinInt: String]>
     let translationFailedSurah: FlowState<KotlinInt?>
     let chapterNames: FlowState<[KotlinInt: ChapterNameModel]>
@@ -40,6 +42,8 @@ final class LessonModel {
         lighterWeekUntil = FlowState(vm.lighterWeekUntil)
         listenedToday = FlowState(vm.listenedToday)
         translationOn = FlowState(vm.translationOn)
+        showSimilarCompare = FlowState(vm.showSimilarCompare)
+        readRepeats = FlowState(vm.readRepeats)
         translations = FlowState(vm.translations)
         translationFailedSurah = FlowState(vm.translationFailedSurah)
         chapterNames = FlowState(vm.chapterNames)
@@ -65,13 +69,10 @@ final class LessonModel {
         }
     }
 
-    /// The position inside the card survives a relaunch as text (`progressText` -> `restore`), kept by `FlowState`-less task.
-    func startProgressSaving(save: @escaping (String) -> Void) {
-        guard progressTask == nil else { return }
-        let flow = vm.progressText
-        progressTask = Task {
-            do { for try await text in flow { save(text) } } catch {}
-        }
+    /// The position inside the card survives a relaunch as text (`progressText` -> `restore`). It runs in the screen's `.task`, so
+    /// leaving the screen cancels the loop (no task outlives the lesson).
+    func saveProgress(_ save: @escaping (String) -> Void) async {
+        do { for try await text in vm.progressText { save(text) } } catch {}
     }
 
     func restore(_ text: String) { if !text.isEmpty { vm.restore(text: text) } }

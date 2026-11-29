@@ -165,7 +165,7 @@ struct PhaseHint: View {
             Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsChip {
-                QhChip(label: copy.lessonListenCopy.translationChip, selected: on) { model.vm.setTranslationOn(on: !on) }
+                QhChip(label: LessonText.translationChip(copy.language, on: on), selected: on) { model.vm.setTranslationOn(on: !on) }
             }
         }
         .padding(.horizontal, QhSpacing.screen)
@@ -212,8 +212,17 @@ private struct ListenPhase: View {
         let running = progress.flatMap { $0.done ? nil : $0 }
         let ayahRepeats = Int(truncating: prefs.ayahRepeats.value)
         // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
-        let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) }
-            ?? copy.lessonListenCopy.ayahProgress(ayah: 1, ayahs: Int32(work.shownAyahs.count), repeat: 1, repeats: Int32(ayahRepeats))
+        // ONE counter («Ayah 1 of 3 · 2 more times»); the top of the screen says only «≈N min».
+        let l = copy.lessonListenCopy
+        let line: String = {
+            if let place = running?.place {
+                switch onEnum(of: place) {
+                case let .ayah(a): return l.ayahProgressLeft(ayah: a.ayah, ayahs: a.ayahs, left: max(0, a.repeats - a.repeat))
+                case .passage: return place.label(copy: l)
+                }
+            }
+            return l.ayahProgressLeft(ayah: 1, ayahs: Int32(work.shownAyahs.count), left: Int32(max(0, ayahRepeats - 1)))
+        }()
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil,
                       playing: audio.playing, onTap: nil) {
             StepRow(work: work)
@@ -407,7 +416,7 @@ private struct ReadPhase: View {
             StepRow(work: work)
             PassageHeader(model: model, work: work, overline: nil)
             PhaseHint(model: model, text: c.readHint)
-            Text(copy.lessonListenCopy.readRepeat(repeat: Int32(work.progress.repeat), repeats: NewSteps.shared.READ_REPEATS))
+            Text(copy.lessonListenCopy.readRepeat(repeat: Int32(work.progress.repeat), repeats: Int32(work.readRepeats)))
                 .qhText({ $0.title2 }, color: { $0.primary })
                 .contentTransition(reduced ? .identity : .numericText())
                 .animation(reduced ? nil : QhMotion.gentle, value: work.progress.repeat)

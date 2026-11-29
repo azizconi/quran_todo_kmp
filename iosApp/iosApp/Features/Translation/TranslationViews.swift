@@ -154,7 +154,7 @@ struct TranslationSearchView: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(Router.self) private var router
-    @State private var model = TranslationSearchModel()
+    @LazyModel private var model = TranslationSearchModel()
     let query: String
 
     var body: some View {

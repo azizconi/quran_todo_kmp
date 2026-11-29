@@ -26,7 +26,7 @@ struct AnalyticsScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = AnalyticsModel()
+    @LazyModel private var model = AnalyticsModel()
     @State private var stagger = StaggerState(screen: "analytics")
 
     var body: some View {
