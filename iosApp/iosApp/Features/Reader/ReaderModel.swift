@@ -51,7 +51,17 @@ final class ReaderModel {
 
     var vm: ReaderViewModel { holder.vm }
     var surah: SurahWithAyahs? { surahState.value }
-    var ayahs: [AyahEntity] { surahState.value?.ayahs ?? [] }
+    /// The ayahs of the surah, bridged from Kotlin ONCE per surah (a bridged list copies on every access: a row asked for it per frame).
+    var ayahs: [AyahEntity] {
+        if let hit = ayahCache, let current = surahState.value, hit.surah === current { return hit.list }
+        guard let current = surahState.value else { return [] }
+        let list = current.ayahs
+        ayahCache = (current, list)
+        return list
+    }
+    @ObservationIgnored private var ayahCache: (surah: SurahWithAyahs, list: [AyahEntity])?
+    @ObservationIgnored private var marksCache: [AyahMarks] = []
+    @ObservationIgnored private var placesCache: [MushafPlace] = []
     var number: Int { Int(route.surah) }
 
     init(route: Route) {
@@ -109,6 +119,7 @@ final class ReaderModel {
             let ranges = AyahWordsKt.wordRanges(text: shown).map { Int($0.first)..<(Int($0.last) + 1) }
             return QuranAyahDisplay(surah: n, ayah: Int(ayah.numberInSurah), displayText: shown, ranges: ranges)
         }
+        prewarmTajweed()
     }
 
     func bindEvents(toaster: Toaster, copy: Copy, celebrate: @escaping () -> Void) {
@@ -163,7 +174,15 @@ final class ReaderModel {
     func display(at index: Int, tajweed: Bool) -> QuranAyahDisplay? {
         guard displays.indices.contains(index) else { return nil }
         guard tajweed else { return displays[index] }
-        return TajweedService.shared.tajweedDisplay(for: displays[index]) ?? displays[index]
+        let service = TajweedService.shared
+        _ = service.version   // a surah that arrives or an alignment that finishes redraws the rows that read it
+        return service.tajweedDisplay(for: displays[index], compute: false) ?? displays[index]
+    }
+
+    /// Aligns the tajweed of the whole surah off the main thread (the rows only look the result up).
+    func prewarmTajweed() {
+        guard ReadingPrefs.shared.tajweed, !displays.isEmpty else { return }
+        TajweedService.shared.prewarm(displays)
     }
 
     /// Index of the ayah the list marks as current (`PlayerUi.highlightIndex`).
@@ -171,8 +190,15 @@ final class ReaderModel {
         player.value.highlightIndex(highlightPlaying: prefs.value.highlightPlayingAyah).map { Int(truncating: $0) }
     }
 
-    func place(at index: Int) -> MushafPlace? { vm.places.indices.contains(index) ? vm.places[index] : nil }
-    func marks(at index: Int) -> AyahMarks? { vm.marks.indices.contains(index) ? vm.marks[index] : nil }
+    /// The Kotlin lists are bridged once they are complete (they are filled when the surah is loaded), not on every row of every frame.
+    func place(at index: Int) -> MushafPlace? {
+        if placesCache.count != ayahs.count || placesCache.isEmpty { placesCache = vm.places }
+        return placesCache.indices.contains(index) ? placesCache[index] : nil
+    }
+    func marks(at index: Int) -> AyahMarks? {
+        if marksCache.count != ayahs.count || marksCache.isEmpty { marksCache = vm.marks }
+        return marksCache.indices.contains(index) ? marksCache[index] : nil
+    }
 
     func shareText(for ayah: AyahEntity, copy: Copy) -> String {
         ReaderPositionKt.ayahShareText(

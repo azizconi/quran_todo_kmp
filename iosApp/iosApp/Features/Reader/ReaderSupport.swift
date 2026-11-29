@@ -182,3 +182,117 @@ enum IdleLock {
         UIApplication.shared.isIdleTimerDisabled = !holders.isEmpty
     }
 }
+
+// MARK: - The reading line (which ayah is being read)
+
+/// The rule that says which ayah the person is reading, one for the counter of the dock, «Джуз · стр.», the scrubber, the bookmark, «Слушать
+/// с аята», «Следить», the check and the saved place. It follows `ayahOnReadingLine` of Kotlin (ReadingLine.kt: the ayah that crosses a line
+/// in the upper part of the visible area; at the end of the list the last ayah) with these differences, all for the iPhone:
+///  - the line is `fraction` of the visible height (the area under the bar and above the dock), so a short ayah near the top of the
+///    screen is not skipped;
+///  - the end is measured on the scroll view itself (offset against content, container and the live insets), never on a hand-measured card;
+///  - a list that fits on the screen has nothing to scroll: the first ayah;
+///  - after a jump ("Go to", the scrubber, the continue place) the ayah that was asked for is the one that is reported, until the person
+///    scrolls by hand (`pin`), whatever the length of the ayahs around it.
+/// `goToAnchor` is where a jump puts the ayah (a fraction of the visible height), above the line, so the ayah crosses the line.
+enum ReadingLine {
+    static let fraction: CGFloat = 0.30
+    static let goToAnchor: CGFloat = 0.15
+    /// Points of slack at the end of the list (a scroll view rarely rests on the exact pixel).
+    static let tolerance: CGFloat = 2
+    static let notMeasured = -2
+    static let headerOnTop = -1
+
+    /// A row (header = 0, ayah `i` = `i + 1`, the card of the next surah = `total + 1`) in the coordinates of the content.
+    struct Frame: Equatable {
+        var minY: CGFloat
+        var height: CGFloat
+        var maxY: CGFloat { minY + height }
+    }
+
+    /// The scroll view as `onScrollGeometryChange` sees it.
+    struct Metrics: Equatable {
+        var offsetY: CGFloat = 0
+        var contentHeight: CGFloat = 0
+        var containerHeight: CGFloat = 0
+        var insetTop: CGFloat = 0
+        var insetBottom: CGFloat = 0
+
+        /// `containerSize` of `ScrollGeometry` is the part of the scroll view between the bar and the dock (measured on a device: 874 - 118 - 90).
+        var visibleHeight: CGFloat { containerHeight }
+        /// The visible part in the coordinates of the content (at rest at the top the offset is minus the top inset).
+        var visibleTop: CGFloat { offsetY + insetTop }
+        var visibleBottom: CGFloat { visibleTop + containerHeight }
+        var scrollable: Bool { contentHeight > containerHeight + ReadingLine.tolerance }
+        var atEnd: Bool { scrollable && offsetY >= contentHeight - containerHeight - insetTop - ReadingLine.tolerance }
+        var line: CGFloat { visibleTop + visibleHeight * ReadingLine.fraction }
+    }
+
+    /// `notMeasured`, `headerOnTop` or the index (0-based) of the ayah.
+    static func ayah(frames: [Int: Frame], metrics m: Metrics, total: Int) -> Int {
+        guard total > 0, m.visibleHeight > 0, !frames.isEmpty else { return notMeasured }
+        if !m.scrollable { return 0 }
+        if m.atEnd, frames[total + 1] != nil { return total - 1 }
+        var chosen: Int?
+        let line = m.line
+        for key in frames.keys.sorted() where (frames[key]?.maxY ?? 0) > line {
+            chosen = key
+            break
+        }
+        let item = chosen ?? (frames.keys.max() ?? 0)
+        if item == 0 { return headerOnTop }
+        return item <= total ? item - 1 : total - 1
+    }
+}
+
+/// Everything the reader measures while it scrolls. NOT observable: it changes every frame, and the screen must not run its body for it.
+/// The screen reads it in handlers and publishes (to `@State`) only values that have really changed.
+@MainActor
+final class ReaderScrollTracker {
+    var frames: [Int: ReadingLine.Frame] = [:]
+    var metrics = ReadingLine.Metrics()
+    /// The ayah a jump asked for; reported while it is in view, until the person scrolls by hand.
+    var pin: Int?
+    /// Distance read since the bar last changed direction (`HeaderAutoHide`).
+    var scrollDy: CGFloat = 0
+    var phase = ScrollPhase.idle
+    /// The chips «к текущему» need to know which ayahs are in view; nothing else does.
+    var wantsRange = false
+
+    /// The ayah on the reading line; nil while a jump has not arrived yet or nothing is measured (the screen keeps what it had).
+    func reading(total: Int) -> Int? {
+        if let pin {
+            guard let f = frames[pin + 1], f.maxY > metrics.visibleTop, f.minY < metrics.visibleBottom else { return nil }
+            return pin
+        }
+        let value = ReadingLine.ayah(frames: frames, metrics: metrics, total: total)
+        return value == ReadingLine.notMeasured ? nil : value
+    }
+
+    /// The ayahs (0-based) that have a part in the visible area.
+    func visibleRange(total: Int) -> ClosedRange<Int>? {
+        let top = metrics.visibleTop, bottom = metrics.visibleBottom
+        let rows = frames.filter { $0.key >= 1 && $0.key <= total && $0.value.maxY > top && $0.value.minY < bottom }.keys
+        guard let lo = rows.min(), let hi = rows.max() else { return nil }
+        return (lo - 1)...(hi - 1)
+    }
+}
+
+extension View {
+    /// Writes the frame of a row (in the coordinates of the content, so it only changes when the layout does, not while scrolling) into the tracker.
+    func trackRow(_ index: Int, space: String, tracker: ReaderScrollTracker, changed: @escaping () -> Void) -> some View {
+        background(GeometryReader { g in
+            // A row that comes back into the lazy list reports itself again (the change below only fires when the size or place changed).
+            Color.clear.onAppear {
+                let rect = g.frame(in: .named(space))
+                tracker.frames[index] = ReadingLine.Frame(minY: rect.minY, height: rect.height)
+                changed()
+            }
+        })
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { rect in
+            tracker.frames[index] = ReadingLine.Frame(minY: rect.minY, height: rect.height)
+            changed()
+        }
+        .onDisappear { tracker.frames[index] = nil }
+    }
+}

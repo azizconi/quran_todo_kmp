@@ -6,44 +6,6 @@ final class LazyModelBox<Model> {
     var value: Model?
 }
 
-// MARK: - Frames of the rows (reading line, collapse, pinned row)
-
-struct RowFrame: Equatable {
-    let index: Int   // 0 header, 1...n ayahs, n + 1 the end card
-    let minY: CGFloat
-    let height: CGFloat
-}
-
-struct RowFramesKey: PreferenceKey {
-    static var defaultValue: [RowFrame] = []
-    static func reduce(value: inout [RowFrame], nextValue: () -> [RowFrame]) { value.append(contentsOf: nextValue()) }
-}
-
-extension View {
-    func trackRow(_ index: Int, space: String) -> some View {
-        background(GeometryReader { g in
-            let f = g.frame(in: .named(space))
-            Color.clear.preference(key: RowFramesKey.self, value: [RowFrame(index: index, minY: f.minY, height: f.height)])
-        })
-    }
-}
-
-/// `ayahOnReadingLine` of Kotlin (ReadingLine.kt) without the allocation of Kotlin objects on every scroll frame: the ayah crossing a
-/// line a fifth of the way down the visible area; at the end of the list the last ayah on screen. -2 not measured, -1 header, else index.
-func ayahOnReadingLine(_ frames: [RowFrame], top: CGFloat, visibleHeight: CGFloat, atEnd: Bool, total: Int) -> Int {
-    let items = frames.sorted { $0.index < $1.index }
-    guard !items.isEmpty, visibleHeight > 0 else { return ReaderViewModel.companion.NotMeasured.int }
-    let item: RowFrame
-    if atEnd {
-        item = items.last { $0.index >= 1 && $0.index <= total && $0.minY - top < visibleHeight } ?? items[items.count - 1]
-    } else {
-        let line = visibleHeight / 5
-        item = items.first { ($0.minY - top) + $0.height > line } ?? items[items.count - 1]
-    }
-    if item.index == 0 { return ReaderViewModel.companion.HeaderOnTop.int }
-    return item.index <= total ? item.index - 1 : total - 1
-}
-
 // MARK: - Screen
 
 /// The text reader (S5.1): the surah as a list (header with the cartouche, Bismillah, ayahs, the next surah), the native bar that takes
@@ -141,11 +103,17 @@ private struct ReaderContent: View {
     @State private var following = true
     @State private var flash: Int?
     @State private var celebration = 0
-    @State private var reading = ReaderViewModel.companion.NotMeasured.int
-    @State private var collapsed: CGFloat = 0
-    @State private var frames: [RowFrame] = []
-    @State private var viewport = CGSize.zero
+    /// The ayah on the reading line (`ReadingLine`); published only when it changes.
+    @State private var reading = ReadingLine.notMeasured
+    /// What the scroll view measures every frame lives here, NOT in `@State`: writing it would run the whole body on every frame.
+    @State private var tracker = ReaderScrollTracker()
+    /// The insets of the scroll view (the bar, the dock, the safe area); they change a few times, not while scrolling.
     @State private var insets = EdgeInsets()
+    /// The ayahs in view, kept only while the chips «к текущему» need them.
+    @State private var visibleRange: ClosedRange<Int>?
+    @State private var footnote: FootnoteNote?
+    /// Navigation that waits for the sheet to be gone (`navigateAfterSheet`).
+    @State private var afterDismiss: (() -> Void)?
     @State private var enter: CGFloat = 0
     @State private var meaning: (ayah: Int, word: Int)?
     @State private var sheetAfter: ReaderSheet?
@@ -154,8 +122,6 @@ private struct ReaderContent: View {
     @State private var readAlong = ReadAlong()
     /// The bar goes away while the person reads downwards and comes back going up (`HeaderAutoHide`).
     @State private var headerHidden = false
-    @State private var scrollDy: CGFloat = 0
-    @State private var scrollPhase = ScrollPhase.idle
     @State private var scrubbing = false
     /// The chip «Назад к стр. N» after a jump of the scrubber or «Перейти» (it leaves by itself after 8 s).
     @State private var jumpBack: JumpBack?
@@ -181,31 +147,36 @@ private struct ReaderContent: View {
         let prefs = ReadingPrefs.shared
         let player = model.player.value
         let playingHere = player.active && (player.isPlaying || player.isPreparing)
+        let wantsRange = playingHere || readAlong.state == .listening
+        tracker.wantsRange = wantsRange
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ReaderHeaderView(model: model, celebration: celebration, enter: enter,
                                      onStatus: { sheet = .surah(status: true) },
                                      offerVisible: offerVisible, onOffer: answerOffer)
-                        .id(-1).trackRow(0, space: space)
+                        .id(-1).trackRow(0, space: space, tracker: tracker, changed: refreshReading)
                     ForEach(0..<total, id: \.self) { index in
-                        row(index).id(index).trackRow(index + 1, space: space)
+                        row(index).id(index).trackRow(index + 1, space: space, tracker: tracker, changed: refreshReading)
                     }
                     NextSurahCardView(next: model.nextSurah(copy: copy),
                                       onOpen: { router.openReader(model.number + 1, origin: "next") },
                                       onStartOver: { router.openReader(1, origin: "next") })
-                        .opacity(enter).trackRow(total + 1, space: space).padding(.bottom, QhSpacing.x4)
+                        .opacity(enter).trackRow(total + 1, space: space, tracker: tracker, changed: refreshReading)
+                        .padding(.bottom, QhSpacing.x4)
                 }
+                // The rows are measured in the coordinates of the content: they change when the layout does, not while scrolling.
+                .coordinateSpace(name: space)
             }
-            .coordinateSpace(name: space)
             .scrollDismissesKeyboard(.interactively)
-            .background(GeometryReader { g in Color.clear.onAppear { updateGeometry(g) }.onChange(of: g.size) { _, _ in updateGeometry(g) } })
-            .onPreferenceChange(RowFramesKey.self) { handle($0) }
-            .simultaneousGesture(DragGesture(minimumDistance: 10).onChanged { _ in if following { following = false } })
-            .onScrollPhaseChange { _, phase in scrollPhase = phase }
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
-                onScrolled(from: old, to: new)
+            .onScrollPhaseChange { _, phase in scrollPhaseChanged(phase) }
+            .onScrollGeometryChange(for: ReadingLine.Metrics.self) { g in
+                ReadingLine.Metrics(offsetY: g.contentOffset.y, contentHeight: g.contentSize.height, containerHeight: g.containerSize.height,
+                                    insetTop: g.contentInsets.top, insetBottom: g.contentInsets.bottom)
+            } action: { old, new in
+                scrolled(from: old, to: new)
             }
+            .onChange(of: wantsRange) { _, _ in refreshReading() }
             .softBottomEdge()
             .modifier(GlassBarRoom(show: recall?.active != true, bar: AnyView(glassBar)))
             .overlay(alignment: .bottom) { floaters(proxy: proxy, player: player, playingHere: playingHere) }
@@ -220,7 +191,7 @@ private struct ReaderContent: View {
             .onAppear { start(proxy) }
             .onChange(of: followTarget(playingHere)) { _, target in
                 guard let target else { return }
-                bring(target, proxy: proxy, anchor: 0.3)
+                bring(target, proxy: proxy)
             }
             .onChange(of: player.index) { _, now in
                 if !player.active, player.selected { bringIfHidden(Int(now), proxy: proxy) }
@@ -228,16 +199,16 @@ private struct ReaderContent: View {
             .onChange(of: playingHere) { _, now in if now { following = true } }
             .onChange(of: recall?.currentIndex) { old, now in
                 guard let now else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.16)) { bring(now, proxy: proxy, anchor: 0.3) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.16)) { bring(now, proxy: proxy) }
                 DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.55)) { revealRow(now, proxy: proxy, force: true) }
             }
             .onChange(of: readAlong.state) { _, state in
-                if state == .listening { following = true; bring(max(readAlong.ayah - 1, 0), proxy: proxy, anchor: 0.3) }
+                if state == .listening { following = true; bring(max(readAlong.ayah - 1, 0), proxy: proxy) }
             }
             .onChange(of: scrollTarget) { _, target in
                 guard let target else { return }
                 scrollTarget = nil
-                bring(target, proxy: proxy, anchor: 0.3)
+                bring(target, proxy: proxy)
             }
             .onChange(of: reading) { _, index in model.vm.onVisibleAyah(index: Int32(index)) }
             .onChange(of: prefs.wordMeanings) { _, on in if !on { meaning = nil } }
@@ -248,6 +219,8 @@ private struct ReaderContent: View {
         .toolbarVisibility(recall?.active == true && !headerHidden ? .visible : .hidden, for: .navigationBar)
         .navigationTitle("")
         .sheet(item: $sheet, onDismiss: presentQueuedSheet) { sheetContent($0) }
+        // One sheet for the footnotes of all the rows (a sheet per row would sit inside the lazy list).
+        .sheet(item: $footnote) { note in FootnoteSheetContent(note: note, title: copy.footnote.sheetTitle(number: Int32(note.number))) }
         .navigationBarBackButtonHidden(recall?.active == true)
         .toolbarBackground(recall?.active == true ? qh.colors.goldContainer : qh.colors.readerBg, for: .navigationBar)
         .sheet(isPresented: Binding(get: { recall?.exitPrompt == true && recall?.session?.finished == false },
@@ -269,7 +242,6 @@ private struct ReaderContent: View {
         }
         .onChange(of: recall?.ended) { _, ended in if ended == true { withQhAnimation(QhMotion.gentle) { recall = nil } } }
         .onChange(of: recall?.active) { _, on in if on == true { meaning = nil; setHeader(hidden: false); IdleLock.set(true, owner: self.model) } }
-        .onChange(of: model.statuses.value.count) { _, _ in }
         .onChange(of: anything || prefs.keepScreenOn) { _, on in IdleLock.set(on, owner: model) }
         // The audio and the voice never run together: sound that starts ends the listening.
         .onChange(of: anything) { _, on in if on, readAlong.isActive { readAlong.stop() } }
@@ -303,9 +275,9 @@ private struct ReaderContent: View {
                 }
             }
             #endif
-            if prefs.tajweed { TajweedService.shared.prepare(surah: model.number) }
+            if prefs.tajweed { TajweedService.shared.prepare(surah: model.number); model.prewarmTajweed() }
         }
-        .onChange(of: prefs.tajweed) { _, on in if on { TajweedService.shared.prepare(surah: model.number) } }
+        .onChange(of: prefs.tajweed) { _, on in if on { TajweedService.shared.prepare(surah: model.number); model.prewarmTajweed() } }
         .onDisappear { IdleLock.set(false, owner: model); readAlong.stop(); recall?.voice.reset() }
         .task(id: flash) {
             guard flash != nil else { return }
@@ -343,47 +315,21 @@ private struct ReaderContent: View {
         }
     }
 
+    /// A row of the text reader: it builds its own data (`ReaderRowHost`), so this screen hands over a few small values and does no
+    /// per-row work when it runs again for the reading line, the bar or the dock.
     private func normalRow(_ index: Int) -> some View {
-        let prefs = ReadingPrefs.shared
-        let ayah = model.ayahs[index]
-        let player = model.player.value
-        let marks = model.marks(at: index)
-        let view = model.view.value
-        let translation = view.showsTranslation ? model.translation(ayah) : nil
-        let hidden = recall == nil && view == .translation && translation != nil && !model.isRevealed(index)
-        let follow = recall == nil && Int(truncating: player.followIndex ?? -1) == index
-        let readHere = readAlong.state == .listening && recall == nil && readAlong.ayah - 1 == index
-        let marked = recall != nil ? false : (model.highlightIndex() == index || flash == index || readHere)
-        let hasLine = marks?.hasLine == true
-        let line: [String?]? = hasLine ? { let l = copy.mushaf.markLine(marks: marks!); return [l.start, l.end] }() : nil
-        let practice = model.practice.value
-        let range: ClosedRange<Int>? = practice.rangeEnabled ? (Int(practice.startAyah) - 1)...(Int(practice.endAyah) - 1) : nil
-        let data = AyahRowData(
-            index: index, number: Int(ayah.numberInSurah),
-            ayah: model.display(at: index, tajweed: prefs.tajweed) ?? model.displays[index],
-            translation: translation,
-            footnotes: view.showsTranslation ? model.footnotesOf(ayah) : nil,
-            status: rdStatus(model.statusOf(ayah)), weak: model.isWeak(ayah), hasNote: model.hasNote(ayah),
-            marked: marked, range: rangePosition(index, range),
-            markLine: line, markSpoken: hasLine ? copy.mushaf.markLine(marks: marks!).spoken : "",
-            arabicHidden: hidden, revealHint: hidden && index == firstHiddenIndex(),
-            translationMissing: index == 0 && model.translationMissing.value.boolValue,
-            follow: follow, playing: player.active && player.isPlaying,
-            meaningsOn: prefs.wordMeanings && recall == nil, meaningWord: meaning?.ayah == index ? meaning?.word : nil,
-            tajweed: prefs.tajweed, face: prefs.face, size: prefs.size,
-            similar: prefs.similarMarks && recall == nil && SimilarService.shared.hasSimilar(surah: model.number, ayah: Int(ayah.numberInSurah)),
-            voiceWord: readHere ? readAlong.wordInAyah : nil
-        )
-        let callbacks = AyahRowCallbacks(
-            select: { tap($0) },
-            more: { openSheet($0) },
-            retryTranslation: { model.vm.retryTranslation() },
-            wordTap: { index, word, startMs in wordTap(index, word, startMs) }
-        )
-        return AyahRowView(data: data, sajdaValue: marks?.sajda, callbacks: callbacks)
+        let readHere = recall == nil && readAlong.state == .listening && readAlong.ayah - 1 == index
+        return ReaderRowHost(model: model, index: index, recallPresent: recall != nil, flashed: flash == index, readHere: readHere,
+                             voiceWord: readHere ? readAlong.wordInAyah : nil, meaningWord: meaning?.ayah == index ? meaning?.word : nil,
+                             hintRow: index == max(reading, 0), actions: rowActions)
             .equatable()
             .opacity(enter)
             .offset(y: (1 - enter) * 24)
+    }
+
+    private var rowActions: ReaderRowActions {
+        ReaderRowActions(select: { tap($0) }, more: { openSheet($0) },
+                         wordTap: { index, word, startMs in wordTap(index, word, startMs) }, openNote: { footnote = $0 })
     }
 
     /// A tap on an ayah opens its sheet; in «Только перевод» it shows or hides the Arabic of that ayah first (the number opens the sheet).
@@ -404,9 +350,6 @@ private struct ReaderContent: View {
         sheet = .ayah(index)
     }
 
-    /// The first ayah in view whose Arabic is hidden: it alone carries the hint line.
-    private func firstHiddenIndex() -> Int? { max(reading, 0) }
-
     private func wordTap(_ index: Int, _ word: Int, _ startMs: Int?) {
         if ReadingPrefs.shared.wordMeanings {
             withQhAnimation(QhMotion.snappy) { meaning = (meaning?.ayah == index && meaning?.word == word) ? nil : (index, word) }
@@ -422,19 +365,56 @@ private struct ReaderContent: View {
 
     /// The bar hides after 24 pt of reading down and comes back after 24 pt up (`HeaderAutoHide`); not while the person is not the one
     /// scrolling, with VoiceOver, with reduced motion, over a sheet, in the check mode or while the scrubber is held.
-    private func onScrolled(from old: CGFloat, to new: CGFloat) {
-        let delta = new - old
-        guard delta != 0, scrollPhase == .interacting || scrollPhase == .decelerating else { return }
-        if (delta > 0) != (scrollDy > 0) { scrollDy = 0 }
-        scrollDy += delta
-        let locked = reduced || voiceOver || sheet != nil || recall != nil || scrubbing
-        let visible = HeaderAutoHide.shared.next(visible: !headerHidden, accumulatedDy: Float(scrollDy), atTop: new <= 24, locked: locked)
-        setHeader(hidden: !visible)
+    private func scrolled(from old: ReadingLine.Metrics, to new: ReadingLine.Metrics) {
+        tracker.metrics = new
+        if abs(new.insetTop - insets.top) > 0.5 || abs(new.insetBottom - insets.bottom) > 0.5 {
+            insets = EdgeInsets(top: new.insetTop, leading: 0, bottom: new.insetBottom, trailing: 0)
+        }
+        let delta = (new.offsetY + new.insetTop) - (old.offsetY + old.insetTop)
+        if delta != 0, tracker.phase == .interacting || tracker.phase == .decelerating {
+            if (delta > 0) != (tracker.scrollDy > 0) { tracker.scrollDy = 0 }
+            tracker.scrollDy += delta
+            let locked = reduced || voiceOver || sheet != nil || recall != nil || scrubbing
+            let visible = HeaderAutoHide.shared.next(visible: !headerHidden, accumulatedDy: Float(tracker.scrollDy),
+                                                     atTop: new.offsetY + new.insetTop <= 24, locked: locked)
+            setHeader(hidden: !visible)
+        }
+        refreshReading()
+    }
+
+    private func scrollPhaseChanged(_ phase: ScrollPhase) {
+        tracker.phase = phase
+        if phase == .interacting {
+            // The person took the list in their hand: a jump no longer decides which ayah is read, and the audio is no longer followed.
+            tracker.pin = nil
+            if following { following = false }
+        } else if phase == .idle {
+            releasePinIfAway()
+        }
+    }
+
+    /// A jump that ended somewhere else (the list could not move there) no longer holds the reading.
+    private func releasePinIfAway() {
+        guard let pin = tracker.pin else { return }
+        let m = tracker.metrics
+        if let f = tracker.frames[pin + 1], f.maxY > m.visibleTop, f.minY < m.visibleBottom { return }
+        tracker.pin = nil
+        refreshReading()
+    }
+
+    /// The ayah on the reading line, and the ayahs in view while a chip needs them; published only when they changed.
+    private func refreshReading() {
+        let next = tracker.reading(total: total)
+        if let next, next != reading { reading = next }
+        if tracker.wantsRange {
+            let range = tracker.visibleRange(total: total)
+            if range != visibleRange { visibleRange = range }
+        }
     }
 
     private func setHeader(hidden: Bool) {
         guard hidden != headerHidden else { return }
-        if hidden { scrollDy = 0 }
+        if hidden { tracker.scrollDy = 0 }
         withQhAnimation(QhMotion.snappy) { headerHidden = hidden }
     }
 
@@ -447,12 +427,14 @@ private struct ReaderContent: View {
     @ViewBuilder private func scrubber(proxy: ScrollViewProxy) -> some View {
         if recall == nil, total > 1, model.view.value != .pages {
             let current = min(max(reading, 0), total - 1) + 1
-            SurahScrubberView(surah: model.number, ayahCount: total, current: current, topInset: insets.top + QhSpacing.x2,
-                              bottomInset: max(insets.bottom, 0) + 120,
+            SurahScrubberView(surah: model.number, ayahCount: total, current: current, topInset: max(insets.top, 0) + QhSpacing.x2,
+                              bottomInset: max(insets.bottom, 0) + QhSpacing.x6,
                               onBegin: { scrubbing = true; following = false; setHeader(hidden: false) },
                               onScrub: { ayah in
+                                  tracker.pin = ayah - 1
                                   var transaction = Transaction(); transaction.disablesAnimations = true
                                   withTransaction(transaction) { proxy.scrollTo(ayah - 1, anchor: .top) }
+                                  refreshReading()
                               },
                               onEnd: { from, to in
                                   scrubbing = false
@@ -463,28 +445,11 @@ private struct ReaderContent: View {
 
     // MARK: Geometry and scrolling
 
-    private func updateGeometry(_ g: GeometryProxy) {
-        viewport = g.size
-        insets = g.safeAreaInsets
-    }
-
-    private func handle(_ next: [RowFrame]) {
-        frames = next
-        let top = insets.top
-        if let header = next.first(where: { $0.index == 0 }) {
-            let scrolled = top - header.minY
-            let value = min(max((scrolled - 72) / 60, 0), 1)
-            if abs(value - collapsed) > 0.02 { collapsed = value }
-        } else if collapsed != 1 { collapsed = 1 }
-        let visible = viewport.height - insets.top - insets.bottom
-        let end = next.first { $0.index == total + 1 }
-        let atEnd = end.map { $0.minY + $0.height <= viewport.height - insets.bottom + 1 } ?? false
-        let index = ayahOnReadingLine(next, top: top, visibleHeight: visible, atEnd: atEnd, total: total)
-        if index != reading { reading = index }
-    }
-
     private func start(_ proxy: ScrollViewProxy) {
         if initialIndex > 0 {
+            // The place the reader opened on is the ayah that is read until the person scrolls, whatever the ayahs around it are like.
+            tracker.pin = initialIndex
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if tracker.pin == initialIndex { releasePinIfAway() } }
             DispatchQueue.main.async { proxy.scrollTo(initialIndex, anchor: .top) }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { proxy.scrollTo(initialIndex, anchor: .top) }
         }
@@ -499,28 +464,34 @@ private struct ReaderContent: View {
         return playingHere ? Int(model.player.value.index) : nil
     }
 
-    private func bring(_ index: Int, proxy: ScrollViewProxy, anchor: CGFloat) {
+    /// Scrolls to an ayah so that it crosses the reading line (the anchor is above the line, `ReadingLine.goToAnchor`) and makes it the
+    /// ayah that is read until the person scrolls by hand, so a jump to 14 says 14 and not the long ayah before it.
+    private func bring(_ index: Int, proxy: ScrollViewProxy, anchor: CGFloat = ReadingLine.goToAnchor) {
         guard total > 0 else { return }
         let i = min(max(index, 0), total - 1)
-        if let f = frames.first(where: { $0.index == i + 1 }) {
-            let wanted = insets.top + (viewport.height - insets.top - insets.bottom) * anchor
-            if abs(f.minY - wanted) < 16 { return }
+        tracker.pin = i
+        let m = tracker.metrics
+        if let f = tracker.frames[i + 1] {
+            let wanted = m.visibleTop + m.visibleHeight * anchor
+            if abs(f.minY - wanted) < 16 { refreshReading(); return }
         }
         withQhAnimation(.smooth(duration: 0.45)) { proxy.scrollTo(i, anchor: UnitPoint(x: 0.5, y: anchor)) }
+        refreshReading()
+        // A jump that never arrives (the list could not move there) must not hold the reading for ever.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if tracker.pin == i { releasePinIfAway() } }
     }
 
     private func bringIfHidden(_ index: Int, proxy: ScrollViewProxy) {
-        let bottom = viewport.height - insets.bottom
-        if let f = frames.first(where: { $0.index == index + 1 }), f.minY >= insets.top, f.minY + f.height <= bottom { return }
-        bring(index, proxy: proxy, anchor: 0.3)
+        let m = tracker.metrics
+        if let f = tracker.frames[index + 1], f.minY >= m.visibleTop, f.maxY <= m.visibleBottom { return }
+        bring(index, proxy: proxy)
     }
 
     /// Once the row of actions has opened, make sure it is not hidden behind the dock.
     private func revealRow(_ index: Int, proxy: ScrollViewProxy, force: Bool = false) {
-        guard force, let f = frames.first(where: { $0.index == index + 1 }) else { return }
-        let bottom = viewport.height - insets.bottom
-        let visible = bottom - insets.top
-        if f.minY + f.height > bottom, f.height < visible {
+        let m = tracker.metrics
+        guard force, let f = tracker.frames[index + 1] else { return }
+        if f.maxY > m.visibleBottom, f.height < m.visibleHeight {
             withQhAnimation(.smooth(duration: 0.3)) { proxy.scrollTo(index, anchor: .bottom) }
         }
     }
@@ -531,16 +502,16 @@ private struct ReaderContent: View {
         let r = copy.reader
         let readingAlong = readAlong.state == .listening
         let current = readingAlong ? max(readAlong.ayah - 1, 0) : Int(player.index)
-        let currentVisible = frames.contains { $0.index == current + 1 }
+        let currentVisible = visibleRange?.contains(current) ?? false
         let showJump = !following && (playingHere || readingAlong) && !currentVisible && recall == nil
-        let pointsUp = frames.map(\.index).min().map { $0 > current + 1 } ?? false
+        let pointsUp = visibleRange.map { $0.lowerBound > current } ?? false
         VStack(spacing: QhSpacing.x2) {
             if let back = jumpBack {
                 FloatingChip(icon: "arrow.uturn.backward", label: copy.reading.backToPage(page: Int32(back.page))) {
                     let index = min(max(Int(back.ayah) - 1, 0), max(total - 1, 0))
                     following = false
                     withQhAnimation(QhMotion.gentle) { jumpBack = nil }
-                    bring(index, proxy: proxy, anchor: 0.3)
+                    bring(index, proxy: proxy)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -553,7 +524,7 @@ private struct ReaderContent: View {
             if showJump {
                 FloatingChip(icon: pointsUp ? "arrow.up" : "arrow.down", label: r.jumpToCurrent) {
                     following = true
-                    bring(current, proxy: proxy, anchor: 0.3)
+                    bring(current, proxy: proxy)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -668,8 +639,19 @@ private struct ReaderContent: View {
 
     // MARK: Sheets
 
+    /// The sheet has gone: what waited for it (a navigation, a second sheet) goes now.
     private func presentQueuedSheet() {
+        if let action = afterDismiss { afterDismiss = nil; action() }
         if let next = sheetAfter { sheetAfter = nil; sheet = next }
+    }
+
+    /// Closes the sheet and runs `action` when it is really gone: a push or a replace of the screen while a sheet is still leaving is lost.
+    private func navigateAfterSheet(_ action: @escaping () -> Void) {
+        guard sheet != nil else { action(); return }
+        afterDismiss = action
+        sheet = nil
+        // `onDismiss` is the signal; if it never comes, do it anyway.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { presentQueuedSheet() }
     }
 
     @ViewBuilder private func sheetContent(_ kind: ReaderSheet) -> some View {
@@ -713,21 +695,20 @@ private struct ReaderContent: View {
             scrollTarget = index
         } else {
             let dest = ReaderRouting.shared.goTo(surah: Int32(surah), ayah: Int32(ayah))
-            if let route = Route(dest: dest) { router.replaceTop(with: route) }
+            if let route = Route(dest: dest) { navigateAfterSheet { router.replaceTop(with: route) } }
         }
     }
 
     /// A pick in the «Aa» sheet: the text views change in place, «Страницы» leaves for the mushaf on the same ayah.
     private func chooseView(_ value: ReaderView) {
         model.vm.setView(value: value)
-        if value == .pages { sheet = nil; openPages() }
+        if value == .pages { navigateAfterSheet { openPages() } }
     }
 
     /// «По одному аяту»: «Листать» opens on the ayah on the reading line (it is not a stored view).
     private func openOneByOne() {
         let ayah = max(Int(truncating: model.currentAyah.value), 1)
-        sheet = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { router.openScroll(surah: Int(model.number), ayah: Int(ayah)) }
+        navigateAfterSheet { router.openScroll(surah: Int(model.number), ayah: Int(ayah)) }
     }
 
     private func openPages() {

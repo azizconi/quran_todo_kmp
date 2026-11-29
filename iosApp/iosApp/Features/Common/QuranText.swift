@@ -77,10 +77,14 @@ struct QuranText: View, Equatable {
     var endSign: AyahEndSignSpec?
     var color: Color?
     var onWordTap: ((Int) -> Void)?
+    /// A plain ayah (no wash, veil, accent, tap or anchored word) is drawn as ONE `Text` built once per ayah and style (the reader: a
+    /// long surah has hundreds of them). Anything that needs a word of its own keeps the word-by-word layout.
+    var single = false
 
     init(ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false, currentWord: Int? = nil,
          accentWords: Set<Int> = [], flaggedWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, endSign: AyahEndSignSpec? = nil, color: Color? = nil,
-         onWordTap: ((Int) -> Void)? = nil) {
+         onWordTap: ((Int) -> Void)? = nil, single: Bool = false) {
+        self.single = single
         self.ayah = ayah
         self.face = face
         self.readingSize = readingSize
@@ -101,10 +105,23 @@ struct QuranText: View, Equatable {
         a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.face == b.face && a.readingSize == b.readingSize
             && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.flaggedWords == b.flaggedWords
             && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.endSign == b.endSign && a.color == b.color
-            && (a.onWordTap == nil) == (b.onWordTap == nil)
+            && (a.onWordTap == nil) == (b.onWordTap == nil) && a.single == b.single
+    }
+
+    private var isPlain: Bool {
+        single && onWordTap == nil && currentWord == nil && accentWords.isEmpty && flaggedWords.isEmpty && anchoredWord == nil
+            && veil == nil && !endMarker
     }
 
     var body: some View {
+        if isPlain {
+            QuranRunText(ayah: ayah, face: face, fontSize: fontSize, ink: color ?? qh.colors.ink, tajweed: showTajweed, endSign: endSign)
+        } else {
+            wordByWord
+        }
+    }
+
+    @ViewBuilder private var wordByWord: some View {
         let c = qh.colors
         let ink = color ?? c.ink
         let lineHeight = fontSize * face.readingLineFactor
@@ -143,6 +160,101 @@ struct QuranText: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .trailing)
         .environment(\.layoutDirection, .leftToRight)
         .modifier(StaticAccessibility(enabled: !tapping, label: endSign.map { "\($0.spoken). \(ayah.text)" } ?? ayah.text))
+    }
+}
+
+/// The plain ayah as one `Text(AttributedString)`: right to left, the tajweed colours in the runs, the end sign ﴿٢٥٥﴾ at the end of the
+/// last line. The attributed string is cached per ayah, face, size, tajweed and colours (`QuranRunCache`), so scrolling never builds it twice.
+private struct QuranRunText: View {
+    @Environment(\.qh) private var qh
+    let ayah: QuranAyahDisplay
+    let face: QhQuranFace
+    let fontSize: CGFloat
+    let ink: Color
+    let tajweed: Bool
+    let endSign: AyahEndSignSpec?
+
+    var body: some View {
+        let built = QuranRunCache.built(ayah: ayah, face: face, fontSize: fontSize, ink: ink, tajweed: tajweed, endSign: endSign,
+                                        dark: qh.isDark, gold: qh.colors.gold, due: qh.colors.due)
+        // The line height of the word layout (`readingLineFactor`): the font's own height plus the rest as line spacing, half of it above
+        // the first line and half under the last, so a row costs what it cost word by word.
+        let extra = max(fontSize * face.readingLineFactor - built.naturalLineHeight, 0)
+        Text(built.text)
+            .environment(\.layoutDirection, .rightToLeft)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(extra)
+            .padding(.vertical, extra / 2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(endSign.map { "\($0.spoken). \(ayah.text)" } ?? ayah.text))
+            .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+private final class RunBox {
+    let text: AttributedString
+    let naturalLineHeight: CGFloat
+    init(_ text: AttributedString, _ height: CGFloat) { self.text = text; naturalLineHeight = height }
+}
+
+private enum QuranRunCache {
+    static let cache: NSCache<NSString, RunBox> = {
+        let c = NSCache<NSString, RunBox>()
+        c.countLimit = 1500
+        return c
+    }()
+
+    static func built(ayah: QuranAyahDisplay, face: QhQuranFace, fontSize: CGFloat, ink: Color, tajweed: Bool, endSign: AyahEndSignSpec?,
+                      dark: Bool, gold: Color, due: Color) -> RunBox {
+        let useTajweed = tajweed && !ayah.tajweed.isEmpty
+        var key = "\(ayah.id)|\(ayah.text.utf16.count)|\(face.postScriptName)|\(fontSize)|\(useTajweed ? 1 : 0)|\(dark ? 1 : 0)|\(ink)"
+        if let endSign { key += "|\(endSign.number)|\(endSign.weak ? 1 : 0)|\(endSign.numberColor)" }
+        if let hit = cache.object(forKey: key as NSString) { return hit }
+
+        var out = AttributedString()
+        for (i, word) in ayah.words.enumerated() {
+            if i > 0 { out += AttributedString(" ") }
+            var part = AttributedString(QuranGlyphs.prepare(word.text, face: face))
+            part.foregroundColor = ink
+            if useTajweed {
+                for run in word.tajweed {
+                    let range = NSRange(location: run.start, length: run.end - run.start)
+                    if let r = Range(range, in: part) { part[r].foregroundColor = TajweedPalette.color(run.rule, dark: dark) }
+                }
+            }
+            out += part
+        }
+        out.font = Font.custom(face.postScriptName, fixedSize: fontSize)
+        if let endSign {
+            // Isolated left to right, so the sign reads as it did in its own view: ﴿ number ﴾.
+            var signed = AttributedString("\u{00A0}\u{2066}")
+            signed.foregroundColor = ink
+            var open = AttributedString("\u{FD3F}")
+            open.foregroundColor = gold
+            var number = AttributedString(AyahEndSign.arabicIndic(endSign.number))
+            number.foregroundColor = endSign.numberColor
+            number.inlinePresentationIntent = .stronglyEmphasized
+            var close = AttributedString("\u{FD3E}")
+            close.foregroundColor = gold
+            signed += open + number + close
+            if endSign.weak {
+                var dot = AttributedString("\u{00A0}\u{25CF}")
+                dot.foregroundColor = due
+                signed += dot
+            }
+            var end = AttributedString("\u{2069}")
+            end.foregroundColor = ink
+            signed += end
+            signed.font = Font.custom(face.postScriptName, fixedSize: fontSize * 0.72)
+            out += signed
+        }
+        let height = UIFont(name: face.postScriptName, size: fontSize)?.lineHeight ?? fontSize * 1.6
+        let box = RunBox(out, height)
+        cache.setObject(box, forKey: key as NSString)
+        return box
     }
 }
 
