@@ -1,9 +1,11 @@
 import ComposeApp
 import SwiftUI
 
-/// The end of the lesson (`LessonSummary.kt`): the title, the days in a row, the forecast of the plan, «That's all for today» and what
-/// waits tomorrow (the same line as the Lesson tab), then one primary «Done» that closes the cover. The calm celebration plays only when
-/// the lesson was closed in this visit, not when it is opened again. The reminder ask stays: this is the moment of need.
+/// The end of the lesson (`LessonSummary.kt`, phase 6): the title («An-Nas 1-6 learned», or «Lesson done» when nothing new was learned), when
+/// the passages come back, a thin gold line drawn over the three numbers (ayahs today, minutes, days in a row; motion 26: the line draws in
+/// 0.8 s and the digits roll), then one primary «Read the meaning of these ayahs» (only when a new passage was learned), the quiet line about
+/// the prayer and «Done». «Train the hard ones» and «Test» live in the «...» menu. The calm celebration plays only when the lesson was
+/// closed in this visit. The reminder ask stays: this is the moment of need.
 struct LessonSummaryView: View {
     let model: LessonModel
     let summary: LessonUiSummary
@@ -11,80 +13,84 @@ struct LessonSummaryView: View {
     @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var burst = 0
     @State private var celebrated = false
     @State private var quizReady = false
     @State private var finishedSurah: Int?
     @State private var shown = false
+    @State private var line: CGFloat = 0
+    @State private var rolled = false
 
     var body: some View {
-        let c = copy.lessonCopy
         let extras = copy.summaryExtrasCopy
-        let plan = summary.plan
-        let done = summary.steps.reduce(0) { $0 + Int($1.done) }
-        let streak = Int(truncating: model.streak.value)
+        let ui = summary.summary
+        let title = ui?.learnedTitle ?? extras.lessonDone
+        let meaning = ui?.meaningTarget
         let hardCount = Int(truncating: model.hardCount.value)
         let language = copy.language
-        let tomorrowNew: String? = plan.tomorrow.newPassage.map { range in
-            "\(model.surahTitle(Int(range.surah), language: language)) \(range.startAyah == range.endAyah ? "\(range.startAyah)" : "\(range.startAyah)–\(range.endAyah)")"
-        }
-        let forecastLine: String? = model.forecast.value.flatMap { forecast in
-            if forecast.finished { return c.planFinished }
-            if forecast.behindAyahs > 0 { return c.forecastBehind(ayahs: forecast.behindAyahs) }
-            if let finish = forecast.finishEpochDay { return c.forecastFinish(date: copy.day(Int(truncating: finish))) }
-            return nil
-        }
-        let durations = model.lessonDurations.value
-        let takesLine = LessonDurations.shared.medianMinutes(stored: durations).map { extras.takesAbout(minutes: Int32(truncating: $0)) }
+        let done = summary.steps.reduce(0) { $0 + Int($1.done) }
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: QhSpacing.x4) {
+                    if hardCount > 0 || quizReady {
+                        HStack {
+                            Spacer(minLength: 0)
+                            moreMenu(hardCount: hardCount, label: extras.moreActions)
+                        }
+                    }
                     ZStack {
                         CelebrationBurst(trigger: burst, radius: 150)
-                        Text(c.summaryTitle).qhText({ $0.headline }).multilineTextAlignment(.center)
+                        Text(title).qhText({ $0.headline }).multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
                     }
                     .scaleEffect(shown || reduced ? 1 : 0.94).opacity(shown || reduced ? 1 : 0)
+                    if let next = ui?.nextReviewLine {
+                        Text(next).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                            .opacity(shown || reduced ? 1 : 0)
+                    }
                     if let surah = finishedSurah {
-                        OrnamentDivider().padding(.top, QhSpacing.x2)
                         Text(extras.surahComplete(name: model.surahTitle(surah, language: language)))
-                            .qhText({ $0.title2 }).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                            .qhText({ $0.title1 }).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                             .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     }
-                    QhCard(padding: QhSpacing.cardLarge) {
-                        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                            if streak > 0 { line(c.streak(days: Int32(streak))) }
-                            if let forecastLine { line(forecastLine) }
-                            // The real time of the lesson, once enough lessons were measured.
-                            if let takesLine { line(takesLine) }
-                            Text(c.allDone).qhText({ $0.title2 })
-                            Text(c.tomorrow(newRange: tomorrowNew, dueCount: plan.tomorrow.dueCount)).qhText({ $0.body })
+                    if let ui {
+                        VStack(spacing: QhSpacing.x4) {
+                            GoldLine().trim(from: 0, to: line)
+                                .stroke(qh.colors.gold, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                                .frame(height: 2)
+                                .accessibilityHidden(true)
+                            numbers(ui: ui, extras: extras)
                         }
+                        .padding(.top, QhSpacing.x2)
                     }
-                    .offset(y: shown || reduced ? 0 : 14).opacity(shown || reduced ? 1 : 0)
                     ReminderAskCard()
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x6).padding(.bottom, QhSpacing.x3)
             }
             .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 0) {
-                if hardCount > 0 || quizReady {
-                    // Secondary ways to go on, as text links above the one primary button.
-                    HStack(spacing: QhSpacing.x2) {
-                        if hardCount > 0 {
-                            QhButton(copy.drillCopy.train(count: Int32(hardCount)), variant: .text, size: .m) { router.push(.hardDrill) }
-                        }
-                        if quizReady {
-                            QhButton(copy.quiz.lessonButton(questions: Int32(QuizBuilder.shared.DEFAULT_COUNT)), variant: .text, size: .m) { router.push(.quiz) }
-                        }
-                    }
+            QhBottomBarLike {
+                if let meaning {
+                    QhButton(extras.readMeaning, fullWidth: true) { openMeaning(meaning) }
                 }
-                QhButton(c.done, fullWidth: true) { router.closeLesson() }
+                if let salah = ui?.salahLine {
+                    Text(salah).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+                QhButton(extras.doneButton, variant: meaning == nil ? .primary : .tonal, fullWidth: true) { router.closeLesson() }
             }
-            .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x3)
         }
         .task {
             withAnimation(reduced ? nil : QhMotion.enter(QhMotion.long)) { shown = true }
+            // Motion 26: the gold line draws over 0.8 s, then the digits roll up to their numbers.
+            if reduced {
+                line = 1
+                rolled = true
+            } else {
+                withAnimation(.easeInOut(duration: 0.8)) { line = 1 }
+                try? await Task.sleep(for: .milliseconds(600))
+                withAnimation(QhMotion.gentle) { rolled = true }
+            }
         }
         .task { for await ready in IosLessonBridge.shared.quizReady() { quizReady = ready.boolValue } }
         .task(id: done) {
@@ -102,7 +108,91 @@ struct LessonSummaryView: View {
         }
     }
 
-    private func line(_ text: String) -> some View {
-        Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
+    // MARK: The three numbers
+
+    @ViewBuilder
+    private func numbers(ui: LessonSummaryUi, extras: SummaryExtrasCopy) -> some View {
+        let ayahs = Int(ui.ayahsToday), minutes = Int(ui.minutesToday), days = Int(ui.streakDays)
+        let items: [(Int, String)] = [
+            (ayahs, extras.ayahsTodayLabel(n: Int32(ayahs))),
+            (minutes, extras.minutesLabel(n: Int32(minutes))),
+            (days, extras.streakLabel(n: Int32(days))),
+        ]
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: QhSpacing.x3) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in stat(item.0, item.1) }
+            }
+            VStack(spacing: QhSpacing.x3) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in stat(item.0, item.1) }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(items.map { "\($0.0) \($0.1)" }.joined(separator: ", "))
+    }
+
+    private func stat(_ value: Int, _ label: String) -> some View {
+        VStack(spacing: QhSpacing.x1) {
+            Text("\(rolled ? value : 0)")
+                .qhText({ $0.display }, color: { $0.primary })
+                .qhTabular()
+                .contentTransition(reduced ? .identity : .numericText(value: Double(rolled ? value : 0)))
+            Text(label).qhText({ $0.label }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Actions
+
+    private func moreMenu(hardCount: Int, label: String) -> some View {
+        Menu {
+            if hardCount > 0 {
+                Button { router.push(.hardDrill) } label: {
+                    Label(copy.drillCopy.train(count: Int32(hardCount)), systemImage: "arrow.triangle.2.circlepath")
+                }
+            }
+            if quizReady {
+                Button { router.push(.quiz) } label: {
+                    Label(copy.quiz.lessonButton(questions: Int32(QuizBuilder.shared.DEFAULT_COUNT)), systemImage: "checklist")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle").qhIcon(22, weight: .regular)
+                .foregroundStyle(qh.colors.primary)
+                .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+
+    /// «Read the meaning»: the reader on the first new ayah with the translation on (the reader view is set to "Arabic and translation" when
+    /// it was one without translation). The lesson closes first, the reader opens over the tab the lesson was opened from.
+    private func openMeaning(_ target: MeaningTarget) {
+        let prefs = IosUi.shared.uiPrefs
+        if !prefs.readerView.value.showsTranslation {
+            prefs.setReaderView(value: .arabicTranslation, source: AnalyticsValues.shared.SOURCE_READER)
+        }
+        QhHaptics.shared.perform(.tick)
+        router.closeLesson()
+        router.openReader(Int(target.surah), ayah: Int(target.ayah), origin: "lesson")
+    }
+}
+
+/// The straight line the summary draws in gold (a `Shape`, so `trim` can draw it).
+private struct GoldLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// The bottom of the summary: the buttons in a column, without the glass bar (there is nothing to scroll under them).
+private struct QhBottomBarLike<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: QhSpacing.x2) { content() }
+            .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x3)
     }
 }

@@ -12,16 +12,28 @@ struct ReviewCard: View {
     var body: some View {
         if work.progress.phase == .recall {
             // The surah, its range and "Recent · 2 of 5" scroll with the ayahs (RecallStage draws them).
-            RecallStage(model: model, work: work).frame(maxWidth: .infinity, maxHeight: .infinity)
+            LessonRecallStage(model: model, work: work).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ReviewIntro(model: model, work: work, card: card)
         }
     }
 
+    /// The title of the card from the card model: «Recent · 2 of 5», «Yesterday's · 1 of 2», «Old · p. 562–563 · 2 of 5».
     static func overline(_ card: LessonCardReview, copy: Copy) -> String {
         let c = copy.lessonCopy
-        let block = card.block == .old ? c.stepOld : c.stepRecent
-        return "\(block) · \(c.stepProgress(done: card.position, total: card.total))"
+        let item = card.item
+        var parts: [String] = []
+        if card.block == .old {
+            parts.append(c.stepOld)
+            if let first = item.firstPage {
+                let last = item.lastPage ?? first
+                parts.append(copy.lessonCard.pages(pages: first.intValue == last.intValue ? [first] : [first, last]))
+            }
+        } else {
+            parts.append(item.yesterday ? copy.lessonCard.yesterdayTitle : c.stepRecent)
+        }
+        parts.append(c.stepProgress(done: card.position, total: card.total))
+        return parts.joined(separator: " · ")
     }
 }
 

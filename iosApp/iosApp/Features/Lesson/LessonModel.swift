@@ -28,6 +28,8 @@ final class LessonModel {
     let streak: FlowState<KotlinInt>
     let forecast: FlowState<PlanForecast?>
     let lessonDurations: FlowState<[KotlinInt]>
+    /// True after the first action of the lesson (a listening, a hint, an answer): the cross asks before it leaves.
+    let needsExitConfirm: FlowState<KotlinBoolean>
 
     var vm: LessonViewModel { holder.vm }
 
@@ -50,6 +52,7 @@ final class LessonModel {
         streak = FlowState(vm.streak)
         forecast = FlowState(vm.forecast)
         lessonDurations = FlowState(vm.lessonDurations)
+        needsExitConfirm = FlowState(vm.needsExitConfirm)
         vm.onLanguage(language: IosUi.shared.language.value)
     }
 

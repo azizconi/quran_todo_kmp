@@ -1,17 +1,26 @@
 import ComposeApp
 import SwiftUI
 
-/// "Recall" of a card, new or repeated (`LessonRecall.kt`): the hidden passage, ayah by ayah, with its controls in one bar pinned to the
-/// bottom. The step row, the surah and the hint scroll with the ayahs. There is one grading: after the last ayah the grade of the passage
-/// is the one the answers give and the bar shows it with "Change" (the grade sheet, for a manual choice) and "Next", which writes it.
-/// Nothing opens by itself, and nothing is timed.
-struct RecallStage: View {
+/// "Recall" of a card (`LessonRecall.kt`, phase 6): a part of a new passage, "All together", or a repetition. The text is hidden and ONE
+/// ayah is in focus: the one being recalled is large, the ones answered are small above it, the ones to come are not on screen.
+///
+/// - The bottom bar holds «Hint» (every tap opens the next step of the ladder for THIS ayah: the first letter, the first word, the sound,
+///   the ayah; motion 23) and two equal answers «I remember» / «With a mistake» (motions 24 and 25). The voice check ("Recite aloud") stays.
+/// - After the last ayah: a Recall that is not graded (a part of a longer passage) goes on with one button; a graded one (a repetition,
+///   the only part, "All together") shows the result row: the line the answers give, the one-tap «Hard», «Change» and «Next».
+/// - The link ayah (the last of the part before) is shown dimmed above the first ayah; it is not graded.
+struct LessonRecallStage: View {
     let model: LessonModel
     let work: LessonUiWorking
     @Environment(Copy.self) private var copy
-    @State private var host = RecallHostBridge(copy: .en)
-    @State private var gradeOpen = false
-    @State private var override: RecallResult?
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var rc = RecallCopy.en
+    @State private var markedHard = false
+    @State private var rating: PassageRating?
+    @State private var shake = 0
+    @State private var answering = false
     @State private var voice = LessonVoice()
     @State private var showPaywall = false
     @State private var showIntro = false
@@ -20,86 +29,251 @@ struct RecallStage: View {
     private var today: Int64 { Int64(LessonToday.epochDay) }
 
     var body: some View {
-        let c = copy.lessonCopy
-        let key = work.card.key
-        let kSession = work.progress.recall
-        let session = kSession.map { HifzSession($0) }
-        let hint = HifzHintMode(model.hintMode.value)
-        let listening = model.listeningCurrent.value.boolValue
-        let saving = model.isSaving.value.boolValue
-        let result: RecallResult? = session.flatMap { s in
-            s.finished ? (override ?? RecallResult(grade: s.suggestedGrade, hard: s.hardAyahs)) : nil
-        }
-        let review = work.card as? LessonCardReview
-        let stage = review?.item.stage
-        let returnDays: Int? = result.flatMap { ComposeApp.RecallGrading.shared.returnDays(stage: stage, grade: $0.grade.kotlin) }.map { Int(truncating: $0) }
         let range = work.card.range
-        let title = "\(model.surahTitle(Int(range.surah), language: copy.language)) · \(c.range(start: range.startAyah, end: range.endAyah))"
-        let hard = Set((review?.item.hardAyahs ?? []).map { Int(truncating: $0) })
         let displays = model.displays(for: work)
         let voiceCopy = VoiceCopy.of(copy.language)
-        let recallVoice = makeVoice(voiceCopy, session: session, displays: displays, surah: Int(range.surah))
-        // Before the person starts: the free limit is said, never after.
-        let voiceNote: String? = recallVoice == nil || store.isPlus ? nil : (allowance.canUse(today: today) ? c.voiceFreePerDay : c.voiceUsedUp)
-        let header = AnyView(
-            VStack(alignment: .leading, spacing: 0) {
-                if work.card is LessonCardNew { StepRow(model: model, work: work) }
-                PassageHeader(model: model, work: work, overline: review.map { ReviewCard.overline($0, copy: copy) })
-                PhaseHint(model: model, text: c.recallStepHint, showsChip: false)
-            }
-        )
         Group {
-            if session != nil {
-                RecallPassage(host: host, ayahs: displays, face: LessonArabic.face, readingSize: LessonArabic.lessonSize,
-                              hard: hard, compact: true, voice: voice.overlay, header: header) { Color.clear.frame(height: QhSpacing.x2) }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        RecallBottomBar(
-                            host: host, result: result, returnDays: returnDays,
-                            onChange: { gradeOpen = true },
-                            nextLabel: c.next,
-                            onNext: { if let result { model.vm.submit(card: work.card, grade: result.grade.kotlin, hard: Set(result.hard.map { KotlinInt(int: Int32($0)) })) } },
-                            saving: saving,
-                            voice: recallVoice,
-                            voiceNote: voiceNote
-                        )
-                    }
+            if let session = work.progress.recall {
+                content(session: session, displays: displays, voiceCopy: voiceCopy, surah: Int(range.surah))
             } else {
                 PassageLoading()
             }
         }
-        .onAppear { configure(host, key: key) }
-        .onChange(of: copy.language, initial: true) { _, _ in host.copy = RecallCopy(copy.hifzKotlinCopy, hints: copy.hintsCopy) }
-        .onChange(of: session, initial: true) { _, next in host.apply(session: next) }
-        .onChange(of: hint, initial: true) { _, next in host.hintMode = next }
-        .onChange(of: listening, initial: true) { _, next in host.listening = next }
-        // A new ayah of the session, or the ayah opened by hand, ends the voice check of the one before.
-        .onChange(of: session?.index) { _, _ in voice.reset() }
-        .onChange(of: session?.revealed) { _, revealed in
-            if revealed == true, !voice.isFinished, voice.session.isBusy { voice.cancel() }
-            if revealed == false, voice.isFinished { voice.reset() }
-        }
-        .onChange(of: voice.session.phase) { _, phase in
-            // The check is over: open the ayah, the wrong words are red and the answer is suggested above the two buttons.
-            if phase == .finished, session?.revealed == false { host.reveal() }
-        }
+        .onChange(of: copy.language, initial: true) { _, _ in rc = RecallCopy(copy.hifzKotlinCopy, hints: copy.hintsCopy) }
+        // A new ayah of the session ends the voice check of the one before.
+        .onChange(of: work.progress.recall?.index) { _, _ in voice.reset() }
         .onDisappear { voice.reset() }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showIntro) {
             VoiceIntroSheet(copy: voiceCopy, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
                 VoiceIntro.markSeen()
                 showIntro = false
-                beginVoice(session: session, displays: displays, surah: Int(range.surah))
+                if let session = work.progress.recall { beginVoice(session: session, displays: displays, surah: Int(range.surah)) }
             }
-        }
-        .recallGradeSheet(isPresented: Binding(get: { gradeOpen && (session?.finished ?? false) }, set: { gradeOpen = $0 }),
-                          session: session ?? HifzSession(surah: Int(range.surah), items: []), title: title,
-                          copy: host.copy, busy: saving, initial: result) { grade, hardAyahs in
-            override = RecallResult(grade: grade, hard: hardAyahs)
         }
     }
 
-    private func makeVoice(_ t: VoiceCopy, session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
-        guard session != nil else { return nil }
+    // MARK: Layout
+
+    @ViewBuilder
+    private func content(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], voiceCopy: VoiceCopy, surah: Int) -> some View {
+        let l = copy.lessonListenCopy
+        let c = copy.lessonCopy
+        let review = work.card as? LessonCardReview
+        let index = Int(session.index)
+        let current = session.current
+        let isWhole = work.progress.phase == .whole
+        let done = Array(session.items.prefix(index))
+        let recallVoice = makeVoice(voiceCopy, session: session, displays: displays, surah: surah)
+        let overlay = voice.overlay
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if work.card is LessonCardNew { StepRow(work: work) }
+                    PassageHeader(model: model, work: work, overline: review.map { ReviewCard.overline($0, copy: copy) })
+                    PhaseHint(model: model, text: isWhole ? l.wholeHint : c.recallStepHint, showsChip: false)
+                    if let link = work.linkAyah { linkRow(link, label: l.linkAyah(ayah: link.numberInSurah)) }
+                    ForEach(done, id: \.inSurah) { item in
+                        if let display = displays.first(where: { $0.ayah == Int(item.inSurah) }) {
+                            DoneRow(ayah: display, mark: item.mark.map { AyahMark($0) }, justMarked: Int(item.inSurah) == done.last.map { Int($0.inSurah) },
+                                    rc: rc)
+                                .transition(.opacity)
+                        }
+                    }
+                    if let current, let display = displays.first(where: { $0.ayah == Int(current.inSurah) }) {
+                        FocusAyah(ayah: display, level: Int(current.hint), hiddenLabel: rc.hiddenText,
+                                  voice: overlay?.inSurah == display.ayah ? overlay : nil, shake: shake,
+                                  onFlaggedWord: { voice.clear(word: $0) })
+                            .id("focus-\(index)")
+                            .transition(reduced ? .opacity : .push(from: .bottom))
+                    }
+                    Color.clear.frame(height: QhSpacing.x4).id("end")
+                }
+                .animation(reduced ? .easeOut(duration: QhMotion.short) : QhMotion.gentle, value: index)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .task(id: index) {
+                try? await Task.sleep(for: reduced ? .zero : .milliseconds(160))
+                let target: AnyHashable = session.finished ? "end" : "focus-\(index)"
+                if reduced { proxy.scrollTo(target, anchor: .center) } else { withAnimation(QhMotion.gentle) { proxy.scrollTo(target, anchor: .center) } }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            QhBottomBar {
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                    if session.finished {
+                        if work.recallIsGraded {
+                            resultBar(session: session)
+                        } else {
+                            QhButton(c.next, fullWidth: true) { model.vm.nextChunk(work: work) }
+                        }
+                    } else if let recallVoice, recallVoice.takesOver {
+                        RecallVoiceBar(voice: recallVoice)
+                    } else if let current {
+                        answerBar(session: session, item: current, voice: recallVoice, voiceCopy: voiceCopy, displays: displays, surah: surah)
+                    }
+                }
+            }
+        }
+    }
+
+    private func linkRow(_ link: AyahEntity, label: String) -> some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            Text(label).qhText({ $0.label }, color: { $0.inkSecondary })
+            QuranText(ayah: link.display, face: LessonArabic.face, readingSize: max(LessonArabic.size - 6, 18), showTajweed: false).equatable()
+        }
+        .opacity(0.6)
+        .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: The bar: hint and the two answers
+
+    @ViewBuilder
+    private func answerBar(session: ComposeApp.HifzSession, item: ComposeApp.HifzItem, voice recallVoice: RecallVoice?, voiceCopy: VoiceCopy,
+                           displays: [QuranAyahDisplay], surah: Int) -> some View {
+        let l = copy.lessonListenCopy
+        let level = Int(item.hint)
+        let next = HintLadder.shared.nextLevel(level: Int32(level)).map { Int(truncating: $0) }
+        let nextName = next.flatMap { HintLadder.shared.stepAt(level: Int32($0)) }.map { l.hintStepName(step: $0) }
+        let suggestsHard = item.suggestsHard
+        let stacked = typeSize >= .accessibility3
+        let compact = typeSize.isAccessibilitySize
+        let finished = recallVoice?.phase == .finished
+        let voiceNote: String? = recallVoice == nil || store.isPlus ? nil
+            : (allowance.canUse(today: today) ? copy.lessonCopy.voiceFreePerDay : copy.lessonCopy.voiceUsedUp)
+        // After the voice check: what it heard and the answer it suggests (the person still taps it).
+        if let recallVoice, let summary = recallVoice.summary {
+            RecallVoiceSummaryLine(summary: summary, voice: recallVoice.copy, recall: rc, redWordHint: recallVoice.redWordHint)
+        }
+        if suggestsHard {
+            Text(rc.peeked(Int(item.peeks))).qhText({ $0.label }, color: { $0.inkSecondary })
+        }
+        if recallVoice != nil, let voiceNote, level == 0, !finished {
+            Text(voiceNote).qhText({ $0.label }, color: { $0.inkSecondary })
+        }
+        HStack(spacing: QhSpacing.x2) {
+            if let nextName, !finished {
+                QhButton("\(l.hintButton) · \(nextName)", variant: .tonal, size: .m, icon: "lightbulb", fullWidth: true) {
+                    hint(item)
+                }
+                .disabled(answering)
+            }
+            if let recallVoice, !stacked {
+                QhBarAction(icon: "mic", label: recallVoice.copy.reciteAloud, badge: recallVoice.phase == .locked ? recallVoice.copy.plusBadge : nil,
+                            iconOnly: compact) { recallVoice.onStart() }
+                    .frame(maxWidth: compact ? 64 : 110)
+            }
+        }
+        if let recallVoice, stacked {
+            QhBarAction(icon: "mic", label: recallVoice.copy.reciteAloud, badge: recallVoice.phase == .locked ? recallVoice.copy.plusBadge : nil,
+                        iconOnly: false) { recallVoice.onStart() }
+        }
+        let remembered = QhButton(l.markRemembered, variant: suggestsHard ? .tonal : .primary, size: .l, fullWidth: true) { answer(item, remembered: true) }
+        let mistake = QhButton(l.markMistake, variant: suggestsHard ? .primary : .tonal, size: .l, fullWidth: true) { answer(item, remembered: false) }
+        if stacked {
+            VStack(spacing: QhSpacing.x2) { remembered; mistake }.disabled(answering)
+        } else {
+            HStack(spacing: QhSpacing.x2) { mistake; remembered }.disabled(answering)
+        }
+    }
+
+    private func hint(_ item: ComposeApp.HifzItem) {
+        guard let step = model.vm.hintStep(key: work.card.key, ayah: item.inSurah) else { return }
+        QhHaptics.shared.perform(.tick)
+        // The sound of the ayah is the third step: it plays once.
+        if step == .audio { model.vm.toggleListenAyah(work: work, inSurah: item.inSurah) }
+    }
+
+    /// «I remember»: the ayah goes up and the next one comes (success). «With a mistake»: the ayah shakes first (no haptic, nothing with
+    /// Reduce Motion) and then goes the same way.
+    private func answer(_ item: ComposeApp.HifzItem, remembered: Bool) {
+        guard !answering else { return }
+        let key = work.card.key
+        if remembered {
+            QhHaptics.shared.perform(.success)
+            model.vm.markAyah(key: key, ayah: item.inSurah, remembered: true)
+            return
+        }
+        QhHaptics.shared.perform(.reject)
+        if reduced {
+            model.vm.markAyah(key: key, ayah: item.inSurah, remembered: false)
+            return
+        }
+        answering = true
+        shake += 1
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            model.vm.markAyah(key: key, ayah: item.inSurah, remembered: false)
+            answering = false
+        }
+    }
+
+    // MARK: The bar: the result
+
+    @ViewBuilder
+    private func resultBar(session: ComposeApp.HifzSession) -> some View {
+        let c = copy.lessonCopy
+        let l = copy.lessonListenCopy
+        let saving = model.isSaving.value.boolValue
+        let result = PassageResults.shared.of(session: session, rating: rating)
+        let review = work.card as? LessonCardReview
+        let days: Int? = result.flatMap { ComposeApp.RecallGrading.shared.returnDays(stage: review?.item.stage, grade: $0.grade) }.map { Int(truncating: $0) }
+        VStack(alignment: .leading, spacing: 0) {
+            // The main line is when the passage comes back; the grade the answers give is the smaller one under it.
+            if let days { Text(rc.returns(days: days)).qhText({ $0.title2 }) }
+            if let result {
+                Text(rc.result(ReviewGrade(result.grade))).qhText({ $0.callout }, color: { $0.inkSecondary })
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: QhSpacing.x2) { hardToggle(l); changeMenu(l) }
+            VStack(alignment: .leading, spacing: QhSpacing.x1) { hardToggle(l); changeMenu(l) }
+        }
+        QhButton(c.next, loading: saving, fullWidth: true) {
+            model.vm.finishRecall(work: work, rating: rating, markHard: markedHard)
+        }
+        .disabled(saving)
+    }
+
+    /// «Hard»: one tap marks the whole passage, it comes first next time; a second tap takes the mark off.
+    private func hardToggle(_ l: LessonListenCopy) -> some View {
+        QhButton(markedHard ? l.markedHard : l.markHard, variant: .tonal, size: .m, icon: markedHard ? "flag.fill" : "flag") {
+            QhHaptics.shared.perform(.segment)
+            withQhAnimation(QhMotion.snappy) { markedHard.toggle() }
+        }
+        .accessibilityAddTraits(markedHard ? .isSelected : [])
+    }
+
+    /// «Change»: the two ways to say it for the whole passage.
+    private func changeMenu(_ l: LessonListenCopy) -> some View {
+        Menu {
+            option(l.changeRememberedAll, value: .allRemembered)
+            option(l.changeWasHard, value: .wasHard)
+        } label: {
+            Text(rc.change).qhText({ $0.callout.weight("SemiBold") }, color: { $0.primary })
+                .padding(.horizontal, QhSpacing.x3)
+                .frame(minHeight: QhSpacing.minTouch)
+                .contentShape(Rectangle())
+        }
+    }
+
+    @ViewBuilder
+    private func option(_ title: String, value: PassageRating) -> some View {
+        Button {
+            rating = rating == value ? nil : value
+        } label: {
+            if rating == value { Label(title, systemImage: "checkmark") } else { Text(title) }
+        }
+    }
+
+    // MARK: The voice check ("Recite aloud")
+
+    private func makeVoice(_ t: VoiceCopy, session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
+        guard !session.finished else { return nil }
         // Without Hifz+ the free check of the day counts (`VoiceAllowance`); the button is locked only when it is used up.
         let locked = !store.isPlus && !allowance.canUse(today: today)
         let engine = voice.session
@@ -117,44 +291,21 @@ struct RecallStage: View {
         return control
     }
 
-    private func startVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
-        guard session?.current != nil else { return }
+    private func startVoice(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) {
+        guard session.current != nil else { return }
         // Recite aloud: Hifz+ without a limit, one free check a day without it; when that is used up the button opens the paywall.
         guard store.isPlus || allowance.canUse(today: today) else { showPaywall = true; return }
         guard VoiceIntro.seen else { showIntro = true; return }
         beginVoice(session: session, displays: displays, surah: surah)
     }
 
-    private func beginVoice(session: HifzSession?, displays: [QuranAyahDisplay], surah: Int) {
-        guard let session, let current = session.current else { return }
+    private func beginVoice(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) {
+        guard let current = session.current else { return }
         if !store.isPlus { allowance.use(today: today) }
         // The recitation of the ayah being recalled replaces the reciter's audio.
-        if host.listening { host.toggleListen() }
-        let words = displays.first { $0.ayah == current.inSurah }?.wordCount ?? 0
-        voice.begin(surah: surah, inSurah: current.inSurah, position: session.index, wordCount: words)
-    }
-
-    @MainActor
-    private func configure(_ host: RecallHostBridge, key: String) {
-        let model = model
-        host.onSetHint = { model.vm.setHintMode(mode: $0.kotlin) }
-        host.wordsOf = { inSurah in
-            model.currentWork?.ayahs.first { Int($0.numberInSurah) == inSurah }?.display.wordTexts
-        }
-        host.onReveal = { model.vm.reveal(key: key) }
-        host.onMark = { mark, position in model.vm.mark(key: key, mark: mark.kotlin, position: Int32(position)) }
-        host.onMarkEarly = { mark, position in model.vm.markEarly(key: key, mark: mark.kotlin, position: Int32(position)) }
-        host.onHideMore = { position in
-            guard let work = model.currentWork, let item = work.progress.recall?.items[safe: position],
-                  let count = work.ayahs.first(where: { Int($0.numberInSurah) == Int(item.inSurah) })?.display.wordCount else { return }
-            model.vm.hideMore(key: key, position: Int32(position), wordCount: Int32(count))
-        }
-        host.onPeekWord = { position, word in model.vm.peekWord(key: key, position: Int32(position), word: Int32(word)) }
-        host.onPeekAyah = { position in model.vm.peekAyah(key: key, position: Int32(position)) }
-        host.onToggleListen = {
-            guard let work = model.currentWork, let current = work.progress.recall?.current else { return }
-            model.vm.toggleListenAyah(work: work, inSurah: current.inSurah)
-        }
+        model.vm.stopAudio()
+        let words = displays.first { $0.ayah == Int(current.inSurah) }?.wordCount ?? 0
+        voice.begin(surah: surah, inSurah: Int(current.inSurah), position: Int(session.index), wordCount: words)
     }
 }
 
@@ -163,5 +314,135 @@ extension LessonModel {
     var currentWork: LessonUiWorking? {
         if case let .working(work) = onEnum(of: ui.value) { return work }
         return nil
+    }
+}
+
+// MARK: - The ayah in focus
+
+/// The ayah being recalled, large. Its words stay behind a blur except the ones the hint ladder opened (the first word from the second step,
+/// everything at the last); the first step draws the first letter above the text. A step that opens blurs in over 250 ms (motion 23; a
+/// plain fade with Reduce Motion). The voice check opens the words as they are said and colours the wrong ones.
+private struct FocusAyah: View {
+    @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduced
+
+    let ayah: QuranAyahDisplay
+    let level: Int
+    let hiddenLabel: String
+    var voice: RecallVoiceOverlay?
+    let shake: Int
+    var onFlaggedWord: (Int) -> Void = { _ in }
+
+    @State private var hidden: CGFloat
+    @State private var keep: Set<Int>
+
+    init(ayah: QuranAyahDisplay, level: Int, hiddenLabel: String, voice: RecallVoiceOverlay?, shake: Int, onFlaggedWord: @escaping (Int) -> Void) {
+        self.ayah = ayah
+        self.level = level
+        self.hiddenLabel = hiddenLabel
+        self.voice = voice
+        self.shake = shake
+        self.onFlaggedWord = onFlaggedWord
+        _hidden = State(initialValue: Self.goal(level))
+        _keep = State(initialValue: Self.keepSet(level, wordCount: ayah.wordCount))
+    }
+
+    private static func goal(_ level: Int) -> CGFloat { HintLadder.shared.shows(level: Int32(level)) ? 0 : 1 }
+
+    private static func keepSet(_ level: Int, wordCount: Int) -> Set<Int> {
+        Set(HintLadder.shared.shownWords(level: Int32(level), wordCount: Int32(wordCount)).map { Int(truncating: $0) })
+    }
+
+    private var size: CGFloat { min(LessonArabic.lessonSize + 6, 44) }
+
+    var body: some View {
+        let veil = QuranVeil(hidden: hidden, shown: keep.union(voice?.revealed ?? []), letters: false, peeked: [], coveredAlpha: 0.35)
+        let flagged = voice?.flagged ?? []
+        let letter: String? = level == 1 ? HintLadder.shared.firstLetter(words: ayah.wordTexts) : nil
+        let covered = keep.count < ayah.wordCount && voice == nil
+        HStack(alignment: .top, spacing: QhSpacing.x3) {
+            AyahNumberRing(number: ayah.ayah, size: 34).padding(.top, QhSpacing.x2)
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                if let letter {
+                    Text(verbatim: letter).qhArabic(qh.type.quranInline(LessonArabic.face, size: size), color: qh.colors.primary)
+                        .environment(\.layoutDirection, .rightToLeft)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .transition(.modifier(active: BlurIn(radius: 8, opacity: 0), identity: BlurIn(radius: 0, opacity: 1)))
+                }
+                QuranText(ayah: ayah, face: LessonArabic.face, readingSize: size, showTajweed: false, flaggedWords: flagged, veil: veil,
+                          onWordTap: flagged.isEmpty ? nil : { word in if flagged.contains(word) { onFlaggedWord(word) } })
+                    .equatable()
+            }
+        }
+        .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: shake) { content, x in
+            content.offset(x: x)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(-6, duration: 0.06)
+                LinearKeyframe(6, duration: 0.09)
+                LinearKeyframe(-4, duration: 0.09)
+                LinearKeyframe(0, duration: 0.06)
+            }
+        }
+        .animation(reduced ? .easeOut(duration: 0.15) : .easeOut(duration: 0.25), value: level)
+        .modifier(HiddenText(hidden: covered, label: hiddenLabel))
+        .onChange(of: level) { _, new in
+            if reduced {
+                keep = Self.keepSet(new, wordCount: ayah.wordCount)
+                hidden = Self.goal(new)
+            } else {
+                // A word that opens blurs in (14 -> 0 pt over 250 ms); the last step melts the veil of the whole ayah.
+                withAnimation(.easeOut(duration: 0.25)) {
+                    keep = Self.keepSet(new, wordCount: ayah.wordCount)
+                    hidden = Self.goal(new)
+                }
+            }
+        }
+    }
+}
+
+/// Blur and opacity as a transition (the hint letter coming in).
+private struct BlurIn: ViewModifier {
+    let radius: CGFloat
+    let opacity: Double
+    func body(content: Content) -> some View { content.blur(radius: radius).opacity(opacity) }
+}
+
+private struct HiddenText: ViewModifier {
+    let hidden: Bool
+    let label: String
+    func body(content: Content) -> some View {
+        if hidden {
+            content.accessibilityElement(children: .ignore).accessibilityLabel(Text(label))
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - An answered ayah
+
+/// An ayah that was answered: small, dimmed, with its number ring carrying the mark of the answer.
+private struct DoneRow: View {
+    @Environment(\.qh) private var qh
+    let ayah: QuranAyahDisplay
+    let mark: AyahMark?
+    let justMarked: Bool
+    let rc: RecallCopy
+
+    var body: some View {
+        let state = HifzRowState(phase: .done, revealed: false, mark: mark, justMarked: justMarked, hintMode: .none)
+        HStack(alignment: .top, spacing: QhSpacing.x3) {
+            HifzNumberRing(number: ayah.ayah, state: state, copy: rc, showLabel: false)
+                .padding(.top, QhSpacing.x1)
+            QuranText(ayah: ayah, face: LessonArabic.face, readingSize: max(LessonArabic.size - 6, 18), showTajweed: false).equatable()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x2)
+        .opacity(0.6)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(mark.map { rc.answered($0) } ?? ""))
     }
 }

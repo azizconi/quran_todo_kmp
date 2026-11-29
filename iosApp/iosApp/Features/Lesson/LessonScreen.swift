@@ -6,7 +6,8 @@ import UIKit
 /// left, the block as the title with «Step 1 of 3 · ≈6 min» under it, «⋯» on the right), then the card the person works on (the new
 /// passage in three steps, then the repetitions one by one) and the summary, with ONE bottom bar (UX26-D).
 ///
-/// - The cross leaves the lesson; with ayahs opened in "Recall" it asks first ("What you did is saved").
+/// - The cross leaves the lesson; after the first action (a listening, a hint, an answer: `needsExitConfirm`) it asks first with a
+///   system alert ("Leave the lesson? Your progress is saved": «Leave» / «Stay»); before that it closes directly.
 /// - The title is a menu too (the blocks of the day and the steps of the new passage), but it is not the only way: the step row at the
 ///   top of the scroll does the same for the steps.
 /// - «⋯» lists «Translation», «Listening settings» and «How the lesson works», each with its words.
@@ -36,7 +37,7 @@ struct LessonScreen: View {
             if case let .working(w) = onEnum(of: ui), welcome == nil { return w }
             return nil
         }()
-        let opened = working.map(Self.hasRecallProgress) ?? false
+        let opened = model.needsExitConfirm.value.boolValue
         let isSummary: Bool = { if case .summary = onEnum(of: ui) { return true } else { return false } }()
         ZStack {
             QhPaperBackground()
@@ -55,6 +56,7 @@ struct LessonScreen: View {
                 .accessibilityLabel(c.close)
             }
             ToolbarItem(placement: .primaryAction) {
+                if !isSummary {
                 Menu {
                     Toggle(isOn: Binding(get: { model.translationOn.value.boolValue }, set: { model.vm.setTranslationOn(on: $0) })) {
                         Label(c.menuTranslation, systemImage: "character.book.closed")
@@ -67,15 +69,19 @@ struct LessonScreen: View {
                     Label(c.menuLabel, systemImage: "ellipsis.circle").labelStyle(.iconOnly)
                 }
                 .accessibilityLabel(c.menuLabel)
+                }
             }
         }
         .sheet(isPresented: $settingsOpen) { ListenSettingsSheet(prefs: listenPrefs) }
         .sheet(isPresented: $introOpen) { LessonIntroSheet { introOpen = false } }
-        .confirmationDialog(c.exitTitle, isPresented: $showExit, titleVisibility: .visible) {
-            Button(c.leave, role: .destructive) { leave() }
+        .alert(c.exitTitle, isPresented: $showExit) {
+            Button(c.leave, role: .destructive) {
+                model.vm.onLeaveConfirmed()
+                leave()
+            }
             Button(c.stay, role: .cancel) {}
         } message: {
-            Text(c.exitBody)
+            Text(copy.lessonListenCopy.exitProgressSaved)
         }
         .task {
             guard !started else { return }
@@ -107,11 +113,6 @@ struct LessonScreen: View {
             try? await Task.sleep(for: .seconds(2.5))
             try? await IosLessonBridge.shared.onLessonFinished()
         }
-    }
-
-    private static func hasRecallProgress(_ work: LessonUiWorking) -> Bool {
-        guard work.progress.phase == .recall, let recall = work.progress.recall else { return false }
-        return recall.index > 0 || recall.revealed
     }
 
     private func leave() { router.closeLesson() }
@@ -245,10 +246,12 @@ private struct TitleMenu: View {
                 }
             }
             if work.card is LessonCardNew {
+                let l = copy.lessonListenCopy
                 Section {
-                    stepButton(c.phaseListen, icon: "headphones", phase: .listen)
-                    stepButton(c.phaseRead, icon: "book", phase: .read)
-                    stepButton(c.phaseRecall, icon: "brain.head.profile", phase: .recall)
+                    stepButton(l.stepListen, icon: "headphones", phase: .listen)
+                    stepButton(l.stepRead, icon: "book", phase: .read)
+                    stepButton(l.stepRecall, icon: "brain.head.profile", phase: .recall)
+                    if work.hasWhole { stepButton(l.stepWhole, icon: "rectangle.stack", phase: .whole) }
                 }
             }
         }
