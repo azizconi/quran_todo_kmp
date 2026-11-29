@@ -148,7 +148,7 @@ fun SurahSheet(
                     }
                 } else if (current == SurahSheetPage.Menu) {
                     SheetTitle(surahName)
-                    SurahFacts(meaning = meaning, meta = meta, status = status.label(copy))
+                    SurahFacts(meaning = meaning, meta = meta)
                 } else {
                     SheetTitle(copy.surahStatusTitle)
                 }
@@ -196,14 +196,13 @@ internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
     null -> copy.notStarted
 }
 
-/** The meaning of the name, the place of revelation, the count of ayahs and the status, in two quiet lines under the title. */
+/** The meaning of the name and "Meccan · 7 ayahs", in two quiet lines under the title (the status is the row below). */
 @Composable
-private fun SurahFacts(meaning: String, meta: String, status: String) {
+private fun SurahFacts(meaning: String, meta: String) {
     val colors = QhTheme.colors
     Column(Modifier.padding(top = QhSpacing.x1)) {
         if (meaning.isNotBlank()) Text(meaning, style = QhTheme.type.body, color = colors.inkSecondary)
-        val line = listOf(meta, status).filter { it.isNotBlank() }.joinToString(" · ")
-        if (line.isNotBlank()) Text(line, style = QhTheme.type.callout, color = colors.inkSecondary)
+        if (meta.isNotBlank()) Text(meta, style = QhTheme.type.callout, color = colors.inkSecondary)
     }
 }
 

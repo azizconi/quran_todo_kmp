@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +33,19 @@ fun ReaderMenu(
     onCheck: () -> Unit,
     onSurahTafsir: () -> Unit,
     onBookmark: () -> Unit,
+    /** «Статус суры»: opens the surah sheet (its meaning, place, ayah count and status), which left the header. */
+    surahStatusLabel: String? = null,
+    onSurahStatus: (() -> Unit)? = null,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         MenuLine(Icons.Rounded.Tag, copy.menuGoTo) { onDismiss(); onGoTo() }
         MenuLine(Icons.Rounded.Visibility, copy.menuCheck) { onDismiss(); onCheck() }
         MenuLine(Icons.AutoMirrored.Rounded.MenuBook, copy.menuSurahTafsir) { onDismiss(); onSurahTafsir() }
         MenuLine(Icons.Rounded.Bookmark, if (bookmarked) copy.bookmarked else copy.menuBookmark) { onDismiss(); onBookmark() }
+        if (surahStatusLabel != null && onSurahStatus != null) {
+            HorizontalDivider(color = QhTheme.colors.hairline)
+            MenuLine(Icons.Rounded.DataUsage, surahStatusLabel) { onDismiss(); onSurahStatus() }
+        }
     }
 }
 

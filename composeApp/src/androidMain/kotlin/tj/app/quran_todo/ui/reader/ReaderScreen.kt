@@ -671,6 +671,8 @@ private fun ReaderContent(
                             // «Успех» only when the ribbon is set; taking it off is silent.
                             if (bookmarkStore.toggle(surahNumber, ayahNumber.value)) haptics.perform(HapticKind.Success)
                         },
+                        surahStatusLabel = copy.surahStatusTitle,
+                        onSurahStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Menu) },
                     )
                 },
             )
