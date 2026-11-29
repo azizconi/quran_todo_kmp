@@ -179,8 +179,8 @@ class OnboardingCopyTest {
     @Test
     fun theMeasureLinesAndThePaceHintFollowTheRussianPluralRules() {
         assertEquals("Читать: 2 стр.", russian.measureRead(2))
-        assertEquals("Понимать: 5 аятов", russian.measureMeaning(5))
-        assertEquals("Учить: 6 мин", russian.measureMemorize(6))
+        assertEquals("Понимать смысл: 5 аятов", russian.measureMeaning(5))
+        assertEquals("Учить наизусть: 6 мин", russian.measureMemorize(6))
         assertEquals("≈ 1 новый аят в день", russian.perDayHint(1))
         assertEquals("≈ 2 новых аята в день", russian.perDayHint(2))
         assertEquals("≈ 5 новых аятов в день", russian.perDayHint(5))

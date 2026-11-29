@@ -30,8 +30,8 @@ class OnboardingScreenPreviewTest {
             assertEquals(goals, preview.rings.map { it.goal }.toSet(), "$goals")
             assertEquals(goals.size, preview.rings.size)
             assertTrue(preview.rings.all { it.fraction == 0f && it.current == 0 && it.state == RingState.ACTIVE })
-            // The rings follow the order of the strip: lesson, reading, meaning.
-            assertEquals(listOf(Goal.MEMORIZE, Goal.READ, Goal.MEANING).filter { it in goals }, preview.rings.map { it.goal })
+            // The rings follow the order of the strip: reading, meaning, lesson.
+            assertEquals(listOf(Goal.READ, Goal.MEANING, Goal.MEMORIZE).filter { it in goals }, preview.rings.map { it.goal })
             for (ring in preview.rings) {
                 assertEquals(
                     when (ring.goal) {

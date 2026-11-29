@@ -283,12 +283,12 @@ class TodayCopyTest {
         for (language in AppLanguage.entries) {
             val today = todayCopy(language)
             val onboarding = onboardingCopy(language)
-            assertEquals(today.goalName(Goal.READ), onboarding.measureReadLabel, "$language read")
-            assertEquals(today.goalName(Goal.MEANING), onboarding.measureMeaningLabel, "$language meaning")
-            assertEquals(today.goalName(Goal.MEMORIZE), onboarding.measureMemorizeLabel, "$language memorize")
-            assertEquals(today.goalName(Goal.READ), onboarding.goalReadTitle, "$language read card")
-            assertEquals(today.goalName(Goal.MEANING), onboarding.goalMeaningTitle, "$language meaning card")
-            assertEquals(today.goalName(Goal.MEMORIZE), onboarding.goalMemorizeTitle, "$language memorize card")
+            assertTrue(onboarding.measureReadLabel.startsWith(today.goalName(Goal.READ)), "$language read")
+            assertTrue(onboarding.measureMeaningLabel.startsWith(today.goalName(Goal.MEANING)), "$language meaning")
+            assertTrue(onboarding.measureMemorizeLabel.startsWith(today.goalName(Goal.MEMORIZE)), "$language memorize")
+            assertTrue(onboarding.goalReadTitle.startsWith(today.goalName(Goal.READ)), "$language read card")
+            assertTrue(onboarding.goalMeaningTitle.startsWith(today.goalName(Goal.MEANING)), "$language meaning card")
+            assertTrue(onboarding.goalMemorizeTitle.startsWith(today.goalName(Goal.MEMORIZE)), "$language memorize card")
         }
         assertEquals("Чем хотите заниматься: читать, понимать, учить?", onboardingCopy(AppLanguage.RU).goalsTitle)
     }

@@ -215,9 +215,9 @@ class GoalRingsTest {
     // -- the strip -------------------------------------------------------------------------------------------------------
 
     @Test
-    fun ringsFollowTheEnabledGoalsInTheOrderLessonReadingMeaning() {
+    fun ringsFollowTheEnabledGoalsInTheOrderReadingMeaningLesson() {
         val all = strip(setOf(Goal.READ, Goal.MEANING, Goal.MEMORIZE), lesson = lesson())
-        assertEquals(listOf(Goal.MEMORIZE, Goal.READ, Goal.MEANING), all.rings.map { it.goal })
+        assertEquals(listOf(Goal.READ, Goal.MEANING, Goal.MEMORIZE), all.rings.map { it.goal })
         assertTrue(strip(emptySet()).rings.isEmpty())
         assertFalse(strip(emptySet()).allDone)
     }
