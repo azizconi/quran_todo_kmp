@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective date: November 14, 2026
+Effective date: November 29, 2026
 
 This Privacy Policy explains how **Quran Hifz** (package `tj.app.quran_todo`, "the App", "we", "us") handles information when you use the Android application (the iOS app is described in section 10). The short version: there are no accounts, your study data stays on your phone, and the only data that leaves the device is what is needed to download the Quran content (text, translations, tafsir, mushaf pages, audio) and, only if you agree, anonymous usage statistics and crash reports.
 
@@ -12,7 +12,7 @@ Your learning progress, ayah and surah statuses, notes, goals, reminders, readin
 
 ### 1.2 Microphone
 
-The App does not use the microphone and does not record sound. It does not ask for the microphone permission.
+The Android app does not use the microphone and does not record sound. It does not ask for the microphone permission.
 
 ### 1.3 Anonymous usage statistics and crash reports (Firebase)
 
@@ -34,7 +34,7 @@ To download the Quran text, translations, surah names and recitation audio, the 
 
 - `api.alquran.cloud` (translations and the tajweed markup of the text, that is which reading rules apply to which letters; Islamic Network; the Quran text itself is bundled with the app);
 - `quranenc.com` (translations and the "Al-Mukhtasar" tafsir, QuranEnc);
-- `api.quran.com` (surah names, translations, the line layout of the mushaf pages, tafsir, word meanings in English and the word timings of recitations, Quran.com);
+- `api.quran.com` (surah names, translations, the line layout of the mushaf pages, tafsir, word meanings and the word timings of recitations, Quran.com);
 - `verses.quran.com` (recitation audio and the fonts of the mushaf pages, Quran.com);
 - `cdn.islamic.network` (recitation audio, Islamic Network);
 - `mirrors.quranicaudio.com` (recitation audio, QuranicAudio).
@@ -71,11 +71,11 @@ We do not sell your personal data and we do not share it for advertising.
 
 ## 4. Data Sharing
 
-We do not sell personal data and we do not share it with third parties for advertising purposes. Information reaches only the service providers named above, and only as described: Google (Firebase) for statistics and crash reports, and the content providers (Islamic Network, Quran.com, QuranEnc, QuranicAudio) for downloading Quran content.
+We do not sell personal data and we do not share it with third parties for advertising purposes. Information reaches only the service providers named above, and only as described: Google (Firebase, on Android, only if you agree) for statistics and crash reports, and the content providers (Islamic Network, Quran.com, QuranEnc, QuranicAudio) for downloading Quran content.
 
 ## 5. Children's Privacy
 
-The App has no accounts, no ads and no social features, and does not knowingly collect personal data from children. Students under 13 may use the App with the guidance of a parent, guardian or teacher where required. If you believe a child has provided personal information to us, contact us and we will review and remove it where applicable.
+The App has no accounts, no ads and no social features (the iOS app has an optional paid subscription, which an adult buys through Apple), and does not knowingly collect personal data from children. Students under 13 may use the App with the guidance of a parent, guardian or teacher where required. If you believe a child has provided personal information to us, contact us and we will review and remove it where applicable.
 
 ## 6. Data Retention and Deletion
 
@@ -100,4 +100,32 @@ If you have questions about this Privacy Policy, contact us:
 
 ## 10. The iOS app
 
-The iOS version of Quran Hifz **collects no analytics and no crash data**. It does not include Firebase or any other analytics or crash-reporting library, and it has no accounts. Your progress, notes and settings stay on your iPhone or iPad (and in your iCloud backup, if you have turned iCloud backup on in Apple's settings; we cannot see it). The only data that leaves the device is the requests that download Quran audio, translations and tajweed markup from the public sources listed in section 1.4; those servers can see your IP address and what you asked for, as with any download. The iOS app does not ask for the microphone or for access to your contacts, location or photos, except to save a report image to Photos if you choose to. Deleting the app removes the data stored on the device. The anonymous statistics switch described in section 1.3 exists only in the Android app.
+The iOS version of Quran Hifz has no accounts and no advertising. This section describes what is different from the Android app.
+
+### 10.1 What stays on your device
+
+Your progress, notes, goals and settings are stored on your iPhone or iPad. If you turn on iCloud backup in Apple's settings, Apple may include the app's data in it; we cannot see it.
+
+### 10.2 Microphone (voice check, Hifz+)
+
+The microphone is requested only when you start a voice check or "Follow my reading". Your voice is recognized **on the device** by a speech model; the sound is **not recorded, not saved and not sent to us or to anyone**. The microphone is stopped when you leave the app. If you refuse the permission, the rest of the app works as usual. The recognition model is downloaded **once** from `huggingface.co` (the server sees your IP address and the file requested); the app does not send anything else there.
+
+### 10.3 Purchases (Hifz+)
+
+The Hifz+ subscription and the lifetime purchase are processed by Apple (App Store). We use **RevenueCat** (RevenueCat, Inc.) to check and restore purchases. RevenueCat receives an **anonymous app user ID** generated by the app, your purchase history for this app and technical data of the request (such as your IP address and device type). It does not receive your name, e-mail, payment card or Apple ID; Apple keeps those. We use this only to know whether Hifz+ is active. You can see the short form of the ID in Settings > Hifz+ (it is useful if you ask us for help with access). Apple's and RevenueCat's own policies apply: https://www.apple.com/legal/privacy/ and https://www.revenuecat.com/privacy.
+
+### 10.4 iCloud sync (optional)
+
+If you turn on iCloud sync in Settings, your progress (the data needed to keep your plan and review in step on your own devices) is stored in **your** iCloud account, in iCloud Drive and iCloud key-value storage. It is protected by your Apple ID and is not accessible to us. You can turn sync off at any time; the copy in your iCloud can be removed in Apple's iCloud settings.
+
+### 10.5 Requests for Quran content
+
+The app downloads content from the public sources listed in section 1.4. In addition, when it is configured, it asks the **Quran Foundation API** (`api.quran.com`, `oauth2.quran.foundation`) for word timings and word meanings. These servers see your IP address and what you asked for (a surah, a page, a word); we do not send them your progress, notes or settings.
+
+### 10.6 Anonymous statistics
+
+The iOS app does not collect usage statistics or crash data at the moment. When a statistics option is added to the iOS app, it will be **off until you turn it on** in Settings > Privacy, as in the Android app, and this policy will be updated before that. The app does not use the advertising identifier (IDFA), does not track you across other apps or sites, and shows no ads.
+
+### 10.7 Other
+
+The iOS app does not ask for access to your contacts, location or camera. It asks for Photos only to save a report image if you choose to. Deleting the app removes the data stored on the device; your iCloud copy (if you used sync) is removed in iCloud settings; purchases stay with your Apple ID.

@@ -1,13 +1,73 @@
 {
   "lang": "uz",
   "screens": [
-    {"word": "Dars", "sub1": "Har kuni tayyor:", "sub2": "yangi, yaqinda, eski."},
-    {"word": "Qorilar", "sub1": "12 ta ovoz,", "sub2": "har so‘z ajralib turadi."},
-    {"word": "Mushaf", "sub1": "Sahifalar bosma", "sub2": "Qur’ondagidek."},
-    {"word": "Tajvid", "sub1": "O‘qish qoidalari —", "sub2": "matnda rang bilan."},
-    {"word": "Tafsir", "sub1": "Oyat ma’nosi", "sub2": "bir bosishda."},
-    {"word": "Reja", "sub1": "Sizning sur’atingiz —", "sub2": "va tugatish sanasi."},
-    {"word": "Natija", "sub1": "Reja bo‘yicha borasizmi", "sub2": "va nima qiyin."},
-    {"word": "Test", "sub1": "Savollar va o‘xshash oyatlar,", "sub2": "adashmaslik uchun."}
-  ]
+    {
+      "word": "Dars",
+      "sub1": "Har kuni tayyor:",
+      "sub2": "yangi, yaqinda, eski."
+    },
+    {
+      "word": "Qorilar",
+      "sub1": "12 ta ovoz,",
+      "sub2": "har so‘z ajralib turadi."
+    },
+    {
+      "word": "Mushaf",
+      "sub1": "Sahifalar bosma",
+      "sub2": "Qur’ondagidek."
+    },
+    {
+      "word": "Tajvid",
+      "sub1": "O‘qish qoidalari —",
+      "sub2": "matnda rang bilan."
+    },
+    {
+      "word": "Tafsir",
+      "sub1": "Oyat ma’nosi",
+      "sub2": "bir bosishda."
+    },
+    {
+      "word": "Reja",
+      "sub1": "Sizning sur’atingiz —",
+      "sub2": "va tugatish sanasi."
+    },
+    {
+      "word": "Natija",
+      "sub1": "Reja bo‘yicha borasizmi",
+      "sub2": "va nima qiyin."
+    },
+    {
+      "word": "Test",
+      "sub1": "Savollar va o‘xshash oyatlar,",
+      "sub2": "adashmaslik uchun."
+    }
+  ],
+  "benefit_screens": [
+    {
+      "word": "Kuniga 5 daqiqa",
+      "sub1": "Qisqa dars —",
+      "sub2": "va yodlaganingiz qoladi."
+    },
+    {
+      "word": "Namoz suralari unutilmaydi",
+      "sub1": "Takror o‘z",
+      "sub2": "kunida keladi."
+    },
+    {
+      "word": "Tinglang va takrorlang",
+      "sub1": "Qori o‘qiydi,",
+      "sub2": "keyin navbat sizda."
+    },
+    {
+      "word": "30 kechada xatm",
+      "sub1": "Ramazon: oy rejasi,",
+      "sub2": "«Men bilan taroveh»."
+    },
+    {
+      "word": "Ustozga hisobot",
+      "sub1": "Hafta yoki oy —",
+      "sub2": "rasm, PDF yoki matn."
+    }
+  ],
+  "_note": "NEEDS NATIVE-SPEAKER REVIEW (benefit_screens)"
 }
