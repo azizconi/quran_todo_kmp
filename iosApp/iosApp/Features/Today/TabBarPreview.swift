@@ -20,7 +20,7 @@ struct TabBarPreview: View {
                         Image(systemName: icon(tab)).qhIcon(18, weight: .semibold, relativeTo: .body)
                             // One height for every glyph (the gear is taller than the book), so the labels share a baseline.
                             .frame(height: 24, alignment: .bottom)
-                        Text(name(tab)).qhText({ $0.overline }, color: { _ in qh.colors.inkSecondary }).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(name(tab)).qhText({ $0.overline }, color: { _ in qh.colors.inkSecondary }).tracking(0).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(tab == order.first ? qh.colors.primary : qh.colors.inkSecondary)
                     .frame(maxWidth: .infinity)

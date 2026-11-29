@@ -41,7 +41,7 @@ struct ScreenReadyStep: View {
     // MARK: The small screen
 
     @ViewBuilder private var miniScreen: some View {
-        ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible)
+        ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible, lessonMinutes: Int(ui.minutes))
     }
 }
 
@@ -53,6 +53,8 @@ struct ScreenPreviewPanel: View {
     let todayVisible: Bool
     /// The title of the first card when it differs from the card's name (the welcome: «Начать с Аль-Фатихи» without a reading place).
     var firstCardTitle: String? = nil
+    /// The minutes of the first lesson, the value of the lesson row (0: none).
+    var lessonMinutes = 0
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
@@ -90,6 +92,9 @@ struct ScreenPreviewPanel: View {
                     }
                     MockSurface {
                         Text(copy.today.lessonCardTitle).qhText({ $0.label }, color: { $0.gold })
+                        if lessonMinutes > 0 {
+                            Text(copy.today.minutesShort(minutes: Int32(lessonMinutes))).qhText({ $0.callout }, color: { $0.inkSecondary })
+                        }
                     }
                 } else {
                     Text(copy.tabs.tabQuran).qhText({ $0.display }).padding(.leading, 8).padding(.bottom, 8)

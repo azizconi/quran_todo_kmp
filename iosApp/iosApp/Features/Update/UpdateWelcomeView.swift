@@ -740,7 +740,7 @@ private struct MiniTabBar: View {
                         .foregroundStyle(on ? qh.colors.primary : qh.colors.inkTertiary)
                         .frame(width: 44, height: 22)
                         .background(on ? qh.colors.primaryContainer : Color.clear, in: Capsule())
-                    Text(name(tab)).qhText({ $0.overline }, color: { _ in on ? qh.colors.primary : qh.colors.inkSecondary }).lineLimit(1)
+                    Text(name(tab)).qhText({ $0.overline }, color: { _ in on ? qh.colors.primary : qh.colors.inkSecondary }).tracking(0).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity)
             }
