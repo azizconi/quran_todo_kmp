@@ -43,7 +43,6 @@ final class Copy {
     /// Phase 5: the words of the empty, offline and error states, the bar of "Undo" and the loading line.
     var state: StateCopy { cached("state") { IosCopy.shared.stateCopy() } }
     /// Phase 5: the card "Share an ayah".
-    var shareCard: ShareCardCopy { cached("shareCard") { IosCopy.shared.shareCardCopy() } }
     /// Phase 5: the welcome for people who updated.
     var updateWelcome: UpdateWelcomeCopy { cached("updateWelcome") { IosCopy.shared.updateWelcomeCopy() } }
     /// Phase 5: the line about the anonymous statistics (the switch is off by default).

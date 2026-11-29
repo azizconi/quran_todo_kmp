@@ -17,7 +17,7 @@ class PagesCopyTest {
     fun everyStringIsFilledInAllFiveLanguages() {
         AppLanguage.entries.forEach { language ->
             val strings = pagesCopy(language).strings()
-            assertTrue(strings.size >= 10, "copy of $language looks incomplete: ${strings.keys}")
+            assertTrue(strings.size >= 8, "copy of $language looks incomplete: ${strings.keys}")
             strings.forEach { (name, value) -> assertTrue(value.isNotBlank(), "$language.$name is blank") }
         }
     }

@@ -23,7 +23,6 @@ data class LessonCopy(
     val minutesLeftFmt: String,
     val catchingUp: String,
     val stepProgressFmt: String,
-    val stepDoneFmt: String,
 
     // The new passage
     val phaseListen: String,
@@ -69,8 +68,6 @@ data class LessonCopy(
     val summaryTitle: String,
     val summaryCaption: String,
     val streakFmt: String,
-    val forecastFinishFmt: String,
-    val forecastBehindFmt: String,
     val planFinished: String,
     val tomorrowFmt: String,
     val tomorrowNothing: String,
@@ -81,10 +78,6 @@ data class LessonCopy(
     val repetitionMany: String,
 
     // UX26-D: the session in plain words
-    /** The minutes of the block in the subtitle of the bar: "≈6 min" (`{n}` the minutes). */
-    private val barMinutesFmt: String,
-    /** The subtitle of the bar when another block follows: "≈6 min · then Old" (`{time}` the minutes text, `{block}` the next block). */
-    private val barNextFmt: String,
     /** "Listen to the ayah and repeat after the reciter": the hint of "Listen". */
     val listenStepHint: String,
     /** "Recite from memory, the text is hidden": the hint of "Recall". */
@@ -107,10 +100,6 @@ data class LessonCopy(
     fun minutesLeft(minutes: Int): String = minutesLeftFmt.fill("n" to minutes)
 
     fun stepProgress(done: Int, total: Int): String = stepProgressFmt.fill("a" to done, "b" to total)
-
-    /** Spoken form of a step of the header: "Recent: 2 of 5". */
-    fun stepDescription(name: String, done: Int, total: Int): String =
-        stepDoneFmt.fill("name" to name, "a" to done, "b" to total)
 
     /** "Every ayah ×3": the line of the listening settings (there is no pass over the whole passage). */
     fun listenHint(ayahRepeats: Int): String = listenHintOnlyAyahsFmt.fill("n" to ayahRepeats)
@@ -135,12 +124,6 @@ data class LessonCopy(
     /** "5 days in a row": the day counts when its smallest block is done. */
     fun streak(days: Int): String = streakFmt.fill("n" to daysWord(days))
 
-    /** "≈6 min" or, when another block follows, "≈6 min · then Old" (the subtitle of the bar of the lesson; no "step x of y"). */
-    fun barSubtitle(minutes: Int, nextBlock: LessonBlock?): String {
-        val time = barMinutesFmt.fill("n" to minutes)
-        return if (nextBlock == null) time else barNextFmt.fill("time" to time, "block" to blockName(nextBlock))
-    }
-
     private fun daysWord(n: Int): String = when (language) {
         AppLanguage.RU -> "$n ${russianPlural(n, "день", "дня", "дней")}"
         AppLanguage.EN -> "$n ${if (n == 1) "day" else "days"}"
@@ -148,10 +131,6 @@ data class LessonCopy(
         AppLanguage.UZ -> "$n kun"
         AppLanguage.TR -> "$n gün"
     }
-
-    fun forecastFinish(date: String): String = forecastFinishFmt.fill("date" to date)
-
-    fun forecastBehind(ayahs: Int): String = forecastBehindFmt.fill("ayahs" to ayahCount(ayahs))
 
     /** "Repetition", "3 repetitions" with the plural forms of the language. */
     fun repetitions(count: Int): String {
@@ -194,7 +173,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         title = "Урок дня", back = "Назад", stepNew = "Новое", stepRecent = "Недавнее", stepOld = "Повторение",
         minutesLeftFmt = "Осталось ≈ {n} мин",
         catchingUp = "Догоняем: часть повторений перенесена на следующие дни",
-        stepProgressFmt = "{a} из {b}", stepDoneFmt = "{name}: {a} из {b}",
+        stepProgressFmt = "{a} из {b}",
         phaseListen = "Слушать", phaseRead = "Читать", phaseRecall = "Вспомнить",
         listenPlay = "Слушать", listenPause = "Пауза", listenReplay = "Сначала",
         listenHintOnlyAyahsFmt = "Каждый аят ×{n}",
@@ -214,12 +193,11 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         toHome = "На главную", saveFailed = "Не удалось сохранить результат",
         audioUnavailable = "Звук сейчас недоступен. Читайте по тексту, урок продолжается",
         summaryTitle = "Урок выполнен", summaryCaption = "На сегодня всё. Хорошая работа!",
-        streakFmt = "{n} подряд", forecastFinishFmt = "План закончите ≈ {date}",
-        forecastBehindFmt = "Отстаёте от срока: {ayahs}", planFinished = "План выполнен",
+        streakFmt = "{n} подряд",
+        planFinished = "План выполнен",
         tomorrowFmt = "Завтра: {what}", tomorrowNothing = "До завтра", tomorrowAnd = "и",
         tomorrowNewFmt = "Новое · {name}",
         repetitionOne = "{n} повторение", repetitionFew = "{n} повторения", repetitionMany = "{n} повторений",
-        barMinutesFmt = "≈{n} мин", barNextFmt = "{time} · потом {block}",
         listenStepHint = "Слушайте аят и повторяйте за чтецом",
         recallStepHint = "Прочитайте вслух по памяти и отметьте сами",
         linkTitle = "Связка с прошлым уроком", menuTranslation = "Перевод", menuHowItWorks = "Как устроен урок",
@@ -234,7 +212,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         title = "Today's lesson", back = "Back", stepNew = "New", stepRecent = "Recent", stepOld = "Review",
         minutesLeftFmt = "≈ {n} min left",
         catchingUp = "Catching up: some reviews were moved to the next days",
-        stepProgressFmt = "{a} of {b}", stepDoneFmt = "{name}: {a} of {b}",
+        stepProgressFmt = "{a} of {b}",
         phaseListen = "Listen", phaseRead = "Read", phaseRecall = "Recall",
         listenPlay = "Listen", listenPause = "Pause", listenReplay = "Restart",
         listenHintOnlyAyahsFmt = "Every ayah ×{n}",
@@ -254,12 +232,11 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         toHome = "To home", saveFailed = "Couldn't save the result",
         audioUnavailable = "No sound right now. Read the text, the lesson goes on",
         summaryTitle = "Lesson complete", summaryCaption = "That's all for today. Well done!",
-        streakFmt = "{n} in a row", forecastFinishFmt = "You will finish the plan ≈ {date}",
-        forecastBehindFmt = "Behind schedule: {ayahs}", planFinished = "Plan complete",
+        streakFmt = "{n} in a row",
+        planFinished = "Plan complete",
         tomorrowFmt = "Tomorrow: {what}", tomorrowNothing = "See you tomorrow", tomorrowAnd = "and",
         tomorrowNewFmt = "New · {name}",
         repetitionOne = "{n} review", repetitionFew = "{n} reviews", repetitionMany = "{n} reviews",
-        barMinutesFmt = "≈{n} min", barNextFmt = "{time} · then {block}",
         listenStepHint = "Listen to the ayah and repeat after the reciter",
         recallStepHint = "Recite aloud from memory and mark yourself",
         linkTitle = "Link with the last lesson", menuTranslation = "Translation", menuHowItWorks = "How the lesson works",
@@ -274,7 +251,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         title = "Дарси рӯз", back = "Бозгашт", stepNew = "Нав", stepRecent = "Нав ёдгирифта", stepOld = "Такрор",
         minutesLeftFmt = "Боқӣ ≈ {n} дақ",
         catchingUp = "Ҷуброн мекунем: як қисми такрорҳо ба рӯзҳои оянда гузошта шуд",
-        stepProgressFmt = "{a} аз {b}", stepDoneFmt = "{name}: {a} аз {b}",
+        stepProgressFmt = "{a} аз {b}",
         phaseListen = "Гӯш кунед", phaseRead = "Бихонед", phaseRecall = "Ба ёд оред",
         listenPlay = "Гӯш кардан", listenPause = "Таваққуф", listenReplay = "Аз аввал",
         listenHintOnlyAyahsFmt = "Ҳар оят ×{n}",
@@ -294,12 +271,11 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         toHome = "Ба саҳифаи асосӣ", saveFailed = "Натиҷаро захира кардан муяссар нашуд",
         audioUnavailable = "Ҳоло садо нест. Аз рӯи матн хонед, дарс давом мекунад",
         summaryTitle = "Дарс анҷом ёфт", summaryCaption = "Барои имрӯз ҳамин қадар. Офарин!",
-        streakFmt = "{n} пай дар пай", forecastFinishFmt = "Нақшаро тақрибан {date} анҷом медиҳед",
-        forecastBehindFmt = "Аз мӯҳлат қафо мондаед: {ayahs}", planFinished = "Нақша иҷро шуд",
+        streakFmt = "{n} пай дар пай",
+        planFinished = "Нақша иҷро шуд",
         tomorrowFmt = "Фардо: {what}", tomorrowNothing = "То фардо", tomorrowAnd = "ва",
         tomorrowNewFmt = "Нав · {name}",
         repetitionOne = "{n} такрор", repetitionFew = "{n} такрор", repetitionMany = "{n} такрор",
-        barMinutesFmt = "≈{n} дақ", barNextFmt = "{time} · баъд {block}",
         listenStepHint = "Оятро гӯш кунед ва аз паси қорӣ такрор кунед",
         recallStepHint = "Аз ёд бо овоз хонед ва худатон қайд кунед",
         linkTitle = "Пайвастшавӣ бо дарси гузашта", menuTranslation = "Тарҷума", menuHowItWorks = "Дарс чӣ тавр кор мекунад",
@@ -314,7 +290,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         title = "Kun darsi", back = "Orqaga", stepNew = "Yangi", stepRecent = "Yaqinda", stepOld = "Takror",
         minutesLeftFmt = "Qoldi ≈ {n} daq",
         catchingUp = "Yetib olyapmiz: ba’zi takrorlar keyingi kunlarga ko‘chirildi",
-        stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",
+        stepProgressFmt = "{a} / {b}",
         phaseListen = "Tinglang", phaseRead = "O‘qing", phaseRecall = "Eslang",
         listenPlay = "Tinglash", listenPause = "Pauza", listenReplay = "Boshidan",
         listenHintOnlyAyahsFmt = "Har bir oyat ×{n}",
@@ -334,12 +310,11 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         toHome = "Bosh sahifaga", saveFailed = "Natijani saqlab bo‘lmadi",
         audioUnavailable = "Hozir ovoz yo‘q. Matndan o‘qing, dars davom etadi",
         summaryTitle = "Dars tugadi", summaryCaption = "Bugunga shu. Barakalla!",
-        streakFmt = "{n} ketma-ket", forecastFinishFmt = "Rejani taxminan {date} tugatasiz",
-        forecastBehindFmt = "Muddatdan orqadasiz: {ayahs}", planFinished = "Reja bajarildi",
+        streakFmt = "{n} ketma-ket",
+        planFinished = "Reja bajarildi",
         tomorrowFmt = "Ertaga: {what}", tomorrowNothing = "Ertagacha", tomorrowAnd = "va",
         tomorrowNewFmt = "Yangi · {name}",
         repetitionOne = "{n} ta takror", repetitionFew = "{n} ta takror", repetitionMany = "{n} ta takror",
-        barMinutesFmt = "≈{n} daq", barNextFmt = "{time} · keyin {block}",
         listenStepHint = "Oyatni tinglang va qori ortidan takrorlang",
         recallStepHint = "Yoddan ovoz chiqarib o‘qing va o‘zingiz belgilang",
         linkTitle = "O‘tgan dars bilan bog‘lanish", menuTranslation = "Tarjima", menuHowItWorks = "Dars qanday ishlaydi",
@@ -354,7 +329,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         title = "Günün dersi", back = "Geri", stepNew = "Yeni", stepRecent = "Yakın zamanda", stepOld = "Tekrar",
         minutesLeftFmt = "Kalan ≈ {n} dk",
         catchingUp = "Telafi ediyoruz: bazı tekrarlar sonraki günlere ertelendi",
-        stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",
+        stepProgressFmt = "{a} / {b}",
         phaseListen = "Dinleyin", phaseRead = "Okuyun", phaseRecall = "Hatırlayın",
         listenPlay = "Dinle", listenPause = "Duraklat", listenReplay = "Baştan",
         listenHintOnlyAyahsFmt = "Her ayet ×{n}",
@@ -374,12 +349,11 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         toHome = "Ana sayfaya", saveFailed = "Sonuç kaydedilemedi",
         audioUnavailable = "Şu an ses yok. Metinden okuyun, ders devam eder",
         summaryTitle = "Ders tamamlandı", summaryCaption = "Bugünlük bu kadar. Tebrikler!",
-        streakFmt = "üst üste {n}", forecastFinishFmt = "Planı yaklaşık {date} bitireceksiniz",
-        forecastBehindFmt = "Süreden geridesiniz: {ayahs}", planFinished = "Plan tamamlandı",
+        streakFmt = "üst üste {n}",
+        planFinished = "Plan tamamlandı",
         tomorrowFmt = "Yarın: {what}", tomorrowNothing = "Yarına kadar", tomorrowAnd = "ve",
         tomorrowNewFmt = "Yeni · {name}",
         repetitionOne = "{n} tekrar", repetitionFew = "{n} tekrar", repetitionMany = "{n} tekrar",
-        barMinutesFmt = "≈{n} dk", barNextFmt = "{time} · sonra {block}",
         listenStepHint = "Ayeti dinleyin ve kâriyi tekrar edin",
         recallStepHint = "Ezberden sesli okuyun ve kendiniz işaretleyin",
         linkTitle = "Önceki dersle bağlantı", menuTranslation = "Çeviri", menuHowItWorks = "Ders nasıl işler",

@@ -20,7 +20,7 @@ class ListenCopyTest {
     fun everyStringOfEveryLanguageIsWrittenAndHasNoStar() {
         AppLanguage.entries.forEach { language ->
             val all = strings(listenCopy(language))
-            assertTrue(all.size >= 30, "${language.name}: ${all.size} strings")
+            assertTrue(all.size >= 25, "${language.name}: ${all.size} strings")
             all.forEach { (name, value) ->
                 assertTrue(value.isNotBlank(), "${language.name}.$name is blank")
                 assertTrue(stars.none { it in value }, "${language.name}.$name has a star: $value")

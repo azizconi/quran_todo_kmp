@@ -24,7 +24,6 @@ class TodayCopyTest {
         out["doneWord"] = c.doneWord
         out["allDoneLine"] = c.allDoneLine
         out["welcomeBack"] = c.welcomeBack
-        out["welcomeBackBody"] = c.welcomeBackBody
         out["stripHint"] = c.stripHint
         out["edit"] = c.edit
         out["done"] = c.done
@@ -37,20 +36,16 @@ class TodayCopyTest {
         out["moveFirst"] = c.moveFirst
         out["showTabToggle"] = c.showTabToggle
         out["addSheetEmpty"] = c.addSheetEmpty
-        out["addGroupAny"] = c.addGroupAny
         out["addSheetGoalsLink"] = c.addSheetGoalsLink
         out["emptyTitle"] = c.emptyTitle
         out["emptyBody"] = c.emptyBody
         out["emptyHide"] = c.emptyHide
-        out["tipText"] = c.tipText
-        out["tipClose"] = c.tipClose
         out["myGoalsTitle"] = c.myGoalsTitle
         out["myGoalsScreenTitle"] = c.myGoalsScreenTitle
         out["changePlan"] = c.changePlan
         out["goalsFooter"] = c.goalsFooter
         out["tabsSection"] = c.tabsSection
         out["firstTab"] = c.firstTab
-        out["tabsHint"] = c.tabsHint
         out["memorizeTitle"] = c.memorizeTitle
         out["quranStripLessonDone"] = c.quranStripLessonDone
         out["lessonCardTitle"] = c.lessonCardTitle
@@ -103,7 +98,7 @@ class TodayCopyTest {
         for (language in AppLanguage.entries - AppLanguage.RU) {
             val other = all(language)
             // the long texts differ between languages (short words and numbers may coincide)
-            for (name in listOf("title", "allDoneLine", "tipText", "emptyBody", "goalsFooter", "edit", "addCard")) {
+            for (name in listOf("title", "allDoneLine", "emptyBody", "goalsFooter", "edit", "addCard")) {
                 assertNotEquals(ru.getValue(name), other.getValue(name), "$language: $name equals the Russian one")
             }
         }
@@ -119,7 +114,6 @@ class TodayCopyTest {
         assertEquals("Приложение будет открываться на «Коране»", ru.emptyBody)
         assertEquals("Показывать вкладку «Сегодня»", ru.showTabToggle)
         assertEquals("Пятница · 7 джумада-ль-ахира", ru.dateLine(4, HijriDate(1448, 6, 7)))
-        assertEquals("Это ваш экран. Уберите лишнее или скройте вкладку", ru.tipText)
     }
 
     @Test
@@ -190,10 +184,8 @@ class TodayCopyTest {
         out["mySurahsTitle"] = c.mySurahsTitle
         out["mySurahsLearning"] = c.mySurahsLearning
         out["mySurahsLearned"] = c.mySurahsLearned
-        out["mySurahsEmpty"] = c.mySurahsEmpty
         out["listenPlay"] = c.listenPlay
         out["listenPause"] = c.listenPause
-        out["dayAyahMeaning"] = c.dayAyahMeaning
         out["resetCards"] = c.resetCards
         out["resetCardsTitle"] = c.resetCardsTitle
         out["resetCardsBody"] = c.resetCardsBody
@@ -203,7 +195,6 @@ class TodayCopyTest {
         out["goalMeasureCaption"] = c.goalMeasureCaption
         out["goalTodayCaption"] = c.goalTodayCaption
         out["goalPathCaption"] = c.goalPathCaption
-        out["sectionGoalsAndScreen"] = c.sectionGoalsAndScreen
         for (n in listOf(1, 2, 5, 11, 21)) {
             out["pathKhatm.$n"] = c.pathKhatm(n, n * 20)
             out["pathWholeQuran.$n"] = c.pathWholeQuran(n * 40, n)
@@ -241,7 +232,7 @@ class TodayCopyTest {
         val ru = phase4(AppLanguage.RU)
         for (language in AppLanguage.entries - AppLanguage.RU) {
             val other = phase4(language)
-            for (name in listOf("resetCards", "resetCardsBody", "mySurahsEmpty", "reviewListenOld", "pathMakeKhatm", "dayAyahMeaning")) {
+            for (name in listOf("resetCards", "resetCardsBody", "reviewListenOld", "pathMakeKhatm")) {
                 assertNotEquals(ru.getValue(name), other.getValue(name), "$language: $name equals the Russian one")
             }
         }

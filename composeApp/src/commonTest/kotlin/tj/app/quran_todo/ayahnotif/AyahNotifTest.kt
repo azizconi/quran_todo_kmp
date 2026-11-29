@@ -307,7 +307,7 @@ class AyahNotifTest {
         AppLanguage.entries.forEach { language ->
             val copy = ayahNotifCopy(language)
             val words = listOf(
-                copy.featureTitle, copy.featureSubtitle, copy.channelName, copy.channelDescription, copy.readAction, copy.shareAction,
+                copy.featureTitle, copy.channelName, copy.channelDescription, copy.readAction, copy.shareAction,
                 copy.frequencyLabel, copy.threeAWeek, copy.daily, copy.timeLabel, copy.morning, copy.morningAfterFajr, copy.evening,
                 copy.offerTitle, copy.offerBody, copy.offerYes, copy.offerNo, copy.sample, copy.blocked, copy.openSettings, copy.note,
                 copy.shareSource("X"),

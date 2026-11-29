@@ -5,7 +5,6 @@ import tj.app.quran_todo.common.i18n.AppLanguage
 /** The words of the ayah notifications in the five languages of the app (plan §5). Tajik, Uzbek and Turkish to be read by native speakers. */
 data class AyahNotifCopy(
     val featureTitle: String,
-    val featureSubtitle: String,
     val channelName: String,
     val channelDescription: String,
     val readAction: String,
@@ -44,7 +43,6 @@ data class AyahNotifCopy(
 fun ayahNotifCopy(language: AppLanguage): AyahNotifCopy = when (language) {
     AppLanguage.RU -> AyahNotifCopy(
         featureTitle = "Аят в уведомлении",
-        featureSubtitle = "Короткий аят с переводом смыслов. Нажмите — и он откроется в Коране.",
         channelName = "Аяты",
         channelDescription = "Аят с переводом смыслов: каждый день или 3 раза в неделю",
         readAction = "Прочитать",
@@ -71,7 +69,6 @@ fun ayahNotifCopy(language: AppLanguage): AyahNotifCopy = when (language) {
     )
     AppLanguage.EN -> AyahNotifCopy(
         featureTitle = "Ayah notification",
-        featureSubtitle = "A short ayah with the translation of its meaning. Tap it to open the ayah in the Quran.",
         channelName = "Ayahs",
         channelDescription = "An ayah with the translation of its meaning: every day or 3 times a week",
         readAction = "Read",
@@ -98,7 +95,6 @@ fun ayahNotifCopy(language: AppLanguage): AyahNotifCopy = when (language) {
     )
     AppLanguage.TG -> AyahNotifCopy(
         featureTitle = "Оят дар огоҳинома",
-        featureSubtitle = "Ояти кӯтоҳ бо тарҷумаи маъно. Пахш кунед — дар Қуръон кушода мешавад.",
         channelName = "Оятҳо",
         channelDescription = "Оят бо тарҷумаи маъно: ҳар рӯз ё 3 бор дар як ҳафта",
         readAction = "Хондан",
@@ -125,7 +121,6 @@ fun ayahNotifCopy(language: AppLanguage): AyahNotifCopy = when (language) {
     )
     AppLanguage.UZ -> AyahNotifCopy(
         featureTitle = "Bildirishnomada oyat",
-        featureSubtitle = "Qisqa oyat va ma’nolar tarjimasi. Bossangiz, Qur’onda ochiladi.",
         channelName = "Oyatlar",
         channelDescription = "Oyat va ma’nolar tarjimasi: har kuni yoki haftasiga 3 marta",
         readAction = "O‘qish",
@@ -152,7 +147,6 @@ fun ayahNotifCopy(language: AppLanguage): AyahNotifCopy = when (language) {
     )
     AppLanguage.TR -> AyahNotifCopy(
         featureTitle = "Bildirimde ayet",
-        featureSubtitle = "Meali ile kısa bir ayet. Dokunun, Kur’an’da açılsın.",
         channelName = "Ayetler",
         channelDescription = "Meali ile bir ayet: her gün veya haftada 3 kez",
         readAction = "Oku",

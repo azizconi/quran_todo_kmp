@@ -14,7 +14,6 @@ import tj.app.quran_todo.common.i18n.LocalAppLanguage
 data class SeasonCopy(
     val language: AppLanguage,
     val hijriOffsetTitle: String,
-    val hijriOffsetDescription: String,
     val hijriOffsetEarlier: String,
     val hijriOffsetLater: String,
     /** A pattern with `{d}`: the short name of the correction a screen reader reads, for example "Hijri correction: +1". */
@@ -34,7 +33,6 @@ fun seasonCopy(language: AppLanguage): SeasonCopy = when (language) {
     AppLanguage.RU -> SeasonCopy(
         language = language,
         hijriOffsetTitle = "Поправка хиджры",
-        hijriOffsetDescription = "Если Рамадан или праздник у вас начинается в другой день, сдвиньте дату на 1–2 дня",
         hijriOffsetEarlier = "Сдвинуть дату на день назад",
         hijriOffsetLater = "Сдвинуть дату на день вперёд",
         hijriOffsetValueFmt = "Поправка хиджры: {d}",
@@ -42,7 +40,6 @@ fun seasonCopy(language: AppLanguage): SeasonCopy = when (language) {
     AppLanguage.EN -> SeasonCopy(
         language = language,
         hijriOffsetTitle = "Hijri date correction",
-        hijriOffsetDescription = "If Ramadan or a feast starts on a different day where you live, move the date by 1–2 days",
         hijriOffsetEarlier = "Move the date one day back",
         hijriOffsetLater = "Move the date one day forward",
         hijriOffsetValueFmt = "Hijri date correction: {d}",
@@ -50,7 +47,6 @@ fun seasonCopy(language: AppLanguage): SeasonCopy = when (language) {
     AppLanguage.TG -> SeasonCopy(
         language = language,
         hijriOffsetTitle = "Ислоҳи санаи ҳиҷрӣ",
-        hijriOffsetDescription = "Агар Рамазон ё ид дар ҷойи шумо дар рӯзи дигар оғоз шавад, санаро 1–2 рӯз ҷобаҷо кунед",
         hijriOffsetEarlier = "Санаро як рӯз ба қафо ҷобаҷо кунед",
         hijriOffsetLater = "Санаро як рӯз ба пеш ҷобаҷо кунед",
         hijriOffsetValueFmt = "Ислоҳи санаи ҳиҷрӣ: {d}",
@@ -58,7 +54,6 @@ fun seasonCopy(language: AppLanguage): SeasonCopy = when (language) {
     AppLanguage.UZ -> SeasonCopy(
         language = language,
         hijriOffsetTitle = "Hijriy sana tuzatmasi",
-        hijriOffsetDescription = "Ramazon yoki hayit sizda boshqa kunda boshlansa, sanani 1–2 kunga suring",
         hijriOffsetEarlier = "Sanani bir kun orqaga surish",
         hijriOffsetLater = "Sanani bir kun oldinga surish",
         hijriOffsetValueFmt = "Hijriy sana tuzatmasi: {d}",
@@ -66,7 +61,6 @@ fun seasonCopy(language: AppLanguage): SeasonCopy = when (language) {
     AppLanguage.TR -> SeasonCopy(
         language = language,
         hijriOffsetTitle = "Hicri tarih düzeltmesi",
-        hijriOffsetDescription = "Ramazan veya bayram bulunduğunuz yerde başka bir günde başlıyorsa tarihi 1–2 gün kaydırın",
         hijriOffsetEarlier = "Tarihi bir gün geri al",
         hijriOffsetLater = "Tarihi bir gün ileri al",
         hijriOffsetValueFmt = "Hicri tarih düzeltmesi: {d}",

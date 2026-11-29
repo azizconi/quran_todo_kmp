@@ -108,7 +108,6 @@ extension RecallCopy {
         copy.change = k.change
         copy.returnsTomorrow = k.returnsTomorrow
         copy.returnsInDaysFmt = k.returnsInDaysFmt
-        copy.lessonGradeHint = hints.lessonGrade
         copy.dismiss = hints.dismiss
         let language = k.language
         copy.wordCount = { n in HifzCopyKt.wordCountLabel(n: Int32(n), language: language) }

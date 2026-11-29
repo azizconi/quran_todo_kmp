@@ -35,8 +35,6 @@ data class HomeCopy(
     val lessonBlockNew: String,
     val lessonBlockRecent: String,
     val lessonBlockOld: String,
-    /** The label of the status filter menu: "Filter: All" (`{value}` is the chosen status). */
-    val filterMenuPattern: String,
     /** Spoken label of the "..." button of a surah row. */
     val surahActions: String,
     val startWithFatiha: String,
@@ -63,7 +61,6 @@ data class HomeCopy(
     val lessonTomorrowPattern: String,
     val lessonTomorrowDuePattern: String,
     val lessonTomorrowNothing: String,
-    val lessonCatchingUp: String,
     val lessonInviteTitle: String,
     val lessonInviteBody: String,
     val lessonMakePlan: String,
@@ -71,8 +68,6 @@ data class HomeCopy(
     val lessonPlanFinishedBody: String,
     val lessonNewPlan: String,
     val myPlan: String,
-    /** The label of the "..." button of the card. */
-    val lessonMore: String,
 
     // Recent
     val recent: String,
@@ -95,8 +90,6 @@ data class HomeCopy(
     val open: String,
 
     // Loading failed
-    val loadErrorTitle: String,
-    val loadErrorBody: String,
     val retry: String,
 
     // Surah sheet
@@ -222,13 +215,9 @@ data class HomeCopy(
 
     fun lessonStripContinue(block: String): String = lessonStripContinuePattern.fill("block" to block)
 
-    fun filterMenu(value: String): String = filterMenuPattern.fill("value" to value)
-
     fun ayahCount(n: Int): String = ayahCountLabel(n, language)
 
     fun surahCount(n: Int): String = surahCountLabel(n, language)
-
-    fun ayahRange(start: Int, end: Int): String = ayahRangeLabel(start, end, language)
 
     /** "1×", "1.25×", "0.75×": the shortest exact form of the playback speed. */
     private fun speedLabel(speed: Float): String {
@@ -328,7 +317,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonBlockNew = "Новое",
         lessonBlockRecent = "Недавнее",
         lessonBlockOld = "Повторение",
-        filterMenuPattern = "Фильтр: {value}",
         surahActions = "Действия с сурой",
         greeting = "Ассаляму алейкум",
         title = "Коран",
@@ -354,7 +342,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonTomorrowPattern = "Завтра: {what}",
         lessonTomorrowDuePattern = "повторить: {n}",
         lessonTomorrowNothing = "Завтра: повторений нет",
-        lessonCatchingUp = "Догоняем: часть урока перенесена на следующие дни",
         lessonInviteTitle = "Составьте план",
         lessonInviteBody = "Каждый день будет готовый урок: новое, недавнее и повторение.",
         lessonMakePlan = "Составить план",
@@ -362,7 +349,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonPlanFinishedBody = "Все суры плана пройдены. Составьте следующий.",
         lessonNewPlan = "Новый план",
         myPlan = "Мой план",
-        lessonMore = "Ещё",
         recent = "Вы читали",
         pinned = "Закреплено",
         searchPlaceholder = "Сура, аят или слово",
@@ -379,8 +365,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         emptyLearnedTitle = "Выученных сур пока нет",
         emptyLearnedBody = "Когда выучите суру, отметьте её — она появится здесь.",
         open = "Открыть",
-        loadErrorTitle = "Не удалось загрузить Коран",
-        loadErrorBody = "Проверьте интернет. При первом запуске он нужен, чтобы скачать текст.",
         retry = "Ещё раз",
         sheetStatus = "Статус суры",
         statusNotStarted = "Не начато",
@@ -416,7 +400,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonBlockNew = "New",
         lessonBlockRecent = "Recent",
         lessonBlockOld = "Review",
-        filterMenuPattern = "Filter: {value}",
         surahActions = "Surah actions",
         greeting = "Assalamu alaikum",
         title = "Quran",
@@ -442,7 +425,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonTomorrowPattern = "Tomorrow: {what}",
         lessonTomorrowDuePattern = "{n} to review",
         lessonTomorrowNothing = "Tomorrow: nothing to review",
-        lessonCatchingUp = "Catching up: part of the lesson moved to the coming days",
         lessonInviteTitle = "Make a plan",
         lessonInviteBody = "Every day you get a ready lesson: new, recent and review.",
         lessonMakePlan = "Create a plan",
@@ -450,7 +432,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonPlanFinishedBody = "You have been through all the surahs of the plan. Make the next one.",
         lessonNewPlan = "New plan",
         myPlan = "My plan",
-        lessonMore = "More",
         recent = "You read",
         pinned = "Pinned",
         searchPlaceholder = "Surah, ayah or word",
@@ -467,8 +448,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         emptyLearnedTitle = "No memorized surahs yet",
         emptyLearnedBody = "Mark a surah as “Memorized” once you know it by heart.",
         open = "Open",
-        loadErrorTitle = "Can’t load the Quran",
-        loadErrorBody = "Check your connection. The first launch needs it to download the text.",
         retry = "Try again",
         sheetStatus = "Surah status",
         statusNotStarted = "Not started",
@@ -504,7 +483,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonBlockNew = "Нав",
         lessonBlockRecent = "Нав ёдгирифта",
         lessonBlockOld = "Такрор",
-        filterMenuPattern = "Филтр: {value}",
         surahActions = "Амалҳо бо сура",
         greeting = "Ассалому алайкум",
         title = "Қуръон",
@@ -530,7 +508,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonTomorrowPattern = "Фардо: {what}",
         lessonTomorrowDuePattern = "такрор: {n}",
         lessonTomorrowNothing = "Фардо: такрор нест",
-        lessonCatchingUp = "Ҷуброн мекунем: як қисми дарс ба рӯзҳои оянда гузашт",
         lessonInviteTitle = "Нақша созед",
         lessonInviteBody = "Ҳар рӯз дарси тайёр хоҳад буд: нав, нав ёдгирифта ва такрор.",
         lessonMakePlan = "Сохтани нақша",
@@ -538,7 +515,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonPlanFinishedBody = "Ҳамаи сураҳои нақша гузашта шуданд. Нақшаи навбатиро созед.",
         lessonNewPlan = "Нақшаи нав",
         myPlan = "Нақшаи ман",
-        lessonMore = "Бештар",
         recent = "Шумо хондед",
         pinned = "Пин шудааст",
         searchPlaceholder = "Сура, оят ё калима",
@@ -556,8 +532,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         emptyLearnedTitle = "Ҳоло сураи аз бар шуда нест",
         emptyLearnedBody = "Вақте сураро аз бар кардед, онро ишора кунед — дар ин ҷо пайдо мешавад.",
         open = "Кушодан",
-        loadErrorTitle = "Қуръон бор нашуд",
-        loadErrorBody = "Пайвастро санҷед. Дар оғоз барои боргирии матн интернет лозим аст.",
         retry = "Бори дигар",
         sheetStatus = "Ҳолати сура",
         statusNotStarted = "Оғоз нашудааст",
@@ -593,7 +567,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonBlockNew = "Yangi",
         lessonBlockRecent = "Yaqinda",
         lessonBlockOld = "Takror",
-        filterMenuPattern = "Filtr: {value}",
         surahActions = "Sura amallari",
         greeting = "Assalomu alaykum",
         title = "Qur'on",
@@ -619,7 +592,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonTomorrowPattern = "Ertaga: {what}",
         lessonTomorrowDuePattern = "takrorlash: {n}",
         lessonTomorrowNothing = "Ertaga: takrorlash yo‘q",
-        lessonCatchingUp = "Yetib olyapmiz: darsning bir qismi keyingi kunlarga qoldi",
         lessonInviteTitle = "Reja tuzing",
         lessonInviteBody = "Har kuni tayyor dars bo‘ladi: yangi, yaqinda va takror.",
         lessonMakePlan = "Reja tuzish",
@@ -627,7 +599,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonPlanFinishedBody = "Rejadagi barcha suralar o‘tildi. Keyingisini tuzing.",
         lessonNewPlan = "Yangi reja",
         myPlan = "Mening rejam",
-        lessonMore = "Yana",
         recent = "Siz o‘qiganlar",
         pinned = "Mahkamlangan",
         searchPlaceholder = "Sura, oyat yoki so‘z",
@@ -644,8 +615,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         emptyLearnedTitle = "Yodlangan suralar hali yo‘q",
         emptyLearnedBody = "Surani yodlab bo‘lgach, uni belgilang — u shu yerda paydo bo‘ladi.",
         open = "Ochish",
-        loadErrorTitle = "Qur'on yuklanmadi",
-        loadErrorBody = "Internetni tekshiring. Birinchi ishga tushirishda matnni yuklab olish uchun u kerak.",
         retry = "Qayta urinish",
         sheetStatus = "Sura holati",
         statusNotStarted = "Boshlanmagan",
@@ -681,7 +650,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonBlockNew = "Yeni",
         lessonBlockRecent = "Yakın zamanda",
         lessonBlockOld = "Tekrar",
-        filterMenuPattern = "Filtre: {value}",
         surahActions = "Sure işlemleri",
         greeting = "Selamün aleyküm",
         title = "Kur'an",
@@ -707,7 +675,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonTomorrowPattern = "Yarın: {what}",
         lessonTomorrowDuePattern = "tekrar: {n}",
         lessonTomorrowNothing = "Yarın: tekrar yok",
-        lessonCatchingUp = "Yetişiyoruz: dersin bir kısmı sonraki günlere kaldı",
         lessonInviteTitle = "Bir plan yapın",
         lessonInviteBody = "Her gün hazır bir ders olur: yeni, yakın zamanda ve tekrar.",
         lessonMakePlan = "Plan yap",
@@ -715,7 +682,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         lessonPlanFinishedBody = "Plandaki tüm sureler geçildi. Sıradaki planı yapın.",
         lessonNewPlan = "Yeni plan",
         myPlan = "Planım",
-        lessonMore = "Daha fazla",
         recent = "Okuduklarınız",
         pinned = "Sabitlendi",
         searchPlaceholder = "Sure, ayet veya kelime",
@@ -732,8 +698,6 @@ fun homeCopy(language: AppLanguage): HomeCopy = when (language) {
         emptyLearnedTitle = "Henüz ezberlenmiş sure yok",
         emptyLearnedBody = "Bir sureyi ezberleyince işaretleyin — burada görünür.",
         open = "Aç",
-        loadErrorTitle = "Kur'an yüklenemedi",
-        loadErrorBody = "Bağlantınızı kontrol edin. İlk açılışta metni indirmek için internet gerekir.",
         retry = "Tekrar dene",
         sheetStatus = "Sure durumu",
         statusNotStarted = "Başlanmadı",

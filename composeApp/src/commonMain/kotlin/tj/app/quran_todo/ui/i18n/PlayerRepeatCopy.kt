@@ -13,25 +13,10 @@ import tj.app.quran_todo.common.i18n.LocalAppLanguage
 @Immutable
 data class PlayerRepeatCopy(
     val reciterRow: String,
-    val repeatTitle: String,
     val modeNone: String,
-    val modeAyah: String,
-    val modePassage: String,
     val ayahHint: String,
     val passageHint: String,
-    val autoAdvanceTitle: String,
-    val autoAdvanceHint: String,
-    /** The word before the active repeat in the collapsed status line: "Repeat". */
-    val statusWord: String,
-    /** "ayah" and "passage" as they read after [statusWord]. */
-    val statusAyah: String,
-    val statusPassage: String,
 ) {
-    /** "Повтор: аят 3×" */
-    fun ayahStatus(count: String) = "$statusWord: $statusAyah $count"
-
-    /** "Повтор: отрывок 2–4 · 3×" */
-    fun passageStatus(range: String, count: String) = "$statusWord: $statusPassage $range · $count"
 }
 
 @Composable
@@ -41,52 +26,32 @@ fun rememberPlayerRepeatCopy(language: AppLanguage = LocalAppLanguage.current): 
 fun playerRepeatCopy(language: AppLanguage): PlayerRepeatCopy = when (language) {
     AppLanguage.RU -> PlayerRepeatCopy(
         reciterRow = "Чтец",
-        repeatTitle = "Повтор",
-        modeNone = "Нет", modeAyah = "Аят", modePassage = "Отрывок",
+        modeNone = "Нет",
         ayahHint = "Каждый аят звучит столько раз, сколько выбрано.",
         passageHint = "Звучит выбранный отрывок, снова и снова.",
-        autoAdvanceTitle = "Следующий аят автоматически",
-        autoAdvanceHint = "После повторов звук идёт дальше сам.",
-        statusWord = "Повтор", statusAyah = "аят", statusPassage = "отрывок",
     )
     AppLanguage.EN -> PlayerRepeatCopy(
         reciterRow = "Reciter",
-        repeatTitle = "Repeat",
-        modeNone = "Off", modeAyah = "Ayah", modePassage = "Passage",
+        modeNone = "Off",
         ayahHint = "Every ayah plays as many times as chosen.",
         passageHint = "The chosen passage plays again and again.",
-        autoAdvanceTitle = "Next ayah automatically",
-        autoAdvanceHint = "After the repeats, audio moves on by itself.",
-        statusWord = "Repeat", statusAyah = "ayah", statusPassage = "passage",
     )
     AppLanguage.TG -> PlayerRepeatCopy(
         reciterRow = "Қорӣ",
-        repeatTitle = "Такрор",
-        modeNone = "Не", modeAyah = "Оят", modePassage = "Порча",
+        modeNone = "Не",
         ayahHint = "Ҳар оят ҳамон қадар бор садо медиҳад, ки интихоб шудааст.",
         passageHint = "Порчаи интихобшуда бори дигар ва дигар садо медиҳад.",
-        autoAdvanceTitle = "Ояти баъдӣ худкор",
-        autoAdvanceHint = "Пас аз такрорҳо садо худаш давом меёбад.",
-        statusWord = "Такрор", statusAyah = "оят", statusPassage = "порча",
     )
     AppLanguage.UZ -> PlayerRepeatCopy(
         reciterRow = "Qori",
-        repeatTitle = "Takror",
-        modeNone = "Yo‘q", modeAyah = "Oyat", modePassage = "Parcha",
+        modeNone = "Yo‘q",
         ayahHint = "Har bir oyat tanlangan marta yangraydi.",
         passageHint = "Tanlangan parcha qayta-qayta yangraydi.",
-        autoAdvanceTitle = "Keyingi oyat avtomatik",
-        autoAdvanceHint = "Takrorlardan so‘ng ovoz o‘zi davom etadi.",
-        statusWord = "Takror", statusAyah = "oyat", statusPassage = "parcha",
     )
     AppLanguage.TR -> PlayerRepeatCopy(
         reciterRow = "Kâri",
-        repeatTitle = "Tekrar",
-        modeNone = "Yok", modeAyah = "Ayet", modePassage = "Bölüm",
+        modeNone = "Yok",
         ayahHint = "Her ayet seçilen sayıda çalınır.",
         passageHint = "Seçilen bölüm tekrar tekrar çalınır.",
-        autoAdvanceTitle = "Sonraki ayet otomatik",
-        autoAdvanceHint = "Tekrarlardan sonra ses kendiliğinden devam eder.",
-        statusWord = "Tekrar", statusAyah = "ayet", statusPassage = "bölüm",
     )
 }

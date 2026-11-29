@@ -49,7 +49,7 @@ class HintFlagsTest {
     fun everyLanguageHasTheHintTexts() {
         AppLanguage.entries.forEach { language ->
             val copy = hintsCopy(language)
-            listOf(copy.dismiss, copy.lessonGrade).forEach { assertTrue(it.isNotBlank(), language.name) }
+            listOf(copy.dismiss).forEach { assertTrue(it.isNotBlank(), language.name) }
         }
     }
 }
