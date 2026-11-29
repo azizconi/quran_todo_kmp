@@ -271,6 +271,7 @@ struct SurahRowView: View {
                 }
             }
             .padding(.leading, QhSpacing.screen)
+            .padding(.trailing, QhSpacing.screen)
             .padding(.vertical, QhSpacing.x3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
