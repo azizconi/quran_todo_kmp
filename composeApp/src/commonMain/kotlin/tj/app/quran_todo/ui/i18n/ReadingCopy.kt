@@ -361,10 +361,10 @@ fun readingCopy(language: AppLanguage): ReadingCopy = when (language) {
         quranScroll = "Варақ задан",
         quranReadSub = "саҳифа бо оятҳо",
         quranScrollSub = "яктоӣ-яктоӣ оят",
-        quranContinueWord = "Идома додан",
+        quranContinueWord = "Давом додан",
         quranFromPattern = "{name} · {ayah}",
-        ayahContinues = "Оят идома дорад",
-        quranContinuePrefix = "Идома аз:",
+        ayahContinues = "Оят давом дорад",
+        quranContinuePrefix = "Давом аз:",
     )
 
     AppLanguage.UZ -> ReadingCopy(

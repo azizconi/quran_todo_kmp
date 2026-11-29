@@ -49,7 +49,7 @@ struct WallpaperCopy {
         styleNames: [.dark: "Dark", .paper: "Paper", .emerald: "Emerald", .arabicOnly: "Arabic only", .blur: "Blurred", .minimal: "Light minimal"])
 
     private static let tg = WallpaperCopy(
-        title: "Тасвири замина", ayahRow: "Оят", pickTitle: "Интихоби оят", surah: "Сура", from: "Аз оят", to: "То оят", done: "Тайёр", close: "Пӯшидан",
+        title: "Тасвири замина", ayahRow: "Оят", pickTitle: "Интихоби оят", surah: "Сура", from: "Аз оят", to: "То оят", done: "Анҷом", close: "Пӯшидан",
         save: "Ба «Акс» захира кардан", share: "Мубодила кардан", saved: "Ба «Акс» захира шуд",
         photosDenied: "Ба «Акс» дастрасӣ нест. Дар танзимоти iPhone иҷозат диҳед.", saveFailed: "Тасвир захира нашуд",
         loadFailed: "Матни оят бор нашуд", loading: "Бор шуда истодааст", plusBadge: "Hifz+",

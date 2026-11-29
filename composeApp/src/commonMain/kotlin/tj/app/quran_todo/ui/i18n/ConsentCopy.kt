@@ -28,27 +28,27 @@ fun rememberConsentCopy(language: AppLanguage = LocalAppLanguage.current): Conse
 
 fun consentCopy(language: AppLanguage): ConsentCopy = when (language) {
     AppLanguage.RU -> ConsentCopy(
-        toggle = "Помочь улучшить приложение",
+        toggle = "Отправлять обезличенную статистику (без имени)",
         body = "Анонимно: без заметок, текста и имени. Выключить — в Настройках.",
     )
 
     AppLanguage.EN -> ConsentCopy(
-        toggle = "Help improve the app",
+        toggle = "Send anonymous statistics (no name)",
         body = "Anonymous: no notes, text or name. Turn off in Settings.",
     )
 
     AppLanguage.TG -> ConsentCopy(
-        toggle = "Кӯмак ба беҳтар шудани барнома",
+        toggle = "Омори беном фиристодан",
         body = "Беном: бе ёддошт, матн ва ном. Дар Танзимот хомӯш кунед.",
     )
 
     AppLanguage.UZ -> ConsentCopy(
-        toggle = "Ilovani yaxshilashga yordam berish",
+        toggle = "Anonim statistikani yuborish (ismsiz)",
         body = "Anonim: eslatma, matn va ismsiz. Sozlamalarda o‘chirish mumkin.",
     )
 
     AppLanguage.TR -> ConsentCopy(
-        toggle = "Uygulamanın gelişmesine yardım et",
+        toggle = "Anonim istatistik gönder (adsız)",
         body = "Anonim: not, metin ve ad yok. Ayarlar’dan kapatabilirsiniz.",
     )
 }

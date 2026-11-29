@@ -101,7 +101,7 @@ fun welcomeBackCopy(language: AppLanguage): WelcomeBackCopy = when (language) {
         lighterNote = "7 рӯз — нав ду баробар камтар, такрорҳо мисли ҳамеша",
         lighterLinePattern = "Ҳафтаи сабук: то {date}",
         returnLine = "Хуш омадед. Имрӯз аз такрор оғоз мекунем.",
-        returnLineNoReview = "Хуш омадед. Аз ҷое, ки истодаед, идома медиҳем.",
+        returnLineNoReview = "Хуш омадед. Аз ҷое, ки истодаед, давом медиҳем.",
     )
     AppLanguage.UZ -> WelcomeBackCopy(
         language = language,

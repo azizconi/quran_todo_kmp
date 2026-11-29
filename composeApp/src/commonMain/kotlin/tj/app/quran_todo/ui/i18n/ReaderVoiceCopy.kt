@@ -112,7 +112,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         surahDone = "Сура хонда шуд", nextSurahAction = "Сураи навбатӣ",
         followInfo = "Калимаҳоро муқоиса мекунад, на таҷвидро. Дар ҳуҷраи ором беҳтар аст. Муаллимро иваз намекунад.",
         followInfoLabel = "Чӣ тавр кор мекунад",
-        resumeAction = "Идома додан",
+        resumeAction = "Давом додан",
         redWordHint = "Калима сурх аст, аммо шумо онро дуруст хондед? Онро пахш кунед.",
         markCorrect = "Ман дуруст хондам", freePerDay = "Рӯзе 1 бор ройгон",
         paywallReason = "Худро бо овоз санҷед — рӯзе 1 бор ройгон",

@@ -106,7 +106,7 @@ struct VoiceCopy {
         reciteAloud: "Бо овоз хондан", plusBadge: "Hifz+", preparing: "Шинохтан омода мешавад…",
         downloadingFormat: "Модели шинохтан боргирӣ мешавад, {pct} %", listening: "Гӯш мекунам…", checking: "Месанҷам…",
         listeningHint: "Оятро аз ёд хонед: калимаҳо ҳангоми гуфтан кушода мешаванд",
-        wordsReachedFormat: "{n} аз {total} калима", done: "Тайёр", cancel: "Бекор кардан", heardAll: "Оят хонда шуд",
+        wordsReachedFormat: "{n} аз {total} калима", done: "Анҷом", cancel: "Бекор кардан", heardAll: "Оят хонда шуд",
         resultCleanFormat: "Бидуни хато. Пешниҳод: «{answer}»",
         suggestionFormat: "Пешниҳод: «{answer}»", missedWords: "Гузашта", replacedWords: "Иваз шуда", extraWords: "Зиёдатӣ",
         interrupted: "Гӯш кардан қатъ шуд (занг ё иваз шудани гӯшмонак). Метавонед тамом кунед ва шунидаро бинед.",

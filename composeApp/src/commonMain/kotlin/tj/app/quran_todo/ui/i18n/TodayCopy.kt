@@ -88,7 +88,7 @@ class TodayCopy(val language: AppLanguage) {
     // -- cards ---------------------------------------------------------------------------------------------------------
 
     fun cardTitle(card: TodayCardId): String = when (card) {
-        TodayCardId.CONTINUE -> t("Продолжить чтение", "Continue reading", "Идомаи хониш", "O‘qishni davom ettirish", "Okumaya devam et")
+        TodayCardId.CONTINUE -> t("Продолжить чтение", "Continue reading", "Давоми хониш", "O‘qishni davom ettirish", "Okumaya devam et")
         TodayCardId.KHATM -> t("Хатм", "Khatm", "Хатм", "Xatm", "Hatim")
         TodayCardId.MEANING_FEED -> t("Листать смыслы", "Browse the meanings", "Варақ задани маъноҳо", "Ma’nolarni varaqlash", "Anlamlara göz at")
         TodayCardId.DAY_AYAH -> t("Аят дня", "Ayah of the day", "Ояти рӯз", "Kun oyati", "Günün ayeti")
@@ -107,7 +107,7 @@ class TodayCopy(val language: AppLanguage) {
         TodayCardId.KHATM -> t("Чтение по плану на каждый день", "Daily reading by your plan", "Хониш аз рӯи нақша ҳар рӯз", "Har kuni reja bo‘yicha o‘qish", "Planınıza göre günlük okuma")
         TodayCardId.MEANING_FEED -> t("Один аят на экран, смысл первым", "One ayah per screen, meaning first", "Як оят дар як экран, аввал маъно", "Har ekranda bitta oyat, avval ma’no", "Her ekranda bir ayet, önce anlam")
         TodayCardId.DAY_AYAH -> t("Один аят в день со смыслом и тафсиром", "One ayah a day with meaning and tafsir", "Як оят дар як рӯз бо маъно ва тафсир", "Kuniga bitta oyat, ma’no va tafsir bilan", "Günde bir ayet, anlam ve tefsirle")
-        TodayCardId.LESSON -> t("Новое, недавнее и старое на сегодня", "New, recent and old for today", "Нав, наздик ва кӯҳна барои имрӯз", "Bugun uchun yangi, yaqin va eski", "Bugün için yeni, yakın ve eski")
+        TodayCardId.LESSON -> t("Новое, недавнее и повторение на сегодня", "New, recent and review for today", "Нав, наздик ва такрор барои имрӯз", "Bugun uchun yangi, yaqin va takror", "Bugün için yeni, yakın ve tekrar")
         TodayCardId.PLAN -> t("Что учим, в каком порядке и в каком темпе", "What you learn, in which order and at what pace", "Чӣ меомӯзед, бо кадом тартиб ва суръат", "Nima o‘rganiladi, qaysi tartib va sur’atda", "Ne öğrenilir, hangi sırayla ve hangi hızla")
         TodayCardId.REVIEW -> t("Повторение выученного", "Repeat what you have memorized", "Такрори ёдгирифта", "Yodlanganni takrorlash", "Ezberlenenleri tekrar")
         TodayCardId.PROGRESS -> t("Неделя и карта сур", "The week and the map of surahs", "Ҳафта ва харитаи сураҳо", "Hafta va suralar xaritasi", "Hafta ve sure haritası")
@@ -222,7 +222,7 @@ class TodayCopy(val language: AppLanguage) {
     val reviewNothing: String get() = t("Повторять нечего", "Nothing to review", "Такрор кардан чизе нест", "Takrorlash uchun hech narsa yo‘q", "Tekrar edilecek bir şey yok")
 
     /** The card after the lesson: a link to the sheet of the old passages. */
-    val reviewListenOld: String get() = t("Послушать старое", "Listen to the old", "Гӯш кардани кӯҳна", "Eskisini tinglash", "Eskileri dinle")
+    val reviewListenOld: String get() = t("Послушать повторение", "Listen to the review", "Гӯш кардани такрор", "Takrorni tinglash", "Tekrarı dinle")
 
     /** The card with difficult ayahs: a link to the drill. */
     val reviewHard: String get() = t("Трудные аяты", "Hard ayahs", "Оятҳои душвор", "Qiyin oyatlar", "Zor ayetler")
@@ -263,20 +263,20 @@ class TodayCopy(val language: AppLanguage) {
 
     /** "Al-Baqarah · 2:255": the reference of the ayah of the day (the surah name, then the numbers). */
     fun dayAyahReference(surahName: String, surah: Int, ayah: Int): String = "$surahName · $surah:$ayah"
-    fun listenPlaying(place: String): String = t("Играет · $place", "Playing · $place", "Пахш мешавад · $place", "Ijro etilmoqda · $place", "Çalıyor · $place")
-    val listenPlay: String get() = t("Слушать", "Play", "Пахш", "Ijro", "Oynat")
+    fun listenPlaying(place: String): String = t("Играет · $place", "Playing · $place", "Гӯш карда мешавад · $place", "Ijro etilmoqda · $place", "Çalıyor · $place")
+    val listenPlay: String get() = t("Слушать", "Play", "Гӯш кардан", "Ijro", "Oynat")
     val listenPause: String get() = t("Пауза", "Pause", "Таваққуф", "To‘xtatish", "Duraklat")
 
     /** The link of the card "Ayah of the day": opens the meaning and the tafsir. */
     val dayAyahMeaning: String get() = t("Смысл и тафсир", "Meaning and tafsir", "Маъно ва тафсир", "Ma’no va tafsir", "Anlam ve tefsir")
 
     /** "Reset the cards": back to the cards of the goals, with a confirmation. */
-    val resetCards: String get() = t("Карточки по умолчанию", "Default cards", "Кортҳои пешфарз", "Standart kartalar", "Varsayılan kartlar")
-    val resetCardsTitle: String get() = t("Вернуть карточки по умолчанию?", "Restore the default cards?", "Кортҳои пешфарз баргардонда шаванд?", "Standart kartalar qaytarilsinmi?", "Varsayılan kartlar geri yüklensin mi?")
+    val resetCards: String get() = t("Карточки по умолчанию", "Default cards", "Кортҳои аввала", "Standart kartalar", "Varsayılan kartlar")
+    val resetCardsTitle: String get() = t("Вернуть карточки по умолчанию?", "Restore the default cards?", "Кортҳои аввала баргардонда шаванд?", "Standart kartalar qaytarilsinmi?", "Varsayılan kartlar geri yüklensin mi?")
     val resetCardsBody: String get() = t(
         "Порядок и набор карточек станут такими, как для ваших целей по умолчанию. Цели и прогресс не меняются.",
         "The order and the set of cards go back to the default for your goals. Goals and progress stay as they are.",
-        "Тартиб ва маҷмӯи кортҳо ба ҳолати пешфарз барои мақсадҳои шумо бармегардад. Мақсадҳо ва пешрафт тағйир намеёбанд.",
+        "Тартиб ва маҷмӯи кортҳо ба ҳолати аввала барои мақсадҳои шумо бармегардад. Мақсадҳо ва пешрафт тағйир намеёбанд.",
         "Kartalar tartibi va to‘plami maqsadlaringiz uchun odatdagiga qaytadi. Maqsadlar va natija o‘zgarmaydi.",
         "Kartların sırası ve takımı hedefleriniz için varsayılana döner. Hedefler ve ilerleme değişmez.",
     )
@@ -354,7 +354,7 @@ class TodayCopy(val language: AppLanguage) {
     }
 
     /** The caption under the preview of the tab bar in "My goals". */
-    val tabsPreviewCaption: String get() = t("Так будет выглядеть панель", "This is how the bar will look", "Панел чунин менамояд", "Panel shunday ko‘rinadi", "Çubuk böyle görünecek")
+    val tabsPreviewCaption: String get() = t("Так будет выглядеть панель", "This is how the bar will look", "Навори бахшҳо чунин менамояд", "Panel shunday ko‘rinadi", "Çubuk böyle görünecek")
 
     /** The bare unit of the minutes of the day, for the stepper ("min"). */
     val minutesUnit: String get() = t("мин", "min", "дақ.", "daq.", "dk")
@@ -368,7 +368,7 @@ class TodayCopy(val language: AppLanguage) {
 
     val pausedWord: String get() = t("пауза", "paused", "танаффус", "pauza", "mola")
     val makePlan: String get() = t("Составить план", "Make a plan", "Нақша созед", "Reja tuzing", "Plan yap")
-    val doneWord: String get() = t("готово", "done", "тайёр", "tayyor", "tamam")
+    val doneWord: String get() = t("готово", "done", "анҷом", "tayyor", "tamam")
 
     /** The value under the ring: "1/2 стр.", "✓", "пауза", "Составить план", "≈4 мин". */
     fun ringValue(ring: GoalRingUi): String = when (ring.state) {
@@ -401,18 +401,18 @@ class TodayCopy(val language: AppLanguage) {
     val welcomeBackBody: String get() = t(
         "Продолжим с того места, где остановились",
         "Let us pick up where you left off",
-        "Аз ҷое, ки истода будед, идома медиҳем",
+        "Аз ҷое, ки истода будед, давом медиҳем",
         "To‘xtagan joyingizdan davom etamiz",
         "Kaldığınız yerden devam edelim",
     )
 
     /** The spoken hint of the strip: a tap opens "My goals". */
-    val stripHint: String get() = t("Открывает «Мои цели»", "Opens “My goals”", "«Ҳадафҳои ман»-ро мекушояд", "“Maqsadlarim”ni ochadi", "“Hedeflerim”i açar")
+    val stripHint: String get() = t("Открывает «Мои цели»", "Opens “My goals”", "«Мақсадҳои ман»-ро мекушояд", "“Maqsadlarim”ni ochadi", "“Hedeflerim”i açar")
 
     // -- edit mode -----------------------------------------------------------------------------------------------------
 
     val edit: String get() = t("Изменить", "Edit", "Таҳрир", "Tahrirlash", "Düzenle")
-    val done: String get() = t("Готово", "Done", "Тайёр", "Tayyor", "Bitti")
+    val done: String get() = t("Готово", "Done", "Анҷом", "Tayyor", "Bitti")
     val editScreen: String get() = t("Изменить экран", "Edit screen", "Таҳрири экран", "Ekranni tahrirlash", "Ekranı düzenle")
     val addCard: String get() = t("Добавить карточку", "Add a card", "Илова кардани корт", "Karta qo‘shish", "Kart ekle")
     val removeCard: String get() = t("Убрать карточку", "Remove card", "Бардоштани корт", "Kartani olib tashlash", "Kartı kaldır")
@@ -432,22 +432,22 @@ class TodayCopy(val language: AppLanguage) {
     val undo: String get() = t("Отменить", "Undo", "Бекор кардан", "Bekor qilish", "Geri al")
 
     /** The last row of the edit mode, with a switch. */
-    val showTabToggle: String get() = t("Показывать вкладку «Сегодня»", "Show the “Today” tab", "Ҷадвали «Имрӯз»-ро нишон додан", "“Bugun” bo‘limini ko‘rsatish", "“Bugün” sekmesini göster")
+    val showTabToggle: String get() = t("Показывать вкладку «Сегодня»", "Show the “Today” tab", "Бахши «Имрӯз»-ро нишон додан", "“Bugun” bo‘limini ko‘rsatish", "“Bugün” sekmesini göster")
 
     val addSheetEmpty: String get() = t("Все карточки уже на экране", "All the cards are already on the screen", "Ҳамаи кортҳо аллакай дар экран ҳастанд", "Barcha kartalar allaqachon ekranda", "Tüm kartlar zaten ekranda")
-    val addGroupAny: String get() = t("Для любой цели", "For any goal", "Барои ҳар ҳадаф", "Istalgan maqsad uchun", "Her hedef için")
-    val addSheetGoalsLink: String get() = t("Другие карточки — в «Моих целях»", "More cards: turn on goals in “My goals”", "Кортҳои дигар — дар «Ҳадафҳои ман»", "Boshqa kartalar — “Maqsadlarim”da", "Diğer kartlar “Hedeflerim” içinde")
+    val addGroupAny: String get() = t("Для любой цели", "For any goal", "Барои ҳар мақсад", "Istalgan maqsad uchun", "Her hedef için")
+    val addSheetGoalsLink: String get() = t("Другие карточки — в «Моих целях»", "More cards: turn on goals in “My goals”", "Кортҳои дигар — дар «Мақсадҳои ман»", "Boshqa kartalar — “Maqsadlarim”da", "Diğer kartlar “Hedeflerim” içinde")
 
     // -- empty state and tip ---------------------------------------------------------------------------------------------
 
-    val emptyTitle: String get() = t("Скрыть вкладку «Сегодня»?", "Hide the “Today” tab?", "Ҷадвали «Имрӯз» пинҳон карда шавад?", "“Bugun” bo‘limi yashirilsinmi?", "“Bugün” sekmesi gizlensin mi?")
+    val emptyTitle: String get() = t("Скрыть вкладку «Сегодня»?", "Hide the “Today” tab?", "Бахши «Имрӯз» пинҳон карда шавад?", "“Bugun” bo‘limi yashirilsinmi?", "“Bugün” sekmesi gizlensin mi?")
     val emptyBody: String get() = t("Приложение будет открываться на «Коране»", "The app will open on “Quran”", "Барнома дар «Қуръон» кушода мешавад", "Ilova “Qur’on”da ochiladi", "Uygulama “Kur’an” sekmesinde açılacak")
     val emptyHide: String get() = t("Скрыть", "Hide", "Пинҳон кардан", "Yashirish", "Gizle")
 
     val tipText: String get() = t(
         "Это ваш экран. Уберите лишнее или скройте вкладку",
         "This is your screen. Remove what you do not need, or hide the tab",
-        "Ин экрани шумост. Иловаро бардоред ё ҷадвалро пинҳон кунед",
+        "Ин экрани шумост. Зиёдатиро бардоред ё бахшро пинҳон кунед",
         "Bu sizning ekraningiz. Keraksizini olib tashlang yoki bo‘limni yashiring",
         "Bu sizin ekranınız. Gereksizi kaldırın ya da sekmeyi gizleyin",
     )
@@ -455,8 +455,8 @@ class TodayCopy(val language: AppLanguage) {
 
     // -- my goals ------------------------------------------------------------------------------------------------------
 
-    val myGoalsTitle: String get() = t("Мои цели", "My goals", "Ҳадафҳои ман", "Maqsadlarim", "Hedeflerim")
-    val myGoalsScreenTitle: String get() = t("Мои цели и экран", "My goals and screen", "Ҳадафҳо ва экрани ман", "Maqsadlar va ekran", "Hedefler ve ekran")
+    val myGoalsTitle: String get() = t("Мои цели", "My goals", "Мақсадҳои ман", "Maqsadlarim", "Hedeflerim")
+    val myGoalsScreenTitle: String get() = t("Мои цели и экран", "My goals and screen", "Мақсадҳо ва экрани ман", "Maqsadlar va ekran", "Hedefler ve ekran")
 
     fun pagesPerDay(count: Int): String = when (language) {
         AppLanguage.RU -> "$count " + russianPlural(count, "страница", "страницы", "страниц") + " в день"
@@ -481,17 +481,17 @@ class TodayCopy(val language: AppLanguage) {
     val goalsFooter: String get() = t(
         "Данные не стираются: выключенную цель можно включить снова",
         "Nothing is erased: you can turn a goal back on",
-        "Маълумот нест намешавад: ҳадафро дубора фаъол кардан мумкин",
+        "Маълумот нест намешавад: мақсадро дубора фаъол кардан мумкин",
         "Ma’lumotlar o‘chmaydi: maqsadni qayta yoqish mumkin",
         "Hiçbir şey silinmez: hedefi yeniden açabilirsiniz",
     )
 
-    val tabsSection: String get() = t("Вкладки", "Tabs", "Ҷадвалҳо", "Bo‘limlar", "Sekmeler")
-    val firstTab: String get() = t("Первая вкладка", "First tab", "Ҷадвали аввал", "Birinchi bo‘lim", "İlk sekme")
+    val tabsSection: String get() = t("Вкладки", "Tabs", "Бахшҳо", "Bo‘limlar", "Sekmeler")
+    val firstTab: String get() = t("Первая вкладка", "First tab", "Бахши аввал", "Birinchi bo‘lim", "İlk sekme")
     val tabsHint: String get() = t(
         "Карточки и вкладки можно менять в любой момент",
         "Cards and tabs can be changed at any time",
-        "Кортҳо ва ҷадвалҳоро дар ҳар лаҳза иваз кардан мумкин",
+        "Кортҳо ва бахшҳоро дар ҳар лаҳза иваз кардан мумкин",
         "Karta va bo‘limlarni istalgan payt o‘zgartirish mumkin",
         "Kartları ve sekmeleri istediğiniz zaman değiştirebilirsiniz",
     )
@@ -506,7 +506,7 @@ class TodayCopy(val language: AppLanguage) {
         if (minutes > 0) t("Урок на сегодня · ≈$minutes мин", "Today’s lesson · ≈$minutes min", "Дарси имрӯза · ≈$minutes дақ.", "Bugungi dars · ≈$minutes daq.", "Bugünün dersi · ≈$minutes dk")
         else t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
 
-    val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · тайёр", "Bugungi dars · tayyor", "Bugünün dersi · tamam")
+    val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · анҷом", "Bugungi dars · tayyor", "Bugünün dersi · tamam")
 }
 
 fun todayCopy(language: AppLanguage): TodayCopy = TodayCopy(language)

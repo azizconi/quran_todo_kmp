@@ -54,8 +54,8 @@ class ListenCopyTest {
 
     @Test
     fun theButtonOfTheCardAndTheLineOfTheProgressScreenReadAsTheyShould() {
-        assertEquals("Слушать старое · ≈10 мин", listenCopy(AppLanguage.RU).oldButton(10))
-        assertEquals("Listen to the old · ≈10 min", listenCopy(AppLanguage.EN).oldButton(10))
+        assertEquals("Слушать повторение · ≈10 мин", listenCopy(AppLanguage.RU).oldButton(10))
+        assertEquals("Listen to the review · ≈10 min", listenCopy(AppLanguage.EN).oldButton(10))
         assertEquals("Прослушано: 1 отрывок", listenCopy(AppLanguage.RU).progressListened(1))
         assertEquals("Прослушано: 3 отрывка", listenCopy(AppLanguage.RU).progressListened(3))
         assertEquals("Прослушано: 5 отрывков", listenCopy(AppLanguage.RU).progressListened(5))

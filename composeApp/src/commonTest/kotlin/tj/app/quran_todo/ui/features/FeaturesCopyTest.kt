@@ -49,7 +49,7 @@ class FeaturesCopyTest {
         assertEquals("Начать", ru.start)
         assertEquals("Листать", ru.title(FeatureId.MEANINGS))
         val lesson = ru.steps(FeatureId.LESSON).joinToString(" ")
-        assertTrue("Новое" in lesson && "Недавнее" in lesson && "Старое" in lesson)
+        assertTrue("Новое" in lesson && "Недавнее" in lesson && "Повторение" in lesson)
     }
 
     @Test

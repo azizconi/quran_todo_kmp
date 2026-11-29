@@ -147,7 +147,7 @@ fun settingsCopy(language: AppLanguage): SettingsCopy {
             highlightAyahDescription = "Ҳангоми садо ояти ҷорӣ мулоимона ҷудо мешавад.",
             keepScreenOn = "Экран хомӯш нашавад", keepScreenOnDescription = "Ҳангоми хондан ё гӯш кардан.",
             autoplay = "Ҳангоми кушодан худкор оғоз шавад", autoplayDescription = "Садо ҳамин ки сура кушода мешавад, оғоз мегардад.",
-            autoAdvance = "Ояти баъдӣ худкор", autoAdvanceDescription = "Пас аз такрорҳо садо худаш идома меёбад.",
+            autoAdvance = "Ояти баъдӣ худкор", autoAdvanceDescription = "Пас аз такрорҳо садо худаш давом меёбад.",
             speed = "Суръат", repeatAyah = "Такрори оят",
             reciter = "Қорӣ", reciterName = "Мишорӣ Алафосӣ",
             myPlanDescription = "Чӣ меомӯзед, чанд оят дар як рӯз ва даври такрор.",

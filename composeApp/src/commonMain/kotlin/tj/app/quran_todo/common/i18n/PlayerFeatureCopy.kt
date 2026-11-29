@@ -72,7 +72,7 @@ fun playerFeatureCopy(language: AppLanguage): PlayerFeatureCopy = when (language
         controlsTitle = "Ҳама чиз дар даст", controlsBody = "Суръат, такрор ва таваққуфро дар плеер танзим кунед.",
         settings = "Плеер", range = "Порчаи оятҳо", from = "Аз оят", to = "То оят",
         repeatAyah = "Такрори оят", repeatRange = "Такрори порча", pause = "Таваққуф пас аз оят", speed = "Суръат",
-        off = "Не", seconds = "с", next = "Баъдӣ", tryIt = "Санҷидан", done = "Тайёр", close = "Пӯшидан",
+        off = "Не", seconds = "с", next = "Баъдӣ", tryIt = "Санҷидан", done = "Анҷом", close = "Пӯшидан",
         help = "Чӣ тавр кор мекунад", invalidRange = "Рақами оятҳоро бо тартиб дар доираи ин сура ворид кунед.", waiting = "Навбати шумо",
         audioError = "Аудио дастрас нест. Пайвастро санҷед ва боз кӯшиш кунед.",
         rangeHint = "Тамоми порча аз ояти аввал то охирин такрор мешавад.",

@@ -189,7 +189,7 @@ private fun String.fill(vararg values: Pair<String, Any>): String {
 fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
     AppLanguage.RU -> LessonCopy(
         language = language,
-        title = "Урок дня", back = "Назад", stepNew = "Новое", stepRecent = "Недавнее", stepOld = "Старое",
+        title = "Урок дня", back = "Назад", stepNew = "Новое", stepRecent = "Недавнее", stepOld = "Повторение",
         minutesLeftFmt = "Осталось ≈ {n} мин",
         catchingUp = "Догоняем: часть повторений перенесена на следующие дни",
         stepProgressFmt = "{a} из {b}", stepDoneFmt = "{name}: {a} из {b}",
@@ -228,7 +228,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
     )
     AppLanguage.EN -> LessonCopy(
         language = language,
-        title = "Today's lesson", back = "Back", stepNew = "New", stepRecent = "Recent", stepOld = "Old",
+        title = "Today's lesson", back = "Back", stepNew = "New", stepRecent = "Recent", stepOld = "Review",
         minutesLeftFmt = "≈ {n} min left",
         catchingUp = "Catching up: some reviews were moved to the next days",
         stepProgressFmt = "{a} of {b}", stepDoneFmt = "{name}: {a} of {b}",
@@ -267,26 +267,26 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
     )
     AppLanguage.TG -> LessonCopy(
         language = language,
-        title = "Дарси рӯз", back = "Бозгашт", stepNew = "Нав", stepRecent = "Навакак", stepOld = "Кӯҳна",
+        title = "Дарси рӯз", back = "Бозгашт", stepNew = "Нав", stepRecent = "Нав ёдгирифта", stepOld = "Такрор",
         minutesLeftFmt = "Боқӣ ≈ {n} дақ",
         catchingUp = "Ҷуброн мекунем: як қисми такрорҳо ба рӯзҳои оянда гузошта шуд",
         stepProgressFmt = "{a} аз {b}", stepDoneFmt = "{name}: {a} аз {b}",
         phaseListen = "Гӯш кунед", phaseRead = "Бихонед", phaseRecall = "Ба ёд оред",
         listenPlay = "Гӯш кардан", listenPause = "Таваққуф", listenReplay = "Аз аввал",
         listenHintOnlyAyahsFmt = "Ҳар оят ×{n}",
-        readHint = "Барои шунидан ба оят зер кунед", next = "Минбаъд",
+        readHint = "Барои шунидан ба оят зер кунед", next = "Давом",
         listenSettings = "Танзимоти гӯш кардан", settingsTitle = "Танзимоти дарс",
         ayahRepeatsLabel = "Такрори ҳар оят",
         rangeOneFmt = "Оят {a}", rangeManyFmt = "Оятҳои {a}–{b}",
         overdueFmt = "{n} рӯз дер шудааст", hardCountFmt = "Оятҳои душвор: {n}",
         listenFirst = "Аввал гӯш кардан", startRecall = "Ба ёд овардан",
         exitTitle = "Аз дарс мебароед?",
-        exitBody = "Ҳар чи анҷом ёфт, захира шуд. Дарс аз аввалин порчаи анҷомнаёфта идома меёбад.",
+        exitBody = "Ҳар чи анҷом ёфт, захира шуд. Дарс аз аввалин порчаи анҷомнаёфта давом меёбад.",
         stay = "Мондан", leave = "Баромадан",
         noPlanTitle = "Нақша созед, ва дарс дар ин ҷо пайдо мешавад", noPlanAction = "Сохтани нақша",
         nothingTitle = "Имрӯз вазифа нест", nothingBody = "Фардо боз оед — дарс худаш пайдо мешавад.",
         planDoneTitle = "Нақша иҷро шуд",
-        planDoneBody = "Ҳамаи сураҳои нақша гузашта шуданд. Такрорҳо аз рӯи ҷадвал бармегарданд.",
+        planDoneBody = "Ҳамаи сураҳои нақша гузашта шуданд. Такрорҳо аз рӯи нақша бармегарданд.",
         toHome = "Ба саҳифаи асосӣ", saveFailed = "Натиҷаро захира кардан муяссар нашуд",
         summaryTitle = "Дарс анҷом ёфт", summaryCaption = "Барои имрӯз ҳамин қадар. Офарин!",
         streakFmt = "{n} пай дар пай", forecastFinishFmt = "Нақшаро тақрибан {date} анҷом медиҳед",
@@ -298,7 +298,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         listenStepHint = "Оятро гӯш кунед ва аз паси қорӣ такрор кунед",
         recallStepHint = "Аз ёд бо овоз хонед ва худатон қайд кунед",
         linkTitle = "Пайвастшавӣ бо дарси гузашта", menuTranslation = "Тарҷума", menuHowItWorks = "Дарс чӣ тавр кор мекунад",
-        menuLabel = "Менюи дарс", close = "Пӯшидан", done = "Тайёр", allDone = "Барои имрӯз ҳамин қадар",
+        menuLabel = "Менюи дарс", close = "Пӯшидан", done = "Анҷом", allDone = "Барои имрӯз ҳамин қадар",
         voiceFreePerDay = "Бо овоз — 1 бор дар як рӯз",
         voiceUsedUp = "Санҷиши овозӣ — фардо боз",
         stepsLabel = "Қадамҳои порчаи нав: гӯш кардан, хондан, ба ёд овардан",
@@ -306,7 +306,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
     )
     AppLanguage.UZ -> LessonCopy(
         language = language,
-        title = "Kun darsi", back = "Orqaga", stepNew = "Yangi", stepRecent = "Yaqinda", stepOld = "Eski",
+        title = "Kun darsi", back = "Orqaga", stepNew = "Yangi", stepRecent = "Yaqinda", stepOld = "Takror",
         minutesLeftFmt = "Qoldi ≈ {n} daq",
         catchingUp = "Yetib olyapmiz: ba’zi takrorlar keyingi kunlarga ko‘chirildi",
         stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",
@@ -345,7 +345,7 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
     )
     AppLanguage.TR -> LessonCopy(
         language = language,
-        title = "Günün dersi", back = "Geri", stepNew = "Yeni", stepRecent = "Yakın zamanda", stepOld = "Eski",
+        title = "Günün dersi", back = "Geri", stepNew = "Yeni", stepRecent = "Yakın zamanda", stepOld = "Tekrar",
         minutesLeftFmt = "Kalan ≈ {n} dk",
         catchingUp = "Telafi ediyoruz: bazı tekrarlar sonraki günlere ertelendi",
         stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",

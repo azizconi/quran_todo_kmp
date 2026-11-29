@@ -155,7 +155,7 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         ),
         goalsTitle = "Бо Қуръон чӣ кор мекунед?",
         goalsHint = "Як ё якчанд интихоб кунед.",
-        keepPlanNote = "Кортҳо меравад, нақша мемонад.",
+        keepPlanNote = "Кортҳо мераванд, нақша мемонад.",
         screenTitle = "Аввал чӣ кушода шавад?",
         tabToday = "Имрӯз",
         tabQuran = "Қуръон",
@@ -168,8 +168,8 @@ fun updateWelcomeCopy(language: AppLanguage): UpdateWelcomeCopy = when (language
         translationNowFormat = "Тарҷума: {name}",
         keepPreviousFormat = "Нигоҳ доштани «{name}»",
         next = "Давом",
-        done = "Тайёр",
-        keepAsIs = "Монданаш ҳамин тавр",
+        done = "Анҷом",
+        keepAsIs = "Ҳамин тавр монад",
         stepOfFormat = "Саҳифаи {n} аз {total}",
     )
 

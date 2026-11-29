@@ -59,7 +59,7 @@ class LessonFixRoundTest {
     @Test
     fun theHeaderNamesTheTimeAndTheNextBlockWithoutStepNumbers() {
         val ru = lessonCopy(AppLanguage.RU)
-        assertEquals("≈4 мин · потом Старое", ru.barSubtitle(4, LessonBlock.Old))
+        assertEquals("≈4 мин · потом Повторение", ru.barSubtitle(4, LessonBlock.Old))
         assertEquals("≈2 мин", ru.barSubtitle(2, null))
         val steps = listOf(LessonStep(LessonBlock.New, 0, 1), LessonStep(LessonBlock.Recent, 0, 2), LessonStep(LessonBlock.Old, 0, 3))
         assertEquals(LessonBlock.Recent, LessonDays.nextBlock(steps, LessonBlock.New))

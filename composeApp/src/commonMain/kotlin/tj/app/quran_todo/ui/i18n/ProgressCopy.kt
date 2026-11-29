@@ -471,8 +471,8 @@ fun progressCopy(language: AppLanguage): ProgressCopy = when (language) {
         planFinishPattern = "{scope}: анҷом медиҳед ≈ {date}",
         planFinishedPattern = "{scope}: ҳамаи сураҳо гузашта шуданд",
         planBehindPattern = "{ayahs} ақиб мондаед",
-        planAhead = "Аз ҷадвал пеш мераведед",
-        planOnTrack = "Мувофиқи ҷадвал пеш мераведед",
+        planAhead = "Аз нақша пеш меравед",
+        planOnTrack = "Мувофиқи нақша пеш меравед",
         planNeedPacePattern = "Барои ба мӯҳлат расидан дар як рӯз {ayahs} лозим аст",
         planRingPattern = "{scope}: {a} аз {b} · {p}%",
         wholeQuranPattern = "Тамоми Қуръон: {a} аз {b} · аз бар шуд {l}",
@@ -787,7 +787,7 @@ fun reportCopy(language: AppLanguage): ReportCopy = when (language) {
         finishedText = "ҳамаи сураҳои нақша гузашта шуданд",
         behindPattern = "Аз мӯҳлат ақиб: {ayahs}",
         aheadText = "Аз мӯҳлат пеш",
-        onTrackText = "Мувофиқи ҷадвал",
+        onTrackText = "Мувофиқи нақша",
         needPacePattern = "Барои мӯҳлат дар як рӯз {ayahs} лозим",
     )
 

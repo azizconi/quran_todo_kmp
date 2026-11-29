@@ -105,10 +105,10 @@ fun rememberFeaturesCopy(): FeaturesCopy {
 
 private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     FeatureId.LESSON to f(
-        "Урок дня", "Одно занятие в день: новое, недавнее и старое. Всё нужное собрано в одном месте.",
+        "Урок дня", "Одно занятие в день: новое, недавнее и повторение. Всё нужное собрано в одном месте.",
         "Новое: послушайте отрывок, прочитайте его, потом вспомните без текста.",
         "Недавнее: повторите то, что выучили за последние дни.",
-        "Старое: освежите давно выученное, чтобы оно не забылось.",
+        "Повторение: освежите давно выученное, чтобы оно не забылось.",
     ),
     FeatureId.PLAN to f(
         "Мой план", "Что вы заучиваете, в каком порядке и в каком темпе.",
@@ -117,9 +117,9 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Приложение само подбирает отрывок на каждый день.",
     ),
     FeatureId.LISTEN_OLD to f(
-        "Слушать старое", "Послушайте давно выученное, пока заняты делом: руки свободны.",
+        "Слушать повторение", "Послушайте давно выученное, пока заняты делом: руки свободны.",
         "Откройте урок дня.",
-        "В части «Старое» нажмите «Слушать».",
+        "В части «Повторение» нажмите «Слушать».",
         "Слушайте и повторяйте за чтецом, а потом отметьте, как прошло.",
     ),
     FeatureId.QUIZ to f(
@@ -303,10 +303,10 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
 
 private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     FeatureId.LESSON to f(
-        "Lesson of the day", "One session a day: new, recent and old. Everything you need is in one place.",
+        "Lesson of the day", "One session a day: new, recent and review. Everything you need is in one place.",
         "New: listen to a passage, read it, then recall it without the text.",
         "Recent: go over what you learned in the last few days.",
-        "Old: refresh what you learned long ago so it does not fade.",
+        "Review: refresh what you learned long ago so it does not fade.",
     ),
     FeatureId.PLAN to f(
         "My plan", "What you are memorizing, in which order and at what pace.",
@@ -315,9 +315,9 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         "The app picks a passage for every day.",
     ),
     FeatureId.LISTEN_OLD to f(
-        "Listen to the old", "Listen to what you learned long ago while you do something else: your hands stay free.",
+        "Listen to the review", "Listen to what you learned long ago while you do something else: your hands stay free.",
         "Open the lesson of the day.",
-        "In the Old part, tap Listen.",
+        "In the Review part, tap Listen.",
         "Listen and repeat after the reciter, then mark how it went.",
     ),
     FeatureId.QUIZ to f(
@@ -501,10 +501,10 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
 
 private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     FeatureId.LESSON to f(
-        "Дарси рӯз", "Дар як рӯз як машғулият: нав, наздик ва кӯҳна. Ҳама чиз дар як ҷо.",
+        "Дарси рӯз", "Дар як рӯз як машғулият: нав, наздик ва такрор. Ҳама чиз дар як ҷо.",
         "Нав: порчаро гӯш кунед, хонед ва сипас бе матн ба ёд оред.",
-        "Навакак: он чиро, ки дар рӯзҳои охир аз бар кардед, такрор кунед.",
-        "Кӯҳна: он чиро, ки қаблан аз бар кардед, тоза кунед, то фаромӯш нашавад.",
+        "Нав ёдгирифта: он чиро, ки дар рӯзҳои охир аз бар кардед, такрор кунед.",
+        "Такрор: он чиро, ки қаблан аз бар кардед, тоза кунед, то фаромӯш нашавад.",
     ),
     FeatureId.PLAN to f(
         "Нақшаи ман", "Чиро аз бар мекунед, бо кадом тартиб ва бо кадом суръат.",
@@ -513,15 +513,15 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Барнома барои ҳар рӯз порчаро худаш интихоб мекунад.",
     ),
     FeatureId.LISTEN_OLD to f(
-        "Гӯш кардани кӯҳна", "Он чиро, ки қаблан аз бар кардед, ҳангоми кор гӯш кунед: дастҳо озоданд.",
+        "Гӯш кардани такрор", "Он чиро, ки қаблан аз бар кардед, ҳангоми кор гӯш кунед: дастҳо озоданд.",
         "Дарси рӯзро кушоед.",
-        "Дар қисмати «Кӯҳна» «Гӯш кардан»-ро пахш кунед.",
+        "Дар қисмати «Такрор» «Гӯш кардан»-ро пахш кунед.",
         "Гӯш кунед ва пас аз қорӣ такрор намоед, сипас натиҷаро қайд кунед.",
     ),
     FeatureId.QUIZ to f(
         "Тест", "Якчанд саволи кӯтоҳ дар бораи он чи гузаштаед. Ба такрор чизе сабт намешавад.",
         "Бахши «Дарс»-ро кушоед ва «Тест»-ро пахш кунед.",
-        "Ба саволҳо ҷавоб диҳед: оятро идома диҳед, сураро номбар кунед.",
+        "Ба саволҳо ҷавоб диҳед: оятро давом диҳед, сураро номбар кунед.",
         "Дар охир бубинед, ки чӣ шуд ва чиро такрор кардан даркор аст.",
     ),
     FeatureId.HARD_PLACES to f(
@@ -699,10 +699,10 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
 
 private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     FeatureId.LESSON to f(
-        "Kun darsi", "Kuniga bitta mashg‘ulot: yangi, yaqindagi va eski. Hammasi bir joyda.",
+        "Kun darsi", "Kuniga bitta mashg‘ulot: yangi, yaqindagi va takror. Hammasi bir joyda.",
         "Yangi: parchani tinglang, o‘qing, so‘ng matnsiz eslang.",
         "Yaqinda: oxirgi kunlarda yodlaganingizni takrorlang.",
-        "Eski: anchadan beri yodlaganingizni yangilang, unutilmasin.",
+        "Takror: anchadan beri yodlaganingizni yangilang, unutilmasin.",
     ),
     FeatureId.PLAN to f(
         "Mening rejam", "Nimani yodlayotganingiz, qaysi tartibda va qanday sur’atda.",
@@ -711,9 +711,9 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "Ilova har kuni uchun parchani o‘zi tanlaydi.",
     ),
     FeatureId.LISTEN_OLD to f(
-        "Eskisini tinglash", "Anchadan beri yodlaganingizni ish bilan band bo‘lib tinglang: qo‘llaringiz bo‘sh.",
+        "Takrorni tinglash", "Anchadan beri yodlaganingizni ish bilan band bo‘lib tinglang: qo‘llaringiz bo‘sh.",
         "Kun darsini oching.",
-        "“Eski” qismida “Tinglash”ni bosing.",
+        "“Takror” qismida “Tinglash”ni bosing.",
         "Tinglang va qori ortidan takrorlang, so‘ng qanday o‘tganini belgilang.",
     ),
     FeatureId.QUIZ to f(
@@ -897,10 +897,10 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
 
 private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     FeatureId.LESSON to f(
-        "Günün dersi", "Günde tek ders: yeni, yakın ve eski. Gereken her şey tek yerde.",
+        "Günün dersi", "Günde tek ders: yeni, yakın ve tekrar. Gereken her şey tek yerde.",
         "Yeni: bölümü dinleyin, okuyun, sonra metne bakmadan hatırlayın.",
         "Yakın: son günlerde ezberlediklerinizi tekrar edin.",
-        "Eski: uzun zaman önce ezberlediklerinizi tazeleyin, unutulmasın.",
+        "Tekrar: uzun zaman önce ezberlediklerinizi tazeleyin, unutulmasın.",
     ),
     FeatureId.PLAN to f(
         "Planım", "Neyi ezberlediğiniz, hangi sırayla ve hangi hızla.",
@@ -909,9 +909,9 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Uygulama her gün için bölümü kendisi seçer.",
     ),
     FeatureId.LISTEN_OLD to f(
-        "Eskiyi dinle", "Uzun zaman önce ezberlediklerinizi bir iş yaparken dinleyin: elleriniz serbest kalır.",
+        "Tekrarı dinle", "Uzun zaman önce ezberlediklerinizi bir iş yaparken dinleyin: elleriniz serbest kalır.",
         "Günün dersini açın.",
-        "Eski bölümünde Dinle’ye dokunun.",
+        "Tekrar bölümünde Dinle’ye dokunun.",
         "Dinleyin ve kâriyi tekrar edin, sonra nasıl geçtiğini işaretleyin.",
     ),
     FeatureId.QUIZ to f(
