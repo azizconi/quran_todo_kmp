@@ -40,9 +40,9 @@ import tj.app.quran_todo.ui.theme.QhTheme
 /** The hidden ayah blurs on Android 12+; below it, rounded bars stand in for the words. */
 private val BlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-private val VeilBlur = 14.dp
-private const val VeilAlpha = 0.35f
-private const val BarAlpha = 0.16f
+private val VeilBlur = 10.dp
+private const val VeilAlpha = 0.6f
+private const val BarAlpha = 0.3f
 private const val BarHeightOfLine = 0.4f
 
 /** The blur a step of the hint melts from (motion 23). */

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.hifz.schedule.LessonItem
 import tj.app.quran_todo.hifz.schedule.LessonNew
@@ -219,6 +220,12 @@ enum class PassageRating { ALL_REMEMBERED, WAS_HARD }
 /** What a finished recall of a passage writes (phase 6): derived from the answers to its ayahs, no sheet of four grades. */
 object PassageResults {
     /**
+     * "Hard" of the result row starts ON when the grade the answers give is [ReviewGrade.FORGOT] (half of the ayahs or more with a
+     * mistake) and OFF otherwise; the person can switch it either way. Always false while some ayah is not answered.
+     */
+    fun hardByDefault(session: HifzSession): Boolean = session.finished && session.suggestedGrade == ReviewGrade.FORGOT
+
+    /**
      * The grade and the difficult ayahs of the finished [session]: no ayah "With a mistake" - [ReviewGrade.GOOD]; fewer than half -
      * [ReviewGrade.HARD]; half or more - [ReviewGrade.FORGOT] ([RecallGrading.suggest]); the lesson never gives EASY. With [rating]:
      * [PassageRating.ALL_REMEMBERED] is GOOD with no difficult ayahs, [PassageRating.WAS_HARD] is HARD with the ayahs marked. Null
@@ -232,6 +239,15 @@ object PassageResults {
             PassageRating.WAS_HARD -> RecallResult(ReviewGrade.HARD, session.hardAyahs)
         }
     }
+}
+
+/** The shared numbers of the recall of the lesson (both platforms draw the ayah in focus the same way). */
+object RecallFocus {
+    /** The ayah in focus is this many times larger than the Arabic text of the reading size (capped by the largest reading size). */
+    const val SCALE = 1.25f
+
+    /** The factor to draw the ayah in focus with when the Arabic text is [readingSize] (sp or pt): [SCALE], less where it would pass the largest reading size. */
+    fun scaleFor(readingSize: Int): Float = if (readingSize <= 0) SCALE else minOf(SCALE, ReadingSizes.MAX.toFloat() / readingSize).coerceAtLeast(1f)
 }
 
 /** Fits a saved [CardProgress] to the card it is applied to (a state from an older version, or a card that changed). Pure. */

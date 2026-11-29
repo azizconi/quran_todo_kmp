@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.i18n
 
 import androidx.compose.runtime.Immutable
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.ui.lesson.LessonBlock
 
 /**
  * Strings of the lesson screen in the five app languages (wording follows the glossary of
@@ -31,14 +32,12 @@ data class LessonCopy(
     val listenPlay: String,
     val listenPause: String,
     val listenReplay: String,
-    val listenHintFmt: String,
     val listenHintOnlyAyahsFmt: String,
     val readHint: String,
     val next: String,
     val listenSettings: String,
     val settingsTitle: String,
     val ayahRepeatsLabel: String,
-    val passageRepeatsLabel: String,
 
     // A repetition
     val rangeOneFmt: String,
@@ -80,8 +79,10 @@ data class LessonCopy(
     val repetitionMany: String,
 
     // UX26-D: the session in plain words
-    /** The subtitle of the bar: "Step 1 of 3 · ≈6 min" (`{a}` the step, `{b}` the steps, `{n}` the minutes). */
-    val stepOfFmt: String,
+    /** The minutes of the block in the subtitle of the bar: "≈6 min" (`{n}` the minutes). */
+    private val barMinutesFmt: String,
+    /** The subtitle of the bar when another block follows: "≈6 min · then Old" (`{time}` the minutes text, `{block}` the next block). */
+    private val barNextFmt: String,
     /** "Listen to the ayah and repeat after the reciter": the hint of "Listen". */
     val listenStepHint: String,
     /** "Recite from memory, the text is hidden": the hint of "Recall". */
@@ -109,12 +110,15 @@ data class LessonCopy(
     fun stepDescription(name: String, done: Int, total: Int): String =
         stepDoneFmt.fill("name" to name, "a" to done, "b" to total)
 
-    fun listenHint(ayahRepeats: Int, passageRepeats: Int): String =
-        if (passageRepeats <= 0) {
-            listenHintOnlyAyahsFmt.fill("n" to ayahRepeats)
-        } else {
-            listenHintFmt.fill("n" to ayahRepeats, "m" to passageRepeats)
-        }
+    /** "Every ayah ×3": the line of the listening settings (there is no pass over the whole passage). */
+    fun listenHint(ayahRepeats: Int): String = listenHintOnlyAyahsFmt.fill("n" to ayahRepeats)
+
+    /** "New", "Recent", "Old" in the language of the app. */
+    fun blockName(block: LessonBlock): String = when (block) {
+        LessonBlock.New -> stepNew
+        LessonBlock.Recent -> stepRecent
+        LessonBlock.Old -> stepOld
+    }
 
     /** "Ayah 3" or "Ayahs 6–10". */
     fun range(start: Int, end: Int): String =
@@ -129,8 +133,11 @@ data class LessonCopy(
     /** "5 days in a row": the day counts when its smallest block is done. */
     fun streak(days: Int): String = streakFmt.fill("n" to daysWord(days))
 
-    /** "Step 2 of 3 · ≈6 min". */
-    fun stepOf(step: Int, steps: Int, minutes: Int): String = stepOfFmt.fill("a" to step, "b" to steps, "n" to minutes)
+    /** "≈6 min" or, when another block follows, "≈6 min · then Old" (the subtitle of the bar of the lesson; no "step x of y"). */
+    fun barSubtitle(minutes: Int, nextBlock: LessonBlock?): String {
+        val time = barMinutesFmt.fill("n" to minutes)
+        return if (nextBlock == null) time else barNextFmt.fill("time" to time, "block" to blockName(nextBlock))
+    }
 
     private fun daysWord(n: Int): String = when (language) {
         AppLanguage.RU -> "$n ${russianPlural(n, "день", "дня", "дней")}"
@@ -188,11 +195,10 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         stepProgressFmt = "{a} из {b}", stepDoneFmt = "{name}: {a} из {b}",
         phaseListen = "Слушать", phaseRead = "Читать", phaseRecall = "Вспомнить",
         listenPlay = "Слушать", listenPause = "Пауза", listenReplay = "Сначала",
-        listenHintFmt = "Каждый аят ×{n}, затем весь отрывок ×{m}",
         listenHintOnlyAyahsFmt = "Каждый аят ×{n}",
         readHint = "Нажмите на аят, чтобы послушать его", next = "Дальше",
         listenSettings = "Настройки прослушивания", settingsTitle = "Настройки урока",
-        ayahRepeatsLabel = "Повторов каждого аята", passageRepeatsLabel = "Повторов всего отрывка",
+        ayahRepeatsLabel = "Повторов каждого аята",
         rangeOneFmt = "Аят {a}", rangeManyFmt = "Аяты {a}–{b}",
         overdueFmt = "Просрочено на {n} дн.", hardCountFmt = "Трудных аятов: {n}",
         listenFirst = "Послушать сначала", startRecall = "Вспомнить",
@@ -210,13 +216,13 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         tomorrowFmt = "Завтра: {what}", tomorrowNothing = "До завтра", tomorrowAnd = "и",
         tomorrowNewFmt = "Новое · {name}",
         repetitionOne = "{n} повторение", repetitionFew = "{n} повторения", repetitionMany = "{n} повторений",
-        stepOfFmt = "Шаг {a} из {b} · ≈{n} мин",
+        barMinutesFmt = "≈{n} мин", barNextFmt = "{time} · потом {block}",
         listenStepHint = "Слушайте аят и повторяйте за чтецом",
         recallStepHint = "Прочитайте по памяти, текст скрыт",
         linkTitle = "Связка с прошлым уроком", menuTranslation = "Перевод", menuHowItWorks = "Как устроен урок",
         menuLabel = "Меню урока", close = "Закрыть", done = "Готово", allDone = "На сегодня всё",
-        voiceFreePerDay = "1 бесплатная проверка в день",
-        voiceUsedUp = "Бесплатная проверка на сегодня использована",
+        voiceFreePerDay = "Голосом — 1 раз в день",
+        voiceUsedUp = "Проверка голосом — завтра снова",
         stepsLabel = "Шаги нового: слушать, читать, вспомнить",
         tomorrowReview = "повторение",
     )
@@ -228,11 +234,10 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         stepProgressFmt = "{a} of {b}", stepDoneFmt = "{name}: {a} of {b}",
         phaseListen = "Listen", phaseRead = "Read", phaseRecall = "Recall",
         listenPlay = "Listen", listenPause = "Pause", listenReplay = "Restart",
-        listenHintFmt = "Every ayah ×{n}, then the whole passage ×{m}",
         listenHintOnlyAyahsFmt = "Every ayah ×{n}",
         readHint = "Tap an ayah to hear it", next = "Next",
         listenSettings = "Listening settings", settingsTitle = "Lesson settings",
-        ayahRepeatsLabel = "Repeats of every ayah", passageRepeatsLabel = "Repeats of the whole passage",
+        ayahRepeatsLabel = "Repeats of every ayah",
         rangeOneFmt = "Ayah {a}", rangeManyFmt = "Ayahs {a}–{b}",
         overdueFmt = "{n} d overdue", hardCountFmt = "Hard ayahs: {n}",
         listenFirst = "Listen first", startRecall = "Recall",
@@ -250,13 +255,13 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         tomorrowFmt = "Tomorrow: {what}", tomorrowNothing = "See you tomorrow", tomorrowAnd = "and",
         tomorrowNewFmt = "New · {name}",
         repetitionOne = "{n} review", repetitionFew = "{n} reviews", repetitionMany = "{n} reviews",
-        stepOfFmt = "Step {a} of {b} · ≈{n} min",
+        barMinutesFmt = "≈{n} min", barNextFmt = "{time} · then {block}",
         listenStepHint = "Listen to the ayah and repeat after the reciter",
         recallStepHint = "Recite from memory, the text is hidden",
         linkTitle = "Link with the last lesson", menuTranslation = "Translation", menuHowItWorks = "How the lesson works",
         menuLabel = "Lesson menu", close = "Close", done = "Done", allDone = "That's all for today",
-        voiceFreePerDay = "1 free check a day",
-        voiceUsedUp = "Today's free check is used",
+        voiceFreePerDay = "By voice: once a day",
+        voiceUsedUp = "Voice check: again tomorrow",
         stepsLabel = "Steps of the new passage: listen, read, recall",
         tomorrowReview = "review",
     )
@@ -268,11 +273,10 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         stepProgressFmt = "{a} аз {b}", stepDoneFmt = "{name}: {a} аз {b}",
         phaseListen = "Гӯш кунед", phaseRead = "Бихонед", phaseRecall = "Ба ёд оред",
         listenPlay = "Гӯш кардан", listenPause = "Таваққуф", listenReplay = "Аз аввал",
-        listenHintFmt = "Ҳар оят ×{n}, сипас тамоми порча ×{m}",
         listenHintOnlyAyahsFmt = "Ҳар оят ×{n}",
         readHint = "Барои шунидан ба оят зер кунед", next = "Минбаъд",
         listenSettings = "Танзимоти гӯш кардан", settingsTitle = "Танзимоти дарс",
-        ayahRepeatsLabel = "Такрори ҳар оят", passageRepeatsLabel = "Такрори тамоми порча",
+        ayahRepeatsLabel = "Такрори ҳар оят",
         rangeOneFmt = "Оят {a}", rangeManyFmt = "Оятҳои {a}–{b}",
         overdueFmt = "{n} рӯз дер шудааст", hardCountFmt = "Оятҳои душвор: {n}",
         listenFirst = "Аввал гӯш кардан", startRecall = "Ба ёд овардан",
@@ -290,13 +294,13 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         tomorrowFmt = "Фардо: {what}", tomorrowNothing = "То фардо", tomorrowAnd = "ва",
         tomorrowNewFmt = "Нав · {name}",
         repetitionOne = "{n} такрор", repetitionFew = "{n} такрор", repetitionMany = "{n} такрор",
-        stepOfFmt = "Қадами {a} аз {b} · ≈{n} дақ",
+        barMinutesFmt = "≈{n} дақ", barNextFmt = "{time} · баъд {block}",
         listenStepHint = "Оятро гӯш кунед ва аз паси қорӣ такрор кунед",
         recallStepHint = "Аз ёд хонед, матн пинҳон аст",
         linkTitle = "Пайвастшавӣ бо дарси гузашта", menuTranslation = "Тарҷума", menuHowItWorks = "Дарс чӣ тавр кор мекунад",
         menuLabel = "Менюи дарс", close = "Пӯшидан", done = "Тайёр", allDone = "Барои имрӯз ҳамин қадар",
-        voiceFreePerDay = "Дар як рӯз 1 санҷиши ройгон",
-        voiceUsedUp = "Санҷиши ройгони имрӯз истифода шуд",
+        voiceFreePerDay = "Бо овоз — 1 бор дар як рӯз",
+        voiceUsedUp = "Санҷиши овозӣ — фардо боз",
         stepsLabel = "Қадамҳои порчаи нав: гӯш кардан, хондан, ба ёд овардан",
         tomorrowReview = "такрор",
     )
@@ -308,11 +312,10 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",
         phaseListen = "Tinglang", phaseRead = "O‘qing", phaseRecall = "Eslang",
         listenPlay = "Tinglash", listenPause = "Pauza", listenReplay = "Boshidan",
-        listenHintFmt = "Har bir oyat ×{n}, keyin butun parcha ×{m}",
         listenHintOnlyAyahsFmt = "Har bir oyat ×{n}",
         readHint = "Eshitish uchun oyatni bosing", next = "Keyingi",
         listenSettings = "Tinglash sozlamalari", settingsTitle = "Dars sozlamalari",
-        ayahRepeatsLabel = "Har bir oyat takrori", passageRepeatsLabel = "Butun parcha takrori",
+        ayahRepeatsLabel = "Har bir oyat takrori",
         rangeOneFmt = "{a}-oyat", rangeManyFmt = "{a}–{b}-oyatlar",
         overdueFmt = "{n} kunga kechikkan", hardCountFmt = "Qiyin oyatlar: {n}",
         listenFirst = "Avval tinglash", startRecall = "Eslab aytish",
@@ -330,13 +333,13 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         tomorrowFmt = "Ertaga: {what}", tomorrowNothing = "Ertagacha", tomorrowAnd = "va",
         tomorrowNewFmt = "Yangi · {name}",
         repetitionOne = "{n} ta takror", repetitionFew = "{n} ta takror", repetitionMany = "{n} ta takror",
-        stepOfFmt = "{a}-qadam, jami {b} · ≈{n} daq",
+        barMinutesFmt = "≈{n} daq", barNextFmt = "{time} · keyin {block}",
         listenStepHint = "Oyatni tinglang va qori ortidan takrorlang",
         recallStepHint = "Yoddan o‘qing, matn yashirilgan",
         linkTitle = "O‘tgan dars bilan bog‘lanish", menuTranslation = "Tarjima", menuHowItWorks = "Dars qanday ishlaydi",
         menuLabel = "Dars menyusi", close = "Yopish", done = "Tayyor", allDone = "Bugunga shu",
-        voiceFreePerDay = "Kuniga 1 ta bepul tekshiruv",
-        voiceUsedUp = "Bugungi bepul tekshiruv ishlatildi",
+        voiceFreePerDay = "Ovoz bilan — kuniga 1 marta",
+        voiceUsedUp = "Ovozli tekshiruv — ertaga yana",
         stepsLabel = "Yangi parcha qadamlari: tinglash, o‘qish, eslash",
         tomorrowReview = "takror",
     )
@@ -348,11 +351,10 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         stepProgressFmt = "{a} / {b}", stepDoneFmt = "{name}: {a} / {b}",
         phaseListen = "Dinleyin", phaseRead = "Okuyun", phaseRecall = "Hatırlayın",
         listenPlay = "Dinle", listenPause = "Duraklat", listenReplay = "Baştan",
-        listenHintFmt = "Her ayet ×{n}, sonra tüm bölüm ×{m}",
         listenHintOnlyAyahsFmt = "Her ayet ×{n}",
         readHint = "Dinlemek için ayete dokunun", next = "İleri",
         listenSettings = "Dinleme ayarları", settingsTitle = "Ders ayarları",
-        ayahRepeatsLabel = "Her ayetin tekrarı", passageRepeatsLabel = "Tüm bölümün tekrarı",
+        ayahRepeatsLabel = "Her ayetin tekrarı",
         rangeOneFmt = "{a}. ayet", rangeManyFmt = "{a}–{b}. ayetler",
         overdueFmt = "{n} gün gecikti", hardCountFmt = "Zor ayetler: {n}",
         listenFirst = "Önce dinle", startRecall = "Hatırlayın",
@@ -370,13 +372,13 @@ fun lessonCopy(language: AppLanguage): LessonCopy = when (language) {
         tomorrowFmt = "Yarın: {what}", tomorrowNothing = "Yarına kadar", tomorrowAnd = "ve",
         tomorrowNewFmt = "Yeni · {name}",
         repetitionOne = "{n} tekrar", repetitionFew = "{n} tekrar", repetitionMany = "{n} tekrar",
-        stepOfFmt = "Adım {a} / {b} · ≈{n} dk",
+        barMinutesFmt = "≈{n} dk", barNextFmt = "{time} · sonra {block}",
         listenStepHint = "Ayeti dinleyin ve kâriyi tekrar edin",
         recallStepHint = "Ezberden okuyun, metin gizli",
         linkTitle = "Önceki dersle bağlantı", menuTranslation = "Çeviri", menuHowItWorks = "Ders nasıl işler",
         menuLabel = "Ders menüsü", close = "Kapat", done = "Bitti", allDone = "Bugünlük bu kadar",
-        voiceFreePerDay = "Günde 1 ücretsiz sınama",
-        voiceUsedUp = "Bugünkü ücretsiz sınama kullanıldı",
+        voiceFreePerDay = "Sesle — günde 1 kez",
+        voiceUsedUp = "Sesli kontrol — yarın tekrar",
         stepsLabel = "Yeni bölümün adımları: dinlemek, okumak, hatırlamak",
         tomorrowReview = "tekrar",
     )

@@ -23,7 +23,7 @@ data class MeaningTarget(val surah: Int, val ayah: Int)
  * @property nextReviewDays when the next repetitions come: at most two numbers of days, e.g. [1, 3] (1 = tomorrow).
  * @property nextReviewLine the same as a sentence ("We'll repeat it tomorrow and in 3 days"); null when [nextReviewDays] is empty.
  * @property meaningTarget the first new ayah; null when nothing new was learned (no button).
- * @property salahLine "Recite it in your prayer today: An-Nas 1-6"; null when nothing new was learned.
+ * @property salahLine "Recite them in your prayer today"; null when nothing new was learned.
  */
 @Immutable
 data class LessonSummaryUi(
@@ -70,7 +70,7 @@ object LessonSummaryBuilder {
             nextReviewDays = days,
             nextReviewLine = days.takeIf { it.isNotEmpty() }?.let(copy::nextReview),
             meaningTarget = learned?.let { MeaningTarget(it.surah, it.startAyah) },
-            salahLine = range?.let(copy::salah),
+            salahLine = new?.let { copy.salahLine },
         )
     }
 

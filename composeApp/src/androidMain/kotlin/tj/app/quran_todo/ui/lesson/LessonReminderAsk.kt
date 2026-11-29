@@ -115,7 +115,7 @@ internal fun ReminderAskCard(language: AppLanguage, modifier: Modifier = Modifie
                 text = copy.askYes,
                 onClick = requestPermission,
                 modifier = Modifier.weight(1f),
-                variant = QhButtonVariant.Primary,
+                variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
             )
             QhButton(

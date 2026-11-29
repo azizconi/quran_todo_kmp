@@ -187,7 +187,6 @@ struct PassageLoading: View {
 @Observable
 final class LessonListenPrefs {
     let ayahRepeats = FlowState(IosUi.shared.uiPrefs.lessonAyahRepeats)
-    let passageRepeats = FlowState(IosUi.shared.uiPrefs.lessonPassageRepeats)
     let echo = FlowState(IosUi.shared.uiPrefs.lessonEcho)
 }
 
@@ -205,8 +204,7 @@ private struct ListenPhase: View {
         let progress = model.listenProgress.value
         let running = progress.flatMap { $0.done ? nil : $0 }
         let ayahRepeats = Int(truncating: prefs.ayahRepeats.value)
-        let passageRepeats = Int(truncating: prefs.passageRepeats.value)
-        let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) } ?? c.listenHint(ayahRepeats: Int32(ayahRepeats), passageRepeats: Int32(passageRepeats))
+        let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) } ?? c.listenHint(ayahRepeats: Int32(ayahRepeats))
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil,
                       playing: audio.playing, onTap: nil) {
             StepRow(work: work)
@@ -334,11 +332,11 @@ struct ListenSettingsSheet: View {
     var body: some View {
         let c = copy.lessonCopy
         let l = copy.listen
-        let ayahOptions = Array(1...5), passageOptions = Array(1...4)
-        let ayahRepeats = Int(truncating: prefs.ayahRepeats.value), passageRepeats = Int(truncating: prefs.passageRepeats.value)
+        let ayahOptions = Array(1...5)
+        let ayahRepeats = Int(truncating: prefs.ayahRepeats.value)
         NavigationStack {
             Form {
-                Section(c.ayahRepeatsLabel) {
+                Section {
                     Picker(c.ayahRepeatsLabel, selection: Binding(
                         get: { ayahRepeats },
                         set: { IosUi.shared.uiPrefs.setLessonAyahRepeats(value: Int32($0)) })) {
@@ -346,19 +344,10 @@ struct ListenSettingsSheet: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                }
-                Section {
-                    Picker(c.passageRepeatsLabel, selection: Binding(
-                        get: { passageRepeats },
-                        set: { IosUi.shared.uiPrefs.setLessonPassageRepeats(value: Int32($0)) })) {
-                        ForEach(passageOptions, id: \.self) { Text("\($0)").tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
                 } header: {
-                    Text(c.passageRepeatsLabel)
+                    Text(c.ayahRepeatsLabel)
                 } footer: {
-                    Text(c.listenHint(ayahRepeats: Int32(ayahRepeats), passageRepeats: Int32(passageRepeats)))
+                    Text(c.listenHint(ayahRepeats: Int32(ayahRepeats)))
                 }
                 Section {
                     Toggle(l.echoSwitch, isOn: Binding(get: { prefs.echo.value.boolValue }, set: { IosUi.shared.uiPrefs.setLessonEcho(value: $0) }))

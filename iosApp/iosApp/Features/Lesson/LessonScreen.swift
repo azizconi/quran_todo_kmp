@@ -129,14 +129,10 @@ struct LessonScreen: View {
         return copy.tabs.tabLesson
     }
 
-    /// «Step 1 of 3 · ≈6 min».
+    /// «≈6 min · then Old»: the shared rule (no «step x of y»).
     private func barSubtitle(working: LessonUiWorking?) -> String {
         guard let working else { return "" }
-        let block = working.card.block
-        let number = Int(LessonDays.shared.stepNumber(steps: working.steps, block: block))
-        let minutes = Int(LessonDays.shared.blockMinutes(plan: working.plan, block: block))
-        guard number > 0, minutes > 0 else { return "" }
-        return copy.lessonCopy.stepOf(step: Int32(number), steps: Int32(working.steps.count), minutes: Int32(minutes))
+        return LessonDays.shared.barSubtitle(copy: copy.lessonCopy, plan: working.plan, steps: working.steps, block: working.card.block) ?? ""
     }
 
     // MARK: Faces
