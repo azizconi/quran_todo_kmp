@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -171,8 +172,25 @@ fun PlanScreen(onBack: () -> Unit) {
     var pauseSheet by rememberSaveable { mutableStateOf(false) }
     var askResume by rememberSaveable { mutableStateOf(false) }
 
-    // Back with unsaved changes asks first.
-    BackHandler(enabled = ui.edited) { askUnsaved = true }
+    // A plan that exists is saved at once, a moment after the last change (no grey «Save»); a new plan is made with «Create».
+    val autoSave = ui.loaded && ui.hasSavedPlan
+    LaunchedEffect(autoSave, ui.draft) {
+        if (autoSave && ui.dirty && ui.canSave) {
+            delay(AutoSaveMillis)
+            viewModel.save(silent = true)
+        }
+    }
+    // Leaving with an invalid draft (or a new plan that was not created) asks first; a valid change of a saved plan is saved on the way out.
+    val asksBeforeLeaving = ui.edited && (!ui.hasSavedPlan || (ui.dirty && !ui.canSave))
+    val leave = {
+        if (asksBeforeLeaving) {
+            askUnsaved = true
+        } else {
+            if (autoSave && ui.dirty && ui.canSave) viewModel.save(silent = true)
+            onBack()
+        }
+    }
+    BackHandler(enabled = ui.edited) { leave() }
 
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
@@ -226,13 +244,13 @@ fun PlanScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = { if (ui.edited) askUnsaved = true else onBack() },
+                    onClick = { leave() },
                     filled = false,
                 )
             },
         )
     }
-        SaveBar(
+        if (!ui.hasSavedPlan) SaveBar(
             copy = copy,
             enabled = ui.loaded && ui.canSave && ui.dirty,
             creating = !ui.hasSavedPlan,
@@ -363,7 +381,10 @@ private fun PlanContent(
         PlanSection(copy.sectionOld, Modifier.staggeredEnter(2, stagger)) {
             OldSection(ui, copy, viewModel)
         }
-        PlanSection(copy.sectionForecast, Modifier.staggeredEnter(3, stagger)) {
+        PlanSection(copy.repeatsPerPart, Modifier.staggeredEnter(3, stagger)) {
+            RepeatsSection()
+        }
+        PlanSection(copy.sectionForecast, Modifier.staggeredEnter(4, stagger)) {
             ForecastSection(ui, copy)
         }
         // "Pause" (task F2b): a row of its own, outside "Save": setting or ending a pause is an action, not a draft edit.
@@ -601,10 +622,12 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
     val minutes = ui.oldMinutesPerDay
     // "≈ 1,5 pages a day · ≈ 12 minutes a day": the size of the portion and what it costs.
     Text(
+        // Minutes, not a fraction of a page: «≈ 1 min a day», never «0.1 pages».
         text = when {
             pages == null -> copy.oldNone
-            minutes == null -> copy.oldPages(pages)
-            else -> "${copy.oldPages(pages)} · ${copy.minutesPerDay(minutes)}"
+            minutes != null -> copy.minutesPerDay(minutes.coerceAtLeast(1))
+            pages >= 1f -> copy.oldPages(pages)
+            else -> copy.minutesPerDay(1)
         },
         style = QhTheme.type.callout.tabular(),
         color = QhTheme.colors.inkSecondary,
@@ -635,6 +658,21 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
             )
         }
     }
+}
+
+// -- Repeats per part -----------------------------------------------------------------------------
+
+/** «Repeats per part: 3 / 5 / 10» — the lesson's own setting, written at once (it is not part of the plan draft). */
+@Composable
+private fun RepeatsSection() {
+    val prefs = org.koin.compose.koinInject<tj.app.quran_todo.ui.state.UiPrefs>()
+    val value by prefs.lessonReadRepeats.collectAsStateWithLifecycle()
+    val options = tj.app.quran_todo.ui.lesson.NewSteps.READ_REPEAT_OPTIONS
+    QhSegmentedControl(
+        options = options.map { it.toString() },
+        selectedIndex = options.indexOf(value).coerceAtLeast(0),
+        onSelect = { prefs.setLessonReadRepeats(options[it]) },
+    )
 }
 
 // -- Forecast -------------------------------------------------------------------------------------
@@ -717,6 +755,8 @@ private fun SaveBar(
         )
     }
 }
+
+private const val AutoSaveMillis = 700L
 
 /** A surah taken off the queue of the plan and where it stood. */
 private data class PlanRemoval(val surah: Int, val index: Int, val name: String)

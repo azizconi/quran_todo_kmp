@@ -150,6 +150,9 @@ internal fun LessonSummary(
                     .fillMaxWidth()
                     .semantics { heading() },
             )
+            ui?.countsLine?.let { text ->
+                Text(text = text, style = QhTheme.type.body, color = colors.ink, textAlign = TextAlign.Center)
+            }
             ui?.nextReviewLine?.let { text ->
                 Text(text = text, style = QhTheme.type.body, color = colors.inkSecondary, textAlign = TextAlign.Center)
             }
@@ -216,9 +219,11 @@ private fun ColumnScope.SummaryButtons(
 ) {
     val colors = QhTheme.colors
     val target = ui?.meaningTarget
+    val doneIsPrimary = ui?.doneIsPrimary ?: true
     if (target != null) {
         QhButton(
             text = extras.readMeaning,
+            variant = if (doneIsPrimary) QhButtonVariant.Tonal else QhButtonVariant.Primary,
             onClick = { onReadMeaning(target) },
             modifier = Modifier.fillMaxWidth(),
             haptic = HapticKind.Tick,
@@ -232,8 +237,8 @@ private fun ColumnScope.SummaryButtons(
         text = extras.doneButton,
         onClick = onHome,
         modifier = Modifier.fillMaxWidth(),
-        variant = if (target != null) QhButtonVariant.Ghost else QhButtonVariant.Primary,
-        size = if (target != null) QhButtonSize.M else QhButtonSize.L,
+        variant = if (target == null || doneIsPrimary) QhButtonVariant.Primary else QhButtonVariant.Ghost,
+        size = if (target != null && !doneIsPrimary) QhButtonSize.M else QhButtonSize.L,
     )
 }
 

@@ -54,6 +54,8 @@ data class PlanCopy(
 
     // Old
     val sectionOld: String,
+    /** The setting «Repeats per part» of the lesson (3, 5 or 10), asked where the plan is made. */
+    val repeatsPerPart: String,
     val oldTitlePattern: String,
     val oldPagesPattern: String,
     val oldNone: String,
@@ -244,6 +246,7 @@ fun planCopy(language: AppLanguage): PlanCopy = when (language) {
         longLessonPattern = "Это около {n} минут в день — урок будет длинным",
         tooFastPattern = "Слишком быстро: нужно {ayahs} в день, а в плане не больше 20.",
         sectionOld = "Круг старого",
+        repeatsPerPart = "Повторов на часть",
         oldTitlePattern = "Повторять всё выученное за {n}",
         oldPagesPattern = "≈ {pages} в день",
         oldNone = "Когда появится выученное, здесь будет видно, сколько страниц в день вы повторяете.",
@@ -316,6 +319,7 @@ fun planCopy(language: AppLanguage): PlanCopy = when (language) {
         longLessonPattern = "That is about {n} minutes a day — the lesson will be long",
         tooFastPattern = "Too fast: that needs {ayahs} a day, and a plan allows at most 20.",
         sectionOld = "Review circle",
+        repeatsPerPart = "Repeats per part",
         oldTitlePattern = "Review everything memorized over {n}",
         oldPagesPattern = "≈ {pages} a day",
         oldNone = "Once something is memorized, this shows how many pages a day you review.",
@@ -388,6 +392,7 @@ fun planCopy(language: AppLanguage): PlanCopy = when (language) {
         longLessonPattern = "Ин тақрибан {n} дақиқа дар як рӯз аст — дарс дароз мешавад",
         tooFastPattern = "Хеле тез: {ayahs} дар як рӯз лозим аст, дар нақша на бештар аз 20 мешавад.",
         sectionOld = "Давраи кӯҳна",
+        repeatsPerPart = "Такрор барои ҳар қисм",
         oldTitlePattern = "Ҳамаи аз бар шударо дар {n} такрор кардан",
         oldPagesPattern = "≈ {pages} дар як рӯз",
         oldNone = "Вақте чизе аз бар шавад, дар ин ҷо менамояд, ки чанд саҳифа дар як рӯз такрор мекунед.",
@@ -460,6 +465,7 @@ fun planCopy(language: AppLanguage): PlanCopy = when (language) {
         longLessonPattern = "Bu kuniga taxminan {n} daqiqa — dars uzun bo‘ladi",
         tooFastPattern = "Juda tez: kuniga {ayahs} kerak, rejada esa 20 tadan ko‘p bo‘lmaydi.",
         sectionOld = "Eski yodlanganlar doirasi",
+        repeatsPerPart = "Har qism takrori",
         oldTitlePattern = "Yodlanganlarning hammasini {n}da takrorlash",
         oldPagesPattern = "≈ kuniga {pages}",
         oldNone = "Yodlangan narsa paydo bo‘lgach, bu yerda kuniga necha sahifa takrorlashingiz ko‘rinadi.",
@@ -532,6 +538,7 @@ fun planCopy(language: AppLanguage): PlanCopy = when (language) {
         longLessonPattern = "Bu günde yaklaşık {n} dakika — ders uzun olacak",
         tooFastPattern = "Çok hızlı: günde {ayahs} gerekiyor, ancak planda en fazla 20 olabilir.",
         sectionOld = "Eskileri tekrar döngüsü",
+        repeatsPerPart = "Bölüm başına tekrar",
         oldTitlePattern = "Ezberlenenlerin hepsini {n} içinde tekrar edin",
         oldPagesPattern = "≈ günde {pages}",
         oldNone = "Ezberlediğiniz bir şey olunca burada günde kaç sayfa tekrar ettiğiniz görünür.",

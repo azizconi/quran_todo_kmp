@@ -37,6 +37,7 @@ fun LessonIntroSheet(onDismiss: () -> Unit) {
     val colors = QhTheme.colors
     val copy = rememberFeaturesCopy()
     val text = copy.text(FeatureId.LESSON)
+    val teacherNote = tj.app.quran_todo.ui.i18n.lessonCardCopy(tj.app.quran_todo.common.i18n.LocalAppLanguage.current).teacherNote
     QhSheet(onDismiss = onDismiss) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
@@ -63,6 +64,8 @@ fun LessonIntroSheet(onDismiss: () -> Unit) {
                     Text(text = step, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.weight(1f))
                 }
             }
+            // The app does not replace a teacher: said once, where the method is explained.
+            Text(text = teacherNote, style = QhTheme.type.callout, color = colors.inkSecondary)
             QhButton(text = copy.gotIt, onClick = onDismiss, modifier = Modifier.fillMaxWidth())
         }
     }
