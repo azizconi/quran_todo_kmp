@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -137,9 +139,9 @@ internal fun GoalsPage(
             )
         }
         if (wide) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 tiles.forEach { (goal, icon, title) ->
-                    GoalTile(icon, title, goal in ui.goals, { onToggle(goal) }, Modifier.weight(1f), stacked = true)
+                    GoalTile(icon, title, goal in ui.goals, { onToggle(goal) }, Modifier.weight(1f).fillMaxHeight(), stacked = true)
                 }
             }
         } else {
@@ -187,6 +189,7 @@ private fun GoalTile(icon: ImageVector, title: String, selected: Boolean, onClic
             .clip(shape)
             .background(container)
             .border(width, outline, shape),
+        contentAlignment = Alignment.Center,
     ) {
         val iconCircle: @Composable () -> Unit = {
             Box(Modifier.size(56.dp).clip(QhTheme.shapes.full).background(badge), contentAlignment = Alignment.Center) {

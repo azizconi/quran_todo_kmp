@@ -268,7 +268,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
                 .fillMaxWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x2, bottom = QhSpacing.x3),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
             QhButton(
                 text = if (last) copy.done else copy.next,

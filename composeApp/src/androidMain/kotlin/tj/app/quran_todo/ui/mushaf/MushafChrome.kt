@@ -321,6 +321,9 @@ internal fun SystemBarsFocusEffect(hidden: Boolean) {
 @Composable
 internal fun MushafViewSheet(
     copy: tj.app.quran_todo.ui.i18n.ReadingCopy,
+    zoomLabel: String,
+    zoomOn: Boolean,
+    onZoomChange: (Boolean) -> Unit,
     onPick: (tj.app.quran_todo.ui.reader.ReaderView) -> Unit,
     onOneByOne: () -> Unit,
     onOpenTextSize: () -> Unit,
@@ -350,6 +353,8 @@ internal fun MushafViewSheet(
                     },
                     icon = Icons.Rounded.TextFields,
                 )
+                tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                tj.app.quran_todo.ui.components.QhSwitchRow(title = zoomLabel, checked = zoomOn, onCheckedChange = onZoomChange)
             }
         }
     }

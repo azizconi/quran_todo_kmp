@@ -207,15 +207,18 @@ fun FeedScreen(
             key = { it },
             flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.25f, snapAnimationSpec = if (reduced) tween(150) else QhMotion.snappy()),
         ) { page ->
-          // The page leaves with a squeeze to 0.96 and a fade, the next one grows in (mockup MotionScroll); under reduced motion: fade only.
+          // The page leaves with a squeeze to 0.94 and a fade to 0.55, the next one grows in and rises (mockup MotionScroll); under reduced motion: fade only.
           Box(
             Modifier.fillMaxSize().graphicsLayer {
-                val away = abs(pagerState.currentPage - page + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
-                alpha = 1f - away * 0.85f
+                val signed = (page - pagerState.currentPage - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                val away = abs(signed)
+                // MotionScroll: the other page is at 0.55 opacity, 0.94 scale and a little lower (or higher); under reduced motion: fade only.
+                alpha = 1f - away * 0.45f
                 if (!reduced) {
-                    val scale = 1f - 0.04f * away
+                    val scale = 1f - 0.06f * away
                     scaleX = scale
                     scaleY = scale
+                    translationY = signed * size.height * 0.03f
                 }
             },
           ) {

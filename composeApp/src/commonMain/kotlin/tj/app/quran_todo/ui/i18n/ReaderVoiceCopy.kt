@@ -71,6 +71,7 @@ data class ReaderVoiceCopy(
     val zoomIn: String,
     val zoomOut: String,
     val zoomReset: String,
+    val mushafZoomSwitch: String,
 ) {
     /** "Repeat 3 of 10". */
     fun repeatState(n: Int, total: Int): String = repeatPattern.replace("{n}", n.toString()).replace("{total}", total.toString())
@@ -104,7 +105,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Повторите сразу", plusBenefit3Body = "Трудное место можно прочитать ещё раз",
         plusCheckNow = "Проверить сейчас", plusLearnMore = "Подробнее о Hifz+",
         limitTitle = "Проверка на сегодня использована", limitBody = "Завтра будет ещё одна проверка без подписки. С Hifz+ можно проверять голосом сколько угодно.", limitNotNow = "Не сейчас",
-        zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб",
+        zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб", mushafZoomSwitch = "Масштаб",
     )
     AppLanguage.EN -> ReaderVoiceCopy(
         listenAction = "Listen", follow = "Follow my reading", followShort = "Follow", checkYourself = "Check yourself",
@@ -126,7 +127,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Repeat at once", plusBenefit3Body = "Read a hard place again right away",
         plusCheckNow = "Check now", plusLearnMore = "Learn more about Hifz+",
         limitTitle = "Today’s check is used", limitBody = "There will be another check without a subscription tomorrow. With Hifz+ you can check by voice as often as you like.", limitNotNow = "Not now",
-        zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom",
+        zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom", mushafZoomSwitch = "Zoom",
     )
     AppLanguage.TG -> ReaderVoiceCopy(
         listenAction = "Шунидан", follow = "Пайравӣ аз хондан", followShort = "Пайравӣ", checkYourself = "Худро санҷед",
@@ -149,7 +150,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Фавран такрор кунед", plusBenefit3Body = "Ҷойи душворро дубора хондан мумкин аст",
         plusCheckNow = "Ҳозир санҷед", plusLearnMore = "Дар бораи Hifz+ бештар",
         limitTitle = "Санҷиши имрӯза истифода шуд", limitBody = "Фардо боз як санҷиш бе обуна ҳаст. Бо Hifz+ бо овоз ҳар қадар хоҳед санҷида метавонед.", limitNotNow = "Не ҳозир",
-        zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза",
+        zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза", mushafZoomSwitch = "Калон кардан",
     )
     AppLanguage.UZ -> ReaderVoiceCopy(
         listenAction = "Tinglash", follow = "O‘qishni kuzatish", followShort = "Kuzatish", checkYourself = "O‘zingizni tekshiring",
@@ -172,7 +173,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Darrov takrorlang", plusBenefit3Body = "Qiyin joyni yana o‘qish mumkin",
         plusCheckNow = "Hozir tekshirish", plusLearnMore = "Hifz+ haqida batafsil",
         limitTitle = "Bugungi tekshiruv ishlatildi", limitBody = "Ertaga obunasiz yana bitta tekshiruv bo‘ladi. Hifz+ bilan ovoz orqali istalgancha tekshirish mumkin.", limitNotNow = "Hozir emas",
-        zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish",
+        zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish", mushafZoomSwitch = "Kattalashtirish",
     )
     AppLanguage.TR -> ReaderVoiceCopy(
         listenAction = "Dinle", follow = "Okumayı izle", followShort = "İzle", checkYourself = "Kendinizi sınayın",
@@ -195,6 +196,6 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Hemen tekrarlayın", plusBenefit3Body = "Zor yer hemen yeniden okunabilir",
         plusCheckNow = "Şimdi kontrol et", plusLearnMore = "Hifz+ hakkında daha fazla",
         limitTitle = "Bugünkü kontrol kullanıldı", limitBody = "Yarın abonelik olmadan bir kontrol daha var. Hifz+ ile istediğiniz kadar sesle kontrol edebilirsiniz.", limitNotNow = "Şimdi değil",
-        zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla",
+        zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla", mushafZoomSwitch = "Yakınlaştırma",
     )
 }

@@ -100,13 +100,31 @@ data class AyahRowModel(
     val marks: AyahMarks = AyahMarks.None,
 )
 
+/** The settings every visible row would otherwise read on its own; the list reads them once and hands them down. */
+@Immutable
+internal data class AyahRowPrefs(
+    val meaningsOn: Boolean,
+    /** Null: the marks are off, or the index is not read yet. */
+    val similarIndex: tj.app.quran_todo.common.similar.SimilarIndex?,
+    val tajweed: tj.app.quran_todo.ui.tajweed.TajweedUi,
+)
+
+@Composable
+internal fun rememberAyahRowPrefs(): AyahRowPrefs {
+    val meaningsOn by koinInject<UiPrefs>().wordMeanings.collectAsState()
+    val marksOn by koinInject<UiPrefs>().similarMarks.collectAsState()
+    val index by koinInject<tj.app.quran_todo.ui.similar.SimilarStore>().index.collectAsState()
+    val tajweed = tj.app.quran_todo.ui.tajweed.rememberTajweedUi()
+    return remember(meaningsOn, marksOn, index, tajweed) { AyahRowPrefs(meaningsOn, if (marksOn) index else null, tajweed) }
+}
+
 /**
  * One ayah, as in the mushaf: the Arabic text right-aligned in the reading size with a generous line height and the sign
  * ﴿٢٥٥﴾ at the end of it, then the translation; no number ring and no separators. The current ayah gets a rounded
  * [readerHighlight] wash that fades in; a repeated passage is marked with a thin gold bracket on the right.
  */
 @Composable
-fun AyahRow(
+internal fun AyahRow(
     model: AyahRowModel,
     arabicStyle: TextStyle,
     translationStyle: TextStyle,
@@ -133,6 +151,8 @@ fun AyahRow(
     tapReveals: Boolean = false,
     tapToShowArabic: String = "",
     onToggleArabic: (Int) -> Unit = {},
+    /** Read once by the list ([rememberAyahRowPrefs]); null: the row reads the settings itself. */
+    rowPrefs: AyahRowPrefs? = null,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -146,7 +166,7 @@ fun AyahRow(
     val index = model.index
     val number = model.ayah.numberInSurah
     // Word meanings (F4b): with the setting on, a tap on a word of the text shows its meaning (and no longer seeks to it).
-    val meaningsOn by koinInject<UiPrefs>().wordMeanings.collectAsState()
+    val meaningsOn = if (rowPrefs != null) rowPrefs.meaningsOn else koinInject<UiPrefs>().wordMeanings.collectAsState().value
     val meaningSelection = remember(model.ayah.surahNumber, number) { WordMeaningSelection(model.ayah.surahNumber, number) }
     LaunchedEffect(meaningsOn) { if (!meaningsOn) meaningSelection.word = null }
     // The sign ﴿٢٥٥﴾ closes the Arabic text of the ayah; its number carries the status (learned / learning), a dot marks a weak ayah.
@@ -165,6 +185,9 @@ fun AyahRow(
         )
     }
 
+    val ayahActions = remember(copy.ayahActions, index, onMore) {
+        listOf(CustomAccessibilityAction(copy.ayahActions) { onMore(index); true })
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -185,7 +208,7 @@ fun AyahRow(
             )
             .semantics {
                 selected = model.current
-                if (hifz == null) customActions = listOf(CustomAccessibilityAction(copy.ayahActions) { onMore(index); true })
+                if (hifz == null) customActions = ayahActions
             }
             .drawBehind { drawAyahDecoration(highlight, model.range, colors.readerHighlight, colors.gold) },
     ) {
@@ -261,6 +284,7 @@ fun AyahRow(
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth(),
                         suffix = endMark,
+                        tajweed = rowPrefs?.tajweed,
                     )
                 }
                 if (!model.translation.isNullOrBlank()) {
@@ -277,7 +301,7 @@ fun AyahRow(
                     TranslationMissingNote(copy = copy, onRetry = onRetryTranslation)
                 }
                 // Quiet extras, only when the ayah has them: a note, a sajda, similar ayahs.
-                AyahExtras(model = model, copy = copy, mushaf = mushaf)
+                AyahExtras(model = model, copy = copy, mushaf = mushaf, rowPrefs = rowPrefs)
             } else {
                 HifzAyahContent(
                     state = hifz,
@@ -294,7 +318,7 @@ fun AyahRow(
 
 /** A note mark, the sajda sign and the «Similar» chip under an ayah; nothing at all (no height) when it has none of them. */
 @Composable
-private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy) {
+private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy, rowPrefs: AyahRowPrefs?) {
     val colors = QhTheme.colors
     Row(
         Modifier.fillMaxWidth(),
@@ -312,7 +336,11 @@ private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy
         }
         val sajda = model.marks.sajda
         if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(end = QhSpacing.x2))
-        SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah)
+        if (rowPrefs != null) {
+            SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah, current = rowPrefs.similarIndex)
+        } else {
+            SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah)
+        }
     }
 }
 

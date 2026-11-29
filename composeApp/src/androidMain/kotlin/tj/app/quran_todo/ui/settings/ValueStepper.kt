@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
@@ -74,9 +75,9 @@ internal fun ValueStepper(
 ) {
     // At a large font the visible circle is the whole touch target (48 dp), not a 40 dp disc inside it.
     val disc = if (LocalDensity.current.fontScale >= LargeFontScale) QhSpacing.minTouch else 40.dp
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         StepButton(Icons.Rounded.Remove, decreaseLabel, canDecrease, onDecrease, disc)
-        Column(Modifier.widthIn(min = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(min = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AnimatedCounter(value, style = QhTheme.type.title1, color = QhTheme.colors.ink)
             if (unit != null) Text(unit, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary, maxLines = 1)
         }
