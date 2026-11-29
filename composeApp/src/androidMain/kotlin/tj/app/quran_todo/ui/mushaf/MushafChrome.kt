@@ -28,6 +28,16 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -96,6 +106,7 @@ internal fun MushafTopBar(
     pauseLabel: String,
     checkLabel: String,
     textLabel: String,
+    moreLabel: String,
     goTo: GoToCopy,
     onBack: () -> Unit,
     onPlay: () -> Unit,
@@ -174,29 +185,45 @@ internal fun MushafTopBar(
             }
             },
             actions = {
-            LabeledAction(
-                icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                label = if (playing) goTo.labelPause else goTo.labelPlay,
-                contentDescription = if (playing) pauseLabel else listenLabel,
-                onClick = onPlay,
-                enabled = !checking,
-            )
-            LabeledAction(
-                icon = Icons.Rounded.Visibility,
-                label = goTo.labelByHeart,
-                contentDescription = checkLabel,
-                onClick = onCheck,
-                enabled = !checking,
-            )
-            // «Aa»: the view of the reading (stage 3); the pages are one of its five rows.
-            LabeledAction(
-                icon = Icons.Rounded.TextFields,
-                label = goTo.labelView,
-                glyph = "Aa",
-                contentDescription = textLabel,
-                onClick = onText,
-                enabled = !checking,
-            )
+                // As on iOS: «Aa» (the view of the reading) and «⋯»; listen and «by heart» are in the menu.
+                Box(
+                    Modifier
+                        .size(QhSpacing.minTouch)
+                        .pressable(onClick = onText, enabled = !checking, shape = CircleShape)
+                        .semantics { contentDescription = textLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "Aa", style = QhTheme.type.title2, color = colors.ink, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+                }
+                var menuOpen by remember { mutableStateOf(false) }
+                Box {
+                    QhIconButton(
+                        icon = Icons.Rounded.MoreVert,
+                        contentDescription = moreLabel,
+                        onClick = { menuOpen = true },
+                        filled = false,
+                        enabled = !checking,
+                    )
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(if (playing) pauseLabel else listenLabel, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = {
+                                Icon(
+                                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = colors.inkSecondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            onClick = { menuOpen = false; onPlay() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(goTo.labelByHeart, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
+                            onClick = { menuOpen = false; onCheck() },
+                        )
+                    }
+                }
             },
         )
     }

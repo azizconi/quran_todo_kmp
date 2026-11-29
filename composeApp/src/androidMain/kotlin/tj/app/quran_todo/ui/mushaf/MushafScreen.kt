@@ -108,6 +108,7 @@ import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.components.GoToSheet
 import tj.app.quran_todo.ui.reader.components.GoToSurah
 import tj.app.quran_todo.ui.navigation.ReaderRouting
+import tj.app.quran_todo.ui.i18n.MushafCopy
 import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.reader.ayahShareText
 import tj.app.quran_todo.ui.ayah.AyahSheet
@@ -391,9 +392,9 @@ fun MushafScreen(
             val playingNow = playing != null && miniPlayer?.isPlaying == true
             MushafTopBar(
                 surahName = names[firstAyah.surah].orEmpty(),
-                place = mushafText.placeText(
-                    MushafPlace(MushafPages.juzOf(currentPage), MushafPages.hizbOf(currentPage), currentPage),
-                ),
+                // No page here: the one quiet page number is in the foot.
+                place = mushafText.juzLabel(MushafPages.juzOf(currentPage)) + MushafCopy.Separator +
+                    mushafText.hizbPattern.replace("{n}", MushafPages.hizbOf(currentPage).toString()),
                 playing = playingNow,
                 checking = checkShown,
                 backLabel = reader.back,
@@ -401,6 +402,7 @@ fun MushafScreen(
                 pauseLabel = hifzText.listenPause,
                 checkLabel = hifzText.eyeAction,
                 textLabel = reader.textSettings,
+                moreLabel = reader.more,
                 goTo = goToText,
                 onGoTo = { goToOpen = true },
                 onBack = onBack,

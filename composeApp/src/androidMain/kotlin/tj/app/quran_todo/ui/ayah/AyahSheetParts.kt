@@ -158,10 +158,6 @@ internal fun SheetRow(
     }
 }
 
-/** The colours of the tiles of «Листать отсюда» and «Похожие аяты» in the mockup (the other three come from the theme). */
-internal val ScrollTileColor = Color(0xFF3F7F9A)
-internal val SimilarTileColor = Color(0xFF6B5B95)
-
 /** The white card that holds the rows of the sheet. */
 @Composable
 internal fun SheetRowsCard(content: @Composable () -> Unit) {
@@ -173,11 +169,10 @@ internal fun SheetRowsCard(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** A row of [SheetRowsCard]: a 30 dp coloured tile with a white icon, the title (and a line under it) and a hairline under the row. */
+/** A row of [SheetRowsCard]: a 30 dp tile in the one primary colour with a white icon, the title (and a line under it) and a hairline under the row. */
 @Composable
 internal fun ColorRow(
     icon: ImageVector,
-    tile: Color,
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -199,7 +194,7 @@ internal fun ColorRow(
                 Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(tile),
+                    .background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))

@@ -220,8 +220,11 @@ internal fun AyahRow(
         ) {
             // Where a juz, a hizb quarter or a page begins: one quiet line above the number (the hairline under the previous
             // ayah gives way to it).
-            if (model.marks.hasLine) {
-                MushafMarkLine(line = remember(model.marks, mushaf) { mushaf.markLine(model.marks) })
+            // Only where the juz or the hizb changes, with no page; never above the first ayah of a surah (the bar says where it is),
+            // unless a juz or a hizb starts there and the surah is not Al-Fatiha.
+            val marked = model.marks.juz != null || model.marks.hizbQuarter != null
+            if (marked && (model.ayah.numberInSurah > 1 || model.ayah.surahNumber != 1)) {
+                MushafMarkLine(line = remember(model.marks, mushaf) { mushaf.markLine(model.marks.copy(page = null)) })
             }
             if (hifz != null) {
                 // Memorize mode keeps its own number ring with the status (the recall controls hang under the text).

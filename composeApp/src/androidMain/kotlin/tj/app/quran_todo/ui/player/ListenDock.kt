@@ -8,18 +8,14 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +24,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,6 +62,8 @@ fun ListenDock(
     onOpenReader: (Dest.Reader) -> Unit,
     modifier: Modifier = Modifier,
     bottomInset: Dp = 0.dp,
+    /** False while the reader's bar is hidden (scrolling down): the round button leaves with it. */
+    barVisible: Boolean = true,
 ) {
     val viewModel = koinViewModel<PlayerViewModel>()
     val mini by viewModel.mini.collectAsStateWithLifecycle()
@@ -84,12 +84,12 @@ fun ListenDock(
 
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
-            visible = mini == null,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            visible = mini == null && barVisible,
+            modifier = Modifier.align(Alignment.BottomEnd),
             enter = if (reduced) fadeIn(tween(QhMotion.Short)) else fadeIn(tween(QhMotion.Short)) + slideInVertically(QhMotion.bounds()) { it / 2 },
             exit = fadeOut(tween(QhMotion.Instant)),
         ) {
-            ListenBar(
+            ListenButton(
                 label = reading.listenFrom(currentAyah()),
                 bottomInset = bottomInset,
                 onClick = { viewModel.listenFrom(surah, currentAyah()) },
@@ -128,33 +128,23 @@ fun ListenDock(
     }
 }
 
-/** The silent state: one glass pill with the labelled action «Слушать с аята N». */
+/** The silent state: one round play button in the corner; its label («Слушать с аята N») is what a screen reader says. */
 @Composable
-private fun ListenBar(label: String, bottomInset: Dp, onClick: () -> Unit) {
+private fun ListenButton(label: String, bottomInset: Dp, onClick: () -> Unit) {
     val colors = QhTheme.colors
-    val shape = QhTheme.shapes.full
-    Row(
+    val shape = CircleShape
+    Box(
         Modifier
-            .padding(horizontal = PlayerBarMargin)
+            .padding(end = PlayerBarMargin)
             .padding(bottom = bottomInset + PlayerBarMargin)
-            .widthIn(max = 560.dp)
-            .fillMaxWidth()
-            .height(56.dp)
+            .size(56.dp)
             .clip(shape)
             .background(colors.surface.copy(alpha = 0.94f))
             .border(1.dp, colors.hairline, shape)
-            .pressable(onClick = onClick, haptic = HapticKind.Tick, shape = shape, onClickLabel = label)
-            .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .pressable(onClick = onClick, haptic = HapticKind.Tick, shape = shape, role = Role.Button, onClickLabel = label)
+            .semantics(mergeDescendants = true) { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Headphones, contentDescription = null, tint = colors.primary, modifier = Modifier.size(QhSpacing.iconInline))
-        Text(
-            text = label,
-            style = QhTheme.type.title2,
-            color = colors.ink,
-            maxLines = 1,
-            modifier = Modifier.padding(start = QhSpacing.x2),
-        )
+        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
     }
 }

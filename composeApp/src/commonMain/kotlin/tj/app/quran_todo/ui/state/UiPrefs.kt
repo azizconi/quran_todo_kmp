@@ -397,10 +397,10 @@ class UiPrefs(
 
     /**
      * "Similar verse marks" (the "Aa" sheet of the reader, task F6): a small mark by an ayah that has similar ayahs, and the line "Similar
-     * to Al-A'raf 19" in the lesson. On by default. The sheet of similar ayahs is always reachable from the ayah sheet. It is in the backup
+     * to Al-A'raf 19" in the lesson. Off by default (2026-11-29: the ayah is the hero); a stored choice of the person stays. The sheet of similar ayahs is always reachable from the ayah sheet. It is in the backup
      * file (`BackupSettings.similarMarks`, optional).
      */
-    private val _similarMarks = MutableStateFlow(prefs.getBoolean(KEY_SIMILAR_MARKS, true))
+    private val _similarMarks = MutableStateFlow(prefs.getBoolean(KEY_SIMILAR_MARKS, false))
     val similarMarks: StateFlow<Boolean> = _similarMarks.asStateFlow()
 
     fun setSimilarMarks(value: Boolean) {

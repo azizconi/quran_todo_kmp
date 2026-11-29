@@ -390,14 +390,11 @@ private fun ReaderContent(
     // Audio already playing here: the list follows the ayah at once and carries the header away, so the
     // header must not be a shared-element target (the origin card would chase it off the screen).
     val headerShares = remember { !(player.active && (player.isPlaying || player.isPreparing)) }
-    val headerData = remember(surahNumber, route.origin, arabicName, title, meaning, copy, total) {
+    val headerData = remember(surahNumber, route.origin, arabicName, total) {
         ReaderHeaderData(
             surahNumber = surahNumber,
             origin = route.origin,
             arabicName = arabicName,
-            title = title,
-            meaning = meaning,
-            meta = "${copy.revelationPlace(surah.surah.revelationType)} · ${copy.ayahCount(total)}",
             showBismillah = hasBismillahLine(surahNumber),
             sharesElements = headerShares,
         )
@@ -427,15 +424,10 @@ private fun ReaderContent(
         }
     }
     val ayahNumber = remember(firstVisibleAyah) { derivedStateOf { firstVisibleAyah.value.coerceAtLeast(0) + 1 } }
-    // The mushaf marks (D1) were worked out once when the surah arrived. The place in the top bar ("Juz 2 · Hizb 3 · p. 22") is
-    // derived from the ayah on top: it only changes when the juz, hizb or page really changes (a data class compares equal).
+    // The mushaf marks (D1) were worked out once when the surah arrived..
     val mushaf = remember(language) { mushafCopy(language) }
     val pagesText = remember(language) { pagesCopy(language) }
     val marks = viewModel.marks
-    val places = viewModel.places
-    val place = remember(firstVisibleAyah, places) {
-        derivedStateOf { places.getOrNull(firstVisibleAyah.value.coerceAtLeast(0)) }
-    }
     LaunchedEffect(listState, viewModel) {
         snapshotFlow { firstVisibleAyah.value }
             .distinctUntilChanged()
@@ -601,9 +593,7 @@ private fun ReaderContent(
             ),
             headerData = headerData,
             status = status,
-            statusLabel = status.label(copy),
             learnedFraction = learnedFraction,
-            celebration = celebration,
             headerStyle = headerStyle,
             arabicStyle = arabicStyle,
             translationStyle = translationStyle,
@@ -650,8 +640,6 @@ private fun ReaderContent(
                 viewModel.onWordTap(index, startMs)
             },
             onMore = { index -> sheet = ReaderSheet.Ayah(index) },
-            onOpenStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Status) },
-            onOpenGoTo = { sheet = ReaderSheet.GoTo },
             onOpenNext = { onOpenReader(Dest.Reader(surah = surahNumber + 1, origin = Origin.NEXT)) },
             onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT)) },
         )
@@ -664,9 +652,7 @@ private fun ReaderContent(
         ) {
             ReaderTopBar(
                 surahName = title,
-                place = place,
                 copy = copy,
-                mushaf = mushaf,
                 goTo = goToText,
                 onBack = onBack,
                 onTextSettings = { sheet = ReaderSheet.Appearance },
@@ -783,6 +769,7 @@ private fun ReaderContent(
                 surah = surahNumber,
                 currentAyah = { ayahNumber.value },
                 onOpenReader = onOpenReader,
+                barVisible = headerVisible,
                 modifier = Modifier.align(Alignment.BottomCenter),
                 bottomInset = navInset + QhSpacing.x2,
             )
@@ -793,6 +780,8 @@ private fun ReaderContent(
             is ReaderSheet.Surah -> SurahSheet(
                 initialPage = open.page,
                 surahName = title,
+                meaning = meaning,
+                meta = "${copy.revelationPlace(surah.surah.revelationType)} · ${copy.ayahCount(total)}",
                 status = status,
                 learnedAyahs = coverage?.coveredAyahs?.size ?: 0,
                 copy = copy,
@@ -881,9 +870,7 @@ private fun ReaderList(
     contentPadding: PaddingValues,
     headerData: ReaderHeaderData,
     status: SurahTodoStatus?,
-    statusLabel: String,
     learnedFraction: Float,
-    celebration: Int,
     headerStyle: TextStyle,
     arabicStyle: TextStyle,
     translationStyle: TextStyle,
@@ -915,8 +902,6 @@ private fun ReaderList(
     followPlaying: Boolean,
     onWordTap: (index: Int, startMs: Int) -> Unit,
     onMore: (Int) -> Unit,
-    onOpenStatus: () -> Unit,
-    onOpenGoTo: () -> Unit,
     onOpenNext: () -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
@@ -925,7 +910,6 @@ private fun ReaderList(
     val surahNumber = surah.surah.number
     // The settings of the rows are read once here, not by every visible row.
     val rowPrefs = tj.app.quran_todo.ui.reader.components.rememberAyahRowPrefs()
-    val memorizeGoal = tj.app.quran_todo.ui.state.OnboardingGoal.MEMORIZE in koinInject<UiPrefs>().onboardingGoals.collectAsState().value
     LazyColumn(
         state = listState,
         contentPadding = contentPadding,
@@ -937,16 +921,10 @@ private fun ReaderList(
                 ReaderHeader(
                     data = headerData,
                     status = status,
-                    statusLabel = statusLabel,
-                    showNotStarted = memorizeGoal,
                     learnedFraction = learnedFraction,
-                    celebration = celebration,
                     headerStyle = headerStyle,
                     bismillahStyle = arabicStyle,
                     enter = enter,
-                    onStatusClick = onOpenStatus,
-                    onTitleClick = onOpenGoTo,
-                    goToLabel = rememberGoToCopy().title,
                 )
                 if (rowPrefs.tajweed.enabled) {
                     InlineHint(

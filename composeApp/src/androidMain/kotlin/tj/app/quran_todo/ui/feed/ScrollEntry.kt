@@ -73,7 +73,6 @@ fun ScrollEntryButtons(
         ) {
             EntryCard(
                 title = copy.quranRead,
-                line = copy.quranReadSub,
                 icon = Icons.Rounded.MenuBook,
                 filled = true,
                 key = QuranCardKeys.Read,
@@ -82,7 +81,6 @@ fun ScrollEntryButtons(
             )
             EntryCard(
                 title = copy.quranScroll,
-                line = copy.quranScrollSub,
                 icon = Icons.Rounded.ViewAgenda,
                 filled = false,
                 key = QuranCardKeys.Scroll,
@@ -132,7 +130,6 @@ fun ScrollEntryButtons(
 @Composable
 private fun EntryCard(
     title: String,
-    line: String,
     icon: ImageVector,
     filled: Boolean,
     key: String,
@@ -142,7 +139,6 @@ private fun EntryCard(
     val colors = QhTheme.colors
     val shape = RoundedCornerShape(26.dp)
     val titleColor = if (filled) colors.onPrimary else colors.ink
-    val lineColor = if (filled) colors.onPrimary.copy(alpha = 0.88f) else if (colors.isDark) colors.inkSecondary else androidx.compose.ui.graphics.Color(0xFF4E5A55)
     Column(
         modifier
             .sharedBoundsKey(key, SharedResize.Remeasure)
@@ -156,7 +152,6 @@ private fun EntryCard(
         Icon(icon, contentDescription = null, tint = if (filled) colors.onPrimary else colors.primary, modifier = Modifier.size(28.dp))
         Column(Modifier.padding(top = QhSpacing.x2)) {
             Text(text = title, style = QhTheme.type.title2.copy(fontSize = androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp)), color = titleColor)
-            Text(text = line, style = QhTheme.type.label, color = lineColor)
         }
     }
 }
