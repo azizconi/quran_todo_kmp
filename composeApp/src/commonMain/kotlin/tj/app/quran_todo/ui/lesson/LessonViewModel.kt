@@ -35,6 +35,7 @@ import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.AyahRange
+import tj.app.quran_todo.hifz.model.NewPassageResult
 import tj.app.quran_todo.hifz.model.ReviewGrade
 import tj.app.quran_todo.hifz.schedule.LessonNewState
 import tj.app.quran_todo.hifz.schedule.LessonPlan
@@ -45,9 +46,12 @@ import tj.app.quran_todo.hifz.schedule.WelcomeBack
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.SurahViewModel
 import tj.app.quran_todo.ui.common.SurahNames
+import tj.app.quran_todo.ui.i18n.summaryExtrasCopy
 import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.HifzSession
 import tj.app.quran_todo.ui.hifz.HifzSessions
+import tj.app.quran_todo.ui.hifz.HintLadder
+import tj.app.quran_todo.ui.hifz.HintStep
 import tj.app.quran_todo.ui.hifz.RecallAudio
 import tj.app.quran_todo.ui.hifz.RecallAudioState
 import tj.app.quran_todo.ui.playback.PlaybackController
@@ -83,10 +87,40 @@ sealed interface LessonUi {
          * them first, dimmed. Not graded, not part of the progress; empty for any other card.
          */
         val linkAyahs: List<AyahEntity> = emptyList(),
-    ) : LessonUi
+        /** The parts of a new passage (2-3 ayahs each); empty for a repetition. A passage of up to 3 ayahs is one part. */
+        val chunks: List<NewChunk> = emptyList(),
+        /** The part the person is on (0-based); the same as `progress.chunk`, kept inside the range of [chunks]. */
+        val chunkIndex: Int = 0,
+        /**
+         * The ayah the Recall of the part starts from (not graded): the last ayah of the previous part, or, in the first part of a passage
+         * that continues yesterday's, the last ayah of yesterday's. Null in every other phase and card.
+         */
+        val linkAyah: AyahEntity? = null,
+    ) : LessonUi {
+        /** The part the person is on; null for a repetition. */
+        val chunk: NewChunk? get() = chunks.getOrNull(chunkIndex)
 
-    /** Everything is done. [closedNow] says the last card was finished in this visit (the celebration plays). */
-    data class Summary(val plan: LessonPlan, val closedNow: Boolean, val steps: List<LessonStep> = emptyList()) : LessonUi
+        /** The passage has more than one part, so it ends with "Whole" (graded). */
+        val hasWhole: Boolean get() = card is LessonCard.New && NewChunks.hasWhole(chunks)
+
+        /**
+         * The Recall that is on screen is the one that is graded: a repetition, the only part of a short passage, or "Whole". The Recall
+         * of a part of a longer passage is not (the person goes on to [LessonViewModel.nextChunk]).
+         */
+        val recallIsGraded: Boolean
+            get() = card is LessonCard.Review || NewSteps.isGraded(progress.step, chunks.size)
+    }
+
+    /**
+     * Everything is done. [closedNow] says the last card was finished in this visit (the celebration plays). [summary] is the end of
+     * the lesson: title, numbers, the next repetitions, the "Read the meaning" target and the prayer line.
+     */
+    data class Summary(
+        val plan: LessonPlan,
+        val closedNow: Boolean,
+        val steps: List<LessonStep> = emptyList(),
+        val summary: LessonSummaryUi? = null,
+    ) : LessonUi
 }
 
 /** What "Welcome back" shows (task U17). [bestStreak] is 0 when there is nothing worth showing. */
@@ -236,7 +270,10 @@ class LessonViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, home.uiState.value.surahList.associate { it.surahNumber to it.name })
 
+    private var language: AppLanguage = AppLanguage.RU
+
     fun onLanguage(language: AppLanguage) {
+        this.language = language
         surahViewModel.loadChapterNames(language)
     }
 
@@ -317,12 +354,19 @@ class LessonViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** What the order of the day depends on, besides the plan. */
-    private class DayContext(val reviewFirst: Boolean, val focus: LessonBlock?, val link: AyahRange?)
+    /** What the end of the lesson is built from, besides the plan: the streak, the real time of the lesson and the names of surahs. */
+    private class SummaryInputs(val streak: Int, val lessonSeconds: Int?, val names: Map<Int, ChapterNameModel>)
 
-    private var lastContext = DayContext(reviewFirst = false, focus = null, link = null)
+    private class DayContext(val reviewFirst: Boolean, val focus: LessonBlock?, val link: AyahRange?, val summary: SummaryInputs?)
 
-    private val dayContext: Flow<DayContext> = combine(lesson, returnInfo, focus, linkRange) { plan, info, focus, link ->
-        DayContext(plan != null && LessonOrder.reviewFirst(plan, info), focus, link)
+    private var lastContext = DayContext(reviewFirst = false, focus = null, link = null, summary = null)
+
+    private val summaryInputs: Flow<SummaryInputs> = combine(streak, uiPrefs.lessonDurations, chapterNames) { days, durations, names ->
+        SummaryInputs(days, durations.lastOrNull(), names)
+    }
+
+    private val dayContext: Flow<DayContext> = combine(lesson, returnInfo, focus, linkRange, summaryInputs) { plan, info, focus, link, summary ->
+        DayContext(plan != null && LessonOrder.reviewFirst(plan, info), focus, link, summary)
     }.onEach { lastContext = it }
 
     /** The card the person works on now, by the order of the day. */
@@ -337,56 +381,137 @@ class LessonViewModel(
         plan ?: return LessonUi.Loading
         if (plan.isEmpty) return if (plan.hasPlan) LessonUi.NothingToday(plan) else LessonUi.NoPlan
         val steps = LessonCards.steps(plan, context.reviewFirst)
-        val card = LessonCards.current(plan, context.reviewFirst, context.focus) ?: return LessonUi.Summary(plan, closedNow, steps)
-        val own = saved?.takeIf { it.key == card.key } ?: CardProgress.first(card)
+        val card = LessonCards.current(plan, context.reviewFirst, context.focus)
+            ?: return LessonUi.Summary(plan, closedNow, steps, summaryOf(plan, context))
         val surah = quran.firstOrNull { it.surah.number == card.range.surah }
         val ayahs = surah?.ayahs.orEmpty()
             .filter { it.numberInSurah in card.range.startAyah..card.range.endAyah }
             .sortedBy { it.numberInSurah }
-        val link = context.link?.takeIf { card is LessonCard.New && it.surah == card.range.surah }
+        val isNew = card is LessonCard.New
+        val chunks = if (isNew) NewChunks.of(ayahs.map { it.numberInSurah }) { number -> ayahs.firstOrNull { it.numberInSurah == number }?.text?.length ?: 0 } else emptyList()
+        val own = CardProgressFit.of(saved?.takeIf { it.key == card.key } ?: CardProgress.first(card), isNew, chunks)
+        val link = context.link?.takeIf { isNew && it.surah == card.range.surah }
         val linkAyahs = link?.let { range ->
             surah?.ayahs.orEmpty().filter { it.numberInSurah in range.startAyah..range.endAyah }.sortedBy { it.numberInSurah }
         }.orEmpty()
-        return LessonUi.Working(plan, card, own, surah, ayahs, context.reviewFirst, steps, linkAyahs)
+        val chunkIndex = own.chunk
+        val linkAyah = when {
+            !isNew || own.phase != CardPhase.Recall -> null
+            chunkIndex > 0 -> chunks.getOrNull(chunkIndex - 1)?.let { previous -> ayahs.firstOrNull { it.numberInSurah == previous.endAyah } }
+            else -> linkAyahs.lastOrNull()
+        }
+        return LessonUi.Working(
+            plan, card, own, surah, ayahs, context.reviewFirst, steps,
+            linkAyahs = if (chunkIndex == 0) linkAyahs else emptyList(),
+            chunks = chunks, chunkIndex = chunkIndex, linkAyah = linkAyah,
+        )
+    }
+
+    private fun summaryOf(plan: LessonPlan, context: DayContext): LessonSummaryUi {
+        val inputs = context.summary
+        val names = inputs?.names.orEmpty()
+        return LessonSummaryBuilder.build(
+            plan = plan,
+            streakDays = inputs?.streak ?: 0,
+            lessonSeconds = inputs?.lessonSeconds,
+            copy = summaryExtrasCopy(language),
+            nameOf = { surahTitle(it, language, names) },
+        )
+    }
+
+    // -- The first action (the exit question) ---------------------------------------------------------------
+
+    private val acted = MutableStateFlow(false)
+
+    /**
+     * True after the first action of the lesson: a listening, a hint, an answer or a result. Until then the cross closes the lesson without
+     * a question; after it the screen asks "Leave the lesson? Your progress is saved" with "Leave" and "Stay".
+     */
+    val needsExitConfirm: StateFlow<Boolean> = acted
+
+    private fun markActed() {
+        if (!acted.value) acted.value = true
     }
 
     // -- Phases -----------------------------------------------------------------------------------------
 
-    /** "Next" of a phase: goes on to the next phase of the card; entering Recall starts its session. */
-    fun next(work: LessonUi.Working) {
-        val phase = work.progress.phase.next() ?: return
-        goTo(work, phase)
+    /** The ayahs the sound and the recall of the card work on now: the part of a new passage, the whole card of a repetition. */
+    private fun rangeOf(work: LessonUi.Working, step: NewStep = work.progress.step): AyahRange {
+        val range = work.card.range
+        if (work.card !is LessonCard.New || step.phase == CardPhase.Whole) return range
+        val chunk = work.chunks.getOrNull(step.chunk) ?: return range
+        return AyahRange(range.surah, chunk.startAyah, chunk.endAyah)
     }
 
-    /** Jumps to a phase of the card (the phase chips of a new passage). */
-    fun goTo(work: LessonUi.Working, phase: CardPhase) {
-        stopAudio()
-        ledger?.add(UsageKind.MEMORISING, 1)
-        progress.value = when (phase) {
-            CardPhase.Recall -> CardProgress(work.card.key, phase, recallSession(work))
-            else -> CardProgress(work.card.key, phase, work.progress.recall)
+    /**
+     * "Next": goes on to the next step of the card. A new passage goes Listen, Read (3 repeats), Recall of a part; from a finished Recall
+     * of a part it goes to the next part ([nextChunk]) or to "Whole". A repetition goes from its Intro to Recall. Recall of a card that is
+     * graded (a repetition, the only part, "Whole") is finished by [finishRecall], not by this.
+     */
+    fun next(work: LessonUi.Working) {
+        val progress = work.progress
+        if (work.card is LessonCard.Review) {
+            if (progress.phase == CardPhase.Intro) goTo(work, CardPhase.Recall)
+            return
+        }
+        when (progress.phase) {
+            CardPhase.Listen, CardPhase.Read -> NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1))?.let { moveTo(work, it) }
+            CardPhase.Recall -> if (!work.recallIsGraded && progress.recall?.finished == true) nextChunk(work)
+            CardPhase.Whole, CardPhase.Intro -> Unit
         }
     }
 
-    private fun recallSession(work: LessonUi.Working): HifzSession? {
-        val existing = work.progress.recall
-        if (existing != null) return existing
-        val range = work.card.range
+    /**
+     * After the Recall of a part: the Listen of the next part, or "Whole" after the last one. Ignored while the Recall is not finished, for
+     * a Recall that is graded and for any other phase.
+     */
+    fun nextChunk(work: LessonUi.Working) {
+        val progress = work.progress
+        if (work.card !is LessonCard.New || progress.phase != CardPhase.Recall || work.recallIsGraded) return
+        if (progress.recall?.finished != true) return
+        NewSteps.next(progress.step, work.chunks.size.coerceAtLeast(1))?.let { moveTo(work, it) }
+    }
+
+    /** Jumps to a phase of the card, in the part the person is on (the step chips; "Whole" of a new passage). */
+    fun goTo(work: LessonUi.Working, phase: CardPhase) {
+        moveTo(work, NewStep(phase, if (phase == CardPhase.Whole) 0 else work.progress.chunk))
+    }
+
+    /** Jumps to the start (Listen) of part [chunk] of a new passage. */
+    fun goToChunk(work: LessonUi.Working, chunk: Int) {
+        if (work.card !is LessonCard.New || chunk !in work.chunks.indices) return
+        moveTo(work, NewStep(CardPhase.Listen, chunk))
+    }
+
+    private fun moveTo(work: LessonUi.Working, step: NewStep) {
+        stopAudio()
+        ledger?.add(UsageKind.MEMORISING, 1)
+        val old = work.progress
+        val session = when (step.phase) {
+            CardPhase.Recall, CardPhase.Whole ->
+                // Coming back to the Recall that is already going on keeps its answers.
+                old.recall?.takeIf { old.phase == step.phase && (step.phase == CardPhase.Whole || old.chunk == step.chunk) }
+                    ?: newSession(work, step)
+            else -> null
+        }
+        progress.value = CardProgress.at(work.card.key, step, session)
+    }
+
+    private fun newSession(work: LessonUi.Working, step: NewStep): HifzSession? {
+        val range = rangeOf(work, step)
         return HifzSessions.range(range.surah, work.ayahs, range.startAyah, range.endAyah)
     }
 
-    /** Starts the Recall of a card again from its first ayah (after the grade sheet was closed without a result). */
+    /** Starts the Recall that is on screen (a part, "Whole" or a repetition) again from its first ayah. */
     fun restartRecall(work: LessonUi.Working) {
         stopAudio()
-        val range = work.card.range
-        progress.value = CardProgress(
-            work.card.key,
-            CardPhase.Recall,
-            HifzSessions.range(range.surah, work.ayahs, range.startAyah, range.endAyah),
-        )
+        val old = work.progress
+        val phase = if (old.phase == CardPhase.Whole) CardPhase.Whole else CardPhase.Recall
+        val step = NewStep(phase, if (phase == CardPhase.Whole) 0 else old.chunk)
+        progress.value = CardProgress.at(work.card.key, step, newSession(work, step))
     }
 
-    /** How much of a hidden ayah stays readable (the five levels of the hint). */
+    /** How much of a hidden ayah stays readable (the five levels of the hint). Drill and quiz use it; the lesson has its own [hintStep]. */
     val hintMode: StateFlow<HifzHintMode> = uiPrefs.hifzHintMode
 
     fun setHintMode(mode: HifzHintMode) = uiPrefs.setHifzHintMode(mode)
@@ -412,13 +537,44 @@ class LessonViewModel(
         if (session.finished || session.index != position || !session.revealed) session else session.mark(mark)
     }
 
+    /**
+     * "Hint": opens the next step of the [HintLadder] on the ayah [ayah] (number in the surah) that is in focus and returns the step that
+     * was opened, or null when nothing changed (another ayah, the ladder is at its end). Every step counts as a peek; the last one
+     * shows the ayah. For [HintStep.AUDIO] the screen plays the ayah once with [toggleListenAyah].
+     */
+    fun hintStep(key: String, ayah: Int): HintStep? {
+        val current = progress.value ?: return null
+        if (current.key != key || (current.phase != CardPhase.Recall && current.phase != CardPhase.Whole)) return null
+        val session = current.recall?.takeIf { !it.finished } ?: return null
+        val position = session.positionOf(ayah) ?: return null
+        val next = session.hintStep(position)
+        if (next == session) return null
+        markActed()
+        progress.value = current.copy(recall = next)
+        return HintLadder.stepAt(next.items[position].hint)
+    }
+
+    /**
+     * The two answers to the ayah [ayah] in focus: "I remember" ([remembered] true) or "With a mistake". The next ayah comes up hidden;
+     * after the last one the Recall is finished. Works with the ayah hidden or shown.
+     */
+    fun markAyah(key: String, ayah: Int, remembered: Boolean) = updateRecall(key, stopsAudio = true) { session ->
+        val position = session.positionOf(ayah)
+        if (session.finished || position == null || position != session.index) {
+            session
+        } else {
+            session.markWithoutReveal(if (remembered) AyahMark.REMEMBERED else AyahMark.HARD)
+        }
+    }
+
     private fun updateRecall(key: String, stopsAudio: Boolean, change: (HifzSession) -> HifzSession) {
         val current = progress.value ?: return
-        if (current.key != key || current.phase != CardPhase.Recall) return
+        if (current.key != key || (current.phase != CardPhase.Recall && current.phase != CardPhase.Whole)) return
         val session = current.recall ?: return
         if (session.finished) return
         val next = change(session)
         if (next == session) return
+        markActed()
         if (stopsAudio) stopAudio()
         progress.value = current.copy(recall = next)
     }
@@ -433,18 +589,26 @@ class LessonViewModel(
      * is stored by `completeNew`, a repetition goes to `review`. The lesson recomputes by itself and moves on to the
      * next card; the position inside this card is dropped with the card.
      */
-    fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>) {
+    fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>) = submit(card, grade, hard, markHard = false)
+
+    /** Like the three-argument [submit]; [markHard] also puts the one-tap "Hard" mark on the passage (it comes first next time). */
+    fun submit(card: LessonCard, grade: ReviewGrade, hard: Set<Int>, markHard: Boolean) {
         if (saving.value) return
         saving.value = true
+        markActed()
         viewModelScope.launch {
             try {
                 val today = ticker.day.value
-                when (card) {
-                    is LessonCard.New -> hifz.completeNew(
-                        card.item.surah, card.item.startAyah, card.item.endAyah, grade, hard, today,
-                    )
-                    is LessonCard.Review -> hifz.review(card.item.passageId, grade, hard, today)
+                val passageId: Long? = when (card) {
+                    is LessonCard.New ->
+                        (hifz.completeNew(card.item.surah, card.item.startAyah, card.item.endAyah, grade, hard, today) as? NewPassageResult.Created)?.passageId
+                    is LessonCard.Review -> {
+                        hifz.review(card.item.passageId, grade, hard, today)
+                        card.item.passageId
+                    }
                 }
+                // "Hard" is one more write after the grade (a remembered grade takes the mark off, so the mark must come second).
+                if (markHard && passageId != null) hifz.markHardFirst(passageId)
                 stopAudio()
                 // Hold the controls until the lesson has moved to the next card (the database flow is asynchronous).
                 withTimeoutOrNull(NextCardTimeoutMillis) {
@@ -459,6 +623,17 @@ class LessonViewModel(
                 saving.value = false
             }
         }
+    }
+
+    /**
+     * Finishes the graded Recall that is on screen (a repetition, the only part of a short passage, or "Whole"): the grade of the passage
+     * comes from the answers to its ayahs ([PassageResults.of]); [rating] is "Change" ("I remember it all" / "It was hard"); [markHard] is
+     * the one-tap "Hard" mark of the passage, which puts it first in its block next time. Ignored while some ayah is not answered.
+     */
+    fun finishRecall(work: LessonUi.Working, rating: PassageRating? = null, markHard: Boolean = false) {
+        val session = work.progress.recall ?: return
+        val result = PassageResults.of(session, rating) ?: return
+        submit(work.card, result.grade, result.hard, markHard)
     }
 
     // -- Telemetry --------------------------------------------------------------------------------------
@@ -617,7 +792,8 @@ class LessonViewModel(
         surah = range.surah,
         ayahCount = range.endAyah - range.startAyah + 1,
         ayahRepeats = uiPrefs.lessonAyahRepeats.value,
-        passageRepeats = uiPrefs.lessonPassageRepeats.value,
+        // "Listen" of a part plays its ayahs one after another, no passes over the part (phase 6).
+        passageRepeats = 0,
     )
 
     /**
@@ -637,13 +813,12 @@ class LessonViewModel(
         return RecallAudio(playback, surah, viewModelScope).also { audioHolder.value = it }
     }
 
-    /** "Listen" phase: plays or pauses the passage (every ayah N times, then the passage M times). */
+    /** "Listen" phase: plays or pauses the part of the passage that is on screen (every ayah N times, with the echo pause). */
     fun toggleListen(work: LessonUi.Working) {
         val surah = work.surah ?: return
-        val range = work.card.range
-        val sequence = ListenPlan.sequence(
-            range.startAyah, range.endAyah, uiPrefs.lessonAyahRepeats.value, uiPrefs.lessonPassageRepeats.value,
-        )
+        val range = rangeOf(work)
+        markActed()
+        val sequence = ListenPlan.sequence(range.startAyah, range.endAyah, uiPrefs.lessonAyahRepeats.value, passageRepeats = 0)
         val audio = audioFor(range.surah)
         // Pausing or resuming keeps the run; a start begins a new one.
         if (!audio.state.value.active) setListenRun(listenRunOf(range))
@@ -654,6 +829,7 @@ class LessonViewModel(
     fun toggleListenOnce(work: LessonUi.Working) {
         val surah = work.surah ?: return
         val range = work.card.range
+        markActed()
         setListenRun(null)
         audioFor(range.surah).toggleSequence(surah, ListenPlan.once(range.startAyah, range.endAyah))
     }
@@ -661,6 +837,7 @@ class LessonViewModel(
     /** One ayah: a tap in the "Read" phase, the headphones in "Recall". */
     fun toggleListenAyah(work: LessonUi.Working, inSurah: Int) {
         val surah = work.surah ?: return
+        markActed()
         setListenRun(null)
         audioFor(work.card.range.surah).toggleAyah(surah, inSurah)
     }
@@ -668,10 +845,9 @@ class LessonViewModel(
     /** Starts the Listen sound again from the beginning. */
     fun replayListen(work: LessonUi.Working) {
         val surah = work.surah ?: return
-        val range = work.card.range
-        val sequence = ListenPlan.sequence(
-            range.startAyah, range.endAyah, uiPrefs.lessonAyahRepeats.value, uiPrefs.lessonPassageRepeats.value,
-        )
+        val range = rangeOf(work)
+        markActed()
+        val sequence = ListenPlan.sequence(range.startAyah, range.endAyah, uiPrefs.lessonAyahRepeats.value, passageRepeats = 0)
         setListenRun(listenRunOf(range))
         audioFor(range.surah).restartSequence(surah, sequence, echo = uiPrefs.lessonEcho.value)
     }

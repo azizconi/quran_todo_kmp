@@ -31,6 +31,12 @@ data class LessonDayBlock(
     val passages: Int,
     val doneCount: Int,
     val minutes: Int,
+    /** Recent: the passage that is next in the block was learned yesterday ("Yesterday's"). */
+    val yesterday: Boolean = false,
+    /** Old: the mushaf pages of today's portion (sorted; empty when the portion is not counted in pages). */
+    val pages: List<Int> = emptyList(),
+    /** Old: the circle goes round in this many days ("All the learned text in 7 days"); 0 for the other blocks. */
+    val cycleDays: Int = 0,
 ) {
     val done: Boolean get() = passages > 0 && doneCount >= passages
 }
@@ -82,7 +88,7 @@ object LessonDays {
                 )
             }
             reviewBlock(plan.recent, LessonBlock.Recent, nameOf)?.let(::add)
-            reviewBlock(plan.old, LessonBlock.Old, nameOf)?.let(::add)
+            reviewBlock(plan.old, LessonBlock.Old, nameOf)?.copy(pages = plan.oldPages, cycleDays = plan.oldCycleDays)?.let(::add)
         }
         val order = LessonCards.order(reviewFirst)
         val blocks = byBlock.sortedBy { order.indexOf(it.block) }
@@ -110,6 +116,7 @@ object LessonDays {
             passages = items.size,
             doneCount = items.count { it.done },
             minutes = HifzConstants.minutes(items.sumOf { it.estimateSeconds }).coerceAtLeast(1),
+            yesterday = block == LessonBlock.Recent && (items.firstOrNull { !it.done } ?: head).yesterday,
         )
     }
 

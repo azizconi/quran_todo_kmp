@@ -28,7 +28,7 @@ object LessonTelemetry {
                 LessonBlock.Recent -> AnalyticsValues.STEP_RECENT
                 LessonBlock.Old -> AnalyticsValues.STEP_OLD
             },
-            phase = if (ui.progress.phase == CardPhase.Recall) AnalyticsValues.PHASE_RECALL else AnalyticsValues.PHASE_BEFORE_RECALL,
+            phase = if (ui.progress.phase == CardPhase.Recall || ui.progress.phase == CardPhase.Whole) AnalyticsValues.PHASE_RECALL else AnalyticsValues.PHASE_BEFORE_RECALL,
         )
         is LessonUi.Summary, is LessonUi.NothingToday, LessonUi.NoPlan, LessonUi.Loading -> null
     }

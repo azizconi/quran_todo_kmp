@@ -305,7 +305,7 @@ class HifzSessionTest {
         assertEquals(setOf(3, 12), restored.items[0].peeked)
         assertEquals(2, restored.items[1].hideStep)
         assertEquals(2, restored.items[1].peeks)
-        assertTrue(current.encode().startsWith("h3|"))
+        assertTrue(current.encode().startsWith("h4|"))
     }
 
     @Test

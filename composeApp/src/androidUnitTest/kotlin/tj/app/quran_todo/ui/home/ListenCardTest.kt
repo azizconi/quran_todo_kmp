@@ -22,7 +22,7 @@ class ListenCardTest {
 
     // Surahs 112 (4 ayahs), 113 (5), 114 (6); 570 characters per ayah.
     private fun metrics() = TextMetrics(
-        listOf(112 to 4, 113 to 5, 114 to 6).flatMap { (surah, count) -> (1..count).map { AyahMetric(surah, it, page = 1, chars = 570) } },
+        listOf(112 to 4, 113 to 5, 114 to 6).flatMap { (surah, count) -> (1..count).map { AyahMetric(surah, it, page = surah * 10 + it, chars = 570) } },
     )
 
     private val plan = HifzPlan(HifzScope.CUSTOM, listOf(114), 3, targetEpochDay = null, startedEpochDay = today - 10, manzilDays = 3)

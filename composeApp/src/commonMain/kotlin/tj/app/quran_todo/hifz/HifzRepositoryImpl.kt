@@ -41,6 +41,7 @@ import tj.app.quran_todo.hifz.schedule.HifzStatuses
 import tj.app.quran_todo.hifz.schedule.LearnedAyahs
 import tj.app.quran_todo.hifz.schedule.LegacyMirror
 import tj.app.quran_todo.hifz.schedule.LessonBuilder
+import tj.app.quran_todo.hifz.schedule.HardFirst
 import tj.app.quran_todo.hifz.schedule.LessonInput
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.PassageOps
@@ -147,8 +148,29 @@ class HifzRepositoryImpl(
                 metrics = metrics,
                 pause = PlanPauses.covering(loadPauses(), today),
                 lighterUntil = dao.getMeta(LighterWeek.META_KEY)?.toIntOrNull(),
+                hardFirst = HardFirst.decode(dao.getMeta(HardFirst.META_KEY)),
             ),
         )
+    }
+
+    override fun hardFirst(): Flow<List<Long>> = observe(META) { HardFirst.decode(dao.getMeta(HardFirst.META_KEY)) }
+
+    override suspend fun markHardFirst(passageId: Long) {
+        write {
+            if (loadPassages().none { it.id == passageId }) return@write
+            val marked = HardFirst.add(HardFirst.decode(dao.getMeta(HardFirst.META_KEY)), passageId)
+            dao.upsertMeta(HifzMetaEntity(HardFirst.META_KEY, HardFirst.encode(marked)))
+        }
+    }
+
+    /** Takes the mark off [passageId] when [grade] was a remembered one, and drops the marks of passages that no longer exist. */
+    private suspend fun settleHardFirst(passageId: Long, grade: ReviewGrade, passages: List<Passage>) {
+        val before = HardFirst.decode(dao.getMeta(HardFirst.META_KEY))
+        if (before.isEmpty()) return
+        val alive = passages.mapTo(HashSet()) { it.id }
+        val after = HardFirst.afterReview(before, passageId, grade).filter { it in alive }
+        if (after == before) return
+        if (after.isEmpty()) dao.deleteMeta(HardFirst.META_KEY) else dao.upsertMeta(HifzMetaEntity(HardFirst.META_KEY, HardFirst.encode(after)))
     }
 
     override fun lesson(today: Flow<Int>): Flow<LessonPlan> =
@@ -337,6 +359,7 @@ class HifzRepositoryImpl(
             val after = persist(before, before + created)
             val id = after.last().id
             insertLog(id, surah, startAyah, endAyah, ReviewKind.NEW, grade, today)
+            settleHardFirst(id, grade, after)
             mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
             NewPassageResult.Created(id)
         }
@@ -356,6 +379,7 @@ class HifzRepositoryImpl(
             val after = persist(before, outcome.passages)
             val was = outcome.before
             insertLog(passageId, was.surah, was.startAyah, was.endAyah, outcome.kind, grade, today)
+            settleHardFirst(passageId, grade, after)
             mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
             val now = after.first { it.id == passageId }
             ReviewResult(

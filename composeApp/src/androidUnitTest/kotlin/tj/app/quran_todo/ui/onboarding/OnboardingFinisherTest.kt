@@ -105,6 +105,8 @@ class OnboardingFinisherTest {
         override fun reviewLog(fromDay: Int, toDay: Int): Flow<List<ReviewLogEntry>> = error("unused")
         override fun listenLog(fromDay: Int, toDay: Int): Flow<List<ReviewLogEntry>> = error("unused")
         override suspend fun logListened(passageIds: List<Long>, today: Int): Unit = error("unused")
+        override fun hardFirst(): Flow<List<Long>> = error("unused")
+        override suspend fun markHardFirst(passageId: Long): Unit = error("unused")
         override fun oldWeight(): Flow<Int> = flow {
             if (failOldWeight) error("boom: oldWeight")
             emit(known.size * weightOfSurah)
