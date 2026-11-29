@@ -276,7 +276,7 @@ class ReaderViewModel(
 
     // -- Settings -----------------------------------------------------------------------------------------
 
-    private val _prefs = MutableStateFlow(SurahReaderPreferences.load())
+    private val _prefs = MutableStateFlow(loadPrefs())
     val prefs: StateFlow<SurahReaderPreferences> = _prefs
 
     private val _practice = MutableStateFlow(ReaderPracticeSettings())
@@ -578,9 +578,16 @@ class ReaderViewModel(
         }
     }
 
+    /** The saved preferences; with the goal «Понимать» on and no choice made yet, the translation is on (Arabic + translation). */
+    private fun loadPrefs(): SurahReaderPreferences {
+        uiPrefs.applyGoalDefaultView()
+        val loaded = SurahReaderPreferences.load()
+        return if (uiPrefs.meaningDefaultTranslation()) loaded.copy(showTranslation = true) else loaded
+    }
+
     /** Re-reads the player preferences that another screen (settings) may have changed. */
     fun reloadPrefs() {
-        val loaded = SurahReaderPreferences.load()
+        val loaded = loadPrefs()
         if (loaded != _prefs.value) {
             _prefs.value = loaded
             ensureTranslations()
