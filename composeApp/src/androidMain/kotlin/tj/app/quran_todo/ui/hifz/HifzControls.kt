@@ -336,7 +336,6 @@ private fun MarkControls(host: RecallHost, session: HifzSession) {
         Text(text = copy.markTitle, style = QhTheme.type.callout, color = colors.inkSecondary)
         if (item != null) {
             AnswerPills(host = host, item = item, position = session.index, early = false)
-            InlineHint(id = Hints.LessonGrade, text = rememberHintsCopy().lessonGrade)
             if (item.suggestsHard) {
                 Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = colors.inkSecondary)
             }

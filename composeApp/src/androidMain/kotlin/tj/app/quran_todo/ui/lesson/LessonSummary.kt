@@ -150,9 +150,7 @@ internal fun LessonSummary(
                     .fillMaxWidth()
                     .semantics { heading() },
             )
-            ui?.countsLine?.let { text ->
-                Text(text = text, style = QhTheme.type.body, color = colors.ink, textAlign = TextAlign.Center)
-            }
+            // No "Learned 3 · Repeated 6" line: the numbers under the gold line already count the day.
             ui?.nextReviewLine?.let { text ->
                 Text(text = text, style = QhTheme.type.body, color = colors.inkSecondary, textAlign = TextAlign.Center)
             }

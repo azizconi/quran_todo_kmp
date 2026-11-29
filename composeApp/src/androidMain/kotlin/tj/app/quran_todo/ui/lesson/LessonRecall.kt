@@ -140,10 +140,11 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
     }
 
     val arabicStyle = rememberLessonArabicStyle()
+    // The line of what to do is for the first lesson only; a repetition keeps its counter ("2 of 5") alone.
+    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
+    val reviewCounter = (work.card as? LessonCard.Review)?.takeIf { it.total > 1 }?.let { copy.stepProgress(it.position, it.total) }
     val hintText = when {
         work.progress.phase == CardPhase.Whole -> listenCopy.wholeHint
-        work.card is LessonCard.Review && work.card.total > 1 ->
-            "${copy.stepProgress(work.card.position, work.card.total)} · ${copy.recallStepHint}"
         else -> copy.recallStepHint
     }
     val review = work.card as? LessonCard.Review
@@ -167,7 +168,7 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
                         PassageHeader(viewModel = viewModel, copy = copy, work = work, overline = reviewTitle)
                         // Every ayah answered: the "text is hidden" line is no longer true, so it goes.
                         if (!session.finished) {
-                            PhaseHint(text = hintText, copy = listenCopy, translationOn = false, onTranslation = {}, showChip = false)
+                            if (reviewCounter != null) PhaseHint(text = reviewCounter) else PhaseHint(text = hintText, visible = firstLesson)
                         }
                     }
                 },

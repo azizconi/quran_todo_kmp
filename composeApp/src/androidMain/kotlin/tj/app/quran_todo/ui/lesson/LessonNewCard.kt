@@ -293,13 +293,16 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
                 color = colors.ink,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                text = LessonDays.rangeLine(
-                    copy, rememberLessonListenCopy(), range, work.chunks, work.chunkIndex, work.progress.phase == CardPhase.Whole,
-                ),
-                style = type.callout,
-                color = colors.inkSecondary,
-            )
+            // "Ayahs 1–3" is not said (the rings show the numbers); a passage of several parts still names the part.
+            if (work.chunks.size > 1 && work.progress.phase != CardPhase.Whole) {
+                Text(
+                    text = LessonDays.rangeLine(
+                        copy, rememberLessonListenCopy(), range, work.chunks, work.chunkIndex, false,
+                    ),
+                    style = type.callout,
+                    color = colors.inkSecondary,
+                )
+            }
         }
         if (arabic.isNotEmpty()) {
             Text(
@@ -313,42 +316,21 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
 }
 
 /**
- * The one line of what to do in this step, in plain words, and the "Translation" chip. At large font scales the chip goes under the
- * line instead of squeezing it.
+ * The one line of what to do in this step, in plain words. It is drawn only in the person's first lesson ([visible]); the translation
+ * switch lives in the "⋯" menu of the lesson.
  */
 @Composable
-internal fun PhaseHint(
-    text: String,
-    copy: LessonListenCopy,
-    translationOn: Boolean,
-    onTranslation: (Boolean) -> Unit,
-    showChip: Boolean = true,
-) {
-    val colors = QhTheme.colors
-    val stacked = LocalDensity.current.fontScale >= BarWrapFontScale
-    val line: @Composable (Modifier) -> Unit = { modifier ->
-        Text(text = text, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = modifier)
-    }
-    val chip: @Composable () -> Unit = {
-        QhChip(label = copy.translationChip, selected = translationOn, onClick = { onTranslation(!translationOn) })
-    }
-    val padding = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = QhSpacing.screen)
-        .padding(bottom = QhSpacing.x1)
-    if (!showChip) {
-        line(padding)
-    } else if (stacked) {
-        Column(padding, verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            line(Modifier)
-            chip()
-        }
-    } else {
-        Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-            line(Modifier.weight(1f))
-            chip()
-        }
-    }
+internal fun PhaseHint(text: String, visible: Boolean = true) {
+    if (!visible) return
+    Text(
+        text = text,
+        style = QhTheme.type.callout,
+        color = QhTheme.colors.inkSecondary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = QhSpacing.screen)
+            .padding(bottom = QhSpacing.x1),
+    )
 }
 
 @Composable
@@ -397,7 +379,8 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val listenCopy = rememberListenCopy()
     val lessonListenCopy = rememberLessonListenCopy()
     val progress by viewModel.listenProgress.collectAsState()
-    val translationOn by viewModel.translationOn.collectAsState()
+    // The line of what to do is for the first lesson only (no lesson completed yet).
+    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
     // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
     val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
@@ -433,12 +416,7 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                 Column {
                     StepBar(viewModel, copy, work)
                     PassageHeader(viewModel, copy, work, overline = null)
-                    PhaseHint(
-                        text = copy.listenStepHint,
-                        copy = lessonListenCopy,
-                        translationOn = translationOn,
-                        onTranslation = viewModel::setTranslationOn,
-                    )
+                    PhaseHint(text = copy.listenStepHint, visible = firstLesson)
                 }
             },
         )
@@ -450,7 +428,6 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                 remaining = audio.silenceSeconds,
                 active = audio.yourTurn,
             )
-            ListenBar(fraction = running?.fraction ?: 0f)
             ListenControls(
                 copy = copy,
                 playing = audio.playing,
@@ -632,7 +609,8 @@ internal fun rememberChunkAyahs(work: LessonUi.Working): List<AyahEntity> =
 @Composable
 private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val audio by viewModel.audioState.collectAsState()
-    val translationOn by viewModel.translationOn.collectAsState()
+    // The line of what to do is for the first lesson only (no lesson completed yet).
+    val firstLesson = viewModel.completedLessons.collectAsState().value == 0
     // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
     val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
@@ -660,17 +638,12 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
                 Column {
                     StepBar(viewModel, copy, work)
                     PassageHeader(viewModel, copy, work, overline = null)
-                    PhaseHint(
-                        text = copy.readHint,
-                        copy = listenCopy,
-                        translationOn = translationOn,
-                        onTranslation = viewModel::setTranslationOn,
-                    )
+                    PhaseHint(text = copy.readHint, visible = firstLesson)
                 }
             },
         )
         LessonBottomBar {
-            ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat), repeat = repeat, repeats = repeats)
+            ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat))
             val pause: @Composable (Modifier) -> Unit = { modifier ->
                 BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = viewModel::stopAudio, modifier = modifier)
             }
@@ -688,21 +661,10 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
     }
 }
 
-/** "Repeat 1 of 3" and one dot per repeat: the ones done are filled. */
+/** "Ayah 1 of 3 · 2 more times": the one counter of the Read step (no second indicator beside it). */
 @Composable
-private fun ReadRepeatLine(text: String, repeat: Int, repeats: Int) {
-    val colors = QhTheme.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-        Text(text = text, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
-        repeat(repeats) { index ->
-            Box(
-                Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(if (index < repeat) colors.primary else colors.hairline),
-            )
-        }
-    }
+private fun ReadRepeatLine(text: String) {
+    Text(text = text, style = QhTheme.type.title2, color = QhTheme.colors.ink, modifier = Modifier.fillMaxWidth())
 }
 
 /**
