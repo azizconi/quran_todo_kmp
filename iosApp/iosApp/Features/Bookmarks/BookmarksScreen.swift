@@ -23,7 +23,7 @@ struct BookmarksScreen: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(Router.self) private var router
-    @State private var model = BookmarksModel()
+    @LazyModel private var model = BookmarksModel()
 
     var body: some View {
         let t = copy.reading

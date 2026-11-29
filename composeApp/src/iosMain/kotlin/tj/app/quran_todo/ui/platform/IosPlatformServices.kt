@@ -28,6 +28,8 @@ import tj.app.quran_todo.hifz.EpochDays
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.ios.AppFolders
 import tj.app.quran_todo.ios.File
+import tj.app.quran_todo.ui.store.ReviewMoment
+import tj.app.quran_todo.ui.store.ReviewRules
 import tj.app.quran_todo.ios.IosServices
 import tj.app.quran_todo.ios.nowMillis
 import tj.app.quran_todo.ui.home.LessonCardBuilder
@@ -81,23 +83,34 @@ class IosReviewPrompt(
     private val prefs: KeyValueStore = iosPrefs("store_prompts"),
     private val clock: () -> Long = ::nowMillis,
 ) : ReviewPrompt {
-    override suspend fun onLessonFinished() {
+    override suspend fun onLessonFinished() = onMoment(ReviewMoment.LESSON)
+
+    override suspend fun onMoment(moment: ReviewMoment) {
         val now = clock()
         val today = now / DAY_MS
         var lessonDays = prefs.getInt(KEY_LESSON_DAYS, 0)
-        if (prefs.getLong(KEY_LAST_LESSON_DAY, -1L) != today) {
+        if (moment == ReviewMoment.LESSON && prefs.getLong(KEY_LAST_LESSON_DAY, -1L) != today) {
             lessonDays += 1
             prefs.putInt(KEY_LESSON_DAYS, lessonDays)
             prefs.putLong(KEY_LAST_LESSON_DAY, today)
         }
-        if (lessonDays < MIN_LESSON_DAYS) return
-        if ((now - installTime(now)) / DAY_MS < MIN_DAYS_SINCE_INSTALL) return
-        val lastAsked = prefs.getLong(KEY_LAST_ASKED_AT, 0L)
-        if (lastAsked > 0L && (now - lastAsked) / DAY_MS < ASK_AGAIN_DAYS) return
+        val allowed = ReviewRules.mayAsk(
+            moment = moment,
+            now = now,
+            installedAt = installTime(now),
+            lastAskedAt = prefs.getLong(KEY_LAST_ASKED_AT, 0L),
+            lastErrorAt = prefs.getLong(KEY_LAST_ERROR_AT, 0L),
+            lessonDays = lessonDays,
+        )
+        if (!allowed) return
         val hooks = IosServices.hooks ?: return
         withContext(Dispatchers.Main) { hooks.requestReview() }
         prefs.putLong(KEY_LAST_ASKED_AT, now)
-        AppTelemetry.logEvent("review_prompt_requested", mapOf("lesson_days" to lessonDays.toString()))
+        AppTelemetry.logEvent("review_prompt_requested", mapOf("lesson_days" to lessonDays.toString(), "source" to moment.analyticsName))
+    }
+
+    override fun noteError() {
+        prefs.putLong(KEY_LAST_ERROR_AT, clock())
     }
 
     /** The first start of the app is the install for the rule (recorded by [recordFirstLaunch], here as a fallback). */
@@ -115,9 +128,7 @@ class IosReviewPrompt(
         const val KEY_LAST_LESSON_DAY = "review_last_lesson_day"
         const val KEY_LAST_ASKED_AT = "review_last_asked_at"
         const val KEY_INSTALLED_AT = "review_installed_at"
-        const val MIN_LESSON_DAYS = 3
-        const val MIN_DAYS_SINCE_INSTALL = 3L
-        const val ASK_AGAIN_DAYS = 90L
+        const val KEY_LAST_ERROR_AT = "review_last_error_at"
         const val DAY_MS = 86_400_000L
     }
 }

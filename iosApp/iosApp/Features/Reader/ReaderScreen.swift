@@ -266,7 +266,10 @@ private struct ReaderContent: View {
         .onChange(of: anything || prefs.keepScreenOn) { _, on in IdleLock.set(on, owner: model) }
         // The audio and the voice never run together: sound that starts ends the listening.
         .onChange(of: anything) { _, on in if on, readAlong.isActive { readAlong.stop() } }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { readAlong.stop() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { readAlong.stop() }
+            if phase != .active { recall?.voice.reset() }
+        }
         .readAlongHost(readAlong)
         .readerVoiceHost(recall)
         .onChange(of: player.hasError) { _, error in if error { QhHaptics.shared.perform(.reject) } }
@@ -274,6 +277,8 @@ private struct ReaderContent: View {
             IdleLock.set(anything || prefs.keepScreenOn, owner: model)
             model.bindEvents(toaster: env.toaster, copy: copy) { celebration += 1 }
             model.vm.onOpened()
+            // The coloured letters explain themselves once.
+            if prefs.tajweed, ReaderText.takeTajweedHint() { env.toaster.show(ReaderText.tajweedHint(copy.language), kind: .info, duration: 6) }
             // The link `quranhifz://follow/S/A` and the catalog open the reader and ask for the voice.
             if let request = router.pendingReadAlong, request.surah == model.number {
                 router.pendingReadAlong = nil
@@ -574,7 +579,8 @@ private struct ReaderContent: View {
             ToolbarItem(placement: .principal) { titleView }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { sheet = .appearance } label: {
-                    Text("Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+                    Text(ReaderText.appearanceButton(copy.language)).font(.custom("Manrope-Bold", size: 15)).foregroundStyle(qh.colors.ink)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel(copy.reader.textSettings)
                 moreMenu

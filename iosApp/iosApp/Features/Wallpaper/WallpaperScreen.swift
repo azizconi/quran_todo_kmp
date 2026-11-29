@@ -89,7 +89,8 @@ struct WallpaperScreen: View {
     private func stylesRow(_ t: WallpaperCopy) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: QhSpacing.x3) {
-                ForEach(WallpaperStyle.allCases) { style in
+                // Without a live store the Hifz+ looks are not offered at all (no entry point to Hifz+).
+                ForEach(WallpaperStyle.allCases.filter { store.isAvailable || $0.isFree }) { style in
                     styleTile(style, t)
                 }
             }

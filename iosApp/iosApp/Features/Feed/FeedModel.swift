@@ -37,7 +37,14 @@ final class FeedModel {
     }
 
     /// The pager came to rest on `page` (the place is saved after a pause).
-    func onPagerPage(_ page: Int) { vm.onPagerPage(page: Int32(page)) }
+    func onPagerPage(_ page: Int) {
+        vm.onPagerPage(page: Int32(page))
+        // «First value»: five ayahs seen in «Листать» on the first day (a running total of this screen's day).
+        seenToday.insert(page)
+        IosUi.shared.usageLedger.firstValue.feedAyahs(ayahsInFeed: Int32(seenToday.count))
+    }
+
+    @ObservationIgnored private var seenToday = Set<Int>()
 
     func ayah(at index: Int) -> FeedAyah? { ui.value.ayahAt(position: Int32(index)) }
 

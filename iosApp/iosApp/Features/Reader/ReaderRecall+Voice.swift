@@ -18,7 +18,9 @@ extension ReaderRecall {
     private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
 
     /// The mic of the check controls under the ayah being recalled. Without Hifz+ it says first: "1 a day is free".
-    func recallVoice(rv: ReaderVoiceCopy, copy: VoiceCopy) -> RecallVoice {
+    func recallVoice(rv: ReaderVoiceCopy, copy: VoiceCopy) -> RecallVoice? {
+        // No store, no Hifz+ entry point (the free daily check is part of it).
+        guard HifzPlusStore.shared.isAvailable else { return nil }
         let locked = !plus && !allowance.canUse(today: VoiceDay.today)
         let engine = voice.session
         var control = RecallVoice(phase: voice.phase(locked: locked), copy: copy)

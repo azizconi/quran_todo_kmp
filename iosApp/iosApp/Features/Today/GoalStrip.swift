@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The strip of goal rings under the horizon band (plan 3 section 2.3, motions #4 and #5). One tap opens "My goals".
+/// The strip of goal rings (plan 3 section 2.3, motions #4 and #5). One tap opens "My goals".
 /// - Each ring is a `Circle().trim` that springs from the value it last showed; the number under it rolls (`numericText`); a ring that
 ///   completes plays the `.segment` haptic.
 /// - When every ring is satisfied the rings shrink away and a gold capsule line and the "all done" line take their place
@@ -54,14 +54,9 @@ struct GoalStripView: View {
 
     @ViewBuilder private var rings: some View {
         let list = Array(strip.rings)
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: QhSpacing.x4) {
-                ForEach(list, id: \.goal) { RingView(ring: $0, vertical: false) }
-            }
-        } else {
-            HStack(alignment: .top, spacing: QhSpacing.x2) {
-                ForEach(list, id: \.goal) { RingView(ring: $0, vertical: true).frame(maxWidth: .infinity) }
-            }
+        // The rings stay in one row at every size (at AX the names are shorter and wrap under the ring).
+        HStack(alignment: .top, spacing: QhSpacing.x2) {
+            ForEach(list, id: \.goal) { RingView(ring: $0, vertical: true).frame(maxWidth: .infinity) }
         }
     }
 

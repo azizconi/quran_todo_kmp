@@ -47,7 +47,7 @@ private final class QuranStripModel {
 /// «готово» and opens «Заучивание».
 struct QuranStripSection: View {
     let ui: HomeUi
-    @State private var model = QuranStripModel()
+    @LazyModel private var model = QuranStripModel()
 
     var body: some View {
         let hidden = !model.prefs.value.todayVisible
@@ -127,7 +127,7 @@ struct ContinueRowView: View {
                 Button(action: onRead) {
                     // At accessibility sizes the Arabic name goes under the texts (full width) and the chevron is dropped.
                     let texts = VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                        Text(overline.uppercased()).qhText({ $0.overline }, color: { $0.primary })
+                        Text(overline).qhText({ $0.label }, color: { $0.primary })
                             .fixedSize(horizontal: false, vertical: true)
                         Text(title).qhText({ $0.headline }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Text(secondLine).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)

@@ -17,6 +17,8 @@ struct LessonRecallStage: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var voiceTapped = false
     @State private var rc = RecallCopy.en
     @State private var markedHard = false
     @State private var rating: PassageRating?
@@ -48,6 +50,8 @@ struct LessonRecallStage: View {
         // A new ayah of the session ends the voice check of the one before.
         .onChange(of: work.progress.recall?.index) { _, _ in voice.reset() }
         .onDisappear { voice.reset() }
+        // The microphone never listens in the background.
+        .onChange(of: scenePhase) { _, phase in if phase != .active { voice.reset() } }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showIntro) {
             VoiceIntroSheet(copy: voiceCopy, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
@@ -112,7 +116,10 @@ struct LessonRecallStage: View {
                         if work.recallIsGraded {
                             resultBar(session: session)
                         } else {
-                            QhButton(c.next, fullWidth: true) { model.vm.nextChunk(work: work) }
+                            if work.partRedoPending {
+                                Text(l.redoHint).qhText({ $0.callout }, color: { $0.inkSecondary })
+                            }
+                            QhButton(work.partRedoPending ? l.redoButton : c.next, fullWidth: true) { model.vm.nextChunk(work: work) }
                         }
                     } else if let recallVoice, recallVoice.takesOver {
                         RecallVoiceBar(voice: recallVoice)
@@ -157,7 +164,7 @@ struct LessonRecallStage: View {
         if suggestsHard {
             Text(l.hintsTaken(count: Int32(item.peeks))).qhText({ $0.label }, color: { $0.inkSecondary })
         }
-        if recallVoice != nil, let voiceNote, level == 0, !finished {
+        if recallVoice != nil, let voiceNote, level == 0, !finished, voiceTapped {
             Text(voiceNote).qhText({ $0.label }, color: { $0.inkSecondary })
         }
         HStack(spacing: QhSpacing.x2) {
@@ -282,7 +289,7 @@ struct LessonRecallStage: View {
     // MARK: The voice check ("Recite aloud")
 
     private func makeVoice(_ t: VoiceCopy, session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
-        guard !session.finished else { return nil }
+        guard !session.finished, store.isAvailable else { return nil }
         // Without Hifz+ the free check of the day counts (`VoiceAllowance`); the button is locked only when it is used up.
         let locked = !store.isPlus && !allowance.canUse(today: today)
         let engine = voice.session
@@ -291,7 +298,7 @@ struct LessonRecallStage: View {
         control.total = engine.words.count
         control.level = engine.level
         control.summary = voice.summary
-        control.onStart = { startVoice(session: session, displays: displays, surah: surah) }
+        control.onStart = { voiceTapped = true; startVoice(session: session, displays: displays, surah: surah) }
         control.onStop = { Task { await voice.finish() } }
         control.onCancel = { voice.cancel() }
         control.onOpenSettings = {

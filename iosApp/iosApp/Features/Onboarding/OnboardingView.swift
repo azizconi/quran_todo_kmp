@@ -54,7 +54,7 @@ struct OnboardingView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    @State private var model = OnboardingModel()
+    @LazyModel private var model = OnboardingModel()
     @State private var forward = true
     @State private var addSheet = false
 

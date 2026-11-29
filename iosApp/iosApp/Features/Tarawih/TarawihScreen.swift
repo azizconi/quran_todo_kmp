@@ -4,29 +4,27 @@ import SwiftUI
 
 /// "Taraweeh with me" (R3, docs/redesign/RAMADAN_AND_FEATURES_PLAN.md 2.2; UX26-I: a native `Form`). The first line says what it is. Free:
 /// mark by hand what the imam read tonight (from an ayah to an ayah), the nights add up, and a night can be added to the khatm over the
-/// mushaf. Hifz+: «Слушать имама», shown straight away with the label «Бета» and its honest note; the microphone follows the imam over the
+/// mushaf. Free as well: «Слушать имама», shown straight away with the label «Бета» and its honest note; the microphone follows the imam over the
 /// mushaf and fills the night by itself, to be checked and saved. Deep link: `quranhifz://tarawih`. The first time the person opens it, the
 /// intro of the feature rises (it depends on the imam's reading, which a screen cannot explain by itself).
 struct TarawihScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = TarawihModel()
+    @LazyModel private var model = TarawihModel()
     @State private var from: GoToPlace = GoToPlace(surah: 1, ayah: 1)
     @State private var to: GoToPlace = GoToPlace(surah: 1, ayah: 1)
     @State private var picking: Picking?
     @State private var listening = false
-    @State private var showPaywall = false
     @State private var showIntro = false
     @State private var fromListening = false
-    @State private var ramadan = RamadanModel()
+    @LazyModel private var ramadan = RamadanModel()
     /// The range was set from the log, the night of Ramadan or by hand, so a late load does not move it again.
     @State private var presetDone = false
     /// The night just deleted, for the one bar of "Undo" of the screen (movement no. 29); it is kept on the phone, so undo saves it again.
     @State private var removedNight: TarawihNight?
 
     private enum Picking: Identifiable { case from, to; var id: Int { self == .from ? 0 : 1 } }
-    private var store: HifzPlusStore { HifzPlusStore.shared }
     private var log: TarawihLog { TarawihLog.shared }
 
     var body: some View {
@@ -82,7 +80,6 @@ struct TarawihScreen: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showIntro) {
             VoiceIntroSheet(copy: t, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
                 VoiceIntro.markSeen()
@@ -181,12 +178,11 @@ struct TarawihScreen: View {
         .buttonStyle(.borderless)
     }
 
-    /// «Слушать имама» is shown straight away (no hidden switch), with its label «Бета» and the honest note. It stays Hifz+.
+    /// «Слушать имама» is shown straight away (no hidden switch), with its label «Бета» and the honest note. Free: all of Ramadan is.
     private func listenSection(_ s: SeasonUiCopy) -> some View {
         Section {
             Text(s.tarawihListenBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(s.tarawihListenStart + (store.isPlus ? "" : " · " + s.plusBadge), size: .l, icon: store.isPlus ? "mic" : "lock",
-                     fullWidth: true) { startListening() }
+            QhButton(s.tarawihListenStart, size: .l, icon: "mic", fullWidth: true) { startListening() }
                 .listRowInsets(EdgeInsets(top: QhSpacing.x2, leading: QhSpacing.x3, bottom: QhSpacing.x2, trailing: QhSpacing.x3))
         } header: {
             HStack(spacing: QhSpacing.x2) {
@@ -269,8 +265,6 @@ struct TarawihScreen: View {
     }
 
     private func startListening() {
-        // The engine of "Listen to the imam" is a Hifz+ feature: without it the button opens the paywall.
-        guard store.isPlus else { showPaywall = true; return }
         model.listener.prepare(surah: from.surah, ayah: from.ayah)
         guard VoiceIntro.seen else { showIntro = true; return }
         listening = true
@@ -319,6 +313,7 @@ final class TarawihModel {
 private struct TarawihListeningView: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.scenePhase) private var scenePhase
     let listener: TarawihListener
     let copy: VoiceCopy
     let season: SeasonUiCopy
@@ -345,6 +340,8 @@ private struct TarawihListeningView: View {
             if listener.phase == .idle, let start = listener.pending { await listener.begin(surah: start.surah, ayah: start.ayah) }
         }
         .onDisappear { if listener.isBusy { listener.end() } }
+        // The microphone never listens when the app is not in front: the night so far goes back to the screen to be checked.
+        .onChange(of: scenePhase) { _, phase in if phase != .active, listener.isBusy { onClose(listener.end()) } }
         .tint(c.primary)
     }
 

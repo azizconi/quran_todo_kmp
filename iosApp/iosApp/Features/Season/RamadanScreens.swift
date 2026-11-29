@@ -8,10 +8,8 @@ struct RamadanHubScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = RamadanModel()
-    @State private var khatm = KhatmModel()
-    @State private var showPaywall = false
-    private var store: HifzPlusStore { HifzPlusStore.shared }
+    @LazyModel private var model = RamadanModel()
+    @LazyModel private var khatm = KhatmModel()
 
     var body: some View {
         let ui = model.ui.value
@@ -31,7 +29,6 @@ struct RamadanHubScreen: View {
                     }()
                     QhCard(style: .hero, padding: QhSpacing.cardLarge) {
                         VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                            Text(c.hubTitle.uppercased()).qhText({ $0.overline }, color: { $0.primary })
                             Text(headline).qhText({ $0.title1 })
                             // Out of the month: what can be done now, and the first step.
                             switch ui.phase {
@@ -61,14 +58,14 @@ struct RamadanHubScreen: View {
                         khatmCard(ui, k, c)
                     }
                     if SeasonWindows.tarawihIsOpen() {
-                        // Manual marking is free; listening to the imam inside is Hifz+ (TarawihScreen gates it).
-                        entry(c.tarawihTitle, c.tarawihRowSubtitle, plus: false) { router.showTarawih = true }
+                        // All of Tarawih is free, listening to the imam included.
+                        entry(c.tarawihTitle, c.tarawihRowSubtitle) { router.showTarawih = true }
                     }
                     // The sections stay reachable all year: out of the month each opens with a clear state of its own.
-                    entry(c.nightsRow, c.nightsRowBody, plus: true) { gated { router.push(.ramadanNights) } }
-                    entry(c.prayersRow, c.prayersRowBody, plus: true) { gated { router.push(.khatmByPrayers) } }
+                    entry(c.nightsRow, c.nightsRowBody) { router.push(.ramadanNights) }
+                    entry(c.prayersRow, c.prayersRowBody) { router.push(.khatmByPrayers) }
                     if ui.summaryReady {
-                        entry(c.summaryRow, c.summaryRowBody, plus: false) { router.push(.ramadanSummary) }
+                        entry(c.summaryRow, c.summaryRowBody) { router.push(.ramadanSummary) }
                     }
                 } else {
                     Skeleton(shape: qh.shapes.lgShape).frame(height: 200)
@@ -84,11 +81,6 @@ struct RamadanHubScreen: View {
         .qhNavigationStyle()
         .featureHowItWorks(.ramadan, icon: "moon")
         .task { khatm.bind(toaster: env.toaster, copy: copy) }
-        .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
-    }
-
-    private func gated(_ action: () -> Void) {
-        if store.isPlus { action() } else { showPaywall = true }
     }
 
     @ViewBuilder
@@ -113,15 +105,12 @@ struct RamadanHubScreen: View {
         }
     }
 
-    private func entry(_ title: String, _ body: String, plus: Bool, action: @escaping () -> Void) -> some View {
+    private func entry(_ title: String, _ body: String, action: @escaping () -> Void) -> some View {
         QhCard(onTap: action) {
             VStack(alignment: .leading, spacing: QhSpacing.x1) {
                 HStack {
                     Text(title).qhText({ $0.title2 })
                     Spacer(minLength: QhSpacing.x2)
-                    if plus && !store.isPlus {
-                        Text(copy.season.plusBadge).qhText({ $0.overline }, color: { $0.primary })
-                    }
                 }
                 Text(body).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
@@ -136,7 +125,7 @@ struct RamadanNightsScreen: View {
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @State private var model = RamadanModel()
+    @LazyModel private var model = RamadanModel()
 
     var body: some View {
         let ui = model.ui.value
@@ -215,8 +204,8 @@ struct KhatmByPrayersScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = RamadanModel()
-    @State private var khatm = KhatmModel()
+    @LazyModel private var model = RamadanModel()
+    @LazyModel private var khatm = KhatmModel()
     @State private var pickingCity = false
 
     var body: some View {
@@ -235,7 +224,7 @@ struct KhatmByPrayersScreen: View {
                     if ui.loaded {
                         QhCard {
                             VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                                Text(c.cityTitle.uppercased()).qhText({ $0.overline }, color: { $0.inkSecondary })
+                                Text(c.cityTitle).qhText({ $0.label }, color: { $0.inkSecondary })
                                 QhButton(ui.city?.name(language: copy.language) ?? c.chooseCity, variant: .tonal, size: .m, fullWidth: true) {
                                     pickingCity = true
                                 }
@@ -340,7 +329,7 @@ struct KhatmByPrayersScreen: View {
 struct RamadanSummaryScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @State private var model = RamadanModel()
+    @LazyModel private var model = RamadanModel()
 
     var body: some View {
         let ui = model.ui.value
@@ -392,6 +381,8 @@ struct RamadanSummaryScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle()
         .featureHowItWorks(.ramadanSummary, icon: "chart.bar")
+        // The summary of Ramadan is a happy moment for the store's rate card (`ReviewRules` decides).
+        .task(id: ui.summary != nil) { if ui.summary != nil { ReviewHook.moment(.ramadanSummary, after: 3) } }
     }
 
     @ViewBuilder

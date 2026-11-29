@@ -44,7 +44,7 @@ struct DrillScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = DrillModel()
+    @LazyModel private var model = DrillModel()
     @State private var host = RecallHostBridge(copy: .en)
     @State private var askLeave = false
 

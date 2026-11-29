@@ -40,7 +40,7 @@ final class ListenOldModel {
 /// passage heard to the end. Listening is a help, not a repetition: only "Recall" grades, and the circle does not move.
 struct ListenOldSheet: View {
     let onDismiss: () -> Void
-    @State private var model = ListenOldModel()
+    @LazyModel private var model = ListenOldModel()
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh

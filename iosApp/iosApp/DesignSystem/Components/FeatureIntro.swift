@@ -10,17 +10,20 @@ struct FeatureIntroSheet: View {
     let oneLine: String
     let steps: [String]
     let startLabel: String
+    /// One quiet line under the steps (the lesson: the app does not replace a teacher).
+    var note: String?
     var secondaryLabel: String?
     var onSecondary: (() -> Void)?
     let onStart: () -> Void
 
-    init(icon: String, title: String, oneLine: String, steps: [String], startLabel: String, secondaryLabel: String? = nil,
+    init(icon: String, title: String, oneLine: String, steps: [String], startLabel: String, note: String? = nil, secondaryLabel: String? = nil,
          onSecondary: (() -> Void)? = nil, onStart: @escaping () -> Void) {
         self.icon = icon
         self.title = title
         self.oneLine = oneLine
         self.steps = steps
         self.startLabel = startLabel
+        self.note = note
         self.secondaryLabel = secondaryLabel
         self.onSecondary = onSecondary
         self.onStart = onStart
@@ -53,6 +56,9 @@ struct FeatureIntroSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if let note {
+                    Text(note).qhText({ $0.callout }, color: { $0.inkSecondary }).frame(maxWidth: .infinity, alignment: .leading)
+                }
                 VStack(spacing: QhSpacing.x2) {
                     QhButton(startLabel, fullWidth: true, action: onStart)
                     if let secondaryLabel, let onSecondary {

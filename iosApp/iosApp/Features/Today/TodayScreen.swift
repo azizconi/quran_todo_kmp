@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The root of the Today tab (phase 2): the large title, the date line, the horizon band, the goal strip, the cards in the person's order,
+/// The root of the Today tab (phase 2): the large title, the date line, the goal strip, the cards in the person's order,
 /// the season card and the one-time tip, with an edit mode (wiggle, "-", reorder, "+ Add a card", the switch of the tab). The shell wraps it
 /// in its own `NavigationStack`; every navigation goes through `TodayActions`.
 struct TodayScreen: View {
@@ -10,10 +10,10 @@ struct TodayScreen: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var model = TodayModel()
+    @LazyModel private var model = TodayModel()
     /// The one `HomeModel` of the app (created by `MainTabs`).
     @Environment(HomeModel.self) private var home
-    @State private var season = SeasonCardModel()
+    @LazyModel private var season = SeasonCardModel()
     @State private var goalsOpen = false
     @State private var addOpen = false
     @State private var listenOpen = false
@@ -36,7 +36,7 @@ struct TodayScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if ui.loaded && !ui.empty {
-                    Button(ui.editing ? copy.today.done : copy.today.edit) { toggleEditing(ui) }
+                    Button(ui.editing ? copy.today.done : copy.today.editScreen) { toggleEditing(ui) }
                 }
             }
         }
@@ -75,9 +75,6 @@ struct TodayScreen: View {
                 Skeleton(shape: qh.shapes.lgShape).frame(height: 120).row()
             } else {
                 header(ui).row(top: 0, bottom: QhSpacing.x2)
-                if !typeSize.isAccessibilitySize, let _ = ui.date {
-                    HorizonBand(phase: ui.horizon).row(bottom: QhSpacing.x3)
-                }
                 if !ui.strip.rings.isEmpty {
                     GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
                                   onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() })
@@ -128,7 +125,9 @@ struct TodayScreen: View {
     private func header(_ ui: TodayUi_) -> some View {
         Group {
             if let date = ui.date {
-                Text(copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
+                // From AX1 the date is short: the weekday and the day of the month, without the name of the month.
+                Text(typeSize.isAccessibilitySize ? "\(copy.today.weekdayName(weekday: date.weekday)) · \(date.hijri.day)"
+                     : copy.today.dateLine(weekday: date.weekday, hijri: date.hijri))
                     .qhText({ $0.callout }, color: { $0.inkSecondary })
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)

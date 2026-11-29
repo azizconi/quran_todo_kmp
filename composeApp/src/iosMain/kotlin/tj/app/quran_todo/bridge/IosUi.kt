@@ -139,6 +139,10 @@ object IosUi {
     val voiceAllowance: VoiceAllowance get() = koin.get()
     val hifz: HifzRepository get() = koin.get()
     val ticker: EpochDayTicker get() = koin.get()
+    /** The on-device usage counters; Swift reports `firstValue.feedAyahs(n)` from the feed. */
+    val usageLedger: tj.app.quran_todo.common.analytics.UsageLedger get() = koin.get()
+    /** The store's rate card: `onMoment(moment)` at a happy moment, `noteError()` after an error was shown. */
+    val reviewPrompt: tj.app.quran_todo.ui.store.ReviewPrompt get() = koin.get()
     val similar: SimilarStore get() = koin.get()
     /** Stage 3: the bookmarks of the device (`bookmarks` is a StateFlow, `isBookmarked`, `toggle`). */
     val bookmarkStore: BookmarkStore get() = koin.get()

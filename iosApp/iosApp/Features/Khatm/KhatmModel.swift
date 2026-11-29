@@ -10,19 +10,30 @@ final class KhatmModel {
     @ObservationIgnored private let holder = VMHolder { IosUi.shared.khatm() }
     let ui: FlowState<KhatmUi>
     @ObservationIgnored private var events: FlowEvents<KhatmEvent>?
+    @ObservationIgnored private var juzSeen: Int?
     var vm: KhatmViewModel { holder.vm }
+
+    /// A juz of the khatm finished: the happy moment for the store's rate card (`ReviewRules` decides). The first call only remembers.
+    private func checkJuz() {
+        guard let state = ui.value.state else { return }
+        let juz = Int(KhatmMath.shared.pagesRead(state: state)) / 20
+        defer { juzSeen = juz }
+        if let seen = juzSeen, juz > seen { ReviewHook.moment(.juzDone) }
+    }
 
     init() { ui = FlowState(holder.vm.ui) }
 
     /// Wires the toasts of the events once (`KhatmEvent` -> the toast of the copy).
     func bind(toaster: Toaster, copy: Copy) {
         guard events == nil else { return }
-        events = FlowEvents(holder.vm.eventFlow) { event in
+        checkJuz()
+        events = FlowEvents(holder.vm.eventFlow) { [weak self] event in
             let c = copy.khatm
             switch event {
             case .marked:
                 QhHaptics.shared.perform(.success)
                 toaster.show(c.markedToast, kind: .success)
+                Task { try? await Task.sleep(for: .milliseconds(600)); self?.checkJuz() }
             case .monthPlanCreated: toaster.show(c.monthPlanCreatedToast, kind: .success)
             case .created: toaster.show(c.createdToast, kind: .success)
             case .deleted: toaster.show(c.deletedToast, kind: .info)

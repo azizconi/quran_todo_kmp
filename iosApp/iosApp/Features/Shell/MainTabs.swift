@@ -10,7 +10,7 @@ struct MainTabs: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
-    @State private var home = HomeModel()
+    @LazyModel private var home = HomeModel()
     @State private var prefs = FlowState(IosUi.shared.todayPrefs.settings)
     @State private var tabs: [AppTab] = MainTabs.order(of: IosUi.shared.todayPrefs.settings.value)
     @State private var launched = false

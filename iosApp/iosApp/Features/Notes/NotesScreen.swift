@@ -22,7 +22,7 @@ struct NotesScreen: View {
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(Copy.self) private var copy
     @Environment(Router.self) private var router
-    @State private var model = NotesModel()
+    @LazyModel private var model = NotesModel()
     @State private var query = ""
     @State private var undo: NoteItem?
 

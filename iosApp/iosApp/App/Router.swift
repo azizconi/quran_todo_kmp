@@ -460,6 +460,7 @@ final class Router {
     func open(url: URL) -> Bool {
         guard url.scheme == "quranhifz" else { return false }
         guard let target = DeepLink.shared.parse(url: url.absoluteString) else { return false }
+        DeepLink.shared.noteOpened(target: target)
         deepLinkedThisLaunch = true
         let hadCover = coverIsUp
         resetNavigation()

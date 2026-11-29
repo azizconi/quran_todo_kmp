@@ -10,7 +10,7 @@ struct KhatmScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
-    @State private var model = KhatmModel()
+    @LazyModel private var model = KhatmModel()
     @State private var stagger = StaggerState(screen: "khatm")
     @State private var fromPage = 1
     @State private var datePicker: DatePickerFor?

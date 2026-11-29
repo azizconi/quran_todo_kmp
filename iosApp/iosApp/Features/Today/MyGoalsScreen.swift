@@ -7,7 +7,7 @@ struct MyGoalsScreen: View {
     let actions: TodayActions
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    @State private var model = TodayModel()
+    @LazyModel private var model = TodayModel()
     @State private var confirmReset = false
 
     init(actions: TodayActions) {

@@ -15,7 +15,7 @@ import UIKit
 ///   `@SceneStorage` (the process may die) and restored into the view model.
 /// - The screen stays awake while a card is being worked on, and the lesson clock runs only while the screen is in the foreground.
 struct LessonScreen: View {
-    @State private var model = LessonModel()
+    @LazyModel private var model = LessonModel()
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
@@ -88,10 +88,10 @@ struct LessonScreen: View {
             started = true
             model.bind(toaster: env.toaster, copy: copy)
             model.restore(savedProgress)
-            model.startProgressSaving { savedProgress = $0 }
             model.vm.onForeground()
             for await next in IosLessonBridge.shared.pauseToday() { pause = next }
         }
+        .task { await model.saveProgress { savedProgress = $0 } }
         .onChange(of: copy.language, initial: false) { _, language in model.vm.onLanguage(language: language) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -101,17 +101,19 @@ struct LessonScreen: View {
                 model.vm.onBackground()
             }
         }
-        .onChange(of: working != nil, initial: true) { _, awake in UIApplication.shared.isIdleTimerDisabled = awake }
+        .onChange(of: working != nil, initial: true) { _, awake in IdleLock.set(awake, owner: model) }
         .onDisappear {
             model.vm.onBackground()
-            UIApplication.shared.isIdleTimerDisabled = false
+            IdleLock.set(false, owner: model)
         }
         // A finished lesson is the happy moment for the store's review card (`ReviewPrompt` decides whether it is due); the wait lets
         // the summary and its celebration play first.
         .task(id: isSummary) {
             guard isSummary else { return }
+            HifzPlusStore.shared.lessonCompleted()
             try? await Task.sleep(for: .seconds(2.5))
             try? await IosLessonBridge.shared.onLessonFinished()
+            if case let .summary(done) = onEnum(of: ui), let days = done.summary?.streakDays, days == 7 { ReviewHook.moment(.streak7, after: 0) }
         }
     }
 
@@ -269,7 +271,7 @@ private struct LessonIntroSheet: View {
     var body: some View {
         let f = copy.lessonFeaturesCopy
         FeatureIntroSheet(icon: "graduationcap", title: f.title(id: .lesson), oneLine: f.oneLine(id: .lesson), steps: f.steps(id: .lesson),
-                          startLabel: f.gotIt, onStart: onClose)
+                          startLabel: f.gotIt, note: copy.lessonCard.teacherNote, onStart: onClose)
     }
 }
 

@@ -77,7 +77,7 @@ struct QhCard<Content: View>: View {
     }
 }
 
-/// A section heading: an uppercase overline with an optional trailing slot (a count, a link). Announced as a heading.
+/// A section heading (no capitals) with an optional trailing slot (a count, a link). Announced as a heading.
 struct QhSectionHeader<Trailing: View>: View {
     @Environment(\.qh) private var qh
     let title: String
@@ -90,8 +90,8 @@ struct QhSectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack {
-            Text(title.uppercased())
-                .qhText({ $0.overline }, color: { $0.inkSecondary })
+            Text(title)
+                .qhText({ $0.callout.weight("SemiBold") }, color: { $0.inkSecondary })
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing()

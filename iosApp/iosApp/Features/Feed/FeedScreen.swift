@@ -23,7 +23,7 @@ struct FeedScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(Copy.self) private var copy
-    @State private var model = FeedModel()
+    @LazyModel private var model = FeedModel()
     /// The page of the pager (0-based over `ScrollPages.COUNT`).
     @State private var position: Int?
     @State private var chromeVisible = true
@@ -261,7 +261,7 @@ struct FeedScreen: View {
             Spacer(minLength: 0)
             ScrollBottomBar(
                 listening: ui.listening, bookmarked: ui.bookmarked,
-                listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? r.bookmarked : r.bookmark,
+                listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? ReaderText.saved(copy.language) : ReaderText.save(copy.language),
                 shareLabel: r.scrollShare, enabled: true,
                 onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
             )
