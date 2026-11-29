@@ -28,7 +28,7 @@ struct HijriOffsetRow: View {
                 QhIconTile(icon: "calendar", tint: qh.colors.gold)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.hijriOffsetTitle).qhText({ $0.body })
-                    Text(s.valueDescription(offset: Int32(offset))).qhText({ $0.body }, color: { $0.primary })
+                    Text(s.signed(offset: Int32(offset))).qhText({ $0.body }, color: { $0.primary }).accessibilityHidden(true)
                 }
             }
         }
