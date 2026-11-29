@@ -293,7 +293,7 @@ struct AppearanceSheetContent: View {
     @Environment(AppEnvironment.self) private var env
     let model: ReaderModel
     let previewIndex: Int
-    /// A pick of the view rows; the host turns «Страницы» into the trip to the mushaf.
+    /// The chosen view, handed over once by «Готово»; the host turns «Страницы» into the trip to the mushaf.
     let onView: (ReaderView) -> Void
     let onOneByOne: () -> Void
 
@@ -301,6 +301,8 @@ struct AppearanceSheetContent: View {
     @State private var morePage = false
     @State private var slider: Double = Double(ReadingPrefs.shared.size)
     @State private var translationSlider: Double = Double(ReadingPrefs.shared.translationSize)
+    /// The view picked in the sheet; nothing is written until «Готово» (nil = the view the reader shows now).
+    @State private var draftView: ReaderView?
     @State private var tafsirLegend = false
     @State private var translationSheet = false
     /// «Текст и шрифт» opens over the reader, so the person comes back to the same ayah (a deep link would reset the stacks).
@@ -310,7 +312,7 @@ struct AppearanceSheetContent: View {
     var body: some View {
         let r = copy.reader
         let prefs = ReadingPrefs.shared
-        let view = model.view.value
+        let view = draftView ?? model.view.value
         let showTranslation = view.showsTranslation
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
@@ -322,7 +324,13 @@ struct AppearanceSheetContent: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4).padding(.bottom, QhSpacing.x8)
         }
-        .qhSheetStyle([.large])
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            QhButton(copy.s7Settings.native.done, fullWidth: true) { apply(view) }
+                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
+                .background(qh.colors.surface)
+        }
+        // One fixed height that holds every control, so the sheet never jumps when the draft changes; a swipe down discards it.
+        .qhSheetStyle([.fraction(0.92)])
         .sheet(isPresented: $textAndFont, onDismiss: {
             slider = Double(ReadingPrefs.shared.size)
             translationSlider = Double(ReadingPrefs.shared.translationSize)
@@ -334,6 +342,21 @@ struct AppearanceSheetContent: View {
                     }
                 }
             }
+        }
+    }
+
+    /// «Готово»: the draft is written once. «Страницы» leaves for the mushaf only after the sheet is gone (a push over a leaving sheet is lost).
+    private func apply(_ view: ReaderView) {
+        let prefs = ReadingPrefs.shared
+        prefs.setSize(Int(slider.rounded()))
+        prefs.setTranslationSize(Int(translationSlider.rounded()))
+        let open = onView
+        if view == .pages {
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { open(.pages) }
+        } else {
+            if view != model.view.value { open(view) }
+            dismiss()
         }
     }
 
@@ -354,18 +377,17 @@ struct AppearanceSheetContent: View {
                 .accessibilityLabel(aa.close)
             }
         }
-        ReaderViewTiles(selection: view, oneByOneLabel: aa.oneByOneRow, onView: onView, onOneByOne: onOneByOne)
+        ReaderViewTiles(selection: view, oneByOneLabel: aa.oneByOneRow, onView: { draftView = $0 }, onOneByOne: onOneByOne)
+        // Both rows always stay (no jump); one that does not apply to the draft view is dimmed and locked.
         VStack(spacing: QhSpacing.x2) {
-            sizeRow(label: aa.arabicShort, description: copy.reading.arabicSize, value: prefs.size,
-                    binding: Binding(get: { slider }, set: { v in slider = v; ReadingPrefs.shared.setSize(Int(v.rounded())) }),
-                    range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize))
-            if showTranslation {
-                sizeRow(label: aa.translationShort, description: copy.reading.translationSize, value: prefs.translationSize,
-                        binding: Binding(get: { translationSlider }, set: { v in translationSlider = v; ReadingPrefs.shared.setTranslationSize(Int(v.rounded())) }),
-                        range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize))
-            }
+            sizeRow(label: aa.arabicShort, description: copy.reading.arabicSize, value: Int(slider.rounded()),
+                    binding: $slider, range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize))
+                .disabled(view == .pages).opacity(view == .pages ? 0.4 : 1)
+            sizeRow(label: aa.translationShort, description: copy.reading.translationSize, value: Int(translationSlider.rounded()),
+                    binding: $translationSlider, range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize))
+                .disabled(!showTranslation).opacity(showTranslation ? 1 : 0.4)
         }
-        preview(prefs.size, showTranslation: showTranslation, translationSize: prefs.translationSize)
+        preview(view, size: Int(slider.rounded()), translationSize: Int(translationSlider.rounded()))
         Button { QhHaptics.shared.perform(.tick); morePage = true } label: {
             HStack {
                 Text(aa.fontAndTheme).qhText({ $0.body })
@@ -430,40 +452,55 @@ struct AppearanceSheetContent: View {
 
     private func setTheme(_ i: Int) { env.setThemeMode(i == 0 ? .light : (i == 1 ? .dark : .system)) }
 
-    /// A short live preview: one line of the ayah at the Arabic size and one line of its translation at the translation size.
-    private func preview(_ size: Int, showTranslation: Bool, translationSize: Int) -> some View {
+    /// A short preview of the draft: one line of the ayah at the draft Arabic size, one line of its translation at the draft translation size;
+    /// a line the draft view does not show is left out, «Страницы» shows a page glyph. The height is reserved, so the sheet does not jump.
+    private func preview(_ view: ReaderView, size: Int, translationSize: Int) -> some View {
         let display = model.displays.indices.contains(previewIndex) ? model.displays[previewIndex] : nil
         let face = ReadingPrefs.shared.face
         // One line of the Arabic: a longer ayah is cut at the first line and fades out; the reader behind the sheet shows all of it.
         let cap = CGFloat(size) * face.readingLineFactor
         return VStack(alignment: .leading, spacing: QhSpacing.x1) {
-            Group {
-                if let display {
-                    QuranText(ayah: display, face: face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
-                        .allowsHitTesting(false)
-                } else {
-                    Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(face, size: CGFloat(size)), color: qh.colors.ink)
+            if view == .pages {
+                Image(systemName: "book.pages").font(.system(size: 34, weight: .regular)).foregroundStyle(qh.colors.primary)
+                    .frame(maxWidth: .infinity, alignment: .center).accessibilityHidden(true)
+            } else {
+                if view.showsArabic {
+                    Group {
+                        if let display {
+                            QuranText(ayah: display, face: face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
+                                .allowsHitTesting(false)
+                        } else {
+                            Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(face, size: CGFloat(size)), color: qh.colors.ink)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, maxHeight: cap, alignment: .top)
+                    .clipped()
+                    .mask {
+                        LinearGradient(stops: [.init(color: .black, location: 0.85), .init(color: .black.opacity(0), location: 1)],
+                                       startPoint: .leading, endPoint: .trailing)
+                    }
                 }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, maxHeight: cap, alignment: .top)
-            .clipped()
-            .mask {
-                LinearGradient(stops: [.init(color: .black, location: 0.85), .init(color: .black.opacity(0), location: 1)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
-            if showTranslation, model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
-                FootnotedText(text: text, footnotes: model.footnotesOf(model.ayahs[previewIndex]))
-                    .lineLimit(1).allowsHitTesting(false)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if view.showsTranslation, model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
+                    Text(plain(text)).qhText({ $0.body.sized(CGFloat(translationSize)) }, color: { $0.inkSecondary })
+                        .lineLimit(1).allowsHitTesting(false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         .accessibilityElement(children: .combine)
         .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 132, alignment: view == .pages ? .center : .topLeading)
         .background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
         .animation(nil, value: size)
         .animation(nil, value: translationSize)
+        .animation(nil, value: view)
+    }
+
+    /// The translation without its footnote markers (the preview is one quiet line).
+    private func plain(_ text: String) -> String {
+        guard text.contains("[") else { return text }
+        return TranslationFootnotes.shared.split(text: text).compactMap { ($0 as? TranslationSegmentPlain)?.text }.joined()
     }
 
     @ViewBuilder private func advanced(_ r: ReaderCopy, _ prefs: ReadingPrefs) -> some View {
