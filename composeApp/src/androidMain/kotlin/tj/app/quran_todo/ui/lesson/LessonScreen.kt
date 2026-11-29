@@ -275,7 +275,7 @@ private fun LessonBody(
         LessonTopBar(
             copy = copy,
             title = work?.let { blockName(it.card.block, copy) },
-            subtitle = work?.let { barSubtitle(copy, it) },
+            subtitle = null,
             onBack = onBack,
             titleMenu = work?.let { current -> { dismiss -> LessonTitleMenu(viewModel, copy, current, dismiss) } },
             actions = {

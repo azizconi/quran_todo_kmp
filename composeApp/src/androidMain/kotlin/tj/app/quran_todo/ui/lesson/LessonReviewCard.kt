@@ -149,13 +149,16 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                     .padding(top = QhSpacing.x2)
                     .semantics { heading() },
             )
-            Text(
-                text = copy.range(range.startAyah, range.endAyah),
-                style = type.body,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // The title line above already names the ayahs; only the Old block (named by pages) needs the range.
+            if (card.block == LessonBlock.Old) {
+                Text(
+                    text = copy.range(range.startAyah, range.endAyah),
+                    style = type.body,
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (card.block == LessonBlock.Old && item.passageId in listenedToday) {
                 // Listening is a help: the card is still to be recalled, it only says the passage was heard today.
                 Text(

@@ -76,28 +76,3 @@ internal fun rememberPassageTranslation(viewModel: LessonViewModel, work: Lesson
         onRetry = { viewModel.ensureTranslations(work, language, force = true) },
     )
 }
-
-/** A thin linear bar over the whole listening sequence. */
-@Composable
-internal fun ListenBar(fraction: Float) {
-    val colors = QhTheme.colors
-    val reduced = LocalReducedMotion.current
-    val shown by animateFloatAsState(
-        targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = if (reduced) tween(0) else tween(250),
-        label = "listen-progress",
-    )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(4.dp)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(shown, 0f..1f) }
-            .drawBehind {
-                val corner = CornerRadius(size.height / 2f)
-                drawRoundRect(color = colors.surfaceMuted, size = size, cornerRadius = corner)
-                if (shown > 0f) {
-                    drawRoundRect(color = colors.primary, size = Size(size.width * shown, size.height), cornerRadius = corner)
-                }
-            },
-    )
-}
