@@ -71,12 +71,13 @@ struct FollowedQuranText: View {
     var anchoredWord: Int?
     /// The word the voice has got to in "Follow my reading"; it takes the place of the word of the audio clock.
     var voiceWord: Int?
+    var endSign: AyahEndSignSpec?
     let onWordTap: (Int, Int?) -> Void
     @State private var clock = WordClock()
 
     var body: some View {
         QuranText(ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, currentWord: voiceWord ?? clock.word, anchoredWord: anchoredWord,
-                  onWordTap: tappable ? { word in onWordTap(word, clock.startOf(word)) } : nil)
+                  endSign: endSign, onWordTap: tappable ? { word in onWordTap(word, clock.startOf(word)) } : nil)
             .animation(QhMotion.reduced ? nil : .easeInOut(duration: 0.12), value: voiceWord ?? clock.word)
             .task(id: ayah.id) { await clock.load(surah: ayah.surah, ayah: ayah.ayah, wordCount: ayah.wordCount); clock.run(playing: playing) }
             .onChange(of: playing) { _, now in clock.run(playing: now) }
@@ -100,7 +101,6 @@ struct AyahRowData: Equatable {
     var range: RangePosition
     var markLine: [String?]?
     var markSpoken: String
-    var showDivider: Bool
     /// «Только перевод»: the Arabic of this ayah is not drawn until a tap shows it.
     var arabicHidden: Bool
     /// The one-line hint «Нажмите, чтобы показать арабский» (first hidden ayah only).
@@ -136,51 +136,29 @@ struct AyahRowView: View, Equatable {
     static func == (a: AyahRowView, b: AyahRowView) -> Bool { a.data == b.data }
 
     var body: some View {
-        let c = qh.colors
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                if let line = data.markLine {
-                    MushafMarkLineView(start: line[0], end: line[1], spoken: data.markSpoken).padding(.bottom, 2)
-                }
+            if let line = data.markLine {
+                MushafMarkLineView(start: line[0], end: line[1], spoken: data.markSpoken).padding(.bottom, 2)
+            }
+            arabic
+            if let t = data.translation, !t.isEmpty {
+                FootnotedText(text: t, footnotes: data.footnotes).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
+            } else if data.translationMissing {
                 HStack(spacing: 0) {
-                    // The number is a visible button: a tap opens the sheet with every action of the ayah (a long press is only a shortcut).
-                    AyahNumberRing(number: data.number, status: data.status, weak: data.weak, size: 34)
-                        .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch, alignment: .leading)
-                        .contentShape(Rectangle())
-                        .onTapGesture { callbacks.more(data.index) }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(copy.reader.ayah) \(data.number). \(copy.reader.ayahActions)")
-                        .accessibilityAddTraits(.isButton)
-                    if data.hasNote {
-                        Image(systemName: "note.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(c.gold)
-                            .padding(.leading, QhSpacing.x2).accessibilityLabel(copy.reader.hasNote)
-                    }
-                    if data.similar {
-                        SimilarMarkButton(surah: data.ayah.surah, ayah: data.number)
-                    }
-                    if let sajdaValue { SajdaSign(sajda: sajdaValue).padding(.leading, QhSpacing.x2) }
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: QhSpacing.minTouch)
-                arabic
-                if let t = data.translation, !t.isEmpty {
-                    FootnotedText(text: t, footnotes: data.footnotes).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
-                } else if data.translationMissing {
-                    HStack(spacing: 0) {
-                        Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
-                        Button(copy.reader.retry, action: callbacks.retryTranslation).qhText({ $0.callout }, color: { $0.primary })
-                            .frame(minHeight: QhSpacing.minTouch)
-                    }
-                }
-                if data.revealHint && data.arabicHidden {
-                    Text(copy.reading.tapToShowArabic).qhText({ $0.label }, color: { $0.inkTertiary }).padding(.top, QhSpacing.x2)
+                    Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
+                    Button(copy.reader.retry, action: callbacks.retryTranslation).qhText({ $0.callout }, color: { $0.primary })
+                        .frame(minHeight: QhSpacing.minTouch)
                 }
             }
-            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x1).padding(.bottom, QhSpacing.x4)
-            if data.showDivider {
-                Rectangle().fill(c.hairline).frame(height: 1).padding(.horizontal, QhSpacing.screen)
+            if data.revealHint && data.arabicHidden {
+                // «Только перевод»: the Arabic is veiled; the number of the ayah stays so the place is known.
+                Text(copy.reading.tapToShowArabic)
+                    .qhText({ $0.label }, color: { $0.inkTertiary }).padding(.top, QhSpacing.x2)
             }
+            extras
         }
+        .padding(.horizontal, QhSpacing.screen + QhSpacing.x1).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background { AyahDecoration(marked: data.marked, range: data.range) }
         .contentShape(Rectangle())
         .onTapGesture { callbacks.select(data.index) }
@@ -201,9 +179,44 @@ struct AyahRowView: View, Equatable {
         .zIndex(data.meaningWord != nil ? 2 : 0)
     }
 
+    /// A note mark, the sajda sign and the «Similar» rings under the ayah; no height at all when it has none of them.
+    @ViewBuilder private var extras: some View {
+        if data.hasNote || data.similar || sajdaValue != nil {
+            HStack(spacing: 0) {
+                if data.hasNote {
+                    Image(systemName: "note.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.gold)
+                        .padding(.trailing, QhSpacing.x2).accessibilityLabel(copy.reader.hasNote)
+                }
+                if data.similar {
+                    SimilarMarkButton(surah: data.ayah.surah, ayah: data.number)
+                }
+                if let sajdaValue { SajdaSign(sajda: sajdaValue) }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// ﴿٢٥٥﴾: the number takes the colour of the status (learned, learning), a weak ayah gets a dot.
+    private var endSign: AyahEndSignSpec {
+        let c = qh.colors
+        let color: Color
+        switch data.status {
+        case .learned: color = c.learned
+        case .learning: color = c.learning
+        default: color = c.primary
+        }
+        return AyahEndSignSpec(number: data.number, numberColor: color, weak: data.weak, spoken: "\(copy.reader.ayah) \(data.number)")
+    }
+
     @ViewBuilder private var arabic: some View {
         if data.arabicHidden {
-            EmptyView()
+            // «Только перевод»: only the sign with the number stays where the Arabic would be, so the place in the surah is known.
+            HStack(spacing: 0) {
+                AyahEndSign(spec: endSign, face: data.face, fontSize: 28)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(endSign.spoken)
         } else {
             shownArabic.transition(.opacity)
         }
@@ -213,11 +226,11 @@ struct AyahRowView: View, Equatable {
         let tappable = data.follow || data.meaningsOn
         if data.follow || data.meaningsOn || data.voiceWord != nil {
             FollowedQuranText(ayah: data.ayah, face: data.face, size: CGFloat(data.size), tajweed: data.tajweed, playing: data.playing,
-                              tappable: tappable, anchoredWord: data.meaningWord, voiceWord: data.voiceWord) { word, startMs in
+                              tappable: tappable, anchoredWord: data.meaningWord, voiceWord: data.voiceWord, endSign: endSign) { word, startMs in
                 callbacks.wordTap(data.index, word, startMs)
             }
         } else {
-            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed)
+            QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign)
                 .equatable()
         }
     }

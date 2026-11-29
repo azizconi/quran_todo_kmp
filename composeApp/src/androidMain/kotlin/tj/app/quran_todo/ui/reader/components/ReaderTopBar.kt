@@ -1,22 +1,21 @@
 package tj.app.quran_todo.ui.reader.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,22 +23,21 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import tj.app.quran_todo.ui.components.QhIconButton
-import tj.app.quran_todo.ui.components.QhLinearProgress
 import tj.app.quran_todo.ui.i18n.GoToCopy
 import tj.app.quran_todo.ui.i18n.MushafCopy
 import tj.app.quran_todo.ui.i18n.ReaderCopy
-import tj.app.quran_todo.ui.motion.AnimatedCounter
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -49,30 +47,23 @@ import tj.app.quran_todo.ui.theme.QhTheme
 val ReaderTopBarRowHeight = 64.dp
 
 /**
- * The reader's top bar. Over the surah header it is only the back button and the two actions («Aa» and «⋯»); once the
- * header cartouche has scrolled under it, [collapsed] reaches 1 and a hairline, the surah name with the ayah on top
- * ("12 / 286"), the place in the mushaf under it ("Juz 2 · Hizb 3 · p. 22") and the 2dp reading progress appear. The
- * bar itself is always opaque paper, status bar included.
+ * The reader's top bar, as in the mockup: round glass buttons (back, «Aa», «⋯») over the text, which fades out into the page
+ * colour under them, and the surah name always in the middle with "Juz 3 · p. 42" under it. A tap on the title opens "Go to".
+ * There are no captions under the buttons and no counter: the scrubber on the right edge says where in the surah the reader is.
  *
- * [collapsed], [ayahNumber], [place] and [progress] are read inside draw/graphics blocks or leaf composables, so
- * scrolling does not recompose the bar; [place] is a derived state, so the line only changes when the juz, the hizb or the
- * page of the top ayah really does.
+ * [place] is a derived state, so the line under the name only recomposes when the juz or the page of the top ayah really changes.
  */
 @Composable
 fun ReaderTopBar(
     surahName: String,
-    totalAyahs: Int,
-    collapsed: State<Float>,
-    ayahNumber: State<Int>,
     place: State<MushafPlace?>,
-    progress: State<Float>,
     copy: ReaderCopy,
     mushaf: MushafCopy,
     goTo: GoToCopy,
     onBack: () -> Unit,
     onTextSettings: () -> Unit,
     onMore: () -> Unit,
-    /** The tap on the surah name of the collapsed bar: opens the sheet "Go to". */
+    /** The tap on the title: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
     /** The `DropdownMenu` of «⋯», anchored to its button (stage 3). */
@@ -85,147 +76,91 @@ fun ReaderTopBar(
             // The bar sits over the list: taps on its empty part must not reach the ayahs behind it.
             .pointerInput(Unit) { }
             .drawBehind {
-                // Opaque paper over the whole bar including the status bar inset: the header scrolls
-                // under it and must not show through. Only the hairline and the title fade in.
-                drawRect(colors.readerBg)
-                val fraction = collapsed.value
-                if (fraction > 0f) {
-                    drawLine(
-                        color = colors.hairline.copy(alpha = fraction),
-                        start = Offset(0f, size.height - 0.5.dp.toPx()),
-                        end = Offset(size.width, size.height - 0.5.dp.toPx()),
-                        strokeWidth = 1.dp.toPx(),
-                    )
-                }
+                // The text goes under the bar and fades out: page colour to transparent, status bar included.
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to colors.readerBg,
+                        0.55f to colors.readerBg,
+                        1f to colors.readerBg.copy(alpha = 0f),
+                    ),
+                )
             }
             .statusBarsPadding(),
     ) {
-        // On a narrow phone or with a large font the labels under the icons give way to the surah name (AdaptiveActionBar).
-        AdaptiveActionBar(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ReaderTopBarRowHeight)
-                .padding(horizontal = 4.dp),
-            leading = {
-                QhIconButton(
-                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = copy.back,
-                    onClick = onBack,
-                    filled = false,
-                )
-            },
-            title = {
-            Column(
-                Modifier
-                    .padding(start = QhSpacing.x1)
-                    .graphicsLayer { alpha = collapsed.value },
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // The name opens "Go to"; the small arrow says it can be tapped. Only while the title is visible.
-                    Row(
-                        Modifier
-                            .weight(1f, fill = false)
-                            .pressable(
-                                onClick = { if (collapsed.value > 0.5f) onGoTo() },
-                                shape = RoundedCornerShape(8.dp),
-                                onClickLabel = goTo.title,
-                            ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = surahName,
-                            style = QhTheme.type.title2,
-                            color = colors.ink,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .semantics { heading() },
-                        )
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowDropDown,
-                            contentDescription = null,
-                            tint = colors.inkSecondary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-                // The counter sits on the second line: next to the name it squeezed the name down to "Аль-…".
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CompactAyahCounter(ayahNumber = ayahNumber, totalAyahs = totalAyahs, copy = copy)
-                    if (place.value != null) {
-                        Text(text = " \u00B7 ", style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary, maxLines = 1)
-                    }
-                    PlaceLine(place = place, mushaf = mushaf)
-                }
-            }
-            },
-            actions = {
-            LabeledAction(
-                icon = Icons.Rounded.TextFields,
-                label = goTo.labelView,
-                glyph = "Aa",
-                contentDescription = copy.textSettings,
-                onClick = onTextSettings,
-            )
-            Box {
-                LabeledAction(
-                    icon = Icons.Rounded.MoreVert,
-                    label = goTo.labelMore,
-                    contentDescription = copy.more,
-                    onClick = onMore,
-                )
-                moreMenu()
-            }
-            },
-        )
-        Box(
+        Row(
             Modifier
                 .fillMaxWidth()
-                .height(2.dp)
-                .graphicsLayer { alpha = collapsed.value },
+                .heightIn(min = ReaderTopBarRowHeight)
+                .padding(horizontal = QhSpacing.x4),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
-            ReadingProgress(progress)
+            GlassButton(contentDescription = copy.back, onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
+            }
+            // The title takes the room between the buttons and grows with the font instead of being cut.
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .pressable(onClick = onGoTo, shape = RoundedCornerShape(12.dp), onClickLabel = goTo.title)
+                    .heightIn(min = QhSpacing.minTouch)
+                    .padding(horizontal = QhSpacing.x1),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = surahName,
+                    style = QhTheme.type.title2,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                PlaceLine(place = place, mushaf = mushaf)
+            }
+            GlassButton(contentDescription = copy.textSettings, onClick = onTextSettings) {
+                Text(text = "Aa", style = QhTheme.type.title2, color = colors.ink, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+            }
+            Box {
+                GlassButton(contentDescription = copy.more, onClick = onMore) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
+                }
+                moreMenu()
+            }
         }
     }
 }
 
-/** "12 / 286" (the ayah on top) where the number rolls; it recomposes while reading, so the bar stays still. */
+/** A round glass button: the page colour a little see-through with a hairline, so the text under it stays a hint. */
 @Composable
-private fun CompactAyahCounter(ayahNumber: State<Int>, totalAyahs: Int, copy: ReaderCopy) {
-    val style = QhTheme.type.callout
-    val color = QhTheme.colors.inkSecondary
-    val number = ayahNumber.value
-    Row(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = copy.ayahOf(number, totalAyahs) },
-        verticalAlignment = Alignment.CenterVertically,
+private fun GlassButton(contentDescription: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val colors = QhTheme.colors
+    Box(
+        Modifier
+            .size(QhSpacing.minTouch)
+            .clip(CircleShape)
+            .background(colors.surface.copy(alpha = 0.86f))
+            .border(1.dp, colors.hairline, CircleShape)
+            .pressable(onClick = onClick, shape = CircleShape, onClickLabel = contentDescription)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
     ) {
-        AnimatedCounter(value = number, style = style, color = color)
-        Text(" / $totalAyahs", style = style, color = color, maxLines = 1)
+        content()
     }
 }
 
 /**
- * "Juz 2 · Hizb 3 · p. 22" for the ayah on top. [place] is a derived state of the scroll position: this leaf is the only
- * thing that recomposes, and only when the value really changed (a data class compares equal), so scrolling inside one
- * page does not touch it.
+ * "Juz 3 · p. 42" for the ayah on top. This leaf is the only thing that recomposes while reading, and only when the value really
+ * changed (a data class compares equal), so scrolling inside one page does not touch it.
  */
 @Composable
 private fun PlaceLine(place: State<MushafPlace?>, mushaf: MushafCopy) {
     val current = place.value ?: return
-    // UX26-J, as on iOS: the page and the juz, "p. 50 · Juz 3".
-    val text = remember(current, mushaf) { "${mushaf.pageLabel(current.page)} \u00B7 ${mushaf.juzLabel(current.juz).lowercase()}" }
+    val text = remember(current, mushaf) { "${mushaf.juzLabel(current.juz)} · ${mushaf.pageLabel(current.page)}" }
     Text(
         text = text,
         style = QhTheme.type.callout,
         color = QhTheme.colors.inkSecondary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
     )
-}
-
-@Composable
-private fun ReadingProgress(progress: State<Float>) {
-    QhLinearProgress(progress = progress.value, height = 2.dp)
 }

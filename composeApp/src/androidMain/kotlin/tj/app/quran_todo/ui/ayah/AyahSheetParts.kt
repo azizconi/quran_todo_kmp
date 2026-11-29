@@ -15,10 +15,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -109,7 +114,7 @@ internal fun RoundAction(
     ) {
         Box(
             Modifier
-                .size(56.dp)
+                .size(60.dp)
                 .pressable(onClick = onClick, haptic = haptic, shape = CircleShape, role = Role.Button)
                 .clip(CircleShape)
                 .background(container),
@@ -150,6 +155,87 @@ internal fun SheetRow(
             if (detail != null) Text(detail, style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 2)
         }
         if (trailing != null) Text(trailing, style = QhTheme.type.callout, color = colors.inkSecondary)
+    }
+}
+
+/** The colours of the tiles of «Листать отсюда» and «Похожие аяты» in the mockup (the other three come from the theme). */
+internal val ScrollTileColor = Color(0xFF3F7F9A)
+internal val SimilarTileColor = Color(0xFF6B5B95)
+
+/** The white card that holds the rows of the sheet. */
+@Composable
+internal fun SheetRowsCard(content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(QhTheme.shapes.xl)
+            .background(QhTheme.colors.surface),
+    ) { content() }
+}
+
+/** A row of [SheetRowsCard]: a 30 dp coloured tile with a white icon, the title (and a line under it) and a hairline under the row. */
+@Composable
+internal fun ColorRow(
+    icon: ImageVector,
+    tile: Color,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    last: Boolean = false,
+) {
+    val colors = QhTheme.colors
+    Box(modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 54.dp)
+                .pressable(onClick = onClick, shape = QhTheme.shapes.md, role = Role.Button)
+                .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(tile),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = QhTheme.type.body, color = colors.ink)
+                if (detail != null) Text(detail, style = QhTheme.type.callout, color = colors.inkSecondary)
+            }
+        }
+        if (!last) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(start = 60.dp)
+                    .height(1.dp)
+                    .background(colors.hairline),
+            )
+        }
+    }
+}
+
+/** The round close button at the top right of a sheet. */
+@Composable
+internal fun SheetCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = QhTheme.colors
+    Box(
+        modifier
+            .size(QhSpacing.minTouch)
+            .clip(CircleShape)
+            .background(colors.surfaceMuted)
+            .pressable(onClick = onClick, shape = CircleShape, role = Role.Button, onClickLabel = label)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.Close, contentDescription = null, tint = colors.ink, modifier = Modifier.size(20.dp))
     }
 }
 

@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// A round button of the ayah sheet: a 56 pt circle with the icon and its word under it.
+/// A round button of the ayah sheet: a 60 pt circle with the icon and its word under it.
 struct AyahRoundButton: View {
     @Environment(\.qh) private var qh
     let icon: String
@@ -10,7 +10,7 @@ struct AyahRoundButton: View {
     /// The icon bounces when this turns true (the bookmark filling).
     var bounce = false
     var replace = false
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 56
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 60
 
     var body: some View {
         VStack(spacing: QhSpacing.x2) {
@@ -40,42 +40,49 @@ struct AyahPressStyle: ButtonStyle {
     }
 }
 
-/// A row of the ayah sheet: tile, title, a quiet value on the right (what is learned, the note), a chevron.
+/// A row of the ayah sheet: a 30 pt coloured tile with a white icon, the title, a quiet value on the right (what is learned, the note), a chevron.
 struct AyahSheetRow: View {
     @Environment(\.qh) private var qh
     let icon: String?
+    let tile: Color
     let title: String
     var trailing: String?
     var similar = false
     var chevron = "chevron.forward"
     let action: () -> Void
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 30
 
     var body: some View {
-        HStack(spacing: QhSpacing.x3) {
-            if let icon { QhIconTile(icon: icon) } else if similar { AyahSimilarTile() }
-            Text(title).qhText({ $0.title2 }).lineLimit(2)
+        HStack(spacing: 14) {
+            Group {
+                if let icon {
+                    Image(systemName: icon).font(.system(size: side * 0.55, weight: .semibold)).foregroundStyle(.white)
+                } else if similar {
+                    SimilarRings(size: side * 0.6, color: .white)
+                }
+            }
+            .frame(width: side, height: side)
+            .background(tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
+            Text(title).qhText({ $0.body }).lineLimit(3)
             Spacer(minLength: 0)
             if let trailing {
                 Text(trailing).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(1).frame(maxWidth: 140, alignment: .trailing)
             }
             Image(systemName: chevron).font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-        .pressable(shape: qh.shapes.mdShape, action: action)
+        .padding(.horizontal, QhSpacing.x4)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+        .pressable(shape: Rectangle(), action: action)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 }
 
-/// The «Похожие аяты» tile: the two rings on the same filled tile as `QhIconTile`.
-private struct AyahSimilarTile: View {
+/// The hairline between two rows of the card, starting under the title (after the tile).
+struct AyahSheetDivider: View {
     @Environment(\.qh) private var qh
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
-
     var body: some View {
-        SimilarRings(size: side * 0.6, color: qh.isDark ? Color.black.opacity(0.75) : Color.white)
-            .frame(width: side, height: side)
-            .background(qh.colors.primary, in: RoundedRectangle(cornerRadius: side * 0.23, style: .continuous))
-            .accessibilityHidden(true)
+        Rectangle().fill(qh.colors.hairline).frame(height: 1).padding(.leading, 60)
     }
 }

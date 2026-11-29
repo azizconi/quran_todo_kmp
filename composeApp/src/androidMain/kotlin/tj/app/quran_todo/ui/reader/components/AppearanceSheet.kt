@@ -90,6 +90,18 @@ import tj.app.quran_todo.ui.reader.ReaderView
 import tj.app.quran_todo.ui.i18n.ReadingCopy
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import tj.app.quran_todo.ui.i18n.rememberReaderAaCopy
 import androidx.compose.foundation.layout.heightIn
 import tj.app.quran_todo.ui.settings.ThemeSegments
 import tj.app.quran_todo.ui.state.UiPrefs
@@ -152,6 +164,11 @@ fun AppearanceSheet(
     // The thumb follows the finger directly; the app-wide setting is written whenever the whole number changes.
     var sliderValue by remember { mutableFloatStateOf(size.toFloat()) }
 
+    val aa = rememberReaderAaCopy()
+    val close = rememberSheetCloser(sheetState, onDismiss)
+    // Two pages: the main one is what the mockup shows; «Шрифт и тема» opens the page with everything else.
+    var morePage by remember { mutableStateOf(false) }
+
     QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_APPEARANCE) {
         Column(
             Modifier
@@ -159,185 +176,286 @@ fun AppearanceSheet(
                 .themeRevealOriginTracker()
                 .padding(top = QhSpacing.x1)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
         ) {
-            SheetTitle(copy.textSettings)
+            if (!morePage) {
+                AaHeader(title = aa.title, closeLabel = aa.close, onClose = close)
 
-            // Two parts: the text itself, and everything else. The choice of the part is not kept.
-            var tab by remember { mutableIntStateOf(0) }
-            QhSegmentedControl(
-                options = listOf(goTo.tabText, goTo.tabAdvanced),
-                selectedIndex = tab,
-                onSelect = { tab = it },
-            )
+                // The view of the reading: four tiles and a wide row that leaves for «Листать».
+                ViewTiles(view = view, copy = reading, oneByOneLabel = aa.oneByOneRow, onView = onView, onOneByOne = onOneByOne)
 
-            if (tab == 0) {
-
-            // The view of the reading: five rows, one chosen.
-            ViewPicker(
-                title = reading.viewTitle,
-                view = view,
-                copy = reading,
-                onView = onView,
-                onOneByOne = onOneByOne,
-            )
-
-            // Preview: the ayah and its translation, each at its own size, so the two sliders below can be judged by eye.
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(QhTheme.shapes.md)
-                    .background(colors.readerBg)
-                    .border(1.dp, colors.hairline, QhTheme.shapes.md)
-                    .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x4),
-                verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-            ) {
-                // Two lines at most (as on iOS): a long ayah (2:255) filled the whole sheet and pushed both sliders below the edge, so
-                // the text and the slider were never seen together. A cut ayah fades out; the reader behind the sheet shows all of it.
-                var arabicCut by remember { mutableStateOf(false) }
-                Text(
-                    text = previewArabic.ifBlank { BismillahText },
-                    style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp)
-                        .copy(lineHeight = (size * ReadingLineHeights.factor(LocalReadingFontStyle.current)).sp),
-                    color = colors.ink,
-                    textAlign = TextAlign.Start,
-                    maxLines = 2,
-                    overflow = TextOverflow.Clip,
-                    onTextLayout = { arabicCut = it.hasVisualOverflow },
-                    modifier = Modifier
+                // Two sliders and a short live preview of both sizes.
+                Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                    SizeRow(
+                        label = aa.arabicShort,
+                        description = reading.arabicSize,
+                        value = size,
+                        range = MinFontSize..MaxFontSize,
+                        sliderValue = sliderValue,
+                        onSliderValue = { sliderValue = it },
+                        onChange = { rounded -> if (rounded != size) setSettings(settings.copy(readingFontSize = rounded)) },
+                    )
+                    // Size of the translation: only while the translation is on.
+                    if (view.showsTranslation) {
+                        SizeRow(
+                            label = aa.translationShort,
+                            description = reading.translationSize,
+                            value = translationSize,
+                            range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
+                            sliderValue = translationSlider,
+                            onSliderValue = { translationSlider = it },
+                            onChange = { rounded -> if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded) },
+                        )
+                    }
+                }
+                Column(
+                    Modifier
                         .fillMaxWidth()
-                        .fadeBottomWhen(arabicCut),
-                )
-                if (view.showsTranslation && !previewTranslation.isNullOrBlank()) {
-                    FootnoteText(
-                        text = previewTranslation,
-                        footnotes = null,
-                        style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp),
-                        color = colors.inkSecondary,
-                        maxLines = 2,
+                        .clip(QhTheme.shapes.md)
+                        .background(colors.surfaceMuted)
+                        .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
+                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
+                ) {
+                    Text(
+                        text = previewArabic.ifBlank { BismillahText },
+                        style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp)
+                            .copy(lineHeight = (size * ReadingLineHeights.factor(LocalReadingFontStyle.current)).sp),
+                        color = colors.ink,
+                        textAlign = TextAlign.Start,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (view.showsTranslation && !previewTranslation.isNullOrBlank()) {
+                        FootnoteText(
+                            text = previewTranslation,
+                            footnotes = null,
+                            style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.4f).sp),
+                            color = colors.ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
-            }
 
-            // Arabic size: its own slider with the buttons of a step, so the size can be set without dragging.
-            SizeSlider(
-                title = reading.arabicSize,
-                value = size,
-                range = MinFontSize..MaxFontSize,
-                sliderValue = sliderValue,
-                onSliderValue = { sliderValue = it },
-                onChange = { rounded -> if (rounded != size) setSettings(settings.copy(readingFontSize = rounded)) },
-                smaller = voice.smaller,
-                larger = voice.larger,
-            )
-
-            // Font
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                QhSectionHeader(copy.fontStyle)
-                FontCarousel()
-            }
-
-            // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
-            QhCard(contentPadding = PaddingValues(0.dp)) {
-                TranslationEditionRow()
-            }
-
-            // Size of the translation: only while the translation is on.
-            if (view.showsTranslation) {
-                SizeSlider(
-                    title = reading.translationSize,
-                    value = translationSize,
-                    range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
-                    sliderValue = translationSlider,
-                    onSliderValue = { translationSlider = it },
-                    onChange = { rounded -> if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded) },
-                    smaller = voice.smaller,
-                    larger = voice.larger,
-                )
-            }
-
-            // The one place where the text of the whole app is set (E): the same sizes, the three quick choices, the font.
-            QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhNavRow(
-                    title = reading.fontLink,
-                    onClick = {
-                        onDismiss()
-                        onOpenTextSize()
-                    },
-                    icon = Icons.Rounded.TextFields,
-                )
-            }
+                // Everything else lives one step further.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = QhSpacing.minTouch)
+                        .pressable(onClick = { morePage = true }, shape = QhTheme.shapes.md, role = Role.Button)
+                        .padding(horizontal = QhSpacing.x1),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(aa.fontAndTheme, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(24.dp))
+                }
             } else {
-            QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhSwitchRow(
-                    title = copy.highlightWords,
-                    checked = highlightWords,
-                    onCheckedChange = uiPrefs::setHighlightWords,
-                )
-                QhRowDivider(startIndent = QhSpacing.card)
-                // Tajweed colours (F3b): the switch, the state of the markup file and "What the colours mean".
-                TajweedSettingsRows()
-                QhRowDivider(startIndent = QhSpacing.card)
-                WordMeaningsSwitchRow() // F4b: "Word meanings (English)", off by default.
-                QhRowDivider(startIndent = QhSpacing.card)
-                SimilarMarksSwitchRow() // F6: "Similar verse marks", on by default.
-                QhRowDivider(startIndent = QhSpacing.card)
-                QhSwitchRow(
-                    title = copy.keepScreenOn,
-                    checked = keepScreenOn,
-                    onCheckedChange = uiPrefs::setKeepScreenOn,
-                )
-            }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    QhIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = copy.back,
+                        onClick = { morePage = false },
+                        filled = false,
+                        modifier = Modifier.offset(x = (-12).dp),
+                    )
+                    SheetTitle(aa.fontAndTheme, Modifier.weight(1f))
+                }
 
+                // Font
+                Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                    QhSectionHeader(copy.fontStyle)
+                    FontCarousel()
+                }
 
-            // Theme
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                QhSectionHeader(copy.theme)
-                // The same Light / Dark / System control and preference as the settings screen.
-                ThemeSegments(
-                    copy = settingsCopy,
-                    selectedIndex = when {
-                        followsSystem -> 2
-                        themeMode == ThemeMode.DARK -> 1
-                        else -> 0
-                    },
-                    onSelect = { index ->
-                        when (index) {
-                            0 -> themeSwitcher.switch(ThemeMode.LIGHT)
-                            1 -> themeSwitcher.switch(ThemeMode.DARK)
-                            else -> themeSwitcher.reveal { uiPrefs.setThemeFollowsSystem(true) }
-                        }
-                    },
-                )
-            }
+                // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
+                QhCard(contentPadding = PaddingValues(0.dp)) {
+                    TranslationEditionRow()
+                }
 
-            MarksLegend(goTo)
+                // The one place where the text of the whole app is set (E): the same sizes, the three quick choices, the font.
+                QhCard(contentPadding = PaddingValues(0.dp)) {
+                    QhNavRow(
+                        title = reading.fontLink,
+                        onClick = {
+                            onDismiss()
+                            onOpenTextSize()
+                        },
+                        icon = Icons.Rounded.TextFields,
+                    )
+                }
+
+                QhCard(contentPadding = PaddingValues(0.dp)) {
+                    QhSwitchRow(
+                        title = copy.highlightWords,
+                        checked = highlightWords,
+                        onCheckedChange = uiPrefs::setHighlightWords,
+                    )
+                    QhRowDivider(startIndent = QhSpacing.card)
+                    // Tajweed colours (F3b): the switch, the state of the markup file and "What the colours mean".
+                    TajweedSettingsRows()
+                    QhRowDivider(startIndent = QhSpacing.card)
+                    WordMeaningsSwitchRow() // F4b: "Word meanings (English)", off by default.
+                    QhRowDivider(startIndent = QhSpacing.card)
+                    SimilarMarksSwitchRow() // F6: "Similar verse marks", on by default.
+                    QhRowDivider(startIndent = QhSpacing.card)
+                    QhSwitchRow(
+                        title = copy.keepScreenOn,
+                        checked = keepScreenOn,
+                        onCheckedChange = uiPrefs::setKeepScreenOn,
+                    )
+                }
+
+                // Theme
+                Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                    QhSectionHeader(copy.theme)
+                    // The same Light / Dark / System control and preference as the settings screen.
+                    ThemeSegments(
+                        copy = settingsCopy,
+                        selectedIndex = when {
+                            followsSystem -> 2
+                            themeMode == ThemeMode.DARK -> 1
+                            else -> 0
+                        },
+                        onSelect = { index ->
+                            when (index) {
+                                0 -> themeSwitcher.switch(ThemeMode.LIGHT)
+                                1 -> themeSwitcher.switch(ThemeMode.DARK)
+                                else -> themeSwitcher.reveal { uiPrefs.setThemeFollowsSystem(true) }
+                            }
+                        },
+                    )
+                }
+
+                MarksLegend(goTo)
             }
         }
     }
 }
 
-/** The five rows of the view of reading; the chosen one has a check, the fifth leaves for «Листать». */
+/** The title of the sheet in the middle and the round close button on the right (the mockup). */
 @Composable
-private fun ViewPicker(
-    title: String,
+private fun AaHeader(title: String, closeLabel: String, onClose: () -> Unit) {
+    val colors = QhTheme.colors
+    Box(Modifier.fillMaxWidth().heightIn(min = QhSpacing.minTouch), contentAlignment = Alignment.Center) {
+        SheetTitle(title, Modifier.padding(horizontal = QhSpacing.minTouch))
+        Box(Modifier.align(Alignment.CenterEnd)) {
+            Box(
+                Modifier
+                    .size(QhSpacing.minTouch)
+                    .clip(CircleShape)
+                    .background(colors.surfaceMuted)
+                    .pressable(onClick = onClose, shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
+                    .semantics { contentDescription = closeLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Close, contentDescription = null, tint = colors.ink, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The four views as tiles in two columns (icon over a caption, the chosen one green) and under them the wide row «По одному аяту · Листать»,
+ * which is not a view but a jump into «Листать».
+ */
+@Composable
+private fun ViewTiles(
     view: ReaderView,
     copy: ReadingCopy,
+    oneByOneLabel: String,
     onView: (ReaderView) -> Unit,
     onOneByOne: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-        QhSectionHeader(title)
-        QhCard(contentPadding = PaddingValues(0.dp)) {
-            ReaderView.Offered.forEachIndexed { index, option ->
-                if (index > 0) QhRowDivider(startIndent = QhSpacing.card)
-                ViewRow(copy.view(option), selected = option == view, onClick = { onView(option) })
+    val colors = QhTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ReaderView.Offered.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { option ->
+                    ViewTile(
+                        option = option,
+                        label = copy.view(option),
+                        selected = option == view,
+                        onClick = { onView(option) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
-            QhRowDivider(startIndent = QhSpacing.card)
-            ViewRow(copy.viewOneByOne, selected = false, onClick = onOneByOne)
         }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clip(QhTheme.shapes.lg)
+                .background(colors.surfaceMuted)
+                .pressable(onClick = onOneByOne, shape = QhTheme.shapes.lg, role = Role.Button)
+                .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+        ) {
+            Icon(Icons.Rounded.SwipeVertical, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
+            Text(oneByOneLabel, style = QhTheme.type.body, fontWeight = FontWeight.SemiBold, color = colors.ink)
+        }
+    }
+}
+
+@Composable
+private fun ViewTile(option: ReaderView, label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = QhTheme.colors
+    val shape = QhTheme.shapes.lg
+    val tint = if (selected) colors.primary else colors.inkSecondary
+    Column(
+        modifier
+            .heightIn(min = 84.dp)
+            .clip(shape)
+            .background(if (selected) colors.primaryContainer else colors.surfaceMuted)
+            .border(2.dp, if (selected) colors.primary else Color.Transparent, shape)
+            .pressable(onClick = onClick, haptic = HapticKind.Segment, shape = shape, role = Role.RadioButton)
+            .semantics { this.selected = selected }
+            .padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x2),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x1, Alignment.CenterVertically),
+    ) {
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            when (option) {
+                ReaderView.ARABIC_TRANSLATION -> Icon(Icons.Rounded.Translate, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                ReaderView.TRANSLATION -> Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                ReaderView.ARABIC -> Text("ع", style = QhTheme.type.title1, color = tint, maxLines = 1)
+                ReaderView.PAGES -> Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            }
+        }
+        Text(label, style = QhTheme.type.label, color = colors.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** "Арабский  ——o——  24": the label, a slider and the number; the name of the slider for a screen reader is [description]. */
+@Composable
+private fun SizeRow(
+    label: String,
+    description: String,
+    value: Int,
+    range: IntRange,
+    sliderValue: Float,
+    onSliderValue: (Float) -> Unit,
+    onChange: (Int) -> Unit,
+) {
+    val colors = QhTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        Text(label, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.widthIn(min = 76.dp, max = 120.dp))
+        QhSlider(
+            value = sliderValue,
+            onValueChange = { raw ->
+                onSliderValue(raw)
+                onChange(raw.roundToInt().coerceIn(range.first, range.last))
+            },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            steps = range.last - range.first - 1,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { contentDescription = description },
+        )
+        AnimatedCounter(value = value, style = QhTheme.type.title2, color = colors.ink)
     }
 }
 
@@ -355,61 +473,6 @@ internal fun ViewRow(text: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(text, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.weight(1f))
         if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
-    }
-}
-
-/**
- * "Title  26" over "(-) slider (+)": [value] is the whole number that is stored, [sliderValue] the thumb (it follows the finger directly).
- * The buttons step by one and are 48dp targets; they are the visible twin of dragging the thumb.
- */
-@Composable
-private fun SizeSlider(
-    title: String,
-    value: Int,
-    range: IntRange,
-    sliderValue: Float,
-    onSliderValue: (Float) -> Unit,
-    onChange: (Int) -> Unit,
-    smaller: String,
-    larger: String,
-) {
-    val colors = QhTheme.colors
-    fun step(delta: Int) {
-        val next = (value + delta).coerceIn(range.first, range.last)
-        onSliderValue(next.toFloat())
-        onChange(next)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            QhSectionHeader(title, Modifier.weight(1f))
-            AnimatedCounter(value = value, style = QhTheme.type.title2, color = colors.primary)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            QhIconButton(
-                icon = Icons.Rounded.Remove,
-                contentDescription = smaller,
-                onClick = { step(-1) },
-                enabled = value > range.first,
-                filled = false,
-            )
-            QhSlider(
-                value = sliderValue,
-                onValueChange = { raw ->
-                    onSliderValue(raw)
-                    onChange(raw.roundToInt().coerceIn(range.first, range.last))
-                },
-                valueRange = range.first.toFloat()..range.last.toFloat(),
-                steps = range.last - range.first - 1,
-                modifier = Modifier.weight(1f),
-            )
-            QhIconButton(
-                icon = Icons.Rounded.Add,
-                contentDescription = larger,
-                onClick = { step(1) },
-                enabled = value < range.last,
-                filled = false,
-            )
-        }
     }
 }
 

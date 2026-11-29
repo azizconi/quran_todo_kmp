@@ -22,8 +22,9 @@ struct AyahDecoration: View {
     var body: some View {
         let c = qh.colors
         ZStack(alignment: .leading) {
-            c.readerHighlight.opacity(marked ? 1 : 0)
-            Capsule().fill(c.gold).frame(width: 3).scaleEffect(y: marked ? 1 : 0.001).opacity(marked ? 1 : 0)
+            // The mockup: a soft rounded card for the ayah that sounds or was picked, no bar.
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(c.readerHighlight).opacity(marked ? 1 : 0)
+                .padding(.horizontal, QhSpacing.x2)
             if range != .none { RangeBracket(range: range, color: c.gold.opacity(0.85)) }
         }
         .animation(reduced ? nil : .easeOut(duration: 0.2), value: marked)

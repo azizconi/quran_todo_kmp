@@ -112,6 +112,20 @@ private struct ReaderLoading: View {
 
 // MARK: - Content
 
+/// The room under the glass buttons (the text starts below them and scrolls up under their gradient), the buttons themselves, and the
+/// swipe back of the navigation stack that the hidden native bar would turn off.
+private struct GlassBarRoom: ViewModifier {
+    let show: Bool
+    let bar: AnyView
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) { if show { Color.clear.frame(height: ReaderGlassBar<EmptyView>.rowHeight) } }
+            .overlay(alignment: .top) { if show { bar } }
+            .background(SwipeBackGuard(enabled: true))
+    }
+}
+
 private struct ReaderContent: View {
     let model: ReaderModel
 
@@ -193,6 +207,7 @@ private struct ReaderContent: View {
                 onScrolled(from: old, to: new)
             }
             .softBottomEdge()
+            .modifier(GlassBarRoom(show: recall?.active != true, bar: AnyView(glassBar)))
             .overlay(alignment: .bottom) { floaters(proxy: proxy, player: player, playingHere: playingHere) }
             .overlay(alignment: .trailing) { scrubber(proxy: proxy) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -229,7 +244,8 @@ private struct ReaderContent: View {
             .onChange(of: prefs.style) { _, _ in model.rebuildDisplays() }
         }
         .toolbar { toolbar }
-        .toolbarVisibility(headerHidden ? .hidden : .visible, for: .navigationBar)
+        // The native bar is only for the check mode; the reader draws its own glass buttons (`glassBar`).
+        .toolbarVisibility(recall?.active == true && !headerHidden ? .visible : .hidden, for: .navigationBar)
         .navigationTitle("")
         .sheet(item: $sheet, onDismiss: presentQueuedSheet) { sheetContent($0) }
         .navigationBarBackButtonHidden(recall?.active == true)
@@ -339,7 +355,6 @@ private struct ReaderContent: View {
         let readHere = readAlong.state == .listening && recall == nil && readAlong.ayah - 1 == index
         let marked = recall != nil ? false : (model.highlightIndex() == index || flash == index || readHere)
         let hasLine = marks?.hasLine == true
-        let nextHasLine = (index + 1 < total) ? (model.marks(at: index + 1)?.hasLine == true) : false
         let line: [String?]? = hasLine ? { let l = copy.mushaf.markLine(marks: marks!); return [l.start, l.end] }() : nil
         let practice = model.practice.value
         let range: ClosedRange<Int>? = practice.rangeEnabled ? (Int(practice.startAyah) - 1)...(Int(practice.endAyah) - 1) : nil
@@ -351,7 +366,6 @@ private struct ReaderContent: View {
             status: rdStatus(model.statusOf(ayah)), weak: model.isWeak(ayah), hasNote: model.hasNote(ayah),
             marked: marked, range: rangePosition(index, range),
             markLine: line, markSpoken: hasLine ? copy.mushaf.markLine(marks: marks!).spoken : "",
-            showDivider: index != total - 1 && !nextHasLine,
             arabicHidden: hidden, revealHint: hidden && index == firstHiddenIndex(),
             translationMissing: index == 0 && model.translationMissing.value.boolValue,
             follow: follow, playing: player.active && player.isPlaying,
@@ -566,17 +580,25 @@ private struct ReaderContent: View {
                 .accessibilityLabel(copy.hifz.exit)
             }
             ToolbarItem(placement: .principal) { recallTitle(recall) }
-        } else {
-            ToolbarItem(placement: .principal) { titleView }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { sheet = .appearance } label: {
-                    Text(ReaderText.appearanceButton(copy.language)).font(.custom("Manrope-Bold", size: 15)).foregroundStyle(qh.colors.ink)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel(copy.reader.textSettings)
-                moreMenu
-            }
         }
+    }
+
+    // MARK: Glass bar (the mockup Reader)
+
+    /// Round glass buttons (back, «Aa», «⋯») over the text, which fades out into the page colour under them, and the surah name always
+    /// in the middle with «Джуз 3 · стр. 42» under it. The bar goes away while the person reads down and comes back going up.
+    private var glassBar: some View {
+        ReaderGlassBar(
+            title: model.title(copy: copy),
+            place: model.place(at: max(reading, 0)).map { "\(copy.mushaf.juzLabel(juz: $0.juz)) \u{00B7} \(copy.mushaf.pageLabel(page: $0.page))" },
+            backLabel: copy.reader.back, appearanceLabel: copy.reader.textSettings, goToHint: copy.goTo.title,
+            onBack: { router.pop() }, onGoTo: { sheet = .goTo }, onAppearance: { sheet = .appearance },
+            more: { moreMenu }
+        )
+        .offset(y: headerHidden ? -90 : 0)
+        .opacity(headerHidden ? 0 : 1)
+        .allowsHitTesting(!headerHidden)
+        .accessibilityHidden(headerHidden)
     }
 
     /// «⋯»: go to an ayah, check yourself, the tafsir of the surah and the bookmark; «Следить» and the state of the surah stay here too.
@@ -596,7 +618,10 @@ private struct ReaderContent: View {
             Divider()
             Button { sheet = .surah(status: true) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
         } label: {
-            Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+            Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink)
+                .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                .qhGlass(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
         .accessibilityLabel(copy.reader.more)
         .accessibilityHint(rv.goToAyahMenu)
@@ -639,30 +664,6 @@ private struct ReaderContent: View {
             Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
         }
         .accessibilityLabel(label)
-    }
-
-    /// The title opens "Go to" and says so with a chevron; under it the page of the mushaf and the juz of the ayah at the top, so «Текст»
-    /// keeps its link to the pages.
-    private var titleView: some View {
-        let index = max(reading, 0)
-        let place = model.place(at: index)
-        return Button { sheet = .goTo } label: {
-            VStack(spacing: 0) {
-                HStack(spacing: 4) {
-                    Text(model.title(copy: copy)).qhText({ $0.title2 }).lineLimit(1)
-                    Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
-                }
-                if let place {
-                    Text("\(copy.mushaf.pageLabel(page: place.page)) \u{00B7} \(copy.mushaf.juzLabel(juz: place.juz).lowercased())")
-                        .qhText({ $0.label }, color: { $0.inkSecondary }).lineLimit(1)
-                }
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(model.title(copy: copy))
-        .accessibilityHint(copy.goTo.title)
     }
 
     // MARK: Sheets
