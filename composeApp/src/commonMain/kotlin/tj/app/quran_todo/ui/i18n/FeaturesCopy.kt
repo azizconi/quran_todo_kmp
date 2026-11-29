@@ -112,7 +112,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.PLAN to f(
         "Мой план", "Что вы заучиваете, в каком порядке и в каком темпе.",
-        "Откройте вкладку «Урок» и нажмите «Мой план».",
+        "Откройте «Настройки» → «Мои цели и экран» → «Заучивание» и нажмите «Мой план».",
         "Выберите суры, которые хотите выучить, и удобный темп.",
         "Приложение само подбирает отрывок на каждый день.",
     ),
@@ -124,13 +124,13 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.QUIZ to f(
         "Тест", "Несколько коротких вопросов о том, что вы прошли. В повторения ничего не записывается.",
-        "Откройте вкладку «Урок» и нажмите «Тест».",
+        "Откройте «Настройки» → «Мои цели и экран» → «Заучивание» и нажмите «Тест».",
         "Ответьте на вопросы: продолжите аят, назовите суру.",
         "В конце посмотрите, что получилось и что стоит повторить.",
     ),
     FeatureId.HARD_PLACES to f(
         "Трудные места", "Аяты, в которых вы чаще ошибаетесь, собраны в одном месте.",
-        "Откройте вкладку «Прогресс».",
+        "Откройте «Настройки» → «Мои цели и экран» → «Заучивание» → «Прогресс».",
         "Найдите раздел «Трудные места».",
         "Нажмите «Тренировать»: аяты идут по одному, не больше двадцати за раз.",
     ),
@@ -138,7 +138,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Проверьте себя", "Текст скрыт: вы вспоминаете аят сами, а потом сверяетесь.",
         "Откройте суру и включите «Проверьте себя».",
         "Читайте по памяти, пока текст закрыт.",
-        "Откройте аят, сверьтесь и отметьте «Помню» или «Ошибся».",
+        "Откройте аят, сверьтесь и отметьте «Помню» или «С ошибкой».",
     ),
     FeatureId.RECITE_ALOUD to f(
         "Прочитать вслух", "Прочтите отрывок вслух: приложение слушает и показывает, где вы запнулись.",
@@ -155,7 +155,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.REPORT to f(
         "Отчёт для устаза", "Короткий отчёт о ваших занятиях, который можно показать учителю.",
-        "Откройте вкладку «Прогресс».",
+        "Откройте «Настройки» → «Мои цели и экран» → «Заучивание» → «Прогресс».",
         "Нажмите «Отчёт для устаза» и выберите период.",
         "Отправьте отчёт учителю любым удобным способом.",
     ),
@@ -223,13 +223,13 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.KHATM to f(
         "Хатм", "Прочесть весь Коран к выбранной дате: приложение считает дневную норму.",
-        "Откройте вкладку «Урок» и нажмите «Хатм».",
+        "Откройте «Сегодня» и нажмите карточку «Хатм».",
         "Выберите дату, к которой хотите закончить.",
         "Читайте дневную норму и отмечайте прочитанное.",
     ),
     FeatureId.RAMADAN to f(
         "Рамадан", "Всё о месяце в одном месте: день месяца, джуз дня и ваш хатм.",
-        "Нажмите «Открыть»: откроется раздел Рамадана, даже вне месяца.",
+        "В Рамадан и перед ним на «Сегодня» нажмите «Открыть» на карточке Рамадана.",
         "Посмотрите джуз дня и ход хатма.",
         "Отсюда открываются последние десять ночей, хатм по намазам и итоги.",
     ),
@@ -259,7 +259,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.SEASONS to f(
         "Особые дни", "Напоминания об особых днях: сура Аль-Кахф в пятницу, Аль-Мульк по ночам, месяцы по хиджре.",
-        "Откройте вкладку «Урок»: наверху карточка текущего дня.",
+        "Откройте «Сегодня»: там появляется карточка особого дня.",
         "В пятницу в ней сура Аль-Кахф, по ночам — Аль-Мульк.",
         "Нажмите на карточку, чтобы открыть чтение.",
     ),
@@ -310,7 +310,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.PLAN to f(
         "My plan", "What you are memorizing, in which order and at what pace.",
-        "Open the Lesson tab and tap My plan.",
+        "Open Settings > My goals and screen > Memorize and tap My plan.",
         "Choose the surahs you want to learn and a comfortable pace.",
         "The app picks a passage for every day.",
     ),
@@ -322,13 +322,13 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.QUIZ to f(
         "Test", "A few short questions about what you have covered. Nothing is written to your reviews.",
-        "Open the Lesson tab and tap Test.",
+        "Open Settings > My goals and screen > Memorize and tap Test.",
         "Answer the questions: continue the ayah, name the surah.",
         "At the end, see how it went and what is worth reviewing.",
     ),
     FeatureId.HARD_PLACES to f(
         "Hard places", "The ayahs where you make mistakes most often, gathered in one place.",
-        "Open the Progress tab.",
+        "Open Settings > My goals and screen > Memorize > Progress.",
         "Find the Hard places section.",
         "Tap Train: ayahs come one by one, twenty at most at a time.",
     ),
@@ -353,7 +353,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.REPORT to f(
         "Report for your teacher", "A short report of your sessions that you can show to a teacher.",
-        "Open the Progress tab.",
+        "Open Settings > My goals and screen > Memorize > Progress.",
         "Tap Report for your teacher and choose a period.",
         "Send it to your teacher in any way you like.",
     ),
@@ -421,13 +421,13 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.KHATM to f(
         "Khatm", "Read the whole Quran by a date you choose: the app counts the daily portion.",
-        "Open the Lesson tab and tap Khatm.",
+        "Open Today and tap the Khatm card.",
         "Choose the date you want to finish by.",
         "Read the daily portion and mark what you have read.",
     ),
     FeatureId.RAMADAN to f(
         "Ramadan", "Everything about the month in one place: the day of the month, the juz of the day and your khatm.",
-        "Tap Open: the Ramadan section opens, even outside the month.",
+        "During Ramadan and just before it, tap Open on the Ramadan card in Today.",
         "See the juz of the day and the progress of your khatm.",
         "From here you reach the last ten nights, the khatm by prayers and the summary.",
     ),
@@ -457,7 +457,7 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.SEASONS to f(
         "Special days", "Reminders of special days: Al-Kahf on Friday, Al-Mulk at night, the Hijri months.",
-        "Open the Lesson tab: the card of the current day is on top.",
+        "Open Today: a card for the special day appears there.",
         "On Friday it holds Al-Kahf, at night Al-Mulk.",
         "Tap the card to open the reading.",
     ),
@@ -508,7 +508,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.PLAN to f(
         "Нақшаи ман", "Чиро аз бар мекунед, бо кадом тартиб ва бо кадом суръат.",
-        "Бахши «Дарс»-ро кушоед ва «Нақшаи ман»-ро пахш кунед.",
+        "«Танзимот» → «Мақсадҳо ва экрани ман» → «Аз ёд кардан»-ро кушоед ва «Нақшаи ман»-ро пахш кунед.",
         "Сураҳоеро, ки мехоҳед аз бар кунед, ва суръати мувофиқро интихоб кунед.",
         "Барнома барои ҳар рӯз порчаро худаш интихоб мекунад.",
     ),
@@ -520,13 +520,13 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.QUIZ to f(
         "Тест", "Якчанд саволи кӯтоҳ дар бораи он чи гузаштаед. Ба такрор чизе сабт намешавад.",
-        "Бахши «Дарс»-ро кушоед ва «Тест»-ро пахш кунед.",
+        "«Танзимот» → «Мақсадҳо ва экрани ман» → «Аз ёд кардан»-ро кушоед ва «Тест»-ро пахш кунед.",
         "Ба саволҳо ҷавоб диҳед: оятро давом диҳед, сураро номбар кунед.",
         "Дар охир бубинед, ки чӣ шуд ва чиро такрор кардан даркор аст.",
     ),
     FeatureId.HARD_PLACES to f(
         "Ҷойҳои душвор", "Оятҳое, ки дар онҳо бештар хато мекунед, дар як ҷо ҷамъ шудаанд.",
-        "Бахши «Пешрафт»-ро кушоед.",
+        "«Танзимот» → «Мақсадҳо ва экрани ман» → «Аз ёд кардан» → «Пешрафт»-ро кушоед.",
         "Қисмати «Ҷойҳои душвор»-ро ёбед.",
         "«Машқ кардан»-ро пахш кунед: оятҳо яктогӣ меоянд, ҳар дафъа на бештар аз бист.",
     ),
@@ -551,7 +551,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.REPORT to f(
         "Ҳисобот барои устод", "Ҳисоботи кӯтоҳ дар бораи машғулиятҳои шумо, ки онро ба устод нишон додан мумкин аст.",
-        "Бахши «Пешрафт»-ро кушоед.",
+        "«Танзимот» → «Мақсадҳо ва экрани ман» → «Аз ёд кардан» → «Пешрафт»-ро кушоед.",
         "«Ҳисобот барои устод»-ро пахш кунед ва давраро интихоб намоед.",
         "Ҳисоботро бо роҳи дилхоҳ ба устод фиристед.",
     ),
@@ -619,13 +619,13 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.KHATM to f(
         "Хатм", "Тамоми Қуръонро то санаи интихобшуда хондан: барнома меъёри рӯзонаро ҳисоб мекунад.",
-        "Бахши «Дарс»-ро кушоед ва «Хатм»-ро пахш кунед.",
+        "«Имрӯз»-ро кушоед ва корти «Хатм»-ро пахш кунед.",
         "Санаеро интихоб кунед, ки мехоҳед то он анҷом диҳед.",
         "Меъёри рӯзонаро хонед ва хондашударо қайд намоед.",
     ),
     FeatureId.RAMADAN to f(
         "Рамазон", "Ҳама чиз дар бораи моҳ дар як ҷо: рӯзи моҳ, ҷузи рӯз ва хатми шумо.",
-        "«Кушодан»-ро пахш кунед: бахши Рамазон кушода мешавад, ҳатто берун аз моҳ.",
+        "Дар Рамазон ва пеш аз он дар «Имрӯз» дар корти Рамазон «Кушодан»-ро пахш кунед.",
         "Ҷузи рӯз ва пешравии хатмро бубинед.",
         "Аз ин ҷо даҳ шаби охир, хатм аз рӯи намозҳо ва натиҷаҳо кушода мешаванд.",
     ),
@@ -655,7 +655,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.SEASONS to f(
         "Рӯзҳои махсус", "Ёдрас дар бораи рӯзҳои махсус: сураи Кахф рӯзи ҷумъа, Мулк шабона, моҳҳои ҳиҷрӣ.",
-        "Бахши «Дарс»-ро кушоед: дар боло корти рӯзи ҷорӣ ҳаст.",
+        "«Имрӯз»-ро кушоед: дар он корти рӯзи махсус пайдо мешавад.",
         "Рӯзи ҷумъа дар он сураи Кахф, шабона — Мулк аст.",
         "Корти онро пахш кунед, то хондан кушода шавад.",
     ),
@@ -706,7 +706,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.PLAN to f(
         "Mening rejam", "Nimani yodlayotganingiz, qaysi tartibda va qanday sur’atda.",
-        "“Dars” bo‘limini oching va “Mening rejam”ni bosing.",
+        "“Sozlamalar” → “Maqsadlar va ekran” → “Yodlash”ni oching va “Mening rejam”ni bosing.",
         "Yodlamoqchi bo‘lgan suralarni va qulay sur’atni tanlang.",
         "Ilova har kuni uchun parchani o‘zi tanlaydi.",
     ),
@@ -718,13 +718,13 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.QUIZ to f(
         "Test", "O‘tganlaringiz haqida bir nechta qisqa savol. Takrorlarga hech narsa yozilmaydi.",
-        "“Dars” bo‘limini oching va “Test”ni bosing.",
+        "“Sozlamalar” → “Maqsadlar va ekran” → “Yodlash”ni oching va “Test”ni bosing.",
         "Savollarga javob bering: oyatni davom ettiring, surani ayting.",
         "Oxirida nima bo‘lganini va nimani takrorlash kerakligini ko‘ring.",
     ),
     FeatureId.HARD_PLACES to f(
         "Qiyin joylar", "Eng ko‘p adashadigan oyatlaringiz bir joyga yig‘ilgan.",
-        "“Natija” bo‘limini oching.",
+        "“Sozlamalar” → “Maqsadlar va ekran” → “Yodlash” → “Natija”ni oching.",
         "“Qiyin joylar” qismini toping.",
         "“Mashq qilish”ni bosing: oyatlar birma-bir keladi, bir safarda yigirmadan ko‘p emas.",
     ),
@@ -749,7 +749,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.REPORT to f(
         "Ustoz uchun hisobot", "Mashg‘ulotlaringiz haqida qisqa hisobot, uni ustozga ko‘rsatish mumkin.",
-        "“Natija” bo‘limini oching.",
+        "“Sozlamalar” → “Maqsadlar va ekran” → “Yodlash” → “Natija”ni oching.",
         "“Ustoz uchun hisobot”ni bosing va davrni tanlang.",
         "Hisobotni ustozga o‘zingizga qulay yo‘l bilan yuboring.",
     ),
@@ -817,13 +817,13 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.KHATM to f(
         "Xatm", "Butun Qur’onni tanlangan sanagacha o‘qish: ilova kunlik me’yorni hisoblaydi.",
-        "“Dars” bo‘limini oching va “Xatm”ni bosing.",
+        "“Bugun”ni oching va “Xatm” kartasini bosing.",
         "Qaysi sanagacha tugatmoqchi ekaningizni tanlang.",
         "Kunlik me’yorni o‘qing va o‘qiganingizni belgilang.",
     ),
     FeatureId.RAMADAN to f(
         "Ramazon", "Oy haqida hammasi bir joyda: oyning kuni, kun juzi va xatmingiz.",
-        "“Ochish”ni bosing: Ramazon bo‘limi ochiladi, oydan tashqarida ham.",
+        "Ramazonda va undan oldin “Bugun”dagi Ramazon kartasida “Ochish”ni bosing.",
         "Kun juzini va xatm borishini ko‘ring.",
         "Bu yerdan oxirgi o‘n kecha, namozlar bo‘yicha xatm va yakunlar ochiladi.",
     ),
@@ -853,7 +853,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.SEASONS to f(
         "Maxsus kunlar", "Maxsus kunlar haqida eslatma: juma kuni Kahf, kechasi Mulk, hijriy oylar.",
-        "“Dars” bo‘limini oching: tepada joriy kun kartasi bor.",
+        "“Bugun”ni oching: unda maxsus kun kartasi paydo bo‘ladi.",
         "Juma kuni unda Kahf surasi, kechasi Mulk.",
         "O‘qishni ochish uchun kartani bosing.",
     ),
@@ -904,7 +904,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.PLAN to f(
         "Planım", "Neyi ezberlediğiniz, hangi sırayla ve hangi hızla.",
-        "Ders sekmesini açın ve Planım’a dokunun.",
+        "Ayarlar > Hedefler ve ekran > Ezber’i açın ve Planım’a dokunun.",
         "Ezberlemek istediğiniz sureleri ve rahat bir hız seçin.",
         "Uygulama her gün için bölümü kendisi seçer.",
     ),
@@ -916,13 +916,13 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.QUIZ to f(
         "Test", "Geçtikleriniz hakkında birkaç kısa soru. Tekrarlarınıza hiçbir şey yazılmaz.",
-        "Ders sekmesini açın ve Test’e dokunun.",
+        "Ayarlar > Hedefler ve ekran > Ezber’i açın ve Test’e dokunun.",
         "Soruları yanıtlayın: ayeti sürdürün, sureyi söyleyin.",
         "Sonunda nasıl geçtiğini ve neyi tekrar etmeniz gerektiğini görün.",
     ),
     FeatureId.HARD_PLACES to f(
         "Zor yerler", "En çok yanıldığınız ayetler tek yerde toplanır.",
-        "İlerleme sekmesini açın.",
+        "Ayarlar > Hedefler ve ekran > Ezber > İlerleme’yi açın.",
         "Zor yerler bölümünü bulun.",
         "Çalış’a dokunun: ayetler tek tek gelir, her seferde en çok yirmi.",
     ),
@@ -947,7 +947,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.REPORT to f(
         "Hoca için rapor", "Çalışmalarınız hakkında hocaya gösterebileceğiniz kısa bir rapor.",
-        "İlerleme sekmesini açın.",
+        "Ayarlar > Hedefler ve ekran > Ezber > İlerleme’yi açın.",
         "Hoca için rapor’a dokunun ve bir dönem seçin.",
         "Raporu hocanıza uygun bir yolla gönderin.",
     ),
@@ -1015,13 +1015,13 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.KHATM to f(
         "Hatim", "Kur’an’ın tamamını seçtiğiniz tarihe kadar okuyun: uygulama günlük payı hesaplar.",
-        "Ders sekmesini açın ve Hatim’e dokunun.",
+        "Bugün’ü açın ve Hatim kartına dokunun.",
         "Bitirmek istediğiniz tarihi seçin.",
         "Günlük payınızı okuyun ve okuduklarınızı işaretleyin.",
     ),
     FeatureId.RAMADAN to f(
         "Ramazan", "Ay hakkında her şey tek yerde: ayın günü, günün cüzü ve hatminiz.",
-        "Aç’a dokunun: Ramazan bölümü, ay dışında bile açılır.",
+        "Ramazan’da ve öncesinde Bugün’deki Ramazan kartında Aç’a dokunun.",
         "Günün cüzünü ve hatminizin ilerleyişini görün.",
         "Buradan son on gece, namazlara göre hatim ve özet açılır.",
     ),
@@ -1051,7 +1051,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
     ),
     FeatureId.SEASONS to f(
         "Özel günler", "Özel günlerin hatırlatması: cuma Kehf, geceleri Mülk, hicri aylar.",
-        "Ders sekmesini açın: üstte günün kartı vardır.",
+        "Bugün’ü açın: orada özel gün kartı görünür.",
         "Cuma günü Kehf suresi, geceleri Mülk suresi.",
         "Okumayı açmak için karta dokunun.",
     ),
