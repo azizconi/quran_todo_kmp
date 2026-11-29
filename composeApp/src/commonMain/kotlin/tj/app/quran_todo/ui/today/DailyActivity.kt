@@ -119,6 +119,12 @@ class DailyActivity(
         record { current -> if (index in current.ayahs || current.ayahs.size >= MAX_AYAHS) current else current.copy(ayahs = current.ayahs + index) }
     }
 
+    /** An ayah the pager of «Scroll» rested on: counts as [recordMeaningIndex] and feeds the first-value rule with the day's total. */
+    fun recordFeedAyah(index: Int) {
+        recordMeaningIndex(index)
+        ledger?.firstValue?.feedAyahs(_state.value.on(today()).ayahs.size)
+    }
+
     /** The same by the place [surah]:[ayah] (a commentary that was opened); a place that does not exist is ignored. */
     fun recordMeaning(surah: Int, ayah: Int) {
         if (surah !in 1..QuranFacts.SURAH_COUNT || ayah !in 1..QuranFacts.ayahCount(surah)) return

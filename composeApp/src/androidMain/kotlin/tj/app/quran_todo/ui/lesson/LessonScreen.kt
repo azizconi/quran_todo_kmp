@@ -166,6 +166,8 @@ fun LessonScreen(
         if (!finished) return@LaunchedEffect
         delay(ReviewPromptDelayMillis)
         InAppReview.onLessonFinished(context)
+        // A week in a row is its own happy moment (the rules still let the card show once in a while only).
+        if (viewModel.streak.value == 7) InAppReview.onMoment(context, tj.app.quran_todo.ui.store.ReviewMoment.STREAK_7)
     }
 
     var showExit by rememberSaveable { mutableStateOf(false) }

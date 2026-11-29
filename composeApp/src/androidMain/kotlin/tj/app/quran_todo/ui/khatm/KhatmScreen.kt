@@ -92,6 +92,18 @@ fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTarge
             }
         }
     }
+    // A juz of the plan was finished by this change of the read page: a happy moment for the review card.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val lastPage = ui.state?.progress?.lastPage
+    var previousPage by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(lastPage) {
+        val before = previousPage
+        previousPage = lastPage
+        if (before != null && lastPage != null && tj.app.quran_todo.ui.store.InAppReview.juzFinishedBetween(before, lastPage)) {
+            kotlinx.coroutines.delay(1_500)
+            tj.app.quran_todo.ui.store.InAppReview.onMoment(context, tj.app.quran_todo.ui.store.ReviewMoment.JUZ_DONE)
+        }
+    }
     var datePickerFor by rememberSaveable { mutableStateOf<String?>(if (openTargetPicker) "change" else null) }
     // The page a new plan starts on: the first one, or the page the person is on now.
     var fromPage by rememberSaveable { mutableIntStateOf(1) }

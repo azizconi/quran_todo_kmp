@@ -35,6 +35,12 @@ object InAppReview {
      */
     suspend fun onLessonFinished(context: Context) = onMoment(context, ReviewMoment.LESSON)
 
+    /** True when the reading plan went from page [before] to page [after] over the end of a juz. */
+    fun juzFinishedBetween(before: Int, after: Int): Boolean =
+        after > before && (before.coerceAtLeast(1)..after.coerceAtMost(603)).any { page ->
+            tj.app.quran_todo.common.mushaf.MushafPages.juzOf(page) != tj.app.quran_todo.common.mushaf.MushafPages.juzOf(page + 1)
+        }
+
     /** The person was shown an error (a failed save, a failed download ...): no card for [ReviewRules.QUIET_AFTER_ERROR_MS]. */
     fun noteError(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
