@@ -305,9 +305,6 @@ fun TodayScreen(
                     item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
                 }
                 item(key = "season") { TodaySeasonCard(actions) }
-                if (ui.tipVisible) {
-                    item(key = "tip") { TodayTip(copy = copy, onClose = viewModel::dismissTip) }
-                }
             }
         }
 

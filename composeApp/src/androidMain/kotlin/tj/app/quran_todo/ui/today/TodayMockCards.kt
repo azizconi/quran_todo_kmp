@@ -83,8 +83,7 @@ internal fun MockCard(
 }
 
 /**
- * "Continue reading" as the mockup draws it: a solid green card, the surah and the place, one line of the ayah, and the bar of the
- * juz with "Juz 3 · 34 %". No listen button (the reader and the mini player listen). Grows into the reader like the old card.
+ * "Continue reading" as the mockup draws it: a solid green card, the surah and the place, one line of the ayah,. No listen button (the reader and the mini player listen). Grows into the reader like the old card.
  */
 @Composable
 internal fun ContinueGreenCard(item: ContinueUi, arabic: String?, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
@@ -94,8 +93,6 @@ internal fun ContinueGreenCard(item: ContinueUi, arabic: String?, copy: TodayCop
     val origin = Origin.TODAY
     val on = colors.onPrimary
     val title = if (item.isFresh) item.name else "${item.name} · ${item.surah}:${item.ayah}"
-    val percent = (item.juzProgress * 100f).roundToInt().coerceIn(0, 100)
-    val juzLine = if (item.juz > 0) copy.continueJuz(item.juz, percent) else null
     MockCard(
         modifier = modifier
             .fillMaxWidth()
@@ -123,26 +120,7 @@ internal fun ContinueGreenCard(item: ContinueUi, arabic: String?, copy: TodayCop
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (!item.isFresh && juzLine != null) {
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(on.copy(alpha = 0.25f)),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(item.juzProgress.coerceIn(0f, 1f))
-                            .height(4.dp)
-                            .background(on),
-                    )
-                }
-                Text(juzLine, style = type.label, color = on.copy(alpha = 0.9f))
-            }
-        } else if (item.isFresh) {
+        if (item.isFresh) {
             Spacer(Modifier.height(6.dp))
             Text(copy.continueFresh, style = type.label, color = on.copy(alpha = 0.9f))
         }
@@ -206,9 +184,7 @@ internal fun LessonCardUi.isCompact(): Boolean =
 internal fun MeaningFeedCard(ui: TodayUi, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
     val colors = QhTheme.colors
     val type = QhTheme.type
-    val ring = ui.strip.rings.firstOrNull { it.goal == Goal.MEANING }
     val feed = ui.feedAyah
-    val count = ring?.target ?: ui.goals.ayahs
     MockCard(modifier = modifier.fillMaxWidth(), onClick = { actions.openFeed(0, 0) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(copy.cardTitle(TodayCardId.MEANING_FEED), style = type.title2, color = colors.ink, modifier = Modifier.weight(1f))
@@ -220,10 +196,9 @@ internal fun MeaningFeedCard(ui: TodayUi, copy: TodayCopy, actions: TodayActions
             style = type.body.copy(fontSize = 20.sp, lineHeight = 27.sp),
             color = colors.ink,
         )
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (feed != null) "${feed.surah}:${feed.ayah}" else "", style = type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = colors.inkTertiary)
-            if (count > 0) Text(copy.meaningToday(count), style = type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = colors.inkTertiary, textAlign = TextAlign.End)
+        if (feed != null) {
+            Spacer(Modifier.height(8.dp))
+            Text("${feed.surah}:${feed.ayah}", style = type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal), color = colors.inkTertiary)
         }
     }
 }
