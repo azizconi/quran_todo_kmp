@@ -126,7 +126,11 @@ fun TodayScreen(
     val copy = rememberTodayCopy()
     val language = LocalAppLanguage.current
     val homeViewModel = koinViewModel<HomeUiViewModel>()
-    LaunchedEffect(language) { homeViewModel.setLanguage(language) }
+    LaunchedEffect(language) {
+        homeViewModel.setLanguage(language)
+        // The ayah of the day and the card "Browse the meanings" read the translation of this language, not a cached one.
+        viewModel.setLanguage(language)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { homeViewModel.onResume() }
     // Frozen while another screen is on top, so the cards do not change under a shared element animation.
     val home by homeViewModel.ui.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
@@ -460,7 +464,7 @@ private fun LazyItemScope.TodayCardFrame(
                     homeViewModel = homeViewModel,
                     actions = actions,
                     copy = copy,
-                    modifier = if (modifier == Modifier) Modifier else Modifier.fillMaxHeight(),
+                    modifier = if (modifier == Modifier) Modifier else Modifier.fillMaxSize(),
                 )
             }
         }

@@ -51,7 +51,9 @@ struct TodayScreen: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .onAppear { QhHaptics.shared.prepare() }
+        .onAppear { QhHaptics.shared.prepare(); model.vm.setLanguage(next: copy.language) }
+        // The ayah of the day and "Browse the meanings" read the translation of the current language, not a cached one.
+        .onChange(of: copy.language) { _, language in model.vm.setLanguage(next: language) }
         .onDisappear {
             undo = nil
             if model.ui.value.editing { model.vm.finishEditing() }

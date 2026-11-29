@@ -13,7 +13,7 @@ class QhShapes(
     val xs: CornerBasedShape = RoundedCornerShape(8.dp),
     val sm: CornerBasedShape = RoundedCornerShape(12.dp),
     val md: CornerBasedShape = RoundedCornerShape(16.dp),
-    val lg: CornerBasedShape = RoundedCornerShape(22.dp),
+    val lg: CornerBasedShape = RoundedCornerShape(26.dp),
     val xl: CornerBasedShape = RoundedCornerShape(28.dp),
     /** Pills: buttons, chips, fields. */
     val full: CornerBasedShape = RoundedCornerShape(percent = 50),

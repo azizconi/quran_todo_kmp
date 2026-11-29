@@ -32,7 +32,15 @@ class SettingsHubCopy(
     private val translationValueTemplate: String,
 ) {
     /** The value of «Чтение и перевод»: "Перевод: Рувад". */
-    fun translationValue(name: String): String = translationValueTemplate.replace("{name}", name)
+    fun translationValue(name: String): String = translationValueTemplate.replace("{name}", shortEditionName(name))
+}
+
+/** «Центр «Рувад»» -> «Рувад»: the value of a settings row is one short word; the full name stays on the translation page. */
+internal fun shortEditionName(name: String): String {
+    var short = name.trim()
+    for (prefix in listOf("Центр ", "Маркази ")) short = short.removePrefix(prefix)
+    for (suffix in listOf(" Çeviri Merkezi", " markazi", " Center")) short = short.removeSuffix(suffix)
+    return short.removeSurrounding("«", "»").trim().ifEmpty { name }
 }
 
 fun settingsHubCopy(language: AppLanguage): SettingsHubCopy = when (language) {

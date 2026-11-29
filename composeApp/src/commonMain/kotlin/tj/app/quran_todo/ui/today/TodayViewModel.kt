@@ -334,7 +334,7 @@ class TodayViewModel(
 
     /** The ayah of the day with its Arabic text and the translation of the edition chosen for the language (the text is never changed). */
     private fun dayAyahText(): Flow<DayAyahText?> = combine(
-        languageState,
+        languageState.combine(TranslationChoice.store.revision) { language, _ -> language },
         today.map { DayAyah.pick(it) }.distinctUntilChanged(),
         home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
     ) { language, ref, quran -> Triple(language, ref, quran) }
@@ -357,21 +357,23 @@ class TodayViewModel(
 
     /** The translation of the ayah of the shared reading place (the card "Browse the meanings"); null without a place or a translation. */
     private fun feedAyahText(): Flow<FeedAyahUi?> = combine(
-        languageState,
+        languageState.combine(TranslationChoice.store.revision) { language, _ -> language },
         uiPrefs.readingPlace,
         home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
     ) { language, place, quran -> Triple(language, place, quran) }
         .mapLatest { (language, place, quran) ->
-            val at = place ?: return@mapLatest null
-            val entity = quran.firstOrNull { it.surah.number == at.surah }?.ayahs?.firstOrNull { it.numberInSurah == at.ayah } ?: return@mapLatest null
+            // Without a saved place (a fresh install) the card shows the meaning of 1:1.
+            val surahNumber = place?.surah ?: 1
+            val ayahNumber = place?.ayah ?: 1
+            val entity = quran.firstOrNull { it.surah.number == surahNumber }?.ayahs?.firstOrNull { it.numberInSurah == ayahNumber } ?: return@mapLatest null
             val text = try {
-                reference?.getAyahTranslations(at.surah, language, QuranFacts.ayahCount(at.surah))?.get(entity.number)?.takeIf { it.isNotBlank() }
+                reference?.getAyahTranslations(surahNumber, language, QuranFacts.ayahCount(surahNumber))?.get(entity.number)?.takeIf { it.isNotBlank() }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 null
             } ?: return@mapLatest null
-            FeedAyahUi(at.surah, at.ayah, text)
+            FeedAyahUi(surahNumber, ayahNumber, text)
         }
         .flowOn(Dispatchers.Default)
 
