@@ -19,8 +19,8 @@ KUNLIK DARS
 Ilovani oching — dars tayyor, an’anaviy tartibda:
 • Yangi — bugunga qisqa parcha. Tinglang, o‘qing va yoddan eslab ayting.
 • Yaqinda — oxirgi kunlar va haftalarning parchalari; ular zinapoya bo‘yicha takrorlanadi: 1, 3, 7, 14 va 30 kundan keyin.
-• Eski — yaxshi yodlanganlar aylana bo‘ylab o‘tadi, hech narsa yo‘qolmasligi uchun.
-Har oyatdan keyin halol javob berasiz: «Esimda» yoki «Qiyin». Qiyin oyatlar belgilanadi va mustahkamlanguncha qaytib keladi.
+• Takrorlash — yaxshi yodlanganlar mushaf sahifalari bo‘yicha aylana bo‘ylab o‘tadi, hech narsa yo‘qolmasligi uchun.
+Dars 2–3 oyatlik qismlardan iborat: tinglang, o‘qing, yoddan eslang. Har qismdan keyin halol javob berasiz: «Esimda» yoki «Xato bilan». Xato bilan o‘tgan oyatlar mustahkamlanguncha qaytib keladi.
 
 MENING REJAM VA PROGNOZ
 Nimani yodlashni tanlang: Amma juzi, Tabarak juzi, Qur’onni boshidan yoki o‘z suralaringiz. Tezlikni kuniga nechta oyat bilan belgilang yoki tugatmoqchi bo‘lgan sanangizni tanlang — ilova qachon tugatishingizni ko‘rsatadi. Ba’zi suralarni allaqachon bilasizmi? Ularni belgilang: ular darhol takrorlash aylanasiga tushadi, qaytadan o‘rgatilmaydi.
@@ -34,13 +34,12 @@ O‘QING VA TINGLANG
 • 12 qori, jumladan Mishari al-Afosiy, Sudays, Shuraym, al-Husariy va Abdulbosit. Yodlash uchun al-Husariyning sekin yozuvi bor.
 • Qori o‘qiyotganda joriy so‘z ajralib turadi. So‘zni bossangiz, ovoz shu joydan boshlanadi.
 • Parchani takrorlash va «aks-sado» rejimi: qori o‘qiydi, keyin navbat sizda. Ekran o‘chiq bo‘lsa ham ovoz davom etadi.
-• Joriy oyat ostida: «Tinglash», «Takror» va «Yana»; istalgan sura va oyatga o‘tish mumkin.
+• «Varaqlash»: ekranda bitta oyat, tarjimasi bilan.
 • Tajvid: o‘qish qoidalari rang bilan ajratilgan.
 
 TUSHUNING
-• Har bir til uchun bir nechta tarjima.
+• QuranEnc (Rowwad markazi) ma’no tarjimasi: o‘zbek, rus, ingliz, turk va tojik tillarida, ilovaning ichida.
 • Oyat varag‘ida tafsir; tilingizda bo‘lmasa, ilova boshqasini ko‘rsatadi va tilini belgilaydi.
-• So‘zlar ma’nosi faqat inglizcha.
 • Tarjimani to‘liq yuklab olsangiz, uning matnidan qidirish mumkin.
 • O‘xshash oyatlar: oyatda belgi va farqi ajratilgan ro‘yxat.
 
@@ -48,22 +47,27 @@ O‘ZINGIZNI TEKSHIRING
 • «Eslang»: birinchi harflar, har ikkinchi so‘z yoki asta yashirish bo‘yicha maslahat.
 • «Test»: oyatni davom ettiring, keyingisini ayting, sura boshini toping, oyatlarni tartibga soling, oyat qayerdaligini ayting.
 • «O‘xshashlarini farqlang» va qiyin oyatlar mashqi.
-• «Eslang»da o‘z qiroatingizni yozib, qori bilan solishtiring; u telefoningizda qoladi. Ilova o‘qishingizni baholamaydi.
 
 INTERNETSIZ HAM ISHLAYDI
 Arabcha matn ilovaning ichida. Ovoz va tarjimalarni oldindan «Yuklashlar va xotira» bo‘limida yuklab olish mumkin («Faqat Wi-Fi orqali» rejimi bor).
 
 HALOL NATIJA
-«Natija» bo‘limida rejangiz: qancha o‘tilgani va qachon tugatishingiz. Kunlar seriyasi, oxirgi 30 kundagi faollik, butun Qur’on xaritasi va juzlar bo‘yicha natija. «Batafsil» bo‘limida: har bir sura va juzni qanchalik eslab qolganingiz, yil kalendari, reja suralari bo‘yicha prognoz va eng qiyin joylar.
+Rejangiz: qancha o‘tilgani va qachon tugatishingiz. Kunlar seriyasi, oxirgi 30 kundagi faollik, butun Qur’on xaritasi va juzlar bo‘yicha natija. «Batafsil» bo‘limida: har bir sura va juzni qanchalik eslab qolganingiz, yil kalendari, reja suralari bo‘yicha prognoz va eng qiyin joylar.
 Ustoz uchun hafta, oy yoki o‘zingiz tanlagan davr hisoboti: rasm, PDF yoki matn ko‘rinishida.
+
+HAR KUNI BITTA OYAT
+O‘zingiz tanlagan vaqtda oyat va tarjimasi bilan bildirishnoma. Oyatni chiroyli karta ko‘rinishida ulashing.
+
+RAMAZON VA XATM
+30 kunlik yoki sanagacha xatm rejasi. Ramazonda: oy ekrani, «Men bilan taroveh» va tunning juzi.
 
 VIDJET
 • Asosiy ekrandagi vidjet bugungi dars va seriyani ko‘rsatadi.
 
 MA’LUMOTLARINGIZ — O‘ZINGIZNIKI
 • Akkaunt kerak emas.
-• Anonim statistika va nosozlik hisobotlari xatolarni topishga yordam beradi; ularni ilovada o‘chirib qo‘yish mumkin.
-• Natijalarni boshqa telefonga fayl orqali ko‘chiring. Bulutli sinxronlash yo‘q.
+• Anonim statistika va nosozlik hisobotlari odatda o‘chiq: ularni faqat siz sozlamalarda yoqasiz.
+• Natijalarni boshqa telefonga fayl orqali ko‘chiring.
 
 TILLAR
 Rus, ingliz, tojik, o‘zbek va turk tillari.
@@ -72,10 +76,10 @@ BILISH FOYDALI
 Quran Hifz o‘qishingizni tekshirmaydi va ustozning o‘rnini bosmaydi: o‘zingizni o‘zingiz baholaysiz, ilova esa jadvalni yuritadi.
 
 ## What's new
-Quran Hifz 2.0 — katta yangilanish
-• Yangi ko‘rinish: uchta bo‘lim — Dars, Qur’on va Natija
-• Kunlik dars: yangi, yaqinda va eski, reja va tugash sanasi bilan
-• Mushaf sahifalari, tajvid ranglari va so‘zlari ajraladigan 12 qori
-• Oyat ostida: «Tinglash», «Takror» va «Yana»; istalgan oyatga o‘tish
-• Test, o‘xshash oyatlar va o‘z qiroatingizni yozib olish
-• Reja bo‘yicha natija, ustoz uchun hisobot va vidjet
+Uchta bo‘lim: Bugun, Qur’on va Sozlamalar
+• 2–3 oyatlik qismlardan dars: tinglang, o‘qing, eslang
+• Yangi, Yaqinda va Takrorlash mushaf sahifalari bo‘yicha
+• «Varaqlash»: bitta oyat tarjimasi bilan
+• Oyat bildirishnomalari va ulashiladigan kartalar
+• Ramazon, «Men bilan taroveh», 30 kechada xatm, ustoz uchun hisobot
+• Statistika siz yoqmaguningizcha o‘chiq

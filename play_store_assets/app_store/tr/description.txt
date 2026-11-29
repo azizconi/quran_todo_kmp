@@ -6,8 +6,8 @@ DERSİNİZ HER GÜN HAZIR
 Geleneksel sebak, sebki ve menzil düzeninde:
 • Yeni: bugün için kısa bir bölüm. Dinleyin, okuyun, sonra ezberden okuyun.
 • Yakın: son haftaların bölümleri 1, 3, 7, 14 ve 30 gün sonra geri gelir.
-• Eski: iyi bildikleriniz döngüde tekrarlanır, hiçbiri kaybolmaz.
-Her ayetten sonra «Hatırlıyorum» ya da «Zor» seçin. Zor ayetler oturana kadar geri gelir.
+• Tekrar: iyi bildikleriniz mushaf sayfalarıyla döngüde tekrarlanır, hiçbiri kaybolmaz.
+Ders 2–3 ayetlik bölümlerle ilerler: dinleyin, okuyun, ezberden hatırlayın. Her bölümden sonra «Hatırlıyorum» ya da «Hatalı» seçin. Hatalı ayetler oturana kadar geri gelir.
 
 SİZE GÖRE PLAN
 Amme cüzü, Tebâreke cüzü, tüm Kur’an ya da kendi seçtiğiniz sureler. Hızı günde kaç ayet olarak ya da bir bitiş tarihiyle belirleyin; uygulama ne zaman bitireceğinizi gösterir. Zaten bildiğiniz sureler doğrudan tekrara girer.
@@ -25,8 +25,8 @@ OKUYUN VE DİNLEYİN
 • Renkli tecvid ve açıklaması.
 
 EZBERLEDİĞİNİZİ ANLAYIN
-• Her dil için birkaç meal ve her ayet için tefsir.
-• Kelime anlamları (İngilizce).
+• QuranEnc (Rowwad Çeviri Merkezi) meali, uygulamanın beş dilinde, ve tefsir.
+• «Kaydır»: ekranda tek ayet, meali ile birlikte.
 • Farkları vurgulanmış benzer ayetler.
 
 İLERLEMENİZ GÖZÜNÜZÜN ÖNÜNDE
@@ -34,13 +34,24 @@ Gün serisi, tüm Kur’an haritası, cüzlere göre ilerleme ve planınız içi
 
 DAHASI
 • Seçtiğiniz saatte hatırlatma; günün dersi bittiyse gelmez. Planı 1–14 gün durdurun, seriniz bozulmaz.
-• 30 günde ya da istediğiniz tarihe kadar hatim planı. Ramazan’da tek dokunuşla aylık hatim ve teravih için «Gecenin cüzü».
+• Ayet bildirimi ve paylaşabileceğiniz ayet kartı.
+• 30 günde ya da istediğiniz tarihe kadar hatim planı. Ramazan’da ay ekranı, «Benimle teravih» ve «Gecenin cüzü». Ramazan’la ilgili her şey ve hoca raporu satın alma gerektirmez.
 • Ana ekranda günün dersini ve serinizi gösteren widget.
 • İnternetsiz çalışır: Arapça metin uygulamanın içinde; ses ve mealler önceden indirilebilir.
 
+HIFZ+ (ABONELİK)
+Ders, okuma, mushaf, meal, tefsir, dinleme, hatim, Ramazan ve hoca raporu abonelik olmadan çalışır. Hifz+ okuyuşunuzu sesle denetlemeyi ekler:
+• Sınırsız «Kendinizi sesle sınayın»: metin gizlidir, doğru okudukça kelimeler açılır; atlanan, değişen ve fazla kelimeler işaretlenir. Abonelik olmadan günde bir kontrol.
+• Derste «Hatırlayın» adımı sesle.
+• Hata geçmişi ve akıllı tekrar: hatalı ayetler daha sık geri gelir.
+Sesiniz cihazda işlenir ve kaydedilmez; tanıma modeli bir kez indirilir. Uygulama yanılabilir, harekeleri ve tecvidi denetlemez, hocanın yerini tutmaz.
+Yıllık: $59,99 (7 gün deneme), aylık: $9,99, ömür boyu: $149,99; ülkenizde fiyat farklı olabilir. Ödeme onayda Apple ID’nizden alınır. Abonelik, dönem bitmeden en az 24 saat önce otomatik yenileme kapatılmazsa kendiliğinden yenilenir; Apple ID ayarlarından yönetebilirsiniz. Satın alımları geri yükleme: Ayarlar > Hifz+.
+Koşullar: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Gizlilik: https://azizconi.github.io/quran_todo_kmp/privacy/
+
 VERİLERİNİZ SİZDE KALIR
-Hesap yok, analitik yok. İlerlemeniz iPhone’unuzda saklanır; başka bir telefona dosya ile taşıyabilirsiniz.
+Hesap yok, reklam yok. İlerlemeniz cihazınızda saklanır; iCloud’u açarsanız iCloud’unuz üzerinden eşitlenir. Dosya ile de taşıyabilirsiniz.
 
 Diller: Türkçe, İngilizce, Rusça, Tacikçe ve Özbekçe.
 
-Quran Hifz okuyuşunuzu denetlemez ve hocanın yerini tutmaz: kendinizi siz değerlendirirsiniz, uygulama programı tutar.
+Quran Hifz hocanın yerini tutmaz: uygulama programı tutar, kontrolleri yanılabilir.
