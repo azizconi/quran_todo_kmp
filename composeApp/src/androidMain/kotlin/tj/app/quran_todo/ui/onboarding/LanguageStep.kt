@@ -54,7 +54,6 @@ import tj.app.quran_todo.ui.i18n.OnboardingCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.settings.LanguageCard
-import tj.app.quran_todo.ui.settings.LanguageOrder
 import tj.app.quran_todo.ui.settings.bleed
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -156,7 +155,8 @@ internal fun LanguageStep(
         )
         Spacer(Modifier.height(QhSpacing.x3))
         Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            LanguageOrder.forEach { option ->
+            val order = remember { tj.app.quran_todo.ui.settings.onboardingLanguageOrder(tj.app.quran_todo.common.i18n.LanguageStorage.getDeviceLanguage()) }
+            order.forEach { option ->
                 LanguageCard(
                     language = option,
                     selected = option == language,

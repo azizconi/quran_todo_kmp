@@ -439,6 +439,15 @@ internal fun ReadyPage(
                 }
             }
         }
+        // Showing Today is the one choice left of the dropped step «What to open first».
+        QhCard(contentPadding = PaddingValues(0.dp)) {
+            QhSwitchRow(
+                title = copy.showToday,
+                checked = ui.todayVisible,
+                haptic = HapticKind.Tick,
+                onCheckedChange = viewModel::setTodayVisible,
+            )
+        }
         ui.translation?.let { offer ->
             QhCard(contentPadding = PaddingValues(0.dp)) {
                 Column {

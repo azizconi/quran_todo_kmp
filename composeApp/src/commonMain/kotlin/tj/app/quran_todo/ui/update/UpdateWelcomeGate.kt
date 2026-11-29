@@ -43,7 +43,8 @@ enum class UpdateStep(
 
 /** The order of the steps. */
 object UpdateWelcomeFlow {
-    val path: List<UpdateStep> = UpdateStep.entries.toList()
+    /** The steps of the welcome. «What to open first» ([UpdateStep.Screen]) is not asked: the Quran tab is first by default, Today is a switch on the last page. */
+    val path: List<UpdateStep> = listOf(UpdateStep.Changes, UpdateStep.Goals, UpdateStep.Ready)
 
     val count: Int get() = path.size
 

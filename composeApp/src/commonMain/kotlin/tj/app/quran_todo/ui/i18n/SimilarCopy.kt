@@ -18,6 +18,8 @@ data class SimilarCopy(
 
     // The mark, the row of the ayah sheet and the switch of the "Aa" sheet
     val markDescription: String,
+    /** The word of the chip under an ayah: «Похожие · 2». */
+    val chipWord: String,
     val sheetRowPattern: String,
     val switchTitle: String,
     val switchHint: String,
@@ -96,6 +98,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
     AppLanguage.RU -> SimilarCopy(
         language = language,
         markDescription = "Есть похожие аяты",
+        chipWord = "Похожие",
         sheetRowPattern = "Похожие ({n})",
         switchTitle = "Метки похожих аятов",
         switchHint = "Значок у аята и строка в уроке, если он похож на уже выученный.",
@@ -123,6 +126,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
     AppLanguage.EN -> SimilarCopy(
         language = language,
         markDescription = "Has similar verses",
+        chipWord = "Similar",
         sheetRowPattern = "Similar ({n})",
         switchTitle = "Similar verse marks",
         switchHint = "A mark by the verse, and a line in the lesson when it looks like one you know.",
@@ -150,6 +154,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
     AppLanguage.TG -> SimilarCopy(
         language = language,
         markDescription = "Оятҳои монанд дорад",
+        chipWord = "Монанд",
         sheetRowPattern = "Монандҳо ({n})",
         switchTitle = "Нишонаи оятҳои шабеҳ",
         switchHint = "Нишона дар оят ва сатр дар дарс, агар он ба оятҳои ёдгирифташуда монанд бошад.",
@@ -177,6 +182,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
     AppLanguage.UZ -> SimilarCopy(
         language = language,
         markDescription = "O‘xshash oyatlari bor",
+        chipWord = "O‘xshash",
         sheetRowPattern = "O‘xshashlari ({n})",
         switchTitle = "O‘xshash oyatlar belgisi",
         switchHint = "Oyat yonidagi belgi va darsdagi satr: oyat yodlangan oyatga o‘xshasa.",
@@ -204,6 +210,7 @@ fun similarCopy(language: AppLanguage): SimilarCopy = when (language) {
     AppLanguage.TR -> SimilarCopy(
         language = language,
         markDescription = "Benzer ayetleri var",
+        chipWord = "Benzer",
         sheetRowPattern = "Benzerleri ({n})",
         switchTitle = "Benzer ayet işaretleri",
         switchHint = "Ayetin yanında bir işaret ve derste, ezberlediğiniz bir ayete benziyorsa bir satır.",

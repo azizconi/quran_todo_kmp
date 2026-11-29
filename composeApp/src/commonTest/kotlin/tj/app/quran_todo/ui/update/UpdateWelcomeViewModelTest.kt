@@ -379,14 +379,13 @@ class UpdateWelcomeViewModelTest {
         f.vm.next()
         assertEquals(UpdateStep.Goals, f.vm.ui.value.step)
         f.vm.next()
-        f.vm.next()
         assertEquals(UpdateStep.Ready, f.vm.ui.value.step)
         f.vm.next()
         assertEquals(UpdateStep.Ready, f.vm.ui.value.step)
         assertTrue(f.vm.back())
-        assertEquals(UpdateStep.Screen, f.vm.ui.value.step)
-        assertEquals(2, f.vm.ui.value.stepIndex)
-        assertEquals(4, f.vm.ui.value.stepCount)
+        assertEquals(UpdateStep.Goals, f.vm.ui.value.step)
+        assertEquals(1, f.vm.ui.value.stepIndex)
+        assertEquals(3, f.vm.ui.value.stepCount)
     }
 
     @Test
@@ -401,7 +400,7 @@ class UpdateWelcomeViewModelTest {
         assertEquals(UpdateStep.Goals, f.vm.ui.value.step)
         f.vm.toggleGoal(Goal.MEANING)
         f.vm.next()
-        assertEquals(UpdateStep.Screen, f.vm.ui.value.step)
+        assertEquals(UpdateStep.Ready, f.vm.ui.value.step)
     }
 
     @Test

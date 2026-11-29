@@ -49,6 +49,13 @@ internal val LanguageOrder = listOf(
     AppLanguage.TR,
 )
 
+/**
+ * The order of the first run: the language of the phone first, then Русский and Тоҷикӣ (the people the app is made for), then the rest.
+ * The settings keep the fixed [LanguageOrder].
+ */
+internal fun onboardingLanguageOrder(device: AppLanguage): List<AppLanguage> =
+    (listOf(device, AppLanguage.RU, AppLanguage.TG) + LanguageOrder).distinct()
+
 /** The language's own name for itself. */
 internal fun AppLanguage.nativeName(): String = when (this) {
     AppLanguage.RU -> "Русский"

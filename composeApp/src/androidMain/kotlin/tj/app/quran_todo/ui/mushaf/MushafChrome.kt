@@ -192,6 +192,7 @@ internal fun MushafTopBar(
             LabeledAction(
                 icon = Icons.Rounded.TextFields,
                 label = goTo.labelView,
+                glyph = "Aa",
                 contentDescription = textLabel,
                 onClick = onText,
                 enabled = !checking,
