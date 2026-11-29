@@ -118,7 +118,6 @@ private struct MarkControls: View {
             }
             if let item = session.current {
                 AnswerPills(host: host, item: item, position: session.index, early: false, voiceHard: voice?.summary?.suggestsHard)
-                QhInlineHint(id: "lesson_grade", text: copy.lessonGradeHint, dismissLabel: copy.dismiss)
                 if item.suggestsHard {
                     Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
                 }

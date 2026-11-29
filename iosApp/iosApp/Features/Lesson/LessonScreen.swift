@@ -45,7 +45,7 @@ struct LessonScreen: View {
         }
         .qhReadingSurface()
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(LessonBarTitle(title: barTitle(ui: ui, welcome: welcome, working: working), subtitle: barSubtitle(working: working),
+        .modifier(LessonBarTitle(title: barTitle(ui: ui, welcome: welcome, working: working), subtitle: "",
                                  menu: TitleMenu(model: model, work: working)))
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
@@ -129,12 +129,6 @@ struct LessonScreen: View {
         if let working { return working.card.block.name(c) }
         if case .summary = onEnum(of: ui) { return c.summaryTitle }
         return c.title
-    }
-
-    /// «≈6 min · then Old»: the shared rule (no «step x of y»).
-    private func barSubtitle(working: LessonUiWorking?) -> String {
-        guard let working else { return "" }
-        return LessonDays.shared.barSubtitle(copy: copy.lessonCopy, plan: working.plan, steps: working.steps, block: working.card.block) ?? ""
     }
 
     // MARK: Faces

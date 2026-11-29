@@ -126,14 +126,10 @@ struct PassageHeader: View {
         let range = work.card.range
         let title = model.surahTitle(Int(range.surah), language: copy.language)
         let arabic = model.surahArabic(Int(range.surah))
-        let c = copy.lessonCopy
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 0) {
                 if let overline { Text(overline).qhText({ $0.label }, color: { $0.inkSecondary }) }
                 Text(title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
-                Text(LessonDays.shared.rangeLine(copy: c, listenCopy: copy.lessonListenCopy, range: range, chunks: work.chunks,
-                                                 chunkIndex: Int32(work.chunkIndex), onWhole: work.progress.phase == .whole))
-                    .qhText({ $0.callout }, color: { $0.inkSecondary })
             }
             Spacer(minLength: QhSpacing.x3)
             if !arabic.isEmpty {
@@ -147,29 +143,18 @@ struct PassageHeader: View {
     }
 }
 
-/// The one line of what to do in this step, in plain words, and the "Translation" chip.
+/// The one line of what to do in this step, in plain words: only in the person's first lesson (the Translation switch lives in the «...» menu).
 struct PhaseHint: View {
-    @Environment(Copy.self) private var copy
-    @Environment(\.dynamicTypeSize) private var typeSize
     let model: LessonModel
     let text: String
-    var showsChip = true
 
     var body: some View {
-        let on = model.translationOn.value.boolValue
-        // At accessibility sizes the chip goes under the line instead of squeezing it.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: QhSpacing.x3))
-        layout {
+        if model.completedLessons.value.intValue == 0 {
             Text(text).qhText({ $0.callout }, color: { $0.inkSecondary })
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if showsChip {
-                QhChip(label: LessonText.translationChip(copy.language, on: on), selected: on) { model.vm.setTranslationOn(on: !on) }
-            }
+                .padding(.horizontal, QhSpacing.screen)
+                .padding(.bottom, QhSpacing.x1)
         }
-        .padding(.horizontal, QhSpacing.screen)
-        .padding(.bottom, QhSpacing.x1)
     }
 }
 
@@ -234,7 +219,6 @@ private struct ListenPhase: View {
                 VStack(spacing: QhSpacing.x2) {
                     ListenStatusLine(text: line, yourTurn: copy.listen.yourTurn, secondsShort: copy.listen.secondsShort,
                                      remaining: Int(audio.silenceSeconds), active: audio.yourTurn)
-                    ListenBar(fraction: running.map { Double($0.fraction) } ?? 0)
                     controls(c: c, audio: audio)
                 }
             }
@@ -440,27 +424,6 @@ private struct ReadPhase: View {
                 }
             }
         }
-    }
-}
-
-/// A thin linear bar over the whole listening sequence; follows the sequence over 250 ms. It is only a track while nothing plays.
-private struct ListenBar: View {
-    @Environment(\.qh) private var qh
-    @Environment(\.qhReduceMotion) private var reduced
-    let fraction: Double
-
-    var body: some View {
-        let shown = min(max(fraction, 0), 1)
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(qh.colors.surfaceMuted)
-                Capsule().fill(qh.colors.primary).frame(width: geo.size.width * shown)
-            }
-        }
-        .frame(height: 4)
-        .animation(reduced ? nil : .easeOut(duration: 0.25), value: shown)
-        .accessibilityElement(children: .ignore)
-        .accessibilityValue(Text("\(Int(shown * 100)) %"))
     }
 }
 
