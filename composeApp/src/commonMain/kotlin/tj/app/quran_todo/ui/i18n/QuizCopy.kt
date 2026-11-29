@@ -91,7 +91,7 @@ data class QuizCopy(
     val leaveStay: String get() = when (language) {
         AppLanguage.RU -> "Продолжить"
         AppLanguage.EN -> "Keep going"
-        AppLanguage.TG -> "Идома додан"
+        AppLanguage.TG -> "Давом додан"
         AppLanguage.UZ -> "Davom etish"
         AppLanguage.TR -> "Devam et"
     }
@@ -244,11 +244,11 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         entrySubtitlePattern = "{questions} аз рӯи гузаштаҳо",
         lessonButtonPattern = "Тест · {questions}",
         progressPattern = "{a} аз {b}",
-        continueTitle = "Оятро идома диҳед",
-        continueHint = "Ба ёд оред, ки он чӣ тавр идома меёбад.",
-        nextTitle = "Ояти минбаъда кадом аст?",
+        continueTitle = "Оятро давом диҳед",
+        continueHint = "Ба ёд оред, ки он чӣ тавр давом меёбад.",
+        nextTitle = "Ояти навбатӣ кадом аст?",
         nextHint = "Ояти навбатиро ба ёд оред.",
-        whatNext = "Минбаъд чӣ?",
+        whatNext = "Баъд чӣ?",
         startTitle = "Сура аз чӣ оғоз мешавад",
         startHint = "Ояти аввали ин сураро ба ёд оред.",
         orderTitle = "Бо тартиб гузоред",
@@ -263,7 +263,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         didNotKnow = "Намедонистам",
         check = "Санҷидан",
         clearOrder = "Аз нав",
-        next = "Минбаъд",
+        next = "Давом",
         seeResult = "Натиҷа",
         right = "Дуруст",
         wrong = "Комилан не",
@@ -277,7 +277,7 @@ fun quizCopy(language: AppLanguage): QuizCopy = when (language) {
         markedNote = "Оятҳое, ки матнашон хато шуд, ҳамчун душвор қайд шуданд.",
         openInReader = "Дар хонанда кушодан",
         moreQuestionsPattern = "{questions} дигар",
-        done = "Тайёр",
+        done = "Анҷом",
         emptyTitle = "Барои тест ҳоло барвақт аст",
         emptyBody = "Тест пас аз гузаштани ақаллан 5 оят пайдо мешавад.",
     )

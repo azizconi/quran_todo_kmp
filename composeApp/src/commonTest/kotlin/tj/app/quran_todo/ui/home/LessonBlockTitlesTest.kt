@@ -28,9 +28,9 @@ class LessonBlockTitlesTest {
     @Test
     fun oldIsNamedByItsPagesAndTheCycleLineSaysHowLongTheCircleIs() {
         val old = block(LessonBlock.Old, pages = listOf(562, 563), cycle = 7)
-        assertEquals("Старое · стр. 562–563 · ≈4 мин", LessonBlockTitles.of(old, "Старое", ru, ::range))
+        assertEquals("Повторение · стр. 562–563 · ≈4 мин", LessonBlockTitles.of(old, "Повторение", ru, ::range))
         assertEquals("Весь выученный текст за 7 дней", LessonBlockTitles.cycleLine(old, ru))
-        assertEquals("Old · p. 562–563 · ≈4 min", LessonBlockTitles.of(old, "Old", en, ::range))
+        assertEquals("Review · p. 562–563 · ≈4 min", LessonBlockTitles.of(old, "Review", en, ::range))
         assertEquals("All you have learned in 1 day", LessonBlockTitles.cycleLine(block(LessonBlock.Old, cycle = 1), en))
         assertNull(LessonBlockTitles.cycleLine(block(LessonBlock.Recent, cycle = 7), ru))
         assertNull(LessonBlockTitles.cycleLine(block(LessonBlock.Old), ru))
@@ -45,6 +45,6 @@ class LessonBlockTitlesTest {
 
     @Test
     fun theOldBlockWithoutPagesIsNamedBySurah() {
-        assertEquals("Старое · Аль-Мульк · ≈4 мин", LessonBlockTitles.of(block(LessonBlock.Old), "Старое", ru, ::range))
+        assertEquals("Повторение · Аль-Мульк · ≈4 мин", LessonBlockTitles.of(block(LessonBlock.Old), "Повторение", ru, ::range))
     }
 }

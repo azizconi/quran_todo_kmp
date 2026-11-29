@@ -123,7 +123,7 @@ fun nativeSettingsCopy(language: AppLanguage): NativeSettingsCopy = when (langua
         downloadOffline = "Барои офлайн боргирӣ кардан", downloadDescription = "Аудиоро барои хондани бе интернет нигоҳ доред.",
         downloading = "Боргирӣ {done}/{total}",
         restore = "Барқарор кардан", cancel = "Бекор кардан", done = "Омода",
-        downloadStarted = "Боргирӣ оғоз шуд. Шумо метавонед хонданро идома диҳед.",
+        downloadStarted = "Боргирӣ оғоз шуд. Шумо метавонед хонданро давом диҳед.",
         preview = "Пешнамоиш", previewDescription = "Ин оят фавран нав мешавад. Ҳамин шрифт ва андоза дар экрани сура истифода мешавад.",
         size = "Андоза", smaller = "Хурдтар", larger = "Калонтар", textSize = "Андозаи матн", font = "Шрифт",
         fontsDescription = "Ҳамаи ҳафт вариант ба барнома дохиланд ва бе интернет дастрасанд.", ayahPreview = "Пешнамоиши оят", selected = "Интихоб шудааст",

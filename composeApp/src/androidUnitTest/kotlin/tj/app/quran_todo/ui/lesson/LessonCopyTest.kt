@@ -55,7 +55,7 @@ class LessonCopyTest {
     @Test
     fun theHeaderStepsFollowTheBrief() {
         val ru = lessonCopy(AppLanguage.RU)
-        assertEquals(listOf("Новое", "Недавнее", "Старое"), listOf(ru.stepNew, ru.stepRecent, ru.stepOld))
+        assertEquals(listOf("Новое", "Недавнее", "Повторение"), listOf(ru.stepNew, ru.stepRecent, ru.stepOld))
         assertEquals("Урок дня", ru.title)
         assertEquals(listOf("Слушать", "Читать", "Вспомнить"), listOf(ru.phaseListen, ru.phaseRead, ru.phaseRecall))
     }

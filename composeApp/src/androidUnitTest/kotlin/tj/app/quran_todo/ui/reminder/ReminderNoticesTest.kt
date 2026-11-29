@@ -130,7 +130,7 @@ class ReminderNoticesTest {
                 "Имрӯз: 3 такрор · ≈6 дақ.",
                 "Имрӯз: An-Naba 1–5 · ≈5 дақ.",
                 "Боқӣ мондааст: 2 такрор · ≈4 дақ.",
-                "Хонишро идома диҳед: Al-Kahf, оят 12",
+                "Хонишро давом диҳед: Al-Kahf, оят 12",
             ),
             AppLanguage.UZ to listOf(
                 "Bugun: An-Naba 1–5 va 3 ta takror · ≈12 daq",

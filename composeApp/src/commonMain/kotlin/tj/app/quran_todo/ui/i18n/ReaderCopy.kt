@@ -212,7 +212,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
         note = "Заметка", noteHint = "Добавьте заметку к этому аяту", saveNote = "Сохранить",
         noteSaved = "Заметка сохранена", noteRemoved = "Заметка удалена", hasNote = "Есть заметка",
         weakAyah = "Трудный аят", reviewDue = "Пора повторить", reviewInFmt = "Повторение через {n} дн.",
-        inOldCircle = "В круге старого", checkFromHere = "Проверьте себя отсюда",
+        inOldCircle = "В повторении", checkFromHere = "Проверьте себя отсюда",
         knowThisAyah = "Знаю этот аят", removeFromLearned = "Убрать из выученных",
         copyAction = "Копировать", copied = "Скопировано", share = "Поделиться", quranRef = "Коран",
         textSize = "Размер текста", translationSize = "Размер перевода", fontStyle = "Шрифт", translation = "Перевод", theme = "Тема",

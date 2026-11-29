@@ -58,7 +58,7 @@ data class DrillCopy(
     val leaveStay: String get() = when (language) {
         AppLanguage.RU -> "Продолжить"
         AppLanguage.EN -> "Keep going"
-        AppLanguage.TG -> "Идома додан"
+        AppLanguage.TG -> "Давом додан"
         AppLanguage.UZ -> "Davom etish"
         AppLanguage.TR -> "Devam et"
     }
@@ -121,7 +121,7 @@ fun drillCopy(language: AppLanguage): DrillCopy = when (language) {
         question = "Оятеро, ки баъд аз он меояд, ба ёд оред", ayahFmt = "Оят {n}", exit = "Баромадан аз машқ",
         saveFailed = "Натиҷа сабт нашуд",
         doneTitle = "Машқ анҷом ёфт", summaryFmt = "Дар ёд дорам: {a} · Ҳанӯз душвор: {b}",
-        moreFmt = "Боз {n} дар навбати оянда", done = "Тайёр",
+        moreFmt = "Боз {n} дар навбати оянда", done = "Анҷом",
         emptyTitle = "Ҳоло ҷойҳои душвор нест", emptyBody = "Онҳо баъд аз санҷишҳои аввал дар дарс пайдо мешаванд.",
         trainFmt = "Машқи ҷойҳои душвор · {n}", tileTrain = "Машқ кардан",
     )

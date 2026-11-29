@@ -66,7 +66,7 @@ fun playerRepeatCopy(language: AppLanguage): PlayerRepeatCopy = when (language) 
         ayahHint = "Ҳар оят ҳамон қадар бор садо медиҳад, ки интихоб шудааст.",
         passageHint = "Порчаи интихобшуда бори дигар ва дигар садо медиҳад.",
         autoAdvanceTitle = "Ояти баъдӣ худкор",
-        autoAdvanceHint = "Пас аз такрорҳо садо худаш идома меёбад.",
+        autoAdvanceHint = "Пас аз такрорҳо садо худаш давом меёбад.",
         statusWord = "Такрор", statusAyah = "оят", statusPassage = "порча",
     )
     AppLanguage.UZ -> PlayerRepeatCopy(

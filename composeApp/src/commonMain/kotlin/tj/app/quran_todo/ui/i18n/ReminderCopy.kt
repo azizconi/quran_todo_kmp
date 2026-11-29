@@ -163,7 +163,7 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         footnote = "Агар дарс аллакай анҷом шуда бошад, намеояд",
         timeTitle = "Вақт",
         timeDialogTitle = "Вақти ёдраскунӣ",
-        done = "Тайёр",
+        done = "Анҷом",
         cancel = "Бекор",
         blockedTitle = "Огоҳиномаҳо хомӯшанд",
         blockedBody = "Онҳоро барои Quran Hifz дар танзимоти телефон фаъол кунед, вагарна ёдраскунӣ намеояд.",
@@ -177,8 +177,8 @@ fun reminderCopy(language: AppLanguage): ReminderCopy = when (language) {
         todayFmt = "Имрӯз: {what} · {min}",
         todayRepetitionsOnlyFmt = "Имрӯз: {what} · {min}",
         leftFmt = "Боқӣ мондааст: {what} · {min}",
-        readingFmt = "Хонишро идома диҳед: {name}, оят {a}",
-        readingNoAyahFmt = "Хонишро идома диҳед: {name}",
+        readingFmt = "Хонишро давом диҳед: {name}, оят {a}",
+        readingNoAyahFmt = "Хонишро давом диҳед: {name}",
         gentleFmt = "Дарс интизори шумост · {min}",
     )
     AppLanguage.UZ -> ReminderCopy(

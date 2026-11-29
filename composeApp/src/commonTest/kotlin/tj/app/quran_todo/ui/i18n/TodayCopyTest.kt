@@ -290,7 +290,7 @@ class TodayCopyTest {
             assertEquals(today.goalName(Goal.MEANING), onboarding.goalMeaningTitle, "$language meaning card")
             assertEquals(today.goalName(Goal.MEMORIZE), onboarding.goalMemorizeTitle, "$language memorize card")
         }
-        assertEquals("Что вы хотите делать с Кораном?", onboardingCopy(AppLanguage.RU).goalsTitle)
+        assertEquals("Чем хотите заниматься: читать, понимать, учить?", onboardingCopy(AppLanguage.RU).goalsTitle)
     }
 
     @Test
