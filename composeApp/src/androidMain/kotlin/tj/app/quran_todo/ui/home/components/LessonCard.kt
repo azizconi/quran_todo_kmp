@@ -217,6 +217,8 @@ private fun LessonBody(
             .then(if (sharedKey != null) Modifier.sharedBoundsKey(sharedKey, SharedResize.Remeasure) else Modifier),
         style = QhCardStyle.Hero,
         contentPadding = PaddingValues(QhSpacing.cardLarge),
+        // Done: the whole card opens the summary (no separate summary button, no repeat of the checked blocks).
+        onClick = if (done) onOpenLesson else null,
     ) {
         if (done) {
             Row(
@@ -251,9 +253,11 @@ private fun LessonBody(
                 )
             }
         }
-        Spacer(Modifier.height(QhSpacing.x2))
-        day.blocks.forEach { block ->
-            BlockRow(block = block, isNext = !done && block.block == day.next, lc = lc, cc = cc)
+        if (!done) {
+            Spacer(Modifier.height(QhSpacing.x2))
+            day.blocks.forEach { block ->
+                BlockRow(block = block, isNext = block.block == day.next, lc = lc, cc = cc)
+            }
         }
         if (card.catchingUp) {
             Text(lc.catchingUp, style = type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x2))
@@ -276,17 +280,8 @@ private fun LessonBody(
                 size = QhButtonSize.M,
             )
         }
-        Spacer(Modifier.height(QhSpacing.x3))
-        if (done) {
-            // "That's all for today" is a status, not a button; the summary is a quiet link under it.
-            QhButton(
-                text = cc.lessonSummary,
-                onClick = onOpenLesson,
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Ghost,
-                size = QhButtonSize.M,
-            )
-        } else {
+        if (!done) {
+            Spacer(Modifier.height(QhSpacing.x3))
             QhButton(
                 text = day.next?.takeIf { day.started }?.let { cc.continueBlock(blockName(it, lc)) } ?: cc.startLesson,
                 onClick = onOpenLesson,

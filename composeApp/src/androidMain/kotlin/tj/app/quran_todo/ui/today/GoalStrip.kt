@@ -104,11 +104,6 @@ internal fun GoalStrip(
         modifier = modifier.fillMaxWidth(),
         onClick = if (enabled) onClick else null,
     ) {
-        if (strip.welcomeBack) {
-            Text(copy.welcomeBack, style = QhTheme.type.title2, color = colors.ink)
-            Text(copy.welcomeBackBody, style = QhTheme.type.callout, color = colors.inkSecondary)
-            Spacer(Modifier.height(QhSpacing.x3))
-        }
         if (stacked) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 strip.rings.forEachIndexed { index, ring -> Ring(ring, index, copy, stacked = true) }

@@ -205,8 +205,6 @@ private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahT
             Spacer(Modifier.height(QhSpacing.x1))
             Text(text = text.source, style = type.label, color = colors.inkTertiary)
         }
-        Spacer(Modifier.height(QhSpacing.x3))
-        Text(text = "${copy.dayAyahMeaning} ›", style = type.callout, color = colors.primary)
     }
 }
 
@@ -377,25 +375,26 @@ internal fun TodaySeasonCard(actions: TodayActions, modifier: Modifier = Modifie
             }
         }
     }
+    // One quiet row: title and the surah, a chevron when it opens something, the small x to hide it. The whole row opens.
     QhCard(
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = false) { contentDescription = "$title. $body" },
         style = if (card.isFestive()) QhCardStyle.Hero else QhCardStyle.Standard,
+        contentPadding = PaddingValues(start = QhSpacing.card, top = QhSpacing.x1, end = QhSpacing.x1, bottom = QhSpacing.x1),
+        onClick = if (act != null && label != null) act else null,
     ) {
-        Row(verticalAlignment = Alignment.Top) {
+        Row(Modifier.heightIn(min = QhSpacing.minTouch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = QhTheme.type.title2, color = colors.ink)
-                Spacer(Modifier.height(QhSpacing.x1))
-                Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
+                Text(title, style = QhTheme.type.callout.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.ink)
+                if (body.isNotBlank()) Text(body, style = QhTheme.type.label, color = colors.inkSecondary)
+            }
+            if (act != null && label != null) {
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = label, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             }
             IconButton(onClick = viewModel::dismiss, modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(Icons.Rounded.Close, contentDescription = copy.dismiss, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             }
-        }
-        if (act != null && label != null) {
-            Spacer(Modifier.height(QhSpacing.x3))
-            QhButton(text = label, onClick = act, modifier = Modifier.fillMaxWidth(), variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
         }
     }
 }
