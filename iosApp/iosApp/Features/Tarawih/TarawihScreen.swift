@@ -31,7 +31,6 @@ struct TarawihScreen: View {
         let t = VoiceCopy.of(copy.language)
         let s = copy.season
         Form {
-            FeatureLeadSection(id: .tarawih)
             markSection(s)
             nightsSection(s)
             listenSection(s)
@@ -40,7 +39,6 @@ struct TarawihScreen: View {
         .navigationTitle(s.tarawihTitle)
         .navigationBarTitleDisplayMode(.inline)
         .featureHowItWorks(.tarawih, icon: "moon")
-        .featureAutoIntro(.tarawih, icon: "moon")
         .qhUndoBar(message: removedNight == nil ? nil : copy.state.undoRemoved(kind: .tarawihNight), actionTitle: copy.state.undo) {
             guard let night = removedNight else { return }
             UndoTelemetry.restored(.tarawihNight)

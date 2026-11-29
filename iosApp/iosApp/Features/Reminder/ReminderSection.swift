@@ -17,7 +17,7 @@ struct ReminderSection: View {
         let r = copy.reminderCopy
         let on = model.reminderEnabled.value.boolValue
         // The title of the section names what it holds: the daily reminder first, the seasonal ones and the calendar follow.
-        SettingsSection(title: copy.s7Settings.form.sectionReminders, footnote: r.footnote) {
+        SettingsSection(title: "") {
             QhSwitchRow(title: r.toggleTitle, isOn: enabledBinding(r), icon: "bell", iconTint: qh.colors.primary)
             if on {
                 QhValueRow(title: r.timeTitle, value: Self.timeText(Int(model.reminderMinute.value.int32Value)),

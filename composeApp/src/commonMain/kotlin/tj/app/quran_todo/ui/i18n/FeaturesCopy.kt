@@ -144,7 +144,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Прочитать вслух", "Прочтите отрывок вслух: приложение слушает и показывает, где вы запнулись.",
         "В уроке дойдите до шага «Вспомнить».",
         "Нажмите «Прочитать вслух» и читайте по памяти.",
-        "Приложение отметит пропущенные и ошибочные слова. Одна проверка в день бесплатна, дальше нужен Hifz+.",
+        "Приложение отметит пропущенные и ошибочные слова.",
         note = "Слушает, пока вы читаете. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
     ),
     FeatureId.SIMILAR to f(
@@ -172,7 +172,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Листайте страницы пальцем. Нажмите на аят, и откроются действия.",
     ),
     FeatureId.FOLLOW to f(
-        "Следить за чтением", "Вы читаете вслух, а подсветка идёт за вашим голосом. Бесплатно и без ограничений.",
+        "Следить за чтением", "Вы читаете вслух, а подсветка идёт за вашим голосом.",
         "Откройте суру и нажмите «Следить за чтением».",
         "Читайте вслух: подсвечено слово, до которого вы дошли.",
         "Нажмите «Стоп», когда закончите.",
@@ -182,7 +182,7 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Проверьте себя голосом", "Текст скрыт, вы читаете по памяти вслух, и слова проступают по мере чтения.",
         "Откройте суру и включите «Проверьте себя».",
         "Нажмите на микрофон и читайте по памяти.",
-        "Верные слова проступают, ошибки краснеют. Одна проверка в день бесплатна, дальше нужен Hifz+.",
+        "Верные слова проступают, ошибки краснеют.",
         note = "Слушает, пока вы читаете. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
     ),
     FeatureId.MEANINGS to f(
@@ -540,7 +540,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Бо овоз хондан", "Порчаро бо овози баланд хонед: барнома гӯш мекунад ва нишон медиҳад, ки дар куҷо рафтед.",
         "Дар дарс ба қадами «Ба ёд овардан» бирасед.",
         "«Бо овоз хондан»-ро пахш кунед ва аз ёд хонед.",
-        "Барнома калимаҳои партофташуда ва хаторо қайд мекунад. Як санҷиш дар як рӯз ройгон аст, бештар Hifz+ мехоҳад.",
+        "Барнома калимаҳои партофташуда ва хаторо қайд мекунад.",
         note = "Ҳангоми хондани шумо гӯш мекунад. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
     ),
     FeatureId.SIMILAR to f(
@@ -568,7 +568,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Саҳифаҳоро бо ангушт варақ занед. Оятро пахш кунед, амалҳо кушода мешаванд.",
     ),
     FeatureId.FOLLOW to f(
-        "Пайравӣ аз хондан", "Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад. Ройгон ва бемаҳдуд.",
+        "Пайравӣ аз хондан", "Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад.",
         "Сураро кушоед ва «Пайравӣ аз хондан»-ро пахш кунед.",
         "Бо овози баланд хонед: калимае, ки ба он расидед, равшан мешавад.",
         "Вақте тамом кардед, «Қатъ»-ро пахш кунед.",
@@ -578,7 +578,7 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Худро бо овоз санҷед", "Матн пинҳон аст, шумо аз ёд бо овози баланд мехонед ва калимаҳо ҳангоми хондан падид меоянд.",
         "Сураро кушоед ва «Худро санҷед»-ро фаъол кунед.",
         "Микрофонро пахш кунед ва аз ёд хонед.",
-        "Калимаҳои дуруст падид меоянд, хатоҳо сурх мешаванд. Як санҷиш дар як рӯз ройгон аст, бештар Hifz+ мехоҳад.",
+        "Калимаҳои дуруст падид меоянд, хатоҳо сурх мешаванд.",
         note = "Ҳангоми хондани шумо гӯш мекунад. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
     ),
     FeatureId.MEANINGS to f(
@@ -738,7 +738,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "Ovoz chiqarib o‘qish", "Parchani ovoz chiqarib o‘qing: ilova tinglaydi va qayerda to‘xtalganingizni ko‘rsatadi.",
         "Darsda “Eslash” qadamiga keling.",
         "“Ovoz chiqarib o‘qish”ni bosing va yoddan o‘qing.",
-        "Ilova tushib qolgan va xato so‘zlarni belgilaydi. Kuniga bitta tekshiruv bepul, ortig‘i uchun Hifz+ kerak.",
+        "Ilova tushib qolgan va xato so‘zlarni belgilaydi.",
         note = "O‘qiyotganingizda tinglaydi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
     ),
     FeatureId.SIMILAR to f(
@@ -766,7 +766,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "Sahifalarni barmoq bilan varaqlang. Oyatni bossangiz, amallar ochiladi.",
     ),
     FeatureId.FOLLOW to f(
-        "O‘qishni kuzatish", "Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi. Bepul va cheklovsiz.",
+        "O‘qishni kuzatish", "Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi.",
         "Surani oching va “O‘qishni kuzatish”ni bosing.",
         "Ovoz chiqarib o‘qing: yetib borgan so‘zingiz ajratib ko‘rsatiladi.",
         "Tugatganingizda “To‘xtatish”ni bosing.",
@@ -776,7 +776,7 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "O‘zingizni ovoz bilan tekshiring", "Matn yashirin, siz yoddan ovoz chiqarib o‘qiysiz, so‘zlar o‘qigan sari ko‘rinib boradi.",
         "Surani oching va “O‘zingizni tekshiring”ni yoqing.",
         "Mikrofonni bosing va yoddan o‘qing.",
-        "To‘g‘ri so‘zlar ko‘rinadi, xatolar qizarib qoladi. Kuniga bitta tekshiruv bepul, ortig‘i uchun Hifz+ kerak.",
+        "To‘g‘ri so‘zlar ko‘rinadi, xatolar qizarib qoladi.",
         note = "O‘qiyotganingizda tinglaydi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
     ),
     FeatureId.MEANINGS to f(
@@ -936,7 +936,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Sesli oku", "Bir bölümü sesli okuyun: uygulama dinler ve nerede takıldığınızı gösterir.",
         "Derste Hatırla adımına gelin.",
         "Sesli oku’ya dokunun ve ezberden okuyun.",
-        "Uygulama atlanan ve yanlış kelimeleri işaretler. Günde bir kontrol ücretsizdir, fazlası için Hifz+ gerekir.",
+        "Uygulama atlanan ve yanlış kelimeleri işaretler.",
         note = "Siz okurken dinler. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
     ),
     FeatureId.SIMILAR to f(
@@ -964,7 +964,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Sayfaları parmağınızla çevirin. Bir ayete dokunursanız işlemleri açılır.",
     ),
     FeatureId.FOLLOW to f(
-        "Okumayı izle", "Siz sesli okursunuz, vurgu sesinizi izler. Ücretsiz ve sınırsız.",
+        "Okumayı izle", "Siz sesli okursunuz, vurgu sesinizi izler.",
         "Bir sureyi açın ve Okumayı izle’ye dokunun.",
         "Sesli okuyun: ulaştığınız kelime vurgulanır.",
         "Bitirince Durdur’a dokunun.",
@@ -974,7 +974,7 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Kendinizi sesle sınayın", "Metin gizli, ezberden sesli okursunuz, okudukça kelimeler belirir.",
         "Bir sureyi açın ve Kendinizi sınayın’ı açın.",
         "Mikrofona dokunun ve ezberden okuyun.",
-        "Doğru kelimeler belirir, hatalar kızarır. Günde bir kontrol ücretsizdir, fazlası için Hifz+ gerekir.",
+        "Doğru kelimeler belirir, hatalar kızarır.",
         note = "Siz okurken dinler. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
     ),
     FeatureId.MEANINGS to f(

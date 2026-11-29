@@ -47,7 +47,6 @@ struct PaletteSwatches: View {
                 }
             }
             .scaleEffect(isSelected ? 1.04 : 1)
-            Text(label).qhText({ $0.label }, color: { isSelected ? $0.ink : $0.inkSecondary }).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
@@ -158,10 +157,10 @@ struct BackupSheet: View {
             Form {
                 Group {
                     Section(footer: Text(copy.transferFootnote)) {
-                        QhNavRow(title: t.saveTitle, description: t.saveDescription, icon: "square.and.arrow.down", iconTint: qh.colors.primary) {
+                        QhNavRow(title: t.saveTitle, icon: "square.and.arrow.down", iconTint: qh.colors.primary) {
                             choose(.save); dismiss()
                         }
-                        QhNavRow(title: t.shareTitle, description: t.shareDescription, icon: "square.and.arrow.up", iconTint: qh.colors.gold) {
+                        QhNavRow(title: t.shareTitle, icon: "square.and.arrow.up", iconTint: qh.colors.gold) {
                             choose(.share); dismiss()
                         }
                         QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "doc.badge.arrow.up", iconTint: qh.colors.danger) {

@@ -25,10 +25,6 @@ struct MyGoalsScreen: View {
                     Text(copy.today.tabsSection).qhText({ $0.title2 }).frame(minHeight: QhSpacing.minTouch, alignment: .leading)
                 }
                 AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible))
-            } header: {
-                Text(copy.today.tabsSection)
-            } footer: {
-                Text(copy.today.tabsHint).qhText({ $0.callout }, color: { $0.inkSecondary })
             }.qhRows()
             Section {
                 Button { confirmReset = true } label: {

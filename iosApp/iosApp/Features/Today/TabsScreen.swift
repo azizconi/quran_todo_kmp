@@ -38,8 +38,6 @@ struct TabsScreen: View {
                 .background(qh.colors.surface, in: MockCard.shape)
                 .padding(.top, 16)
                 .accessibilityElement(children: .combine)
-                Text(copy.today.tabsFirstCaption).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
-                    .padding(.horizontal, 16).padding(.top, 8)
                 Button {
                     QhHaptics.shared.perform(.tick)
                     withQhAnimation(QhMotion.snappy) {
