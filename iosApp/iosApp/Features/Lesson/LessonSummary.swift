@@ -164,16 +164,15 @@ struct LessonSummaryView: View {
         .accessibilityLabel(label)
     }
 
-    /// «Read the meaning»: the reader on the first new ayah with the translation on (the reader view is set to "Arabic and translation" when
-    /// it was one without translation). The lesson closes first, the reader opens over the tab the lesson was opened from.
+    /// «Meaning of these ayahs»: «Листать» (the scroll screen with the translation) at the first new ayah, like Android. The lesson closes
+    /// first and the cover opens once its dismissal has settled; the saved reader view is not touched.
     private func openMeaning(_ target: MeaningTarget) {
-        let prefs = IosUi.shared.uiPrefs
-        if !prefs.readerView.value.showsTranslation {
-            prefs.setReaderView(value: .arabicTranslation, source: AnalyticsValues.shared.SOURCE_READER)
-        }
         QhHaptics.shared.perform(.tick)
         router.closeLesson()
-        router.openReader(Int(target.surah), ayah: Int(target.ayah), origin: "lesson")
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            router.openScroll(surah: Int(target.surah), ayah: Int(target.ayah))
+        }
     }
 }
 

@@ -46,7 +46,7 @@ struct ReminderAskCard: View {
                     }
                     .padding(.top, QhSpacing.x3)
                     HStack(spacing: QhSpacing.x2) {
-                        QhButton(extras.askYes, size: .m, fullWidth: true) { Task { await accept() } }
+                        QhButton(extras.askYes, variant: .tonal, size: .m, fullWidth: true) { Task { await accept() } }
                         QhButton(extras.askNo, variant: .text, size: .m, fullWidth: true) {
                             IosUi.shared.uiPrefs.setReminderAsked(value: true)
                             AppTelemetry.shared.logEvent(name: "reminder_ask_answer", params: ["answer": "no"])
