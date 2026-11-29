@@ -696,7 +696,7 @@ private fun ReaderContent(
             SurahScrubberBar(
                 surah = surahNumber,
                 ayahCount = total,
-                currentAyah = ayahNumber.value,
+                currentAyah = { ayahNumber.value },
                 copy = reading,
                 onSeek = { ayah ->
                     following = false
@@ -781,7 +781,7 @@ private fun ReaderContent(
         if (!hifz.active) {
             ListenDock(
                 surah = surahNumber,
-                currentAyah = ayahNumber.value,
+                currentAyah = { ayahNumber.value },
                 onOpenReader = onOpenReader,
                 modifier = Modifier.align(Alignment.BottomCenter),
                 bottomInset = navInset + QhSpacing.x2,
@@ -923,6 +923,9 @@ private fun ReaderList(
 ) {
     val ayahs = surah.ayahs
     val surahNumber = surah.surah.number
+    // The settings of the rows are read once here, not by every visible row.
+    val rowPrefs = tj.app.quran_todo.ui.reader.components.rememberAyahRowPrefs()
+    val memorizeGoal = tj.app.quran_todo.ui.state.OnboardingGoal.MEMORIZE in koinInject<UiPrefs>().onboardingGoals.collectAsState().value
     LazyColumn(
         state = listState,
         contentPadding = contentPadding,
@@ -935,7 +938,7 @@ private fun ReaderList(
                     data = headerData,
                     status = status,
                     statusLabel = statusLabel,
-                    showNotStarted = tj.app.quran_todo.ui.state.OnboardingGoal.MEMORIZE in koinInject<UiPrefs>().onboardingGoals.collectAsState().value,
+                    showNotStarted = memorizeGoal,
                     learnedFraction = learnedFraction,
                     celebration = celebration,
                     headerStyle = headerStyle,
@@ -945,8 +948,7 @@ private fun ReaderList(
                     onTitleClick = onOpenGoTo,
                     goToLabel = rememberGoToCopy().title,
                 )
-                val tajweedOn by koinInject<UiPrefs>().tajweed.collectAsState()
-                if (tajweedOn) {
+                if (rowPrefs.tajweed.enabled) {
                     InlineHint(
                         id = "tajweed_colours_first",
                         text = rememberTajweedCopy().firstHint,
@@ -962,20 +964,33 @@ private fun ReaderList(
         }
         itemsIndexed(ayahs, key = { _, ayah -> ayah.number }, contentType = { _, _ -> "ayah" }) { index, ayah ->
             val hifzRow = hifz.rowState(index)
-            val model = AyahRowModel(
-                ayah = ayah,
-                index = index,
-                arabic = remember(ayah) { splitBismillah(surahNumber, ayah.numberInSurah, ayah.text) },
-                translation = translations[ayah.number],
-                footnotes = footnotes[ayah.number],
-                status = statuses[ayah.number],
-                weak = ayah.number in weak,
-                hasNote = ayah.number in notes,
-                current = markedIndex == index,
-                flash = flashIndex == index,
-                range = rangePositionOf(index, passage),
-                marks = marks.getOrElse(index) { AyahMarks.None },
-            )
+            val arabic = remember(ayah) { splitBismillah(surahNumber, ayah.numberInSurah, ayah.text) }
+            val translation = translations[ayah.number]
+            val footnote = footnotes[ayah.number]
+            val status = statuses[ayah.number]
+            val isWeak = ayah.number in weak
+            val hasNote = ayah.number in notes
+            val isCurrent = markedIndex == index
+            val isFlash = flashIndex == index
+            val range = rangePositionOf(index, passage)
+            val rowMarks = marks.getOrElse(index) { AyahMarks.None }
+            // The model is built again only when something it holds changes (not on every change of the maps).
+            val model = remember(ayah, index, arabic, translation, footnote, status, isWeak, hasNote, isCurrent, isFlash, range, rowMarks) {
+                AyahRowModel(
+                    ayah = ayah,
+                    index = index,
+                    arabic = arabic,
+                    translation = translation,
+                    footnotes = footnote,
+                    status = status,
+                    weak = isWeak,
+                    hasNote = hasNote,
+                    current = isCurrent,
+                    flash = isFlash,
+                    range = range,
+                    marks = rowMarks,
+                )
+            }
             AyahRow(
                 model = model,
                 arabicStyle = arabicStyle,
@@ -993,6 +1008,7 @@ private fun ReaderList(
                 hifzControls = if (hifzRow != null) hifz.controlsFor(index) else null,
                 translationMissing = translationMissing && index == 0,
                 onRetryTranslation = onRetryTranslation,
+                rowPrefs = rowPrefs,
                 follow = if (index == followIndex) {
                     remember(index, followPlaying, onWordTap) { WordFollow(followPlaying) { startMs -> onWordTap(index, startMs) } }
                 } else {

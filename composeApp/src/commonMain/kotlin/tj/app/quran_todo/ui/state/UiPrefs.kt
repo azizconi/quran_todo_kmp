@@ -307,6 +307,15 @@ class UiPrefs(
     private val _mushafFocus = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_FOCUS, false))
     val mushafFocus: StateFlow<Boolean> = _mushafFocus.asStateFlow()
 
+    /** The zoom of the mushaf page (pinch, double tap and the «−»/«+» control) is a choice, off by default: taps are then instant. */
+    private val _mushafZoomOn = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_ZOOM_ON, false))
+    val mushafZoomOn: StateFlow<Boolean> = _mushafZoomOn.asStateFlow()
+
+    fun setMushafZoomOn(value: Boolean) {
+        prefs.putBoolean(KEY_MUSHAF_ZOOM_ON, value)
+        _mushafZoomOn.value = value
+    }
+
     fun setMushafFocus(value: Boolean) {
         prefs.putBoolean(KEY_MUSHAF_FOCUS, value)
         _mushafFocus.value = value
@@ -886,6 +895,7 @@ class UiPrefs(
         const val KEY_SCROLL_HINT_DONE = "scroll_hint_done"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
+        const val KEY_MUSHAF_ZOOM_ON = "mushaf_zoom_on"
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
         const val KEY_FEED_INDEX = "feed_index"
         const val KEY_FEED_SHOW_ARABIC = "feed_show_arabic"

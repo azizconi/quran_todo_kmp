@@ -1,6 +1,12 @@
 package tj.app.quran_todo.ui.mushaf
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clipToBounds
+import kotlinx.coroutines.launch
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -53,17 +59,39 @@ internal fun ZoomLayer(
     zoom: MushafZoom,
     onZoom: (MushafZoom) -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (onDoubleTap: (Offset) -> Unit) -> Unit,
+    /** Off: no pinch, no pan, no double tap (a tap is then instant); the page stays at 1x. */
+    enabled: Boolean = true,
+    content: @Composable (onDoubleTap: ((Offset) -> Unit)?) -> Unit,
 ) {
     val current by rememberUpdatedState(zoom)
     val setZoom by rememberUpdatedState(onZoom)
     val slop = LocalViewConfiguration.current.touchSlop
     // The size of the view in pixels, kept by the gesture block (read again at every gesture).
     val sizeBox = remember { FloatArray(2) }
+    // What is drawn follows [zoom]: at once while a finger moves the page, on a spring for the buttons and the double tap (at once with
+    // reduced motion).
+    val reduced = LocalReducedMotion.current
+    val shownScale = remember { Animatable(zoom.scale) }
+    val shownX = remember { Animatable(zoom.offsetX) }
+    val shownY = remember { Animatable(zoom.offsetY) }
+    val moving = remember { BooleanArray(1) }
+    LaunchedEffect(zoom) {
+        if (moving[0] || reduced) {
+            shownScale.snapTo(zoom.scale)
+            shownX.snapTo(zoom.offsetX)
+            shownY.snapTo(zoom.offsetY)
+        } else {
+            val spec = QhMotion.snappy<Float>()
+            launch { shownScale.animateTo(zoom.scale, spec) }
+            launch { shownX.animateTo(zoom.offsetX, spec) }
+            launch { shownY.animateTo(zoom.offsetY, spec) }
+        }
+    }
     Box(
         modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .clipToBounds()
+            .then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     sizeBox[0] = size.width.toFloat()
@@ -78,6 +106,7 @@ internal fun ZoomLayer(
                         val pan = event.calculatePan()
                         if (fingers >= 2) {
                             engaged = true
+                            moving[0] = true
                             val centroid = event.calculateCentroid(useCurrent = true)
                             if (centroid != Offset.Unspecified) {
                                 val next = current
@@ -89,28 +118,32 @@ internal fun ZoomLayer(
                         } else if (current.zoomed) {
                             travel += pan
                             if (!engaged && travel.getDistance() > slop) engaged = true
+                            if (engaged) moving[0] = true
                             if (engaged && current.canPan(pan.x, pan.y, w, h)) {
                                 setZoom(current.panBy(pan.x, pan.y, w, h))
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                             }
                         }
                     } while (event.changes.any { it.pressed })
+                    moving[0] = false
                 }
-            },
+            }),
     ) {
         Box(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = zoom.scale
-                    scaleY = zoom.scale
-                    translationX = zoom.offsetX
-                    translationY = zoom.offsetY
+                    scaleX = shownScale.value
+                    scaleY = shownScale.value
+                    translationX = shownX.value
+                    translationY = shownY.value
                 },
         ) {
-            content { focal ->
-                setZoom(current.doubleTap(focal.x, focal.y, sizeBox[0].coerceAtLeast(1f), sizeBox[1].coerceAtLeast(1f)))
-            }
+            content(
+                if (!enabled) null else { focal ->
+                    setZoom(current.doubleTap(focal.x, focal.y, sizeBox[0].coerceAtLeast(1f), sizeBox[1].coerceAtLeast(1f)))
+                },
+            )
         }
     }
 }

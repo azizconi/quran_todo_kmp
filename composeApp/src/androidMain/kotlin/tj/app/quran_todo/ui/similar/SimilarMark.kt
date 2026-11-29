@@ -37,11 +37,16 @@ import tj.app.quran_todo.ui.theme.QhTheme
 fun SimilarMark(surah: Int, ayah: Int, modifier: Modifier = Modifier) {
     val marksOn by koinInject<UiPrefs>().similarMarks.collectAsState()
     if (!marksOn) return
-    val store = koinInject<SimilarStore>()
-    val index by store.index.collectAsState()
+    val index by koinInject<SimilarStore>().index.collectAsState()
+    SimilarMark(surah, ayah, index, modifier)
+}
+
+/** The same with the index given: a long list reads the setting and the index once and hands them to every row. Null: off or not read yet. */
+@Composable
+fun SimilarMark(surah: Int, ayah: Int, current: tj.app.quran_todo.common.similar.SimilarIndex?, modifier: Modifier = Modifier) {
     val key = remember(surah, ayah) { AyahKey(surah, ayah) }
-    val current = index
     if (current?.has(key) != true) return
+    val store = koinInject<SimilarStore>()
     val copy = rememberSimilarCopy()
     val description = copy.markDescription
     val count = current.count(key)

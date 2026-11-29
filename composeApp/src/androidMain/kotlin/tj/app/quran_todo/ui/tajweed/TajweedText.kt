@@ -47,6 +47,19 @@ private fun isAttached(c: Char): Boolean {
         code == 0x0670
 }
 
+/** What a row needs to know about the tajweed setting and the files; a list reads it once ([rememberTajweedUi]) instead of once per row. */
+@androidx.compose.runtime.Immutable
+internal data class TajweedUi(val enabled: Boolean, val availability: TajweedAvailability, val version: Int)
+
+@Composable
+internal fun rememberTajweedUi(): TajweedUi {
+    val enabled by koinInject<UiPrefs>().tajweed.collectAsState()
+    val store = TajweedStore.shared
+    val availability by store.availability.collectAsState()
+    val version by store.version.collectAsState()
+    return TajweedUi(enabled, availability, version)
+}
+
 /**
  * The coloured text of ayah [ayah] of [surah], or null when it is drawn plain: the setting is off, the markup is not on the device (yet),
  * or the ayah has no rules. [text] is what the screen draws (after `splitBismillah`): the rules are moved onto exactly that text.
@@ -55,12 +68,12 @@ private fun isAttached(c: Char): Boolean {
  * rows that are already in the list pick the colours up when they arrive, nothing blocks.
  */
 @Composable
-internal fun rememberTajweedText(surah: Int, ayah: Int, text: String): AnnotatedString? {
-    val enabled by koinInject<UiPrefs>().tajweed.collectAsState()
-    if (!enabled) return null
+internal fun rememberTajweedText(surah: Int, ayah: Int, text: String, ui: TajweedUi? = null): AnnotatedString? {
+    val own = ui ?: rememberTajweedUi()
+    if (!own.enabled) return null
     val store = TajweedStore.shared
-    val availability by store.availability.collectAsState()
-    val version by store.version.collectAsState()
+    val availability = own.availability
+    val version = own.version
     val dark = QhTheme.colors.isDark
     LaunchedEffect(surah, availability) { store.prepare(surah) }
     val face = LocalReadingFontStyle.current
@@ -74,7 +87,7 @@ internal fun rememberTajweedText(surah: Int, ayah: Int, text: String): Annotated
  * have no word-by-word highlight (the ones that do get the colours through `FollowedArabicText`).
  */
 @Composable
-fun TajweedArabicText(
+internal fun TajweedArabicText(
     surah: Int,
     ayahInSurah: Int,
     text: String,
@@ -84,9 +97,12 @@ fun TajweedArabicText(
     textAlign: TextAlign = TextAlign.Start,
     /** Drawn right after the text, in the same paragraph (the ayah-end sign ﴿٢٥٥﴾ of the reader). Never touches the rules' alignment. */
     suffix: AnnotatedString? = null,
+    tajweed: TajweedUi? = null,
 ) {
-    val styled = rememberTajweedText(surah, ayahInSurah, text)
-    Text(text = withSuffix(styled ?: AnnotatedString(displayQuranText(text)), suffix), style = style, color = color, textAlign = textAlign, modifier = modifier)
+    val styled = rememberTajweedText(surah, ayahInSurah, text, tajweed)
+    val face = LocalReadingFontStyle.current
+    val body = remember(styled, text, suffix, face) { withSuffix(styled ?: AnnotatedString(displayQuranText(text, face)), suffix) }
+    Text(text = body, style = style, color = color, textAlign = textAlign, modifier = modifier)
 }
 
 internal fun withSuffix(body: AnnotatedString, suffix: AnnotatedString?): AnnotatedString =
@@ -106,9 +122,11 @@ internal fun TajweedAwareText(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     suffix: AnnotatedString? = null,
 ) {
+    val face = LocalReadingFontStyle.current
+    val body = remember(styled, text, suffix, face) { withSuffix(styled ?: AnnotatedString(displayQuranText(text, face)), suffix) }
     if (styled == null) {
         Text(
-            text = withSuffix(AnnotatedString(displayQuranText(text)), suffix),
+            text = body,
             style = style,
             color = color,
             textAlign = textAlign,
@@ -119,7 +137,7 @@ internal fun TajweedAwareText(
         )
     } else {
         Text(
-            text = withSuffix(styled, suffix),
+            text = body,
             style = style,
             color = color,
             textAlign = textAlign,

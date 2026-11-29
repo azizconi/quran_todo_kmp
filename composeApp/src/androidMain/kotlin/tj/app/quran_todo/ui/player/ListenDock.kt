@@ -60,7 +60,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 @Composable
 fun ListenDock(
     surah: Int,
-    currentAyah: Int,
+    currentAyah: () -> Int,
     onOpenReader: (Dest.Reader) -> Unit,
     modifier: Modifier = Modifier,
     bottomInset: Dp = 0.dp,
@@ -90,9 +90,9 @@ fun ListenDock(
             exit = fadeOut(tween(QhMotion.Instant)),
         ) {
             ListenBar(
-                label = reading.listenFrom(currentAyah),
+                label = reading.listenFrom(currentAyah()),
                 bottomInset = bottomInset,
-                onClick = { viewModel.listenFrom(surah, currentAyah) },
+                onClick = { viewModel.listenFrom(surah, currentAyah()) },
             )
         }
         AnimatedVisibility(

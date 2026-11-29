@@ -73,7 +73,7 @@ private val ThumbWidth = 6.dp
 fun SurahScrubberBar(
     surah: Int,
     ayahCount: Int,
-    currentAyah: Int,
+    currentAyah: () -> Int,
     copy: ReadingCopy,
     onSeek: (Int) -> Unit,
     onJumped: (from: Int, to: Int) -> Unit,
@@ -95,7 +95,7 @@ fun SurahScrubberBar(
     val latestJumped by rememberUpdatedState(onJumped)
     val marks = remember(surah) { SurahScrubber.juzMarks(surah) }
 
-    val shownAyah = if (dragging) dragAyah else currentAyah.coerceIn(1, ayahCount)
+    val shownAyah = if (dragging) dragAyah else currentAyah().coerceIn(1, ayahCount)
     val fraction = SurahScrubber.fractionOf(shownAyah, ayahCount)
     val travel = (heightPx - thumbHeightPx).coerceAtLeast(1f)
     val targetY = fraction * travel
@@ -126,10 +126,10 @@ fun SurahScrubberBar(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val usable = (size.height - thumbHeightPx).coerceAtLeast(1f)
-                    val currentY = SurahScrubber.fractionOf(latestCurrent.coerceIn(1, ayahCount), ayahCount) * usable + thumbHeightPx / 2f
+                    val currentY = SurahScrubber.fractionOf(latestCurrent().coerceIn(1, ayahCount), ayahCount) * usable + thumbHeightPx / 2f
                     if (kotlin.math.abs(down.position.y - currentY) > grabPx) return@awaitEachGesture
                     down.consume()
-                    val from = latestCurrent.coerceIn(1, ayahCount)
+                    val from = latestCurrent().coerceIn(1, ayahCount)
                     var previous = from
                     dragging = true
                     dragAyah = from

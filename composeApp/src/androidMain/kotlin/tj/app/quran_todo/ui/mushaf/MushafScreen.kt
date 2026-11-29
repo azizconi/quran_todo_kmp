@@ -202,6 +202,9 @@ fun MushafScreen(
     // UX26-J: the zoom of the page on screen (1-4x, by pinch, double tap or the buttons). A page is never re-flowed: it is drawn as it is and
     // scaled; a new page starts at 1x.
     var zoom by remember { mutableStateOf(MushafZoom()) }
+    // The zoom is a switch of the view sheet, off by default: off means no control, no pinch, no double tap.
+    val zoomOn by uiPrefs.mushafZoomOn.collectAsState()
+    LaunchedEffect(zoomOn) { if (!zoomOn) zoom = MushafZoom() }
     LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { viewModel.onPageSettled(it + 1) }
@@ -331,6 +334,7 @@ fun MushafScreen(
                     is PageLoad.Ready -> ZoomLayer(
                         zoom = if (index == pagerState.settledPage) zoom else MushafZoom(),
                         onZoom = { if (index == pagerState.settledPage) zoom = it },
+                        enabled = zoomOn,
                     ) { onDoubleTap -> ReadyPage(
                         loaded = load.loaded,
                         fonts = fonts,
@@ -440,7 +444,7 @@ fun MushafScreen(
         }
         // UX26-J: «−» / «+» zoom the page (the twin of the pinch and the double tap); with the margins, as the focus button.
         AnimatedVisibility(
-            visible = chromeVisible && !checkShown,
+            visible = chromeVisible && !checkShown && zoomOn,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(bottom = navInset + 4.dp, start = 4.dp),
@@ -524,6 +528,9 @@ fun MushafScreen(
     if (viewSheetOpen) {
         MushafViewSheet(
             copy = reading,
+            zoomLabel = voice.mushafZoomSwitch,
+            zoomOn = zoomOn,
+            onZoomChange = uiPrefs::setMushafZoomOn,
             onPick = { picked ->
                 viewSheetOpen = false
                 if (picked != ReaderView.PAGES) {
