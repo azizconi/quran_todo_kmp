@@ -45,7 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -60,7 +62,7 @@ import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
-import tj.app.quran_todo.ui.i18n.rememberTafsirCopy
+import tj.app.quran_todo.ui.i18n.rememberReaderAaCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.reader.components.SheetTitle
@@ -74,9 +76,8 @@ import tj.app.quran_todo.ui.theme.rememberArabicSize
 private enum class AyahPage { Main, Learn, Note }
 
 /**
- * The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3): the ayah (Arabic and the translation as stored, with its
- * source), three round buttons — «Слушать отсюда», «Закладка» (the ribbon fills, a success tick) and «Поделиться» (text, link) — and the
- * rows «Смысл и тафсир», «Учить этот аят», «Заметка», «Похожие аяты», «Листать отсюда». The sheet never navigates by itself: every
+ * The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3): «Аль-Бакара · 255» with one line of the Arabic, three round buttons — «Слушать отсюда», «Закладка» (the ribbon fills, a success tick) and «Поделиться» (text, link) — and the
+ * rows «Смысл и тафсир», «Учить этот аят», «Листать отсюда», «Заметка», «Похожие аяты». The sheet never navigates by itself: every
  * jump is a closure of [actions].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +103,7 @@ fun AyahSheet(
     var page by remember { mutableStateOf(AyahPage.Main) }
     var shareOpen by remember { mutableStateOf(false) }
     var cardOpen by rememberSaveable { mutableStateOf(false) }
-    val tafsirLabel = rememberTafsirCopy().sheetRow
+    val aa = rememberReaderAaCopy()
 
     val arabicSize = rememberArabicSize(24f)
     val quranFamily = getQuranFontFamily()
@@ -132,43 +133,22 @@ fun AyahSheet(
                     .verticalScroll(rememberScrollState()),
             ) {
                 if (current == AyahPage.Main) {
-                    // -- The ayah ----------------------------------------------------------------------------------
-                    SheetTitle("${ui.surahName} · ${reader.ayah.lowercase()} $ayah")
-                    ui.stateLine?.let { line ->
-                        Text(
-                            text = line,
-                            style = QhTheme.type.callout,
-                            color = if (ui.stateDue) colors.due else colors.inkSecondary,
-                        )
-                    }
-                    if (ui.arabic.isNotEmpty()) {
-                        Text(
-                            text = displayQuranText(ui.arabic),
-                            style = arabicStyle,
-                            color = colors.ink,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = QhSpacing.x3),
-                        )
-                    }
-                    // The translation is shown as stored, whole (no cut); its source is always named under it.
-                    ui.translation?.let { translation ->
-                        Text(
-                            text = translation,
-                            style = QhTheme.type.body,
-                            color = colors.inkSecondary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = QhSpacing.x2),
-                        )
-                        ui.translationSource?.takeIf { it.isNotBlank() }?.let { source ->
-                            Text(
-                                text = source,
-                                style = QhTheme.type.callout,
-                                color = colors.inkTertiary,
-                                modifier = Modifier.padding(top = QhSpacing.x1),
-                            )
+                    // -- The ayah: «Аль-Бакара · 255» and one line of its Arabic; the whole text is in the reader ----------
+                    Box(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(end = 48.dp)) {
+                            SheetTitle(aa.ayahSheetTitle(ui.surahName, ayah))
+                            if (ui.arabic.isNotEmpty()) {
+                                Text(
+                                    text = displayQuranText(ui.arabic),
+                                    style = arabicStyle.copy(fontSize = 20.sp, lineHeight = 40.sp),
+                                    color = colors.ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
+                        SheetCloseButton(label = aa.close, onClick = close, modifier = Modifier.align(Alignment.TopEnd))
                     }
 
                     // -- Three round buttons, one after another (№20) -------------------------------------------------
@@ -229,33 +209,39 @@ fun AyahSheet(
                         }
                     }
 
-                    // -- The rows -----------------------------------------------------------------------------------------
-                    Spacer(Modifier.height(QhSpacing.x3))
-                    SheetRow(Icons.AutoMirrored.Rounded.MenuBook, tafsirLabel, onClick = {
-                        viewModel.log(AnalyticsValues.AYAH_TAFSIR)
-                        actions.onOpenTafsir(surah, ayah)
-                        close()
-                    })
-                    SheetRow(Icons.Rounded.School, copy.learnThis, detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN }, onClick = {
-                        page = AyahPage.Learn
-                    })
-                    SheetRow(
-                        icon = Icons.AutoMirrored.Rounded.StickyNote2,
-                        title = copy.note,
-                        detail = ui.note.takeIf { it.isNotBlank() },
-                        onClick = { page = AyahPage.Note },
-                    )
-                    if (ui.similarCount > 0) {
-                        SheetRow(SimilarIcon, copy.similar(ui.similarCount), onClick = {
-                            viewModel.log(AnalyticsValues.AYAH_SIMILAR)
-                            actions.onOpenSimilar(surah, ayah)
+                    // -- The rows: a white card, a coloured tile per row (the order of the mockup) ---------------------------
+                    Spacer(Modifier.height(QhSpacing.x1))
+                    SheetRowsCard {
+                        ColorRow(Icons.AutoMirrored.Rounded.MenuBook, colors.primary, copy.meaningTafsir, onClick = {
+                            viewModel.log(AnalyticsValues.AYAH_TAFSIR)
+                            actions.onOpenTafsir(surah, ayah)
                             close()
                         })
+                        ColorRow(
+                            Icons.Rounded.School, colors.gold, copy.learnThis,
+                            detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN },
+                            onClick = { page = AyahPage.Learn },
+                        )
+                        ColorRow(Icons.Rounded.SwipeVertical, ScrollTileColor, copy.scrollFrom, onClick = {
+                            actions.onScrollFrom(surah, ayah)
+                            close()
+                        })
+                        ColorRow(
+                            icon = Icons.AutoMirrored.Rounded.StickyNote2,
+                            tile = colors.inkSecondary,
+                            title = copy.note,
+                            detail = ui.note.takeIf { it.isNotBlank() },
+                            onClick = { page = AyahPage.Note },
+                            last = ui.similarCount <= 0,
+                        )
+                        if (ui.similarCount > 0) {
+                            ColorRow(SimilarIcon, SimilarTileColor, copy.similar(ui.similarCount), onClick = {
+                                viewModel.log(AnalyticsValues.AYAH_SIMILAR)
+                                actions.onOpenSimilar(surah, ayah)
+                                close()
+                            }, last = true)
+                        }
                     }
-                    SheetRow(Icons.Rounded.SwipeVertical, copy.scrollFrom, onClick = {
-                        actions.onScrollFrom(surah, ayah)
-                        close()
-                    })
                 } else {
                     // -- A page: back arrow and its title -------------------------------------------------------------
                     Row(verticalAlignment = Alignment.CenterVertically) {

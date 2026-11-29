@@ -406,17 +406,6 @@ private fun ReaderContent(
     )
     val enter = rememberReaderEnter()
 
-    val collapsedStart = with(density) { 72.dp.toPx() }
-    val collapsedEnd = with(density) { 132.dp.toPx() }
-    val collapsed = remember(listState) {
-        derivedStateOf {
-            if (listState.firstVisibleItemIndex > 0) {
-                1f
-            } else {
-                ((listState.firstVisibleItemScrollOffset - collapsedStart) / (collapsedEnd - collapsedStart)).coerceIn(0f, 1f)
-            }
-        }
-    }
     // The ayah "Go to" has just brought up counts as the one being read until the person drags the list (a short ayah may end above the
     // reading line, and then the next one would be counted).
     var goToPinned by remember { mutableStateOf<Int?>(null) }
@@ -442,12 +431,6 @@ private fun ReaderContent(
     val places = viewModel.places
     val place = remember(firstVisibleAyah, places) {
         derivedStateOf { places.getOrNull(firstVisibleAyah.value.coerceAtLeast(0)) }
-    }
-    val readingProgress = remember(firstVisibleAyah, total) {
-        derivedStateOf {
-            val index = firstVisibleAyah.value
-            if (index < 0) 0f else (index + 1f) / total
-        }
     }
     LaunchedEffect(listState, viewModel) {
         snapshotFlow { firstVisibleAyah.value }
@@ -667,14 +650,6 @@ private fun ReaderContent(
             onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT)) },
         )
 
-        // A thin cover under the status bar while the header is away, so the text does not run under the clock.
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(topInset)
-                .background(colors.readerBg.copy(alpha = 0.94f)),
-        )
         AnimatedVisibility(
             visible = headerVisible,
             modifier = Modifier.align(Alignment.TopCenter),
@@ -683,11 +658,7 @@ private fun ReaderContent(
         ) {
             ReaderTopBar(
                 surahName = title,
-                totalAyahs = total,
-                collapsed = collapsed,
-                ayahNumber = ayahNumber,
                 place = place,
-                progress = readingProgress,
                 copy = copy,
                 mushaf = mushaf,
                 goTo = goToText,
@@ -1005,8 +976,6 @@ private fun ReaderList(
                 translationStyle = translationStyle,
                 copy = copy,
                 mushaf = mushaf,
-                // The line of a juz / hizb / page mark above the next ayah is its own separator: no second hairline before it.
-                showDivider = index != ayahs.lastIndex && marks.getOrNull(index + 1)?.hasLine != true,
                 enter = enter,
                 onSelect = onSelect,
                 onMore = onMore,

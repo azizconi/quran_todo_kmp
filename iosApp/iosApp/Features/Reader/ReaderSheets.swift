@@ -297,65 +297,32 @@ struct AppearanceSheetContent: View {
     let onView: (ReaderView) -> Void
     let onOneByOne: () -> Void
 
-    @State private var tab = 0
+    /// The main page is what the mockup shows; «Шрифт и тема» opens the page with everything else of the sheet.
+    @State private var morePage = false
     @State private var slider: Double = Double(ReadingPrefs.shared.size)
     @State private var translationSlider: Double = Double(ReadingPrefs.shared.translationSize)
     @State private var tafsirLegend = false
     @State private var translationSheet = false
     /// «Текст и шрифт» opens over the reader, so the person comes back to the same ayah (a deep link would reset the stacks).
     @State private var textAndFont = false
-    /// The full height of the previewed ayah at the chosen size, to know whether the preview has to be cut.
-    @State private var previewHeight: CGFloat = 0
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let r = copy.reader
         let prefs = ReadingPrefs.shared
-        let size = prefs.size
         let view = model.view.value
         let showTranslation = view.showsTranslation
         ScrollView {
-            VStack(alignment: .leading, spacing: QhSpacing.x5) {
-                Text(r.textSettings).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
-                QhSegmentedControl(options: [copy.goTo.tabText, copy.goTo.tabAdvanced], selection: $tab)
-                if tab == 0 {
-                    ReaderViewPicker(selection: view, onView: onView, onOneByOne: onOneByOne)
-                    preview(size)
-                    VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                        HStack {
-                            QhSectionHeader(copy.readerVoice.arabicText)
-                            AnimatedCounter(value: size, style: { $0.title2 }, color: qh.colors.primary)
-                        }
-                        SizeStepper(value: Binding(get: { slider }, set: { v in
-                            slider = v
-                            ReadingPrefs.shared.setSize(Int(v.rounded()))
-                        }), range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize), smaller: copy.readerVoice.smaller,
-                                    larger: copy.readerVoice.larger)
-                    }
-                    VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                        QhSectionHeader(r.fontStyle)
-                        FontCarousel()
-                    }
-                    if showTranslation {
-                        QhCard(padding: 0) { TranslationEditionRow() }
-                        translationSize(r, prefs)
-                    }
-                    QhCard(padding: 0) {
-                        QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { textAndFont = true }
-                    }
+            VStack(alignment: .leading, spacing: QhSpacing.x4) {
+                if !morePage {
+                    mainPage(view: view, showTranslation: showTranslation, prefs: prefs)
                 } else {
-                    advanced(r, prefs)
-                    VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                        QhSectionHeader(r.theme)
-                        QhSegmentedControl(options: [copy.settingsCopy.themeLight, copy.settingsCopy.themeDark, copy.settingsCopy.themeSystem],
-                                           selection: Binding(get: { themeIndex }, set: { setTheme($0) }))
-                    }
-                    marksLegend
+                    morePageContent(r, prefs, showTranslation: showTranslation)
                 }
             }
-            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
+            .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4).padding(.bottom, QhSpacing.x8)
         }
         .qhSheetStyle([.large])
-        .onChange(of: tab) { _, _ in QhHaptics.shared.perform(.segment) }
         .sheet(isPresented: $textAndFont, onDismiss: {
             slider = Double(ReadingPrefs.shared.size)
             translationSlider = Double(ReadingPrefs.shared.translationSize)
@@ -370,29 +337,91 @@ struct AppearanceSheetContent: View {
         }
     }
 
-    /// "Translation size": counter, slider and the translation of the ayah in view at that size.
-    @ViewBuilder private func translationSize(_ r: ReaderCopy, _ prefs: ReadingPrefs) -> some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+    // MARK: Main page (the mockup ReaderAa)
+
+    @ViewBuilder private func mainPage(view: ReaderView, showTranslation: Bool, prefs: ReadingPrefs) -> some View {
+        let aa = copy.readerAa
+        ZStack {
+            Text(aa.title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
             HStack {
-                QhSectionHeader(r.translationSize)
-                AnimatedCounter(value: prefs.translationSize, style: { $0.title2 }, color: qh.colors.primary)
-            }
-            SizeStepper(value: Binding(get: { translationSlider }, set: { v in
-                translationSlider = v
-                ReadingPrefs.shared.setTranslationSize(Int(v.rounded()))
-            }), range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), smaller: copy.readerVoice.smaller,
-                        larger: copy.readerVoice.larger)
-            if model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
-                FootnotedText(text: text, footnotes: model.footnotesOf(model.ayahs[previewIndex]))
-                    .lineLimit(2).allowsHitTesting(false)
-                    .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(qh.colors.readerBg, in: qh.shapes.mdShape)
-                    .overlay { qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1) }
-                    .padding(.top, QhSpacing.x2)
-                    .animation(nil, value: prefs.translationSize)
+                Spacer(minLength: 0)
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
+                        .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                        .qhGlass(in: Circle(), interactive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(aa.close)
             }
         }
+        ReaderViewTiles(selection: view, oneByOneLabel: aa.oneByOneRow, onView: onView, onOneByOne: onOneByOne)
+        VStack(spacing: QhSpacing.x2) {
+            sizeRow(label: aa.arabicShort, description: copy.reading.arabicSize, value: prefs.size,
+                    binding: Binding(get: { slider }, set: { v in slider = v; ReadingPrefs.shared.setSize(Int(v.rounded())) }),
+                    range: Double(ReadingPrefs.minSize)...Double(ReadingPrefs.maxSize))
+            if showTranslation {
+                sizeRow(label: aa.translationShort, description: copy.reading.translationSize, value: prefs.translationSize,
+                        binding: Binding(get: { translationSlider }, set: { v in translationSlider = v; ReadingPrefs.shared.setTranslationSize(Int(v.rounded())) }),
+                        range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize))
+            }
+        }
+        preview(prefs.size, showTranslation: showTranslation, translationSize: prefs.translationSize)
+        Button { QhHaptics.shared.perform(.tick); morePage = true } label: {
+            HStack {
+                Text(aa.fontAndTheme).qhText({ $0.body })
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, QhSpacing.x1)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// "Арабский  ——o——  24": a label, the slider (it carries its own spoken name) and the number.
+    private func sizeRow(label: String, description: String, value: Int, binding: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        HStack(spacing: QhSpacing.x2) {
+            Text(label).qhText({ $0.body }).frame(minWidth: 76, alignment: .leading).fixedSize(horizontal: true, vertical: false)
+            QhSlider(value: binding, range: range, step: 1).accessibilityLabel(description)
+            AnimatedCounter(value: value, style: { $0.title2 }, color: qh.colors.ink).frame(minWidth: 30, alignment: .trailing)
+        }
+    }
+
+    // MARK: Second page: font, translation edition, highlights, theme
+
+    @ViewBuilder private func morePageContent(_ r: ReaderCopy, _ prefs: ReadingPrefs, showTranslation: Bool) -> some View {
+        let aa = copy.readerAa
+        HStack(spacing: QhSpacing.x2) {
+            Button { QhHaptics.shared.perform(.tick); morePage = false } label: {
+                Image(systemName: "chevron.backward").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.ink)
+                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                    .qhGlass(in: Circle(), interactive: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(r.back)
+            Text(aa.fontAndTheme).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+        }
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            QhSectionHeader(r.fontStyle)
+            FontCarousel()
+        }
+        if showTranslation {
+            QhCard(padding: 0) { TranslationEditionRow() }
+        }
+        QhCard(padding: 0) {
+            QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { textAndFont = true }
+        }
+        advanced(r, prefs)
+        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+            QhSectionHeader(r.theme)
+            QhSegmentedControl(options: [copy.settingsCopy.themeLight, copy.settingsCopy.themeDark, copy.settingsCopy.themeSystem],
+                               selection: Binding(get: { themeIndex }, set: { setTheme($0) }))
+        }
+        marksLegend
     }
 
     private var themeIndex: Int {
@@ -401,38 +430,40 @@ struct AppearanceSheetContent: View {
 
     private func setTheme(_ i: Int) { env.setThemeMode(i == 0 ? .light : (i == 1 ? .dark : .system)) }
 
-    private func preview(_ size: Int) -> some View {
+    /// A short live preview: one line of the ayah at the Arabic size and one line of its translation at the translation size.
+    private func preview(_ size: Int, showTranslation: Bool, translationSize: Int) -> some View {
         let display = model.displays.indices.contains(previewIndex) ? model.displays[previewIndex] : nil
-        // About two lines of the ayah: a long one (2:255) filled the whole sheet and pushed the size slider below the edge, so the text
-        // and the slider were never seen together. A longer ayah is cut at the top two lines and fades out; the reader shows all of it.
-        let cap = CGFloat(size) * 1.85 * 2 + CGFloat(size) * 0.9
-        let long = previewHeight > cap + 1
-        return Group {
-            if let display {
-                QuranText(ayah: display, face: ReadingPrefs.shared.face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
-                    .allowsHitTesting(false)
-            } else {
-                Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(size)), color: qh.colors.ink)
+        let face = ReadingPrefs.shared.face
+        // One line of the Arabic: a longer ayah is cut at the first line and fades out; the reader behind the sheet shows all of it.
+        let cap = CGFloat(size) * face.readingLineFactor
+        return VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            Group {
+                if let display {
+                    QuranText(ayah: display, face: face, readingSize: CGFloat(size), showTajweed: ReadingPrefs.shared.tajweed)
+                        .allowsHitTesting(false)
+                } else {
+                    Text(QuranDisplay.bismillahText).qhArabic(qh.type.quranBody(face, size: CGFloat(size)), color: qh.colors.ink)
+                }
             }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { previewHeight = $0 }
-        .frame(maxWidth: .infinity, maxHeight: long ? cap : nil, alignment: .top)
-        .clipped()
-        .mask {
-            if long {
-                LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .black.opacity(0), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-            } else {
-                Rectangle()
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, maxHeight: cap, alignment: .top)
+            .clipped()
+            .mask {
+                LinearGradient(stops: [.init(color: .black, location: 0.85), .init(color: .black.opacity(0), location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            if showTranslation, model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
+                FootnotedText(text: text, footnotes: model.footnotesOf(model.ayahs[previewIndex]))
+                    .lineLimit(1).allowsHitTesting(false)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .accessibilityElement(children: .combine)
-        .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x4)
+        .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(qh.colors.readerBg, in: qh.shapes.mdShape)
-        .overlay { qh.shapes.mdShape.stroke(qh.colors.hairline, lineWidth: 1) }
+        .background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
         .animation(nil, value: size)
+        .animation(nil, value: translationSize)
     }
 
     @ViewBuilder private func advanced(_ r: ReaderCopy, _ prefs: ReadingPrefs) -> some View {

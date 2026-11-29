@@ -38,13 +38,13 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.audio.timing.wordRanges
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
-import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.hifz.HifzAyahContent
 import tj.app.quran_todo.ui.hifz.HifzNumberRing
 import tj.app.quran_todo.ui.hifz.HifzRowState
@@ -101,10 +101,9 @@ data class AyahRowModel(
 )
 
 /**
- * One ayah: the number ring with its status ring, the Arabic text right-aligned in the reading size with a
- * generous line height, the translation and a hairline. The current ayah gets a [readerHighlight] wash that
- * fades in and a gold bar on the left that grows from the middle; a repeated passage is marked with a
- * thin gold bracket on the right.
+ * One ayah, as in the mushaf: the Arabic text right-aligned in the reading size with a generous line height and the sign
+ * ﴿٢٥٥﴾ at the end of it, then the translation; no number ring and no separators. The current ayah gets a rounded
+ * [readerHighlight] wash that fades in; a repeated passage is marked with a thin gold bracket on the right.
  */
 @Composable
 fun AyahRow(
@@ -113,7 +112,6 @@ fun AyahRow(
     translationStyle: TextStyle,
     copy: ReaderCopy,
     mushaf: MushafCopy,
-    showDivider: Boolean,
     enter: ReaderEnterState,
     onSelect: (Int) -> Unit,
     onMore: (Int) -> Unit,
@@ -151,6 +149,21 @@ fun AyahRow(
     val meaningsOn by koinInject<UiPrefs>().wordMeanings.collectAsState()
     val meaningSelection = remember(model.ayah.surahNumber, number) { WordMeaningSelection(model.ayah.surahNumber, number) }
     LaunchedEffect(meaningsOn) { if (!meaningsOn) meaningSelection.word = null }
+    // The sign ﴿٢٥٥﴾ closes the Arabic text of the ayah; its number carries the status (learned / learning), a dot marks a weak ayah.
+    val endMark = remember(number, model.status, model.weak, arabicStyle.fontSize, colors) {
+        ayahEndMark(
+            number = number,
+            bracketColor = colors.gold,
+            numberColor = when (model.status) {
+                AyahTodoStatus.LEARNED -> colors.learned
+                AyahTodoStatus.LEARNING -> colors.learning
+                null -> colors.primary
+            },
+            weak = model.weak,
+            weakColor = colors.due,
+            fontSize = arabicStyle.fontSize * 0.72f,
+        )
+    }
 
     Column(
         modifier
@@ -180,55 +193,46 @@ fun AyahRow(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = QhSpacing.screen)
-                .padding(top = QhSpacing.x1, bottom = QhSpacing.x4),
+                .padding(top = QhSpacing.x3, bottom = QhSpacing.x4),
         ) {
             // Where a juz, a hizb quarter or a page begins: one quiet line above the number (the hairline under the previous
-            // ayah gives way to it, see showDivider in the list).
+            // ayah gives way to it).
             if (model.marks.hasLine) {
                 MushafMarkLine(line = remember(model.marks, mushaf) { mushaf.markLine(model.marks) })
             }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(QhSpacing.minTouch),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (hifz == null) {
-                    // UX26-J: the number is a visible button that opens the sheet of the ayah (a long press on the row is only a shortcut).
-                    Box(
-                        Modifier
-                            .heightIn(min = QhSpacing.minTouch)
-                            .widthIn(min = QhSpacing.minTouch)
-                            .pressable(onClick = { onMore(index) }, shape = RoundedCornerShape(12.dp), onClickLabel = copy.ayahActions),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        AyahNumberRing(number = number, status = model.status, weak = model.weak)
-                    }
-                } else {
+            if (hifz != null) {
+                // Memorize mode keeps its own number ring with the status (the recall controls hang under the text).
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(QhSpacing.minTouch),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     HifzNumberRing(number = number, status = model.status, weak = model.weak, state = hifz)
-                }
-                if (model.hasNote) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
-                        contentDescription = copy.hasNote,
-                        tint = colors.gold,
-                        modifier = Modifier
-                            .padding(start = QhSpacing.x2)
-                            .size(18.dp),
-                    )
-                }
-                // Similar ayahs (F6): a quiet mark when the ayah has likes; a tap opens the sheet "Similar verses".
-                if (hifz == null) SimilarMark(surah = model.ayah.surahNumber, ayah = number)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    val sajda = model.marks.sajda
-                    if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(start = QhSpacing.x2))
+                    if (model.hasNote) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
+                            contentDescription = copy.hasNote,
+                            tint = colors.gold,
+                            modifier = Modifier
+                                .padding(start = QhSpacing.x2)
+                                .size(18.dp),
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        val sajda = model.marks.sajda
+                        if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(start = QhSpacing.x2))
+                    }
                 }
             }
             if (hifz == null) {
                 if (arabicHidden) {
                     // «Только перевод»: a quiet line in the place of the Arabic; a tap on the ayah shows it.
                     Text(
-                        text = tapToShowArabic,
+                        text = buildAnnotatedString {
+                            append(tapToShowArabic)
+                            append(endMark)
+                        },
                         style = QhTheme.type.callout,
                         color = colors.inkTertiary,
                         modifier = Modifier.fillMaxWidth(),
@@ -244,6 +248,7 @@ fun AyahRow(
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth(),
                         meaning = if (meaningsOn) meaningSelection else null,
+                        suffix = endMark,
                     )
                 } else {
                     // Tajweed (F3b): the colours of the rules over this very text when the setting is on, the plain text when it is off.
@@ -255,6 +260,7 @@ fun AyahRow(
                         color = colors.ink,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth(),
+                        suffix = endMark,
                     )
                 }
                 if (!model.translation.isNullOrBlank()) {
@@ -270,6 +276,8 @@ fun AyahRow(
                 } else if (translationMissing) {
                     TranslationMissingNote(copy = copy, onRetry = onRetryTranslation)
                 }
+                // Quiet extras, only when the ayah has them: a note, a sajda, similar ayahs.
+                AyahExtras(model = model, copy = copy, mushaf = mushaf)
             } else {
                 HifzAyahContent(
                     state = hifz,
@@ -281,15 +289,30 @@ fun AyahRow(
                 hifzControls?.invoke()
             }
         }
-        if (showDivider) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = QhSpacing.screen)
-                    .height(1.dp)
-                    .drawBehind { drawRect(colors.hairline) },
+    }
+}
+
+/** A note mark, the sajda sign and the «Similar» chip under an ayah; nothing at all (no height) when it has none of them. */
+@Composable
+private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (model.hasNote) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.StickyNote2,
+                contentDescription = copy.hasNote,
+                tint = colors.gold,
+                modifier = Modifier
+                    .padding(end = QhSpacing.x2)
+                    .size(18.dp),
             )
         }
+        val sajda = model.marks.sajda
+        if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(end = QhSpacing.x2))
+        SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah)
     }
 }
 
@@ -336,15 +359,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawAyahDecoration(
     gold: Color,
 ) {
     if (highlight > 0f) {
-        drawRect(wash.copy(alpha = wash.alpha * highlight))
-        // The bar grows from the middle of the row.
-        val barWidth = 3.dp.toPx()
-        val barHeight = size.height * highlight
+        // The mockup: a soft rounded card, no bar.
+        val inset = 8.dp.toPx()
         drawRoundRect(
-            color = gold,
-            topLeft = Offset(0f, (size.height - barHeight) / 2f),
-            size = Size(barWidth, barHeight),
-            cornerRadius = CornerRadius(barWidth / 2f),
+            color = wash.copy(alpha = wash.alpha * highlight),
+            topLeft = Offset(inset, 0f),
+            size = Size(size.width - inset * 2, size.height),
+            cornerRadius = CornerRadius(16.dp.toPx()),
         )
     }
     if (range != RangePosition.None) {

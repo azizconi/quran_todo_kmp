@@ -182,7 +182,7 @@ data class ReaderCopy(
 fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
     AppLanguage.RU -> ReaderCopy(
         language = language,
-        back = "Назад", textSettings = "Вид текста", more = "Ещё", readingProgress = "Прогресс чтения",
+        back = "Назад", textSettings = "Вид и текст", more = "Ещё", readingProgress = "Прогресс чтения",
         ayah = "Аят", meccan = "Мекканская", medinan = "Мединская", ofWord = "из", ayahWord = "аят", ayahWordFew = "аята", ayahWordMany = "аятов",
         goToAyah = "Перейти к аяту…", goToTitle = "Перейти к аяту", goTo = "Перейти",
         surahStatusTitle = "Статус суры", surahStatusHint = "«Выучено» добавит суру в повторения, «Учу» — в ваш план.",
@@ -221,7 +221,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
     )
     AppLanguage.EN -> ReaderCopy(
         language = language,
-        back = "Back", textSettings = "Text appearance", more = "More", readingProgress = "Reading progress",
+        back = "Back", textSettings = "View and text", more = "More", readingProgress = "Reading progress",
         ayah = "Ayah", meccan = "Meccan", medinan = "Medinan", ofWord = "of", ayahWord = "ayah", ayahWordFew = "ayahs", ayahWordMany = "ayahs",
         goToAyah = "Go to ayah…", goToTitle = "Go to ayah", goTo = "Go",
         surahStatusTitle = "Surah status", surahStatusHint = "\"Memorized\" adds the surah to your reviews, \"Learning\" adds it to your plan.",
@@ -260,7 +260,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
     )
     AppLanguage.TG -> ReaderCopy(
         language = language,
-        back = "Бозгашт", textSettings = "Намуди матн", more = "Бештар", readingProgress = "Пешрафти хониш",
+        back = "Бозгашт", textSettings = "Намуд ва матн", more = "Бештар", readingProgress = "Пешрафти хониш",
         ayah = "Оят", meccan = "Маккӣ", medinan = "Маданӣ", ofWord = "аз", ayahWord = "оят", ayahWordFew = "оят", ayahWordMany = "оят",
         goToAyah = "Гузаштан ба оят…", goToTitle = "Гузаштан ба оят", goTo = "Гузаштан",
         surahStatusTitle = "Ҳолати сура", surahStatusHint = "«Аз бар шуд» сураро ба такрорҳо, «Аз бар мекунам» — ба нақшаи шумо илова мекунад.",
@@ -299,7 +299,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
     )
     AppLanguage.UZ -> ReaderCopy(
         language = language,
-        back = "Orqaga", textSettings = "Matn ko‘rinishi", more = "Yana", readingProgress = "O‘qish jarayoni",
+        back = "Orqaga", textSettings = "Ko‘rinish va matn", more = "Yana", readingProgress = "O‘qish jarayoni",
         ayah = "Oyat", meccan = "Makkiy", medinan = "Madaniy", ofWord = "/", ayahWord = "oyat", ayahWordFew = "oyat", ayahWordMany = "oyat",
         goToAyah = "Oyatga o‘tish…", goToTitle = "Oyatga o‘tish", goTo = "O‘tish",
         surahStatusTitle = "Sura holati", surahStatusHint = "«Yodlangan» surani takrorlarga, «Yodlayapman» — rejangizga qo‘shadi.",
@@ -338,7 +338,7 @@ fun readerCopy(language: AppLanguage): ReaderCopy = when (language) {
     )
     AppLanguage.TR -> ReaderCopy(
         language = language,
-        back = "Geri", textSettings = "Metin görünümü", more = "Daha fazla", readingProgress = "Okuma ilerlemesi",
+        back = "Geri", textSettings = "Görünüm ve metin", more = "Daha fazla", readingProgress = "Okuma ilerlemesi",
         ayah = "Ayet", meccan = "Mekki", medinan = "Medeni", ofWord = "/", ayahWord = "ayet", ayahWordFew = "ayet", ayahWordMany = "ayet",
         goToAyah = "Ayete git…", goToTitle = "Ayete git", goTo = "Git",
         surahStatusTitle = "Sure durumu", surahStatusHint = "«Ezberlendi» sureyi tekrarlara, «Ezberliyorum» planınıza ekler.",

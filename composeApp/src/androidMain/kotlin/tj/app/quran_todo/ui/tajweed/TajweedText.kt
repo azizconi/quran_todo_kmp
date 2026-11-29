@@ -82,14 +82,15 @@ fun TajweedArabicText(
     color: Color,
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start,
+    /** Drawn right after the text, in the same paragraph (the ayah-end sign ﴿٢٥٥﴾ of the reader). Never touches the rules' alignment. */
+    suffix: AnnotatedString? = null,
 ) {
     val styled = rememberTajweedText(surah, ayahInSurah, text)
-    if (styled == null) {
-        Text(text = displayQuranText(text), style = style, color = color, textAlign = textAlign, modifier = modifier)
-    } else {
-        Text(text = styled, style = style, color = color, textAlign = textAlign, modifier = modifier)
-    }
+    Text(text = withSuffix(styled ?: AnnotatedString(displayQuranText(text)), suffix), style = style, color = color, textAlign = textAlign, modifier = modifier)
 }
+
+internal fun withSuffix(body: AnnotatedString, suffix: AnnotatedString?): AnnotatedString =
+    if (suffix == null) body else buildAnnotatedString { append(body); append(suffix) }
 
 /** Text for the places that already have the [AnnotatedString] (or not): the plain text when [styled] is null. */
 @Composable
@@ -103,10 +104,11 @@ internal fun TajweedAwareText(
     maxLines: Int,
     overflow: TextOverflow,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    suffix: AnnotatedString? = null,
 ) {
     if (styled == null) {
         Text(
-            text = displayQuranText(text),
+            text = withSuffix(AnnotatedString(displayQuranText(text)), suffix),
             style = style,
             color = color,
             textAlign = textAlign,
@@ -117,7 +119,7 @@ internal fun TajweedAwareText(
         )
     } else {
         Text(
-            text = styled,
+            text = withSuffix(styled, suffix),
             style = style,
             color = color,
             textAlign = textAlign,

@@ -17,9 +17,8 @@ final class AyahSheetStateModel {
     }
 }
 
-/// The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3, package IS): the ayah (Arabic and the translation exactly as
-/// stored, its source named), three round buttons (listen from here, the bookmark ribbon, share) that come in one after another (motion
-/// 20), then the rows (meaning and tafsir, learn this ayah, note, similar ayahs, «Листать» from here). The host presents it in a `.sheet`
+/// The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3, package IS): «Аль-Бакара · 255» with one line of the Arabic, three round buttons (listen from here, the bookmark ribbon, share) that come in one after another (motion
+/// 20), then the rows (meaning and tafsir, learn this ayah, «Листать» from here, note, similar ayahs). The host presents it in a `.sheet`
 /// and gives the jumps as closures (`AyahSheetActions`): the sheet never navigates by itself.
 struct AyahSheet: View {
     @Environment(\.qh) private var qh
@@ -63,20 +62,9 @@ struct AyahSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 header(ui)
                 buttons(ui, r).padding(.top, QhSpacing.x5)
-                VStack(spacing: 0) {
-                    AyahSheetRow(icon: "book.pages", title: r.meaningTafsir) { later { actions.openTafsir(surah, ayah) } }
-                    AyahSheetRow(icon: "graduationcap", title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
-                    AyahSheetRow(icon: "note.text", title: r.note, trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
-                                 chevron: noteOpen ? "chevron.up" : "chevron.down") {
-                        withQhAnimation(QhMotion.gentle) { noteOpen.toggle() }
-                    }
-                    if noteOpen { noteEditor(reader) }
-                    if ui.similarCount > 0 {
-                        AyahSheetRow(icon: nil, title: r.similar(count: ui.similarCount), similar: true) { later { actions.openSimilar(surah, ayah) } }
-                    }
-                    AyahSheetRow(icon: "text.alignleft", title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
-                }
-                .padding(.top, QhSpacing.x4)
+                rows(ui, r, reader)
+                    .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(.top, QhSpacing.x2)
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x6)
         }
@@ -94,20 +82,49 @@ struct AyahSheet: View {
     // MARK: Parts
 
     private func header(_ ui: AyahSheetUi) -> some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-            Text("\(ui.surahName) \u{00B7} \(copy.reader.ayah.lowercased()) \(ayah)").qhText({ $0.title1 }).lineLimit(2).accessibilityAddTraits(.isHeader)
-            if let line = ui.stateLine { Text(line).qhText({ $0.callout }, color: { ui.stateDue ? $0.due : $0.inkSecondary }) }
-            if !ui.arabic.isEmpty {
-                Text(QuranGlyphs.prepare(ui.arabic, face: ReadingPrefs.shared.face))
-                    .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(min(ReadingPrefs.shared.size, 24))), color: qh.colors.ink)
-                    .environment(\.layoutDirection, .rightToLeft)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.top, QhSpacing.x2)
+        let aa = copy.readerAa
+        return ZStack(alignment: .topTrailing) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(aa.ayahSheetTitle(surahName: ui.surahName, ayah: Int32(ayah))).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
+                // One line of the Arabic; the whole ayah and its translation are in the reader.
+                if !ui.arabic.isEmpty {
+                    Text(QuranGlyphs.prepare(ui.arabic, face: ReadingPrefs.shared.face))
+                        .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: 20), color: qh.colors.ink)
+                        .lineLimit(1)
+                        .environment(\.layoutDirection, .rightToLeft)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
-            if let translation = ui.translation, !translation.isEmpty {
-                Text(ScrollAyahPage.marked(translation, size: 16)).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x1)
-                if let source = ui.translationSource, !source.isEmpty {
-                    Text(source).qhText({ $0.label }, color: { $0.inkTertiary })
+            .padding(.trailing, 52)
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
+                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                    .qhGlass(in: Circle(), interactive: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(aa.close)
+        }
+    }
+
+    /// The white card of rows, in the order of the mockup: meaning and tafsir, learn this ayah, scroll from here, the note, similar ayahs.
+    private func rows(_ ui: AyahSheetUi, _ r: ReadingCopy, _ reader: ReaderCopy) -> some View {
+        VStack(spacing: 0) {
+            AyahSheetRow(icon: "book.pages", tile: qh.colors.primary, title: r.meaningTafsir) { later { actions.openTafsir(surah, ayah) } }
+            AyahSheetDivider()
+            AyahSheetRow(icon: "graduationcap", tile: qh.colors.gold, title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
+            AyahSheetDivider()
+            AyahSheetRow(icon: "text.alignleft", tile: Color(red: 0.247, green: 0.498, blue: 0.604), title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
+            AyahSheetDivider()
+            AyahSheetRow(icon: "note.text", tile: qh.colors.inkSecondary, title: r.note,
+                         trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
+                         chevron: noteOpen ? "chevron.up" : "chevron.down") {
+                withQhAnimation(QhMotion.gentle) { noteOpen.toggle() }
+            }
+            if noteOpen { noteEditor(reader).padding(.horizontal, QhSpacing.x4) }
+            if ui.similarCount > 0 {
+                AyahSheetDivider()
+                AyahSheetRow(icon: nil, tile: Color(red: 0.42, green: 0.357, blue: 0.584), title: r.similar(count: ui.similarCount), similar: true) {
+                    later { actions.openSimilar(surah, ayah) }
                 }
             }
         }

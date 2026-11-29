@@ -133,6 +133,8 @@ fun FollowedArabicText(
      * instead of seeking to it, and the word gets the wash and the popup with its meaning. Null: nothing of it, as it always was.
      */
     meaning: WordMeaningSelection? = null,
+    /** Drawn right after the last word, in the same paragraph (the ayah-end sign of the reader); the word ranges are not touched. */
+    suffix: AnnotatedString? = null,
 ) {
     val face = LocalReadingFontStyle.current
     val words = remember(words, face) { displayQuranText(words.text, face).let { if (it === words.text) words else AyahWords(it, words.ranges) } }
@@ -149,9 +151,10 @@ fun FollowedArabicText(
             textAlign = textAlign,
             maxLines = maxLines,
             overflow = overflow,
+            suffix = suffix,
         )
     } else {
-        FollowedText(words, spans, follow, style, color, modifier, textAlign, maxLines, overflow, tajweed, meaning)
+        FollowedText(words, spans, follow, style, color, modifier, textAlign, maxLines, overflow, tajweed, meaning, suffix)
     }
 }
 
@@ -209,6 +212,7 @@ private fun FollowedText(
     overflow: TextOverflow,
     tajweed: AnnotatedString?,
     meaning: WordMeaningSelection?,
+    suffix: AnnotatedString?,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -311,6 +315,7 @@ private fun FollowedText(
             overflow = overflow,
             onTextLayout = { wordLayout.layout = it },
             modifier = textModifier,
+            suffix = suffix,
         )
     } else {
         // The popup is a child of this box: it is placed from the box, and the word's rectangle is in the coordinates of the text,
@@ -326,6 +331,7 @@ private fun FollowedText(
                 overflow = overflow,
                 onTextLayout = { wordLayout.layout = it },
                 modifier = textModifier.fillMaxWidth(),
+                suffix = suffix,
             )
             meaning.word?.let { picked ->
                 wordLayout.rect(picked)?.let { rect -> WordMeaningPopup(meaning, words.wordCount, rect) }

@@ -36,6 +36,16 @@ struct QuranWordAnchorKey: PreferenceKey {
     static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
 }
 
+/// The sign at the end of an ayah in the reader, ﴿٢٥٥﴾: gold brackets and the number in `numberColor` (the status of the ayah); a weak ayah
+/// gets a small dot after it. It sits at the end of the last line, as in the mushaf.
+struct AyahEndSignSpec: Equatable {
+    var number: Int
+    var numberColor: Color
+    var weak: Bool
+    /// What a screen reader says for the sign: «Аят 255».
+    var spoken: String
+}
+
 /// One ayah, word by word, right to left, in the chosen reading face and size.
 ///
 /// - tajweed colours from `ayah.tajweed` when `showTajweed` (only the colour changes);
@@ -63,11 +73,13 @@ struct QuranText: View, Equatable {
     var anchoredWord: Int?
     var veil: QuranVeil?
     var endMarker = false
+    /// The sign ﴿٢٥٥﴾ after the last word (the reader); it takes the place of `endMarker`'s ring.
+    var endSign: AyahEndSignSpec?
     var color: Color?
     var onWordTap: ((Int) -> Void)?
 
     init(ayah: QuranAyahDisplay, face: QhQuranFace, readingSize: CGFloat = 28, showTajweed: Bool = false, currentWord: Int? = nil,
-         accentWords: Set<Int> = [], flaggedWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, color: Color? = nil,
+         accentWords: Set<Int> = [], flaggedWords: Set<Int> = [], anchoredWord: Int? = nil, veil: QuranVeil? = nil, endMarker: Bool = false, endSign: AyahEndSignSpec? = nil, color: Color? = nil,
          onWordTap: ((Int) -> Void)? = nil) {
         self.ayah = ayah
         self.face = face
@@ -79,6 +91,7 @@ struct QuranText: View, Equatable {
         self.anchoredWord = anchoredWord
         self.veil = veil
         self.endMarker = endMarker
+        self.endSign = endSign
         self.color = color
         self.onWordTap = onWordTap
         _fontSize = ScaledMetric(wrappedValue: readingSize, relativeTo: .body)
@@ -87,7 +100,7 @@ struct QuranText: View, Equatable {
     static func == (a: QuranText, b: QuranText) -> Bool {
         a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.face == b.face && a.readingSize == b.readingSize
             && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.flaggedWords == b.flaggedWords
-            && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.color == b.color
+            && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.endSign == b.endSign && a.color == b.color
             && (a.onWordTap == nil) == (b.onWordTap == nil)
     }
 
@@ -121,13 +134,15 @@ struct QuranText: View, Equatable {
                     tap: tapping ? { onWordTap?(word.index) } : nil
                 )
             }
-            if endMarker {
+            if let endSign {
+                AyahEndSign(spec: endSign, face: face, fontSize: fontSize)
+            } else if endMarker {
                 AyahEndMarker(number: ayah.ayah, size: fontSize * 0.9)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .environment(\.layoutDirection, .leftToRight)
-        .modifier(StaticAccessibility(enabled: !tapping, label: ayah.text))
+        .modifier(StaticAccessibility(enabled: !tapping, label: endSign.map { "\($0.spoken). \(ayah.text)" } ?? ayah.text))
     }
 }
 
@@ -263,5 +278,44 @@ struct AyahEndMarker: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+/// ﴿٢٥٥﴾ in the face of the text: the brackets gold, the number bold in the colour of the status of the ayah.
+struct AyahEndSign: View {
+    @Environment(\.qh) private var qh
+    let spec: AyahEndSignSpec
+    let face: QhQuranFace
+    let fontSize: CGFloat
+
+    private var attributed: AttributedString {
+        var open = AttributedString("\u{FD3F}")
+        open.foregroundColor = qh.colors.gold
+        var number = AttributedString(Self.arabicIndic(spec.number))
+        number.foregroundColor = spec.numberColor
+        number.inlinePresentationIntent = .stronglyEmphasized
+        var close = AttributedString("\u{FD3E}")
+        close.foregroundColor = qh.colors.gold
+        var out = open + number + close
+        if spec.weak {
+            var dot = AttributedString("\u{00A0}\u{25CF}")
+            dot.foregroundColor = qh.colors.due
+            out += dot
+        }
+        return out
+    }
+
+    var body: some View {
+        Text(attributed)
+            .font(Font.custom(face.postScriptName, fixedSize: fontSize * 0.72))
+            .fixedSize()
+            .padding(.trailing, fontSize * 0.1)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
+    }
+
+    /// 255 -> ٢٥٥ (Eastern Arabic digits, as the mushaf prints it).
+    static func arabicIndic(_ n: Int) -> String {
+        String(String(n).unicodeScalars.map { Character(UnicodeScalar(0x0660 + ($0.value - 48))!) })
     }
 }
