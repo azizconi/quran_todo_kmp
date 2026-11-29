@@ -36,7 +36,7 @@ class SettingsHubCopy(
 }
 
 /** «Центр «Рувад»» -> «Рувад»: the value of a settings row is one short word; the full name stays on the translation page. */
-internal fun shortEditionName(name: String): String {
+fun shortEditionName(name: String): String {
     var short = name.trim()
     for (prefix in listOf("Центр ", "Маркази ")) short = short.removePrefix(prefix)
     for (suffix in listOf(" Çeviri Merkezi", " markazi", " Center")) short = short.removeSuffix(suffix)
