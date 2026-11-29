@@ -1,11 +1,10 @@
-import CryptoKit
 import Foundation
 
 /// The phoneme model of the recitation engine: Hisnlabs/tajweed-v2 (Apache-2.0), int8 ONNX, 23 MB (IOS_PRO_PLAN 6.2).
 ///
 /// The file is not in git (it is too big for the repo history and is not needed by Android). Where it comes from, in this order:
 /// 1. `tajweed-v2-int8.onnx` inside the app bundle (drop it into `Services/Recitation/Resources/` to bundle it for a release, plan 6.3);
-/// 2. `Application Support/voice/tajweed-v2-int8.onnx`, put there by `download` on first use (SHA-256 checked).
+/// 2. `Application Support/voice/tajweed-v2-int8.onnx`, put there by `ModelDownloader` on first use (SHA-256 checked).
 enum RecitationModel {
     static let fileName = "tajweed-v2-int8.onnx"
     static let url = URL(string: "https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx")!
@@ -13,10 +12,11 @@ enum RecitationModel {
     static let megabytes = 23
 
     enum Failure: Error, LocalizedError {
-        case http(Int), checksum(String), noModel
+        case http(Int), size(Int64), checksum(String), noModel
         var errorDescription: String? {
             switch self {
             case .http(let code): return "model download: HTTP \(code)"
+            case .size(let bytes): return "model download: unexpected size \(bytes) bytes"
             case .checksum(let hash): return "model download: SHA-256 mismatch \(hash)"
             case .noModel: return "no model file (bundle or Application Support)"
             }
@@ -35,45 +35,23 @@ enum RecitationModel {
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
-    /// Downloads the model to Application Support, checks its SHA-256, moves it into place. Progress is 0...1 (-1: unknown size).
+    /// Deletes the downloaded file (a bad or unreadable model heals by downloading again). The bundled copy is never touched.
+    static func removeDownloaded() {
+        try? FileManager.default.removeItem(at: downloadedURL)
+    }
+
+    /// The model file, downloaded first when it is not on the phone: a background `URLSession` (`ModelDownloader`) that goes on when the
+    /// app is left or locked and resumes where it stopped. Progress is 0...1.
     static func download(progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        let target = downloadedURL
-        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let (bytes, response) = try await URLSession.shared.bytes(from: url)
-        if let http = response as? HTTPURLResponse, http.statusCode != 200 { throw Failure.http(http.statusCode) }
-        let total = response.expectedContentLength
-        let part = target.appendingPathExtension("part")
-        FileManager.default.createFile(atPath: part.path, contents: nil)
-        let handle = try FileHandle(forWritingTo: part)
-        defer { try? handle.close(); try? FileManager.default.removeItem(at: part) }
-        var hasher = SHA256()
-        var buffer = Data(capacity: 64 * 1024)
-        var done: Int64 = 0
-        for try await byte in bytes {
-            buffer.append(byte)
-            if buffer.count >= 64 * 1024 {
-                hasher.update(data: buffer)
-                try handle.write(contentsOf: buffer)
-                done += Int64(buffer.count)
-                buffer.removeAll(keepingCapacity: true)
-                progress(total > 0 ? Double(done) / Double(total) : -1)
+        let watcher = Task { @MainActor in
+            while !Task.isCancelled {
+                if let value = ModelDownloader.shared.progress { progress(value) }
+                try? await Task.sleep(for: .milliseconds(300))
             }
         }
-        if !buffer.isEmpty {
-            hasher.update(data: buffer)
-            try handle.write(contentsOf: buffer)
-        }
-        let hash = hasher.finalize().map { String(format: "%02x", $0) }.joined()
-        guard hash == sha256 else { throw Failure.checksum(hash) }
-        try handle.close()
-        try? FileManager.default.removeItem(at: target)
-        try FileManager.default.moveItem(at: part, to: target)
-        // Not part of the user's backup: it can be downloaded again.
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        var out = target
-        try? out.setResourceValues(values)
+        defer { watcher.cancel() }
+        let url = try await ModelDownloader.shared.ensure()
         progress(1)
-        return target
+        return url
     }
 }

@@ -69,6 +69,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     private var size = 0
     private val finished = ArrayList<String>()
     private var finishedEnd = 0
+    private var lastTickSize = 0
     private val matcher = LiveMatcher(words)
 
     /** Per-tick latency, for the debug screen and the gate G1. */
@@ -89,6 +90,9 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     /** One run: finishes the pieces before the last pause, hears the open tail, matches. Blocking. Returns the new state. */
     fun tick(): LiveState {
         if (size - finishedEnd < MinTailSamples) return state
+        // Less than a second of new audio since the last run is not worth the model (heat: the open tail is heard again each run).
+        if (size - lastTickSize < MinNewSamples) return state
+        lastTickSize = size
         val started = TimeSource.Monotonic.markNow()
         var melMillis = 0L
         var modelMillis = 0L
@@ -105,8 +109,10 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         tail = tail.copyOfRange(pieces.last().first, tail.size)
         val forced = MaxTailSeconds * Hearing.SampleRate
         while (tail.size > forced) {
-            closePiece(tail.copyOfRange(0, forced))
-            tail = tail.copyOfRange(forced, tail.size)
+            // Cut at the quietest moment near the end of the piece (not in the middle of a word): nothing is heard twice.
+            val cut = quietestCut(tail, forced)
+            closePiece(tail.copyOfRange(0, cut))
+            tail = tail.copyOfRange(cut, tail.size)
         }
         var script = finished.joinToString("")
         if (tail.size >= MinTailSamples) {
@@ -148,6 +154,25 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         return PhoneticCheck.follow(words, script, PhoneticCheck.Options.Tuned, guard = 0).shown
     }
 
+    /** The sample (at most [limit]) in the last [CutSearchSeconds] before [limit] where the audio is the quietest. */
+    private fun quietestCut(audio: FloatArray, limit: Int): Int {
+        val window = Hearing.SampleRate / 20
+        val from = maxOf(window, limit - CutSearchSeconds * Hearing.SampleRate)
+        var best = limit
+        var bestEnergy = Double.MAX_VALUE
+        var start = from
+        while (start + window <= limit) {
+            var energy = 0.0
+            for (i in start until start + window) energy += audio[i].toDouble() * audio[i]
+            if (energy <= bestEnergy) {
+                bestEnergy = energy
+                best = start + window / 2
+            }
+            start += window / 2
+        }
+        return best
+    }
+
     /** The audio after the finished pieces (the open tail), for the follower that takes over in a long session. */
     fun tailAudio(): FloatArray = audio.copyOfRange(minOf(finishedEnd, size), size)
 
@@ -180,8 +205,16 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     }
 
     companion object {
-        /** An open tail longer than this is finished by force (the model takes 30 s at most). */
-        const val MaxTailSeconds = 25
+        /**
+         * An open tail longer than this is finished by force. Short on purpose: the open tail is heard again on every tick, so its
+         * length is the cost of a tick (a 25 s tail kept the phone at full load). The cut is made at the quietest moment of the last
+         * [CutSearchSeconds], so no audio is heard twice and no word is split when there is a breath to cut at.
+         */
+        const val MaxTailSeconds = 10
+        const val CutSearchSeconds = 2
+
+        /** A run needs at least a second of audio that was not heard yet. */
+        const val MinNewSamples = Hearing.SampleRate
 
         /** Less than half a second of new audio is not worth a run. */
         const val MinTailSamples = Hearing.SampleRate / 2

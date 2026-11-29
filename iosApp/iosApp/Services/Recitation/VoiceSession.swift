@@ -9,30 +9,34 @@ import Observation
 final class VoiceEngineHost {
     static let shared = VoiceEngineHost()
 
-    /// 0...1 while the model downloads, nil otherwise.
-    private(set) var downloadProgress: Double?
+    /// 0...1 while the model downloads, nil otherwise. A pass-through of the background download (`ModelDownloader`), so a relaunched
+    /// app shows the real share of the transfer that kept going.
+    var downloadProgress: Double? { ModelDownloader.shared.progress }
     private(set) var engine: RecitationEngine?
     @ObservationIgnored private var loading: Task<RecitationEngine, Error>?
 
     var modelIsOnPhone: Bool { engine != nil || RecitationModel.available() != nil }
 
-    /// The engine, loaded now if it is not yet (downloads the model first when it is not on the phone).
+    /// The engine, loaded now if it is not yet (downloads the model first when it is not on the phone). A model file that cannot be
+    /// loaded is deleted, so the next try downloads a good one.
     func load() async throws -> RecitationEngine {
         if let engine { return engine }
         if let loading { return try await loading.value }
         let task = Task { [weak self] () throws -> RecitationEngine in
-            if RecitationModel.available() == nil {
-                await MainActor.run { self?.downloadProgress = 0 }
-                _ = try await RecitationModel.download { value in Task { @MainActor in self?.downloadProgress = value < 0 ? nil : value } }
+            let file = try await ModelDownloader.shared.ensure()
+            do {
+                let loaded = try await Task.detached { try RecitationEngine(modelPath: file.path) }.value
+                await MainActor.run { self?.engine = loaded }
+                return loaded
+            } catch {
+                NSLog("RECITATION model could not be loaded, deleting it: \(error)")
+                if Bundle.main.url(forResource: "tajweed-v2-int8", withExtension: "onnx") == nil { RecitationModel.removeDownloaded() }
+                throw error
             }
-            guard let path = RecitationModel.available()?.path else { throw RecitationModel.Failure.noModel }
-            let loaded = try await Task.detached { try RecitationEngine(modelPath: path) }.value
-            await MainActor.run { self?.engine = loaded; self?.downloadProgress = nil }
-            return loaded
         }
         loading = task
         defer { loading = nil }
-        do { return try await task.value } catch { downloadProgress = nil; throw error }
+        return try await task.value
     }
 }
 
