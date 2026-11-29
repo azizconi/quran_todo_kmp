@@ -1,9 +1,10 @@
 import ComposeApp
 import SwiftUI
 
-/// The new passage: "Listen", "Read", "Recall" (`LessonNewCard.kt`). The steps are visible at the top of the scroll as one row
-/// "Listen › Read › Recall" (each is a button that jumps to it); everything else (the surah, the hint, the ayahs) scrolls with it, and
-/// the one bottom bar holds the controls. The result is written when the passage is graded at the end of "Recall".
+/// The new passage, part by part (`LessonNewCard.kt`, phase 6): every part of 2-3 ayahs goes "Listen", "Read" (three repeats) and
+/// "Recall"; a passage of several parts ends with "All together" (graded). The steps are visible at the top of the scroll as one row with
+/// an underline that slides under the current step (motion 22); everything else (the surah, the hint, the ayahs) scrolls with it, and the
+/// one bottom bar holds the controls. Only the ayahs of the current part are on screen, "All together" shows the whole passage.
 struct NewPassageCard: View {
     let model: LessonModel
     let work: LessonUiWorking
@@ -17,7 +18,8 @@ struct NewPassageCard: View {
                 switch phase {
                 case .listen: ListenPhase(model: model, work: work)
                 case .read: ReadPhase(model: model, work: work)
-                default: RecallStage(model: model, work: work)
+                // Recall of a part and "All together" are different screens: the state of one never leaks into the other.
+                default: LessonRecallStage(model: model, work: work).id("\(phase.ordinal)-\(work.progress.chunk)")
                 }
             }
         }
@@ -25,66 +27,86 @@ struct NewPassageCard: View {
     }
 }
 
+extension LessonUiWorking {
+    /// The ayahs of the card that are on screen now: the part of a new passage in "Listen", "Read" and "Recall", everything in "All
+    /// together" and in a repetition.
+    var shownAyahs: [AyahEntity] {
+        guard card is LessonCardNew, progress.phase != .whole, let chunk else { return ayahs }
+        let part = ayahs.filter { Int($0.numberInSurah) >= Int(chunk.startAyah) && Int($0.numberInSurah) <= Int(chunk.endAyah) }
+        return part.isEmpty ? ayahs : part
+    }
+}
+
 // MARK: - The steps, the surah, the hint (the top of the scroll)
 
-/// "Listen › Read › Recall" on one line: the step now is bold and tinted, the steps before it carry a check, and every step is a button
-/// that jumps to it. At accessibility sizes the steps go one under the other.
+/// "Listen · Read · Recall" (and "All together" when the passage has parts) on one line with "Part 2 of 3" under it. The current step is
+/// bold and tinted with a gold-free underline of the brand colour that slides to the next step when it changes (`matchedGeometryEffect`,
+/// motion 22: a tick, nothing with Reduce Motion). The row only shows where the person is; the title menu jumps. At accessibility sizes
+/// the steps go one under the other.
 struct StepRow: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
-    let model: LessonModel
+    @Environment(\.qhReduceMotion) private var reduced
+    @Namespace private var underline
     let work: LessonUiWorking
 
-    var body: some View {
-        let c = copy.lessonCopy
-        let phases: [CardPhase] = [.listen, .read, .recall]
-        let names = [c.phaseListen, c.phaseRead, c.phaseRecall]
-        let current = phases.firstIndex(of: work.progress.phase) ?? 0
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: QhSpacing.x1) {
-                ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
-                    if index > 0 {
-                        Image(systemName: "chevron.forward").qhIcon(11, weight: .bold, relativeTo: .footnote)
-                            .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
-                    }
-                    step(index: index, phase: phase, name: names[index], current: current)
-                }
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
-                    step(index: index, phase: phase, name: names[index], current: current)
-                }
-            }
+    private var current: Int {
+        switch work.progress.phase {
+        case .listen: return 0
+        case .read: return 1
+        case .recall: return 2
+        case .whole: return work.hasWhole ? 3 : 2
+        default: return 0
         }
-        .padding(.horizontal, QhSpacing.screen)
-        .padding(.top, QhSpacing.x1)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(c.stepsLabel)
     }
 
-    private func step(index: Int, phase: CardPhase, name: String, current: Int) -> some View {
-        let isCurrent = index == current
-        let done = index < current
-        return Button {
-            QhHaptics.shared.perform(.segment)
-            model.vm.goTo(work: work, phase: phase)
-        } label: {
-            HStack(spacing: 4) {
-                if done {
-                    Image(systemName: "checkmark").qhIcon(12, weight: .bold, relativeTo: .footnote).foregroundStyle(qh.colors.learned)
+    var body: some View {
+        let l = copy.lessonListenCopy
+        let names = [l.stepListen, l.stepRead, l.stepRecall] + (work.hasWhole ? [l.stepWhole] : [])
+        let parts = work.chunks.count
+        let partLine: String? = parts > 1 && work.progress.phase != .whole ? l.part(part: Int32(work.chunkIndex + 1), parts: Int32(parts)) : nil
+        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: QhSpacing.x2) {
+                    ForEach(Array(names.enumerated()), id: \.offset) { index, name in
+                        cell(index: index, name: name)
+                    }
                 }
-                Text(name).qhText({ $0.title2 }, color: { isCurrent ? $0.primary : ($0.ink) })
-                    .fontWeight(isCurrent ? .bold : .regular)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                    ForEach(Array(names.enumerated()), id: \.offset) { index, name in
+                        cell(index: index, name: name)
+                    }
+                }
             }
-            .padding(.horizontal, QhSpacing.x2)
-            .frame(minHeight: QhSpacing.minTouch)
-            .contentShape(Rectangle())
+            if let partLine {
+                Text(partLine).qhText({ $0.label }, color: { $0.inkSecondary })
+                    .contentTransition(reduced ? .identity : .numericText())
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
-        .accessibilityLabel(done ? "\(name), ✓" : name)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, QhSpacing.screen)
+        .padding(.top, QhSpacing.x2)
+        .animation(reduced ? nil : QhMotion.bounds, value: current)
+        .onChange(of: current) { _, _ in QhHaptics.shared.perform(.tick) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(copy.lessonCopy.stepsLabel)
+        .accessibilityValue(Text([names[min(current, names.count - 1)], partLine].compactMap { $0 }.joined(separator: ", ")))
+    }
+
+    private func cell(index: Int, name: String) -> some View {
+        let isCurrent = index == current
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(name).qhText({ $0.callout }, color: { isCurrent ? $0.primary : $0.inkSecondary })
+                .fontWeight(isCurrent ? .bold : .regular)
+                .lineLimit(1)
+            ZStack {
+                Capsule().fill(Color.clear).frame(height: 3)
+                if isCurrent {
+                    Capsule().fill(qh.colors.primary).frame(height: 3).matchedGeometryEffect(id: "step", in: underline)
+                }
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -187,7 +209,7 @@ private struct ListenPhase: View {
         let line = running?.place.map { $0.label(copy: copy.lessonListenCopy) } ?? c.listenHint(ayahRepeats: Int32(ayahRepeats), passageRepeats: Int32(passageRepeats))
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil,
                       playing: audio.playing, onTap: nil) {
-            StepRow(model: model, work: work)
+            StepRow(work: work)
             PassageHeader(model: model, work: work, overline: nil)
             PhaseHint(model: model, text: c.listenStepHint)
         }
@@ -361,6 +383,7 @@ private struct ReadPhase: View {
     let model: LessonModel
     let work: LessonUiWorking
     @Environment(Copy.self) private var copy
+    @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -368,9 +391,14 @@ private struct ReadPhase: View {
         let audio = model.audioState.value
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil, playing: audio.playing,
                       onTap: { model.vm.toggleListenAyah(work: work, inSurah: Int32($0)) }) {
-            StepRow(model: model, work: work)
+            StepRow(work: work)
             PassageHeader(model: model, work: work, overline: nil)
             PhaseHint(model: model, text: c.readHint)
+            Text(copy.lessonListenCopy.readRepeat(repeat: Int32(work.progress.repeat), repeats: NewSteps.shared.READ_REPEATS))
+                .qhText({ $0.title2 }, color: { $0.primary })
+                .contentTransition(reduced ? .identity : .numericText())
+                .animation(reduced ? nil : QhMotion.gentle, value: work.progress.repeat)
+                .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x1)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             QhBottomBar {
@@ -436,7 +464,7 @@ struct PassageScroll<Header: View>: View {
         let map = model.translations.value
         let surah = Int(work.card.range.surah)
         let missing = on && Int(truncating: model.translationFailedSurah.value ?? -1) == surah && map.isEmpty
-        let ayahs = work.ayahs
+        let ayahs = work.shownAyahs
         let links = work.linkAyahs
         ScrollViewReader { proxy in
             ScrollView {
