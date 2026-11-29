@@ -116,6 +116,19 @@ data class OnboardingCopy(
     val continueReadingFmt: String,
     val startScroll: String,
 ) {
+    /** The note under the measures: a guide, not a duty. */
+    val measuresNote: String get() = when (language) {
+        AppLanguage.RU -> "Это ориентир, не обязательство. Меняется в любой момент"
+        AppLanguage.EN -> "This is a guide, not a promise. You can change it at any time"
+        AppLanguage.TG -> "Ин роҳнамост, не ӯҳдадорӣ. Дар ҳар лаҳза иваз мешавад"
+        AppLanguage.UZ -> "Bu yo‘l-yo‘riq, majburiyat emas. Istalgan payt o‘zgaradi"
+        AppLanguage.TR -> "Bu bir yol göstericidir, zorunluluk değil. İstediğiniz zaman değişir"
+    }
+
+    /** The labels of the segments of a measure: pages, ayahs, minutes. */
+    val measureSegmentsRead: List<Int> get() = listOf(1, 2, 4, 10)
+    val measureSegmentsMeaning: List<Int> get() = listOf(3, 5, 10)
+    val measureSegmentsMemorize: List<Int> get() = listOf(3, 6, 12)
     /** "Read: 2 p.", "Meaning: 5 ayahs", "Learn: 6 min" (the lines of the "Measures" step). */
     fun measureRead(pages: Int): String = "$measureReadLabel: " + when (language) {
         AppLanguage.RU -> "$pages стр."
@@ -306,19 +319,19 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
     AppLanguage.RU -> OnboardingCopy(
         language = language,
         goalsTitle = "Чем хотите заниматься: читать, понимать, учить?",
-        goalsSubtitle = "Выберите одну или несколько. Это можно изменить в любой момент.",
+        goalsSubtitle = "Можно выбрать несколько",
         goalReadTitle = "Читать",
-        goalReadHint = "Читать Коран по страницам, понемногу каждый день",
-        goalMeaningTitle = "Понимать",
-        goalMeaningHint = "Читать смысл аятов понемногу каждый день",
-        goalMemorizeTitle = "Учить",
-        goalMemorizeHint = "Учить суры наизусть и не забывать их",
+        goalReadHint = "Страница за страницей, каждый день",
+        goalMeaningTitle = "Понимать смысл",
+        goalMeaningHint = "Аят и перевод рядом, без спешки",
+        goalMemorizeTitle = "Учить наизусть",
+        goalMemorizeHint = "Короткий урок и проверка по памяти",
         goalsNeedOne = "Выберите хотя бы одну цель",
         measuresTitle = "Сколько в день?",
-        measuresSubtitle = "Начните с малого. Можно поменять потом",
+        measuresSubtitle = "Своя мера для каждой цели",
         measureReadLabel = "Читать",
-        measureMeaningLabel = "Понимать",
-        measureMemorizeLabel = "Учить",
+        measureMeaningLabel = "Понимать смысл",
+        measureMemorizeLabel = "Учить наизусть",
         measureLess = "Меньше",
         measureMore = "Больше",
         whatToLearnTitle = "Что учить",
@@ -327,7 +340,7 @@ fun onboardingCopy(language: AppLanguage): OnboardingCopy = when (language) {
         screenSubtitleQuran = "Так будет выглядеть «Коран».",
         screenSubtitleNoPreview = "Так будет выглядеть панель.",
         screenTodayToggle = "Показывать вкладку «Сегодня»",
-        screenFooter = "Карточки и вкладки можно менять в любой момент.",
+        screenFooter = "Карточки и вкладки можно менять в любой момент: «Изменить» на экране «Сегодня» или Настройки › Мои цели и экран",
         startReadFromStart = "Начать с Аль-Фатихи",
         continueReadingFmt = "Продолжить с {place}",
         startScroll = "Листать с Аль-Фатихи",

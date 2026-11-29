@@ -1,5 +1,14 @@
 package tj.app.quran_todo.ui.onboarding
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.components.InkIllustration
+import tj.app.quran_todo.ui.ink.InkId
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,6 +78,10 @@ internal fun GoalsStep(
 ) {
     StepColumn {
         StepHeader(title, subtitle)
+        // The rehal under a mihrab arch (a line drawing, no stars); it gives way to the text at large font sizes.
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            InkIllustration(id = InkId.REHAL_ARCH, animate = false)
+        }
         GoalCards.forEach { goal ->
             GoalCard(
                 icon = when (goal) {
@@ -114,24 +127,22 @@ private fun GoalCard(icon: ImageVector, title: String, hint: String, selected: B
         animationSpec = if (reduced) snap() else if (pressed) QhMotion.press() else QhMotion.bouncy(),
         label = "goal-card-press",
     )
-    OutlinedCard(
-        onClick = {
-            haptics.perform(HapticKind.Segment)
-            onClick()
-        },
-        modifier = Modifier
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+    Box(
+        Modifier
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
+            .clip(shape)
+            .background(colors.surface)
+            .border(if (selected) 2.dp else 0.dp, if (selected) colors.primary else androidx.compose.ui.graphics.Color.Transparent, shape)
+            .clickable(interactionSource = interaction, indication = null) {
+                haptics.perform(HapticKind.Segment)
+                onClick()
+            }
             .semantics { role = Role.Checkbox; this.selected = selected },
-        shape = QhTheme.shapes.lg,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (selected) colors.primaryContainer else colors.surface,
-        ),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.hairline),
-        interactionSource = interaction,
     ) {
         Row(
             Modifier
@@ -140,9 +151,11 @@ private fun GoalCard(icon: ImageVector, title: String, hint: String, selected: B
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = null, tint = if (selected) colors.primary else colors.inkSecondary, modifier = Modifier.size(28.dp))
+            Box(Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(if (selected) colors.primary else colors.primaryContainer), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (selected) colors.onPrimary else colors.primary, modifier = Modifier.size(26.dp))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-                Text(title, style = QhTheme.type.title1, color = colors.ink)
+                Text(title, style = QhTheme.type.title2, color = colors.ink)
                 Text(hint, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
             AnimatedContent(

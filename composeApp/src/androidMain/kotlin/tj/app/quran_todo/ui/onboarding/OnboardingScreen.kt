@@ -105,11 +105,9 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
 
     val language = LocalAppLanguage.current
     val setLanguage = LocalAppLanguageSetter.current
-    val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
 
     val copy = rememberOnboardingCopy(language)
     val settingsCopy = rememberSettingsCopy(language)
-    val trustCopy = rememberTrustCopy(language)
     val planCopy = remember(language) { planCopy(language) }
     val todayCopy = rememberTodayCopy()
     val tabsCopy = rememberTabsCopy()
@@ -198,27 +196,18 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                         todayCopy = todayCopy,
                         ui = ui,
                         onStep = viewModel::stepMeasure,
-                        onChoosePreset = viewModel::choosePreset,
-                        onAddCustom = viewModel::addCustom,
-                        onRemoveCustom = viewModel::removeCustom,
+                        onToggleKnown = viewModel::toggleKnown,
+                        onAddKnown = viewModel::addKnown,
                     )
 
-                    OnboardingStep.Known -> KnownStep(
-                        copy = copy,
-                        planCopy = planCopy,
-                        ui = ui,
-                        onToggle = viewModel::toggleKnown,
-                        onAdd = viewModel::addKnown,
-                    )
+                    // Not a step any more: "What do you already know?" is a row of the measures step.
+                    OnboardingStep.Known -> Unit
 
                     OnboardingStep.Ready -> ReadyStep(
                         copy = copy,
                         todayCopy = todayCopy,
                         tabsCopy = tabsCopy,
-                        trustCopy = trustCopy,
                         ui = ui,
-                        analyticsEnabled = analyticsEnabled,
-                        onAnalytics = viewModel::setAnalyticsEnabled,
                         onTodayVisible = viewModel::setTodayVisible,
                     )
                 }
@@ -226,7 +215,6 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
 
             // The footer: the main button is always at the bottom, whatever the font size. One call for every step, so
             // the label crossfades, the colours animate and the second button / the note grow and shrink instead of popping.
-            val known = ui.selection.known
             val footer = when (step) {
                 OnboardingStep.Language -> FooterSpec(copy.start, onPrimary = ::next)
 
@@ -239,26 +227,7 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                     onPrimary = ::next,
                 )
 
-                // Everything of the chosen list marked as known: say so and keep the button off.
-                OnboardingStep.Known -> if (OnboardingPlanMath.nothingToLearn(ui.selection)) {
-                    FooterSpec(
-                        primary = copy.next,
-                        enabled = false,
-                        note = when (ui.selection.preset) {
-                            PresetChoice.JuzAmma -> copy.allKnownJuzAmma
-                            PresetChoice.JuzTabarak -> copy.allKnownJuzTabarak
-                            PresetChoice.FromStart -> copy.allKnownFromStart
-                            PresetChoice.Custom, null -> copy.allKnownCustom
-                        },
-                        onPrimary = ::next,
-                    )
-                } else {
-                    FooterSpec(
-                        primary = if (known.isEmpty()) copy.knownNone else copy.next,
-                        note = if (known.isEmpty()) null else copy.knownCount(known.size),
-                        onPrimary = ::next,
-                    )
-                }
+                OnboardingStep.Known -> FooterSpec(primary = copy.next, onPrimary = ::next)
 
                 OnboardingStep.Ready -> FooterSpec(
                     primary = firstActionLabel(copy, ui),
@@ -385,7 +354,7 @@ private class FooterSpec(
     val onPrimary: () -> Unit,
     val enabled: Boolean = true,
     val loading: Boolean = false,
-    val showArrow: Boolean = true,
+    val showArrow: Boolean = false,
     val note: String? = null,
     val secondary: String? = null,
     val secondaryEnabled: Boolean = true,
@@ -490,7 +459,7 @@ private fun OnboardingCta(
         modifier
             .fillMaxWidth()
             .then(if (enabled) Modifier.softShadow(shape) else Modifier)
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .pressable(
                 onClick = {
                     if (!reduced) {

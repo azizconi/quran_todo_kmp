@@ -26,23 +26,18 @@ class OnboardingFlowTest {
     }
 
     @Test
-    fun theKnownStepIsOnThePathOnlyWithMemorize() {
-        val withKnown = listOf(OnboardingStep.Language, OnboardingStep.Goals, OnboardingStep.Measures, OnboardingStep.Known, OnboardingStep.Ready)
-        val without = withKnown - OnboardingStep.Known
-        assertEquals(withKnown, forward(memorize).map { it.step })
-        assertEquals(withKnown, forward(all).map { it.step })
-        assertEquals(without, forward(read).map { it.step })
-        assertEquals(without, forward(setOf(Goal.MEANING)).map { it.step })
-        assertEquals(without, forward(none).map { it.step })
-        assertEquals(5, OnboardingFlow.segmentCount(memorize))
-        assertEquals(4, OnboardingFlow.segmentCount(read))
-        assertEquals(OnboardingFlow.path(all), OnboardingStep.entries)
+    fun thePathHasFourStepsForEveryGoal() {
+        val path = listOf(OnboardingStep.Language, OnboardingStep.Goals, OnboardingStep.Measures, OnboardingStep.Ready)
+        for (goals in listOf(memorize, all, read, setOf(Goal.MEANING), none)) {
+            assertEquals(path, forward(goals).map { it.step })
+            assertEquals(4, OnboardingFlow.segmentCount(goals))
+        }
     }
 
     @Test
     fun thereIsNoPresetTourOrReadingModeStep() {
         assertFalse(OnboardingStep.entries.any { it.name in setOf("Preset", "ReadingMode", "Features", "Tour", "Story") })
-        assertEquals(5, OnboardingStep.entries.size)
+        assertEquals(5, OnboardingStep.entries.size) // Known stays in the enum (saved names), not on the path
     }
 
     @Test
@@ -52,7 +47,8 @@ class OnboardingFlowTest {
         assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("ReadingMode", memorize))
         assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("Gone", memorize))
         assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep(null, memorize))
-        assertEquals(OnboardingStep.Known, OnboardingFlow.restoreStep("Known", memorize))
+        // "Known" is a row of the measures step now: a saved name of it starts from the top.
+        assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("Known", memorize))
         assertEquals(OnboardingStep.Measures, OnboardingFlow.restoreStep("Measures", read))
         // A step that is not on the path of the chosen goals ("Known" without Memorize) is not restored either.
         assertEquals(OnboardingStep.Language, OnboardingFlow.restoreStep("Known", read))
@@ -60,7 +56,6 @@ class OnboardingFlowTest {
 
     @Test
     fun theProgressBarFollowsTheStepsOfThePath() {
-        assertEquals(listOf(0, 1, 2, 3, 4), forward(memorize).map { OnboardingFlow.segmentIndex(it, memorize) })
         assertEquals(listOf(0, 1, 2, 3), forward(read).map { OnboardingFlow.segmentIndex(it, read) })
     }
 
@@ -94,15 +89,14 @@ class OnboardingFlowTest {
     fun goalsComeAfterLanguageAndMeasuresAfterGoals() {
         assertEquals(FlowPosition(OnboardingStep.Goals), OnboardingFlow.next(FlowPosition.First, none))
         assertEquals(FlowPosition(OnboardingStep.Measures), OnboardingFlow.next(FlowPosition(OnboardingStep.Goals), none))
-        assertEquals(FlowPosition(OnboardingStep.Known), OnboardingFlow.next(FlowPosition(OnboardingStep.Measures), memorize))
+        assertEquals(FlowPosition(OnboardingStep.Ready), OnboardingFlow.next(FlowPosition(OnboardingStep.Measures), memorize))
         assertEquals(FlowPosition(OnboardingStep.Ready), OnboardingFlow.next(FlowPosition(OnboardingStep.Measures), read))
-        assertEquals(FlowPosition(OnboardingStep.Measures), OnboardingFlow.back(FlowPosition(OnboardingStep.Known), memorize))
     }
 
     @Test
     fun everyPositionHasAnAnalyticsNameFromTheFixedList() {
         val names = forward(all).map { it.analyticsName }
-        assertEquals(listOf("language", "goals", "measures", "known", "ready"), names)
+        assertEquals(listOf("language", "goals", "measures", "ready"), names)
         assertTrue(names.all { name -> name.all { it.isLowerCase() || it == '_' } })
         assertEquals("onboarding_language", FlowPosition.First.screenName)
         assertEquals("onboarding_goals", FlowPosition(OnboardingStep.Goals).screenName)

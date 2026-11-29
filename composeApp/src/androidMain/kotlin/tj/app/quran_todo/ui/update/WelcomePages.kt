@@ -495,7 +495,17 @@ private fun MiniToday(ui: UpdateWelcomeUi, todayCopy: TodayCopy, firstCardTitle:
             )
         }
         ui.preview.cards.forEach { card ->
-            MiniRow(todayCardIcon(card), if (card == TodayCardId.CONTINUE && firstCardTitle != null) firstCardTitle else todayCopy.cardTitle(card))
+            val title = if (card == TodayCardId.CONTINUE && firstCardTitle != null) firstCardTitle else todayCopy.cardTitle(card)
+            if (card == TodayCardId.CONTINUE) {
+                // The solid green card of the mockup.
+                tj.app.quran_todo.ui.today.MockCard(
+                    color = QhTheme.colors.primary,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                ) { Text(title, style = QhTheme.type.title2, color = QhTheme.colors.onPrimary) }
+            } else {
+                MiniRow(todayCardIcon(card), title)
+            }
         }
     }
 }

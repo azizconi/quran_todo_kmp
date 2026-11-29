@@ -1,29 +1,23 @@
 package tj.app.quran_todo.ui.onboarding
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,86 +26,96 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
-import tj.app.quran_todo.ui.components.QhCard
-import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.components.QhSegmentedControl
+import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.i18n.OnboardingCopy
 import tj.app.quran_todo.ui.i18n.PlanCopy
 import tj.app.quran_todo.ui.i18n.TodayCopy
-import tj.app.quran_todo.ui.motion.LocalReducedMotion
-import tj.app.quran_todo.ui.motion.QhMotion
-import tj.app.quran_todo.ui.plan.AddSurahSheet
-import tj.app.quran_todo.ui.settings.ValueStepper
+import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.today.GoalMeasure
+import tj.app.quran_todo.ui.today.MockCard
 
-/** The rows of the step in the one order of the goals on every screen ([Goal.displayOrder]: Memorize first, it has the menu under it). */
+/** The rows of the step in the one order of the goals on every screen ([Goal.displayOrder]: Read, Understand, Memorize). */
 private val MeasureOrder = Goal.displayOrder
 
 /**
- * Step 3 (phase 4): how much a day, one stepper per chosen goal (pages, ayahs, minutes, on the scales of [GoalMeasure]). Under the minutes:
- * "about N new ayahs a day" and the menu "What to learn" (Juz Amma by default, Juz Tabarak, from the start, own surahs). This is the
- * place of the old preset step; "Choose surahs" opens the search sheet and the chosen order is kept.
+ * Step 3 (mockup "How much a day?"): one white card per chosen goal with its tile, its name, the value in green and a segmented control
+ * of three or four amounts (pages 1/2/4/10, ayahs 3/5/10, minutes 3/6/12). Under them "What do you already know?" (only for Memorize;
+ * it opens the list of known surahs in a sheet) and the note "This is a guide, not a promise". The old menu "What to learn" is gone:
+ * the list starts with Juz Amma and is changed in "My plan".
  */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun MeasuresStep(
     copy: OnboardingCopy,
     planCopy: PlanCopy,
     todayCopy: TodayCopy,
     ui: OnboardingUi,
     onStep: (Goal, Boolean) -> Unit,
-    onChoosePreset: (PresetChoice) -> Unit,
-    onAddCustom: (Int) -> Unit,
-    onRemoveCustom: (Int) -> Unit,
+    onToggleKnown: (Int) -> Unit,
+    onAddKnown: (Int) -> Unit,
 ) {
-    var adding by rememberSaveable { mutableStateOf(false) }
+    var knownOpen by rememberSaveable { mutableStateOf(false) }
     StepColumn {
         StepHeader(copy.measuresTitle, copy.measuresSubtitle)
-        MeasureOrder.filter { it in ui.goals }.forEach { goal ->
-            val value = when (goal) {
-                Goal.READ -> ui.pages
-                Goal.MEANING -> ui.ayahs
-                Goal.MEMORIZE -> ui.minutes
-            }
-            QhCard(contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
-                MeasureRow(copy = copy, todayCopy = todayCopy, goal = goal, value = value, onStep = { up -> onStep(goal, up) })
-                if (goal == Goal.MEMORIZE) {
-                    PerDayHint(copy = copy, perDay = ui.perDayForMinutes)
-                    WhatToLearn(
-                        copy = copy,
-                        planCopy = planCopy,
-                        ui = ui,
-                        onChoose = { preset ->
-                            onChoosePreset(preset)
-                            // An empty own list has nothing to show yet: the search opens at once.
-                            if (preset == PresetChoice.Custom && ui.selection.customQueue.isEmpty()) adding = true
-                        },
-                        onAdd = { adding = true },
-                        onRemove = onRemoveCustom,
-                    )
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            MeasureOrder.filter { it in ui.goals }.forEach { goal ->
+                val value = when (goal) {
+                    Goal.READ -> ui.pages
+                    Goal.MEANING -> ui.ayahs
+                    Goal.MEMORIZE -> ui.minutes
                 }
+                MeasureCard(copy = copy, todayCopy = todayCopy, goal = goal, value = value, onStep = { up -> onStep(goal, up) })
             }
+            if (Goal.MEMORIZE in ui.goals) {
+                val known = ui.selection.known
+                KnownRow(
+                    title = copy.knownTitle,
+                    value = if (known.isEmpty()) copy.knownNone else copy.knownCount(known.size),
+                    onClick = { knownOpen = true },
+                )
+            }
+            Text(
+                copy.measuresNote,
+                style = QhTheme.type.label.copy(fontWeight = FontWeight.Normal),
+                color = QhTheme.colors.inkTertiary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.x2),
+            )
         }
     }
-    if (adding) {
-        AddSurahSheet(
-            catalog = ui.catalog,
-            inQueue = ui.selection.customQueue.toSet(),
-            copy = planCopy,
-            onAdd = onAddCustom,
-            onDismiss = { adding = false },
-        )
+    if (knownOpen) {
+        QhSheet(onDismiss = { knownOpen = false }) {
+            Column(Modifier.weight(1f, fill = false)) {
+                KnownStep(copy = copy, planCopy = planCopy, ui = ui, onToggle = onToggleKnown, onAdd = onAddKnown)
+            }
+            Spacer(Modifier.height(QhSpacing.x2))
+            QhButton(
+                text = todayCopy.done,
+                onClick = { knownOpen = false },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.screen),
+                size = QhButtonSize.L,
+            )
+        }
     }
 }
 
 /**
- * The measures of the chosen [goals] and nothing else: no "What to learn" (the welcome for people who updated: their plan exists and is
- * not touched). The same rows, the same steppers as [MeasuresStep]; Memorize shows the "about N ayahs a day" line when [perDay] is known.
+ * The measures of the chosen [goals] and nothing else: no "What do you already know?" (the welcome for people who updated: their plan
+ * exists and is not touched). The same cards as [MeasuresStep]; Memorize shows the "about N ayahs a day" line when [perDay] is known.
  */
 @Composable
 internal fun MeasureRows(
@@ -124,168 +128,91 @@ internal fun MeasureRows(
     onStep: (Goal, Boolean) -> Unit,
     perDay: Int? = null,
 ) {
-    MeasureOrder.filter { it in goals }.forEach { goal ->
-        val value = when (goal) {
-            Goal.READ -> pages
-            Goal.MEANING -> ayahs
-            Goal.MEMORIZE -> minutes
-        }
-        QhCard(contentPadding = PaddingValues(horizontal = QhSpacing.cardLarge, vertical = QhSpacing.x3)) {
-            MeasureRow(copy = copy, todayCopy = todayCopy, goal = goal, value = value, onStep = { up -> onStep(goal, up) })
-            if (goal == Goal.MEMORIZE && perDay != null) PerDayHint(copy = copy, perDay = perDay)
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+        MeasureOrder.filter { it in goals }.forEach { goal ->
+            val value = when (goal) {
+                Goal.READ -> pages
+                Goal.MEANING -> ayahs
+                Goal.MEMORIZE -> minutes
+            }
+            MeasureCard(copy = copy, todayCopy = todayCopy, goal = goal, value = value, onStep = { up -> onStep(goal, up) }, perDay = if (goal == Goal.MEMORIZE) perDay else null)
         }
     }
 }
 
 @Composable
-private fun MeasureRow(copy: OnboardingCopy, todayCopy: TodayCopy, goal: Goal, value: Int, onStep: (Boolean) -> Unit) {
+private fun MeasureCard(copy: OnboardingCopy, todayCopy: TodayCopy, goal: Goal, value: Int, onStep: (Boolean) -> Unit, perDay: Int? = null) {
     val colors = QhTheme.colors
     val label = when (goal) {
         Goal.READ -> copy.measureReadLabel
         Goal.MEANING -> copy.measureMeaningLabel
         Goal.MEMORIZE -> copy.measureMemorizeLabel
     }
-    // The unit is what is left of "Read: 2 p." after the label and the number (the number itself rolls in the stepper).
+    val icon = when (goal) {
+        Goal.READ -> Icons.AutoMirrored.Rounded.MenuBook
+        Goal.MEANING -> Icons.Rounded.FormatQuote
+        Goal.MEMORIZE -> Icons.Rounded.School
+    }
+    val segments = when (goal) {
+        Goal.READ -> copy.measureSegmentsRead
+        Goal.MEANING -> copy.measureSegmentsMeaning
+        Goal.MEMORIZE -> copy.measureSegmentsMemorize
+    }
+    // The value in green on the right is what is saved ("2 p.", "5 ayahs", "6 min"); the control picks the nearest amount.
     val line = when (goal) {
         Goal.READ -> copy.measureRead(value)
         Goal.MEANING -> copy.measureMeaning(value)
         Goal.MEMORIZE -> copy.measureMemorize(value)
-    }
-    val unit = line.removePrefix("$label: ").removePrefix(value.toString()).trim()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = QhTheme.type.title2, color = colors.ink)
-            // Minutes carry their unit under the number in the stepper: not twice.
-            if (unit.isNotEmpty() && goal != Goal.MEMORIZE) Text(unit, style = QhTheme.type.callout, color = colors.inkSecondary)
+    }.removePrefix("$label: ")
+    val selected = segments.indices.minByOrNull { kotlin.math.abs(segments[it] - value) } ?: 0
+    MockCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+            }
+            Text(label, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
+            Text(line, style = QhTheme.type.title2, color = colors.primary)
         }
-        ValueStepper(
-            value = value,
-            onDecrease = { onStep(false) },
-            onIncrease = { onStep(true) },
-            canDecrease = !GoalMeasure.atBottom(goal, value),
-            canIncrease = !GoalMeasure.atTop(goal, value),
-            // Spoken: the value the button leads to ("Less: Memorize: 5 min"), the same as in the goals sheet.
-            decreaseLabel = todayCopy.stepperDescription(up = false, goal = goal, value = GoalMeasure.stepDown(goal, value)),
-            increaseLabel = todayCopy.stepperDescription(up = true, goal = goal, value = GoalMeasure.stepUp(goal, value)),
-            unit = if (goal == Goal.MEMORIZE) todayCopy.minutesUnit else null,
+        Spacer(Modifier.height(12.dp))
+        QhSegmentedControl(
+            options = segments.map { it.toString() },
+            selectedIndex = selected,
+            onSelect = { index -> moveTo(goal, value, segments[index], onStep) },
         )
-    }
-}
-
-/** "≈ 5 new ayahs a day" under the minutes; its number changes with a crossfade. Nothing until it is counted. */
-@Composable
-private fun PerDayHint(copy: OnboardingCopy, perDay: Int?) {
-    val reduced = LocalReducedMotion.current
-    val fade = if (reduced) 150 else QhMotion.Short
-    // Keeps the last number while the line leaves.
-    var last by rememberSaveable { mutableStateOf(0) }
-    perDay?.let { last = it }
-    AnimatedVisibility(
-        visible = perDay != null,
-        enter = if (reduced) fadeIn(tween(150)) else fadeIn(QhMotion.gentle()) + expandVertically(QhMotion.gentle()),
-        exit = if (reduced) fadeOut(tween(150)) else fadeOut(tween(QhMotion.Short)) + shrinkVertically(QhMotion.gentle()),
-    ) {
-        AnimatedContent(
-            targetState = last,
-            transitionSpec = { fadeIn(tween(fade)) togetherWith fadeOut(tween(fade)) },
-            label = "per-day-hint",
-        ) { shown ->
-            Text(
-                text = copy.perDayHint(shown),
-                style = QhTheme.type.callout,
-                color = QhTheme.colors.primary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = QhSpacing.x1),
-            )
+        if (perDay != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(copy.perDayHint(perDay), style = QhTheme.type.callout, color = colors.primary)
         }
     }
 }
 
-/** The menu "What to learn" of the goal Memorize, and under it the own list when "Choose surahs" is picked. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** Steps the measure along its scale until it reaches [target] (every amount of the control is a step of the scale). */
+private fun moveTo(goal: Goal, from: Int, target: Int, onStep: (Boolean) -> Unit) {
+    val steps = GoalMeasure.steps(goal)
+    val a = steps.indexOfLast { it <= from }.coerceAtLeast(0)
+    val b = steps.indexOf(target).takeIf { it >= 0 } ?: return
+    if (b == a && steps[a] == from) return
+    val up = b > a || (b == a && from < target)
+    val count = kotlin.math.abs(b - a).coerceAtLeast(if (steps[a] != from) 1 else 0)
+    repeat(count) { onStep(up) }
+}
+
+/** "What do you already know?" and its value; opens the list of surahs. */
 @Composable
-private fun WhatToLearn(
-    copy: OnboardingCopy,
-    planCopy: PlanCopy,
-    ui: OnboardingUi,
-    onChoose: (PresetChoice) -> Unit,
-    onAdd: () -> Unit,
-    onRemove: (Int) -> Unit,
-) {
-    val reduced = LocalReducedMotion.current
-    val haptics = LocalHaptics.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val selected = ui.selection.preset ?: PresetChoice.JuzAmma
-    fun title(preset: PresetChoice) = when (preset) {
-        PresetChoice.JuzAmma -> copy.presetJuzAmma
-        PresetChoice.JuzTabarak -> copy.presetJuzTabarak
-        PresetChoice.FromStart -> copy.presetFromStart
-        PresetChoice.Custom -> copy.presetChoose
-    }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = QhSpacing.x3),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+private fun KnownRow(title: String, value: String, onClick: () -> Unit) {
+    val colors = QhTheme.colors
+    MockCard(
+        modifier = Modifier.semantics { role = Role.Button },
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
     ) {
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            OutlinedTextField(
-                value = title(selected),
-                onValueChange = {},
-                readOnly = true,
-                // The name of a list may be long ("Juz Amma (from the end)"): it wraps, it is never cut.
-                singleLine = false,
-                maxLines = 3,
-                label = { Text(copy.whatToLearnTitle) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                PresetChoice.entries.forEach { preset ->
-                    DropdownMenuItem(
-                        text = { Text(title(preset)) },
-                        onClick = {
-                            haptics.perform(HapticKind.Segment)
-                            expanded = false
-                            onChoose(preset)
-                        },
-                    )
-                }
-            }
-        }
-        AnimatedVisibility(
-            visible = selected == PresetChoice.Custom,
-            enter = if (reduced) fadeIn(tween(150)) else expandVertically(QhMotion.gentle()) + fadeIn(QhMotion.gentle()),
-            exit = if (reduced) fadeOut(tween(150)) else shrinkVertically(QhMotion.gentle()) + fadeOut(QhMotion.gentle()),
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                if (ui.selection.customQueue.isNotEmpty()) {
-                    Text(copy.customOrderHint, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-                        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-                    ) {
-                        ui.selection.customQueue.forEachIndexed { index, surah ->
-                            val name = ui.surahName(surah) ?: surah.toString()
-                            RemovableChip(label = "${index + 1}. $name", removeLabel = copy.remove(name), onRemove = { onRemove(surah) })
-                        }
-                    }
-                } else {
-                    Text(copy.customEmpty, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
-                }
-                QhButton(
-                    text = planCopy.addSurah,
-                    onClick = onAdd,
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = QhButtonVariant.Tonal,
-                    size = QhButtonSize.M,
-                    icon = Icons.Rounded.Add,
-                )
-            }
+            Text(title, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.weight(1f))
+            Text(value, style = QhTheme.type.body, color = colors.inkSecondary)
         }
     }
 }

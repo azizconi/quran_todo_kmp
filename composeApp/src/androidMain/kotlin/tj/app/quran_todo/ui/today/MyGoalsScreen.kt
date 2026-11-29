@@ -104,6 +104,28 @@ fun MyGoalsScreen(
     var expandedBarPx by remember { mutableIntStateOf(estimatedBarPx) }
 
     var resetOpen by rememberSaveable { mutableStateOf(false) }
+    var tabsOpen by rememberSaveable { mutableStateOf(false) }
+    if (tabsOpen) {
+        TabsScreen(
+            ui = ui,
+            copy = copy,
+            tabsCopy = tabsCopy,
+            backLabel = back,
+            onSetTodayVisible = { visible ->
+                viewModel.setTodayTabVisible(visible, SourceMyGoals)
+                actions.todayTabVisibleChanged(visible)
+            },
+            onSetTodayFirst = viewModel::setTodayTabFirst,
+            onReset = {
+                viewModel.setTodayTabFirst(true)
+                viewModel.setTodayTabVisible(true, SourceMyGoals)
+                actions.todayTabVisibleChanged(true)
+            },
+            onBack = { tabsOpen = false },
+            modifier = modifier,
+        )
+        return
+    }
     if (resetOpen) {
         AlertDialog(
             onDismissRequest = { resetOpen = false },
@@ -138,6 +160,8 @@ fun MyGoalsScreen(
             Spacer(Modifier.height(QhSpacing.x2))
             QhSectionHeader(title = copy.tabsSection)
             QhCard(contentPadding = PaddingValues(0.dp)) {
+                QhNavRow(title = copy.tabsSection, onClick = { tabsOpen = true })
+                QhRowDivider(startIndent = QhSpacing.x4)
                 QhSwitchRow(
                     title = copy.showTabToggle,
                     checked = ui.tabs.todayVisible,
@@ -146,30 +170,6 @@ fun MyGoalsScreen(
                         viewModel.setTodayTabVisible(visible, SourceMyGoals)
                         actions.todayTabVisibleChanged(visible)
                     },
-                )
-                // Only meaningful while Today is a tab; with it hidden the first tab is the Quran, so there is nothing to choose.
-                AnimatedVisibility(visible = ui.tabs.todayVisible) {
-                    Column {
-                        QhRowDivider(startIndent = QhSpacing.x4)
-                        Column(Modifier.padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3)) {
-                            Text(copy.firstTab, style = QhTheme.type.title2, color = colors.ink)
-                            Spacer(Modifier.height(QhSpacing.x2))
-                            QhSegmentedControl(
-                                options = listOf(tabsCopy.tabToday, tabsCopy.tabQuran),
-                                selectedIndex = if (ui.tabs.todayFirst) 0 else 1,
-                                onSelect = { index -> viewModel.setTodayTabFirst(index == 0) },
-                            )
-                        }
-                    }
-                }
-                QhRowDivider(startIndent = QhSpacing.x4)
-                TabBarPreview(ui.tabs, tabsCopy.tabToday, tabsCopy.tabQuran, tabsCopy.tabSettings, tabsCopy.barDescription)
-                Text(
-                    text = copy.tabsPreviewCaption,
-                    style = QhTheme.type.callout,
-                    color = colors.inkSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(start = QhSpacing.x4, end = QhSpacing.x4, bottom = QhSpacing.x3),
                 )
             }
             Text(
