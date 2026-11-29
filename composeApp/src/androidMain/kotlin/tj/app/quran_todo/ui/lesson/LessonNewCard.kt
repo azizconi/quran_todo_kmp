@@ -2,6 +2,17 @@ package tj.app.quran_todo.ui.lesson
 
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.IntSize
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -31,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.ui.components.QhChip
 import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.hifz.BarAction
 import tj.app.quran_todo.ui.i18n.LessonListenCopy
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
@@ -91,10 +101,6 @@ import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.hifz.AyahMark
-import tj.app.quran_todo.ui.hifz.RecallGradeSheet
-import tj.app.quran_todo.ui.hifz.RecallHost
-import tj.app.quran_todo.ui.hifz.RecallPassage
-import tj.app.quran_todo.ui.hifz.VoiceProtoHook
 import tj.app.quran_todo.ui.i18n.HifzCopy
 import tj.app.quran_todo.ui.i18n.LessonCopy
 import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
@@ -137,63 +143,123 @@ internal fun NewPassageCard(viewModel: LessonViewModel, copy: LessonCopy, work: 
             work.ayahs.isEmpty() -> PassageLoading()
             progress.phase == CardPhase.Listen -> ListenPhase(viewModel, copy, work)
             progress.phase == CardPhase.Read -> ReadPhase(viewModel, copy, work)
-            progress.phase == CardPhase.Recall -> RecallStage(viewModel, copy, work)
+            progress.phase == CardPhase.Recall || progress.phase == CardPhase.Whole -> RecallStage(viewModel, copy, work)
         }
     }
 }
 
 /**
- * "Listen › Read › Recall" on one line: the step now is bold and tinted, the steps before it carry a check, and every step is a button
- * that jumps to it. It wraps to the next line at large font scales and scrolls away with the content.
+ * The steps of a new passage as one bar (phase 6): "Listen · Read · Recall" and, for a passage of several parts, "Whole" after them;
+ * "Part 2 of 3" under it. The step now is bold, the ones before it are green, and a moving indicator shows where the person is
+ * (motion 22: the indicator slides and the bar grows with its content; with reduced motion it jumps). The step names that are not "Whole"
+ * are buttons that jump to the step in the part. At large font scales only the name of the step now is shown, so no name is cut.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun StepRow(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
+internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val colors = QhTheme.colors
-    val phases = listOf(CardPhase.Listen, CardPhase.Read, CardPhase.Recall)
-    val names = listOf(copy.phaseListen, copy.phaseRead, copy.phaseRecall)
-    val current = phases.indexOf(work.progress.phase).coerceAtLeast(0)
+    val listenCopy = rememberLessonListenCopy()
+    val reduced = LocalReducedMotion.current
+    val haptics = LocalHaptics.current
+    val steps = buildList {
+        add(CardPhase.Listen to listenCopy.stepListen)
+        add(CardPhase.Read to listenCopy.stepRead)
+        add(CardPhase.Recall to listenCopy.stepRecall)
+        if (work.hasWhole) add(CardPhase.Whole to listenCopy.stepWhole)
+    }
+    val current = steps.indexOfFirst { it.first == work.progress.phase }.coerceAtLeast(0)
+    val onWhole = work.progress.phase == CardPhase.Whole
+    val large = LocalDensity.current.fontScale >= if (steps.size > 3) 1.15f else BarWrapFontScale
     val stepsLabel = copy.stepsLabel
-    FlowRow(
+    var shown by remember { mutableIntStateOf(current) }
+    LaunchedEffect(current) {
+        if (shown != current) haptics.perform(HapticKind.Tick)
+        shown = current
+    }
+    val partLine = if (work.chunks.size > 1 && !onWhole) listenCopy.part(work.chunkIndex + 1, work.chunks.size) else null
+    Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen - QhSpacing.x2)
-            .padding(top = QhSpacing.x1)
+            .padding(horizontal = QhSpacing.screen)
+            .padding(top = QhSpacing.x2)
+            .animateContentSize(QhMotion.gentle<IntSize>().orSnap())
             .semantics { contentDescription = stepsLabel },
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
     ) {
-        phases.forEachIndexed { index, phase ->
-            if (index > 0) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = colors.inkTertiary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            val isCurrent = index == current
-            val done = index < current
-            Row(
-                Modifier
-                    .heightIn(min = QhSpacing.minTouch)
-                    .clip(QhTheme.shapes.sm)
-                    .semantics { selected = isCurrent }
-                    .pressable(onClick = { viewModel.goTo(work, phase) }, haptic = HapticKind.Segment, shape = QhTheme.shapes.sm, role = Role.Button, onClickLabel = names[index])
-                    .padding(horizontal = QhSpacing.x2),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (done) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.learned, modifier = Modifier.size(16.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth().height(4.dp)) {
+            val cell = maxWidth / steps.size
+            val offset by animateDpAsState(
+                targetValue = cell * current,
+                animationSpec = if (reduced) snap() else tween(QhMotion.Medium, easing = QhMotion.EmphasizedDecelerate),
+                label = "step-indicator",
+            )
+            Row(Modifier.fillMaxSize()) {
+                steps.forEachIndexed { index, _ ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(horizontal = 2.dp)
+                            .clip(QhTheme.shapes.full)
+                            .background(if (index < current) colors.learned else colors.hairline),
+                    )
                 }
-                Text(
-                    text = names[index],
-                    style = QhTheme.type.title2,
-                    color = if (isCurrent) colors.primary else colors.ink,
-                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                )
             }
+            Box(
+                Modifier
+                    .offset(x = offset)
+                    .width(cell)
+                    .fillMaxHeight()
+                    .padding(horizontal = 2.dp)
+                    .clip(QhTheme.shapes.full)
+                    .background(colors.primary),
+            )
+        }
+        if (large) {
+            Text(
+                text = steps[current].second,
+                style = QhTheme.type.title2,
+                color = colors.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                steps.forEachIndexed { index, (phase, name) ->
+                    val isCurrent = index == current
+                    val jumps = phase != CardPhase.Whole && !onWhole
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = QhSpacing.minTouch)
+                            .clip(QhTheme.shapes.sm)
+                            .semantics { selected = isCurrent }
+                            .then(
+                                if (jumps) {
+                                    Modifier.pressable(
+                                        onClick = { viewModel.goTo(work, phase) },
+                                        haptic = HapticKind.Segment,
+                                        shape = QhTheme.shapes.sm,
+                                        role = Role.Button,
+                                        onClickLabel = name,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = name,
+                            style = QhTheme.type.label,
+                            color = if (isCurrent) colors.primary else colors.inkSecondary,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+        if (partLine != null) {
+            Text(text = partLine, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
     }
 }
@@ -331,6 +397,7 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val progress by viewModel.listenProgress.collectAsState()
     val translationOn by viewModel.translationOn.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
+    val shown = rememberChunkAyahs(work)
     // The whole sequence has played to its end by itself: on to "Read" (leaving the phase, pausing or restarting never gets here).
     val finished = progress?.done == true
     LaunchedEffect(finished) {
@@ -338,11 +405,11 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     }
     val running = progress?.takeIf { !it.done }
     // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
-    val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, work.ayahs.size, 1, ayahRepeats)
+    val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, shown.size, 1, ayahRepeats)
 
     Column(Modifier.fillMaxSize()) {
         PassageList(
-            ayahs = work.ayahs,
+            ayahs = shown,
             current = audio.ayah.takeIf { audio.active },
             arabicStyle = rememberLessonArabicStyle(),
             onTap = null,
@@ -350,11 +417,11 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
             similarHints = true,
             translation = translation,
-            linkAyahs = work.linkAyahs,
+            linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
             linkTitle = copy.linkTitle,
             header = {
                 Column {
-                    StepRow(viewModel, copy, work)
+                    StepBar(viewModel, copy, work)
                     PassageHeader(viewModel, copy, work, overline = null)
                     PhaseHint(
                         text = copy.listenStepHint,
@@ -539,15 +606,27 @@ internal fun ListenSettingsHost(copy: LessonCopy, onDismiss: () -> Unit) {
 
 // -- Read ---------------------------------------------------------------------------------------------------
 
+/** The ayahs of the part the person is on (all of them for a passage of one part). */
+@Composable
+internal fun rememberChunkAyahs(work: LessonUi.Working): List<AyahEntity> =
+    remember(work.ayahs, work.chunk) {
+        val chunk = work.chunk
+        if (chunk == null) work.ayahs else work.ayahs.filter { it.numberInSurah in chunk.ayahs }
+    }
+
 @Composable
 private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val audio by viewModel.audioState.collectAsState()
     val translationOn by viewModel.translationOn.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
+    val listenCopy = rememberLessonListenCopy()
+    val shown = rememberChunkAyahs(work)
     val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
+    val repeat = work.progress.repeat.coerceIn(1, NewSteps.READ_REPEATS)
+    val last = repeat >= NewSteps.READ_REPEATS
     Column(Modifier.fillMaxSize()) {
         PassageList(
-            ayahs = work.ayahs,
+            ayahs = shown,
             current = audio.ayah.takeIf { audio.active },
             arabicStyle = rememberLessonArabicStyle(),
             onTap = { viewModel.toggleListenAyah(work, it) },
@@ -555,15 +634,15 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
             similarHints = true,
             translation = translation,
-            linkAyahs = work.linkAyahs,
+            linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
             linkTitle = copy.linkTitle,
             header = {
                 Column {
-                    StepRow(viewModel, copy, work)
+                    StepBar(viewModel, copy, work)
                     PassageHeader(viewModel, copy, work, overline = null)
                     PhaseHint(
                         text = copy.readHint,
-                        copy = rememberLessonListenCopy(),
+                        copy = listenCopy,
                         translationOn = translationOn,
                         onTranslation = viewModel::setTranslationOn,
                     )
@@ -571,18 +650,37 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
             },
         )
         LessonBottomBar {
+            ReadRepeatLine(text = listenCopy.readRepeat(repeat, NewSteps.READ_REPEATS), repeat = repeat)
             val pause: @Composable (Modifier) -> Unit = { modifier ->
                 BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = viewModel::stopAudio, modifier = modifier)
             }
+            val label = if (last) copy.startRecall else copy.next
             if (wrapped) {
-                QhButton(text = copy.next, onClick = { viewModel.next(work) }, modifier = Modifier.fillMaxWidth())
+                QhButton(text = label, onClick = { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
                 if (audio.active) pause(Modifier.fillMaxWidth())
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
                     if (audio.active) pause(Modifier.width(88.dp))
-                    QhButton(text = copy.next, onClick = { viewModel.next(work) }, modifier = Modifier.weight(1f))
+                    QhButton(text = label, onClick = { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
                 }
             }
+        }
+    }
+}
+
+/** "Repeat 1 of 3" and one dot per repeat: the ones done are filled. */
+@Composable
+private fun ReadRepeatLine(text: String, repeat: Int) {
+    val colors = QhTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+        Text(text = text, style = QhTheme.type.title2, color = colors.ink, modifier = Modifier.weight(1f))
+        repeat(NewSteps.READ_REPEATS) { index ->
+            Box(
+                Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(if (index < repeat) colors.primary else colors.hairline),
+            )
         }
     }
 }

@@ -702,6 +702,12 @@ private fun AppNavigation() {
                                 navController.goHome()
                             },
                             onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
+                            onReadMeaning = { target ->
+                                // "Read the meaning": the translation feed on the first new ayah; the finished lesson is left behind.
+                                navController.navigateOnce(Dest.Feed(surah = target.surah, ayah = target.ayah)) {
+                                    popUpTo<Dest.Lesson> { inclusive = true }
+                                }
+                            },
                         )
                     }
                 }
