@@ -44,6 +44,9 @@ struct SurahSheetContent: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
     let surahName: String
+    /// «Открывающая Коран» and «Мекканская · 7 аятов»: moved here from the header of the reader.
+    let meaning: String
+    let meta: String
     let status: SurahTodoStatus?
     let learnedAyahs: Int
     let initialStatusPage: Bool
@@ -73,6 +76,13 @@ struct SurahSheetContent: View {
             } else {
                 Text(page == 0 ? surahName : r.surahStatusTitle).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
             }
+            if page == 0 {
+                VStack(alignment: .leading, spacing: 2) {
+                    if !meaning.isEmpty { Text(meaning).qhText({ $0.body }, color: { $0.inkSecondary }) }
+                    Text(meta).qhText({ $0.callout }, color: { $0.inkSecondary })
+                }
+                .padding(.top, QhSpacing.x1)
+            }
             Group {
                 if page == 0 { menu(r) } else if let target = confirming { removal(r, target) } else { statusPage(r) }
             }
@@ -83,7 +93,7 @@ struct SurahSheetContent: View {
         .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { page = initialStatusPage ? 1 : 0 }
-        .qhSheetStyle([.height(initialStatusPage ? 330 : 280), .medium])
+        .qhSheetStyle([.height(initialStatusPage ? 330 : 360), .medium])
     }
 
     private func menu(_ r: ReaderCopy) -> some View {

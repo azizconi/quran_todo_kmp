@@ -144,45 +144,21 @@ struct ReaderHeaderView: View {
     let model: ReaderModel
     let celebration: Int
     let enter: CGFloat
-    let onStatus: () -> Void
     let offerVisible: Bool
     let onOffer: (Bool) -> Void
 
     var body: some View {
         let n = model.number
-        let reader = copy.reader
-        let total = model.ayahs.count
-        let revelation = model.surah.map { reader.revelationPlace(value: $0.surah.revelationType) } ?? ""
-        let meta = "\(revelation) \u{00B7} \(reader.ayahCount(count: Int32(total)))"
-        let status = model.status.value
         VStack(spacing: 0) {
             SurahCartouche {
                 Text(model.arabicName())
                     .qhArabic(qh.type.quranHeader(ReadingPrefs.shared.face, size: 34), color: qh.colors.ink)
                     .multilineTextAlignment(.center)
                     .padding(.vertical, QhSpacing.x1)
+                    .accessibilityAddTraits(.isHeader)
             }
-            // The name opens "Go to" from the bar (with its chevron); here it is the title of the screen.
-            Text(model.title(copy: copy)).qhText({ $0.title1 }).multilineTextAlignment(.center)
-                .padding(.top, QhSpacing.x2)
-                .accessibilityAddTraits(.isHeader)
-
+            .overlay { CelebrationBurst(trigger: celebration, radius: 90).allowsHitTesting(false) }
             VStack(spacing: 0) {
-                if !model.meaning().isEmpty {
-                    Text(model.meaning()).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                }
-                HStack(spacing: QhSpacing.x2) {
-                    Text(meta).qhText({ $0.callout }, color: { $0.inkSecondary })
-                    ZStack {
-                        // «Not started» is only for people whose goal is to memorize; a surah with a status is always shown.
-                        if status != nil || ReaderText.memorizeGoalOn {
-                            StatusPill(status: rdStatus(status), label: statusLabel(reader, status), onTap: onStatus)
-                        }
-                        CelebrationBurst(trigger: celebration, radius: 90).allowsHitTesting(false)
-                    }
-                }
-                .padding(.top, QhSpacing.x1)
-                OrnamentDivider().padding(.horizontal, QhSpacing.x8).padding(.vertical, QhSpacing.x3)
                 if QuranDisplay.hasBismillahLine(n) {
                     Text(QuranDisplay.bismillahText)
                         .qhArabic(qh.type.quranBody(ReadingPrefs.shared.face, size: CGFloat(ReadingPrefs.shared.size)), color: qh.colors.ink)
@@ -196,20 +172,13 @@ struct ReaderHeaderView: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
+            .padding(.top, QhSpacing.x2)
             .opacity(enter)
             .offset(y: (1 - enter) * 24)
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x2)
         .frame(maxWidth: .infinity)
-    }
-
-    private func statusLabel(_ c: ReaderCopy, _ status: SurahTodoStatus?) -> String {
-        switch status {
-        case .some(.learned): return c.learned
-        case .some(.learning): return c.learning
-        default: return c.notStarted
-        }
     }
 }
 

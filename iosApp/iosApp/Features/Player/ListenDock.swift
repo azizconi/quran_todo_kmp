@@ -27,10 +27,13 @@ final class PlayerStateModel {
 /// `PlayerSheet` with a zoom out of the mini player (motion 18). The button and the mini player are glass capsules, so the swap is
 /// one shape changing its content.
 struct ListenDock: View {
+    @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(\.qhReduceMotion) private var reduced
     let surah: Int
     let currentAyah: Int
+    /// The idle play button goes away with the bar while the person reads down; the mini player stays.
+    var hideIdle = false
     @State private var model = PlayerStateModel()
     @State private var showSheet = false
     @Namespace private var namespace
@@ -47,6 +50,12 @@ struct ListenDock: View {
                 .transition(reduced ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
             } else {
                 listenButton
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .opacity(hideIdle ? 0 : 1)
+                    .offset(y: hideIdle ? 24 : 0)
+                    .allowsHitTesting(!hideIdle)
+                    .accessibilityHidden(hideIdle)
+                    .animation(reduced ? .easeOut(duration: 0.15) : QhMotion.snappy, value: hideIdle)
                     .transition(reduced ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
             }
         }
@@ -62,17 +71,11 @@ struct ListenDock: View {
         return Button {
             model.vm.listenFrom(surah: Int32(surah), ayah: Int32(currentAyah))
         } label: {
-            HStack(spacing: QhSpacing.x2) {
-                Image(systemName: "play.fill").qhIcon(15, weight: .bold, relativeTo: .body)
-                Text(label).qhText({ $0.callout.weight("SemiBold") }, color: { $0.ink })
-                    .contentTransition(reduced ? .identity : .numericText())
-                    .animation(reduced ? nil : QhMotion.snappy, value: currentAyah)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .padding(.horizontal, QhSpacing.x5)
-            .frame(minHeight: QhSpacing.minTouch + 8)
-            .qhGlass(in: Capsule(), interactive: true)
-            .contentShape(Capsule())
+            Image(systemName: "play.fill").qhIcon(18, weight: .bold, relativeTo: .body)
+                .foregroundStyle(qh.colors.ink)
+                .frame(width: 52, height: 52)
+                .qhGlass(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

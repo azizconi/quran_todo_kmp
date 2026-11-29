@@ -153,7 +153,6 @@ private struct ReaderContent: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ReaderHeaderView(model: model, celebration: celebration, enter: enter,
-                                     onStatus: { sheet = .surah(status: true) },
                                      offerVisible: offerVisible, onOffer: answerOffer)
                         .id(-1).trackRow(0, space: space, tracker: tracker, changed: refreshReading)
                     ForEach(0..<total, id: \.self) { index in
@@ -185,7 +184,7 @@ private struct ReaderContent: View {
                 if readAlong.state != .idle {
                     ListeningPanel(readAlong: readAlong, onNextSurah: model.number < 114 ? { nextSurahReadAlong() } : nil)
                 } else if recall == nil {
-                    ListenDock(surah: model.number, currentAyah: Int(truncating: model.currentAyah.value))
+                    ListenDock(surah: model.number, currentAyah: Int(truncating: model.currentAyah.value), hideIdle: headerHidden)
                 }
             }
             .onAppear { start(proxy) }
@@ -557,11 +556,11 @@ private struct ReaderContent: View {
     // MARK: Glass bar (the mockup Reader)
 
     /// Round glass buttons (back, «Aa», «⋯») over the text, which fades out into the page colour under them, and the surah name always
-    /// in the middle with «Джуз 3 · стр. 42» under it. The bar goes away while the person reads down and comes back going up.
+    /// in the middle (the place, juz and page, shows only in the scrub bubble). The bar goes away while the person reads down and comes back going up.
     private var glassBar: some View {
         ReaderGlassBar(
             title: model.title(copy: copy),
-            place: model.place(at: max(reading, 0)).map { "\(copy.mushaf.juzLabel(juz: $0.juz)) \u{00B7} \(copy.mushaf.pageLabel(page: $0.page))" },
+            place: nil,
             backLabel: copy.reader.back, appearanceLabel: copy.reader.textSettings, goToHint: copy.goTo.title,
             onBack: { router.pop() }, onGoTo: { sheet = .goTo }, onAppearance: { sheet = .appearance },
             more: { moreMenu }
@@ -657,7 +656,9 @@ private struct ReaderContent: View {
     @ViewBuilder private func sheetContent(_ kind: ReaderSheet) -> some View {
         switch kind {
         case .surah(let status):
-            SurahSheetContent(surahName: model.title(copy: copy), status: model.status.value,
+            SurahSheetContent(surahName: model.title(copy: copy), meaning: model.meaning(),
+                              meta: "\(model.surah.map { copy.reader.revelationPlace(value: $0.surah.revelationType) } ?? "") \u{00B7} \(copy.reader.ayahCount(count: Int32(model.ayahs.count)))",
+                              status: model.status.value,
                               learnedAyahs: model.coverage.value.map { Int($0.coveredAyahs.count) } ?? 0, initialStatusPage: status,
                               onChoice: { model.vm.chooseSurah(target: $0) },
                               onGoTo: { sheet = .goTo })

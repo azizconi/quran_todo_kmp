@@ -27,13 +27,13 @@ struct ScrollEntryButtons: View {
             // share the height of the taller one (the row is as tall as its tallest card and both cards fill it).
             if typeSize.isAccessibilitySize {
                 VStack(spacing: QhSpacing.x3) {
-                    card(icon: "book", title: t.quranRead, line: t.quranReadSub, filled: true, zoom: QhQuranZoom.read, action: onRead)
-                    card(icon: "rectangle.stack", title: t.quranScroll, line: t.quranScrollSub, filled: false, zoom: QhQuranZoom.scroll, action: onScroll)
+                    card(icon: "book", title: t.quranRead, filled: true, zoom: QhQuranZoom.read, action: onRead)
+                    card(icon: "rectangle.stack", title: t.quranScroll, filled: false, zoom: QhQuranZoom.scroll, action: onScroll)
                 }
             } else {
                 HStack(spacing: QhSpacing.x3) {
-                    card(icon: "book", title: t.quranRead, line: t.quranReadSub, filled: true, zoom: QhQuranZoom.read, action: onRead)
-                    card(icon: "rectangle.stack", title: t.quranScroll, line: t.quranScrollSub, filled: false, zoom: QhQuranZoom.scroll, action: onScroll)
+                    card(icon: "book", title: t.quranRead, filled: true, zoom: QhQuranZoom.read, action: onRead)
+                    card(icon: "rectangle.stack", title: t.quranScroll, filled: false, zoom: QhQuranZoom.scroll, action: onScroll)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -61,17 +61,15 @@ struct ScrollEntryButtons: View {
     @Environment(\.colorScheme) private var scheme
 
     /// One card: an icon on top, the way and what it opens at the foot. The filled one is green with white text; the other is white.
-    private func card(icon: String, title: String, line: String, filled: Bool, zoom: String, action: @escaping () -> Void) -> some View {
+    private func card(icon: String, title: String, filled: Bool, zoom: String, action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
         let titleColor: Color = filled ? qh.colors.onPrimary : qh.colors.ink
-        let lineColor: Color = filled ? qh.colors.onPrimary.opacity(0.88) : (scheme == .dark ? qh.colors.inkSecondary : Color(red: 0x4E / 255, green: 0x5A / 255, blue: 0x55 / 255))
         let fill: Color = filled ? qh.colors.primary : (scheme == .dark ? qh.colors.surface : .white)
         return VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 Image(systemName: icon).qhIcon(26, weight: .semibold)
                     .foregroundStyle(filled ? qh.colors.onPrimary : qh.colors.primary).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 Text(title).qhText({ $0.title2 }, color: { _ in titleColor })
-                Text(line).qhText({ $0.label }, color: { _ in lineColor }).multilineTextAlignment(.leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .frame(minHeight: 112 - 28)
@@ -81,7 +79,7 @@ struct ScrollEntryButtons: View {
         .pressable(scale: 0.97, shape: shape, highlight: !filled, action: action)
         .qhZoomSource(zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(line)")
+        .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
     }
 }
