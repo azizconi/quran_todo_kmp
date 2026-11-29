@@ -199,7 +199,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(QhTheme.colors.bg),
+            .background(QhTheme.colors.bgGrouped),
     ) {
         DownloadsList(
             ui = ui,
@@ -216,6 +216,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(top = listTopPadding, bottom = navigationBottom + QhSpacing.x8),
         )
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = copy.title,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->

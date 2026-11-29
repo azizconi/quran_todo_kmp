@@ -122,8 +122,8 @@ object TranslationCatalog {
 
     private val russian = listOf(
         qe(
-            "russian_rwwad", AppLanguage.RU, l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            "russian_rwwad", AppLanguage.RU, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             1088, null,
         ),
         aq(
@@ -158,8 +158,8 @@ object TranslationCatalog {
 
     private val turkish = listOf(
         qe(
-            "turkish_rwwad", AppLanguage.TR, l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            "turkish_rwwad", AppLanguage.TR, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             951, "1.0.4",
         ),
         aq(
@@ -224,8 +224,8 @@ object TranslationCatalog {
     private val tajik = listOf(
         qe(
             "tajik_arifi", AppLanguage.TG,
-            l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             1197, "1.0.2",
         ),
         aq(
@@ -259,8 +259,8 @@ object TranslationCatalog {
             272, default = true,
         ),
         qe(
-            "uzbek_rwwad", AppLanguage.UZ, l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            "uzbek_rwwad", AppLanguage.UZ, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             1046, "1.0.4", script = TranslationScript.CYRILLIC,
         ),
         qe(

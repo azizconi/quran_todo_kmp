@@ -324,7 +324,7 @@ internal class AppAyahSheetSource(
     override suspend fun forget() = hifz.forget(surah, ayah, ayah)
 }
 
-/** «Рувваад · QuranEnc.com · версия 1.0.2»: the edition the person reads and where it comes from, as the terms of QuranEnc ask. */
+/** «Рувад · QuranEnc.com · версия 1.0.2»: the edition the person reads and where it comes from, as the terms of QuranEnc ask. */
 internal fun translationSourceLine(language: AppLanguage): String {
     val edition = try {
         TranslationChoice.selection.editionFor(language)

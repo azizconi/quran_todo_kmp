@@ -93,7 +93,7 @@ struct SettingsPageScreen: View {
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
         return Group {
             SettingsSection(title: f.translationEdition) {
-                // The edition name is long («Центр «Руввод»»), so it is the row's second line, not a trailing value that wraps under the icon.
+                // The edition name is long («Центр «Рувад»»), so it is the row's second line, not a trailing value that wraps under the icon.
                 QhNavRow(title: f.translationEdition, description: edition.name.of(language: copy.language),
                          icon: "character.book.closed", iconTint: qh.colors.gold) { sheet = .translation }
                 QhSwitchRow(title: s.translation, isOn: readerBinding(\.showTranslation, model.setShowTranslation),

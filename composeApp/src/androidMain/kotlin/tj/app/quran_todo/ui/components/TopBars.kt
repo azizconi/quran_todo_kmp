@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -93,6 +94,8 @@ fun QhLargeTopBar(
     navigation: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = WindowInsets.statusBars,
+    /** The opaque backdrop once the list is under the bar: the screen's own background ([QhColors.bgGrouped] on Settings-like pages). */
+    backdrop: Color = QhTheme.colors.bg,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -105,7 +108,7 @@ fun QhLargeTopBar(
                 val fraction = state.collapsedFraction
                 if (fraction > 0f) {
                     // Opaque as soon as the list is under it, so no line of it shows through.
-                    drawRect(colors.bg)
+                    drawRect(backdrop)
                     drawLine(
                         color = colors.hairline.copy(alpha = fraction),
                         start = Offset(0f, size.height - 0.5.dp.toPx()),

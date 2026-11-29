@@ -151,7 +151,7 @@ fun MemorizeScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(colors.bg),
+            .background(colors.bgGrouped),
     ) {
         Column(
             Modifier
@@ -271,6 +271,7 @@ fun MemorizeScreen(
         }
 
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = todayCopy.memorizeTitle,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->

@@ -120,7 +120,7 @@ fun SettingsScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(QhTheme.colors.bg),
+            .background(QhTheme.colors.bgGrouped),
     ) {
         Column(
             Modifier
@@ -156,6 +156,7 @@ fun SettingsScreen(
             }
         }
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = copy.native.settingsTitle,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->
@@ -242,21 +243,24 @@ private fun HubRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SolidTile(icon, tile, size = 30.dp, iconSize = 18.dp, radius = 8.dp)
-        Column(Modifier.weight(1f)) {
+        // The title is measured first (it never gets squeezed by the value); the value takes what is left, right-aligned, and
+        // truncates first. From font scale 1.3 the value goes under the title.
+        val inline = !stacked && shownValue != null
+        Column(if (inline) Modifier.widthIn(max = 240.dp) else Modifier.weight(1f)) {
             Text(text = title, style = QhTheme.type.title2, color = colors.ink)
             if (stacked && shownValue != null) {
                 Text(text = shownValue, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
         }
-        if (!stacked && shownValue != null) {
+        if (inline) {
             Text(
-                text = shownValue,
+                text = shownValue!!,
                 style = QhTheme.type.callout,
                 color = colors.inkSecondary,
                 textAlign = TextAlign.End,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
+                modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.width(0.dp))

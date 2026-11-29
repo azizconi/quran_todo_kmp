@@ -62,7 +62,7 @@ internal fun AboutScaffold(
     Box(
         Modifier
             .fillMaxSize()
-            .background(QhTheme.colors.bg),
+            .background(QhTheme.colors.bgGrouped),
     ) {
         Column(
             Modifier
@@ -75,6 +75,7 @@ internal fun AboutScaffold(
             content(stagger)
         }
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = title,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->
