@@ -40,3 +40,13 @@ private struct QhNavigationStyle: ViewModifier {
         }
     }
 }
+
+private struct QhRowsModifier: ViewModifier {
+    @Environment(\.qh) private var qh
+    func body(content: Content) -> some View { content.listRowBackground(qh.colors.surface) }
+}
+
+extension View {
+    /// The rows of a `Section` on the theme's card colour (in dark mode the system's secondary grey would show instead).
+    func qhRows() -> some View { modifier(QhRowsModifier()) }
+}

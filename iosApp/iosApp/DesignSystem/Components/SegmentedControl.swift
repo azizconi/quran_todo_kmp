@@ -9,10 +9,21 @@ struct QhSegmentedControl: View {
     @Binding var selection: Int
     var icons: [String?]?
 
+    /// The track is the token `surfaceMuted` (#ECE7DD; dark #1A2420) and the picked segment the card colour, not the system grey.
+    private static let styled: Void = {
+        func dynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
+            UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(argb: dark)) : UIColor(Color(argb: light)) }
+        }
+        let bar = UISegmentedControl.appearance()
+        bar.backgroundColor = dynamic(0xFFECE7DD, 0xFF1A2420)
+        bar.selectedSegmentTintColor = dynamic(0xFFFFFFFF, 0xFF141C19)
+    }()
+
     private var usesMenu: Bool { options.count > 5 || typeSize.isAccessibilitySize }
 
     var body: some View {
-        Group {
+        _ = Self.styled
+        return Group {
             if usesMenu { picker.pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading) } else { picker.pickerStyle(.segmented) }
         }
         .onChange(of: selection) { _, _ in QhHaptics.shared.perform(.segment) }
