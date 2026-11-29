@@ -106,12 +106,13 @@ private fun SourceRow(item: SourceItem, copy: TrustCopy, onOpen: (String) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = item.title, style = QhTheme.type.title2, color = colors.ink)
+            Text(text = item.shownTitle(LocalAppLanguage.current), style = QhTheme.type.title2, color = colors.ink)
             if (item.author != null) {
                 Text(text = item.author, style = QhTheme.type.callout, color = colors.ink)
             }
-            if (item.provider != null) {
-                Text(text = item.provider, style = QhTheme.type.callout, color = colors.inkSecondary)
+            val provider = item.shownProvider()
+            if (provider != null) {
+                Text(text = provider, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
             if (item.license != null) {
                 Text(

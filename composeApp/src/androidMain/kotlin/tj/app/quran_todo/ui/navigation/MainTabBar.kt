@@ -16,6 +16,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +74,7 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** The height of the bar without the navigation-bar inset; every item is at least [QhSpacing.minTouch] tall inside it. */
-val MainTabBarHeight = 64.dp
+val MainTabBarHeight = 62.dp
 
 /** The words of the tabs: "Today" is its own word, "Quran" is the title of that screen. */
 internal data class MainTabLabels(val today: String, val quran: String, val settings: String) {
@@ -122,14 +123,17 @@ internal fun MainTabBar(
         if (firstPass) firstPass = false else haptics.perform(HapticKind.Tick)
     }
     val shown = config.order()
+    // A floating pill as in the mockup (height 62, radius 31, 22 from the sides) on the page background; the content above it is
+    // laid out in the same column, so nothing hides under it.
+    val pillShape = RoundedCornerShape(31.dp)
     Column(
         modifier
             .fillMaxWidth()
-            .background(colors.surface)
-            .drawBehind {
-                drawLine(colors.hairline, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), strokeWidth = 1.dp.toPx())
-            }
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = 22.dp, end = 22.dp, top = 4.dp, bottom = 8.dp)
+            .clip(pillShape)
+            .background(colors.surface)
+            .border(0.5.dp, colors.hairline, pillShape)
             .semantics { contentDescription = copy.barDescription },
     ) {
         Row(

@@ -315,11 +315,19 @@ class TodayCopy(val language: AppLanguage) {
     }
 
     /** "1 из 2 стр." */
-    private fun pagesProgress(seen: Int, target: Int): String =
-        t("$seen из $target стр.", "$seen of $target p.", "$seen аз $target саҳ.", "$target betdan $seen", "$target sayfadan $seen")
+    private fun pagesProgress(seenRaw: Int, target: Int): String {
+        val seen = if (target > 0) minOf(seenRaw, target) else seenRaw
+        return t("$seen из $target стр.", "$seen of $target p.", "$seen аз $target саҳ.", "$target betdan $seen", "$target sayfadan $seen")
+    }
 
     /** "3 из 5 аятов": the value of the meaning ring. */
-    private fun ayahsProgress(seen: Int, target: Int): String = when (language) {
+    private fun ayahsProgress(seenRaw: Int, target: Int): String {
+        // Never "7 of 5": what is read beyond the target is not shown as a bigger numerator.
+        val seen = if (target > 0) minOf(seenRaw, target) else seenRaw
+        return ayahsProgressText(seen, target)
+    }
+
+    private fun ayahsProgressText(seen: Int, target: Int): String = when (language) {
         AppLanguage.RU -> "$seen из $target " + russianPlural(target, "аята", "аятов", "аятов")
         AppLanguage.EN -> "$seen of $target ayahs"
         AppLanguage.TG -> "$seen аз $target оят"
@@ -332,9 +340,11 @@ class TodayCopy(val language: AppLanguage) {
         AppLanguage.RU -> ayahsProgress(seen, target) + " сегодня"
         AppLanguage.EN -> ayahsProgress(seen, target) + " today"
         AppLanguage.TG -> ayahsProgress(seen, target) + " имрӯз"
-        AppLanguage.UZ -> "Bugun $target ta oyatdan $seen tasi"
-        AppLanguage.TR -> "Bugün $target ayetten $seen"
+        AppLanguage.UZ -> "Bugun $target ta oyatdan ${shown(seen, target)} tasi"
+        AppLanguage.TR -> "Bugün $target ayetten ${shown(seen, target)}"
     }
+
+    private fun shown(seen: Int, target: Int): Int = if (target > 0) minOf(seen, target) else seen
 
     /** The overline above the lesson card on Today. */
     val lessonCardTitle: String get() = t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")

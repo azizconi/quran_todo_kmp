@@ -138,7 +138,8 @@ fun QhLargeTopBar(
                         text = overline,
                         style = type.callout,
                         color = colors.inkSecondary,
-                        maxLines = 1,
+                        // Two lines: at a large font the date wraps instead of being cut.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         // Gone within the first 40% of the collapse, before the compact title shows up.
                         modifier = Modifier.graphicsLayer { alpha = overlineAlpha(state.collapsedFraction) },
@@ -148,7 +149,7 @@ fun QhLargeTopBar(
                     text = title,
                     style = type.title2,
                     color = colors.ink,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .graphicsLayer { alpha = compactTitleAlpha(state.collapsedFraction, hasOverline = overline != null) }
