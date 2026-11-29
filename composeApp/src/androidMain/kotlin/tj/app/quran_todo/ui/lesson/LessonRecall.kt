@@ -12,6 +12,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,7 +137,8 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
     val arabicStyle = rememberLessonArabicStyle()
     val hintText = when {
         work.progress.phase == CardPhase.Whole -> listenCopy.wholeHint
-        work.card is LessonCard.Review -> "${copy.stepProgress(work.card.position, work.card.total)} · ${copy.recallStepHint}"
+        work.card is LessonCard.Review && work.card.total > 1 ->
+            "${copy.stepProgress(work.card.position, work.card.total)} · ${copy.recallStepHint}"
         else -> copy.recallStepHint
     }
     val review = work.card as? LessonCard.Review
@@ -146,11 +154,15 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
                 arabicStyle = arabicStyle,
                 hiddenLabel = hifzCopy.hiddenText,
                 linkLabel = work.linkAyah?.let { listenCopy.linkAyah(it.numberInSurah) },
+                listenCopy = listenCopy,
                 header = {
                     Column {
                         if (work.card is LessonCard.New) StepBar(viewModel = viewModel, copy = copy, work = work)
                         PassageHeader(viewModel = viewModel, copy = copy, work = work, overline = reviewTitle)
-                        PhaseHint(text = hintText, copy = listenCopy, translationOn = false, onTranslation = {}, showChip = false)
+                        // Every ayah answered: the "text is hidden" line is no longer true, so it goes.
+                        if (!session.finished) {
+                            PhaseHint(text = hintText, copy = listenCopy, translationOn = false, onTranslation = {}, showChip = false)
+                        }
                     }
                 },
             )
@@ -190,6 +202,7 @@ private fun RecallBody(
     arabicStyle: TextStyle,
     hiddenLabel: String,
     linkLabel: String?,
+    listenCopy: LessonListenCopy,
     header: @Composable () -> Unit,
 ) {
     val colors = QhTheme.colors
@@ -199,6 +212,10 @@ private fun RecallBody(
     val index = session.index
     val afterMistake = session.items.getOrNull(index - 1)?.mark == AyahMark.HARD
     val focus = FocusKey(index, afterMistake)
+    val focusStyle = remember(arabicStyle) {
+        val scale = RecallFocus.scaleFor(arabicStyle.fontSize.value.toInt())
+        arabicStyle.copy(fontSize = arabicStyle.fontSize * scale, lineHeight = arabicStyle.lineHeight * scale)
+    }
     val small = remember(arabicStyle) { arabicStyle.copy(fontSize = arabicStyle.fontSize * 0.72f, lineHeight = arabicStyle.lineHeight * 0.72f) }
     val byNumber = remember(work.ayahs) { work.ayahs.associateBy { it.numberInSurah } }
 
@@ -246,8 +263,15 @@ private fun RecallBody(
         for (position in 0 until index.coerceAtMost(session.items.size)) {
             val item = session.items[position]
             val ayah = byNumber[item.inSurah] ?: continue
-            DoneRow(ayah = ayah, mark = item.mark, style = small)
+            DoneRow(
+                ayah = ayah,
+                mark = item.mark,
+                style = small,
+                label = if (item.mark == AyahMark.HARD) listenCopy.markMistake else listenCopy.markRemembered,
+            )
         }
+        // The ayah in focus sits in the upper third, not against the header.
+        if (index < session.size) Spacer(Modifier.height(QhSpacing.x4))
         AnimatedContent(
             targetState = focus,
             modifier = Modifier.fillMaxWidth(),
@@ -273,7 +297,8 @@ private fun RecallBody(
                 FocusAyah(
                     ayah = ayah,
                     level = item.hint,
-                    style = arabicStyle,
+                    style = focusStyle,
+                    label = listenCopy.ayahOf(state.index + 1, session.size),
                     hiddenLabel = hiddenLabel,
                     modifier = Modifier.graphicsLayer { translationX = if (state.index == shaking) shake.value else 0f },
                 )
@@ -285,30 +310,39 @@ private fun RecallBody(
     }
 }
 
-/** The ayah in focus: its number and the text at the step of the hint it has. */
+/** The ayah in focus: "Ayah 2 of 6" over a large number ring and the text (1.25 times the reading size) at the step of the hint it has. */
 @Composable
-private fun FocusAyah(ayah: AyahEntity, level: Int, style: TextStyle, hiddenLabel: String, modifier: Modifier = Modifier) {
+private fun FocusAyah(ayah: AyahEntity, level: Int, style: TextStyle, label: String, hiddenLabel: String, modifier: Modifier = Modifier) {
     val arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text))
-    Row(
+    Column(
         modifier
             .fillMaxWidth()
             .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
-        AyahNumberRing(number = ayah.numberInSurah, size = 34.dp, modifier = Modifier.padding(top = QhSpacing.x2))
-        HintedAyah(arabic = arabic, level = level, arabicStyle = style, hiddenLabel = hiddenLabel, modifier = Modifier.weight(1f))
+        Text(text = label, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            AyahNumberRing(number = ayah.numberInSurah, size = 44.dp, modifier = Modifier.padding(top = QhSpacing.x2))
+            HintedAyah(arabic = arabic, level = level, arabicStyle = style, hiddenLabel = hiddenLabel, modifier = Modifier.weight(1f))
+        }
     }
 }
 
-/** An ayah answered: small, dimmed, with a bar of the answer at the start (green: remembered, gold: with a mistake). */
+/**
+ * An ayah answered: small, dimmed, with the answer on the number ring (a check: "I remember", "!": "With a mistake", never the colour
+ * alone) and the bar of the answer at the start (green: remembered, gold: with a mistake). A screen reader hears "3, With a mistake".
+ */
 @Composable
-private fun DoneRow(ayah: AyahEntity, mark: AyahMark?, style: TextStyle) {
+private fun DoneRow(ayah: AyahEntity, mark: AyahMark?, style: TextStyle, label: String) {
     val colors = QhTheme.colors
     val arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text))
+    val hard = mark == AyahMark.HARD
+    val spoken = "${ayah.numberInSurah}, $label"
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1),
+            .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1)
+            .semantics(mergeDescendants = true) { contentDescription = spoken },
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         verticalAlignment = Alignment.Top,
     ) {
@@ -318,10 +352,26 @@ private fun DoneRow(ayah: AyahEntity, mark: AyahMark?, style: TextStyle) {
                 .width(3.dp)
                 .height(24.dp)
                 .clip(QhTheme.shapes.full)
-                .background(if (mark == AyahMark.HARD) colors.gold else colors.learned),
+                .background(if (hard) colors.gold else colors.learned),
         )
-        AyahNumberRing(number = ayah.numberInSurah, size = 24.dp, modifier = Modifier.padding(top = QhSpacing.x2))
-        Text(text = arabic, style = style, color = colors.ink, modifier = Modifier.weight(1f).alpha(0.7f))
+        Box(Modifier.padding(top = QhSpacing.x2).size(30.dp), contentAlignment = Alignment.TopStart) {
+            AyahNumberRing(number = ayah.numberInSurah, size = 24.dp)
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(14.dp)
+                    .clip(CircleShape)
+                    .background(if (hard) colors.gold else colors.learned),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (hard) {
+                    Text(text = "!", style = QhTheme.type.label.copy(fontWeight = FontWeight.Bold), color = colors.onPrimary)
+                } else {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(10.dp))
+                }
+            }
+        }
+        Text(text = arabic, style = style, color = colors.ink, modifier = Modifier.weight(1f).alpha(0.7f).clearAndSetSemantics {})
     }
 }
 
@@ -356,10 +406,9 @@ private fun AnswerBar(
     val workState = rememberUpdatedState(work)
     val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
     val nextStep: HintStep? = HintLadder.nextLevel(item.hint)?.let(HintLadder::stepAt)
-    // Two peeks or more: the ayah is offered "With a mistake" first.
-    val mistakeFirst = item.suggestsHard
-    if (mistakeFirst) {
-        Text(text = hifzCopy.peeked(item.peeks), style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
+    // Two hints or more: the line says an honest answer is "With a mistake". The buttons stay where they are and keep their colours.
+    if (item.suggestsHard) {
+        Text(text = listenCopy.hintsTaken(item.peeks), style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
     }
     if (nextStep != null) {
         QhButton(
@@ -376,12 +425,13 @@ private fun AnswerBar(
             maxLines = 2,
         )
     }
+    // "With a mistake" on the left (tonal), "I remember" on the right (filled): the same on both platforms, the colours never swap.
     val remembered: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = listenCopy.markRemembered,
             onClick = { viewModel.markAyah(key, item.inSurah, remembered = true) },
             modifier = modifier,
-            variant = if (mistakeFirst) QhButtonVariant.Tonal else QhButtonVariant.Primary,
+            variant = QhButtonVariant.Primary,
             haptic = HapticKind.Success,
             maxLines = 2,
         )
@@ -391,22 +441,17 @@ private fun AnswerBar(
             text = listenCopy.markMistake,
             onClick = { viewModel.markAyah(key, item.inSurah, remembered = false) },
             modifier = modifier,
-            variant = if (mistakeFirst) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+            variant = QhButtonVariant.Tonal,
             maxLines = 2,
         )
     }
     if (wrapped) {
-        if (mistakeFirst) {
-            mistake(Modifier.fillMaxWidth())
-            remembered(Modifier.fillMaxWidth())
-        } else {
-            remembered(Modifier.fillMaxWidth())
-            mistake(Modifier.fillMaxWidth())
-        }
+        remembered(Modifier.fillMaxWidth())
+        mistake(Modifier.fillMaxWidth())
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            remembered(Modifier.weight(1f))
             mistake(Modifier.weight(1f))
+            remembered(Modifier.weight(1f))
         }
     }
 }
@@ -431,19 +476,19 @@ private fun ResultBar(
     val resetKey = "${work.card.key}/${work.progress.phase}/${work.progress.chunk}"
     // "Change" and "Hard" survive a rotation and a process death.
     var ratingName by rememberSaveable(resetKey) { mutableStateOf("") }
-    var markHard by rememberSaveable(resetKey) { mutableStateOf(false) }
+    // "Hard" starts ON when half of the ayahs or more were answered "With a mistake".
+    var markHard by rememberSaveable(resetKey) { mutableStateOf(PassageResults.hardByDefault(session)) }
     var changeOpen by rememberSaveable(resetKey) { mutableStateOf(false) }
     val rating = PassageRating.entries.firstOrNull { it.name == ratingName }
     val result = PassageResults.of(session, rating)
     val stage = (work.card as? LessonCard.Review)?.item?.stage
     val returnDays = result?.let { RecallGrading.returnDays(stage, it.grade) }
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            if (result != null) Text(text = hifzCopy.result(result.grade), style = QhTheme.type.title2, color = colors.ink)
-            if (returnDays != null) {
-                Text(text = hifzCopy.returns(returnDays), style = QhTheme.type.callout, color = colors.inkSecondary)
-            }
+    // Line 1: the answers in their own words ("You remember every ayah" / "With a mistake: 2 of 6"); line 2: when it comes back.
+    Column(Modifier.fillMaxWidth()) {
+        if (result != null) Text(text = listenCopy.resultLine(result, session.size), style = QhTheme.type.title2, color = colors.ink)
+        if (returnDays != null) {
+            Text(text = listenCopy.returnLine(returnDays), style = QhTheme.type.callout, color = colors.inkSecondary)
         }
     }
     val hardToggle: @Composable (Modifier) -> Unit = { modifier ->
@@ -518,7 +563,10 @@ private fun ResultBar(
     }
 }
 
-/** "Hard": the one-tap mark of the passage (it comes first next time); once on it says "Marked hard" with a check. */
+/**
+ * "Hard": the one-tap mark of the passage (it comes first next time). Off it is an outlined pill with a flag, clearly not pressed; on it is
+ * filled with a check and says "Marked hard".
+ */
 @Composable
 private fun HardToggle(on: Boolean, offLabel: String, onLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
@@ -526,16 +574,27 @@ private fun HardToggle(on: Boolean, offLabel: String, onLabel: String, onClick: 
     val label = if (on) onLabel else offLabel
     Row(
         modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = QhSpacing.minTouch)
             .semantics { selected = on }
             .pressable(onClick = onClick, haptic = HapticKind.Tick, shape = shape, role = Role.Switch, onClickLabel = label)
             .clip(shape)
-            .background(if (on) colors.goldContainer else colors.surfaceMuted)
+            .then(
+                if (on) {
+                    Modifier.background(colors.goldContainer)
+                } else {
+                    Modifier.border(1.5.dp, colors.inkSecondary.copy(alpha = 0.55f), shape)
+                },
+            )
             .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.ink, modifier = Modifier.width(18.dp).height(18.dp))
+        Icon(
+            imageVector = if (on) Icons.Rounded.Check else Icons.Outlined.Flag,
+            contentDescription = null,
+            tint = if (on) colors.ink else colors.inkSecondary,
+            modifier = Modifier.size(18.dp),
+        )
         Text(text = label, style = QhTheme.type.label, color = colors.ink)
     }
 }

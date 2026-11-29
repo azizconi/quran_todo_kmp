@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -124,6 +125,7 @@ internal fun LessonSummary(
         }
     }
     val full = ui != null
+    val largeFont = LocalDensity.current.fontScale >= BarWrapFontScale
     val ayahs = if (rolled == 1) ui?.ayahsToday ?: 0 else 0
     val minutes = if (rolled == 1) ui?.minutesToday ?: 0 else 0
     val days = if (rolled == 1) ui?.streakDays ?: streak else 0
@@ -176,39 +178,63 @@ internal fun LessonSummary(
                 )
             }
             ReminderAskCard(language = language)
+            if (largeFont) {
+                Column(
+                    Modifier.fillMaxWidth().navigationBarsPadding(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+                ) {
+                    SummaryButtons(extras = extras, ui = ui, onReadMeaning = onReadMeaning, onHome = onHome)
+                }
+            }
         }
 
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = QhSpacing.screen)
-                .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
-                .navigationBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-        ) {
-            val target = ui?.meaningTarget
-            if (target != null) {
-                QhButton(
-                    text = extras.readMeaning,
-                    onClick = { onReadMeaning(target) },
-                    modifier = Modifier.fillMaxWidth(),
-                    haptic = HapticKind.Tick,
-                    maxLines = 2,
-                )
+        // At a large font the buttons scroll with the content (a pinned footer of three rows would cover the numbers and the reminder).
+        if (!largeFont) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = QhSpacing.screen)
+                    .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
+                    .navigationBarsPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+            ) {
+                SummaryButtons(extras = extras, ui = ui, onReadMeaning = onReadMeaning, onHome = onHome)
             }
-            ui?.salahLine?.let { text ->
-                Text(text = text, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
-            }
-            QhButton(
-                text = extras.doneButton,
-                onClick = onHome,
-                modifier = Modifier.fillMaxWidth(),
-                variant = if (target != null) QhButtonVariant.Ghost else QhButtonVariant.Primary,
-                size = if (target != null) QhButtonSize.M else QhButtonSize.L,
-            )
         }
     }
+}
+
+/** The main button "Meaning of these ayahs" (only when something new was learned), the quiet line about the prayer and "Done". */
+@Composable
+private fun ColumnScope.SummaryButtons(
+    extras: SummaryExtrasCopy,
+    ui: LessonSummaryUi?,
+    onReadMeaning: (MeaningTarget) -> Unit,
+    onHome: () -> Unit,
+) {
+    val colors = QhTheme.colors
+    val target = ui?.meaningTarget
+    if (target != null) {
+        QhButton(
+            text = extras.readMeaning,
+            onClick = { onReadMeaning(target) },
+            modifier = Modifier.fillMaxWidth(),
+            haptic = HapticKind.Tick,
+            maxLines = 2,
+        )
+    }
+    ui?.salahLine?.let { text ->
+        Text(text = text, style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
+    }
+    QhButton(
+        text = extras.doneButton,
+        onClick = onHome,
+        modifier = Modifier.fillMaxWidth(),
+        variant = if (target != null) QhButtonVariant.Ghost else QhButtonVariant.Primary,
+        size = if (target != null) QhButtonSize.M else QhButtonSize.L,
+    )
 }
 
 /** The thin gold line over the numbers: a path that is drawn from one end as far as [progress] (0..1) says. */

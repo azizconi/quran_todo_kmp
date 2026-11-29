@@ -5,7 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.hifz.model.ReviewGrade
 import tj.app.quran_todo.ui.hifz.HintStep
+import tj.app.quran_todo.ui.hifz.RecallResult
 
 /**
  * Strings of the "Listen" and "Read" phases of the new passage added by the UX plan (U7, U8): where the listening is and the
@@ -55,6 +57,21 @@ data class LessonListenCopy(
     val changeWasHard: String,
     /** The second line of the question "Leave the lesson?". */
     val exitProgressSaved: String,
+    // Phase 6 fix round: the result row, the return line, the hint line, the label over the ayah in focus, the header of a part
+    /** Line 1 of the result row when no ayah was answered "With a mistake". */
+    val resultAllRemembered: String,
+    /** Line 1 of the result row: "With a mistake: 2 of 6" (`{n}` the ayahs with a mistake, `{m}` the ayahs). */
+    private val resultMistakesFmt: String,
+    /** Line 2 of the result row: "We'll repeat it tomorrow". */
+    private val returnsTomorrow: String,
+    /** "We'll repeat it in 3 days" (`{n}` the days). */
+    private val returnsInDaysFmt: String,
+    /** The line under the hint button after two hints: "Hints: 2. You can mark "With a mistake"" (`{n}` the hints taken). */
+    private val hintsTakenFmt: String,
+    /** The label over the ayah in focus of Recall: "Ayah 2 of 6" (`{a}` the place in the part, `{n}` the ayahs of the part). */
+    private val ayahOfPattern: String,
+    /** The range line of a card during the parts: "Ayahs 4-6 · part 2 of 2" (`{r}` the range, `{a}` the part, `{b}` the parts). */
+    private val partRangeFmt: String,
 ) {
     private fun String.fill(vararg values: Pair<String, Any>): String =
         values.fold(this) { text, (key, value) -> text.replace("{$key}", value.toString()) }
@@ -69,6 +86,25 @@ data class LessonListenCopy(
 
     /** "Repeat 1 of 3". */
     fun readRepeat(repeat: Int, repeats: Int): String = readRepeatPattern.fill("a" to repeat, "b" to repeats)
+
+    /** Line 1 of the result row: "You remember every ayah" or "With a mistake: 2 of 6"; "It was hard" when the person said so without marking ayahs. */
+    fun resultLine(result: RecallResult, total: Int): String = when {
+        result.hard.isNotEmpty() -> resultMistakesFmt.fill("n" to result.hard.size, "m" to total)
+        result.grade == ReviewGrade.HARD || result.grade == ReviewGrade.FORGOT -> changeWasHard
+        else -> resultAllRemembered
+    }
+
+    /** Line 2 of the result row: "We'll repeat it tomorrow" / "We'll repeat it in 3 days" ([days] counted from today, at least 1). */
+    fun returnLine(days: Int): String = if (days <= 1) returnsTomorrow else returnsInDaysFmt.fill("n" to days)
+
+    /** "Hints: 2. You can mark "With a mistake"". */
+    fun hintsTaken(count: Int): String = hintsTakenFmt.fill("n" to count)
+
+    /** "Ayah 2 of 6": the place of the ayah in focus among the ayahs of the part. */
+    fun ayahOf(place: Int, ayahs: Int): String = ayahOfPattern.fill("a" to place, "n" to ayahs)
+
+    /** "Ayahs 4-6 · part 2 of 2": [range] is the text of the range of the part ([LessonCopy.range]). */
+    fun partRange(range: String, part: Int, parts: Int): String = partRangeFmt.fill("r" to range, "a" to part, "b" to parts)
 
     /** "Link: ayah 3". */
     fun linkAyah(ayah: Int): String = linkAyahPattern.fill("a" to ayah)
@@ -112,6 +148,13 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         changeRememberedAll = "Помню всё",
         changeWasHard = "Было трудно",
         exitProgressSaved = "Прогресс сохранён",
+        resultAllRemembered = "Все аяты помните",
+        resultMistakesFmt = "С ошибкой: {n} из {m}",
+        returnsTomorrow = "Повторим завтра",
+        returnsInDaysFmt = "Повторим через {n} дн.",
+        hintsTakenFmt = "Подсказок: {n}. Можно отметить «С ошибкой»",
+        ayahOfPattern = "Аят {a} из {n}",
+        partRangeFmt = "{r} · часть {a} из {b}",
     )
     AppLanguage.EN -> LessonListenCopy(
         language = language,
@@ -138,6 +181,13 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         changeRememberedAll = "I remember it all",
         changeWasHard = "It was hard",
         exitProgressSaved = "Your progress is saved",
+        resultAllRemembered = "You remember every ayah",
+        resultMistakesFmt = "With a mistake: {n} of {m}",
+        returnsTomorrow = "We’ll repeat it tomorrow",
+        returnsInDaysFmt = "We’ll repeat it in {n} days",
+        hintsTakenFmt = "Hints: {n}. You can mark “With a mistake”",
+        ayahOfPattern = "Ayah {a} of {n}",
+        partRangeFmt = "{r} · part {a} of {b}",
     )
     AppLanguage.TG -> LessonListenCopy(
         language = language,
@@ -164,6 +214,13 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         changeRememberedAll = "Ҳамаро дар ёд дорам",
         changeWasHard = "Душвор буд",
         exitProgressSaved = "Пешрафт захира шуд",
+        resultAllRemembered = "Ҳамаи оятҳо дар ёданд",
+        resultMistakesFmt = "Бо хато: {n} аз {m}",
+        returnsTomorrow = "Фардо такрор мекунем",
+        returnsInDaysFmt = "Пас аз {n} рӯз такрор мекунем",
+        hintsTakenFmt = "Ишораҳо: {n}. Метавонед «Бо хато» қайд кунед",
+        ayahOfPattern = "Оят {a} аз {n}",
+        partRangeFmt = "{r} · қисми {a} аз {b}",
     )
     AppLanguage.UZ -> LessonListenCopy(
         language = language,
@@ -190,6 +247,13 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         changeRememberedAll = "Hammasi esimda",
         changeWasHard = "Qiyin bo‘ldi",
         exitProgressSaved = "Natija saqlandi",
+        resultAllRemembered = "Hamma oyat esingizda",
+        resultMistakesFmt = "Xato bilan: {n} / {m}",
+        returnsTomorrow = "Ertaga takrorlaymiz",
+        returnsInDaysFmt = "{n} kundan keyin takrorlaymiz",
+        hintsTakenFmt = "Maslahatlar: {n}. «Xato bilan» deb belgilash mumkin",
+        ayahOfPattern = "Oyat {a} / {n}",
+        partRangeFmt = "{r} · {a}-qism, jami {b}",
     )
     AppLanguage.TR -> LessonListenCopy(
         language = language,
@@ -216,5 +280,12 @@ fun lessonListenCopy(language: AppLanguage): LessonListenCopy = when (language) 
         changeRememberedAll = "Hepsini hatırlıyorum",
         changeWasHard = "Zordu",
         exitProgressSaved = "İlerleme kaydedildi",
+        resultAllRemembered = "Tüm ayetleri hatırlıyorsunuz",
+        resultMistakesFmt = "Hatalı: {n} / {m}",
+        returnsTomorrow = "Yarın tekrar edeceğiz",
+        returnsInDaysFmt = "{n} gün sonra tekrar edeceğiz",
+        hintsTakenFmt = "İpuçları: {n}. «Hatalı» olarak işaretleyebilirsiniz",
+        ayahOfPattern = "Ayet {a} / {n}",
+        partRangeFmt = "{r} · bölüm {a} / {b}",
     )
 }

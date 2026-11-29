@@ -25,7 +25,8 @@ data class SummaryExtrasCopy(
     val lessonDone: String,
     /** The one main button: opens the reader on the first new ayah with the translation on. */
     val readMeaning: String,
-    private val salahFmt: String,
+    /** The quiet line under the main button: "Recite them in your prayer today" (the range is already in the title). */
+    val salahLine: String,
     /** "Done": closes the summary. */
     val doneButton: String,
     /** The label of the "..." menu of the summary (the drill of hard ayahs and the test live there). */
@@ -34,8 +35,6 @@ data class SummaryExtrasCopy(
     /** "An-Nas 1-6 learned" ([range] is "An-Nas 1-6"). */
     fun learned(range: String): String = learnedFmt.replace("{range}", range)
 
-    /** "Recite it in the prayer today: An-Nas 1-6". */
-    fun salah(range: String): String = salahFmt.replace("{range}", range)
 
     /** "We'll repeat it tomorrow and in 3 days" for the days [days] of the ladder (1 = tomorrow). */
     fun nextReview(days: List<Int>): String {
@@ -67,7 +66,13 @@ data class SummaryExtrasCopy(
     }
 
     /** The caption under the number of minutes. */
-    fun minutesLabel(n: Int): String = minuteWord(n)
+    fun minutesLabel(n: Int): String = when (language) {
+        AppLanguage.RU -> russianPlural(n, "минута", "минуты", "минут")
+        AppLanguage.EN -> if (n == 1) "minute" else "minutes"
+        AppLanguage.TG -> "дақиқа"
+        AppLanguage.UZ -> "daqiqa"
+        AppLanguage.TR -> "dakika"
+    }
 
     /** The caption under the number of days in a row. */
     fun streakLabel(n: Int): String = when (language) {
@@ -108,8 +113,8 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         surahCompleteFmt = "Сура {name} пройдена полностью",
         learnedFmt = "{range} выучено",
         lessonDone = "Урок выполнен",
-        readMeaning = "Прочитать смысл этих аятов",
-        salahFmt = "Прочитайте сегодня в намазе: {range}",
+        readMeaning = "Смысл этих аятов",
+        salahLine = "Прочитайте их сегодня в намазе",
         doneButton = "Готово",
         moreActions = "Ещё",
     )
@@ -123,8 +128,8 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         surahCompleteFmt = "Surah {name} is complete",
         learnedFmt = "{range} learned",
         lessonDone = "Lesson done",
-        readMeaning = "Read the meaning of these ayahs",
-        salahFmt = "Recite it in your prayer today: {range}",
+        readMeaning = "Meaning of these ayahs",
+        salahLine = "Recite them in your prayer today",
         doneButton = "Done",
         moreActions = "More",
     )
@@ -138,8 +143,8 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         surahCompleteFmt = "Сураи {name} пурра гузашта шуд",
         learnedFmt = "{range} ёд гирифта шуд",
         lessonDone = "Дарс иҷро шуд",
-        readMeaning = "Маънои ин оятҳоро хонед",
-        salahFmt = "Имрӯз дар намоз хонед: {range}",
+        readMeaning = "Маънои ин оятҳо",
+        salahLine = "Имрӯз онҳоро дар намоз хонед",
         doneButton = "Тайёр",
         moreActions = "Бештар",
     )
@@ -153,8 +158,8 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         surahCompleteFmt = "{name} surasi to‘liq o‘tildi",
         learnedFmt = "{range} yodlandi",
         lessonDone = "Dars bajarildi",
-        readMeaning = "Bu oyatlarning ma’nosini o‘qing",
-        salahFmt = "Bugun namozda o‘qing: {range}",
+        readMeaning = "Bu oyatlarning ma’nosi",
+        salahLine = "Bugun ularni namozda o‘qing",
         doneButton = "Tayyor",
         moreActions = "Yana",
     )
@@ -168,8 +173,8 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         surahCompleteFmt = "{name} suresi baştan sona tamamlandı",
         learnedFmt = "{range} ezberlendi",
         lessonDone = "Ders tamamlandı",
-        readMeaning = "Bu ayetlerin anlamını oku",
-        salahFmt = "Bugün namazda oku: {range}",
+        readMeaning = "Bu ayetlerin anlamı",
+        salahLine = "Bugün bunları namazda okuyun",
         doneButton = "Bitti",
         moreActions = "Daha fazla",
     )

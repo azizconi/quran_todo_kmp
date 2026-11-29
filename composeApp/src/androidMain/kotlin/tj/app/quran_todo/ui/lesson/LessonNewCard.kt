@@ -68,6 +68,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,6 +96,7 @@ import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.hifz.model.ReviewGrade
 import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSwitchRow
 import tj.app.quran_todo.ui.components.QhSegmentedControl
@@ -121,7 +123,6 @@ import tj.app.quran_todo.ui.similar.SimilarLessonHint
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.state.LESSON_AYAH_REPEATS_RANGE
-import tj.app.quran_todo.ui.state.LESSON_PASSAGE_REPEATS_RANGE
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedArabicText
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -160,11 +161,13 @@ internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonU
     val listenCopy = rememberLessonListenCopy()
     val reduced = LocalReducedMotion.current
     val haptics = LocalHaptics.current
+    val onWholeNow = work.progress.phase == CardPhase.Whole
     val steps = buildList {
         add(CardPhase.Listen to listenCopy.stepListen)
         add(CardPhase.Read to listenCopy.stepRead)
         add(CardPhase.Recall to listenCopy.stepRecall)
-        if (work.hasWhole) add(CardPhase.Whole to listenCopy.stepWhole)
+        // "All together" is in the row of the last part and of "Whole" only (before that it looks like the next step of the part).
+        if (work.hasWhole && (onWholeNow || work.chunkIndex >= work.chunks.size - 1)) add(CardPhase.Whole to listenCopy.stepWhole)
     }
     val current = steps.indexOfFirst { it.first == work.progress.phase }.coerceAtLeast(0)
     val onWhole = work.progress.phase == CardPhase.Whole
@@ -175,7 +178,6 @@ internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonU
         if (shown != current) haptics.perform(HapticKind.Tick)
         shown = current
     }
-    val partLine = if (work.chunks.size > 1 && !onWhole) listenCopy.part(work.chunkIndex + 1, work.chunks.size) else null
     Column(
         Modifier
             .fillMaxWidth()
@@ -258,9 +260,6 @@ internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonU
                 }
             }
         }
-        if (partLine != null) {
-            Text(text = partLine, style = QhTheme.type.callout, color = colors.inkSecondary)
-        }
     }
 }
 
@@ -285,7 +284,8 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
     ) {
         Column(Modifier.weight(1f)) {
             if (overline != null) {
-                Text(text = overline.uppercase(), style = type.overline, color = colors.gold)
+                // Sentence case and the secondary ink (the gold on the mint card is under 4.5:1).
+                Text(text = overline, style = type.label, color = colors.inkSecondary)
             }
             Text(
                 text = title,
@@ -294,7 +294,9 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = "${copy.range(range.startAyah, range.endAyah)} · ${copy.ayahCount(range.ayahCount)}",
+                text = LessonDays.rangeLine(
+                    copy, rememberLessonListenCopy(), range, work.chunks, work.chunkIndex, work.progress.phase == CardPhase.Whole,
+                ),
                 style = type.callout,
                 color = colors.inkSecondary,
             )
@@ -404,6 +406,11 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
         if (finished) viewModel.onListenFinished(work)
     }
     val running = progress?.takeIf { !it.done }
+    // "Next" turns into the main button once this part was played (the play button used, or the sound ran through).
+    var played by rememberSaveable(work.card.key, work.chunkIndex) { mutableStateOf(false) }
+    LaunchedEffect(audio.playing, finished) {
+        if (audio.playing || finished) played = true
+    }
     // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
     val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, shown.size, 1, ayahRepeats)
 
@@ -447,6 +454,7 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                 silenceRemaining = audio.silenceSeconds,
                 silenceTotal = audio.silenceTotalSeconds,
                 yourTurn = audio.yourTurn,
+                played = played,
                 onReplay = { viewModel.replayListen(work) },
                 onPlay = { viewModel.toggleListen(work) },
                 onNext = { viewModel.next(work) },
@@ -474,7 +482,10 @@ private fun ListenStatusLine(place: String, yourTurn: String, secondsShort: Stri
     }
 }
 
-/** Replay, play with the echo ring, and "Next" as the prominent button; two rows at large font scales (never cut). */
+/**
+ * Play with the echo ring, "Restart" (icon and text in one row, a standard button) and "Next". "Next" is quiet (tonal) until the part was
+ * played once, then it becomes the main button; the play button is always the filled one. Two stacked rows at large font scales.
+ */
 @Composable
 private fun ListenControls(
     copy: LessonCopy,
@@ -482,6 +493,7 @@ private fun ListenControls(
     silenceRemaining: Int,
     silenceTotal: Int,
     yourTurn: Boolean,
+    played: Boolean,
     onReplay: () -> Unit,
     onPlay: () -> Unit,
     onNext: () -> Unit,
@@ -493,17 +505,34 @@ private fun ListenControls(
             PlayButton(playing = playing, label = if (playing) copy.listenPause else copy.listenPlay, onClick = onPlay)
         }
     }
+    val restart: @Composable (Modifier) -> Unit = { modifier ->
+        QhButton(
+            text = copy.listenReplay,
+            onClick = onReplay,
+            modifier = modifier,
+            variant = QhButtonVariant.Tonal,
+            icon = Icons.Rounded.Replay,
+            haptic = HapticKind.Segment,
+            maxLines = 2,
+        )
+    }
+    val next: @Composable (Modifier) -> Unit = { modifier ->
+        QhButton(
+            text = copy.next,
+            onClick = onNext,
+            modifier = modifier,
+            variant = if (played) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+            maxLines = 2,
+        )
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { play() }
     if (wrapped) {
-        QhButton(text = copy.next, onClick = onNext, modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3), verticalAlignment = Alignment.CenterVertically) {
-            BarAction(Icons.Rounded.Replay, copy.listenReplay, onReplay, Modifier.weight(1f))
-            play()
-        }
+        next(Modifier.fillMaxWidth())
+        restart(Modifier.fillMaxWidth())
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
-            BarAction(Icons.Rounded.Replay, copy.listenReplay, onReplay, Modifier.width(88.dp))
-            play()
-            QhButton(text = copy.next, onClick = onNext, modifier = Modifier.weight(1f))
+            restart(Modifier.weight(1f))
+            next(Modifier.weight(1f))
         }
     }
 }
@@ -523,16 +552,14 @@ private fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit) {
     }
 }
 
-/** The small sheet of the lesson: how many times every ayah and the whole passage sound in "Listen". */
+/** The small sheet of the lesson: how many times every ayah sounds in "Listen" (there is no pass over the whole passage) and the echo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListenSettingsSheet(
     copy: LessonCopy,
     ayahRepeats: Int,
-    passageRepeats: Int,
     echo: Boolean,
     onAyahRepeats: (Int) -> Unit,
-    onPassageRepeats: (Int) -> Unit,
     onEcho: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -555,19 +582,7 @@ private fun ListenSettingsSheet(
                 onSelect = { onAyahRepeats(ayahOptions[it]) },
             )
             Text(
-                text = copy.passageRepeatsLabel,
-                style = QhTheme.type.title2,
-                color = colors.ink,
-                modifier = Modifier.padding(top = QhSpacing.x2),
-            )
-            val passageOptions = LESSON_PASSAGE_REPEATS_RANGE.toList()
-            QhSegmentedControl(
-                options = passageOptions.map { it.toString() },
-                selectedIndex = passageOptions.indexOf(passageRepeats).coerceAtLeast(0),
-                onSelect = { onPassageRepeats(passageOptions[it]) },
-            )
-            Text(
-                text = copy.listenHint(ayahRepeats, passageRepeats),
+                text = copy.listenHint(ayahRepeats),
                 style = QhTheme.type.callout,
                 color = colors.inkSecondary,
                 modifier = Modifier.padding(top = QhSpacing.x1),
@@ -590,15 +605,12 @@ private fun ListenSettingsSheet(
 internal fun ListenSettingsHost(copy: LessonCopy, onDismiss: () -> Unit) {
     val uiPrefs = koinInject<UiPrefs>()
     val ayahRepeats by uiPrefs.lessonAyahRepeats.collectAsState()
-    val passageRepeats by uiPrefs.lessonPassageRepeats.collectAsState()
     val echo by uiPrefs.lessonEcho.collectAsState()
     ListenSettingsSheet(
         copy = copy,
         ayahRepeats = ayahRepeats,
-        passageRepeats = passageRepeats,
         echo = echo,
         onAyahRepeats = uiPrefs::setLessonAyahRepeats,
-        onPassageRepeats = uiPrefs::setLessonPassageRepeats,
         onEcho = uiPrefs::setLessonEcho,
         onDismiss = onDismiss,
     )

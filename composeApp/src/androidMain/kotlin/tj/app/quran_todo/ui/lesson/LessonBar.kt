@@ -50,23 +50,15 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** "New", "Recent", "Old" in the language of the app. */
-internal fun blockName(block: LessonBlock, copy: LessonCopy): String = when (block) {
-    LessonBlock.New -> copy.stepNew
-    LessonBlock.Recent -> copy.stepRecent
-    LessonBlock.Old -> copy.stepOld
-}
+internal fun blockName(block: LessonBlock, copy: LessonCopy): String = copy.blockName(block)
 
-/** "Step 1 of 3 · ≈6 min" for the card [work] is on; null where the day has no such step. */
-internal fun barSubtitle(copy: LessonCopy, work: LessonUi.Working): String? {
-    val block = work.card.block
-    val number = LessonDays.stepNumber(work.steps, block)
-    val minutes = LessonDays.blockMinutes(work.plan, block)
-    return if (number > 0 && minutes > 0) copy.stepOf(number, work.steps.size, minutes) else null
-}
+/** "≈6 min · then Old" for the card [work] is on (shared rule: [LessonDays.barSubtitle]); null where the day has no such block. */
+internal fun barSubtitle(copy: LessonCopy, work: LessonUi.Working): String? =
+    LessonDays.barSubtitle(copy, work.plan, work.steps, work.card.block)
 
 /**
  * The bar of the lesson (UX26-K): close at the start (it asks first mid-block, the caller's [onClose]), the block as the title with
- * "Step 1 of 3 · ≈6 min" under it, and "⋯" at the end. When [titleMenu] is given the title is a button with a visible arrow that opens it
+ * "≈6 min · then Old" under it, and "⋯" at the end. When [titleMenu] is given the title is a button with a visible arrow that opens it
  * (a shortcut to the blocks and the steps; the step row of the scroll does the same). The bar grows with the font scale, so two lines
  * are never cut.
  */

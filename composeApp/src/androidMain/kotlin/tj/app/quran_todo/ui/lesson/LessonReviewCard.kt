@@ -117,14 +117,17 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             style = QhCardStyle.Hero,
             contentPadding = PaddingValues(QhSpacing.cardLarge),
         ) {
-            Text(text = rememberReviewTitle(viewModel, copy, card).uppercase(), style = type.overline, color = colors.gold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Text(
-                text = copy.stepProgress(card.position, card.total),
-                style = type.callout,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x1),
-            )
+            // Sentence case, the secondary ink (the gold on the mint card is under 4.5:1); "1 of 1" is not said.
+            Text(text = rememberReviewTitle(viewModel, copy, card), style = type.label, color = colors.inkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (card.total > 1) {
+                Text(
+                    text = copy.stepProgress(card.position, card.total),
+                    style = type.callout,
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x1),
+                )
+            }
             if (arabic.isNotEmpty()) {
                 Text(
                     text = displayQuranText(arabic),
@@ -147,7 +150,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                     .semantics { heading() },
             )
             Text(
-                text = "${copy.range(range.startAyah, range.endAyah)} · ${copy.ayahCount(range.ayahCount)}",
+                text = copy.range(range.startAyah, range.endAyah),
                 style = type.body,
                 color = colors.inkSecondary,
                 textAlign = TextAlign.Center,

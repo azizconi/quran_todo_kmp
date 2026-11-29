@@ -9,6 +9,8 @@ import tj.app.quran_todo.hifz.schedule.LessonNewState
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.WelcomeBack
+import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.i18n.LessonListenCopy
 
 /**
  * The day as the person sees it (UX26-D): a short finite list of blocks, each with a concrete range and minutes. Pure, so it is
@@ -128,6 +130,39 @@ object LessonDays {
             ?.let { HifzConstants.minutes(it.sumOf { item -> item.estimateSeconds }).coerceAtLeast(1) } ?: 0
         LessonBlock.Old -> plan.old.takeIf { it.isNotEmpty() }
             ?.let { HifzConstants.minutes(it.sumOf { item -> item.estimateSeconds }).coerceAtLeast(1) } ?: 0
+    }
+
+    /** The block that comes after [block] in [steps] (the order of the day), or null when [block] is the last one or not one of them. */
+    fun nextBlock(steps: List<LessonStep>, block: LessonBlock): LessonBlock? {
+        val index = steps.indexOfFirst { it.block == block }
+        return if (index < 0) null else steps.getOrNull(index + 1)?.block
+    }
+
+    /**
+     * The subtitle of the bar of the lesson: "≈4 min" and, when another block follows, "≈4 min · then Old". Null where the day has no
+     * such block (a screen then shows no subtitle). Both platforms draw this line as it is.
+     */
+    fun barSubtitle(copy: LessonCopy, plan: LessonPlan, steps: List<LessonStep>, block: LessonBlock): String? {
+        if (steps.none { it.block == block }) return null
+        val minutes = blockMinutes(plan, block)
+        return if (minutes > 0) copy.barSubtitle(minutes, nextBlock(steps, block)) else null
+    }
+
+    /**
+     * The range line under the surah name of a card: "Ayahs 4–6 · part 2 of 2" while a part of a new passage is on, "Ayahs 1–6" for the
+     * whole passage, a repetition and a passage of one part. No count of ayahs (the range says it).
+     */
+    fun rangeLine(
+        copy: LessonCopy,
+        listenCopy: LessonListenCopy,
+        range: AyahRange,
+        chunks: List<NewChunk>,
+        chunkIndex: Int,
+        onWhole: Boolean,
+    ): String {
+        val chunk = chunks.getOrNull(chunkIndex)
+        if (onWhole || chunks.size < 2 || chunk == null) return copy.range(range.startAyah, range.endAyah)
+        return listenCopy.partRange(copy.range(chunk.startAyah, chunk.endAyah), chunkIndex + 1, chunks.size)
     }
 
     /** "Step 2 of 3": the 1-based place of [block] among [steps], or 0 when it is not one of them. */
