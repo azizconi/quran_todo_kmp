@@ -185,7 +185,6 @@ struct FeedScreen: View {
                     translationSize: translationSize,
                     face: face,
                     failed: index == Int(ui.index) && ui.translationMissing && ayah == nil,
-                    arrived: settledPage == page,
                     copy: t,
                     bounceTrigger: bounceTrigger,
                     topInset: top,
@@ -220,7 +219,6 @@ struct FeedScreen: View {
                     peekText: first?.translation,
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
                     onKhatm: { markKhatm(t) },
-                    arrived: settledPage == page,
                     onNext: { if let next { jump(next, 1) } },
                     topInset: top,
                     bottomInset: barSpace + bottom
@@ -234,15 +232,13 @@ struct FeedScreen: View {
                 }
             }
         }
-        // Mockup MotionScroll: the page that goes recedes (scale 0.94, opacity 0.55, a little up), the one that comes rises from below
-        // at 0.55; its parts then arrive on settle (`feedArrive`). Reduced motion: a plain cross-fade, no movement.
+        // A calm page change: the page that goes fades a little and gets a touch smaller, the one that comes fades in. No blur, no
+        // parts rising one by one. Reduced motion: the fade only.
         .scrollTransition(.interactive, axis: .vertical) { view, phase in
-            let v = phase.value
-            let a = abs(v)
+            let a = abs(phase.value)
             return view
-                .opacity(1 - a * (reduced ? 0.6 : 0.45))
-                .scaleEffect(reduced ? 1 : 1 - 0.06 * a, anchor: v < 0 ? .bottom : .top)
-                .offset(y: reduced ? 0 : (v > 0 ? v * 28 : v * 18))
+                .opacity(1 - a * 0.7)
+                .scaleEffect(reduced ? 1 : 1 - 0.03 * a)
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { doubleTap() }

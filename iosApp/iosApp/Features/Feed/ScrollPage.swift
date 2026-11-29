@@ -2,8 +2,8 @@ import ComposeApp
 import SwiftUI
 
 /// One page of «Листать»: one ayah. The translation is big and in the middle, the Arabic above it is smaller and muted (it can be turned
-/// off), «2:255» is under it, and at the foot of the page the first lines of the next ayah look out (40 pt), so it is clear that there is
-/// more. The Arabic lags a little behind the page while it scrolls (motion 13). The text of the translation is shown as stored: a short
+/// off), and at the foot of the page the first lines of the next ayah look out (40 pt), so it is clear that there is
+/// more. Under the text: the ayah ring and the surah, so the ayah is always named. The text of the translation is shown as stored: a short
 /// ayah sits in the middle, a long one scrolls inside its page, nothing is cut.
 struct ScrollAyahPage: View {
     let ayah: FeedAyah?
@@ -13,8 +13,6 @@ struct ScrollAyahPage: View {
     let translationSize: CGFloat
     let face: QhQuranFace
     let failed: Bool
-    /// The page has come to rest on the screen: its parts play their arrival (Arabic, translation, reference).
-    var arrived: Bool = true
     let copy: FeedCopy
     /// Raised once for the first-time bounce of the peek.
     let bounceTrigger: Int
@@ -67,7 +65,6 @@ struct ScrollAyahPage: View {
                 if !long || atBottom { peek } else { continuesArrow }
             }
             .animation(reduced ? nil : .easeOut(duration: 0.2), value: atBottom)
-            .feedArrive(arrived, index: 2)
             .padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom)
         }
     }
@@ -124,8 +121,7 @@ struct ScrollAyahPage: View {
     }
 
     private func content(_ ayah: FeedAyah) -> some View {
-        let drift: CGFloat = reduced ? 0 : 24
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             if showArabic {
                 Text(QuranGlyphs.prepare(ayah.arabic, face: face))
                     .qhArabic(qh.type.quranBody(face, size: arabicSize), color: qh.colors.inkSecondary)
@@ -134,11 +130,6 @@ struct ScrollAyahPage: View {
                     .frame(maxWidth: .infinity)
                     // Read aloud with the voice of the app's language it would be gibberish; the translation is the screen's text.
                     .accessibilityHidden(true)
-                    .feedArrive(arrived, index: 0)
-                    .scrollTransition(axis: .vertical) { view, phase in
-                        // Depth: the Arabic drifts a little against the page while it scrolls (motion 13).
-                        view.offset(y: phase.value * drift)
-                    }
             }
             Text(ayah.translation.map { Self.marked($0, size: translationSize) } ?? AttributedString(copy.noTranslation))
                 .qhText({ $0.body.sized(translationSize) }, color: { ayah.translation != nil ? $0.ink : $0.inkTertiary })
@@ -146,13 +137,14 @@ struct ScrollAyahPage: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, showArabic ? QhSpacing.x6 : 0)
-                .feedArrive(arrived, index: 1)
-            Text(ayah.reference).qhText({ $0.label }, color: { $0.inkSecondary }).qhTabular().padding(.top, QhSpacing.x4)
-                .feedArrive(arrived, index: 2)
-        }
-        // Depth while the page goes (mockup MotionScroll): the text softens a little (small view, no layout change).
-        .scrollTransition(axis: .vertical) { view, phase in
-            view.blur(radius: reduced ? 0 : abs(phase.value) * 4)
+            // Which ayah this is, always on the page (the top pill hides with the chrome): the ayah ring of the mushaf and the surah.
+            HStack(spacing: QhSpacing.x2) {
+                AyahNumberRing(number: Int(ayah.ayah), size: 30)
+                Text(ayah.surahName).qhText({ $0.callout.weight("SemiBold") }, color: { $0.inkSecondary }).lineLimit(1)
+            }
+            .padding(.top, QhSpacing.x5)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(ayah.surahName), \(ayah.ayah)")
         }
         .accessibilityElement(children: .combine)
     }

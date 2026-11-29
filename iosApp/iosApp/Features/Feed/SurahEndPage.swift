@@ -14,8 +14,6 @@ struct ScrollSurahEndPage: View {
     let peekText: String?
     let khatmTitle: String?
     let onKhatm: () -> Void
-    /// The page has come to rest: its parts arrive.
-    var arrived: Bool = true
     let onNext: () -> Void
     let topInset: CGFloat
     let bottomInset: CGFloat
@@ -63,7 +61,6 @@ struct ScrollSurahEndPage: View {
                     QhButton(khatmTitle, variant: .tonal, size: .m, icon: "checkmark.circle", action: onKhatm).padding(.top, QhSpacing.x4)
                 }
             }
-            .feedArrive(arrived, index: 0)
             .padding(.horizontal, QhSpacing.screen)
             .padding(.top, topInset).padding(.bottom, bottomInset + (peekText == nil ? 0 : 104))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -78,7 +75,6 @@ struct ScrollSurahEndPage: View {
                 .mask(LinearGradient(colors: [.black, .black.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom))
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, bottomInset)
-                .feedArrive(arrived, index: 2)
                 .accessibilityHidden(true)
             }
         }
