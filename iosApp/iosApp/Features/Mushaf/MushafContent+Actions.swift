@@ -166,7 +166,8 @@ extension MushafContent {
             scrollFrom: { surah, ayah in router.openScroll(surah: Int(surah), ayah: Int(ayah)) },
             openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
             openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
-            checkFromHere: { _, _ in startCheck(from: ref) })
+            checkFromHere: { _, _ in startCheck(from: ref) },
+            readAloudFrom: { surah, ayah in readAlong.request(surah: surah, ayah: ayah) })
     }
 
     /// A pick in «Aa»: a text view goes to the text reader on the ayah in view; «Страницы» is the view that is already open.

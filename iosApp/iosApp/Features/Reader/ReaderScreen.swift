@@ -670,7 +670,8 @@ private struct ReaderContent: View {
                     scrollFrom: { surah, ayah in router.openScroll(surah: Int(surah), ayah: Int(ayah)) },
                     openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
                     openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
-                    checkFromHere: { _, _ in startRecall(at: index) }))
+                    checkFromHere: { _, _ in startRecall(at: index) },
+                    readAloudFrom: { surah, ayah in readAlong.request(surah: surah, ayah: ayah) }))
             }
         case .appearance:
             AppearanceSheetContent(model: model, previewIndex: max(reading, 0), onView: chooseView, onOneByOne: openOneByOne)
