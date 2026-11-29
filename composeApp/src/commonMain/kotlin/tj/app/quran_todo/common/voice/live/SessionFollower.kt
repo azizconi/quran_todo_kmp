@@ -19,6 +19,10 @@ class SessionState(
     val rolls: Int,
     /** True when the session has an end surah ([SessionFollower]'s `endSurah`) and its last word has been reached. */
     val finished: Boolean = false,
+    /** True while the session is still looking for where the reciter is ([LocatePlan]); [surah] and [ayah] are the place it was started from. */
+    val locating: Boolean = false,
+    /** True when the place was found by listening (not the one the session was started from). */
+    val located: Boolean = false,
 )
 
 /**
@@ -32,6 +36,11 @@ class SessionState(
  *
  * With [endSurah] set the text stops at the end of that surah (it does not go on into the next one): "Follow my reading" of a surah.
  * The state then says `finished` when the last word of the surah is reached.
+ *
+ * With a [locate] plan (P4) the session first listens and works out *what* is being recited: it keeps the audio, hears it piece by piece,
+ * and when the [Locator] has a clear answer the session starts at that ayah and word and the audio kept so far is played into it, so
+ * nothing is lost. [startSurah]:[startAyah] is then the place to fall back to: after [LocatePlan.timeoutSeconds] of speech without an
+ * answer the session follows from there, as it always did. [startWord] starts inside the first ayah.
  */
 class SessionFollower(
     private val hearing: PhonemeHearing,
@@ -41,6 +50,8 @@ class SessionFollower(
     private val windowWords: Int = WindowWords,
     private val rollWords: Int = RollWords,
     private val endSurah: Int? = null,
+    startWord: Int = 0,
+    locate: LocatePlan? = null,
 ) {
     /** The constructor without an end surah, for Swift (it passes every argument): the text goes on to the end of the Quran. */
     constructor(
@@ -50,17 +61,21 @@ class SessionFollower(
         startAyah: Int,
         windowWords: Int,
         rollWords: Int,
-    ) : this(hearing, scripts, startSurah, startAyah, windowWords, rollWords, null)
+    ) : this(hearing, scripts, startSurah, startAyah, windowWords, rollWords, null, 0, null)
 
-    private class Slot(val surah: Int, val ayah: Int, val firstWord: Int, val words: Int)
+    /** The words of the ayah before the first one heard are left out of the first slot. */
+    private class Slot(val surah: Int, val ayah: Int, val firstWord: Int, val words: Int, val skipped: Int = 0)
 
     private val slots = ArrayList<Slot>()
     private val allWords = ArrayList<String>()
     private var nextSurah = startSurah
     private var nextAyah = startAyah
+    private var skipFirst = startWord.coerceAtLeast(0)
 
     private var consumed = 0
-    private var follower: LiveFollower
+    private var follower: LiveFollower?
+    private var stage: LocatingStage? = locate?.let { LocatingStage(hearing, scripts, it) }
+    private var located = false
     private var rolls = 0
     private var reached = 0
     private var lastAyahOfSurah = 0
@@ -77,16 +92,25 @@ class SessionFollower(
 
     init {
         fill(windowWords)
-        follower = LiveFollower(hearing, window(0))
+        follower = if (stage == null) LiveFollower(hearing, window(0)) else null
         state = describe(LiveState())
     }
 
-    fun push(samples: FloatArray) = follower.push(samples)
+    fun push(samples: FloatArray) = push(samples, samples.size)
 
-    fun push(samples: FloatArray, count: Int) = follower.push(samples, count)
+    fun push(samples: FloatArray, count: Int) {
+        val locating = stage
+        if (locating != null) locating.push(samples, count) else follower!!.push(samples, count)
+    }
+
+    /** True while the session listens for where the reciter is, before it follows. */
+    val isLocating: Boolean get() = stage != null
 
     /** One run (about once a second, from a background thread). Slides the window when enough is finished. Blocking. */
     fun tick(): SessionState {
+        val locating = stage
+        if (locating != null) return locateTick(locating)
+        val follower = this.follower!!
         val live = follower.tick()
         latency.add(live.tickMillis)
         if (live.ticks > 0 && follower.finishedWordCount().let { it >= rollWords && !(exhausted && consumed + it >= allWords.size) && roll(it) }) {
@@ -98,8 +122,45 @@ class SessionFollower(
         return state
     }
 
+    /** One tick of the locating phase: when the place is known (or the time is up) the follower starts and the kept audio is played into it. */
+    private fun locateTick(locating: LocatingStage): SessionState {
+        when (val outcome = locating.tick()) {
+            is LocatingStage.Outcome.Located -> {
+                val found = outcome.found
+                located = true
+                restart(found.surah, found.ayah, found.word)
+                begin(outcome.audio)
+            }
+            is LocatingStage.Outcome.TimedOut -> begin(outcome.audio)
+            LocatingStage.Outcome.Searching -> {}
+        }
+        state = describe(state.live)
+        return state
+    }
+
+    private fun begin(replay: FloatArray) {
+        stage = null
+        val next = LiveFollower(hearing, window(0))
+        next.push(replay)
+        follower = next
+    }
+
+    /** Lists the words again from [surah]:[ayah], starting at [word] of the ayah. */
+    private fun restart(surah: Int, ayah: Int, word: Int) {
+        slots.clear()
+        allWords.clear()
+        nextSurah = surah
+        nextAyah = ayah
+        skipFirst = word
+        consumed = 0
+        rolls = 0
+        reached = 0
+        lastAyahFor = -1
+        fill(windowWords)
+    }
+
     private fun roll(finishedWords: Int): Boolean {
-        val tail = follower.tailAudio()
+        val tail = follower!!.tailAudio()
         consumed += finishedWords
         rolls++
         fill(consumed + windowWords)
@@ -121,9 +182,11 @@ class SessionFollower(
         val last = slots.getOrNull(done - 1)
         return SessionState(
             live = live, surah = current.surah, ayah = current.ayah,
-            wordInAyah = (words - current.firstWord).coerceIn(0, maxOf(0, current.words - 1)),
+            wordInAyah = (words - current.firstWord + current.skipped).coerceIn(0, maxOf(0, current.words + current.skipped - 1)),
             ayahsDone = done, lastDoneSurah = last?.surah, lastDoneAyah = last?.ayah, words = words, rolls = rolls,
             finished = endSurah != null && exhausted && words >= allWords.size,
+            locating = stage != null,
+            located = located,
         )
     }
 
@@ -132,9 +195,12 @@ class SessionFollower(
     /** Makes sure the words up to [count] are listed (the ayahs from the next one on, over the end of a surah into the next). */
     private fun fill(count: Int) {
         while (allWords.size < count && nextSurah <= lastSurah) {
-            val words = scripts.ayah(nextSurah, nextAyah)
+            var words = scripts.ayah(nextSurah, nextAyah)
             if (words != null) {
-                slots += Slot(nextSurah, nextAyah, allWords.size, words.size)
+                val skip = if (skipFirst < words.size) skipFirst else 0
+                skipFirst = 0
+                if (skip > 0) words = words.subList(skip, words.size)
+                slots += Slot(nextSurah, nextAyah, allWords.size, words.size, skip)
                 allWords += words
             }
             if (lastAyahFor != nextSurah) {

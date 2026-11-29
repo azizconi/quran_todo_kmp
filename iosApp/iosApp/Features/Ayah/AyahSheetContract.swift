@@ -17,6 +17,9 @@ struct AyahSheetActions {
     var checkFromHere: ((Int, Int) -> Void)?
     /// «Учить этот аят» when the ayah is in the plan: opens today's lesson.
     var openLesson: () -> Void
+    /// «Читать голосом отсюда»: starts reading along from exactly this ayah on the host's own `ReadAlong`; nil where the host has none
+    /// (the sheet then opens the reader on the surah and starts it there).
+    var readAloudFrom: ((Int, Int) -> Void)?
 
     init(
         listenFrom: @escaping (Int, Int) -> Void,
@@ -24,7 +27,8 @@ struct AyahSheetActions {
         openTafsir: @escaping (Int, Int) -> Void,
         openSimilar: @escaping (Int, Int) -> Void,
         checkFromHere: ((Int, Int) -> Void)? = nil,
-        openLesson: @escaping () -> Void = {}
+        openLesson: @escaping () -> Void = {},
+        readAloudFrom: ((Int, Int) -> Void)? = nil
     ) {
         self.listenFrom = listenFrom
         self.scrollFrom = scrollFrom
@@ -32,5 +36,6 @@ struct AyahSheetActions {
         self.openSimilar = openSimilar
         self.checkFromHere = checkFromHere
         self.openLesson = openLesson
+        self.readAloudFrom = readAloudFrom
     }
 }

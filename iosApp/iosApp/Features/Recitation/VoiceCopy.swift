@@ -35,6 +35,9 @@ struct VoiceCopy {
     let deniedBody: String
     let openSettings: String
     let close: String
+    // Finding where the person is reading (P4), and the row of the ayah sheet
+    let locating: String
+    let readFromHere: String
 
     func wordsReached(_ n: Int, of total: Int) -> String {
         wordsReachedFormat.replacingOccurrences(of: "{n}", with: "\(n)").replacingOccurrences(of: "{total}", with: "\(total)")
@@ -82,7 +85,8 @@ struct VoiceCopy {
         deniedTitle: "Нет доступа к микрофону",
         deniedBody: "Разрешите микрофон для Quran Hifz в настройках iPhone, чтобы приложение слушало ваше чтение.",
         openSettings: "Открыть настройки",
-        close: "Закрыть")
+        close: "Закрыть",
+        locating: "Ищу, где вы читаете…", readFromHere: "Читать голосом отсюда")
 
     private static let en = VoiceCopy(
         reciteAloud: "Recite aloud", plusBadge: "Hifz+", preparing: "Getting recognition ready…",
@@ -100,7 +104,8 @@ struct VoiceCopy {
         deniedTitle: "No access to the microphone",
         deniedBody: "Allow the microphone for Quran Hifz in iPhone Settings so that the app can listen to your recitation.",
         openSettings: "Open Settings",
-        close: "Close")
+        close: "Close",
+        locating: "Finding where you are reading…", readFromHere: "Read by voice from here")
 
     private static let tg = VoiceCopy(
         reciteAloud: "Бо овоз хондан", plusBadge: "Hifz+", preparing: "Шинохтан омода мешавад…",
@@ -118,7 +123,8 @@ struct VoiceCopy {
         deniedTitle: "Дастрасӣ ба микрофон нест",
         deniedBody: "Дар танзимоти iPhone микрофонро барои Quran Hifz иҷозат диҳед, то барнома хондани шуморо гӯш кунад.",
         openSettings: "Кушодани танзимот",
-        close: "Пӯшидан")
+        close: "Пӯшидан",
+        locating: "Ҷои хондани шуморо меҷӯям…", readFromHere: "Аз ин ҷо бо овоз хондан")
 
     private static let uz = VoiceCopy(
         reciteAloud: "Ovoz chiqarib o‘qish", plusBadge: "Hifz+", preparing: "Aniqlash tayyorlanmoqda…",
@@ -136,7 +142,8 @@ struct VoiceCopy {
         deniedTitle: "Mikrofonga ruxsat yo‘q",
         deniedBody: "Ilova o‘qishingizni tinglashi uchun iPhone sozlamalarida Quran Hifz uchun mikrofonga ruxsat bering.",
         openSettings: "Sozlamalarni ochish",
-        close: "Yopish")
+        close: "Yopish",
+        locating: "Qayerdan o‘qiyotganingizni qidiryapman…", readFromHere: "Bu yerdan ovoz bilan o‘qish")
 
     private static let tr = VoiceCopy(
         reciteAloud: "Sesli oku", plusBadge: "Hifz+", preparing: "Tanıma hazırlanıyor…",
@@ -154,5 +161,6 @@ struct VoiceCopy {
         deniedTitle: "Mikrofona erişim yok",
         deniedBody: "Uygulamanın okumanızı dinleyebilmesi için iPhone Ayarları’nda Quran Hifz için mikrofona izin verin.",
         openSettings: "Ayarları aç",
-        close: "Kapat")
+        close: "Kapat",
+        locating: "Nerede okuduğunuzu arıyorum…", readFromHere: "Buradan sesli oku")
 }
