@@ -94,7 +94,6 @@ import tj.app.quran_todo.ui.home.components.HomeSkeletonTop
 import tj.app.quran_todo.ui.home.components.JuzListRow
 import tj.app.quran_todo.ui.home.components.LessonStripCard
 import tj.app.quran_todo.ui.home.components.ListEmptyState
-import tj.app.quran_todo.ui.home.components.RecentSection
 import tj.app.quran_todo.ui.home.components.RowTexts
 import tj.app.quran_todo.ui.home.components.SearchHeader
 import tj.app.quran_todo.ui.home.components.SmartResultCard
@@ -258,13 +257,11 @@ private fun HomeContent(
 
     // -- Screen state -----------------------------------------------------------------------------
     var query by rememberSaveable { mutableStateOf("") }
-    var filterOrdinal by rememberSaveable { mutableStateOf(0) }
     // "Surahs" / "Juz": kept for as long as the screen lives (a rotation, coming back from the reader).
     var tabOrdinal by rememberSaveable { mutableStateOf(0) }
     var sheetSurah by rememberSaveable { mutableStateOf<Int?>(null) }
     var searchFocused by remember { mutableStateOf(false) }
     var celebration by remember { mutableStateOf(Celebration()) }
-    val filter = SurahFilter.entries.getOrElse(filterOrdinal) { SurahFilter.All }
     val tab = HomeTab.entries.getOrElse(tabOrdinal) { HomeTab.Surahs }
     val mushaf = remember(copy.language) { mushafCopy(copy.language) }
     val translationText = remember(copy.language) { translationCopy(copy.language) }
@@ -275,7 +272,8 @@ private fun HomeContent(
     LaunchedEffect(Unit) {
         actions.setQuery(query)
         actions.setTranslationQuery(query)
-        actions.setFilter(filter)
+        // The status filters are gone from the tab: the list always shows every surah.
+        actions.setFilter(SurahFilter.All)
     }
     // While the person searches, the hero / today / recent fold away and the field rises to the top.
     val searchMode = searchFocused || query.isNotBlank()
@@ -341,7 +339,8 @@ private fun HomeContent(
     )
     // Index of the sticky header: the title space and whatever sections exist above it, then the tabs.
     val todayCopy = rememberTodayCopy()
-    val searchHeaderIndex = 1 + stripRows.size + 1 + (if (ui.recent.isNotEmpty()) 1 else 0) + 1
+    // The search field stands right under the title: item 0 is the room of the big title, item 1 the sticky field.
+    val searchHeaderIndex = 1
     val searchStuck = remember(listState, searchHeaderIndex) { { listState.firstVisibleItemIndex >= searchHeaderIndex } }
 
     // Focusing the field lifts it under the top bar. Only when the sections above it are still on
@@ -417,11 +416,39 @@ private fun HomeContent(
                         StateScreen.GENERAL,
                         StateKind.ERROR,
                         modifier = Modifier.fillParentMaxHeight(0.7f),
-                        message = copy.loadErrorBody,
                     ) { actions.retry() }
                 }
 
                 HomePhase.Content -> {
+                    stickyHeader(key = "search", contentType = "search") {
+                        SearchHeader(
+                            query = query,
+                            onQueryChange = {
+                                query = it
+                                actions.setQuery(it)
+                                actions.setTranslationQuery(it)
+                            },
+                            copy = copy,
+                            focusRequester = focusRequester,
+                            onFocusChange = { searchFocused = it },
+                            stuck = searchStuck,
+                            modifier = Modifier.staggeredEnter(SearchStaggerIndex, stagger),
+                            placeholder = when (shownTab) {
+                                HomeTab.Juz -> mushaf.juzSearchPlaceholder
+                                HomeTab.Translation -> translationText.searchPlaceholder
+                                HomeTab.Surahs -> null
+                            },
+                            showTabs = searchMode,
+                            tabs = {
+                                QhSegmentedControl(
+                                    options = searchTabLabels,
+                                    selectedIndex = tab.ordinal,
+                                    onSelect = { tabOrdinal = it },
+                                )
+                            },
+                        )
+                    }
+
                     // "Today's lesson", compact: on top of the hero, folded away while searching.
                     stripRows.forEachIndexed { index, row ->
                         item(key = "strip-$index", contentType = "lesson-strip") {
@@ -469,22 +496,6 @@ private fun HomeContent(
                             )
                         }
                     }
-                    if (ui.recent.isNotEmpty()) {
-                        item(key = "recent", contentType = "recent") {
-                            // The tabs of the list follow: a tighter gap than between the cards, so the first surah row stays
-                            // on screen as before.
-                            FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x4) {
-                                RecentSection(
-                                    recent = ui.recent,
-                                    copy = copy,
-                                    onOpen = { open(Dest.Reader(surah = it, origin = Origin.RECENT)) },
-                                    onLongPress = { sheetSurah = it },
-                                    modifier = Modifier.staggeredEnter(1, stagger),
-                                )
-                            }
-                        }
-                    }
-
                     item(key = "tabs", contentType = "tabs") {
                         // No space after the switch: the sticky header below has its own top padding.
                         FoldableSection(visible = !searchMode, trailingSpace = 0.dp) {
@@ -497,41 +508,6 @@ private fun HomeContent(
                                     .staggeredEnter(TabsStaggerIndex, stagger),
                             )
                         }
-                    }
-
-                    stickyHeader(key = "search", contentType = "search") {
-                        SearchHeader(
-                            query = query,
-                            onQueryChange = {
-                                query = it
-                                actions.setQuery(it)
-                                actions.setTranslationQuery(it)
-                            },
-                            filter = filter,
-                            onFilterChange = {
-                                filterOrdinal = it.ordinal
-                                actions.setFilter(it)
-                            },
-                            showFilters = !searchMode && shownTab == HomeTab.Surahs,
-                            copy = copy,
-                            focusRequester = focusRequester,
-                            onFocusChange = { searchFocused = it },
-                            stuck = searchStuck,
-                            modifier = Modifier.staggeredEnter(SearchStaggerIndex, stagger),
-                            placeholder = when (shownTab) {
-                                HomeTab.Juz -> mushaf.juzSearchPlaceholder
-                                HomeTab.Translation -> translationText.searchPlaceholder
-                                HomeTab.Surahs -> null
-                            },
-                            showTabs = searchMode,
-                            tabs = {
-                                QhSegmentedControl(
-                                    options = searchTabLabels,
-                                    selectedIndex = tab.ordinal,
-                                    onSelect = { tabOrdinal = it },
-                                )
-                            },
-                        )
                     }
 
                     when (shownTab) {
@@ -567,7 +543,7 @@ private fun HomeContent(
                                 item(key = "empty", contentType = "empty") {
                                     ListEmptyState(
                                         isSearching = listing.isSearching,
-                                        filter = listing.filter,
+                                        filter = SurahFilter.All,
                                         copy = copy,
                                         query = query,
                                         onClearSearch = clearSearch,

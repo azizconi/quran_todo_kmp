@@ -2,9 +2,9 @@ import ComposeApp
 import SwiftUI
 
 /// The "Quran" tab (UX26-H): a large title with no gear (Settings is a tab), the thin lesson strip, «Продолжить · <place>» (the most
-/// important row: one tap opens the reader there), «Вы читали», the «Смыслы» card, a Суры/Джузы picker, a native `.searchable` field and
-/// the 114 surahs (or the 30 juz). The status filter is a labelled toolbar menu. Every swipe action also lives in a context menu and in a
-/// visible «...» menu on the row.
+/// important row: one tap opens the reader there), a Суры/Джузы picker, a native `.searchable` field right under the title and
+/// the 114 surahs (or the 30 juz). No status filter and no «Вы читали» row. Every swipe action also lives in the context menu (long press)
+/// of a row.
 struct QuranTabView: View {
     let home: HomeModel
     @Environment(Router.self) private var router
@@ -12,7 +12,6 @@ struct QuranTabView: View {
     @Environment(\.qh) private var qh
 
     @State private var query = ""
-    @State private var filter = 0
     @State private var listTab = 0
     @State private var sheetSurah: Int?
     @State private var celebration = QuranCelebration()
@@ -22,7 +21,7 @@ struct QuranTabView: View {
     var body: some View {
         let ui = home.ui.value
         QuranList(
-            home: home, ui: ui, query: $query, filter: $filter, listTab: $listTab, sheetSurah: $sheetSurah,
+            home: home, ui: ui, query: $query, listTab: $listTab, sheetSurah: $sheetSurah,
             celebration: celebration, stagger: stagger,
             requestStatus: requestStatus
         )
@@ -33,17 +32,17 @@ struct QuranTabView: View {
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .toolbar {
-            if listTab == 0 && query.trimmingCharacters(in: .whitespaces).isEmpty {
-                ToolbarItem(placement: .topBarTrailing) { filterMenu }
-            }
             ToolbarItem(placement: .topBarTrailing) { moreMenu }
         }
         .qhNavigationStyle()
         .miniPlayerInset(home)
         .onChange(of: query) { _, value in home.setQuery(value) }
-        .onChange(of: filter) { _, value in home.setFilter(SurahFilter.allCases[value]) }
         .onChange(of: ui.phase) { _, phase in if phase == .content { stagger.markPlayed() } }
-        .onAppear { if ui.phase == .content { stagger.markPlayed() } }
+        .onAppear {
+            // The status filters are gone from the tab: the list always shows every surah.
+            home.setFilter(.all)
+            if ui.phase == .content { stagger.markPlayed() }
+        }
         .sheet(item: sheetBinding) { item in
             SurahSheetView(home: home, row: item.row, onPicked: { target in apply(item.row, target) })
                 .presentationDetents([.medium, .large])
@@ -60,22 +59,6 @@ struct QuranTabView: View {
             Button(copy.home.cancel, role: .cancel) {}
         } message: { _ in
             Text(copy.home.forgetBody)
-        }
-    }
-
-    /// «Фильтр: Все»: the status filter, named with text on the button itself.
-    private var filterMenu: some View {
-        let labels = [copy.home.filterAll, copy.home.filterLearning, copy.home.filterLearned]
-        return Menu {
-            Picker(copy.home.filterAll, selection: $filter) {
-                ForEach(Array(labels.enumerated()), id: \.offset) { index, label in Text(label).tag(index) }
-            }
-        } label: {
-            // An HStack, not a Label: a toolbar shows a Label as its icon only, and the filter must say what it filters by.
-            HStack(spacing: QhSpacing.x1) {
-                Image(systemName: "line.3.horizontal.decrease").accessibilityHidden(true)
-                Text(copy.home.filterMenu(value: labels[safe: filter] ?? labels[0]))
-            }
         }
     }
 
@@ -149,7 +132,6 @@ private struct QuranList: View {
     let home: HomeModel
     let ui: HomeUi
     @Binding var query: String
-    @Binding var filter: Int
     @Binding var listTab: Int
     @Binding var sheetSurah: Int?
     let celebration: QuranCelebration
@@ -160,6 +142,7 @@ private struct QuranList: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.isSearching) private var isSearching
+    @Environment(\.qhReduceMotion) private var reduced
 
     private var searchMode: Bool { isSearching || !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -184,7 +167,6 @@ private struct QuranList: View {
         // Leaving the search drops the "In translation" tab, which only exists while searching.
         .onChange(of: searchMode) { _, on in if !on && listTab == 2 { listTab = 0 } }
         .qhAnimation(QhMotion.gentle, value: listTab)
-        .qhAnimation(QhMotion.gentle, value: filter)
     }
 
     @ViewBuilder private var content: some View {
@@ -197,9 +179,9 @@ private struct QuranList: View {
             // «Читать» / «Листать» and the one place line: they replace the «Продолжить» row and the feed card (stage 3).
             ScrollEntryButtons(item: ui.continueItem) {
                 if let item = ui.continueItem, !item.isFresh {
-                    router.openReader(Int(item.surah), ayah: Int(item.ayah), origin: "hero")
+                    router.openReader(Int(item.surah), ayah: Int(item.ayah), origin: "hero", zoomID: reduced ? nil : QhQuranZoom.read)
                 } else {
-                    router.openReader(1, origin: "hero")
+                    router.openReader(1, origin: "hero", zoomID: reduced ? nil : QhQuranZoom.read)
                 }
             } onScroll: {
                 router.openScroll()
@@ -207,16 +189,6 @@ private struct QuranList: View {
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x3)
             .staggeredEnter(index: 0, state: stagger)
             .plainRow()
-            if !ui.recent.isEmpty {
-                RecentSection(recent: ui.recent) { surah in
-                    router.openReader(Int(surah), origin: "recent")
-                } onLongPress: { surah in
-                    sheetSurah = Int(surah)
-                }
-                .padding(.bottom, QhSpacing.x4)
-                .staggeredEnter(index: 1, state: stagger)
-                .plainRow()
-            }
             QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz], selection: $listTab)
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, QhSpacing.x3)

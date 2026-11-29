@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -149,6 +151,8 @@ internal fun SurahListRow(
                 )
                 .padding(start = QhSpacing.screen, top = QhSpacing.x3, bottom = QhSpacing.x3)
                 .semantics(mergeDescendants = true) {
+                    // The «⋯» button is gone from the row: TalkBack reaches the same actions by a custom action.
+                    customActions = listOf(CustomAccessibilityAction("${texts.actions}: ${row.name}") { onMore(row.number); true })
                     contentDescription = buildString {
                         append(row.name)
                         if (subtitle.isNotEmpty()) append(", ").append(subtitle)
@@ -182,6 +186,7 @@ internal fun SurahListRow(
                             .weight(1f, fill = false)
                             .sharedBoundsKey(SharedKeys.surahTitle(origin, row.number), SharedResize.Scale),
                     )
+                    StatusMark(row.status, texts)
                     if (row.isPinned) {
                         Icon(Icons.Rounded.PushPin, contentDescription = null, tint = colors.gold, modifier = Modifier.size(14.dp))
                     }
@@ -208,15 +213,7 @@ internal fun SurahListRow(
                 )
             }
         }
-        IconButton(onClick = { onMore(row.number) }, enabled = row.canOpen, modifier = Modifier.size(48.dp)) {
-            Icon(
-                Icons.Rounded.MoreVert,
-                contentDescription = "${texts.actions}: ${row.name}",
-                tint = colors.inkSecondary,
-                modifier = Modifier.size(QhSpacing.iconBar),
-            )
-        }
-        Spacer(Modifier.width(QhSpacing.x2))
+        Spacer(Modifier.width(QhSpacing.screen))
       }
         // The hairline starts under the name, not under the badge.
         Box(
@@ -227,6 +224,18 @@ internal fun SurahListRow(
                 .background(colors.hairline),
         )
     }
+}
+
+/** The text mark after the name (mockup Quran): «✓ выучено» in green, «• учу» in amber; nothing for a surah not started. */
+@Composable
+private fun StatusMark(status: SurahTodoStatus?, texts: RowTexts) {
+    val colors = QhTheme.colors
+    val (text, color) = when (status) {
+        SurahTodoStatus.LEARNED -> "\u2713 ${texts.learned.lowercase()}" to colors.learned
+        SurahTodoStatus.LEARNING -> "\u2022 ${texts.learning.lowercase()}" to colors.learning
+        null -> return
+    }
+    Text(text = text, style = QhTheme.type.label, color = color)
 }
 
 /** A small gold label for the surah the plan is learning now. */
