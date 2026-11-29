@@ -115,6 +115,8 @@ struct AyahSheet: View {
             AyahSheetDivider()
             AyahSheetRow(icon: "text.alignleft", tile: Color(red: 0.247, green: 0.498, blue: 0.604), title: r.scrollFrom) { later { actions.scrollFrom(surah, ayah) } }
             AyahSheetDivider()
+            AyahSheetRow(icon: "mic", tile: qh.colors.primary, title: VoiceCopy.of(copy.language).readFromHere) { readAloudHere() }
+            AyahSheetDivider()
             AyahSheetRow(icon: "note.text", tile: qh.colors.inkSecondary, title: r.note,
                          trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
                          chevron: noteOpen ? "chevron.up" : "chevron.down") {
@@ -215,6 +217,16 @@ struct AyahSheet: View {
         model.vm.saveNote(text: note)
         saved = note
         if toast { env.toaster.show(empty ? copy.reader.noteRemoved : copy.reader.noteSaved, kind: .success) }
+    }
+
+    /// «Читать голосом отсюда»: the ayah is chosen by hand, so the voice starts exactly here and does not look for the place.
+    private func readAloudHere() {
+        ReadAlong.chooseExact(surah: surah, ayah: ayah)
+        if let read = actions.readAloudFrom {
+            later { read(surah, ayah) }
+        } else {
+            later { router.openReader(surah, ayah: ayah, origin: "follow", readAlong: true) }
+        }
     }
 
     /// Closes the sheet and runs `run` at once (the sound starts under the closing sheet).

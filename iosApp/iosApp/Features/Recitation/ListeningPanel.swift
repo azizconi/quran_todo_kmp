@@ -27,6 +27,7 @@ struct ListeningPanel: View {
         }
         .qhAnimation(QhMotion.gentle, value: readAlong.state)
         .qhAnimation(QhMotion.gentle, value: readAlong.quiet)
+        .qhAnimation(QhMotion.gentle, value: readAlong.locating)
         .accessibilityElement(children: .contain)
         .alert(rv.followInfoLabel, isPresented: $info) {
             Button(voice.done, role: .cancel) {}
@@ -47,7 +48,7 @@ struct ListeningPanel: View {
             }
             stopButton(rv)
         case .listening:
-            listening(rv)
+            listening(rv, voice)
         case .interrupted:
             Text(voice.interrupted).qhText({ $0.callout }, color: { $0.inkSecondary })
             QhButton(rv.resumeAction, size: .l, icon: "mic", fullWidth: true) { readAlong.resume() }
@@ -74,13 +75,15 @@ struct ListeningPanel: View {
         }
     }
 
-    private func listening(_ rv: ReaderVoiceCopy) -> some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x2) {
+    private func listening(_ rv: ReaderVoiceCopy, _ voice: VoiceCopy) -> some View {
+        // While the app works out where the person is reading it says so (short words), then it names the ayah.
+        let title = readAlong.locating ? voice.locating : rv.listening(ayah: Int32(readAlong.ayah))
+        return VStack(alignment: .leading, spacing: QhSpacing.x2) {
             HStack(spacing: QhSpacing.x3) {
                 pulse
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(rv.listening(ayah: Int32(readAlong.ayah))).qhText({ $0.title2 }).contentTransition(.numericText())
-                    if readAlong.quiet {
+                    Text(title).qhText({ $0.title2 }).contentTransition(.numericText())
+                    if readAlong.quiet && !readAlong.locating {
                         Text(rv.louder).qhText({ $0.label }, color: { $0.inkSecondary }).transition(.opacity)
                     }
                 }
@@ -88,7 +91,7 @@ struct ListeningPanel: View {
                 infoButton(rv)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(rv.listening(ayah: Int32(readAlong.ayah)))
+            .accessibilityLabel(title)
             stopButton(rv)
         }
     }

@@ -94,10 +94,14 @@ final class TarawihListener {
     private(set) var start: (surah: Int, ayah: Int)?
     /// The ayah the next listening starts from (set by the screen before it opens the listening view).
     private(set) var pending: (surah: Int, ayah: Int)?
+    /// The app listens to find out *what* the imam reads (anywhere in the Quran; the place chosen is only the first guess); `start` and
+    /// `current` are the chosen place until this goes false.
+    private(set) var locating = false
 
     @ObservationIgnored private var follower: SessionFollower?
     @ObservationIgnored private let mic = MicLoop(label: "tarawih.listener")
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var startFound = false
 
     var isBusy: Bool { phase == .preparing || phase == .listening }
     /// 0...1 loudness of the last chunk.
@@ -125,13 +129,17 @@ final class TarawihListener {
         current = (surah, ayah)
         ayahsDone = 0
         lastDone = nil
+        locating = false
+        startFound = false
         guard await MicLoop.requestPermission() else { phase = .denied; return }
         do {
             let engine = try await VoiceEngineHost.shared.load()
             guard mine == generation else { return }
             let follower = SessionFollower(hearing: engine.hearing, scripts: engine.scripts, startSurah: Int32(surah), startAyah: Int32(ayah),
-                                           windowWords: SessionFollower.companion.WindowWords, rollWords: SessionFollower.companion.RollWords)
+                                           windowWords: SessionFollower.companion.WindowWords, rollWords: SessionFollower.companion.RollWords,
+                                           endSurah: nil, startWord: 0, locate: Self.plan(from: (surah, ayah)))
             self.follower = follower
+            locating = true
             try mic.start(
                 push: { samples in
                     samples.withUnsafeBufferPointer { buffer in
@@ -156,6 +164,7 @@ final class TarawihListener {
         mic.stop()
         UIApplication.shared.isIdleTimerDisabled = false
         follower = nil
+        locating = false
         let found: (from: (surah: Int, ayah: Int), to: (surah: Int, ayah: Int))? = {
             // The ayah being read when the person stops was begun (an imam stops inside an ayah as often as at its end); the check
             // screen lets the person pull it back.
@@ -173,7 +182,31 @@ final class TarawihListener {
         phase = .interrupted
     }
 
+    /// Where to look for what the imam reads: the juz of the place chosen first (it is tonight's juz, or where the last night ended),
+    /// then the whole Quran; both prefer the place chosen and the one the last night ended at.
+    private static func plan(from place: (surah: Int, ayah: Int)) -> LocatePlan {
+        func span(of juz: Int32) -> AyahSpan {
+            let r = JuzIndex.shared.range(juz: juz)
+            return AyahSpan(fromSurah: r.startSurah, fromAyah: r.startAyah, toSurah: r.endSurah, toAyah: r.endAyah)
+        }
+        let juz = JuzIndex.shared.juzOf(surah: Int32(place.surah), ayah: Int32(place.ayah))
+        let tonight = span(of: juz)
+        var priors = [LocatePrior(span: tonight, bonus: 0.04)]
+        if let next = TarawihLog.shared.continuation {
+            let nextJuz = JuzIndex.shared.juzOf(surah: Int32(next.surah), ayah: Int32(next.ayah))
+            if nextJuz != juz { priors.append(LocatePrior(span: span(of: nextJuz), bonus: 0.04)) }
+        }
+        let whole = AyahSpan(fromSurah: 1, fromAyah: 1, toSurah: 114, toAyah: 286)
+        return LocatePlan(tiers: [tonight, whole], priors: priors, timeoutSeconds: 25, minSigns: 0)
+    }
+
     private func ticked(_ state: SessionState) {
+        if locating != state.locating { locating = state.locating }
+        if state.located, !startFound {
+            // The first place heard is where the night starts (the screen's range is made from it).
+            startFound = true
+            start = (Int(state.surah), Int(state.ayah))
+        }
         current = (Int(state.surah), Int(state.ayah))
         ayahsDone = Int(state.ayahsDone)
         if let s = state.lastDoneSurah, let a = state.lastDoneAyah { lastDone = (s.intValue, a.intValue) }

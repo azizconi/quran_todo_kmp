@@ -357,14 +357,14 @@ private struct TarawihListeningView: View {
             Image(systemName: "mic.fill").font(.system(size: 28, weight: .semibold)).foregroundStyle(white.opacity(0.9))
                 .scaleEffect(reduced ? 1 : 1 + CGFloat(listener.level) * 0.3)
                 .animation(reduced ? nil : .easeOut(duration: 0.18), value: listener.level)
-            Text(season.tarawihListening).qhText({ $0.callout }, color: { _ in white.opacity(0.8) })
-            if let current = listener.current {
+            Text(listener.locating ? copy.locating : season.tarawihListening).qhText({ $0.callout }, color: { _ in white.opacity(0.8) })
+            if !listener.locating, let current = listener.current {
                 let name = names.value[KotlinInt(int: Int32(current.surah))]
                 Text(name?.arabic ?? "").font(.system(size: 44)).foregroundStyle(white).multilineTextAlignment(.center)
                 Text(season.tarawihPlace(surah: name?.transliteration ?? "\(current.surah)", ayah: Int32(current.ayah)))
                     .qhText({ $0.headline }, color: { _ in white }).multilineTextAlignment(.center)
             }
-            if let last = listener.lastDone, let start = listener.start {
+            if !listener.locating, let last = listener.lastDone, let start = listener.start {
                 Text(season.tarawihReadSoFar(range: rangeText(start, last))).qhText({ $0.callout }, color: { _ in white.opacity(0.8) })
             }
         case .interrupted:
