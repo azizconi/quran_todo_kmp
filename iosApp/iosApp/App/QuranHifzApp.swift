@@ -42,7 +42,12 @@ struct QuranHifzApp: App {
         let gate = IosStartup.shared.resolveGate()
         showOnboardingAtLaunch = gate.showsOnboarding
         // The welcome for people who updated (phase 5): once, never on a new install.
+        #if DEBUG
+        // QA and screenshots: `-qhUpdateWelcome YES` shows the welcome after an update, `NO` hides it (with `-qhSeedDemo YES` so the onboarding is passed).
+        updateWelcomePending = UserDefaults.standard.string(forKey: "qhUpdateWelcome") == "NO" ? false : (IosStartup.shared.updateWelcomePending(gate: gate) || UserDefaults.standard.bool(forKey: "qhUpdateWelcome"))
+        #else
         updateWelcomePending = IosStartup.shared.updateWelcomePending(gate: gate)
+        #endif
         env = AppEnvironment.shared
         QhHaptics.shared.prepare()
         QhTips.configure()

@@ -2,7 +2,7 @@ import ComposeApp
 import SwiftUI
 
 /// "Hijri date correction" (task S): moves the Hijri date of the app by -2...+2 days, for a country that starts Ramadan or a feast on
-/// another day. A system `Stepper` in the «Календарь» section of Settings. Android: `StepperRow`.
+/// another day. A `QhStepper` in the «Календарь» section of Settings. Android: `StepperRow`.
 struct HijriOffsetRow: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
@@ -21,7 +21,9 @@ struct HijriOffsetRow: View {
     var body: some View {
         let s = season
         let offset = Int(model.hijriOffset.value.int32Value)
-        Stepper(value: Binding(get: { offset }, set: { model.setHijriOffset($0) }), in: -2...2) {
+        QhStepper(accessibilityLabel: s.hijriOffsetTitle, accessibilityValue: s.valueDescription(offset: Int32(offset)),
+                  onUp: offset < 2 ? { model.setHijriOffset(offset + 1) } : nil,
+                  onDown: offset > -2 ? { model.setHijriOffset(offset - 1) } : nil) {
             HStack(alignment: .top, spacing: QhSpacing.x3) {
                 QhIconTile(icon: "calendar", tint: qh.colors.gold)
                 VStack(alignment: .leading, spacing: 2) {
@@ -31,7 +33,5 @@ struct HijriOffsetRow: View {
                 }
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(s.valueDescription(offset: Int32(offset)))
     }
 }

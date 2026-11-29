@@ -28,11 +28,9 @@ struct HifzPlusCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                         subtitle(words)
                         if freeCheckLeft {
-                            // A small gold second line, only where it fits in one line.
-                            ViewThatFits(in: .horizontal) {
-                                Text(words.plusFreeCheck).qhText({ $0.label }, color: { $0.gold }).lineLimit(1).fixedSize()
-                                EmptyView()
-                            }
+                            // A small gold second line; it wraps instead of disappearing in a long language.
+                            Text(words.plusFreeCheck).qhText({ $0.label }, color: { $0.gold }).lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: QhSpacing.x2)
@@ -48,11 +46,18 @@ struct HifzPlusCard: View {
             .accessibilityAddTraits(.isButton)
             if isPlus {
                 Divider().padding(.horizontal, QhSpacing.x4)
-                HStack(spacing: QhSpacing.x2) {
-                    action(words.plusCheckByVoice, icon: "mic.fill", run: checkByVoice)
-                    action(words.plusICloud, icon: "icloud", run: iCloud)
+                // Side by side when both labels fit on one line each, else one under the other (a long word never pushes the icon out).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: QhSpacing.x2) {
+                        action(words.plusCheckByVoice, icon: "mic.fill", run: checkByVoice).lineLimit(1)
+                        action(words.plusICloud, icon: "icloud", run: iCloud).lineLimit(1)
+                    }
+                    VStack(spacing: QhSpacing.x2) {
+                        action(words.plusCheckByVoice, icon: "mic.fill", run: checkByVoice).lineLimit(2)
+                        action(words.plusICloud, icon: "icloud", run: iCloud).lineLimit(2)
+                    }
                 }
-                .padding(QhSpacing.x2)
+                .padding(QhSpacing.x3)
             }
         }
         .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -64,7 +69,7 @@ struct HifzPlusCard: View {
         if dynamicType.isAccessibilitySize {
             Text(text).qhText({ $0.body }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(text).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(1).minimumScaleFactor(0.85)
+            Text(text).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -77,16 +82,8 @@ struct HifzPlusCard: View {
             .accessibilityHidden(true)
     }
 
+    /// A quick action as a tonal `QhButton` (same height and shape as every other button): icon, then the label.
     private func action(_ title: String, icon: String, run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            HStack(spacing: QhSpacing.x1) {
-                Image(systemName: icon).qhIcon(14, weight: .semibold, relativeTo: .subheadline).accessibilityHidden(true)
-                Text(title).qhText({ $0.label }, color: { $0.primary }).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch)
-            .background(qh.colors.surfaceMuted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        QhButton(title, variant: .tonal, size: .m, icon: icon, fullWidth: true, action: run)
     }
 }

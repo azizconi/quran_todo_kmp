@@ -44,7 +44,7 @@ struct StatusPill: View {
                 .foregroundStyle(colors.tint)
                 .contentTransition(.symbolEffect(.replace))
             // Text stays `ink`: the status colours are too light for 13pt text on their containers.
-            Text(label).qhText({ $0.label }).lineLimit(1)
+            Text(label).qhText({ $0.label }).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             if onTap != nil {
                 Image(systemName: "chevron.down").qhIcon(10, weight: .bold).foregroundStyle(qh.colors.inkSecondary)
             }
@@ -83,7 +83,7 @@ struct QhChip: View {
             } else if let leadingIcon {
                 Image(systemName: leadingIcon).qhIcon(12, weight: .semibold)
             }
-            Text(label).qhText({ $0.label }, color: { _ in content }).lineLimit(1)
+            Text(label).qhText({ $0.label }, color: { _ in content }).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(content)
         .padding(.horizontal, 14)

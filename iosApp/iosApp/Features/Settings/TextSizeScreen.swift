@@ -143,7 +143,7 @@ struct TextSizeScreen: View {
         } label: {
             VStack(spacing: QhSpacing.x2) {
                 Text("بِسْمِ").font(choice.font(size: 30)).foregroundStyle(qh.colors.ink)
-                    .environment(\.layoutDirection, .rightToLeft).frame(height: 56)
+                    .environment(\.layoutDirection, .rightToLeft).frame(minHeight: 56)
                 Text(choice.name).qhText({ $0.label }, color: { selected ? $0.primary : $0.inkSecondary })
             }
             .frame(width: 104).padding(.vertical, QhSpacing.x3)
@@ -182,7 +182,7 @@ struct TextSizeScreen: View {
     /// A slider with a visible «−» at the left end and «+» at the right (a thumb is not the only way to change it, and both are 44 pt).
     private func sizeStepper(value: Binding<Double>, range: ClosedRange<Double>, step: Double, label: String, valueText: String,
                              smaller: String, larger: String) -> some View {
-        HStack(spacing: QhSpacing.x1) {
+        HStack(spacing: QhSpacing.x3) {
             stepButton("minus", label: smaller, enabled: value.wrappedValue > range.lowerBound) {
                 value.wrappedValue = max(range.lowerBound, value.wrappedValue - step)
             }

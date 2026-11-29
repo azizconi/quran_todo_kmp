@@ -189,6 +189,10 @@ final class HifzPlusStore {
     func start() {
         guard !started else { return }
         started = true
+        #if DEBUG
+        // QA and screenshots: `-qhPlus YES` shows the subscriber state of the Hifz+ card (no purchase, nothing is stored).
+        if UserDefaults.standard.bool(forKey: "qhPlus") { isPlus = true }
+        #endif
         Task { await syncTrialReminder() }
         guard let key = Self.apiKey else { isLoaded = true; return }
         Purchases.configure(withAPIKey: key)
