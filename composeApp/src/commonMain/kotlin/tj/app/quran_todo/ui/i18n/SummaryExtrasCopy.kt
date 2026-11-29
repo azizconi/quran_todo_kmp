@@ -31,7 +31,24 @@ data class SummaryExtrasCopy(
     val doneButton: String,
     /** The label of the "..." menu of the summary (the drill of hard ayahs and the test live there). */
     val moreActions: String,
+    /** "An-Nas 1-6 - new for today" (`{range}`): the line for a passage that was just learned; it is not "learned" before a clean R1. */
+    private val newTodayFmt: String,
+    /** "Learned" and "Repeated" of the counts line "Learned: 3 - Repeated: 6". */
+    private val learnedLabel: String,
+    private val repeatedLabel: String,
 ) {
+    /** "An-Nas 1-6 - new for today" ([range] is "An-Nas 1-6"). */
+    fun newToday(range: String): String = newTodayFmt.replace("{range}", range)
+
+    /** "Learned: 3 · Repeated: 6"; a part with 0 is left out, null when both are 0. */
+    fun counts(learned: Int, repeated: Int): String? {
+        val parts = listOfNotNull(
+            if (learned > 0) "$learnedLabel: $learned" else null,
+            if (repeated > 0) "$repeatedLabel: $repeated" else null,
+        )
+        return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    }
+
     /** "An-Nas 1-6 learned" ([range] is "An-Nas 1-6"). */
     fun learned(range: String): String = learnedFmt.replace("{range}", range)
 
@@ -114,9 +131,12 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         learnedFmt = "{range} выучено",
         lessonDone = "Урок выполнен",
         readMeaning = "Смысл этих аятов",
-        salahLine = "Прочитайте их сегодня в намазе",
+        salahLine = "Если уверены — прочитайте их сегодня в намазе",
         doneButton = "Готово",
         moreActions = "Ещё",
+        newTodayFmt = "{range} — новое на сегодня",
+        learnedLabel = "Выучили",
+        repeatedLabel = "Повторили",
     )
     AppLanguage.EN -> SummaryExtrasCopy(
         language = language,
@@ -129,9 +149,12 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         learnedFmt = "{range} learned",
         lessonDone = "Lesson done",
         readMeaning = "Meaning of these ayahs",
-        salahLine = "Recite them in your prayer today",
+        salahLine = "If you are sure, recite them in your prayer today",
         doneButton = "Done",
         moreActions = "More",
+        newTodayFmt = "{range} — new for today",
+        learnedLabel = "Learned",
+        repeatedLabel = "Repeated",
     )
     AppLanguage.TG -> SummaryExtrasCopy(
         language = language,
@@ -144,9 +167,12 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         learnedFmt = "{range} ёд гирифта шуд",
         lessonDone = "Дарс иҷро шуд",
         readMeaning = "Маънои ин оятҳо",
-        salahLine = "Имрӯз онҳоро дар намоз хонед",
+        salahLine = "Агар боварӣ дошта бошед, имрӯз онҳоро дар намоз хонед",
         doneButton = "Тайёр",
         moreActions = "Бештар",
+        newTodayFmt = "{range} — нав барои имрӯз",
+        learnedLabel = "Ёд гирифтем",
+        repeatedLabel = "Такрор кардем",
     )
     AppLanguage.UZ -> SummaryExtrasCopy(
         language = language,
@@ -159,9 +185,12 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         learnedFmt = "{range} yodlandi",
         lessonDone = "Dars bajarildi",
         readMeaning = "Bu oyatlarning ma’nosi",
-        salahLine = "Bugun ularni namozda o‘qing",
+        salahLine = "Ishonchingiz komil bo‘lsa, bugun ularni namozda o‘qing",
         doneButton = "Tayyor",
         moreActions = "Yana",
+        newTodayFmt = "{range} — bugungi yangi",
+        learnedLabel = "Yodladik",
+        repeatedLabel = "Takrorladik",
     )
     AppLanguage.TR -> SummaryExtrasCopy(
         language = language,
@@ -174,8 +203,11 @@ fun summaryExtrasCopy(language: AppLanguage): SummaryExtrasCopy = when (language
         learnedFmt = "{range} ezberlendi",
         lessonDone = "Ders tamamlandı",
         readMeaning = "Bu ayetlerin anlamı",
-        salahLine = "Bugün bunları namazda okuyun",
+        salahLine = "Eminseniz bugün bunları namazda okuyun",
         doneButton = "Bitti",
         moreActions = "Daha fazla",
+        newTodayFmt = "{range} — bugünün yenisi",
+        learnedLabel = "Ezberledik",
+        repeatedLabel = "Tekrar ettik",
     )
 }

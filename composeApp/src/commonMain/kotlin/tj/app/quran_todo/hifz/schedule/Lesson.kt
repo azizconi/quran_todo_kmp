@@ -2,6 +2,7 @@ package tj.app.quran_todo.hifz.schedule
 
 import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.hifz.model.HifzPlan
+import tj.app.quran_todo.ui.lesson.NewChunks
 import tj.app.quran_todo.hifz.model.Passage
 import tj.app.quran_todo.hifz.model.PassageStage
 import tj.app.quran_todo.hifz.model.PlanPause
@@ -125,7 +126,41 @@ class LessonInput(
     val lighterUntil: Int? = null,
     /** The passages marked "Hard" ([HardFirst]); they come first in Recent and Old. */
     val hardFirst: List<Long> = emptyList(),
+    /** The review log of the day before [today] ([NewAmount.afterBadRepetition]); empty when it is not known. */
+    val yesterdayLog: List<ReviewLogEntry> = emptyList(),
+    /** The very first lesson: nothing was ever studied (no record in the log, no passage). Its new passage is one part only. */
+    val firstEver: Boolean = false,
 )
+
+/** How much new there is today, when the days before ask for less. Pure. */
+object NewAmount {
+    /**
+     * Yesterday's R1 was recalled with mistakes in half of the ayahs or more: a repetition done the day after the passage was learned
+     * ([Passage.learnedEpochDay] = the day before the repetition) that got [ReviewGrade.FORGOT] (the grade the answers give from half of
+     * the ayahs on, [tj.app.quran_todo.ui.hifz.RecallGrading.suggest]). The teacher's rule: no new text on top of what was not clean yesterday.
+     */
+    fun afterBadRepetition(yesterdayLog: List<ReviewLogEntry>, passages: List<Passage>, today: Int): Boolean {
+        if (yesterdayLog.isEmpty()) return false
+        val byId = passages.associateBy { it.id }
+        val last = LinkedHashMap<Long, ReviewLogEntry>()
+        for (entry in yesterdayLog) {
+            if (entry.epochDay != today - 1 || entry.kind != ReviewKind.RECENT || entry.passageId == null) continue
+            last.remove(entry.passageId)
+            last[entry.passageId] = entry
+        }
+        return last.values.any { entry ->
+            entry.grade == ReviewGrade.FORGOT && byId[entry.passageId]?.learnedEpochDay == entry.epochDay - 1
+        }
+    }
+
+    /** [plan] as the planner of the new passage should see it: half the pace after a bad R1, unless the pace is halved already. */
+    fun applied(plan: HifzPlan, lighterUntil: Int?, today: Int, badRepetition: Boolean): HifzPlan {
+        val lighter = LighterWeek.applied(plan, lighterUntil, today)
+        if (!badRepetition || lighter !== plan) return lighter
+        val half = LighterWeek.halfPace(plan.dailyNewAyahs)
+        return if (half == plan.dailyNewAyahs) plan else plan.copy(dailyNewAyahs = half)
+    }
+}
 
 /**
  * Builds the lesson from the state: pure, the same input gives the same lesson.
@@ -183,7 +218,10 @@ object LessonBuilder {
         // --- New ---
         val newToday = todayLog.lastOrNull { it.kind == ReviewKind.NEW }
         // A lighter week (task U17) halves the daily amount here, the one place the lesson reads it; the stored plan keeps its pace.
-        val next = plan?.let { NewPassagePlanner.next(LighterWeek.applied(it, input.lighterUntil, today), coverage, metrics) }
+        val badR1 = NewAmount.afterBadRepetition(input.yesterdayLog, input.passages, today)
+        val plannedNext = plan?.let { NewPassagePlanner.next(NewAmount.applied(it, input.lighterUntil, today, badR1), coverage, metrics) }
+        // The first lesson ever is short: one part of the passage, then the summary (the rest comes tomorrow).
+        val next = if (input.firstEver && newToday == null) plannedNext?.let { firstPartOf(it, metrics) } else plannedNext
         val planFinished = plan != null && HifzStatuses.currentSurah(plan, coverage) == null
 
         // --- Budget: caps the Recent block only; Old goes in whole, New is deferred only behind a cut repetition ---
@@ -301,6 +339,13 @@ object LessonBuilder {
             oldPages = portion.pages,
             oldCycleDays = if (portion.items.isEmpty()) 0 else manzilDays,
         )
+    }
+
+    /** The first part of [range] ([NewChunks]), the one passage of the first lesson. */
+    private fun firstPartOf(range: AyahRange, metrics: TextMetrics): AyahRange {
+        val parts = NewChunks.of((range.startAyah..range.endAyah).toList()) { ayah -> metrics.chars(range.surah, ayah, ayah) }
+        val first = parts.firstOrNull() ?: return range
+        return AyahRange(range.surah, first.startAyah, first.endAyah)
     }
 
     /**

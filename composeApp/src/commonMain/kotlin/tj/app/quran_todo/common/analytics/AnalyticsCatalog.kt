@@ -165,6 +165,9 @@ object AnalyticsParams {
     /** How far the card in hand had got when the lesson was left: [AnalyticsValues.PHASE_BEFORE_RECALL] or `recall` (`lesson_abandoned`). */
     val PHASE = registered.register("phase")
 
+    /** The part of a new passage a lesson step belongs to: `1`..`5`, `6+` ([AnalyticsBuckets.lessonPart], `lesson_part_step`). */
+    val PART = registered.register("part")
+
     // Reading, listening and the ayah sheet (wave C2). The names are new; none of them is `value`, `title`, `text` or `query`.
     /** `scroll` or `book` ([AnalyticsValues.MODE_SCROLL], [AnalyticsValues.MODE_BOOK]) of the screen that was left. */
     val READING_MODE = registered.register("reading_mode")
@@ -293,6 +296,12 @@ object AnalyticsEvents {
 
     /** The person left the unfinished lesson (exit sheet or plain back); `step` is the block of the card in hand, `phase` how far it had got. */
     val LESSON_ABANDONED = event("lesson_abandoned", AnalyticsParams.STEP, AnalyticsParams.PHASE)
+
+    /** A step of a part of a new passage was reached (`part` the number of the part, `step` one of the lesson step values: listen, read, recall, whole). */
+    val LESSON_PART_STEP = event("lesson_part_step", AnalyticsParams.PART, AnalyticsParams.STEP)
+
+    /** The first part of a passage was recalled for the first time on this install: the first real use of the app. Once per install. */
+    val FIRST_VALUE_REACHED = event("first_value_reached")
 
     /** A tap on the main card of the lesson tab; `state` is the face of the card at the moment of the tap. */
     val LESSON_CARD_TAP = event("lesson_card_tap", AnalyticsParams.STATE)
@@ -626,6 +635,12 @@ object AnalyticsValues {
     val PHASE_BEFORE_RECALL = registered.registerOnce("before_recall")
     val PHASE_RECALL = registered.registerOnce("recall")
 
+    // The phases of a card, one by one (`lesson_abandoned.phase`, `lesson_part_step.step`).
+    val PHASE_LISTEN = registered.registerOnce("listen")
+    val PHASE_READ = registered.registerOnce("read")
+    val PHASE_INTRO = registered.registerOnce("intro")
+    val PHASE_WHOLE = registered.registerOnce("whole")
+
     // The face of the lesson card (`lesson_card_tap`).
     val CARD_START = registered.registerOnce("start")
     val CARD_CONTINUE = registered.registerOnce("continue")
@@ -888,6 +903,9 @@ object AnalyticsBuckets {
         days <= 19 -> "10-19"
         else -> "20+"
     }
+
+    /** The number of a part of a new passage: `1`..`5`, `6+` above. */
+    fun lessonPart(part: Int): String = if (part > 5) "6+" else part.coerceAtLeast(1).toString()
 
     /** New ayahs a day: the number itself up to 10 (a small closed list), `11+` above. */
     fun perDay(count: Int): String = if (count > 10) "11+" else count.coerceAtLeast(1).toString()

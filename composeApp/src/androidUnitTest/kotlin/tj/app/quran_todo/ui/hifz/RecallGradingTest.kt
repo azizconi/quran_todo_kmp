@@ -34,8 +34,8 @@ class RecallGradingTest {
     }
 
     @Test
-    fun aSingleHardAyahOfOneIsHalfOrMore() {
-        assertEquals(ReviewGrade.FORGOT, RecallGrading.suggest(total = 1, hard = 1))
+    fun aSingleHardAyahOfOneIsHardNotForgotten() {
+        assertEquals(ReviewGrade.HARD, RecallGrading.suggest(total = 1, hard = 1))
     }
 
     @Test

@@ -63,20 +63,38 @@ object NewChunks {
 data class NewStep(val phase: CardPhase, val chunk: Int = 0, val repeat: Int = 1)
 
 /**
- * The order of the steps of a new passage, pure. Per part: Listen, Read (repeat 1..[READ_REPEATS]), Recall; after the last part
+ * The order of the steps of a new passage, pure. Per part: Listen, Read (repeat 1..readRepeats), Recall; after the last part
  * Whole (only when there is more than one part). The card is finished by grading its last Recall (one part) or Whole.
+ *
+ * After "With a mistake" in the Recall of a part the person reads the part [REDO_READS] times more (with the text) and recalls it
+ * again; that loop is driven by the view model (it needs the answers), not by [next].
  */
 object NewSteps {
-    /** The text is read this many times in "Read". */
+    /** The text is read this many times in "Read" (the default of the setting "Repeats per part"). */
     const val READ_REPEATS = 3
+
+    /** The values the setting "Repeats per part" offers. */
+    val READ_REPEAT_OPTIONS: List<Int> = listOf(3, 5, 10)
+
+    /** The largest number of repeats of "Read" there can be (the saved position never has more). */
+    const val MAX_READ_REPEATS = 10
+
+    /** Reads of the text after "With a mistake" in the Recall of a part, before the part is recalled again. */
+    const val REDO_READS = 2
+
+    /** How many times a part is read and recalled again after mistakes before the lesson goes on anyway. */
+    const val MAX_REDO_ROUNDS = 2
+
+    /** [value] as one of [READ_REPEAT_OPTIONS] (the default for anything else). */
+    fun normalizeRepeats(value: Int): Int = if (value in READ_REPEAT_OPTIONS) value else READ_REPEATS
 
     fun first() = NewStep(CardPhase.Listen, chunk = 0)
 
     /** The step after [step], or null after the last one (the card is finished by grading it). */
-    fun next(step: NewStep, chunkCount: Int): NewStep? = when (step.phase) {
+    fun next(step: NewStep, chunkCount: Int, readRepeats: Int = READ_REPEATS): NewStep? = when (step.phase) {
         CardPhase.Listen -> NewStep(CardPhase.Read, step.chunk, 1)
         CardPhase.Read ->
-            if (step.repeat < READ_REPEATS) NewStep(CardPhase.Read, step.chunk, step.repeat + 1) else NewStep(CardPhase.Recall, step.chunk)
+            if (step.repeat < readRepeats) NewStep(CardPhase.Read, step.chunk, step.repeat + 1) else NewStep(CardPhase.Recall, step.chunk)
         CardPhase.Recall -> when {
             step.chunk < chunkCount - 1 -> NewStep(CardPhase.Listen, step.chunk + 1)
             chunkCount > 1 -> NewStep(CardPhase.Whole, chunk = 0)
@@ -90,11 +108,11 @@ object NewSteps {
         step.phase == CardPhase.Whole || (step.phase == CardPhase.Recall && chunkCount <= 1)
 
     /** The steps of the card, in order, for the progress bar (every repeat of "Read" is one step). */
-    fun all(chunkCount: Int): List<NewStep> = buildList {
+    fun all(chunkCount: Int, readRepeats: Int = READ_REPEATS): List<NewStep> = buildList {
         var step: NewStep? = this@NewSteps.first()
         while (step != null) {
             add(step)
-            step = next(step, chunkCount.coerceAtLeast(1))
+            step = next(step, chunkCount.coerceAtLeast(1), readRepeats)
         }
     }
 }
