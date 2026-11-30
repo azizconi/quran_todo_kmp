@@ -2,6 +2,7 @@ package tj.app.quran_todo
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
@@ -30,6 +31,7 @@ import tj.app.quran_todo.ui.reminder.ReminderLink
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.store.AppUpdates
+import tj.app.quran_todo.data.translation.TranslationCatalog
 
 class MainActivity : ComponentActivity() {
     private val homeViewModel: HomeViewModel by inject()
@@ -48,6 +50,11 @@ class MainActivity : ComponentActivity() {
         // Android 13+: a language picked in the system settings becomes the app's choice (before the first screen reads it).
         AppLocale.syncFromSystem(this)
         if (savedInstanceState == null) appUpdates.check()
+        // A native reader checks an edition before it is approved: debug builds only,
+        // `adb shell am start -n tj.app.quran_todo/.MainActivity --ez qhTranslationReview true` (AGENTS.md: the human check).
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent.getBooleanExtra("qhTranslationReview", false)) {
+            TranslationCatalog.reviewMode = true
+        }
         // The onboarding decision comes from a worker thread (it reads the stored flags, `OnboardingStartup`): the splash screen stays
         // until it is there, so the main thread never waits for the disk and the first screen is never the wrong one.
         if (OnboardingStartup.isReady) {

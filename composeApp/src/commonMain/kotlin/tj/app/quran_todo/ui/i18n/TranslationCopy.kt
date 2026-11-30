@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.data.translation.EditionKind
+import tj.app.quran_todo.data.translation.TranslationEdition
 
 /**
  * Strings of the choice of the translation, its download as a whole and the search in it (task F4a): the row of the "Aa" sheet, the
@@ -23,6 +25,15 @@ data class TranslationCopy(
     val sheetTitle: String,
     val sheetHint: String,
     val otherLanguages: String,
+    /** The first languages of the sheet: the interface, the chosen edition, the device and its region. */
+    val forYou: String,
+    /** The placeholder of the search of the sheet (by the name of a language or of a translator). */
+    val languageSearch: String,
+    /** The mark of an edition that is an explanation, not a translation (the Arabic tafsirs). */
+    val tafsirMark: String,
+    val noLanguage: String,
+    /** The mark of an edition still waiting for its check, seen only in the review mode of a debug build. */
+    val underReview: String,
     val downloadedBadge: String,
     /** The label of an edition that ships inside the app: no size, no download, no delete. */
     val onDevice: String,
@@ -72,6 +83,14 @@ data class TranslationCopy(
 
     fun row(name: String): String = rowPattern.fill("name" to name)
 
+    /** The title of an edition in the sheet: its name, then "Cyrillic", "tafsir" and (review mode) "under review" where they apply. */
+    fun editionTitle(edition: TranslationEdition, name: String): String = listOfNotNull(
+        name,
+        cyrillicMark.takeIf { edition.scriptDiffersFromInterface },
+        tafsirMark.takeIf { edition.kind == EditionKind.TAFSIR },
+        underReview.takeIf { !edition.approved },
+    ).joinToString(" · ")
+
     fun deleteBody(name: String): String = downloadsDeleteBody.fill("name" to name)
 
     fun offer(size: String): String = downloadsOffer.fill("size" to size)
@@ -90,6 +109,11 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         sheetTitle = "Перевод",
         sheetHint = "Какой перевод показывать под аятом. Текст Корана не меняется.",
         otherLanguages = "Другие языки",
+        forYou = "Для вас",
+        languageSearch = "Язык или переводчик",
+        tafsirMark = "тафсир",
+        noLanguage = "Такого языка пока нет",
+        underReview = "на проверке",
         downloadedBadge = "Скачан целиком",
         onDevice = "На устройстве",
         selected = "Выбрано",
@@ -123,6 +147,11 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         sheetTitle = "Translation",
         sheetHint = "Which translation is shown under the ayah. The text of the Quran does not change.",
         otherLanguages = "Other languages",
+        forYou = "For you",
+        languageSearch = "Language or translator",
+        tafsirMark = "tafsir",
+        noLanguage = "No such language yet",
+        underReview = "under review",
         downloadedBadge = "Downloaded",
         onDevice = "On this device",
         selected = "Selected",
@@ -156,6 +185,11 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         sheetTitle = "Тарҷума",
         sheetHint = "Кадом тарҷума дар зери оят нишон дода мешавад. Матни Қуръон тағйир намеёбад.",
         otherLanguages = "Забонҳои дигар",
+        forYou = "Барои шумо",
+        languageSearch = "Забон ё тарҷумон",
+        tafsirMark = "тафсир",
+        noLanguage = "Чунин забон ҳоло нест",
+        underReview = "дар санҷиш",
         downloadedBadge = "Пурра боргирӣ шудааст",
         onDevice = "Дар дастгоҳ",
         selected = "Интихоб шуд",
@@ -189,6 +223,11 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         sheetTitle = "Tarjima",
         sheetHint = "Oyat ostida qaysi tarjima ko‘rsatiladi. Qur’on matni o‘zgarmaydi.",
         otherLanguages = "Boshqa tillar",
+        forYou = "Siz uchun",
+        languageSearch = "Til yoki tarjimon",
+        tafsirMark = "tafsir",
+        noLanguage = "Bunday til hozircha yo‘q",
+        underReview = "tekshiruvda",
         downloadedBadge = "To‘liq yuklangan",
         onDevice = "Qurilmada",
         selected = "Tanlangan",
@@ -222,6 +261,11 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         sheetTitle = "Çeviri",
         sheetHint = "Ayetin altında hangi çevirinin gösterileceği. Kur’an metni değişmez.",
         otherLanguages = "Diğer diller",
+        forYou = "Sizin için",
+        languageSearch = "Dil veya mütercim",
+        tafsirMark = "tefsir",
+        noLanguage = "Bu dil henüz yok",
+        underReview = "incelemede",
         downloadedBadge = "Tamamı indirildi",
         onDevice = "Cihazda",
         selected = "Seçili",

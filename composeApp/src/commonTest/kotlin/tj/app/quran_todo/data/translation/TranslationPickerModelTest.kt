@@ -1,0 +1,99 @@
+package tj.app.quran_todo.data.translation
+
+import tj.app.quran_todo.common.i18n.AppLanguage
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Stage 4 of MORE_LANGUAGES_PLAN: what the sheet of editions shows first, how it is searched, and the names of the languages. */
+class TranslationPickerModelTest {
+    // Every language of the catalog, as if all were approved (the review mode), so that the new languages take part.
+    private val languages = TextLanguage.all
+    private fun editionsIn(language: TextLanguage) = TranslationCatalog.all.filter { it.language == language && !TranslationCatalog.isRetired(it) }
+
+    private fun sections(ui: AppLanguage, tags: List<String> = emptyList(), region: String? = null, query: String = "", chosen: TranslationEdition? = null) =
+        TranslationPickerModel.sections(ui, chosen, tags, region, query, languages, ::editionsIn)
+
+    private fun codes(groups: List<PickerLanguage>) = groups.map { it.language.code }
+
+    @AfterTest
+    fun reset() {
+        TranslationCatalog.reviewMode = false
+    }
+
+    @Test
+    fun theInterfaceLanguageAloneIsTheUsualCase() {
+        val result = sections(AppLanguage.RU)
+        assertEquals(listOf("ru"), codes(result.forYou))
+        assertNull(result.results)
+        assertTrue("ru" !in codes(result.others))
+        assertEquals(languages.size - 1, result.others.size)
+    }
+
+    @Test
+    fun thePhoneAndItsRegionBringTheirLanguagesUp() {
+        assertEquals(listOf("en", "ur"), codes(sections(AppLanguage.EN, tags = listOf("en-PK"), region = "PK").forYou))
+        assertEquals(listOf("ru", "kk"), codes(sections(AppLanguage.RU, tags = listOf("kk-KZ", "ru-KZ")).forYou))
+        assertEquals(listOf("en", "prs", "ps"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
+        // At most three besides the interface.
+        assertEquals(4, sections(AppLanguage.EN, region = "IN").forYou.size)
+    }
+
+    @Test
+    fun theChosenEditionKeepsItsLanguageInFront() {
+        val urdu = TranslationCatalog.byKey("qe:urdu_junagarhi")!!
+        assertEquals(listOf("tr", "ur"), codes(sections(AppLanguage.TR, chosen = urdu).forYou))
+    }
+
+    @Test
+    fun deviceTags() {
+        assertEquals("id", TranslationPickerModel.languageOfTag("in-ID")?.code)
+        assertEquals("prs", TranslationPickerModel.languageOfTag("fa_AF")?.code)
+        assertEquals("fa", TranslationPickerModel.languageOfTag("fa-IR")?.code)
+        assertEquals("ckb", TranslationPickerModel.languageOfTag("ku-IQ")?.code)
+        assertEquals("uz", TranslationPickerModel.languageOfTag("uz-Latn-UZ")?.code)
+        assertNull(TranslationPickerModel.languageOfTag("de-DE"))
+        assertNull(TranslationPickerModel.languageOfTag(""))
+    }
+
+    @Test
+    fun theSearchFindsALanguageByAnyOfItsNames() {
+        listOf("урду", "Urdu", "اردو", "urduca").forEach { query ->
+            assertEquals(listOf("ur"), codes(sections(AppLanguage.RU, query = query).results!!), query)
+        }
+        assertTrue("tr" in codes(sections(AppLanguage.EN, query = "Turkce").results!!), "marks left out")
+        assertTrue("uz" in codes(sections(AppLanguage.EN, query = "ozbek").results!!), "the ‘ left out")
+        assertTrue("kk" in codes(sections(AppLanguage.TG, query = "қазоқ").results!!))
+    }
+
+    @Test
+    fun theSearchFindsATranslatorAndKeepsOnlyHisEditions() {
+        val found = sections(AppLanguage.EN, query = "Junagarhi").results!!
+        assertEquals(listOf("ur"), codes(found))
+        assertEquals(listOf("qe:urdu_junagarhi"), found.single().editions.map { it.key })
+        assertTrue(sections(AppLanguage.EN, query = "zzzz").results!!.isEmpty())
+        assertTrue(sections(AppLanguage.EN, query = "   ").results == null, "blank is no search")
+    }
+
+    @Test
+    fun everyTextLanguageHasItsNamesInTheFiveInterfaceLanguages() {
+        TextLanguage.all.forEach { language ->
+            assertTrue(LanguageNames.has(language.code), language.code)
+            AppLanguage.entries.forEach { ui -> assertTrue(LanguageNames.of(language.code, ui).isNotBlank()) }
+        }
+        val russian = PickerLanguage(TextLanguage.RU, LanguageNames.of("ru", AppLanguage.RU), emptyList())
+        assertFalse(russian.showsLocalName, "Русский is not said twice")
+    }
+
+    @Test
+    fun theReviewModeOffersTheEditionsWaitingForTheirCheck() {
+        val waiting = TranslationCatalog.all.first { !it.approved }
+        assertTrue(TranslationCatalog.offered().none { it.key == waiting.key })
+        TranslationCatalog.reviewMode = true
+        assertTrue(TranslationCatalog.offered().any { it.key == waiting.key })
+        assertTrue(TranslationCatalog.offered().none { TranslationCatalog.isRetired(it) }, "never a retired one")
+    }
+}

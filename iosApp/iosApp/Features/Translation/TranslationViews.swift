@@ -34,59 +34,82 @@ struct TranslationEditionRow: View {
     }
 }
 
-/// The editions of the language of the interface first, below them "Other languages" (folded), where a translation in another
-/// language can be chosen without the interface changing. An edition that is stored whole says so.
+/// The sheet of editions (stage 4 of MORE_LANGUAGES_PLAN): first the languages "for you" (the interface, the chosen edition, the
+/// languages of the phone and of its region), below them "Other languages" (folded). With many languages a search by the name of a
+/// language (in itself, in the interface, in English) or of a translator. A translation in another language is chosen without the
+/// interface changing. An edition that is stored whole says so; one that is not names its size.
 struct TranslationEditionSheet: View {
     @Environment(\.qh) private var qh
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
-    @State private var othersOpen: Bool
+    @State private var othersOpen = false
+    @State private var query = ""
     @State private var downloaded: Set<String> = []
     @State private var bundled: Set<String> = []
-
-    init() {
-        let language = IosUi.shared.language.value
-        _othersOpen = State(initialValue: TranslationChoice.shared.store.editionFor(language: language).appLanguage != language)
-    }
+    private let searchable = TranslationCatalog.shared.textLanguages().count >= Int(TranslationPickerModel.shared.SEARCH_FROM)
 
     var body: some View {
         let t = copy.translation
         let language = copy.language
         let chosen = TranslationChoiceModel.shared.edition(for: language)
+        let sections = TranslationPickerModel.shared.forPicker(
+            ui: language, chosen: chosen, deviceTags: Locale.preferredLanguages,
+            region: Locale.current.region?.identifier, query: query)
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
                 Text(t.sheetTitle).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 Text(t.sheetHint).qhText({ $0.callout }, color: { $0.inkSecondary })
-                group(TranslationCatalog.shared.editionsOf(language: language), chosen: chosen, language: language)
-                Button {
-                    withQhAnimation(QhMotion.gentle) { othersOpen.toggle() }
-                } label: {
-                    HStack {
-                        Text(t.otherLanguages).qhText({ $0.title2 })
-                        Spacer()
-                        Image(systemName: "chevron.down").rotationEffect(.degrees(othersOpen ? 180 : 0)).foregroundStyle(qh.colors.inkSecondary)
-                    }
-                    .frame(minHeight: 48).contentShape(Rectangle())
+                if searchable {
+                    TextField(t.languageSearch, text: $query)
+                        .textFieldStyle(.roundedBorder).autocorrectionDisabled().textInputAutocapitalization(.never)
                 }
-                .buttonStyle(.plain)
-                if othersOpen {
-                    // Grouped by the language of the text: the other languages of the interface, then the languages it does not have.
-                    ForEach(TranslationCatalog.shared.textLanguages().filter { $0.appLanguage != language }, id: \.code) { other in
-                        let editions = TranslationCatalog.shared.editionsIn(language: other)
-                        if !editions.isEmpty {
-                            Text(other.nativeName).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
-                            group(editions, chosen: chosen, language: language)
+                if let results = sections.results {
+                    if results.isEmpty { Text(t.noLanguage).qhText({ $0.body }, color: { $0.inkSecondary }) }
+                    ForEach(results, id: \.language.code) { languageGroup($0, header: true, chosen: chosen, language: language) }
+                } else {
+                    // One language "for you" (the usual case) is the list itself, without a heading, as before.
+                    let several = sections.forYou.count > 1
+                    if several { Text(t.forYou).qhText({ $0.callout }, color: { $0.inkSecondary }).accessibilityAddTraits(.isHeader) }
+                    ForEach(sections.forYou, id: \.language.code) { languageGroup($0, header: several, chosen: chosen, language: language) }
+                    if !sections.others.isEmpty {
+                        Button {
+                            withQhAnimation(QhMotion.gentle) { othersOpen.toggle() }
+                        } label: {
+                            HStack {
+                                Text(t.otherLanguages).qhText({ $0.title2 })
+                                Spacer()
+                                Image(systemName: "chevron.down").rotationEffect(.degrees(othersOpen ? 180 : 0)).foregroundStyle(qh.colors.inkSecondary)
+                            }
+                            .frame(minHeight: 48).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if othersOpen {
+                            ForEach(sections.others, id: \.language.code) { languageGroup($0, header: true, chosen: chosen, language: language) }
                         }
                     }
                 }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }
+        .scrollDismissesKeyboard(.interactively)
         .qhSheetStyle([.large])
         .task {
             downloaded = Set((try? await IosReaderBridge.shared.downloadedTranslations()) ?? [])
             bundled = Set((try? await IosReaderBridge.shared.bundledTranslations()) ?? [])
         }
+    }
+
+    /// The name of a language in itself ("اردو") and below it the name in the interface ("Урду") when it differs, then its editions.
+    @ViewBuilder
+    private func languageGroup(_ group: PickerLanguage, header: Bool, chosen: TranslationEdition, language: AppLanguage) -> some View {
+        if header {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(group.language.nativeName).qhText({ $0.title2 })
+                if group.showsLocalName { Text(group.localName).qhText({ $0.callout }, color: { $0.inkSecondary }) }
+            }
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+        }
+        self.group(group.editions, chosen: chosen, language: language)
     }
 
     private func group(_ editions: [TranslationEdition], chosen: TranslationEdition, language: AppLanguage) -> some View {
@@ -104,12 +127,15 @@ struct TranslationEditionSheet: View {
         let author = edition.author.of(language: language)
         let inApp = bundled.contains(edition.key)
         let stored = downloaded.contains(edition.key) || inApp
+        let source = t.quranEnc(version: edition.version)
         return HStack(spacing: QhSpacing.x3) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(edition.scriptDiffersFromInterface ? "\(name) \u{00B7} \(t.cyrillicMark)" : name).qhText({ $0.title2 }).lineLimit(2)
+                Text(t.editionTitle(edition: edition, name: name)).qhText({ $0.title2 }).lineLimit(2)
                 if author != name { Text(author).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2) }
                 if edition.origin == TranslationOrigin.quranEnc {
-                    Text(t.quranEnc(version: edition.version)).qhText({ $0.callout }, color: { $0.inkSecondary }).qhSingleLine()
+                    // Not on the phone yet: what choosing it will download.
+                    Text(stored ? source : "\(source) \u{00B7} \u{2248} \(ByteCountFormatter.string(fromByteCount: edition.wireBytes, countStyle: .file))")
+                        .qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2)
                 }
                 if stored {
                     HStack(spacing: 4) {

@@ -37,6 +37,8 @@ struct QuranHifzApp: App {
         #if DEBUG
         // QA: `-qhSeedDemo YES` passes the onboarding, fills the database (a plan, history, hard ayahs) in `.task` below.
         if UserDefaults.standard.bool(forKey: "qhSeedDemo") { IosDebugSeed.shared.passOnboarding() }
+        // A native reader checks an edition before it is approved: `-qhTranslationReview YES` (AGENTS.md: the human check).
+        if UserDefaults.standard.bool(forKey: "qhTranslationReview") { TranslationCatalog.shared.reviewMode = true }
         #endif
         // The gate first (it marks an existing user as having passed), then the welcome decision that reads it.
         let gate = IosStartup.shared.resolveGate()

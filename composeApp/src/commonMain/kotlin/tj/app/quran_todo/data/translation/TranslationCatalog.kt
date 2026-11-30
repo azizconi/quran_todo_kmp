@@ -395,5 +395,12 @@ object TranslationCatalog {
 
     /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app), and never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
     fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> =
-        all.filter { it.approved && profile.translationAllowed(it) && !isRetired(it) }
+        all.filter { (it.approved || reviewMode) && profile.translationAllowed(it) && !isRetired(it) }
+
+    /**
+     * Debug builds only, and only when asked for at launch (Android: the extra `qhTranslationReview`, iOS: `-qhTranslationReview
+     * YES`): the editions still waiting for approval are offered too, marked, so that a native reader can read them on a phone
+     * (AGENTS.md: the human check). A release build never sets it.
+     */
+    var reviewMode: Boolean = false
 }
