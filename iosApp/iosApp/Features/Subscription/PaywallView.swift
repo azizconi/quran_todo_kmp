@@ -51,7 +51,7 @@ struct PaywallView: View {
             lifetimeLine(t, offers.lifetime).padding(.top, QhSpacing.x2).redacted(reason: pending ? .placeholder : [])
             Spacer(minLength: QhSpacing.x4)
             cta(t, offers)
-            Text(selected == .lifetime ? " " : (notificationsDenied ? t.reassuranceNoNotifications : t.reassurance))
+            Text(selected == .lifetime ? " " : (notificationsDenied ? " " : t.reassurance))
                 .qhText({ $0.label }, color: { $0.inkSecondary })
                 .multilineTextAlignment(.center)
                 .padding(.top, QhSpacing.x2)
@@ -104,7 +104,7 @@ struct PaywallView: View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             benefit(t.benefit1)
             benefit(t.benefit2)
-            benefit(ramadan ? t.benefit3Ramadan : t.benefit3)
+            if ramadan { benefit(t.benefit3Ramadan) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -142,7 +142,7 @@ struct PaywallView: View {
     private func yearCard(_ t: HifzPlusCopy, _ year: PlanOffer, regular: (price: Decimal, priceText: String)?) -> some View {
         let isOn = selected == .year
         return planFrame(isOn: isOn, name: t.yearName,
-                         subtitle: t.yearSubtitle(perMonth: year.perMonthText ?? "", trialDays: year.trialDays),
+                         subtitle: t.yearSubtitle(perMonth: year.perMonthText ?? ""),
                          price: year.priceText, big: true, chip: regular.flatMap { r in
                              PaywallPricing.discountPercent(regular: r.price, price: year.price).map { "−\($0)%" }
                          }, struck: regular?.priceText) { selected = .year }

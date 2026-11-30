@@ -9,7 +9,6 @@ struct HifzPlusCopy {
     let title: String
     let benefit1: String
     let benefit2: String
-    let benefit3: String
     let benefit3Ramadan: String
     let ramadanOverline: String
     let yearName: String
@@ -28,7 +27,6 @@ struct HifzPlusCopy {
     let pendingApproval: String
     let pendingApprovalNote: String
     /// The reassurance line when notifications are off: the reminder cannot come.
-    let reassuranceNoNotifications: String
     let ok: String
     let lifetimeNoteTitle: String
     let lifetimeNoteBody: String
@@ -49,7 +47,6 @@ struct HifzPlusCopy {
     private let monthlyFormat: String
     private let lifetimeLineFormat: String
     private let tryDaysFormat: String
-    private let trialDaysFormat: String
     private let trialYearFormat: String
     private let legalYearFormat: String
     private let legalYearTrialFormat: String
@@ -74,11 +71,7 @@ struct HifzPlusCopy {
         format.replacingOccurrences(of: "{days}", with: days(n)).replacingOccurrences(of: "{n}", with: String(n))
     }
     func tryDays(_ n: Int) -> String { tryDaysFormat.replacingOccurrences(of: "{days}", with: days(n)) }
-    func yearSubtitle(perMonth: String, trialDays: Int?) -> String {
-        var line = "≈ " + monthly(perMonth)
-        if let trialDays { line += " · " + withDays(trialDaysFormat, trialDays) }
-        return line
-    }
+    func yearSubtitle(perMonth: String) -> String { "≈ " + monthly(perMonth) }
     /// The renewal disclosure of the yearly plan, chosen by the kind of introductory offer (App Store 3.1.2): after a free trial
     /// "Then {price}"; after a pay-up-front first year "First year {intro}, then {price}"; without an intro just the price.
     func legalYear(_ offer: PlanOffer) -> String {
@@ -112,7 +105,6 @@ struct HifzPlusCopy {
         title: "Читайте наизусть — приложение слушает",
         benefit1: "Проверка голосом без ограничений",
         benefit2: "Урок голосом и история ошибок",
-        benefit3: "Голос не записывается и не уходит с телефона",
         benefit3Ramadan: "Таравих со мной и программы месяца",
         ramadanOverline: "Рамадан · до Ид аль-Фитр",
         yearName: "Год", monthName: "Месяц", perMonthSuffix: "в месяц",
@@ -125,7 +117,6 @@ struct HifzPlusCopy {
         restoredOk: "Hifz+ восстановлен.",
         pendingApproval: "Ожидает одобрения",
         pendingApprovalNote: "Покупку должен подтвердить взрослый из семейного доступа. Когда её одобрят, Hifz+ включится сам.",
-        reassuranceNoNotifications: "Сегодня платить не нужно · Включите уведомления, чтобы мы напомнили",
         ok: "Хорошо",
         lifetimeNoteTitle: "У вас уже есть подписка",
         lifetimeNoteBody: "Чтобы не платить дважды, сначала отмените подписку в настройках Apple ID.",
@@ -134,7 +125,7 @@ struct HifzPlusCopy {
         restorePurchases: "Восстановить покупки", manage: "Управление подпиской", redeem: "Ввести код",
         userID: "Номер для поддержки", userIDCopied: "Номер скопирован", lifetimeStatus: "навсегда",
         untilFormat: "до {date}", monthlyFormat: "{price} в месяц", lifetimeLineFormat: "Или навсегда за {price}, одним платежом",
-        tryDaysFormat: "Попробовать {days}", trialDaysFormat: "{days} пробы",
+        tryDaysFormat: "Попробовать {days}",
         trialYearFormat: "Год с пробой {days}",
         legalYearFormat: "{price} в год. Продлевается автоматически, пока не отмените в настройках Apple ID",
         legalYearTrialFormat: "Потом {price} в год. Продлевается автоматически, пока не отмените в настройках Apple ID",
@@ -154,7 +145,6 @@ struct HifzPlusCopy {
         title: "Recite from memory — the app listens",
         benefit1: "Voice check without limits",
         benefit2: "Voice lessons and a history of mistakes",
-        benefit3: "Your voice never leaves your phone",
         benefit3Ramadan: "Taraweeh with me and monthly programs",
         ramadanOverline: "Ramadan · until Eid al-Fitr",
         yearName: "Year", monthName: "Month", perMonthSuffix: "per month",
@@ -167,7 +157,6 @@ struct HifzPlusCopy {
         restoredOk: "Hifz+ is restored.",
         pendingApproval: "Waiting for approval",
         pendingApprovalNote: "A family organizer needs to approve this purchase. Hifz+ turns on by itself once they do.",
-        reassuranceNoNotifications: "Nothing to pay today · Turn on notifications so we can remind you",
         ok: "OK",
         lifetimeNoteTitle: "You already have a subscription",
         lifetimeNoteBody: "To avoid paying twice, cancel the subscription in your Apple ID settings first.",
@@ -176,7 +165,7 @@ struct HifzPlusCopy {
         restorePurchases: "Restore purchases", manage: "Manage subscription", redeem: "Enter a code",
         userID: "Support ID", userIDCopied: "ID copied", lifetimeStatus: "lifetime",
         untilFormat: "until {date}", monthlyFormat: "{price} per month", lifetimeLineFormat: "Or once and for all for {price}",
-        tryDaysFormat: "Try {days}", trialDaysFormat: "{n}-day trial",
+        tryDaysFormat: "Try {days}",
         trialYearFormat: "Year with a {n}-day trial",
         legalYearFormat: "{price} per year. Renews automatically until you cancel in your Apple ID settings",
         legalYearTrialFormat: "Then {price} per year. Renews automatically until you cancel in your Apple ID settings",
@@ -191,7 +180,6 @@ struct HifzPlusCopy {
         title: "Аз ёд хонед — барнома гӯш мекунад",
         benefit1: "Санҷиши овозӣ бидуни маҳдудият",
         benefit2: "Дарси овозӣ ва таърихи хатогиҳо",
-        benefit3: "Овоз сабт намешавад ва аз телефон берун намеравад",
         benefit3Ramadan: "Таровеҳ бо ман ва барномаҳои моҳ",
         ramadanOverline: "Рамазон · то Иди Фитр",
         yearName: "Сол", monthName: "Моҳ", perMonthSuffix: "дар як моҳ",
@@ -204,7 +192,6 @@ struct HifzPlusCopy {
         restoredOk: "Hifz+ барқарор шуд.",
         pendingApproval: "Мунтазири тасдиқ",
         pendingApprovalNote: "Харидро ташкилкунандаи оила бояд тасдиқ кунад. Пас аз тасдиқ Hifz+ худ фаъол мешавад.",
-        reassuranceNoNotifications: "Имрӯз пардохт нест · Огоҳиномаҳоро фаъол кунед, то ёдрас кунем",
         ok: "Хуб",
         lifetimeNoteTitle: "Шумо аллакай обуна доред",
         lifetimeNoteBody: "Барои дубора пардохт накардан, аввал обунаро дар танзимоти Apple ID бекор кунед.",
@@ -213,7 +200,7 @@ struct HifzPlusCopy {
         restorePurchases: "Барқарор кардани харидҳо", manage: "Идораи обуна", redeem: "Ворид кардани рамз",
         userID: "Рақам барои дастгирӣ", userIDCopied: "Рақам нусха шуд", lifetimeStatus: "то абад",
         untilFormat: "то {date}", monthlyFormat: "{price} дар як моҳ", lifetimeLineFormat: "Ё то абад бо {price}, як пардохт",
-        tryDaysFormat: "Санҷидан: {days}", trialDaysFormat: "санҷиш: {days}",
+        tryDaysFormat: "Санҷидан: {days}",
         trialYearFormat: "Сол бо санҷиши {days}",
         legalYearFormat: "{price} дар як сол. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
         legalYearTrialFormat: "Баъд {price} дар як сол. Худкор тамдид мешавад, то даме ки дар танзимоти Apple ID бекор накунед",
@@ -228,7 +215,6 @@ struct HifzPlusCopy {
         title: "Yoddan o‘qing — ilova tinglaydi",
         benefit1: "Cheklovsiz ovozli tekshiruv",
         benefit2: "Ovozli dars va xatolar tarixi",
-        benefit3: "Ovoz yozilmaydi va telefondan chiqmaydi",
         benefit3Ramadan: "Taroveh men bilan va oy dasturlari",
         ramadanOverline: "Ramazon · Iyd al-Fitrgacha",
         yearName: "Yil", monthName: "Oy", perMonthSuffix: "oyiga",
@@ -241,7 +227,6 @@ struct HifzPlusCopy {
         restoredOk: "Hifz+ tiklandi.",
         pendingApproval: "Tasdiqlash kutilmoqda",
         pendingApprovalNote: "Xaridni oila tashkilotchisi tasdiqlashi kerak. Tasdiqlangach, Hifz+ o‘zi yoqiladi.",
-        reassuranceNoNotifications: "Bugun to‘lov yo‘q · Eslatishimiz uchun bildirishnomalarni yoqing",
         ok: "Yaxshi",
         lifetimeNoteTitle: "Sizda allaqachon obuna bor",
         lifetimeNoteBody: "Ikki marta to‘lamaslik uchun avval obunani Apple ID sozlamalarida bekor qiling.",
@@ -250,7 +235,7 @@ struct HifzPlusCopy {
         restorePurchases: "Xaridlarni tiklash", manage: "Obunani boshqarish", redeem: "Kod kiritish",
         userID: "Yordam uchun raqam", userIDCopied: "Raqam nusxalandi", lifetimeStatus: "umrbod",
         untilFormat: "{date} gacha", monthlyFormat: "oyiga {price}", lifetimeLineFormat: "Yoki umrbod {price}, bir marta to‘lov",
-        tryDaysFormat: "{days} sinab ko‘rish", trialDaysFormat: "{days} sinov",
+        tryDaysFormat: "{days} sinab ko‘rish",
         trialYearFormat: "Yil, {days} sinov bilan",
         legalYearFormat: "Yiliga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
         legalYearTrialFormat: "Keyin yiliga {price}. Apple ID sozlamalarida bekor qilmaguningizcha avtomatik yangilanadi",
@@ -265,7 +250,6 @@ struct HifzPlusCopy {
         title: "Ezberden okuyun — uygulama dinler",
         benefit1: "Sınırsız sesli kontrol",
         benefit2: "Sesli ders ve hata geçmişi",
-        benefit3: "Sesiniz kaydedilmez ve telefondan çıkmaz",
         benefit3Ramadan: "Teravih benimle ve ayın programları",
         ramadanOverline: "Ramazan · Ramazan Bayramı'na kadar",
         yearName: "Yıl", monthName: "Ay", perMonthSuffix: "aylık",
@@ -278,7 +262,6 @@ struct HifzPlusCopy {
         restoredOk: "Hifz+ geri yüklendi.",
         pendingApproval: "Onay bekleniyor",
         pendingApprovalNote: "Bu satın alımı aile düzenleyicisinin onaylaması gerekiyor. Onaylanınca Hifz+ kendiliğinden açılır.",
-        reassuranceNoNotifications: "Bugün ödeme yok · Hatırlatabilmemiz için bildirimleri açın",
         ok: "Tamam",
         lifetimeNoteTitle: "Zaten bir aboneliğiniz var",
         lifetimeNoteBody: "İki kez ödememek için önce aboneliği Apple Kimliği ayarlarından iptal edin.",
@@ -287,7 +270,7 @@ struct HifzPlusCopy {
         restorePurchases: "Satın alımları geri yükle", manage: "Aboneliği yönet", redeem: "Kod gir",
         userID: "Destek numarası", userIDCopied: "Numara kopyalandı", lifetimeStatus: "ömür boyu",
         untilFormat: "{date} tarihine kadar", monthlyFormat: "aylık {price}", lifetimeLineFormat: "Ya da ömür boyu {price}, tek ödeme",
-        tryDaysFormat: "{days} dene", trialDaysFormat: "{days} deneme",
+        tryDaysFormat: "{days} dene",
         trialYearFormat: "Yıl, {days} deneme",
         legalYearFormat: "Yıllık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
         legalYearTrialFormat: "Sonra yıllık {price}. Apple Kimliği ayarlarından iptal edene kadar otomatik yenilenir",
