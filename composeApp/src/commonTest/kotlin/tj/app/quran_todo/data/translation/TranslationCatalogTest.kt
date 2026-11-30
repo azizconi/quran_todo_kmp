@@ -12,7 +12,7 @@ class TranslationCatalogTest {
     @Test
     fun everyLanguageHasExactlyOneLegacyDefaultEditionWhoseKeyIsTheOldCacheKey() {
         AppLanguage.entries.forEach { language ->
-            val defaults = TranslationCatalog.all.filter { it.language == language && it.isLegacyDefault }
+            val defaults = TranslationCatalog.all.filter { it.appLanguage == language && it.isLegacyDefault }
             assertEquals(1, defaults.size, "$language has ${defaults.size} legacy defaults")
             // The cache of everybody who has the app already is under the code of the language: it stays valid.
             assertEquals(language.code, defaults.single().key)
@@ -32,7 +32,7 @@ class TranslationCatalogTest {
         expected.forEach { (language, key) ->
             val edition = TranslationCatalog.defaultFor(language)
             assertEquals(key, edition.key)
-            assertEquals(language, edition.language)
+            assertEquals(language, edition.appLanguage)
             assertEquals(TranslationOrigin.QURAN_ENC, edition.origin)
             assertTrue(edition.isDefault)
             assertEquals(1, TranslationCatalog.editionsOf(language).count { it.isDefault })
@@ -126,7 +126,7 @@ class TranslationCatalogTest {
     @Test
     fun russianAndTajikAreCyrillicTheRestIsLatinExceptTheMarkedUzbek() {
         TranslationCatalog.all.forEach { edition ->
-            val cyrillic = edition.language == AppLanguage.RU || edition.language == AppLanguage.TG || edition.key.startsWith("qe:uzbek")
+            val cyrillic = edition.appLanguage == AppLanguage.RU || edition.appLanguage == AppLanguage.TG || edition.key.startsWith("qe:uzbek")
             assertEquals(if (cyrillic) TranslationScript.CYRILLIC else TranslationScript.LATIN, edition.script, edition.key)
         }
     }
@@ -181,7 +181,7 @@ class TranslationCatalogTest {
     fun otherLanguagesAreEveryEditionOfTheOtherLanguages() {
         AppLanguage.entries.forEach { language ->
             val others = TranslationCatalog.otherLanguages(language)
-            assertTrue(others.none { it.language == language })
+            assertTrue(others.none { it.appLanguage == language })
             assertEquals(TranslationCatalog.offered().size, others.size + TranslationCatalog.editionsOf(language).size)
         }
         assertNotNull(TranslationCatalog.otherLanguages(AppLanguage.RU).firstOrNull { it.key == "en" }, "en Saheeh is offered to a Russian interface")

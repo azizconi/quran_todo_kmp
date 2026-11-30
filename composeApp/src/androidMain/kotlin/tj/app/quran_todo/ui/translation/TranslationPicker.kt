@@ -60,7 +60,6 @@ import tj.app.quran_todo.ui.i18n.TranslationCopy
 import tj.app.quran_todo.ui.i18n.rememberTranslationCopy
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.reader.components.SheetTitle
-import tj.app.quran_todo.ui.settings.nativeName
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -108,7 +107,7 @@ fun TranslationSheet(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { repository.checkTranslationUpdates() }
 
     // The chosen edition may be in another language: then that group is open from the start.
-    var othersOpen by remember { mutableStateOf(chosen.language != language) }
+    var othersOpen by remember { mutableStateOf(chosen.appLanguage != language) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TRANSLATION_PICKER) {
@@ -141,11 +140,12 @@ fun TranslationSheet(onDismiss: () -> Unit) {
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
-                    AppLanguage.entries.filter { it != language }.forEach { other ->
-                        val editions = TranslationCatalog.editionsOf(other)
+                    // Grouped by the language of the text: the four other languages of the interface, then the languages it does not have.
+                    TranslationCatalog.textLanguages().filter { it.appLanguage != language }.forEach { other ->
+                        val editions = TranslationCatalog.editionsIn(other)
                         if (editions.isNotEmpty()) {
                             Text(
-                                text = other.nativeName(),
+                                text = other.nativeName,
                                 style = QhTheme.type.title2,
                                 color = QhTheme.colors.ink,
                                 modifier = Modifier.semantics { heading() },

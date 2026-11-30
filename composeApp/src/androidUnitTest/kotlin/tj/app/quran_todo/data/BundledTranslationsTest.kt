@@ -35,7 +35,7 @@ class BundledTranslationsTest {
         manifest.values.forEach { entry ->
             assertEquals(entry.key.replace(':', '_') + ".tsvgz", entry.file, "not .gz: the Android build unpacks assets with that extension")
             assertTrue(entry.language.isNotBlank() && entry.source.startsWith("https://quranenc.com/"), entry.key)
-            assertEquals(TranslationCatalog.byKey(entry.key)?.language?.name?.lowercase(), entry.language, entry.key)
+            assertEquals(TranslationCatalog.byKey(entry.key)?.language?.code, entry.language, entry.key)
         }
         // The version of the catalog (the fallback of the "update available" check) is the one the files were built from.
         manifest.values.forEach { assertEquals(TranslationCatalog.byKey(it.key)?.version, it.version, it.key) }

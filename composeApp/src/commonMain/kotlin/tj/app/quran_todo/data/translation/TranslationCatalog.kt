@@ -42,7 +42,7 @@ class LocalizedText(val en: String, val ru: String, val tg: String, val uz: Stri
  * @property key the value of the column `languageCode` of the table `ayah_translation`: the code of the language for the edition
  *   that has always been used for it (`ru`, `en`, `uz`...: the cache of the people who have the app already stays valid; see
  *   [isLegacyDefault]), the identifier of the source for the others (`ru.abuadel`, `qc:139`, `qe:russian_rwwad`).
- * @property language the language of the text.
+ * @property language the language of the text: one of the five of the interface, or another ([TextLanguage]).
  * @property remoteId the identifier at the [origin]: an edition of alquran.cloud (`ru.abuadel`) or a resource of quran.com (`139`).
  * @property wireKb how much is downloaded for the whole edition (kilobytes on the wire, measured 2026-10-31 with gzip).
  * @property version the version of the edition at its source (QuranEnc numbers them: `1.0.2`); null where the source has none. It is
@@ -50,7 +50,7 @@ class LocalizedText(val en: String, val ru: String, val tg: String, val uz: Stri
  */
 class TranslationEdition(
     val key: String,
-    val language: AppLanguage,
+    val language: TextLanguage,
     val origin: TranslationOrigin,
     val remoteId: String,
     val name: LocalizedText,
@@ -61,7 +61,7 @@ class TranslationEdition(
 ) {
     /** The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. */
     val scriptDiffersFromInterface: Boolean
-        get() = script == TranslationScript.CYRILLIC && language != AppLanguage.RU && language != AppLanguage.TG
+        get() = script == TranslationScript.CYRILLIC && language != TextLanguage.RU && language != TextLanguage.TG
     /** Roughly how many bytes the download of the whole edition is. */
     val wireBytes: Long get() = wireKb * 1024L
 
@@ -72,7 +72,10 @@ class TranslationEdition(
     val isLegacyDefault: Boolean get() = key == language.code
 
     /** The edition a new install shows for its language: the one that ships inside the app ([TranslationCatalog.defaultFor]). */
-    val isDefault: Boolean get() = key == TranslationCatalog.defaultFor(language).key
+    val isDefault: Boolean get() = language.appLanguage?.let { key == TranslationCatalog.defaultFor(it).key } ?: false
+
+    /** The language of the interface this edition belongs to, null for a text language the interface does not have. */
+    val appLanguage: AppLanguage? get() = language.appLanguage
 }
 
 /**
@@ -97,7 +100,7 @@ object TranslationCatalog {
         kb: Int,
         version: String?,
         script: TranslationScript = scriptOf(language),
-    ) = TranslationEdition("qe:$id", language, TranslationOrigin.QURAN_ENC, id, name, author, script, kb, version)
+    ) = TranslationEdition("qe:$id", TextLanguage.of(language), TranslationOrigin.QURAN_ENC, id, name, author, script, kb, version)
 
     private fun scriptOf(language: AppLanguage) =
         if (language == AppLanguage.RU || language == AppLanguage.TG) TranslationScript.CYRILLIC else TranslationScript.LATIN
@@ -109,7 +112,7 @@ object TranslationCatalog {
         author: LocalizedText,
         kb: Int,
         default: Boolean = false,
-    ) = TranslationEdition(if (default) language.code else id, language, TranslationOrigin.ALQURAN_CLOUD, id, name, author, scriptOf(language), kb)
+    ) = TranslationEdition(if (default) language.code else id, TextLanguage.of(language), TranslationOrigin.ALQURAN_CLOUD, id, name, author, scriptOf(language), kb)
 
     private fun qc(
         id: Int,
@@ -118,7 +121,7 @@ object TranslationCatalog {
         author: LocalizedText,
         kb: Int,
         default: Boolean = false,
-    ) = TranslationEdition(if (default) language.code else "qc:$id", language, TranslationOrigin.QURAN_COM, id.toString(), name, author, scriptOf(language), kb)
+    ) = TranslationEdition(if (default) language.code else "qc:$id", TextLanguage.of(language), TranslationOrigin.QURAN_COM, id.toString(), name, author, scriptOf(language), kb)
 
     private val russian = listOf(
         qe(
@@ -329,7 +332,16 @@ object TranslationCatalog {
     fun byKey(key: String?): TranslationEdition? = key?.let(byKey::get)
 
     /** The editions of one language of the text, the popular ones first. */
-    fun editionsOf(language: AppLanguage): List<TranslationEdition> = offered().filter { it.language == language }
+    fun editionsOf(language: AppLanguage): List<TranslationEdition> = editionsIn(TextLanguage.of(language))
+
+    /** The editions written in [language], the popular ones first. */
+    fun editionsIn(language: TextLanguage): List<TranslationEdition> = offered().filter { it.language == language }
+
+    /** The text languages that have at least one edition on offer: the five of the interface first, then the others. */
+    fun textLanguages(): List<TextLanguage> {
+        val present = offered().map { it.language }.toSet()
+        return TextLanguage.all.filter { it in present }
+    }
 
     /** The editions that ship inside the app, by language: the default of a new install (before a choice is made). */
     private val bundledDefaults: Map<AppLanguage, String> = mapOf(
@@ -347,10 +359,10 @@ object TranslationCatalog {
     fun defaultFor(language: AppLanguage): TranslationEdition = byKey.getValue(bundledDefaults.getValue(language))
 
     /** The edition the language had before translations were bundled; its key is the code of the language (the old cache key). */
-    fun legacyDefaultFor(language: AppLanguage): TranslationEdition = all.first { it.language == language && it.isLegacyDefault }
+    fun legacyDefaultFor(language: AppLanguage): TranslationEdition = all.first { it.appLanguage == language && it.isLegacyDefault }
 
     /** The picker, below "Other languages": every edition that is not in the language of the interface. */
-    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = offered().filter { it.language != language }
+    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = offered().filter { it.appLanguage != language }
 
     /**
      * Editions with confirmed errors in the text (docs/redesign/TRANSLATION_QUALITY.md): never offered and never shown, even when a

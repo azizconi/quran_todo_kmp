@@ -136,7 +136,8 @@ class TranslationMigrationV2(
             val language = AppLanguage.entries.firstOrNull { it.code == code } ?: return@forEach
             val edition = TranslationCatalog.byKey(key) ?: return@forEach
             if (!edition.isLegacyDefault) return@forEach
-            choices.select(language, TranslationCatalog.defaultFor(edition.language))
+            // A legacy default is always in one of the five languages of the interface.
+            choices.select(language, TranslationCatalog.defaultFor(edition.appLanguage ?: language))
             moved[code] = key
         }
         if (moved.isNotEmpty()) {

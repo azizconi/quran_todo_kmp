@@ -1,0 +1,43 @@
+package tj.app.quran_todo.data.translation
+
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.code
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TextLanguageTest {
+    @Test
+    fun everyInterfaceLanguageIsATextLanguageWithTheSameCode() {
+        AppLanguage.entries.forEach { language ->
+            val text = TextLanguage.of(language)
+            assertEquals(language.code, text.code)
+            assertEquals(language, text.appLanguage)
+            assertEquals(text, TextLanguage.byCode(language.code))
+            assertEquals(WritingDirection.LTR, text.direction)
+        }
+        assertEquals(AppLanguage.entries.size, TextLanguage.all.map { it.code }.toSet().size)
+        assertNull(TextLanguage.byCode("xx"))
+    }
+
+    @Test
+    fun everyEditionIsInAKnownTextLanguage() {
+        TranslationCatalog.all.forEach { edition ->
+            assertEquals(edition.language, TextLanguage.byCode(edition.language.code), edition.key)
+            assertEquals(edition.language.appLanguage, edition.appLanguage, edition.key)
+        }
+    }
+
+    @Test
+    fun theTextLanguagesOfThePickerAreTheOnesWithEditions() {
+        val languages = TranslationCatalog.textLanguages()
+        assertTrue(languages.isNotEmpty())
+        languages.forEach { assertTrue(TranslationCatalog.editionsIn(it).isNotEmpty(), it.code) }
+        // Every edition on offer is in one of the groups, and in exactly one.
+        assertEquals(TranslationCatalog.offered().size, languages.sumOf { TranslationCatalog.editionsIn(it).size })
+        AppLanguage.entries.forEach { language ->
+            assertEquals(TranslationCatalog.editionsOf(language).map { it.key }, TranslationCatalog.editionsIn(TextLanguage.of(language)).map { it.key })
+        }
+    }
+}

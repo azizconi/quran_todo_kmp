@@ -114,7 +114,8 @@ class QuranFeedSource(
             )
         }
         val translationLanguage = try {
-            TranslationChoice.selection.editionFor(language).language
+            // An edition in a language the interface does not have: the interface language (more languages, stage 6 adds direction).
+            TranslationChoice.selection.editionFor(language).appLanguage ?: language
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

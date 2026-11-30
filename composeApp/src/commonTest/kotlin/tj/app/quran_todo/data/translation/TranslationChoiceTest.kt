@@ -48,7 +48,7 @@ class TranslationChoiceTest {
     fun aTranslationInAnotherLanguageCanBeChosen() {
         store.select(AppLanguage.RU, edition("en"))
         assertEquals("en", store.editionFor(AppLanguage.RU).key)
-        assertEquals(AppLanguage.EN, store.editionFor(AppLanguage.RU).language)
+        assertEquals(AppLanguage.EN, store.editionFor(AppLanguage.RU).appLanguage)
     }
 
     @Test

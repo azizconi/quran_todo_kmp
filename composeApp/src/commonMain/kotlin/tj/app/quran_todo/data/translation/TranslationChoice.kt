@@ -73,7 +73,11 @@ class TranslationChoiceStore(
             AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key)?.let(TranslationCatalog::isRetired) == true
         }
         if (moved.isEmpty()) return emptyMap()
-        val replaced = moved.mapValues { (_, key) -> TranslationCatalog.defaultFor(TranslationCatalog.byKey(key)!!.language).key }
+        val replaced = moved.mapValues { (code, key) ->
+            // The default of the edition's own language; an edition in a language the interface does not have gets the interface's.
+            val language = TranslationCatalog.byKey(key)!!.appLanguage ?: AppLanguage.entries.first { it.code == code }
+            TranslationCatalog.defaultFor(language).key
+        }
         save(stored() + replaced)
         return moved
     }

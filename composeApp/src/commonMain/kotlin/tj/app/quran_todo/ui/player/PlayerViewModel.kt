@@ -192,7 +192,7 @@ class PlayerViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0f)
 
     private fun voiceLanguage(language: AppLanguage): AppLanguage =
-        runCatching { TranslationChoice.selection.editionFor(language).language }.getOrDefault(language)
+        runCatching { TranslationChoice.selection.editionFor(language).appLanguage ?: language }.getOrDefault(language)
 
     // -- Commands -----------------------------------------------------------------------------------------------
 

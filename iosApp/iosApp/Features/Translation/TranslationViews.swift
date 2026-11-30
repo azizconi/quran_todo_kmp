@@ -46,7 +46,7 @@ struct TranslationEditionSheet: View {
 
     init() {
         let language = IosUi.shared.language.value
-        _othersOpen = State(initialValue: TranslationChoice.shared.store.editionFor(language: language).language != language)
+        _othersOpen = State(initialValue: TranslationChoice.shared.store.editionFor(language: language).appLanguage != language)
     }
 
     var body: some View {
@@ -70,10 +70,11 @@ struct TranslationEditionSheet: View {
                 }
                 .buttonStyle(.plain)
                 if othersOpen {
-                    ForEach(AppLanguage.allCases.filter { $0 != language }, id: \.name) { other in
-                        let editions = TranslationCatalog.shared.editionsOf(language: other)
+                    // Grouped by the language of the text: the other languages of the interface, then the languages it does not have.
+                    ForEach(TranslationCatalog.shared.textLanguages().filter { $0.appLanguage != language }, id: \.code) { other in
+                        let editions = TranslationCatalog.shared.editionsIn(language: other)
                         if !editions.isEmpty {
-                            Text(other.displayName).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
+                            Text(other.nativeName).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
                             group(editions, chosen: chosen, language: language)
                         }
                     }

@@ -42,7 +42,7 @@ class TranslationInterlude(
     /** The translation of a surah by the number of the ayah in it. */
     private val translationOf: suspend (surah: Int, language: AppLanguage) -> Map<Int, String>,
     /** The language the edition chosen for [AppLanguage] is written in (the voice reads that one). */
-    private val voiceLanguage: (AppLanguage) -> AppLanguage = { runCatching { TranslationChoice.selection.editionFor(it).language }.getOrDefault(it) },
+    private val voiceLanguage: (AppLanguage) -> AppLanguage = { runCatching { TranslationChoice.selection.editionFor(it).appLanguage ?: it }.getOrDefault(it) },
 ) : AyahInterlude {
     private var cachedKey: Pair<Int, AppLanguage>? = null
     private var cached: Map<Int, String> = emptyMap()

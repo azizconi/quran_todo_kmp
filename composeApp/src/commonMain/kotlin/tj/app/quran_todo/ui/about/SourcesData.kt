@@ -99,8 +99,8 @@ val SourceGroups: List<SourceGroup> = listOf(
         // from `TranslationCatalog`, so an edition that is added there is named here at once.
         TranslationCatalog.all.map { edition ->
             SourceItem(
-                title = "${edition.language.displayName} · ${edition.name.of(edition.language)}",
-                author = edition.author.of(edition.language),
+                title = "${edition.language.nativeName} · ${edition.name.of(edition.appLanguage ?: AppLanguage.EN)}",
+                author = edition.author.of(edition.appLanguage ?: AppLanguage.EN),
                 provider = when (edition.origin) {
                     TranslationOrigin.ALQURAN_CLOUD -> "$IslamicNetwork · api.alquran.cloud · ${edition.remoteId}"
                     // The terms of QuranEnc ask for the source and the version.

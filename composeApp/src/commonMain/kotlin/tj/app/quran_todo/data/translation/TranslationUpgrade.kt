@@ -72,7 +72,7 @@ class StoredTranslationUpgrade(
         val previous = TranslationCatalog.byKey(previousKey) ?: return null
         val current = choices.editionFor(language)
         // The person already picked something else: nothing to say.
-        if (current.key != TranslationCatalog.defaultFor(previous.language).key) return null
+        if (current.key != TranslationCatalog.defaultFor(previous.appLanguage ?: language).key) return null
         return TranslationUpgradeOffer(
             language = language,
             newEditionKey = current.key,
