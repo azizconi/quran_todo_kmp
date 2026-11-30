@@ -12,6 +12,8 @@
 # cannot turn every navigate() call into a crash that only a release build shows.
 -keep class tj.app.quran_todo.ui.navigation.Dest { *; }
 -keep class tj.app.quran_todo.ui.navigation.Dest$* { *; }
+# An enum argument of a route (Dest.Settings(page)) is looked up by its full name too.
+-keep class tj.app.quran_todo.ui.navigation.SettingsPageId { *; }
 
 # Exception class names go into the anonymous "non_fatal_error" analytics event (AppTelemetry): keep them readable.
 -keepnames class * extends java.lang.Throwable
