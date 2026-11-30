@@ -131,8 +131,8 @@ class BundledTranslationsTest {
         bundled.surah("qe:tajik_arifi", 1)
         bundled.surah("qe:english_saheeh", 2) // english is used again: tajik is now the older one
         assertEquals(listOf("qe:tajik_arifi", "qe:english_saheeh"), bundled.cachedKeys())
-        bundled.surah("qe:turkish_rwwad", 1)
-        assertEquals(listOf("qe:english_saheeh", "qe:turkish_rwwad"), bundled.cachedKeys())
+        bundled.surah("qe:turkish_shahin", 1)
+        assertEquals(listOf("qe:english_saheeh", "qe:turkish_shahin"), bundled.cachedKeys())
         // A cached edition is not read again; an evicted one is.
         val before = reads.count { it.endsWith("qe_english_saheeh.tsvgz") }
         bundled.surah("qe:english_saheeh", 3)

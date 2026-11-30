@@ -40,7 +40,7 @@ import kotlin.test.assertTrue
  * The bundled files are small fakes (the real ones are checked by `BundledTranslationsTest`).
  */
 class BundledEditionsRepositoryTest {
-    private val turkish = "qe:turkish_rwwad"
+    private val turkish = "qe:turkish_shahin"
     private val english = "qe:english_saheeh"
 
     private val requests = mutableListOf<String>()
@@ -51,7 +51,7 @@ class BundledEditionsRepositoryTest {
     private val choice = TranslationChoiceStore(read = { choiceJson }, write = { choiceJson = it })
     private var versionsJson: String? = null
 
-    /** The files of the fake app: [turkish] 1.0.4 and [english] 1.1.2, every text is `bundled <key> <surah>:<ayah>`. */
+    /** The files of the fake app: [turkish] 1.0.0 and [english] 1.1.2, every text is `bundled <key> <surah>:<ayah>`. */
     private val bundled = BundledTranslations(readBytes = ::fakeFile)
     private val versions = TranslationVersions(read = { versionsJson }, write = { versionsJson = it }, bundledVersion = { bundled.version(it) })
 
@@ -77,11 +77,11 @@ class BundledEditionsRepositoryTest {
     private fun fakeFile(path: String): ByteArray = when (path) {
         BundledTranslations.MANIFEST_PATH -> """
             {"editions":[
-              {"key":"$turkish","language":"tr","file":"qe_turkish_rwwad.tsvgz","version":"1.0.4","ayahs":6236},
+              {"key":"$turkish","language":"tr","file":"qe_turkish_shahin.tsvgz","version":"1.0.0","ayahs":6236},
               {"key":"$english","language":"en","file":"qe_english_saheeh.tsvgz","version":"1.1.2","ayahs":6236}
             ]}
         """.trimIndent().toByteArray()
-        "files/translations/qe_turkish_rwwad.tsvgz" -> pack(turkish)
+        "files/translations/qe_turkish_shahin.tsvgz" -> pack(turkish)
         "files/translations/qe_english_saheeh.tsvgz" -> pack(english)
         else -> error("no such file $path")
     }
@@ -168,7 +168,7 @@ class BundledEditionsRepositoryTest {
         respondWith = { request ->
             val url = request.url.toString()
             when {
-                url.endsWith("translations/list") -> json("""{"translations":[{"key":"turkish_rwwad","version":"1.0.5"}]}""")
+                url.endsWith("translations/list") -> json("""{"translations":[{"key":"turkish_shahin","version":"1.0.5"}]}""")
                 else -> {
                     val surah = url.substringAfterLast('/').toInt()
                     val rows = (1..QuranFacts.ayahCount(surah)).joinToString(",") { n ->
@@ -179,9 +179,9 @@ class BundledEditionsRepositoryTest {
             }
         }
         assertTrue(edition.key in repository.downloadedTranslations())
-        assertFalse(versions.updateAvailable(edition), "the bundled 1.0.4 is the newest known")
+        assertFalse(versions.updateAvailable(edition), "the bundled 1.0.0 is the newest known")
         repository.checkTranslationUpdates()
-        assertTrue(versions.updateAvailable(edition), "1.0.5 is out, the bundled file is 1.0.4")
+        assertTrue(versions.updateAvailable(edition), "1.0.5 is out, the bundled file is 1.0.0")
 
         assertEquals(WholeDownloadResult.DONE, repository.downloadWholeTranslation(edition))
         assertEquals("update 112:1", repository.getAyahTranslations(112, AppLanguage.TR, expectedCount = 4)[6222])
@@ -194,7 +194,7 @@ class BundledEditionsRepositoryTest {
         assertTrue(dao.rows.isEmpty())
         assertEquals("bundled $turkish 112:1", repository.getAyahTranslations(112, AppLanguage.TR, expectedCount = 4)[6222])
         assertTrue(turkish in repository.downloadedTranslations())
-        assertEquals("1.0.4", versions.installed(turkish))
+        assertEquals("1.0.0", versions.installed(turkish))
     }
 
     @Test

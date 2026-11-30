@@ -100,7 +100,7 @@ class TranslationEdition(
  *
  * Two kinds of "default": the legacy default of a language is the edition the app used before translations were bundled (its key is
  * the code of the language, see [TranslationEdition.isLegacyDefault]); [defaultFor] is the edition a new install shows, one that
- * ships inside the app (QuranEnc: `english_saheeh`, `russian_rwwad`, `turkish_rwwad`, `tajik_arifi`, `uzbek_sadiq`).
+ * ships inside the app (QuranEnc: `english_saheeh`, `russian_rwwad`, `turkish_shahin`, `tajik_arifi`, `uzbek_sadiq`).
  */
 object TranslationCatalog {
     private fun l(en: String, ru: String = en, tg: String = ru, uz: String = en, tr: String = en) = LocalizedText(en, ru, tg, uz, tr)
@@ -174,6 +174,10 @@ object TranslationCatalog {
 
     private val turkish = listOf(
         qe(
+            "turkish_shahin", AppLanguage.TR, l("Ali Özek and others", "Али Озек и другие", "Алӣ Озек ва дигарон", "Ali Özek va boshqalar", "Ali Özek ve arkadaşları"),
+            l("Dr. Ali Özek and others", "Д-р Али Озек и другие", "Доктор Алӣ Озек ва дигарон", "Dr. Ali Özek va boshqalar", "Dr. Ali Özek ve arkadaşları"), 977, "1.0.0",
+        ),
+        qe(
             "turkish_rwwad", AppLanguage.TR, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
             l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             951, "1.0.4",
@@ -230,10 +234,6 @@ object TranslationCatalog {
         qe(
             "turkish_shaban", AppLanguage.TR, l("Shaban Britch", "Шабан Бритч", "Шабон Бритч", "Shaban Britch", "Şaban Britch"),
             l("Shaaban British", "Шабан Бритч", "Шабон Бритч", "Shaban Britch", "Şaban Britch"), 926, "1.1.0",
-        ),
-        qe(
-            "turkish_shahin", AppLanguage.TR, l("Ali Özek and others", "Али Озек и другие", "Алӣ Озек ва дигарон", "Ali Özek va boshqalar", "Ali Özek ve arkadaşları"),
-            l("Dr. Ali Özek and others", "Д-р Али Озек и другие", "Доктор Алӣ Озек ва дигарон", "Dr. Ali Özek va boshqalar", "Dr. Ali Özek ve arkadaşları"), 977, "1.0.0",
         ),
     )
 
@@ -360,7 +360,7 @@ object TranslationCatalog {
     private val bundledDefaults: Map<AppLanguage, String> = mapOf(
         AppLanguage.EN to "qe:english_saheeh",
         AppLanguage.RU to "qe:russian_rwwad",
-        AppLanguage.TR to "qe:turkish_rwwad",
+        AppLanguage.TR to "qe:turkish_shahin",
         AppLanguage.TG to "qe:tajik_arifi",
         AppLanguage.UZ to "qe:uzbek_sadiq",
     )
@@ -388,8 +388,13 @@ object TranslationCatalog {
      * the bundled QuranEnc edition of the language ([StoredTranslationUpgrade] says so once).
      * `ru.krachkovsky` = Krachkovsky (academic orientalist) and `ru.sablukov` = Sablukov (missionary translation): neither is
      * published or reviewed by a recognized Islamic body nor accepted by Sunni scholars (AGENTS.md rule), withdrawn on 2026-11-29.
+     * `qe:turkish_rwwad` and `qe:uzbek_rwwad` = Rowwad: Salafi literal reading of the attributes, owner decision 2026-11-30
+     * (docs/redesign/TRANSLATION_DEFAULTS_2026-11-30.md). Turkish users are moved to `turkish_shahin`, Uzbek ones to `uzbek_sadiq`.
      */
-    val retiredKeys: Set<String> = setOf("tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov")
+    val retiredKeys: Set<String> = setOf(
+        "tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov",
+        "qe:turkish_rwwad", "qe:uzbek_rwwad",
+    )
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
 

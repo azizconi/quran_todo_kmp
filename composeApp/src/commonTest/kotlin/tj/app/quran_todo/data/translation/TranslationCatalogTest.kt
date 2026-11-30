@@ -28,7 +28,7 @@ class TranslationCatalogTest {
         val expected = mapOf(
             AppLanguage.EN to "qe:english_saheeh",
             AppLanguage.RU to "qe:russian_rwwad",
-            AppLanguage.TR to "qe:turkish_rwwad",
+            AppLanguage.TR to "qe:turkish_shahin",
             AppLanguage.TG to "qe:tajik_arifi",
             AppLanguage.UZ to "qe:uzbek_sadiq",
         )
@@ -119,7 +119,7 @@ class TranslationCatalogTest {
         val legacy = uzbek.single { it.isLegacyDefault }
         assertEquals(TranslationScript.LATIN, legacy.script)
         val cyrillic = uzbek.filter { it.script == TranslationScript.CYRILLIC }
-        assertEquals(setOf("qe:uzbek_sadiq", "qe:uzbek_rwwad", "qe:uzbek_mansour"), cyrillic.map { it.key }.toSet())
+        assertEquals(setOf("qe:uzbek_sadiq", "qe:uzbek_mansour"), cyrillic.map { it.key }.toSet())
         assertTrue(cyrillic.all { it.scriptDiffersFromInterface }, "the sheet says \"Cyrillic\" next to them")
         assertTrue(legacy.scriptDiffersFromInterface.not())
         // quran.com 101 and 127 are Cyrillic too, and 101 is uzbek_mansour of QuranEnc: they are not offered a second time.
@@ -167,7 +167,7 @@ class TranslationCatalogTest {
     fun popularEditionsComeFirst() {
         // The bundled default first, then the editions the app used before, the popular ones first.
         assertEquals(listOf("russian_rwwad", "ru.kuliev", "ru.abuadel", "ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).take(4).map { it.remoteId })
-        assertEquals(listOf("turkish_rwwad", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(2).map { it.remoteId })
+        assertEquals(listOf("turkish_shahin", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).take(2).map { it.remoteId })
         assertEquals(listOf("tajik_arifi", "139"), TranslationCatalog.editionsOf(AppLanguage.TG).take(2).map { it.remoteId })
         assertEquals(listOf("uzbek_sadiq", "55"), TranslationCatalog.editionsOf(AppLanguage.UZ).take(2).map { it.remoteId })
         assertEquals(listOf("english_saheeh", "en.sahih", "85"), TranslationCatalog.editionsOf(AppLanguage.EN).take(3).map { it.remoteId })
@@ -215,6 +215,16 @@ class TranslationCatalogTest {
     }
 
     @Test
+    fun rowwadTurkishAndUzbekAreRetired() {
+        // Rowwad: Salafi literal reading of the attributes, owner decision 2026-11-30.
+        listOf("qe:turkish_rwwad", "qe:uzbek_rwwad").forEach { key ->
+            val edition = assertNotNull(TranslationCatalog.byKey(key), key)
+            assertTrue(TranslationCatalog.isRetired(edition), key)
+            assertTrue(TranslationCatalog.offered().none { it.key == key }, key)
+        }
+    }
+
+    @Test
     fun diyanetOzturkAndPorokhovaAreRetiredAndTheDefaultsAreQuranEnc() {
         // 19:58 of Diyanet is a confirmed error; Ozturk and Porokhova are not of an authoritative body (AGENTS.md).
         listOf("tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov").forEach { key ->
@@ -224,7 +234,7 @@ class TranslationCatalogTest {
         }
         assertEquals(TranslationOrigin.QURAN_ENC, TranslationCatalog.defaultFor(AppLanguage.TR).origin)
         assertEquals(TranslationOrigin.QURAN_ENC, TranslationCatalog.defaultFor(AppLanguage.RU).origin)
-        assertEquals("qe:turkish_rwwad", TranslationCatalog.defaultFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shahin", TranslationCatalog.defaultFor(AppLanguage.TR).key)
         assertEquals("qe:russian_rwwad", TranslationCatalog.defaultFor(AppLanguage.RU).key)
     }
 }

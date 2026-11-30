@@ -63,7 +63,7 @@ class TranslationChoiceTest {
         stored = """{"ru":"ru.nobody","tr":"tr.yazir"}"""
         assertEquals("qe:russian_rwwad", store.editionFor(AppLanguage.RU).key)
         // The old default lives under the code of its language, never under its source id: "tr.yazir" is not a key.
-        assertEquals("qe:turkish_rwwad", store.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shahin", store.editionFor(AppLanguage.TR).key)
         val broken = TranslationChoiceStore(read = { "not json" }, write = {})
         assertEquals("qe:russian_rwwad", broken.editionFor(AppLanguage.RU).key)
     }
@@ -116,11 +116,22 @@ class TranslationChoiceTest {
         stored = """{"tr":"tr.diyanet","ru":"ru.porokhova","en":"en","tg":"tr.ozturk"}"""
         val moved = store.moveRetiredChoices()
         assertEquals(mapOf("tr" to "tr.diyanet", "ru" to "ru.porokhova", "tg" to "tr.ozturk"), moved)
-        assertEquals("qe:turkish_rwwad", store.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shahin", store.editionFor(AppLanguage.TR).key)
         assertEquals("qe:russian_rwwad", store.editionFor(AppLanguage.RU).key)
         // Ozturk shown under a Tajik interface was a Turkish text: it becomes the Turkish bundled edition.
-        assertEquals("qe:turkish_rwwad", store.choices()["tg"])
+        assertEquals("qe:turkish_shahin", store.choices()["tg"])
         assertEquals("en", store.choices()["en"])
         assertTrue(store.moveRetiredChoices().isEmpty(), "safe to repeat")
+    }
+
+    @Test
+    fun rowwadChoicesAreMovedToTheBundledEditionOfTheirLanguage() {
+        stored = """{"tr":"qe:turkish_rwwad","uz":"qe:uzbek_rwwad"}"""
+        assertEquals("qe:turkish_shahin", store.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:uzbek_sadiq", store.editionFor(AppLanguage.UZ).key)
+        val moved = store.moveRetiredChoices()
+        assertEquals(mapOf("tr" to "qe:turkish_rwwad", "uz" to "qe:uzbek_rwwad"), moved)
+        assertEquals("qe:turkish_shahin", store.choices()["tr"])
+        assertEquals("qe:uzbek_sadiq", store.choices()["uz"])
     }
 }

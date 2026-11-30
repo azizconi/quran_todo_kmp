@@ -42,10 +42,10 @@ class TranslationMigrationV2Test {
     fun anExplicitChoiceIsNeverTouched() {
         pinOldDefaults()
         choices.select(AppLanguage.RU, edition("ru.abuadel"))
-        choices.select(AppLanguage.TR, edition("qe:turkish_rwwad"))
+        choices.select(AppLanguage.TR, edition("qe:turkish_shaban"))
         migration().runOnce()
         assertEquals("ru.abuadel", choices.editionFor(AppLanguage.RU).key)
-        assertEquals("qe:turkish_rwwad", choices.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shaban", choices.editionFor(AppLanguage.TR).key)
         assertNull(PreviousEditions.decode(previousJson)["ru"])
         assertNull(PreviousEditions.decode(previousJson)["tr"])
     }
@@ -122,10 +122,10 @@ class TranslationMigrationV2Test {
         val source = upgrade(AppLanguage.TR)
         val offer = assertNotNull(source.offer())
         assertEquals("tr.diyanet", offer.previousKey)
-        assertEquals("qe:turkish_rwwad", offer.newEditionKey)
+        assertEquals("qe:turkish_shahin", offer.newEditionKey)
         assertFalse(offer.canKeepPrevious, "a retired edition has no way back")
-        assertEquals("qe:turkish_rwwad", choices.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shahin", choices.editionFor(AppLanguage.TR).key)
         source.keepPrevious(offer)
-        assertEquals("qe:turkish_rwwad", choices.editionFor(AppLanguage.TR).key)
+        assertEquals("qe:turkish_shahin", choices.editionFor(AppLanguage.TR).key)
     }
 }
