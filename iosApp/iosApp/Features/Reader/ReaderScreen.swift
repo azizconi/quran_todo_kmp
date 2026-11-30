@@ -4,6 +4,9 @@ import SwiftUI
 /// Holds the model of a screen so it is made once, on the first `body`, and not on every init of the (value type) view.
 final class LazyModelBox<Model> {
     var value: Model?
+    /// What the model was made for: when a screen is put in place of another of its kind (the next surah), the stack keeps the view and
+    /// only its route changes; the model is then made again. (An `.id` on the screen would make the stack pop instead.)
+    var key: AnyHashable?
 }
 
 // MARK: - Screen
@@ -19,9 +22,11 @@ struct ReaderScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var model: ReaderModel {
-        if let made = box.value { return made }
+        if let made = box.value, box.key == AnyHashable(route) { return made }
+        if let old = box.value { old.vm.flushReadingPosition() }
         let made = ReaderModel(route: route)
         box.value = made
+        box.key = AnyHashable(route)
         return made
     }
 
@@ -31,7 +36,8 @@ struct ReaderScreen: View {
             if model.surah == nil {
                 ReaderLoading(model: model)
             } else {
-                ReaderContent(model: model)
+                // Keyed by the model: the next surah in place of this one is a new list with its own state.
+                ReaderContent(model: model).id(ObjectIdentifier(model))
             }
         }
         .qhReadingSurface()
@@ -115,6 +121,9 @@ private struct ReaderContent: View {
     /// Navigation that waits for the sheet to be gone (`navigateAfterSheet`).
     @State private var afterDismiss: (() -> Void)?
     @State private var enter: CGFloat = 0
+    /// The hand-over to the next surah runs: the list rides up until the card is at the top, then the card dissolves (`goNextSurah`).
+    @State private var leaving = false
+    @State private var cardFade: CGFloat = 1
     @State private var meaning: (ayah: Int, word: Int)?
     @State private var sheetAfter: ReaderSheet?
     @State private var recall: ReaderRecall?
@@ -159,10 +168,13 @@ private struct ReaderContent: View {
                         row(index).id(index).trackRow(index + 1, space: space, tracker: tracker, changed: refreshReading)
                     }
                     NextSurahCardView(next: model.nextSurah(copy: copy),
-                                      onOpen: { router.openReader(model.number + 1, origin: "next") },
+                                      onOpen: { goNextSurah(proxy) },
                                       onStartOver: { router.openReader(1, origin: "next") })
-                        .opacity(enter).trackRow(total + 1, space: space, tracker: tracker, changed: refreshReading)
+                        .opacity(enter * cardFade).trackRow(total + 1, space: space, tracker: tracker, changed: refreshReading)
                         .padding(.bottom, QhSpacing.x4)
+                        .id(total)
+                    // Room under the card while it rides to the top (the end of a list cannot otherwise scroll past its last row).
+                    if leaving { Color.clear.frame(height: UIScreen.main.bounds.height) }
                 }
                 // The rows are measured in the coordinates of the content: they change when the layout does, not while scrolling.
                 .coordinateSpace(name: space)
@@ -439,6 +451,30 @@ private struct ReaderContent: View {
                                   scrubbing = false
                                   offerJumpBack(from: from, to: to)
                               })
+        }
+    }
+
+    // MARK: Next surah
+
+    /// «Следующая сура» as a continuing list: the end of this surah rides up until the card is at the top (where the header of the next
+    /// one will stand), the card dissolves, and the next reader takes this one's place; its header rises in from below (`enter`).
+    private func goNextSurah(_ proxy: ScrollViewProxy) {
+        guard !leaving, model.number < 114 else { return }
+        QhHaptics.shared.perform(.step)
+        let next = model.number + 1
+        if reduced {
+            router.continueReader(next, origin: "next")
+            return
+        }
+        leaving = true
+        DispatchQueue.main.async {
+            withAnimation(.smooth(duration: 0.55)) { proxy.scrollTo(total, anchor: .top) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            withAnimation(.easeOut(duration: 0.18)) { cardFade = 0 }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.66) {
+            router.continueReader(next, origin: "next")
         }
     }
 

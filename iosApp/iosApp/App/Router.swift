@@ -366,6 +366,18 @@ final class Router {
         push(route, in: tab)
     }
 
+    /// The next surah from the end of one (the card «Следующая сура»): the reader is replaced in place, without the push animation (the
+    /// screen has already played its own hand-over), so the stack does not grow surah by surah.
+    func continueReader(_ surah: Int, origin: String) {
+        let request = DestReader(surah: Int32(surah), ayah: nil, origin: origin, hifz: false, rangeStart: nil, rangeEnd: nil)
+        let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
+                                                lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
+        let route = Route(dest: routed) ?? .reader(surah, ayah: nil, origin: origin)
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { replaceTop(with: route) }
+    }
+
     /// «Листать» over the app at [surah]:[ayah] (both nil: continue from the one shared reading place). The reader, the ayah sheet
     /// («Листать отсюда») and the player call this; it is the same cover as `quranhifz://scroll/S/A`.
     func openScroll(surah: Int? = nil, ayah: Int? = nil) {
