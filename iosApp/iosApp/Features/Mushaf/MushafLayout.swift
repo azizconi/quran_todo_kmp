@@ -26,6 +26,8 @@ struct PlacedWordS {
     let isEnd: Bool
     /// The number of an ayah end drawn as a round marker (`text` is then empty); 0 for a word.
     let marker: Int
+    /// The place of the word in its ayah (1-based, as the page data numbers it).
+    let position: Int
 }
 
 struct AyahSpanS { let key: AyahRef; let line: Int; let left: CGFloat; let right: CGFloat }
@@ -165,7 +167,7 @@ final class MushafLayout {
             for (i, raw) in line.raws.enumerated() {
                 placed.append(PlacedWordS(key: AyahRef(Int(raw.word.surah), Int(raw.word.ayah)), line: line.number, x: xs[i], width: ws[i],
                                           text: raw.text, fontName: raw.font, size: raw.isText ? glyphSize * 0.8 : glyphSize, isEnd: raw.word.isAyahEnd,
-                                          marker: raw.isMarker ? Int(raw.word.ayah) : 0))
+                                          marker: raw.isMarker ? Int(raw.word.ayah) : 0, position: Int(raw.word.position)))
             }
         }
         words = placed
@@ -208,6 +210,19 @@ final class MushafLayout {
 
     func spans(of key: AyahRef) -> [AyahSpanS] { spans.filter { $0.key == key } }
 
+    /// The words of `key` on this page (ayah ends left out).
+    func wordCount(of key: AyahRef) -> Int { words.filter { $0.key == key && !$0.isEnd }.count }
+
+    /// Per line, the stretch of the first `count` words of `key` on this page, in reading order (the «По памяти» strip).
+    func spans(of key: AyahRef, firstWords count: Int) -> [AyahSpanS] {
+        guard count > 0 else { return [] }
+        let mine = words.filter { $0.key == key && !$0.isEnd }.sorted { $0.position < $1.position }.prefix(count)
+        return Dictionary(grouping: mine, by: \.line).keys.sorted().map { line in
+            let ws = mine.filter { $0.line == line }
+            return AyahSpanS(key: key, line: line, left: ws.map(\.x).min() ?? 0, right: ws.map { $0.x + $0.width }.max() ?? 0)
+        }
+    }
+
     /// The ayah under the point (`x` in block coordinates) on line `line`; a tap between two words takes the nearer one.
     func ayah(atX x: CGFloat, line: Int) -> AyahRef? {
         guard let ws = byLine[line] else { return nil }
@@ -232,7 +247,10 @@ struct PageInk {
 enum MushafRenderer {
     /// The words of the page (those whose look is hidden/waiting are drawn only when `hidden`), headers and Bismillahs, in an image
     /// `size` big. Pure CoreText/UIKit drawing, safe on any thread.
-    static func render(_ layout: MushafLayout, size: CGSize, slot: CGFloat, looks: [AyahRef: AyahLook], hidden: Bool, ink: PageInk, scale: CGFloat) -> UIImage {
+    /// `flagged`: the words (positions in their ayah) that «По памяти» found wrong, drawn in the due colour.
+    /// `shown`: in a hidden ayah, the first words (by position) already read aloud, drawn as they are.
+    static func render(_ layout: MushafLayout, size: CGSize, slot: CGFloat, looks: [AyahRef: AyahLook], flagged: [AyahRef: Set<Int>] = [:],
+                       shown: [AyahRef: Int] = [:], hidden: Bool, ink: PageInk, scale: CGFloat) -> UIImage {
         let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = false
         return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
             let left = (size.width - layout.blockWidth) / 2
@@ -254,10 +272,12 @@ enum MushafRenderer {
                 }
             }
             for w in layout.words {
-                let look = looks[w.key] ?? .normal
+                var look = looks[w.key] ?? .normal
+                if look == .hidden, !w.isEnd, let read = shown[w.key], w.position <= read { look = .normal }
                 let isHidden = look == .hidden || look == .waiting
                 if isHidden != hidden { continue }
-                var color = w.isEnd ? ink.primary : (look == .hard ? ink.due : ink.ink)
+                let wrong = !w.isEnd && flagged[w.key]?.contains(w.position) == true
+                var color = w.isEnd ? ink.primary : (look == .hard || wrong ? ink.due : ink.ink)
                 let alpha: CGFloat = look == .dimmed ? 0.4 : (look == .hidden ? 0.5 : (look == .waiting ? 0.4 : 1))
                 color = color.withAlphaComponent(alpha)
                 if w.marker > 0 {

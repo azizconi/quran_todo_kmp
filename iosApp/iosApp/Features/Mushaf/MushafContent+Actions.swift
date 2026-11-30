@@ -27,10 +27,16 @@ extension MushafContent {
                 IdleLock.set(on || ReadingPrefs.shared.keepScreenOn, owner: model)
                 // The audio and the voice never run together: sound that starts ends the listening.
                 if on, readAlong.isActive { readAlong.stop() }
+                if on, memory.isOn { memory.stop() }
             }
-            .onChange(of: scenePhase) { _, phase in if phase == .background { readAlong.stop() } }
-            .onDisappear { IdleLock.set(false, owner: model); readAlong.stop() }
+            .onChange(of: readAlong.state) { _, state in if state != .idle, memory.isOn { memory.stop() } }
+            .onChange(of: memory.isOn) { _, on in
+                if on { if readAlong.state != .idle { readAlong.stop() }; selected = nil }
+            }
+            .onChange(of: scenePhase) { _, phase in if phase == .background { readAlong.stop(); memory.stop() } }
+            .onDisappear { IdleLock.set(false, owner: model); readAlong.stop(); memory.stop() }
             .readAlongHost(readAlong)
+            .memoryRecitalHost(memory)
             .task(id: flash) {
                 guard flash != nil else { return }
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -67,13 +73,15 @@ extension MushafContent {
             let focused = !chrome && model.check.value == nil
             let topInset = focused ? max(proxy.safeAreaInsets.top, 24) + 4 : max(proxy.safeAreaInsets.top, 100)
             let reserve: CGFloat = focused ? max(proxy.safeAreaInsets.bottom, 12) + 22
-                : 64 + (model.check.value != nil || model.player.mini.value != nil ? 88 : 0) + (readAlong.state != .idle ? 130 : 0)
+                : 64 + (model.check.value != nil || model.player.mini.value != nil ? 88 : 0) + (readAlong.state != .idle || memory.isOn ? 130 : 0)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(1...total, id: \.self) { n in
                         let pageView = MushafPageView(
                             page: n, model: model, selected: selected, playing: playing, flash: flash,
-                            looks: model.looks(page: n), top: topInset, bottom: reserve,
+                            looks: memory.looks(page: n) ?? model.looks(page: n),
+                            memoryCurrent: n == memory.page ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
+                            memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
                             onTap: { ref in tapAyah(ref) },
                             zoomEnabled: zoomOn,
@@ -226,6 +234,26 @@ extension MushafContent {
         let next: CGFloat
         if direction > 0 { next = steps.first { $0 > zoom + 0.01 } ?? steps.last! } else { next = steps.last { $0 < zoom - 0.01 } ?? steps.first! }
         setZoom(next, animated: true)
+    }
+
+    /// «По памяти» from `from` (or the first ayah of `page`) to the end of the page. The Arabic words of the page name the wrong ones.
+    func startMemory(page: Int, from: AyahRef?) {
+        Task {
+            var texts: [AyahRef: [String]] = [:]
+            if let data = await MushafPageService.shared.load(page) {
+                for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
+            }
+            memory.request(page: page, from: from, texts: texts)
+        }
+    }
+
+    /// «Следующая страница» of the page result: the page turns and the next one is read from its first ayah.
+    func nextPageMemory() {
+        let next = memory.page + 1
+        guard next <= total else { return }
+        lastManualTurn = Date()
+        withQhAnimation(QhMotion.gentle) { current = next }
+        startMemory(page: next, from: nil)
     }
 
     func nextSurahReadAlong() {

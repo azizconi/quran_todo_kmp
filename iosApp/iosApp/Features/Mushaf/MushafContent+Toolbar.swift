@@ -27,7 +27,13 @@ extension MushafContent {
           HStack(spacing: 0) {
             let rv = copy.readerVoice
             if !typeSize.isAccessibilitySize {
-                Button { startFollow(page: page) } label: {
+                // The voice: «Следить за чтением» (the text stays) or «По памяти» (the ayahs are hidden and open as they are read).
+                Menu {
+                    Button { startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    if memory.isOffered {
+                        Button { startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
+                    }
+                } label: {
                     // The icon alone: a hidden title still took room in the bar and pushed «Aa» and «⋯» apart.
                     Image(systemName: "mic").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.primary).frame(width: 40, height: 44)
                 }
@@ -45,6 +51,9 @@ extension MushafContent {
                 }
                 if typeSize.isAccessibilitySize {
                     Button { startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    if memory.isOffered {
+                        Button { startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
+                    }
                 }
                 Button { startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
                 if typeSize.isAccessibilitySize {

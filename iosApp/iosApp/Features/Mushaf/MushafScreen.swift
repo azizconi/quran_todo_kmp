@@ -59,6 +59,8 @@ struct MushafContent: View {
     @State var zoomOn = IosUi.shared.uiPrefs.mushafZoomOn.value.boolValue
     /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
     @State var readAlong = ReadAlong()
+    /// «По памяти»: the ayahs of the page are hidden and open as they are read aloud.
+    @State var memory = MemoryRecital()
 
     let total = 604
     let initial: Int
@@ -89,7 +91,10 @@ struct MushafContent: View {
                                       onClose: { withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
                         .transition(.opacity)
                 }
-                if readAlong.state != .idle, check == nil {
+                if memory.isOn, check == nil {
+                    MemoryPanel(recital: memory, onNextPage: memory.page < total ? { nextPageMemory() } : nil)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if readAlong.state != .idle, check == nil {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let check {
@@ -101,9 +106,10 @@ struct MushafContent: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .padding(.bottom, readAlong.state != .idle ? 0 : 6)
+            .padding(.bottom, readAlong.state != .idle || memory.isOn ? 0 : 6)
             .animation(reduced ? nil : QhMotion.bounds, value: mini != nil && chrome)
             .animation(reduced ? nil : QhMotion.snappy, value: readAlong.state)
+            .animation(reduced ? nil : QhMotion.snappy, value: memory.isOn)
             .animation(reduced ? nil : QhMotion.snappy, value: check != nil)
         }
         .overlay(alignment: .top) {

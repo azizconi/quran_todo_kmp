@@ -69,7 +69,33 @@ data class ReaderVoiceCopy(
     val mushafZoomSwitch: String,
     /** The «×» of the zoom control: turns the zoom option off (VoiceOver/TalkBack label). */
     val zoomOff: String,
+    // «По памяти» on the pages: the ayahs are hidden, the person reads aloud, an ayah opens when it is read, mistakes are named
+    val memoryMode: String,
+    val memoryIntro: String,
+    val memoryListeningPattern: String,
+    val memoryCleanPattern: String,
+    val memoryMistakesPattern: String,
+    val memoryMissed: String,
+    val memoryNotExact: String,
+    val memoryChecking: String,
+    val pageDone: String,
+    val pageClean: String,
+    val pageMistakesPattern: String,
+    val nextPageAction: String,
+    val againAction: String,
 ) {
+    /** "From memory · ayah 5". */
+    fun memoryListening(ayah: Int): String = memoryListeningPattern.replace("{n}", ayah.toString())
+
+    /** "Ayah 5 — no mistakes". */
+    fun memoryClean(ayah: Int): String = memoryCleanPattern.replace("{n}", ayah.toString())
+
+    /** "Ayah 5: mistakes" (when the words cannot be named). */
+    fun memoryMistakes(ayah: Int): String = memoryMistakesPattern.replace("{n}", ayah.toString())
+
+    /** "Mistakes: 3". */
+    fun pageMistakes(count: Int): String = pageMistakesPattern.replace("{n}", count.toString())
+
     /** "Repeat 3 of 10". */
     fun repeatState(n: Int, total: Int): String = repeatPattern.replace("{n}", n.toString()).replace("{total}", total.toString())
 
@@ -102,6 +128,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusCheckNow = "Проверить сейчас", plusLearnMore = "Подробнее о Hifz+",
         limitTitle = "Проверка на сегодня использована", limitBody = "Завтра будет ещё одна проверка без подписки. С Hifz+ можно проверять голосом сколько угодно.", limitNotNow = "Не сейчас",
         zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб", mushafZoomSwitch = "Масштаб", zoomOff = "Убрать масштаб",
+        memoryMode = "По памяти", memoryIntro = "Аяты скрыты. Читайте вслух по памяти: аят откроется, когда вы его прочитаете, а ошибки будут отмечены.",
+        memoryListeningPattern = "По памяти · аят {n}", memoryCleanPattern = "Аят {n} — без ошибок", memoryMistakesPattern = "Аят {n}: есть ошибки",
+        memoryMissed = "пропущено", memoryNotExact = "неточно", memoryChecking = "Проверяю…",
+        pageDone = "Страница прочитана", pageClean = "Без ошибок", pageMistakesPattern = "Ошибок: {n}",
+        nextPageAction = "Следующая страница", againAction = "Ещё раз",
     )
     AppLanguage.EN -> ReaderVoiceCopy(
         listenAction = "Listen", follow = "Follow my reading", followShort = "Follow", checkYourself = "Check yourself",
@@ -123,6 +154,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusCheckNow = "Check now", plusLearnMore = "Learn more about Hifz+",
         limitTitle = "Today’s check is used", limitBody = "There will be another check without a subscription tomorrow. With Hifz+ you can check by voice as often as you like.", limitNotNow = "Not now",
         zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom", mushafZoomSwitch = "Zoom", zoomOff = "Turn off zoom",
+        memoryMode = "From memory", memoryIntro = "The ayahs are hidden. Read aloud from memory: an ayah opens once you have read it, and mistakes are marked.",
+        memoryListeningPattern = "From memory · ayah {n}", memoryCleanPattern = "Ayah {n} — no mistakes", memoryMistakesPattern = "Ayah {n}: mistakes",
+        memoryMissed = "missed", memoryNotExact = "not exact", memoryChecking = "Checking…",
+        pageDone = "Page finished", pageClean = "No mistakes", pageMistakesPattern = "Mistakes: {n}",
+        nextPageAction = "Next page", againAction = "Again",
     )
     AppLanguage.TG -> ReaderVoiceCopy(
         listenAction = "Шунидан", follow = "Пайравӣ аз хондан", followShort = "Пайравӣ", checkYourself = "Худро санҷед",
@@ -145,6 +181,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusCheckNow = "Ҳозир санҷед", plusLearnMore = "Дар бораи Hifz+ бештар",
         limitTitle = "Санҷиши имрӯза истифода шуд", limitBody = "Фардо боз як санҷиш бе обуна ҳаст. Бо Hifz+ бо овоз ҳар қадар хоҳед санҷида метавонед.", limitNotNow = "Не ҳозир",
         zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза", mushafZoomSwitch = "Калон кардан", zoomOff = "Хомӯш кардани калонкунӣ",
+        memoryMode = "Аз ёд", memoryIntro = "Оятҳо пинҳонанд. Аз ёд бо овоз хонед: оят баъди хондан кушода мешавад ва хатоҳо нишон дода мешаванд.",
+        memoryListeningPattern = "Аз ёд · ояти {n}", memoryCleanPattern = "Ояти {n} — бе хато", memoryMistakesPattern = "Ояти {n}: хато ҳаст",
+        memoryMissed = "партофта шуд", memoryNotExact = "ноаниқ", memoryChecking = "Санҷида истодаам…",
+        pageDone = "Саҳифа хонда шуд", pageClean = "Бе хато", pageMistakesPattern = "Хатоҳо: {n}",
+        nextPageAction = "Саҳифаи навбатӣ", againAction = "Боз як бор",
     )
     AppLanguage.UZ -> ReaderVoiceCopy(
         listenAction = "Tinglash", follow = "O‘qishni kuzatish", followShort = "Kuzatish", checkYourself = "O‘zingizni tekshiring",
@@ -167,6 +208,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusCheckNow = "Hozir tekshirish", plusLearnMore = "Hifz+ haqida batafsil",
         limitTitle = "Bugungi tekshiruv ishlatildi", limitBody = "Ertaga obunasiz yana bitta tekshiruv bo‘ladi. Hifz+ bilan ovoz orqali istalgancha tekshirish mumkin.", limitNotNow = "Hozir emas",
         zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish", mushafZoomSwitch = "Kattalashtirish", zoomOff = "Kattalashtirishni o‘chirish",
+        memoryMode = "Yoddan", memoryIntro = "Oyatlar yashirilgan. Yoddan ovoz chiqarib o‘qing: oyat o‘qilgach ochiladi, xatolar belgilanadi.",
+        memoryListeningPattern = "Yoddan · {n}-oyat", memoryCleanPattern = "{n}-oyat — xatosiz", memoryMistakesPattern = "{n}-oyat: xato bor",
+        memoryMissed = "tushib qoldi", memoryNotExact = "noaniq", memoryChecking = "Tekshirilmoqda…",
+        pageDone = "Sahifa o‘qib bo‘lindi", pageClean = "Xatosiz", pageMistakesPattern = "Xatolar: {n}",
+        nextPageAction = "Keyingi sahifa", againAction = "Yana bir bor",
     )
     AppLanguage.TR -> ReaderVoiceCopy(
         listenAction = "Dinle", follow = "Okumayı izle", followShort = "İzle", checkYourself = "Kendinizi sınayın",
@@ -189,5 +235,10 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusCheckNow = "Şimdi kontrol et", plusLearnMore = "Hifz+ hakkında daha fazla",
         limitTitle = "Bugünkü kontrol kullanıldı", limitBody = "Yarın abonelik olmadan bir kontrol daha var. Hifz+ ile istediğiniz kadar sesle kontrol edebilirsiniz.", limitNotNow = "Şimdi değil",
         zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla", mushafZoomSwitch = "Yakınlaştırma", zoomOff = "Yakınlaştırmayı kapat",
+        memoryMode = "Ezberden", memoryIntro = "Ayetler gizli. Ezberden sesli okuyun: ayet okununca açılır, hatalar işaretlenir.",
+        memoryListeningPattern = "Ezberden · {n}. ayet", memoryCleanPattern = "{n}. ayet — hatasız", memoryMistakesPattern = "{n}. ayet: hata var",
+        memoryMissed = "atlandı", memoryNotExact = "tam değil", memoryChecking = "Kontrol ediliyor…",
+        pageDone = "Sayfa okundu", pageClean = "Hatasız", pageMistakesPattern = "Hatalar: {n}",
+        nextPageAction = "Sonraki sayfa", againAction = "Tekrar",
     )
 }

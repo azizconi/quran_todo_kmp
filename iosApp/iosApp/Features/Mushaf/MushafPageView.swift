@@ -14,6 +14,11 @@ struct MushafPageView: View {
     let playing: AyahRef?
     let flash: AyahRef?
     let looks: [AyahRef: AyahLook]
+    /// «По памяти»: the hidden ayah being read (a strip under it fills as it is read: `memoryProgress` 0...1) and the wrong words of the
+    /// opened ayahs (0-based indices, with the number of words the check knows: they are coloured only when that matches the page).
+    var memoryCurrent: AyahRef?
+    var memoryProgress: Double = 0
+    var memoryFlagged: [AyahRef: (words: Set<Int>, count: Int)] = [:]
     let top: CGFloat
     let bottom: CGFloat
     let active: Bool
@@ -66,6 +71,8 @@ struct MushafPageView: View {
         let glyph = MushafLayout.glyphSize(block: block)
         let prefs = ReadingPrefs.shared
         let looksKey = looks.map { "\($0.key.surah):\($0.key.ayah)=\($0.value)" }.sorted().joined()
+            + memoryFlagged.map { "\($0.key.surah):\($0.key.ayah)!\($0.value.words.sorted())" }.sorted().joined()
+            + (memoryCurrent.map { "@\($0.surah):\($0.ayah)~\(Int(memoryProgress * 1000))" } ?? "")
         // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
         let textReady = !model.arabicNames.value.isEmpty
         let sharp = zoom >= 1.5 && looks.isEmpty
@@ -115,10 +122,17 @@ struct MushafPageView: View {
         let usedSlot = MushafLayout.slotHeight(body: bodyHeight, glyph: built.glyphSize, lineCount: built.lineCount)
         let imgSize = CGSize(width: size.width, height: bodyHeight)
         let looksCopy = looks
+        // «По памяти»: the words of the hidden ayah open one by one as they are read.
+        var shown: [AyahRef: Int] = [:]
+        if let ref = memoryCurrent { shown[ref] = Int((memoryProgress * Double(built.wordCount(of: ref))).rounded(.down)) }
+        var flagged: [AyahRef: Set<Int>] = [:]
+        for (ref, wrong) in memoryFlagged where built.wordCount(of: ref) == wrong.count {
+            flagged[ref] = Set(wrong.words.map { $0 + 1 })
+        }
         let result = await Task.detached(priority: .userInitiated) { () -> (UIImage, UIImage?) in
-            let visible = MushafRenderer.render(built, size: imgSize, slot: usedSlot, looks: looksCopy, hidden: false, ink: ink, scale: scale)
+            let visible = MushafRenderer.render(built, size: imgSize, slot: usedSlot, looks: looksCopy, flagged: flagged, shown: shown, hidden: false, ink: ink, scale: scale)
             let anyHidden = looksCopy.values.contains { $0 == .hidden || $0 == .waiting }
-            let hid = anyHidden ? MushafRenderer.render(built, size: imgSize, slot: usedSlot, looks: looksCopy, hidden: true, ink: ink, scale: scale) : nil
+            let hid = anyHidden ? MushafRenderer.render(built, size: imgSize, slot: usedSlot, looks: looksCopy, shown: shown, hidden: true, ink: ink, scale: scale) : nil
             return (visible, hid)
         }.value
         layout = built
@@ -141,11 +155,20 @@ struct MushafPageView: View {
         let gold = c.gold.opacity(c.isDark ? 0.30 : 0.24)
         // The picked ayah: the same wash as a picked row of the text reader (primary at 8 %, radius 16).
         let pick = c.primary.opacity(c.isDark ? 0.16 : 0.08)
-        let current: AyahRef? = model.check.value?.current.map { AyahRef($0.key) }
+        let current: AyahRef? = model.check.value?.current.map { AyahRef($0.key) } ?? memoryCurrent
         let entries: [(AyahRef?, Color, CGFloat)] = [
             (selected, pick, 16), (flash, gold, layout.glyphSize * 0.28), (current, gold, layout.glyphSize * 0.28),
             (playing, c.primary.opacity(c.isDark ? 0.30 : 0.18), layout.glyphSize * 0.28)]
+        // Hidden ayahs keep their shape: a pale bar on each of their lines, so the page still shows where every ayah is.
+        let veiled = looks.filter { $0.value == .hidden || $0.value == .waiting }.keys.sorted { ($0.surah, $0.ayah) < ($1.surah, $1.ayah) }
         return ZStack(alignment: .topLeading) {
+            ForEach(veiled, id: \.self) { ref in
+                ForEach(Array(layout.spans(of: ref).enumerated()), id: \.offset) { _, span in
+                    Capsule().fill(c.ink.opacity(c.isDark ? 0.10 : 0.06))
+                        .frame(width: span.right - span.left, height: slot * 0.42)
+                        .offset(x: left + span.left, y: top + CGFloat(span.line - 1) * slot + slot * 0.29)
+                }
+            }
             ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                 if let ref = entry.0 {
                     ForEach(Array(layout.spans(of: ref).enumerated()), id: \.offset) { _, span in
