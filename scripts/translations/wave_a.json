@@ -165,21 +165,6 @@
       ]
     },
     {
-      "code": "kk",
-      "nativeName": "Қазақша",
-      "direction": "ltr",
-      "script": "cyrillic",
-      "editions": [
-        {
-          "key": "kazakh_altai",
-          "kind": "translation",
-          "role": "main",
-          "name": "Khalifa Altai",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "ky",
       "nativeName": "Кыргызча",
       "direction": "ltr",

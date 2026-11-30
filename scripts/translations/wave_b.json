@@ -155,13 +155,6 @@
           "role": "main",
           "name": "Muhammad Suleiman",
           "approved": false
-        },
-        {
-          "key": "chinese_makin",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Ma Jian (Makin)",
-          "approved": false
         }
       ]
     },
@@ -176,21 +169,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Saeed Sato",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ko",
-      "nativeName": "한국어",
-      "direction": "ltr",
-      "script": "hangul",
-      "editions": [
-        {
-          "key": "korean_hamid",
-          "kind": "translation",
-          "role": "main",
-          "name": "Hamid Choi",
           "approved": false
         }
       ]

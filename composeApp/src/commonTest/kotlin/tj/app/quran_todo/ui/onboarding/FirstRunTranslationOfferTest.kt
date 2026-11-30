@@ -25,7 +25,7 @@ class FirstRunTranslationOfferTest {
     fun thePhoneOrItsCountryNamesTheLanguage() {
         assertEquals("ur", offer(AppLanguage.EN, listOf("ur-PK"))?.language?.code)
         assertEquals("ur", offer(AppLanguage.EN, listOf("en-PK"), region = "PK")?.language?.code)
-        assertEquals("kk", offer(AppLanguage.RU, listOf("ru-KZ", "kk-KZ"))?.language?.code)
+        assertEquals("ky", offer(AppLanguage.RU, listOf("ru-KG", "ky-KG"))?.language?.code)
         assertEquals(editionsIn(TextLanguage.byCode("ur")!!).first(), offer(AppLanguage.EN, listOf("ur")), "the main edition")
     }
 

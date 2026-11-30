@@ -36,7 +36,7 @@ class TranslationPickerModelTest {
     @Test
     fun thePhoneAndItsRegionBringTheirLanguagesUp() {
         assertEquals(listOf("en", "ur"), codes(sections(AppLanguage.EN, tags = listOf("en-PK"), region = "PK").forYou))
-        assertEquals(listOf("ru", "kk"), codes(sections(AppLanguage.RU, tags = listOf("kk-KZ", "ru-KZ")).forYou))
+        assertEquals(listOf("ru", "ky"), codes(sections(AppLanguage.RU, tags = listOf("ky-KG", "ru-KG")).forYou))
         assertEquals(listOf("en", "prs", "ps"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
         // At most three besides the interface.
         assertEquals(4, sections(AppLanguage.EN, region = "IN").forYou.size)
@@ -67,7 +67,7 @@ class TranslationPickerModelTest {
         }
         assertTrue("tr" in codes(sections(AppLanguage.EN, query = "Turkce").results!!), "marks left out")
         assertTrue("uz" in codes(sections(AppLanguage.EN, query = "ozbek").results!!), "the ‘ left out")
-        assertTrue("kk" in codes(sections(AppLanguage.TG, query = "қазоқ").results!!))
+        assertTrue("ky" in codes(sections(AppLanguage.TG, query = "қирғиз").results!!))
     }
 
     @Test
