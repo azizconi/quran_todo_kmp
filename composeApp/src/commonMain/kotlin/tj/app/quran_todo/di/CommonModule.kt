@@ -2,6 +2,7 @@ package tj.app.quran_todo.di
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import tj.app.quran_todo.common.utils.Constants
 import tj.app.quran_todo.data.database.QuranTodoDatabase
 import tj.app.quran_todo.data.remote.DataDebug
 import tj.app.quran_todo.data.repository.AyahTodoRepositoryImpl
@@ -63,6 +64,7 @@ val commonModule = module {
             versions = TranslationVersions.shared,
             bundled = get(),
             debug = getOrNull<DataDebug>() ?: DataDebug.Off,
+            mirrorBaseUrl = Constants.TRANSLATION_MIRROR_BASE_URL,
         )
     }
 

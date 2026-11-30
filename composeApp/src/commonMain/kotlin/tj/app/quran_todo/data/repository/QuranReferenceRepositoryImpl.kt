@@ -7,6 +7,7 @@ import io.ktor.client.request.get
 import io.ktor.http.isSuccess
 import io.ktor.util.date.getTimeMillis
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +33,9 @@ import tj.app.quran_todo.data.remote.DataDebug
 import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.FailureThrottle
 import tj.app.quran_todo.data.translation.QuranEditionResponse
+import tj.app.quran_todo.data.translation.MirrorEdition
 import tj.app.quran_todo.data.translation.TranslationEdition
+import tj.app.quran_todo.data.translation.TranslationMirror
 import tj.app.quran_todo.data.translation.TranslationOrigin
 import tj.app.quran_todo.data.translation.TranslationSelection
 import tj.app.quran_todo.data.translation.QuranEncResponse
@@ -57,6 +60,11 @@ class QuranReferenceRepositoryImpl(
     private val versions: TranslationVersions = TranslationVersions({ null }, {}),
     /** The editions that ship inside the app: read before the network, never copied into Room. */
     private val bundled: BundledTranslations = BundledTranslations(),
+    /**
+     * Our mirror of QuranEnc (`.../index.json` and one `.tsvgz` per edition), ending with `/`; null asks QuranEnc only. A whole
+     * QuranEnc edition is taken from the mirror when it has the newest version, else from QuranEnc surah by surah.
+     */
+    private val mirrorBaseUrl: String? = null,
 ) : QuranReferenceRepository {
     override suspend fun getChapterNames(language: AppLanguage): Map<Int, ChapterNameModel> {
         if (bundledChapterNames.isBundled(language)) {
@@ -342,8 +350,13 @@ class QuranReferenceRepositoryImpl(
         return store(edition, rows)
     }
 
-    /** QuranEnc has no request for the whole Quran: 114 requests (one per surah), written together at the end, so a stop leaves nothing half. */
+    /**
+     * A whole QuranEnc edition: one file of our mirror when it has the newest version and its sum matches, else QuranEnc itself,
+     * which has no request for the whole Quran: 114 requests (one per surah), written together at the end, so a stop leaves
+     * nothing half.
+     */
     private suspend fun downloadWholeQuranEnc(edition: TranslationEdition): WholeDownloadResult {
+        fromMirror(edition)?.let { return store(edition, it.rows, it.notes, it.version) }
         val rows = ArrayList<AyahTranslationEntity>(QuranFacts.AYAH_COUNT)
         val notes = ArrayList<AyahTranslationNoteEntity>()
         for (surah in 1..QuranFacts.SURAH_COUNT) {
@@ -370,17 +383,49 @@ class QuranReferenceRepositoryImpl(
         return store(edition, rows, notes)
     }
 
+    /**
+     * The edition from the mirror, or null when the mirror is off, does not have it, has an older version, cannot be reached or
+     * sends a file that does not match its sum (the caller then asks QuranEnc; the reason is logged, the person sees nothing).
+     */
+    private suspend fun fromMirror(edition: TranslationEdition): MirrorEdition? {
+        val base = mirrorBaseUrl ?: return null
+        return try {
+            val indexResponse = client.get(TranslationMirror.url(base, TranslationMirror.INDEX))
+            // Not published yet (or taken down): QuranEnc, quietly.
+            if (indexResponse.status.value == 404) return null
+            if (!indexResponse.status.isSuccess()) throw IllegalStateException("mirror index: HTTP ${indexResponse.status.value}")
+            val entry = TranslationMirror.parseIndex(indexResponse.body<String>())[edition.key] ?: return null
+            if (!TranslationMirror.isCurrent(entry, versions.latest(edition))) return null
+            val fileResponse = client.get(TranslationMirror.url(base, entry.file)) {
+                timeout {
+                    requestTimeoutMillis = WHOLE_REQUEST_TIMEOUT_MS
+                    socketTimeoutMillis = WHOLE_REQUEST_TIMEOUT_MS
+                }
+            }
+            if (!fileResponse.status.isSuccess()) throw IllegalStateException("mirror ${entry.file}: HTTP ${fileResponse.status.value}")
+            val bytes = fileResponse.body<ByteArray>()
+            withContext(Dispatchers.Default) { TranslationMirror.decode(entry, bytes, edition.key) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            AppTelemetry.logError(throwable = error, context = "translation_mirror_fallback", params = mapOf("edition" to edition.key))
+            null
+        }
+    }
+
     private suspend fun store(
         edition: TranslationEdition,
         rows: List<AyahTranslationEntity>,
         notes: List<AyahTranslationNoteEntity> = emptyList(),
+        /** The version of what is stored; by default the newest known (a download from QuranEnc itself). */
+        version: String? = versions.latest(edition),
     ): WholeDownloadResult {
         withContext(NonCancellable) {
             rows.chunked(WRITE_CHUNK).forEach { ayahTranslationDao.insertAll(it) }
             // The notes of the new version replace those of an older download (a note that was dropped must not stay).
             ayahTranslationDao.deleteNotesByEdition(edition.key)
             notes.chunked(WRITE_CHUNK).forEach { ayahTranslationDao.insertNotes(it) }
-            versions.record(edition)
+            versions.record(edition, version)
         }
         _translationChanges.value += 1
         return WholeDownloadResult.DONE

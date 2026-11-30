@@ -128,8 +128,9 @@ class TranslationVersions(
     /** The version of the copy in Room (a download), not counting the bundled file; null when nothing was recorded. */
     fun downloaded(key: String): String? = all()[key]
 
-    fun record(edition: TranslationEdition) {
-        val version = latest(edition) ?: return
+    /** Keeps [version] as the one on this phone: by default the newest known (a download from QuranEnc is always the newest). */
+    fun record(edition: TranslationEdition, version: String? = latest(edition)) {
+        version ?: return
         write(json.encodeToString(serializer, all() + (edition.key to version)))
     }
 

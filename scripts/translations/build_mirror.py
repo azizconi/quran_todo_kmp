@@ -6,6 +6,7 @@ Three steps, each its own command:
     python3 scripts/translations/build_mirror.py fetch [key ...]   # QuranEnc -> build/translations_mirror/*.tsvgz + index.json
     python3 scripts/translations/build_mirror.py check             # checks every file -> build/translations_mirror/report.md
     python3 scripts/translations/build_mirror.py catalog           # writes GeneratedTranslations.kt for the app
+    python3 scripts/translations/build_mirror.py publish --repo OWNER/NAME [--all] [--yes]   # the mirror (stage 3)
 
 `fetch` downloads every edition of scripts/translations/wave_a.json from QuranEnc, surah by surah (the same request the app
 uses, with the checks of build_bundled.py: 114 surahs, the ayah count of every surah, no empty text), and writes it in the
@@ -25,6 +26,14 @@ docs/redesign/TRANSLATION_QUALITY.md before the edition is approved.
 `catalog` writes composeApp/.../data/translation/GeneratedTranslations.kt from wave_a.json and index.json: the new text
 languages and the editions. An edition with "approved": false in wave_a.json is in the catalog but never offered.
 
+`publish` puts the files on our mirror: the GitHub Release `translations` of the repository (stage 3). The app reads
+`index.json` there, downloads one `.tsvgz` and stores it only when its size and sha256 match and its version is the newest
+the app knows; otherwise it asks QuranEnc surah by surah. Only approved editions are published (--all adds those still
+waiting, for readers testing a debug build). Every file is checked again (sum, 6236 ayahs) and a failure stops the publish.
+Without --yes it only prints what it would do. The files go up first and the index last, so the index never names a file
+that is not there. Needs the GitHub CLI (`gh auth login`). Do not publish before QuranEnc has answered the letter of stage 0
+(docs/redesign/TRANSLATION_LETTERS.md §1a).
+
 Python 3, standard library only.
 """
 import argparse
@@ -33,6 +42,8 @@ import hashlib
 import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unicodedata
 import urllib.request
@@ -366,6 +377,57 @@ def cmd_catalog(args):
     print(f"wrote {KOTLIN.relative_to(ROOT)}")
 
 
+# -- publish -------------------------------------------------------------------------------------------------------------
+
+MIRROR_TAG = "translations"
+APP_FIELDS = ("key", "language", "file", "version", "ayahs", "bytes", "sha256", "fetchedAt", "source")
+
+
+def cmd_publish(args):
+    config = load_config()
+    manifest = read_manifest()
+    chosen = [(language, edition) for language, edition in editions(config) if args.all or edition.get("approved")]
+    if not chosen:
+        raise SystemExit("nothing to publish: no edition is approved in wave_a.json (--all publishes those still waiting)")
+    dist = OUT / "publish"
+    if dist.exists():
+        shutil.rmtree(dist)
+    dist.mkdir(parents=True)
+    rows = []
+    for language, edition in chosen:
+        key = f"qe:{edition['key']}"
+        entry = manifest.get(key)
+        if not entry or not (OUT / entry["file"]).exists():
+            raise SystemExit(f"{key}: not fetched (run fetch)")
+        data = (OUT / entry["file"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != entry["sha256"] or len(data) != entry["bytes"]:
+            raise SystemExit(f"{key}: the file does not match index.json (run fetch --refresh)")
+        if len(read_tsvgz(OUT / entry["file"])) != AYAH_COUNT:
+            raise SystemExit(f"{key}: not {AYAH_COUNT} ayahs")
+        shutil.copyfile(OUT / entry["file"], dist / entry["file"])
+        rows.append({field: entry.get(field) for field in APP_FIELDS})
+    (dist / "index.json").write_text(json.dumps({"editions": rows}, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    files = [str(dist / row["file"]) for row in rows]
+    size = sum(row["bytes"] for row in rows)
+    print(f"{len(rows)} editions, {size // 1024} KB, release '{MIRROR_TAG}' of {args.repo}:")
+    for row in rows:
+        print(f"  {row['key']} {row['version']} {row['bytes'] // 1024} KB")
+    if not args.yes:
+        print("dry run: nothing published (add --yes)")
+        return
+    exists = subprocess.run(["gh", "release", "view", MIRROR_TAG, "--repo", args.repo], capture_output=True).returncode == 0
+    if not exists:
+        subprocess.run(
+            ["gh", "release", "create", MIRROR_TAG, "--repo", args.repo, "--title", "Translations mirror", "--notes",
+             "Quran translations of QuranEnc.com, unchanged, one file per edition (scripts/translations/build_mirror.py). "
+             "index.json lists the version, size and sha256 of every file."],
+            check=True,
+        )
+    subprocess.run(["gh", "release", "upload", MIRROR_TAG, *files, "--repo", args.repo, "--clobber"], check=True)
+    subprocess.run(["gh", "release", "upload", MIRROR_TAG, str(dist / "index.json"), "--repo", args.repo, "--clobber"], check=True)
+    print("published")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -374,8 +436,12 @@ def main():
     fetch.add_argument("--refresh", action="store_true")
     sub.add_parser("check")
     sub.add_parser("catalog")
+    publish = sub.add_parser("publish")
+    publish.add_argument("--repo", required=True, help="owner/name of the GitHub repository whose release is the mirror")
+    publish.add_argument("--all", action="store_true", help="also the editions still waiting for approval")
+    publish.add_argument("--yes", action="store_true", help="really publish (without it: a dry run)")
     args = parser.parse_args()
-    {"fetch": cmd_fetch, "check": cmd_check, "catalog": cmd_catalog}[args.command](args)
+    {"fetch": cmd_fetch, "check": cmd_check, "catalog": cmd_catalog, "publish": cmd_publish}[args.command](args)
 
 
 if __name__ == "__main__":
