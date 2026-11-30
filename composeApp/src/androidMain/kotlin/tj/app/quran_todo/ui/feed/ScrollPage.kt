@@ -43,6 +43,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import tj.app.quran_todo.ui.components.AyahNumberRing
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
@@ -75,16 +79,14 @@ private val FadeEdge = 24.dp
 private val PeekGap = 8.dp
 
 /** The arabic lags behind the page by this share of the page height while the pager moves (motion №13). */
-private const val ArabicLag = 0.15f
 
 /** The size of the hop of the first-time hint (motion №15). */
 private val HintHop = 24.dp
 
 /**
  * One ayah on one screen (§3.3): the translation, big and centred (its size comes from the settings), the arabic above it, smaller and
- * muted (it can be turned off in «⋯»), «2:255» under them, and the beginning of the next ayah peeking out over the bottom bar.
- * [pageOffset] is how far this page is from the middle of the pager (pages, signed); it only moves the arabic (№13), and it is read in a
- * graphics layer, so a swipe recomposes nothing. A long ayah at a big size scrolls inside its page and is never cut.
+ * muted (it can be turned off in «⋯»), the ayah number in its ring with the surah name under them, and the beginning of the next ayah
+ * peeking out over the bottom bar. A long ayah at a big size scrolls inside its page and is never cut.
  *
  * Gestures: a tap hides or shows the bars, a double tap sets the bookmark, a long press opens the preview of «Поделиться».
  */
@@ -97,7 +99,6 @@ internal fun ScrollPage(
     isCurrent: Boolean,
     peek: String?,
     showHint: Boolean,
-    pageOffset: () -> Float,
     copy: FeedCopy,
     reading: ReadingCopy,
     topSpace: Dp,
@@ -196,11 +197,7 @@ internal fun ScrollPage(
                         style = type.quranBody(quranFamily, (arabicSize * 0.72f / arabicCap).sp),
                         color = colors.inkSecondary,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer {
-                                if (!reduced) translationY = pageOffset() * ArabicLag * this.size.height
-                            },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 val translation = ayah.translation
@@ -219,12 +216,22 @@ internal fun ScrollPage(
                         .fillMaxWidth()
                         .padding(top = if (showArabic) QhSpacing.x6 else 0.dp),
                 )
-                Text(
-                    text = ayah.reference,
-                    style = type.label,
-                    color = colors.inkSecondary,
-                    modifier = Modifier.padding(top = QhSpacing.x4, bottom = QhSpacing.x2),
-                )
+                // Which ayah this is, said once and plainly: its number in the ring and the name of the surah (as on iOS).
+                Row(
+                    Modifier
+                        .padding(top = QhSpacing.x5, bottom = QhSpacing.x2)
+                        .clearAndSetSemantics { contentDescription = "${ayah.surahName}, ${ayah.ayah}" },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+                ) {
+                    AyahNumberRing(number = ayah.ayah, size = 30.dp)
+                    Text(
+                        text = ayah.surahName,
+                        style = type.callout.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.inkSecondary,
+                        maxLines = 1,
+                    )
+                }
             }
         }
         // While a long ayah goes on below, a small arrow stands instead of the peek of the next one.

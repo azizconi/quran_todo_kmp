@@ -17,9 +17,10 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -28,17 +29,18 @@ import tj.app.quran_todo.ui.theme.QhTheme
 private const val DrawMillis = 450
 
 /**
- * The bookmark ribbon (not a star: a flat ribbon with a notched end) drawn by a pen when it is set (motion №14): the outline is cut out of
- * the path with `PathMeasure.getSegment` while a value runs 0..1 in 450 ms, then the ribbon fills. Taking the bookmark off hides it at
- * once, without effect. Under «reduce motion» the finished ribbon fades in.
+ * The answer to saving an ayah (motion №14): the bookmark ribbon (not a star: a flat ribbon with a notched end) is drawn by a pen —
+ * the outline is cut out of the path with `PathMeasure.getSegment` while a value runs 0..1 in 450 ms — fills, stays a moment and fades.
+ * It is only that answer: whether the ayah is saved is shown in one place, the «Сохранить» button of the bar. Taking the bookmark off
+ * hides it at once. Under «reduce motion» the finished ribbon fades in and out.
  *
- * Put it under `key(index)`: a ribbon that is already set when the ayah comes on screen stands there finished; only a change of
- * [bookmarked] inside one ayah draws.
+ * Put it under `key(index)`: an ayah that is already saved when it comes on screen shows nothing; only a save inside one ayah (or
+ * [replay]) draws.
  */
 @Composable
 internal fun BookmarkPen(
     bookmarked: Boolean,
-    label: String,
+    @Suppress("UNUSED_PARAMETER") label: String,
     modifier: Modifier = Modifier,
     width: Dp = 26.dp,
     height: Dp = 38.dp,
@@ -47,25 +49,34 @@ internal fun BookmarkPen(
 ) {
     val reduced = LocalReducedMotion.current
     val color = QhTheme.colors.primary
-    val progress = remember { Animatable(if (bookmarked) 1f else 0f) }
+    val progress = remember { Animatable(0f) }
+    val shown = remember { Animatable(0f) }
+    var seenBookmarked by remember { mutableStateOf(bookmarked) }
     var seenReplay by remember { mutableIntStateOf(replay) }
-    LaunchedEffect(bookmarked, reduced, replay) {
+    LaunchedEffect(bookmarked, replay) {
+        val saved = bookmarked && !seenBookmarked
         val again = replay != seenReplay
+        seenBookmarked = bookmarked
         seenReplay = replay
         if (!bookmarked) {
+            shown.animateTo(0f, tween(150))
             progress.snapTo(0f)
-        } else if (progress.value < 1f || again) {
-            if (reduced) {
-                progress.animateTo(1f, tween(150))
-            } else {
-                progress.snapTo(0f)
-                progress.animateTo(1f, tween(DrawMillis, easing = LinearOutSlowInEasing))
-            }
+            return@LaunchedEffect
         }
+        if (!saved && !again) return@LaunchedEffect
+        shown.snapTo(1f)
+        if (reduced) {
+            progress.snapTo(1f)
+        } else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(DrawMillis, easing = LinearOutSlowInEasing))
+        }
+        delay(if (reduced) 800L else 750L)
+        shown.animateTo(0f, tween(350))
     }
-    Canvas(modifier.size(width, height).semantics { contentDescription = if (bookmarked) label else "" }) {
+    Canvas(modifier.size(width, height).graphicsLayer { alpha = shown.value }) {
         val t = progress.value
-        if (t <= 0f) return@Canvas
+        if (t <= 0f || shown.value <= 0f) return@Canvas
         val inset = 2.dp.toPx()
         val w = size.width - 2 * inset
         val h = size.height - 2 * inset
