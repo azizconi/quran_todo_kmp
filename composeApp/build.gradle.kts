@@ -60,6 +60,8 @@ kotlin {
             // The "Lesson of the day" home screen widget (task F5b).
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)
+            // On-device voice recognition (the phoneme model runs on ONNX Runtime CPU).
+            implementation(libs.onnxruntime.android)
 
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
