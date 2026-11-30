@@ -53,9 +53,10 @@ class TranslationPickerModelTest {
         assertEquals("id", TranslationPickerModel.languageOfTag("in-ID")?.code)
         assertEquals("prs", TranslationPickerModel.languageOfTag("fa_AF")?.code)
         assertEquals("fa", TranslationPickerModel.languageOfTag("fa-IR")?.code)
-        assertEquals("ckb", TranslationPickerModel.languageOfTag("ku-IQ")?.code)
+        // Sorani Kurdish left the waves (its only edition has no documented reputation): the tag finds no language.
+        assertNull(TranslationPickerModel.languageOfTag("ku-IQ"))
         assertEquals("uz", TranslationPickerModel.languageOfTag("uz-Latn-UZ")?.code)
-        assertNull(TranslationPickerModel.languageOfTag("de-DE"))
+        assertNull(TranslationPickerModel.languageOfTag("fi-FI"))
         assertNull(TranslationPickerModel.languageOfTag(""))
     }
 

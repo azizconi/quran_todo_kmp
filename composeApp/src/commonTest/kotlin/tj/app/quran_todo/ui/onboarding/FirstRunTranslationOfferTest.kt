@@ -32,7 +32,7 @@ class FirstRunTranslationOfferTest {
     @Test
     fun nothingWhenThePhoneSpeaksTheInterfaceLanguageOrOneWithoutEditions() {
         assertNull(offer(AppLanguage.RU, listOf("ru-RU"), region = "RU"))
-        assertNull(offer(AppLanguage.EN, listOf("de-DE"), region = "DE"))
+        assertNull(offer(AppLanguage.EN, listOf("fi-FI"), region = "FI"))
         assertNull(offer(AppLanguage.EN))
     }
 

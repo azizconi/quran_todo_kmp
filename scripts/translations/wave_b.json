@@ -1,0 +1,438 @@
+{
+  "_doc": "Wave B of docs/redesign/MORE_LANGUAGES_PLAN.md (stage 8): the other languages of QuranEnc. Read by scripts/translations/build_mirror.py after wave_a.json, same rules: every edition stays hidden (approved: false) until its row in docs/redesign/TRANSLATION_QUALITY.md is filled, the check is clean and a native reader signed off (AGENTS.md).",
+  "languages": [
+    {
+      "code": "de",
+      "nativeName": "Deutsch",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "german_bubenheim",
+          "kind": "translation",
+          "role": "main",
+          "name": "Bubenheim & Elias",
+          "approved": false
+        },
+        {
+          "key": "german_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "pt",
+      "nativeName": "Português",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "portuguese_nasr",
+          "kind": "translation",
+          "role": "main",
+          "name": "Helmi Nasr",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "it",
+      "nativeName": "Italiano",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "italian_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "nl",
+      "nativeName": "Nederlands",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "dutch_center",
+          "kind": "translation",
+          "role": "main",
+          "name": "Dutch Islamic Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "sv",
+      "nativeName": "Svenska",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "swedish_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ro",
+      "nativeName": "Română",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "romanian_project",
+          "kind": "translation",
+          "role": "main",
+          "name": "Islam4ro",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "sr",
+      "nativeName": "Српски",
+      "direction": "ltr",
+      "script": "cyrillic",
+      "editions": [
+        {
+          "key": "serbian_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "uk",
+      "nativeName": "Українська",
+      "direction": "ltr",
+      "script": "cyrillic",
+      "editions": [
+        {
+          "key": "ukrainian_yakubovych",
+          "kind": "translation",
+          "role": "main",
+          "name": "Yakubovych",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "el",
+      "nativeName": "Ελληνικά",
+      "direction": "ltr",
+      "script": "greek",
+      "editions": [
+        {
+          "key": "greek_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "zh",
+      "nativeName": "中文",
+      "direction": "ltr",
+      "script": "han",
+      "editions": [
+        {
+          "key": "chinese_suliman",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Suleiman",
+          "approved": false
+        },
+        {
+          "key": "chinese_makin",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Ma Jian (Makin)",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ja",
+      "nativeName": "日本語",
+      "direction": "ltr",
+      "script": "japanese",
+      "editions": [
+        {
+          "key": "japanese_saeedsato",
+          "kind": "translation",
+          "role": "main",
+          "name": "Saeed Sato",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ko",
+      "nativeName": "한국어",
+      "direction": "ltr",
+      "script": "hangul",
+      "editions": [
+        {
+          "key": "korean_hamid",
+          "kind": "translation",
+          "role": "main",
+          "name": "Hamid Choi",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "th",
+      "nativeName": "ไทย",
+      "direction": "ltr",
+      "script": "thai",
+      "editions": [
+        {
+          "key": "thai_complex",
+          "kind": "translation",
+          "role": "main",
+          "name": "Thai graduates",
+          "approved": false
+        },
+        {
+          "key": "thai_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "vi",
+      "nativeName": "Tiếng Việt",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "vietnamese_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        },
+        {
+          "key": "vietnamese_hassan",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Hasan Abdulkarim",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "km",
+      "nativeName": "ខ្មែរ",
+      "direction": "ltr",
+      "script": "khmer",
+      "editions": [
+        {
+          "key": "khmer_cambodia",
+          "kind": "translation",
+          "role": "main",
+          "name": "Cambodian Muslim Community",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "tl",
+      "nativeName": "Tagalog",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "tagalog_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ceb",
+      "nativeName": "Bisaya",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "bisayan_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "te",
+      "nativeName": "తెలుగు",
+      "direction": "ltr",
+      "script": "telugu",
+      "editions": [
+        {
+          "key": "telugu_muhammad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abdurrahim ibn Muhammad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "kn",
+      "nativeName": "ಕನ್ನಡ",
+      "direction": "ltr",
+      "script": "kannada",
+      "editions": [
+        {
+          "key": "kannada_hamza",
+          "kind": "translation",
+          "role": "main",
+          "name": "Hamza Butur",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "as",
+      "nativeName": "অসমীয়া",
+      "direction": "ltr",
+      "script": "bengali",
+      "editions": [
+        {
+          "key": "assamese_rafeeq",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rafiqul Islam",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ak",
+      "nativeName": "Akan (Asante)",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "asante_harun",
+          "kind": "translation",
+          "role": "main",
+          "name": "Harun Ismail",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "rw",
+      "nativeName": "Kinyarwanda",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "kinyarwanda_assoc",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rwanda Muslim Association",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ny",
+      "nativeName": "Chichewa",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "chichewa_betala",
+          "kind": "translation",
+          "role": "main",
+          "name": "Khalid Betala",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "mg",
+      "nativeName": "Malagasy",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "malagasy_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "mos",
+      "nativeName": "Mooré",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "moore_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "sn",
+      "nativeName": "chiShona",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "shona_institute",
+          "kind": "translation",
+          "role": "main",
+          "name": "Dar al-Ilm",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "yao",
+      "nativeName": "Chiyao",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "yaw_silika",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Silika",
+          "approved": false
+        }
+      ]
+    }
+  ]
+}

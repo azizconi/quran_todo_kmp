@@ -225,21 +225,6 @@
       ]
     },
     {
-      "code": "ckb",
-      "nativeName": "کوردی",
-      "direction": "rtl",
-      "script": "arabic",
-      "editions": [
-        {
-          "key": "kurdish_bamoki",
-          "kind": "translation",
-          "role": "main",
-          "name": "Muhammad Salih Bamoki",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "ha",
       "nativeName": "Hausa",
       "direction": "ltr",
@@ -354,21 +339,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Sadiq",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "om",
-      "nativeName": "Afaan Oromoo",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "oromo_ababor",
-          "kind": "translation",
-          "role": "main",
-          "name": "Gali Ababor",
           "approved": false
         }
       ]

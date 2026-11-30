@@ -8,7 +8,7 @@ Three steps, each its own command:
     python3 scripts/translations/build_mirror.py catalog           # writes GeneratedTranslations.kt for the app
     python3 scripts/translations/build_mirror.py publish --repo OWNER/NAME [--all] [--yes]   # the mirror (stage 3)
 
-`fetch` downloads every edition of scripts/translations/wave_a.json from QuranEnc, surah by surah (the same request the app
+`fetch` downloads every edition of scripts/translations/wave_a.json and wave_b.json from QuranEnc, surah by surah (the same request the app
 uses, with the checks of build_bundled.py: 114 surahs, the ayah count of every surah, no empty text), and writes it in the
 format of the bundled files (see build_bundled.py). The text is never changed (QuranEnc terms; AGENTS.md). An edition that is
 already in the output folder in the same version is not downloaded again (--refresh downloads it anyway). The name, the
@@ -54,7 +54,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_bundled import AYAH_COUNT, AYAHS, fetch_edition  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = Path(__file__).resolve().parent / "wave_a.json"
+# Wave A (stage 2) and wave B (stage 8); a language of both would have its editions joined, in this order.
+CONFIGS = [Path(__file__).resolve().parent / name for name in ("wave_a.json", "wave_b.json")]
 OUT = ROOT / "build/translations_mirror"
 QURAN = ROOT / "composeApp/src/commonMain/composeResources/files/quran/quran-uthmani.tsv"
 KOTLIN = ROOT / "composeApp/src/commonMain/kotlin/tj/app/quran_todo/data/translation/GeneratedTranslations.kt"
@@ -62,7 +63,16 @@ HOME = "https://quranenc.com/en/home"
 
 
 def load_config():
-    return json.loads(CONFIG.read_text("utf-8"))
+    languages = {}
+    for path in CONFIGS:
+        if not path.exists():
+            continue
+        for language in json.loads(path.read_text("utf-8"))["languages"]:
+            if language["code"] in languages:
+                languages[language["code"]]["editions"] += language["editions"]
+            else:
+                languages[language["code"]] = dict(language, editions=list(language["editions"]))
+    return {"languages": list(languages.values())}
 
 
 def editions(config):
@@ -111,6 +121,7 @@ def cmd_fetch(args):
     cards = home_cards()
     manifest = read_manifest()
     wanted = set(args.keys)
+    failures = []
     for language, edition in editions(config):
         remote = edition["key"]
         if wanted and remote not in wanted:
@@ -124,7 +135,13 @@ def cmd_fetch(args):
         if known and known.get("version") == version and (OUT / name).exists() and not args.refresh:
             print(f"{key}: {version} already here")
             continue
-        raw = fetch_edition(key)
+        try:
+            raw = fetch_edition(key)
+        except RuntimeError as error:
+            # An edition that does not come whole (an empty ayah) is reported and left out; the others go on.
+            failures.append(f"{key}: {error}")
+            print(f"{key}: FAILED {error}")
+            continue
         data = gzip.compress(raw, compresslevel=9, mtime=0)
         (OUT / name).write_bytes(data)
         manifest[key] = {
@@ -142,6 +159,8 @@ def cmd_fetch(args):
         }
         write_manifest(manifest, config)
         print(f"{key}: {len(data) // 1024} KB gzip, {len(raw) // 1024} KB raw, version {version}")
+    if failures:
+        raise SystemExit("not fetched:\n" + "\n".join(failures))
 
 
 # -- check ---------------------------------------------------------------------------------------------------------------
@@ -200,6 +219,20 @@ SCRIPTS = {
     "ethiopic": r"ሀ-᎟",
     "malayalam": r"ഀ-ൿ",
     "tamil": r"஀-௿",
+    "greek": r"Ͱ-Ͽἀ-῿",
+    "georgian": r"Ⴀ-ჿ",
+    "hebrew": r"֐-׿",
+    "han": r"一-鿿",
+    "japanese": r"぀-ヿ一-鿿",
+    "hangul": r"가-힯ᄀ-ᇿ",
+    "thai": r"฀-๿",
+    "khmer": r"ក-៿",
+    "gujarati": r"઀-૿",
+    "telugu": r"ఀ-౿",
+    "kannada": r"ಀ-೿",
+    "gurmukhi": r"਀-੿",
+    "sinhala": r"඀-෿",
+    "nko": r"߀-߿",
 }
 
 # The Ismail/Israil pair: the start of the name in each script (lowercase, marks removed). A pattern that finds the name in
@@ -215,6 +248,21 @@ NAME_STEMS = {
     "ethiopic": {"ismail": r"ኢስማ|እስማ|ኢስመ", "israil": r"እስራ|ኢስራ"},
     "malayalam": {"ismail": r"ഇസ്മാ|ഇസ്മ", "israil": r"ഇസ്രാ|ഇസ്റാ|ഇസ്ര"},
     "tamil": {"ismail": r"இஸ்மா|இஸ்மா", "israil": r"இஸ்ரா|இஸ்ராயீ"},
+    # Wave B. A script whose stems find the name in few ayahs is reported as unverified, and a person checks those ayahs.
+    "greek": {"ismail": r"ισμα", "israil": r"ισρα"},
+    "georgian": {"ismail": r"ისმა", "israil": r"ისრა"},
+    "hebrew": {"ismail": r"ישמע|איסמא|אסמאע", "israil": r"ישרא|איסרא"},
+    "han": {"ismail": r"易司马|伊斯玛|伊斯马|以实玛", "israil": r"以色列|伊斯拉"},
+    "japanese": {"ismail": r"イスマ", "israil": r"イスラーイール|イスラエル|イスラーイ"},
+    "hangul": {"ismail": r"이스마", "israil": r"이스라"},
+    "thai": {"ismail": r"อิสมา", "israil": r"อิสรออี|อิสรา|อิสรอ"},
+    "khmer": {"ismail": r"ស្មា", "israil": r"ស្រា"},
+    "gujarati": {"ismail": r"ઇસ્મા|ઈસ્મા|ઇસમા", "israil": r"ઇસ્રા|ઈસ્રા|ઇસરા"},
+    "telugu": {"ismail": r"ఇస్మా|ఇస్మ", "israil": r"ఇస్రా|ఇస్ర"},
+    "kannada": {"ismail": r"ಇಸ್ಮಾ|ಇಸ್ಮ", "israil": r"ಇಸ್ರಾ|ಇಸ್ರ"},
+    "gurmukhi": {"ismail": r"ਇਸਮਾ|ਇਸਮਾ|ਇਸ੍ਮਾ", "israil": r"ਇਸਰਾ|ਇਸ੍ਰਾ"},
+    "sinhala": {"ismail": r"ඉස්මා|ඉස්මා", "israil": r"ඉස්රා|ඉස්රා"},
+    "nko": {"ismail": r"ߌߛߡߊ", "israil": r"ߌߛߙߊ"},
 }
 
 
@@ -229,7 +277,9 @@ def check_edition(rows, arabic, script):
     keys = sorted(rows)
     add = lambda kind, key: soft.setdefault(kind, []).append(f"{key[0]}:{key[1]}")  # noqa: E731
     own = SCRIPTS[script]
-    others = [p for name, p in SCRIPTS.items() if name != script and name != "arabic"]
+    # Chinese characters are part of Japanese: the two blocks overlap and are never "another script" of each other.
+    overlapping = {"han": {"japanese"}, "japanese": {"han"}}.get(script, set())
+    others = [p for name, p in SCRIPTS.items() if name != script and name != "arabic" and name not in overlapping]
     for prev, key in zip([None] + keys, keys):
         text = rows[key]
         # The danda (।, ॥) is shared by the Indic scripts although Unicode puts it in the Devanagari block.
@@ -253,7 +303,7 @@ def check_edition(rows, arabic, script):
         # Marks are removed only where they are accents (Latin, Cyrillic): in the Indic scripts and Ethiopic they are vowels.
         if script == "arabic":
             norm = arabic_norm(text)
-        elif script in ("latin", "cyrillic"):
+        elif script in ("latin", "cyrillic", "greek"):
             norm = strip_marks(text).lower()
         else:
             norm = text
@@ -326,10 +376,10 @@ def cmd_catalog(args):
     out = [
         "package tj.app.quran_todo.data.translation",
         "",
-        "// Generated by scripts/translations/build_mirror.py catalog from scripts/translations/wave_a.json and the QuranEnc",
+        "// Generated by scripts/translations/build_mirror.py catalog from scripts/translations/wave_a.json, wave_b.json and the QuranEnc",
         "// manifest. Do not edit by hand: change the JSON and run the script again.",
         "",
-        "/** The text languages of the editions below (more languages, wave A): code, name in itself, right to left. */",
+        "/** The text languages of the editions below (more languages, waves A and B): code, name in itself, right to left. */",
         "internal object GeneratedTextLanguages {",
         "    val rows: List<Triple<String, String, Boolean>> = listOf(",
     ]

@@ -41,7 +41,7 @@ object TranslationPickerModel {
     private val regionLanguages: Map<String, List<String>> = buildMap {
         listOf("SA", "EG", "AE", "QA", "KW", "BH", "OM", "YE", "JO", "SY", "LB", "PS", "IQ", "LY", "TN", "DZ", "MA", "SD", "MR")
             .forEach { put(it, listOf("ar")) }
-        put("IQ", listOf("ar", "ckb"))
+        put("IQ", listOf("ar"))
         put("PK", listOf("ur"))
         put("IN", listOf("hi", "ur", "bn", "ml", "ta"))
         put("BD", listOf("bn"))
@@ -59,7 +59,7 @@ object TranslationPickerModel {
         put("TZ", listOf("sw"))
         put("SO", listOf("so"))
         put("DJ", listOf("so", "fr"))
-        put("ET", listOf("am", "om"))
+        put("ET", listOf("am"))
         put("BA", listOf("bs"))
         put("AL", listOf("sq"))
         put("XK", listOf("sq"))
@@ -70,6 +70,35 @@ object TranslationPickerModel {
         put("UZ", listOf("uz"))
         put("TJ", listOf("tg"))
         put("RU", listOf("ru"))
+        // Wave B (stage 8): the countries where a language of the other QuranEnc editions is spoken.
+        listOf("DE", "AT", "CH").forEach { put(it, listOf("de")) }
+        listOf("BR", "PT", "AO").forEach { put(it, listOf("pt")) }
+        put("IT", listOf("it"))
+        put("NL", listOf("nl"))
+        put("SE", listOf("sv"))
+        put("CN", listOf("zh"))
+        put("TW", listOf("zh"))
+        put("JP", listOf("ja"))
+        put("KR", listOf("ko"))
+        put("TH", listOf("th"))
+        put("VN", listOf("vi"))
+        put("KH", listOf("km"))
+        put("PH", listOf("tl", "ceb"))
+        put("LK", listOf("ta"))
+        put("UA", listOf("uk"))
+        put("RS", listOf("sr"))
+        listOf("RO", "MD").forEach { put(it, listOf("ro")) }
+        put("GR", listOf("el"))
+        put("IL", listOf("ar"))
+        put("RW", listOf("rw"))
+        put("BI", listOf("fr"))
+        put("MW", listOf("ny", "yao"))
+        put("CD", listOf("fr"))
+        put("UG", listOf("sw"))
+        put("MG", listOf("mg", "fr"))
+        put("BF", listOf("mos", "fr"))
+        put("ZW", listOf("sn"))
+        put("GH", listOf("ak"))
     }
 
     /**
