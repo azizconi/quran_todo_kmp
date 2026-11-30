@@ -236,9 +236,10 @@ class MushafViewModel(
 
     /**
      * The words of the bundled text of every ayah on [page], in reading order ([displayWords]: the Bismillah of a first ayah cut off,
-     * the rub el hizb sign hidden), for a page drawn in the reading font of the settings. An ayah whose number of words is not the one
-     * of the layout (10:1, 13:1, 50:34 count a pause sign as a word) is left out: its words keep the glyphs of the page font. Empty
-     * while the text is not loaded yet.
+     * the rub el hizb sign hidden), for a page drawn in the reading font of the settings. The layout and the text agree on the words of
+     * 6235 ayahs (checked on all 604 pages, 2026-11-30); in 37:130 the text writes "إِلْ يَاسِينَ" as two words and the layout as one, so
+     * the two are placed together ([LayoutJoins]). An ayah that still does not match is left out: its words keep the glyphs of the page
+     * font. Empty while the text is not loaded yet.
      */
     fun wordTexts(page: MushafPage): Map<AyahKey, List<String>> {
         val quran = homeViewModel.uiState.value.completeQuran
@@ -248,10 +249,21 @@ class MushafViewModel(
             for ((key, count) in counts) {
                 val ayah = quran.firstOrNull { it.surah.number == key.surah }?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: continue
                 val words = displayWords(key.surah, key.ayah, ayah.text)
-                if (words.wordCount != count) continue
-                put(key, wordsWithMarks(words.text, words.ranges))
+                val texts = wordsWithMarks(words.text, words.ranges).let { if (it.size == count + 1) joinedForLayout(key, it) else it }
+                if (texts.size != count) continue
+                put(key, texts)
             }
         }
+    }
+
+    /**
+     * The words of the text joined where the layout of the mushaf counts one word: [LayoutJoins] (ayah to the index of the first of
+     * the two words). The text is not changed: the two words stay as they are, with their space, and are placed as one word of the line.
+     */
+    private fun joinedForLayout(key: AyahKey, words: List<String>): List<String> {
+        val at = LayoutJoins[key] ?: return words
+        if (at + 1 >= words.size) return words
+        return words.take(at) + (words[at] + " " + words[at + 1]) + words.drop(at + 2)
     }
 
     /**
@@ -507,5 +519,8 @@ class MushafViewModel(
 
         /** Pages farther than this from the one on screen leave the state of the screen (the store still has them). */
         const val KEEP_PAGES = 6
+
+        /** Ayahs whose two words of the text are one word of the mushaf layout: the ayah to the index of the first of them. */
+        internal val LayoutJoins: Map<AyahKey, Int> = mapOf(AyahKey(37, 130) to 2)
     }
 }

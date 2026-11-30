@@ -17,7 +17,7 @@ Checks before writing (the script stops on any failure, nothing is written):
   - the tokens of every ayah are its words 1..N and then the sign that closes it; the lines of a page never go back up;
   - the number of words of every ayah equals the number of words of the bundled text as the app splits it
     (`displayWords`: the Bismillah of a first ayah cut off, the rub el hizb sign hidden, a token without a letter is no word), so
-    every word of the layout has its text: all 6236 ayahs;
+    every word of the layout has its text: all 6236 ayahs (37:130 after its two words "إِلْ يَاسِينَ" are joined, see JOINS);
   - line numbers in 1..15 (1..8 on pages 1 and 2).
 
 File format (UTF-8, `#` lines are comments):
@@ -46,6 +46,8 @@ PAGES_KT = os.path.join(ROOT, "composeApp/src/commonMain/kotlin/tj/app/quran_tod
 URL = "https://api.quran.com/api/v4/verses/by_page/{n}?words=true&word_fields=line_number,page_number&per_page=50"
 # The answers cached by scripts/build_mushaf_pages.py (with code_v1 as well) are the same answer and are read too.
 PAGES = 604
+# Ayahs where two words of the bundled text are one word of the layout (MushafViewModel.LayoutJoins): "إِلْ يَاسِينَ" in 37:130.
+JOINS = {(37, 130)}
 
 
 def fetch_all(cache):
@@ -133,7 +135,8 @@ def load_text():
             if line.startswith("A\t"):
                 c = line.rstrip("\n").split("\t")
                 surah, ayah = int(c[2]), int(c[3])
-                ayahs.append((surah, ayah, word_count(hide_rub(cut_bismillah(surah, ayah, c[12])))))
+                words = word_count(hide_rub(cut_bismillah(surah, ayah, c[12])))
+                ayahs.append((surah, ayah, words - 1 if (surah, ayah) in JOINS else words))
     assert len(ayahs) == 6236, len(ayahs)
     return ayahs
 
