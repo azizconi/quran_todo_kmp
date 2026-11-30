@@ -35,8 +35,11 @@ class TextLanguage private constructor(
         val TG = TextLanguage("tg", "Тоҷикӣ", appLanguage = AppLanguage.TG)
         val TR = TextLanguage("tr", "Türkçe", appLanguage = AppLanguage.TR)
 
-        /** Every known text language: the five of the interface first, in the order of [AppLanguage]. */
-        val all: List<TextLanguage> = listOf(EN, RU, UZ, TG, TR)
+        /** Every known text language: the five of the interface first, then those of [GeneratedTextLanguages] (more languages). */
+        val all: List<TextLanguage> = listOf(EN, RU, UZ, TG, TR) +
+            GeneratedTextLanguages.rows.map { (code, name, rtl) ->
+                TextLanguage(code, name, if (rtl) WritingDirection.RTL else WritingDirection.LTR)
+            }
 
         private val byCode: Map<String, TextLanguage> = all.associateBy { it.code }
 

@@ -17,7 +17,8 @@ class TextLanguageTest {
             assertEquals(text, TextLanguage.byCode(language.code))
             assertEquals(WritingDirection.LTR, text.direction)
         }
-        assertEquals(AppLanguage.entries.size, TextLanguage.all.map { it.code }.toSet().size)
+        assertEquals(TextLanguage.all.size, TextLanguage.all.map { it.code }.toSet().size, "codes are unique")
+        assertEquals(AppLanguage.entries.toSet(), TextLanguage.all.take(AppLanguage.entries.size).mapNotNull { it.appLanguage }.toSet())
         assertNull(TextLanguage.byCode("xx"))
     }
 

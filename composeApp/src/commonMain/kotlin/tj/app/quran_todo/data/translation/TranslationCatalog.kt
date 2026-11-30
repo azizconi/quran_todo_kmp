@@ -20,6 +20,9 @@ enum class TranslationOrigin {
     QURAN_ENC,
 }
 
+/** A translation of the meanings of the Quran, or a tafsir (an explanation of the ayah). */
+enum class EditionKind { TRANSLATION, TAFSIR }
+
 /** The script of an edition: the interface of Uzbek and Turkish is Latin, so a Cyrillic edition of them is marked in the sheet. */
 enum class TranslationScript { LATIN, CYRILLIC }
 
@@ -58,10 +61,20 @@ class TranslationEdition(
     val script: TranslationScript,
     val wireKb: Int,
     val version: String? = null,
+    /** A translation of the meanings, or a short tafsir (an explanation: shown with its own mark, never passed off as a translation). */
+    val kind: EditionKind = EditionKind.TRANSLATION,
+    /**
+     * False for an edition that waits for its check and its native reader (AGENTS.md, docs/redesign/TRANSLATION_QUALITY.md): it is
+     * known, so a stored key still resolves, but it is never offered.
+     */
+    val approved: Boolean = true,
 ) {
-    /** The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. */
+    /**
+     * The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. Only for an
+     * interface language written in Latin (Uzbek, Turkish, English); Kazakh or Kyrgyz are Cyrillic by nature and get no mark.
+     */
     val scriptDiffersFromInterface: Boolean
-        get() = script == TranslationScript.CYRILLIC && language != TextLanguage.RU && language != TextLanguage.TG
+        get() = script == TranslationScript.CYRILLIC && appLanguage != null && language != TextLanguage.RU && language != TextLanguage.TG
     /** Roughly how many bytes the download of the whole edition is. */
     val wireBytes: Long get() = wireKb * 1024L
 
@@ -325,7 +338,7 @@ object TranslationCatalog {
     )
 
     /** Every edition, by language of the text in the order of the pickers. */
-    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english
+    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english + GeneratedEditions.all
 
     private val byKey: Map<String, TranslationEdition> = all.associateBy { it.key }
 
@@ -382,5 +395,5 @@ object TranslationCatalog {
 
     /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app), and never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
     fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> =
-        all.filter { profile.translationAllowed(it) && !isRetired(it) }
+        all.filter { it.approved && profile.translationAllowed(it) && !isRetired(it) }
 }

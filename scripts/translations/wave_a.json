@@ -1,0 +1,443 @@
+{
+  "_doc": "Wave A of docs/redesign/MORE_LANGUAGES_PLAN.md. Read by scripts/translations/build_mirror.py. Every edition stays hidden in the app (approved: false) until its row in docs/redesign/TRANSLATION_QUALITY.md is filled, the check is clean and a native reader signed off (AGENTS.md). Set approved to true only then. role: main = the default of the language, alt = also offered. kind: tafsir is shown as an explanation, not as a translation.",
+  "languages": [
+    {
+      "code": "ar",
+      "nativeName": "العربية",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "arabic_mokhtasar",
+          "kind": "tafsir",
+          "role": "main",
+          "name": "Al-Mukhtasar",
+          "approved": false
+        },
+        {
+          "key": "arabic_moyassar",
+          "kind": "tafsir",
+          "role": "alt",
+          "name": "At-Tafsir al-Muyassar",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "id",
+      "nativeName": "Bahasa Indonesia",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "indonesian_affairs",
+          "kind": "translation",
+          "role": "main",
+          "name": "Kemenag RI",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ur",
+      "nativeName": "اردو",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "urdu_junagarhi",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Junagarhi",
+          "approved": false
+        },
+        {
+          "key": "urdu_luqman",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Muhammad Luqman Salafi",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "bn",
+      "nativeName": "বাংলা",
+      "direction": "ltr",
+      "script": "bengali",
+      "editions": [
+        {
+          "key": "bengali_zakaria",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abu Bakr Zakaria",
+          "approved": false
+        },
+        {
+          "key": "bengali_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "hi",
+      "nativeName": "हिन्दी",
+      "direction": "ltr",
+      "script": "devanagari",
+      "editions": [
+        {
+          "key": "hindi_omari",
+          "kind": "translation",
+          "role": "main",
+          "name": "Azizul Haq Al-Omari",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "fa",
+      "nativeName": "فارسی",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "persian_ih",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "prs",
+      "nativeName": "دری",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "dari_badkhashani",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Anwar Badakhshani",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ps",
+      "nativeName": "پښتو",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "pashto_zakaria",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abu Zakaria",
+          "approved": false
+        },
+        {
+          "key": "pashto_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ms",
+      "nativeName": "Bahasa Melayu",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "malay_basumayyah",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abdullah Basmeih",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "kk",
+      "nativeName": "Қазақша",
+      "direction": "ltr",
+      "script": "cyrillic",
+      "editions": [
+        {
+          "key": "kazakh_altai",
+          "kind": "translation",
+          "role": "main",
+          "name": "Khalifa Altai",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ky",
+      "nativeName": "Кыргызча",
+      "direction": "ltr",
+      "script": "cyrillic",
+      "editions": [
+        {
+          "key": "kyrgyz_hakimov",
+          "kind": "translation",
+          "role": "main",
+          "name": "Shamsuddin Hakimov",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "az",
+      "nativeName": "Azərbaycanca",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "azeri_musayev",
+          "kind": "translation",
+          "role": "main",
+          "name": "Ali Khan Musayev",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ug",
+      "nativeName": "ئۇيغۇرچە",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "uyghur_saleh",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Saleh",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ckb",
+      "nativeName": "کوردی",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "kurdish_bamoki",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Salih Bamoki",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ha",
+      "nativeName": "Hausa",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "hausa_gummi",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abu Bakr Gumi",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "sw",
+      "nativeName": "Kiswahili",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "swahili_barawani",
+          "kind": "translation",
+          "role": "main",
+          "name": "Ali Muhsin Al-Barwani",
+          "approved": false
+        },
+        {
+          "key": "swahili_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "so",
+      "nativeName": "Soomaali",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "somali_yacob",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abdullah Hasan Yaqoub",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "fr",
+      "nativeName": "Français",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "french_hameedullah",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Hamidullah",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "bs",
+      "nativeName": "Bosanski",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "bosnian_korkut",
+          "kind": "translation",
+          "role": "main",
+          "name": "Besim Korkut",
+          "approved": false
+        },
+        {
+          "key": "bosnian_rwwad",
+          "kind": "translation",
+          "role": "alt",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "sq",
+      "nativeName": "Shqip",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "albanian_nahi",
+          "kind": "translation",
+          "role": "main",
+          "name": "Hasan Nahi",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "am",
+      "nativeName": "አማርኛ",
+      "direction": "ltr",
+      "script": "ethiopic",
+      "editions": [
+        {
+          "key": "amharic_sadiq",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Sadiq",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "om",
+      "nativeName": "Afaan Oromoo",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "oromo_ababor",
+          "kind": "translation",
+          "role": "main",
+          "name": "Gali Ababor",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "yo",
+      "nativeName": "Yorùbá",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "yoruba_mikail",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abu Rahimah Mikael",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ff",
+      "nativeName": "Fulfulde",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "fulani_rwwad",
+          "kind": "translation",
+          "role": "main",
+          "name": "Rowwad Translation Center",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ml",
+      "nativeName": "മലയാളം",
+      "direction": "ltr",
+      "script": "malayalam",
+      "editions": [
+        {
+          "key": "malayalam_kunhi",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abdul Hamid Haidar, Kunhi Muhammad",
+          "approved": false
+        }
+      ]
+    },
+    {
+      "code": "ta",
+      "nativeName": "தமிழ்",
+      "direction": "ltr",
+      "script": "tamil",
+      "editions": [
+        {
+          "key": "tamil_omar",
+          "kind": "translation",
+          "role": "main",
+          "name": "Omar Sharif",
+          "approved": false
+        }
+      ]
+    }
+  ],
+  "_dropped": {
+    "indonesian_sabiq": "the ayah number is written into the text of every ayah (the app shows it too; we may not edit the text)",
+    "french_montada": "the ayah number is written into the text of every ayah",
+    "tamil_baqavi": "the ayah number is written into the text of every ayah; 34 ayahs repeat the previous one",
+    "kurmanji_ismail": "the ayah number is written into the text of every ayah; the only Badini Kurmanji edition, so the language waits"
+  }
+}

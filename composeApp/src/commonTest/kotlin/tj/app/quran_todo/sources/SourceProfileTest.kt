@@ -26,7 +26,7 @@ class SourceProfileTest {
         assertEquals(ContentOrigin.QuranComPublic, SourceProfile.Open.contentOrigin)
         assertEquals(TajweedOrigin.AlQuranCloudDownload, SourceProfile.Open.tajweedOrigin)
         Reciters.catalog.forEach { assertEquals(AudioOrigin.Legacy, SourceProfile.Open.audioOrigin(it)) }
-        assertEquals(TranslationCatalog.all.filterNot(TranslationCatalog::isRetired), TranslationCatalog.offered(SourceProfile.Open))
+        assertEquals(TranslationCatalog.all.filter { it.approved && !TranslationCatalog.isRetired(it) }, TranslationCatalog.offered(SourceProfile.Open))
         assertEquals("https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3", Reciters.Alafasy.audioUrl(1))
         assertNull(SourceProfile.Open.audioCredit(Reciters.Alafasy))
     }

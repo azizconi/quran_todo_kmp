@@ -9,6 +9,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TranslationCatalogTest {
+    /** The editions written by hand in the catalog; the generated ones of more languages have their own test. */
+    private val handWritten = TranslationCatalog.all - GeneratedEditions.all.toSet()
+
     @Test
     fun everyLanguageHasExactlyOneLegacyDefaultEditionWhoseKeyIsTheOldCacheKey() {
         AppLanguage.entries.forEach { language ->
@@ -99,7 +102,8 @@ class TranslationCatalogTest {
 
     @Test
     fun theNamesFollowTheScriptOfTheLanguage() {
-        TranslationCatalog.all.forEach { edition ->
+        // The generated editions are named once, as QuranEnc names the translator (MORE_LANGUAGES_PLAN.md).
+        handWritten.forEach { edition ->
             listOf(AppLanguage.RU, AppLanguage.TG).forEach { cyrillic ->
                 assertTrue(edition.name.of(cyrillic).any { it.code in 0x0400..0x04FF }, "${edition.key} name in $cyrillic is not Cyrillic")
             }
@@ -125,7 +129,7 @@ class TranslationCatalogTest {
 
     @Test
     fun russianAndTajikAreCyrillicTheRestIsLatinExceptTheMarkedUzbek() {
-        TranslationCatalog.all.forEach { edition ->
+        handWritten.forEach { edition ->
             val cyrillic = edition.appLanguage == AppLanguage.RU || edition.appLanguage == AppLanguage.TG || edition.key.startsWith("qe:uzbek")
             assertEquals(if (cyrillic) TranslationScript.CYRILLIC else TranslationScript.LATIN, edition.script, edition.key)
         }
@@ -133,7 +137,7 @@ class TranslationCatalogTest {
 
     @Test
     fun quranEncEditionsNameTheirVersionTheOthersHaveNone() {
-        val quranEnc = TranslationCatalog.all.filter { it.origin == TranslationOrigin.QURAN_ENC }
+        val quranEnc = handWritten.filter { it.origin == TranslationOrigin.QURAN_ENC }
         assertEquals(
             setOf(
                 "tajik_arifi", "uzbek_rwwad", "uzbek_mansour", "uzbek_sadiq", "turkish_rwwad", "turkish_shaban", "turkish_shahin",
@@ -190,7 +194,7 @@ class TranslationCatalogTest {
     @Test
     fun theDownloadSizeIsKnown() {
         TranslationCatalog.all.forEach { edition ->
-            assertTrue(edition.wireKb in 100..2_000, "${edition.key}: ${edition.wireKb} KB")
+            assertTrue(edition.wireKb in 100..3_000, "${edition.key}: ${edition.wireKb} KB")
             assertEquals(edition.wireKb * 1024L, edition.wireBytes)
         }
     }

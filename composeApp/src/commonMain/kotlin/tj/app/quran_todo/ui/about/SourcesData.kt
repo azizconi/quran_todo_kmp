@@ -97,7 +97,8 @@ val SourceGroups: List<SourceGroup> = listOf(
         SourceGroupId.Translations,
         // Every edition of the choice of the translation (task F4a) with its author, in the language of the edition: the list is made
         // from `TranslationCatalog`, so an edition that is added there is named here at once.
-        TranslationCatalog.all.map { edition ->
+        // An edition still waiting for its check is not in the app for users, so it is not listed either.
+        TranslationCatalog.all.filter { it.approved }.map { edition ->
             SourceItem(
                 title = "${edition.language.nativeName} · ${edition.name.of(edition.appLanguage ?: AppLanguage.EN)}",
                 author = edition.author.of(edition.appLanguage ?: AppLanguage.EN),
