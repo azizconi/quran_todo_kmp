@@ -34,6 +34,8 @@ data class TranslationCopy(
     val noLanguage: String,
     /** The mark of an edition still waiting for its check, seen only in the review mode of a debug build. */
     val underReview: String,
+    /** The first run offered a translation in another language and it did not come (no network). */
+    val needInternet: String,
     val downloadedBadge: String,
     /** The label of an edition that ships inside the app: no size, no download, no delete. */
     val onDevice: String,
@@ -114,6 +116,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         tafsirMark = "тафсир",
         noLanguage = "Такого языка пока нет",
         underReview = "на проверке",
+        needInternet = "Нужен интернет один раз",
         downloadedBadge = "Скачан целиком",
         onDevice = "На устройстве",
         selected = "Выбрано",
@@ -152,6 +155,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         tafsirMark = "tafsir",
         noLanguage = "No such language yet",
         underReview = "under review",
+        needInternet = "An internet connection is needed once",
         downloadedBadge = "Downloaded",
         onDevice = "On this device",
         selected = "Selected",
@@ -190,6 +194,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         tafsirMark = "тафсир",
         noLanguage = "Чунин забон ҳоло нест",
         underReview = "дар санҷиш",
+        needInternet = "Як бор интернет лозим аст",
         downloadedBadge = "Пурра боргирӣ шудааст",
         onDevice = "Дар дастгоҳ",
         selected = "Интихоб шуд",
@@ -228,6 +233,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         tafsirMark = "tafsir",
         noLanguage = "Bunday til hozircha yo‘q",
         underReview = "tekshiruvda",
+        needInternet = "Bir marta internet kerak",
         downloadedBadge = "To‘liq yuklangan",
         onDevice = "Qurilmada",
         selected = "Tanlangan",
@@ -266,6 +272,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         tafsirMark = "tefsir",
         noLanguage = "Bu dil henüz yok",
         underReview = "incelemede",
+        needInternet = "Bir kez internet gerekli",
         downloadedBadge = "Tamamı indirildi",
         onDevice = "Cihazda",
         selected = "Seçili",

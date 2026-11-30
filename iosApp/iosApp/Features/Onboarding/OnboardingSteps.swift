@@ -111,6 +111,9 @@ struct LanguageStep: View {
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
 
+                TranslationOfferRow(language: language)
+                    .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
+
                 TextSizeBlock(language: language, onChoose: { reveal(proxy) })
                     .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x4)
                     .id(Self.textSizeID)

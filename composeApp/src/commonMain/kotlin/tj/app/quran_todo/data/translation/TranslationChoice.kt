@@ -59,6 +59,11 @@ class TranslationChoiceStore(
         save(stored() + (language.code to edition.key))
     }
 
+    /** Takes back the choice of the interface in [language]: it shows its default again, as if nothing had been chosen. */
+    fun clear(language: AppLanguage) {
+        if (language.code in stored()) save(stored() - language.code)
+    }
+
     /** What is chosen, by code of the language of the interface: only real choices, not the defaults that nobody picked. */
     fun choices(): Map<String, String> = stored().filter { (code, key) ->
         AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null

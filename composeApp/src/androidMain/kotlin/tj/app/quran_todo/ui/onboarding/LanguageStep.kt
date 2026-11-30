@@ -63,7 +63,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Step 1, "Language and text" (the only setup step, UX26-I): the calligraphy bismillah on a faint lattice, the five languages, and a live
- * ayah (1:2 with its translation in the chosen language) under three big size buttons. A language applies at once (the root's setter),
+ * ayah (1:2 with its translation in the chosen language) under three big size buttons. When the phone or its country speaks another
+ * language the catalog has editions in, a switch under the languages offers that translation (stage 7 of MORE_LANGUAGES_PLAN). A language applies at once (the root's setter),
  * and a size button sets the app text step and both reading sizes at once, so the ayah above changes under the finger.
  */
 @Composable
@@ -167,6 +168,7 @@ internal fun LanguageStep(
                 )
             }
         }
+        TranslationOfferRow(language = language, modifier = Modifier.padding(top = QhSpacing.x2))
         Spacer(Modifier.height(QhSpacing.x4))
         TextSizeSection(copy = copy, language = language, surahName = surahName, onChosen = reveal)
     }

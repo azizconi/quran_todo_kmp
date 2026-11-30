@@ -67,6 +67,7 @@ struct ReadingPreview: View {
 
         var body: some View {
             Text(attributed).qhText({ $0.body.sized(size) }, color: { $0.inkSecondary })
+                .translationAlignment(text)
         }
     }
 }

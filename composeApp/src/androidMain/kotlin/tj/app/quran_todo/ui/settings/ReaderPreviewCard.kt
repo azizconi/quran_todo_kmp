@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.text.style.TextOverflow
@@ -124,7 +125,8 @@ private fun PreviewTranslation(text: String, size: Int) {
     }
     Text(
         text = annotated,
-        style = QhTheme.type.body.copy(fontSize = size.sp, lineHeight = (size * 1.45f).sp),
+        // Urdu, Persian and Arabic tafsirs stand at the right edge: the direction comes from the text (stage 5 of MORE_LANGUAGES_PLAN).
+        style = QhTheme.type.body.copy(fontSize = size.sp, lineHeight = (size * 1.45f).sp, textDirection = TextDirection.Content),
         color = colors.inkSecondary,
         modifier = Modifier.fillMaxWidth(),
     )
