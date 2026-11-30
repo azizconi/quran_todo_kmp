@@ -320,7 +320,7 @@ private struct ReaderContent: View {
         let readHere = recall == nil && readAlong.state == .listening && readAlong.ayah - 1 == index
         return ReaderRowHost(model: model, index: index, recallPresent: recall != nil, flashed: flash == index, readHere: readHere,
                              voiceWord: readHere ? readAlong.wordInAyah : nil, meaningWord: meaning?.ayah == index ? meaning?.word : nil,
-                             hintRow: index == max(reading, 0), actions: rowActions)
+                             actions: rowActions)
             .equatable()
             .opacity(enter)
             .offset(y: (1 - enter) * 24)

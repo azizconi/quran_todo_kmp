@@ -103,8 +103,6 @@ struct AyahRowData: Equatable {
     var markSpoken: String
     /// «Только перевод»: the Arabic of this ayah is not drawn until a tap shows it.
     var arabicHidden: Bool
-    /// The one-line hint «Нажмите, чтобы показать арабский» (first hidden ayah only).
-    var revealHint: Bool
     var translationMissing: Bool
     var follow: Bool
     var playing: Bool
@@ -158,11 +156,6 @@ struct AyahRowView: View, Equatable {
                     Button(copy.reader.retry, action: callbacks.retryTranslation).qhText({ $0.callout }, color: { $0.primary })
                         .frame(minHeight: QhSpacing.minTouch)
                 }
-            }
-            if data.revealHint && data.arabicHidden {
-                // «Только перевод»: the Arabic is veiled; the number of the ayah stays so the place is known.
-                Text(copy.reading.tapToShowArabic)
-                    .qhText({ $0.label }, color: { $0.inkTertiary }).padding(.top, QhSpacing.x2)
             }
             extras
         }
@@ -408,14 +401,12 @@ struct ReaderRowHost: View, Equatable {
     let readHere: Bool
     let voiceWord: Int?
     let meaningWord: Int?
-    /// The first ayah in view carries the hint of «Только перевод».
-    let hintRow: Bool
     let actions: ReaderRowActions
     @Environment(Copy.self) private var copy
 
     static func == (a: ReaderRowHost, b: ReaderRowHost) -> Bool {
         a.model === b.model && a.index == b.index && a.recallPresent == b.recallPresent && a.flashed == b.flashed && a.readHere == b.readHere
-            && a.voiceWord == b.voiceWord && a.meaningWord == b.meaningWord && a.hintRow == b.hintRow
+            && a.voiceWord == b.voiceWord && a.meaningWord == b.meaningWord
     }
 
     var body: some View {
@@ -439,7 +430,7 @@ struct ReaderRowHost: View, Equatable {
                 status: rdStatus(model.statusOf(ayah)), weak: model.isWeak(ayah), hasNote: model.hasNote(ayah),
                 marked: marked, range: rangePosition(index, range),
                 markLine: markText.map { [$0.start, $0.end] }, markSpoken: markText?.spoken ?? "",
-                arabicHidden: hidden, revealHint: hidden && hintRow,
+                arabicHidden: hidden,
                 translationMissing: index == 0 && model.translationMissing.value.boolValue,
                 follow: follow, playing: player.active && player.isPlaying,
                 meaningsOn: prefs.wordMeanings && !recallPresent, meaningWord: meaningWord,

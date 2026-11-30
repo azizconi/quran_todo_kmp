@@ -9,6 +9,8 @@ extension MushafContent {
             .onChange(of: current) { _, now in
                 guard let now else { return }
                 model.vm.onPageSettled(page: Int32(now))
+                // The new page opens at 1x (the one left behind is put back to 1x by its scroll view).
+                if zoom != 1 { zoom = 1 }
                 Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
             }
             .onChange(of: playing) { _, now in followSound(now) }
@@ -69,15 +71,13 @@ extension MushafContent {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(1...total, id: \.self) { n in
-                        MushafPageView(
+                        let pageView = MushafPageView(
                             page: n, model: model, selected: selected, playing: playing, flash: flash,
                             looks: model.looks(page: n), top: topInset, bottom: reserve,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
                             onTap: { ref in tapAyah(ref) },
                             zoomEnabled: zoomOn,
-                            onDouble: { point, size in doubleTap(at: point, size: size) },
-                            onPinch: { state, scale, start, now, size in pinch(state, scale: scale, start: start, now: now, size: size) },
-                            onPan: { state, move, size in pan(state, translation: move, size: size, page: n) },
+                            onDouble: { point in zoomBridge.toggle(at: point) },
                             onLong: { ref in tapAyah(ref) },
                             onBlank: { setChrome(!chrome) },
                             onOpenText: {
@@ -85,9 +85,16 @@ extension MushafContent {
                                 router.replaceTop(with: .reader(Int(first.surah), ayah: Int(first.ayah), origin: "pages"))
                             }
                         )
+                        Group {
+                            if zoomOn {
+                                // Hosted outside this tree: it gets the values of the environment it reads by hand.
+                                MushafZoomHost(content: pageView.environment(\.qh, qh).environment(copy).environment(\.dynamicTypeSize, typeSize),
+                                               isCurrent: n == page, bridge: zoomBridge, onZoom: { zoom = $0 })
+                            } else {
+                                pageView
+                            }
+                        }
                         .containerRelativeFrame(.horizontal)
-                        .scaleEffect(n == page && zoomOn ? zoom : 1)
-                        .offset(n == page && zoomOn ? pan : .zero)
                         .zIndex(n == page ? 1 : 0)
                         .id(n)
                     }
@@ -96,16 +103,14 @@ extension MushafContent {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $current, anchor: .center)
-            // A zoomed page is moved by one finger; the pages turn again at 1x, or by pulling past the edge of the page.
-            .scrollDisabled(zoom > 1)
-            .onAppear { pageSize = proxy.size }
-            .onChange(of: proxy.size) { _, size in pageSize = size }
             .environment(\.layoutDirection, .rightToLeft)
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualTurn = Date() })
-            // A zoomed page is panned by the page itself (TouchCatcher); the pages turn at 1x, or by pulling past the edge.
+            // A zoomed page pans in its own scroll view; at its edge the swipe goes on to the next page (as in Photos).
             .mask(alignment: .top) {
-                // The zoom control sits under the page; a zoomed page ends above it.
-                Rectangle().frame(height: max(proxy.size.height - (zoomOn && chrome && zoom > 1.01 && model.check.value == nil ? reserve - 6 : 0), 1))
+                // The zoom control sits under the page; a zoomed page ends above it. The pager ignores the safe area, so the mask is the
+                // whole screen tall (the reader's own height would cut the last lines of every page).
+                let full = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+                Rectangle().frame(height: max(full - (zoomOn && chrome && zoom > 1.01 && model.check.value == nil ? reserve - 6 : 0), 1))
             }
             .overlay(alignment: .bottomTrailing) {
                 // "More room" sits on the page-number line, so the bar keeps its title.
@@ -201,34 +206,18 @@ extension MushafContent {
 extension MushafContent {
     static let zoomSteps: [CGFloat] = [1, 1.5, 2, 3, 4]
 
-    /// How far a page of `size` zoomed by `zoom` may be moved from the middle (so its edge never goes past the edge of the screen).
-    func maxPan(_ size: CGSize, zoom: CGFloat) -> CGSize {
-        CGSize(width: size.width * (zoom - 1) / 2, height: size.height * (zoom - 1) / 2)
-    }
-
-    func clampedPan(_ value: CGSize, size: CGSize, zoom: CGFloat) -> CGSize {
-        let limit = maxPan(size, zoom: zoom)
-        return CGSize(width: min(max(value.width, -limit.width), limit.width), height: min(max(value.height, -limit.height), limit.height))
-    }
-
-    /// Sets the zoom (1...4); the page keeps inside the screen (`size` is the screen, the last measured one when left out).
-    func setZoom(_ value: CGFloat, size: CGSize? = nil, animated: Bool = false) {
+    /// Sets the zoom of the page in view (1...4).
+    func setZoom(_ value: CGFloat, animated: Bool = false) {
         let next = min(max(value, 1), 4)
-        let known = size ?? (pageSize == .zero ? nil : pageSize)
-        let apply = {
-            zoom = next
-            pan = next == 1 ? .zero : (known.map { clampedPan(pan, size: $0, zoom: next) } ?? pan)
-            panBase = pan
-        }
-        if animated { withQhAnimation(QhMotion.snappy) { apply() } } else { apply() }
-        if animated || next == 1 { zoomBase = next }
+        zoomBridge.set(next, animated: animated)
+        zoom = next
     }
 
     /// The «Масштаб» switch of the «...» menu; off puts the page back to 1x.
     func setZoomOn(_ on: Bool) {
+        if !on { setZoom(1) }
         zoomOn = on
         IosUi.shared.uiPrefs.setMushafZoomOn(value: on)
-        if !on { setZoom(1, animated: true) }
     }
 
     /// The «+» and «−» buttons: the next step of 1, 1.5, 2, 3, 4 up or down.
@@ -237,73 +226,6 @@ extension MushafContent {
         let next: CGFloat
         if direction > 0 { next = steps.first { $0 > zoom + 0.01 } ?? steps.last! } else { next = steps.last { $0 < zoom - 0.01 } ?? steps.first! }
         setZoom(next, animated: true)
-    }
-
-    /// A double tap: 2x around the tap, and back to 1x when it was already zoomed. `point` is from the middle of the screen.
-    func doubleTap(at point: CGPoint, size: CGSize) {
-        if zoom > 1 {
-            setZoom(1, animated: true)
-            return
-        }
-        let next: CGFloat = 2
-        withQhAnimation(QhMotion.snappy) {
-            zoom = next
-            pan = clampedPan(CGSize(width: -point.x * (next - 1), height: -point.y * (next - 1)), size: size, zoom: next)
-            panBase = pan
-            zoomBase = next
-        }
-    }
-
-    /// A pinch: the page stays under the fingers (`start` and `now` are from the middle of the screen).
-    func pinch(_ state: UIGestureRecognizer.State, scale: CGFloat, start: CGPoint, now: CGPoint, size: CGSize) {
-        switch state {
-        case .began:
-            zoomBase = zoom
-            panBase = pan
-        case .changed, .ended:
-            let next = min(max(zoomBase * scale, 1), 4)
-            let ratio = next / zoomBase
-            let moved = CGSize(width: now.x - ratio * (start.x - panBase.width), height: now.y - ratio * (start.y - panBase.height))
-            zoom = next
-            pan = next == 1 ? .zero : clampedPan(moved, size: size, zoom: next)
-            if state == .ended {
-                if zoom < 1.08 { setZoom(1, animated: true) }
-                zoomBase = zoom
-                panBase = pan
-            }
-        case .cancelled, .failed:
-            zoomBase = zoom
-            panBase = pan
-        default: break
-        }
-    }
-
-    /// One finger on a zoomed page: it moves; pulled well past the edge it turns the page and keeps the zoom.
-    func pan(_ state: UIGestureRecognizer.State, translation: CGSize, size: CGSize, page: Int) {
-        let raw = CGSize(width: panBase.width + translation.width, height: panBase.height + translation.height)
-        switch state {
-        case .changed:
-            lastManualTurn = Date()
-            pan = clampedPan(raw, size: size, zoom: zoom)
-        case .ended:
-            let limit = maxPan(size, zoom: zoom)
-            let over = raw.width - (raw.width > 0 ? limit.width : -limit.width)
-            if abs(raw.width) > limit.width, abs(over) > 70 {
-                // The pages run right to left: pulling the page to the right shows the next one on its left.
-                let target = page + (raw.width > 0 ? 1 : -1)
-                if (1...total).contains(target) {
-                    withQhAnimation(QhMotion.gentle) {
-                        current = target
-                        pan = CGSize(width: raw.width > 0 ? -limit.width : limit.width, height: pan.height)
-                    }
-                }
-            }
-            pan = clampedPan(pan, size: size, zoom: zoom)
-            panBase = pan
-        case .cancelled, .failed:
-            panBase = pan
-        default: break
-        }
     }
 
     func nextSurahReadAlong() {

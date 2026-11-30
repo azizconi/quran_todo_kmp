@@ -10,25 +10,35 @@ struct MushafZoomControl: View {
     let onOut: () -> Void
     let onIn: () -> Void
     let onReset: () -> Void
+    /// Turns the zoom option off (the same as «⋯ → Масштаб»).
+    let onClose: () -> Void
 
     var body: some View {
         let rv = copy.readerVoice
         HStack(spacing: 0) {
             button("minus", label: rv.zoomOut, enabled: zoom > 1.01, action: onOut)
             Button(action: onReset) {
-                Text("\(zoom, specifier: "%g")\u{00D7}").qhText({ $0.callout.weight("SemiBold") }).monospacedDigit()
+                Text("\(Self.level(zoom))\u{00D7}").qhText({ $0.callout.weight("SemiBold") }).monospacedDigit()
                     .frame(minWidth: 52, minHeight: QhSpacing.minTouch)
             }
             .buttonStyle(.plain)
             .disabled(zoom <= 1.01)
             .accessibilityLabel(rv.zoomReset)
-            .accessibilityValue("\(zoom, specifier: "%g")\u{00D7}")
+            .accessibilityValue("\(Self.level(zoom))\u{00D7}")
             button("plus", label: rv.zoomIn, enabled: zoom < 3.99, action: onIn)
+            Rectangle().fill(qh.colors.hairline).frame(width: 1, height: 22).accessibilityHidden(true)
+            button("xmark", label: rv.zoomOff, enabled: true, action: onClose)
         }
         .padding(.horizontal, QhSpacing.x1)
         .qhGlass(in: Capsule(), interactive: true)
         .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 0.5) }
         .accessibilityElement(children: .contain)
+    }
+
+    /// A pinch stops anywhere: the level is shown to one decimal, without «.0» («2×», «2.7×»).
+    static func level(_ zoom: CGFloat) -> String {
+        let rounded = (zoom * 10).rounded() / 10
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(format: "%.1f", rounded)
     }
 
     private func button(_ icon: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {

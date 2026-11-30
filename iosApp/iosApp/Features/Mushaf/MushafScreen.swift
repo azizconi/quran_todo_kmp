@@ -52,12 +52,9 @@ struct MushafContent: View {
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
     @State var focusHint = false
-    /// Zoom of the page in view, 1...4, kept while the screen is open; `pan` moves a zoomed page (clamped to its edges).
+    /// Zoom of the page in view (1...4), as its scroll view last settled it; `zoomBridge` reaches that scroll view.
     @State var zoom: CGFloat = 1
-    @State var zoomBase: CGFloat = 1
-    @State var pan = CGSize.zero
-    @State var panBase = CGSize.zero
-    @State var pageSize = CGSize.zero
+    @State var zoomBridge = MushafZoomBridge()
     /// The option «Масштаб» of the «...» menu: the control, the pinch and the double tap exist only with it on.
     @State var zoomOn = IosUi.shared.uiPrefs.mushafZoomOn.value.boolValue
     /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
@@ -88,7 +85,8 @@ struct MushafContent: View {
             pager(page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
                 if check == nil, zoomOn, chrome {
-                    MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) })
+                    MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) },
+                                      onClose: { withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
                         .transition(.opacity)
                 }
                 if readAlong.state != .idle, check == nil {

@@ -22,17 +22,20 @@ extension MushafContent {
             .accessibilityLabel(model.name(Int(first.surah)))
             .accessibilityHint(copy.goTo.title)
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        // One item, so the three buttons sit side by side in one small capsule (separate items were spread across the bar).
+        ToolbarItem(placement: .topBarTrailing) {
+          HStack(spacing: 0) {
             let rv = copy.readerVoice
             if !typeSize.isAccessibilitySize {
                 Button { startFollow(page: page) } label: {
-                    Label(rv.followShort, systemImage: "mic").qhText({ $0.label }, color: { $0.primary }).frame(minHeight: 44)
+                    // The icon alone: a hidden title still took room in the bar and pushed «Aa» and «⋯» apart.
+                    Image(systemName: "mic").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.primary).frame(width: 40, height: 44)
                 }
                 .accessibilityLabel(rv.follow)
             }
             Button { appearanceSheet = true } label: {
                 Text(verbatim: "Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(width: 40, height: 44)
             }
             .accessibilityLabel(copy.reader.textSettings)
             Menu {
@@ -55,9 +58,10 @@ extension MushafContent {
                 Divider()
                 Button { gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
             } label: {
-                Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(width: 40, height: 44)
             }
             .accessibilityLabel(copy.reader.more)
+          }
         }
     }
 

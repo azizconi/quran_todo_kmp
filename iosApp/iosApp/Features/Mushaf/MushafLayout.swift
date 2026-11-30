@@ -49,6 +49,9 @@ final class MushafLayout {
     /// Width of the round ayah-end marker, in the text size.
     static let markerEm: CGFloat = 0.9
     static let maxLineEm: CGFloat = 15.85, fitMargin: CGFloat = 1.015, naturalGapEm: CGFloat = 0.045, centerGapEm: CGFloat = 0.2
+    /// The space between two words drawn in a reading face, in glyph sizes: tight, as in a printed mushaf, so the widest line fits with
+    /// bigger letters (0.22 left the words small and far apart).
+    static let textGapEm: CGFloat = 0.12
     static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.5, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
 
     static func glyphSize(block: CGFloat) -> CGFloat { block / (maxLineEm * fitMargin) }
@@ -102,7 +105,7 @@ final class MushafLayout {
         }
 
         func measure(_ glyph: CGFloat) -> (widths: [[CGFloat]], naturals: [CGFloat], max: CGFloat) {
-            let gap = (isText ? 0.22 : Self.naturalGapEm) * glyph
+            let gap = (isText ? Self.textGapEm : Self.naturalGapEm) * glyph
             var cache: [String: CGFloat] = [:]
             var widths: [[CGFloat]] = [], naturals: [CGFloat] = []
             for line in lines {
@@ -146,7 +149,7 @@ final class MushafLayout {
         self.glyphSize = glyphSize
         self.headerSize = headerSize
 
-        let naturalGap = (isText ? 0.22 : Self.naturalGapEm) * glyphSize
+        let naturalGap = (isText ? Self.textGapEm : Self.naturalGapEm) * glyphSize
         func isFull(_ natural: CGFloat) -> Bool {
             self.page > 2 && natural >= measured.max * (isText ? 0.7 : Self.fullLineShare)
         }

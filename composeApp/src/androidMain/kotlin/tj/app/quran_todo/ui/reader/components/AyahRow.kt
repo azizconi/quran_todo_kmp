@@ -199,7 +199,7 @@ internal fun AyahRow(
                         onClick = { if (tapReveals) onToggleArabic(index) else onSelect(index) },
                         onLongClick = { onMore(index) },
                         scale = 0.995f,
-                        onClickLabel = copy.selectAyah(number),
+                        onClickLabel = if (arabicHidden && tapToShowArabic.isNotEmpty()) tapToShowArabic else copy.selectAyah(number),
                     )
                 } else {
                     // In the memorize mode only the controls under the current ayah and its text (hold to peek) react.
@@ -253,12 +253,10 @@ internal fun AyahRow(
             }
             if (hifz == null) {
                 if (arabicHidden) {
-                    // «Только перевод»: a quiet line in the place of the Arabic; a tap on the ayah shows it.
+                    // «Только перевод»: only the sign with the number stays in the place of the Arabic (the person chose this view; a tap
+                    // on the ayah still shows the Arabic, TalkBack says so).
                     Text(
-                        text = buildAnnotatedString {
-                            append(tapToShowArabic)
-                            append(endMark)
-                        },
+                        text = endMark,
                         style = QhTheme.type.callout,
                         color = colors.inkTertiary,
                         modifier = Modifier.fillMaxWidth(),

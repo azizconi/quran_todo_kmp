@@ -20,11 +20,9 @@ struct MushafPageView: View {
     /// The zoom of this page (1 for every page but the one in view); from 1.5 on the page in view is drawn again, sharper (one page only).
     var zoom: CGFloat = 1
     let onTap: (AyahRef) -> Void
-    /// A double tap at a point of the page (zoom in around it, or back to 1x).
+    /// A double tap at a point of the page (zoom in around it, or back to 1x); the pinch and the pan belong to `MushafZoomHost`.
     var zoomEnabled = false
-    var onDouble: (CGPoint, CGSize) -> Void = { _, _ in }
-    var onPinch: (UIGestureRecognizer.State, CGFloat, CGPoint, CGPoint, CGSize) -> Void = { _, _, _, _, _ in }
-    var onPan: (UIGestureRecognizer.State, CGSize, CGSize) -> Void = { _, _, _ in }
+    var onDouble: (CGPoint) -> Void = { _ in }
     let onLong: (AyahRef) -> Void
     let onBlank: () -> Void
     let onOpenText: () -> Void
@@ -90,7 +88,7 @@ struct MushafPageView: View {
                         QhHaptics.shared.perform(.longPress)
                         onLong(ref)
                     }
-                }, zoomEnabled: zoomEnabled, zoomed: zoom > 1.01, onDouble: onDouble, onPinch: onPinch, onPan: onPan)
+                }, zoomEnabled: zoomEnabled, onDouble: onDouble)
                 .id(zoomEnabled)
             } else {
                 skeleton(size)
@@ -182,20 +180,14 @@ struct MushafPageView: View {
     }
 }
 
-/// A transparent view that reports the position of a tap and of a long press (SwiftUI gestures do not say where). With the zoom option
-/// on it also carries the pinch (around the fingers), the one-finger pan of a zoomed page and the double tap; with it off there is only the
-/// tap, which is then not held back for a second one.
+/// A transparent view that reports the position of a tap and of a long press (SwiftUI gestures do not say where), in the coordinates of
+/// the page (a zoomed page is scaled by its scroll view, so the point is still the word under the finger). With the zoom option on it also
+/// carries the double tap; with it off the tap is not held back for a second one.
 struct TouchCatcher: UIViewRepresentable {
     let onTap: (CGPoint) -> Void
     let onLong: (CGPoint) -> Void
     var zoomEnabled = false
-    /// The page is zoomed: only then does the one-finger pan begin.
-    var zoomed = false
-    var onDouble: (CGPoint, CGSize) -> Void = { _, _ in }
-    /// state, scale, the fingers at the start and now (both from the middle of the screen), the size of the screen.
-    var onPinch: (UIGestureRecognizer.State, CGFloat, CGPoint, CGPoint, CGSize) -> Void = { _, _, _, _, _ in }
-    /// state, translation on the screen, the size of the screen.
-    var onPan: (UIGestureRecognizer.State, CGSize, CGSize) -> Void = { _, _, _ in }
+    var onDouble: (CGPoint) -> Void = { _ in }
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -211,14 +203,7 @@ struct TouchCatcher: UIViewRepresentable {
             let double = UITapGestureRecognizer(target: c, action: #selector(Coordinator.doubleTapped(_:)))
             double.numberOfTapsRequired = 2
             tap.require(toFail: double)
-            let pinch = UIPinchGestureRecognizer(target: c, action: #selector(Coordinator.pinched(_:)))
-            let pan = UIPanGestureRecognizer(target: c, action: #selector(Coordinator.panned(_:)))
-            pan.maximumNumberOfTouches = 1
-            pan.delegate = c
-            pinch.delegate = c
             view.addGestureRecognizer(double)
-            view.addGestureRecognizer(pinch)
-            view.addGestureRecognizer(pan)
         }
         return view
     }
@@ -226,36 +211,12 @@ struct TouchCatcher: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) { context.coordinator.parent = self }
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    final class Coordinator: NSObject {
         var parent: TouchCatcher
-        private var pinchStart = CGPoint.zero
         init(_ parent: TouchCatcher) { self.parent = parent }
 
-        /// The whole screen: the page is full-bleed, and the zoom keeps it there.
-        private func screen(_ g: UIGestureRecognizer) -> CGSize { g.view?.window?.bounds.size ?? UIScreen.main.bounds.size }
-        private func fromMiddle(_ g: UIGestureRecognizer) -> CGPoint {
-            let size = screen(g)
-            let p = g.location(in: nil)
-            return CGPoint(x: p.x - size.width / 2, y: p.y - size.height / 2)
-        }
-
         @objc func tapped(_ g: UITapGestureRecognizer) { parent.onTap(g.location(in: g.view)) }
-        @objc func doubleTapped(_ g: UITapGestureRecognizer) { parent.onDouble(fromMiddle(g), screen(g)) }
+        @objc func doubleTapped(_ g: UITapGestureRecognizer) { parent.onDouble(g.location(in: g.view)) }
         @objc func longPressed(_ g: UILongPressGestureRecognizer) { if g.state == .began { parent.onLong(g.location(in: g.view)) } }
-        @objc func pinched(_ g: UIPinchGestureRecognizer) {
-            if g.state == .began { pinchStart = fromMiddle(g) }
-            parent.onPinch(g.state, g.scale, pinchStart, fromMiddle(g), screen(g))
-        }
-        @objc func panned(_ g: UIPanGestureRecognizer) {
-            let t = g.translation(in: nil)
-            parent.onPan(g.state, CGSize(width: t.x, height: t.y), screen(g))
-        }
-
-        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-            g is UIPanGestureRecognizer ? parent.zoomed : true
-        }
-        func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool {
-            a is UIPinchGestureRecognizer
-        }
     }
 }
