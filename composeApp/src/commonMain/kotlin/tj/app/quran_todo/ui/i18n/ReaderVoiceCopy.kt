@@ -83,7 +83,19 @@ data class ReaderVoiceCopy(
     val pageMistakesPattern: String,
     val nextPageAction: String,
     val againAction: String,
+    // The voice states of «По памяти» on Android (iOS has them in VoiceCopy.swift); `{pct}` is the share of the model download.
+    val voicePreparing: String,
+    val voiceDownloadingPattern: String,
+    val voiceInterrupted: String,
+    val voiceFailed: String,
+    val micDeniedTitle: String,
+    val micDeniedBody: String,
+    val openSettings: String,
+    val doneAction: String,
 ) {
+    /** "Downloading the recognition model, 40%". */
+    fun voiceDownloading(percent: Int): String = voiceDownloadingPattern.replace("{pct}", percent.toString())
+
     /** "From memory · ayah 5". */
     fun memoryListening(ayah: Int): String = memoryListeningPattern.replace("{n}", ayah.toString())
 
@@ -133,6 +145,12 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         memoryMissed = "пропущено", memoryNotExact = "неточно", memoryChecking = "Проверяю…",
         pageDone = "Страница прочитана", pageClean = "Без ошибок", pageMistakesPattern = "Ошибок: {n}",
         nextPageAction = "Следующая страница", againAction = "Ещё раз",
+        voicePreparing = "Готовлю распознавание…", voiceDownloadingPattern = "Загружаю модель распознавания, {pct} %",
+        voiceInterrupted = "Слушание прервано (звонок или другое приложение взяло микрофон).",
+        voiceFailed = "Не удалось запустить распознавание. Для первой загрузки модели нужен интернет.",
+        micDeniedTitle = "Нет доступа к микрофону",
+        micDeniedBody = "Разрешите микрофон для Quran Hifz в настройках телефона, чтобы приложение слушало ваше чтение.",
+        openSettings = "Открыть настройки", doneAction = "Готово",
     )
     AppLanguage.EN -> ReaderVoiceCopy(
         listenAction = "Listen", follow = "Follow my reading", followShort = "Follow", checkYourself = "Check yourself",
@@ -159,6 +177,12 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         memoryMissed = "missed", memoryNotExact = "not exact", memoryChecking = "Checking…",
         pageDone = "Page finished", pageClean = "No mistakes", pageMistakesPattern = "Mistakes: {n}",
         nextPageAction = "Next page", againAction = "Again",
+        voicePreparing = "Getting recognition ready…", voiceDownloadingPattern = "Downloading the recognition model, {pct}%",
+        voiceInterrupted = "Listening was interrupted (a call, or another app took the microphone).",
+        voiceFailed = "Recognition could not start. The first download of the model needs the internet.",
+        micDeniedTitle = "No access to the microphone",
+        micDeniedBody = "Allow the microphone for Quran Hifz in the phone settings so that the app can listen to your recitation.",
+        openSettings = "Open settings", doneAction = "Done",
     )
     AppLanguage.TG -> ReaderVoiceCopy(
         listenAction = "Шунидан", follow = "Пайравӣ аз хондан", followShort = "Пайравӣ", checkYourself = "Худро санҷед",
@@ -186,6 +210,12 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         memoryMissed = "партофта шуд", memoryNotExact = "ноаниқ", memoryChecking = "Санҷида истодаам…",
         pageDone = "Саҳифа хонда шуд", pageClean = "Бе хато", pageMistakesPattern = "Хатоҳо: {n}",
         nextPageAction = "Саҳифаи навбатӣ", againAction = "Боз як бор",
+        voicePreparing = "Шинохтан омода мешавад…", voiceDownloadingPattern = "Модели шинохтан боргирӣ мешавад, {pct} %",
+        voiceInterrupted = "Гӯш кардан қатъ шуд (занг ё барномаи дигар микрофонро гирифт).",
+        voiceFailed = "Шинохтан оғоз нашуд. Барои боргирии аввали модел интернет лозим аст.",
+        micDeniedTitle = "Дастрасӣ ба микрофон нест",
+        micDeniedBody = "Дар танзимоти телефон микрофонро барои Quran Hifz иҷозат диҳед, то барнома хондани шуморо гӯш кунад.",
+        openSettings = "Кушодани танзимот", doneAction = "Анҷом",
     )
     AppLanguage.UZ -> ReaderVoiceCopy(
         listenAction = "Tinglash", follow = "O‘qishni kuzatish", followShort = "Kuzatish", checkYourself = "O‘zingizni tekshiring",
@@ -213,6 +243,12 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         memoryMissed = "tushib qoldi", memoryNotExact = "noaniq", memoryChecking = "Tekshirilmoqda…",
         pageDone = "Sahifa o‘qib bo‘lindi", pageClean = "Xatosiz", pageMistakesPattern = "Xatolar: {n}",
         nextPageAction = "Keyingi sahifa", againAction = "Yana bir bor",
+        voicePreparing = "Aniqlash tayyorlanmoqda…", voiceDownloadingPattern = "Aniqlash modeli yuklanmoqda, {pct} %",
+        voiceInterrupted = "Tinglash to‘xtadi (qo‘ng‘iroq yoki boshqa ilova mikrofonni oldi).",
+        voiceFailed = "Aniqlashni ishga tushirib bo‘lmadi. Modelni birinchi marta yuklash uchun internet kerak.",
+        micDeniedTitle = "Mikrofonga ruxsat yo‘q",
+        micDeniedBody = "Ilova o‘qishingizni tinglashi uchun telefon sozlamalarida Quran Hifz uchun mikrofonga ruxsat bering.",
+        openSettings = "Sozlamalarni ochish", doneAction = "Tayyor",
     )
     AppLanguage.TR -> ReaderVoiceCopy(
         listenAction = "Dinle", follow = "Okumayı izle", followShort = "İzle", checkYourself = "Kendinizi sınayın",
@@ -240,5 +276,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         memoryMissed = "atlandı", memoryNotExact = "tam değil", memoryChecking = "Kontrol ediliyor…",
         pageDone = "Sayfa okundu", pageClean = "Hatasız", pageMistakesPattern = "Hatalar: {n}",
         nextPageAction = "Sonraki sayfa", againAction = "Tekrar",
+        voicePreparing = "Tanıma hazırlanıyor…", voiceDownloadingPattern = "Tanıma modeli indiriliyor, %{pct}",
+        voiceInterrupted = "Dinleme kesildi (bir arama ya da başka bir uygulama mikrofonu aldı).",
+        voiceFailed = "Tanıma başlatılamadı. Modelin ilk indirilmesi için internet gerekir.",
+        micDeniedTitle = "Mikrofona erişim yok",
+        micDeniedBody = "Uygulamanın okumanızı dinleyebilmesi için telefon ayarlarında Quran Hifz için mikrofona izin verin.",
+        openSettings = "Ayarları aç", doneAction = "Bitti",
     )
 }

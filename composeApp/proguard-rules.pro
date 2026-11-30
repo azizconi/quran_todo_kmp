@@ -40,3 +40,7 @@
 
 # Play review-ktx refers to a build-time annotation of play-services-basement that is not shipped (R8 "Missing class").
 -dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
+
+# ONNX Runtime (voice recognition of «По памяти»): the native library finds its Java classes and fields by name over JNI, and the
+# AAR ships no consumer rules, so nothing of it may be renamed or removed.
+-keep class ai.onnxruntime.** { *; }

@@ -7,7 +7,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.Manifest
+import tj.app.quran_todo.voice.VoiceEngineHost
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -187,6 +195,49 @@ fun MushafScreen(
     val progress = playerViewModel.progress.collectAsState()
     val anythingPlaying by viewModel.anythingPlaying.collectAsState()
     val check by viewModel.check.collectAsState()
+    // «По памяти»: one listening over the hidden page (MemoryRecital); it ends with the screen.
+    val memory = remember { MemoryRecital(scope) }
+    val voiceState by memory.session.state.collectAsState()
+    val voiceLevel by memory.session.level.collectAsState()
+    val modelProgress by VoiceEngineHost.shared.downloadProgress.collectAsState()
+    val memoryPass = memory.view(voiceState)
+    val memoryState = memory.stateOf(voiceState)
+    val memoryOn = memory.isOn
+    DisposableEffect(memory) { onDispose { memory.stop() } }
+    // The microphone is let go when the screen is left for another app (it is never kept in the background).
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (memory.isOn) memory.stop() }
+    var memoryRequest by remember { mutableStateOf<Pair<Int, AyahKey?>?>(null) }
+    fun micGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    fun beginMemory(pageNumber: Int, from: AyahKey?) {
+        val page = (viewModel.loads.value[pageNumber] as? PageLoad.Ready)?.loaded?.page ?: return
+        playerViewModel.stop()
+        memory.start(pageNumber, from, viewModel.wordTexts(page), micGranted())
+    }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        memoryRequest?.let { (pageNumber, from) -> beginMemory(pageNumber, from) }
+        memoryRequest = null
+    }
+    fun requestMemory(pageNumber: Int, from: AyahKey?) {
+        if (micGranted()) {
+            beginMemory(pageNumber, from)
+        } else {
+            memoryRequest = pageNumber to from
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+    // An ayah opened: a light tick, or the reject haptic when it has a mistake; the end of the page says how it went.
+    val lastOpened = memoryPass?.lastRevealed
+    LaunchedEffect(lastOpened) {
+        val pass = memoryPass ?: return@LaunchedEffect
+        if (lastOpened != null && memoryState == MemoryRecital.State.Listening) {
+            haptics.perform(if (pass.mistakes(lastOpened).isEmpty()) HapticKind.Tick else HapticKind.Reject)
+        }
+    }
+    LaunchedEffect(memoryState) {
+        if (memoryState == MemoryRecital.State.PageDone) {
+            haptics.perform(if ((memoryPass?.mistakeCount ?: 0) == 0) HapticKind.Success else HapticKind.Reject)
+        }
+    }
     val askingToLeave by viewModel.exitPrompt.collectAsState()
     val sheetAyah by viewModel.sheetAyah.collectAsState()
     var viewSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -195,7 +246,7 @@ fun MushafScreen(
     val similarStore = koinInject<SimilarStore>()
     val openTafsir = LocalTafsirOpener.current
     val keepScreenOnPref by uiPrefs.keepScreenOn.collectAsState()
-    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null)
+    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null || memoryOn)
 
     // -- The pager -----------------------------------------------------------------------------------------------
     val pagerState = rememberPagerState(initialPage = viewModel.initialPage - 1) { MushafPages.COUNT }
@@ -254,6 +305,7 @@ fun MushafScreen(
     }
 
     BackHandler(enabled = check != null) { viewModel.requestExit() }
+    BackHandler(enabled = memoryOn) { memory.stop() }
     LaunchedEffect(viewModel) {
         viewModel.saved.collect { saved ->
             toaster.show(if (saved == CheckSaved.Review) hifzText.savedReview else hifzText.savedCheck, ToastKind.Success)
@@ -271,7 +323,8 @@ fun MushafScreen(
     }
 
     // -- Layout ---------------------------------------------------------------------------------------------------
-    val checkShown = check != null
+    // The check and «По памяти» both hold the page: no paging, no taps, their own panel at the foot.
+    val checkShown = check != null || memoryOn
     // Focus: the margins are away and the page takes their room; a check keeps its own panel whatever the focus is.
     val focused = !chromeVisible && !checkShown
     SystemBarsFocusEffect(hidden = focused)
@@ -282,6 +335,7 @@ fun MushafScreen(
     val fontScale = density.fontScale
     // The body of a page ends above the margin, the mini player and the check panel; it gives way to them with a spring, not a jump.
     val reserved = when {
+        memoryOn -> MemoryPanelReserve
         checkShown -> CheckPanelReserve
         playerShown -> miniPlayerHeight(fontScale) + MiniPlayerGap
         else -> 0.dp
@@ -350,8 +404,9 @@ fun MushafScreen(
                         glyphSize = glyphSize,
                         slot = slotState,
                         bodyHeightPx = bodyHeightPx,
-                        marks = remember(selected, flash, playing, check, load.loaded.page) {
-                            marksFor(load.loaded.page, selected ?: flash, playing, check)
+                        marks = remember(selected, flash, playing, check, memoryPass, load.loaded.page) {
+                            memoryPass?.takeIf { it.page == number }?.let { memoryMarksFor(load.loaded.page, it, playing) }
+                                ?: marksFor(load.loaded.page, selected ?: flash, playing, check)
                         },
                         interactive = !checkShown,
                         copy = pages,
@@ -414,6 +469,11 @@ fun MushafScreen(
                     }
                 },
                 onText = { viewSheetOpen = true },
+                memoryLabel = voice.memoryMode,
+                onMemory = {
+                    selectedText = null
+                    requestMemory(currentPage, selected)
+                },
             )
         }
         AnimatedVisibility(
@@ -483,7 +543,7 @@ fun MushafScreen(
 
         // -- "Check yourself" on the page -------------------------------------------------------------------------
         AnimatedVisibility(
-            visible = check != null && check?.finished == false,
+            visible = check != null && check?.finished == false && !memoryOn,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 8.dp),
@@ -500,6 +560,51 @@ fun MushafScreen(
                     onClose = viewModel::requestExit,
                 )
             }
+        }
+
+        // -- «По памяти» on the page -------------------------------------------------------------------------------
+        AnimatedVisibility(
+            visible = memoryOn,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = navInset + 8.dp),
+            enter = fadeIn() + slideInVertically { it },
+            exit = fadeOut() + slideOutVertically { it },
+        ) {
+            val page = memoryPass?.page ?: currentPage
+            MemoryPanel(
+                state = memoryState,
+                pass = memoryPass,
+                level = voiceLevel,
+                downloadProgress = modelProgress,
+                copy = voice,
+                reduced = reduced,
+                onStop = memory::stop,
+                onAgain = { memory.again(micGranted()) },
+                onOpenSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                onNextPage = if (page < MushafPages.COUNT) {
+                    {
+                        memory.stop()
+                        scope.launch {
+                            if (reduced) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page)
+                            viewModel.ensure(page + 1)
+                            // The page may still be loading: wait for it a moment before listening.
+                            repeat(30) {
+                                if (viewModel.loads.value[page + 1] is PageLoad.Ready) return@repeat
+                                delay(100)
+                            }
+                            requestMemory(page + 1, null)
+                        }
+                    }
+                } else {
+                    null
+                },
+            )
         }
     }
 
@@ -589,6 +694,33 @@ fun MushafScreen(
 
 /** The result is written this long after the last answer. */
 private const val GradeDelayMillis = 480L
+
+/** Room the panel of «По памяти» takes at the foot of the body. */
+private val MemoryPanelReserve = 150.dp
+
+/**
+ * The marks of «По памяти» on [page]: the ayahs of the passage hidden until read (the current one with the underlay), the words
+ * already read open one by one, the wrong ones in the colour of a mistake. A mistake is placed on a word of the page only when the
+ * page has as many words for the ayah as the check knows (otherwise the panel names them and the page stays plain).
+ */
+private fun memoryMarksFor(page: MushafPage, pass: MemoryPass, playing: AyahKey?): PageMarks {
+    val looks = HashMap<AyahKey, AyahLook>()
+    for ((key, look) in pass.looks()) {
+        looks[key] = when (look) {
+            MemoryLook.Open -> AyahLook.Normal
+            MemoryLook.Current -> AyahLook.Hidden
+            MemoryLook.Waiting -> AyahLook.Waiting
+        }
+    }
+    val counts = page.wordLines.flatMap { it.words }.filterNot { it.isAyahEnd }.groupingBy { it.key }.eachCount()
+    val flagged = buildMap {
+        for ((key, wrong) in pass.flagged()) {
+            if (counts[key] == wrong.second) put(key, wrong.first.map { it + 1 }.toSet())
+        }
+    }
+    val open = pass.openWords().filterKeys { counts[it] == pass.items.firstOrNull { item -> item.key == it }?.count }
+    return PageMarks(selected = null, playing = playing, current = pass.current?.key, looks = looks, openWords = open, flagged = flagged, veil = true)
+}
 
 /** Room the check panel takes at the foot of the body. */
 private val CheckPanelReserve = 132.dp

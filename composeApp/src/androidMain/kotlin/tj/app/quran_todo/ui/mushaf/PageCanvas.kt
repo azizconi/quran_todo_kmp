@@ -42,8 +42,18 @@ internal class PageMarks(
     /** The ayah of "Check yourself" that is being recalled: it has the underlay too, also while it is hidden. */
     val current: AyahKey? = null,
     val looks: Map<AyahKey, AyahLook> = emptyMap(),
+    /** «По памяти»: the words of a hidden ayah already read (positions 1..n) are drawn as they are, one by one. */
+    val openWords: Map<AyahKey, Int> = emptyMap(),
+    /** «По памяти»: the words the check found wrong (positions from 1), drawn in the colour of a mistake. */
+    val flagged: Map<AyahKey, Set<Int>> = emptyMap(),
+    /** «По памяти»: pale bars lie under the hidden lines, so a blurred page keeps the shape of its lines. */
+    val veil: Boolean = false,
 ) {
     fun lookOf(key: AyahKey): AyahLook = looks[key] ?: AyahLook.Normal
+
+    /** The word is open although its ayah is hidden (it was read). */
+    fun isOpen(word: tj.app.quran_todo.common.mushaf.MushafWord): Boolean =
+        !word.isAyahEnd && word.position <= (openWords[word.key] ?: 0)
 
     val anyHidden: Boolean get() = looks.values.any { it == AyahLook.Hidden || it == AyahLook.Waiting }
 }
@@ -128,6 +138,7 @@ internal fun PageBody(
             val left = (size.width - layout.blockWidth) / 2f
             val top = pageTop(size.height, slot.value, lineCount)
             drawUnderlays(layout, m, colors, left, top, slot.value)
+            if (m.veil && BlurSupported) drawVeil(layout, m, colors, left, top, slot.value)
             drawHeaders(layout, colors, left, top, slot.value)
             drawBismillahs(layout, colors, left, top, slot.value)
             drawWords(layout, m, colors, left, top, slot.value, hidden = false)
@@ -196,17 +207,20 @@ private fun DrawScope.drawWords(
 ) {
     for (placed in layout.words) {
         val look = marks.lookOf(placed.word.key)
-        val isHidden = look == AyahLook.Hidden || look == AyahLook.Waiting
+        val open = marks.isOpen(placed.word)
+        val isHidden = (look == AyahLook.Hidden || look == AyahLook.Waiting) && !open
         if (isHidden != hidden) continue
+        val wrong = marks.flagged[placed.word.key]?.contains(placed.word.position) == true && !placed.word.isAyahEnd
         val base = when {
             placed.word.isAyahEnd -> colors.primary
-            look == AyahLook.Hard -> colors.due
+            look == AyahLook.Hard || wrong -> colors.due
             else -> colors.ink
         }
-        val alpha = when (look) {
-            AyahLook.Dimmed -> DimmedAlpha
-            AyahLook.Hidden -> HiddenAlpha
-            AyahLook.Waiting -> WaitingAlpha
+        val alpha = when {
+            open -> 1f
+            look == AyahLook.Dimmed -> DimmedAlpha
+            look == AyahLook.Hidden -> HiddenAlpha
+            look == AyahLook.Waiting -> WaitingAlpha
             else -> 1f
         }
         val y = lineCenter(top, slot, placed.lineNumber) - placed.layout.size.height / 2f
@@ -241,7 +255,20 @@ private fun DrawScope.drawAyahEnd(placed: PlacedWord, colors: QhColors, ink: Col
 private fun DrawScope.drawBars(layout: PageLayout, marks: PageMarks, colors: QhColors, left: Float, top: Float, slot: Float) {
     if (!marks.anyHidden) return
     val corner = CornerRadius(layout.glyphSize * 0.2f)
+    // «По памяти»: an ayah being read is covered word by word, so the words already read stand free.
+    val wordByWord = marks.openWords.keys
+    for (placed in layout.words) {
+        if (placed.word.key !in wordByWord || placed.word.isAyahEnd || marks.isOpen(placed.word)) continue
+        val barHeight = layout.glyphSize * 0.62f
+        drawRoundRect(
+            color = colors.ink.copy(alpha = 0.34f),
+            topLeft = Offset(left + placed.x, lineCenter(top, slot, placed.lineNumber) - barHeight / 2f),
+            size = Size(placed.width, barHeight),
+            cornerRadius = corner,
+        )
+    }
     for (span in layout.spans) {
+        if (span.key in wordByWord) continue
         val look = marks.lookOf(span.key)
         if (look != AyahLook.Hidden && look != AyahLook.Waiting) continue
         val alpha = if (look == AyahLook.Hidden) 0.34f else 0.22f
@@ -252,6 +279,22 @@ private fun DrawScope.drawBars(layout: PageLayout, marks: PageMarks, colors: QhC
             topLeft = Offset(left + span.left, y),
             size = Size(span.right - span.left, barHeight),
             cornerRadius = corner,
+        )
+    }
+}
+
+/** Under a blurred ayah of «По памяти», one pale bar per line it is on: the hidden page keeps the shape of its lines. */
+private fun DrawScope.drawVeil(layout: PageLayout, marks: PageMarks, colors: QhColors, left: Float, top: Float, slot: Float) {
+    val color = colors.ink.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
+    val height = slot * 0.42f
+    for (span in layout.spans) {
+        val look = marks.lookOf(span.key)
+        if (look != AyahLook.Hidden && look != AyahLook.Waiting) continue
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left + span.left, lineCenter(top, slot, span.lineNumber) - height / 2f),
+            size = Size(span.right - span.left, height),
+            cornerRadius = CornerRadius(height / 2f),
         )
     }
 }

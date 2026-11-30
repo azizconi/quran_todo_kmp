@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -112,6 +113,9 @@ internal fun MushafTopBar(
     onPlay: () -> Unit,
     onCheck: () -> Unit,
     onText: () -> Unit,
+    /** «По памяти»: read the page aloud from memory, the ayahs hidden (null: not offered). */
+    memoryLabel: String? = null,
+    onMemory: () -> Unit = {},
     /** The tap on the surah name: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -222,6 +226,13 @@ internal fun MushafTopBar(
                             leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
                             onClick = { menuOpen = false; onCheck() },
                         )
+                        if (memoryLabel != null) {
+                            DropdownMenuItem(
+                                text = { Text(memoryLabel, style = QhTheme.type.body, color = colors.ink) },
+                                leadingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
+                                onClick = { menuOpen = false; onMemory() },
+                            )
+                        }
                     }
                 }
             },
