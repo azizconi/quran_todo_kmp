@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.translation
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +57,10 @@ fun FootnoteText(
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val notes = remember(footnotes) { if (footnotes.isNullOrBlank()) emptyMap() else TranslationFootnotes.parse(footnotes) }
+    // Stage 5 of MORE_LANGUAGES_PLAN: the direction of the paragraph comes from the text (Urdu, Persian and the Arabic tafsirs run
+    // right to left inside a left-to-right screen), and the text takes the whole width, so that a short line stands at its own start.
+    val style = style.copy(textDirection = TextDirection.Content)
+    val modifier = modifier.fillMaxWidth()
     if (notes.isEmpty() || '[' !in text) {
         Text(text = text, style = style, color = color, modifier = modifier, maxLines = maxLines, overflow = overflow)
         return

@@ -219,4 +219,35 @@ class TranslationSearchTest {
         assertEquals(null, WholeTranslation.locate(0))
         assertEquals(null, WholeTranslation.locate(6237))
     }
+
+    // -- More languages (stage 5 of MORE_LANGUAGES_PLAN) ---------------------------------------------------------------------
+
+    @Test
+    fun arabicScriptIgnoresVowelsStretchesAndLetterForms() {
+        // Harakat and the tatweel are not typed; the alef with hamza is typed as a plain alef.
+        assertEquals(SearchText.fold("الرحمن"), SearchText.fold("الرَّحْمَٰنِ"))
+        assertEquals(SearchText.fold("الله"), SearchText.fold("اللـــه"))
+        assertEquals(SearchText.fold("اسماعيل"), SearchText.fold("إِسْمَاعِيلَ"))
+        // Urdu and Persian ye and kaf are found with the Arabic ones, and the other way round.
+        assertEquals(SearchText.fold("كتاب"), SearchText.fold("کتاب"))
+        assertEquals(SearchText.fold("يوم"), SearchText.fold("یوم"))
+        assertEquals(SearchText.fold("رحمه"), SearchText.fold("رحمة"))
+        assertEquals(SearchText.fold("الله"), SearchText.fold("اللہ"))
+    }
+
+    @Test
+    fun kazakhKyrgyzAndAzerbaijaniLettersGoToTheirBaseLetters() {
+        assertEquals("алла", SearchText.fold("Алла"))
+        assertEquals(SearchText.fold("кужат"), SearchText.fold("құжат"))
+        assertEquals(SearchText.fold("ондирис"), SearchText.fold("өндіріс"))
+        assertEquals(SearchText.fold("суннот"), SearchText.fold("Сүннөт"))
+        assertEquals("rehmet", SearchText.fold("Rəhmət"))
+    }
+
+    @Test
+    fun aHitInAnArabicScriptTextPointsAtTheOriginalLetters() {
+        val text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ"
+        val hit = TranslationSearchIndex(mapOf(1 to text)).search("الرحمن").hits.single()
+        assertEquals("الرَّحْمَٰن", text.substring(hit.ranges.single().first, hit.ranges.single().last + 1))
+    }
 }

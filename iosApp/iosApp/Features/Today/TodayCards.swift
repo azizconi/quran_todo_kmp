@@ -194,9 +194,8 @@ struct TodayCardContent: View {
                                 .environment(\.layoutDirection, .rightToLeft)
                             if let translation = text.translation {
                                 Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
-                                    .multilineTextAlignment(.leading)
                                     .lineLimit(6)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .translationAlignment(translation)
                             }
                             if let source = text.source {
                                 Text(source).qhText({ $0.callout }, color: { $0.inkTertiary })

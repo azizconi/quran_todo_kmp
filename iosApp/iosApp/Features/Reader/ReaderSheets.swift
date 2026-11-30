@@ -494,7 +494,7 @@ struct AppearanceSheetContent: View {
                 if view.showsTranslation, model.ayahs.indices.contains(previewIndex), let text = model.translation(model.ayahs[previewIndex]), !text.isEmpty {
                     Text(plain(text)).qhText({ $0.body.sized(CGFloat(translationSize)) }, color: { $0.inkSecondary })
                         .lineLimit(1).allowsHitTesting(false)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .translationAlignment(text)
                 }
             }
         }

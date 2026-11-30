@@ -2,6 +2,28 @@ import ComposeApp
 import Observation
 import SwiftUI
 
+/// The direction of a translation, read from its text (the rule of the Kotlin `TextDirectionOf`, done here so that a row in a scroll
+/// does not send its text across to Kotlin): Urdu, Persian, Pashto, Uyghur, Kurdish and the Arabic tafsirs run right to left.
+enum TranslationDirection {
+    static func isRightToLeft(_ text: String) -> Bool {
+        for scalar in text.unicodeScalars {
+            let v = scalar.value
+            if (0x0590...0x08FF).contains(v) || (0xFB1D...0xFDFF).contains(v) || (0xFE70...0xFEFF).contains(v) { return true }
+            if scalar.properties.isAlphabetic { return false }
+        }
+        return false
+    }
+}
+
+extension View {
+    /// A translation in a right-to-left script stands at the right edge, its lines aligned right, while the screen around it stays
+    /// in the direction of the interface (stage 5 of MORE_LANGUAGES_PLAN). Other translations keep the leading edge.
+    func translationAlignment(_ text: String) -> some View {
+        let rtl = TranslationDirection.isRightToLeft(text)
+        return multilineTextAlignment(rtl ? .trailing : .leading).frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
+    }
+}
+
 /// The edition chosen for the language of the interface (`TranslationChoice`), as an `@Observable` that follows every choice.
 @MainActor
 @Observable

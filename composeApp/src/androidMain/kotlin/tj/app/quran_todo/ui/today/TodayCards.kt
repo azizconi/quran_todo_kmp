@@ -199,6 +199,8 @@ private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahT
                 color = colors.inkSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
+                // A right-to-left translation stands at the right edge (MORE_LANGUAGES_PLAN, stage 5).
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         if (!text.source.isNullOrBlank()) {

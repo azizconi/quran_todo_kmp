@@ -41,4 +41,15 @@ class TextLanguageTest {
             assertEquals(TranslationCatalog.editionsOf(language).map { it.key }, TranslationCatalog.editionsIn(TextLanguage.of(language)).map { it.key })
         }
     }
+
+    @Test
+    fun theDirectionOfATextIsItsFirstLetter() {
+        assertEquals(WritingDirection.RTL, TextDirectionOf.of("اللہ کے نام سے"))
+        assertEquals(WritingDirection.RTL, TextDirectionOf.of("(1) بِسْمِ اللَّهِ"), "brackets and digits first")
+        assertEquals(WritingDirection.RTL, TextDirectionOf.of("ئۇيغۇرچە"))
+        assertEquals(WritingDirection.LTR, TextDirectionOf.of("In the name of Allah (اللہ)"))
+        assertEquals(WritingDirection.LTR, TextDirectionOf.of("Во имя Аллаха"))
+        assertEquals(WritingDirection.LTR, TextDirectionOf.of("अल्लाह के नाम से"))
+        assertEquals(WritingDirection.LTR, TextDirectionOf.of(""))
+    }
 }

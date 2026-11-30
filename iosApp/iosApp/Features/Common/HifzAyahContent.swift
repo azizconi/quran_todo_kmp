@@ -134,7 +134,7 @@ struct HifzAyahContent: View {
                 Text(translation)
                     // The size of the translation is the reader's setting; it still follows Dynamic Type.
                     .qhText({ $0.body.sized(CGFloat(ReadingPrefs.shared.translationSize)) }, color: { $0.inkSecondary })
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .translationAlignment(translation)
                     .opacity(1 - (1 - alpha) * (inSession ? hidden : 0))
                     .blur(radius: inSession ? 14 * hidden : 0)
             }

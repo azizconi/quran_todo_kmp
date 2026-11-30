@@ -149,7 +149,7 @@ struct AyahRowView: View, Equatable {
             }
             arabic
             if let t = data.translation, !t.isEmpty {
-                FootnotedTextCore(text: t, footnotes: data.footnotes, onOpen: callbacks.openNote).frame(maxWidth: .infinity, alignment: .leading).padding(.top, QhSpacing.x3)
+                FootnotedTextCore(text: t, footnotes: data.footnotes, onOpen: callbacks.openNote).translationAlignment(t).padding(.top, QhSpacing.x3)
             } else if data.translationMissing {
                 HStack(spacing: 0) {
                     Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })

@@ -50,3 +50,24 @@ class TextLanguage private constructor(
         fun byCode(code: String): TextLanguage? = byCode[code]
     }
 }
+
+/**
+ * The direction of a piece of translation text, read from the text itself (its first letter of a script with a direction): the screens
+ * that show a translation do not all know its edition, and a text in Urdu has to run right to left wherever it is shown, while the
+ * screen around it stays in the direction of the interface.
+ */
+object TextDirectionOf {
+    fun isRightToLeft(text: String): Boolean {
+        for (char in text) {
+            val code = char.code
+            when {
+                // Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Arabic supplements and presentation forms.
+                code in 0x0590..0x08FF || code in 0xFB1D..0xFDFF || code in 0xFE70..0xFEFF -> return true
+                char.isLetter() -> return false
+            }
+        }
+        return false
+    }
+
+    fun of(text: String): WritingDirection = if (isRightToLeft(text)) WritingDirection.RTL else WritingDirection.LTR
+}

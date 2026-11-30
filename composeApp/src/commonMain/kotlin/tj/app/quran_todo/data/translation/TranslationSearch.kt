@@ -13,6 +13,8 @@ object SearchText {
         val code = c.code
         // Combining marks (accents, Arabic harakat) and the apostrophes of Uzbek (o', g'), Arabic transliteration and quotes.
         if (code in 0x0300..0x036F || code in 0x064B..0x065F || code == 0x0670) return null
+        // The tatweel (a stretch, not a letter), the Quranic small marks, and the joiners of Indic and Persian scripts.
+        if (code == 0x0640 || code in 0x06D6..0x06ED || code == 0x200C || code == 0x200D) return null
         return when (c) {
             '\'', '`', '‘', '’', 'ʻ', 'ʼ', 'ʿ', '´', 'ʹ' -> null
             // Turkish and the dotted/dotless i.
@@ -36,6 +38,21 @@ object SearchText {
             'қ', 'Қ' -> 'к' // қ -> к
             'ғ', 'Ғ' -> 'г' // ғ -> г
             'ҷ', 'Ҷ' -> 'ч' // ҷ -> ч
+            // Kazakh, Kyrgyz and Uzbek Cyrillic (stage 5 of MORE_LANGUAGES_PLAN): a phone without their keyboard types the Russian letter.
+            'ә', 'Ә' -> 'а'
+            'ө', 'Ө' -> 'о'
+            'ү', 'Ү', 'ұ', 'Ұ', 'ў', 'Ў' -> 'у'
+            'і', 'І' -> 'и'
+            'ң', 'Ң' -> 'н'
+            'һ', 'Һ' -> 'х'
+            // Azerbaijani.
+            'ə', 'Ə' -> 'e'
+            // Arabic, Urdu, Persian, Pashto, Uyghur, Kurdish: the forms of one letter that people type either way.
+            'أ', 'إ', 'آ', 'ٱ' -> 'ا'
+            'ى', 'ی', 'ې', 'ۍ', 'ئ' -> 'ي'
+            'ک' -> 'ك'
+            'ۀ', 'ہ', 'ۂ', 'ھ', 'ة' -> 'ه'
+            'ؤ' -> 'و'
             else -> c.lowercaseChar()
         }
     }
