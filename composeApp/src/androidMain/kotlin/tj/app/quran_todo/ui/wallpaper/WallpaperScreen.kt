@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
@@ -112,7 +113,10 @@ private const val LargePreviewWidthPx = 600
 private const val ThumbWidthPx = 160
 private val ThumbWidth = 54.dp
 
-/** Draws one look off the main thread (the measurer is made here: it is not shared between threads). */
+/**
+ * Draws one look off the main thread (the measurer is made here: it is not shared between threads). The fonts are loaded first: a fresh
+ * resolver loads the Quran face in the background, and a picture drawn before it is ready had no Arabic at all (seen on the first preview).
+ */
 private suspend fun renderLook(
     context: Context,
     content: ShareCardContent,
@@ -122,7 +126,10 @@ private suspend fun renderLook(
     widthPx: Int,
     heightPx: Int,
 ): ImageBitmap = withContext(Dispatchers.Default) {
-    val measurer = TextMeasurer(createFontFamilyResolver(context), Density(1f, 1f), LayoutDirection.Ltr)
+    val resolver = createFontFamilyResolver(context)
+    resolver.preload(arabicFont)
+    resolver.preload(QhFontFamily)
+    val measurer = TextMeasurer(resolver, Density(1f, 1f), LayoutDirection.Ltr)
     WallpaperRenderer.render(content, template, quranLabel, arabicFont, QhFontFamily, measurer, widthPx, heightPx)
 }
 
@@ -545,7 +552,8 @@ private fun LookTile(look: ShareTemplate, name: String, image: ImageBitmap?, sel
     )
     Column(
         Modifier
-            .width(72.dp)
+            // At least 72 dp; with a large text size the tile grows with its name instead of breaking a word in two («Emer ald»).
+            .widthIn(min = 72.dp)
             .pressable(onClick = onClick, haptic = HapticKind.Segment, shape = shape)
             .semantics(mergeDescendants = true) { this.selected = selected; contentDescription = name },
         horizontalAlignment = Alignment.CenterHorizontally,
