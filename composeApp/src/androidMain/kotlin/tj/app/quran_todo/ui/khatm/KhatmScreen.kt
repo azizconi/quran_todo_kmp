@@ -64,6 +64,7 @@ import tj.app.quran_todo.ui.i18n.rememberKhatmCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.plan.TargetDateDialog
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.season.FeatureLead
@@ -110,7 +111,11 @@ fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTarge
 
     AboutScaffold(title = copy.screenTitle, backLabel = copy.back, onBack = onBack) { stagger ->
         val state = ui.state
-        if (!ui.loaded) return@AboutScaffold
+        if (!ui.loaded) {
+            // The place of the plan is held while it loads (as the skeleton on iOS), so the page does not jump when it appears.
+            Skeleton(Modifier.fillMaxWidth().height(200.dp), QhTheme.shapes.lg)
+            return@AboutScaffold
+        }
         // The first line says what a khatm is; the empty state under it is "Choose a time" with the buttons.
         FeatureLead(FeatureId.KHATM, Modifier.staggeredEnter(0, stagger))
         if (state == null) {

@@ -1,6 +1,26 @@
 package tj.app.quran_todo.ui.reminder
 
 import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
+import tj.app.quran_todo.ui.motion.pressable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +56,7 @@ import tj.app.quran_todo.ui.components.QhValueRow
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.i18n.ReminderCopy
 import tj.app.quran_todo.ui.i18n.rememberReminderCopy
+import tj.app.quran_todo.ui.settings.SettingsReveal
 import tj.app.quran_todo.ui.settings.SettingsSection
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -62,6 +83,7 @@ internal fun ReminderSection(language: AppLanguage, modifier: Modifier = Modifie
 
     val enabled by prefs.reminderEnabled.collectAsState()
     val minuteOfDay by prefs.reminderMinuteOfDay.collectAsState()
+    val days by prefs.reminderDays.collectAsState()
 
     // The system state is read when the section is shown and each time the screen is resumed (back from the system settings).
     var systemRevision by remember { mutableIntStateOf(0) }
@@ -97,14 +119,26 @@ internal fun ReminderSection(language: AppLanguage, modifier: Modifier = Modifie
             icon = Icons.Rounded.NotificationsActive,
             iconTint = colors.gold,
         )
-        QhRowDivider()
-        QhValueRow(
-            title = copy.timeTitle,
-            value = formatReminderTime(minuteOfDay, DateFormat.is24HourFormat(context)),
-            onClick = { pickingTime = true },
-            icon = Icons.Rounded.Schedule,
-            iconTint = colors.primary,
-        )
+        // The time and the weekdays only matter while the reminder is on.
+        SettingsReveal(visible = enabled) {
+            Column {
+                QhRowDivider()
+                QhValueRow(
+                    title = copy.timeTitle,
+                    value = formatReminderTime(minuteOfDay, DateFormat.is24HourFormat(context)),
+                    onClick = { pickingTime = true },
+                    icon = Icons.Rounded.Schedule,
+                    iconTint = colors.primary,
+                )
+                QhRowDivider()
+                ReminderDaysRow(
+                    title = copy.daysTitle,
+                    names = copy.weekdays,
+                    mask = days,
+                    onToggle = { index -> controller.setDays(days xor (1 shl index)) },
+                )
+            }
+        }
         if (blocked && (enabled || refused)) {
             QhRowDivider()
             BlockedNotice(copy = copy, onOpenSettings = { ReminderPermission.openSystemSettings(context) })
@@ -145,6 +179,57 @@ private fun BlockedNotice(copy: ReminderCopy, onOpenSettings: () -> Unit) {
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
             )
+        }
+    }
+}
+
+/**
+ * The weekdays of the reminder as seven round chips, Monday first (the order of the bits of `UiPrefs.reminderDays`). A grid, not one
+ * row: at large text sizes the days wrap onto a second line instead of shrinking. The last day left on cannot be turned off
+ * ([UiPrefs.setReminderDays] keeps at least one), and says so with a Reject haptic.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onToggle: (Int) -> Unit) {
+    val colors = QhTheme.colors
+    val haptics = LocalHaptics.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+    ) {
+        Text(text = title, style = QhTheme.type.body, color = colors.ink)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            names.forEachIndexed { index, name ->
+                val on = mask and (1 shl index) != 0
+                val fill by animateColorAsState(
+                    if (on) colors.primary else colors.primary.copy(alpha = 0.1f),
+                    QhMotion.snappy<Color>().orSnap(),
+                    label = "dayChip",
+                )
+                val last = on && mask and (mask - 1) == 0
+                Box(
+                    Modifier
+                        .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                        .clip(CircleShape)
+                        .background(fill)
+                        .pressable(
+                            onClick = {
+                                if (last) haptics.perform(HapticKind.Reject) else onToggle(index)
+                            },
+                            haptic = if (last) null else HapticKind.Segment,
+                            shape = CircleShape,
+                            role = Role.Checkbox,
+                        )
+                        .semantics { selected = on; contentDescription = name }
+                        .padding(horizontal = QhSpacing.x3),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = name, style = QhTheme.type.label, color = if (on) colors.onPrimary else colors.inkSecondary)
+                }
+            }
         }
     }
 }

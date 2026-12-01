@@ -285,31 +285,12 @@ internal fun SettingsRemindersPage(onBack: () -> Unit) {
     val seasonCopy = rememberSeasonCopy(language)
     val hijriOffset by viewModel.hijriOffset.collectAsState()
     val seasonUi = rememberSeasonUiCopy(language)
-    val seasonNotify = koinInject<SeasonNotifyController>()
-    val seasonOn by seasonNotify.notify.collectAsState()
-    // The five seasonal switches live one level down, on this same route (no new destination).
-    var seasonal by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = seasonal) { seasonal = false }
-
-    if (seasonal) {
-        AboutScaffold(title = seasonUi.settingsTitle, backLabel = copy.native.back, onBack = { seasonal = false }) {
-            SeasonSection(language = language)
-        }
-        return
-    }
 
     AboutScaffold(title = hub.rowReminders, backLabel = copy.native.back, onBack = onBack) {
         ReminderSection(language = language)
         AyahNotifSection(language = language)
-        SettingsSection(null) {
-            QhValueRow(
-                title = seasonUi.settingsTitle,
-                value = if (seasonOn.isEmpty()) hub.off else SeasonNotifyKind.entries.filter { it in seasonOn }.joinToString(", ") { seasonUi.notifyLabel(it) },
-                onClick = { seasonal = true },
-                icon = Icons.Rounded.CalendarMonth,
-                iconTint = colors.primary,
-            )
-        }
+        // The seasonal switches sit right on this page, under their own header (as on iOS), not one level deeper.
+        SeasonSection(language = language, title = seasonUi.settingsTitle)
         SettingsSection(null) {
             StepperRow(
                 title = seasonCopy.hijriOffsetTitle,

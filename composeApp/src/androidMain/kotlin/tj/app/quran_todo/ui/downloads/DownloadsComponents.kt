@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -42,7 +43,16 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Sd
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -293,7 +303,7 @@ private fun StorageLine(
  * remove from the queue, delete.
  */
 @Composable
-internal fun DownloadRow(
+private fun DownloadRowContent(
     rowUi: RowUi,
     copy: DownloadsCopy,
     language: AppLanguage,
@@ -510,6 +520,72 @@ private fun RowButtons(row: RowUi, copy: DownloadsCopy, title: String, actions: 
             }
             is RowState.Complete -> button(Icons.Rounded.Delete, copy.actionDelete, colors.inkSecondary) { actions.delete(row) }
         }
+    }
+}
+
+/**
+ * A row of the list. A row with files on the phone (done or partly done, not in the queue) can be swiped to the left to delete it, as
+ * on iOS: a Tick, the row leaves to the trailing edge, and the bar of "Undo" is the way back. The row itself stays in the list (it is
+ * a catalogue entry), so it comes back in its new state, "not downloaded", once the swipe has finished.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DownloadRow(
+    rowUi: RowUi,
+    copy: DownloadsCopy,
+    language: AppLanguage,
+    arabicStyle: TextStyle,
+    actions: RowActions,
+    waitingLine: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    val hasFiles = rowUi.queue == RowQueue.None && (rowUi.state is RowState.Complete || rowUi.state is RowState.Partial)
+    if (!hasFiles) {
+        DownloadRowContent(rowUi, copy, language, arabicStyle, actions, waitingLine, modifier)
+        return
+    }
+    val colors = QhTheme.colors
+    val haptics = LocalHaptics.current
+    val currentRow by rememberUpdatedState(rowUi)
+    val state = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.perform(HapticKind.Tick)
+                actions.delete(currentRow)
+                true
+            } else {
+                false
+            }
+        },
+    )
+    // The files are hidden at once, so the row changes state: it comes back to its place, as a row without files.
+    LaunchedEffect(rowUi.state) {
+        if (state.currentValue != SwipeToDismissBoxValue.Settled) state.snapTo(SwipeToDismissBoxValue.Settled)
+    }
+    SwipeToDismissBox(
+        modifier = modifier,
+        state = state,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            // The red shows only while the row is being swiped, never at rest.
+            val swiping = state.dismissDirection == SwipeToDismissBoxValue.EndToStart && state.progress > 0.01f
+            Box(
+                Modifier.fillMaxSize().then(if (swiping) Modifier.background(colors.danger) else Modifier),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                if (swiping) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = null,
+                        tint = colors.onDanger,
+                        modifier = Modifier.padding(end = QhSpacing.x5),
+                    )
+                }
+            }
+        },
+    ) {
+        // The row has its own background so that it covers the red while it is at rest.
+        DownloadRowContent(rowUi, copy, language, arabicStyle, actions, waitingLine, Modifier.background(colors.bgGrouped))
     }
 }
 

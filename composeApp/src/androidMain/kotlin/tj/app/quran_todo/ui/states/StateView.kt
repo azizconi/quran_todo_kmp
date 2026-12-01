@@ -49,6 +49,8 @@ fun StateView(
     modifier: Modifier = Modifier,
     title: String? = null,
     message: String? = null,
+    /** Replaces the label of the button of the catalogue (a screen whose button does something else in a variant of the state). */
+    actionLabel: String? = null,
     onAction: (StateAction) -> Unit = {},
 ) {
     val spec = StateCatalog.spec(screen, kind) ?: return
@@ -59,7 +61,7 @@ fun StateView(
         EmptyState(
             title = title ?: text.title,
             message = message ?: text.message,
-            actionLabel = if (action != null) text.action else null,
+            actionLabel = if (action != null) (actionLabel ?: text.action) else null,
             onAction = if (action != null) ({ onAction(action) }) else null,
             ink = spec.ink,
             illustration = if (spec.ink == null && symbol != null) {

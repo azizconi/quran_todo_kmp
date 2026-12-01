@@ -763,7 +763,7 @@ class UiPrefs(
 
     /**
      * The days of the week the reminder comes on: a bit mask, Monday is bit 0 and Sunday bit 6 (all seven, 127, by default). Planned by
-     * the iOS reminder planner (Android keeps the daily alarm). At least one day stays on.
+     * the iOS reminder planner and by the Android daily alarm ([ReminderTime]). At least one day stays on.
      */
     private val _reminderDays = MutableStateFlow(
         prefs.getInt(KEY_REMINDER_DAYS, ALL_REMINDER_DAYS).and(ALL_REMINDER_DAYS).takeIf { it != 0 } ?: ALL_REMINDER_DAYS,
@@ -962,7 +962,7 @@ data class OnboardingFlags(
 data class LessonClock(val day: Int, val accumulatedMs: Long)
 
 /** The reminder settings as stored: on or off, and the time as minutes after midnight. */
-data class ReminderPrefs(val enabled: Boolean, val minuteOfDay: Int)
+data class ReminderPrefs(val enabled: Boolean, val minuteOfDay: Int, val days: Int = ALL_REMINDER_DAYS)
 
 /** Allowed values of [UiPrefs.reminderMinuteOfDay] and its default, 20:00. */
 val REMINDER_MINUTE_RANGE = 0..1439

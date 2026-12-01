@@ -36,6 +36,7 @@ import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSwitchRow
 import tj.app.quran_todo.ui.reminder.ReminderPermission
 import tj.app.quran_todo.ui.reminder.rememberReminderPermissionRequest
+import tj.app.quran_todo.ui.settings.SettingsReveal
 import tj.app.quran_todo.ui.settings.SettingsSection
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -79,7 +80,9 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
             icon = Icons.AutoMirrored.Rounded.MenuBook,
             iconTint = QhTheme.colors.primary,
         )
-        if (settings.enabled) {
+        // The options only matter while the switch is on; they open with the gentle spring, as on iOS.
+        SettingsReveal(visible = settings.enabled) {
+            Column {
             QhRowDivider()
             Choice(copy.frequencyLabel, AyahFrequency.entries.map(copy::frequency), AyahFrequency.entries.indexOf(settings.frequency)) {
                 apply { prefs.setFrequency(AyahFrequency.entries[it]) }
@@ -113,6 +116,7 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.S,
                 )
+            }
             }
         }
         if (blocked) {

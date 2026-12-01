@@ -24,7 +24,7 @@ internal object ReminderSync {
             ReminderAlarms.cancelLegacy(context)
             if (settings.enabled) {
                 ReminderChannel.ensure(context)
-                ReminderAlarms.scheduleDaily(context, settings.minuteOfDay)
+                ReminderAlarms.scheduleDaily(context, settings.minuteOfDay, days = settings.days)
             } else {
                 ReminderAlarms.cancelDaily(context)
                 ReminderAlarms.cancelSnooze(context)

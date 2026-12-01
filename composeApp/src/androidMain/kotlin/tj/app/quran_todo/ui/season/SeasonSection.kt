@@ -25,7 +25,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * only; turning one on asks for the notification permission at that moment (Android 13 and later).
  */
 @Composable
-internal fun SeasonSection(language: AppLanguage, modifier: Modifier = Modifier) {
+internal fun SeasonSection(language: AppLanguage, modifier: Modifier = Modifier, title: String? = null) {
     val controller = koinInject<SeasonNotifyController>()
     val copy = rememberSeasonUiCopy(language)
     val on by controller.notify.collectAsState()
@@ -35,7 +35,7 @@ internal fun SeasonSection(language: AppLanguage, modifier: Modifier = Modifier)
         pending = null
         if (granted && kind != null) controller.setEnabled(kind, true)
     }
-    SettingsSection(title = null, modifier = modifier) {
+    SettingsSection(title = title, modifier = modifier) {
         SeasonNotifyKind.entries.forEachIndexed { index, kind ->
             if (index > 0) QhRowDivider()
             QhSwitchRow(

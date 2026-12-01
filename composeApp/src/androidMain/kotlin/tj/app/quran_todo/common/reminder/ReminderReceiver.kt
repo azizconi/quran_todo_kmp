@@ -34,7 +34,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (!ReminderAlarms.claim(app, intent)) return
                 val settings = UiPrefs.readReminder(app)
                 if (!settings.enabled) return
-                ReminderAlarms.scheduleDaily(app, settings.minuteOfDay)
+                ReminderAlarms.scheduleDaily(app, settings.minuteOfDay, days = settings.days)
                 showInBackground(app)
             }
             ReminderAlarms.ACTION_SNOOZE_FIRE -> {

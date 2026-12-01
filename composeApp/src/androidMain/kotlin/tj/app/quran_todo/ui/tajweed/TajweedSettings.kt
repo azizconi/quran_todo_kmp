@@ -1,6 +1,11 @@
 package tj.app.quran_todo.ui.tajweed
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.expandVertically
@@ -52,6 +57,7 @@ fun TajweedSettingsRows() {
     val enabled by prefs.tajweed.collectAsState()
     val availability by store.availability.collectAsState()
     var legendOpen by remember { mutableStateOf(false) }
+    val reduced = LocalReducedMotion.current
 
     QhSwitchRow(
         title = copy.switchTitle,
@@ -64,8 +70,9 @@ fun TajweedSettingsRows() {
     )
     AnimatedVisibility(
         visible = enabled && availability !is TajweedAvailability.Ready,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        // Fades in while moving down a little from the switch (iOS: opacity + move from the top); reduced motion only fades.
+        enter = if (reduced) fadeIn(tween(QhMotion.Short)) else fadeIn(tween(QhMotion.Medium)) + slideInVertically(tween(QhMotion.Medium, easing = QhMotion.EmphasizedDecelerate)) { -it / 4 } + expandVertically(QhMotion.gentle()),
+        exit = if (reduced) fadeOut(tween(QhMotion.Short)) else fadeOut(tween(QhMotion.Short)) + slideOutVertically(tween(QhMotion.Short)) { -it / 4 } + shrinkVertically(QhMotion.gentle()),
     ) {
         TajweedFileStatus(
             availability = availability,
