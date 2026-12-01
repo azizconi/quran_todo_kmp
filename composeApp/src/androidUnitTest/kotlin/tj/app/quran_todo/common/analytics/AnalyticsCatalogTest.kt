@@ -377,9 +377,9 @@ class AnalyticsCatalogTest {
             Dest.Memorize, Dest.Progress, Dest.MySurahs, Dest.MyGoals, Dest.Khatm(), Dest.Ramadan, Dest.RamadanNights,
             Dest.RamadanSummary, Dest.KhatmByPrayers, Dest.Feed(), Dest.Bookmarks, Dest.Notes, Dest.Settings,
             Dest.SettingsPage(SettingsPageId.Look), Dest.TextSize, Dest.Downloads, Dest.HardDrill, Dest.Privacy, Dest.Sources, Dest.Tafsir(1, 1),
-            Dest.Catalog,
+            Dest.Wallpaper(1), Dest.Tarawih, Dest.Catalog,
         )
-        assertEquals(29, dests.size)
+        assertEquals(31, dests.size)
         assertEquals(dests.map { it::class }.toSet(), destScreenNames.keys, "every Dest has exactly one screen name")
         val names = dests.map { it.analyticsName }
         for (name in names) {

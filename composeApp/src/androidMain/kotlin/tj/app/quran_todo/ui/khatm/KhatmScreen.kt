@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.khatm
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -492,7 +493,7 @@ private fun ManagePlan(
     }
     if (confirmDelete) {
         AlertDialog(
-            onDismissRequest = { confirmDelete = false },
+            onDismissRequest = trackedDismiss("khatm_delete_dialog", { confirmDelete = false }),
             containerColor = colors.surface,
             title = { Text(copy.deleteTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = { Text(copy.deleteBody, style = QhTheme.type.body, color = colors.inkSecondary) },

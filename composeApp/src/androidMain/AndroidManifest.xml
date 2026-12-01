@@ -107,6 +107,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/transfer_file_paths" />
         </provider>
+        <!-- The swipe away of any notification of the app (analytics: notification_dismissed). -->
+        <receiver
+            android:name=".common.analytics.NotificationDismissReceiver"
+            android:exported="false" />
         <!-- Daily lesson reminder (B4). The alarm and the "In an hour" button reach this receiver only through our own PendingIntents. -->
         <receiver
             android:name=".common.reminder.ReminderReceiver"

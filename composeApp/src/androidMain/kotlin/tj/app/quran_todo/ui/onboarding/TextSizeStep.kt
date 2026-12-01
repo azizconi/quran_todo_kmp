@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -215,6 +217,7 @@ private const val PinchStep = 0.18f
  */
 @Composable
 private fun SizeDial(index: Int, stops: Int, anchors: Map<Int, String>, onChoose: (Int) -> Unit) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val density = LocalDensity.current
     val reduced = LocalReducedMotion.current
@@ -265,7 +268,9 @@ private fun SizeDial(index: Int, stops: Int, anchors: Map<Int, String>, onChoose
                 }
                 val trackModifier = Modifier
                     .pointerInput(Unit) {
-                        detectTapGestures { offset -> latestChoose(nearest((offset.x - thumbPx / 2) / latestTravel)) }
+                        detectTapGestures { offset ->
+                            UiTelemetry.tap(screen, "text_size_track")
+                            latestChoose(nearest((offset.x - thumbPx / 2) / latestTravel)) }
                     }
                     .pointerInput(Unit) {
                         try {
@@ -363,7 +368,7 @@ private fun SizeDial(index: Int, stops: Int, anchors: Map<Int, String>, onChoose
                         maxLines = 2,
                         modifier = Modifier
                             .clip(QhTheme.shapes.sm)
-                            .pointerInput(stop) { detectTapGestures { latestChoose(stop) } }
+                            .pointerInput(stop) { detectTapGestures { UiTelemetry.tap(screen, "text_size_stop"); latestChoose(stop) } }
                             .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x2),
                     )
                 }

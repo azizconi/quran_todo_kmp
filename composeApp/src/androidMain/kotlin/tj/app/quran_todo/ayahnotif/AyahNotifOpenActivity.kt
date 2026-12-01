@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.app.NotificationManagerCompat
 import tj.app.quran_todo.MainActivity
+import tj.app.quran_todo.common.analytics.NotificationTelemetry
 
 /**
  * The invisible step between the ayah notification and the app (no window, finishes at once): counts the tap, then opens
@@ -25,7 +26,9 @@ class AyahNotifOpenActivity : Activity() {
         when (intent.action) {
             ACTION_OPEN -> {
                 val link = intent.data ?: return
-                AyahNotifAnalytics.opened(theme, intent.getStringExtra(EXTRA_HOW) ?: AyahNotifAnalytics.ACTION_TAP)
+                val how = intent.getStringExtra(EXTRA_HOW) ?: AyahNotifAnalytics.ACTION_TAP
+                AyahNotifAnalytics.opened(theme, how)
+                if (how == AyahNotifAnalytics.ACTION_TAP) NotificationTelemetry.opened("ayah") else NotificationTelemetry.opened("ayah", how)
                 startActivity(
                     Intent(Intent.ACTION_VIEW, link, this, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -34,6 +37,7 @@ class AyahNotifOpenActivity : Activity() {
             ACTION_SHARE -> {
                 val text = intent.getStringExtra(EXTRA_TEXT) ?: return
                 AyahNotifAnalytics.opened(theme, AyahNotifAnalytics.ACTION_SHARE)
+                NotificationTelemetry.opened("ayah", AyahNotifAnalytics.ACTION_SHARE)
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                 startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }

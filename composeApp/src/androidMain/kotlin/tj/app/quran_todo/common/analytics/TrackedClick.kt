@@ -51,3 +51,10 @@ fun Modifier.trackedCombinedClickable(
     onLongClick = onLongClick?.let { trackedLongPress(element, it) },
     onClick = tracked(element, onClick),
 )
+
+/** Wraps `onDismissRequest` of a dialog or sheet (swipe, scrim tap, system back): logs `ui_gesture dismiss`, then runs [onDismiss]. */
+@Composable
+fun trackedDismiss(element: String, onDismiss: () -> Unit): () -> Unit {
+    val screen = LocalTrackScreen.current
+    return { UiTelemetry.gesture(screen, UiTelemetry.Gestures.DISMISS, element); onDismiss() }
+}

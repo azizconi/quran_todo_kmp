@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
@@ -292,7 +293,7 @@ fun PlanScreen(onBack: () -> Unit) {
     }
     if (askResume) {
         AlertDialog(
-            onDismissRequest = { askResume = false },
+            onDismissRequest = trackedDismiss("plan_resume_dialog", { askResume = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(pauseCopy.resumeTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(pauseCopy.resumeBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
@@ -309,7 +310,7 @@ fun PlanScreen(onBack: () -> Unit) {
     }
     if (askDelete) {
         AlertDialog(
-            onDismissRequest = { askDelete = false },
+            onDismissRequest = trackedDismiss("plan_delete_dialog", { askDelete = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(copy.deleteTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.deleteBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
@@ -327,7 +328,7 @@ fun PlanScreen(onBack: () -> Unit) {
     if (askUnsaved) {
         // "Save" and "Don't save" are the two buttons; tapping outside or back keeps editing.
         AlertDialog(
-            onDismissRequest = { askUnsaved = false },
+            onDismissRequest = trackedDismiss("plan_unsaved_dialog", { askUnsaved = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(copy.unsavedTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.unsavedBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },

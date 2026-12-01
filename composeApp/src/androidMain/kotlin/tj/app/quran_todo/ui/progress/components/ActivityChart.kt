@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -173,6 +175,7 @@ private fun ListenedLine(activity: ActivityUi) {
 
 @Composable
 private fun ActivityChart(days: List<ActivityDayUi>, copy: ProgressCopy) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
     val density = LocalDensity.current
@@ -276,13 +279,17 @@ private fun ActivityChart(days: List<ActivityDayUi>, copy: ProgressCopy) {
                     .matchParentSize()
                     .pointerInput(count, width) {
                         detectTapGestures { offset ->
+                            UiTelemetry.tap(screen, "activity_chart_day")
                             val index = slotOf(offset.x)
                             chosenIndex = if (chosenIndex == index) null else index
                         }
                     }
                     .pointerInput(count, width) {
                         detectHorizontalDragGestures(
-                            onDragStart = { offset -> chosenIndex = slotOf(offset.x) },
+                            onDragStart = { offset ->
+                                UiTelemetry.gesture(screen, UiTelemetry.Gestures.DRAG, "activity_chart")
+                                chosenIndex = slotOf(offset.x)
+                            },
                             onHorizontalDrag = { change, _ -> chosenIndex = slotOf(change.position.x) },
                         )
                     },

@@ -117,7 +117,7 @@ internal object SeasonSync {
             SeasonLink.SEASON -> ReminderTarget.Season
         }
         val open = PendingIntent.getActivity(
-            context, REQUEST_FIRE, ReminderLink.intentFor(context, target), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context, REQUEST_FIRE, ReminderLink.intentFor(context, target, notificationKind = "season"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val body = copy.noticeBody(topic, number)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -130,9 +130,11 @@ internal object SeasonSync {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .setDeleteIntent(tj.app.quran_todo.common.analytics.NotificationDismissReceiver.deleteIntent(context, "season", NOTIFICATION_BASE + 50))
             .build()
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_BASE + topic.ordinal, notification)
+            tj.app.quran_todo.common.analytics.NotificationTelemetry.shown("season")
             AppTelemetry.logEvent("season_notice_shown", mapOf("topic" to topic.analyticsName))
         } catch (_: SecurityException) {
             // The permission was taken back between the check and the post.

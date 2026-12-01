@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.season
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import android.content.Intent
@@ -386,7 +387,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
 
     if (pickingCity) {
         AlertDialog(
-            onDismissRequest = { pickingCity = false },
+            onDismissRequest = trackedDismiss("ramadan_city_dialog", { pickingCity = false }),
             containerColor = colors.surface,
             title = { Text(copy.cityTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = {
