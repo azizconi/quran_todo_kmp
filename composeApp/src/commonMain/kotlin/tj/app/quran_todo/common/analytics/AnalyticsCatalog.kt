@@ -720,6 +720,7 @@ object AnalyticsValues {
     val AYAH_SHARE = registered.registerOnce("share")
     val AYAH_TAFSIR = registered.registerOnce("tafsir")
     val AYAH_SIMILAR = registered.registerOnce("similar")
+    val AYAH_REPORT_TRANSLATION = registered.registerOnce("report_translation")
 
     // `kind` of `reader_goto` (`ayah` is also the repeat mode "every ayah").
     val GOTO_SURAH = registered.registerOnce("surah")
