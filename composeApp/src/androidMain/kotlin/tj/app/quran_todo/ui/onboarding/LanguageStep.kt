@@ -25,11 +25,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import android.content.res.Resources
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.i18n.LanguageStorage
+import kotlinx.coroutines.launch
+import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.ui.components.ArabesqueLattice
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.i18n.OnboardingCopy
@@ -55,17 +62,15 @@ import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.settings.bleed
-import tj.app.quran_todo.ui.settings.monogram
-import tj.app.quran_todo.ui.settings.nativeName
-import tj.app.quran_todo.ui.settings.onboardingLanguageOrder
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * Page 1 (onboarding v2): only the language of the app. The bismillah on a faint lattice, the name, one line, and five big tiles:
- * the phone's language as a wide tile on top, the other four in a 2x2 grid. A tap applies the language at once (every text on the page
- * crossfades), with a selection tick, a spring bump of the tile and a check that pops in. When the phone speaks another language the
- * catalog has an edition in, the translation card slides up under the tiles. The text size is the next page.
+ * Page 1 (onboarding v2): the language. The bismillah on a faint lattice, the name, one line, and equal tiles in two columns: the popular
+ * languages first (owner 2026-12-01: no tile bigger than the others, Tajik among the popular), then every other language the app has a
+ * translation in ([OnboardingLanguages]). A tap applies the language at once (every text on the page crossfades), with a tick, a spring
+ * bump of the tile and a check that pops in; a language without an interface keeps English and downloads its translation (a spinner on
+ * the tile; without network a line says so). The text size is the next page.
  */
 @Composable
 internal fun LanguageStep(
@@ -74,7 +79,27 @@ internal fun LanguageStep(
     onSelectLanguage: (AppLanguage) -> Unit,
 ) {
     val colors = QhTheme.colors
-    val order = remember { onboardingLanguageOrder(LanguageStorage.getDeviceLanguage()) }
+    val deviceTags = remember {
+        val locales = Resources.getSystem().configuration.locales
+        (0 until locales.size()).map { locales[it].toLanguageTag() }
+    }
+    val popular = remember { OnboardingLanguages.popular(deviceTags) }
+    val others = remember { OnboardingLanguages.others(deviceTags) }
+    val revision by TranslationChoice.store.revision.collectAsState()
+    val chosen = remember(language, revision) { OnboardingLanguages.chosenCode(language) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var offline by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val onTap: (OnboardingLanguages.Option) -> Unit = { option ->
+        if (busy == null) {
+            offline = false
+            if (option.needsDownload) busy = option.code
+            scope.launch {
+                offline = !OnboardingLanguages.choose(option, onSelectLanguage)
+                busy = null
+            }
+        }
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -133,29 +158,34 @@ internal fun LanguageStep(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(QhSpacing.x3))
-        Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
-            LanguageTile(
-                language = order.first(),
-                selected = order.first() == language,
-                wide = true,
-                onClick = { onSelectLanguage(order.first()) },
+        TileGrid(popular, chosen, busy, onTap)
+        AnimatedVisibility(visible = offline) {
+            Text(
+                text = copy.languageNeedsInternet,
+                style = QhTheme.type.callout,
+                color = colors.danger,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x3),
             )
-            order.drop(1).chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
-                    pair.forEach { option ->
-                        LanguageTile(
-                            language = option,
-                            selected = option == language,
-                            wide = false,
-                            onClick = { onSelectLanguage(option) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
         }
-        TranslationOfferRow(language = language, modifier = Modifier.padding(top = QhSpacing.x3))
+        if (others.isNotEmpty()) {
+            Spacer(Modifier.height(QhSpacing.x5))
+            CrossfadeText(
+                text = copy.otherLanguages,
+                style = QhTheme.type.title2,
+                color = colors.ink,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
+            Spacer(Modifier.height(QhSpacing.x1))
+            CrossfadeText(
+                text = copy.otherLanguagesHint,
+                style = QhTheme.type.callout,
+                color = colors.inkSecondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(QhSpacing.x3))
+            TileGrid(others, chosen, busy, onTap)
+        }
         Spacer(Modifier.height(QhSpacing.x3))
         CrossfadeText(
             text = copy.chooseLanguageHint,
@@ -174,10 +204,35 @@ private val TileGap = 10.dp
  * turns solid, a check pops in at the top end and the tile gives a small spring bump.
  */
 @Composable
+private fun TileGrid(
+    options: List<OnboardingLanguages.Option>,
+    chosen: String,
+    busy: String?,
+    onTap: (OnboardingLanguages.Option) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
+        options.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+                pair.forEach { option ->
+                    LanguageTile(
+                        option = option,
+                        selected = option.code == chosen,
+                        loading = option.code == busy,
+                        onClick = { onTap(option) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
 private fun LanguageTile(
-    language: AppLanguage,
+    option: OnboardingLanguages.Option,
     selected: Boolean,
-    wide: Boolean,
+    loading: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -218,7 +273,6 @@ private fun LanguageTile(
             bump.animateTo(1f, QhMotion.bouncy())
         }
     }
-    val discSize = if (wide) 48.dp else 42.dp
     Box(
         modifier
             .fillMaxWidth()
@@ -228,53 +282,48 @@ private fun LanguageTile(
             .clip(shape)
             .background(container)
             .border(border, outline, shape)
-            .heightIn(min = if (wide) 80.dp else 104.dp),
+            .heightIn(min = 64.dp),
     ) {
-        if (wide) {
-            Row(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3),
-                horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Monogram(language, discSize, discFill, discInk)
-                LanguageName(language, selected, Modifier.padding(end = 36.dp))
-            }
-        } else {
-            Column(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(QhSpacing.x4),
-                verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-            ) {
-                Monogram(language, discSize, discFill, discInk)
-                LanguageName(language, selected)
-            }
+        Row(
+            Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = QhSpacing.x3, end = if (selected || loading) 40.dp else QhSpacing.x3, top = QhSpacing.x2, bottom = QhSpacing.x2),
+            horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Monogram(option.monogram, 36.dp, discFill, discInk)
+            LanguageName(option.name, selected)
+        }
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = QhSpacing.x3).size(20.dp),
+                strokeWidth = 2.dp,
+                color = colors.primary,
+            )
         }
         AnimatedVisibility(
-            visible = selected,
+            visible = selected && !loading,
             modifier = Modifier
-                .align(if (wide) Alignment.CenterEnd else Alignment.TopEnd)
-                .padding(QhSpacing.x3),
+                .align(Alignment.CenterEnd)
+                .padding(end = QhSpacing.x3),
             enter = scaleIn(QhMotion.bouncy<Float>().orSnap(), initialScale = 0.2f) + fadeIn(QhMotion.snappy<Float>().orSnap()),
             exit = scaleOut(QhMotion.snappy<Float>().orSnap(), targetScale = 0.2f) + fadeOut(QhMotion.snappy<Float>().orSnap()),
         ) {
             Box(
                 Modifier
-                    .size(28.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
                     .background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
 }
 
 @Composable
-private fun Monogram(language: AppLanguage, size: androidx.compose.ui.unit.Dp, fill: Color, ink: Color) {
+private fun Monogram(text: String, size: androidx.compose.ui.unit.Dp, fill: Color, ink: Color) {
     Box(
         Modifier
             .size(size)
@@ -283,8 +332,8 @@ private fun Monogram(language: AppLanguage, size: androidx.compose.ui.unit.Dp, f
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = language.monogram(),
-            style = QhTheme.type.title2,
+            text = text,
+            style = QhTheme.type.callout,
             fontWeight = FontWeight.Bold,
             color = ink,
             maxLines = 1,
@@ -293,13 +342,14 @@ private fun Monogram(language: AppLanguage, size: androidx.compose.ui.unit.Dp, f
 }
 
 @Composable
-private fun LanguageName(language: AppLanguage, selected: Boolean, modifier: Modifier = Modifier) {
+private fun LanguageName(name: String, selected: Boolean, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
     Text(
-        text = language.nativeName(),
-        style = QhTheme.type.title2,
+        text = name,
+        style = QhTheme.type.body,
+        fontWeight = FontWeight.Medium,
         color = if (selected) colors.onPrimaryContainer else colors.ink,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )

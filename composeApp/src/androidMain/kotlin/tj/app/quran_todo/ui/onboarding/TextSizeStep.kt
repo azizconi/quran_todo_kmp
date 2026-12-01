@@ -51,6 +51,8 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,15 +108,16 @@ internal fun TextSizeStep(
     var translation by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(language, revision) { translation = ReadingPreviewSource.translation(language) }
 
-    val active = TextPresets.match(step, arabicSize, translationSize)
-    // Values tuned by hand in an earlier run match no preset: the dial sits on the nearest stop by the Arabic size.
-    val index = active?.let { TextPresets.all.indexOf(it) }
-        ?: TextPresets.all.indices.minBy { abs(TextPresets.all[it].arabic - arabicSize) }
+    // Nine fine steps (owner 2026-12-01: three are not enough); Normal, Large and Extra large are steps 2, 4 and 6.
+    val ladder = TextPresets.ladder
+    val index = TextPresets.ladderIndex(step, arabicSize, translationSize)
 
     val latestSettings by rememberUpdatedState(settings)
     val choose: (Int) -> Unit = { target ->
-        val preset: TextPreset = TextPresets.all[target.coerceIn(0, TextPresets.all.lastIndex)]
-        if (TextPresets.match(uiPrefs.uiTextStep.value, latestSettings.readingFontSize, uiPrefs.translationTextSize.value) != preset) {
+        val to = target.coerceIn(0, ladder.lastIndex)
+        val preset: TextPreset = ladder[to]
+        val now = uiPrefs.uiTextStep.value to latestSettings.readingFontSize
+        if (now != (preset.uiStep to preset.arabic) || uiPrefs.translationTextSize.value != preset.translation) {
             haptics.perform(HapticKind.Tick)
             uiPrefs.setUiTextStep(preset.uiStep)
             setSettings(latestSettings.copy(readingFontSize = ReadingSizes.clampArabic(preset.arabic)))
@@ -170,7 +173,8 @@ internal fun TextSizeStep(
         CompositionLocalProvider(LocalDensity provides dialDensity) {
             SizeDial(
                 index = index,
-                labels = TextPresets.all.map { form.presetName(it.id) },
+                stops = ladder.size,
+                anchors = TextPresets.ladderAnchors.mapValues { form.presetName(it.value) },
                 onChoose = choose,
             )
         }
@@ -210,19 +214,18 @@ private const val PinchStep = 0.18f
  * finger and springs to the nearest stop; crossing a stop chooses it (with a tick). A tap on the track or a name jumps there.
  */
 @Composable
-private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) {
+private fun SizeDial(index: Int, stops: Int, anchors: Map<Int, String>, onChoose: (Int) -> Unit) {
     val colors = QhTheme.colors
     val density = LocalDensity.current
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
-    val stops = labels.size
     val latestIndex by rememberUpdatedState(index)
     val latestChoose by rememberUpdatedState(onChoose)
     Column(
         Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
-                stateDescription = labels[index]
+                stateDescription = anchors[index] ?: "${index + 1} / $stops"
                 progressBarRangeInfo = ProgressBarRangeInfo(index.toFloat(), 0f..(stops - 1).toFloat(), steps = stops - 2)
                 setProgress { value ->
                     latestChoose(value.roundToInt())
@@ -309,10 +312,12 @@ private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) 
                             QhMotion.snappy<Color>().orSnap(),
                             label = "dial-dot",
                         )
+                        // The named stops are larger dots; the steps between them are small ticks.
+                        val dotSize = if (stop in anchors) 10.dp else 6.dp
                         Box(
                             Modifier
-                                .offset { IntOffset((stopX(stop) + thumbPx / 2 - with(density) { 5.dp.toPx() }).roundToInt(), 0) }
-                                .size(10.dp)
+                                .offset { IntOffset((stopX(stop) + thumbPx / 2 - (dotSize / 2).toPx()).roundToInt(), 0) }
+                                .size(dotSize)
                                 .clip(CircleShape)
                                 .background(dot),
                         )
@@ -338,32 +343,46 @@ private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) 
             }
             Text("A", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = colors.ink, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
         }
-        Spacer(Modifier.height(QhSpacing.x2))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            labels.forEachIndexed { stop, label ->
-                val chosen = stop == index
-                val ink by animateColorAsState(
-                    if (chosen) colors.primary else colors.inkSecondary,
-                    QhMotion.snappy<Color>().orSnap(),
-                    label = "dial-label",
-                )
-                Text(
-                    text = label,
-                    style = QhTheme.type.callout,
-                    fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                    color = ink,
-                    textAlign = when (stop) {
-                        0 -> TextAlign.Start
-                        stops - 1 -> TextAlign.End
-                        else -> TextAlign.Center
-                    },
-                    maxLines = 2,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(QhTheme.shapes.sm)
-                        .pointerInput(stop) { detectTapGestures { latestChoose(stop) } }
-                        .padding(vertical = QhSpacing.x2),
-                )
+        Spacer(Modifier.height(QhSpacing.x1))
+        // The names stand under their own stops (2, 4, 6 of 0..8); a tap on a name jumps there.
+        Layout(
+            content = {
+                anchors.forEach { (stop, label) ->
+                    val chosen = stop == index
+                    val ink by animateColorAsState(
+                        if (chosen) colors.primary else colors.inkSecondary,
+                        QhMotion.snappy<Color>().orSnap(),
+                        label = "dial-label",
+                    )
+                    Text(
+                        text = label,
+                        style = QhTheme.type.callout,
+                        fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                        color = ink,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier
+                            .clip(QhTheme.shapes.sm)
+                            .pointerInput(stop) { detectTapGestures { latestChoose(stop) } }
+                            .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x2),
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            // The track starts after the small "A" (24dp) and the padding, and ends before the large "A" (28dp).
+            val trackStart = (24.dp + QhSpacing.x2 + ThumbSize / 2).roundToPx()
+            val trackEnd = width - (28.dp + QhSpacing.x2 + ThumbSize / 2).roundToPx()
+            val slot = (trackEnd - trackStart) * 2 / (stops - 1)
+            val placeables = measurables.map { it.measure(Constraints(maxWidth = slot.coerceAtLeast(1))) }
+            val height = placeables.maxOfOrNull { it.height } ?: 0
+            layout(width, height) {
+                anchors.keys.toList().forEachIndexed { i, stop ->
+                    val p = placeables[i]
+                    val center = trackStart + (trackEnd - trackStart) * stop / (stops - 1)
+                    p.placeRelative((center - p.width / 2).coerceIn(0, width - p.width), 0)
+                }
             }
         }
     }

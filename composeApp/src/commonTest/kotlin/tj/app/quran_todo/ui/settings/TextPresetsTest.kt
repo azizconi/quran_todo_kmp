@@ -36,4 +36,21 @@ class TextPresetsTest {
         assertNull(TextPresets.match(1, 32, 18))
         assertEquals(TextPresets.LARGE, TextPresets.of(TextPresetId.LARGE))
     }
+
+    @Test
+    fun theLadderHasNineGrowingStepsWithThePresetsOnTwoFourSix() {
+        assertEquals(9, TextPresets.ladder.size)
+        assertTrue(TextPresets.ladderValid())
+        assertEquals(TextPresets.NORMAL, TextPresets.ladder[2])
+        assertEquals(TextPresets.LARGE, TextPresets.ladder[4])
+        assertEquals(TextPresets.EXTRA_LARGE, TextPresets.ladder[6])
+        TextPresets.ladderAnchors.forEach { (i, id) -> assertEquals(TextPresets.of(id), TextPresets.ladder[i]) }
+    }
+
+    @Test
+    fun ladderIndexFindsTheStepOrTheNearestByTheArabicSize() {
+        TextPresets.ladder.forEachIndexed { i, it -> assertEquals(i, TextPresets.ladderIndex(it.uiStep, it.arabic, it.translation)) }
+        assertEquals(4, TextPresets.ladderIndex(0, 41, 18))
+        assertEquals(8, TextPresets.ladderIndex(0, 70, 40))
+    }
 }

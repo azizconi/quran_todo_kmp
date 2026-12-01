@@ -15,6 +15,9 @@ struct TextSizeStep: View {
     @State private var translation: String?
     @State private var index = 0
     @State private var pinchBase: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The text size the page opened with: the dial keeps it, so its names do not grow and break while the finger moves the size.
+    @State private var dialType: DynamicTypeSize?
     private var reading: ReadingPrefs { ReadingPrefs.shared }
 
     var body: some View {
@@ -37,12 +40,18 @@ struct TextSizeStep: View {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .padding(.bottom, QhSpacing.x4)
-            SizeDial(index: index, labels: TextPresets.shared.all.map { f.presetName(id: $0.id) },
+            // Nine fine steps (owner 2026-12-01: three are not enough); Normal, Large and Extra large are steps 2, 4 and 6.
+            SizeDial(index: index, stops: TextPresets.shared.ladder.count,
+                     anchors: Dictionary(uniqueKeysWithValues: TextPresets.shared.ladderAnchors.map { (Int(truncating: $0.key), f.presetName(id: $0.value)) }),
                      onChoose: choose, onHold: onHold)
+                .environment(\.dynamicTypeSize, dialType ?? typeSize)
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
-        .onAppear { index = currentIndex() }
+        .onAppear {
+            index = currentIndex()
+            if dialType == nil { dialType = typeSize }
+        }
         .task(id: edition.key) {
             translation = try? await ReadingPreviewSource.shared.translation(language: language)
         }
@@ -68,24 +77,18 @@ struct TextSizeStep: View {
             }
     }
 
-    /// The stop of the saved values; values tuned by hand in an earlier run sit on the nearest stop by the Arabic size.
+    /// The step of the saved values on the nine-step ladder; sizes tuned in the settings sit on the nearest step by the Arabic size.
     private func currentIndex() -> Int {
-        let presets = TextPresets.shared.all
-        let step = Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value)
-        if let match = TextPresets.shared.match(uiStep: step, arabic: Int32(reading.size), translation: Int32(reading.translationSize)),
-           let i = presets.firstIndex(where: { $0.id == match.id }) {
-            return i
-        }
-        return presets.indices.min(by: { abs(Int(presets[$0].arabic) - reading.size) < abs(Int(presets[$1].arabic) - reading.size) }) ?? 0
+        Int(TextPresets.shared.ladderIndex(uiStep: Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value),
+                                           arabic: Int32(reading.size), translation: Int32(reading.translationSize)))
     }
 
     private func choose(_ target: Int) {
-        let presets = TextPresets.shared.all
-        let clamped = min(max(target, 0), presets.count - 1)
-        guard clamped != index || TextPresets.shared.match(
-            uiStep: Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value),
-            arabic: Int32(reading.size), translation: Int32(reading.translationSize)) == nil else { return }
-        let preset = presets[clamped]
+        let ladder = TextPresets.shared.ladder
+        let clamped = min(max(target, 0), ladder.count - 1)
+        let preset = ladder[clamped]
+        guard Int32(truncating: IosUi.shared.uiPrefs.uiTextStep.value) != preset.uiStep || Int32(reading.size) != preset.arabic
+            || Int32(reading.translationSize) != preset.translation else { return }
         QhHaptics.shared.perform(.tick)
         IosUi.shared.uiPrefs.setUiTextStep(value: Int32(preset.uiStep))
         reading.setSize(Int(preset.arabic))
@@ -98,17 +101,19 @@ struct TextSizeStep: View {
 /// finger and springs to the nearest stop; crossing a stop chooses it. A tap on the track or a name jumps there.
 private struct SizeDial: View {
     let index: Int
-    let labels: [String]
+    let stops: Int
+    /// The names of the named steps (2, 4, 6), shown under their own stops.
+    let anchors: [Int: String]
     let onChoose: (Int) -> Void
     let onHold: (Bool) -> Void
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @State private var dragX: CGFloat?
+    @ScaledMetric(relativeTo: .callout) private var labelRow: CGFloat = 56
 
     private let thumb: CGFloat = 32
 
     var body: some View {
-        let stops = labels.count
         VStack(spacing: QhSpacing.x2) {
             HStack(spacing: QhSpacing.x2) {
                 Text("A").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary).frame(width: 24)
@@ -121,9 +126,10 @@ private struct SizeDial: View {
                         Capsule().fill(qh.colors.surfaceStrong).frame(height: 6).padding(.horizontal, thumb / 2)
                         Capsule().fill(qh.colors.primary).frame(width: max(x, 0), height: 6).padding(.leading, thumb / 2)
                         ForEach(0..<stops, id: \.self) { i in
+                            let dot: CGFloat = anchors[i] == nil ? 6 : 10
                             Circle().fill(i <= index ? qh.colors.primary : qh.colors.inkTertiary)
-                                .frame(width: 10, height: 10)
-                                .offset(x: stopX(i) + thumb / 2 - 5)
+                                .frame(width: dot, height: dot)
+                                .offset(x: stopX(i) + thumb / 2 - dot / 2)
                         }
                         Circle().fill(qh.colors.surface)
                             .overlay { Circle().fill(qh.colors.primary).frame(width: 12, height: 12) }
@@ -155,21 +161,28 @@ private struct SizeDial: View {
                 .frame(height: 48)
                 Text("A").font(.system(size: 26, weight: .semibold)).foregroundStyle(qh.colors.ink).frame(width: 28)
             }
-            HStack(spacing: 0) {
-                ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
+            // The names stand under their own stops; a tap on a name jumps there.
+            GeometryReader { geo in
+                let start = 24 + QhSpacing.x2 + thumb / 2
+                let end = geo.size.width - (28 + QhSpacing.x2 + thumb / 2)
+                ForEach(anchors.keys.sorted(), id: \.self) { i in
                     let chosen = i == index
-                    Text(label)
+                    Text(anchors[i] ?? "")
                         .qhText({ chosen ? $0.callout.weight("SemiBold") : $0.callout }, color: { chosen ? $0.primary : $0.inkSecondary })
-                        .multilineTextAlignment(i == 0 ? .leading : (i == stops - 1 ? .trailing : .center))
-                        .frame(maxWidth: .infinity, alignment: i == 0 ? .leading : (i == stops - 1 ? .trailing : .center))
+                        .multilineTextAlignment(.center)
+                        // One word stays on one line (it shrinks a little instead of breaking); two words may take two lines.
+                        .lineLimit((anchors[i] ?? "").contains(" ") ? 2 : 1).minimumScaleFactor(0.7)
+                        .frame(width: (end - start) * 2 / CGFloat(stops - 1) - 4)
                         .padding(.vertical, QhSpacing.x2)
                         .contentShape(Rectangle())
                         .onTapGesture { onChoose(i) }
+                        .position(x: start + (end - start) * CGFloat(i) / CGFloat(stops - 1), y: labelRow / 2)
                 }
             }
+            .frame(height: labelRow)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityValue(labels[index])
+        .accessibilityValue(anchors[index] ?? "\(index + 1) / \(stops)")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onChoose(index + 1)

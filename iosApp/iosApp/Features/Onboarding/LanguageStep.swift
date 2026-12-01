@@ -3,38 +3,31 @@ import SwiftUI
 
 // MARK: - Page 1: language
 
-/// Page 1 (onboarding v2): only the language of the app. The bismillah on a faint lattice, the name, one line, and five big tiles: the
-/// phone's language as a wide tile on top, the other four in a 2x2 grid. A tap applies the language at once (every text crossfades), with
-/// a selection tick, a spring bump and a check that pops in. When the phone speaks another language the catalog has an edition in, the
-/// translation card slides up under the tiles. The text size is the next page.
+/// Page 1 (onboarding v2): the language. The bismillah on a faint lattice, the name, one line, and equal tiles in two columns: the popular
+/// languages first (owner 2026-12-01: no tile bigger than the others, Tajik among the popular), then every other language the app has a
+/// translation in (shared `OnboardingLanguages`). A tap applies the language at once (every text crossfades), with a tick, a spring bump
+/// and a check that pops in; a language without an interface keeps English and downloads its translation (a spinner on the tile; without
+/// network a line says so). The text size is the next page.
 struct LanguageStep: View {
     let language: AppLanguage
     let onSelect: (AppLanguage) -> Void
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @State private var busy: String?
+    @State private var offline = false
 
-    /// The phone's language first, then Русский and Тоҷикӣ, then the rest.
-    private static var order: [AppLanguage] {
-        var result: [AppLanguage] = []
-        let code = Locale.preferredLanguages.first.flatMap { Locale(identifier: $0).language.languageCode?.identifier }
-        var device: AppLanguage?
-        switch code {
-        case "ru": device = .ru
-        case "tg": device = .tg
-        case "uz": device = .uz
-        case "tr": device = .tr
-        case "en": device = .en
-        default: device = nil
-        }
-        for option in [device, .ru, .tg, .en, .uz, .tr] {
-            if let option, !result.contains(option) { result.append(option) }
-        }
-        return result
+    private static let popular = OnboardingLanguages.shared.popular(deviceTags: Locale.preferredLanguages)
+    private static let others = OnboardingLanguages.shared.others(deviceTags: Locale.preferredLanguages)
+
+    /// The tile shown as chosen; reading the English edition keeps the view in step with the translation store.
+    private var chosen: String {
+        _ = TranslationChoiceModel.shared.edition(for: .en).key
+        return OnboardingLanguages.shared.chosenCode(app: language, store: TranslationChoice.shared.store)
     }
 
     var body: some View {
         let c = copy.onboarding
-        let order = Self.order
+        let chosen = chosen
         ScrollView {
             VStack(spacing: 0) {
                 ZStack {
@@ -57,26 +50,25 @@ struct LanguageStep: View {
                     .contentTransition(.opacity)
                     .padding(.horizontal, QhSpacing.screen).padding(.bottom, QhSpacing.x3)
 
-                VStack(spacing: 10) {
-                    if let first = order.first {
-                        LanguageTile(language: first, selected: first == language, wide: true) { onSelect(first) }
-                    }
-                    let rest = Array(order.dropFirst())
-                    ForEach(Array(stride(from: 0, to: rest.count, by: 2)), id: \.self) { i in
-                        HStack(spacing: 10) {
-                            LanguageTile(language: rest[i], selected: rest[i] == language, wide: false) { onSelect(rest[i]) }
-                            if i + 1 < rest.count {
-                                LanguageTile(language: rest[i + 1], selected: rest[i + 1] == language, wide: false) { onSelect(rest[i + 1]) }
-                            } else {
-                                Color.clear.frame(maxWidth: .infinity)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, QhSpacing.screen)
+                grid(Self.popular, chosen: chosen)
 
-                TranslationOfferRow(language: language)
-                    .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3)
+                if offline {
+                    Text(c.languageNeedsInternet).qhText({ $0.callout }, color: { $0.danger }).multilineTextAlignment(.center)
+                        .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3)
+                        .transition(.opacity)
+                }
+
+                if !Self.others.isEmpty {
+                    VStack(alignment: .leading, spacing: QhSpacing.x1) {
+                        Text(c.otherLanguages).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
+                            .contentTransition(.opacity)
+                        Text(c.otherLanguagesHint).qhText({ $0.callout }, color: { $0.inkSecondary })
+                            .contentTransition(.opacity)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x3)
+                    grid(Self.others, chosen: chosen)
+                }
 
                 Text(c.chooseLanguageHint).qhText({ $0.callout }, color: { $0.inkTertiary }).multilineTextAlignment(.center)
                     .contentTransition(.opacity)
@@ -86,6 +78,39 @@ struct LanguageStep: View {
         .scrollIndicators(.hidden)
         .qhAnimation(.easeInOut(duration: QhMotion.medium), value: language)
     }
+
+    private func grid(_ options: [OnboardingLanguages.Option], chosen: String) -> some View {
+        VStack(spacing: 10) {
+            ForEach(Array(stride(from: 0, to: options.count, by: 2)), id: \.self) { i in
+                HStack(spacing: 10) {
+                    tile(options[i], chosen: chosen)
+                    if i + 1 < options.count {
+                        tile(options[i + 1], chosen: chosen)
+                    } else {
+                        Color.clear.frame(maxWidth: .infinity)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, QhSpacing.screen)
+    }
+
+    private func tile(_ option: OnboardingLanguages.Option, chosen: String) -> some View {
+        LanguageTile(name: option.name, monogram: option.monogram, selected: option.code == chosen, loading: busy == option.code) {
+            tap(option)
+        }
+    }
+
+    private func tap(_ option: OnboardingLanguages.Option) {
+        guard busy == nil else { return }
+        offline = false
+        if option.needsDownload { busy = option.code }
+        Task { @MainActor in
+            let ok = (try? await OnboardingLanguages.shared.chooseWithPreview(option: option, setInterface: { onSelect($0) }))?.boolValue ?? false
+            withAnimation { offline = !ok }
+            busy = nil
+        }
+    }
 }
 
 /// One language: a monogram disc and the native name. Selected, the tile tints to `primaryContainer` with a primary outline, the disc turns
@@ -93,55 +118,32 @@ struct LanguageStep: View {
 struct LanguageTile: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    let language: AppLanguage
+    let name: String
+    let monogram: String
     let selected: Bool
-    let wide: Bool
+    var loading: Bool = false
     let action: () -> Void
-    @ScaledMetric(relativeTo: .title2) private var disc: CGFloat = 42
+    @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 36
     @State private var bump: CGFloat = 1
-
-    private var nativeName: String {
-        switch language {
-        case .ru: return "Русский"
-        case .en: return "English"
-        case .tg: return "Тоҷикӣ"
-        case .uz: return "O‘zbek"
-        case .tr: return "Türkçe"
-        }
-    }
-    private var monogram: String {
-        switch language {
-        case .ru: return "Ру"
-        case .en: return "En"
-        case .tg: return "Тҷ"
-        case .uz: return "Uz"
-        case .tr: return "Tr"
-        }
-    }
 
     var body: some View {
         let shape = qh.shapes.lgShape
-        let size = wide ? disc + 6 : disc
-        let badge = Text(monogram).qhText({ $0.title2.weight("Bold") }, color: { selected ? $0.onPrimary : $0.ink })
+        let badge = Text(monogram).qhText({ $0.callout.weight("Bold") }, color: { selected ? $0.onPrimary : $0.ink })
             .lineLimit(1).minimumScaleFactor(0.5)
-            .frame(width: size, height: size)
+            .frame(width: disc, height: disc)
             .background(selected ? qh.colors.primary : qh.colors.surfaceMuted, in: Circle())
-        let name = Text(nativeName).qhText({ $0.title2 }, color: { selected ? $0.onPrimaryContainer : $0.ink }).qhSingleLine()
-        ZStack(alignment: wide ? .trailing : .topTrailing) {
-            Group {
-                if wide {
-                    HStack(spacing: QhSpacing.x3) { badge; name; Spacer(minLength: 36) }
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                } else {
-                    VStack(alignment: .leading, spacing: QhSpacing.x3) { badge; name }
-                        .frame(maxWidth: .infinity, minHeight: 72, alignment: .bottomLeading)
-                }
-            }
-            .padding(QhSpacing.x4)
-            if selected {
-                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(qh.colors.onPrimary)
-                    .frame(width: 28, height: 28).background(qh.colors.primary, in: Circle())
-                    .padding(QhSpacing.x3)
+        let label = Text(name).qhText({ $0.body.weight("Medium") }, color: { selected ? $0.onPrimaryContainer : $0.ink })
+            .lineLimit(2).minimumScaleFactor(0.85)
+        ZStack(alignment: .trailing) {
+            HStack(spacing: QhSpacing.x2) { badge; label; Spacer(minLength: selected || loading ? 32 : QhSpacing.x2) }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.vertical, QhSpacing.x2).padding(.leading, QhSpacing.x3)
+            if loading {
+                ProgressView().controlSize(.small).tint(qh.colors.primary).padding(.trailing, QhSpacing.x3)
+            } else if selected {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(qh.colors.onPrimary)
+                    .frame(width: 24, height: 24).background(qh.colors.primary, in: Circle())
+                    .padding(.trailing, QhSpacing.x3)
                     .transition(.scale(scale: 0.2).combined(with: .opacity))
             }
         }
@@ -156,7 +158,7 @@ struct LanguageTile: View {
             withAnimation(QhMotion.bouncy) { bump = 1 }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(nativeName)
+        .accessibilityLabel(name)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
