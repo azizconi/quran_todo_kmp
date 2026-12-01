@@ -35,22 +35,22 @@ class TranslationPickerModelTest {
 
     @Test
     fun thePhoneAndItsRegionBringTheirLanguagesUp() {
-        assertEquals(listOf("en", "ur"), codes(sections(AppLanguage.EN, tags = listOf("en-PK"), region = "PK").forYou))
-        assertEquals(listOf("ru", "ky"), codes(sections(AppLanguage.RU, tags = listOf("ky-KG", "ru-KG")).forYou))
-        assertEquals(listOf("en", "prs", "ps"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
+        assertEquals(listOf("en", "bn"), codes(sections(AppLanguage.EN, tags = listOf("en-BD"), region = "BD").forYou))
+        assertEquals(listOf("ru", "de"), codes(sections(AppLanguage.RU, tags = listOf("de-DE", "ru-DE")).forYou))
+        assertEquals(listOf("en", "prs"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
         // At most three besides the interface.
         assertEquals(4, sections(AppLanguage.EN, region = "IN").forYou.size)
     }
 
     @Test
     fun theChosenEditionKeepsItsLanguageInFront() {
-        val urdu = TranslationCatalog.byKey("qe:urdu_junagarhi")!!
-        assertEquals(listOf("tr", "ur"), codes(sections(AppLanguage.TR, chosen = urdu).forYou))
+        val german = TranslationCatalog.byKey("qe:german_bubenheim")!!
+        assertEquals(listOf("tr", "de"), codes(sections(AppLanguage.TR, chosen = german).forYou))
     }
 
     @Test
     fun deviceTags() {
-        assertEquals("id", TranslationPickerModel.languageOfTag("in-ID")?.code)
+        assertEquals("ms", TranslationPickerModel.languageOfTag("ms-MY")?.code)
         assertEquals("prs", TranslationPickerModel.languageOfTag("fa_AF")?.code)
         assertEquals("fa", TranslationPickerModel.languageOfTag("fa-IR")?.code)
         // Sorani Kurdish left the waves (its only edition has no documented reputation): the tag finds no language.
@@ -62,19 +62,19 @@ class TranslationPickerModelTest {
 
     @Test
     fun theSearchFindsALanguageByAnyOfItsNames() {
-        listOf("урду", "Urdu", "اردو", "urduca").forEach { query ->
-            assertEquals(listOf("ur"), codes(sections(AppLanguage.RU, query = query).results!!), query)
+        listOf("немецкий", "German", "Deutsch", "almanca").forEach { query ->
+            assertEquals(listOf("de"), codes(sections(AppLanguage.RU, query = query).results!!), query)
         }
         assertTrue("tr" in codes(sections(AppLanguage.EN, query = "Turkce").results!!), "marks left out")
         assertTrue("uz" in codes(sections(AppLanguage.EN, query = "ozbek").results!!), "the ‘ left out")
-        assertTrue("ky" in codes(sections(AppLanguage.TG, query = "қирғиз").results!!))
+        assertTrue("de" in codes(sections(AppLanguage.TG, query = "олмонӣ").results!!))
     }
 
     @Test
     fun theSearchFindsATranslatorAndKeepsOnlyHisEditions() {
-        val found = sections(AppLanguage.EN, query = "Junagarhi").results!!
-        assertEquals(listOf("ur"), codes(found))
-        assertEquals(listOf("qe:urdu_junagarhi"), found.single().editions.map { it.key })
+        val found = sections(AppLanguage.EN, query = "Bubenheim").results!!
+        assertEquals(listOf("de"), codes(found))
+        assertEquals(listOf("qe:german_bubenheim"), found.single().editions.map { it.key })
         assertTrue(sections(AppLanguage.EN, query = "zzzz").results!!.isEmpty())
         assertTrue(sections(AppLanguage.EN, query = "   ").results == null, "blank is no search")
     }

@@ -24,43 +24,6 @@
       ]
     },
     {
-      "code": "id",
-      "nativeName": "Bahasa Indonesia",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "indonesian_affairs",
-          "kind": "translation",
-          "role": "main",
-          "name": "Kemenag RI",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ur",
-      "nativeName": "اردو",
-      "direction": "rtl",
-      "script": "arabic",
-      "editions": [
-        {
-          "key": "urdu_junagarhi",
-          "kind": "translation",
-          "role": "main",
-          "name": "Muhammad Junagarhi",
-          "approved": false
-        },
-        {
-          "key": "urdu_luqman",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Muhammad Luqman Salafi",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "bn",
       "nativeName": "বাংলা",
       "direction": "ltr",
@@ -71,13 +34,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Abu Bakr Zakaria",
-          "approved": false
-        },
-        {
-          "key": "bengali_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad Translation Center",
           "approved": false
         }
       ]
@@ -128,28 +84,6 @@
       ]
     },
     {
-      "code": "ps",
-      "nativeName": "پښتو",
-      "direction": "rtl",
-      "script": "arabic",
-      "editions": [
-        {
-          "key": "pashto_zakaria",
-          "kind": "translation",
-          "role": "main",
-          "name": "Abu Zakaria",
-          "approved": false
-        },
-        {
-          "key": "pashto_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad Translation Center",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "ms",
       "nativeName": "Bahasa Melayu",
       "direction": "ltr",
@@ -165,66 +99,6 @@
       ]
     },
     {
-      "code": "ky",
-      "nativeName": "Кыргызча",
-      "direction": "ltr",
-      "script": "cyrillic",
-      "editions": [
-        {
-          "key": "kyrgyz_hakimov",
-          "kind": "translation",
-          "role": "main",
-          "name": "Shamsuddin Hakimov",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "az",
-      "nativeName": "Azərbaycanca",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "azeri_musayev",
-          "kind": "translation",
-          "role": "main",
-          "name": "Ali Khan Musayev",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ug",
-      "nativeName": "ئۇيغۇرچە",
-      "direction": "rtl",
-      "script": "arabic",
-      "editions": [
-        {
-          "key": "uyghur_saleh",
-          "kind": "translation",
-          "role": "main",
-          "name": "Muhammad Saleh",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ha",
-      "nativeName": "Hausa",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "hausa_gummi",
-          "kind": "translation",
-          "role": "main",
-          "name": "Abu Bakr Gumi",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "sw",
       "nativeName": "Kiswahili",
       "direction": "ltr",
@@ -235,28 +109,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Ali Muhsin Al-Barwani",
-          "approved": false
-        },
-        {
-          "key": "swahili_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad Translation Center",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "so",
-      "nativeName": "Soomaali",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "somali_yacob",
-          "kind": "translation",
-          "role": "main",
-          "name": "Abdullah Hasan Yaqoub",
           "approved": false
         }
       ]
@@ -287,13 +139,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Besim Korkut",
-          "approved": false
-        },
-        {
-          "key": "bosnian_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad Translation Center",
           "approved": false
         }
       ]
@@ -339,21 +184,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Abu Rahimah Mikael",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ff",
-      "nativeName": "Fulfulde",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "fulani_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad Translation Center",
           "approved": false
         }
       ]

@@ -39,7 +39,7 @@ class TranslationMirrorRepositoryTest {
     private var versionsJson: String? = null
     private val versions = TranslationVersions(read = { versionsJson }, write = { versionsJson = it })
 
-    private val edition = TranslationCatalog.byKey("qe:kyrgyz_hakimov")!!
+    private val edition = TranslationCatalog.byKey("qe:german_bubenheim")!!
     private val file = mirrorFile(edition.key)
     private var index: String? = index(edition.version, Sha256.hex(file), file.size)
     private var served: ByteArray = file
@@ -84,7 +84,7 @@ class TranslationMirrorRepositoryTest {
 
     private fun index(version: String?, sha: String, bytes: Int): String {
         val v = version?.let { "\"$it\"" } ?: "null"
-        return """{"editions":[{"key":"${edition.key}","file":"qe_kyrgyz_hakimov.tsvgz","version":$v,"ayahs":6236,"bytes":$bytes,"sha256":"$sha"}]}"""
+        return """{"editions":[{"key":"${edition.key}","file":"qe_german_bubenheim.tsvgz","version":$v,"ayahs":6236,"bytes":$bytes,"sha256":"$sha"}]}"""
     }
 
     /** A whole edition in the format of the mirror: "M s:a" for every ayah, a note on 1:1 with a tab and a newline in it. */

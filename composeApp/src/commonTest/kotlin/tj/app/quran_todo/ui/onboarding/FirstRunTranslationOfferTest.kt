@@ -23,10 +23,10 @@ class FirstRunTranslationOfferTest {
 
     @Test
     fun thePhoneOrItsCountryNamesTheLanguage() {
-        assertEquals("ur", offer(AppLanguage.EN, listOf("ur-PK"))?.language?.code)
-        assertEquals("ur", offer(AppLanguage.EN, listOf("en-PK"), region = "PK")?.language?.code)
-        assertEquals("ky", offer(AppLanguage.RU, listOf("ru-KG", "ky-KG"))?.language?.code)
-        assertEquals(editionsIn(TextLanguage.byCode("ur")!!).first(), offer(AppLanguage.EN, listOf("ur")), "the main edition")
+        assertEquals("fa", offer(AppLanguage.EN, listOf("fa-IR"))?.language?.code)
+        assertEquals("fa", offer(AppLanguage.EN, listOf("en-IR"), region = "IR")?.language?.code)
+        assertEquals("de", offer(AppLanguage.RU, listOf("ru-DE", "de-DE"))?.language?.code)
+        assertEquals(editionsIn(TextLanguage.byCode("fa")!!).first(), offer(AppLanguage.EN, listOf("fa")), "the main edition")
     }
 
     @Test
@@ -46,9 +46,9 @@ class FirstRunTranslationOfferTest {
 
     @Test
     fun theTapKeepsTheChoiceWhenTheAyahComes() = runTest {
-        val urdu = TranslationCatalog.byKey("qe:urdu_junagarhi")!!
-        assertTrue(FirstRunTranslationOffer.take(AppLanguage.EN, urdu, store) { "text" })
-        assertTrue(FirstRunTranslationOffer.isTaken(AppLanguage.EN, urdu, store))
+        val persian = TranslationCatalog.byKey("qe:persian_ih")!!
+        assertTrue(FirstRunTranslationOffer.take(AppLanguage.EN, persian, store) { "text" })
+        assertTrue(FirstRunTranslationOffer.isTaken(AppLanguage.EN, persian, store))
         FirstRunTranslationOffer.undo(AppLanguage.EN, store)
         assertEquals(TranslationCatalog.defaultFor(AppLanguage.EN), store.editionFor(AppLanguage.EN))
         assertTrue(store.choices().isEmpty(), "undo leaves no choice behind")
@@ -56,9 +56,9 @@ class FirstRunTranslationOfferTest {
 
     @Test
     fun withoutNetworkTheBundledEditionStays() = runTest {
-        val urdu = TranslationCatalog.byKey("qe:urdu_junagarhi")!!
-        assertFalse(FirstRunTranslationOffer.take(AppLanguage.EN, urdu, store) { null })
-        assertFalse(FirstRunTranslationOffer.isTaken(AppLanguage.EN, urdu, store))
+        val persian = TranslationCatalog.byKey("qe:persian_ih")!!
+        assertFalse(FirstRunTranslationOffer.take(AppLanguage.EN, persian, store) { null })
+        assertFalse(FirstRunTranslationOffer.isTaken(AppLanguage.EN, persian, store))
         assertEquals(TranslationCatalog.defaultFor(AppLanguage.EN), store.editionFor(AppLanguage.EN))
     }
 }

@@ -13,13 +13,6 @@
           "role": "main",
           "name": "Bubenheim & Elias",
           "approved": false
-        },
-        {
-          "key": "german_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad",
-          "approved": false
         }
       ]
     },
@@ -34,21 +27,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Helmi Nasr",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "it",
-      "nativeName": "Italiano",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "italian_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
           "approved": false
         }
       ]
@@ -69,21 +47,6 @@
       ]
     },
     {
-      "code": "sv",
-      "nativeName": "Svenska",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "swedish_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "ro",
       "nativeName": "Română",
       "direction": "ltr",
@@ -99,21 +62,6 @@
       ]
     },
     {
-      "code": "sr",
-      "nativeName": "Српски",
-      "direction": "ltr",
-      "script": "cyrillic",
-      "editions": [
-        {
-          "key": "serbian_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "uk",
       "nativeName": "Українська",
       "direction": "ltr",
@@ -124,21 +72,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Yakubovych",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "el",
-      "nativeName": "Ελληνικά",
-      "direction": "ltr",
-      "script": "greek",
-      "editions": [
-        {
-          "key": "greek_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
           "approved": false
         }
       ]
@@ -174,44 +107,15 @@
       ]
     },
     {
-      "code": "th",
-      "nativeName": "ไทย",
-      "direction": "ltr",
-      "script": "thai",
-      "editions": [
-        {
-          "key": "thai_complex",
-          "kind": "translation",
-          "role": "main",
-          "name": "Thai graduates",
-          "approved": false
-        },
-        {
-          "key": "thai_rwwad",
-          "kind": "translation",
-          "role": "alt",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "vi",
       "nativeName": "Tiếng Việt",
       "direction": "ltr",
       "script": "latin",
       "editions": [
         {
-          "key": "vietnamese_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        },
-        {
           "key": "vietnamese_hassan",
           "kind": "translation",
-          "role": "alt",
+          "role": "main",
           "name": "Hasan Abdulkarim",
           "approved": false
         }
@@ -228,36 +132,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Cambodian Muslim Community",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "tl",
-      "nativeName": "Tagalog",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "tagalog_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ceb",
-      "nativeName": "Bisaya",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "bisayan_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
           "approved": false
         }
       ]
@@ -348,51 +222,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Khalid Betala",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "mg",
-      "nativeName": "Malagasy",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "malagasy_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "mos",
-      "nativeName": "Mooré",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "moore_rwwad",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "sn",
-      "nativeName": "chiShona",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "shona_institute",
-          "kind": "translation",
-          "role": "main",
-          "name": "Dar al-Ilm",
           "approved": false
         }
       ]
