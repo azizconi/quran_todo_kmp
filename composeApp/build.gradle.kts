@@ -68,6 +68,7 @@ kotlin {
 
             implementation(libs.ktor.client.okhttp)
             implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
+            implementation(libs.androidx.lifecycle.process)
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             // Google Play: the in-app review card after a lesson and the in-app update of a new version.

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -22,7 +23,7 @@ internal fun LeaveConfirmDialog(
 ) {
     val colors = QhTheme.colors
     AlertDialog(
-        onDismissRequest = onStay,
+        onDismissRequest = trackedDismiss("quiz_leave_dialog", onStay),
         containerColor = colors.surface,
         title = { Text(title, style = QhTheme.type.title1, color = colors.ink) },
         text = { Text(body, style = QhTheme.type.body, color = colors.inkSecondary) },

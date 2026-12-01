@@ -95,6 +95,8 @@ object AnalyticsScreens {
     val RAMADAN_NIGHTS = registered.register("ramadan_nights")
     val RAMADAN_SUMMARY = registered.register("ramadan_summary")
     val KHATM_BY_PRAYERS = registered.register("khatm_by_prayers")
+    val WALLPAPER = registered.register("wallpaper")
+    val TARAWIH = registered.register("tarawih")
 
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")

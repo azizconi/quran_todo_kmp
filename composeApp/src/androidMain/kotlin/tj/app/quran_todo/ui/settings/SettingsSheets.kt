@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
@@ -95,7 +96,7 @@ internal fun ImportDialog(
     val shape = QhTheme.shapes.xl
     val locked = prompt.replacing
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = trackedDismiss("settings_dialog", onDismiss),
         properties = DialogProperties(dismissOnBackPress = !locked, dismissOnClickOutside = !locked),
     ) {
         Column(

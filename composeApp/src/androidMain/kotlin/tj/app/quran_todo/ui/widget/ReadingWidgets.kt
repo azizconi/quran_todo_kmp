@@ -203,7 +203,7 @@ private fun ReadingPlaceholder(context: Context) {
             .appWidgetBackground()
             .background(c.surface)
             .cornerRadius(22.dp)
-            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+            .clickable(actionStartActivity(ReminderLink.widgetOpenAppIntent(context))),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(

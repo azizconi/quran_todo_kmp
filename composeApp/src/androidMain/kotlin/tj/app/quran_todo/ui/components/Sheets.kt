@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.components
 
 import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ fun QhSheet(
     // Material3 names the scrim "Close sheet" from the phone's locale, not the app language: its dialog window brings its
     // own context, so it cannot be overridden from here (A11Y_FINDINGS.md, item 15).
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = trackedDismiss(analyticsName ?: "sheet", onDismiss),
         modifier = modifier,
         sheetState = sheetState,
         shape = QhTheme.shapes.xlTop,

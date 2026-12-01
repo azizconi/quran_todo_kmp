@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
@@ -172,7 +173,7 @@ private fun PausedCard(card: LessonCardUi, onResume: () -> Unit, onOpenPlan: () 
     )
     if (confirm) {
         AlertDialog(
-            onDismissRequest = { confirm = false },
+            onDismissRequest = trackedDismiss("lesson_resume_dialog", { confirm = false }),
             containerColor = colors.surface,
             title = { Text(pause.resumeTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = { Text(pause.resumeBody, style = QhTheme.type.body, color = colors.inkSecondary) },

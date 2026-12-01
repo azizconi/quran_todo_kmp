@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.first
 import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.R
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.analytics.NotificationDismissReceiver
+import tj.app.quran_todo.common.analytics.NotificationTelemetry
 import tj.app.quran_todo.hifz.EpochDays
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.ui.i18n.reminderCopy
@@ -35,6 +37,7 @@ internal object ReminderNotifier {
     private const val REQUEST_OPEN_LESSON = 9111
     private const val REQUEST_OPEN_READER = 9112
     private const val REQUEST_SNOOZE = 9110
+    private const val REQUEST_DISMISS = 9113
 
     /** The emerald of the app, tints the small icon in the shade. */
     private const val ACCENT = 0xFF0E6B52.toInt()
@@ -64,6 +67,7 @@ internal object ReminderNotifier {
         }
         ReminderChannel.ensure(context, language)
         post(context, notice)
+        NotificationTelemetry.shown(notice.kind.analyticsName)
         AppTelemetry.logEvent("reminder_shown", mapOf("kind" to notice.kind.analyticsName, "days_away" to daysAway.toString()))
         return notice.kind
     }
@@ -78,13 +82,14 @@ internal object ReminderNotifier {
         val open = PendingIntent.getActivity(
             context,
             if (notice.target is ReminderTarget.Lesson) REQUEST_OPEN_LESSON else REQUEST_OPEN_READER,
-            ReminderLink.intentFor(context, notice.target),
+            ReminderLink.intentFor(context, notice.target, notificationKind = notice.kind.analyticsName),
             flags,
         )
         val snooze = PendingIntent.getBroadcast(
             context,
             REQUEST_SNOOZE,
-            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_SNOOZE),
+            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_SNOOZE)
+                .putExtra(ReminderReceiver.EXTRA_KIND, notice.kind.analyticsName),
             flags,
         )
         val notification = NotificationCompat.Builder(context, ReminderChannel.ID)
@@ -98,6 +103,7 @@ internal object ReminderNotifier {
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
+            .setDeleteIntent(NotificationDismissReceiver.deleteIntent(context, notice.kind.analyticsName, REQUEST_DISMISS))
             .addAction(0, reminderCopy(ReminderChannel.currentLanguage()).snoozeAction, snooze)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)

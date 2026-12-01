@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ayahnotif
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -103,7 +104,7 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
             Row(Modifier.fillMaxWidth().padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3)) {
                 QhButton(
                     text = copy.sample,
-                    onClick = {
+                    onClick = tracked("ayah_notif_sample") {
                         scope.launch {
                             val shown = runCatching { withContext(Dispatchers.Default) { AyahNotifNotifier.showSample(app) } }
                                 .onFailure { AppTelemetry.logError(throwable = it, context = "ayah_notif_sample_failed") }
@@ -128,7 +129,7 @@ fun AyahNotifSection(modifier: Modifier = Modifier, language: AppLanguage = Loca
                 Text(text = copy.blocked, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
                 QhButton(
                     text = copy.openSettings,
-                    onClick = { ReminderPermission.openSystemSettings(context) },
+                    onClick = tracked("ayah_notif_open_settings") { ReminderPermission.openSystemSettings(context) },
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.S,
                 )

@@ -97,13 +97,20 @@ class MainActivity : ComponentActivity() {
     private fun handleReminderLink(intent: Intent?, restored: Boolean) {
         val target = ReminderLink.targetFrom(intent)
         val fromWidget = ReminderLink.sourceFrom(intent) == ReminderLink.SOURCE_WIDGET
+        val notificationKind = ReminderLink.notificationKindFrom(intent)
         if (intent != null) ReminderLink.consume(intent)
-        if (target == null || restored || needsOnboarding()) return
+        if (restored || needsOnboarding()) return
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (target == null) {
+            // A widget that only opens the app (its placeholder, or no lesson to show).
+            if (fromWidget) AppTelemetry.logEvent(name = "widget_opened", params = mapOf("kind" to "app"))
+            return
+        }
         AppTelemetry.logEvent(
             name = if (fromWidget) "widget_opened" else "reminder_opened",
             params = mapOf("kind" to if (target is ReminderTarget.Lesson) "lesson" else "reading"),
         )
+        if (notificationKind != null) tj.app.quran_todo.common.analytics.NotificationTelemetry.opened(notificationKind)
         ReminderOpenRequests.post(target)
     }
 

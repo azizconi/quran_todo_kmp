@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.activity.compose.BackHandler
@@ -378,7 +379,7 @@ private fun ExitDialog(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit
     val colors = QhTheme.colors
     val listenCopy = rememberLessonListenCopy()
     AlertDialog(
-        onDismissRequest = onStay,
+        onDismissRequest = trackedDismiss("lesson_exit_dialog", onStay),
         containerColor = colors.surface,
         title = { Text(text = copy.exitTitle, style = QhTheme.type.title1, color = colors.ink) },
         text = { Text(text = listenCopy.exitProgressSaved, style = QhTheme.type.body, color = colors.inkSecondary) },

@@ -37,6 +37,8 @@ val destScreenNames: Map<KClass<out Dest>, String> = mapOf(
     Dest.Privacy::class to AnalyticsScreens.PRIVACY,
     Dest.Sources::class to AnalyticsScreens.SOURCES,
     Dest.Tafsir::class to AnalyticsScreens.TAFSIR,
+    Dest.Wallpaper::class to AnalyticsScreens.WALLPAPER,
+    Dest.Tarawih::class to AnalyticsScreens.TARAWIH,
     Dest.Catalog::class to AnalyticsScreens.CATALOG,
 )
 

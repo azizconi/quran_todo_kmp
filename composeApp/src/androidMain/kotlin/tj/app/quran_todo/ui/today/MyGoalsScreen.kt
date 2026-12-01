@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedVisibility
@@ -130,7 +131,7 @@ fun MyGoalsScreen(
     }
     if (resetOpen) {
         AlertDialog(
-            onDismissRequest = { resetOpen = false },
+            onDismissRequest = trackedDismiss("my_goals_reset_dialog", { resetOpen = false }),
             title = { Text(copy.resetCardsTitle) },
             text = { Text(copy.resetCardsBody) },
             confirmButton = {

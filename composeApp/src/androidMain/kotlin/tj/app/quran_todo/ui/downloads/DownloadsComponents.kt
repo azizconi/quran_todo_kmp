@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.downloads
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedContent
@@ -603,7 +604,7 @@ internal fun ConfirmDialog(
 ) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.xl
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = trackedDismiss("downloads_dialog", onDismiss)) {
         Column(
             Modifier
                 .fillMaxWidth()

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ayahnotif
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
@@ -44,10 +45,10 @@ fun AyahNotifOfferCard(onDone: () -> Unit, modifier: Modifier = Modifier, langua
         Text(text = copy.offerTitle, style = QhTheme.type.title2, color = QhTheme.colors.ink)
         Text(text = copy.offerBody, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            QhButton(text = copy.offerYes, onClick = request, size = QhButtonSize.S)
+            QhButton(text = copy.offerYes, onClick = tracked("ayah_notif_offer_yes", request), size = QhButtonSize.S)
             QhButton(
                 text = copy.offerNo,
-                onClick = {
+                onClick = tracked("ayah_notif_offer_no") {
                     prefs.markOfferAnswered()
                     AyahNotifAnalytics.offer(AyahNotifAnalytics.ANSWER_NO)
                     onDone()

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.animateColorAsState
@@ -211,7 +212,7 @@ internal fun SurahSheet(
 
     confirm?.let { pending ->
         AlertDialog(
-            onDismissRequest = { confirm = null },
+            onDismissRequest = trackedDismiss("surah_forget_dialog", { confirm = null }),
             containerColor = colors.surface,
             title = { Text(copy.forgetTitle(pending.lostAyahs), style = type.title1, color = colors.ink) },
             text = { Text(copy.forgetBody, style = type.body, color = colors.inkSecondary) },

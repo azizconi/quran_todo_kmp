@@ -28,6 +28,7 @@ internal object AyahNotifNotifier {
     private const val REQUEST_TAP = 9421
     private const val REQUEST_READ = 9422
     private const val REQUEST_SHARE = 9423
+    private const val REQUEST_DISMISS = 9424
 
     /** An alarm that comes this much later than planned (a phone that was off) shows nothing. */
     private const val LATE_LIMIT_MINUTES = 180
@@ -87,6 +88,7 @@ internal object AyahNotifNotifier {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(tap)
+            .setDeleteIntent(tj.app.quran_todo.common.analytics.NotificationDismissReceiver.deleteIntent(context, "ayah", REQUEST_DISMISS))
             .addAction(0, copy.readAction, open(context, REQUEST_READ, notice.link, theme, AyahNotifAnalytics.ACTION_READ))
             .addAction(0, copy.shareAction, share(context, notice.shareText, theme))
         if (AyahNotifAndroid.prefs(context).settings.value.hideOnLockScreen) {
@@ -104,6 +106,7 @@ internal object AyahNotifNotifier {
         val notification = builder.build()
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            tj.app.quran_todo.common.analytics.NotificationTelemetry.shown("ayah")
         } catch (_: SecurityException) {
             // The permission was taken back between the check and the post.
         }

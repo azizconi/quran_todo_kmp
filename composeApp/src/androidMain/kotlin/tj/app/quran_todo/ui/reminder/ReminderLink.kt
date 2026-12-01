@@ -22,6 +22,9 @@ internal object ReminderLink {
     const val EXTRA_SOURCE = "tj.app.quran_todo.extra.REMINDER_SOURCE"
     const val SOURCE_WIDGET = "widget"
 
+    /** Set by a notification: its analytics kind, so the tap is counted as `notification_opened`. */
+    const val EXTRA_NOTIF_KIND = "tj.app.quran_todo.extra.REMINDER_NOTIF_KIND"
+
     const val OPEN_LESSON = "lesson"
     const val OPEN_READER = "reader"
     const val OPEN_RAMADAN = "ramadan"
@@ -29,12 +32,13 @@ internal object ReminderLink {
     const val OPEN_SEASON = "season"
 
     /** The intent that a tap on the notification (or, with [source] [SOURCE_WIDGET], on the widget) starts. */
-    fun intentFor(context: Context, target: ReminderTarget, source: String? = null): Intent =
+    fun intentFor(context: Context, target: ReminderTarget, source: String? = null, notificationKind: String? = null): Intent =
         Intent(context, MainActivity::class.java)
             .setAction(ACTION_OPEN)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply {
                 source?.let { putExtra(EXTRA_SOURCE, it) }
+                notificationKind?.let { putExtra(EXTRA_NOTIF_KIND, it) }
                 when (target) {
                     ReminderTarget.Lesson -> putExtra(EXTRA_OPEN, OPEN_LESSON)
                     ReminderTarget.Ramadan -> putExtra(EXTRA_OPEN, OPEN_RAMADAN)
@@ -47,6 +51,11 @@ internal object ReminderLink {
                     }
                 }
             }
+
+    /** A tap on a widget that only opens the app (a placeholder, a widget with no lesson): counted as `widget_opened{kind=app}`. */
+    fun widgetOpenAppIntent(context: Context): Intent =
+        Intent(context, MainActivity::class.java).setAction(ACTION_OPEN).putExtra(EXTRA_SOURCE, SOURCE_WIDGET)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** The target in the extras of [intent], or null when it did not come from a reminder. */
     fun targetFrom(intent: Intent?): ReminderTarget? {
@@ -61,9 +70,12 @@ internal object ReminderLink {
     /** Who made the link in [intent] ([SOURCE_WIDGET]), or null for the notification. */
     fun sourceFrom(intent: Intent?): String? = intent?.getStringExtra(EXTRA_SOURCE)
 
+    fun notificationKindFrom(intent: Intent?): String? = intent?.getStringExtra(EXTRA_NOTIF_KIND)
+
     /** Takes the link out of [intent] so that it is handled once. */
     fun consume(intent: Intent) {
         intent.removeExtra(EXTRA_SOURCE)
+        intent.removeExtra(EXTRA_NOTIF_KIND)
         intent.removeExtra(EXTRA_OPEN)
         intent.removeExtra(EXTRA_SURAH)
         intent.removeExtra(EXTRA_AYAH)

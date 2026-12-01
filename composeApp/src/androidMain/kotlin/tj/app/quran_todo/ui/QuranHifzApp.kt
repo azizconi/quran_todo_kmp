@@ -69,6 +69,7 @@ import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.destScreenNames
 import tj.app.quran_todo.common.analytics.TelemetryUserProperties
+import tj.app.quran_todo.common.analytics.UiTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -254,9 +255,6 @@ fun QuranHifzApp() {
         withContext(Dispatchers.Default) { ReminderChannel.renameIfExists(appContext, language) }
         // The widget "Lesson of the day" speaks the language of the app (task F5b).
         withContext(Dispatchers.Default) { LessonWidgetUpdater.refresh(appContext) }
-    }
-    LaunchedEffect(Unit) {
-        AppTelemetry.logEvent("app_opened")
     }
     // The state of the person as user properties (app language, theme, reading mode, reminder, onboarding): at the start and on every change.
     TelemetryUserProperties(uiPrefs, language, themeMode, followsSystem)
@@ -468,6 +466,23 @@ private fun AppNavigation() {
     // container screen is skipped here: it would only overwrite the step as "the current screen". Repeats are dropped by the gate.
     LaunchedEffect(screenName) {
         if (screenName != null && screenName != AnalyticsScreens.ONBOARDING) AppTelemetry.logScreen(screenName)
+    }
+
+    // The back gesture / button: the stack got shorter and the screen on top was there before (a real pop, not a navigate that
+    // dropped entries). The screen that was left gets `ui_gesture back`.
+    val backStack by navController.currentBackStack.collectAsState()
+    val previousStack = remember { mutableStateOf<List<String>>(emptyList()) }
+    val previousScreen = remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(backStack) {
+        val ids = backStack.map { it.id }
+        val before = previousStack.value
+        val top = ids.lastOrNull()
+        val left = previousScreen.value
+        if (left != null && top != null && ids.size < before.size && top in before && before.lastOrNull() != top) {
+            UiTelemetry.gesture(left, UiTelemetry.Gestures.BACK, "nav")
+        }
+        previousStack.value = ids
+        previousScreen.value = backStack.lastOrNull()?.destination?.screenName() ?: previousScreen.value
     }
 
     // A tap on the daily reminder: the lesson or the reader opens over Home, and back goes to Home.

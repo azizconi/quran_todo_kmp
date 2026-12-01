@@ -97,6 +97,7 @@ internal fun SurahQueue(
     onRemove: (surah: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val trackScreen = tj.app.quran_todo.common.analytics.LocalTrackScreen.current
     // The dropped row stays where it was dropped until the new order comes back from the plan (a frame or two).
     var dropped by remember { mutableStateOf<List<QueueRowUi>?>(null) }
     LaunchedEffect(rows) { dropped = null }
@@ -156,6 +157,9 @@ internal fun SurahQueue(
                     dragModifier = Modifier.pointerInput(row.surah) {
                         detectDragGestures(
                             onDragStart = {
+                                tj.app.quran_todo.common.analytics.UiTelemetry.gesture(
+                                    trackScreen, tj.app.quran_todo.common.analytics.UiTelemetry.Gestures.DRAG, "plan_queue_reorder",
+                                )
                                 dragging = currentIndexOfRow
                                 dragOffset = 0f
                                 lastSlot = currentIndexOfRow

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -178,6 +180,7 @@ private fun QuranMapGrid(
         selected = null
     }
 
+    val screen = LocalTrackScreen.current
     val gapPx = with(density) { CellGap.toPx() }
     val cellPx = if (gridWidth > 0) (gridWidth - gapPx * (Columns - 1)) / Columns else 0f
     val rows = (cells.size + Columns - 1) / Columns
@@ -192,7 +195,7 @@ private fun QuranMapGrid(
         Box(
             Modifier
                 .matchParentSize()
-                .pointerInput(Unit) { detectTapGestures { selected = null } },
+                .pointerInput(Unit) { detectTapGestures { UiTelemetry.tap(screen, "quran_map_blank"); selected = null } },
         )
         Column(verticalArrangement = Arrangement.spacedBy(CellGap)) {
             for (row in 0 until rows) {

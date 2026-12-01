@@ -5,6 +5,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.mp.KoinPlatform
 import io.ktor.client.HttpClient
+import tj.app.quran_todo.common.analytics.AppSessionTelemetry
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.audio.AudioCacheStorage
 import tj.app.quran_todo.common.audio.DownloadStorage
@@ -37,6 +38,11 @@ class QuranTodoApplication: Application() {
         // The onboarding decision (flags in the SharedPreferences) is made here, not on the main thread: the splash waits for it.
         Thread(OnboardingStartup::resolveInBackground, "onboarding-startup").start()
         AppTelemetry.initialize()
+        // The app in front / in the background (app_opened cold|warm, app_closed, screen_time): the process, not an activity, so a rotation is not a close.
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onStart(owner: androidx.lifecycle.LifecycleOwner) = AppSessionTelemetry.foreground()
+            override fun onStop(owner: androidx.lifecycle.LifecycleOwner) = AppSessionTelemetry.background()
+        })
 
         startKoin {
             androidContext(this@QuranTodoApplication)

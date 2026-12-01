@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -72,6 +74,7 @@ fun QhSearchField(
     onFocusChange: (Boolean) -> Unit = {},
     onSearch: (String) -> Unit = {},
 ) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.full
     val keyboard = LocalSoftwareKeyboardController.current
@@ -98,6 +101,7 @@ fun QhSearchField(
             .pointerInput(Unit) {
                 // Tapping anywhere on the pill (icon, padding) focuses the field.
                 detectTapGestures {
+                    UiTelemetry.tap(screen, "search_field_focus")
                     focusRequester.requestFocus()
                     keyboard?.show()
                 }
