@@ -63,6 +63,7 @@ import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.ReadingCopy
 import tj.app.quran_todo.ui.i18n.rememberShareCardCopy
+import tj.app.quran_todo.ui.i18n.rememberWallpaperCopy
 import tj.app.quran_todo.ui.share.ShareCardContent
 import tj.app.quran_todo.ui.share.ShareTemplate
 import tj.app.quran_todo.ui.theme.QhFontFamily
@@ -78,9 +79,14 @@ internal fun ShareMenu(
     onText: () -> Unit,
     onLink: () -> Unit,
     onDismiss: () -> Unit,
+    /** «Обои»: opens the screen Wallpaper on this ayah; null where there is none (the previews). */
+    onWallpaper: (() -> Unit)? = null,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(text = { Text(copy.shareImage, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onImage)
+        if (onWallpaper != null) {
+            DropdownMenuItem(text = { Text(rememberWallpaperCopy().title, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onWallpaper)
+        }
         DropdownMenuItem(text = { Text(copy.shareText, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onText)
         DropdownMenuItem(text = { Text(copy.shareLink, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onLink)
     }

@@ -65,6 +65,7 @@ import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.i18n.rememberReaderAaCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.navigation.LocalWallpaperOpener
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.reader.components.SheetTitle
 import tj.app.quran_todo.ui.reader.components.rememberSheetCloser
@@ -108,6 +109,7 @@ fun AyahSheet(
     var shareOpen by remember { mutableStateOf(false) }
     var cardOpen by rememberSaveable { mutableStateOf(false) }
     val aa = rememberReaderAaCopy()
+    val openWallpaper = LocalWallpaperOpener.current
 
     val arabicSize = rememberArabicSize(24f)
     val quranFamily = getQuranFontFamily()
@@ -208,6 +210,14 @@ fun AyahSheet(
                                         context.shareAyahText(viewModel.shareLink())
                                     },
                                     onDismiss = { shareOpen = false },
+                                    onWallpaper = openWallpaper?.let { open ->
+                                        {
+                                            shareOpen = false
+                                            viewModel.log(AnalyticsValues.AYAH_SHARE)
+                                            open(surah, ayah)
+                                            close()
+                                        }
+                                    },
                                 )
                             }
                         }

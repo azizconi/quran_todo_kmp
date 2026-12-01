@@ -115,6 +115,10 @@ sealed interface Dest {
     @Serializable
     data object Tarawih : Dest
 
+    /** "Wallpaper" (Android parity P7.2): an ayah (up to eight) as a phone picture; opened from the ayah sheet and the link `wallpaper`. */
+    @Serializable
+    data class Wallpaper(val surah: Int, val ayah: Int = 1) : Dest
+
     /** "My notes": every note of an ayah with a search; opened from the progress and the settings (task F5a). */
     @Serializable
     data object Notes : Dest
