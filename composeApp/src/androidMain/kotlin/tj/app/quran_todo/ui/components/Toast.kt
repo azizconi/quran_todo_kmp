@@ -8,8 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -196,9 +194,7 @@ fun QhToast(
                     }
                 },
             )
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.hairline, shape)
+            .qhGlass(shape)
             .padding(start = QhSpacing.x3, end = QhSpacing.x5, top = QhSpacing.x3, bottom = QhSpacing.x3)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),

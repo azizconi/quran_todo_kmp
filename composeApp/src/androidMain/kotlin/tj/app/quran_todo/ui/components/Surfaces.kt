@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -59,6 +60,23 @@ fun Modifier.softShadow(
             }
         }
     }
+}
+
+/**
+ * A glass surface for things that float over content (toast, chrome, pills): the theme `surface` at 92% so a hint of what is
+ * behind shows through, a hairline border and a soft neutral shadow (iOS: radius 10, y 3, black 8% in light and 30% in dark).
+ * Compose cannot blur what is behind an overlay, so the translucency stands in for the blur. Same look as the feed's `scrollGlass`,
+ * plus the shadow.
+ */
+@Composable
+fun Modifier.qhGlass(shape: Shape): Modifier {
+    val colors = QhTheme.colors
+    val shadow = Color.Black.copy(alpha = if (colors.isDark) 0.3f else 0.08f)
+    return this
+        .shadow(elevation = 8.dp, shape = shape, clip = false, ambientColor = shadow, spotColor = shadow)
+        .clip(shape)
+        .background(colors.surface.copy(alpha = 0.92f))
+        .border(1.dp, colors.hairline, shape)
 }
 
 /** Card looks. */

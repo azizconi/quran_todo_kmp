@@ -24,7 +24,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.i18n.rememberA11yCopy
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
+import tj.app.quran_todo.ui.motion.pressable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -38,6 +50,9 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * token behind it, and content that animates when its size changes. Dismissed by swipe, scrim tap or
  * back; the sheet slides out before [onDismiss] is called when you hide it through [sheetState].
  *
+ * [halfExpanded] opens it at the medium detent (half height, drag up for full) instead of full content height. A [title] draws
+ * the header of the app's sheets (title in the middle, a round close button at the end; [onClose] defaults to [onDismiss]).
+ *
  * Lay the [content] out like a screen section: it already has the 20dp screen inset and bottom room.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,8 +60,11 @@ import tj.app.quran_todo.ui.theme.QhTheme
 fun QhSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    halfExpanded: Boolean = false,
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = !halfExpanded),
     analyticsName: String? = null,
+    title: String? = null,
+    onClose: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // One `sheet_opened` per opening (not `screen_view`: a sheet does not change the screen). The saved flag keeps a rotation of
@@ -90,7 +108,39 @@ fun QhSheet(
                 .animateContentSize(QhMotion.gentle<IntSize>().orSnap())
                 .padding(horizontal = QhSpacing.screen)
                 .padding(bottom = QhSpacing.x6),
-            content = content,
+            content = {
+                if (title != null) {
+                    SheetHeader(title = title, closeLabel = a11y.sheetClose, onClose = onClose ?: onDismiss)
+                }
+                content()
+            },
         )
+    }
+}
+
+/** The title in the middle and the round close button at the end, like the «Вид и текст» sheet. */
+@Composable
+private fun SheetHeader(title: String, closeLabel: String, onClose: () -> Unit) {
+    val colors = QhTheme.colors
+    Box(Modifier.fillMaxWidth().heightIn(min = QhSpacing.minTouch), contentAlignment = Alignment.Center) {
+        Text(
+            text = title,
+            style = QhTheme.type.title1,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = QhSpacing.minTouch).semantics { heading() },
+        )
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .size(QhSpacing.minTouch)
+                .clip(CircleShape)
+                .background(colors.surfaceMuted)
+                .pressable(onClick = onClose, shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
+                .semantics { contentDescription = closeLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Close, contentDescription = null, tint = colors.ink, modifier = Modifier.size(20.dp))
+        }
     }
 }
