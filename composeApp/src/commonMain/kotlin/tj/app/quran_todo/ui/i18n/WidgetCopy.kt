@@ -15,6 +15,12 @@ data class WidgetCopy(
     val choosePlan: String,
     /** The label of the widget in TalkBack. */
     val contentDescription: String,
+    /** The widget "Continue reading": its title, the word "ayah" of "ayah 12 / 40" and the line when nothing was read yet. */
+    val continueTitle: String = "",
+    val ayahWord: String = "",
+    val startReading: String = "",
+    /** The title of the widget "Ayah of the day". */
+    val ayahOfDay: String = "",
 ) {
     /** "7 days in a row". */
     fun streak(days: Int): String = when (language) {
@@ -36,9 +42,19 @@ data class WidgetCopy(
 }
 
 fun widgetCopy(language: AppLanguage): WidgetCopy = when (language) {
-    AppLanguage.RU -> WidgetCopy(language, allDone = "Сегодня всё", choosePlan = "Выбрать план", contentDescription = "Урок дня")
-    AppLanguage.EN -> WidgetCopy(language, allDone = "All done today", choosePlan = "Choose a plan", contentDescription = "Today’s lesson")
-    AppLanguage.TG -> WidgetCopy(language, allDone = "Имрӯз ҳама анҷом ёфт", choosePlan = "Интихоби нақша", contentDescription = "Дарси рӯз")
-    AppLanguage.UZ -> WidgetCopy(language, allDone = "Bugun hammasi tayyor", choosePlan = "Reja tanlash", contentDescription = "Kunlik dars")
-    AppLanguage.TR -> WidgetCopy(language, allDone = "Bugün her şey tamam", choosePlan = "Plan seç", contentDescription = "Günün dersi")
+    AppLanguage.RU -> WidgetCopy(language, allDone = "Сегодня всё", choosePlan = "Выбрать план", contentDescription = "Урок дня",
+        continueTitle = "Продолжить чтение", ayahWord = "аят", startReading = "Начать с Аль-Фатихи", ayahOfDay = "Аят дня",
+    )
+    AppLanguage.EN -> WidgetCopy(language, allDone = "All done today", choosePlan = "Choose a plan", contentDescription = "Today’s lesson",
+        continueTitle = "Continue reading", ayahWord = "ayah", startReading = "Start with Al-Fatihah", ayahOfDay = "Ayah of the day",
+    )
+    AppLanguage.TG -> WidgetCopy(language, allDone = "Имрӯз ҳама анҷом ёфт", choosePlan = "Интихоби нақша", contentDescription = "Дарси рӯз",
+        continueTitle = "Давом додани хониш", ayahWord = "оят", startReading = "Аз Ал-Фотиҳа оғоз кунед", ayahOfDay = "Оятӣ рӯз",
+    )
+    AppLanguage.UZ -> WidgetCopy(language, allDone = "Bugun hammasi tayyor", choosePlan = "Reja tanlash", contentDescription = "Kunlik dars",
+        continueTitle = "O‘qishni davom ettirish", ayahWord = "oyat", startReading = "Fotiha surasidan boshlang", ayahOfDay = "Kun oyati",
+    )
+    AppLanguage.TR -> WidgetCopy(language, allDone = "Bugün her şey tamam", choosePlan = "Plan seç", contentDescription = "Günün dersi",
+        continueTitle = "Okumaya devam et", ayahWord = "ayet", startReading = "Fâtiha ile başla", ayahOfDay = "Günün ayeti",
+    )
 }

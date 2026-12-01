@@ -153,6 +153,29 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lesson_widget_info" />
         </receiver>
+        <!-- The reading widgets (parity P7.3): "Continue reading" and "Ayah of the day". -->
+        <receiver
+            android:name=".ui.widget.ContinueReadingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_continue_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reading_continue_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".ui.widget.AyahOfDayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_ayah_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reading_ayah_widget_info" />
+        </receiver>
         <!-- Redraws the widget after a reboot, an app update, a clock, time zone or language change, and just after midnight (its own
              alarm). Protected system broadcasts: the system delivers them to a receiver that is not exported. -->
         <receiver
