@@ -49,6 +49,9 @@ struct ScrollAyahPage: View {
                 }
                 .padding(.top, topInset)
                 .padding(.bottom, bottomInset)
+                // A page reused for another ayah (a jump from the scale) measures afresh; without this the long state of the old ayah
+                // stayed, and the label under a short ayah sat in the faded edge with the arrow still shown.
+                .id(ayah.reference)
             } else if failed {
                 // The shared error state of the app: the generic words and the button «Ещё раз».
                 QhStateView(screen: .general, kind: .error, onAction: onRetry)
