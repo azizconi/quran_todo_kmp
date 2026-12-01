@@ -38,10 +38,12 @@ class FirstRunTranslationOfferTest {
 
     @Test
     fun onlyApprovedEditionsInARealBuild() {
-        val waiting = TranslationCatalog.all.first { !it.approved && it.appLanguage == null }
-        val tag = waiting.language.code
-        val real = FirstRunTranslationOffer.edition(AppLanguage.EN, listOf(tag), null)
-        assertTrue(real == null || real.approved)
+        // Since 2026-12-01 every edition of the waves is approved: a real build offers the German one to a German phone.
+        TranslationCatalog.all.filter { it.appLanguage == null }.map { it.language.code }.distinct().forEach { tag ->
+            val real = FirstRunTranslationOffer.edition(AppLanguage.EN, listOf(tag), null)
+            assertTrue(real == null || real.approved, tag)
+        }
+        assertEquals("qe:german_bubenheim", FirstRunTranslationOffer.edition(AppLanguage.EN, listOf("de-DE"), null)?.key)
     }
 
     @Test

@@ -50,7 +50,7 @@ internal object GeneratedEditions {
             wireKb = 400,
             version = "1.1.3",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:dari_badkhashani",
@@ -63,7 +63,7 @@ internal object GeneratedEditions {
             wireKb = 351,
             version = "1.0.0",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:malay_basumayyah",
@@ -76,7 +76,7 @@ internal object GeneratedEditions {
             wireKb = 400,
             version = "1.0.0",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:swahili_barawani",
@@ -89,7 +89,7 @@ internal object GeneratedEditions {
             wireKb = 795,
             version = "1.0.1",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:french_hameedullah",
@@ -102,7 +102,7 @@ internal object GeneratedEditions {
             wireKb = 372,
             version = "1.0.2",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:bosnian_korkut",
@@ -115,7 +115,7 @@ internal object GeneratedEditions {
             wireKb = 278,
             version = "1.0.0",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:amharic_sadiq",
@@ -128,7 +128,7 @@ internal object GeneratedEditions {
             wireKb = 330,
             version = "1.1.2",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:tamil_omar",
@@ -141,7 +141,7 @@ internal object GeneratedEditions {
             wireKb = 500,
             version = "1.0.4",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:german_bubenheim",
@@ -154,7 +154,7 @@ internal object GeneratedEditions {
             wireKb = 305,
             version = "1.1.5",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:portuguese_nasr",
@@ -167,7 +167,7 @@ internal object GeneratedEditions {
             wireKb = 392,
             version = "1.4.1",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:ukrainian_yakubovych",
@@ -180,7 +180,7 @@ internal object GeneratedEditions {
             wireKb = 352,
             version = "1.0.2",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:chinese_suliman",
@@ -193,7 +193,7 @@ internal object GeneratedEditions {
             wireKb = 267,
             version = "1.0.8",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:japanese_saeedsato",
@@ -206,7 +206,7 @@ internal object GeneratedEditions {
             wireKb = 691,
             version = "1.0.13",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:vietnamese_hassan",
@@ -219,7 +219,7 @@ internal object GeneratedEditions {
             wireKb = 379,
             version = "1.0.1",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:khmer_cambodia",
@@ -232,7 +232,7 @@ internal object GeneratedEditions {
             wireKb = 449,
             version = "1.0.2",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:telugu_muhammad",
@@ -245,7 +245,7 @@ internal object GeneratedEditions {
             wireKb = 697,
             version = "1.0.9",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:kannada_hamza",
@@ -258,7 +258,7 @@ internal object GeneratedEditions {
             wireKb = 435,
             version = "1.0.3",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:assamese_rafeeq",
@@ -271,7 +271,7 @@ internal object GeneratedEditions {
             wireKb = 401,
             version = "1.0.5",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:asante_harun",
@@ -284,7 +284,7 @@ internal object GeneratedEditions {
             wireKb = 302,
             version = "1.0.3",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
         TranslationEdition(
             key = "qe:yaw_silika",
@@ -297,7 +297,7 @@ internal object GeneratedEditions {
             wireKb = 375,
             version = "1.0.3",
             kind = EditionKind.TRANSLATION,
-            approved = false,
+            approved = true,
         ),
     )
 }

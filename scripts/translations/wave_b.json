@@ -12,7 +12,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Bubenheim & Elias",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -27,7 +27,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Helmi Nasr",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -42,7 +42,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Yakubovych",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -57,7 +57,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Suleiman",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -72,7 +72,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Saeed Sato",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -87,7 +87,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Hasan Abdulkarim",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -102,7 +102,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Cambodian Muslim Community",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -117,7 +117,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Abdurrahim ibn Muhammad",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -132,7 +132,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Hamza Butur",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -147,7 +147,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Rafiqul Islam",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -162,7 +162,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Harun Ismail",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -177,7 +177,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Silika",
-          "approved": false
+          "approved": true
         }
       ]
     }

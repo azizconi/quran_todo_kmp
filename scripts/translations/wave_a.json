@@ -12,7 +12,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Rowwad Translation Center",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -27,7 +27,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Anwar Badakhshani",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -42,7 +42,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Abdullah Basmeih",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -57,7 +57,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Ali Muhsin Al-Barwani",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -72,7 +72,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Hamidullah",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -87,7 +87,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Besim Korkut",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -102,7 +102,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Muhammad Sadiq",
-          "approved": false
+          "approved": true
         }
       ]
     },
@@ -117,7 +117,7 @@
           "kind": "translation",
           "role": "main",
           "name": "Omar Sharif",
-          "approved": false
+          "approved": true
         }
       ]
     }

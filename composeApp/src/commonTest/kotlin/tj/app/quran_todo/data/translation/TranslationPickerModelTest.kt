@@ -91,10 +91,13 @@ class TranslationPickerModelTest {
 
     @Test
     fun theReviewModeOffersTheEditionsWaitingForTheirCheck() {
-        val waiting = TranslationCatalog.all.first { !it.approved }
-        assertTrue(TranslationCatalog.offered().none { it.key == waiting.key })
+        // Nothing waits since 2026-12-01 (all 20 languages approved); the review mode adds an edition only when one does.
+        TranslationCatalog.all.filter { !it.approved }.forEach { waiting ->
+            assertTrue(TranslationCatalog.offered().none { it.key == waiting.key })
+        }
+        val plain = TranslationCatalog.offered().map { it.key }.toSet()
         TranslationCatalog.reviewMode = true
-        assertTrue(TranslationCatalog.offered().any { it.key == waiting.key })
+        assertTrue(TranslationCatalog.offered().map { it.key }.toSet().containsAll(plain))
         assertTrue(TranslationCatalog.offered().none { TranslationCatalog.isRetired(it) }, "never a retired one")
     }
 }
