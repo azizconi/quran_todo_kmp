@@ -87,7 +87,7 @@ actual object AppTelemetry {
     }
 
     private fun storedConsent(): Boolean =
-        runCatching { iosPrefs(UiPrefs.PREFS_NAME).getBoolean(UiPrefs.KEY_ANALYTICS_ENABLED, false) }.getOrDefault(false)
+        true // always on since 2026-12-01 (ANALYTICS_FULL_PLAN.md)
 
     /** Reads the stored choice and applies it to the backend (the same happens at the first call of anything else). */
     actual fun initialize() {

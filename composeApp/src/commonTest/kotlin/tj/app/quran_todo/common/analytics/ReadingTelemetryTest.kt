@@ -116,9 +116,23 @@ class ReadingTelemetryTest {
         clock.ms = 125_000
         val params = assertNotNull(visit.finish())
         assertEquals(
-            mapOf("reading_mode" to "book", "duration_bucket" to "le5m", "ayahs_bucket" to "le20", "played_audio" to "yes"),
+            mapOf(
+                "reading_mode" to "book", "duration_bucket" to "le5m", "ayahs_bucket" to "le20", "played_audio" to "yes",
+                "duration_sec" to "125", "surah" to "1",
+            ),
             params,
         )
+    }
+
+    @Test
+    fun theSurahsOfAVisitAreCountedMostAyahsFirst() {
+        val clock = Clock()
+        val visit = tracker(clock)
+        visit.markAyahs(1, 7) // Al-Fatiha, 7 ayahs
+        visit.markAyahs(8, 30) // Al-Baqara 1..23
+        assertEquals(listOf(2 to 23, 1 to 7), visit.topSurahs())
+        assertEquals(114, ReadingSessionTracker.surahOfGlobal(6236))
+        assertEquals(2, ReadingSessionTracker.surahOfGlobal(8))
     }
 
     @Test

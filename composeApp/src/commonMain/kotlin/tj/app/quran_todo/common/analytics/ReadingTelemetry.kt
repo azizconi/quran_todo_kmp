@@ -169,17 +169,48 @@ class ReadingSessionTracker(
             // A visit that never marked an ayah (a screen that could not tell) leaves the parameter out instead of saying "none".
             if (seenCount > 0) put(AnalyticsParams.AYAHS_BUCKET, ReadingTelemetry.ayahsBucket(seenCount))
             put(AnalyticsParams.PLAYED_AUDIO, if (played) AnalyticsValues.YES else AnalyticsValues.NO)
+            put(AnalyticsParams.DURATION_SEC, seconds.toString())
+            topSurahs(1).firstOrNull()?.let { put(AnalyticsParams.SURAH, it.first.toString()) }
         }
+    }
+
+    /** The surahs whose ayahs were on screen, most ayahs first: (surah 1..114, distinct ayahs seen). */
+    fun topSurahs(limit: Int = MaxSurahEvents): List<Pair<Int, Int>> {
+        val counts = IntArray(115)
+        for (number in 1..TotalAyahs) if (seen[number]) counts[surahOfGlobal(number)]++
+        return (1..114).filter { counts[it] > 0 }.sortedByDescending { counts[it] }.take(limit).map { it to counts[it] }
     }
 
     /** Closes the visit and sends `reader_closed` when it counts. */
     fun finishAndLog() {
-        finish()?.let { AppTelemetry.logEvent(AnalyticsEvents.READER_CLOSED, it) }
+        val params = finish() ?: return
+        AppTelemetry.logEvent(AnalyticsEvents.READER_CLOSED, params)
+        // One `surah_read` per surah of the visit, so "which surah is read most" is a plain count in GA4.
+        for ((surah, ayahs) in topSurahs()) {
+            AppTelemetry.logEvent(
+                AnalyticsEvents.SURAH_READ,
+                mapOf(
+                    AnalyticsParams.SURAH to surah.toString(),
+                    AnalyticsParams.COUNT to ayahs.toString(),
+                    AnalyticsParams.READING_MODE to readingMode,
+                ),
+            )
+        }
     }
 
     companion object {
         /** The ayahs of the Quran. */
         const val TotalAyahs = 6236
+
+        /** At most this many `surah_read` events per visit (a long scroll through the mushaf). */
+        const val MaxSurahEvents = 10
+
+        /** The surah (1..114) of an ayah numbered in the whole Quran (1..6236). */
+        fun surahOfGlobal(globalNumber: Int): Int {
+            var surah = 1
+            while (surah < 114 && tj.app.quran_todo.data.bundled.QuranFacts.firstAyahNumber(surah + 1) <= globalNumber) surah++
+            return surah
+        }
     }
 }
 

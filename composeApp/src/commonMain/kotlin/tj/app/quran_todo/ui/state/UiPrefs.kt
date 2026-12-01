@@ -702,23 +702,16 @@ class UiPrefs(
     }
 
     /**
-     * "Anonymous statistics and crash reports" (Firebase Analytics and Crashlytics). Off until the person agrees (an install that never touched the switch counts as "no"); the
-     * choice is asked in onboarding and can be changed in the settings. The telemetry reads the stored
-     * value at app start ([readAnalyticsEnabled]).
+     * Anonymous usage statistics and crash reports (Firebase Analytics and Crashlytics). Always on since 2026-12-01 (owner decision,
+     * docs/redesign/ANALYTICS_FULL_PLAN.md): no switch, no onboarding question, a stored "off" from an older version is ignored. The flow
+     * stays so older callers compile; it is always true.
      */
-    private val _analyticsEnabled = MutableStateFlow(prefs.getBoolean(KEY_ANALYTICS_ENABLED, false))
-    val analyticsEnabled: StateFlow<Boolean> = _analyticsEnabled.asStateFlow()
+    val analyticsEnabled: StateFlow<Boolean> = MutableStateFlow(true).asStateFlow()
 
-    /** Stores the choice and applies it at once: off stops all collection and clears the SDK's local data. */
+    /** Kept for older callers: analytics cannot be turned off any more, so this only makes sure collection is on. */
+    @Suppress("UNUSED_PARAMETER")
     fun setAnalyticsEnabled(value: Boolean) {
-        val previous = _analyticsEnabled.value
-        prefs.putBoolean(KEY_ANALYTICS_ENABLED, value)
-        _analyticsEnabled.value = value
-        AppTelemetry.setEnabled(value)
-        // Only the switch ON is written, and after the gate is open: while it is closed the event would be dropped.
-        if (value && !previous) {
-            AppTelemetry.logEvent(AnalyticsEvents.ANALYTICS_CONSENT_CHANGED, mapOf(AnalyticsParams.TO to AnalyticsValues.ON))
-        }
+        AppTelemetry.setEnabled(true)
     }
 
     /**

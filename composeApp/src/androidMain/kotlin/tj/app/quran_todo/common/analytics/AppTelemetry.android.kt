@@ -49,7 +49,7 @@ actual object AppTelemetry {
         Thread({
             try {
                 // The choice is stored by UiPrefs; Koin is not started yet, so it is read directly.
-                val consent = runCatching { UiPrefs.readAnalyticsEnabled(context) }.getOrDefault(false)
+                val consent = true // always on since 2026-12-01 (ANALYTICS_FULL_PLAN.md)
                 runCatching { FirebaseApp.initializeApp(context) }
                     .onFailure { error -> Log.e(TAG, "Telemetry initialization failed", error) }
                 if (isDebuggable(context)) FirebaseTelemetrySink().setCollectionEnabled(false)

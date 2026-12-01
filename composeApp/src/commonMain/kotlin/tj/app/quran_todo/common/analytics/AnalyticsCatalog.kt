@@ -215,6 +215,20 @@ object AnalyticsParams {
 
     /** The theme of the ayah (`ayah_notif_shown`, `ayah_notif_opened`): the `analyticsName` of `AyahTheme`. */
     val AYAH_THEME = registered.register("ayah_theme")
+
+    // Full coverage (owner decision 2026-12-01, docs/redesign/ANALYTICS_FULL_PLAN.md).
+
+    /** `ui_tap` / `ui_gesture`: the control, a snake_case id fixed in code (`play`, `tab_quran`, `font_plus`), never free text. */
+    val ELEMENT = registered.register("element")
+
+    /** `ui_gesture`: `swipe_left`, `swipe_right`, `swipe_up`, `swipe_down`, `pinch_in`, `pinch_out`, `long_press`, `double_tap`, `drag`. */
+    val GESTURE = registered.register("gesture")
+
+    /** The surah number 1..114 as text (`surah_opened`, `surah_read`, `reader_closed`). Not personal: the same for every reader. */
+    val SURAH = registered.register("surah")
+
+    /** Exact foreground seconds of a visit (`reader_closed`), next to the coarse `duration_bucket`. */
+    val DURATION_SEC = registered.register("duration_sec")
 }
 
 /** The events. The parameters listed are the ones the event may carry (the plan's table, 3.5). Dead events of the old UI are not listed. */
@@ -323,12 +337,13 @@ object AnalyticsEvents {
     val KHATM_PROGRESS_MARKED = event("khatm_progress_marked", AnalyticsParams.VIA)
     val KHATM_DELETED = event("khatm_deleted")
 
-    // Reading, mushaf and audio (wave C2). The values of the parameters are in [AnalyticsValues]; never an ayah number, a note or a query.
+    // Reading, mushaf and audio (wave C2). The values of the parameters are in [AnalyticsValues]; never a note or a query (the surah number is sent since 2026-12-01; an ayah number never).
 
     /** The person left the reader or the mushaf (once per exit, never under 3 seconds). See `ReadingSessionTracker`. */
     val READER_CLOSED = event(
         "reader_closed",
         AnalyticsParams.READING_MODE, AnalyticsParams.DURATION_BUCKET, AnalyticsParams.AYAHS_BUCKET, AnalyticsParams.PLAYED_AUDIO,
+        AnalyticsParams.DURATION_SEC, AnalyticsParams.SURAH,
     )
 
     /** An action of the ayah sheet (and of the row under a tapped ayah): `action` and `from` are `AnalyticsValues.AYAH_*` and `PLACE_*`. */
@@ -450,6 +465,20 @@ object AnalyticsEvents {
 
     /** The one offer of the ayah notifications: `answer` is `shown`, `yes` or `no`. */
     val AYAH_NOTIF_OFFER = event("ayah_notif_offer", AnalyticsParams.ANSWER)
+
+    // Full coverage (owner decision 2026-12-01, docs/redesign/ANALYTICS_FULL_PLAN.md). Written through [UiTelemetry].
+
+    /** Any tap on a button, row, tab, chip or switch: `screen_name` where, `element` what. */
+    val UI_TAP = event("ui_tap", AnalyticsParams.SCREEN_NAME, AnalyticsParams.ELEMENT)
+
+    /** A gesture: page swipe, pinch zoom, long press, drag of a card. */
+    val UI_GESTURE = event("ui_gesture", AnalyticsParams.SCREEN_NAME, AnalyticsParams.GESTURE, AnalyticsParams.ELEMENT)
+
+    /** A surah was opened in the reader or the mushaf: `source` says from where (list, search, today, plan, deep link ...). */
+    val SURAH_OPENED = event("surah_opened", AnalyticsParams.SURAH, AnalyticsParams.SOURCE, AnalyticsParams.READING_MODE)
+
+    /** Sent with `reader_closed`, once per surah seen in the visit: `count` distinct ayahs of it were on screen. */
+    val SURAH_READ = event("surah_read", AnalyticsParams.SURAH, AnalyticsParams.COUNT, AnalyticsParams.READING_MODE)
 }
 
 /**

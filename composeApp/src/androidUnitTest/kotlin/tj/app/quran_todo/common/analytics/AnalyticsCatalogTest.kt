@@ -88,7 +88,7 @@ class AnalyticsCatalogTest {
         assertTrue(params.none { it in reservedParams }, "reserved parameter names: ${params.filter { it in reservedParams }}")
         assertTrue(params.none { it in FreeTextTelemetryKeys }, "parameters that the gate strips as free text")
         // Firebase allows 25 parameters per event, and 25 event-scoped custom dimensions in a free GA4 property.
-        assertTrue(params.size <= 70, "too many distinct parameters: ${params.size}")
+        assertTrue(params.size <= 75, "too many distinct parameters: ${params.size}")
     }
 
     @Test
@@ -176,7 +176,7 @@ class AnalyticsCatalogTest {
     @Test
     fun readingAndAudioEventsAreDeclaredWithTheirParameters() {
         val events = AnalyticsEvents.all.associate { it.name to it.params }
-        assertEquals(listOf("reading_mode", "duration_bucket", "ayahs_bucket", "played_audio"), events.getValue("reader_closed"))
+        assertEquals(listOf("reading_mode", "duration_bucket", "ayahs_bucket", "played_audio", "duration_sec", "surah"), events.getValue("reader_closed"))
         assertEquals(listOf("action", "from"), events.getValue("ayah_action"))
         assertEquals(listOf("kind"), events.getValue("reader_goto"))
         assertEquals(listOf("source"), events.getValue("audio_play_started"))
