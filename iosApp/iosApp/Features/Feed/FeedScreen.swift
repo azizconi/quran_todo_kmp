@@ -189,7 +189,7 @@ struct FeedScreen: View {
                     failed: index == Int(ui.index) && ui.translationMissing && ayah == nil,
                     copy: t,
                     topInset: top,
-                    bottomInset: barSpace + (ui.hintVisible ? 48 : 0) + bottom,
+                    bottomInset: barSpace + ScrollActionRow.size + 16 + (ui.hintVisible ? 48 : 0) + bottom,
                     onRetry: { model.vm.retry() },
                     continuesLabel: copy.reading.ayahContinues,
                     onStepNext: { step(1) },
@@ -218,7 +218,7 @@ struct FeedScreen: View {
                     onKhatm: { markKhatm(t) },
                     onNext: { if let next { jump(next, 1) } },
                     topInset: top,
-                    bottomInset: barSpace + bottom
+                    bottomInset: barSpace + ScrollActionRow.size + 16 + bottom
                 )
                 .accessibilityAdjustableAction { direction in
                     switch direction {
@@ -281,19 +281,21 @@ struct FeedScreen: View {
             .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
             .background(qh.colors.primaryContainer, in: Capsule())
             .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, barSpace)
+            // Just above the row of actions.
+            .padding(.bottom, barSpace + ScrollActionRow.size + 12)
             .transition(.opacity)
             .accessibilityHidden(true)
         }
-        ScrollActionColumn(
+        ScrollActionRow(
             listening: ui.listening, bookmarked: ui.bookmarked,
             listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? ReaderText.saved(copy.language) : ReaderText.save(copy.language),
             shareLabel: r.scrollShare, enabled: true,
             onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
         )
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-        .padding(.trailing, ScrollScale.touchWidth + 4)
-        .transition(reduced ? .opacity : .opacity.combined(with: .offset(x: 16)))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .padding(.bottom, barSpace)
+        // From below, a small slide with the fade (the top bar comes from above); reduced motion: fade only.
+        .transition(reduced ? .opacity : .opacity.combined(with: .offset(y: 12)))
     }
 
     private func moreMenu(_ ui: FeedUi, _ r: ReadingCopy) -> some View {

@@ -143,7 +143,8 @@ internal fun SurahEndPage(
 }
 
 /**
- * The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen). On the
- * right it keeps the scale (24 dp), the column of buttons (48 dp) and a gap free; the left takes the same, so the text is centred.
+ * The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen and must be wide enough to read). On the
+ * right it keeps the scale line (24 dp) and a gap free; the left takes the same, so the text is centred. The actions stand in a row at
+ * the bottom (not at the sides), so the text gets the width: 36 dp each side.
  */
-internal val SideInset = 76.dp
+internal val SideInset = 36.dp
