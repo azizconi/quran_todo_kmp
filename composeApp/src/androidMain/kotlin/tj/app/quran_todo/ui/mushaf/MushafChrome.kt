@@ -3,6 +3,9 @@ package tj.app.quran_todo.ui.mushaf
 import androidx.compose.ui.input.pointer.pointerInput
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import tj.app.quran_todo.ui.motion.orSnap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -38,6 +41,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,6 +119,10 @@ internal fun MushafTopBar(
     onPlay: () -> Unit,
     onCheck: () -> Unit,
     onText: () -> Unit,
+    /** The zoom switch is in «⋯» too (as on iOS): its label, state and toggle. */
+    zoomLabel: String,
+    zoomOn: Boolean,
+    onZoomToggle: () -> Unit,
     /** «По памяти»: read the page aloud from memory, the ayahs hidden (null: not offered). */
     memoryLabel: String? = null,
     onMemory: () -> Unit = {},
@@ -226,6 +236,24 @@ internal fun MushafTopBar(
                             leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
                             onClick = { menuOpen = false; onCheck() },
                         )
+                        DropdownMenuItem(
+                            text = { Text(zoomLabel, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.ZoomIn,
+                                    contentDescription = null,
+                                    tint = if (zoomOn) colors.primary else colors.inkSecondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            trailingIcon = if (zoomOn) {
+                                { Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.semantics { selected = zoomOn },
+                            onClick = { menuOpen = false; onZoomToggle() },
+                        )
                         if (memoryLabel != null) {
                             DropdownMenuItem(
                                 text = { Text(memoryLabel, style = QhTheme.type.body, color = colors.ink) },
@@ -261,7 +289,10 @@ internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = M
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
-            Text(text = page.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)
+            // The number changes with a 0.2 s cross-fade (snap with reduced motion).
+            Crossfade(targetState = page, animationSpec = tween<Float>(200).orSnap(), label = "page number") { number ->
+                Text(text = number.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)
+            }
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
         }
     }

@@ -7,11 +7,25 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.mushaf.MushafWord
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import androidx.compose.ui.graphics.lerp as lerpColor
+import androidx.compose.ui.util.lerp
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -92,7 +106,13 @@ internal fun PageBody(
     val latestTapAyah by rememberUpdatedState(onTapAyah)
     val latestLong by rememberUpdatedState(onLongPressAyah)
     val latestBlank by rememberUpdatedState(onTapBlank)
-    val latestMarks by rememberUpdatedState(marks)
+    val reduced = LocalReducedMotion.current
+    // The picked, the sounding and the recalled ayah fade in and out (0.2 s) instead of switching on; read while drawing.
+    val pickedFade = rememberKeyFade(marks.selected, reduced)
+    val currentFade = rememberKeyFade(marks.current, reduced)
+    val playingFade = rememberKeyFade(marks.playing, reduced)
+    // «Check yourself» / «По памяти»: the hidden <-> shown change of the ayahs and the colour of a mistake are eased too.
+    val fade = rememberMarksFade(marks, reduced)
 
     fun lineAt(y: Float, height: Float): Int {
         val top = pageTop(height, slot.value, lineCount)
@@ -134,17 +154,16 @@ internal fun PageBody(
             ),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val m = latestMarks
             val left = (size.width - layout.blockWidth) / 2f
             val top = pageTop(size.height, slot.value, lineCount)
-            drawUnderlays(layout, m, colors, left, top, slot.value)
-            if (m.veil && BlurSupported) drawVeil(layout, m, colors, left, top, slot.value)
+            drawUnderlays(layout, pickedFade, currentFade, playingFade, colors, left, top, slot.value)
+            if (fade.cur.veil && BlurSupported) drawVeil(layout, fade, colors, left, top, slot.value)
             drawHeaders(layout, colors, left, top, slot.value)
             drawBismillahs(layout, colors, left, top, slot.value)
-            drawWords(layout, m, colors, left, top, slot.value, hidden = false)
-            if (!BlurSupported) drawBars(layout, m, colors, left, top, slot.value)
+            drawWords(layout, fade, colors, left, top, slot.value, hidden = false)
+            if (!BlurSupported) drawBars(layout, fade, colors, left, top, slot.value)
         }
-        if (BlurSupported && marks.anyHidden) {
+        if (BlurSupported && (fade.cur.anyHidden || fade.prev.anyHidden)) {
             val radius = layout.glyphSize * BlurOfGlyph
             Canvas(
                 Modifier
@@ -155,7 +174,7 @@ internal fun PageBody(
             ) {
                 val left = (size.width - layout.blockWidth) / 2f
                 val top = pageTop(size.height, slot.value, lineCount)
-                drawWords(layout, latestMarks, colors, left, top, slot.value, hidden = true)
+                drawWords(layout, fade, colors, left, top, slot.value, hidden = true)
             }
         }
     }
@@ -164,7 +183,7 @@ internal fun PageBody(
 /** Blur radius of a hidden ayah in glyph sizes (about 14 dp for the glyphs of a phone, as in the text reader). */
 private const val BlurOfGlyph = 0.5f
 
-private const val HiddenAlpha = 0.5f
+private const val HiddenAlpha = 0.55f
 private const val WaitingAlpha = 0.4f
 private const val DimmedAlpha = 0.4f
 
@@ -173,56 +192,157 @@ internal fun pageTop(height: Float, slot: Float, lineCount: Int): Float = ((heig
 
 private fun lineCenter(top: Float, slot: Float, number: Int): Float = top + (number - 1) * slot + slot * GlyphCenter
 
-private fun DrawScope.drawUnderlays(layout: PageLayout, marks: PageMarks, colors: QhColors, left: Float, top: Float, slot: Float) {
-    val playing = colors.primary.copy(alpha = if (colors.isDark) 0.30f else 0.18f)
-    val picked = colors.gold.copy(alpha = if (colors.isDark) 0.30f else 0.24f)
+/** An ayah mark that fades (0.2 s) when the ayah appears or goes; [alpha] and [key] are read while drawing. */
+@Stable
+private class KeyFade(initial: AyahKey?) {
+    var key by mutableStateOf(initial)
+    val alpha = Animatable(if (initial != null) 1f else 0f)
+}
+
+@Composable
+private fun rememberKeyFade(target: AyahKey?, reduced: Boolean): KeyFade {
+    val fade = remember { KeyFade(target) }
+    LaunchedEffect(target, reduced) {
+        if (target != null) {
+            if (fade.key != target) {
+                fade.key = target
+                fade.alpha.snapTo(if (reduced) 1f else 0f)
+            }
+            if (reduced) fade.alpha.snapTo(1f) else fade.alpha.animateTo(1f, tween(200, easing = LinearOutSlowInEasing))
+        } else {
+            if (reduced) fade.alpha.snapTo(0f) else fade.alpha.animateTo(0f, tween(200, easing = LinearOutSlowInEasing))
+            fade.key = null
+        }
+    }
+    return fade
+}
+
+/**
+ * The looks of the ayahs the page is drawn with and the ones before them, with the progress of the change: [veil] (0.55 s, ease in and
+ * out) for hidden / shown and the alpha of the words, [tone] (0.3 s) for the colour of a mistake. Both are read while drawing.
+ */
+@Stable
+private class MarksFade(initial: PageMarks) {
+    var prev by mutableStateOf(initial)
+    var cur by mutableStateOf(initial)
+    val veil = Animatable(1f)
+    val tone = Animatable(1f)
+}
+
+@Composable
+private fun rememberMarksFade(marks: PageMarks, reduced: Boolean): MarksFade {
+    val fade = remember { MarksFade(marks) }
+    LaunchedEffect(marks.looks, marks.openWords, marks.flagged, marks.veil, reduced) {
+        if (fade.cur === marks) return@LaunchedEffect
+        if (reduced) {
+            fade.cur = marks
+            fade.prev = marks
+            fade.veil.snapTo(1f)
+            fade.tone.snapTo(1f)
+            return@LaunchedEffect
+        }
+        fade.prev = fade.cur
+        fade.cur = marks
+        fade.veil.snapTo(0f)
+        fade.tone.snapTo(0f)
+        coroutineScope {
+            launch { fade.tone.animateTo(1f, tween(300)) }
+            launch { fade.veil.animateTo(1f, tween(550, easing = FastOutSlowInEasing)) }
+        }
+        fade.prev = marks
+    }
+    return fade
+}
+
+private fun wordHidden(marks: PageMarks, word: MushafWord): Boolean {
+    val look = marks.lookOf(word.key)
+    return (look == AyahLook.Hidden || look == AyahLook.Waiting) && !marks.isOpen(word)
+}
+
+private fun wordAlpha(marks: PageMarks, word: MushafWord): Float = when {
+    marks.isOpen(word) -> 1f
+    else -> when (marks.lookOf(word.key)) {
+        AyahLook.Dimmed -> DimmedAlpha
+        AyahLook.Hidden -> HiddenAlpha
+        AyahLook.Waiting -> WaitingAlpha
+        else -> 1f
+    }
+}
+
+private fun wordInk(marks: PageMarks, word: MushafWord, colors: QhColors): Color {
+    val wrong = marks.flagged[word.key]?.contains(word.position) == true && !word.isAyahEnd
+    return when {
+        word.isAyahEnd -> colors.primary
+        marks.lookOf(word.key) == AyahLook.Hard || wrong -> colors.due
+        else -> colors.ink
+    }
+}
+
+/** How hidden (0..1) the lines of an ayah are now, between the look before and the look now. */
+private fun spanHidden(fade: MarksFade, key: AyahKey): Float {
+    fun hidden(marks: PageMarks) = marks.lookOf(key).let { if (it == AyahLook.Hidden || it == AyahLook.Waiting) 1f else 0f }
+    val now = hidden(fade.cur)
+    return if (fade.prev === fade.cur) now else lerp(hidden(fade.prev), now, fade.veil.value)
+}
+
+private fun DrawScope.drawUnderlays(
+    layout: PageLayout,
+    picked: KeyFade,
+    current: KeyFade,
+    playing: KeyFade,
+    colors: QhColors,
+    left: Float,
+    top: Float,
+    slot: Float,
+) {
     val pad = layout.glyphSize * 0.12f
-    val corner = CornerRadius(layout.glyphSize * 0.28f)
-    fun paint(key: AyahKey?, color: Color) {
-        if (key == null) return
+    val glyphCorner = CornerRadius(layout.glyphSize * 0.28f)
+    fun paint(fade: KeyFade, color: Color, corner: CornerRadius) {
+        val key = fade.key ?: return
+        val alpha = fade.alpha.value
+        if (alpha <= 0f) return
         for (span in layout.spansOf(key)) {
             val y = top + (span.lineNumber - 1) * slot
             drawRoundRect(
-                color = color,
+                color = color.copy(alpha = color.alpha * alpha),
                 topLeft = Offset(left + span.left - pad, y + slot * 0.1f),
                 size = Size(span.right - span.left + 2 * pad, slot * 0.8f),
                 cornerRadius = corner,
             )
         }
     }
-    // The picked one first, so the sound lies over it.
-    paint(marks.selected, picked)
-    paint(marks.current, picked)
-    paint(marks.playing, playing)
+    // The picked one first, so the sound lies over it. The picked ayah has the wash of a picked row of the text reader (primary 8 %,
+    // 16 % in the dark, radius 16); gold stays for the ayah being recalled in «Check yourself».
+    paint(picked, colors.primary.copy(alpha = if (colors.isDark) 0.16f else 0.08f), CornerRadius(16.dp.toPx()))
+    paint(current, colors.gold.copy(alpha = if (colors.isDark) 0.30f else 0.24f), glyphCorner)
+    paint(playing, colors.primary.copy(alpha = if (colors.isDark) 0.30f else 0.18f), glyphCorner)
 }
 
 private fun DrawScope.drawWords(
     layout: PageLayout,
-    marks: PageMarks,
+    fade: MarksFade,
     colors: QhColors,
     left: Float,
     top: Float,
     slot: Float,
     hidden: Boolean,
 ) {
+    val now = fade.cur
+    val was = fade.prev
+    val animating = was !== now
+    val veil = fade.veil.value
+    val tone = fade.tone.value
     for (placed in layout.words) {
-        val look = marks.lookOf(placed.word.key)
-        val open = marks.isOpen(placed.word)
-        val isHidden = (look == AyahLook.Hidden || look == AyahLook.Waiting) && !open
-        if (isHidden != hidden) continue
-        val wrong = marks.flagged[placed.word.key]?.contains(placed.word.position) == true && !placed.word.isAyahEnd
-        val base = when {
-            placed.word.isAyahEnd -> colors.primary
-            look == AyahLook.Hard || wrong -> colors.due
-            else -> colors.ink
-        }
-        val alpha = when {
-            open -> 1f
-            look == AyahLook.Dimmed -> DimmedAlpha
-            look == AyahLook.Hidden -> HiddenAlpha
-            look == AyahLook.Waiting -> WaitingAlpha
-            else -> 1f
-        }
+        val word = placed.word
+        val hiddenNow = if (wordHidden(now, word)) 1f else 0f
+        val weight = if (animating) lerp(if (wordHidden(was, word)) 1f else 0f, hiddenNow, veil) else hiddenNow
+        // A word that changes between hidden and shown is in both layers (the blurred one and the sharp one) for a moment.
+        val share = if (hidden) weight else 1f - weight
+        if (share <= 0.003f) continue
+        val alphaNow = wordAlpha(now, word)
+        val alpha = (if (animating) lerp(wordAlpha(was, word), alphaNow, veil) else alphaNow) * share
+        val inkNow = wordInk(now, word, colors)
+        val base = if (animating) lerpColor(wordInk(was, word, colors), inkNow, tone) else inkNow
         val y = lineCenter(top, slot, placed.lineNumber) - placed.layout.size.height / 2f
         if (placed.isMarker) {
             drawAyahEnd(placed, colors, base, alpha, left, lineCenter(top, slot, placed.lineNumber))
@@ -252,8 +372,9 @@ private fun DrawScope.drawAyahEnd(placed: PlacedWord, colors: QhColors, ink: Col
 }
 
 /** Without a blur, the words of a hidden ayah are covered by rounded bars, one for each line the ayah is on. */
-private fun DrawScope.drawBars(layout: PageLayout, marks: PageMarks, colors: QhColors, left: Float, top: Float, slot: Float) {
-    if (!marks.anyHidden) return
+private fun DrawScope.drawBars(layout: PageLayout, fade: MarksFade, colors: QhColors, left: Float, top: Float, slot: Float) {
+    val marks = fade.cur
+    if (!marks.anyHidden && !fade.prev.anyHidden) return
     val corner = CornerRadius(layout.glyphSize * 0.2f)
     // «По памяти»: an ayah being read is covered word by word, so the words already read stand free.
     val wordByWord = marks.openWords.keys
@@ -269,9 +390,9 @@ private fun DrawScope.drawBars(layout: PageLayout, marks: PageMarks, colors: QhC
     }
     for (span in layout.spans) {
         if (span.key in wordByWord) continue
-        val look = marks.lookOf(span.key)
-        if (look != AyahLook.Hidden && look != AyahLook.Waiting) continue
-        val alpha = if (look == AyahLook.Hidden) 0.34f else 0.22f
+        val shown = spanHidden(fade, span.key)
+        if (shown <= 0.003f) continue
+        val alpha = (if (marks.lookOf(span.key) == AyahLook.Waiting) 0.22f else 0.34f) * shown
         val barHeight = layout.glyphSize * 0.62f
         val y = lineCenter(top, slot, span.lineNumber) - barHeight / 2f
         drawRoundRect(
@@ -284,14 +405,14 @@ private fun DrawScope.drawBars(layout: PageLayout, marks: PageMarks, colors: QhC
 }
 
 /** Under a blurred ayah of «По памяти», one pale bar per line it is on: the hidden page keeps the shape of its lines. */
-private fun DrawScope.drawVeil(layout: PageLayout, marks: PageMarks, colors: QhColors, left: Float, top: Float, slot: Float) {
+private fun DrawScope.drawVeil(layout: PageLayout, fade: MarksFade, colors: QhColors, left: Float, top: Float, slot: Float) {
     val color = colors.ink.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
     val height = slot * 0.42f
     for (span in layout.spans) {
-        val look = marks.lookOf(span.key)
-        if (look != AyahLook.Hidden && look != AyahLook.Waiting) continue
+        val shown = spanHidden(fade, span.key)
+        if (shown <= 0.003f) continue
         drawRoundRect(
-            color = color,
+            color = color.copy(alpha = color.alpha * shown),
             topLeft = Offset(left + span.left, lineCenter(top, slot, span.lineNumber) - height / 2f),
             size = Size(span.right - span.left, height),
             cornerRadius = CornerRadius(height / 2f),

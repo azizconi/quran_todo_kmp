@@ -111,6 +111,9 @@ import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.mushaf.data.LoadedPage
 import tj.app.quran_todo.ui.mushaf.data.font
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
+import androidx.compose.ui.unit.IntOffset
 import tj.app.quran_todo.ui.i18n.goToCopy
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.components.GoToSheet
@@ -436,13 +439,16 @@ fun MushafScreen(
             }
         }
 
+        // The margins come and go with the gentle spring (snap with reduced motion).
+        val chromeFade = QhMotion.gentle<Float>().orSnap()
+        val chromeSlide = QhMotion.gentle<IntOffset>().orSnap()
         // -- The margins ------------------------------------------------------------------------------------------
         val firstAyah = MushafPages.firstAyahOf(currentPage)
         AnimatedVisibility(
             visible = chromeVisible || checkShown,
             modifier = Modifier.align(Alignment.TopCenter),
-            enter = fadeIn() + slideInVertically { -it / 3 },
-            exit = fadeOut() + slideOutVertically { -it / 3 },
+            enter = fadeIn(chromeFade) + slideInVertically(chromeSlide) { -it / 3 },
+            exit = fadeOut(chromeFade) + slideOutVertically(chromeSlide) { -it / 3 },
         ) {
             val playingNow = playing != null && miniPlayer?.isPlaying == true
             MushafTopBar(
@@ -469,6 +475,9 @@ fun MushafScreen(
                     }
                 },
                 onText = { viewSheetOpen = true },
+                zoomLabel = voice.mushafZoomSwitch,
+                zoomOn = zoomOn,
+                onZoomToggle = { uiPrefs.setMushafZoomOn(!zoomOn) },
                 memoryLabel = voice.memoryMode,
                 onMemory = {
                     selectedText = null
@@ -481,8 +490,8 @@ fun MushafScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
         ) {
             // The foot sits at the very bottom, under the player and the check panel; in focus it is the page number alone, smaller.
             MushafFoot(page = currentPage, height = footHeight, solid = !focused)
@@ -492,8 +501,8 @@ fun MushafScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(bottom = navInset + 8.dp, end = 4.dp),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
         ) {
             MushafFocusButton(
                 label = mushafText.focusAction,
@@ -510,8 +519,8 @@ fun MushafScreen(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(bottom = navInset + 4.dp, start = 4.dp),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
         ) {
             ZoomControl(
                 zoom = zoom,
