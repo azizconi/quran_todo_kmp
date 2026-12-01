@@ -98,9 +98,7 @@ object AnalyticsScreens {
     val WALLPAPER = registered.register("wallpaper")
     val TARAWIH = registered.register("tarawih")
 
-    /** Full-screen covers of the iOS app that had no screen_view: the wallpaper maker, "Taraweeh with me", the paywall. */
-    val WALLPAPER = registered.register("wallpaper")
-    val TARAWIH = registered.register("tarawih")
+    /** The iOS paywall cover (wallpaper and Taraweeh above serve both apps). */
     val PAYWALL = registered.register("paywall")
 
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
