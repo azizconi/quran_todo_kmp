@@ -10,6 +10,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 /** The sample of "Text and font" is the text of the bundled QuranEnc file for 1:2, byte for byte (nothing is altered on the way). */
@@ -39,7 +40,9 @@ class ReadingPreviewSourceTest {
 
     @Test
     fun theRussianSampleIsTheKnownLine() = runBlocking {
-        val russian = checkNotNull(TranslationCatalog.byKey("qe:russian_rwwad"))
-        assertEquals("Хвала Аллаху, Господу миров,", ReadingPreviewSource.bundledText(russian, bundled))
+        val russian = checkNotNull(TranslationCatalog.byKey("ru.muntahab"))
+        assertTrue(checkNotNull(ReadingPreviewSource.bundledText(russian, bundled)).startsWith("Все виды прекраснейшей хвалы Аллаху"))
+        val english = checkNotNull(TranslationCatalog.byKey("qc:84"))
+        assertEquals("Praise belongs to Allah, the Lord of all the worlds.", ReadingPreviewSource.bundledText(english, bundled))
     }
 }

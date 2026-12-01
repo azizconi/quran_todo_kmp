@@ -17,7 +17,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The bundled QuranEnc editions (`files/translations`): the files in the source tree are whole, and the reader gives them back. */
+/** The bundled editions (QuranEnc, quran.com 84, alquran.cloud ru.muntahab) (`files/translations`): the files in the source tree are whole, and the reader gives them back. */
 class BundledTranslationsTest {
     private val dir: File = BundledFiles.translationsDir()
     private val manifest: Map<String, BundledManifestEntry> = BundledTranslations.parseManifest(File(dir, "index.json").readText())
@@ -34,7 +34,8 @@ class BundledTranslationsTest {
         assertEquals(TranslationCatalog.bundledKeys, manifest.keys)
         manifest.values.forEach { entry ->
             assertEquals(entry.key.replace(':', '_') + ".tsvgz", entry.file, "not .gz: the Android build unpacks assets with that extension")
-            assertTrue(entry.language.isNotBlank() && entry.source.startsWith("https://quranenc.com/"), entry.key)
+            val sources = listOf("https://quranenc.com/", "https://api.quran.com/", "https://api.alquran.cloud/")
+            assertTrue(entry.language.isNotBlank() && sources.any { entry.source.startsWith(it) }, entry.key)
             assertEquals(TranslationCatalog.byKey(entry.key)?.language?.code, entry.language, entry.key)
         }
         // The version of the catalog (the fallback of the "update available" check) is the one the files were built from.
@@ -95,48 +96,58 @@ class BundledTranslationsTest {
         assertFalse(bundled.has("ru"))
         assertFalse(bundled.has("qe:turkish_shaban"))
         assertEquals("1.0.2", bundled.version("qe:tajik_arifi"))
-        assertNull(bundled.version("qe:russian_rwwad"), "QuranEnc lists no version for it")
+        assertNull(bundled.version("qc:84"), "quran.com lists no version for it")
+        assertNull(bundled.version("ru.muntahab"), "alquran.cloud lists no version for it")
         assertNull(bundled.version("qe:nobody"))
 
-        val fatiha = bundled.surah("qe:english_saheeh", 1)
+        val fatiha = bundled.surah("qc:84", 1)
         assertEquals(7, fatiha.size)
         assertEquals((1..7).toList(), fatiha.map { it.ayah })
         assertEquals((1..7).toList(), fatiha.map { it.ayahNumber })
         assertTrue(fatiha.all { it.surah == 1 && it.text.isNotBlank() })
-        val ikhlas = bundled.surah("qe:english_saheeh", 112)
+        val ikhlas = bundled.surah("qc:84", 112)
         assertEquals(listOf(6222, 6223, 6224, 6225), ikhlas.map { it.ayahNumber })
 
-        val all = bundled.all("qe:english_saheeh")
+        val all = bundled.all("qc:84")
         assertEquals(QuranFacts.AYAH_COUNT, all.size)
         assertEquals(fatiha.first().text, all[1])
         assertEquals((1..QuranFacts.AYAH_COUNT).toList(), all.keys.toList())
-        assertTrue(bundled.surah("qe:english_saheeh", 115).isEmpty())
+        assertTrue(bundled.surah("qc:84", 115).isEmpty())
         assertTrue(bundled.surah("ru", 1).isEmpty())
         assertTrue(bundled.all("ru").isEmpty())
     }
 
     @Test
-    fun theTextIsKeptAsQuranEncHasItWithItsFootnoteMarkers() = runBlocking {
-        val text = bundled.all("qe:english_saheeh").getValue(QuranFacts.firstAyahNumber(2) + 2)
-        // 2:3 of Saheeh International as the API of QuranEnc answers it (checked on 2026-11-23): the markers [9], [10] stay in the text.
-        assertEquals("Who believe in the unseen, establish prayer,[9] and spend out of what We[10] have provided for them,", text)
-        val notes = bundled.footnotes("qe:english_saheeh")
-        assertTrue(notes.getValue(QuranFacts.firstAyahNumber(2) + 2).startsWith("[9] At its proper times"))
-        assertTrue(notes.getValue(QuranFacts.firstAyahNumber(2) + 2).contains('\n'), "the line break of the footnotes is kept")
+    fun theTextIsKeptAsTheSourceHasItWithItsFootnoteMarkers() = runBlocking {
+        // QuranEnc: the marks [N] stay in the text, the notes are kept apart (the first ayah of Uzbek that has some).
+        val notes = bundled.footnotes("qe:uzbek_sadiq")
+        val first = notes.keys.min()
+        assertTrue(Regex("\\[\\d+]").containsMatchIn(bundled.all("qe:uzbek_sadiq").getValue(first)), "the mark stays in the text")
+        assertTrue(notes.getValue(first).startsWith("["))
+
+        // quran.com 84: footnote markers and tags are cleaned as the app cleans a download, and no footnotes are kept.
+        val usmani = bundled.all("qc:84")
+        assertEquals("who believe in the Unseen, and are steadfast in Salāh (prayer), and spend out of what We have provided them;", usmani.getValue(QuranFacts.firstAyahNumber(2) + 2))
+        assertTrue(usmani.values.none { '<' in it || '>' in it || "&#" in it })
+        assertTrue(bundled.footnotes("qc:84").isEmpty())
+
+        // alquran.cloud ru.muntahab: the text as it comes (the commentary of the edition sits in double brackets), no footnotes.
+        assertTrue(bundled.all("ru.muntahab").getValue(1).startsWith("Сура начинается именем Аллаха"))
+        assertTrue(bundled.footnotes("ru.muntahab").isEmpty())
     }
 
     @Test
     fun onlyTwoDecodedEditionsAreKeptTheLeastRecentlyUsedGoesFirst() = runBlocking {
-        bundled.surah("qe:english_saheeh", 1)
+        bundled.surah("qc:84", 1)
         bundled.surah("qe:tajik_arifi", 1)
-        bundled.surah("qe:english_saheeh", 2) // english is used again: tajik is now the older one
-        assertEquals(listOf("qe:tajik_arifi", "qe:english_saheeh"), bundled.cachedKeys())
+        bundled.surah("qc:84", 2) // english is used again: tajik is now the older one
+        assertEquals(listOf("qe:tajik_arifi", "qc:84"), bundled.cachedKeys())
         bundled.surah("qe:turkish_shahin", 1)
-        assertEquals(listOf("qe:english_saheeh", "qe:turkish_shahin"), bundled.cachedKeys())
+        assertEquals(listOf("qc:84", "qe:turkish_shahin"), bundled.cachedKeys())
         // A cached edition is not read again; an evicted one is.
-        val before = reads.count { it.endsWith("qe_english_saheeh.tsvgz") }
-        bundled.surah("qe:english_saheeh", 3)
-        assertEquals(before, reads.count { it.endsWith("qe_english_saheeh.tsvgz") })
+        val before = reads.count { it.endsWith("qc_84.tsvgz") }
+        bundled.surah("qc:84", 3)
+        assertEquals(before, reads.count { it.endsWith("qc_84.tsvgz") })
         bundled.surah("qe:tajik_arifi", 1)
         assertEquals(2, reads.count { it.endsWith("qe_tajik_arifi.tsvgz") })
     }

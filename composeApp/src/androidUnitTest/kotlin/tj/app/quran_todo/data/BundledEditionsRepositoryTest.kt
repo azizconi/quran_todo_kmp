@@ -41,7 +41,7 @@ import kotlin.test.assertTrue
  */
 class BundledEditionsRepositoryTest {
     private val turkish = "qe:turkish_shahin"
-    private val english = "qe:english_saheeh"
+    private val english = "qc:84"
 
     private val requests = mutableListOf<String>()
     private var respondWith: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData = { error("unexpected request ${it.url}") }
@@ -78,11 +78,11 @@ class BundledEditionsRepositoryTest {
         BundledTranslations.MANIFEST_PATH -> """
             {"editions":[
               {"key":"$turkish","language":"tr","file":"qe_turkish_shahin.tsvgz","version":"1.0.0","ayahs":6236},
-              {"key":"$english","language":"en","file":"qe_english_saheeh.tsvgz","version":"1.1.2","ayahs":6236}
+              {"key":"$english","language":"en","file":"qc_84.tsvgz","version":"1.1.2","ayahs":6236}
             ]}
         """.trimIndent().toByteArray()
         "files/translations/qe_turkish_shahin.tsvgz" -> pack(turkish)
-        "files/translations/qe_english_saheeh.tsvgz" -> pack(english)
+        "files/translations/qc_84.tsvgz" -> pack(english)
         else -> error("no such file $path")
     }
 
@@ -123,7 +123,7 @@ class BundledEditionsRepositoryTest {
 
     @Test
     fun aDefaultOfANewInstallIsServedFromTheFile() = runBlocking {
-        // Nothing chosen: the default of English is the bundled Saheeh International.
+        // Nothing chosen: the default of English is the bundled Taqi Usmani.
         val result = repository.getAyahTranslations(1, AppLanguage.EN, expectedCount = 7)
         assertEquals("bundled $english 1:1", result[1])
         assertEquals(7, result.size)
@@ -151,11 +151,11 @@ class BundledEditionsRepositoryTest {
 
     @Test
     fun anEditionThatIsNotBundledStillComesFromTheNetwork() = runBlocking {
-        choice.select(AppLanguage.RU, TranslationCatalog.byKey("ru.abuadel")!!)
+        choice.select(AppLanguage.RU, TranslationCatalog.byKey("ru.muntahab")!!)
         respondWith = { json("""{"code":200,"data":{"number":112,"ayahs":[{"number":6222,"text":"net 1"},{"number":6223,"text":"net 2"},{"number":6224,"text":"net 3"},{"number":6225,"text":"net 4"}]}}""") }
         val result = repository.getAyahTranslations(112, AppLanguage.RU, expectedCount = 4)
         assertEquals("net 1", result[6222])
-        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/ru.abuadel"), requests)
+        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/ru.muntahab"), requests)
     }
 
     // -- an update overrides the bundled file ---------------------------------------------------------------------------
@@ -212,9 +212,9 @@ class BundledEditionsRepositoryTest {
 
     @Test
     fun downloadedTranslationsIncludesTheBundledOnesAndTheWholeOnesInRoom() = runBlocking {
-        dao.rows += roomWhole("ru.abuadel", "abu")
-        dao.rows += room("ru.muntahab", 1, "part")
-        assertEquals(setOf(turkish, english, "ru.abuadel"), repository.downloadedTranslations())
+        dao.rows += roomWhole("ru.muntahab", "abu")
+        dao.rows += room("qe:tajik_arifi", 1, "part")
+        assertEquals(setOf(turkish, english, "ru.muntahab"), repository.downloadedTranslations())
     }
 
     @Test
@@ -225,7 +225,7 @@ class BundledEditionsRepositoryTest {
         assertEquals(stored.keys.toList(), (1..QuranFacts.AYAH_COUNT).toList())
         assertTrue(dao.rows.isEmpty() && requests.isEmpty())
         // An edition that is neither bundled nor stored has nothing.
-        assertTrue(repository.getStoredTranslation(TranslationCatalog.byKey("ru.abuadel")!!).isEmpty())
+        assertTrue(repository.getStoredTranslation(TranslationCatalog.byKey("ru.muntahab")!!).isEmpty())
     }
 
     @Test
@@ -256,8 +256,8 @@ class BundledEditionsRepositoryTest {
     fun aNewInstallPinsNothingAndShowsTheBundledDefaults() = runBlocking {
         assertEquals(TranslationMigrationResult.NEW_INSTALL, migration(installedBefore = false).runOnce())
         assertTrue(choice.choices().isEmpty())
-        assertEquals("qe:english_saheeh", choice.editionFor(AppLanguage.EN).key)
-        assertEquals("qe:russian_rwwad", choice.editionFor(AppLanguage.RU).key)
+        assertEquals("qc:84", choice.editionFor(AppLanguage.EN).key)
+        assertEquals("ru.muntahab", choice.editionFor(AppLanguage.RU).key)
         assertTrue(done)
     }
 
@@ -269,11 +269,10 @@ class BundledEditionsRepositoryTest {
             mapOf("tr" to turkish, "ru" to "ru", "en" to "en", "tg" to "tg", "uz" to "uz"),
             choice.choices(),
         )
-        // Tajik: Ayati is pinned (step 2 moves it and the welcome says so) but never shown, it is retired for its errors.
-        assertEquals("qe:tajik_arifi", choice.editionFor(AppLanguage.TG).key)
-        AppLanguage.entries.filter { it != AppLanguage.TR && it != AppLanguage.TG }.forEach { language ->
-            assertEquals(language.code, choice.editionFor(language).key, "$language keeps the edition it had")
-            assertTrue(choice.editionFor(language).isLegacyDefault)
+        // The old defaults are retired (2026-12-01): they are pinned (step 2 moves them and the welcome says so) but never shown.
+        AppLanguage.entries.filter { it != AppLanguage.TR }.forEach { language ->
+            assertEquals(TranslationCatalog.defaultFor(language).key, choice.editionFor(language).key, "$language shows its default")
+            assertTrue(TranslationCatalog.legacyDefaultFor(language).let(TranslationCatalog::isRetired))
         }
         assertEquals(turkish, choice.editionFor(AppLanguage.TR).key)
     }
@@ -282,7 +281,7 @@ class BundledEditionsRepositoryTest {
     fun rowsInRoomAloneMarkAnUpdate() = runBlocking {
         dao.rows += room("ru", 1, "Старый кэш")
         assertEquals(TranslationMigrationResult.UPDATED_INSTALL, migration(installedBefore = false).runOnce())
-        assertEquals("ru", choice.editionFor(AppLanguage.RU).key)
+        assertEquals("ru.muntahab", choice.editionFor(AppLanguage.RU).key)
         // The cache of the old edition stays: it is not a bundled one.
         assertEquals(7, dao.rows.count { it.languageCode == "ru" })
     }
@@ -302,10 +301,10 @@ class BundledEditionsRepositoryTest {
         dao.rows += room(turkish, 1, "cached")
         dao.rows += roomWhole(english, "same")
         versionsJson = """{"$english":"1.1.2"}"""
-        dao.rows += room("ru.abuadel", 1, "other") // not bundled: stays
+        dao.rows += room("ru.muntahab", 1, "other") // not bundled: stays
         migration(installedBefore = true).runOnce()
         assertTrue(dao.rows.none { it.languageCode == turkish || it.languageCode == english })
-        assertEquals(7, dao.rows.count { it.languageCode == "ru.abuadel" })
+        assertEquals(7, dao.rows.count { it.languageCode == "ru.muntahab" })
         assertEquals(null, versions.downloaded(english))
         assertEquals("1.1.2", versions.installed(english), "the version of the file is what is on the device now")
     }
@@ -332,10 +331,11 @@ class BundledEditionsRepositoryTest {
     @Test
     fun theBackupFieldKeepsWorkingForOldAndNewKeys() = runBlocking {
         // A backup of the old app names the old default by the code of the language; a new one may name a bundled edition.
+        // The old default of Russian (Kuliev, key "ru") is retired: a backup that names it is not taken back.
         choice.restore(mapOf("ru" to "ru", "tr" to turkish, "xx" to "ru", "en" to "nobody"))
-        assertEquals("ru", choice.editionFor(AppLanguage.RU).key)
+        assertEquals("ru.muntahab", choice.editionFor(AppLanguage.RU).key)
         assertEquals(turkish, choice.editionFor(AppLanguage.TR).key)
-        assertEquals(mapOf("ru" to "ru", "tr" to turkish), choice.choices())
+        assertEquals(mapOf("tr" to turkish), choice.choices())
         assertEquals("bundled $turkish 112:1", repository.getAyahTranslations(112, AppLanguage.TR, 4)[6222])
     }
 }

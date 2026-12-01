@@ -53,8 +53,8 @@ class SourceProfileTest {
         assertEquals(AudioOrigin.Legacy, debugNoKeys.audioOrigin(Reciters.Husary))
         Reciters.catalog.forEach { assertTrue(debugNoKeys.reciterAvailable(it)) }
         assertNull(debugNoKeys.audioCredit(Reciters.Husary))
-        // Translations are a licence matter, not a credentials one: no fallback.
-        assertTrue(TranslationCatalog.offered(debugNoKeys).all { it.origin == TranslationOrigin.QURAN_ENC })
+        // Translations are the same on both platforms (owner decision 2026-12-01), with or without credentials.
+        assertEquals(TranslationCatalog.offered(SourceProfile.Open), TranslationCatalog.offered(debugNoKeys))
     }
 
     @Test
@@ -104,15 +104,14 @@ class SourceProfileTest {
     }
 
     @Test
-    fun onTheLicensedPlatformOnlyQuranEncTranslationsAreOffered() {
+    fun bothPlatformsOfferTheSameTranslations() {
         val offered = TranslationCatalog.offered(releaseNoKeys)
-        assertTrue(offered.isNotEmpty())
-        assertTrue(offered.all { it.origin == TranslationOrigin.QURAN_ENC })
-        assertTrue(TranslationCatalog.all.any { it.origin != TranslationOrigin.QURAN_ENC }, "the catalog itself stays whole")
+        assertEquals(TranslationCatalog.offered(SourceProfile.Open).map { it.key }, offered.map { it.key })
+        assertTrue(offered.any { it.origin == TranslationOrigin.ALQURAN_CLOUD && it.key == "ru.muntahab" })
+        assertTrue(offered.any { it.origin == TranslationOrigin.QURAN_COM && it.key == "qc:84" })
         DataSources.configure(releaseNoKeys)
         AppLanguage.entries.forEach { language ->
-            assertTrue(TranslationCatalog.editionsOf(language).isNotEmpty(), "$language has no edition left")
-            assertTrue(TranslationCatalog.editionsOf(language).all { it.origin == TranslationOrigin.QURAN_ENC })
+            assertEquals(listOf(TranslationCatalog.defaultFor(language).key), TranslationCatalog.editionsOf(language).map { it.key })
         }
         assertTrue(TranslationCatalog.bundledKeys.all { key -> offered.any { it.key == key } })
     }

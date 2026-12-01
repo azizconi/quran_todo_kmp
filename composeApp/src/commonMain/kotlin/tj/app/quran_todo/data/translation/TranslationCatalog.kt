@@ -100,7 +100,8 @@ class TranslationEdition(
  *
  * Two kinds of "default": the legacy default of a language is the edition the app used before translations were bundled (its key is
  * the code of the language, see [TranslationEdition.isLegacyDefault]); [defaultFor] is the edition a new install shows, one that
- * ships inside the app (QuranEnc: `english_saheeh`, `russian_rwwad`, `turkish_shahin`, `tajik_arifi`, `uzbek_sadiq`).
+ * ships inside the app (`qc:84` Taqi Usmani, `ru.muntahab` Al-Muntakhab, QuranEnc `turkish_shahin`, `tajik_arifi`, `uzbek_sadiq`).
+ * Since 2026-12-01 these five are also the ONLY editions the five interface languages offer (see [TranslationCatalog.retiredKeys]).
  */
 object TranslationCatalog {
     private fun l(en: String, ru: String = en, tg: String = ru, uz: String = en, tr: String = en) = LocalizedText(en, ru, tg, uz, tr)
@@ -358,8 +359,8 @@ object TranslationCatalog {
 
     /** The editions that ship inside the app, by language: the default of a new install (before a choice is made). */
     private val bundledDefaults: Map<AppLanguage, String> = mapOf(
-        AppLanguage.EN to "qe:english_saheeh",
-        AppLanguage.RU to "qe:russian_rwwad",
+        AppLanguage.EN to "qc:84",
+        AppLanguage.RU to "ru.muntahab",
         AppLanguage.TR to "qe:turkish_shahin",
         AppLanguage.TG to "qe:tajik_arifi",
         AppLanguage.UZ to "qe:uzbek_sadiq",
@@ -390,15 +391,29 @@ object TranslationCatalog {
      * published or reviewed by a recognized Islamic body nor accepted by Sunni scholars (AGENTS.md rule), withdrawn on 2026-11-29.
      * `qe:turkish_rwwad` and `qe:uzbek_rwwad` = Rowwad: Salafi literal reading of the attributes, owner decision 2026-11-30
      * (docs/redesign/TRANSLATION_DEFAULTS_2026-11-30.md). Turkish users are moved to `turkish_shahin`, Uzbek ones to `uzbek_sadiq`.
+     *
+     * 2026-12-01 (owner): one edition per interface language, none with a Salafi reading of the attributes of Allah. Every other
+     * edition of ru/en/tr/tg/uz is retired; the legacy keys `ru`, `en`, `tr`, `uz` (Kuliev, Saheeh of Tanzil, Elmalili, Sodiq of
+     * quran.com) are among them. The kept ones: `ru.muntahab`, `qc:84`, `qe:turkish_shahin`, `qe:tajik_arifi`, `qe:uzbek_sadiq`.
      */
     val retiredKeys: Set<String> = setOf(
         "tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov",
         "qe:turkish_rwwad", "qe:uzbek_rwwad",
+        // Russian
+        "qe:russian_rwwad", "ru", "ru.abuadel", "ru.osmanov",
+        // English
+        "qe:english_saheeh", "en", "en.hilali", "qc:85", "en.yusufali", "en.pickthall", "en.itani", "en.asad",
+        // Turkish
+        "tr", "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel", "qc:210", "qc:124", "qe:turkish_shaban",
+        // Tajik
+        "qc:139",
+        // Uzbek
+        "uz", "qe:uzbek_mansour",
     )
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
 
-    /** The editions the picker offers on this platform: all of them, but where the licensed sources are used only those of QuranEnc (the translations of Tanzil and quran.com are not for a paid app), and never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
+    /** The editions the picker offers: the same on both platforms (owner decision 2026-12-01), never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
     fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> =
         all.filter { (it.approved || reviewMode) && profile.translationAllowed(it) && !isRetired(it) }
 

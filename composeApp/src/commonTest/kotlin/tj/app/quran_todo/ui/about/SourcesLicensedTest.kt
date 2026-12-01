@@ -19,11 +19,25 @@ class SourcesLicensedTest {
 
     @Test
     fun theLicensedListNamesNoSourceThatAPaidAppMayNotUse() {
-        val text = lines(sourceGroupsFor(ios))
+        val groups = sourceGroupsFor(ios)
+        // The translations are the same on both platforms (owner decision 2026-12-01): ru.muntahab (alquran.cloud, the list of Tanzil)
+        // and Taqi Usmani (quran.com) are named on iOS too, with their source.
+        val text = lines(groups.filter { it.id != SourceGroupId.Translations })
         listOf("islamic.network", "alquran.cloud", "quranicaudio", "Islamic Network").forEach { banned ->
             assertFalse(text.any { banned in it }, "'$banned' is still in the list of the licensed platform")
         }
-        assertFalse(text.any { "translation " in it }, "a translation of quran.com is still listed")
+        val translations = lines(groups.filter { it.id == SourceGroupId.Translations })
+        assertFalse(translations.any { "islamic.network" in it || "quranicaudio" in it })
+        assertTrue(translations.any { "api.alquran.cloud" in it && "ru.muntahab" in it }, "Al-Muntakhab is listed with its source")
+        assertTrue(translations.any { "api.quran.com" in it && "translation 84" in it }, "Taqi Usmani is listed with its source")
+        assertTrue(translations.any { it == "https://tanzil.net/trans/" }, "the link to the Tanzil translations stays")
+    }
+
+    @Test
+    fun theTranslationsOfBothPlatformsAreListedAlike() {
+        fun translations(groups: List<SourceGroup>) =
+            groups.first { it.id == SourceGroupId.Translations }.items.filterNot { it.title.startsWith("Word meanings") }
+        assertEquals(translations(SourceGroups), translations(sourceGroupsFor(ios)))
     }
 
     @Test

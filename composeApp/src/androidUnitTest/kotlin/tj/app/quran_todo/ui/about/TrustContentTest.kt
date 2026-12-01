@@ -73,7 +73,7 @@ class TrustContentTest {
         val titles = SourceGroups.flatMap { group -> group.items.flatMap { listOfNotNull(it.title, it.author, it.provider) } }
             .joinToString("\n")
         listOf(
-            "Tanzil", "alquran.cloud", "Кулиев", "Saheeh International", "Оятӣ", "Hamdi Yazır",
+            "Tanzil", "alquran.cloud", "Аль-Мунтахаб", "Taqi Usmani", "Рувад", "Ali Özek",
             "Muhammad Sodiq Muhammad Yusuf", "quran.com", "cdn.islamic.network", "Alafasy", "Husary",
             "Minshawi", "Abdul Basit", "Manrope", "Amiri Quran", "Kotlin", "Compose Multiplatform", "AndroidX",
             "Room", "Ktor", "Koin", "Media3", "Firebase",

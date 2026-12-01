@@ -2,7 +2,6 @@ package tj.app.quran_todo.sources
 
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.data.translation.TranslationEdition
-import tj.app.quran_todo.data.translation.TranslationOrigin
 
 /**
  * Where the audio, the word timings, the word meanings, the tajweed colours and the downloadable translations come from, per platform
@@ -58,8 +57,13 @@ class SourceProfile(
     /** Where the tajweed colours come from. */
     val tajweedOrigin: TajweedOrigin get() = if (licensed) TajweedOrigin.CpfairBundled else TajweedOrigin.AlQuranCloudDownload
 
-    /** The edition may be offered for download on this platform. A bundled edition is always shown. */
-    fun translationAllowed(edition: TranslationEdition): Boolean = !licensed || edition.origin == TranslationOrigin.QURAN_ENC
+    /**
+     * The edition may be offered on this platform. Both platforms show exactly the same translations (owner decision 2026-12-01: the
+     * owner answers for the licences of the Tanzil and quran.com editions on iOS too; translations are free for everyone), so the
+     * origin of the edition no longer matters.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun translationAllowed(edition: TranslationEdition): Boolean = true
 
     companion object {
         const val QURAN_FOUNDATION_CREDIT = "Quran Foundation"

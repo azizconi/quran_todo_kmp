@@ -66,3 +66,10 @@
 - QuranEnc, условия публикации (окно «Terms»): https://quranenc.com/en/browse/english_saheeh, https://quranenc.com/en/browse/uzbek_sadiq
 - quran.com о правах на переводы: https://feedback.quran.com/translation-and-reciter-requests/p/permission-request-for-educational-use-of-quran-translation
 - Saheeh International, издатель: https://en.wikipedia.org/wiki/Sahih_International
+
+## Решение владельца 2026-12-01
+
+- Переводы Tanzil (через alquran.cloud) и quran.com показываются на обеих платформах (Android и iOS) под ответственностью владельца приложения. Список изданий на iOS и Android теперь одинаковый (`SourceProfile.translationAllowed` больше не смотрит на источник).
+- Переводы бесплатны для всех пользователей. Подписка iOS Pro покрывает только голосовые функции.
+- Указание источника сохраняется: в «Источниках» у каждого издания названы источник и переводчик; у изданий Tanzil стоит ссылка на https://tanzil.net/trans/. Текст не меняется (для quran.com убираются только сноски-метки и теги, как делает загрузка в приложении).
+- Письма в Tanzil и quran.com остаются на усмотрение владельца.

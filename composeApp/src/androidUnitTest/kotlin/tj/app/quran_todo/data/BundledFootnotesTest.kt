@@ -11,22 +11,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Task F4b: the marks `[N]` in the text of the five bundled editions and their footnotes belong together. */
+/** Task F4b: the marks `[N]` in the text of the bundled editions and their footnotes belong together. */
 class BundledFootnotesTest {
     private val dir: File = BundledFiles.translationsDir()
     private val bundled = BundledTranslations(readBytes = { path ->
         File(dir, path.removePrefix(BundledTranslations.PATH_PREFIX)).readBytes()
     })
 
-    /**
-     * Genuine quirks of the source (QuranEnc, checked 2026-11-23); the data is never edited. Key: edition, global ayah number.
-     *
-     * - `russian_rwwad` 50:14: the text has the mark [65], the footnotes of the ayah are numbered [68]. The note exists, the number
-     *   differs: a typo at the source. The reader shows [65] as plain text (no note under that number) and the note is not lost.
-     */
-    private val knownMismatches: Map<Pair<String, Int>, Pair<List<Int>, List<Int>>> = mapOf(
-        ("qe:russian_rwwad" to QuranFacts.firstAyahNumber(50) + 13) to (listOf(65) to listOf(68)),
-    )
+    /** Genuine quirks of the source (QuranEnc, checked 2026-11-23); the data is never edited. Key: edition, global ayah number. None now. */
+    private val knownMismatches: Map<Pair<String, Int>, Pair<List<Int>, List<Int>>> = emptyMap()
 
     @Test
     fun everyMarkInTheTextHasAFootnoteAndTheOtherWayRoundExceptTheKnownQuirks() = runBlocking {
@@ -51,7 +44,7 @@ class BundledFootnotesTest {
             }
         }
         assertEquals(knownMismatches.keys, seenQuirks, "an allowlisted quirk no longer occurs: remove it")
-        assertTrue(totalMarks > 3000, "the editions have thousands of marks, got $totalMarks")
+        assertTrue(totalMarks > 1000, "the editions have thousands of marks, got $totalMarks")
     }
 
     @Test
@@ -75,9 +68,11 @@ class BundledFootnotesTest {
     }
 
     @Test
-    fun theFirstAyahOfTheEnglishEditionHasItsNotes() = runBlocking {
-        val notes = TranslationFootnotes.parse(bundled.footnotes("qe:english_saheeh").getValue(1))
-        val marks = TranslationFootnotes.markerNumbers(bundled.all("qe:english_saheeh").getValue(1))
+    fun anAyahOfAnEditionWithNotesHasThemForEveryMark() = runBlocking {
+        val key = "qe:uzbek_sadiq"
+        val number = bundled.footnotes(key).keys.min()
+        val notes = TranslationFootnotes.parse(bundled.footnotes(key).getValue(number))
+        val marks = TranslationFootnotes.markerNumbers(bundled.all(key).getValue(number))
         assertTrue(marks.isNotEmpty())
         assertEquals(marks.toSet(), notes.keys)
     }

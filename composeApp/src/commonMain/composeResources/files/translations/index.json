@@ -1,26 +1,26 @@
 {
   "editions": [
     {
-      "key": "qe:english_saheeh",
+      "key": "qc:84",
       "language": "en",
-      "file": "qe_english_saheeh.tsvgz",
-      "version": "1.1.2",
-      "ayahs": 6236,
-      "bytes": 354869,
-      "sha256": "64147962a3554adebbe12af22d75afb0fd1f60239aa20b781109a76666cf021c",
-      "fetchedAt": "2026-11-23T11:36:19Z",
-      "source": "https://quranenc.com/en/browse/english_saheeh"
-    },
-    {
-      "key": "qe:russian_rwwad",
-      "language": "ru",
-      "file": "qe_russian_rwwad.tsvgz",
+      "file": "qc_84.tsvgz",
       "version": null,
       "ayahs": 6236,
-      "bytes": 353642,
-      "sha256": "0da7addba1d5cd8e6e6045a67a8f0d210c964585b95faf126b3394ae98b56bcd",
-      "fetchedAt": "2026-11-23T11:36:50Z",
-      "source": "https://quranenc.com/en/browse/russian_rwwad"
+      "bytes": 304847,
+      "sha256": "bafd6750c061ba3fe7a95ce8ea312a8dec17e2bd3d750e08327e5defee75c743",
+      "fetchedAt": "2026-12-01T02:24:31Z",
+      "source": "https://api.quran.com/api/v4/quran/translations/84"
+    },
+    {
+      "key": "ru.muntahab",
+      "language": "ru",
+      "file": "ru.muntahab.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 761219,
+      "sha256": "3a6143c190405b1b44731efe2a0f4f60109c10ffa0f666ecf0ff964a2fb826d4",
+      "fetchedAt": "2026-12-01T02:24:35Z",
+      "source": "https://api.alquran.cloud/v1/quran/ru.muntahab"
     },
     {
       "key": "qe:turkish_shahin",
