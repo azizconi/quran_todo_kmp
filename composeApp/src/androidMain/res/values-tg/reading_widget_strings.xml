@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_continue_label">Давом додани хониш</string>
+    <string name="widget_continue_description">Ҷое ки хонданро қатъ кардед: сура, оят ва пешрафт; пахш кардан хонишро аз ҳамон ҷо мекушояд.</string>
+    <string name="widget_continue_preview_label">Давом додани хониш</string>
+    <string name="widget_continue_preview_title">Ан-Наба</string>
+    <string name="widget_continue_preview_place">оят 12 / 40</string>
+    <string name="widget_ayah_label">Оятӣ рӯз</string>
+    <string name="widget_ayah_description">Ҳар рӯз оятӣ нав: матни арабӣ ва тарҷумаи шумо; пахш кардан оятро мекушояд.</string>
+    <string name="widget_ayah_preview_label">Оятӣ рӯз</string>
+    <string name="widget_ayah_preview_reference">Аш-Шарҳ 94:5</string>
+</resources>

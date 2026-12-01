@@ -25,6 +25,10 @@ interface QuranDao {
     @Query("SELECT * FROM surahs WHERE editionId = :editionId")
     suspend fun getSurahsWithAyahs(editionId: String): List<SurahWithAyahs>
 
+    /** One ayah by its place (the home screen widgets read a single ayah and not the whole Quran). */
+    @Query("SELECT * FROM ayahs WHERE surahNumber = :surah AND numberInSurah = :ayah LIMIT 1")
+    suspend fun getAyah(surah: Int, ayah: Int): AyahEntity?
+
     @Query("SELECT identifier FROM editions")
     suspend fun getEditionIds(): List<String>
 

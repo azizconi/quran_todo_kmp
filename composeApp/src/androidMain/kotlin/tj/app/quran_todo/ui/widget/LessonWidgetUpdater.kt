@@ -66,6 +66,7 @@ internal object LessonWidgetUpdater {
         if (started) return
         started = true
         val app = context.applicationContext
+        ReadingWidgetUpdater.start(app)
         scope.launch {
             try {
                 val koin = KoinPlatform.getKoin()
@@ -96,8 +97,17 @@ internal object LessonWidgetUpdater {
     /** Redraws every widget of the app; does nothing when there is none. */
     suspend fun refresh(context: Context) {
         val app = context.applicationContext
+        // The reading widgets (parity P7.3) follow the day and the language with the lesson widget.
+        ReadingWidgetUpdater.refresh(app)
         if (GlanceAppWidgetManager(app).getGlanceIds(LessonWidget::class.java).isEmpty()) return
         LessonWidget().updateAll(app)
+    }
+
+    /** Whether the lesson widget is on a home screen (the answer of the system, no coroutine needed). */
+    fun lessonWidgetInstalled(context: Context): Boolean {
+        val app = context.applicationContext
+        return android.appwidget.AppWidgetManager.getInstance(app)
+            .getAppWidgetIds(android.content.ComponentName(app, LessonWidgetReceiver::class.java)).isNotEmpty()
     }
 
     /** Plans the alarm for the first seconds of the next day, replacing the earlier one. Returns the planned moment. */
@@ -143,7 +153,8 @@ internal object LessonWidgetUpdater {
 
     /** Whether any widget of the app is on a home screen. */
     suspend fun hasWidgets(context: Context): Boolean =
-        GlanceAppWidgetManager(context.applicationContext).getGlanceIds(LessonWidget::class.java).isNotEmpty()
+        GlanceAppWidgetManager(context.applicationContext).getGlanceIds(LessonWidget::class.java).isNotEmpty() ||
+            ReadingWidgetUpdater.hasWidgets(context)
 }
 
 /**

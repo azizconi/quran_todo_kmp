@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_continue_label">Продолжить чтение</string>
+    <string name="widget_continue_description">Где вы остановились: сура, аят и прогресс; нажатие открывает чтение с этого места.</string>
+    <string name="widget_continue_preview_label">Продолжить чтение</string>
+    <string name="widget_continue_preview_title">Ан-Наба</string>
+    <string name="widget_continue_preview_place">аят 12 / 40</string>
+    <string name="widget_ayah_label">Аят дня</string>
+    <string name="widget_ayah_description">Новый аят каждый день: арабский текст и ваш перевод; нажатие открывает аят.</string>
+    <string name="widget_ayah_preview_label">Аят дня</string>
+    <string name="widget_ayah_preview_reference">Аш-Шарх 94:5</string>
+</resources>

@@ -177,7 +177,8 @@ class LessonWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        LessonWidgetUpdater.cancelMidnight(context)
+        // The reading widgets share the midnight alarm.
+        if (!ReadingWidgetUpdater.anyInstalled(context)) LessonWidgetUpdater.cancelMidnight(context)
     }
 }
 
