@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.Velocity
@@ -97,6 +96,8 @@ internal fun ScrollPage(
     isCurrent: Boolean,
     onStep: (Int) -> Unit,
     onAdjust: (Int) -> Unit,
+    /** How far the pager is pulled from this page, in px: positive toward the next page. */
+    pagerPull: () -> Float,
     copy: FeedCopy,
     reading: ReadingCopy,
     topSpace: Dp,
@@ -114,25 +115,23 @@ internal fun ScrollPage(
     // A long ayah scrolls inside its page.
     val scroll = rememberScrollState()
     // A pull past the end of a long ayah turns the page once it is 48 dp long, both ways, like on iOS (the pager alone only turns it after
-    // a quarter of the screen). Only for a long ayah: a short one is turned by the pager itself, as on iOS. The pull is net: dragging
-    // past the end and back again turns nothing.
+    // a quarter of the screen). Only for a long ayah: a short one is turned by the pager itself, as on iOS. The pull is measured as the
+    // pager's own offset when the finger lifts (once the pager moves it takes every later delta itself), so it is net: past the end and
+    // back again turns nothing.
     val pullPx = with(LocalDensity.current) { PullStep.toPx() }
     val onStepNow by rememberUpdatedState(onStep)
+    val pagerPullNow by rememberUpdatedState(pagerPull)
     val pull = remember(scroll) {
         object : NestedScrollConnection {
-            var over = 0f
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput) {
-                    // The text itself moved (the person is inside it again): the pull starts afresh.
-                    if (scroll.maxValue <= 0 || consumed.y != 0f) over = 0f else over += available.y
-                }
-                return Offset.Zero
-            }
-
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                val past = over
-                over = 0f
-                if (abs(past) >= pullPx) onStepNow(if (past < 0f) 1 else -1)
+                if (scroll.maxValue > 0) {
+                    val past = pagerPullNow()
+                    if (past >= pullPx && !scroll.canScrollForward) {
+                        onStepNow(1)
+                    } else if (past <= -pullPx && !scroll.canScrollBackward) {
+                        onStepNow(-1)
+                    }
+                }
                 return Velocity.Zero
             }
         }
@@ -256,13 +255,13 @@ internal fun ScrollPage(
             }
         }
         // While a long ayah goes on below, a small arrow stands in the gap between the text and the row of actions (its centre about
-        // 6 dp under the text strip, never on the faded last line and never on the row).
+        // 8 dp under the text strip, in the middle of the 16 dp gap: never on the faded last line and never on the row).
         if (isCurrent && scroll.canScrollForward) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = reading.ayahContinues,
                 tint = colors.inkSecondary,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace - 16.dp).size(20.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace - 18.dp).size(20.dp),
             )
         }
     }

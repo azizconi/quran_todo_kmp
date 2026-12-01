@@ -136,11 +136,12 @@ fun FeedScreen(
 
     // The page that the screen moved by itself (the sound, the picker): no click for it, and it is not «the first swipe».
     var autoTarget by remember { mutableIntStateOf(-1) }
-    var lastReported by remember { mutableIntStateOf(-1) }
+    // The pages the pager reported to the model since the model last moved it: the model's later echo of one of them is not a jump.
+    val reportedSinceJump = remember { mutableSetOf<Int>() }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect {
             if (synced) {
-                lastReported = it
+                reportedSinceJump += it
                 viewModel.onPagerPage(it)
             }
         }
@@ -156,34 +157,53 @@ fun FeedScreen(
             }
         }
     }
-    // The model moved the place (the sound, the picker, a link): the pager follows it, with the spring when it is a step. A jump that
-    // comes while the person is dragging waits for the pager to rest (it is not dropped); the pager then goes on from the model's page.
+    // The model moved the place (the sound, the picker, a link): the pager follows it, with the spring when it is a step. Only a change
+    // of the model's page counts: the model hears of a swipe a frame later, so its old page at the end of a swipe is not a jump (the pager
+    // would bounce back). A jump that comes while the pager moves is kept and runs when it rests, unless it is only the echo of a page the
+    // pager itself reported.
     var firstJump by remember { mutableStateOf(true) }
+    var pendingJump by remember { mutableIntStateOf(-1) }
+    suspend fun follow(target: Int) {
+        autoTarget = target
+        reportedSinceJump.clear()
+        if (firstJump || reduced || abs(target - pagerState.settledPage) > 1) {
+            firstJump = false
+            pagerState.scrollToPage(target)
+            // A far jump into the pager can land between two pages while the screen is still opening: snap again, as iOS does.
+            for (wait in longArrayOf(50, 400)) {
+                delay(wait)
+                if (pagerState.isScrollInProgress || ui.page != target) break
+                if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) pagerState.scrollToPage(target)
+            }
+        } else {
+            pagerState.animateScrollToPage(target, animationSpec = QhMotion.snappy())
+        }
+    }
+    LaunchedEffect(ui.page) {
+        val target = ui.page
+        if (!synced) {
+            if (target == start) {
+                synced = true
+                viewModel.onPagerPage(pagerState.settledPage)
+            }
+            return@LaunchedEffect
+        }
+        if (pagerState.settledPage == target) {
+            pendingJump = -1
+            return@LaunchedEffect
+        }
+        if (pagerState.isScrollInProgress) {
+            pendingJump = target
+            return@LaunchedEffect
+        }
+        follow(target)
+    }
     LaunchedEffect(pagerState) {
-        snapshotFlow { Triple(ui.page, synced, pagerState.isScrollInProgress) }.collect { (target, ready, moving) ->
-            if (!ready) {
-                if (target == start) {
-                    synced = true
-                    viewModel.onPagerPage(pagerState.settledPage)
-                }
-                return@collect
-            }
-            if (moving || pagerState.settledPage == target) return@collect
-            // The page the pager itself came to rest on is reported to the model; the model's echo of it is not a jump.
-            if (pagerState.settledPage == pagerState.currentPage && pagerState.currentPageOffsetFraction == 0f && target == lastReported) return@collect
-            autoTarget = target
-            if (firstJump || reduced || abs(target - pagerState.settledPage) > 1) {
-                firstJump = false
-                pagerState.scrollToPage(target)
-                // A far jump into the pager can land between two pages while the screen is still opening: snap again, as iOS does.
-                for (wait in longArrayOf(50, 400)) {
-                    delay(wait)
-                    if (pagerState.isScrollInProgress || ui.page != target) break
-                    if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) pagerState.scrollToPage(target)
-                }
-            } else {
-                pagerState.animateScrollToPage(target, animationSpec = QhMotion.snappy())
-            }
+        snapshotFlow { pagerState.isScrollInProgress }.collect { moving ->
+            if (moving || pendingJump < 0) return@collect
+            val target = pendingJump
+            pendingJump = -1
+            if (target == ui.page && target != pagerState.settledPage && target !in reportedSinceJump) follow(target)
         }
     }
 
@@ -260,6 +280,7 @@ fun FeedScreen(
                         isCurrent = page == pagerState.settledPage,
                         onStep = { dir -> stepPage(scope, pagerState, page + dir) },
                         onAdjust = { dir -> stepPage(scope, pagerState, page + dir) },
+                        pagerPull = { ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction) * pagerState.layoutInfo.pageSize },
                         copy = copy,
                         reading = reading,
                         topSpace = topSpace,
