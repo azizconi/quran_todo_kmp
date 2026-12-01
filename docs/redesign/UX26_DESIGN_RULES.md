@@ -15,7 +15,7 @@ Answer them in your report, one line each per feature:
 
 ## 1. Navigation and chrome
 
-- Four tabs: «Коран», «Урок», «Прогресс», «Настройки». The labels are always visible, on Android too.
+- Three tabs: «Сегодня», «Коран», «Настройки» (the lesson and progress live on «Сегодня» as cards; changed from four tabs in the 2026-11-29 release review). The labels are always visible, on Android too.
 - Never minimize the tab bar. Do not use `tabBarMinimizeBehavior` anywhere.
 - The reader, mushaf, lesson, test, drill and tafsir hide the tab bar completely.
 - `tabViewBottomAccessory` holds only the mini player. Never put lesson buttons there.
@@ -33,15 +33,15 @@ Answer them in your report, one line each per feature:
 
 ## 2. The lesson
 
-- **One primary button on the Lesson tab, named by the action:** «Начать урок», then «Продолжить: Недавнее». When the day is done: «На сегодня всё» with one line about tomorrow.
+- **One primary button on the lesson card (the Today tab), named by the action:** «Начать урок», then «Продолжить: Недавнее» (blocks: Новое, Недавнее, Повторение). When the day is done: «На сегодня всё» with one line about tomorrow.
 - **All three blocks are visible at once, with concrete ranges and minutes:**
   - «Новое · Аль-Мульк 1–5 · ≈6 мин»;
   - «Недавнее · Аль-Мульк 1–15 · ≈4 мин»;
-  - «Старое · Ан-Наба · ≈5 мин».
+  - «Повторение · Ан-Наба · ≈5 мин».
 
   Never abstract rules («последние 7 дней») and never scheduler counts («143 к повторению»). The total is «3 шага · ≈15 мин». Intervals and counts live in «Прогресс» for those who want them.
 - **Inside «Новое»** the verbs are «Слушать → Читать → Вспомнить», shown as a visible step row. Never only a hidden title menu. The repeat counter is visible: «Повтор 3 из 10».
-- **«Вспомнить»** hides the text by default. Peeking is allowed and counted. Self-grade is two buttons, «Помню» and «Ошибся», with no scale.
+- **«Вспомнить»** hides the text by default. Peeking is allowed and counted. Self-grade is two buttons, «Помню» and «С ошибкой» (neutral gender), with no scale. A separate one-tap «Трудно» on the passage result puts it first next time (phase 6).
 - **No timers** in «Вспомнить» and the test, by default. The listen echo pause «Ваша очередь · 3 с» is not a test timer; keep it.
 - **After a break of 2 or more days, or when review is behind:**
   - the card puts review first and says so in one calm line;
@@ -83,8 +83,8 @@ Answer them in your report, one line each per feature:
 | Reciter | «чтец» | «кари» except as an explanation |
 | Reading the whole Quran | «Хатм» (first mention: «Хатм — прочитать Коран целиком») | «План чтения» |
 | Days without a break | «дней подряд» | «серия», «стрик» |
-| Self-grade | «Помню» / «Ошибся» | «Трудно», «Плохо», scales |
-| Lesson blocks | «Новое», «Недавнее», «Старое» | сабак, сабки, манзиль in labels |
+| Self-grade | «Помню» / «С ошибкой»; passage mark «Трудно» | «Ошибся» (gendered), «Плохо», scales |
+| Lesson blocks | «Новое», «Недавнее», «Повторение» (was «Старое») | сабак, сабки, манзиль in labels |
 
 Rules for wording:
 

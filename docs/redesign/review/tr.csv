@@ -1,0 +1,1981 @@
+﻿key,ru,en,tr
+A11yCopy:a11yCopy.sheetHandle,Ручка панели,Sheet handle,Panel tutamacı
+A11yCopy:a11yCopy.sheetClose,Закрыть панель,Close sheet,Paneli kapat
+A11yCopy:a11yCopy.wheelMore,Больше,More,Daha fazla
+A11yCopy:a11yCopy.wheelLess,Меньше,Less,Daha az
+A11yCopy:a11yCopy.heatPreviousDay,Предыдущий день,Previous day,Önceki gün
+A11yCopy:a11yCopy.heatNextDay,Следующий день,Next day,Sonraki gün
+A11yCopy:a11yCopy.heatPreviousWeek,Предыдущая неделя,Previous week,Önceki hafta
+A11yCopy:a11yCopy.heatNextWeek,Следующая неделя,Next week,Sonraki hafta
+AnalyticsCopy:analyticsCopy.detailsTitle,Подробно,In detail,Ayrıntılı
+AnalyticsCopy:analyticsCopy.detailsBody,"Вспомнили с первого раза: по сурам и джузам, календарь года, прогноз по сурам и самые трудные места.","Recalled first time, by surah and juz, a calendar of the year, a forecast by surah and the hardest places.","Sure ve cüze göre ilk seferde hatırlananlar, yıl takvimi, sure tahmini ve en zor yerler."
+AnalyticsCopy:analyticsCopy.detailsOpen,Открыть подробности,Open the details,Ayrıntıları aç
+AnalyticsCopy:analyticsCopy.notesRowTitle,Мои заметки,My notes,Notlarım
+AnalyticsCopy:analyticsCopy.notesRowBody,Все ваши заметки к аятам в одном месте.,All your notes on ayahs in one place.,Ayetlere yazdığınız tüm notlar tek yerde.
+AnalyticsCopy:analyticsCopy.screenTitle,Подробно,In detail,Ayrıntılı
+AnalyticsCopy:analyticsCopy.back,Назад,Back,Geri
+AnalyticsCopy:analyticsCopy.retentionTitle,Вспомнили с первого раза,Recalled first time,İlk seferde hatırlanan
+AnalyticsCopy:analyticsCopy.retentionHint,"Доля повторений без «Забыл» за 90 дней. Только там, где было хотя бы 3 повторения; слабые сверху.","The share of reviews without ""Forgot"" over 90 days. Only where there were at least 3 reviews; the weakest on top.",90 günde «Unuttum» denmeyen tekrarların payı. Yalnızca en az 3 tekrar olan yerler; en zayıflar üstte.
+AnalyticsCopy:analyticsCopy.toggleSurahs,Суры,Surahs,Sureler
+AnalyticsCopy:analyticsCopy.toggleJuz,Джузы,Juz,Cüzler
+AnalyticsCopy:analyticsCopy.retentionEmpty,Пока мало повторений: нужно хотя бы 3 в одной суре.,Not enough reviews yet: at least 3 in one surah.,Henüz tekrar az: bir surede en az 3 tekrar gerekir.
+AnalyticsCopy:analyticsCopy.heatTitle,Календарь года,Year calendar,Yıl takvimi
+AnalyticsCopy:analyticsCopy.heatHint,"Каждая клетка — день. Чем темнее, тем больше было занятий.","Each cell is a day. The darker, the more you studied.",Her kare bir gün. Ne kadar koyuysa o kadar çok çalıştınız.
+AnalyticsCopy:analyticsCopy.legendLess,Меньше,Less,Az
+AnalyticsCopy:analyticsCopy.legendMore,Больше,More,Çok
+AnalyticsCopy:analyticsCopy.legendPause,Пауза плана,Plan pause,Plan molası
+AnalyticsCopy:analyticsCopy.activeDaysFmt,Дней с занятиями: {n},Days with studying: {n},Çalışılan gün: {n}
+AnalyticsCopy:analyticsCopy.previousYear,Предыдущий год,Previous year,Önceki yıl
+AnalyticsCopy:analyticsCopy.nextYear,Следующий год,Next year,Sonraki yıl
+AnalyticsCopy:analyticsCopy.dayNewFmt,новое {n},new {n},yeni {n}
+AnalyticsCopy:analyticsCopy.dayReviewedFmt,повторено {n},reviewed {n},tekrar {n}
+AnalyticsCopy:analyticsCopy.dayListenedFmt,прослушано {n},listened {n},dinlenen {n}
+AnalyticsCopy:analyticsCopy.dayNothing,занятий не было,no studying,çalışma yok
+AnalyticsCopy:analyticsCopy.dayPause,пауза плана,plan pause,plan molası
+AnalyticsCopy:analyticsCopy.forecastTitle,Прогноз по сурам,Forecast by surah,Sure tahmini
+AnalyticsCopy:analyticsCopy.forecastHint,Когда вы закончите каждую суру плана в нынешнем темпе.,When you will finish each surah of the plan at the current pace.,Şimdiki hızla planın her suresini ne zaman bitireceğiniz.
+AnalyticsCopy:analyticsCopy.forecastLearned,пройдена,covered,geçildi
+AnalyticsCopy:analyticsCopy.forecastCurrent,сейчас,now,şimdi
+AnalyticsCopy:analyticsCopy.forecastLeftFmt,осталось {n},{n} left,{n} kaldı
+AnalyticsCopy:analyticsCopy.forecastEmpty,"Составьте план, и здесь появится прогноз по сурам.",Make a plan and the forecast by surah will appear here.,"Bir plan yapın, sure tahmini burada görünsün."
+AnalyticsCopy:analyticsCopy.hardPlacesTitle,Самые трудные места,Hardest places,En zor yerler
+AnalyticsCopy:analyticsCopy.hardPlacesHint,"Аяты, на которых за 90 дней чаще всего ставили «Трудно» или «Забыл», и аяты с отметкой сейчас.","Ayahs graded ""Hard"" or ""Forgot"" most often in 90 days, and ayahs marked now.",90 günde en çok «Zor» veya «Unuttum» denen ayetler ve şu an işaretli olanlar.
+AnalyticsCopy:analyticsCopy.hardPlacesTrain,Тренировать,Practice,Çalış
+AnalyticsCopy:analyticsCopy.hardPlacesEmpty,Трудных мест нет. Так держать.,No hard places. Keep it up.,Zor yer yok. Böyle devam edin.
+AnalyticsCopy:analyticsCopy.hardPlaceFmt,{name} · аят {n},{name} · ayah {n},{name} · ayet {n}
+AnalyticsCopy:analyticsCopy.hardMissesFmt,{n} раз,{n} times,{n} kez
+AnalyticsCopy:analyticsCopy.hardMarked,отмечен,marked,işaretli
+AnalyticsCopy:analyticsCopy.periodCustom,Свой период,Custom period,Özel dönem
+AnalyticsCopy:analyticsCopy.formatImage,Картинка,Image,Resim
+AnalyticsCopy:analyticsCopy.formatText,Текст,Text,Metin
+AnalyticsCopy:analyticsCopy.formatTitle,Формат,Format,Biçim
+AnalyticsCopy:analyticsCopy.pickRangeTitle,Выберите даты отчёта,Choose the dates of the report,Raporun tarihlerini seçin
+AnalyticsCopy:analyticsCopy.pickRangeConfirm,Готово,Done,Tamam
+AnalyticsCopy:analyticsCopy.pickRangeCancel,Отмена,Cancel,Vazgeç
+AnalyticsCopy:analyticsCopy.reportStripLabel,Дни периода,Days of the period,Dönemin günleri
+AnalyticsCopy:analyticsCopy.notesTitle,Мои заметки,My notes,Notlarım
+AnalyticsCopy:analyticsCopy.notesSearch,Поиск по заметкам,Search notes,Notlarda ara
+AnalyticsCopy:analyticsCopy.notesSearchClear,Очистить поиск,Clear search,Aramayı temizle
+AnalyticsCopy:analyticsCopy.notesEmptyTitle,Заметок пока нет,No notes yet,Henüz not yok
+AnalyticsCopy:analyticsCopy.notesEmptyBody,"Откройте аят в Коране, нажмите «Заметка» в листе аята и запишите мысль. Она появится здесь.","Open an ayah in the reader, tap ""Note"" in the ayah sheet and write a thought. It will appear here.","Okuyucuda bir ayeti açın, ayet sayfasında «Not»a dokunun ve düşüncenizi yazın. Burada görünür."
+AnalyticsCopy:analyticsCopy.notesNoMatchTitle,Ничего не найдено,Nothing found,Bir şey bulunamadı
+AnalyticsCopy:analyticsCopy.notesNoMatchBody,Попробуйте другое слово.,Try another word.,Başka bir kelime deneyin.
+AnalyticsCopy:analyticsCopy.notesDeleted,Заметка удалена,Note deleted,Not silindi
+AnalyticsCopy:analyticsCopy.notesUndo,Отменить,Undo,Geri al
+AnalyticsCopy:analyticsCopy.notesAyahFmt,{name} · аят {n},{name} · ayah {n},{name} · ayet {n}
+AnalyticsCopy:analyticsCopy.notesDeleteDescription,Удалить заметку,Delete the note,Notu sil
+AudioCopy:audioCopy.reciterSheetTitle,Чтец,Reciter,Kâri
+AudioCopy:audioCopy.reciterSheetHint,"Голос, которым читаются аяты. Нажмите ▶, чтобы послушать образец.",The voice that reads the ayahs. Tap ▶ to hear a sample.,Ayetleri okuyan ses. Örneği dinlemek için ▶ simgesine dokunun.
+AudioCopy:audioCopy.playSample,Послушать образец,Play sample,Örneği dinle
+AudioCopy:audioCopy.stopSample,Остановить образец,Stop sample,Örneği durdur
+AudioCopy:audioCopy.sampleFailed,Нет связи,No connection,Bağlantı yok
+AudioCopy:audioCopy.groupTeaching,Для заучивания,For memorizing,Ezberlemek için
+AudioCopy:audioCopy.groupMurattal,Чтение (муратталь),Reading (murattal),Okuyuş (murattal)
+AudioCopy:audioCopy.groupMujawwad,Распевное чтение (муджаввад),Melodic reading (mujawwad),Makamlı okuyuş (mücevved)
+AudioCopy:audioCopy.groupTeachingHint,"Медленно, с паузами для повтора","Slow, with pauses to repeat","Yavaş, tekrar için duraklamalarla"
+AudioCopy:audioCopy.backgroundTitle,Звук при выключенном экране,Sound with the screen off,Ekran kapalıyken ses
+AudioCopy:audioCopy.backgroundAllowed,Разрешено,Allowed,İzin verildi
+AudioCopy:audioCopy.backgroundRestricted,Ограничено системой,Limited by the system,Sistem tarafından kısıtlı
+AudioCopy:audioCopy.backgroundOpenSettings,Открыть настройки,Open settings,Ayarları aç
+AudioCopy:audioCopy.backgroundCard,"Звук остановился, когда погас экран? Разрешите приложению работать в фоне.",Did the sound stop when the screen went off? Let the app run in the background.,Ekran kapanınca ses durdu mu? Uygulamanın arka planda çalışmasına izin verin.
+AudioCopy:audioCopy.backgroundNotNow,Не сейчас,Not now,Şimdi değil
+AudioCopy:audioCopy.backgroundVendorHint,"На Xiaomi, Huawei и других: Настройки → Батарея → приложение → Без ограничений","On Xiaomi, Huawei and others: Settings → Battery → the app → No restrictions","Xiaomi, Huawei ve diğerlerinde: Ayarlar → Pil → uygulama → Kısıtlama yok"
+AudioCopy:audioCopy.styles,"Учитель: медленная фраза, затем пауза, чтобы повторить за ним","The teacher: a slow phrase, then a pause for you to repeat it","Muallim: yavaş bir ibare, ardından tekrar etmeniz için bir duraklama"
+AudioCopy:audioCopy.#1,"Средний темп, мягкий голос","Medium tempo, soft voice","Orta tempo, yumuşak ses"
+AudioCopy:audioCopy.#2,"Медленно и очень чётко, удобно для заучивания","Slow and very clear, good for memorizing","Yavaş ve çok net, ezberlemek için uygun"
+AudioCopy:audioCopy.#3,Спокойно и неторопливо,Calm and unhurried,Sakin ve acele etmeden
+AudioCopy:audioCopy.#4,"Классический голос, живой темп","Classic voice, lively tempo","Klasik ses, canlı tempo"
+AudioCopy:audioCopy.#5,"Имам Запретной мечети, чётко и плавно","Imam of the Sacred Mosque, clear and flowing","Mescid-i Harâm imamı, net ve akıcı"
+AudioCopy:audioCopy.#6,"Тихий, мягкий голос",Soft and quiet voice,"Yumuşak, sakin ses"
+AudioCopy:audioCopy.#7,Нежно и неторопливо,Tender and unhurried,Zarif ve acele etmeden
+AudioCopy:audioCopy.#8,"Имам Запретной мечети, быстро и сильно","Imam of the Sacred Mosque, fast and strong","Mescid-i Harâm imamı, hızlı ve güçlü"
+AudioCopy:audioCopy.#9,"Спокойно, египетская школа","Calm, in the Egyptian school","Sakin, Mısır ekolü"
+AudioCopy:audioCopy.#10,"Распевно, с долгими протяжными дыханиями","Melodic, with long drawn-out breaths","Makamlı, uzun soluklu"
+AudioCopy:audioCopy.#11,"Распевно, медленно и протяжно","Melodic, slow and drawn-out","Makamlı, yavaş ve uzatmalı"
+AyahActionsCopy:ayahActionsCopy.listen,Слушать,Listen,Dinle
+AyahActionsCopy:ayahActionsCopy.repeat,Повтор,Repeat,Tekrar
+AyahActionsCopy:ayahActionsCopy.more,Ещё,More,Diğer
+AyahActionsCopy:ayahActionsCopy.offerQuestion,Показать перевод под аятами?,Show the translation under the ayahs?,Ayetlerin altında çeviri gösterilsin mi?
+AyahActionsCopy:ayahActionsCopy.yes,Да,Yes,Evet
+AyahActionsCopy:ayahActionsCopy.no,Нет,No,Hayır
+ConsentCopy:consentCopy.toggle,Помочь улучшить приложение,Help improve the app,Uygulamanın gelişmesine yardım et
+ConsentCopy:consentCopy.body,"Помогите понять, чем пользуются в приложении. Анонимно: без заметок, текста и вашего имени. Выключить — в Настройках.","Help us understand what is used in the app. Anonymous: no notes, no text, no name. You can turn it off in Settings.","Uygulamada nelerin kullanıldığını anlamamıza yardım edin. Anonim: not, metin ve adınız olmadan. Ayarlar’dan kapatabilirsiniz."
+DownloadsCopy:downloadsCopy.title,Загрузки и хранилище,Downloads and storage,İndirmeler ve depolama
+DownloadsCopy:downloadsCopy.back,Назад,Back,Geri
+DownloadsCopy:downloadsCopy.reciter,Чтец,Reciter,Kâri
+DownloadsCopy:downloadsCopy.reciterHint,Меняется в настройках звука.,Change it in the sound settings.,Ses ayarlarından değiştirilir.
+DownloadsCopy:downloadsCopy.wifiOnly,Только по Wi-Fi,Wi-Fi only,Yalnızca Wi-Fi ile
+DownloadsCopy:downloadsCopy.wifiOnlyHint,Мобильный интернет не используется.,Mobile data is not used.,Mobil veri kullanılmaz.
+DownloadsCopy:downloadsCopy.withTranslation,С переводом: {language},With translation: {language},Çeviriyle: {language}
+DownloadsCopy:downloadsCopy.withTranslationHint,"Перевод небольшой, он скачивается раньше аудио.",The translation is small and comes before the audio.,Çeviri küçüktür ve sesten önce indirilir.
+DownloadsCopy:downloadsCopy.queueTitle,Загрузка: {title} · {done} из {total},Downloading: {title} · {done} of {total},İndiriliyor: {title} · {done} / {total}
+DownloadsCopy:downloadsCopy.queueWaiting,Ещё в очереди: {n},{n} more in the queue,Sırada {n} tane daha
+DownloadsCopy:downloadsCopy.queueRemaining,Осталось {size},{size} left,Kalan: {size}
+DownloadsCopy:downloadsCopy.queuePaused,На паузе,Paused,Duraklatıldı
+DownloadsCopy:downloadsCopy.queueWaitingWifi,Ждём Wi-Fi,Waiting for Wi-Fi,Wi-Fi bekleniyor
+DownloadsCopy:downloadsCopy.queueWaitingNetwork,Ждём сеть,Waiting for a connection,Bağlantı bekleniyor
+DownloadsCopy:downloadsCopy.pauseAll,Пауза всего,Pause all,Tümünü duraklat
+DownloadsCopy:downloadsCopy.resume,Продолжить,Resume,Devam et
+DownloadsCopy:downloadsCopy.cancelAll,Отменить,Cancel,İptal
+DownloadsCopy:downloadsCopy.retry,Ещё раз,Retry,Tekrar dene
+DownloadsCopy:downloadsCopy.failedAyahsOne,{n} не скачался,{n} did not download,{n} indirilemedi
+DownloadsCopy:downloadsCopy.failedAyahsMany,{n} не скачались,{n} did not download,{n} indirilemedi
+DownloadsCopy:downloadsCopy.failedTranslation,Перевод не скачался,Translation did not download,Çeviri indirilemedi
+DownloadsCopy:downloadsCopy.notEnoughSpace,На телефоне не хватает места,Not enough space on the phone,Telefonda yeterli alan yok
+DownloadsCopy:downloadsCopy.nothingToDownload,Пока нечего скачивать,Nothing to download yet,Henüz indirilecek bir şey yok
+DownloadsCopy:downloadsCopy.sectionPlan,Мой план,My plan,Planım
+DownloadsCopy:downloadsCopy.sectionJuz,Джузы,Juz,Cüzler
+DownloadsCopy:downloadsCopy.sectionSurahs,Суры,Surahs,Sureler
+DownloadsCopy:downloadsCopy.sectionStorage,Хранилище,Storage,Depolama
+DownloadsCopy:downloadsCopy.planAll,Всё из моего плана,Everything in my plan,Planımdaki her şey
+DownloadsCopy:downloadsCopy.searchPlaceholder,Поиск суры,Search surahs,Sure ara
+DownloadsCopy:downloadsCopy.searchClear,Очистить,Clear,Temizle
+DownloadsCopy:downloadsCopy.searchEmpty,Сура не найдена,No surah found,Sure bulunamadı
+DownloadsCopy:downloadsCopy.juzTitle,Джуз {n},Juz {n},{n}. cüz
+DownloadsCopy:downloadsCopy.juzAmma,Джуз Амма,Juz Amma,Amme cüzü
+DownloadsCopy:downloadsCopy.juzTabarak,Джуз Табарак,Juz Tabarak,Tebâreke cüzü
+DownloadsCopy:downloadsCopy.juzSurahs,Суры {a}–{b},Surahs {a}–{b},{a}–{b}. sureler
+DownloadsCopy:downloadsCopy.juzSurahsOne,Сура {a},Surah {a},{a}. sure
+DownloadsCopy:downloadsCopy.rowPartial,Скачано {done} из {total} · {size},Downloaded {done} of {total} · {size},İndirildi: {done} / {total} · {size}
+DownloadsCopy:downloadsCopy.rowComplete,Скачано · {size},Downloaded · {size},İndirildi · {size}
+DownloadsCopy:downloadsCopy.rowQueued,В очереди,In the queue,Sırada
+DownloadsCopy:downloadsCopy.rowDownloading,Скачиваем {done} из {total},Downloading {done} of {total},İndiriliyor: {done} / {total}
+DownloadsCopy:downloadsCopy.actionDownload,Скачать,Download,İndir
+DownloadsCopy:downloadsCopy.actionPause,Пауза,Pause,Duraklat
+DownloadsCopy:downloadsCopy.actionResume,Продолжить,Resume,Devam et
+DownloadsCopy:downloadsCopy.actionCancel,Убрать из очереди,Remove from the queue,Sıradan çıkar
+DownloadsCopy:downloadsCopy.actionDelete,Удалить,Delete,Sil
+DownloadsCopy:downloadsCopy.cancel,Отмена,Cancel,Vazgeç
+DownloadsCopy:downloadsCopy.deleteTitle,Удалить загрузку?,Delete this download?,İndirme silinsin mi?
+DownloadsCopy:downloadsCopy.deleteBody,Аудио «{title}» ({size}) будет удалено с телефона. Скачать его можно снова в любой момент.,The audio of {title} ({size}) will be removed from this phone. You can download it again at any time.,«{title}» sesi ({size}) telefondan silinecek. İstediğiniz zaman yeniden indirebilirsiniz.
+DownloadsCopy:downloadsCopy.deleteConfirm,Удалить,Delete,Sil
+DownloadsCopy:downloadsCopy.deleteAllTitle,Удалить все загрузки?,Delete all downloads?,Tüm indirmeler silinsin mi?
+DownloadsCopy:downloadsCopy.deleteAllBody,"Всё скачанное аудио ({size}) будет удалено с телефона. Без сети оно не будет играть, пока вы не скачаете его снова.",All downloaded audio ({size}) will be removed from this phone. Without a connection it will not play until you download it again.,"İndirilen tüm sesler ({size}) telefondan silinecek. Bağlantı yokken, yeniden indirene kadar çalmaz."
+DownloadsCopy:downloadsCopy.deleteAllConfirm,Удалить всё,Delete all,Hepsini sil
+DownloadsCopy:downloadsCopy.deletedToast,Загрузки удалены,Downloads deleted,İndirmeler silindi
+DownloadsCopy:downloadsCopy.cacheClearTitle,Очистить кэш прослушивания?,Clear the listening cache?,Dinleme önbelleği temizlensin mi?
+DownloadsCopy:downloadsCopy.cacheClearBody,"Прослушанные аяты скачаются снова, когда вы их включите. Загрузки останутся.",Ayahs you listened to are fetched again when you play them. Downloads stay.,Dinlenen ayetler çalındıkça yeniden indirilir. İndirmeler kalır.
+DownloadsCopy:downloadsCopy.cacheClearConfirm,Очистить,Clear,Temizle
+DownloadsCopy:downloadsCopy.cacheClearedToast,Кэш очищен,Cache cleared,Önbellek temizlendi
+DownloadsCopy:downloadsCopy.cancelAllTitle,Отменить все загрузки?,Cancel all downloads?,Tüm indirmeler iptal edilsin mi?
+DownloadsCopy:downloadsCopy.cancelAllBody,Уже скачанное останется на телефоне. Остальное уйдёт из очереди.,What has been downloaded stays on the phone. The rest is removed from the queue.,İndirilenler telefonda kalır. Geri kalanı sıradan çıkarılır.
+DownloadsCopy:downloadsCopy.cancelAllConfirm,Отменить загрузки,Cancel downloads,İndirmeleri iptal et
+DownloadsCopy:downloadsCopy.storageDownloads,Загрузки,Downloads,İndirmeler
+DownloadsCopy:downloadsCopy.storageDownloadsHint,"Хранятся, пока вы их не удалите.",Kept until you delete them.,Siz silene kadar saklanır.
+DownloadsCopy:downloadsCopy.storageDeleteAll,Удалить все загрузки,Delete all downloads,Tüm indirmeleri sil
+DownloadsCopy:downloadsCopy.storageCache,Кэш прослушивания,Listening cache,Dinleme önbelleği
+DownloadsCopy:downloadsCopy.storageCacheHint,До 1 ГБ; старые файлы удаляются первыми.,Up to 1 GB; the oldest files go first.,En çok 1 GB; en eski dosyalar önce silinir.
+DownloadsCopy:downloadsCopy.storageClear,Очистить,Clear,Temizle
+DownloadsCopy:downloadsCopy.storageFree,Свободно на телефоне,Free on the phone,Telefonda boş alan
+DownloadsCopy:downloadsCopy.channelName,Загрузки,Downloads,İndirmeler
+DownloadsCopy:downloadsCopy.channelDescription,Ход загрузки аудио.,Progress of audio downloads.,Ses indirmelerinin ilerlemesi.
+DownloadsCopy:downloadsCopy.notificationQueued,Ещё в очереди: {n},{n} more in the queue,Sırada {n} tane daha
+DownloadsCopy:downloadsCopy.notificationCancel,Отменить,Cancel,İptal
+DownloadsCopy:downloadsCopy.unitKb,КБ,KB,KB
+DownloadsCopy:downloadsCopy.unitMb,МБ,MB,MB
+DownloadsCopy:downloadsCopy.unitGb,ГБ,GB,GB
+DrillCopy:leaveTitle.#1,Закончить тренировку?,End the practice?,Çalışma bitirilsin mi?
+DrillCopy:leaveBody.#1,"Ответы, которые вы уже дали, сохранятся.",The answers you have already given will be saved.,Verdiğiniz cevaplar kaydedilir.
+DrillCopy:leaveStay.#1,Продолжить,Keep going,Devam et
+DrillCopy:leaveConfirm.#1,Закончить,End,Bitir
+DrillCopy:drillCopy.title,Трудные места,Hard places,Zor yerler
+DrillCopy:drillCopy.progressFmt,{a} из {b},{a} of {b},{a} / {b}
+DrillCopy:drillCopy.previousAyah,Предыдущий аят,Previous ayah,Önceki ayet
+DrillCopy:drillCopy.question,"Вспомните аят, который идёт следом",Recall the ayah that follows,Ardından gelen ayeti hatırlayın
+DrillCopy:drillCopy.ayahFmt,Аят {n},Ayah {n},Ayet {n}
+DrillCopy:drillCopy.exit,Закрыть тренировку,Close the practice,Çalışmayı kapat
+DrillCopy:drillCopy.saveFailed,Не удалось сохранить результат,Could not save the result,Sonuç kaydedilemedi
+DrillCopy:drillCopy.doneTitle,Тренировка завершена,Practice finished,Çalışma bitti
+DrillCopy:drillCopy.summaryFmt,Помню: {a} · Ещё трудные: {b},I remember: {a} · Still hard: {b},Hatırlıyorum: {a} · Hâlâ zor: {b}
+DrillCopy:drillCopy.moreFmt,Ещё {n} в следующий раз,{n} more next time,Gelecek sefer {n} ayet daha
+DrillCopy:drillCopy.done,Готово,Done,Bitti
+DrillCopy:drillCopy.emptyTitle,Пока нет трудных мест,No hard places yet,Henüz zor yer yok
+DrillCopy:drillCopy.emptyBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,İlk ders denetimlerinden sonra görünürler.
+DrillCopy:drillCopy.trainFmt,Тренировать трудные места · {n},Practice hard places · {n},Zor yerleri çalış · {n}
+DrillCopy:drillCopy.tileTrain,Тренировать,Practice,Çalış
+FeatureFinderCopy:featureFinderCopy.textOneLine,"Размер арабского текста, перевода и самого приложения, и сразу образец.","The size of the Arabic text, the translation and the app itself, with a sample.","Arapça metnin, mealin ve uygulamanın boyutu, bir örnekle."
+FeatureFinderCopy:featureFinderCopy.textSteps,Откройте «Настройки» и нажмите «Текст и шрифт».,Open «Settings» and tap «Text and font».,«Ayarlar»ı açın ve «Metin ve yazı tipi»ne dokunun.
+FeatureFinderCopy:featureFinderCopy.#1,"Нажмите «Обычный», «Крупный» или «Очень крупный».","Tap «Normal», «Large» or «Extra large».","«Normal», «Büyük» veya «Çok büyük»e dokunun."
+FeatureFinderCopy:featureFinderCopy.#2,Или подберите размеры ползунками: образец сверху меняется сразу.,Or set the sizes with the sliders: the sample at the top changes at once.,Ya da boyutları kaydırıcılarla ayarlayın: üstteki örnek hemen değişir.
+FeatureFinderCopy:featureFinderCopy.textWhere,«Настройки» → «Текст и шрифт»; на экране суры — кнопка «Aa».,"«Settings» → «Text and font»; on the surah screen, the «Aa» button.",«Ayarlar» → «Metin ve yazı tipi»; sure ekranında «Aa» düğmesi.
+FeatureFinderCopy:featureFinderCopy.textSynonyms,размер шрифт буквы крупнее крупный мелкий мелко не вижу плохо вижу очки зрение арабский перевод масштаб,size font letters bigger larger smaller small can't see eyesight glasses arabic translation zoom,boyut punto yazı harf büyük küçük göremiyorum göz gözlük arapça meal çeviri
+FeaturesCopy:featuresCopy.catalogTitle,Возможности,Features,Özellikler
+FeaturesCopy:featuresCopy.catalogSubtitle,"Всё, что умеет приложение, и как этим пользоваться","Everything the app can do, and how to use it",Uygulamanın yapabildiği her şey ve nasıl kullanılacağı
+FeaturesCopy:featuresCopy.howItWorks,Как это работает,How it works,Nasıl çalışır
+FeaturesCopy:featuresCopy.start,Начать,Start,Başla
+FeaturesCopy:featuresCopy.open,Открыть,Open,Aç
+FeaturesCopy:featuresCopy.showTipsAgain,Показать подсказки снова,Show tips again,İpuçlarını yeniden göster
+FeaturesCopy:featuresCopy.tipsReset,Подсказки появятся снова,The tips will show again,İpuçları yeniden gösterilecek
+FeaturesCopy:featuresCopy.gotIt,Понятно,Got it,Anladım
+FeaturesCopy:featuresCopy.textAndFont,Текст и шрифт,Text and font,Metin ve yazı tipi
+FeaturesCopy:featuresCopy.iosOnly,Только на iPhone,iPhone only,Yalnızca iPhone
+FeaturesCopy:featuresCopy.sections,Учёба,Learning,Öğrenme
+FeaturesCopy:featuresCopy.#1,Чтение,Reading,Okuma
+FeaturesCopy:featuresCopy.#2,Хатм и сезоны,Khatm and seasons,Hatim ve mevsimler
+FeaturesCopy:featuresCopy.#3,Звук,Sound,Ses
+FeaturesCopy:featuresCopy.#4,Данные,Data,Veriler
+FeedCopy:feedCopy.title,Листать,Scroll,Kaydır
+FeedCopy:feedCopy.short,Листать,Scroll,Kaydır
+FeedCopy:feedCopy.entry,Листать,Scroll,Kaydır
+FeedCopy:feedCopy.summary,"Один аят на экране: перевод крупно, арабский над ним.","One ayah on the screen: the translation large, the Arabic above it.","Ekranda tek bir ayet: çeviri büyük, Arapça metin üstünde."
+FeedCopy:feedCopy.continuePattern,"Продолжить · {name}, {ref}","Continue · {name}, {ref}","Devam et · {name}, {ref}"
+FeedCopy:feedCopy.fromStartPattern,С начала · {name},From the start · {name},Baştan · {name}
+FeedCopy:feedCopy.beginPattern,Начать · {name},Start · {name},Başla · {name}
+FeedCopy:feedCopy.pickSurah,Выбрать суру,Choose a surah,Sure seç
+FeedCopy:feedCopy.placePattern,{ref} · джуз {juz} · {percent} %,{ref} · juz {juz} · {percent}%,{ref} · {juz}. cüz · %{percent}
+FeedCopy:feedCopy.choosePlace,Выбрать суру и аят,Choose a surah and an ayah,Sure ve ayet seç
+FeedCopy:feedCopy.menu,Меню,Menu,Menü
+FeedCopy:feedCopy.howItWorks,Как это работает,How it works,Nasıl çalışır
+FeedCopy:feedCopy.close,Закрыть,Close,Kapat
+FeedCopy:feedCopy.arabicText,Арабский текст,Arabic text,Arapça metin
+FeedCopy:feedCopy.previousAyah,Предыдущий аят,Previous ayah,Önceki ayet
+FeedCopy:feedCopy.nextAyah,Следующий аят,Next ayah,Sonraki ayet
+FeedCopy:feedCopy.juzPattern,Джуз {juz} · {percent} %,Juz {juz} · {percent}%,{juz}. cüz · %{percent}
+FeedCopy:feedCopy.planPattern,План хатма · {percent} %,Khatm plan · {percent}%,Hatim planı · %{percent}
+FeedCopy:feedCopy.markKhatmPattern,Отметить хатм до страницы {page},Mark khatm up to page {page},Hatmi {page}. sayfaya kadar işaretle
+FeedCopy:feedCopy.khatmMarked,Хатм отмечен,Khatm marked,Hatim işaretlendi
+FeedCopy:feedCopy.khatmFailed,Не удалось сохранить,Could not save,Kaydedilemedi
+FeedCopy:feedCopy.listen,Слушать,Listen,Dinle
+FeedCopy:feedCopy.listenTranslation,Перевод вслух,Translation aloud,Meal sesli
+FeedCopy:feedCopy.stopTranslation,Остановить,Stop,Durdur
+FeedCopy:feedCopy.share,Поделиться,Share,Paylaş
+FeedCopy:feedCopy.wallpaper,Обои,Wallpaper,Duvar kağıdı
+FeedCopy:feedCopy.openInReader,В тексте,In the text,Metinde
+FeedCopy:feedCopy.back,Назад,Back,Geri
+FeedCopy:feedCopy.ayahPattern,Аят {ref},Ayah {ref},Ayet {ref}
+FeedCopy:feedCopy.loadFailed,Не удалось загрузить текст,Could not load the text,Metin yüklenemedi
+FeedCopy:feedCopy.noTranslation,Перевода этого аята нет на телефоне,This ayah has no translation on the phone,Bu ayetin meali telefonda yok
+FeedCopy:feedCopy.retry,Повторить,Try again,Tekrar dene
+FeedCopy:feedCopy.voiceMissing,На телефоне нет голоса для этого языка,No voice for this language on the phone,Telefonda bu dil için ses yok
+FeedCopy:feedCopy.locked,Входит в Hifz+,Part of Hifz+,Hifz+ içinde
+FootnoteCopy:footnoteCopy.markPattern,Сноска {n},Footnote {n},Dipnot {n}
+FootnoteCopy:footnoteCopy.sheetTitlePattern,Сноска {n},Footnote {n},Dipnot {n}
+FootnoteCopy:footnoteCopy.close,Закрыть,Close,Kapat
+GoToCopy:goToCopy.title,Перейти,Go to,Git
+GoToCopy:goToCopy.surah,Сура,Surah,Sure
+GoToCopy:goToCopy.ayah,Аят,Ayah,Ayet
+GoToCopy:goToCopy.rangePattern,от 1 до {n},1 to {n},1 – {n}
+GoToCopy:goToCopy.go,Перейти,Go,Git
+GoToCopy:goToCopy.chooseSurah,Выбрать суру,Choose a surah,Sure seç
+GoToCopy:goToCopy.searchHint,Название или номер суры,Surah name or number,Sure adı veya numarası
+GoToCopy:goToCopy.clearSearch,Очистить,Clear,Temizle
+GoToCopy:goToCopy.nothingFound,Ничего не найдено,Nothing found,Sonuç yok
+GoToCopy:goToCopy.labelView,Вид,Text,Görünüm
+GoToCopy:goToCopy.labelPages,Страницы,Pages,Sayfalar
+GoToCopy:goToCopy.labelByHeart,Наизусть,By heart,Ezber
+GoToCopy:goToCopy.labelMore,Ещё,More,Diğer
+GoToCopy:goToCopy.labelPlay,Слушать,Play,Dinle
+GoToCopy:goToCopy.labelPause,Пауза,Pause,Duraklat
+GoToCopy:goToCopy.labelText,Текстом,As text,Metin
+GoToCopy:goToCopy.tabText,Текст,Text,Metin
+GoToCopy:goToCopy.tabAdvanced,Дополнительно,More,Gelişmiş
+GoToCopy:goToCopy.legendTitle,Значки у аята,Ayah marks,Ayet işaretleri
+GoToCopy:goToCopy.legendHard,трудный аят,hard ayah,zor ayet
+GoToCopy:goToCopy.legendSimilar,есть похожие аяты,has similar ayahs,benzer ayetler var
+GoToCopy:goToCopy.legendNote,есть заметка,has a note,not var
+HifzCopy:wordCountLabel.#1,"$n ${russianPlural(n, ""слово"", ""слова"", ""слов"")}","$n ${if (n == 1) ""word"" else ""words""}",$n kelime
+HifzCopy:hifzCopy.modeName,Проверьте себя,Check yourself,Kendinizi sınayın
+HifzCopy:hifzCopy.eyeAction,Проверьте себя,Check yourself,Kendinizi sınayın
+HifzCopy:hifzCopy.exit,Выйти из проверки,Leave the check,Sınamadan çıkın
+HifzCopy:hifzCopy.ayah,Аят,Ayah,Ayet
+HifzCopy:hifzCopy.hiddenText,Текст аята скрыт,Ayah text is hidden,Ayet metni gizli
+HifzCopy:hifzCopy.peekHint,"Нажмите на аят, чтобы открыть его; удерживайте, чтобы подсмотреть",Tap the ayah to open it; hold it to peek,Ayeti açmak için dokunun; göz atmak için basılı tutun
+HifzCopy:hifzCopy.reciteFromMemory,Прочитайте по памяти,Recite from memory,Ezberden okuyun
+HifzCopy:hifzCopy.listen,Послушать,Listen,Dinle
+HifzCopy:hifzCopy.listenPause,Пауза,Pause,Duraklat
+HifzCopy:hifzCopy.reveal,Показать,Reveal,Göster
+HifzCopy:hifzCopy.markTitle,Как получилось с этим аятом?,How did this ayah go?,Bu ayet nasıl geçti?
+HifzCopy:hifzCopy.remembered,Помню,I remember,Hatırlıyorum
+HifzCopy:hifzCopy.hardMark,Ошибся,I slipped,Yanıldım
+HifzCopy:hifzCopy.answeredFmt,Ответ: {mark},Answer: {mark},Cevap: {mark}
+HifzCopy:hifzCopy.forgot,Забыл,Forgot,Unuttum
+HifzCopy:hifzCopy.hard,Трудно,Hard,Zor
+HifzCopy:hifzCopy.good,Хорошо,Good,İyi
+HifzCopy:hifzCopy.easy,Легко,Easy,Kolay
+HifzCopy:hifzCopy.exitTitle,Выйти из проверки?,Leave the check?,Sınamadan çıkılsın mı?
+HifzCopy:hifzCopy.exitBodyFmt,"Отвечено {done} из {total}. Результат запишется, только когда вы дойдёте до конца.",Answered {done} of {total}. The result is written only when you reach the end.,{done} / {total} ayet cevaplandı. Sonuç yalnızca sonuna geldiğinizde kaydedilir.
+HifzCopy:hifzCopy.keepGoing,Продолжить,Keep going,Devam et
+HifzCopy:hifzCopy.leave,Выйти,Leave,Çık
+HifzCopy:hifzCopy.gradeTitle,Оцените отрывок,Grade the passage,Bölümü değerlendir
+HifzCopy:hifzCopy.gradeSuggested,Предложено по вашим ответам,Suggested from your answers,Cevaplarınıza göre önerildi
+HifzCopy:hifzCopy.gradeChosen,Вы выбрали сами,Your own choice,Kendi seçiminiz
+HifzCopy:hifzCopy.hardAyahsTitle,Трудные аяты,Hard ayahs,Zor ayetler
+HifzCopy:hifzCopy.hardAyahsHint,"Нажмите на аят, чтобы поставить или снять отметку",Tap an ayah to mark or unmark it,İşareti koymak veya kaldırmak için ayete dokunun
+HifzCopy:hifzCopy.done,Готово,Done,Bitti
+HifzCopy:hifzCopy.savedReview,Повторение отрывка засчитано,Passage review counted,Bölüm tekrarı sayıldı
+HifzCopy:hifzCopy.savedCheck,Проверка записана,Check recorded,Sınama kaydedildi
+HifzCopy:hifzCopy.hintChipFmt,Подсказка: {level},Hint: {level},İpucu: {level}
+HifzCopy:hifzCopy.hintTitle,Подсказка,Hint,İpucu
+HifzCopy:hifzCopy.hintSubtitle,"Сколько аята остаётся на экране, пока вы вспоминаете",How much of the ayah stays on screen while you recall,Hatırlarken ayetin ne kadarı ekranda kalır
+HifzCopy:hifzCopy.hintNone,Нет,None,Yok
+HifzCopy:hifzCopy.hintFirstWord,Первое слово,First word,İlk kelime
+HifzCopy:hifzCopy.hintFirstLetters,Первые буквы,First letters,İlk harfler
+HifzCopy:hifzCopy.hintEveryOther,Каждое второе слово,Every other word,Her ikinci kelime
+HifzCopy:hifzCopy.hintProgressive,Постепенно скрывать,Hide gradually,Giderek gizle
+HifzCopy:hifzCopy.hintNoneInfo,Аят скрыт целиком,The whole ayah is hidden,Ayet tamamen gizli
+HifzCopy:hifzCopy.hintFirstWordInfo,Видно первое слово,The first word stays visible,İlk kelime görünür kalır
+HifzCopy:hifzCopy.hintFirstLettersInfo,На месте каждого слова — его первая буква,Each word shows only its first letter,Her kelimenin yerinde ilk harfi durur
+HifzCopy:hifzCopy.hintEveryOtherInfo,"Видны 1-е, 3-е, 5-е слова, остальные скрыты","Words 1, 3, 5... stay visible, the rest is hidden","1., 3., 5. kelimeler görünür, gerisi gizli"
+HifzCopy:hifzCopy.hintProgressiveInfo,"Аят виден целиком, вы скрываете его по четвертям",The ayah starts whole and you hide it a quarter at a time,"Ayet önce bütün, siz onu parça parça gizlersiniz"
+HifzCopy:hifzCopy.hideMore,Скрыть ещё,Hide more,Biraz daha gizle
+HifzCopy:hifzCopy.hiddenShareFmt,Скрыто {n} %,{n}% hidden,%{n} gizli
+HifzCopy:hifzCopy.peekedFmt,Подсмотрено: {n},Peeked: {n},Göz atıldı: {n}
+HifzCopy:hifzCopy.resultFmt,Отрывок: {grade},Passage: {grade},Bölüm: {grade}
+HifzCopy:hifzCopy.change,Изменить,Change,Değiştir
+HifzCopy:hifzCopy.returnsTomorrow,вернётся завтра,back tomorrow,yarın döner
+HifzCopy:hifzCopy.returnsInDaysFmt,вернётся через {n} дн.,back in {n} days,{n} gün sonra döner
+HintsCopy:hintsCopy.dismiss,Скрыть подсказку,Hide this tip,İpucunu gizle
+HintsCopy:hintsCopy.lessonGrade,"От ответа зависит, когда отрывок вернётся",Your answer decides when the passage comes back,Cevabınıza göre bölümün ne zaman geri geleceği belirlenir
+HomeCopy:main.#1,Выучено $covered из $total аятов,Memorized $covered of $total ayahs,$total ayetten $covered ayet ezberlendi
+HomeCopy:main[1].#1,Пройдено $covered из $total аятов · выучено $learned,Covered $covered of $total ayahs · memorized $learned,Geçilen: $covered / $total ayet · ezberlenen: $learned
+HomeCopy:hardText.#1,"$hard ${if (hard % 10 == 1 && hard % 100 != 11) ""трудный"" else ""трудных""}",$hard hard,$hard zor
+HomeCopy:forgetTitle.#1,"Убрать $n ${russianPlural(n, ""выученный аят"", ""выученных аята"", ""выученных аятов"")} из повторений?","Remove $n memorized ${if (n == 1) ""ayah"" else ""ayahs""} from your reviews?",$n ezberlenmiş ayet tekrarlardan kaldırılsın mı?
+HomeCopy:ayahCountLabel.#1,"$n ${russianPlural(n, ""аят"", ""аята"", ""аятов"")}","$n ${if (n == 1) ""ayah"" else ""ayahs""}",$n ayet
+HomeCopy:ayahShareLabel.#1,"$covered из $total ${if (total % 10 == 1 && total % 100 != 11) ""аята"" else ""аятов""}","$covered of $total ${if (total == 1) ""ayah"" else ""ayahs""}",$covered / $total ayet
+HomeCopy:stepCountLabel.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n adım
+HomeCopy:surahCountLabel.#1,"$n ${russianPlural(n, ""сура"", ""суры"", ""сур"")}","$n ${if (n == 1) ""surah"" else ""surahs""}",$n sure
+HomeCopy:passageCountLabel.#1,"$n ${russianPlural(n, ""отрывок"", ""отрывка"", ""отрывков"")}","$n ${if (n == 1) ""passage"" else ""passages""}",$n bölüm
+HomeCopy:single.#1,Аят $start,Ayah $start,Ayet $start
+HomeCopy:single.#2,Аяты $start–$end,Ayahs $start–$end,Ayet $start–$end
+HomeCopy:homeCopy.continuePlacePattern,Продолжить · {place},Continue · {place},Devam et · {place}
+HomeCopy:homeCopy.mushafPagePattern,Страница {n},Page {n},Sayfa {n}
+HomeCopy:homeCopy.lessonStripStepsPattern,Урок дня · {steps} · ≈{n} мин,Today’s lesson · {steps} · ≈{n} min,Günün dersi · {steps} · ≈{n} dk
+HomeCopy:homeCopy.lessonStripContinuePattern,Урок дня · Продолжить: {block},Today’s lesson · Continue: {block},Günün dersi · Devam et: {block}
+HomeCopy:homeCopy.lessonStripAllDone,На сегодня всё,All done for today,Bugünlük tamam
+HomeCopy:homeCopy.lessonBlockNew,Новое,New,Yeni
+HomeCopy:homeCopy.lessonBlockRecent,Недавнее,Recent,Yakın zamanda
+HomeCopy:homeCopy.lessonBlockOld,Старое,Old,Eski
+HomeCopy:homeCopy.filterMenuPattern,Фильтр: {value},Filter: {value},Filtre: {value}
+HomeCopy:homeCopy.surahActions,Действия с сурой,Surah actions,Sure işlemleri
+HomeCopy:homeCopy.greeting,Ассаляму алейкум,Assalamu alaikum,Selamün aleyküm
+HomeCopy:homeCopy.title,Коран,Quran,Kur'an
+HomeCopy:homeCopy.settings,Настройки,Settings,Ayarlar
+HomeCopy:homeCopy.progress,Прогресс,Progress,İlerleme
+HomeCopy:homeCopy.progressPattern,Прогресс: {n}%,Progress: {n}%,İlerleme: {n}%
+HomeCopy:homeCopy.continueLabel,Продолжить,Continue,Devam et
+HomeCopy:homeCopy.startWithFatiha,Начните с Аль-Фатихи,Start with Al-Fatihah,Fâtiha Suresi ile başlayın
+HomeCopy:homeCopy.read,Читать,Read,Oku
+HomeCopy:homeCopy.listen,Слушать,Listen,Dinle
+HomeCopy:homeCopy.pause,Пауза,Pause,Duraklat
+HomeCopy:homeCopy.ayahOfPattern,Аят {a} из {b},Ayah {a} of {b},Ayet {a} / {b}
+HomeCopy:homeCopy.lessonTitle,Урок дня,Today’s lesson,Günün dersi
+HomeCopy:homeCopy.lessonNewPattern,Новое: {range},New: {range},Yeni: {range}
+HomeCopy:homeCopy.lessonRecentPattern,Недавнее: {passages},Recent: {passages},Yakın zamanda: {passages}
+HomeCopy:homeCopy.lessonRecentProgressPattern,Недавнее: {a} из {b},Recent: {a} of {b},Yakın zamanda: {a} / {b}
+HomeCopy:homeCopy.lessonOldPattern,Старое: {range},Old: {range},Eski: {range}
+HomeCopy:homeCopy.lessonMinutesPattern,≈{n} мин,≈{n} min,≈{n} dk
+HomeCopy:homeCopy.lessonMinutesLeftPattern,ещё ≈{n} мин,≈{n} min left,≈{n} dk kaldı
+HomeCopy:homeCopy.lessonStart,Начать урок,Start lesson,Derse başla
+HomeCopy:homeCopy.lessonContinue,Продолжить урок,Continue lesson,Derse devam et
+HomeCopy:homeCopy.lessonDone,Урок выполнен,Lesson done,Ders tamamlandı
+HomeCopy:homeCopy.lessonTomorrowPattern,Завтра: {what},Tomorrow: {what},Yarın: {what}
+HomeCopy:homeCopy.lessonTomorrowDuePattern,повторить: {n},{n} to review,tekrar: {n}
+HomeCopy:homeCopy.lessonTomorrowNothing,Завтра: повторений нет,Tomorrow: nothing to review,Yarın: tekrar yok
+HomeCopy:homeCopy.lessonCatchingUp,Догоняем: часть урока перенесена на следующие дни,Catching up: part of the lesson moved to the coming days,Yetişiyoruz: dersin bir kısmı sonraki günlere kaldı
+HomeCopy:homeCopy.lessonInviteTitle,Составьте план,Make a plan,Bir plan yapın
+HomeCopy:homeCopy.lessonInviteBody,"Каждый день будет готовый урок: новое, недавнее и старое.","Every day you get a ready lesson: new, recent and old.","Her gün hazır bir ders olur: yeni, yakın zamanda ve eski."
+HomeCopy:homeCopy.lessonMakePlan,Составить план,Create a plan,Plan yap
+HomeCopy:homeCopy.lessonPlanFinished,План выполнен,Plan complete,Plan tamamlandı
+HomeCopy:homeCopy.lessonPlanFinishedBody,Все суры плана пройдены. Составьте следующий.,You have been through all the surahs of the plan. Make the next one.,Plandaki tüm sureler geçildi. Sıradaki planı yapın.
+HomeCopy:homeCopy.lessonNewPlan,Новый план,New plan,Yeni plan
+HomeCopy:homeCopy.myPlan,Мой план,My plan,Planım
+HomeCopy:homeCopy.lessonMore,Ещё,More,Daha fazla
+HomeCopy:homeCopy.recent,Вы читали,You read,Okuduklarınız
+HomeCopy:homeCopy.pinned,Закреплено,Pinned,Sabitlendi
+HomeCopy:homeCopy.searchPlaceholder,"Сура, аят или слово","Surah, ayah or word","Sure, ayet veya kelime"
+HomeCopy:homeCopy.clearSearch,Очистить,Clear,Temizle
+HomeCopy:homeCopy.filterAll,Все,All,Tümü
+HomeCopy:homeCopy.filterLearning,Учу,Learning,Ezberliyorum
+HomeCopy:homeCopy.filterLearned,Выучено,Memorized,Ezberlendi
+HomeCopy:homeCopy.smartOpen,Открыть,Open,Aç
+HomeCopy:homeCopy.smartTitlePattern,{name} · аят {n},{name} · ayah {n},{name} · ayet {n}
+HomeCopy:homeCopy.noResultsTitle,Ничего не найдено,Nothing found,Sonuç bulunamadı
+HomeCopy:homeCopy.noResultsBody,Попробуйте номер суры или «2:255».,Try a surah number or “2:255”.,Bir sure numarası veya “2:255” deneyin.
+HomeCopy:homeCopy.emptyLearningTitle,Пока ничего не заучивается,Nothing memorizing yet,Henüz ezberlenen sure yok
+HomeCopy:homeCopy.emptyLearningBody,"Нажмите и удерживайте суру, чтобы отметить её как «Учу».",Press and hold a surah to mark it as “Learning”.,Bir sureye basılı tutup “Ezberliyorum” olarak işaretleyin.
+HomeCopy:homeCopy.emptyLearnedTitle,Выученных сур пока нет,No memorized surahs yet,Henüz ezberlenmiş sure yok
+HomeCopy:homeCopy.emptyLearnedBody,"Когда выучите суру, отметьте её — она появится здесь.",Mark a surah as “Memorized” once you know it by heart.,Bir sureyi ezberleyince işaretleyin — burada görünür.
+HomeCopy:homeCopy.open,Открыть,Open,Aç
+HomeCopy:homeCopy.loadErrorTitle,Не удалось загрузить Коран,Can’t load the Quran,Kur'an yüklenemedi
+HomeCopy:homeCopy.loadErrorBody,"Проверьте интернет. При первом запуске он нужен, чтобы скачать текст.",Check your connection. The first launch needs it to download the text.,Bağlantınızı kontrol edin. İlk açılışta metni indirmek için internet gerekir.
+HomeCopy:homeCopy.retry,Ещё раз,Try again,Tekrar dene
+HomeCopy:homeCopy.sheetStatus,Статус суры,Surah status,Sure durumu
+HomeCopy:homeCopy.statusNotStarted,Не начато,Not started,Başlanmadı
+HomeCopy:homeCopy.statusLearning,Учу,Learning,Ezberliyorum
+HomeCopy:homeCopy.statusLearned,Выучено,Memorized,Ezberlendi
+HomeCopy:homeCopy.sheetLearning,Учу,Learning,Ezberliyorum
+HomeCopy:homeCopy.sheetKnown,Выучено,Memorized,Ezberlendi
+HomeCopy:homeCopy.learningPercentPattern,"Учу, выучено {n}%","Learning, {n}% memorized","Ezberliyorum, %{n} ezberlendi"
+HomeCopy:homeCopy.pin,Закрепить,Pin,Sabitle
+HomeCopy:homeCopy.unpin,Открепить,Unpin,Sabitlemeyi kaldır
+HomeCopy:homeCopy.listenSurah,Слушать суру,Listen to surah,Sureyi dinle
+HomeCopy:homeCopy.inPlan,в плане,in plan,planda
+HomeCopy:homeCopy.forgetBody,Расписание повторений этих аятов будет удалено.,The review schedule of these ayahs will be deleted.,Bu ayetlerin tekrar programı silinecek.
+HomeCopy:homeCopy.forgetConfirm,Убрать,Remove,Kaldır
+HomeCopy:homeCopy.cancel,Отмена,Cancel,İptal
+HomeCopy:homeCopy.play,Играть,Play,Oynat
+HomeCopy:homeCopy.stop,Остановить,Stop,Durdur
+HomeCopy:homeCopy.openPlayer,Открыть плеер,Open player,Oynatıcıyı aç
+HomeCopy:homeCopy.audioError,Нет связи · Ещё раз,No connection · Retry,Bağlantı yok · Tekrar dene
+HomeCopy:homeCopy.playerSubPattern,Аят {a} · {s},Ayah {a} · {s},Ayet {a} · {s}
+HomeCopy:homeCopy.learnedToastPattern,{name} — выучено,{name} — memorized,{name} — ezberlendi
+HomeCopy:homeCopy.learningToastPattern,{name} — в плане,{name} — in your plan,{name} — planda
+HomeCopy:homeCopy.statusUpdateFailed,Не удалось изменить статус суры,Couldn’t change the surah status,Sure durumu değiştirilemedi
+KhatmCopy:khatmCopy.title,Хатм,Khatm,Hatim
+KhatmCopy:khatmCopy.cardPendingPattern,Хатм: сегодня {pages} · {minutes},Khatm: today {pages} · {minutes},Hatim: bugün {pages} · {minutes}
+KhatmCopy:khatmCopy.cardDonePattern,Хатм: сегодня прочитано · завтра {pages},Khatm: read today · tomorrow {pages},Hatim: bugün okundu · yarın {pages}
+KhatmCopy:khatmCopy.cardCompleteTitle,Хатм завершён,Khatm complete,Hatim tamamlandı
+KhatmCopy:khatmCopy.cardCompleteBody,Все страницы плана прочитаны.,Every page of the plan is read.,Plandaki tüm sayfalar okundu.
+KhatmCopy:khatmCopy.progressPattern,Прочитано {read} из {total} стр.,{read} of {total} pages read,{total} sayfadan {read} okundu
+KhatmCopy:khatmCopy.behindPattern,Отстаёте на {pages},{pages} behind,{pages} geride
+KhatmCopy:khatmCopy.aheadPattern,Опережаете на {pages},{pages} ahead,{pages} önde
+KhatmCopy:khatmCopy.readButton,Читать,Read,Oku
+KhatmCopy:khatmCopy.markReadButton,Прочитано,Mark as read,Okundu
+KhatmCopy:khatmCopy.reachedPrompt,Вы дочитали сегодняшнюю норму. Отметить прочитанной?,You reached the end of today’s portion. Mark it as read?,Bugünün bölümünü bitirdiniz. Okundu olarak işaretlensin mi?
+KhatmCopy:khatmCopy.reachedConfirm,Отметить,Mark,İşaretle
+KhatmCopy:khatmCopy.minutesPattern,≈{n} мин,≈{n} min,≈{n} dk
+KhatmCopy:khatmCopy.pagesRangePattern,стр. {a}–{b},pages {a}–{b},sayfa {a}–{b}
+KhatmCopy:khatmCopy.pageOnePattern,стр. {a},page {a},sayfa {a}
+KhatmCopy:khatmCopy.markedToast,Норма отмечена,Portion marked as read,Bölüm işaretlendi
+KhatmCopy:khatmCopy.failed,Не удалось сохранить,Couldn’t save,Kaydedilemedi
+KhatmCopy:khatmCopy.screenTitle,Хатм,Khatm,Hatim
+KhatmCopy:khatmCopy.newPlanTitle,Выберите срок,Choose a time,Bir süre seçin
+KhatmCopy:khatmCopy.newPlanBody,"Хатм — прочитать Коран целиком. Выберите срок, и приложение разделит его на дни. На уроки хифза он не влияет.",A khatm is reading the whole Quran. Choose a time and the app splits it into days. It does not affect your memorization lessons.,"Hatim, Kur’an’ı baştan sona okumaktır. Bir süre seçin, uygulama onu günlere bölsün. Ezber derslerini etkilemez."
+KhatmCopy:khatmCopy.presetPattern,Начать хатм за {days},Start a khatm in {days},{days} içinde hatim başlat
+KhatmCopy:khatmCopy.toDate,Выбрать дату окончания,Choose an end date,Bitiş tarihini seç
+KhatmCopy:khatmCopy.startTitle,С какой страницы начать,Where to start,Nereden başlansın
+KhatmCopy:khatmCopy.fromFirstPage,С первой страницы,From the first page,İlk sayfadan
+KhatmCopy:khatmCopy.fromCurrentPattern,С текущей страницы {page},From my current page {page},Şu anki sayfa {page} üzerinden
+KhatmCopy:khatmCopy.summaryPattern,{pages} · до {date},{pages} · until {date},{pages} · {date} tarihine kadar
+KhatmCopy:khatmCopy.dailyPattern,В день: {pages},A day: {pages},Günde: {pages}
+KhatmCopy:khatmCopy.daysLeftPattern,Осталось {days},{days} left,Kalan: {days}
+KhatmCopy:khatmCopy.lastDay,Последний день хатма,The last day of the khatm,Hatmin son günü
+KhatmCopy:khatmCopy.overdueTitle,Срок хатма прошёл,The khatm’s end date has passed,Hatmin süresi geçti
+KhatmCopy:khatmCopy.newTarget,Новый срок,New end date,Yeni bitiş tarihi
+KhatmCopy:khatmCopy.changeTarget,Изменить срок,Change the end date,Bitiş tarihini değiştir
+KhatmCopy:khatmCopy.deletePlan,Удалить хатм,Delete the khatm,Hatmi sil
+KhatmCopy:khatmCopy.deleteTitle,Удалить хатм?,Delete the khatm?,Hatim silinsin mi?
+KhatmCopy:khatmCopy.deleteBody,Отметки о прочитанном исчезнут. Уроки хифза не затрагиваются.,The marks of what you read will be gone. Your memorization lessons are not touched.,Okunanların işaretleri kaybolur. Ezber dersleriniz etkilenmez.
+KhatmCopy:khatmCopy.delete,Удалить,Delete,Sil
+KhatmCopy:khatmCopy.cancel,Отмена,Cancel,Vazgeç
+KhatmCopy:khatmCopy.markUpToTitle,Отметить до страницы,Mark up to a page,Sayfaya kadar işaretle
+KhatmCopy:khatmCopy.markUpToHint,"Если читали сами, укажите последнюю прочитанную страницу.","If you read on your own, enter the last page you read.","Kendiniz okuduysanız, son okuduğunuz sayfayı girin."
+KhatmCopy:khatmCopy.markUpToAction,Отметить,Mark,İşaretle
+KhatmCopy:khatmCopy.pageLabel,Страница,Page,Sayfa
+KhatmCopy:khatmCopy.calendarTitle,Дни хатма,Days of the khatm,Hatmin günleri
+KhatmCopy:khatmCopy.legendRead,Прочитано,Read,Okundu
+KhatmCopy:khatmCopy.legendMissed,Пропущено,Missed,Kaçırıldı
+KhatmCopy:khatmCopy.legendToday,Сегодня,Today,Bugün
+KhatmCopy:khatmCopy.completeBanner,Хатм завершён,Khatm complete,Hatim tamamlandı
+KhatmCopy:khatmCopy.startNew,Начать новый хатм,Start a new khatm,Yeni hatim başlat
+KhatmCopy:khatmCopy.back,Назад,Back,Geri
+KhatmCopy:khatmCopy.createdToast,Хатм начат,Khatm started,Hatim başlatıldı
+KhatmCopy:khatmCopy.deletedToast,Хатм удалён,Khatm deleted,Hatim silindi
+KhatmCopy:khatmCopy.ramadanTitle,Рамадан,Ramadan,Ramazan
+KhatmCopy:khatmCopy.ramadanUpcomingPattern,Рамадан начнётся через {days},Ramadan begins in {days},Ramazan {days} sonra başlıyor
+KhatmCopy:khatmCopy.ramadanNightPattern,Ночь {n} · осталось {days},Night {n} · {days} left,{n}. gece · kalan: {days}
+KhatmCopy:khatmCopy.monthPlan,Хатм на месяц Рамадана,Khatm for the month of Ramadan,Ramazan ayı için hatim
+KhatmCopy:khatmCopy.monthPlanHint,604 страницы до конца Рамадана,604 pages until the end of Ramadan,Ramazan sonuna kadar 604 sayfa
+KhatmCopy:khatmCopy.monthPlanCreatedToast,Хатм на месяц создан,Khatm for the month created,Ay için hatim oluşturuldu
+KhatmCopy:khatmCopy.juzTitlePattern,Джуз ночи: {n},Juz of the night: {n},Gecenin cüzü: {n}
+KhatmCopy:khatmCopy.listenJuz,Слушать,Listen,Dinle
+KhatmCopy:khatmCopy.readJuz,Читать,Read,Oku
+KhatmCopy:khatmCopy.juzUnavailable,Не удалось запустить аудио,Couldn’t start the audio,Ses başlatılamadı
+LessonCardCopy:stepsWord.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n adım
+LessonCardCopy:lessonCardCopy.continueMemorizing,Продолжить заучивание,Continue memorizing,Ezbere devam et
+LessonCardCopy:lessonCardCopy.lessonSummary,Итоги урока,Lesson summary,Ders özeti
+LessonCardCopy:lessonCardCopy.quietInvite,Хотите заучивать? Составьте план — урок появится здесь,Want to memorize? Make a plan — the lesson will appear here,Ezberlemek ister misiniz? Bir plan yapın — ders burada görünecek
+LessonCardCopy:lessonCardCopy.recentHint,"Недавнее — то, что вы выучили за последние дни",Recent — what you learned in the last few days,Yakın zamanda — son günlerde ezberledikleriniz
+LessonCardCopy:lessonCardCopy.oldHint,"Старое — давно выученное, чтобы не забылось","Old — learned long ago, reviewed so it is not forgotten","Eski — uzun zaman önce ezberlenenler, unutulmasın diye"
+LessonCardCopy:lessonCardCopy.startLesson,Начать урок,Start the lesson,Derse başla
+LessonCardCopy:lessonCardCopy.continueBlockFmt,Продолжить: {block},Continue: {block},Devam et: {block}
+LessonCardCopy:lessonCardCopy.minutesFmt,≈{n} мин,≈{n} min,≈{n} dk
+LessonCardCopy:lessonCardCopy.stepsHeaderFmt,{steps} · ≈{n} мин,{steps} · ≈{n} min,{steps} · ≈{n} dk
+LessonCardCopy:lessonCardCopy.shortLessonFmt,Мало времени? Короткий урок: {blocks},Short on time? Short lesson: {blocks},Vaktiniz az mı? Kısa ders: {blocks}
+LessonCardCopy:lessonCardCopy.shortJoin,и,and,ve
+LessonCardCopy:lessonCardCopy.shortLessonOn,Сегодня короткий урок. Недавнее повторите завтра.,A short lesson today. Review Recent tomorrow.,Bugün kısa ders. Yakın zamandakini yarın tekrar edin.
+LessonCardCopy:lessonCardCopy.fullLesson,Вернуть Недавнее,Bring back Recent,Yakın zamandakini geri getir
+LessonCardCopy:lessonCardCopy.reviewFirstLine,Сегодня начнём с повторения,Today we start with review,Bugün tekrarla başlıyoruz
+LessonCardCopy:lessonCardCopy.howItWorks,Как устроен урок,How the lesson works,Ders nasıl işler
+LessonCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n gün
+LessonCopy:lessonCopy.title,Урок дня,Today's lesson,Günün dersi
+LessonCopy:lessonCopy.back,Назад,Back,Geri
+LessonCopy:lessonCopy.stepNew,Новое,New,Yeni
+LessonCopy:lessonCopy.stepRecent,Недавнее,Recent,Yakın zamanda
+LessonCopy:lessonCopy.stepOld,Старое,Old,Eski
+LessonCopy:lessonCopy.minutesLeftFmt,Осталось ≈ {n} мин,≈ {n} min left,Kalan ≈ {n} dk
+LessonCopy:lessonCopy.catchingUp,Догоняем: часть повторений перенесена на следующие дни,Catching up: some reviews were moved to the next days,Telafi ediyoruz: bazı tekrarlar sonraki günlere ertelendi
+LessonCopy:lessonCopy.stepProgressFmt,{a} из {b},{a} of {b},{a} / {b}
+LessonCopy:lessonCopy.stepDoneFmt,{name}: {a} из {b},{name}: {a} of {b},{name}: {a} / {b}
+LessonCopy:lessonCopy.phaseListen,Слушать,Listen,Dinleyin
+LessonCopy:lessonCopy.phaseRead,Читать,Read,Okuyun
+LessonCopy:lessonCopy.phaseRecall,Вспомнить,Recall,Hatırlayın
+LessonCopy:lessonCopy.listenPlay,Слушать,Listen,Dinle
+LessonCopy:lessonCopy.listenPause,Пауза,Pause,Duraklat
+LessonCopy:lessonCopy.listenReplay,Сначала,Restart,Baştan
+LessonCopy:lessonCopy.listenHintFmt,"Каждый аят ×{n}, затем весь отрывок ×{m}","Every ayah ×{n}, then the whole passage ×{m}","Her ayet ×{n}, sonra tüm bölüm ×{m}"
+LessonCopy:lessonCopy.listenHintOnlyAyahsFmt,Каждый аят ×{n},Every ayah ×{n},Her ayet ×{n}
+LessonCopy:lessonCopy.readHint,"Нажмите на аят, чтобы послушать его",Tap an ayah to hear it,Dinlemek için ayete dokunun
+LessonCopy:lessonCopy.next,Дальше,Next,İleri
+LessonCopy:lessonCopy.listenSettings,Настройки прослушивания,Listening settings,Dinleme ayarları
+LessonCopy:lessonCopy.settingsTitle,Настройки урока,Lesson settings,Ders ayarları
+LessonCopy:lessonCopy.ayahRepeatsLabel,Повторов каждого аята,Repeats of every ayah,Her ayetin tekrarı
+LessonCopy:lessonCopy.passageRepeatsLabel,Повторов всего отрывка,Repeats of the whole passage,Tüm bölümün tekrarı
+LessonCopy:lessonCopy.rangeOneFmt,Аят {a},Ayah {a},{a}. ayet
+LessonCopy:lessonCopy.rangeManyFmt,Аяты {a}–{b},Ayahs {a}–{b},{a}–{b}. ayetler
+LessonCopy:lessonCopy.overdueFmt,Просрочено на {n} дн.,{n} d overdue,{n} gün gecikti
+LessonCopy:lessonCopy.hardCountFmt,Трудных аятов: {n},Hard ayahs: {n},Zor ayetler: {n}
+LessonCopy:lessonCopy.listenFirst,Послушать сначала,Listen first,Önce dinle
+LessonCopy:lessonCopy.startRecall,Вспомнить,Recall,Hatırlayın
+LessonCopy:lessonCopy.exitTitle,Выйти из урока?,Leave the lesson?,Dersten çıkılsın mı?
+LessonCopy:lessonCopy.exitBody,Сделанное сохранено. Урок продолжится с первого невыполненного отрывка.,What you did is saved. The lesson goes on from the first passage that is not done.,"Yaptıklarınız kaydedildi. Ders, tamamlanmamış ilk bölümden devam eder."
+LessonCopy:lessonCopy.stay,Остаться,Stay,Kal
+LessonCopy:lessonCopy.leave,Выйти,Leave,Çık
+LessonCopy:lessonCopy.noPlanTitle,"Составьте план, и здесь появится урок",Make a plan and your lesson will appear here,"Bir plan yapın, ders burada görünsün"
+LessonCopy:lessonCopy.noPlanAction,Составить план,Make a plan,Plan yap
+LessonCopy:lessonCopy.nothingTitle,На сегодня заданий нет,Nothing to do today,Bugün yapılacak bir şey yok
+LessonCopy:lessonCopy.nothingBody,Загляните завтра — урок появится сам.,Come back tomorrow — the lesson will be here.,Yarın tekrar gelin — ders kendiliğinden çıkar.
+LessonCopy:lessonCopy.planDoneTitle,План выполнен,Plan complete,Plan tamamlandı
+LessonCopy:lessonCopy.planDoneBody,Все суры плана пройдены. Повторения вернутся по расписанию.,Every surah of the plan is covered. Reviews will come back on schedule.,Plandaki tüm sureler geçildi. Tekrarlar programa göre geri gelir.
+LessonCopy:lessonCopy.toHome,На главную,To home,Ana sayfaya
+LessonCopy:lessonCopy.saveFailed,Не удалось сохранить результат,Couldn't save the result,Sonuç kaydedilemedi
+LessonCopy:lessonCopy.summaryTitle,Урок выполнен,Lesson complete,Ders tamamlandı
+LessonCopy:lessonCopy.summaryCaption,На сегодня всё. Хорошая работа!,That's all for today. Well done!,Bugünlük bu kadar. Tebrikler!
+LessonCopy:lessonCopy.streakFmt,{n} подряд,{n} in a row,üst üste {n}
+LessonCopy:lessonCopy.forecastFinishFmt,План закончите ≈ {date},You will finish the plan ≈ {date},Planı yaklaşık {date} bitireceksiniz
+LessonCopy:lessonCopy.forecastBehindFmt,Отстаёте от срока: {ayahs},Behind schedule: {ayahs},Süreden geridesiniz: {ayahs}
+LessonCopy:lessonCopy.planFinished,План выполнен,Plan complete,Plan tamamlandı
+LessonCopy:lessonCopy.tomorrowFmt,Завтра: {what},Tomorrow: {what},Yarın: {what}
+LessonCopy:lessonCopy.tomorrowNothing,До завтра,See you tomorrow,Yarına kadar
+LessonCopy:lessonCopy.tomorrowAnd,и,and,ve
+LessonCopy:lessonCopy.tomorrowNewFmt,Новое · {name},New · {name},Yeni · {name}
+LessonCopy:lessonCopy.repetitionOne,{n} повторение,{n} review,{n} tekrar
+LessonCopy:lessonCopy.repetitionFew,{n} повторения,{n} reviews,{n} tekrar
+LessonCopy:lessonCopy.repetitionMany,{n} повторений,{n} reviews,{n} tekrar
+LessonCopy:lessonCopy.stepOfFmt,Шаг {a} из {b} · ≈{n} мин,Step {a} of {b} · ≈{n} min,Adım {a} / {b} · ≈{n} dk
+LessonCopy:lessonCopy.listenStepHint,Слушайте аят и повторяйте за чтецом,Listen to the ayah and repeat after the reciter,Ayeti dinleyin ve kâriyi tekrar edin
+LessonCopy:lessonCopy.recallStepHint,"Прочитайте по памяти, текст скрыт","Recite from memory, the text is hidden","Ezberden okuyun, metin gizli"
+LessonCopy:lessonCopy.linkTitle,Связка с прошлым уроком,Link with the last lesson,Önceki dersle bağlantı
+LessonCopy:lessonCopy.menuTranslation,Перевод,Translation,Çeviri
+LessonCopy:lessonCopy.menuHowItWorks,Как устроен урок,How the lesson works,Ders nasıl işler
+LessonCopy:lessonCopy.menuLabel,Меню урока,Lesson menu,Ders menüsü
+LessonCopy:lessonCopy.close,Закрыть,Close,Kapat
+LessonCopy:lessonCopy.done,Готово,Done,Bitti
+LessonCopy:lessonCopy.allDone,На сегодня всё,That's all for today,Bugünlük bu kadar
+LessonCopy:lessonCopy.voiceFreePerDay,1 бесплатная проверка в день,1 free check a day,Günde 1 ücretsiz sınama
+LessonCopy:lessonCopy.voiceUsedUp,Бесплатная проверка на сегодня использована,Today's free check is used,Bugünkü ücretsiz sınama kullanıldı
+LessonCopy:lessonCopy.stepsLabel,"Шаги нового: слушать, читать, вспомнить","Steps of the new passage: listen, read, recall","Yeni bölümün adımları: dinlemek, okumak, hatırlamak"
+LessonCopy:lessonCopy.tomorrowReview,повторение,review,tekrar
+LessonListenCopy:lessonListenCopy.ayahProgressPattern,Аят {a} из {n} · повтор {r} из {m},Ayah {a} of {n} · repeat {r} of {m},Ayet {a} / {n} · tekrar {r} / {m}
+LessonListenCopy:lessonListenCopy.passageProgressPattern,Весь отрывок · {p} из {m},Whole passage · {p} of {m},Tüm bölüm · {p} / {m}
+LessonListenCopy:lessonListenCopy.translationChip,Перевод,Translation,Çeviri
+ListenCopy:reader.echoChip,Эхо,Echo,Yankı
+ListenCopy:reader.echoTitle,Эхо,Echo,Yankı
+ListenCopy:reader.echoHint,"Чтец читает аят, затем идёт тишина чуть длиннее аята: повторите вслух. Цифра — сколько раз на каждый аят.","The reciter reads an ayah, then comes a silence a little longer than the ayah: repeat it aloud. The number is how many times per ayah.","Okuyucu ayeti okur, ardından ayetten biraz uzun bir sessizlik gelir: sesli tekrar edin. Sayı, her ayetin kaç kez tekrarlanacağıdır."
+ListenCopy:reader.echoSwitch,Повторяю за чтецом,I repeat after the reciter,Okuyucudan sonra tekrar ederim
+ListenCopy:reader.echoSwitchHint,После каждого чтения — тишина: повторите вслух.,After every reading there is a silence: repeat it aloud.,Her okumadan sonra sessizlik: sesli tekrar edin.
+ListenCopy:reader.oldButtonPattern,Слушать старое · ≈{n} мин,Listen to the old · ≈{n} min,Eskiyi dinle · ≈{n} dk
+ListenCopy:reader.oldPlayingPattern,Слушаю старое · {a} из {b},Listening to the old · {a} of {b},Eskiyi dinliyorum · {a} / {b}
+ListenCopy:reader.oldTitle,Слушать старое,Listen to the old,Eskiyi dinle
+ListenCopy:reader.oldSubtitlePattern,Круг на сегодня: {passages} · ≈{n} мин,Today's circle: {passages} · ≈{n} min,Bugünün döngüsü: {passages} · ≈{n} dk
+ListenCopy:reader.modeOnce,Один раз,Once,Bir kez
+ListenCopy:reader.modeEcho,С эхом,With echo,Yankılı
+ListenCopy:reader.passageOfPattern,Отрывок {a} из {b},Passage {a} of {b},Bölüm {a} / {b}
+ListenCopy:reader.previousPassage,Предыдущий отрывок,Previous passage,Önceki bölüm
+ListenCopy:reader.nextPassage,Следующий отрывок,Next passage,Sonraki bölüm
+ListenCopy:reader.done,Готово,Done,Bitti
+ListenCopy:reader.markHeard,Отметить: повторил на слух,Mark: I repeated it by ear,İşaretle: kulaktan tekrar ettim
+ListenCopy:reader.heardCountPattern,Дослушано до конца: {passages},Heard to the end: {passages},Sonuna kadar dinlendi: {passages}
+ListenCopy:reader.markedPattern,Отмечено: прослушано {passages},Marked: listened to {passages},İşaretlendi: dinlendi {passages}
+ListenCopy:reader.listenedBadge,Прослушано ✓,Listened ✓,Dinlendi ✓
+ListenCopy:reader.recalledBadge,Вспомнено ✓,Recalled ✓,Hatırlandı ✓
+ListenCopy:reader.startAgain,Слушать снова,Listen again,Yeniden dinle
+ListenCopy:reader.notRecallNote,"Это помощь, а не проверка: оценку «Помню / Ошибся» даёт только «Вспомнить», круг не сдвигается.","This is a help, not a check: only ""Recall"" gives ""I remember / I slipped"", and the circle does not move.","Bu bir yardım, sınama değil: ""Hatırlıyorum / Yanıldım"" notunu yalnızca ""Hatırlayın"" verir, döngü ilerlemez."
+ListenCopy:reader.dockQueuePattern,Старое {a}/{b},Old {a}/{b},Eski {a}/{b}
+ListenCopy:reader.sheetEmpty,В круге на сегодня нет отрывков.,There are no passages in today's circle.,Bugünün döngüsünde bölüm yok.
+ListenCopy:reader.nowPlayingLabel,Играет сейчас,Playing now,Şimdi çalıyor
+ListenCopy:reader.progressListenedPattern,Прослушано: {passages},Listened: {passages},Dinlendi: {passages}
+ListenCopy:reader.progressListenedMonthPattern,Прослушано за 30 дней: {passages},Listened in 30 days: {passages},30 günde dinlendi: {passages}
+MushafCopy:mushafCopy.tabSurahs,Суры,Surahs,Sureler
+MushafCopy:mushafCopy.tabJuz,Джузы,Juz,Cüzler
+MushafCopy:mushafCopy.juzSearchPlaceholder,Номер или название джуза,Juz number or name,Cüz numarası veya adı
+MushafCopy:mushafCopy.juzNoResultsBody,"Попробуйте номер джуза, «джуз 30» или аят в виде 2:255.","Try a juz number, ""juz 30"", or an ayah like 2:255.","Cüz numarasını, «30. cüz» veya 2:255 gibi bir ayeti yazın."
+MushafCopy:mushafCopy.juzPattern,Джуз {n},Juz {n},{n}. Cüz
+MushafCopy:mushafCopy.hizbPattern,Хизб {n},Hizb {n},{n}. Hizb
+MushafCopy:mushafCopy.hizbQuarterPattern,¼ хизба {n},¼ Hizb {n},¼ {n}. Hizb
+MushafCopy:mushafCopy.hizbHalfPattern,½ хизба {n},½ Hizb {n},½ {n}. Hizb
+MushafCopy:mushafCopy.hizbThreeQuartersPattern,¾ хизба {n},¾ Hizb {n},¾ {n}. Hizb
+MushafCopy:mushafCopy.pagePattern,стр. {n},p. {n},s. {n}
+MushafCopy:mushafCopy.sajda,Саджда,Sajdah,Secde
+MushafCopy:mushafCopy.sajdaObligatory,обязательная,obligatory,zorunlu
+MushafCopy:mushafCopy.sajdaRecommended,желательная,recommended,tavsiye edilen
+MushafCopy:mushafCopy.sajdaExplain,В этом месте совершают земной поклон (саджда тилава),A prostration (sajdah of recitation) is made at this place,Burada tilavet secdesi yapılır
+MushafCopy:mushafCopy.sajdaWhat,Что это значит,What this means,Bunun anlamı
+MushafCopy:mushafCopy.focusAction,Больше места,More room,Daha fazla alan
+MushafCopy:mushafCopy.focusHint,"Коснитесь страницы, чтобы вернуть панель",Tap the page to bring the bar back,Paneli geri getirmek için sayfaya dokunun
+NotesCopy:notesCopy.emptyTitle,Заметок пока нет,No notes yet,Henüz not yok
+NotesCopy:notesCopy.emptyBody,Нажмите на номер аята и выберите «Заметка». Ваша мысль появится здесь.,Tap an ayah number and choose “Note”. Your thought will appear here.,Ayet numarasına dokunun ve «Not»u seçin. Düşünceniz burada görünür.
+NotesCopy:notesCopy.emptyAction,Открыть Коран,Open the Quran,Kur’an’ı aç
+OnboardingCopy:measureRead.#1,$pages стр.,"$pages ${if (pages == 1) ""page"" else ""pages""}",$pages sayfa
+OnboardingCopy:measureMemorize.#1,$minutes мин,$minutes min,$minutes dk
+OnboardingCopy:perDayHint.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ günde $perDay yeni ayet
+OnboardingCopy:perDayHint.#2,новый аят,,
+OnboardingCopy:perDayHint.#3,новых аята,,
+OnboardingCopy:perDayHint.#4,новых аятов,,
+OnboardingCopy:perDayHint.#5, в день,,
+OnboardingCopy:n.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n gün
+OnboardingCopy:n.#2,"$n ${russianPlural(n, ""неделя"", ""недели"", ""недель"")}","$n ${if (n == 1) ""week"" else ""weeks""}",$n hafta
+OnboardingCopy:n.#3,"$n ${russianPlural(n, ""месяц"", ""месяца"", ""месяцев"")}","$n ${if (n == 1) ""month"" else ""months""}",$n ay
+OnboardingCopy:n.#4,"$n ${russianPlural(n, ""год"", ""года"", ""лет"")}","$n ${if (n == 1) ""year"" else ""years""}",$n yıl
+OnboardingCopy:unit.#1,минуту,minutes,dakika
+OnboardingCopy:unit.#2,минуты,,
+OnboardingCopy:unit.#3,минут,,
+OnboardingCopy:onboardingCopy.goalsTitle,Что вы хотите делать с Кораном?,What do you want to do with the Quran?,Kur’an ile ne yapmak istiyorsunuz?
+OnboardingCopy:onboardingCopy.goalsSubtitle,Выберите одну или несколько. Это можно изменить в любой момент.,Choose one or more. You can change this at any time.,Bir veya birkaçını seçin. Bunu istediğiniz zaman değiştirebilirsiniz.
+OnboardingCopy:onboardingCopy.goalReadTitle,Читать,Read,Okumak
+OnboardingCopy:onboardingCopy.goalReadHint,"Читать Коран по страницам, понемногу каждый день","Read the Quran by pages, a little every day","Kur’an’ı sayfa sayfa, her gün biraz okumak"
+OnboardingCopy:onboardingCopy.goalMeaningTitle,Понимать,Understand,Anlamak
+OnboardingCopy:onboardingCopy.goalMeaningHint,Читать смысл аятов понемногу каждый день,Read the meaning of the ayahs a little each day,Ayetlerin anlamını her gün biraz okumak
+OnboardingCopy:onboardingCopy.goalMemorizeTitle,Учить,Memorize,Ezberlemek
+OnboardingCopy:onboardingCopy.goalMemorizeHint,Учить суры наизусть и не забывать их,Learn surahs by heart and keep them,Sureleri ezberlemek ve unutmamak
+OnboardingCopy:onboardingCopy.goalsNeedOne,Выберите хотя бы одну цель,Choose at least one goal,En az bir hedef seçin
+OnboardingCopy:onboardingCopy.measuresTitle,Сколько в день?,How much a day?,Günde ne kadar?
+OnboardingCopy:onboardingCopy.measuresSubtitle,"Небольшая мера, которую можно выдержать. Её можно изменить в любой момент.",A small measure you can keep. You can change it at any time.,Sürdürebileceğiniz küçük bir ölçü. İstediğiniz zaman değiştirebilirsiniz.
+OnboardingCopy:onboardingCopy.measureReadLabel,Читать,Read,Okumak
+OnboardingCopy:onboardingCopy.measureMeaningLabel,Понимать,Understand,Anlamak
+OnboardingCopy:onboardingCopy.measureMemorizeLabel,Учить,Memorize,Ezberlemek
+OnboardingCopy:onboardingCopy.measureLess,Меньше,Less,Daha az
+OnboardingCopy:onboardingCopy.measureMore,Больше,More,Daha çok
+OnboardingCopy:onboardingCopy.whatToLearnTitle,Что учить,What to learn,Ne öğrenilecek
+OnboardingCopy:onboardingCopy.screenTitle,Ваш экран готов,Your screen is ready,Ekranınız hazır
+OnboardingCopy:onboardingCopy.screenSubtitle,Так будет выглядеть «Сегодня».,This is how Today will look.,“Bugün” böyle görünecek.
+OnboardingCopy:onboardingCopy.screenSubtitleQuran,Так будет выглядеть «Коран».,This is how the Quran tab will look.,“Kur’an” böyle görünecek.
+OnboardingCopy:onboardingCopy.screenSubtitleNoPreview,Так будет выглядеть панель.,This is how the bar will look.,Çubuk böyle görünecek.
+OnboardingCopy:onboardingCopy.screenTodayToggle,Показывать вкладку «Сегодня»,Show the “Today” tab,“Bugün” sekmesini göster
+OnboardingCopy:onboardingCopy.screenFooter,Карточки и вкладки можно менять в любой момент.,Cards and tabs can be changed at any time.,Kartlar ve sekmeler istediğiniz zaman değiştirilebilir.
+OnboardingCopy:onboardingCopy.startReadFromStart,Начать с Аль-Фатихи,Start with Al-Fatihah,Fâtiha’dan başla
+OnboardingCopy:onboardingCopy.continueReadingFmt,Продолжить с {place},Continue from {place},{place} yerinden devam et
+OnboardingCopy:onboardingCopy.startScroll,Листать с Аль-Фатихи,Scroll from Al-Fatihah,Fâtiha’dan kaydır
+OnboardingCopy:onboardingCopy.next,Далее,Next,Devam
+OnboardingCopy:onboardingCopy.later,Позже,Later,Sonra
+OnboardingCopy:onboardingCopy.start,Начать,Start,Başla
+OnboardingCopy:onboardingCopy.stepOf,Шаг {n} из {total},Step {n} of {total},Adım {n} / {total}
+OnboardingCopy:onboardingCopy.welcomeSubtitle,Заучивайте Коран каждый день — понемногу и без забывания,"Memorize the Quran every day — a little at a time, and never forget it",Kur’an’ı her gün ezberleyin — azar azar ve unutmadan
+OnboardingCopy:onboardingCopy.chooseLanguage,Выберите язык,Choose your language,Dilinizi seçin
+OnboardingCopy:onboardingCopy.chooseLanguageHint,Позже его можно изменить в настройках.,You can change it later in Settings.,Daha sonra Ayarlar'dan değiştirebilirsiniz.
+OnboardingCopy:onboardingCopy.textTitle,Размер текста,Text size,Metin boyutu
+OnboardingCopy:onboardingCopy.textHint,"Нажмите на размер, который удобно читать: аят выше меняется сразу. Позже его можно изменить в настройках.",Tap the size that is easy to read. The ayah above changes at once. You can change it later in Settings.,Okumaya uygun boyuta dokunun: yukarıdaki ayet hemen değişir. Daha sonra Ayarlar'dan değiştirebilirsiniz.
+OnboardingCopy:onboardingCopy.knownTitle,Что уже знаете?,What do you already know?,Zaten neleri biliyorsunuz?
+OnboardingCopy:onboardingCopy.knownSubtitle,"Отметьте суры, которые знаете наизусть. Мы будем их повторять, а не учить заново.",Mark the surahs you know by heart. We will review them instead of teaching them again.,"Ezbere bildiğiniz sureleri işaretleyin. Onları yeniden öğrenmeyeceğiz, tekrar edeceğiz."
+OnboardingCopy:onboardingCopy.knownOther,Другие суры,Other surahs,Diğer sureler
+OnboardingCopy:onboardingCopy.knownNone,Пока ничего,Nothing yet,Şimdilik hiçbiri
+OnboardingCopy:onboardingCopy.knownCountFmt,Отмечено: {count},Marked: {count},İşaretlenen: {count}
+OnboardingCopy:onboardingCopy.removeFmt,Убрать: {name},Remove: {name},Kaldır: {name}
+OnboardingCopy:onboardingCopy.presetTitle,Что будем учить?,What shall we learn?,Ne öğrenelim?
+OnboardingCopy:onboardingCopy.presetSubtitle,Начнём с посильного. Список можно изменить в «Моём плане».,Let’s start with something doable. You can change the list in My plan.,Kolayından başlayalım. Listeyi «Planım»dan değiştirebilirsiniz.
+OnboardingCopy:onboardingCopy.presetJuzAmma,Джуз Амма (с конца),Juz Amma (from the end),Amme cüzü (sondan)
+OnboardingCopy:onboardingCopy.presetJuzTabarak,Джуз Табарак,Juz Tabarak,Tebâreke cüzü
+OnboardingCopy:onboardingCopy.presetFromStart,С начала Корана,From the start of the Quran,Kur’an’ın başından
+OnboardingCopy:onboardingCopy.presetChoose,Выбрать суры,Choose surahs,Sure seç
+OnboardingCopy:onboardingCopy.presetStartFmt,Начнём с {name} · {ayahs},We start with {name} · {ayahs},Başlangıç: {name} · {ayahs}
+OnboardingCopy:onboardingCopy.allKnownJuzAmma,Вы уже знаете весь Джуз Амма,You already know all of Juz Amma,Amme cüzünün tamamını zaten biliyorsunuz
+OnboardingCopy:onboardingCopy.allKnownJuzTabarak,Вы уже знаете весь Джуз Табарак,You already know all of Juz Tabarak,Tebâreke cüzünün tamamını zaten biliyorsunuz
+OnboardingCopy:onboardingCopy.allKnownFromStart,Вы уже знаете весь Коран,You already know the whole Quran,Kur’an’ın tamamını zaten biliyorsunuz
+OnboardingCopy:onboardingCopy.allKnownCustom,Вы уже знаете все выбранные суры,You already know all the chosen surahs,Seçtiğiniz tüm sureleri zaten biliyorsunuz
+OnboardingCopy:onboardingCopy.customEmpty,"Выберите суры в том порядке, в каком будете их учить",Choose surahs in the order you will learn them,Sureleri öğreneceğiniz sırayla seçin
+OnboardingCopy:onboardingCopy.customOrderHint,Порядок — как вы выбрали,In the order you chose them,Sıra — seçtiğiniz gibi
+OnboardingCopy:onboardingCopy.presetReadOnly,Пока только читать и слушать,Just read and listen for now,Şimdilik sadece oku ve dinle
+OnboardingCopy:onboardingCopy.readyTitle,План готов,Your plan is ready,Planınız hazır
+OnboardingCopy:onboardingCopy.readySubtitle,Вот с чего мы начнём.,Here is where we start.,İşte buradan başlıyoruz.
+OnboardingCopy:onboardingCopy.readyLessonFmt,Урок 1: {range} · {min},Lesson 1: {range} · {min},1. ders: {range} · {min}
+OnboardingCopy:onboardingCopy.readyKnownFmt,Знаете: {count} — будем повторять,You know: {count} — we will review them,Bildikleriniz: {count} — tekrar edeceğiz
+OnboardingCopy:onboardingCopy.readyForecastFmt,{name}: закончите ≈ {date},{name}: you will finish ≈ {date},{name}: ≈ {date} bitirirsiniz
+OnboardingCopy:onboardingCopy.readyStart,Начать первый урок,Start the first lesson,İlk dersi başlat
+OnboardingCopy:onboardingCopy.readyPerDay,Аятов в день,Ayahs a day,Günde ayet
+OnboardingCopy:onboardingCopy.readyFewer,Меньше аятов в день,Fewer ayahs a day,Günde daha az ayet
+OnboardingCopy:onboardingCopy.readyMore,Больше аятов в день,More ayahs a day,Günde daha çok ayet
+OnboardingCopy:onboardingCopy.readyMinutesFmt,{min}–{max} {unit} в день,{min}–{max} {unit} a day,Günde {min}–{max} {unit}
+OnboardingCopy:onboardingCopy.finishFailed,Не получилось сохранить. Попробуйте ещё раз.,Couldn’t save. Please try again.,Kaydedilemedi. Lütfen tekrar deneyin.
+PagesCopy:pagesCopy.openAsText,Открыть текстом,Open as text,Metin olarak aç
+PagesCopy:pagesCopy.openAsPages,Открыть страницами,Open as pages,Sayfalar olarak aç
+PagesCopy:pagesCopy.notLoaded,Страница не загружена. Нужен интернет один раз,Page not loaded. The internet is needed once,Sayfa yüklenmedi. Bir kez internet gerekir
+PagesCopy:pagesCopy.retry,Ещё раз,Retry,Tekrar dene
+PagesCopy:pagesCopy.pageOfPattern,Страница {n} из 604,Page {n} of 604,604 sayfadan {n}. sayfa
+PagesCopy:pagesCopy.downloadsSection,Страницы мусхафа,Mushaf pages,Mushaf sayfaları
+PagesCopy:pagesCopy.downloadsHint,Раскладка и шрифты режима «Страницы»: с ними страницы открываются без интернета.,"The layout and fonts of the ""Pages"" mode: with them the pages open without the internet.",«Sayfalar» kipinin düzeni ve yazı tipleri: bunlarla sayfalar internetsiz açılır.
+PagesCopy:pagesCopy.downloadsJuzTitle,Страницы джуза {n},Pages of juz {n},{n}. cüzün sayfaları
+PagesCopy:pagesCopy.downloadsAllTitle,Все 604 страницы,All 604 pages,604 sayfanın tamamı
+PagesCopy:pagesCopy.downloadsPagesCount,{n} стр.,{n} pages,{n} sayfa
+PagesCopy:pagesCopy.downloadsFailedPages,Не скачано страниц: {n},{n} pages did not download,{n} sayfa indirilemedi
+PauseCopy:pauseCopy.rowTitle,Пауза,Pause,Ara ver
+PauseCopy:pauseCopy.rowSubtitle,Остановить уроки на несколько дней,Stop the lessons for a few days,Dersleri birkaç günlüğüne durdur
+PauseCopy:pauseCopy.rowActivePattern,На паузе до {date},On pause until {date},{date} tarihine kadar ara verildi
+PauseCopy:pauseCopy.extend,Продлить,Extend,Uzat
+PauseCopy:pauseCopy.resumeNow,Продолжить сейчас,Continue now,Şimdi devam et
+PauseCopy:pauseCopy.sheetTitle,Пауза плана,Pause the plan,Plana ara ver
+PauseCopy:pauseCopy.extendTitle,Продлить паузу,Extend the pause,Arayı uzat
+PauseCopy:pauseCopy.daysQuestion,На сколько дней,For how many days,Kaç gün
+PauseCopy:pauseCopy.less,Меньше дней,Fewer days,Daha az gün
+PauseCopy:pauseCopy.more,Больше дней,More days,Daha çok gün
+PauseCopy:pauseCopy.infoPattern,"Уроки вернутся {date}. Повторения сдвинутся на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days}; your days in a row are kept.,"Dersler {date} tarihinde geri gelir. Tekrarlar {days} ileri kayar, üst üste günler korunur."
+PauseCopy:pauseCopy.extendInfoPattern,"Уроки вернутся {date}. Повторения сдвинутся ещё на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days} more; your days in a row are kept.,"Dersler {date} tarihinde geri gelir. Tekrarlar {days} daha ileri kayar, üst üste günler korunur."
+PauseCopy:pauseCopy.confirmPause,Поставить на паузу,Pause the plan,Ara ver
+PauseCopy:pauseCopy.confirmExtend,Продлить паузу,Extend the pause,Arayı uzat
+PauseCopy:pauseCopy.resumeTitle,Продолжить сейчас?,Continue now?,Şimdi devam edilsin mi?
+PauseCopy:pauseCopy.resumeBody,"Уроки вернутся сегодня, повторения встанут на прежние места. Дни подряд сохранятся.",Lessons come back today and reviews return to their places. Your days in a row are kept.,"Dersler bugün geri gelir, tekrarlar eski yerlerine döner. Üst üste günler korunur."
+PauseCopy:pauseCopy.resumeConfirm,Продолжить,Continue,Devam et
+PauseCopy:pauseCopy.cancel,Отмена,Cancel,Vazgeç
+PauseCopy:pauseCopy.cardTitlePattern,План на паузе до {date},Plan paused until {date},Plana {date} tarihine kadar ara verildi
+PauseCopy:pauseCopy.cardBodyPattern,Уроки вернутся {date}. Дни подряд сохранены.,Lessons return on {date}. Your days in a row are kept.,Dersler {date} tarihinde geri gelir. Üst üste günler korundu.
+PauseCopy:pauseCopy.lessonBodyPattern,Уроки вернутся {date}.,Lessons return on {date}.,Dersler {date} tarihinde geri gelir.
+PauseCopy:pauseCopy.pausedToastPattern,План на паузе до {date},Plan paused until {date},Plana {date} tarihine kadar ara verildi
+PauseCopy:pauseCopy.resumedToast,Уроки возобновлены,Lessons are back,Dersler yeniden başladı
+PauseCopy:pauseCopy.failed,Не удалось сохранить,Couldn’t save,Kaydedilemedi
+PlanCopy:aboutMinutesLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""минуты"" else ""минут""}",,
+PlanCopy:remaining.#1,Осталось $remaining из $total аятов,$remaining of $total ayahs left,Kalan: $total ayetten $remaining
+PlanCopy:dayAndMonth.#1,,"$dayAndMonth, ${date.year}",
+PlanCopy:minutesLabel.#1,"$n ${russianPlural(n, ""минуту"", ""минуты"", ""минут"")}","$n ${if (n == 1) ""minute"" else ""minutes""}",$n dakika
+PlanCopy:daysLabel.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n gün
+PlanCopy:sign.#1,"$whole ${russianPlural(whole, ""страницу"", ""страницы"", ""страниц"")}","$whole ${if (whole == 1) ""page"" else ""pages""}",$whole sayfa
+PlanCopy:number.#1,$number страницы,$number pages,$number sayfa
+PlanCopy:planCopy.title,Мой план,My plan,Planım
+PlanCopy:planCopy.back,Назад,Back,Geri
+PlanCopy:planCopy.sectionWhat,Что учу,What I learn,Ne ezberliyorum
+PlanCopy:planCopy.scopeJuz30,Джуз Амма,Juz Amma,Amme cüzü
+PlanCopy:planCopy.scopeJuz29,Джуз Табарак,Juz Tabarak,Tebâreke cüzü
+PlanCopy:planCopy.scopeFromStart,С начала,From the start,Baştan
+PlanCopy:planCopy.scopeCustom,Свои суры,My surahs,Kendi surelerim
+PlanCopy:planCopy.describeJuz30,С конца: от коротких сур к длинным (114 → 78),From the end: short surahs first (114 → 78),Sondan: kısa surelerden uzunlara (114 → 78)
+PlanCopy:planCopy.describeJuz29,От коротких сур к длинным (77 → 67),Short surahs first (77 → 67),Kısa surelerden uzunlara (77 → 67)
+PlanCopy:planCopy.describeFromStart,По порядку мусхафа (1 → 114),In the order of the mushaf (1 → 114),Mushaf sırasıyla (1 → 114)
+PlanCopy:planCopy.describeCustom,Ваш список и порядок,Your list and your order,Sizin listeniz ve sıranız
+PlanCopy:planCopy.editOrder,Изменить порядок,Change the order,Sırayı değiştir
+PlanCopy:planCopy.addSurah,Добавить суру,Add a surah,Sure ekle
+PlanCopy:planCopy.remove,Убрать,Remove,Kaldır
+PlanCopy:planCopy.dragHandle,Перетащить,Drag,Sürükle
+PlanCopy:planCopy.moveUp,Выше,Move up,Yukarı taşı
+PlanCopy:planCopy.moveDown,Ниже,Move down,Aşağı taşı
+PlanCopy:planCopy.showAllPattern,Показать все ({n}),Show all ({n}),Tümünü göster ({n})
+PlanCopy:planCopy.showLess,Свернуть,Show less,Daralt
+PlanCopy:planCopy.queueEmpty,Добавьте хотя бы одну суру,Add at least one surah,En az bir sure ekleyin
+PlanCopy:planCopy.learnedMark,пройдена,covered,geçildi
+PlanCopy:planCopy.currentMark,сейчас,now,şimdi
+PlanCopy:planCopy.sectionPace,Темп,Pace,Tempo
+PlanCopy:planCopy.modePerDay,Аятов в день,Ayahs a day,Günde ayet
+PlanCopy:planCopy.modeByDate,Закончить к дате,Finish by a date,Tarihe kadar
+PlanCopy:planCopy.perDayLabel,аятов в день,ayahs a day,günde ayet
+PlanCopy:planCopy.finishBy,Закончить к,Finish by,Bitiş tarihi
+PlanCopy:planCopy.needPerDayPattern,нужно {ayahs} в день,you need {ayahs} a day,gerekli: günde {ayahs}
+PlanCopy:planCopy.minutesPerDayPattern,≈ {n} в день,≈ {n} a day,≈ günde {n}
+PlanCopy:planCopy.longLessonPattern,Это около {n} минут в день — урок будет длинным,That is about {n} minutes a day — the lesson will be long,Bu günde yaklaşık {n} dakika — ders uzun olacak
+PlanCopy:planCopy.tooFastPattern,"Слишком быстро: нужно {ayahs} в день, а в плане не больше 20.","Too fast: that needs {ayahs} a day, and a plan allows at most 20.","Çok hızlı: günde {ayahs} gerekiyor, ancak planda en fazla 20 olabilir."
+PlanCopy:planCopy.sectionOld,Круг старого,Review circle,Eskileri tekrar döngüsü
+PlanCopy:planCopy.oldTitlePattern,Повторять всё выученное за {n},Review everything memorized over {n},Ezberlenenlerin hepsini {n} içinde tekrar edin
+PlanCopy:planCopy.oldPagesPattern,≈ {pages} в день,≈ {pages} a day,≈ günde {pages}
+PlanCopy:planCopy.oldNone,"Когда появится выученное, здесь будет видно, сколько страниц в день вы повторяете.","Once something is memorized, this shows how many pages a day you review.",Ezberlediğiniz bir şey olunca burada günde kaç sayfa tekrar ettiğiniz görünür.
+PlanCopy:planCopy.oldHintPattern,Это около {minutes} в день. Круг в {days} — около {target}.,That is about {minutes} a day. A circle of {days} is about {target}.,Bu günde yaklaşık {minutes}. {days}lük döngü yaklaşık {target} sürer.
+PlanCopy:planCopy.oldSetDaysPattern,Поставить круг в {days},Set the circle to {days},Döngüyü {days} yap
+PlanCopy:planCopy.sectionForecast,Прогноз,Forecast,Tahmin
+PlanCopy:planCopy.finishOnPattern,Закончите ≈ {date},You will finish ≈ {date},Bitirirsiniz ≈ {date}
+PlanCopy:planCopy.finished,Все суры плана пройдены,All the surahs of the plan are covered,Plandaki tüm sureler geçildi
+PlanCopy:planCopy.forecastEmpty,"Добавьте суры, чтобы увидеть прогноз",Add surahs to see the forecast,Tahmin için sure ekleyin
+PlanCopy:planCopy.behindPattern,отстаёте на {ayahs},you are {ayahs} behind,{ayahs} geridesiniz
+PlanCopy:planCopy.save,Сохранить,Save,Kaydet
+PlanCopy:planCopy.create,Создать план,Create plan,Plan oluştur
+PlanCopy:planCopy.savedToast,План сохранён,Plan saved,Plan kaydedildi
+PlanCopy:planCopy.saveFailed,Не удалось сохранить план,Couldn’t save the plan,Plan kaydedilemedi
+PlanCopy:planCopy.delete,Удалить план,Delete plan,Planı sil
+PlanCopy:planCopy.deleteTitle,Удалить план?,Delete the plan?,Plan silinsin mi?
+PlanCopy:planCopy.deleteBody,Выученное останется: пропадут только очередь и темп.,What you memorized stays: only the queue and the pace go.,Ezberlediğiniz kalır: yalnızca sıra ve tempo silinir.
+PlanCopy:planCopy.deleteConfirm,Удалить,Delete,Sil
+PlanCopy:planCopy.deletedToast,План удалён,Plan deleted,Plan silindi
+PlanCopy:planCopy.cancel,Отмена,Cancel,İptal
+PlanCopy:planCopy.unsavedTitle,Сохранить изменения?,Save the changes?,Değişiklikler kaydedilsin mi?
+PlanCopy:planCopy.unsavedBody,Изменения плана ещё не сохранены.,The changes to the plan are not saved yet.,Plandaki değişiklikler henüz kaydedilmedi.
+PlanCopy:planCopy.discard,Не сохранять,Don’t save,Kaydetme
+PlanCopy:planCopy.keepEditing,Продолжить,Keep editing,Düzenlemeye devam
+PlanCopy:planCopy.addTitle,Добавить суру,Add a surah,Sure ekle
+PlanCopy:planCopy.searchPlaceholder,Сура или номер,Surah or number,Sure veya numara
+PlanCopy:planCopy.clearSearch,Очистить,Clear,Temizle
+PlanCopy:planCopy.added,Добавлена,Added,Eklendi
+PlanCopy:planCopy.noResults,Ничего не нашлось,Nothing found,Sonuç bulunamadı
+PlanCopy:planCopy.done,Готово,Done,Tamam
+PlanCopy:planCopy.pickDate,Выберите дату,Choose a date,Tarih seçin
+PlanCopy:planCopy.ok,Готово,Done,Tamam
+PlanCopy:planCopy.months,января,January,Ocak
+PlanCopy:planCopy.#1,февраля,February,Şubat
+PlanCopy:planCopy.#2,марта,March,Mart
+PlanCopy:planCopy.#3,апреля,April,Nisan
+PlanCopy:planCopy.#4,мая,May,Mayıs
+PlanCopy:planCopy.#5,июня,June,Haziran
+PlanCopy:planCopy.#6,июля,July,Temmuz
+PlanCopy:planCopy.#7,августа,August,Ağustos
+PlanCopy:planCopy.#8,сентября,September,Eylül
+PlanCopy:planCopy.#9,октября,October,Ekim
+PlanCopy:planCopy.#10,ноября,November,Kasım
+PlanCopy:planCopy.#11,декабря,December,Aralık
+PlayerRepeatCopy:playerRepeatCopy.reciterRow,Чтец,Reciter,Kâri
+PlayerRepeatCopy:playerRepeatCopy.repeatTitle,Повтор,Repeat,Tekrar
+PlayerRepeatCopy:playerRepeatCopy.modeNone,Нет,Off,Yok
+PlayerRepeatCopy:playerRepeatCopy.modeAyah,Аят,Ayah,Ayet
+PlayerRepeatCopy:playerRepeatCopy.modePassage,Отрывок,Passage,Bölüm
+PlayerRepeatCopy:playerRepeatCopy.ayahHint,"Каждый аят звучит столько раз, сколько выбрано.",Every ayah plays as many times as chosen.,Her ayet seçilen sayıda çalınır.
+PlayerRepeatCopy:playerRepeatCopy.passageHint,"Звучит выбранный отрывок, снова и снова.",The chosen passage plays again and again.,Seçilen bölüm tekrar tekrar çalınır.
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceTitle,Следующий аят автоматически,Next ayah automatically,Sonraki ayet otomatik
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceHint,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Tekrarlardan sonra ses kendiliğinden devam eder.
+PlayerRepeatCopy:playerRepeatCopy.statusWord,Повтор,Repeat,Tekrar
+PlayerRepeatCopy:playerRepeatCopy.statusAyah,аят,ayah,ayet
+PlayerRepeatCopy:playerRepeatCopy.statusPassage,отрывок,passage,bölüm
+ProgressCopy:heroAyahs.#1,"Пройдено: ${ayahCountLabel(covered, language)} · выучено: $learned","Covered: ${ayahCountLabel(covered, language)} · memorized: $learned","Geçilen: ${ayahCountLabel(covered, language)} · ezberlenen: $learned"
+ProgressCopy:hardCountLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""трудный"" else ""трудных""}",$n hard,$n zor
+ProgressCopy:streakWordsLabel.last,дней подряд,,
+ProgressCopy:streakWordsLabel.#1,день подряд,day in a row,gün üst üste
+ProgressCopy:streakWordsLabel.#2,дня подряд,days in a row,
+ProgressCopy:streakWordsLabel.#3,дней подряд,,
+ProgressCopy:progressCopy.heroWholePattern,Весь Коран: {s},Whole Quran: {s},Tüm Kur’an: {s}
+ProgressCopy:progressCopy.heroMemorizedPattern,Наизусть: {n},By heart: {n},Ezberde: {n}
+ProgressCopy:progressCopy.hardBody,"Аяты, где вы чаще ошибались",Ayahs where you slipped most often,En çok hata yaptığınız ayetler
+ProgressCopy:progressCopy.weakestPattern,"Слабее всего: {name}, {p}","Weakest: {name}, {p}","En zayıf: {name}, {p}"
+ProgressCopy:progressCopy.ramadanSummary,Итоги Рамадана,Ramadan in review,Ramazan özeti
+ProgressCopy:progressCopy.ramadanSummaryBody,Что вы прочитали и выучили за месяц,What you read and learned over the month,Ay boyunca okuduklarınız ve ezberledikleriniz
+ProgressCopy:progressCopy.reportWeekImage,Картинка за неделю,Picture for the week,Haftalık görsel
+ProgressCopy:progressCopy.reportOtherOptions,Другие варианты,Other options,Diğer seçenekler
+ProgressCopy:progressCopy.title,Прогресс,Progress,İlerleme
+ProgressCopy:progressCopy.back,Назад,Back,Geri
+ProgressCopy:progressCopy.ringDescriptionPattern,"{p}%: пройдено {a} из {b} аятов, выучено {l}","{p}%: {a} of {b} ayahs covered, {l} memorized","%{p}: {b} ayetten {a} ayet geçildi, {l} ayet ezberlendi"
+ProgressCopy:progressCopy.knownPattern,Выучено: {n},Memorized: {n},Ezberlenen: {n}
+ProgressCopy:progressCopy.learningPattern,Учу: {n},Learning: {n},Ezberliyorum: {n}
+ProgressCopy:progressCopy.planTitle,План,Plan,Plan
+ProgressCopy:progressCopy.planNoneTitle,Плана пока нет,No plan yet,Henüz plan yok
+ProgressCopy:progressCopy.planNoneBody,Составьте план — здесь появится прогноз окончания,Make a plan and the finish forecast will show up here,Bir plan yapın; bitiş tahmini burada görünsün
+ProgressCopy:progressCopy.planCreate,Составить план,Make a plan,Plan yap
+ProgressCopy:progressCopy.planFinishPattern,{scope}: закончите ≈ {date},{scope}: you will finish ≈ {date},{scope}: bitirirsiniz ≈ {date}
+ProgressCopy:progressCopy.planFinishedPattern,{scope}: все суры пройдены,{scope}: all surahs covered,{scope}: tüm sureler geçildi
+ProgressCopy:progressCopy.planBehindPattern,Отстаёте на {ayahs},You are {ayahs} behind,{ayahs} geridesiniz
+ProgressCopy:progressCopy.planAhead,Идёте с опережением,You are ahead of schedule,Programın önündesiniz
+ProgressCopy:progressCopy.planOnTrack,Идёте по графику,You are on schedule,Programa uygun gidiyorsunuz
+ProgressCopy:progressCopy.planNeedPacePattern,"Чтобы успеть к сроку, нужно {ayahs} в день",To make the date you need {ayahs} a day,Süreye yetişmek için günde {ayahs} gerekir
+ProgressCopy:progressCopy.planRingPattern,{scope}: {a} из {b} · {p} %,{scope}: {a} of {b} · {p}%,{scope}: {a} / {b} · %{p}
+ProgressCopy:progressCopy.wholeQuranPattern,Весь Коран: {a} из {b} · выучено {l},Whole Quran: {a} of {b} · memorized {l},Bütün Kur'an: {a} / {b} · ezberlenen {l}
+ProgressCopy:progressCopy.tileStreak,Дней подряд,Days in a row,Ardışık gün
+ProgressCopy:progressCopy.tileToday,Сегодня,Today,Bugün
+ProgressCopy:progressCopy.lessonDone,Урок выполнен,Lesson done,Ders tamamlandı
+ProgressCopy:progressCopy.lessonLeftPattern,Осталось {a} из {b},{a} of {b} left,Kalan {a} / {b}
+ProgressCopy:progressCopy.lessonNone,Урока нет,No lesson,Ders yok
+ProgressCopy:progressCopy.tileRetention,"Вспомнили с первого раза, 30 дней","Recalled first time, 30 days","İlk seferde hatırlanan, 30 gün"
+ProgressCopy:progressCopy.tileHard,Трудных аятов сейчас,Hard ayahs now,Şu an zor ayetler
+ProgressCopy:progressCopy.activityTitle,Неделя занятий,This week,Bu hafta
+ProgressCopy:progressCopy.activityEmpty,Выучите отрывок или повторите — здесь вырастут столбики.,Learn a passage or review one and the bars will grow here.,Bir bölüm ezberleyin ya da tekrar edin; çubuklar burada büyüsün.
+ProgressCopy:progressCopy.activityNew,Новое,New,Yeni
+ProgressCopy:progressCopy.activityReviewed,Повторено,Reviewed,Tekrar
+ProgressCopy:progressCopy.activityNone,без занятий,no activity,çalışma yok
+ProgressCopy:progressCopy.today,Сегодня,Today,Bugün
+ProgressCopy:progressCopy.months,янв,Jan,Oca
+ProgressCopy:progressCopy.#1,фев,Feb,Şub
+ProgressCopy:progressCopy.#2,мар,Mar,Mar
+ProgressCopy:progressCopy.#3,апр,Apr,Nis
+ProgressCopy:progressCopy.#4,мая,May,May
+ProgressCopy:progressCopy.#5,июн,Jun,Haz
+ProgressCopy:progressCopy.#6,июл,Jul,Tem
+ProgressCopy:progressCopy.#7,авг,Aug,Ağu
+ProgressCopy:progressCopy.#8,сен,Sep,Eyl
+ProgressCopy:progressCopy.#9,окт,Oct,Eki
+ProgressCopy:progressCopy.#10,ноя,Nov,Kas
+ProgressCopy:progressCopy.#11,дек,Dec,Ara
+ProgressCopy:progressCopy.datePattern,{d} {m},{m} {d},{d} {m}
+ProgressCopy:progressCopy.mapTitle,Карта Корана,Quran map,Kur'an haritası
+ProgressCopy:progressCopy.mapExpand,Показать карту,Show the map,Haritayı göster
+ProgressCopy:progressCopy.mapCollapse,Скрыть карту,Hide the map,Haritayı gizle
+ProgressCopy:progressCopy.mapHint,"Нажмите на ячейку, чтобы увидеть суру",Tap a cell to see the surah,Sureyi görmek için bir kareye dokunun
+ProgressCopy:progressCopy.statusNotStarted,Не начато,Not started,Başlanmadı
+ProgressCopy:progressCopy.statusLearning,Учу,Learning,Ezberliyorum
+ProgressCopy:progressCopy.statusLearned,Выучено,Memorized,Ezberlendi
+ProgressCopy:progressCopy.ayahsOfPattern,{a} из {b} аятов,{a} of {b} ayahs,{b} ayetten {a} ayet
+ProgressCopy:progressCopy.open,Открыть,Open,Aç
+ProgressCopy:progressCopy.juzTitle,Джузы,Juz,Cüzler
+ProgressCopy:progressCopy.juzHint,Нажмите на джуз — Коран откроется на его начале,Tap a juz to open the reader at its start,Bir cüze dokunun; okuyucu başlangıcında açılır
+ProgressCopy:progressCopy.juzPattern,Джуз {n},Juz {n},{n}. cüz
+ProgressCopy:progressCopy.hardTitle,Трудные места,Hard spots,Zor yerler
+ProgressCopy:progressCopy.hardNoneTitle,Пока нет трудных мест,No hard places yet,Henüz zor yer yok
+ProgressCopy:progressCopy.hardNoneBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,İlk ders denetimlerinden sonra görünürler.
+ProgressCopy:progressCopy.hardMorePattern,Ещё {n},{n} more,{n} tane daha
+ProgressCopy:progressCopy.hardLess,Свернуть,Show less,Daralt
+ProgressCopy:progressCopy.hardAyahDescriptionPattern,"{name}, аят {n}","{name}, ayah {n}","{name}, {n}. ayet"
+ProgressCopy:progressCopy.reportAction,Отчёт для устаза,Report for your teacher,Hoca için rapor
+ProgressCopy:progressCopy.reportCardBody,"Что выучено и повторено за неделю или месяц, трудные аяты и дни подряд — картинкой и текстом для Telegram или WhatsApp.","What you learned and reviewed over a week or a month, hard ayahs and your days in a row: a picture and a text for Telegram or WhatsApp.","Bir hafta ya da ayda ezberlenenler ve tekrar edilenler, zor ayetler ve seri: Telegram veya WhatsApp için görsel ve metin."
+ProgressCopy:progressCopy.reportRowBody,"За неделю или месяц: картинкой, PDF или текстом","A week or a month, as a picture, PDF or text","Bir hafta ya da ay: görsel, PDF veya metin"
+ProgressCopy:progressCopy.reportShare,Поделиться отчётом,Share the report,Raporu paylaş
+ProgressCopy:progressCopy.sheetBody,За какой период?,Which period?,Hangi dönem?
+ProgressCopy:progressCopy.periodWeek,За неделю,Past week,Haftalık
+ProgressCopy:progressCopy.periodMonth,За месяц,Past month,Aylık
+ProgressCopy:progressCopy.withImage,С картинкой,With a picture,Görselle birlikte
+ProgressCopy:progressCopy.withImageHint,Картинка-карточка и текст вместе,A card image together with the text,Kart görseli ve metin birlikte
+ProgressCopy:progressCopy.shareFailed,Не удалось подготовить отчёт,Couldn’t prepare the report,Rapor hazırlanamadı
+ProgressCopy:progressCopy.chooserTitle,Отправить отчёт,Send the report,Raporu gönder
+ProgressCopy:progressCopy.emptyTitle,Здесь появится ваш прогресс,Your progress will appear here,İlerlemeniz burada görünecek
+ProgressCopy:progressCopy.emptyBody,Выучите первый отрывок в уроке или отметьте суру «Выучено» — и карта Корана оживёт.,"Learn your first passage in the lesson, or mark a surah as “Memorized”, and the Quran map will come to life.",Derste ilk bölümü ezberleyin ya da bir sureyi “Ezberlendi” olarak işaretleyin; Kur'an haritası canlanacak.
+ProgressCopy:progressCopy.emptyAction,Составить план,Make a plan,Plan yap
+ProgressCopy:reportCopy.title,Отчёт по хифзу,Hifz report,Ezber raporu
+ProgressCopy:reportCopy.totalPattern,Пройдено: {a} из {b} аятов · выучено: {l},Covered: {a} of {b} ayahs · memorized: {l},Geçilen: {b} ayetten {a} ayet · ezberlenen: {l}
+ProgressCopy:reportCopy.newLabel,Пройдено новое,Newly covered,Yeni geçilen
+ProgressCopy:reportCopy.none,нет,none,yok
+ProgressCopy:reportCopy.reviewedLabel,Повторено,Reviewed,Tekrar edilen
+ProgressCopy:reportCopy.surahsPattern,Суры: {list},Surahs: {list},Sureler: {list}
+ProgressCopy:reportCopy.moreSurahsPattern,и ещё {n},and {n} more,ve {n} tane daha
+ProgressCopy:reportCopy.retentionLabel,Вспомнено без ошибок,Recalled first time,İlk seferde hatırlanan
+ProgressCopy:reportCopy.hardLabel,Трудные аяты,Hard ayahs,Zor ayetler
+ProgressCopy:reportCopy.activeDaysLabel,Дней с занятиями,Days with practice,Çalışılan gün
+ProgressCopy:reportCopy.streakLabel,Дней подряд,Days in a row,Ardışık gün
+ProgressCopy:reportCopy.planLabel,План,Plan,Plan
+ProgressCopy:reportCopy.finishPattern,Прогноз окончания: ≈ {date},Expected finish: ≈ {date},Tahmini bitiş: ≈ {date}
+ProgressCopy:reportCopy.finishedText,все суры плана пройдены,all surahs of the plan are covered,plandaki tüm sureler geçildi
+ProgressCopy:reportCopy.behindPattern,Отставание от срока: {ayahs},Behind schedule: {ayahs},Süreden geride: {ayahs}
+ProgressCopy:reportCopy.aheadText,Опережает срок,Ahead of schedule,Süreden önde
+ProgressCopy:reportCopy.onTrackText,Идёт по графику,On schedule,Programa uygun
+ProgressCopy:reportCopy.needPacePattern,Для срока нужно {ayahs} в день,Needs {ayahs} a day to meet the date,Süre için günde {ayahs} gerekir
+QuizCopy:leaveTitle.#1,Закончить тест?,End the test?,Test bitirilsin mi?
+QuizCopy:leaveBody.#1,Ответы этого теста не сохранятся.,Your answers in this test will not be saved.,Bu testteki cevaplar kaydedilmez.
+QuizCopy:leaveStay.#1,Продолжить,Keep going,Devam et
+QuizCopy:leaveConfirm.#1,Закончить,End,Bitir
+QuizCopy:questionCountLabel.#1,"$n ${russianPlural(n, ""вопрос"", ""вопроса"", ""вопросов"")}","$n ${if (n == 1) ""question"" else ""questions""}",$n soru
+QuizCopy:quizCopy.title,Тест,Test,Test
+QuizCopy:quizCopy.back,Назад,Back,Geri
+QuizCopy:quizCopy.loadingMessage,Готовим вопросы,Preparing the questions,Sorular hazırlanıyor
+QuizCopy:quizCopy.entrySubtitlePattern,{questions} по пройденному,{questions} on what you know,Geçtiklerinizden {questions}
+QuizCopy:quizCopy.lessonButtonPattern,Тест · {questions},Test · {questions},Test · {questions}
+QuizCopy:quizCopy.progressPattern,{a} из {b},{a} of {b},{a} / {b}
+QuizCopy:quizCopy.continueTitle,Продолжите аят,Continue the ayah,Ayeti tamamlayın
+QuizCopy:quizCopy.continueHint,"Вспомните, как он продолжается.",Recall how it continues.,Devamını hatırlayın.
+QuizCopy:quizCopy.nextTitle,Какой аят дальше?,Which ayah comes next?,Sonraki ayet hangisi?
+QuizCopy:quizCopy.nextHint,Вспомните следующий аят.,Recall the next ayah.,Sonraki ayeti hatırlayın.
+QuizCopy:quizCopy.whatNext,Что дальше?,What comes next?,Sırada ne var?
+QuizCopy:quizCopy.startTitle,С чего начинается сура,How the surah begins,Sure nasıl başlar
+QuizCopy:quizCopy.startHint,Вспомните первый аят этой суры.,Recall the first ayah of this surah.,Bu surenin ilk ayetini hatırlayın.
+QuizCopy:quizCopy.orderTitle,Расставьте по порядку,Put them in order,Sıraya dizin
+QuizCopy:quizCopy.orderHint,"Нажимайте на аяты по порядку, как они идут в суре.",Tap the ayahs in the order they come in the surah.,Ayetlere surede geldikleri sırayla dokunun.
+QuizCopy:quizCopy.whereTitle,Где этот аят?,Where is this ayah?,Bu ayet nerede?
+QuizCopy:quizCopy.whereHint,"Выберите суру, из которой этот аят.",Choose the surah this ayah is from.,Bu ayetin hangi sureden olduğunu seçin.
+QuizCopy:quizCopy.tellApartTitle,Сравните похожие аяты,Compare similar ayahs,Benzer ayetleri karşılaştırın
+QuizCopy:quizCopy.tellApartHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",İki ayeti de ortak başlangıçtan hatırlayın. Sonra karşılaştırın.
+QuizCopy:quizCopy.hiddenText,Текст скрыт,Text is hidden,Metin gizli
+QuizCopy:quizCopy.show,Показать,Show,Göster
+QuizCopy:quizCopy.knew,Знал,Knew it,Biliyordum
+QuizCopy:quizCopy.didNotKnow,Не знал,Didn’t know,Bilmiyordum
+QuizCopy:quizCopy.check,Проверить,Check,Kontrol et
+QuizCopy:quizCopy.clearOrder,Сначала,Start over,Baştan
+QuizCopy:quizCopy.next,Дальше,Next,Sonraki
+QuizCopy:quizCopy.seeResult,Итог,Result,Sonuç
+QuizCopy:quizCopy.right,Верно,Correct,Doğru
+QuizCopy:quizCopy.wrong,Не совсем,Not quite,Tam değil
+QuizCopy:quizCopy.correctOrder,Правильный порядок,The right order,Doğru sıra
+QuizCopy:quizCopy.itIsSurahPattern,Это сура {name},It is {name},Bu {name} suresi
+QuizCopy:quizCopy.orderPlacePattern,Место {a},Place {a},{a}. sıra
+QuizCopy:quizCopy.ayahPattern,Аят {a},Ayah {a},{a}. ayet
+QuizCopy:quizCopy.resultPattern,Знал {a} из {b},Knew {a} of {b},{b} sorudan {a} tanesini bildim
+QuizCopy:quizCopy.allRight,Все ответы верные.,Every answer was right.,Tüm cevaplar doğru.
+QuizCopy:quizCopy.missedHeader,К чему стоит вернуться,Worth going back to,Dönüp bakmaya değer
+QuizCopy:quizCopy.markedNote,"Аяты, в которых ошибся в тексте, отмечены как трудные.",Ayahs you got wrong in the text are marked as difficult.,Metinde yanlış yapılan ayetler zor olarak işaretlendi.
+QuizCopy:quizCopy.openInReader,Открыть в Коране,Open in the reader,Okuyucuda aç
+QuizCopy:quizCopy.moreQuestionsPattern,Ещё {questions},Another {questions},{questions} daha
+QuizCopy:quizCopy.done,Готово,Done,Bitti
+QuizCopy:quizCopy.emptyTitle,Пока рано для теста,Too early for a test,Test için henüz erken
+QuizCopy:quizCopy.emptyBody,"Тест появится, когда пройдено хотя бы 5 аятов.",The test appears once at least 5 ayahs are covered.,En az 5 ayet geçilince test açılır.
+ReaderCopy:readerCopy.back,Назад,Back,Geri
+ReaderCopy:readerCopy.textSettings,Вид текста,Text appearance,Metin görünümü
+ReaderCopy:readerCopy.more,Ещё,More,Daha fazla
+ReaderCopy:readerCopy.readingProgress,Прогресс чтения,Reading progress,Okuma ilerlemesi
+ReaderCopy:readerCopy.ayah,Аят,Ayah,Ayet
+ReaderCopy:readerCopy.meccan,Мекканская,Meccan,Mekki
+ReaderCopy:readerCopy.medinan,Мединская,Medinan,Medeni
+ReaderCopy:readerCopy.ofWord,из,of,
+ReaderCopy:readerCopy.ayahWord,аят,ayah,ayet
+ReaderCopy:readerCopy.ayahWordFew,аята,ayahs,ayet
+ReaderCopy:readerCopy.ayahWordMany,аятов,ayahs,ayet
+ReaderCopy:readerCopy.goToAyah,Перейти к аяту…,Go to ayah…,Ayete git…
+ReaderCopy:readerCopy.goToTitle,Перейти к аяту,Go to ayah,Ayete git
+ReaderCopy:readerCopy.goTo,Перейти,Go,Git
+ReaderCopy:readerCopy.surahStatusTitle,Статус суры,Surah status,Sure durumu
+ReaderCopy:readerCopy.surahStatusHint,"«Выучено» добавит суру в повторения, «Учу» — в ваш план.","""Memorized"" adds the surah to your reviews, ""Learning"" adds it to your plan.","«Ezberlendi» sureyi tekrarlara, «Ezberliyorum» planınıza ekler."
+ReaderCopy:readerCopy.notStarted,Не начато,Not started,Başlanmadı
+ReaderCopy:readerCopy.learning,Учу,Learning,Ezberliyorum
+ReaderCopy:readerCopy.learned,Выучено,Memorized,Ezberlendi
+ReaderCopy:readerCopy.learnedToastFmt,{name} — выучено,{name} — memorized,{name} — ezberlendi
+ReaderCopy:readerCopy.statusError,Не удалось обновить статус,Couldn't update the status,Durum güncellenemedi
+ReaderCopy:readerCopy.choiceLearning,Учу,Learning,Ezberliyorum
+ReaderCopy:readerCopy.choiceKnown,Выучено,Memorized,Ezberlendi
+ReaderCopy:readerCopy.removeLearnedOne,Убрать {n} выученный аят из повторений?,Remove {n} memorized ayah from your reviews?,{n} ezberlenmiş ayet tekrarlardan çıkarılsın mı?
+ReaderCopy:readerCopy.removeLearnedFew,Убрать {n} выученных аята из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ezberlenmiş ayet tekrarlardan çıkarılsın mı?
+ReaderCopy:readerCopy.removeLearnedMany,Убрать {n} выученных аятов из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ezberlenmiş ayet tekrarlardan çıkarılsın mı?
+ReaderCopy:readerCopy.removeLearnedHint,Прогресс повторений этих аятов будет потерян.,The review progress of these ayahs will be lost.,Bu ayetlerin tekrar ilerlemesi kaybolacak.
+ReaderCopy:readerCopy.removeAction,Убрать,Remove,Çıkar
+ReaderCopy:readerCopy.cancelAction,Отмена,Cancel,Vazgeç
+ReaderCopy:readerCopy.nextSurah,Следующая сура,Next surah,Sonraki sure
+ReaderCopy:readerCopy.quranFinished,Вы дочитали Коран до конца,You have reached the end of the Quran,Kur’an’ı sonuna kadar okudunuz
+ReaderCopy:readerCopy.startOver,Начать сначала,Start over,Baştan başla
+ReaderCopy:readerCopy.notLoaded,Не удалось загрузить суру,Couldn't load the surah,Sure yüklenemedi
+ReaderCopy:readerCopy.retry,Ещё раз,Retry,Tekrar dene
+ReaderCopy:readerCopy.translationNotLoaded,Перевод не загружен,Translation not loaded,Çeviri yüklenmedi
+ReaderCopy:readerCopy.jumpToCurrent,К текущему аяту,Back to current ayah,Geçerli ayete
+ReaderCopy:readerCopy.playingElsewhereFmt,Играет: {name},Playing: {name},Çalıyor: {name}
+ReaderCopy:readerCopy.reciter,Аль-Афаси,Al-Afasy,El-Afasi
+ReaderCopy:readerCopy.play,Воспроизвести,Play,Oynat
+ReaderCopy:readerCopy.pause,Пауза,Pause,Duraklat
+ReaderCopy:readerCopy.previous,Предыдущий аят,Previous ayah,Önceki ayet
+ReaderCopy:readerCopy.next,Следующий аят,Next ayah,Sonraki ayet
+ReaderCopy:readerCopy.expandPlayer,Развернуть плеер,Expand player,Oynatıcıyı genişlet
+ReaderCopy:readerCopy.collapsePlayer,Свернуть плеер,Collapse player,Oynatıcıyı daralt
+ReaderCopy:readerCopy.noConnectionRetry,Нет связи · Ещё раз,No connection · Retry,Bağlantı yok · Tekrar dene
+ReaderCopy:readerCopy.yourTurn,Ваша очередь,Your turn,Sıra sizde
+ReaderCopy:readerCopy.secondsShort,сек,s,sn
+ReaderCopy:readerCopy.repeatPassage,Повтор отрывка,Repeat a passage,Bölüm tekrarı
+ReaderCopy:readerCopy.fromAyah,С аята,From ayah,İlk ayet
+ReaderCopy:readerCopy.toAyah,По аят,To ayah,Son ayet
+ReaderCopy:readerCopy.startRepeat,Повторять,Repeat,Tekrarla
+ReaderCopy:readerCopy.stopRepeat,Остановить повтор,Stop repeating,Tekrarı durdur
+ReaderCopy:readerCopy.pauseBetween,Пауза между аятами,Pause between ayahs,Ayetler arasında ara
+ReaderCopy:readerCopy.pauseHint,"Время, чтобы повторить за чтецом.",Time to recite after the reciter.,Okuyucudan sonra tekrarlamak için süre.
+ReaderCopy:readerCopy.none,Нет,None,Yok
+ReaderCopy:readerCopy.speed,Скорость,Speed,Hız
+ReaderCopy:readerCopy.sleepTimer,Таймер сна,Sleep timer,Uyku zamanlayıcısı
+ReaderCopy:readerCopy.sleepOff,Выкл,Off,Kapalı
+ReaderCopy:readerCopy.sleepEndOfSurah,Конец суры,End of surah,Sure sonu
+ReaderCopy:readerCopy.sleepMinutesFmt,{m} мин,{m} min,{m} dk
+ReaderCopy:readerCopy.sleepLeftFmt,Осталось {time},{time} left,Kalan: {time}
+ReaderCopy:readerCopy.audioPosition,Позиция в аяте,Position in the ayah,Ayetteki konum
+ReaderCopy:readerCopy.selectAyahFmt,Выбрать аят {n},Select ayah {n},{n}. ayeti seç
+ReaderCopy:readerCopy.ayahActions,Действия с аятом,Ayah actions,Ayet işlemleri
+ReaderCopy:readerCopy.listenFromHere,Слушать отсюда,Listen from here,Buradan dinle
+ReaderCopy:readerCopy.repeatThisAyah,Повторять этот аят,Repeat this ayah,Bu ayeti tekrarla
+ReaderCopy:readerCopy.ayahStatus,Статус аята,Ayah status,Ayet durumu
+ReaderCopy:readerCopy.note,Заметка,Note,Not
+ReaderCopy:readerCopy.noteHint,Добавьте заметку к этому аяту,Add a note to this ayah,Bu ayete not ekleyin
+ReaderCopy:readerCopy.saveNote,Сохранить,Save,Kaydet
+ReaderCopy:readerCopy.noteSaved,Заметка сохранена,Note saved,Not kaydedildi
+ReaderCopy:readerCopy.noteRemoved,Заметка удалена,Note removed,Not silindi
+ReaderCopy:readerCopy.hasNote,Есть заметка,Has a note,Notu var
+ReaderCopy:readerCopy.weakAyah,Трудный аят,Hard ayah,Zor ayet
+ReaderCopy:readerCopy.reviewDue,Пора повторить,Due for review,Tekrar zamanı geldi
+ReaderCopy:readerCopy.reviewInFmt,Повторение через {n} дн.,Review in {n} d,{n} gün sonra tekrar
+ReaderCopy:readerCopy.inOldCircle,В круге старого,In the review circle,Tekrar döngüsünde
+ReaderCopy:readerCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Buradan kendinizi sınayın
+ReaderCopy:readerCopy.knowThisAyah,Знаю этот аят,I know this ayah,Bu ayeti biliyorum
+ReaderCopy:readerCopy.removeFromLearned,Убрать из выученных,Remove from memorized,Ezberlenenlerden çıkar
+ReaderCopy:readerCopy.copyAction,Копировать,Copy,Kopyala
+ReaderCopy:readerCopy.copied,Скопировано,Copied,Kopyalandı
+ReaderCopy:readerCopy.share,Поделиться,Share,Paylaş
+ReaderCopy:readerCopy.quranRef,Коран,Quran,Kur’an
+ReaderCopy:readerCopy.textSize,Размер текста,Text size,Metin boyutu
+ReaderCopy:readerCopy.translationSize,Размер перевода,Translation size,Çeviri boyutu
+ReaderCopy:readerCopy.fontStyle,Шрифт,Font,Yazı tipi
+ReaderCopy:readerCopy.translation,Перевод,Translation,Çeviri
+ReaderCopy:readerCopy.theme,Тема,Theme,Tema
+ReaderCopy:readerCopy.highlightWords,Подсветка слов при слушании,Highlight words while listening,Dinlerken kelimeyi vurgula
+ReaderCopy:readerCopy.keepScreenOn,Не гасить экран,Keep screen on,Ekranı açık tut
+ReaderVoiceCopy:readerVoiceCopy.listenAction,Слушать,Listen,Dinle
+ReaderVoiceCopy:readerVoiceCopy.follow,Следить за чтением,Follow my reading,Okumayı izle
+ReaderVoiceCopy:readerVoiceCopy.followShort,Следить,Follow,İzle
+ReaderVoiceCopy:readerVoiceCopy.checkYourself,Проверьте себя,Check yourself,Kendinizi sınayın
+ReaderVoiceCopy:readerVoiceCopy.pagesAction,Страницы,Pages,Sayfalar
+ReaderVoiceCopy:readerVoiceCopy.textAction,Текст,Text,Metin
+ReaderVoiceCopy:readerVoiceCopy.feedFromPlace,Смыслы с этого места,Meanings from here,Meâller buradan
+ReaderVoiceCopy:readerVoiceCopy.feedFromAyah,Смыслы с этого аята,Meanings from this ayah,Meâller bu ayetten
+ReaderVoiceCopy:readerVoiceCopy.goToAyahMenu,Перейти к аяту…,Go to ayah…,Ayete git…
+ReaderVoiceCopy:readerVoiceCopy.textAndFont,Текст и шрифт…,Text and font…,Metin ve yazı tipi…
+ReaderVoiceCopy:readerVoiceCopy.arabicText,Арабский текст,Arabic text,Arapça metin
+ReaderVoiceCopy:readerVoiceCopy.smaller,Меньше,Smaller,Daha küçük
+ReaderVoiceCopy:readerVoiceCopy.larger,Больше,Larger,Daha büyük
+ReaderVoiceCopy:readerVoiceCopy.repeatPattern,Повтор {n} из {total},Repeat {n} of {total},Döngü {n} / {total}
+ReaderVoiceCopy:readerVoiceCopy.followIntro,"Вы читаете вслух, а подсветка идёт за вашим голосом.",You read aloud and the highlight follows your voice.,"Siz sesli okursunuz, vurgu sesinizi izler."
+ReaderVoiceCopy:readerVoiceCopy.listeningPattern,Слушаю · аят {n},Listening · ayah {n},Dinliyorum · ayet {n}
+ReaderVoiceCopy:readerVoiceCopy.stop,Стоп,Stop,Durdur
+ReaderVoiceCopy:readerVoiceCopy.louder,Не слышно? Читайте громче и ближе к телефону,Can't hear you? Read louder and closer to the phone,Sesiniz duyulmuyor mu? Daha yüksek sesle ve telefona yakın okuyun
+ReaderVoiceCopy:readerVoiceCopy.surahDone,Сура прочитана,Surah finished,Sure okundu
+ReaderVoiceCopy:readerVoiceCopy.nextSurahAction,Следующая сура,Next surah,Sonraki sure
+ReaderVoiceCopy:readerVoiceCopy.followInfo,"Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.","It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.","Kelimeleri karşılaştırır, tecvidi değil. Sessiz odada daha iyi. Hocanın yerini tutmaz."
+ReaderVoiceCopy:readerVoiceCopy.followInfoLabel,Как это работает,How it works,Nasıl çalışır
+ReaderVoiceCopy:readerVoiceCopy.resumeAction,Продолжить,Continue,Devam et
+ReaderVoiceCopy:readerVoiceCopy.redWordHint,"Слово красное, но вы прочитали его верно? Нажмите на него.",A word is red but you read it right? Tap it.,Kelime kırmızı ama doğru okudunuz mu? Dokunun.
+ReaderVoiceCopy:readerVoiceCopy.markCorrect,Я прочитал верно,I read it right,Doğru okudum
+ReaderVoiceCopy:readerVoiceCopy.freePerDay,1 раз в день бесплатно,1 a day is free,Günde 1 kez ücretsiz
+ReaderVoiceCopy:readerVoiceCopy.paywallReason,Проверьте себя голосом — 1 раз в день бесплатно,Check yourself by voice — 1 a day is free,Kendinizi sesle sınayın — günde 1 kez ücretsiz
+ReaderVoiceCopy:readerVoiceCopy.zoomIn,Увеличить,Zoom in,Yakınlaştır
+ReaderVoiceCopy:readerVoiceCopy.zoomOut,Уменьшить,Zoom out,Uzaklaştır
+ReaderVoiceCopy:readerVoiceCopy.zoomReset,Вернуть масштаб,Reset zoom,Yakınlaştırmayı sıfırla
+ReadingCopy:readingCopy.viewTitle,Вид чтения,Reading view,Okuma görünümü
+ReadingCopy:readingCopy.viewArabicTranslation,Арабский и перевод,Arabic and translation,Arapça ve meal
+ReadingCopy:readingCopy.viewTranslation,Только перевод,Translation only,Yalnız meal
+ReadingCopy:readingCopy.viewArabic,Только арабский,Arabic only,Yalnız Arapça
+ReadingCopy:readingCopy.viewPages,Страницы,Pages,Sayfalar
+ReadingCopy:readingCopy.viewOneByOne,По одному аяту,One ayah at a time,Ayet ayet
+ReadingCopy:readingCopy.arabicSize,Размер арабского,Arabic size,Arapça boyutu
+ReadingCopy:readingCopy.translationSize,Размер перевода,Translation size,Meal boyutu
+ReadingCopy:readingCopy.fontLink,Шрифт и оформление,Font and style,Yazı tipi ve görünüm
+ReadingCopy:readingCopy.tapToShowArabic,"Нажмите, чтобы показать арабский",Tap to show the Arabic,Arapçayı göstermek için dokunun
+ReadingCopy:readingCopy.scrubBubblePattern,Аят {a} · стр. {p} · джуз {j},Ayah {a} · p. {p} · juz {j},Ayet {a} · s. {p} · cüz {j}
+ReadingCopy:readingCopy.backToPagePattern,Назад к стр. {n},Back to p. {n},S. {n}’e dön
+ReadingCopy:readingCopy.listenFromPattern,Слушать с аята {n},Listen from ayah {n},{n}. ayetten dinle
+ReadingCopy:readingCopy.playerSpeed,Скорость,Speed,Hız
+ReadingCopy:readingCopy.playerRepeat,Повтор,Repeat,Tekrar
+ReadingCopy:readingCopy.repeatAyah,Аят,Ayah,Ayet
+ReadingCopy:readingCopy.repeatPassage,Отрывок,Passage,Bölüm
+ReadingCopy:readingCopy.sleepTimer,Таймер сна,Sleep timer,Uyku zamanlayıcısı
+ReadingCopy:readingCopy.reciter,Чтец,Reciter,Okuyucu
+ReadingCopy:readingCopy.readTranslationAfter,После аята читать перевод,Read the translation after each ayah,Her ayetten sonra meali oku
+ReadingCopy:readingCopy.voiceMissing,Нет голоса для языка,No voice for this language,Bu dil için ses yok
+ReadingCopy:readingCopy.openInReader,Открыть в чтении,Open in the reader,Okumada aç
+ReadingCopy:readingCopy.menuGoTo,Перейти,Go to,Git
+ReadingCopy:readingCopy.menuCheck,Проверьте себя,Check yourself,Kendinizi sınayın
+ReadingCopy:readingCopy.menuReadAlong,Читать за чтецом,Read along,Okuyucuyla oku
+ReadingCopy:readingCopy.menuSurahTafsir,Тафсир суры,Tafsir of the surah,Sure tefsiri
+ReadingCopy:readingCopy.menuBookmark,Закладка,Bookmark,Yer imi
+ReadingCopy:readingCopy.listenHere,Слушать отсюда,Listen from here,Buradan dinle
+ReadingCopy:readingCopy.bookmark,Закладка,Bookmark,Yer imi
+ReadingCopy:readingCopy.bookmarked,В закладках,Bookmarked,Yer imi eklendi
+ReadingCopy:readingCopy.share,Поделиться,Share,Paylaş
+ReadingCopy:readingCopy.shareImage,Картинка,Image,Görsel
+ReadingCopy:readingCopy.shareText,Текст,Text,Metin
+ReadingCopy:readingCopy.shareLink,Ссылка,Link,Bağlantı
+ReadingCopy:readingCopy.meaningTafsir,Смысл и тафсир,Meaning and tafsir,Anlam ve tefsir
+ReadingCopy:readingCopy.learnThis,Учить этот аят,Learn this ayah,Bu ayeti ezberle
+ReadingCopy:readingCopy.learnFromSurah,Учить с этой суры,Learn from this surah,Bu sureden ezberle
+ReadingCopy:readingCopy.alreadyKnow,Я уже знаю этот аят,I already know this ayah,Bu ayeti zaten biliyorum
+ReadingCopy:readingCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Buradan kendinizi sınayın
+ReadingCopy:readingCopy.removeLearned,Убрать из выученных,Remove from learned,Öğrenilenlerden çıkar
+ReadingCopy:readingCopy.note,Заметка,Note,Not
+ReadingCopy:readingCopy.similarPattern,Похожие аяты · {n},Similar ayahs · {n},Benzer ayetler · {n}
+ReadingCopy:readingCopy.scrollFrom,Листать отсюда,Scroll from here,Buradan kaydır
+ReadingCopy:readingCopy.scrollTitle,Листать,Scroll,Kaydır
+ReadingCopy:readingCopy.scrollHint,Листайте вверх,Swipe up,Yukarı kaydırın
+ReadingCopy:readingCopy.scrollListen,Слушать,Listen,Dinle
+ReadingCopy:readingCopy.scrollShare,Поделиться,Share,Paylaş
+ReadingCopy:readingCopy.scrollArabic,Арабский текст,Arabic text,Arapça metin
+ReadingCopy:readingCopy.scrollTextSize,Размер текста,Text size,Metin boyutu
+ReadingCopy:readingCopy.surahEndPattern,Следующая: {name},Next: {name},Sıradaki: {name}
+ReadingCopy:readingCopy.surahEndTitle,Конец суры,End of surah,Sure sonu
+ReadingCopy:readingCopy.ayahOfPattern,Аят {a} из {total} · джуз {j},Ayah {a} of {total} · juz {j},Ayet {a} / {total} · cüz {j}
+ReadingCopy:readingCopy.bookmarksTitle,Закладки,Bookmarks,Yer imleri
+ReadingCopy:readingCopy.bookmarksEmpty,Закладок пока нет. Дважды коснитесь аята в «Листать» или нажмите ленту в листе аята.,"No bookmarks yet. Double-tap an ayah in Scroll, or tap the ribbon in the ayah sheet.",Henüz yer imi yok. «Kaydır»da ayete iki kez dokunun veya ayet sayfasındaki şeride dokunun.
+ReadingCopy:readingCopy.bookmarkRemoved,Закладка удалена,Bookmark removed,Yer imi kaldırıldı
+ReadingCopy:readingCopy.deleteBookmark,Удалить закладку,Delete bookmark,Yer imini sil
+ReadingCopy:readingCopy.undo,Отменить,Undo,Geri al
+ReadingCopy:readingCopy.quranRead,Читать,Read,Oku
+ReadingCopy:readingCopy.quranScroll,Листать,Scroll,Kaydır
+ReadingCopy:readingCopy.ayahContinues,Аят продолжается,The ayah continues,Ayet devam ediyor
+ReadingCopy:readingCopy.quranContinuePrefix,Продолжим с:,Continue from:,Kaldığınız yer:
+ReminderCopy:daysTitle.#1,Дни,Days,Günler
+ReminderCopy:weekdays.#1,Пн,Mon,Pzt
+ReminderCopy:weekdays.#2,Вт,Tue,Sal
+ReminderCopy:weekdays.#3,Ср,Wed,Çar
+ReminderCopy:weekdays.#4,Чт,Thu,Per
+ReminderCopy:weekdays.#5,Пт,Fri,Cum
+ReminderCopy:weekdays.#6,Сб,Sat,Cmt
+ReminderCopy:weekdays.#7,Вс,Sun,Paz
+ReminderCopy:reminderCopy.sectionTitle,Напоминание,Reminder,Hatırlatıcı
+ReminderCopy:reminderCopy.toggleTitle,Напоминать об уроке,Remind me about the lesson,Dersi hatırlat
+ReminderCopy:reminderCopy.footnote,"Не приходит, если урок уже сделан",Not sent if today’s lesson is already done,Ders zaten yapıldıysa gelmez
+ReminderCopy:reminderCopy.timeTitle,Время,Time,Saat
+ReminderCopy:reminderCopy.timeDialogTitle,Время напоминания,Reminder time,Hatırlatma saati
+ReminderCopy:reminderCopy.done,Готово,Done,Tamam
+ReminderCopy:reminderCopy.cancel,Отмена,Cancel,Vazgeç
+ReminderCopy:reminderCopy.blockedTitle,Уведомления выключены,Notifications are off,Bildirimler kapalı
+ReminderCopy:reminderCopy.blockedBody,"Включите их для Quran Hifz в настройках телефона, иначе напоминание не придёт.","Turn them on for Quran Hifz in the phone settings, otherwise the reminder will not arrive.","Quran Hifz için bildirimleri telefon ayarlarından açın, aksi hâlde hatırlatma gelmez."
+ReminderCopy:reminderCopy.openSettings,Открыть настройки,Open settings,Ayarları aç
+ReminderCopy:reminderCopy.deniedToast,Без разрешения напоминание не придёт,Without permission the reminder will not arrive,İzin olmadan hatırlatma gelmez
+ReminderCopy:reminderCopy.channelName,Урок дня,Today’s lesson,Günün dersi
+ReminderCopy:reminderCopy.channelDescription,Ежедневное напоминание об уроке заучивания,A daily reminder about the memorization lesson,Ezber dersi için günlük hatırlatma
+ReminderCopy:reminderCopy.snoozeAction,Через час,In an hour,1 saat sonra
+ReminderCopy:reminderCopy.lessonTitle,Урок дня,Today’s lesson,Günün dersi
+ReminderCopy:reminderCopy.todayFmt,Сегодня: {what} · {min},Today: {what} · {min},Bugün: {what} · {min}
+ReminderCopy:reminderCopy.todayRepetitionsOnlyFmt,Сегодня {what} · {min},Today: {what} · {min},Bugün: {what} · {min}
+ReminderCopy:reminderCopy.leftFmt,Осталось: {what} · {min},Left: {what} · {min},Kalan: {what} · {min}
+ReminderCopy:reminderCopy.readingFmt,"Продолжить чтение: {name}, аят {a}","Continue reading: {name}, ayah {a}","Okumaya devam et: {name}, ayet {a}"
+ReminderCopy:reminderCopy.readingNoAyahFmt,Продолжить чтение: {name},Continue reading: {name},Okumaya devam et: {name}
+ReminderCopy:reminderCopy.gentleFmt,"Вернуться легко: урок ждёт, {min}","Coming back is easy: your lesson is waiting, {min}","Dönmek kolay: dersin seni bekliyor, {min}"
+SeasonCopy:seasonCopy.hijriOffsetTitle,Поправка хиджры,Hijri date correction,Hicri tarih düzeltmesi
+SeasonCopy:seasonCopy.hijriOffsetDescription,"Если Рамадан или праздник у вас начинается в другой день, сдвиньте дату на 1–2 дня","If Ramadan or a feast starts on a different day where you live, move the date by 1–2 days",Ramazan veya bayram bulunduğunuz yerde başka bir günde başlıyorsa tarihi 1–2 gün kaydırın
+SeasonCopy:seasonCopy.hijriOffsetEarlier,Сдвинуть дату на день назад,Move the date one day back,Tarihi bir gün geri al
+SeasonCopy:seasonCopy.hijriOffsetLater,Сдвинуть дату на день вперёд,Move the date one day forward,Tarihi bir gün ileri al
+SeasonCopy:seasonCopy.hijriOffsetValueFmt,Поправка хиджры: {d},Hijri date correction: {d},Hicri tarih düzeltmesi: {d}
+SettingsCopy:form.sectionAppearance,Внешний вид,Appearance,Görünüm
+SettingsCopy:form.sectionReading,Чтение,Reading,Okuma
+SettingsCopy:form.sectionSound,Звук,Sound,Ses
+SettingsCopy:form.sectionMemorization,Заучивание,Memorization,Ezber
+SettingsCopy:form.sectionLanguage,Язык,Language,Dil
+SettingsCopy:form.sectionData,Данные,Data,Veriler
+SettingsCopy:form.sectionAbout,О приложении,About,Hakkında
+SettingsCopy:form.theme,Тема,Theme,Tema
+SettingsCopy:form.themeLight,Светлая,Light,Açık
+SettingsCopy:form.themeDark,Тёмная,Dark,Koyu
+SettingsCopy:form.themeSystem,Система,System,Sistem
+SettingsCopy:form.palette,Палитра,Palette,Palet
+SettingsCopy:form.paletteForest,Лес,Forest,Orman
+SettingsCopy:form.paletteSand,Песок,Sand,Kum
+SettingsCopy:form.paletteOcean,Океан,Ocean,Okyanus
+SettingsCopy:form.arabicFont,Арабский шрифт,Arabic font,Arapça yazı tipi
+SettingsCopy:form.translation,Показывать перевод,Show translation,Meali göster
+SettingsCopy:form.translationDescription,Под арабским текстом каждого аята.,Under the Arabic text of every ayah.,Her ayetin Arapça metninin altında.
+SettingsCopy:form.highlightAyah,Подсвечивать играющий аят,Highlight the playing ayah,Okunan ayeti vurgula
+SettingsCopy:form.highlightAyahDescription,Мягкая подсветка текущего аята во время звука.,A soft highlight on the current ayah while audio plays.,Ses çalarken geçerli ayet nazikçe vurgulanır.
+SettingsCopy:form.keepScreenOn,Не гасить экран,Keep the screen on,Ekran kapanmasın
+SettingsCopy:form.keepScreenOnDescription,Пока вы читаете или слушаете.,While you read or listen.,Okurken veya dinlerken.
+SettingsCopy:form.autoplay,Включать звук при открытии суры,Play audio when a surah opens,Açılışta otomatik oynat
+SettingsCopy:form.autoplayDescription,"Звук начинается, как только открывается сура.",Audio starts as soon as a surah opens.,Sure açılır açılmaz ses başlar.
+SettingsCopy:form.autoAdvance,Следующий аят автоматически,Next ayah automatically,Sonraki ayet otomatik
+SettingsCopy:form.autoAdvanceDescription,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Tekrarlardan sonra ses kendiliğinden devam eder.
+SettingsCopy:form.speed,Скорость,Speed,Hız
+SettingsCopy:form.repeatAyah,Повтор аята,Ayah repeat,Ayet tekrarı
+SettingsCopy:form.reciter,Чтец,Reciter,Kâri
+SettingsCopy:form.reciterName,Мишари Аль-Афаси,Mishary Alafasy,Mişari el-Afasi
+SettingsCopy:form.myPlanDescription,"Что учите, сколько аятов в день и круг повторения.","What you learn, ayahs per day and the review circle.","Ne ezberlediğiniz, günde kaç ayet ve tekrar döngüsü."
+SettingsCopy:form.decrease,Уменьшить,Decrease,Azalt
+SettingsCopy:form.increase,Увеличить,Increase,Artır
+SettingsCopy:form.language,Язык,Language,Dil
+SettingsCopy:form.languageSheetTitle,Язык приложения,App language,Uygulama dili
+SettingsCopy:form.haptics,Тактильный отклик,Haptic feedback,Dokunsal geri bildirim
+SettingsCopy:form.hapticsDescription,Лёгкая вибрация при нажатиях.,A light vibration on taps.,Dokunuşlarda hafif titreşim.
+SettingsCopy:form.reduceMotion,Меньше анимаций,Reduce motion,Daha az animasyon
+SettingsCopy:form.reduceMotionDescription,"Без пружин, частиц и параллакса.","No springs, particles or parallax.","Yay efekti, parçacık ve paralaks olmadan."
+SettingsCopy:form.showTipsAgain,Показать подсказки снова,Show tips again,İpuçlarını yeniden göster
+SettingsCopy:form.showTipsAgainDescription,Короткие подсказки на экранах появятся снова.,The short hints on the screens will appear again.,Ekranlardaki kısa ipuçları yeniden görünecek.
+SettingsCopy:form.tipsWillShowAgain,Подсказки покажутся снова,Tips will show again,İpuçları yeniden gösterilecek
+SettingsCopy:form.version,Версия,Version,Sürüm
+SettingsCopy:form.privacyPolicy,Политика конфиденциальности,Privacy policy,Gizlilik politikası
+SettingsCopy:form.rateApp,Оценить приложение,Rate the app,Uygulamayı değerlendir
+SettingsCopy:form.rateAppDescription,Ваш отзыв помогает другим найти приложение.,Your review helps others find the app.,Yorumunuz başkalarının uygulamayı bulmasına yardımcı olur.
+SettingsCopy:form.storeUnavailable,Не удалось открыть магазин приложений,Could not open the app store,Uygulama mağazası açılamadı
+SettingsCopy:form.linkUnavailable,Не удалось открыть ссылку,Could not open the link,Bağlantı açılamadı
+SettingsFormCopy:finder.textAndFont,Текст и шрифт,Text and font,Metin ve yazı tipi
+SettingsFormCopy:finder.translationEdition,Перевод смыслов,Translation of the meanings,Meal
+SettingsFormCopy:finder.sectionReadingSound,Чтение и звук,Reading and sound,Okuma ve ses
+SettingsFormCopy:finder.sectionReminders,Напоминания,Reminders,Hatırlatıcılar
+SettingsFormCopy:finder.sectionLook,Оформление,Look,Görünüm
+SettingsFormCopy:finder.sectionHelp,Помощь,Help,Yardım
+SettingsFormCopy:finder.sectionPrivacySources,Конфиденциальность и источники,Privacy and sources,Gizlilik ve kaynaklar
+SettingsFormCopy:finder.calendar,Календарь,Calendar,Takvim
+SettingsFormCopy:finder.featuresRow,Возможности,Features,Özellikler
+SettingsFormCopy:finder.featuresRowSubtitle,Все функции и где их найти,All the functions and where to find them,Tüm özellikler ve nerede bulunacakları
+SettingsFormCopy:finder.lessonHowRow,Как устроен урок,How the lesson works,Ders nasıl işler
+SettingsFormCopy:finder.previewUiSample,Так выглядит текст приложения,This is how the text of the app looks,Uygulama metni böyle görünür
+SettingsFormCopy:finder.presetsTitle,Быстрый выбор,Quick choice,Hızlı seçim
+SettingsFormCopy:finder.presetNames,Обычный,Normal,Normal
+SettingsFormCopy:finder.#1,Крупный,Large,Büyük
+SettingsFormCopy:finder.#2,Очень крупный,Extra large,Çok büyük
+SettingsFormCopy:finder.appTextTitle,Текст приложения,App text,Uygulama metni
+SettingsFormCopy:finder.stepSystem,Как в системе,As in the system,Sistemdeki gibi
+SettingsFormCopy:finder.stepLargerTemplate,Крупнее {n},Larger {n},Daha büyük {n}
+SettingsFormCopy:finder.systemFootnoteIos,Также можно изменить размер текста в Настройках iPhone → Экран и яркость → Размер текста.,You can also change the text size in iPhone Settings → Display & Brightness → Text Size.,Metin boyutunu iPhone Ayarları → Ekran ve Parlaklık → Metin Boyutu bölümünden de değiştirebilirsiniz.
+SettingsFormCopy:finder.systemFootnoteAndroid,Размер текста можно изменить и в настройках телефона: Экран → Размер шрифта.,You can also change the text size in the phone's settings: Display → Font size.,Metin boyutunu telefon ayarlarından da değiştirebilirsiniz: Ekran → Yazı tipi boyutu.
+SettingsFormCopy:finder.arabicTitle,Арабский,Arabic,Arapça
+SettingsFormCopy:finder.translationTitle,Перевод,Translation,Meal
+SettingsFormCopy:finder.fontTitle,Шрифт,Font,Yazı tipi
+SettingsFormCopy:finder.reset,Сбросить,Reset,Sıfırla
+SettingsFormCopy:finder.smaller,Меньше,Smaller,Küçült
+SettingsFormCopy:finder.larger,Больше,Larger,Büyüt
+SettingsFormCopy:finder.textWord,Текст,Text,Metin
+SettingsFormCopy:finder.searchPrompt,"Например: размер текста, хатм","For example: text size, khatm","Örneğin: metin boyutu, hatim"
+SettingsFormCopy:finder.dailyFreeBadge,1 раз в день бесплатно,1 a day free,Günde 1 kez ücretsiz
+SettingsFormCopy:finder.whereToFind,Где найти,Where to find it,Nerede bulunur
+SettingsFormCopy:finder.noResults,Ничего не найдено,Nothing found,Hiçbir şey bulunamadı
+SettingsFormCopy:finder.noResultsHint,"Попробуйте другое слово, например «хатм» или «звук».","Try another word, for example «khatm» or «sound».","Başka bir sözcük deneyin, örneğin «hatim» veya «ses»."
+ShareCardCopy:shareCardCopy.title,Карточка аята,Ayah card,Ayet kartı
+ShareCardCopy:shareCardCopy.share,Поделиться,Share,Paylaş
+ShareCardCopy:shareCardCopy.chooserTitle,Поделиться аятом,Share the ayah,Ayeti paylaş
+ShareCardCopy:shareCardCopy.failed,Не удалось подготовить карточку,The card could not be made,Kart hazırlanamadı
+ShareCardCopy:shareCardCopy.cardDescriptionFormat,Карточка с аятом {reference},Card with the ayah {reference},{reference} ayetinin kartı
+ShareCardCopy:shareCardCopy.sourceFormat,Перевод: {name},Translation: {name},Meal: {name}
+ShareCardCopy:shareCardCopy.templateNames,Ночь,Night,Gece
+ShareCardCopy:shareCardCopy.#1,Бумага,Paper,Kâğıt
+ShareCardCopy:shareCardCopy.#2,Изумруд,Emerald,Zümrüt
+ShareCardCopy:shareCardCopy.#3,Только арабский,Arabic only,Yalnızca Arapça
+ShareCardCopy:shareCardCopy.#4,Размытие,Blur,Bulanık
+ShareCardCopy:shareCardCopy.#5,Минимализм,Minimal,Sade
+SimilarCopy:timesLabel.#1,"$n ${russianPlural(n, ""раз"", ""раза"", ""раз"")}",once,$n kez
+SimilarCopy:timesLabel.#2,,$n times,
+SimilarCopy:pairCountLabel.#1,"$n ${russianPlural(n, ""пара"", ""пары"", ""пар"")}","$n ${if (n == 1) ""pair"" else ""pairs""}",$n çift
+SimilarCopy:similarCopy.markDescription,Есть похожие аяты,Has similar verses,Benzer ayetleri var
+SimilarCopy:similarCopy.sheetRowPattern,Похожие ({n}),Similar ({n}),Benzerleri ({n})
+SimilarCopy:similarCopy.switchTitle,Метки похожих аятов,Similar verse marks,Benzer ayet işaretleri
+SimilarCopy:similarCopy.switchHint,"Значок у аята и строка в уроке, если он похож на уже выученный.","A mark by the verse, and a line in the lesson when it looks like one you know.","Ayetin yanında bir işaret ve derste, ezberlediğiniz bir ayete benziyorsa bir satır."
+SimilarCopy:similarCopy.title,Похожие аяты,Similar ayahs,Benzer ayetler
+SimilarCopy:similarCopy.legend,"Места, где слова почти совпадают (муташабихат). Отличия выделены цветом.",Places where the words almost match (mutashabihat). The differences are highlighted.,Kelimeleri neredeyse aynı olan yerler (müteşabihat). Farklar renkle gösterilir.
+SimilarCopy:similarCopy.thisAyah,Этот аят,This verse,Bu ayet
+SimilarCopy:similarCopy.learned,выучен,learned,ezberlendi
+SimilarCopy:similarCopy.repeatsPattern,Повторяется {times},Repeated {times},{times} tekrarlanır
+SimilarCopy:similarCopy.repeatsInSurahPattern,Повторяется {times} в суре {surah},Repeated {times} in {surah},{surah} suresinde {times} tekrarlanır
+SimilarCopy:similarCopy.places,Все места,All places,Tüm yerler
+SimilarCopy:similarCopy.tellApart,Сравнить,Compare,Karşılaştır
+SimilarCopy:similarCopy.tellApartNeedsTwo,"Чтобы различать, выучите хотя бы два места.",Memorize at least two of the places to tell them apart.,Ayırmak için en az iki yeri ezberle.
+SimilarCopy:similarCopy.openInReader,Открыть в Коране,Open in the reader,Okuyucuda aç
+SimilarCopy:similarCopy.lessonHintPattern,Похож на {place} — сравнить,Similar to {place} — compare,{place} ayetine benziyor — karşılaştırın
+SimilarCopy:similarCopy.drillTitle,Сравните похожие аяты,Compare similar ayahs,Benzer ayetleri karşılaştırın
+SimilarCopy:similarCopy.drillHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",İki ayeti de ortak başlangıçtan hatırlayın. Sonra karşılaştırın.
+SimilarCopy:similarCopy.placePattern,Место {a},Place {a},{a}. yer
+SimilarCopy:similarCopy.knewApart,Различил,Told apart,Ayırt ettim
+SimilarCopy:similarCopy.mixedUp,Перепутал,Mixed up,Karıştırdım
+SimilarCopy:similarCopy.differencesNote,Отличия выделены цветом.,The differences are highlighted.,Farklar renkle gösterilir.
+SimilarCopy:similarCopy.entryPattern,Сравнить похожие · {pairs},Compare similar ayahs · {pairs},Benzer ayetleri karşılaştır · {pairs}
+SimilarCopy:similarCopy.emptyTitle,Пока нечего сравнивать,Nothing to compare yet,Henüz karşılaştırılacak bir şey yok
+SimilarCopy:similarCopy.emptyBody,"Когда выучены оба места похожих аятов, они появятся здесь. Нажмите «Сравнить», чтобы вспомнить оба.","Once both places of similar verses are memorized, they appear here.",Benzer ayetlerin iki yeri de ezberlenince burada görünür.
+StateCopy:kinds.offline,"Тафсир откроется, когда появится сеть. Текст Корана, перевод и скачанные суры работают без интернета.","The tafsir opens when you are online. The Quran text, translation and downloaded surahs work without internet.","Tefsir bağlantı olunca açılır. Kur’an metni, meal ve indirilen sureler internetsiz çalışır."
+StateCopy:kinds.loadingSlow,Загружаем…,Loading…,Yükleniyor…
+StateCopy:kinds.undo,Отменить,Undo,Geri al
+StateCopy:kinds.removed,Закладка удалена,Bookmark deleted,Yer imi silindi
+StateCopy:kinds.#1,Заметка удалена,Note deleted,Not silindi
+StateCopy:kinds.#2,Карточка убрана,Card removed,Kart kaldırıldı
+StateCopy:kinds.#3,Сура убрана из плана,Surah removed from the plan,Sure plandan çıkarıldı
+StateCopy:kinds.#4,Загрузка удалена,Download deleted,İndirme silindi
+StateCopy:kinds.#5,Ночь таравиха удалена,Tarawih night deleted,Teravih gecesi silindi
+StateCopy:kinds.searchEmpty,Ничего не нашли по «{query}»,Nothing found for “{query}”,«{query}» için bir şey bulunamadı
+StateCopy:kinds.tafsirEmpty,К этому аяту в «{name}» нет комментария,No commentary for this ayah in “{name}”,«{name}» içinde bu ayet için yorum yok
+StateCopy:kinds.downloadDone,Скачано: {name},Downloaded: {name},İndirildi: {name}
+StateCopy:kinds.tomorrow,Завтра — {next},Tomorrow — {next},Yarın — {next}
+StateCopy:kinds.#6,Ваш экран готов. Начнём с Аль-Фатихи,Your screen is ready. Let’s begin with Al-Fatihah,Ekranınız hazır. Fâtiha ile başlayalım
+StateCopy:kinds.action,Читать,Read,Oku
+StateCopy:kinds.#7,"Здесь только чтение. Добавьте то, что нужно вам",Only reading is here. Add what you need,Burada yalnızca okuma var. İhtiyacınız olanı ekleyin
+StateCopy:kinds.action~2,Изменить экран,Edit screen,Ekranı düzenle
+StateCopy:kinds.#8,На сегодня всё,That’s all for today,Bugünlük bu kadar
+StateCopy:kinds.action~3,Читать,Read,Oku
+StateCopy:kinds.#9,Нет сети. Скачанные суры и уроки работают,No connection. Downloaded surahs and lessons work,Bağlantı yok. İndirilen sureler ve dersler çalışır
+StateCopy:kinds.action~4,Скачанные суры,Downloaded surahs,İndirilen sureler
+StateCopy:kinds.#10,С возвращением. Начнём с повторения,Welcome back. Let’s start with a review,Tekrar hoş geldiniz. Tekrarla başlayalım
+StateCopy:kinds.action~5,Повторить 5 мин,Review for 5 min,5 dk tekrar
+StateCopy:kinds.#11,Список работает без сети,The list works offline,Liste bağlantısız çalışır
+StateCopy:kinds.#12,Звук — только у скачанных сур,Audio only for downloaded surahs,Ses yalnızca indirilen surelerde
+StateCopy:kinds.#13,Закладок пока нет,No bookmarks yet,Henüz yer imi yok
+StateCopy:kinds.#14,"Нажмите на номер аята, чтобы добавить",Tap an ayah number to add one,Eklemek için ayet numarasına dokunun
+StateCopy:kinds.#15,Открыть Аль-Фатиху,Open Al-Fatihah,Fâtiha’yı aç
+StateCopy:kinds.#16,Заметок пока нет,No notes yet,Henüz not yok
+StateCopy:kinds.#17,Откройте аят и выберите «Заметка»,Open an ayah and choose “Note”,Bir ayeti açıp «Not»u seçin
+StateCopy:kinds.#18,Открыть Коран,Open the Quran,Kur’an’ı aç
+StateCopy:kinds.#19,Ничего не нашли,Nothing found,Bir şey bulunamadı
+StateCopy:kinds.#20,Попробуйте номер суры или «2:255»,Try a surah number or “2:255”,Sure numarasını veya «2:255» yazın
+StateCopy:kinds.#21,Очистить,Clear,Temizle
+StateCopy:kinds.#22,Страницы не загрузились,The pages did not load,Sayfalar yüklenmedi
+StateCopy:kinds.#23,Текст аятов доступен,The text of the ayahs is available,Ayetlerin metni kullanılabilir
+StateCopy:kinds.#24,Повторить,Try again,Tekrar dene
+StateCopy:kinds.#25,Читать текстом,Read as text,Metin olarak oku
+StateCopy:kinds.#26,Эта сура не скачана,This surah is not downloaded,Bu sure indirilmemiş
+StateCopy:kinds.#27,"Скачать, когда будет сеть?",Download when you are online?,Bağlantı olunca indirelim mi?
+StateCopy:kinds.#28,Скачать позже,Download later,Sonra indir
+StateCopy:kinds.#29,Вы дошли до конца,You have reached the end,Sona geldiniz
+StateCopy:kinds.#30,Начните сначала или откройте другую суру,Start again or open another surah,Baştan başlayın veya başka bir sure açın
+StateCopy:kinds.#31,К этому аяту нет комментария,No commentary for this ayah,Bu ayet için yorum yok
+StateCopy:kinds.action~6,Другой тафсир,Another tafsir,Başka tefsir
+StateCopy:kinds.#32,"Тафсир откроется, когда появится сеть.",The tafsir opens when you are online.,Tefsir bağlantı olunca açılır.
+StateCopy:kinds.#33,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Kur’an metni, meal ve indirilen sureler internetsiz çalışır."
+StateCopy:kinds.#34,Скачать для чтения без сети,Download for offline reading,Bağlantısız okumak için indir
+StateCopy:kinds.#35,Хотите учить наизусть?,Want to memorize?,Ezberlemek ister misiniz?
+StateCopy:kinds.action~7,Составить план,Make a plan,Plan yap
+StateCopy:kinds.#36,На сегодня всё,That’s all for today,Bugünlük bu kadar
+StateCopy:kinds.action~8,Повторить ещё,Review more,Biraz daha tekrar
+StateCopy:kinds.#37,Начнём с повторения,Let’s start with a review,Tekrarla başlayalım
+StateCopy:kinds.action~9,Начать,Start,Başla
+StateCopy:kinds.#38,Пока ни одной выученной суры,No memorized surahs yet,Henüz ezberlenen sure yok
+StateCopy:kinds.#39,Первая — после урока,The first one comes after a lesson,İlki dersten sonra
+StateCopy:kinds.#40,Начать урок,Start a lesson,Derse başla
+StateCopy:kinds.#41,Плана ещё нет,No plan yet,Henüz plan yok
+StateCopy:kinds.#42,Две минуты — и он готов,Two minutes and it is ready,İki dakikada hazır
+StateCopy:kinds.#43,Составить план,Make a plan,Plan yap
+StateCopy:kinds.#44,План выполнен,Plan completed,Plan tamamlandı
+StateCopy:kinds.action~10,Новый план,New plan,Yeni plan
+StateCopy:kinds.#45,Здесь появится ваш путь,Your path will appear here,Yolunuz burada görünecek
+StateCopy:kinds.#46,После первого урока,After the first lesson,İlk dersten sonra
+StateCopy:kinds.#47,Начать урок,Start a lesson,Derse başla
+StateCopy:kinds.#48,Ничего не скачано,Nothing downloaded,Hiçbir şey indirilmedi
+StateCopy:kinds.#49,Скачайте суры для чтения без сети,Download surahs to read offline,Bağlantısız okumak için sureleri indirin
+StateCopy:kinds.#50,Выбрать суры,Choose surahs,Sure seç
+StateCopy:kinds.#51,Не удалось скачать,The download did not finish,İndirme tamamlanmadı
+StateCopy:kinds.#52,Уже скачанное сохранено,What is already downloaded is kept,İndirilenler korundu
+StateCopy:kinds.#53,Повторить,Try again,Tekrar dene
+StateCopy:kinds.#54,Нет сети,No connection,Bağlantı yok
+StateCopy:kinds.#55,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Kur’an metni, meal ve indirilen sureler internetsiz çalışır."
+StateCopy:kinds.#56,Повторить,Try again,Tekrar dene
+StateCopy:kinds.#57,Что-то пошло не так,Something went wrong,Bir şeyler ters gitti
+StateCopy:kinds.#58,Ваши данные сохранены,Your data is safe,Verileriniz güvende
+StateCopy:kinds.#59,Повторить,Try again,Tekrar dene
+SummaryExtrasCopy:minuteWord.#1,минуты,minute,dakika
+SummaryExtrasCopy:minuteWord.#2,минут,minutes,
+SummaryExtrasCopy:summaryExtrasCopy.askTitle,Напомнить завтра об уроке?,Remind you about tomorrow's lesson?,Yarınki ders için hatırlatalım mı?
+SummaryExtrasCopy:summaryExtrasCopy.askOtherTime,Другое…,Other…,Başka saat…
+SummaryExtrasCopy:summaryExtrasCopy.askYes,Напоминать,Remind me,Hatırlat
+SummaryExtrasCopy:summaryExtrasCopy.askNo,Не сейчас,Not now,Şimdi değil
+SummaryExtrasCopy:summaryExtrasCopy.takesAboutFmt,Ваш урок занимает около {min},Your lesson takes about {min},Dersiniz yaklaşık {min} sürüyor
+SummaryExtrasCopy:summaryExtrasCopy.surahCompleteFmt,Сура {name} пройдена полностью,Surah {name} is complete,{name} suresi baştan sona tamamlandı
+SyncCopy:syncCopy.syncTitle,Синхронизация через iCloud,Sync with iCloud,iCloud ile eşitle
+SyncCopy:syncCopy.syncDescription,"Прогресс, хатм и настройки на всех ваших устройствах","Progress, khatm and settings on all your devices","İlerleme, hatim ve ayarlar tüm cihazlarınızda"
+SyncCopy:syncCopy.statusOff,Выключено,Off,Kapalı
+SyncCopy:syncCopy.statusNever,Ещё не синхронизировано,Not synced yet,Henüz eşitlenmedi
+SyncCopy:syncCopy.statusSyncing,Синхронизация…,Syncing…,Eşitleniyor…
+SyncCopy:syncCopy.statusLast,Синхронизировано: {date},Synced {date},Eşitlendi: {date}
+SyncCopy:syncCopy.needsPlus,Доступно в Hifz+,Included in Hifz+,Hifz+ içinde
+SyncCopy:syncCopy.signedOut,"Войдите в iCloud в настройках iPhone, чтобы включить синхронизацию. Пока всё остаётся на этом устройстве.",Sign in to iCloud in the iPhone Settings to turn sync on. Meanwhile everything stays on this device.,Eşitlemeyi açmak için iPhone Ayarlar’dan iCloud’a giriş yapın. Şimdilik her şey bu cihazda kalır.
+SyncCopy:syncCopy.unavailable,"iCloud сейчас недоступен. Ничего не изменилось, всё хранится на этом устройстве.","iCloud is not available right now. Nothing changed, everything stays on this device.","iCloud şu anda kullanılamıyor. Hiçbir şey değişmedi, her şey bu cihazda kalır."
+SyncCopy:syncCopy.newerFormat,Данные в iCloud записала более новая версия приложения. Обновите приложение.,The data in iCloud was written by a newer version of the app. Please update the app.,iCloud’daki veriyi uygulamanın daha yeni bir sürümü yazmış. Lütfen uygulamayı güncelleyin.
+SyncCopy:syncCopy.tooLarge,Данных слишком много для синхронизации. Сделайте копию в iCloud Drive.,There is too much data to sync. Make a copy in iCloud Drive instead.,Eşitlemek için çok fazla veri var. Bunun yerine iCloud Drive’a yedek alın.
+SyncCopy:syncCopy.syncNow,Синхронизировать сейчас,Sync now,Şimdi eşitle
+SyncCopy:syncCopy.received,Данные из iCloud получены,Data from iCloud received,iCloud’dan veri alındı
+SyncCopy:syncCopy.driveTitle,Копия в iCloud Drive,Copy in iCloud Drive,iCloud Drive’da yedek
+SyncCopy:syncCopy.driveDescription,"Один файл со всем прогрессом, заметками и настройками","One file with all progress, notes and settings","Tüm ilerleme, notlar ve ayarlar tek dosyada"
+SyncCopy:syncCopy.driveLast,Последняя копия: {date},Last copy: {date},Son yedek: {date}
+SyncCopy:syncCopy.driveSaved,Копия сохранена в iCloud Drive,Copy saved to iCloud Drive,Yedek iCloud Drive’a kaydedildi
+SyncCopy:syncCopy.driveFailed,Не удалось сохранить копию в iCloud Drive,Could not save the copy to iCloud Drive,Yedek iCloud Drive’a kaydedilemedi
+SyncCopy:syncCopy.restoreTitle,Восстановить из iCloud,Restore from iCloud,iCloud’dan geri yükle
+SyncCopy:syncCopy.restoreDescription,Выбрать копию из iCloud Drive,Choose a copy from iCloud Drive,iCloud Drive’dan bir yedek seçin
+SyncCopy:syncCopy.restoreSheetTitle,Копии в iCloud Drive,Copies in iCloud Drive,iCloud Drive’daki yedekler
+SyncCopy:syncCopy.restoreEmpty,В iCloud Drive пока нет копий,There are no copies in iCloud Drive yet,iCloud Drive’da henüz yedek yok
+SyncCopy:syncCopy.restoreFailed,Не удалось открыть копию из iCloud Drive,Could not open the copy from iCloud Drive,iCloud Drive’daki yedek açılamadı
+SyncCopy:syncCopy.footnote,"Данные хранятся в вашем личном iCloud. У нас нет сервера, мы их не видим. Файл копии и перенос вручную остаются у всех.",Your data lives in your own iCloud. We have no server and cannot see it. The backup file and manual transfer stay available to everyone.,"Verileriniz kendi iCloud hesabınızda durur. Sunucumuz yok, verileri görmeyiz. Yedek dosyası ve elle aktarım herkese açık kalır."
+SyncCopy:syncCopy.cancel,Отмена,Cancel,İptal
+TabsCopy:tabsCopy.tabLesson,Урок,Lesson,Ders
+TabsCopy:tabsCopy.tabToday,Сегодня,Today,Bugün
+TabsCopy:tabsCopy.tabQuran,Коран,Quran,Kur'an
+TabsCopy:tabsCopy.tabProgress,Прогресс,Progress,İlerleme
+TabsCopy:tabsCopy.tabSettings,Настройки,Settings,Ayarlar
+TabsCopy:tabsCopy.barDescription,Разделы,Sections,Bölümler
+TabsCopy:tabsCopy.planChange,Изменить,Change,Değiştir
+TabsCopy:tabsCopy.planRowPattern,{name} · пройдено {share},{name} · {share} covered,{name} · geçilen {share}
+TabsCopy:tabsCopy.planFinishPattern,закончите ≈ {date},finish ≈ {date},bitiş ≈ {date}
+TafsirCopy:tafsirCopy.sheetRow,Тафсир,Tafsir,Tefsir
+TafsirCopy:tafsirCopy.title,Тафсир,Tafsir,Tefsir
+TafsirCopy:tafsirCopy.ayahWord,аят,ayah,ayet
+TafsirCopy:tafsirCopy.previousAyah,Предыдущий аят,Previous ayah,Önceki ayet
+TafsirCopy:tafsirCopy.nextAyah,Следующий аят,Next ayah,Sonraki ayet
+TafsirCopy:tafsirCopy.loading,Загружаю толкование…,Loading the commentary…,Tefsir yükleniyor…
+TafsirCopy:tafsirCopy.needInternet,"Нужен интернет, чтобы загрузить толкование",An internet connection is needed to load the commentary,Tefsiri yüklemek için internet gerekli
+TafsirCopy:tafsirCopy.retry,Ещё раз,Retry,Tekrar dene
+TafsirCopy:tafsirCopy.sourceLabel,Источник толкования,Commentary source,Tefsir kaynağı
+TafsirCopy:tafsirCopy.noCommentary,В этом источнике нет толкования этого аята,This source has no commentary on this ayah,Bu kaynakta bu ayetin tefsiri yok
+TafsirCopy:tafsirCopy.chipSaadi,ас-Саади · рус.,As-Sa'di · Russian,Sa‘dî · Rusça
+TafsirCopy:tafsirCopy.chipIbnKathir,Ибн Касир · англ.,Ibn Kathir · English,İbn Kesîr · İngilizce
+TafsirCopy:tafsirCopy.chipMuyassar,Муяссар · араб.,Al-Muyassar · Arabic,Müyesser · Arapça
+TafsirCopy:tafsirCopy.chipMokhtasarRu,Мухтасар · рус.,Al-Mukhtasar · Russian,Muhtasar · Rusça
+TafsirCopy:tafsirCopy.chipMokhtasarEn,Мухтасар · англ.,Al-Mukhtasar · English,Muhtasar · İngilizce
+TafsirCopy:tafsirCopy.chipMokhtasarTr,Мухтасар · тур.,Al-Mukhtasar · Turkish,Muhtasar · Türkçe
+TafsirCopy:tafsirCopy.chipMokhtasarUz,Мухтасар · узб.,Al-Mukhtasar · Uzbek,Muhtasar · Özbekçe
+TafsirCopy:tafsirCopy.inRussian,Толкование на русском,Commentary in Russian,Tefsir Rusça
+TafsirCopy:tafsirCopy.inEnglish,Толкование на английском,Commentary in English,Tefsir İngilizce
+TafsirCopy:tafsirCopy.inArabic,Толкование на арабском,Commentary in Arabic,Tefsir Arapça
+TafsirCopy:tafsirCopy.inTurkish,Толкование на турецком,Commentary in Turkish,Tefsir Türkçe
+TafsirCopy:tafsirCopy.inUzbek,Толкование на узбекском,Commentary in Uzbek,Tefsir Özbekçe
+TafsirCopy:tafsirCopy.cyrillicNote,кириллица,Cyrillic script,Kiril alfabesiyle
+TafsirCopy:tafsirCopy.credit,Аль-Мухтасар фи тафсир аль-Куран · QuranEnc.com,Al-Mukhtasar fi Tafsir al-Quran · QuranEnc.com,el-Muhtasar fî Tefsiri’l-Kur’ân · QuranEnc.com
+TafsirCopy:tafsirCopy.versionWord,версия,version,sürüm
+TafsirCopy:tafsirCopy.groupNote,Толкование аятов %s,Commentary on ayahs %s,%s ayetlerinin tefsiri
+TafsirCopy:tafsirCopy.wordsSwitchTitle,Значения слов (англ.),Word meanings (English),Kelime anlamları (İngilizce)
+TafsirCopy:tafsirCopy.wordsSwitchHint,Нажмите на слово в тексте,Tap a word in the text,Metindeki bir kelimeye dokunun
+TafsirCopy:tafsirCopy.wordNumber,Слово {n} из {total} · по-английски,Word {n} of {total} · in English,Kelime {n} / {total} · İngilizce
+TafsirCopy:tafsirCopy.wordsLoading,Загружаю значения…,Loading the meanings…,Anlamlar yükleniyor…
+TafsirCopy:tafsirCopy.wordsNeedInternet,Нужен интернет один раз для этой суры,An internet connection is needed once for this surah,Bu sure için bir kez internet gerekli
+TafsirCopy:tafsirCopy.wordsUnavailable,Для этого аята значения слов недоступны,Word meanings are not available for this ayah,Bu ayet için kelime anlamları yok
+TajweedCopy:tajweedCopy.switchTitle,Таджвид,Tajweed,Tecvid
+TajweedCopy:tajweedCopy.switchHint,Правила чтения — цветом,"Rules of recitation, in colour",Okuma kuralları renkli
+TajweedCopy:tajweedCopy.legendRow,Что значат цвета,What the colours mean,Renkler ne anlama geliyor
+TajweedCopy:tajweedCopy.downloading,"Загружаю разметку таджвида · 2,5 МБ",Downloading tajweed markup · 2.5 MB,"Tecvid işaretleri indiriliyor · 2,5 MB"
+TajweedCopy:tajweedCopy.needInternet,Нужен интернет один раз,An internet connection is needed once,Bir kez internet gerekli
+TajweedCopy:tajweedCopy.retry,Ещё раз,Retry,Tekrar dene
+TajweedCopy:tajweedCopy.legendTitle,Что значат цвета,What the colours mean,Renkler ne anlama geliyor
+TajweedCopy:tajweedCopy.legendIntro,Цвет буквы показывает правило чтения. Сам текст не меняется.,The colour of a letter shows its rule of recitation. The text itself does not change.,Harfin rengi okuma kuralını gösterir. Metnin kendisi değişmez.
+TajweedCopy:tajweedCopy.silent,Не читается,Not pronounced,Okunmayanlar
+TajweedCopy:tajweedCopy.madd,Мадд — протяжение,Madd: prolongation,Med: uzatma
+TajweedCopy:tajweedCopy.nasal,Гунна и ихфа,Ghunna and ikhfa,Gunne ve ihfa
+TajweedCopy:tajweedCopy.iqlab,Икляб,Iqlab,İklab
+TajweedCopy:tajweedCopy.qalqalah,Калькаля,Qalqalah,Kalkale
+TajweedCopy:tajweedCopy.merge,Идгам — слияние,Idgham: merging,İdğam: katma
+TajweedCopy:tajweedCopy.rules,Хамзат аль-васль,Hamzat al-wasl,Hemzetü’l-vasl
+TajweedCopy:tajweedCopy.#1,"Не произносится, если читать слитно с предыдущим словом.",Not pronounced when it is joined to the word before.,Önceki kelimeyle birleştirilerek okunurken telaffuz edilmez.
+TajweedCopy:tajweedCopy.#2,Лям шамсия,Lam shamsiyah,Lam-ı şemsiyye
+TajweedCopy:tajweedCopy.#3,"«Ль» не произносится, следующая буква читается удвоенной.",The lam is silent and the next letter is doubled.,"Lam okunmaz, sonraki harf şeddeli okunur."
+TajweedCopy:tajweedCopy.#4,Непроизносимая буква,Silent letter,Okunmayan harf
+TajweedCopy:tajweedCopy.#5,"Буква написана, но при чтении пропускается.","Written, but skipped in reading.",Yazılır ama okunurken atlanır.
+TajweedCopy:tajweedCopy.#6,Мадд табии,Madd tabii,Tabii med
+TajweedCopy:tajweedCopy.#7,Гласный тянется 2 счёта.,The vowel is stretched for 2 counts.,Ünlü ses 2 elif miktarı uzatılır.
+TajweedCopy:tajweedCopy.#8,Мадд джаиз,Madd jaiz,Câiz med
+TajweedCopy:tajweedCopy.#9,"Допустимое протяжение: 2, 4 или 6 счётов.","Permissible madd: 2, 4 or 6 counts.","Câiz uzatma: 2, 4 veya 6 elif miktarı."
+TajweedCopy:tajweedCopy.#10,Мадд ваджиб,Madd wajib,Vâcib med
+TajweedCopy:tajweedCopy.#11,Обязательное протяжение: 4–5 счётов.,Obligatory madd: 4–5 counts.,Vâcib uzatma: 4–5 elif miktarı.
+TajweedCopy:tajweedCopy.#12,Мадд лязим,Madd lazim,Lâzım med
+TajweedCopy:tajweedCopy.#13,Необходимое протяжение: 6 счётов.,Necessary madd: 6 counts.,Lâzım uzatma: 6 elif miktarı.
+TajweedCopy:tajweedCopy.#14,Гунна,Ghunna,Gunne
+TajweedCopy:tajweedCopy.#15,"Носовой звук на нуне и миме с шаддой, 2 счёта.","A nasal sound on noon and meem with shaddah, 2 counts.","Şeddeli nun ve mimde genizden ses, 2 elif miktarı."
+TajweedCopy:tajweedCopy.#16,Идгам с гунной,Idgham with ghunna,Gunneli idğam
+TajweedCopy:tajweedCopy.#17,Нун сакина или танвин сливается с буквами ي ن م و с носовым звуком.,Noon sakinah or tanween merges into ي ن م و with a nasal sound.,"Sakin nun veya tenvin, ي ن م و harflerine genizden sesle katılır."
+TajweedCopy:tajweedCopy.#18,Ихфа,Ikhfa,İhfa
+TajweedCopy:tajweedCopy.#19,"Нун сакина или танвин скрывается перед 15 буквами, с носовым звуком.","Noon sakinah or tanween is hidden before 15 letters, with a nasal sound.","Sakin nun veya tenvin, 15 harften önce genizden sesle gizlenir."
+TajweedCopy:tajweedCopy.#20,Ихфа шафави,Ikhfa shafawi,İhfa-i şefevî
+TajweedCopy:tajweedCopy.#21,"Мим сакина перед «ба» произносится скрыто, губы едва размыкаются.",Meem sakinah before ba is hidden; the lips barely open.,"Sakin mim, be harfinden önce gizlenir; dudaklar zar zor aralanır."
+TajweedCopy:tajweedCopy.#22,Икляб,Iqlab,İklab
+TajweedCopy:tajweedCopy.#23,"Нун сакина или танвин перед «ба» становится «мим», с носовым звуком.","Noon sakinah or tanween before ba turns into meem, with a nasal sound.","Sakin nun veya tenvin, be harfinden önce genizden sesle mime dönüşür."
+TajweedCopy:tajweedCopy.#24,Калькаля,Qalqalah,Kalkale
+TajweedCopy:tajweedCopy.#25,Лёгкий отскок звука на буквах ق ط ب ج د с сукуном.,A light echo on ق ط ب ج د with a sukun.,Sükûnlu ق ط ب ج د harflerinde hafif yankı.
+TajweedCopy:tajweedCopy.#26,Идгам без гунны,Idgham without ghunna,Gunnesiz idğam
+TajweedCopy:tajweedCopy.#27,Нун сакина или танвин сливается с «ль» или «ра» без носового звука.,Noon sakinah or tanween merges into lam or ra without a nasal sound.,"Sakin nun veya tenvin, lam veya ra harfine genizden ses olmadan katılır."
+TajweedCopy:tajweedCopy.#28,Идгам мутаджанисайн,Idgham mutajanisayn,İdğam-ı mütecâniseyn
+TajweedCopy:tajweedCopy.#29,Две буквы с одним местом произнесения сливаются в одну.,Two letters from the same place of articulation merge.,Mahreci aynı olan iki harf birbirine katılır.
+TajweedCopy:tajweedCopy.#30,Идгам мутакарибайн,Idgham mutaqaribayn,İdğam-ı mütekāribeyn
+TajweedCopy:tajweedCopy.#31,Две буквы с близким местом произнесения сливаются в одну.,Two letters from close places of articulation merge.,Mahreci yakın iki harf birbirine katılır.
+TajweedCopy:tajweedCopy.#32,Идгам шафави,Idgham shafawi,İdğam-ı şefevî
+TajweedCopy:tajweedCopy.#33,Мим сакина сливается со следующим «мим».,Meem sakinah merges into the meem after it.,"Sakin mim, kendinden sonraki mime katılır."
+TodayCopy:names.#1,Понедельник,Monday,Pazartesi
+TodayCopy:names.#2,Вторник,Tuesday,Salı
+TodayCopy:names.#3,Среда,Wednesday,Çarşamba
+TodayCopy:names.#4,Четверг,Thursday,Perşembe
+TodayCopy:names.#5,Пятница,Friday,Cuma
+TodayCopy:names.#6,Суббота,Saturday,Cumartesi
+TodayCopy:names.#7,Воскресенье,Sunday,Pazar
+TodayCopy:names[1].#1,мухаррама,Muharram,Muharrem
+TodayCopy:names[1].#2,сафара,Safar,Safer
+TodayCopy:names[1].#3,раби-уль-авваля,Rabi al-Awwal,Rebiülevvel
+TodayCopy:names[1].#4,раби-уль-ахира,Rabi al-Thani,Rebiülahir
+TodayCopy:names[1].#5,джумада-уль-уля,Jumada al-Ula,Cemaziyelevvel
+TodayCopy:names[1].#6,джумада-ль-ахира,Jumada al-Akhirah,Cemaziyelahir
+TodayCopy:names[1].#7,раджаба,Rajab,Recep
+TodayCopy:names[1].#8,шаабана,Shaban,Şaban
+TodayCopy:names[1].#9,рамадана,Ramadan,Ramazan
+TodayCopy:names[1].#10,шаввала,Shawwal,Şevval
+TodayCopy:names[1].#11,зуль-каада,Dhul Qadah,Zilkade
+TodayCopy:names[1].#12,зуль-хиджжи,Dhul Hijjah,Zilhicce
+TodayCopy:meaningToday.#1,$count ,1 ayah for today,Bugün için $count ayet
+TodayCopy:meaningToday.#2,аят,$count ayahs for today,
+TodayCopy:meaningToday.#3,аята,,
+TodayCopy:meaningToday.#4,аятов,,
+TodayCopy:meaningToday.#5, на сегодня,,
+TodayCopy:newPerDay.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ günde $perDay yeni ayet
+TodayCopy:newPerDay.#2,новый аят,,
+TodayCopy:newPerDay.#3,новых аята,,
+TodayCopy:newPerDay.#4,новых аятов,,
+TodayCopy:newPerDay.#5, в день,,
+TodayCopy:byDatePerDay.#1,"По дате: ${ayahCountLabel(perDay, language)} в день","By date: ${ayahCountLabel(perDay, language)} a day","Tarihe göre: günde ${ayahCountLabel(perDay, language)}"
+TodayCopy:reviewSummary.#1,$passages ,"$passages ${if (passages == 1) ""passage"" else ""passages""} ≈ ${minutesShort(minutes)}",$passages pasaj ≈ ${minutesShort(minutes)}
+TodayCopy:reviewSummary.#2,отрывок,,
+TodayCopy:reviewSummary.#3,отрывка,,
+TodayCopy:reviewSummary.#4,отрывков,,
+TodayCopy:reviewSummary.#5, ≈ ${minutesShort(minutes)},,
+TodayCopy:ayahsProgress.#1,$seen из $target ,$seen of $target ayahs,$target ayetten $seen
+TodayCopy:ayahsProgress.#2,аята,,
+TodayCopy:ayahsProgress.#3,аятов,,
+TodayCopy:ayahsProgress.#4,аятов,,
+TodayCopy:meaningProgress.#1, сегодня, today,Bugün $target ayetten $seen
+TodayCopy:pagesPerDay.#1,$count ,1 page a day,Günde $count sayfa
+TodayCopy:pagesPerDay.#2,страница,$count pages a day,
+TodayCopy:pagesPerDay.#3,страницы,,
+TodayCopy:pagesPerDay.#4,страниц,,
+TodayCopy:pagesPerDay.#5, в день,,
+TodayCopy:ayahsPerDay.#1,$count ,1 ayah with meaning a day,Günde anlamıyla $count ayet
+TodayCopy:ayahsPerDay.#2,аят,$count ayahs with meaning a day,
+TodayCopy:ayahsPerDay.#3,аята,,
+TodayCopy:ayahsPerDay.#4,аятов,,
+TodayCopy:ayahsPerDay.#5, со смыслом в день,,
+TransferCopy:transferCopy.sectionTitle,Перенос и копия,Transfer and backup,Aktarım ve yedek
+TransferCopy:transferCopy.backupTitle,Резервная копия,Backup,Yedek
+TransferCopy:transferCopy.backupDescription,"Сохранить, отправить или восстановить копию данных","Save, share or restore a copy of your data","Verilerin kopyasını kaydet, paylaş veya geri yükle"
+TransferCopy:transferCopy.saveTitle,Сохранить копию в файл,Save a copy to a file,Yedeği dosyaya kaydet
+TransferCopy:transferCopy.saveDescription,"Прогресс, заметки и настройки — одним файлом","Progress, notes and settings in one file","İlerleme, notlar ve ayarlar tek dosyada"
+TransferCopy:transferCopy.shareTitle,Отправить копию,Send a copy,Yedeği gönder
+TransferCopy:transferCopy.shareDescription,"Например, себе в Telegram или в Google Диск",For example to yourself in Telegram or Google Drive,Örneğin kendinize Telegram veya Google Drive ile
+TransferCopy:transferCopy.restoreTitle,Восстановить из файла,Restore from a file,Dosyadan geri yükle
+TransferCopy:transferCopy.restoreDescription,Заменит данные на этом телефоне,Replaces the data on this phone,Bu telefondaki verilerin yerine geçer
+TransferCopy:transferCopy.lastBackup,Последняя копия: {date},Last copy: {date},Son yedek: {date}
+TransferCopy:transferCopy.footnote,"Прогресс хранится на этом телефоне. Android также сохраняет его в вашем аккаунте Google, если резервное копирование включено.",Your progress is stored on this phone. Android also keeps it in your Google account if backup is turned on.,İlerleme bu telefonda saklanır. Yedekleme açıksa Android bunu Google hesabınızda da saklar.
+TransferCopy:transferCopy.shareChooserTitle,Отправить копию,Send a copy,Yedeği gönder
+TransferCopy:transferCopy.importDialogTitle,Восстановить из файла?,Restore from a file?,Dosyadan geri yüklensin mi?
+TransferCopy:transferCopy.previewCopyOf,Копия от {date},Copy of {date},{date} tarihli yedek
+TransferCopy:transferCopy.previewPlan,план «{plan}»,plan “{plan}”,“{plan}” planı
+TransferCopy:transferCopy.previewEmpty,данных заучивания в ней нет,it holds no memorization data,içinde ezber verisi yok
+TransferCopy:transferCopy.previewReplace,Текущие данные на этом телефоне будут заменены.,The current data on this phone will be replaced.,Bu telefondaki mevcut veriler değiştirilecek.
+TransferCopy:transferCopy.replace,Заменить,Replace,Değiştir
+TransferCopy:transferCopy.cancel,Отмена,Cancel,Vazgeç
+TransferCopy:transferCopy.exportSaved,Копия сохранена,Copy saved,Yedek kaydedildi
+TransferCopy:transferCopy.exportFailed,Не удалось сохранить копию,Could not save the copy,Yedek kaydedilemedi
+TransferCopy:transferCopy.importDone,Данные восстановлены,Data restored,Veriler geri yüklendi
+TransferCopy:transferCopy.importNotBackup,Это не файл копии Quran Hifz,This is not a Quran Hifz backup file,Bu bir Quran Hifz yedek dosyası değil
+TransferCopy:transferCopy.importNewer,Копия сделана более новой версией приложения. Обновите приложение,This copy was made by a newer version of the app. Please update the app,Bu yedek uygulamanın daha yeni bir sürümünde oluşturulmuş. Lütfen uygulamayı güncelleyin
+TransferCopy:transferCopy.importCorrupt,Файл копии повреждён,The backup file is damaged,Yedek dosyası bozuk
+TransferCopy:transferCopy.importOutOfRange,"В файле неверные данные, восстановление отменено","The file holds invalid data, restore cancelled","Dosyada geçersiz veriler var, geri yükleme iptal edildi"
+TransferCopy:transferCopy.importUnreadable,Не удалось прочитать файл,Could not read the file,Dosya okunamadı
+TransferCopy:transferCopy.importFailed,Не удалось восстановить. Ваши данные не изменены,Could not restore. Your data is unchanged,Geri yüklenemedi. Verileriniz değişmedi
+TransferCopy:transferCopy.planJuz30,Джуз Амма,Juz Amma,Amme cüzü
+TransferCopy:transferCopy.planJuz29,Джуз Табарак,Juz Tabarak,Tebareke cüzü
+TransferCopy:transferCopy.planFromStart,С начала Корана,From the start of the Quran,Kur’an’ın başından
+TransferCopy:transferCopy.planCustom,Свой список сур,My own list of surahs,Kendi sure listem
+TransferCopy:transferCopy.months,января,January,Ocak
+TransferCopy:transferCopy.#1,февраля,February,Şubat
+TransferCopy:transferCopy.#2,марта,March,Mart
+TransferCopy:transferCopy.#3,апреля,April,Nisan
+TransferCopy:transferCopy.#4,мая,May,Mayıs
+TransferCopy:transferCopy.#5,июня,June,Haziran
+TransferCopy:transferCopy.#6,июля,July,Temmuz
+TransferCopy:transferCopy.#7,августа,August,Ağustos
+TransferCopy:transferCopy.#8,сентября,September,Eylül
+TransferCopy:transferCopy.#9,октября,October,Ekim
+TransferCopy:transferCopy.#10,ноября,November,Kasım
+TransferCopy:transferCopy.#11,декабря,December,Aralık
+TransferCopy:transferCopy.passages,отрывок,passage,bölüm
+TransferCopy:transferCopy.#12,отрывка,passages,bölüm
+TransferCopy:transferCopy.#13,отрывков,passages,bölüm
+TransferCopy:transferCopy.hardAyahs,трудный аят,hard ayah,zor ayet
+TransferCopy:transferCopy.#14,трудных аята,hard ayahs,zor ayet
+TransferCopy:transferCopy.#15,трудных аятов,hard ayahs,zor ayet
+TransferCopy:transferCopy.notes,заметка,note,not
+TransferCopy:transferCopy.#16,заметки,notes,not
+TransferCopy:transferCopy.#17,заметок,notes,not
+TranslationCopy:translationCopy.rowPattern,Перевод: {name},Translation: {name},Çeviri: {name}
+TranslationCopy:translationCopy.sheetTitle,Перевод,Translation,Çeviri
+TranslationCopy:translationCopy.sheetHint,Какой перевод показывать под аятом. Текст Корана не меняется.,Which translation is shown under the ayah. The text of the Quran does not change.,Ayetin altında hangi çevirinin gösterileceği. Kur’an metni değişmez.
+TranslationCopy:translationCopy.otherLanguages,Другие языки,Other languages,Diğer diller
+TranslationCopy:translationCopy.downloadedBadge,Скачан целиком,Downloaded,Tamamı indirildi
+TranslationCopy:translationCopy.onDevice,На устройстве,On this device,Cihazda
+TranslationCopy:translationCopy.selected,Выбрано,Selected,Seçili
+TranslationCopy:translationCopy.cyrillicMark,кириллица,Cyrillic,Kiril alfabesi
+TranslationCopy:translationCopy.quranEncLine,QuranEnc.com · версия {version},QuranEnc.com · version {version},QuranEnc.com · sürüm {version}
+TranslationCopy:translationCopy.updateAvailable,Есть обновление,Update available,Güncelleme var
+TranslationCopy:translationCopy.downloadsSection,Переводы,Translations,Çeviriler
+TranslationCopy:translationCopy.downloadsHint,"Перевод, скачанный целиком, читается и ищется без интернета.",A translation that is downloaded whole can be read and searched without the internet.,Tamamı indirilen çeviri internetsiz okunur ve aranır.
+TranslationCopy:translationCopy.downloadsOffer,Скачать целиком · ≈ {size},Download whole · ≈ {size},Tamamını indir · ≈ {size}
+TranslationCopy:translationCopy.downloadsComplete,Скачан целиком,Downloaded,Tamamı indirildi
+TranslationCopy:translationCopy.downloadsRunning,Скачивается…,Downloading…,İndiriliyor…
+TranslationCopy:translationCopy.downloadsDeleteBody,Перевод «{name}» будет удалён с телефона. Его можно скачать снова.,"The translation ""{name}"" will be removed from the phone. You can download it again.",«{name}» çevirisi telefondan silinecek. Tekrar indirebilirsiniz.
+TranslationCopy:translationCopy.downloadsFailed,Перевод не скачался,The translation did not download,Çeviri indirilemedi
+TranslationCopy:translationCopy.searchTab,В переводе,In translation,Çeviride
+TranslationCopy:translationCopy.searchPlaceholder,Слово из перевода,A word from the translation,Çeviriden bir kelime
+TranslationCopy:translationCopy.searchTooShort,Введите хотя бы две буквы,Type at least two letters,En az iki harf yazın
+TranslationCopy:translationCopy.searchingIn,Ищем в переводе: {name},Searching in: {name},Çeviride aranıyor: {name}
+TranslationCopy:translationCopy.needDownload,"Чтобы искать по переводу, скачайте его целиком · ≈ {size}","To search the translation, download it whole · ≈ {size}",Çeviride aramak için tamamını indirin · ≈ {size}
+TranslationCopy:translationCopy.download,Скачать,Download,İndir
+TranslationCopy:translationCopy.downloading,Скачивается…,Downloading…,İndiriliyor…
+TranslationCopy:translationCopy.downloadFailed,Не получилось скачать. Проверьте интернет,Could not download. Check the internet,İndirilemedi. İnterneti kontrol edin
+TranslationCopy:translationCopy.retry,Ещё раз,Retry,Tekrar dene
+TranslationCopy:translationCopy.loading,Открываем перевод…,Opening the translation…,Çeviri açılıyor…
+TranslationCopy:translationCopy.noResultsTitle,Ничего не нашлось,Nothing found,Hiçbir şey bulunamadı
+TranslationCopy:translationCopy.noResultsBody,Попробуйте другое слово или другой перевод.,Try another word or another translation.,Başka bir kelime veya başka bir çeviri deneyin.
+TranslationCopy:translationCopy.truncated,Показаны первые {n},Showing the first {n},İlk {n} gösteriliyor
+TrustCopy:trustCopy.sectionPrivacy,Конфиденциальность,Privacy,Gizlilik
+TrustCopy:trustCopy.analyticsTitle,Помочь улучшать приложение,Help improve the app,Uygulamayı geliştirmeye yardım edin
+TrustCopy:trustCopy.analyticsDescription,Отправлять анонимную статистику использования и отчёты о сбоях. Без личных данных.,Send anonymous usage statistics and crash reports. No personal data.,Anonim kullanım istatistikleri ve çökme raporları gönderilsin. Kişisel veri olmadan.
+TrustCopy:trustCopy.privacyRowDescription,Что хранится и что отправляется,What is stored and what is sent,"Neler saklanır, neler gönderilir"
+TrustCopy:trustCopy.sourcesRowTitle,Источники,Sources,Kaynaklar
+TrustCopy:trustCopy.sourcesRowDescription,"Текст Корана, переводы, аудио, шрифты","Quran text, translations, audio, fonts","Kur’an metni, mealler, ses, yazı tipleri"
+TrustCopy:trustCopy.privacyTitle,Конфиденциальность,Privacy,Gizlilik
+TrustCopy:trustCopy.privacyIntro,Коротко о главном. Полный текст — в политике конфиденциальности.,The short version. The full text is in the privacy policy.,Önemli olanlar kısaca. Tam metin gizlilik politikasındadır.
+TrustCopy:trustCopy.privacyPoints,Без аккаунтов,No accounts,Hesap yok
+TrustCopy:trustCopy.#1,"Входить никуда не нужно, ничто не привязано к имени или почте. У приложения нет собственного сервера.",You don't sign in and nothing is tied to a name or an e-mail. The app has no server of its own.,"Hiçbir yere giriş yapmanız gerekmez, hiçbir şey ad veya e-postaya bağlanmaz. Uygulamanın kendi sunucusu yoktur."
+TrustCopy:trustCopy.#2,Данные на вашем телефоне,Stays on your phone,Veriler telefonunuzda
+TrustCopy:trustCopy.#3,"Прогресс, заметки и настройки хранятся на устройстве. Если на телефоне включено резервное копирование Android, копия может храниться в вашем аккаунте Google.","Progress, notes and settings live on this device. If Android backup is on, Google can keep a copy in your Google account.","İlerleme, notlar ve ayarlar cihazda saklanır. Android yedekleme açıksa, bir kopya Google hesabınızda tutulabilir."
+TrustCopy:trustCopy.#4,Обращения к интернету,Internet use,İnternet kullanımı
+TrustCopy:trustCopy.#5,"Текст Корана встроен в приложение. Чтобы загрузить переводы и аудио, приложение обращается к api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com и mirrors.quranicaudio.com. Они видят ваш IP-адрес. Прогресс и заметки не отправляются.","The Quran text comes with the app. To load translations and audio it contacts api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com and mirrors.quranicaudio.com. They can see your IP address. Your progress and notes are never sent.","Kur’an metni uygulamanın içinde gelir. Mealleri ve sesi yüklemek için uygulama api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com ve mirrors.quranicaudio.com adreslerine bağlanır. Bunlar IP adresinizi görür. İlerlemeniz ve notlarınız gönderilmez."
+TrustCopy:trustCopy.#6,Анонимная статистика,Anonymous statistics,Anonim istatistikler
+TrustCopy:trustCopy.#7,"Firebase собирает события использования, модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора. Выключить можно в настройках.","Firebase collects usage events, the device model, the Android version and crash reports, without an advertising ID. You can turn this off in Settings.","Firebase; kullanım olaylarını, cihaz modelini, Android sürümünü ve çökme raporlarını toplar — reklam kimliği olmadan. Ayarlardan kapatabilirsiniz."
+TrustCopy:trustCopy.#8,Минимум разрешений,Few permissions,Az izin
+TrustCopy:trustCopy.#9,"Доступ в интернет, уведомления — только если вы включили напоминания. Контакты, местоположение и файлы приложению не нужны.","Internet access, notifications only if you turn on reminders. The app does not access your contacts, location or files.","İnternet erişimi, bildirimler — yalnızca hatırlatıcıları açarsanız. Uygulama kişilerinize, konumunuza veya dosyalarınıza erişmez."
+TrustCopy:trustCopy.#10,Без рекламы,No ads,Reklam yok
+TrustCopy:trustCopy.#11,"В приложении нет рекламы, а ваши данные не продаются и не передаются для рекламы.","There are no ads, and your data is never sold or shared for advertising.",Uygulamada reklam yoktur; verileriniz satılmaz ve reklam amacıyla paylaşılmaz.
+TrustCopy:trustCopy.#12,Удаление данных,Deleting data,Verileri silme
+TrustCopy:trustCopy.#13,"Удалите приложение или очистите его данные в настройках Android — и всё, что хранится на устройстве, исчезнет.","Delete the app or clear its data in Android settings, and everything stored on the device is gone.",Uygulamayı silin veya Android ayarlarında verilerini temizleyin — cihazda saklanan her şey kaybolur.
+TrustCopy:trustCopy.privacyFullText,Полный текст,Full text,Tam metin
+TrustCopy:trustCopy.privacyContact,Связаться с разработчиком,Contact the developer,Geliştiriciyle iletişim
+TrustCopy:trustCopy.sourcesTitle,Источники,Sources,Kaynaklar
+TrustCopy:trustCopy.sourcesIntro,"Откуда взяты текст Корана, переводы, аудио и шрифты и на каких условиях они используются.","Where the Quran text, translations, audio and fonts come from, and on what terms.","Kur’an metni, mealler, ses ve yazı tiplerinin nereden alındığı ve hangi koşullarla kullanıldığı."
+TrustCopy:trustCopy.groupQuranText,Текст Корана,Quran text,Kur’an metni
+TrustCopy:trustCopy.groupTranslations,Переводы,Translations,Mealler
+TrustCopy:trustCopy.groupSurahNames,Названия сур,Surah names,Sure adları
+TrustCopy:trustCopy.groupAudio,Аудио,Audio,Ses
+TrustCopy:trustCopy.groupFonts,Шрифты,Fonts,Yazı tipleri
+TrustCopy:trustCopy.groupLibraries,Библиотеки с открытым кодом,Open-source libraries,Açık kaynaklı kütüphaneler
+TrustCopy:trustCopy.licenseLabel,Лицензия,License,Lisans
+TrustCopy:trustCopy.noteTanzilTerms,"Условие Tanzil: текст не изменяется, источник указывается со ссылкой.",Tanzil's condition: the text is not changed and the source is credited with a link.,"Tanzil şartı: metin değiştirilmez, kaynak bağlantıyla belirtilir."
+TrustCopy:trustCopy.noteTranslatorRights,Права на перевод принадлежат переводчику и издателю.,Rights to the translation belong to the translator and the publisher.,Mealin hakları çevirmene ve yayıncıya aittir.
+TrustCopy:trustCopy.noteAppTeamNames,Составлено командой приложения.,Compiled by the app team.,Uygulama ekibi tarafından hazırlandı.
+TrustCopy:trustCopy.noteReciterRights,Запись принадлежит чтецу.,The recitation belongs to the reciter.,Kayıt kâriye aittir.
+TrustCopy:trustCopy.openLink,Открыть ссылку,Open link,Bağlantıyı aç
+TrustCopy:trustCopy.sourcesFooter,"Имена авторов, названия изданий и сервисов даны так, как их публикуют источники, и не переводятся.","Names of authors, editions and services are given as the sources publish them and are not translated.","Yazar, yayın ve hizmet adları kaynakların yayımladığı gibi verilmiştir ve çevrilmez."
+TrustCopyIos:base.#1,"Прогресс, заметки и настройки хранятся на устройстве. Если включена копия iCloud, она может храниться в вашем аккаунте Apple.",,"İlerleme, notlar ve ayarlar cihazda saklanır. iCloud yedekleme açıksa, bir kopya Apple hesabınızda tutulabilir."
+TrustCopyIos:base.#2,Ничего не собираем,,Hiçbir şey toplanmaz
+TrustCopyIos:base.#3,"Приложение не собирает статистику и отчёты о сбоях. Никакие данные не покидают устройство, кроме загрузок аудио Корана, переводов и таджвида из открытых источников.",,"Uygulama istatistik ve çökme raporu toplamaz. Kur’an sesi, çeviriler ve tecvidin herkese açık kaynaklardan indirilmesi dışında cihazdan hiçbir veri çıkmaz."
+TrustCopyIos:base.#4,"Удалите приложение — и всё, что хранится на устройстве, исчезнет.",,Uygulamayı silin — cihazda saklanan her şey kaybolur.
+UpdateWelcomeCopy:updateWelcomeCopy.changesTitle,Что изменилось,What’s changed,Neler değişti
+UpdateWelcomeCopy:updateWelcomeCopy.changesLines,Три вкладки,Three tabs,Üç sekme
+UpdateWelcomeCopy:updateWelcomeCopy.#1,"Сегодня, Коран и Настройки: всё нужное под рукой","Today, the Quran and Settings: everything within reach","Bugün, Kur’an ve Ayarlar: her şey elinizin altında"
+UpdateWelcomeCopy:updateWelcomeCopy.#2,«Сегодня» — ваш экран,“Today” is your screen,«Bugün» sizin ekranınız
+UpdateWelcomeCopy:updateWelcomeCopy.#3,"Карточки, которые вы выбираете сами",Cards that you choose yourself,Kendinizin seçtiği kartlar
+UpdateWelcomeCopy:updateWelcomeCopy.#4,«Листать»,“Scroll”,«Kaydır»
+UpdateWelcomeCopy:updateWelcomeCopy.#5,"Аяты с переводом подряд, одним движением","Ayahs with translation, one after another",Ayetler mealiyle art arda
+UpdateWelcomeCopy:updateWelcomeCopy.goalsTitle,Что вы делаете с Кораном?,What do you do with the Quran?,Kur’an ile ne yapıyorsunuz?
+UpdateWelcomeCopy:updateWelcomeCopy.goalsHint,"Мы заполнили это по тому, как вы пользовались приложением. Измените, если нужно.",We filled this in from the way you used the app. Change it if you like.,Bunu uygulamayı nasıl kullandığınıza göre doldurduk. İsterseniz değiştirin.
+UpdateWelcomeCopy:updateWelcomeCopy.keepPlanNote,"Если снять «Учить», карточки заучивания уйдут, а ваш план останется.","If you turn off “Memorize”, its cards go away and your plan stays.","«Ezberle»yi kapatırsanız kartları kalkar, planınız kalır."
+UpdateWelcomeCopy:updateWelcomeCopy.screenTitle,Ваш экран,Your screen,Ekranınız
+UpdateWelcomeCopy:updateWelcomeCopy.mainTabLabel,Главная вкладка,Main tab,Ana sekme
+UpdateWelcomeCopy:updateWelcomeCopy.tabToday,Сегодня,Today,Bugün
+UpdateWelcomeCopy:updateWelcomeCopy.tabQuran,Коран,Quran,Kur’an
+UpdateWelcomeCopy:updateWelcomeCopy.showToday,Показывать «Сегодня»,Show “Today”,«Bugün»ü göster
+UpdateWelcomeCopy:updateWelcomeCopy.readyTitle,Всё готово,All set,Hepsi hazır
+UpdateWelcomeCopy:updateWelcomeCopy.readyHint,Вот как будет выглядеть ваш экран.,This is how your screen will look.,Ekranınız böyle görünecek.
+UpdateWelcomeCopy:updateWelcomeCopy.translationNowFormat,Перевод теперь: «{name}»,The translation is now “{name}”,Meal artık «{name}»
+UpdateWelcomeCopy:updateWelcomeCopy.keepPreviousFormat,Оставить «{name}»,Keep “{name}”,«{name}» kalsın
+UpdateWelcomeCopy:updateWelcomeCopy.next,Дальше,Next,İleri
+UpdateWelcomeCopy:updateWelcomeCopy.done,Готово,Done,Bitti
+UpdateWelcomeCopy:updateWelcomeCopy.keepAsIs,Оставить как есть,Keep as it is,Olduğu gibi bırak
+UpdateWelcomeCopy:updateWelcomeCopy.stepOfFormat,Шаг {n} из {total},Step {n} of {total},Adım {n} / {total}
+WelcomeBackCopy:shortDaysWord.#1,$n дн.,,
+WelcomeBackCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n gün
+WelcomeBackCopy:repetitionsWord.#1,"$n ${russianPlural(n, ""повторение"", ""повторения"", ""повторений"")}","$n ${if (n == 1) ""review"" else ""reviews""}",$n tekrar
+WelcomeBackCopy:welcomeBackCopy.title,С возвращением,Welcome back,Tekrar hoş geldin
+WelcomeBackCopy:welcomeBackCopy.missedPattern,Пропущено {n},Missed {n},Ara verilen: {n}
+WelcomeBackCopy:welcomeBackCopy.todayPattern,Сегодня: {k} · ≈{m} мин,Today: {k} · ≈{m} min,Bugün: {k} · ≈{m} dk
+WelcomeBackCopy:welcomeBackCopy.newSuffix, · и новое, · plus a new passage, · ve yeni bölüm
+WelcomeBackCopy:welcomeBackCopy.bestPattern,Лучший результат: {n} подряд,Best result: {n} in a row,En iyi sonuç: üst üste {n}
+WelcomeBackCopy:welcomeBackCopy.catchUp,Догнать за несколько дней,Catch up over a few days,Birkaç günde telafi et
+WelcomeBackCopy:welcomeBackCopy.lighter,Облегчить неделю,A lighter week,Haftayı hafiflet
+WelcomeBackCopy:welcomeBackCopy.lighterNote,"7 дней — вдвое меньше нового, повторения как обычно","7 days: half as much new, reviews as usual","7 gün — yeni kısım yarıya iner, tekrarlar her zamanki gibi"
+WelcomeBackCopy:welcomeBackCopy.lighterLinePattern,Лёгкая неделя: до {date},Lighter week: until {date},Hafif hafta: {date} tarihine kadar
+WelcomeBackCopy:welcomeBackCopy.returnLine,С возвращением. Сегодня начнём с повторения.,Welcome back. Today we start with review.,Tekrar hoş geldiniz. Bugün tekrarla başlıyoruz.
+WelcomeBackCopy:welcomeBackCopy.returnLineNoReview,"С возвращением. Продолжим с того места, где остановились.",Welcome back. We go on where you stopped.,Tekrar hoş geldiniz. Kaldığınız yerden devam ediyoruz.
+WidgetCopy:streak.#1,"$days ${russianPlural(days, ""день"", ""дня"", ""дней"")} подряд","$days ${if (days == 1) ""day"" else ""days""} in a row",$days gün üst üste
+WidgetCopy:repetitions.#1,"$count ${russianPlural(count, ""повторение"", ""повторения"", ""повторений"")}","$count ${if (count == 1) ""review"" else ""reviews""}",$count tekrar
+WidgetCopy:widgetCopy.allDone,Сегодня всё,All done today,Bugün her şey tamam
+WidgetCopy:widgetCopy.choosePlan,Выбрать план,Choose a plan,Plan seç
+WidgetCopy:widgetCopy.contentDescription,Урок дня,Today’s lesson,Günün dersi
+AppStrings:code.#1,ru,en,tr
+AppStrings:stringsFor.homeTitle,Прогресс,Home,Ilerleme
+AppStrings:stringsFor.homeSubtitle,Небольшие шаги каждый день,Daily plan • SRS • Recitation,Her gun kucuk adimlar
+AppStrings:stringsFor.statsTitle,Статистика,Stats,Istatistik
+AppStrings:stringsFor.settingsTitle,Настройки,Settings,Ayarlar
+AppStrings:stringsFor.languageLabel,Язык,Language,Dil
+AppStrings:stringsFor.onboardingLanguageTitle,Выберите язык приложения,Choose app language,Uygulama dilini secin
+AppStrings:stringsFor.onboardingLanguageSubtitle,Этот язык будет использован во всех экранах. Позже можно изменить в настройках.,Select your language now. You can change it later in Settings.,Quran Hifz bu dilde calisacak. Daha sonra Ayarlar'dan degistirebilirsiniz.
+AppStrings:stringsFor.onboardingContinueLabel,Продолжить,Continue,Devam et
+AppStrings:stringsFor.themeLabel,Тема,Theme,Tema
+AppStrings:stringsFor.themeLight,Светлая,Light,Açık
+AppStrings:stringsFor.themeDark,Темная,Dark,Koyu
+AppStrings:stringsFor.themeStyleLabel,Стиль,Style,Stil
+AppStrings:stringsFor.themeSand,Песок,Sand,Kum
+AppStrings:stringsFor.themeOcean,Океан,Ocean,Okyanus
+AppStrings:stringsFor.themeForest,Лес,Forest,Orman
+AppStrings:stringsFor.dailyGoalLabel,Цель на день,Daily goal,Gunluk hedef
+AppStrings:stringsFor.focusMinutesLabel,"Фокус, минут",Focus minutes,Odak dakikasi
+AppStrings:stringsFor.remindersLabel,Мягкие напоминания,Gentle reminders,Nazik hatirlatmalar
+AppStrings:stringsFor.statsSurahs,Суры,Surahs,Sureler
+AppStrings:stringsFor.statsAyahs,Аяты,Ayahs,Ayetler
+AppStrings:stringsFor.totalLabel,Всего,Total,Toplam
+AppStrings:stringsFor.learnedLabel,Выучено,Learned,Ezberlendi
+AppStrings:stringsFor.learningLabel,Учу,Learning,Ezberleniyor
+AppStrings:stringsFor.noStateLabel,Без статуса,No status,Durum yok
+AppStrings:stringsFor.planTitle,Ваш план,Your plan,Planin
+AppStrings:stringsFor.planSubtitle,Цель на сегодня и темп,Today’s goal and momentum,Bugunun hedefi ve ritmi
+AppStrings:stringsFor.todayProgressLabel,Сегодня,Today,Bugun
+AppStrings:stringsFor.reviewDueTitle,Повторы,Reviews due,Tekrarlar
+AppStrings:stringsFor.reviewNowLabel,Повторить,Review now,Tekrar et
+AppStrings:stringsFor.reviewEmptyLabel,Нет повторов,No reviews due,Tekrar yok
+AppStrings:stringsFor.reminderTitle,Скучаем по вам,We missed you,Seni ozledik
+AppStrings:stringsFor.reminderBody,Пара дней без прогресса. Продолжим?,It’s been a couple days. Want to continue?,Birkaç gündür yokuz. Devam edelim mi?
+AppStrings:stringsFor.streakLabel,Серия,Streak,Seri
+AppStrings:stringsFor.bestDayLabel,Лучший день,Best day,En iyi gun
+AppStrings:stringsFor.avgPerDayLabel,Среднее / день,Avg / day,Ortalama / gun
+AppStrings:stringsFor.focusMinutesStatsLabel,Минуты фокуса,Focus minutes,Odak dakikalari
+AppStrings:stringsFor.focusSessionTitle,Фокус-сессия,Focus session,Odak oturumu
+AppStrings:stringsFor.focusSessionSubtitle,Спокойная концентрация на повторении,Stay present and review calmly,Sakin ve dikkatli tekrar
+AppStrings:stringsFor.focusStartLabel,Начать,Start,Baslat
+AppStrings:stringsFor.focusStopLabel,Пауза,Pause,Duraklat
+AppStrings:stringsFor.focusDoneLabel,Завершить,Finish,Bitir
+AppStrings:stringsFor.enabledLabel,Вкл,On,Açık
+AppStrings:stringsFor.disabledLabel,Выкл,Off,Kapalı
+AppStrings:stringsFor.noteTitle,Заметка,Note,Not
+AppStrings:stringsFor.notePlaceholder,Добавьте заметку,Add a note,Not ekle
+AppStrings:stringsFor.saveLabel,Сохранить,Save,Kaydet
+AppStrings:stringsFor.filterAll,Все,All,Hepsi
+AppStrings:stringsFor.filterLearned,Выучено,Learned,Ezberlendi
+AppStrings:stringsFor.filterLearning,Учу,Learning,Ezberleniyor
+AppStrings:stringsFor.selectionLabel,Выбрано,Selected,Secili
+AppStrings:stringsFor.actionsLabel,Действия,Actions,Islemler
+AppStrings:stringsFor.resetSelection,Сбросить выбранные,Clear selection,Secimi temizle
+AppStrings:stringsFor.focusTitle,Фокус-сессия,Focus session,Odak oturumu
+AppStrings:stringsFor.focusSubtitle,Продолжить с места остановки,Continue where you left off,Kaldigin yerden devam et
+AppStrings:stringsFor.startFocus,Начать,Start session,Baslat
+AppStrings:stringsFor.noLearningYet,Пока нет сур в изучении,No learning surahs yet,Henuz ezberlenen sure yok
+AppStrings:stringsFor.statusLabel,Статус,Status,Durum
+AppStrings:stringsFor.clearLabel,Сбросить,Clear,Temizle
+AppStrings:stringsFor.surahLabel,Сура,Surah,Sure
+AppStrings:stringsFor.ayahsLabel,Аятов,Ayahs,Ayetler
+AppStrings:stringsFor.revelationOrderLabel,Ниспослано,Revelation order,Nuzul sirasi
+AppStrings:stringsFor.meccaLabel,Мекка,Mecca,Mekke
+AppStrings:stringsFor.medinaLabel,Медина,Medina,Medine
+AppStrings:stringsFor.insightsTitle,Инсайты,Insights,Ongoruler
+AppStrings:stringsFor.goalTitle,Дневная цель,Daily goal,Gunluk hedef
+AppStrings:stringsFor.goalSubtitle,Рекомендуемое число аятов,Suggested ayahs per day,Gunluk onerilen ayet sayisi
+AppStrings:stringsFor.progressTitle,Общий прогресс,Overall progress,Genel ilerleme
+AppStrings:stringsFor.progressSubtitle,По выученным аятам,Based on learned ayahs,Ezberlenen ayetlere gore
+AppStrings:stringsFor.playbackModeSurah,Сура,Surah,Sure
+AppStrings:stringsFor.playbackModeAyah,Аят,Ayah,Ayet
+AppStrings:stringsFor.loopSetStartLabel,Уст. A,Set A,A ayarla
+AppStrings:stringsFor.loopSetEndLabel,Уст. B,Set B,B ayarla
+AppStrings:stringsFor.loopRangeEmptyLabel,Цикл не задан,Loop not set,A-B secilmedi
+AppStrings:stringsFor.translationModeOnLabel,Пауза перевода: вкл,Translation pause: on,Ceviri duragi: acik
+AppStrings:stringsFor.translationModeOffLabel,Пауза перевода: выкл,Translation pause: off,Ceviri duragi: kapali
+AppStrings:stringsFor.translationDelayLabel,Пауза,Delay,Durak
+AppStrings:stringsFor.nowReadingLabel,Читается,Now reading,Simdi okunuyor
+AppStrings:stringsFor.translationPauseLabel,Пауза перевода,Translation pause,Ceviri duragi
+AppStrings:stringsFor.mistakesFilterLabel,Ошибки,Mistakes,Hatalar
+AppStrings:stringsFor.targetAyahsLabel,Цель аятов,Target ayahs,Hedef ayetler
+AppStrings:stringsFor.deadlineDaysLabel,Срок (дней),Deadline (days),Sure (gun)
+AppStrings:stringsFor.examModeDefaultLabel,Экзамен по умолчанию,Exam mode default,Sinav modu varsayilan
+AppStrings:stringsFor.targetPaceLabel,Целевой темп,Target pace,Hedef tempo
+AppStrings:stringsFor.leftLabel,осталось,left,kaldi
+AppStrings:stringsFor.daysLabel,дней,days,gun
+AppStrings:stringsFor.perDayShortLabel,день,day,gun
+AppStrings:stringsFor.offlinePackageTitle,Оффлайн пакет,Offline package,Cevrimdisi paket
+AppStrings:stringsFor.offlinePackageSubtitle,Скачать аудио и кэш переводов для изучаемых сур,Download audio + translation cache for learning surahs,Ogrenilen sureler icin ses ve ceviri onbellegini indir
+AppStrings:stringsFor.offlinePackageDownloadLabel,Скачать пакет,Download package,Paketi indir
+AppStrings:stringsFor.offlinePackageDownloadingLabel,Загрузка...,Downloading...,Indiriliyor...
+AppStrings:stringsFor.offlinePackageReadyLabel,Оффлайн пакет готов,Offline package is ready,Cevrimdisi paket hazir
+AppStrings:stringsFor.weakAyahBankTitle,Банк слабых аятов,Weak ayah bank,Zayif ayet bankasi
+AppStrings:stringsFor.last14DaysTitle,Последние 14 дней,Last 14 days,Son 14 gun
+AppStrings:stringsFor.projectionTitle,Прогноз,Projection,Tahmin
+AppStrings:stringsFor.finishEstimateLabel,Оценка завершения,Finish estimate,Bitirme tahmini
+AppStrings:stringsFor.targetWindowLabel,Окно цели,Target window,Hedef penceresi
+AppStrings:stringsFor.onTrackLabel,По плану,On track,Planla uyumlu
+AppStrings:stringsFor.behindPaceLabel,Отставание,Behind pace,Temponun gerisinde
+AppStrings:stringsFor.ayahsLeftLabel,аятов осталось,ayahs left,ayet kaldi
+AppStrings:stringsFor.recitationCoachTitle,Тренер чтения,Recitation coach,Tilavet koçu
+AppStrings:stringsFor.startMicLabel,Старт микрофона,Start mic,Mikrofonu baslat
+AppStrings:stringsFor.stopMicLabel,Стоп микрофона,Stop mic,Mikrofonu durdur
+AppStrings:stringsFor.recitationListeningLabel,Слушаю...,Listening...,Dinleniyor...
+AppStrings:stringsFor.recitationStoppedLabel,Чтение остановлено,Recitation stopped,Tilavet durduruldu
+AppStrings:stringsFor.recitationUnavailableLabel,Распознавание речи недоступно,Speech recognition is unavailable,Ses tanima kullanilamiyor
+AppStrings:stringsFor.recitationMicPermissionLabel,Нужен доступ к микрофону,Microphone permission is required,Mikrofon izni gerekli
+AppStrings:stringsFor.recitationSpeechPermissionLabel,Нужен доступ к распознаванию речи,Speech recognition permission is required,Ses tanima izni gerekli
+AppStrings:stringsFor.recitationGenericErrorLabel,Не удалось запустить живое распознавание,Could not start live recitation,Canli tilavet baslatilamadi
+AppStrings:stringsFor.recitationNoMatchLabel,Не удалось уверенно определить аят. Попробуйте еще раз.,Could not confidently match ayah. Try again.,Ayet guvenle eslesmedi. Tekrar deneyin.
+AppStrings:stringsFor.recitationAyahMatchedLabel,совпадение,matched,eslesti
+AppStrings:stringsFor.recitationAyahIssueLabel,ошибка,issue,hata
+AppStrings:stringsFor.noWeakAyahsLabel,Пока нет слабых аятов,No weak ayahs yet,Henuz zayif ayet yok
+AppStrings:stringsFor.examModeOnLabel,Экзамен: вкл,Exam mode: on,Sinav modu: acik
+AppStrings:stringsFor.examModeOffLabel,Экзамен: выкл,Exam mode: off,Sinav modu: kapali
+AppStrings:stringsFor.weakOnlyOnLabel,Только слабые: вкл,Weak only: on,Sadece zayiflar: acik
+AppStrings:stringsFor.weakOnlyOffLabel,Только слабые: выкл,Weak only: off,Sadece zayiflar: kapali
+AppStrings:stringsFor.weakLabel,Слабый,Weak,Zayif
+AppStrings:stringsFor.hideLabel,Скрыть,Hide,Gizle
+AppStrings:stringsFor.revealLabel,Показать,Reveal,Goster
+AppStrings:stringsFor.voiceLabel,Голос,Voice,Ses
+AppStrings:stringsFor.playbackModeImam,Имам,Imam,Imam
+AppStrings:stringsFor.hardLabel,Сложно,Hard,Zor
+AppStrings:stringsFor.goodLabel,Норм,Good,Iyi
+AppStrings:stringsFor.easyLabel,Легко,Easy,Kolay
+AppStrings:stringsFor.readingFontLabel,Шрифт чтения,Reading font,Okuma yazı tipi
+AppStrings:stringsFor.onboardingFontTitle,Выберите шрифт чтения,Choose reading font,Okuma yazı tipini secin
+AppStrings:stringsFor.onboardingFontSubtitle,"Подберите шрифт, с которым удобнее читать и запоминать.",Pick the font style that feels best for memorization.,Ezber icin en rahat hissettiginiz yazı tipini secin.
+AppStrings:stringsFor.fontMushafModernLabel,Мушаф современный,Mushaf modern,Mushaf modern
+AppStrings:stringsFor.fontMushafClassicLabel,Мушаф классический,Mushaf classic,Mushaf classic
+AppStrings:stringsFor.cardStyleLabel,Стиль карточек аятов,Ayah card style,Ayet kart stili
+AppStrings:stringsFor.onboardingCardStyleTitle,Выберите стиль карточек,Choose ayah card style,Ayet kart stilini secin
+AppStrings:stringsFor.onboardingCardStyleSubtitle,"Определите, как будут выглядеть карточки аятов при чтении и повторении.",Pick how ayah cards should look while you read and review.,Okuma ve tekrar sirasinda ayet kartlarinin gorunusunu secin.
+AppStrings:stringsFor.cardStyleClassicLabel,Классический,Classic,Klasik
+AppStrings:stringsFor.cardStyleCompactLabel,Компактный,Compact,Kompakt
+AppStrings:stringsFor.cardStyleFocusLabel,Фокус,Focus,Odak
+AppStrings:stringsFor.onboardingFeaturesTitle,Короткий гид по функциям,Quick feature guide,Kisa ozellik rehberi
+AppStrings:stringsFor.onboardingFeaturesSubtitle,Что умеет приложение для ежедневного заучивания.,Here is what the app can do for your memorization routine.,Uygulamanin ezber rutininize kattigi temel ozellikler.
+AppStrings:stringsFor.onboardingStartLabel,Начать обучение,Start learning,Basla
+AppStrings:stringsFor.featureGuideTitle,Гид по функциям,Feature guide,Ozellik rehberi
+AppStrings:stringsFor.featureGuideSubtitle,Мини-инструкции по ключевым возможностям.,Mini instructions for each core feature.,Ana ozellikler icin mini talimatlar.
+AppStrings:stringsFor.featureGuideRecitationBody,Живой микрофон определяет текущий аят и сразу показывает обратную связь.,Use live microphone mode to detect the current ayah and see instant feedback.,Canli mikrofon modu okudugunuz ayeti bulur ve anlik geri bildirim verir.
+AppStrings:stringsFor.featureGuideExamBody,Режим экзамена скрывает текст аята. Нажмите «Показать» или прочитайте голосом.,Exam mode hides ayah text. Tap Reveal or read by voice to open it.,"Sinav modu ayet metnini gizler. ""Goster""e basabilir veya sesle acabilirsiniz."
+AppStrings:stringsFor.featureGuideWeakBody,Банк слабых аятов собирает сложные места для быстрых повторений.,Weak ayah bank stores difficult ayahs so you can review them faster.,Zayif ayet bankasi zorlandiginiz ayetleri hizli tekrar icin toplar.
+AppStrings:stringsFor.featureGuideVoiceBody,Проверка голосом с оценкой Сложно/Норм/Легко обновляет интервалы повторений.,Voice check gives Hard/Good/Easy rating and updates your review schedule.,Voice check Zor/Iyi/Kolay puaniyla tekrar araliklarini gunceller.
+AppStrings:stringsFor.featureGuideAbBody,A/B сравнение проигрывает один и тот же аят на двух скоростях.,A/B compare plays the same ayah at two speeds for precision practice.,A/B compare ayni ayeti iki farkli hizda oynatir.
+AppStrings:stringsFor.featureGuideOfflineBody,Оффлайн пакет заранее загружает аудио и переводы для выбранных сур.,Offline package preloads audio and translations for selected surahs.,Cevrimdisi paket secili sureler icin ses ve ceviri verisini onceden indirir.
+AppStrings:stringsFor.featureGuideProjectionBody,"Прогноз показывает, хватает ли текущего темпа для вашей даты цели.",Projection shows if your daily pace is enough to hit your target date.,"Tahmin, mevcut temponuzun hedef tarihe yetip yetmedigini gosterir."
+AppStrings:stringsFor.featureGuideRecitationReportBody,"Отчёт чтения считает точность, плавность, ошибки и самые практикуемые суры.","Recitation report tracks accuracy, fluency, errors, and top practiced surahs.","Tilavet raporu dogruluk, akicilik, hata yogunlugu ve en cok calisilan sureleri gosterir."
+AppStrings:stringsFor.recitationReportTitle,Отчёт чтения,Recitation report,Tilavet raporu
+AppStrings:stringsFor.recitationScoreLabel,Общая оценка,Overall score,Genel skor
+AppStrings:stringsFor.recitationSessionsLabel,Сессии,Sessions,Oturumlar
+AppStrings:stringsFor.recitationAttemptsLabel,Попытки,Attempts,Denemeler
+AppStrings:stringsFor.recitationMatchedLabel,Совпало,Matched,Eslesen
+AppStrings:stringsFor.recitationAccuracyLabel,Точность,Accuracy,Dogruluk
+AppStrings:stringsFor.recitationFluencyLabel,Плавность,Fluency,Akicilik
+AppStrings:stringsFor.recitationIssueRateLabel,Ошибки / аят,Errors / ayah,Hata / ayet
+AppStrings:stringsFor.recitationBestStreakLabel,Лучший стрик,Best streak,En iyi seri
+AppStrings:stringsFor.recitationTopSurahsTitle,Топ практикуемых сур,Top practiced surahs,En cok calisilan sureler
+AppStrings:stringsFor.recitationNoDataLabel,"Пока нет данных чтения. Запустите микрофон, чтобы начать сбор отчёта.",No recitation data yet. Start microphone recitation to build this report.,Henuz tilavet verisi yok. Raporu olusturmak icin mikrofonu baslatin.
+NativeSettingsCopy:nativeSettingsCopy.settingsTitle,Настройки,Settings,Ayarlar
+NativeSettingsCopy:nativeSettingsCopy.back,Назад,Back,Geri
+NativeSettingsCopy:nativeSettingsCopy.applicationSection,Приложение,App,Uygulama
+NativeSettingsCopy:nativeSettingsCopy.language,Язык,Language,Dil
+NativeSettingsCopy:nativeSettingsCopy.languageDescription,"Язык используется во всей библиотеке, на экране суры и в подсказках.","Language is used across the library, reader, and guidance.","Dil kitaplıkta, sure ekranında ve ipuçlarında kullanılır."
+NativeSettingsCopy:nativeSettingsCopy.readingAudioSection,Чтение и аудио,Reading & audio,Okuma ve ses
+NativeSettingsCopy:nativeSettingsCopy.readerDescription,Эти параметры применяются ко всем сурам.,These settings apply to every surah.,Bu ayarlar tüm surelere uygulanır.
+NativeSettingsCopy:nativeSettingsCopy.showTranslation,Показывать перевод,Show translation,Meali göster
+NativeSettingsCopy:nativeSettingsCopy.showTranslationDescription,Показывать перевод сразу под арабским текстом.,Show it below the Arabic text.,Meali Arapça metnin altında gösterin.
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpen,Автозапуск при открытии,Autoplay on open,Açılışta otomatik oynat
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpenDescription,Начинать воспроизведение после открытия суры.,Start audio when a surah opens.,Bir sure açıldığında sesi başlatın.
+NativeSettingsCopy:nativeSettingsCopy.autoAdvance,Переходить к следующему аяту,Advance to next ayah,Sonraki ayete geç
+NativeSettingsCopy:nativeSettingsCopy.autoAdvanceDescription,После повтора продолжать со следующим аятом.,Continue after the selected repeats.,Seçilen tekrarlar tamamlanınca sonraki ayete devam edin.
+NativeSettingsCopy:nativeSettingsCopy.highlightAyah,Подсвечивать проигрываемый аят,Highlight playing ayah,Okuyan ayeti vurgula
+NativeSettingsCopy:nativeSettingsCopy.highlightAyahDescription,Мягко выделять текущую строку во время аудио.,Gently highlight the current ayah during playback.,Ses sırasında geçerli ayeti nazikçe vurgulayın.
+NativeSettingsCopy:nativeSettingsCopy.speed,Скорость,Speed,Hız
+NativeSettingsCopy:nativeSettingsCopy.repeatAyah,Повтор аята,Ayah repeat,Ayet tekrarı
+NativeSettingsCopy:nativeSettingsCopy.repeatForever,Бесконечно,Forever,Sonsuz
+NativeSettingsCopy:nativeSettingsCopy.appearanceSection,Внешний вид,Appearance,Görünüm
+NativeSettingsCopy:nativeSettingsCopy.appearanceDescription,Выбранный шрифт и размер сразу используются на экране суры.,The selected font and size apply immediately in the reader.,Seçilen yazı tipi ve boyut sure ekranına hemen uygulanır.
+NativeSettingsCopy:nativeSettingsCopy.theme,Тема,Theme,Tema
+NativeSettingsCopy:nativeSettingsCopy.lightTheme,Светлая,Light,Açık
+NativeSettingsCopy:nativeSettingsCopy.darkTheme,Тёмная,Dark,Koyu
+NativeSettingsCopy:nativeSettingsCopy.quranText,Текст Корана,Quran text,Kur’an metni
+NativeSettingsCopy:nativeSettingsCopy.dataSection,Данные и офлайн,Data & offline,Veriler ve çevrimdışı
+NativeSettingsCopy:nativeSettingsCopy.dataDescription,Скачивание сохраняет аудио для активных сур.,Download saves audio for active surahs.,"İndirme, etkin surelerin sesini kaydeder."
+NativeSettingsCopy:nativeSettingsCopy.downloadOffline,Скачать для офлайн,Download for offline,Çevrimdışı indir
+NativeSettingsCopy:nativeSettingsCopy.downloadDescription,Сохранить аудио для чтения без сети.,Save audio for reading without a connection.,Bağlantı olmadan okumak için sesi kaydedin.
+NativeSettingsCopy:nativeSettingsCopy.downloading,Скачиваем {done}/{total},Downloading {done}/{total},İndiriliyor {done}/{total}
+NativeSettingsCopy:nativeSettingsCopy.restore,Восстановить,Restore,Geri yükle
+NativeSettingsCopy:nativeSettingsCopy.cancel,Отмена,Cancel,İptal
+NativeSettingsCopy:nativeSettingsCopy.done,Готово,Done,Bitti
+NativeSettingsCopy:nativeSettingsCopy.downloadStarted,Загрузка началась. Вы можете продолжать чтение.,Download started. You can continue reading.,İndirme başladı. Okumaya devam edebilirsiniz.
+NativeSettingsCopy:nativeSettingsCopy.preview,Предпросмотр,Preview,Önizleme
+NativeSettingsCopy:nativeSettingsCopy.previewDescription,Этот аят обновляется сразу. Такой же шрифт и размер используются на экране суры.,This ayah updates right away. The same font and size are used in the reader.,Bu ayet hemen güncellenir. Aynı yazı tipi ve boyut sure ekranında kullanılır.
+NativeSettingsCopy:nativeSettingsCopy.size,Размер,Size,Boyut
+NativeSettingsCopy:nativeSettingsCopy.smaller,Меньше,Smaller,Küçük
+NativeSettingsCopy:nativeSettingsCopy.larger,Больше,Larger,Büyük
+NativeSettingsCopy:nativeSettingsCopy.textSize,Размер текста,Text size,Metin boyutu
+NativeSettingsCopy:nativeSettingsCopy.font,Шрифт,Font,Yazı tipi
+NativeSettingsCopy:nativeSettingsCopy.fontsDescription,Все семь вариантов встроены в приложение и доступны без сети.,All seven options are built into the app and available offline.,Yedi seçeneğin tümü uygulamaya dahildir ve çevrimdışı kullanılabilir.
+NativeSettingsCopy:nativeSettingsCopy.ayahPreview,Предпросмотр аята,Ayah preview,Ayet önizlemesi
+NativeSettingsCopy:nativeSettingsCopy.selected,Выбран,Selected,Seçili
+NativeSettingsCopy:nativeSettingsCopy.fontMadinahDescription,Классический мединский мусхаф · Hafs,Classic Madinah mushaf · Hafs,Klasik Medine mushafı · Hafs
+NativeSettingsCopy:nativeSettingsCopy.fontAmiriDescription,Коранная наборная гарнитура Amiri,Amiri Quran typeface,Amiri Kur’an yazı tipi
+NativeSettingsCopy:nativeSettingsCopy.fontScheherazadeDescription,Традиционный открытый naskh,Traditional open naskh,Geleneksel açık naskh
+NativeSettingsCopy:nativeSettingsCopy.fontNotoNaskhDescription,Чистый naskh с высокой читаемостью,"Clear, highly readable naskh",Açık ve kolay okunur naskh
+NativeSettingsCopy:nativeSettingsCopy.fontLateefDescription,Мягкий каллиграфический арабский,Soft calligraphic Arabic,Yumuşak hat üslubunda Arapça
+NativeSettingsCopy:nativeSettingsCopy.fontNastaliqDescription,Насталик для привычного урду-стиля,Nastaliq for a familiar Urdu style,Urdu stili için nastalik
+NativeSettingsCopy:nativeSettingsCopy.fontRuqaaDescription,Выразительный рукаа для крупного текста,Expressive ruqaa for large text,Büyük metin için etkileyici ruqaa
+PlayerFeatureCopy:playerFeatureCopy.repeatAction,Повтор,,Tekrar
+PlayerFeatureCopy:playerFeatureCopy.pauseAction,Пауза,,Ara
+PlayerFeatureCopy:playerFeatureCopy.chooseAyahs,Какие аяты повторять?,,Hangi ayetler tekrarlansın?
+PlayerFeatureCopy:playerFeatureCopy.startRepeat,Начать повтор,,Tekrarı başlat
+PlayerFeatureCopy:playerFeatureCopy.stopRepeat,Выключить повтор,,Tekrarı kapat
+PlayerFeatureCopy:playerFeatureCopy.onLoop,По кругу,,Sürekli
+PlayerFeatureCopy:playerFeatureCopy.noPause,Без паузы,,Ara yok
+PlayerFeatureCopy:playerFeatureCopy.pauseHint,"Время, чтобы повторить за чтецом.",,Okuyucudan sonra tekrarlamak için süre.
+PlayerFeatureCopy:playerFeatureCopy.ayahsLabel,Аяты,,Ayetler
+PlayerFeatureCopy:playerFeatureCopy.timesLabel,раз,,kez
+PlayerFeatureCopy:playerFeatureCopy.timesFew,раза,,
+PlayerFeatureCopy:playerFeatureCopy.rangeTitle,Повторяйте отрывок,,Bir bölümü tekrarlayın
+PlayerFeatureCopy:playerFeatureCopy.rangeBody,Выберите аяты и слушайте их по кругу.,,Ayetleri seçin ve tekrar tekrar dinleyin.
+PlayerFeatureCopy:playerFeatureCopy.pauseTitle,Повторяйте за чтецом,,Okuyucudan sonra okuyun
+PlayerFeatureCopy:playerFeatureCopy.pauseBody,"Добавьте паузу после аята, чтобы повторить его вслух.",,Kendiniz okumak için her ayetten sonra ara verin.
+PlayerFeatureCopy:playerFeatureCopy.controlsTitle,Всё под рукой,,Her şey elinizin altında
+PlayerFeatureCopy:playerFeatureCopy.controlsBody,"Меняйте скорость, повторы и паузу прямо в плеере.",,"Hızı, tekrarları ve arayı oynatıcıdan ayarlayın."
+PlayerFeatureCopy:playerFeatureCopy.settings,Плеер,,Oynatıcı
+PlayerFeatureCopy:playerFeatureCopy.range,Отрывок аятов,,Ayet aralığı
+PlayerFeatureCopy:playerFeatureCopy.from,С аята,,İlk ayet
+PlayerFeatureCopy:playerFeatureCopy.to,По аят,,Son ayet
+PlayerFeatureCopy:playerFeatureCopy.repeatAyah,Повтор аята,,Ayet tekrarı
+PlayerFeatureCopy:playerFeatureCopy.repeatRange,Повтор отрывка,,Bölüm tekrarı
+PlayerFeatureCopy:playerFeatureCopy.pause,Пауза после аята,,Ayetten sonra ara
+PlayerFeatureCopy:playerFeatureCopy.speed,Скорость,,Hız
+PlayerFeatureCopy:playerFeatureCopy.off,Нет,,Yok
+PlayerFeatureCopy:playerFeatureCopy.seconds,сек,,sn
+PlayerFeatureCopy:playerFeatureCopy.next,Далее,,İleri
+PlayerFeatureCopy:playerFeatureCopy.tryIt,Попробовать,,Dene
+PlayerFeatureCopy:playerFeatureCopy.done,Готово,,Bitti
+PlayerFeatureCopy:playerFeatureCopy.close,Закрыть,,Kapat
+PlayerFeatureCopy:playerFeatureCopy.help,Как это работает,,Nasıl çalışır
+PlayerFeatureCopy:playerFeatureCopy.invalidRange,"Укажите аяты по порядку, в пределах этой суры.",,Bu suredeki ayet numaralarını sırayla girin.
+PlayerFeatureCopy:playerFeatureCopy.waiting,Ваша очередь,,Sıra sizde
+PlayerFeatureCopy:playerFeatureCopy.audioError,Аудио недоступно. Проверьте соединение и попробуйте снова.,,Ses kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.
+PlayerFeatureCopy:playerFeatureCopy.rangeHint,Повторяется весь отрывок — от первого до последнего аята.,,"Bölüm, ilk ayetten son ayete kadar bütünüyle tekrarlanır."

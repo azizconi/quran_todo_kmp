@@ -1,0 +1,70 @@
+{
+  "output_format": "mp3_44100_64",
+  "price_per_1k_chars": 0.08,
+  "translations_dir": "../../composeApp/src/commonMain/composeResources/files/translations",
+  "editions": {
+    "ru": {
+      "file": "qe_russian_rwwad.tsvgz",
+      "voice_id": "gJEfHTTiifXEDmO687lC",
+      "model_id": "eleven_multilingual_v2",
+      "language_code": "ru",
+      "voice_settings": {
+        "stability": 0.6,
+        "similarity_boost": 0.8,
+        "style": 0.0,
+        "speed": 0.92
+      },
+      "lexicon": "lexicon_ru.json",
+      "voice_slug": "prince-nur"
+    },
+    "tg": {
+      "file": "qe_tajik_arifi.tsvgz",
+      "voice_id": "ogi2DyUAKJb7CEdqqvlU",
+      "model_id": "eleven_v3",
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.0
+      },
+      "lexicon": "lexicon_tg.json",
+      "voice_slug": "stanislav"
+    },
+    "uz": {
+      "file": "qe_uzbek_sadiq.tsvgz",
+      "voice_id": "TODO_UZ_VOICE_ID",
+      "model_id": "eleven_v3",
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.0
+      },
+      "lexicon": "lexicon_uz.json"
+    },
+    "tr": {
+      "file": "qe_turkish_rwwad.tsvgz",
+      "voice_id": "TODO_TR_VOICE_ID",
+      "model_id": "eleven_multilingual_v2",
+      "language_code": "tr",
+      "voice_settings": {
+        "stability": 0.6,
+        "similarity_boost": 0.8,
+        "style": 0.0,
+        "speed": 0.92
+      },
+      "lexicon": "lexicon_tr.json"
+    },
+    "en": {
+      "file": "qe_english_saheeh.tsvgz",
+      "voice_id": "TODO_EN_VOICE_ID",
+      "model_id": "eleven_multilingual_v2",
+      "language_code": "en",
+      "voice_settings": {
+        "stability": 0.6,
+        "similarity_boost": 0.8,
+        "style": 0.0,
+        "speed": 0.92
+      },
+      "lexicon": "lexicon_en.json"
+    }
+  }
+}
