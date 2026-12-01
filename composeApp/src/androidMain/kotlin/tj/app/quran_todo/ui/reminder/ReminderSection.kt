@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reminder
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -107,7 +109,7 @@ internal fun ReminderSection(language: AppLanguage, modifier: Modifier = Modifie
         QhSwitchRow(
             title = copy.toggleTitle,
             checked = enabled,
-            onCheckedChange = { on ->
+            onCheckedChange = trackedValue("reminder_section_refused") { on ->
                 when {
                     !on -> {
                         refused = false
@@ -126,7 +128,7 @@ internal fun ReminderSection(language: AppLanguage, modifier: Modifier = Modifie
                 QhValueRow(
                     title = copy.timeTitle,
                     value = formatReminderTime(minuteOfDay, DateFormat.is24HourFormat(context)),
-                    onClick = { pickingTime = true },
+                    onClick = tracked("reminder_section_picking_time") { pickingTime = true },
                     icon = Icons.Rounded.Schedule,
                     iconTint = colors.primary,
                 )
@@ -175,7 +177,7 @@ private fun BlockedNotice(copy: ReminderCopy, onOpenSettings: () -> Unit) {
             Text(text = copy.blockedBody, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
             QhButton(
                 text = copy.openSettings,
-                onClick = onOpenSettings,
+                onClick = tracked("blocked_notice_open_settings", onOpenSettings),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
             )
@@ -216,7 +218,7 @@ private fun ReminderDaysRow(title: String, names: List<String>, mask: Int, onTog
                         .clip(CircleShape)
                         .background(fill)
                         .pressable(
-                            onClick = {
+                            onClick = tracked("reminder_days_row_toggle") {
                                 if (last) haptics.perform(HapticKind.Reject) else onToggle(index)
                             },
                             haptic = if (last) null else HapticKind.Segment,

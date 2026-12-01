@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,7 +73,7 @@ internal fun LanguageSheet(
                 LanguageCard(
                     language = language,
                     selected = language == selected,
-                    onClick = { onSelect(language) },
+                    onClick = tracked("language_sheet_select") { onSelect(language) },
                 )
             }
         }
@@ -123,7 +124,7 @@ internal fun ImportDialog(
             Spacer(Modifier.height(QhSpacing.x1))
             QhButton(
                 text = copy.transfer.replace,
-                onClick = onConfirm,
+                onClick = tracked("import_dialog_confirm", onConfirm),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Danger,
                 size = QhButtonSize.M,
@@ -131,7 +132,7 @@ internal fun ImportDialog(
             )
             QhButton(
                 text = copy.transfer.cancel,
-                onClick = onDismiss,
+                onClick = tracked("import_dialog_dismiss", onDismiss),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
@@ -172,20 +173,20 @@ internal fun BackupSheet(
             Spacer(Modifier.height(QhSpacing.x2))
             QhNavRow(
                 title = transfer.saveTitle,
-                onClick = { onDismiss(); onSave() },
+                onClick = tracked("backup_sheet_dismiss") { onDismiss(); onSave() },
                 icon = Icons.Rounded.SaveAlt,
                 iconTint = colors.primary,
             )
             QhNavRow(
                 title = transfer.shareTitle,
-                onClick = { onDismiss(); onShare() },
+                onClick = tracked("backup_sheet_dismiss_2") { onDismiss(); onShare() },
                 icon = Icons.Rounded.Share,
                 iconTint = colors.gold,
             )
             QhNavRow(
                 title = transfer.restoreTitle,
                 description = transfer.restoreDescription,
-                onClick = { onDismiss(); onRestore() },
+                onClick = tracked("backup_sheet_dismiss_3") { onDismiss(); onRestore() },
                 icon = Icons.Rounded.FileOpen,
                 iconTint = colors.danger,
             )

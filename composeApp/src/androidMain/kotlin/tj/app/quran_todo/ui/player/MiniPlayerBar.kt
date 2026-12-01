@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.player
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -173,7 +174,7 @@ internal fun MiniPlayerBar(
             Modifier
                 .weight(1f)
                 .height(height)
-                .pressable(onClick = onOpen, scale = 0.99f, onClickLabel = copy.openPlayer, haptic = null)
+                .pressable(onClick = tracked("mini_player_bar_open", onOpen), scale = 0.99f, onClickLabel = copy.openPlayer, haptic = null)
                 .padding(horizontal = QhSpacing.x3),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
         ) {
@@ -213,8 +214,8 @@ internal fun MiniPlayerBar(
                 }
             }
         }
-        BarIconButton(Icons.Rounded.FastForward, nextLabel, onNext)
-        BarIconButton(Icons.Rounded.Close, copy.stop, onStop)
+        BarIconButton(Icons.Rounded.FastForward, nextLabel, tracked("mini_player_next", onNext))
+        BarIconButton(Icons.Rounded.Close, copy.stop, tracked("mini_player_stop", onStop))
     }
 }
 
@@ -262,7 +263,7 @@ private fun BarPlayButton(
     Box(
         Modifier
             .size(QhSpacing.minTouch)
-            .pressable(onClick = onToggle, haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
+            .pressable(onClick = tracked("bar_play_button_toggle", onToggle), haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

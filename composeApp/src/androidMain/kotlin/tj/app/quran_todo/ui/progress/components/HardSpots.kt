@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.i18n.rememberDrillCopy
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -100,7 +101,7 @@ internal fun HardSpotsSection(
                 Box(Modifier.fillMaxWidth().padding(vertical = QhSpacing.x1), contentAlignment = Alignment.Center) {
                     QhButton(
                         text = if (expanded) copy.hardLess else copy.hardMore(spots.size - CollapsedRows),
-                        onClick = { expanded = !expanded },
+                        onClick = tracked("hard_spots_section_expanded") { expanded = !expanded },
                         variant = QhButtonVariant.Ghost,
                         size = QhButtonSize.S,
                         icon = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
@@ -112,7 +113,7 @@ internal fun HardSpotsSection(
         Spacer(Modifier.height(QhSpacing.x3))
         QhButton(
             text = rememberDrillCopy().tileTrain,
-            onClick = onTrain,
+            onClick = tracked("hard_spots_section_train", onTrain),
             modifier = Modifier.fillMaxWidth(),
             size = QhButtonSize.L,
         )
@@ -157,7 +158,7 @@ private fun HardSpotRow(
                 QhChip(
                     label = "$ayah",
                     selected = false,
-                    onClick = open,
+                    onClick = tracked("hard_spot_row_open", open),
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = description
                         role = Role.Button

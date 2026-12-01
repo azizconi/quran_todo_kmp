@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.downloads
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -227,7 +228,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("downloads_screen_back", onBack),
                     filled = false,
                 )
             },

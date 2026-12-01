@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.ui.platform.LocalContext
 import tj.app.quran_todo.ayahnotif.AyahNotifAndroid
 import tj.app.quran_todo.ayahnotif.AyahNotifOffer
@@ -231,7 +233,7 @@ fun TodayScreen(
                     copy = copy,
                     celebrated = ui.allDoneCelebrated,
                     onCelebrated = viewModel::markAllDoneCelebrated,
-                    onClick = {
+                    onClick = tracked("today_screen_goals_open") {
                         haptics.perform(HapticKind.Tick)
                         goalsOpen = true
                     },
@@ -280,7 +282,7 @@ fun TodayScreen(
                 item(key = "add-card") {
                     QhButton(
                         text = copy.addCard,
-                        onClick = { addOpen = true },
+                        onClick = tracked("today_screen_add_open") { addOpen = true },
                         modifier = Modifier.fillMaxWidth(),
                         variant = QhButtonVariant.Tonal,
                         size = QhButtonSize.L,
@@ -293,7 +295,7 @@ fun TodayScreen(
                             title = copy.showTabToggle,
                             checked = ui.tabs.todayVisible,
                             haptic = HapticKind.Tick,
-                            onCheckedChange = { visible ->
+                            onCheckedChange = trackedValue("today_screen_set_today_tab_visible") { visible ->
                                 viewModel.setTodayTabVisible(visible, SourceEdit)
                                 actions.todayTabVisibleChanged(visible)
                             },
@@ -321,7 +323,7 @@ fun TodayScreen(
             state = topBarState,
             overline = ui.date?.let { date -> copy.dateLine(date.weekday, date.hijri) },
             navigation = if (editing) {
-                { GlassRoundButton(Icons.Rounded.Add, copy.addCard) { addOpen = true } }
+                { GlassRoundButton(Icons.Rounded.Add, copy.addCard, tracked("today_add_card") { addOpen = true }) }
             } else null,
             modifier = Modifier.onSizeChanged { size ->
                 // Only an unscrolled bar is fully expanded.
@@ -333,7 +335,7 @@ fun TodayScreen(
                         .heightIn(min = QhSpacing.minTouch)
                         .clip(QhTheme.shapes.full)
                         .pressable(
-                            onClick = { viewModel.toggleEditing() },
+                            onClick = tracked("today_screen_toggle_editing") { viewModel.toggleEditing() },
                             shape = QhTheme.shapes.full,
                         )
                         .padding(horizontal = QhSpacing.x4),
@@ -385,7 +387,7 @@ fun TodayScreen(
 private fun EmptyToday(copy: TodayCopy, onHide: () -> Unit, onAdd: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         StateView(StateScreen.TODAY, StateKind.EMPTY) { onAdd() }
-        QhButton(copy.emptyHide, onClick = onHide, variant = QhButtonVariant.Ghost, size = QhButtonSize.M, maxLines = 2)
+        QhButton(copy.emptyHide, onClick = tracked("empty_today_hide", onHide), variant = QhButtonVariant.Ghost, size = QhButtonSize.M, maxLines = 2)
     }
 }
 
@@ -506,7 +508,7 @@ private fun LazyItemScope.TodayCardFrame(
                     .size(QhSpacing.minTouch)
                     .pressable(
                         // No feedback: removing a card is not a "light" action of the grammar of phase 0.
-                        onClick = { remove(SourceEdit) },
+                        onClick = tracked("remove_remove") { remove(SourceEdit) },
                         shape = CircleShape,
                         highlight = false,
                     )
@@ -526,7 +528,7 @@ private fun LazyItemScope.TodayCardFrame(
             DropdownMenuItem(
                 text = { Text(copy.editScreen) },
                 leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-                onClick = {
+                onClick = tracked("remove_menu") {
                     menu = false
                     viewModel.startEditing()
                 },
@@ -535,7 +537,7 @@ private fun LazyItemScope.TodayCardFrame(
                 text = { Text(copy.moveUpAction) },
                 leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
                 enabled = index > 0,
-                onClick = {
+                onClick = tracked("remove_menu_2") {
                     menu = false
                     viewModel.moveCardUp(id, SourceMenu)
                 },
@@ -544,7 +546,7 @@ private fun LazyItemScope.TodayCardFrame(
                 text = { Text(copy.moveDownAction) },
                 leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
                 enabled = index < count - 1,
-                onClick = {
+                onClick = tracked("remove_menu_3") {
                     menu = false
                     viewModel.moveCardDown(id, SourceMenu)
                 },
@@ -553,7 +555,7 @@ private fun LazyItemScope.TodayCardFrame(
                 text = { Text(copy.moveFirstAction) },
                 leadingIcon = { Icon(Icons.Rounded.VerticalAlignTop, contentDescription = null) },
                 enabled = index > 0,
-                onClick = {
+                onClick = tracked("remove_menu_4") {
                     menu = false
                     viewModel.moveCardFirst(id, SourceMenu)
                 },
@@ -564,7 +566,7 @@ private fun LazyItemScope.TodayCardFrame(
                 text = { Text(copy.removeCard) },
                 leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
                 colors = MenuDefaults.itemColors(textColor = colors.danger, leadingIconColor = colors.danger),
-                onClick = {
+                onClick = tracked("remove_menu_5") {
                     menu = false
                     remove(SourceMenu)
                 },

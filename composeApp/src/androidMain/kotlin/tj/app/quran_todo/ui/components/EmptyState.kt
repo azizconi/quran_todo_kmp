@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -76,7 +77,7 @@ fun EmptyState(
             // From AX3 (font scale 1.5) the button is full width, like QhEmptyState on iOS.
             QhButton(
                 text = actionLabel,
-                onClick = onAction,
+                onClick = tracked("empty_state_action", onAction),
                 modifier = if (wide) Modifier.fillMaxWidth() else Modifier,
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,

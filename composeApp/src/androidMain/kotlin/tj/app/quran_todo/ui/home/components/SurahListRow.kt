@@ -2,6 +2,8 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -153,8 +155,8 @@ internal fun SurahListRow(
                 .weight(1f)
                 .sharedBoundsKey(SharedKeys.surahContainer(origin, row.number), SharedResize.Remeasure)
                 .pressable(
-                    onClick = { onOpen(row.number) },
-                    onLongClick = {
+                    onClick = tracked("surah_list_row_open") { onOpen(row.number) },
+                    onLongClick = trackedLongPress("surah_list_row_menu_open") {
                         if (quick != null && copy != null) {
                             haptics.perform(HapticKind.LongPress)
                             menuOpen = true

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.tafsir
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.horizontalScroll
@@ -126,7 +127,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = copy.previousAyah,
-                onClick = { viewModel.go(-1) },
+                onClick = tracked("tafsir_screen_go") { viewModel.go(-1) },
                 enabled = ayah > 1,
             )
             // The number rolls up or down with the ayah (the reduced motion: a plain fade).
@@ -159,7 +160,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = copy.nextAyah,
-                onClick = { viewModel.go(1) },
+                onClick = tracked("tafsir_screen_go_2") { viewModel.go(1) },
                 enabled = ayah < viewModel.ayahCount,
             )
         }
@@ -201,7 +202,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
             TafsirSource.chipsFor(language).forEach { entry ->
-                QhChip(label = copy.chip(entry), selected = entry == source, onClick = { viewModel.select(entry) })
+                QhChip(label = copy.chip(entry), selected = entry == source, onClick = tracked("tafsir_screen_select") { viewModel.select(entry) })
             }
         }
 

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -141,7 +142,7 @@ fun QhSearchField(
                 Modifier
                     .size(QhSpacing.minTouch)
                     .pressable(
-                        onClick = { onValueChange("") },
+                        onClick = tracked("qh_search_field_value_change") { onValueChange("") },
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,

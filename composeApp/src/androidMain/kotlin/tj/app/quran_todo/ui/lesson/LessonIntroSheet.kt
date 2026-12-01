@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +67,7 @@ fun LessonIntroSheet(onDismiss: () -> Unit) {
             }
             // The app does not replace a teacher: said once, where the method is explained.
             Text(text = teacherNote, style = QhTheme.type.callout, color = colors.inkSecondary)
-            QhButton(text = copy.gotIt, onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+            QhButton(text = copy.gotIt, onClick = tracked("lesson_intro_sheet_dismiss", onDismiss), modifier = Modifier.fillMaxWidth())
         }
     }
 }

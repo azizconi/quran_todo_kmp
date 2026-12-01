@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -132,13 +134,13 @@ fun MyGoalsScreen(
             title = { Text(copy.resetCardsTitle) },
             text = { Text(copy.resetCardsBody) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = tracked("my_goals_screen_reset_open") {
                     resetOpen = false
                     haptics.perform(HapticKind.Success)
                     viewModel.resetCards(SourceMyGoals)
                 }) { Text(copy.resetCardsConfirm) }
             },
-            dismissButton = { TextButton(onClick = { resetOpen = false }) { Text(copy.cancel) } },
+            dismissButton = { TextButton(onClick = tracked("my_goals_screen_reset_open_2") { resetOpen = false }) { Text(copy.cancel) } },
         )
     }
 
@@ -159,13 +161,13 @@ fun MyGoalsScreen(
 
             Spacer(Modifier.height(QhSpacing.x2))
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhNavRow(title = copy.tabsSection, onClick = { tabsOpen = true })
+                QhNavRow(title = copy.tabsSection, onClick = tracked("my_goals_screen_tabs_open") { tabsOpen = true })
                 QhRowDivider(startIndent = QhSpacing.x4)
                 QhSwitchRow(
                     title = copy.showTabToggle,
                     checked = ui.tabs.todayVisible,
                     haptic = HapticKind.Tick,
-                    onCheckedChange = { visible ->
+                    onCheckedChange = trackedValue("my_goals_screen_set_today_tab_visible") { visible ->
                         viewModel.setTodayTabVisible(visible, SourceMyGoals)
                         actions.todayTabVisibleChanged(visible)
                     },
@@ -173,7 +175,7 @@ fun MyGoalsScreen(
             }
 
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                QhNavRow(title = copy.memorizeTitle, onClick = actions.openMemorize)
+                QhNavRow(title = copy.memorizeTitle, onClick = tracked("my_goals_screen_open_memorize", actions.openMemorize))
             }
 
             QhCard(contentPadding = PaddingValues(0.dp)) {
@@ -182,7 +184,7 @@ fun MyGoalsScreen(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = QhSpacing.minTouch)
-                        .pressable(onClick = { resetOpen = true }, role = Role.Button)
+                        .pressable(onClick = tracked("my_goals_screen_reset_open_3") { resetOpen = true }, role = Role.Button)
                         .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3),
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -200,7 +202,7 @@ fun MyGoalsScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = back,
-                    onClick = onBack,
+                    onClick = tracked("my_goals_screen_back", onBack),
                     filled = false,
                 )
             },

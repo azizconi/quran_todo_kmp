@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +57,7 @@ internal fun JuzListRow(
             Modifier
                 .fillMaxWidth()
                 .pressable(
-                    onClick = { onOpen(row) },
+                    onClick = tracked("juz_list_row_open") { onOpen(row) },
                     scale = RowPressScale,
                     enabled = row.canOpen,
                     onClickLabel = copy.open,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -162,7 +163,7 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.NotStarted,
                 accent = colors.inkSecondary,
                 container = colors.surfaceMuted,
-                onClick = { choose(SurahTarget.NotStarted) },
+                onClick = tracked("choose_choose") { choose(SurahTarget.NotStarted) },
                 modifier = Modifier.weight(1f),
             )
             StatusCard(
@@ -171,7 +172,7 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.Learning,
                 accent = colors.learning,
                 container = colors.learningContainer,
-                onClick = { choose(SurahTarget.Learning) },
+                onClick = tracked("choose_choose_2") { choose(SurahTarget.Learning) },
                 modifier = Modifier.weight(1f),
             )
             StatusCard(
@@ -180,7 +181,7 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.Known,
                 accent = colors.learned,
                 container = colors.learnedContainer,
-                onClick = { choose(SurahTarget.Known) },
+                onClick = tracked("choose_choose_3") { choose(SurahTarget.Known) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -197,14 +198,14 @@ internal fun SurahSheet(
             icon = Icons.Rounded.PushPin,
             title = if (row.isPinned) copy.unpin else copy.pin,
             tint = colors.gold,
-            onClick = { closeThen(onTogglePin) },
+            onClick = tracked("choose_close_then") { closeThen(onTogglePin) },
         )
         SheetAction(
             icon = Icons.Rounded.Headphones,
             title = copy.listenSurah,
             tint = colors.primary,
             enabled = row.canOpen,
-            onClick = { closeThen(onListen) },
+            onClick = tracked("choose_close_then_2") { closeThen(onListen) },
         )
     }
 
@@ -215,13 +216,13 @@ internal fun SurahSheet(
             title = { Text(copy.forgetTitle(pending.lostAyahs), style = type.title1, color = colors.ink) },
             text = { Text(copy.forgetBody, style = type.body, color = colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.forgetConfirm, color = colors.danger, onClick = {
+                QhDialogButton(text = copy.forgetConfirm, color = colors.danger, onClick = tracked("choose_confirm") {
                         confirm = null
                         commit(pending.target)
                     })
             },
             dismissButton = {
-                QhDialogButton(text = copy.cancel, color = colors.primary, onClick = { confirm = null })
+                QhDialogButton(text = copy.cancel, color = colors.primary, onClick = tracked("choose_confirm_2") { confirm = null })
             },
         )
     }

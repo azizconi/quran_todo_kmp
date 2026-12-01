@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.playback.rememberBackgroundSoundAllowed
 import tj.app.quran_todo.ui.playback.BackgroundSound
@@ -92,7 +93,7 @@ internal fun SoundVoiceRows(language: AppLanguage, reciterTitle: String) {
     QhValueRow(
         title = reciterTitle,
         value = reciter.shortName(language),
-        onClick = { sheetOpen = true },
+        onClick = tracked("sound_voice_rows_sheet_open") { sheetOpen = true },
         icon = Icons.Rounded.RecordVoiceOver,
         iconTint = QhTheme.colors.gold,
     )
@@ -108,7 +109,7 @@ internal fun SoundVoiceRows(language: AppLanguage, reciterTitle: String) {
     // Not a status row: a button that helps when the sound breaks off with the screen off; it opens the system battery screen.
     QhNavRow(
         title = audio.backgroundHelp,
-        onClick = { BackgroundSound.openSettings(context) },
+        onClick = tracked("sound_voice_rows_open_settings") { BackgroundSound.openSettings(context) },
         icon = Icons.Rounded.BatteryChargingFull,
         iconTint = QhTheme.colors.gold,
     )
@@ -234,7 +235,7 @@ private fun ReciterCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .pressable(onClick = onSelect, haptic = HapticKind.Segment, shape = shape, role = Role.RadioButton)
+            .pressable(onClick = tracked("reciter_card_select", onSelect), haptic = HapticKind.Segment, shape = shape, role = Role.RadioButton)
             .semantics { this.selected = selected }
             .clip(shape)
             .background(container)
@@ -244,7 +245,7 @@ private fun ReciterCard(
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SampleButton(glyph = sample, copy = copy, onClick = onSample)
+        SampleButton(glyph = sample, copy = copy, onClick = tracked("reciter_card_sample", onSample))
         Column(Modifier.weight(1f)) {
             Text(
                 text = reciter.name(language),

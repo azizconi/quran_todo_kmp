@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -142,7 +143,7 @@ internal fun <T> ChipChoiceBlock(
                 QhChip(
                     label = labelOf(option),
                     selected = option == selected,
-                    onClick = { onSelect(option) },
+                    onClick = tracked("chip_choice_block_select") { onSelect(option) },
                 )
             }
         }
@@ -167,6 +168,7 @@ internal fun StepperRow(
     decreaseLabel: String,
     increaseLabel: String,
     modifier: Modifier = Modifier,
+    element: String = "stepper_row",
 ) {
     Column(
         modifier
@@ -193,6 +195,7 @@ internal fun StepperRow(
                 canIncrease = canIncrease,
                 decreaseLabel = decreaseLabel,
                 increaseLabel = increaseLabel,
+                element = element,
             )
         }
         if (description != null) {

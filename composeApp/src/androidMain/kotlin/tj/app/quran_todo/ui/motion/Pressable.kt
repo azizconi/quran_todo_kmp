@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.motion
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
@@ -80,7 +82,7 @@ fun Modifier.pressable(
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,
-            onClick = click,
+            onClick = tracked("pressable_click", click),
         )
     } else {
         Modifier.combinedClickable(
@@ -89,11 +91,11 @@ fun Modifier.pressable(
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,
-            onLongClick = {
+            onLongClick = trackedLongPress("pressable_long_click") {
                 haptics.perform(HapticKind.LongPress)
                 onLongClick()
             },
-            onClick = click,
+            onClick = tracked("pressable_click_2", click),
         )
     }
 

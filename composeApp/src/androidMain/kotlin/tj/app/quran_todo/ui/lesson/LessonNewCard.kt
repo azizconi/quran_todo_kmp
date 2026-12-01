@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
 import androidx.compose.animation.core.animateDpAsState
@@ -237,7 +239,7 @@ internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonU
                             .then(
                                 if (jumps) {
                                     Modifier.pressable(
-                                        onClick = { viewModel.goTo(work, phase) },
+                                        onClick = tracked("step_bar_go_to") { viewModel.goTo(work, phase) },
                                         haptic = HapticKind.Segment,
                                         shape = QhTheme.shapes.sm,
                                         role = Role.Button,
@@ -482,13 +484,13 @@ private fun ListenControls(
     val play: @Composable () -> Unit = {
         Box(Modifier.size(PlayButtonSize + 12.dp), contentAlignment = Alignment.Center) {
             EchoRing(remaining = silenceRemaining, total = silenceTotal, active = yourTurn)
-            PlayButton(playing = playing, label = if (playing) copy.listenPause else copy.listenPlay, onClick = onPlay)
+            PlayButton(playing = playing, label = if (playing) copy.listenPause else copy.listenPlay, onClick = tracked("listen_controls_play", onPlay))
         }
     }
     val restart: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = copy.listenReplay,
-            onClick = onReplay,
+            onClick = tracked("listen_controls_replay", onReplay),
             modifier = modifier,
             variant = QhButtonVariant.Tonal,
             icon = Icons.Rounded.Replay,
@@ -499,7 +501,7 @@ private fun ListenControls(
     val next: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = copy.next,
-            onClick = onNext,
+            onClick = tracked("listen_controls_next", onNext),
             modifier = modifier,
             variant = QhButtonVariant.Primary,
             maxLines = 2,
@@ -572,7 +574,7 @@ private fun ListenSettingsSheet(
                 QhSwitchRow(
                     title = listenCopy.echoSwitch,
                     checked = echo,
-                    onCheckedChange = onEcho,
+                    onCheckedChange = trackedValue("listen_settings_sheet_echo", onEcho),
                     description = listenCopy.echoSwitchHint,
                 )
             }
@@ -645,16 +647,16 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
         LessonBottomBar {
             ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat))
             val pause: @Composable (Modifier) -> Unit = { modifier ->
-                BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = viewModel::stopAudio, modifier = modifier)
+                BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = tracked("read_phase_stop_audio", viewModel::stopAudio), modifier = modifier)
             }
             val label = if (last) copy.startRecall else copy.next
             if (wrapped) {
-                QhButton(text = label, onClick = { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
+                QhButton(text = label, onClick = tracked("read_phase_next") { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
                 if (audio.active) pause(Modifier.fillMaxWidth())
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
                     if (audio.active) pause(Modifier.width(88.dp))
-                    QhButton(text = label, onClick = { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
+                    QhButton(text = label, onClick = tracked("read_phase_next_2") { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
                 }
             }
         }
@@ -790,7 +792,7 @@ private fun PassageRow(
             .alpha(if (dimmed) 0.6f else 1f)
             .then(
                 if (onTap != null) {
-                    Modifier.pressable(onClick = { onTap(number) }, scale = 0.995f)
+                    Modifier.pressable(onClick = tracked("passage_row_tap") { onTap(number) }, scale = 0.995f)
                 } else {
                     Modifier
                 },

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.update
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -69,7 +70,6 @@ import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.UpdateWelcomeCopy
-import tj.app.quran_todo.ui.i18n.rememberConsentCopy
 import tj.app.quran_todo.ui.i18n.rememberOnboardingCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTabsCopy
@@ -195,7 +195,6 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
     val settings = rememberSettingsCopy(language)
     val todayCopy = rememberTodayCopy()
     val tabsCopy = rememberTabsCopy()
-    val consent = rememberConsentCopy(language)
     val reduced = LocalReducedMotion.current
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
@@ -260,7 +259,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
 
                 UpdateStep.Screen -> ScreenPage(copy, tabsCopy, ui, viewModel)
 
-                UpdateStep.Ready -> ReadyPage(copy, onboarding, onboarding.finishFailed.takeIf { failed }, ui, consent.toggle, consent.body, todayCopy, tabsCopy, viewModel)
+                UpdateStep.Ready -> ReadyPage(copy, onboarding, onboarding.finishFailed.takeIf { failed }, ui, todayCopy, tabsCopy, viewModel)
             }
         }
         Column(
@@ -272,7 +271,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
         ) {
             QhButton(
                 text = if (last) copy.done else copy.next,
-                onClick = {
+                onClick = tracked("update_welcome_screen_failed") {
                     if (last) {
                         failed = false
                         scope.launch {
@@ -297,7 +296,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
             )
             QhButton(
                 text = copy.keepAsIs,
-                onClick = {
+                onClick = tracked("update_welcome_screen_skip") {
                     viewModel.skip()
                     onClose()
                 },
@@ -410,7 +409,7 @@ private fun TopRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(SideSlot), contentAlignment = Alignment.CenterStart) {
-            if (showBack) QhIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backLabel, onClick = onBack, filled = false)
+            if (showBack) QhIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backLabel, onClick = tracked("top_row_back", onBack), filled = false)
         }
         Row(
             Modifier
@@ -441,7 +440,7 @@ private fun TopRow(
             }
         }
         Box(Modifier.width(SideSlot), contentAlignment = Alignment.CenterEnd) {
-            QhIconButton(icon = Icons.Rounded.Close, contentDescription = closeLabel, onClick = onClose, filled = false)
+            QhIconButton(icon = Icons.Rounded.Close, contentDescription = closeLabel, onClick = tracked("top_row_close", onClose), filled = false)
         }
     }
 }

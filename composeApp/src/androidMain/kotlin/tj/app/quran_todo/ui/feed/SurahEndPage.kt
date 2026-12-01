@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,7 +92,7 @@ internal fun SurahEndPage(
                 Column(
                     Modifier
                         .padding(top = QhSpacing.x8)
-                        .pressable(onClick = { onOpenNext(next) }, shape = QhTheme.shapes.md)
+                        .pressable(onClick = tracked("surah_end_page_open_next") { onOpenNext(next) }, shape = QhTheme.shapes.md)
                         .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -134,7 +135,7 @@ internal fun SurahEndPage(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .padding(top = QhSpacing.x4)
-                        .pressable(onClick = onMarkKhatm, shape = QhTheme.shapes.md)
+                        .pressable(onClick = tracked("surah_end_page_mark_khatm", onMarkKhatm), shape = QhTheme.shapes.md)
                         .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x3),
                 )
             }

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.ui.input.pointer.pointerInput
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
@@ -165,7 +167,7 @@ internal fun MushafTopBar(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
-                    onClick = onBack,
+                    onClick = tracked("mushaf_top_bar_back", onBack),
                     filled = false,
                 )
             },
@@ -177,7 +179,7 @@ internal fun MushafTopBar(
             ) {
                 Row(
                     Modifier
-                        .pressable(onClick = onGoTo, shape = RoundedCornerShape(8.dp), onClickLabel = goTo.title, enabled = !checking),
+                        .pressable(onClick = tracked("mushaf_top_bar_go_to", onGoTo), shape = RoundedCornerShape(8.dp), onClickLabel = goTo.title, enabled = !checking),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -211,7 +213,7 @@ internal fun MushafTopBar(
                 Box(
                     Modifier
                         .size(QhSpacing.minTouch)
-                        .pressable(onClick = onText, enabled = !checking, shape = CircleShape)
+                        .pressable(onClick = tracked("mushaf_top_bar_text", onText), enabled = !checking, shape = CircleShape)
                         .semantics { contentDescription = textLabel },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -222,7 +224,7 @@ internal fun MushafTopBar(
                     QhIconButton(
                         icon = Icons.Rounded.MoreVert,
                         contentDescription = moreLabel,
-                        onClick = { menuOpen = true },
+                        onClick = tracked("mushaf_top_bar_menu_open") { menuOpen = true },
                         filled = false,
                         enabled = !checking,
                     )
@@ -237,12 +239,12 @@ internal fun MushafTopBar(
                                     modifier = Modifier.size(20.dp),
                                 )
                             },
-                            onClick = { menuOpen = false; onPlay() },
+                            onClick = tracked("mushaf_top_bar_menu_open_2") { menuOpen = false; onPlay() },
                         )
                         DropdownMenuItem(
                             text = { Text(goTo.labelByHeart, style = QhTheme.type.body, color = colors.ink) },
                             leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
-                            onClick = { menuOpen = false; onCheck() },
+                            onClick = tracked("mushaf_top_bar_menu_open_3") { menuOpen = false; onCheck() },
                         )
                         DropdownMenuItem(
                             text = { Text(zoomLabel, style = QhTheme.type.body, color = colors.ink) },
@@ -260,13 +262,13 @@ internal fun MushafTopBar(
                                 null
                             },
                             modifier = Modifier.semantics { selected = zoomOn },
-                            onClick = { menuOpen = false; onZoomToggle() },
+                            onClick = tracked("mushaf_top_bar_menu_open_4") { menuOpen = false; onZoomToggle() },
                         )
                         if (memoryLabel != null) {
                             DropdownMenuItem(
                                 text = { Text(memoryLabel, style = QhTheme.type.body, color = colors.ink) },
                                 leadingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
-                                onClick = { menuOpen = false; onMemory() },
+                                onClick = tracked("mushaf_top_bar_menu_open_5") { menuOpen = false; onMemory() },
                             )
                         }
                     }
@@ -415,23 +417,23 @@ internal fun MushafViewSheet(
                     tj.app.quran_todo.ui.reader.components.ViewRow(
                         text = copy.view(option),
                         selected = option == tj.app.quran_todo.ui.reader.ReaderView.PAGES,
-                        onClick = { onPick(option) },
+                        onClick = tracked("mushaf_view_sheet_pick") { onPick(option) },
                     )
                 }
                 tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
-                tj.app.quran_todo.ui.reader.components.ViewRow(text = copy.viewOneByOne, selected = false, onClick = onOneByOne)
+                tj.app.quran_todo.ui.reader.components.ViewRow(text = copy.viewOneByOne, selected = false, onClick = tracked("mushaf_view_sheet_one_by_one", onOneByOne))
             }
             tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                 tj.app.quran_todo.ui.components.QhNavRow(
                     title = copy.fontLink,
-                    onClick = {
+                    onClick = tracked("mushaf_view_sheet_dismiss") {
                         onDismiss()
                         onOpenTextSize()
                     },
                     icon = Icons.Rounded.TextFields,
                 )
                 tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
-                tj.app.quran_todo.ui.components.QhSwitchRow(title = zoomLabel, checked = zoomOn, onCheckedChange = onZoomChange)
+                tj.app.quran_todo.ui.components.QhSwitchRow(title = zoomLabel, checked = zoomOn, onCheckedChange = trackedValue("mushaf_view_sheet_zoom_change", onZoomChange))
             }
         }
     }

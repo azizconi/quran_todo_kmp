@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -101,7 +102,7 @@ fun QhSegmentedControl(
                         .width(segmentWidth)
                         .fillMaxHeight()
                         .pressable(
-                            onClick = { if (!selected) onSelect(index) },
+                            onClick = tracked("qh_segmented_control_select") { if (!selected) onSelect(index) },
                             haptic = if (selected) null else HapticKind.Segment,
                             scale = 0.98f,
                             shape = shape,

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.reader.ReadingLineHeights
 import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
@@ -223,6 +225,7 @@ fun AppearanceSheet(
                         onChange = {},
                         enabled = arabicOn,
                         modifier = Modifier.alpha(if (arabicOn) 1f else 0.4f),
+                        element = "appearance_arabic_size_slider",
                     )
                     val translationOn = shownView.showsTranslation
                     SizeRow(
@@ -235,6 +238,7 @@ fun AppearanceSheet(
                         onChange = {},
                         enabled = translationOn,
                         modifier = Modifier.alpha(if (translationOn) 1f else 0.4f),
+                        element = "appearance_translation_size_slider",
                     )
                 }
                 AaPreview(
@@ -252,7 +256,7 @@ fun AppearanceSheet(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = QhSpacing.minTouch)
-                        .pressable(onClick = { morePage = true }, shape = QhTheme.shapes.md, role = Role.Button)
+                        .pressable(onClick = tracked("appearance_sheet_more_page") { morePage = true }, shape = QhTheme.shapes.md, role = Role.Button)
                         .padding(horizontal = QhSpacing.x1),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -264,7 +268,7 @@ fun AppearanceSheet(
                     QhIconButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = copy.back,
-                        onClick = { morePage = false },
+                        onClick = tracked("appearance_sheet_more_page_2") { morePage = false },
                         filled = false,
                         modifier = Modifier.offset(x = (-12).dp),
                     )
@@ -286,7 +290,7 @@ fun AppearanceSheet(
                 QhCard(contentPadding = PaddingValues(0.dp)) {
                     QhNavRow(
                         title = reading.fontLink,
-                        onClick = {
+                        onClick = tracked("appearance_sheet_dismiss") {
                             onDismiss()
                             onOpenTextSize()
                         },
@@ -298,7 +302,7 @@ fun AppearanceSheet(
                     QhSwitchRow(
                         title = copy.highlightWords,
                         checked = highlightWords,
-                        onCheckedChange = uiPrefs::setHighlightWords,
+                        onCheckedChange = trackedValue("appearance_sheet_set_highlight_words", uiPrefs::setHighlightWords),
                     )
                     QhRowDivider(startIndent = QhSpacing.card)
                     // Tajweed colours (F3b): the switch, the state of the markup file and "What the colours mean".
@@ -311,7 +315,7 @@ fun AppearanceSheet(
                     QhSwitchRow(
                         title = copy.keepScreenOn,
                         checked = keepScreenOn,
-                        onCheckedChange = uiPrefs::setKeepScreenOn,
+                        onCheckedChange = trackedValue("appearance_sheet_set_keep_screen_on", uiPrefs::setKeepScreenOn),
                     )
                 }
 
@@ -341,7 +345,7 @@ fun AppearanceSheet(
         }
         QhButton(
             text = aa.done,
-            onClick = apply,
+            onClick = tracked("appearance_sheet_apply", apply),
             modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x2),
             haptic = HapticKind.Step,
         )
@@ -431,7 +435,7 @@ private fun AaHeader(title: String, closeLabel: String, onClose: () -> Unit) {
                     .size(QhSpacing.minTouch)
                     .clip(CircleShape)
                     .background(colors.surfaceMuted)
-                    .pressable(onClick = onClose, shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
+                    .pressable(onClick = tracked("aa_header_close", onClose), shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
                     .semantics { contentDescription = closeLabel },
                 contentAlignment = Alignment.Center,
             ) {
@@ -462,7 +466,7 @@ private fun ViewTiles(
                         option = option,
                         label = copy.view(option),
                         selected = option == view,
-                        onClick = { onView(option) },
+                        onClick = tracked("view_tiles_view") { onView(option) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -474,7 +478,7 @@ private fun ViewTiles(
                 .heightIn(min = 52.dp)
                 .clip(QhTheme.shapes.lg)
                 .background(colors.surfaceMuted)
-                .pressable(onClick = onOneByOne, shape = QhTheme.shapes.lg, role = Role.Button)
+                .pressable(onClick = tracked("view_tiles_one_by_one", onOneByOne), shape = QhTheme.shapes.lg, role = Role.Button)
                 .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
@@ -526,6 +530,7 @@ private fun SizeRow(
     onChange: (Int) -> Unit,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    element: String = "size",
 ) {
     val colors = QhTheme.colors
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
@@ -539,6 +544,7 @@ private fun SizeRow(
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = range.last - range.first - 1,
             enabled = enabled,
+            element = element,
             modifier = Modifier
                 .weight(1f)
                 .semantics { contentDescription = description },
@@ -583,7 +589,7 @@ private fun FontCarousel() {
                 // The short family name ("Amiri", "Naskh"), as on iOS: the full one does not fit a 132 dp card and was cut.
                 label = style.shortName(),
                 selected = style == current,
-                onClick = { if (style != current) setStyle(style) },
+                onClick = tracked("font_carousel_set_style") { if (style != current) setStyle(style) },
             )
         }
     }

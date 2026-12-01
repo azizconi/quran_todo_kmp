@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.ayah
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -306,7 +307,7 @@ internal fun NoteEditor(
     ) {
         QhButton(
             text = copy.saveNote,
-            onClick = {
+            onClick = tracked("note_editor_save") {
                 onSave(text)
                 saved = text
                 onSavedAndClose()

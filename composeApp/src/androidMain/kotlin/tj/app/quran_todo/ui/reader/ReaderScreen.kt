@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.i18n.rememberAudioCopy
 import tj.app.quran_todo.ui.playback.BackgroundSoundCard
 import android.content.ClipData
@@ -272,7 +273,7 @@ private fun ReaderLoading(copy: ReaderCopy, failed: Boolean, onRetry: () -> Unit
         QhIconButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = copy.back,
-            onClick = onBack,
+            onClick = tracked("reader_loading_back", onBack),
             filled = false,
             modifier = Modifier.padding(start = 4.dp),
         )
@@ -747,7 +748,7 @@ private fun ReaderContent(
                     val name = viewModel.surahDisplayName(elsewhere, language, chapterNames, russianNames)
                     PlayingElsewhereChip(
                         label = copy.playingElsewhere(name),
-                        onClick = { viewModel.routeToPlayingSurah()?.let(onOpenReader) },
+                        onClick = tracked("pre_scroll_route_to_playing_surah") { viewModel.routeToPlayingSurah()?.let(onOpenReader) },
                     )
                 }
             }
@@ -760,7 +761,7 @@ private fun ReaderContent(
                 JumpToCurrentPill(
                     pointsUp = pillPointsUp,
                     label = copy.jumpToCurrent,
-                    onClick = {
+                    onClick = tracked("pre_scroll_following") {
                         following = true
                         scope.launch {
                             listState.bringAyahTo(currentItem, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
@@ -1042,7 +1043,7 @@ private fun ReaderList(
                     arabicStyle = nextNameStyle,
                     copy = copy,
                     enter = enter,
-                    onClick = goNext,
+                    onClick = tracked("reader_list_go_next", goNext),
                     modifier = Modifier.graphicsLayer { alpha = cardAlpha },
                 )
             } else {

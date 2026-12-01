@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -158,6 +159,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
                         range = 0..UI_TEXT_STEP_MAX,
                         onChange = uiPrefs::setUiTextStep,
                         title = form.appTextTitle,
+                        element = "app_text_size",
                         form = form,
                     )
                 }
@@ -168,6 +170,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
                         range = ReadingSizes.MIN..ReadingSizes.MAX,
                         onChange = ::setArabic,
                         title = form.arabicTitle,
+                        element = "arabic_size",
                         form = form,
                         onReset = { setArabic(ReadingSizes.DEFAULT) },
                     )
@@ -192,6 +195,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
                         range = ReadingSizes.TRANSLATION_MIN..ReadingSizes.TRANSLATION_MAX,
                         onChange = ::setTranslation,
                         title = form.translationTitle,
+                        element = "translation_size",
                         form = form,
                         onReset = { setTranslation(ReadingSizes.TRANSLATION_DEFAULT) },
                     )
@@ -207,7 +211,7 @@ fun TextSizeScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = settingsCopy.native.back,
-                    onClick = onBack,
+                    onClick = tracked("set_translation_back", onBack),
                     filled = false,
                 )
             },
@@ -224,7 +228,7 @@ private fun PresetButtons(form: SettingsFormCopy, active: TextPreset?, onChoose:
         TextPresets.all.forEach { preset ->
             QhButton(
                 text = form.presetName(preset.id),
-                onClick = {
+                onClick = tracked("preset_buttons_id") {
                     if (preset.id != active?.id) haptics.perform(HapticKind.Segment)
                     onChoose(preset)
                 },
@@ -254,6 +258,7 @@ private fun SizeControl(
     title: String,
     form: SettingsFormCopy,
     onReset: (() -> Unit)? = null,
+    element: String = "size",
 ) {
     val haptics = LocalHaptics.current
     Column(
@@ -265,7 +270,7 @@ private fun SizeControl(
             QhIconButton(
                 icon = Icons.Rounded.Remove,
                 contentDescription = form.smaller,
-                onClick = {
+                onClick = tracked("${element}_minus") {
                     haptics.perform(HapticKind.Step)
                     onChange((value - 1).coerceAtLeast(range.first))
                 },
@@ -276,6 +281,7 @@ private fun SizeControl(
                 onValueChange = { onChange(it.toInt().coerceIn(range.first, range.last)) },
                 valueRange = range.first.toFloat()..range.last.toFloat(),
                 steps = (range.last - range.first - 1).coerceAtLeast(0),
+                element = "${element}_slider",
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = QhSpacing.x1)
@@ -287,7 +293,7 @@ private fun SizeControl(
             QhIconButton(
                 icon = Icons.Rounded.Add,
                 contentDescription = form.larger,
-                onClick = {
+                onClick = tracked("${element}_plus") {
                     haptics.perform(HapticKind.Step)
                     onChange((value + 1).coerceAtMost(range.last))
                 },
@@ -297,7 +303,7 @@ private fun SizeControl(
         if (onReset != null) {
             QhButton(
                 text = form.reset,
-                onClick = onReset,
+                onClick = tracked("${element}_reset", onReset),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
             )

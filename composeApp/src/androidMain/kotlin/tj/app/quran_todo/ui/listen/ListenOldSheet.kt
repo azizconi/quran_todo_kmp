@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.listen
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.common.analytics.AnalyticsValues
@@ -144,7 +145,7 @@ fun ListenOldSheet(onDismiss: () -> Unit) {
                             queue = ui.queue,
                             copy = copy,
                             language = language,
-                            onClick = { viewModel.play(position) },
+                            onClick = tracked("listen_old_sheet_play") { viewModel.play(position) },
                         )
                     }
                 }
@@ -210,7 +211,7 @@ private fun Transport(
                 QhIconButton(
                     icon = Icons.Rounded.SkipPrevious,
                     contentDescription = copy.previousPassage,
-                    onClick = viewModel::previous,
+                    onClick = tracked("transport_previous", viewModel::previous),
                     enabled = queue != null,
                     iconSize = 28.dp,
                 )
@@ -220,7 +221,7 @@ private fun Transport(
                         Modifier
                             .size(PlaySize)
                             .pressable(
-                                onClick = viewModel::toggle,
+                                onClick = tracked("transport_toggle", viewModel::toggle),
                                 haptic = HapticKind.Tick,
                                 shape = CircleShape,
                                 onClickLabel = if (playing) copy.pause else copy.play,
@@ -240,7 +241,7 @@ private fun Transport(
                 QhIconButton(
                     icon = Icons.Rounded.SkipNext,
                     contentDescription = copy.nextPassage,
-                    onClick = viewModel::next,
+                    onClick = tracked("transport_next", viewModel::next),
                     enabled = queue != null,
                     iconSize = 28.dp,
                 )
@@ -330,7 +331,7 @@ private fun Actions(ui: ListenOldUi, viewModel: ListenOldViewModel, copy: Listen
         if (!queue.finished) {
             QhButton(
                 text = copy.done,
-                onClick = viewModel::finish,
+                onClick = tracked("actions_finish", viewModel::finish),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -344,7 +345,7 @@ private fun Actions(ui: ListenOldUi, viewModel: ListenOldViewModel, copy: Listen
                 )
                 QhButton(
                     text = copy.markHeard,
-                    onClick = viewModel::mark,
+                    onClick = tracked("actions_mark", viewModel::mark),
                     modifier = Modifier.fillMaxWidth(),
                     size = QhButtonSize.M,
                     icon = Icons.Rounded.Check,
@@ -352,7 +353,7 @@ private fun Actions(ui: ListenOldUi, viewModel: ListenOldViewModel, copy: Listen
             }
             QhButton(
                 text = copy.startAgain,
-                onClick = { viewModel.start() },
+                onClick = tracked("actions_start") { viewModel.start() },
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

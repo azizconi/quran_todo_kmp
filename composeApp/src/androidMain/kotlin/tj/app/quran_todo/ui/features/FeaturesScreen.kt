@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.features
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -58,7 +59,7 @@ internal fun FeaturesScreen(onBack: () -> Unit) {
                 QhNavRow(
                     title = features.title(id),
                     description = features.oneLine(id),
-                    onClick = { opened = id.key },
+                    onClick = tracked("features_screen_opened") { opened = id.key },
                     icon = Icons.Rounded.Lightbulb,
                     iconTint = QhTheme.colors.gold,
                 )

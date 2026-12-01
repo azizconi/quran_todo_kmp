@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.catalog
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -204,7 +206,7 @@ private fun CatalogList(
                             QhChip(
                                 label = entry.name.lowercase().replaceFirstChar { it.uppercase() },
                                 selected = entry == palette,
-                                onClick = { onPalette(entry) },
+                                onClick = tracked("catalog_list_palette") { onPalette(entry) },
                             )
                         }
                     }
@@ -213,7 +215,7 @@ private fun CatalogList(
                             title = "Reduce motion",
                             description = "Springs snap, no particles, no stagger",
                             checked = reduceMotion,
-                            onCheckedChange = onReduceMotion,
+                            onCheckedChange = trackedValue("catalog_list_reduce_motion", onReduceMotion),
                             icon = Icons.Rounded.Speed,
                         )
                     }
@@ -249,7 +251,7 @@ private fun CatalogList(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    onClick = onBack,
+                    onClick = tracked("catalog_list_back", onBack),
                     filled = false,
                 )
             },
@@ -394,7 +396,7 @@ private fun LoadingButton() {
     var loading by remember { mutableStateOf(true) }
     QhButton(
         text = if (loading) "Loading" else "Tap to load",
-        onClick = { loading = true },
+        onClick = tracked("loading_button_loading") { loading = true },
         size = QhButtonSize.M,
         loading = loading,
     )
@@ -446,7 +448,7 @@ private fun ChipsDemo() {
                 QhChip(
                     label = label,
                     selected = label in selected,
-                    onClick = { selected = if (label in selected) selected - label else selected + label },
+                    onClick = tracked("chips_demo_selected") { selected = if (label in selected) selected - label else selected + label },
                 )
             }
             QhChip(label = "Disabled", selected = false, onClick = {}, enabled = false)
@@ -488,7 +490,7 @@ private fun StatusDemo() {
             QhStatus.entries.forEach { StatusPill(it, labels.getValue(it)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3), verticalAlignment = Alignment.CenterVertically) {
-            StatusPill(status, labels.getValue(status), onClick = {
+            StatusPill(status, labels.getValue(status), onClick = tracked("status_demo_status") {
                 status = QhStatus.entries[(status.ordinal + 1) % QhStatus.entries.size]
             })
             Text("tap to cycle (morphs)", style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
@@ -524,7 +526,7 @@ private fun BadgesDemo() {
             }
             QhButton(
                 text = if (learned) "Reset" else "Learned",
-                onClick = {
+                onClick = tracked("badges_demo_learned") {
                     learned = !learned
                     if (learned) burst++
                 },
@@ -626,7 +628,7 @@ private fun ProgressDemo() {
             }
             QhButton(
                 text = "Animate",
-                onClick = { progress = if (progress >= 0.95f) 0f else (progress + 0.3f).coerceAtMost(1f) },
+                onClick = tracked("progress_demo_progress") { progress = if (progress >= 0.95f) 0f else (progress + 0.3f).coerceAtMost(1f) },
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
             )
@@ -694,7 +696,7 @@ private fun RowsDemo() {
             title = "Haptic feedback",
             description = "A light tick on every tap",
             checked = haptics,
-            onCheckedChange = { haptics = it },
+            onCheckedChange = trackedValue("rows_demo_tap") { haptics = it },
             icon = Icons.Rounded.Vibration,
             iconTint = colors.primary,
         )
@@ -702,7 +704,7 @@ private fun RowsDemo() {
         QhSwitchRow(
             title = "Autoplay",
             checked = autoplay,
-            onCheckedChange = { autoplay = it },
+            onCheckedChange = trackedValue("rows_demo_autoplay") { autoplay = it },
             icon = Icons.Rounded.PlayArrow,
             iconTint = colors.gold,
         )
@@ -830,7 +832,7 @@ private fun SheetDemo() {
         QhSheet(onDismiss = { show = false }, sheetState = sheetState) {
             Text("Surah status", style = QhTheme.type.title1, color = QhTheme.colors.ink)
             Spacer(Modifier.height(QhSpacing.x3))
-            StatusPill(QhStatus.Learning, "Memorizing", onClick = { expanded = !expanded })
+            StatusPill(QhStatus.Learning, "Memorizing", onClick = tracked("sheet_demo_expanded") { expanded = !expanded })
             if (expanded) {
                 Spacer(Modifier.height(QhSpacing.x3))
                 Text(
@@ -842,7 +844,7 @@ private fun SheetDemo() {
             Spacer(Modifier.height(QhSpacing.x5))
             QhButton(
                 text = "Done",
-                onClick = { scope.launch { sheetState.hide() }.invokeOnCompletion { show = false } },
+                onClick = tracked("sheet_demo_hide") { scope.launch { sheetState.hide() }.invokeOnCompletion { show = false } },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -899,7 +901,7 @@ private fun MotionDemo() {
         Box(
             Modifier
                 .size(QhSpacing.minTouch + 8.dp)
-                .pressable(onClick = { playing = !playing }, haptic = HapticKind.Tick, shape = CircleShape, highlight = false)
+                .pressable(onClick = tracked("motion_demo_playing") { playing = !playing }, haptic = HapticKind.Tick, shape = CircleShape, highlight = false)
                 .clip(CircleShape)
                 .background(colors.primary),
             contentAlignment = Alignment.Center,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.notes
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -182,7 +183,7 @@ fun NotesScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("notes_screen_back", onBack),
                     filled = false,
                 )
             },
@@ -251,7 +252,7 @@ private fun NoteRow(
                     .semantics(mergeDescendants = true) {
                         contentDescription = "$title. ${note.text}. $date"
                     },
-                onClick = onOpen,
+                onClick = tracked("note_row_open", onOpen),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -276,7 +277,7 @@ private fun NoteRow(
             QhIconButton(
                 icon = Icons.Rounded.Delete,
                 contentDescription = deleteDescription,
-                onClick = {
+                onClick = tracked("note_row_delete") {
                     haptics.perform(HapticKind.Tick)
                     onDelete()
                 },

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.EditNote
@@ -86,7 +87,6 @@ import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.haptics.rememberHaptics
 import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.i18n.analyticsCopy
-import tj.app.quran_todo.ui.i18n.rememberConsentCopy
 import tj.app.quran_todo.ui.i18n.rememberSeasonCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsHubCopy
@@ -126,7 +126,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhValueRow(
                 title = form.translationEdition,
                 value = edition.name.of(language),
-                onClick = { translationSheet = true },
+                onClick = tracked("settings_reading_page_translation_sheet") { translationSheet = true },
                 icon = Icons.Rounded.Translate,
                 iconTint = colors.gold,
             )
@@ -134,7 +134,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhSwitchRow(
                 title = copy.translation,
                 checked = reader.showTranslation,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(showTranslation = on) } },
+                onCheckedChange = trackedValue("settings_reading_page_update_reader_preferences") { on -> viewModel.updateReaderPreferences { it.copy(showTranslation = on) } },
                 icon = Icons.Rounded.Translate,
                 iconTint = colors.primary,
             )
@@ -146,7 +146,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhSwitchRow(
                 title = copy.highlightAyah,
                 checked = reader.highlightPlayingAyah,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(highlightPlayingAyah = on) } },
+                onCheckedChange = trackedValue("settings_reading_page_update_reader_preferences_2") { on -> viewModel.updateReaderPreferences { it.copy(highlightPlayingAyah = on) } },
                 icon = Icons.Rounded.Highlight,
                 iconTint = colors.gold,
             )
@@ -154,7 +154,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhSwitchRow(
                 title = copy.keepScreenOn,
                 checked = keepScreenOn,
-                onCheckedChange = viewModel::setKeepScreenOn,
+                onCheckedChange = trackedValue("settings_reading_page_set_keep_screen_on", viewModel::setKeepScreenOn),
                 icon = Icons.Rounded.Visibility,
                 iconTint = colors.learned,
             )
@@ -162,7 +162,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
             QhSwitchRow(
                 title = copy.autoplay,
                 checked = reader.autoplayOnOpen,
-                onCheckedChange = { on -> viewModel.updateReaderPreferences { it.copy(autoplayOnOpen = on) } },
+                onCheckedChange = trackedValue("settings_reading_page_update_reader_preferences_3") { on -> viewModel.updateReaderPreferences { it.copy(autoplayOnOpen = on) } },
                 icon = Icons.Rounded.PlayCircle,
                 iconTint = colors.primary,
             )
@@ -205,7 +205,7 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
         SettingsSection(null) {
             QhNavRow(
                 title = form.textAndFont,
-                onClick = onOpenTextSize,
+                onClick = tracked("settings_look_page_open_text_size", onOpenTextSize),
                 icon = Icons.Rounded.TextFields,
                 iconTint = colors.due,
             )
@@ -213,7 +213,7 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
             QhValueRow(
                 title = copy.language,
                 value = language.nativeName(),
-                onClick = { languageSheet = true },
+                onClick = tracked("settings_look_page_language_sheet") { languageSheet = true },
                 icon = Icons.Rounded.Language,
                 iconTint = colors.primary,
             )
@@ -243,7 +243,7 @@ internal fun SettingsLookPage(onBack: () -> Unit, onOpenTextSize: () -> Unit) {
             QhSwitchRow(
                 title = copy.haptics,
                 checked = hapticsEnabled,
-                onCheckedChange = { on ->
+                onCheckedChange = trackedValue("settings_look_page_set_haptics_enabled") { on ->
                     viewModel.setHapticsEnabled(on)
                     // The theme's own haptics are still off at this moment: let the person feel the new state.
                     if (on) hapticsDemo.perform(HapticKind.Success)
@@ -304,6 +304,7 @@ internal fun SettingsRemindersPage(onBack: () -> Unit) {
                 canIncrease = hijriOffset < HIJRI_OFFSET_RANGE.last,
                 decreaseLabel = seasonCopy.hijriOffsetEarlier,
                 increaseLabel = seasonCopy.hijriOffsetLater,
+                element = "hijri_offset",
             )
         }
     }
@@ -326,7 +327,6 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
     val context = LocalContext.current
     val copy = rememberSettingsCopy(language)
     val hub = rememberSettingsHubCopy()
-    val consent = rememberConsentCopy(language)
     val transfer = copy.transfer
     val colors = QhTheme.colors
     val latestCopy by rememberUpdatedState(copy)
@@ -342,7 +342,6 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
     ) { uri -> viewModel.importFrom(uri?.toString()) }
 
     val importPrompt by viewModel.importPrompt.collectAsState()
-    val analyticsEnabled by viewModel.analyticsEnabled.collectAsState()
     val lastExportAt by viewModel.lastExportAt.collectAsState()
     val transferBusy by viewModel.transferBusy.collectAsState()
 
@@ -428,12 +427,12 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
 
     AboutScaffold(title = hub.rowData, backLabel = copy.native.back, onBack = onBack) {
         SettingsSection(title = null) {
-            DownloadsRow(language = language, onClick = onOpenDownloads)
+            DownloadsRow(language = language, onClick = tracked("merge_bookmarks_open_downloads", onOpenDownloads))
             QhRowDivider()
             val analytics = remember(language) { analyticsCopy(language) }
             QhNavRow(
                 title = analytics.notesRowTitle,
-                onClick = onOpenNotes,
+                onClick = tracked("merge_bookmarks_open_notes", onOpenNotes),
                 icon = Icons.Rounded.EditNote,
                 iconTint = colors.gold,
             )
@@ -441,21 +440,10 @@ internal fun SettingsDataPage(onBack: () -> Unit, onOpenDownloads: () -> Unit, o
             QhNavRow(
                 title = transfer.backupTitle,
                 description = lastExportAt?.let { transfer.lastBackupLabel(it, System.currentTimeMillis()) },
-                onClick = { backupSheet = true },
+                onClick = tracked("merge_bookmarks_backup_sheet") { backupSheet = true },
                 icon = Icons.Rounded.SaveAlt,
                 iconTint = colors.primary,
                 enabled = !transferBusy,
-            )
-        }
-        SettingsSection(null) {
-            // Android keeps its analytics opt-out here, with the line about crash reports.
-            QhSwitchRow(
-                title = consent.toggle,
-                description = consentDescription(consent, language),
-                checked = analyticsEnabled,
-                onCheckedChange = viewModel::setAnalyticsEnabled,
-                icon = Icons.Rounded.BarChart,
-                iconTint = colors.learned,
             )
         }
     }
@@ -503,28 +491,28 @@ internal fun SettingsAboutPage(
             QhNavRow(
                 title = hub.featuresPageTitle,
                 description = hub.featuresRowDescription,
-                onClick = onOpenFeatures,
+                onClick = tracked("settings_about_page_open_features", onOpenFeatures),
                 icon = Icons.Rounded.GridView,
                 iconTint = colors.gold,
             )
             QhRowDivider()
             QhNavRow(
                 title = copy.form.lessonHowRow,
-                onClick = { lessonIntro = true },
+                onClick = tracked("settings_about_page_lesson_intro") { lessonIntro = true },
                 icon = Icons.Rounded.School,
                 iconTint = colors.gold,
             )
             QhRowDivider()
             QhNavRow(
                 title = copy.privacyPolicy,
-                onClick = onOpenPrivacy,
+                onClick = tracked("settings_about_page_open_privacy", onOpenPrivacy),
                 icon = Icons.Rounded.PrivacyTip,
                 iconTint = colors.gold,
             )
             QhRowDivider()
             QhNavRow(
                 title = trust.sourcesRowTitle,
-                onClick = onOpenSources,
+                onClick = tracked("settings_about_page_open_sources", onOpenSources),
                 icon = Icons.Rounded.Source,
                 iconTint = colors.primary,
             )
@@ -540,7 +528,7 @@ internal fun SettingsAboutPage(
             }
             QhNavRow(
                 title = copy.rateApp,
-                onClick = {
+                onClick = tracked("settings_about_page_log_event") {
                     AppTelemetry.logEvent(AnalyticsEvents.RATE_APP_TAPPED)
                     if (!openStoreListing(context)) toaster.show(copy.storeUnavailable, ToastKind.Error)
                 },

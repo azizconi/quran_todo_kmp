@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SizeTransform
@@ -193,7 +194,7 @@ internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: Les
                     }
                     QhButton(
                         text = if (redo) listenCopy.redoButton else copy.next,
-                        onClick = { viewModel.nextChunk(workState.value) },
+                        onClick = tracked("recall_stage_next_chunk") { viewModel.nextChunk(workState.value) },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 2,
                     )
@@ -500,7 +501,7 @@ private fun AnswerBar(
     if (nextStep != null) {
         QhButton(
             text = "${listenCopy.hintButton} · ${listenCopy.hintStepName(nextStep)}",
-            onClick = {
+            onClick = tracked("answer_bar_once") {
                 // The audio step plays the ayah once.
                 if (viewModel.hintStep(key, item.inSurah) == HintStep.AUDIO) viewModel.toggleListenAyah(workState.value, item.inSurah)
             },
@@ -516,7 +517,7 @@ private fun AnswerBar(
     val remembered: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = listenCopy.markRemembered,
-            onClick = { viewModel.markAyah(key, item.inSurah, remembered = true) },
+            onClick = tracked("answer_bar_mark_ayah") { viewModel.markAyah(key, item.inSurah, remembered = true) },
             modifier = modifier,
             variant = QhButtonVariant.Primary,
             haptic = HapticKind.Success,
@@ -526,7 +527,7 @@ private fun AnswerBar(
     val mistake: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = listenCopy.markMistake,
-            onClick = { viewModel.markAyah(key, item.inSurah, remembered = false) },
+            onClick = tracked("answer_bar_mark_ayah_2") { viewModel.markAyah(key, item.inSurah, remembered = false) },
             modifier = modifier,
             variant = QhButtonVariant.Tonal,
             haptic = HapticKind.Reject,
@@ -584,14 +585,14 @@ private fun ResultBar(
             on = markHard,
             offLabel = listenCopy.markHard,
             onLabel = listenCopy.markedHard,
-            onClick = { markHard = !markHard },
+            onClick = tracked("result_bar_mark_hard") { markHard = !markHard },
             modifier = modifier,
         )
     }
     val change: @Composable (Modifier) -> Unit = { modifier ->
         QhButton(
             text = hifzCopy.change,
-            onClick = { changeOpen = true },
+            onClick = tracked("result_bar_change_open") { changeOpen = true },
             modifier = modifier,
             variant = QhButtonVariant.Ghost,
             size = QhButtonSize.M,
@@ -609,7 +610,7 @@ private fun ResultBar(
     }
     QhButton(
         text = copy.next,
-        onClick = { viewModel.finishRecall(work, rating, markHard) },
+        onClick = tracked("result_bar_finish_recall") { viewModel.finishRecall(work, rating, markHard) },
         modifier = Modifier.fillMaxWidth(),
         loading = saving,
         enabled = !saving && result != null,
@@ -633,14 +634,14 @@ private fun ResultBar(
                 )
                 QhButton(
                     text = listenCopy.changeRememberedAll,
-                    onClick = { choose(PassageRating.ALL_REMEMBERED) },
+                    onClick = tracked("choose_choose") { choose(PassageRating.ALL_REMEMBERED) },
                     modifier = Modifier.fillMaxWidth(),
                     haptic = HapticKind.Segment,
                     maxLines = 2,
                 )
                 QhButton(
                     text = listenCopy.changeWasHard,
-                    onClick = { choose(PassageRating.WAS_HARD) },
+                    onClick = tracked("choose_choose_2") { choose(PassageRating.WAS_HARD) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     haptic = HapticKind.Segment,

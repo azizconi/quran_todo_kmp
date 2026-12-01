@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -218,8 +220,8 @@ internal fun AyahRow(
             .then(
                 if (hifz == null) {
                     Modifier.pressable(
-                        onClick = { if (tapReveals) onToggleArabic(index) else onSelect(index) },
-                        onLongClick = { onMore(index) },
+                        onClick = tracked("ayah_row_toggle_arabic") { if (tapReveals) onToggleArabic(index) else onSelect(index) },
+                        onLongClick = trackedLongPress("ayah_row_more") { onMore(index) },
                         scale = 0.995f,
                         onClickLabel = if (arabicHidden && tapToShowArabic.isNotEmpty()) tapToShowArabic else copy.selectAyah(number),
                     )
@@ -398,7 +400,7 @@ internal fun TranslationMissingNote(
         Box(
             Modifier
                 .heightIn(min = QhSpacing.minTouch)
-                .pressable(onClick = onRetry, shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
+                .pressable(onClick = tracked("translation_missing_note_retry", onRetry), shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
                 .padding(horizontal = QhSpacing.x1),
             contentAlignment = Alignment.Center,
         ) {

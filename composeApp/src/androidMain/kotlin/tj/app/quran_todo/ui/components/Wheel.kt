@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -166,7 +167,7 @@ fun AyahWheel(
                     WheelRow(
                         number = minimum + index,
                         distance = { state.distanceFromCentre(index) },
-                        onClick = { scope.launch { state.animateScrollToItem(index) } },
+                        onClick = tracked("ayah_wheel_animate_scroll_to_item") { scope.launch { state.animateScrollToItem(index) } },
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -105,7 +106,7 @@ internal fun ReminderAskCard(language: AppLanguage, modifier: Modifier = Modifie
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
             QhChip(label = formatReminderTime(minuteOfDay, is24Hour), selected = true, onClick = {})
-            QhChip(label = copy.askOtherTime, selected = false, onClick = { pickingTime = true })
+            QhChip(label = copy.askOtherTime, selected = false, onClick = tracked("reminder_ask_card_picking_time") { pickingTime = true })
         }
         Row(
             Modifier.fillMaxWidth().padding(top = QhSpacing.x2),
@@ -113,14 +114,14 @@ internal fun ReminderAskCard(language: AppLanguage, modifier: Modifier = Modifie
         ) {
             QhButton(
                 text = copy.askYes,
-                onClick = requestPermission,
+                onClick = tracked("reminder_ask_card_request_permission", requestPermission),
                 modifier = Modifier.weight(1f),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
             )
             QhButton(
                 text = copy.askNo,
-                onClick = {
+                onClick = tracked("reminder_ask_card_set_reminder_asked") {
                     prefs.setReminderAsked(true)
                     AppTelemetry.logEvent("reminder_ask_answer", mapOf("answer" to "no"))
                 },

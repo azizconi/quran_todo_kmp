@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -72,7 +73,7 @@ internal fun PaletteSwatches(
                 mode = mode,
                 selected = palette == selected,
                 label = labelOf(palette),
-                onClick = { onSelect(palette) },
+                onClick = tracked("palette_swatches_select") { onSelect(palette) },
             )
         }
     }

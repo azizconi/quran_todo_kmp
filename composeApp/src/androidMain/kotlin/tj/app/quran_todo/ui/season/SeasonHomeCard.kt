@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.season
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,7 +88,7 @@ internal fun SeasonHomeCard(
                 Spacer(Modifier.height(QhSpacing.x1))
                 Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
-            IconButton(onClick = viewModel::dismiss, modifier = Modifier.size(QhSpacing.minTouch)) {
+            IconButton(onClick = tracked("season_home_card_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = copy.dismiss,
@@ -99,7 +100,7 @@ internal fun SeasonHomeCard(
         val label = copy.cardAction(card)
         if (act != null && label != null) {
             Spacer(Modifier.height(QhSpacing.x3))
-            QhButton(text = label, onClick = act, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+            QhButton(text = label, onClick = tracked("season_home_card_act", act), modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
         }
     }
 }

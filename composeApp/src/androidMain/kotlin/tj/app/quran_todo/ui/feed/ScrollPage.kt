@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -136,12 +138,17 @@ internal fun ScrollPage(
             }
         }
     }
+    val screen = LocalTrackScreen.current
     Box(
         Modifier
             .fillMaxSize()
             .nestedScroll(pull)
             .pointerInput(Unit) {
-                detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
+                detectTapGestures(
+                    onTap = { UiTelemetry.tap(screen, "page"); onTap() },
+                    onDoubleTap = { UiTelemetry.gesture(screen, UiTelemetry.Gestures.DOUBLE_TAP, "page"); onDoubleTap() },
+                    onLongPress = { UiTelemetry.gesture(screen, UiTelemetry.Gestures.LONG_PRESS, "page"); onLongPress() },
+                )
             },
     ) {
         if (ayah == null) {

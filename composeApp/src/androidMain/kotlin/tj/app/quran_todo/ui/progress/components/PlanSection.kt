@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.foundation.background
@@ -67,7 +68,7 @@ internal fun PlanSection(
                 Spacer(Modifier.height(QhSpacing.x3))
                 QhButton(
                     text = copy.planCreate,
-                    onClick = onOpenPlan,
+                    onClick = tracked("plan_section_open_plan", onOpenPlan),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
                 )
@@ -82,7 +83,7 @@ internal fun PlanSection(
             PlanStatus.Ahead, PlanStatus.OnTrack -> colors.learned
             else -> colors.inkSecondary
         }
-        QhCard(onClick = onOpenPlan) {
+        QhCard(onClick = tracked("plan_section_open_plan_2", onOpenPlan)) {
             Row(
                 Modifier.semantics { role = Role.Button },
                 horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ internal fun MeasuresStep(
                 KnownRow(
                     title = copy.knownTitle,
                     value = if (known.isEmpty()) copy.knownNone else copy.knownCount(known.size),
-                    onClick = { knownOpen = true },
+                    onClick = tracked("measures_step_known_open") { knownOpen = true },
                 )
             }
             Text(
@@ -105,7 +106,7 @@ internal fun MeasuresStep(
             Spacer(Modifier.height(QhSpacing.x2))
             QhButton(
                 text = todayCopy.done,
-                onClick = { knownOpen = false },
+                onClick = tracked("measures_step_known_open_2") { knownOpen = false },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.screen),
                 size = QhButtonSize.L,
             )

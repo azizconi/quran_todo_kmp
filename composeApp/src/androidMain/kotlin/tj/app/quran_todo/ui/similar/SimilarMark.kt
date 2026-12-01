@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -55,7 +57,7 @@ fun SimilarMark(surah: Int, ayah: Int, current: tj.app.quran_todo.common.similar
     Row(
         modifier
             .heightIn(min = QhSpacing.minTouch)
-            .pressable(onClick = { store.openSheet(key) }, shape = QhTheme.shapes.full, role = Role.Button, onClickLabel = description)
+            .pressable(onClick = tracked("similar_mark_open_sheet") { store.openSheet(key) }, shape = QhTheme.shapes.full, role = Role.Button, onClickLabel = description)
             .semantics { contentDescription = "$description: $count" }
             .padding(horizontal = QhSpacing.x2),
         verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +88,7 @@ fun SimilarLessonHint(surah: Int, ayah: Int, passage: Set<AyahKey>, modifier: Mo
         modifier
             .fillMaxWidth()
             .heightIn(min = QhSpacing.minTouch)
-            .pressable(onClick = { store.openSheet(key) }, shape = QhTheme.shapes.md, role = Role.Button),
+            .pressable(onClick = tracked("similar_lesson_hint_open_sheet") { store.openSheet(key) }, shape = QhTheme.shapes.md, role = Role.Button),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
@@ -104,7 +106,7 @@ fun SimilarMarksSwitchRow() {
     QhSwitchRow(
         title = copy.switchTitle,
         checked = enabled,
-        onCheckedChange = prefs::setSimilarMarks,
+        onCheckedChange = trackedValue("similar_marks_switch_row_set_similar_marks", prefs::setSimilarMarks),
         description = copy.switchHint,
     )
 }

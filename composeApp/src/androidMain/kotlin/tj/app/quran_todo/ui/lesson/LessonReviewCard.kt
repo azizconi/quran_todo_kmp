@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.foundation.layout.Arrangement
@@ -189,7 +190,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     LessonBottomBar {
         QhButton(
             text = if (audio.playing) copy.listenPause else copy.listenFirst,
-            onClick = { viewModel.toggleListenOnce(work) },
+            onClick = tracked("review_intro_toggle_listen_once") { viewModel.toggleListenOnce(work) },
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -198,7 +199,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
         )
         QhButton(
             text = copy.startRecall,
-            onClick = { viewModel.next(work) },
+            onClick = tracked("review_intro_next") { viewModel.next(work) },
             modifier = Modifier.fillMaxWidth(),
         )
     }

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.drill
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -228,7 +229,7 @@ private fun DrillTopBar(copy: DrillCopy, ui: DrillUi, onClose: () -> Unit) {
                 .padding(start = 4.dp, end = QhSpacing.screen),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = onClose, filled = false)
+            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = tracked("drill_top_bar_close", onClose), filled = false)
             Text(
                 text = copy.title,
                 style = QhTheme.type.title1,
@@ -421,6 +422,6 @@ private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDo
                 Text(text = copy.more(done.more), style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
             }
         }
-        QhButton(text = copy.done, onClick = onDone, modifier = Modifier.fillMaxWidth(), loading = saving, enabled = !saving)
+        QhButton(text = copy.done, onClick = tracked("drill_done_done", onDone), modifier = Modifier.fillMaxWidth(), loading = saving, enabled = !saving)
     }
 }

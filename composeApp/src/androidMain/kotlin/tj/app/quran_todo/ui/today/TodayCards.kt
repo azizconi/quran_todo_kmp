@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Arrangement
@@ -128,7 +129,7 @@ internal fun TodayCardBody(
                     icon = Icons.Rounded.Lightbulb,
                     title = copy.cardTitle(id),
                     subtitle = "${copy.dayAyahReference(surahNameOf(home, ui.dayAyah.surah), ui.dayAyah.surah, ui.dayAyah.ayah)} · ${copy.cardHint(id)}",
-                    onClick = { actions.openDayAyah(ui.dayAyah.surah, ui.dayAyah.ayah) },
+                    onClick = tracked("today_card_body_open_day_ayah") { actions.openDayAyah(ui.dayAyah.surah, ui.dayAyah.ayah) },
                     modifier = modifier,
                 )
             } else {
@@ -143,7 +144,7 @@ internal fun TodayCardBody(
             icon = Icons.Rounded.Timeline,
             title = copy.cardTitle(id),
             subtitle = copy.cardHint(id),
-            onClick = actions.openProgress,
+            onClick = tracked("today_card_body_open_progress", actions.openProgress),
             modifier = modifier,
         )
 
@@ -151,7 +152,7 @@ internal fun TodayCardBody(
             icon = Icons.Rounded.EditNote,
             title = copy.cardTitle(id),
             subtitle = copy.cardHint(id),
-            onClick = actions.openNotes,
+            onClick = tracked("today_card_body_open_notes", actions.openNotes),
             modifier = modifier,
         )
 
@@ -159,7 +160,7 @@ internal fun TodayCardBody(
             icon = Icons.AutoMirrored.Rounded.MenuBook,
             title = copy.cardTitle(id),
             subtitle = copy.mySurahsSummary(ui.mySurahs.learning, ui.mySurahs.learned),
-            onClick = actions.openMySurahs,
+            onClick = tracked("today_card_body_open_my_surahs", actions.openMySurahs),
             modifier = modifier,
         )
 
@@ -176,7 +177,7 @@ private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahT
     val title = copy.cardTitle(TodayCardId.DAY_AYAH)
     QhCard(
         modifier = modifier.fillMaxWidth(),
-        onClick = { actions.openDayAyah(surah, ayah) },
+        onClick = tracked("day_ayah_card_open_day_ayah") { actions.openDayAyah(surah, ayah) },
     ) {
         Text(
             text = "$title · ${copy.dayAyahReference(surahName, surah, ayah)}",
@@ -219,7 +220,7 @@ private fun ReviewTodayCard(review: ReviewCardUi, copy: TodayCopy, actions: Toda
             icon = Icons.Rounded.Repeat,
             title = copy.cardTitle(TodayCardId.REVIEW),
             subtitle = summary,
-            onClick = actions.openLesson,
+            onClick = tracked("review_today_card_open_lesson", actions.openLesson),
             modifier = modifier,
         )
         return
@@ -231,7 +232,7 @@ private fun ReviewTodayCard(review: ReviewCardUi, copy: TodayCopy, actions: Toda
         Spacer(Modifier.height(QhSpacing.x3))
         QhButton(
             text = copy.reviewListenOld,
-            onClick = actions.openListenOld,
+            onClick = tracked("review_today_card_open_listen_old", actions.openListenOld),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -241,7 +242,7 @@ private fun ReviewTodayCard(review: ReviewCardUi, copy: TodayCopy, actions: Toda
             Spacer(Modifier.height(QhSpacing.x2))
             QhButton(
                 text = copy.reviewHard,
-                onClick = actions.openHardDrill,
+                onClick = tracked("review_today_card_open_hard_drill", actions.openHardDrill),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -288,7 +289,7 @@ private fun ListenTodayCard(place: ListenPlace, home: HomeUi, copy: TodayCopy, m
             QhIconButton(
                 icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = "$action. $line",
-                onClick = onToggle,
+                onClick = tracked("listen_today_card_toggle", onToggle),
                 tint = colors.primary,
             )
         }
@@ -384,7 +385,7 @@ internal fun TodaySeasonCard(actions: TodayActions, modifier: Modifier = Modifie
             .semantics(mergeDescendants = false) { contentDescription = "$title. $body" },
         style = if (card.isFestive()) QhCardStyle.Hero else QhCardStyle.Standard,
         contentPadding = PaddingValues(start = QhSpacing.card, top = QhSpacing.x1, end = QhSpacing.x1, bottom = QhSpacing.x1),
-        onClick = if (act != null && label != null) act else null,
+        onClick = if (act != null && label != null) tracked("today_card_action", act) else null,
     ) {
         Row(Modifier.heightIn(min = QhSpacing.minTouch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -394,7 +395,7 @@ internal fun TodaySeasonCard(actions: TodayActions, modifier: Modifier = Modifie
             if (act != null && label != null) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = label, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             }
-            IconButton(onClick = viewModel::dismiss, modifier = Modifier.size(QhSpacing.minTouch)) {
+            IconButton(onClick = tracked("today_season_card_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(Icons.Rounded.Close, contentDescription = copy.dismiss, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             }
         }

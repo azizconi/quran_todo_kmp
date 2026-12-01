@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components.hints
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -69,7 +70,7 @@ fun InlineHint(
             Box(
                 Modifier
                     .size(48.dp)
-                    .clickable(role = Role.Button, onClickLabel = copy.dismiss) { hints.markUsed(id) },
+                    .clickable(role = Role.Button, onClickLabel = copy.dismiss, onClick = tracked("inline_hint_mark_used") { hints.markUsed(id) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.Close, contentDescription = copy.dismiss, tint = colors.inkSecondary, modifier = Modifier.size(16.dp))

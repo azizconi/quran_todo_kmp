@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -140,7 +141,7 @@ fun SurahSheet(
                         QhIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = copy.back,
-                            onClick = { page = SurahSheetPage.Menu },
+                            onClick = tracked("surah_sheet_page") { page = SurahSheetPage.Menu },
                             filled = false,
                             modifier = Modifier.offset(x = (-12).dp),
                         )
@@ -218,28 +219,28 @@ private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit
             // The same words as the strip under the header, then the ones that belong to a place (UX26-J, as «⋯» on iOS).
             QhNavRow(
                 title = if (actions.playing) copy.pause else actions.listenLabel,
-                onClick = actions.onListen,
+                onClick = tracked("menu_page_listen", actions.onListen),
                 icon = if (actions.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
             )
             QhRowDivider()
-            QhNavRow(title = actions.checkLabel, onClick = actions.onCheck, icon = Icons.Rounded.Visibility)
+            QhNavRow(title = actions.checkLabel, onClick = tracked("menu_page_check", actions.onCheck), icon = Icons.Rounded.Visibility)
             QhRowDivider()
-            QhNavRow(title = actions.pagesLabel, onClick = actions.onPages, icon = Icons.Rounded.MenuBook)
+            QhNavRow(title = actions.pagesLabel, onClick = tracked("menu_page_pages", actions.onPages), icon = Icons.Rounded.MenuBook)
             QhRowDivider()
-            QhNavRow(title = actions.feedLabel, onClick = actions.onFeed, icon = Icons.Rounded.Translate)
+            QhNavRow(title = actions.feedLabel, onClick = tracked("menu_page_feed", actions.onFeed), icon = Icons.Rounded.Translate)
             QhRowDivider()
         }
         QhValueRow(
             title = copy.surahStatusTitle,
             value = statusLabel,
-            onClick = onStatus,
+            onClick = tracked("menu_page_status", onStatus),
             icon = Icons.Rounded.RadioButtonUnchecked,
             iconTint = QhTheme.colors.gold,
         )
         QhRowDivider()
         QhNavRow(
             title = actions?.goToLabel ?: copy.goToAyah,
-            onClick = onGoTo,
+            onClick = tracked("menu_page_go_to", onGoTo),
             icon = Icons.Rounded.Tag,
         )
     }
@@ -284,21 +285,21 @@ private fun StatusPage(
                 icon = Icons.Rounded.RadioButtonUnchecked,
                 label = copy.notStarted,
                 selected = status == null,
-                onClick = { choose(SurahTarget.NotStarted) },
+                onClick = tracked("choose_choose") { choose(SurahTarget.NotStarted) },
                 modifier = Modifier.weight(1f),
             )
             StatusOption(
                 icon = Icons.Rounded.Contrast,
                 label = copy.choiceLearning,
                 selected = status == SurahTodoStatus.LEARNING,
-                onClick = { choose(SurahTarget.Learning) },
+                onClick = tracked("choose_choose_2") { choose(SurahTarget.Learning) },
                 modifier = Modifier.weight(1f),
             )
             StatusOption(
                 icon = Icons.Rounded.CheckCircle,
                 label = copy.choiceKnown,
                 selected = status == SurahTodoStatus.LEARNED,
-                onClick = { choose(SurahTarget.Known) },
+                onClick = tracked("choose_choose_3") { choose(SurahTarget.Known) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -314,14 +315,14 @@ private fun RemovalPage(lostAyahs: Int, copy: ReaderCopy, onRemove: () -> Unit, 
         Spacer(Modifier.height(QhSpacing.x1))
         QhButton(
             text = copy.removeAction,
-            onClick = onRemove,
+            onClick = tracked("removal_page_remove", onRemove),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Danger,
             size = QhButtonSize.M,
         )
         QhButton(
             text = copy.cancelAction,
-            onClick = onCancel,
+            onClick = tracked("removal_page_cancel", onCancel),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,

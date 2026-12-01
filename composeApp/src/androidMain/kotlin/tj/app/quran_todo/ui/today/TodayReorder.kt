@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.AnalyticsScreens
+import tj.app.quran_todo.common.analytics.UiTelemetry
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -158,7 +160,10 @@ internal fun Modifier.reorderHandle(
     cards: () -> List<TodayCardId>,
 ): Modifier =
     pointerInput(state, id, immediate) {
-        val onDragStart: (Offset) -> Unit = { state.begin(id, cards()) }
+        val onDragStart: (Offset) -> Unit = {
+            UiTelemetry.gesture(AnalyticsScreens.TAB_TODAY, UiTelemetry.Gestures.DRAG, "today_card_reorder")
+            state.begin(id, cards())
+        }
         val onDrag: (androidx.compose.ui.input.pointer.PointerInputChange, Offset) -> Unit = { change, amount ->
             change.consume()
             state.dragBy(amount.y)
@@ -213,6 +218,7 @@ internal fun Modifier.onLongPressMenu(enabled: Boolean, onLongPress: () -> Unit)
                 true
             }
             if (fired) {
+                UiTelemetry.gesture(AnalyticsScreens.TAB_TODAY, UiTelemetry.Gestures.LONG_PRESS, "today_card")
                 onLongPress()
                 // Take the rest of this touch so the card does not read it as a tap.
                 while (true) {

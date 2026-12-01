@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -218,7 +219,7 @@ private fun TileGrid(
                         option = option,
                         selected = option.code == chosen,
                         loading = option.code == busy,
-                        onClick = { onTap(option) },
+                        onClick = tracked("tile_grid_tap") { onTap(option) },
                         modifier = Modifier.weight(1f),
                     )
                 }

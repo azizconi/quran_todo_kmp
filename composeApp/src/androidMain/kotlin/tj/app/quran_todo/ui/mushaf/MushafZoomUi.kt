@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +69,7 @@ internal fun ZoomLayer(
     val current by rememberUpdatedState(zoom)
     val setZoom by rememberUpdatedState(onZoom)
     val slop = LocalViewConfiguration.current.touchSlop
+    val screen = LocalTrackScreen.current
     // The size of the view in pixels, kept by the gesture block (read again at every gesture).
     val sizeBox = remember { FloatArray(2) }
     // What is drawn follows [zoom]: at once while a finger moves the page, on a spring for the buttons and the double tap (at once with
@@ -98,6 +102,8 @@ internal fun ZoomLayer(
                     sizeBox[1] = size.height.toFloat()
                     var travel = Offset.Zero
                     var engaged = false
+                    var pinchFactor = 1f
+                    var pinched = false
                     do {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val w = sizeBox[0]
@@ -106,7 +112,9 @@ internal fun ZoomLayer(
                         val pan = event.calculatePan()
                         if (fingers >= 2) {
                             engaged = true
+                            pinched = true
                             moving[0] = true
+                            pinchFactor *= event.calculateZoom()
                             val centroid = event.calculateCentroid(useCurrent = true)
                             if (centroid != Offset.Unspecified) {
                                 val next = current
@@ -126,6 +134,13 @@ internal fun ZoomLayer(
                         }
                     } while (event.changes.any { it.pressed })
                     moving[0] = false
+                    if (pinched && pinchFactor != 1f) {
+                        UiTelemetry.gesture(
+                            screen,
+                            if (pinchFactor > 1f) UiTelemetry.Gestures.PINCH_OUT else UiTelemetry.Gestures.PINCH_IN,
+                            "page",
+                        )
+                    }
                 }
             }),
     ) {
@@ -141,6 +156,7 @@ internal fun ZoomLayer(
         ) {
             content(
                 if (!enabled) null else { focal ->
+                    UiTelemetry.gesture(screen, UiTelemetry.Gestures.DOUBLE_TAP, "page_zoom")
                     setZoom(current.doubleTap(focal.x, focal.y, sizeBox[0].coerceAtLeast(1f), sizeBox[1].coerceAtLeast(1f)))
                 },
             )
@@ -174,7 +190,7 @@ internal fun ZoomControl(
         QhIconButton(
             icon = Icons.Rounded.Remove,
             contentDescription = zoomOutLabel,
-            onClick = onZoomOut,
+            onClick = tracked("zoom_control_zoom_out", onZoomOut),
             enabled = zoom.zoomed,
             filled = false,
         )
@@ -182,7 +198,7 @@ internal fun ZoomControl(
             Modifier
                 .heightIn(min = QhSpacing.minTouch)
                 .widthIn(min = 52.dp)
-                .pressable(onClick = onReset, enabled = zoom.zoomed, shape = shape)
+                .pressable(onClick = tracked("zoom_control_reset", onReset), enabled = zoom.zoomed, shape = shape)
                 .semantics { contentDescription = resetLabel },
             contentAlignment = Alignment.Center,
         ) {
@@ -195,7 +211,7 @@ internal fun ZoomControl(
         QhIconButton(
             icon = Icons.Rounded.Add,
             contentDescription = zoomInLabel,
-            onClick = onZoomIn,
+            onClick = tracked("zoom_control_zoom_in", onZoomIn),
             enabled = zoom.scale < MushafZoom.Max - 0.01f,
             filled = false,
         )

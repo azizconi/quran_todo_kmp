@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -95,7 +96,7 @@ internal fun ReadyStep(
                 checked = todayVisible,
                 // Showing or hiding a tab is a light action of the grammar: a tick (not the selection feedback of a segment).
                 haptic = HapticKind.Tick,
-                onCheckedChange = onTodayVisible,
+                onCheckedChange = trackedValue("ready_step_today_visible", onTodayVisible),
             )
         }
         Text(text = copy.screenFooter, style = QhTheme.type.label.copy(fontWeight = FontWeight.Normal), color = colors.inkTertiary, modifier = Modifier.padding(horizontal = QhSpacing.x2))

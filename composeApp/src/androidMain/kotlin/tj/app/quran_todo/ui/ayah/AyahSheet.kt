@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.ayah
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -154,7 +155,7 @@ fun AyahSheet(
                                 )
                             }
                         }
-                        SheetCloseButton(label = aa.close, onClick = close, modifier = Modifier.align(Alignment.TopEnd))
+                        SheetCloseButton(label = aa.close, onClick = tracked("ayah_sheet_close", close), modifier = Modifier.align(Alignment.TopEnd))
                     }
 
                     // -- Three round buttons, one after another (№20) -------------------------------------------------
@@ -168,7 +169,7 @@ fun AyahSheet(
                             RoundAction(
                                 label = copy.listenHere,
                                 haptic = HapticKind.Tick,
-                                onClick = {
+                                onClick = tracked("ayah_sheet_log") {
                                     viewModel.log(AnalyticsValues.AYAH_LISTEN_FROM_HERE)
                                     actions.onListenFrom(surah, ayah)
                                     close()
@@ -179,7 +180,7 @@ fun AyahSheet(
                             RoundAction(
                                 label = if (ui.bookmarked) copy.bookmarked else copy.bookmark,
                                 active = ui.bookmarked,
-                                onClick = {
+                                onClick = tracked("ayah_sheet_silent") {
                                     // «Успех» only when the ribbon is set; taking it off is silent.
                                     if (viewModel.toggleBookmark()) haptics.perform(HapticKind.Success)
                                 },
@@ -189,7 +190,7 @@ fun AyahSheet(
                             Box {
                                 RoundAction(
                                     label = copy.share,
-                                    onClick = { shareOpen = true },
+                                    onClick = tracked("ayah_sheet_share_open") { shareOpen = true },
                                 ) { tint -> Icon(Icons.Rounded.Share, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp)) }
                                 ShareMenu(
                                     expanded = shareOpen,
@@ -226,7 +227,7 @@ fun AyahSheet(
                     // -- The rows: a white card, one calm tile colour for all rows (the order of the mockup) ---------------------------
                     Spacer(Modifier.height(QhSpacing.x1))
                     SheetRowsCard {
-                        ColorRow(Icons.AutoMirrored.Rounded.MenuBook, copy.meaningTafsir, onClick = {
+                        ColorRow(Icons.AutoMirrored.Rounded.MenuBook, copy.meaningTafsir, onClick = tracked("ayah_sheet_log_2") {
                             viewModel.log(AnalyticsValues.AYAH_TAFSIR)
                             actions.onOpenTafsir(surah, ayah)
                             close()
@@ -234,9 +235,9 @@ fun AyahSheet(
                         ColorRow(
                             Icons.Rounded.School, copy.learnThis,
                             detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN },
-                            onClick = { page = AyahPage.Learn },
+                            onClick = tracked("ayah_sheet_page") { page = AyahPage.Learn },
                         )
-                        ColorRow(Icons.Rounded.SwipeVertical, copy.scrollFrom, onClick = {
+                        ColorRow(Icons.Rounded.SwipeVertical, copy.scrollFrom, onClick = tracked("ayah_sheet_scroll_from") {
                             actions.onScrollFrom(surah, ayah)
                             close()
                         })
@@ -244,11 +245,11 @@ fun AyahSheet(
                             icon = Icons.AutoMirrored.Rounded.StickyNote2,
                                             title = copy.note,
                             detail = ui.note.takeIf { it.isNotBlank() },
-                            onClick = { page = AyahPage.Note },
+                            onClick = tracked("ayah_sheet_page_2") { page = AyahPage.Note },
                             last = ui.similarCount <= 0 && ui.reportUrl == null,
                         )
                         if (ui.similarCount > 0) {
-                            ColorRow(SimilarIcon, copy.similar(ui.similarCount), onClick = {
+                            ColorRow(SimilarIcon, copy.similar(ui.similarCount), onClick = tracked("ayah_sheet_log_3") {
                                 viewModel.log(AnalyticsValues.AYAH_SIMILAR)
                                 actions.onOpenSimilar(surah, ayah)
                                 close()
@@ -256,7 +257,7 @@ fun AyahSheet(
                         }
                         // Only for a QuranEnc edition: its page of this ayah has QuranEnc's own form for remarks.
                         ui.reportUrl?.let { url ->
-                            ColorRow(Icons.Rounded.Flag, translationText.reportError, onClick = {
+                            ColorRow(Icons.Rounded.Flag, translationText.reportError, onClick = tracked("ayah_sheet_log_4") {
                                 viewModel.log(AnalyticsValues.AYAH_REPORT_TRANSLATION)
                                 openLink(context, url)
                             }, last = true)
@@ -268,7 +269,7 @@ fun AyahSheet(
                         QhIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = reader.back,
-                            onClick = { page = AyahPage.Main },
+                            onClick = tracked("ayah_sheet_page_3") { page = AyahPage.Main },
                             filled = false,
                             modifier = Modifier.offset(x = (-12).dp),
                         )

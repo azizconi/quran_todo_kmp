@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -167,7 +168,7 @@ private fun PausedCard(card: LessonCardUi, onResume: () -> Unit, onOpenPlan: () 
         onAction = { confirm = true },
         modifier = modifier,
         // A tap on the card leads to "My plan", where the pause can be extended.
-        onClick = onOpenPlan,
+        onClick = tracked("paused_card_open_plan", onOpenPlan),
     )
     if (confirm) {
         AlertDialog(
@@ -176,13 +177,13 @@ private fun PausedCard(card: LessonCardUi, onResume: () -> Unit, onOpenPlan: () 
             title = { Text(pause.resumeTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = { Text(pause.resumeBody, style = QhTheme.type.body, color = colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = pause.resumeConfirm, color = colors.primary, onClick = {
+                QhDialogButton(text = pause.resumeConfirm, color = colors.primary, onClick = tracked("paused_card_confirm") {
                     confirm = false
                     onResume()
                 })
             },
             dismissButton = {
-                QhDialogButton(text = pause.cancel, color = colors.inkSecondary, onClick = { confirm = false })
+                QhDialogButton(text = pause.cancel, color = colors.inkSecondary, onClick = tracked("paused_card_confirm_2") { confirm = false })
             },
         )
     }
@@ -218,7 +219,7 @@ private fun LessonBody(
         style = QhCardStyle.Hero,
         contentPadding = PaddingValues(QhSpacing.cardLarge),
         // Done: the whole card opens the summary (no separate summary button, no repeat of the checked blocks).
-        onClick = if (done) onOpenLesson else null,
+        onClick = if (done) tracked("lesson_card_summary", onOpenLesson) else null,
     ) {
         if (done) {
             Row(
@@ -274,7 +275,7 @@ private fun LessonBody(
             Text(cc.shortLessonOn, style = type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x2))
             QhButton(
                 text = cc.fullLesson,
-                onClick = onFullLesson,
+                onClick = tracked("lesson_body_full_lesson", onFullLesson),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
@@ -284,7 +285,7 @@ private fun LessonBody(
             Spacer(Modifier.height(QhSpacing.x3))
             QhButton(
                 text = day.next?.takeIf { day.started }?.let { cc.continueBlock(blockName(it, lc)) } ?: cc.startLesson,
-                onClick = onOpenLesson,
+                onClick = tracked("lesson_body_open_lesson", onOpenLesson),
                 modifier = Modifier.fillMaxWidth(),
                 variant = if (tj.app.quran_todo.ui.today.LocalFirstCard.current) QhButtonVariant.Primary else QhButtonVariant.Tonal,
                 size = QhButtonSize.L,
@@ -294,14 +295,14 @@ private fun LessonBody(
             if (day.shortAvailable && !day.started) {
                 QhButton(
                     text = cc.shortLesson(day.shortBlocks.map { blockName(it, lc) }),
-                    onClick = onShortLesson,
+                    onClick = tracked("lesson_body_short_lesson", onShortLesson),
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Ghost,
                     size = QhButtonSize.M,
                 )
             }
         }
-        card.oldListen?.let { old -> ListenOldButton(old, listening, listen, onListenOld) }
+        card.oldListen?.let { old -> ListenOldButton(old, listening, listen, tracked("lesson_card_listen_old", onListenOld)) }
     }
 }
 
@@ -428,7 +429,7 @@ private fun PlanInvitation(
         Spacer(Modifier.height(QhSpacing.x4))
         QhButton(
             text = action,
-            onClick = onAction,
+            onClick = tracked("plan_invitation_action", onAction),
             modifier = Modifier.fillMaxWidth(),
             variant = if (primary) QhButtonVariant.Primary else QhButtonVariant.Tonal,
         )

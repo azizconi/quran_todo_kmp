@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -223,7 +224,7 @@ private fun ColumnScope.SummaryButtons(
             QhButton(
                 text = extras.readMeaning,
                 variant = if (doneIsPrimary) QhButtonVariant.Tonal else QhButtonVariant.Primary,
-                onClick = { onReadMeaning(target) },
+                onClick = tracked("summary_buttons_read_meaning") { onReadMeaning(target) },
                 modifier = Modifier.fillMaxWidth(),
                 haptic = HapticKind.Tick,
                 maxLines = 2,
@@ -237,7 +238,7 @@ private fun ColumnScope.SummaryButtons(
     }
     QhButton(
         text = extras.doneButton,
-        onClick = onHome,
+        onClick = tracked("summary_buttons_home", onHome),
         modifier = Modifier.fillMaxWidth(),
         variant = if (target == null || doneIsPrimary) QhButtonVariant.Primary else QhButtonVariant.Ghost,
         size = if (target != null && !doneIsPrimary) QhButtonSize.M else QhButtonSize.L,
@@ -329,7 +330,7 @@ internal fun SummaryMoreMenu(
     if (!showDrill && !quizReady) return
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(QhSpacing.minTouch)) {
+        IconButton(onClick = tracked("summary_more_menu_open") { open = true }, modifier = Modifier.size(QhSpacing.minTouch)) {
             Icon(Icons.Rounded.MoreVert, contentDescription = extras.moreActions, tint = colors.ink)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
@@ -337,7 +338,7 @@ internal fun SummaryMoreMenu(
                 DropdownMenuItem(
                     text = { Text(drillCopy.train(hardCount), style = QhTheme.type.body, color = colors.ink) },
                     leadingIcon = { Icon(Icons.Rounded.Headphones, contentDescription = null, tint = colors.primary) },
-                    onClick = {
+                    onClick = tracked("summary_more_menu_open_2") {
                         open = false
                         onOpenDrill()
                     },
@@ -348,7 +349,7 @@ internal fun SummaryMoreMenu(
                 DropdownMenuItem(
                     text = { Text(quizCopy.lessonButton(QuizBuilder.DEFAULT_COUNT), style = QhTheme.type.body, color = colors.ink) },
                     leadingIcon = { Icon(Icons.Rounded.Quiz, contentDescription = null, tint = colors.primary) },
-                    onClick = {
+                    onClick = tracked("summary_more_menu_open_3") {
                         open = false
                         onOpenQuiz()
                     },

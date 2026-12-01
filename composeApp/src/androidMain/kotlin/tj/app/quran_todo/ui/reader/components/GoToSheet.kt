@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,7 +101,7 @@ fun GoToSheet(
                     QhIconButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = copy.title,
-                        onClick = { picking = false },
+                        onClick = tracked("go_to_sheet_picking") { picking = false },
                         filled = false,
                         modifier = Modifier.padding(start = 0.dp),
                     )
@@ -125,7 +126,7 @@ fun GoToSheet(
                         SurahField(
                             name = byNumber[shownSurah]?.name ?: "№ $shownSurah",
                             description = copy.chooseSurah,
-                            onClick = { picking = true },
+                            onClick = tracked("go_to_sheet_picking_2") { picking = true },
                         )
                     }
                     FieldColumn(label = copy.ayah, modifier = Modifier.weight(1f)) {
@@ -145,7 +146,7 @@ fun GoToSheet(
                 Spacer(Modifier.height(QhSpacing.x4))
                 QhButton(
                     text = copy.go,
-                    onClick = { target?.let { onGoTo(it); close() } },
+                    onClick = tracked("go_to_sheet_go_to") { target?.let { onGoTo(it); close() } },
                     enabled = target != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -250,7 +251,7 @@ private fun SurahPicker(surahs: List<GoToSurah>, selected: Int, copy: GoToCopy, 
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = QhSpacing.minTouch)
-                    .pressable(onClick = { onPick(number) }, shape = QhTheme.shapes.md, role = Role.RadioButton)
+                    .pressable(onClick = tracked("surah_picker_pick") { onPick(number) }, shape = QhTheme.shapes.md, role = Role.RadioButton)
                     .semantics { this.selected = chosen }
                     .padding(horizontal = QhSpacing.x2),
                 verticalAlignment = Alignment.CenterVertically,

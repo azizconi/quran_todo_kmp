@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -305,7 +306,7 @@ private fun QueueRow(
             QhIconButton(
                 icon = Icons.Rounded.Close,
                 contentDescription = "${copy.remove}: ${row.name}",
-                onClick = onRemove,
+                onClick = tracked("queue_row_remove", onRemove),
                 filled = false,
                 tint = colors.inkSecondary,
                 iconSize = 20.dp,
@@ -361,7 +362,7 @@ internal fun AddSurahSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .height(RowHeight)
-                                .pressable(onClick = { if (!added) onAdd(row.number) }, enabled = !added)
+                                .pressable(onClick = tracked("add_surah_sheet_add") { if (!added) onAdd(row.number) }, enabled = !added)
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = if (added) "${row.name}, ${copy.added}" else row.name
                                 },
@@ -417,13 +418,13 @@ internal fun TargetDateDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            QhDialogButton(text = copy.ok, color = colors.primary, onClick = {
+            QhDialogButton(text = copy.ok, color = colors.primary, onClick = tracked("is_selectable_date_pick") {
                     state.selectedDateMillis?.let { onPick(Math.floorDiv(it, DayMillis).toInt()) }
                     onDismiss()
                 }, enabled = state.selectedDateMillis != null)
         },
         dismissButton = {
-            QhDialogButton(text = copy.cancel, color = colors.primary, onClick = onDismiss)
+            QhDialogButton(text = copy.cancel, color = colors.primary, onClick = tracked("is_selectable_date_dismiss", onDismiss))
         },
         colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = colors.surface),
     ) {

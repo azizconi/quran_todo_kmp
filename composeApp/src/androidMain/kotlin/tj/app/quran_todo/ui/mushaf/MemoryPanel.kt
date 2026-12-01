@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -114,12 +115,12 @@ internal fun MemoryPanel(
                     MemoryRecital.State.MicDenied -> {
                         Text(copy.micDeniedTitle, style = QhTheme.type.title2, color = colors.ink)
                         Text(copy.micDeniedBody, style = QhTheme.type.callout, color = colors.inkSecondary)
-                        QhButton(text = copy.openSettings, onClick = onOpenSettings, icon = Icons.Rounded.Settings, modifier = Modifier.fillMaxWidth())
+                        QhButton(text = copy.openSettings, onClick = tracked("memory_panel_open_settings", onOpenSettings), icon = Icons.Rounded.Settings, modifier = Modifier.fillMaxWidth())
                         StopButton(copy, onStop)
                     }
                     MemoryRecital.State.Failed -> {
                         Text(copy.voiceFailed, style = QhTheme.type.callout, color = colors.inkSecondary)
-                        QhButton(text = copy.againAction, onClick = onAgain, icon = Icons.Rounded.Refresh, modifier = Modifier.fillMaxWidth())
+                        QhButton(text = copy.againAction, onClick = tracked("memory_panel_again", onAgain), icon = Icons.Rounded.Refresh, modifier = Modifier.fillMaxWidth())
                         StopButton(copy, onStop)
                     }
                     MemoryRecital.State.Checking -> Row(
@@ -159,11 +160,11 @@ private fun PageDone(pass: MemoryPass?, copy: ReaderVoiceCopy, onAgain: () -> Un
     // The ayahs with mistakes, at most three lines (the page shows the rest in red).
     pass?.wrongAyahs?.take(3)?.forEach { ResultLine(pass, it.key, copy) }
     if (onNextPage != null) {
-        QhButton(text = copy.nextPageAction, onClick = onNextPage, icon = Icons.Rounded.ChevronLeft, modifier = Modifier.fillMaxWidth())
+        QhButton(text = copy.nextPageAction, onClick = tracked("page_done_next_page", onNextPage), icon = Icons.Rounded.ChevronLeft, modifier = Modifier.fillMaxWidth())
     }
     Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-        QhButton(text = copy.againAction, onClick = onAgain, variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
-        QhButton(text = copy.doneAction, onClick = onDone, variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
+        QhButton(text = copy.againAction, onClick = tracked("page_done_again", onAgain), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
+        QhButton(text = copy.doneAction, onClick = tracked("page_done_done", onDone), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
     }
 }
 
@@ -219,5 +220,5 @@ private fun Pulse(level: Float) {
 
 @Composable
 private fun StopButton(copy: ReaderVoiceCopy, onStop: () -> Unit) {
-    QhButton(text = copy.stop, onClick = onStop, icon = Icons.Rounded.Stop, variant = QhButtonVariant.Tonal, modifier = Modifier.fillMaxWidth())
+    QhButton(text = copy.stop, onClick = tracked("stop_button_stop", onStop), icon = Icons.Rounded.Stop, variant = QhButtonVariant.Tonal, modifier = Modifier.fillMaxWidth())
 }
