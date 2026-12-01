@@ -50,6 +50,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import kotlinx.coroutines.launch
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.QhMotion
+import kotlin.math.abs
 import kotlin.math.max
 import kotlinx.coroutines.flow.collectLatest
 import tj.app.quran_todo.ui.components.DotSpinner
@@ -64,6 +77,10 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /** Height of the bar: 64dp, taller when the system font is large so two lines of text fit. */
 internal fun playerBarHeight(fontScale: Float): Dp = max(64f, 40f * fontScale + 16f).dp
+
+/** A drag of the bar down by more than this, or a fling, stops the sound (iOS: 56 pt). */
+private val SwipeStopDistance = 56.dp
+private val SwipeStopVelocity = 1000.dp
 
 private enum class BarGlyph { Preparing, Error, Playing, Paused }
 
@@ -83,14 +100,71 @@ internal fun MiniPlayerBar(
     onNext: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    /** True while the bar is collapsed: only then a swipe down stops the sound (an open sheet is closed by that swipe). */
+    swipeStopEnabled: () -> Boolean = { false },
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val reduced = LocalReducedMotion.current
     val height = playerBarHeight(LocalDensity.current.fontScale)
+    val drag = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHaptics.current
+    val stopEnabled by rememberUpdatedState(swipeStopEnabled)
+    val currentStop by rememberUpdatedState(onStop)
+    val stopPx = with(LocalDensity.current) { SwipeStopDistance.toPx() }
+    val flingPx = with(LocalDensity.current) { SwipeStopVelocity.toPx() }
     Row(
         modifier
             .height(height)
+            .graphicsLayer {
+                translationY = drag.value
+                alpha = 1f - (drag.value / (stopPx * 3f)).coerceIn(0f, 0.6f)
+            }
+            .pointerInput(stopPx, flingPx, reduced) {
+                // Only a drag that starts downwards is taken; an upward one stays with the sheet, which opens.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val tracker = VelocityTracker()
+                    tracker.addPosition(down.uptimeMillis, down.position)
+                    var totalX = 0f
+                    var totalY = 0f
+                    var mine = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!mine && change.isConsumed) break
+                        tracker.addPosition(change.uptimeMillis, change.position)
+                        if (!change.pressed) {
+                            if (mine) {
+                                val stop = drag.value > stopPx || tracker.calculateVelocity().y > flingPx
+                                scope.launch {
+                                    if (stop) {
+                                        haptics.perform(HapticKind.Tick)
+                                        currentStop()
+                                        drag.snapTo(0f)
+                                    } else if (reduced) {
+                                        drag.snapTo(0f)
+                                    } else {
+                                        drag.animateTo(0f, QhMotion.snappy())
+                                    }
+                                }
+                            }
+                            break
+                        }
+                        val delta = change.positionChange()
+                        totalX += delta.x
+                        totalY += delta.y
+                        if (!mine && (abs(totalX) > viewConfiguration.touchSlop || abs(totalY) > viewConfiguration.touchSlop)) {
+                            if (totalY > abs(totalX) && stopEnabled()) mine = true else break
+                        }
+                        if (mine) {
+                            change.consume()
+                            scope.launch { drag.snapTo(max(totalY, 0f)) }
+                        }
+                    }
+                }
+            }
             .padding(start = QhSpacing.x2, end = QhSpacing.x1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -182,7 +256,7 @@ private fun BarPlayButton(
             if (reduced || target < smooth.value) smooth.snapTo(target) else smooth.animateTo(target, tween(220, easing = LinearEasing))
         }
     }
-    val track = colors.hairline
+    val track = colors.primary.copy(alpha = 0.14f)
     val arc = colors.primary
 
     Box(

@@ -5,7 +5,11 @@ import tj.app.quran_todo.ayahnotif.AyahNotifAndroid
 import tj.app.quran_todo.ayahnotif.AyahNotifOffer
 import tj.app.quran_todo.ayahnotif.AyahNotifOfferCard
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -418,12 +422,26 @@ private fun LazyItemScope.TodayCardFrame(
     val lift by animateFloatAsState(if (held && !reduced) 1.03f else 1f, QhMotion.snappy<Float>().orSnap(), label = "card-lift")
     val elevation by animateDpAsState(if (held) 14.dp else 0.dp, QhMotion.snappy<androidx.compose.ui.unit.Dp>().orSnap(), label = "card-elevation")
 
+    // A removed card leaves to the trailing edge and fades (iOS: move(.trailing) + opacity); under reduced motion it only fades.
+    val leave = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    fun remove(source: String) {
+        if (leave.targetValue != 0f) return
+        scope.launch {
+            leave.animateTo(1f, if (reduced) tween(QhMotion.Short) else QhMotion.emphasized(QhMotion.Medium))
+            onRemove(id, source)
+        }
+    }
+
     Box(
         modifier
             .then(if (editing) Modifier.padding(start = 6.dp, top = 6.dp) else Modifier)
             .then(if (held) Modifier.zIndex(1f) else Modifier.animateItem())
             .graphicsLayer {
                 translationY = reorder.translationOf(id)
+                if (!reduced) translationX = leave.value * size.width * (if (rtl) -1f else 1f)
+                alpha = 1f - leave.value
                 scaleX = lift
                 scaleY = lift
                 shadowElevation = elevation.toPx()
@@ -439,7 +457,7 @@ private fun LazyItemScope.TodayCardFrame(
             .semantics {
                 customActions = buildList {
                     if (!editing) add(CustomAccessibilityAction(copy.editScreen) { viewModel.startEditing(); true })
-                    add(CustomAccessibilityAction(copy.removeCard) { onRemove(id, SourceMenu); true })
+                    add(CustomAccessibilityAction(copy.removeCard) { remove(SourceMenu); true })
                     if (index > 0) add(CustomAccessibilityAction(copy.moveUpAction) { viewModel.moveCardUp(id, SourceMenu); true })
                     if (index < count - 1) add(CustomAccessibilityAction(copy.moveDownAction) { viewModel.moveCardDown(id, SourceMenu); true })
                     if (index > 0) add(CustomAccessibilityAction(copy.moveFirstAction) { viewModel.moveCardFirst(id, SourceMenu); true })
@@ -488,7 +506,7 @@ private fun LazyItemScope.TodayCardFrame(
                     .size(QhSpacing.minTouch)
                     .pressable(
                         // No feedback: removing a card is not a "light" action of the grammar of phase 0.
-                        onClick = { onRemove(id, SourceEdit) },
+                        onClick = { remove(SourceEdit) },
                         shape = CircleShape,
                         highlight = false,
                     )
@@ -548,7 +566,7 @@ private fun LazyItemScope.TodayCardFrame(
                 colors = MenuDefaults.itemColors(textColor = colors.danger, leadingIconColor = colors.danger),
                 onClick = {
                     menu = false
-                    onRemove(id, SourceMenu)
+                    remove(SourceMenu)
                 },
             )
         }

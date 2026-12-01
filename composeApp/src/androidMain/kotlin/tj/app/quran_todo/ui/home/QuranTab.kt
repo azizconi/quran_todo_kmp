@@ -98,6 +98,12 @@ import tj.app.quran_todo.ui.home.components.RowTexts
 import tj.app.quran_todo.ui.home.components.SearchHeader
 import tj.app.quran_todo.ui.home.components.SmartResultCard
 import tj.app.quran_todo.ui.home.components.SurahListRow
+import tj.app.quran_todo.ui.motion.sharedBoundsKey
+import tj.app.quran_todo.ui.motion.SharedResize
+import tj.app.quran_todo.ui.motion.SharedKeys
+import tj.app.quran_todo.ui.home.components.SurahQuickActions
+import tj.app.quran_todo.hifz.model.SurahHifzStatus
+import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.home.components.SurahSheet
 import tj.app.quran_todo.ui.home.components.listBottomPadding
 import tj.app.quran_todo.ui.i18n.HomeCopy
@@ -230,7 +236,7 @@ internal class HomeActions(
 /** Which row just became memorized; [token] changes every time so the burst fires again. */
 private data class Celebration(val surah: Int = 0, val token: Int = 0)
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 private fun HomeContent(
     ui: HomeUi,
@@ -262,6 +268,29 @@ private fun HomeContent(
     var sheetSurah by rememberSaveable { mutableStateOf<Int?>(null) }
     var searchFocused by remember { mutableStateOf(false) }
     var celebration by remember { mutableStateOf(Celebration()) }
+    // A status from a swipe or the quick menu: the same path as the sheet; the sheet itself asks when ayahs would be lost.
+    val requestStatus: (SurahRowUi, SurahTarget) -> Unit = { row, target ->
+        val current = when (row.status) {
+            null -> null
+            SurahTodoStatus.LEARNING -> SurahHifzStatus.LEARNING
+            SurahTodoStatus.LEARNED -> SurahHifzStatus.LEARNED
+        }
+        val covered = Math.round(row.learnedFraction * row.ayahCount)
+        if (SurahStatusChange.lostAyahs(current, covered, target) > 0) {
+            sheetSurah = row.number
+        } else {
+            when (target) {
+                SurahTarget.Known -> {
+                    haptics.perform(HapticKind.Success)
+                    toaster.show(copy.learnedToast(row.name), ToastKind.Success)
+                }
+                SurahTarget.Learning -> toaster.show(copy.learningToast(row.name), ToastKind.Info)
+                SurahTarget.NotStarted -> Unit
+            }
+            actions.applyStatus(row.number, target)
+            if (target == SurahTarget.Known) celebration = Celebration(row.number, celebration.token + 1)
+        }
+    }
     val tab = HomeTab.entries.getOrElse(tabOrdinal) { HomeTab.Surahs }
     val mushaf = remember(copy.language) { mushafCopy(copy.language) }
     val translationText = remember(copy.language) { translationCopy(copy.language) }
@@ -465,6 +494,8 @@ private fun HomeContent(
                                     },
                                     modifier = Modifier
                                         .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
+                                        // The lesson screen grows out of the strip (the same key as the lesson card of Today); "Memorize" slides.
+                                        .then(if (row.done) Modifier else Modifier.sharedBoundsKey(SharedKeys.LessonCard, SharedResize.Remeasure))
                                         .staggeredEnter(0, stagger),
                                 )
                             }
@@ -562,6 +593,13 @@ private fun HomeContent(
                                     onOpen = { open(Dest.Reader(surah = it, origin = rowOrigin)) },
                                     onLongPress = { sheetSurah = it },
                                     onMore = { sheetSurah = it },
+                                    copy = copy,
+                                    quick = SurahQuickActions(
+                                        listen = { actions.listen(row.number, place?.takeIf { it.surah == row.number }?.ayah ?: 1) },
+                                        togglePin = { actions.togglePin(row.number) },
+                                        setStatus = { target -> requestStatus(row, target) },
+                                        openSheet = { sheetSurah = row.number },
+                                    ),
                                     modifier = Modifier
                                         // The burst reaches into the neighbouring rows: draw this one on top of them.
                                         .zIndex(if (celebration.surah == row.number && celebration.token != 0) 1f else 0f)
@@ -712,7 +750,7 @@ private fun LazyItemScope.rowAnimation(): Modifier =
         Modifier.animateItem()
     }
 
-/** The reader opened from «Читать»: it matches no shared element of the list, so it just slides in. */
+/** The reader opened from «Читать»: its root takes the shared bounds of the «Читать» card (`QuranCardKeys.Read`), not a surah row. */
 private const val QuranReadOrigin = "quran_read"
 
 private val TopBarRowHeight = 56.dp

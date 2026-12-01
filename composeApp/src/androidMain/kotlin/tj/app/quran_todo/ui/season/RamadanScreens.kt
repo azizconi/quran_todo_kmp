@@ -55,6 +55,7 @@ import tj.app.quran_todo.ui.components.QhDialogButton
 import tj.app.quran_todo.ui.components.QhLinearProgress
 import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSwitchRow
+import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.i18n.SeasonUiCopy
 import tj.app.quran_todo.ui.i18n.passageRangeLabel
 import tj.app.quran_todo.ui.i18n.rememberKhatmCopy
@@ -91,7 +92,11 @@ fun RamadanHubScreen(
     val colors = QhTheme.colors
 
     AboutScaffold(title = copy.hubTitle, backLabel = khatmCopy.back, onBack = onBack) { stagger ->
-        if (!ui.loaded) return@AboutScaffold
+        if (!ui.loaded) {
+            // As on iOS: a block of the height of the first card while the month is being read.
+            Skeleton(Modifier.fillMaxWidth().height(200.dp), QhTheme.shapes.lg)
+            return@AboutScaffold
+        }
         FeatureLead(FeatureId.RAMADAN, Modifier.staggeredEnter(0, stagger))
         val headline = when (ui.phase) {
             RamadanPhase.DURING -> copy.hubDay(ui.day)
