@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.SurahCartouche
-import tj.app.quran_todo.ui.components.SurahNumberBadge
+import tj.app.quran_todo.ui.motion.CelebrationBurst
 import tj.app.quran_todo.ui.motion.SharedKeys
 import tj.app.quran_todo.ui.motion.SharedResize
 import tj.app.quran_todo.ui.motion.sharedBoundsKey
@@ -36,9 +37,9 @@ class ReaderHeaderData(
 )
 
 /**
- * First item of the list: a small number badge, the cartouche with the Arabic name and (for most surahs) the
+ * First item of the list: the cartouche with the Arabic name and (for most surahs) the
  * Bismillah on its own line. The name in Latin letters, the meaning, the place and the count of ayahs, and the status are in the
- * surah sheet, so the first ayah is high on the screen. The badge and the cartouche are shared elements of the transition
+ * surah sheet, so the first ayah is high on the screen. The cartouche is a shared element of the transition
  * from the surah row/card; the Bismillah enters with the rest of the content.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalSharedTransitionApi::class)
@@ -51,6 +52,8 @@ fun ReaderHeader(
     bismillahStyle: TextStyle,
     enter: ReaderEnterState,
     modifier: Modifier = Modifier,
+    /** Bumped when the surah has just been marked learned: a burst of particles around the cartouche. */
+    celebration: Int = 0,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -61,43 +64,35 @@ fun ReaderHeader(
             .padding(top = QhSpacing.x2, bottom = QhSpacing.x2),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SurahNumberBadge(
-            number = data.surahNumber,
-            status = status,
-            learnedFraction = learnedFraction,
-            size = 44.dp,
-            modifier = if (data.sharesElements) {
-                Modifier.sharedElementKey(SharedKeys.surahBadge(data.origin, data.surahNumber))
-            } else {
-                Modifier
-            },
-        )
-        Spacer(Modifier.height(QhSpacing.x3))
-        SurahCartouche(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (data.sharesElements) {
-                        Modifier.sharedBoundsKey(SharedKeys.surahContainer(data.origin, data.surahNumber), SharedResize.Remeasure)
+        // Only the cartouche and the Bismillah, as on iOS: the number and the status live in the surah sheet.
+        Box(Modifier.fillMaxWidth()) {
+            SurahCartouche(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (data.sharesElements) {
+                            Modifier.sharedBoundsKey(SharedKeys.surahContainer(data.origin, data.surahNumber), SharedResize.Remeasure)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                // Wrap-content bounds on purpose: the row's Arabic name is as wide as its letters, and a text that
+                // fills the cartouche would make the Scale transition blow the small name up to that width.
+                // The cartouche centers it.
+                Text(
+                    text = data.arabicName,
+                    style = headerStyle,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = if (data.sharesElements) {
+                        Modifier.sharedBoundsKey(SharedKeys.surahArabic(data.origin, data.surahNumber), SharedResize.Scale)
                     } else {
                         Modifier
                     },
-                ),
-        ) {
-            // Wrap-content bounds on purpose: the row's Arabic name is as wide as its letters, and a text that
-            // fills the cartouche would make the Scale transition blow the small name up to that width.
-            // The cartouche centers it.
-            Text(
-                text = data.arabicName,
-                style = headerStyle,
-                color = colors.ink,
-                textAlign = TextAlign.Center,
-                modifier = if (data.sharesElements) {
-                    Modifier.sharedBoundsKey(SharedKeys.surahArabic(data.origin, data.surahNumber), SharedResize.Scale)
-                } else {
-                    Modifier
-                },
-            )
+                )
+            }
+            CelebrationBurst(trigger = celebration, modifier = Modifier.matchParentSize(), radius = 90.dp)
         }
         Spacer(Modifier.height(QhSpacing.x4))
         Column(

@@ -1,7 +1,13 @@
 package tj.app.quran_todo.ui.reader.components
 
 import tj.app.quran_todo.ui.quran.displayQuranText
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
+import tj.app.quran_todo.common.utils.getQuranFontFamily
+import tj.app.quran_todo.ui.motion.orSnap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -185,6 +191,22 @@ internal fun AyahRow(
         )
     }
 
+    // The same sign at 28 sp, alone, for the view «Только перевод» (a ring of the size of the Arabic would shout in a page of translation).
+    val hiddenEndMark = remember(number, model.status, model.weak, colors) {
+        ayahEndMark(
+            number = number,
+            bracketColor = colors.gold,
+            numberColor = when (model.status) {
+                AyahTodoStatus.LEARNED -> colors.learned
+                AyahTodoStatus.LEARNING -> colors.learning
+                null -> colors.primary
+            },
+            weak = model.weak,
+            weakColor = colors.due,
+            fontSize = 28.sp,
+        )
+    }
+
     val ayahActions = remember(copy.ayahActions, index, onMore) {
         listOf(CustomAccessibilityAction(copy.ayahActions) { onMore(index); true })
     }
@@ -215,7 +237,8 @@ internal fun AyahRow(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = QhSpacing.screen)
+                // Screen inset + one step, as on iOS: the text sits a little inside the wash.
+                .padding(horizontal = QhSpacing.screen + QhSpacing.x1)
                 .padding(top = QhSpacing.x3, bottom = QhSpacing.x4),
         ) {
             // Where a juz, a hizb quarter or a page begins: one quiet line above the number (the hairline under the previous
@@ -252,41 +275,47 @@ internal fun AyahRow(
                 }
             }
             if (hifz == null) {
-                if (arabicHidden) {
-                    // «Только перевод»: only the sign with the number stays in the place of the Arabic (the person chose this view; a tap
-                    // on the ayah still shows the Arabic, TalkBack says so).
-                    Text(
-                        text = endMark,
-                        style = QhTheme.type.callout,
-                        color = colors.inkTertiary,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else if (follow != null || meaningsOn) {
-                    FollowedArabicText(
-                        surah = model.ayah.surahNumber,
-                        ayahInSurah = number,
-                        words = remember(model.arabic) { AyahWords(model.arabic, wordRanges(model.arabic)) },
-                        follow = follow,
-                        style = arabicStyle,
-                        color = colors.ink,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth(),
-                        meaning = if (meaningsOn) meaningSelection else null,
-                        suffix = endMark,
-                    )
-                } else {
-                    // Tajweed (F3b): the colours of the rules over this very text when the setting is on, the plain text when it is off.
-                    TajweedArabicText(
-                        surah = model.ayah.surahNumber,
-                        ayahInSurah = number,
-                        text = model.arabic,
-                        style = arabicStyle,
-                        color = colors.ink,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth(),
-                        suffix = endMark,
-                        tajweed = rowPrefs?.tajweed,
-                    )
+                // «Только перевод»: only the sign with the number stays in the place of the Arabic (the person chose this view; a tap on the
+                // ayah still shows the Arabic, TalkBack says so). The two cross-fade gently instead of swapping.
+                Crossfade(
+                    targetState = arabicHidden,
+                    modifier = Modifier.animateContentSize(QhMotion.gentle<IntSize>().orSnap()),
+                    animationSpec = if (reduced) tween(150) else tween(260),
+                    label = "ayah-arabic",
+                ) { hidden ->
+                    if (hidden) {
+                        Text(
+                            text = hiddenEndMark,
+                            style = QhTheme.type.quranInline(getQuranFontFamily(), 28.sp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else if (follow != null || meaningsOn) {
+                        FollowedArabicText(
+                            surah = model.ayah.surahNumber,
+                            ayahInSurah = number,
+                            words = remember(model.arabic) { AyahWords(model.arabic, wordRanges(model.arabic)) },
+                            follow = follow,
+                            style = arabicStyle,
+                            color = colors.ink,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth(),
+                            meaning = if (meaningsOn) meaningSelection else null,
+                            suffix = endMark,
+                        )
+                    } else {
+                        // Tajweed (F3b): the colours of the rules over this very text when the setting is on, the plain text when it is off.
+                        TajweedArabicText(
+                            surah = model.ayah.surahNumber,
+                            ayahInSurah = number,
+                            text = model.arabic,
+                            style = arabicStyle,
+                            color = colors.ink,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth(),
+                            suffix = endMark,
+                            tajweed = rowPrefs?.tajweed,
+                        )
+                    }
                 }
                 if (!model.translation.isNullOrBlank()) {
                     FootnoteText(
@@ -335,13 +364,14 @@ private fun AyahExtras(model: AyahRowModel, copy: ReaderCopy, mushaf: MushafCopy
                     .size(18.dp),
             )
         }
-        val sajda = model.marks.sajda
-        if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(end = QhSpacing.x2))
+        // The order of iOS: note, similar, sajda.
         if (rowPrefs != null) {
             SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah, current = rowPrefs.similarIndex)
         } else {
             SimilarMark(surah = model.ayah.surahNumber, ayah = model.ayah.numberInSurah)
         }
+        val sajda = model.marks.sajda
+        if (sajda != null) SajdaSign(sajda = sajda, mushaf = mushaf, modifier = Modifier.padding(start = QhSpacing.x2))
     }
 }
 

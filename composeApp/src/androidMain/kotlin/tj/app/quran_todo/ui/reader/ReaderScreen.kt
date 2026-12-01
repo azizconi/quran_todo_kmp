@@ -594,6 +594,7 @@ private fun ReaderContent(
                 bottom = dockVisibleHeight + QhSpacing.x8,
             ),
             headerData = headerData,
+            celebration = celebration,
             status = status,
             learnedFraction = learnedFraction,
             headerStyle = headerStyle,
@@ -737,7 +738,8 @@ private fun ReaderContent(
             )
             AnimatedVisibility(
                 visible = player.elsewhereSurah != null,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 val elsewhere = player.elsewhereSurah
@@ -751,7 +753,8 @@ private fun ReaderContent(
             }
             AnimatedVisibility(
                 visible = showJumpPill,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 JumpToCurrentPill(
@@ -875,6 +878,7 @@ private fun ReaderList(
     surah: SurahWithAyahs,
     contentPadding: PaddingValues,
     headerData: ReaderHeaderData,
+    celebration: Int,
     status: SurahTodoStatus?,
     learnedFraction: Float,
     headerStyle: TextStyle,
@@ -959,6 +963,7 @@ private fun ReaderList(
                     headerStyle = headerStyle,
                     bismillahStyle = arabicStyle,
                     enter = enter,
+                    celebration = celebration,
                 )
                 if (rowPrefs.tajweed.enabled) {
                     InlineHint(

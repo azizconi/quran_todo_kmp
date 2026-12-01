@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tj.app.quran_todo.ui.reader.JumpBack
@@ -44,10 +46,12 @@ fun BackToPageChip(
     // The last text stays while the chip leaves, so it does not blank out.
     var shown by remember { mutableStateOf<JumpBack?>(null) }
     if (jump != null) shown = jump
+    val reduced = LocalReducedMotion.current
     AnimatedVisibility(
         visible = jump != null,
         modifier = modifier,
-        enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+        // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
         exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
     ) {
         val current = shown
