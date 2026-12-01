@@ -115,6 +115,7 @@ internal fun MiniPlayerHost(
                     onNext = viewModel::next,
                     onStop = onStop,
                     modifier = headerModifier,
+                    swipeStopEnabled = { state.progress < 0.01f },
                 )
             }
         }

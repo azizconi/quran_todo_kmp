@@ -26,6 +26,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.SurahNumberBadge
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.home.SurahRowUi
 import tj.app.quran_todo.ui.i18n.HomeCopy
 import tj.app.quran_todo.ui.i18n.ayahCountLabel
@@ -126,7 +129,12 @@ internal fun SurahListRow(
     modifier: Modifier = Modifier,
     /** The visible twin of the long press: opens the surah sheet (status, pin, listen). */
     onMore: (surah: Int) -> Unit = onLongPress,
+    /** The quick actions (swipe and the long-press menu); null keeps the long press going straight to [onLongPress]. */
+    quick: SurahQuickActions? = null,
+    copy: HomeCopy? = null,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptics = LocalHaptics.current
     val colors = QhTheme.colors
     val type = QhTheme.type
     val subtitle = remember(row.translatedName, row.ayahCount, texts.language) {
@@ -137,6 +145,8 @@ internal fun SurahListRow(
     val statusLabel = texts.stateOf(row.status, row.learnedFraction)
     val subtitleLines = subtitleMaxLines(LocalDensity.current.fontScale)
     Column(modifier.fillMaxWidth()) {
+      SurahSwipeRow(row, if (copy != null) quick else null) {
+      Box {
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
@@ -144,7 +154,14 @@ internal fun SurahListRow(
                 .sharedBoundsKey(SharedKeys.surahContainer(origin, row.number), SharedResize.Remeasure)
                 .pressable(
                     onClick = { onOpen(row.number) },
-                    onLongClick = { onLongPress(row.number) },
+                    onLongClick = {
+                        if (quick != null && copy != null) {
+                            haptics.perform(HapticKind.LongPress)
+                            menuOpen = true
+                        } else {
+                            onLongPress(row.number)
+                        }
+                    },
                     scale = RowPressScale,
                     enabled = row.canOpen,
                     onClickLabel = texts.open,
@@ -214,6 +231,11 @@ internal fun SurahListRow(
             }
         }
         Spacer(Modifier.width(QhSpacing.screen))
+      }
+      if (quick != null && copy != null) {
+          SurahQuickMenu(expanded = menuOpen, row = row, copy = copy, actions = quick, onDismiss = { menuOpen = false })
+      }
+      }
       }
         // The hairline starts under the name, not under the badge.
         Box(
