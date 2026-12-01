@@ -188,7 +188,7 @@ fun AppearanceSheet(
         if (size != settings.readingFontSize) setSettings(settings.copy(readingFontSize = size))
         if (draftTranslationSize != translationSize) uiPrefs.setTranslationTextSize(draftTranslationSize)
         if (shownView != view) onView(shownView)
-        if (shownView != ReaderView.PAGES) close()
+        if (shownView != ReaderView.PAGES || shownView == view) close()
     }
     // One fixed height that holds every control, so the sheet never jumps when the draft changes.
     val sheetHeight = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
@@ -393,7 +393,8 @@ private fun AaPreview(
                     .drawWithContent {
                         drawContent()
                         drawRect(
-                            brush = Brush.horizontalGradient(0.85f to Color.Black, 1f to Color.Transparent),
+                            // Arabic runs right to left: the line is cut, and fades, at its left end.
+                            brush = Brush.horizontalGradient(0f to Color.Transparent, 0.15f to Color.Black),
                             blendMode = BlendMode.DstIn,
                         )
                     }

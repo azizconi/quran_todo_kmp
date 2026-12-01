@@ -739,7 +739,7 @@ private fun ReaderContent(
             AnimatedVisibility(
                 visible = player.elsewhereSurah != null,
                 // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
-        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
+                enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 val elsewhere = player.elsewhereSurah
@@ -754,7 +754,7 @@ private fun ReaderContent(
             AnimatedVisibility(
                 visible = showJumpPill,
                 // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
-        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
+                enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 JumpToCurrentPill(

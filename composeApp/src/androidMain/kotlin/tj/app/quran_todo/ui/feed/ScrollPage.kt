@@ -111,17 +111,20 @@ internal fun ScrollPage(
     val reduced = LocalReducedMotion.current
     val quranFamily = getQuranFontFamily()
     val arabicSize = LocalAppSettings.current.readingFontSize
-    // A pull past the end of the text (or of a short ayah) turns the page once it is 48 dp long, both ways, like on iOS: the pager
-    // alone only turns it after a quarter of the screen. The step waits for the pager to come to rest, so it never fights its fling.
+    // A long ayah scrolls inside its page.
+    val scroll = rememberScrollState()
+    // A pull past the end of a long ayah turns the page once it is 48 dp long, both ways, like on iOS (the pager alone only turns it after
+    // a quarter of the screen). Only for a long ayah: a short one is turned by the pager itself, as on iOS. The pull is net: dragging
+    // past the end and back again turns nothing.
     val pullPx = with(LocalDensity.current) { PullStep.toPx() }
     val onStepNow by rememberUpdatedState(onStep)
-    val pull = remember {
+    val pull = remember(scroll) {
         object : NestedScrollConnection {
             var over = 0f
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput) {
-                    if (available.y == 0f || (over != 0f && (over > 0f) != (available.y > 0f))) over = 0f
-                    over += available.y
+                    // The text itself moved (the person is inside it again): the pull starts afresh.
+                    if (scroll.maxValue <= 0 || consumed.y != 0f) over = 0f else over += available.y
                 }
                 return Offset.Zero
             }
@@ -158,10 +161,9 @@ internal fun ScrollPage(
             return@Box
         }
         val bodySize = textSize
-        // The viewport of the text is the strip between the top bar and the peek of the next ayah; a long ayah scrolls inside it
-        // (clipped by the scroll, so it never runs under the pill or the peek) and a swipe past its end goes on to the pager.
+        // The viewport of the text is the strip between the top bar and the row of actions; a long ayah scrolls inside it (clipped by
+        // the scroll, so it never runs under the pill or the row) and a swipe past its end goes on to the pager.
         // A short ayah sits in the middle of the strip. The edges that go on are faded and a thin scrollbar shows the place.
-        val scroll = rememberScrollState()
         val barColor = colors.inkSecondary.copy(alpha = 0.55f)
         // The arabic stops growing past 1.3 of the font scale: at the big sizes of the system it would push the translation away.
         val fontScale = LocalDensity.current.fontScale
