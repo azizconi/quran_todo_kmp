@@ -52,6 +52,8 @@ Developer, Quran Hifz
 - волна A и волна B из [MORE_LANGUAGES_PLAN.md](MORE_LANGUAGES_PLAN.md): после проверки репутации, текста, ИИ-чтения и решения об изданиях «Руввад» осталось 30 языков и 31 изданий ([TRANSLATION_QUALITY_WAVE_A.md](TRANSLATION_QUALITY_WAVE_A.md), [TRANSLATION_QUALITY_WAVE_B.md](TRANSLATION_QUALITY_WAVE_B.md));
 - файлы раздаём со своего зеркала.
 
+**Отправлено 01.12.2026** через форму https://quranenc.com/en/home/contact_us (имя Azizjon, ответ придёт на gmail владельца); сервер ответил «Done». Ответ сохранить здесь.
+
 Если письмо §1 уже ушло, отправьте это ответом в той же переписке. Ошибки из конца письма можно дополнительно оставить через форму замечаний под аятом на quranenc.com.
 
 Как найдены ошибки: скрипт `scripts/translations/build_mirror.py check` по тексту, скачанному с QuranEnc 30.11.2026; каждый пример из раздела «Text that does not match its ayah» сверен вручную. Пересылать нужно всё письмо целиком: ошибки в изданиях, которых нет в списке, — тоже им на пользу.
