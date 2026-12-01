@@ -99,3 +99,5 @@
 ## Источники
 
 Все ссылки — в тексте выше. Тексты для проверки скачаны 2026-11-28: alquran.cloud (`tg.ayati`, `ru.kuliev`, `ru.abuadel`, `tr.yazir`, `tr.diyanet`, `en.sahih`), api.quran.com (139, 55), QuranEnc (`tajik_khawaja`, сура 2) и вшитые файлы приложения.
+
+Примечание 2026-11-30: издания Rowwad (`turkish_rwwad`, `uzbek_rwwad`) сняты, турецкий по умолчанию теперь `turkish_shahin`; см. `TRANSLATION_DEFAULTS_2026-11-30.md`.

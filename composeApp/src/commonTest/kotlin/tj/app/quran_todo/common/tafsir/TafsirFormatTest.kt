@@ -217,7 +217,7 @@ class TafsirFormatTest {
 
     @Test
     fun theVersionIsReadFromTheListOfQuranEncWhenTheKeyIsThere() {
-        val list = "{\"translations\":[{\"key\":\"turkish_rwwad\",\"version\":\"1.0.4\"},{\"key\":\"turkish_mokhtasar\",\"version\":\"2.1.0\"}]}"
+        val list = "{\"translations\":[{\"key\":\"turkish_shahin\",\"version\":\"1.0.4\"},{\"key\":\"turkish_mokhtasar\",\"version\":\"2.1.0\"}]}"
         assertEquals("2.1.0", TafsirFormat.quranEncVersion(list, "turkish_mokhtasar"))
         assertNull(TafsirFormat.quranEncVersion(list, "uzbek_mokhtasar"))
         assertNull(TafsirFormat.quranEncVersion("nope", "turkish_mokhtasar"))

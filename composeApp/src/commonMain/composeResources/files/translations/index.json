@@ -23,15 +23,15 @@
       "source": "https://quranenc.com/en/browse/russian_rwwad"
     },
     {
-      "key": "qe:turkish_rwwad",
+      "key": "qe:turkish_shahin",
       "language": "tr",
-      "file": "qe_turkish_rwwad.tsvgz",
-      "version": "1.0.4",
+      "file": "qe_turkish_shahin.tsvgz",
+      "version": "1.0.0",
       "ayahs": 6236,
-      "bytes": 311674,
-      "sha256": "d850f85761fc1f4bdecb3d7fa1d01e25be2e57b919dbfd8fd94edc8da415421e",
-      "fetchedAt": "2026-11-23T11:37:20Z",
-      "source": "https://quranenc.com/en/browse/turkish_rwwad"
+      "bytes": 331172,
+      "sha256": "4f3dce07d91be2473100e42a08f4d776fdc804b8fa58e90c81aea77229639869",
+      "fetchedAt": "2026-11-30T14:37:45Z",
+      "source": "https://quranenc.com/en/browse/turkish_shahin"
     },
     {
       "key": "qe:tajik_arifi",

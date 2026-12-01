@@ -48,7 +48,7 @@ AYAHS = [
 EDITIONS = {
     "qe:english_saheeh": "en",
     "qe:russian_rwwad": "ru",
-    "qe:turkish_rwwad": "tr",
+    "qe:turkish_shahin": "tr",
     "qe:tajik_arifi": "tg",
     "qe:uzbek_sadiq": "uz",
 }
