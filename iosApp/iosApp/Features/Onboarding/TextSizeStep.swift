@@ -64,9 +64,11 @@ struct TextSizeStep: View {
                 onHold(true)
                 let ratio = value.magnification / pinchBase
                 if ratio > 1.18 {
+                    Track.gesture("pinch_out", "onboarding_text_size")
                     choose(index + 1)
                     pinchBase = value.magnification
                 } else if ratio < 0.82 {
+                    Track.gesture("pinch_in", "onboarding_text_size")
                     choose(index - 1)
                     pinchBase = value.magnification
                 }
@@ -175,7 +177,7 @@ private struct SizeDial: View {
                         .frame(width: (end - start) * 2 / CGFloat(stops - 1) - 4)
                         .padding(.vertical, QhSpacing.x2)
                         .contentShape(Rectangle())
-                        .onTapGesture { onChoose(i) }
+                        .onTapGesture { Track.tap("onboarding_on_choose"); onChoose(i) }
                         .position(x: start + (end - start) * CGFloat(i) / CGFloat(stops - 1), y: labelRow / 2)
                 }
             }

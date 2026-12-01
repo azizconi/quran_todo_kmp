@@ -180,7 +180,7 @@ struct HardSpotsRows: View {
                 HardSpotRow(spot: spot, onOpenAyah: onOpenAyah)
             }
             if spots.count > collapsedRows {
-                Button { withQhAnimation(QhMotion.gentle) { expanded.toggle() } } label: {
+                Button { Track.tap("progress_toggle_expanded"); withQhAnimation(QhMotion.gentle) { expanded.toggle() } } label: {
                     Label(expanded ? p.hardLess : p.hardMore(n: Int32(spots.count - collapsedRows)),
                           systemImage: expanded ? "chevron.up" : "chevron.down")
                 }

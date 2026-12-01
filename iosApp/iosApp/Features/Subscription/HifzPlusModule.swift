@@ -33,8 +33,8 @@ struct HifzPlusModule: View {
             if freeCheckLeft {
                 Text(rv.freePerDay).qhText({ $0.label }, color: { $0.gold }).fixedSize(horizontal: false, vertical: true)
             }
-            QhButton(rv.plusCheckNow, variant: .tonal, size: .m, icon: "mic", fullWidth: true, action: checkNow)
-            QhButton(rv.plusLearnMore, variant: .text, size: .m, fullWidth: true, action: learnMore)
+            QhButton(rv.plusCheckNow, variant: .tonal, size: .m, icon: "mic", fullWidth: true, action: { Track.tap("subscription_plus_check_now"); checkNow() })
+            QhButton(rv.plusLearnMore, variant: .text, size: .m, fullWidth: true, action: { Track.tap("subscription_plus_learn_more"); learnMore() })
         }
         .padding(QhSpacing.card)
         .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -96,7 +96,7 @@ private struct HifzPlusLimitHost: ViewModifier {
                 showPaywall = true
             }
         }) {
-            HifzPlusLimitSheet(onLearnMore: { openPaywallAfter = true; isPresented = false }, onNotNow: { isPresented = false })
+            HifzPlusLimitSheet(onLearnMore: { Track.tap("subscription_learn_more"); openPaywallAfter = true; isPresented = false }, onNotNow: { Track.tap("subscription_not_now"); isPresented = false })
         }
     }
 }

@@ -24,7 +24,7 @@ struct ScreenReadyStep: View {
             } else {
                 TabBarPreview(tabs: ui.preview.tabs)
             }
-            AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Binding(get: { ui.todayVisible }, set: setVisible))
+            AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "onboarding_screen_today_toggle"))
                 .padding(.horizontal, QhSpacing.card)
                 .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             Text(c.screenFooter).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
@@ -84,7 +84,7 @@ struct ScreenPreviewPanel: View {
                     Text(copy.today.title).qhText({ $0.display }).padding(.leading, 8).padding(.bottom, 8)
                     if !preview.rings.isEmpty {
                         GoalStripView(strip: GoalStripUi(rings: preview.rings, allDone: false, welcomeBack: false),
-                                      allDoneCelebrated: true, onCelebrated: {}, onTap: {})
+                                      allDoneCelebrated: true, onCelebrated: { Track.tap("onboarding_celebrated");}, onTap: { Track.tap("onboarding_tap");})
                     }
                     MockSurface(color: qh.colors.primary, padding: EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20)) {
                         Text(cardTitle).font(.system(size: 20, weight: .semibold)).foregroundStyle(qh.colors.onPrimary)

@@ -39,9 +39,9 @@ struct TodayCardContent: View {
         case .continue: continueCard
         case .lesson: lessonCard
         case .khatm:
-            KhatmHalfCard(ui: ui, onOpen: actions.openKhatm)
+            KhatmHalfCard(ui: ui, onOpen: { Track.tap("today_open"); actions.openKhatm() })
         case .plan:
-            PlanHalfCard(row: home.ui.value.planRow, onOpen: actions.openPlan)
+            PlanHalfCard(row: home.ui.value.planRow, onOpen: { Track.tap("today_open_2"); actions.openPlan() })
         case .review: reviewCard
         case .progress:
             link(card, subtitle: copy.today.cardHint(card: card), action: actions.openProgress)
@@ -128,7 +128,7 @@ struct TodayCardContent: View {
             ? copy.today.listenPlaying(place: player.map { "\($0.name) \($0.ayah)" } ?? placeName)
             : copy.today.listenFrom(place: placeName)
         QhCard(padding: QhSpacing.card) {
-            Button {
+            Button { Track.tap("today_line");
                 QhHaptics.shared.perform(.tick)
                 if sameSurah || playing { home.togglePlayer() } else { home.listen(surah: Int(place.surah), readAyah: Int(place.ayah)) }
             } label: {
@@ -176,7 +176,7 @@ struct TodayCardContent: View {
             let face = ReadingPrefs.shared.face
             QhCard(padding: QhSpacing.card) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Button(action: open) {
+                    Button(action: { Track.tap("today_open_3"); open() }) {
                         VStack(alignment: .leading, spacing: QhSpacing.x2) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(copy.today.cardTitle(card: .dayAyah)).qhText({ $0.title2 }, color: { $0.primary })

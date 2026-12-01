@@ -17,7 +17,7 @@ struct SeasonSettingsSection: View {
         let words = SettingsRootCopy.of(copy.language)
         SettingsSection(title: "") {
             QhValueRow(title: c.settingsTitle, value: on.isEmpty ? words.off : "\(on.count)", icon: "calendar",
-                       iconTint: qh.colors.primary) { showPage = true }
+                       iconTint: qh.colors.primary) { Track.tap("season_settings_title"); showPage = true }
         }
         .navigationDestination(isPresented: $showPage) { page(c) }
         .task { refresh() }
@@ -28,7 +28,7 @@ struct SeasonSettingsSection: View {
         Form {
             SettingsSection(title: "") {
                 ForEach(Array(SeasonNotifyKind.allCases.enumerated()), id: \.offset) { _, kind in
-                    QhSwitchRow(title: c.notifyLabel(kind: kind), isOn: binding(kind), icon: "calendar", iconTint: qh.colors.primary)
+                    QhSwitchRow(title: c.notifyLabel(kind: kind), isOn: Track.bind(binding(kind), "season_binding"), icon: "calendar", iconTint: qh.colors.primary)
                 }
             }
         }

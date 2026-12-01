@@ -46,7 +46,7 @@ struct SurahScrubberView: View {
                     .position(x: geo.size.width - thumbWidth / 2, y: y)
                     .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("scrubber"))
                         .onChanged { value in drag(to: value.location.y, top: trackTop, height: trackHeight) }
-                        .onEnded { _ in finish() })
+                        .onEnded { _ in Track.gesture("drag", "reader_scrubber"); finish() })
             }
             .coordinateSpace(name: "scrubber")
             .animation(reduced ? .easeOut(duration: 0.15) : QhMotion.snappy, value: dragging)

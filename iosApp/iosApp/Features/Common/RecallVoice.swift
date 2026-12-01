@@ -89,15 +89,15 @@ struct RecallVoiceBar: View {
             case .denied:
                 Text(t.deniedTitle).qhText({ $0.title2 })
                 Text(t.deniedBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-                QhButton(t.openSettings, size: .l, icon: "gearshape", fullWidth: true, action: voice.onOpenSettings)
+                QhButton(t.openSettings, size: .l, icon: "gearshape", fullWidth: true, action: { Track.tap("common_open_settings"); voice.onOpenSettings() })
                 cancelButton(t)
             case .failed:
                 Text(t.failed).qhText({ $0.callout }, color: { $0.inkSecondary })
-                QhButton(t.tryAgain, size: .l, icon: "arrow.clockwise", fullWidth: true, action: voice.onStart)
+                QhButton(t.tryAgain, size: .l, icon: "arrow.clockwise", fullWidth: true, action: { Track.tap("common_try_again"); voice.onStart() })
                 cancelButton(t)
             case .interrupted:
                 Text(t.interrupted).qhText({ $0.callout }, color: { $0.inkSecondary })
-                QhButton(t.done, size: .l, icon: "checkmark", fullWidth: true, action: voice.onStop)
+                QhButton(t.done, size: .l, icon: "checkmark", fullWidth: true, action: { Track.tap("common_done"); voice.onStop() })
                 cancelButton(t)
             default:
                 EmptyView()
@@ -123,7 +123,7 @@ struct RecallVoiceBar: View {
             if voice.shown == 0 {
                 Text(t.listeningHint).qhText({ $0.label }, color: { $0.inkSecondary })
             }
-            QhButton(t.done, size: .l, icon: "checkmark", fullWidth: true, action: voice.onStop)
+            QhButton(t.done, size: .l, icon: "checkmark", fullWidth: true, action: { Track.tap("common_done_2"); voice.onStop() })
             cancelButton(t)
         }
     }
@@ -148,7 +148,7 @@ struct RecallVoiceBar: View {
         Text(t.cancel)
             .qhText({ $0.label }, color: { $0.primary })
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch)
-            .pressable(shape: Capsule(), action: voice.onCancel)
+            .pressable(shape: Capsule(), action: { Track.tap("common_on_cancel"); voice.onCancel() })
             .accessibilityLabel(t.cancel)
     }
 }

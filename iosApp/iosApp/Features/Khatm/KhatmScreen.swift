@@ -27,23 +27,23 @@ struct KhatmScreen: View {
                 if ui.loaded {
                     // Taraweeh with me is offered in Shaaban, in Ramadan and for the three days of Eid only.
                     if SeasonWindows.tarawihIsOpen() {
-                        TarawihRow(onOpen: { router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)
+                        TarawihRow(onOpen: { Track.tap("khatm_open"); router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)
                     }
                     if let state = ui.state {
                         let info = KhatmDayInfo(state: state, today: Int(ui.today))
-                        Overview(info: info, onRead: { router.push(.mushaf(page: $0, ayahKey: nil)) },
-                                 onMarkRead: { model.vm.markPortionRead() }, onNewTarget: { datePicker = .change })
+                        Overview(info: info, onRead: { Track.tap("khatm_read"); router.push(.mushaf(page: $0, ayahKey: nil)) },
+                                 onMarkRead: { Track.tap("khatm_mark_read"); model.vm.markPortionRead() }, onNewTarget: { Track.tap("khatm_new_target"); datePicker = .change })
                             .staggeredEnter(index: 0, state: stagger)
                         KhatmCalendar(state: state, today: Int(ui.today))
                             .staggeredEnter(index: 1, state: stagger)
-                        ManagePlan(state: state, onChangeTarget: { datePicker = .change },
-                                   onMarkUpTo: { model.vm.markUpTo(page: Int32($0)) },
-                                   onDelete: { model.vm.delete() }, confirmDelete: $confirmDelete)
+                        ManagePlan(state: state, onChangeTarget: { Track.tap("khatm_change_target"); datePicker = .change },
+                                   onMarkUpTo: { Track.tap("khatm_mark_up_to"); model.vm.markUpTo(page: Int32($0)) },
+                                   onDelete: { Track.tap("khatm_delete"); model.vm.delete() }, confirmDelete: $confirmDelete)
                             .staggeredEnter(index: 2, state: stagger)
                     } else {
                         NewPlan(currentPage: ui.readPage.map { Int($0.int32Value) }, fromPage: $fromPage,
-                                onPreset: { model.vm.create(days: KotlinInt(int: Int32($0)), targetEpochDay: nil, fromPage: Int32(fromPage)) },
-                                onPickDate: { datePicker = .new })
+                                onPreset: { Track.tap("khatm_preset"); model.vm.create(days: KotlinInt(int: Int32($0)), targetEpochDay: nil, fromPage: Int32(fromPage)) },
+                                onPickDate: { Track.tap("khatm_pick_date"); datePicker = .new })
                             .staggeredEnter(index: 0, state: stagger)
                     }
                 } else {
@@ -66,14 +66,14 @@ struct KhatmScreen: View {
             let current = ui.state?.plan.targetEpochDay
             TargetDateSheet(title: copy.plan.pickDate, initialDay: Int(current ?? ui.today + 30), today: Int(ui.today),
                             okLabel: copy.plan.ok, cancelLabel: copy.plan.cancel,
-                            onPick: { day in
+                            onPick: { day in Track.tap("khatm_pick");
                                 datePicker = nil
                                 if which == .new {
                                     model.vm.create(days: nil, targetEpochDay: KotlinInt(int: Int32(day)), fromPage: Int32(fromPage))
                                 } else {
                                     model.vm.changeTarget(targetEpochDay: Int32(day))
                                 }
-                            }, onCancel: { datePicker = nil })
+                            }, onCancel: { Track.tap("khatm_cancel"); datePicker = nil })
         }
     }
 
@@ -118,8 +118,8 @@ private struct NewPlan: View {
             if let currentPage, currentPage > 1 {
                 QhSectionHeader(c.startTitle).padding(.horizontal, QhSpacing.x1)
                 HStack(spacing: QhSpacing.x2) {
-                    QhChip(label: c.fromFirstPage, selected: fromPage == 1) { fromPage = 1 }
-                    QhChip(label: c.fromCurrent(page: Int32(currentPage)), selected: fromPage == currentPage) { fromPage = currentPage }
+                    QhChip(label: c.fromFirstPage, selected: fromPage == 1) { Track.tap("khatm_from_first_page"); fromPage = 1 }
+                    QhChip(label: c.fromCurrent(page: Int32(currentPage)), selected: fromPage == currentPage) { Track.tap("khatm_from_page"); fromPage = currentPage }
                 }
             }
             ForEach(KhatmMath.shared.PRESET_DAYS.map(\.intValue), id: \.self) { days in
@@ -338,7 +338,7 @@ private struct ManagePlan: View {
                                 let digits = String(text.filter(\.isNumber).prefix(3))
                                 if digits != text { pageText = digits }
                             }
-                        QhButton(c.markUpToAction, size: .m) {
+                        QhButton(c.markUpToAction, size: .m) { Track.tap("khatm_mark_up_to_action");
                             if let page { onMarkUpTo(page) }
                             pageText = ""
                             focused = false
@@ -348,13 +348,13 @@ private struct ManagePlan: View {
                 }
             }
             QhButton(complete ? c.startNew : c.deletePlan, variant: complete ? .primary : .text, size: .m,
-                     icon: complete ? nil : "trash", fullWidth: true) {
+                     icon: complete ? nil : "trash", fullWidth: true) { Track.tap("khatm_tap");
                 if complete { onDelete() } else { confirmDelete = true }
             }
         }
         .confirmationDialog(c.deleteTitle, isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(c.delete, role: .destructive, action: onDelete)
-            Button(c.cancel, role: .cancel) {}
+            Button(c.cancel, role: .cancel) { Track.tap("khatm_cancel_2");}
         } message: { Text(c.deleteBody) }
     }
 }

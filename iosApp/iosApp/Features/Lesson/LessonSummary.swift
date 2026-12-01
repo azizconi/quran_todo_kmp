@@ -76,15 +76,15 @@ struct LessonSummaryView: View {
             QhBottomBarLike {
                 let doneFirst = ui?.doneIsPrimary ?? true
                 if let meaning, !doneFirst {
-                    QhButton(extras.readMeaning, fullWidth: true) { openMeaning(meaning) }
+                    QhButton(extras.readMeaning, fullWidth: true) { Track.tap("lesson_read_meaning"); openMeaning(meaning) }
                 }
                 if let salah = ui?.salahLine {
                     Text(salah).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
-                QhButton(extras.doneButton, variant: (meaning == nil || doneFirst) ? .primary : .tonal, fullWidth: true) { router.closeLesson() }
+                QhButton(extras.doneButton, variant: (meaning == nil || doneFirst) ? .primary : .tonal, fullWidth: true) { Track.tap("lesson_done_button"); router.closeLesson() }
                 if let meaning, doneFirst {
-                    QhButton(extras.readMeaning, variant: .tonal, fullWidth: true) { openMeaning(meaning) }
+                    QhButton(extras.readMeaning, variant: .tonal, fullWidth: true) { Track.tap("lesson_read_meaning_2"); openMeaning(meaning) }
                 }
             }
         }
@@ -154,12 +154,12 @@ struct LessonSummaryView: View {
     private func moreMenu(hardCount: Int, label: String) -> some View {
         Menu {
             if hardCount > 0 {
-                Button { router.push(.hardDrill) } label: {
+                Button { Track.tap("lesson_open_hard_drill"); router.push(.hardDrill) } label: {
                     Label(copy.drillCopy.train(count: Int32(hardCount)), systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             if quizReady {
-                Button { router.push(.quiz) } label: {
+                Button { Track.tap("lesson_open_quiz"); router.push(.quiz) } label: {
                     Label(copy.quiz.lessonButton(questions: Int32(QuizBuilder.shared.DEFAULT_COUNT)), systemImage: "checklist")
                 }
             }

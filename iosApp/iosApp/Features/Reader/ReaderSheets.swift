@@ -69,7 +69,7 @@ struct SurahSheetContent: View {
         VStack(alignment: .leading, spacing: 0) {
             if page == 1, !initialStatusPage {
                 HStack(spacing: 0) {
-                    QhIconButton(icon: "chevron.backward", label: r.back, filled: false) { withQhAnimation(QhMotion.snappy) { page = 0 } }
+                    QhIconButton(icon: "chevron.backward", label: r.back, filled: false) { Track.tap("reader_back"); withQhAnimation(QhMotion.snappy) { page = 0 } }
                         .offset(x: -12)
                     Text(r.surahStatusTitle).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 }
@@ -98,11 +98,11 @@ struct SurahSheetContent: View {
 
     private func menu(_ r: ReaderCopy) -> some View {
         QhCard(padding: 0) {
-            QhValueRow(title: r.surahStatusTitle, value: label(r), icon: "circle.dashed", iconTint: qh.colors.gold) {
+            QhValueRow(title: r.surahStatusTitle, value: label(r), icon: "circle.dashed", iconTint: qh.colors.gold) { Track.tap("reader_surah_status_title");
                 withQhAnimation(QhMotion.snappy) { page = 1 }
             }
             QhRowDivider()
-            QhNavRow(title: r.goToAyah, icon: "number") { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: onGoTo) }
+            QhNavRow(title: r.goToAyah, icon: "number") { Track.tap("reader_go_to_ayah"); dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: onGoTo) }
         }
         .padding(.top, QhSpacing.x2)
     }
@@ -136,7 +136,7 @@ struct SurahSheetContent: View {
         .frame(maxWidth: .infinity).padding(.horizontal, QhSpacing.x2).padding(.vertical, QhSpacing.x4)
         .background(selected ? qh.colors.primaryContainer : qh.colors.surfaceMuted, in: qh.shapes.lgShape)
         .overlay { qh.shapes.lgShape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
-        .pressable(haptic: .segment, shape: qh.shapes.lgShape) { choose(target) }
+        .pressable(haptic: .segment, shape: qh.shapes.lgShape) { Track.tap("reader_choose"); choose(target) }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
@@ -156,8 +156,8 @@ struct SurahSheetContent: View {
         return VStack(alignment: .leading, spacing: QhSpacing.x3) {
             Text(r.removeLearned(count: Int32(lost))).qhText({ $0.title2 })
             Text(r.removeLearnedHint).qhText({ $0.body }, color: { $0.inkSecondary })
-            QhButton(r.removeAction, variant: .danger, size: .m, fullWidth: true) { onChoice(target); dismiss() }.padding(.top, QhSpacing.x1)
-            QhButton(r.cancelAction, variant: .tonal, size: .m, fullWidth: true) { dismiss() }
+            QhButton(r.removeAction, variant: .danger, size: .m, fullWidth: true) { Track.tap("reader_remove_action"); onChoice(target); dismiss() }.padding(.top, QhSpacing.x1)
+            QhButton(r.cancelAction, variant: .tonal, size: .m, fullWidth: true) { Track.tap("reader_cancel_action"); dismiss() }
         }
         .padding(.top, QhSpacing.x1)
     }
@@ -213,7 +213,7 @@ struct GoToSheetContent: View {
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { focused = false; withQhAnimation(QhMotion.snappy) { picking = true } }
+                    .onTapGesture { Track.tap("reader_focused"); focused = false; withQhAnimation(QhMotion.snappy) { picking = true } }
                     .accessibilityAddTraits(.isButton)
                 }
                 field(label: "\(t.ayah) \u{00B7} \(t.range(n: Int32(limit)))") {
@@ -229,7 +229,7 @@ struct GoToSheetContent: View {
                         .onSubmit(go)
                         .submitLabel(.go)
                 }
-                QhButton(t.go, size: .l, fullWidth: true, action: go).disabled(target == nil).padding(.top, QhSpacing.x2)
+                QhButton(t.go, size: .l, fullWidth: true, action: { Track.tap("reader_go"); go() }).disabled(target == nil).padding(.top, QhSpacing.x2)
                 Spacer(minLength: 0)
             }
         }
@@ -258,7 +258,7 @@ struct GoToSheetContent: View {
     private func pickerHeader(_ t: GoToCopy) -> some View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             HStack(spacing: 0) {
-                QhIconButton(icon: "chevron.backward", label: copy.reader.back, filled: false) { withQhAnimation(QhMotion.snappy) { picking = false } }.offset(x: -12)
+                QhIconButton(icon: "chevron.backward", label: copy.reader.back, filled: false) { Track.tap("reader_back_2"); withQhAnimation(QhMotion.snappy) { picking = false } }.offset(x: -12)
                 Text(t.chooseSurah).qhText({ $0.title1 })
             }
             QhSearchField(text: $query, placeholder: t.searchHint, clearLabel: t.clearSearch)
@@ -282,7 +282,7 @@ struct GoToSheetContent: View {
                         if s.number == surah { Image(systemName: "checkmark").foregroundStyle(qh.colors.primary).fontWeight(.bold) }
                     }
                     .frame(minHeight: 52).contentShape(Rectangle())
-                    .pressable(haptic: .segment) {
+                    .pressable(haptic: .segment) { Track.tap("reader_surah");
                         surah = s.number
                         text = GoToRules.shared.onSurahChanged(surah: Int32(s.number), text: text)
                         query = ""
@@ -335,7 +335,7 @@ struct AppearanceSheetContent: View {
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4).padding(.bottom, QhSpacing.x8)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            QhButton(copy.s7Settings.native.done, fullWidth: true) { apply(view) }
+            QhButton(copy.s7Settings.native.done, fullWidth: true) { Track.tap("reader_done"); apply(view) }
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
                 .background(qh.colors.surface)
         }
@@ -348,7 +348,7 @@ struct AppearanceSheetContent: View {
             NavigationStack {
                 TextSizeScreen().toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(copy.s7Settings.native.done) { textAndFont = false }.fontWeight(.semibold)
+                        Button(copy.s7Settings.native.done) { Track.tap("reader_done_2"); textAndFont = false }.fontWeight(.semibold)
                     }
                 }
             }
@@ -378,7 +378,7 @@ struct AppearanceSheetContent: View {
             Text(aa.title).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
             HStack {
                 Spacer(minLength: 0)
-                Button { dismiss() } label: {
+                Button { Track.tap("reader_close"); dismiss() } label: {
                     Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
                         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                         .qhGlass(in: Circle(), interactive: true)
@@ -387,7 +387,7 @@ struct AppearanceSheetContent: View {
                 .accessibilityLabel(aa.close)
             }
         }
-        ReaderViewTiles(selection: view, oneByOneLabel: aa.oneByOneRow, onView: { draftView = $0 }, onOneByOne: onOneByOne)
+        ReaderViewTiles(selection: view, oneByOneLabel: aa.oneByOneRow, onView: { Track.tap("reader_view"); draftView = $0 }, onOneByOne: onOneByOne)
         // Both rows always stay (no jump); one that does not apply to the draft view is dimmed and locked.
         VStack(spacing: QhSpacing.x2) {
             sizeRow(label: aa.arabicShort, description: copy.reading.arabicSize, value: Int(slider.rounded()),
@@ -398,7 +398,7 @@ struct AppearanceSheetContent: View {
                 .disabled(!showTranslation).opacity(showTranslation ? 1 : 0.4)
         }
         preview(view, size: Int(slider.rounded()), translationSize: Int(translationSlider.rounded()))
-        Button { QhHaptics.shared.perform(.tick); morePage = true } label: {
+        Button { Track.tap("reader_more_page"); QhHaptics.shared.perform(.tick); morePage = true } label: {
             HStack {
                 Text(aa.fontAndTheme).qhText({ $0.body })
                 Spacer(minLength: 0)
@@ -417,7 +417,7 @@ struct AppearanceSheetContent: View {
     private func sizeRow(label: String, description: String, value: Int, binding: Binding<Double>, range: ClosedRange<Double>) -> some View {
         HStack(spacing: QhSpacing.x2) {
             Text(label).qhText({ $0.body }).frame(minWidth: 76, alignment: .leading).fixedSize(horizontal: true, vertical: false)
-            QhSlider(value: binding, range: range, step: 1).accessibilityLabel(description)
+            QhSlider(value: Track.bind(binding, "reader_binding"), range: range, step: 1).accessibilityLabel(description)
             AnimatedCounter(value: value, style: { $0.title2 }, color: qh.colors.ink).frame(minWidth: 30, alignment: .trailing)
         }
     }
@@ -427,7 +427,7 @@ struct AppearanceSheetContent: View {
     @ViewBuilder private func morePageContent(_ r: ReaderCopy, _ prefs: ReadingPrefs, showTranslation: Bool) -> some View {
         let aa = copy.readerAa
         HStack(spacing: QhSpacing.x2) {
-            Button { QhHaptics.shared.perform(.tick); morePage = false } label: {
+            Button { Track.tap("reader_more_page_2"); QhHaptics.shared.perform(.tick); morePage = false } label: {
                 Image(systemName: "chevron.backward").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.ink)
                     .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     .qhGlass(in: Circle(), interactive: true)
@@ -445,13 +445,13 @@ struct AppearanceSheetContent: View {
             QhCard(padding: 0) { TranslationEditionRow() }
         }
         QhCard(padding: 0) {
-            QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { textAndFont = true }
+            QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { Track.tap("reader_font_link"); textAndFont = true }
         }
         advanced(r, prefs)
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             QhSectionHeader(r.theme)
             QhSegmentedControl(options: [copy.settingsCopy.themeLight, copy.settingsCopy.themeDark, copy.settingsCopy.themeSystem],
-                               selection: Binding(get: { themeIndex }, set: { setTheme($0) }))
+                               selection: Track.bind(Binding(get: { themeIndex }, set: { setTheme($0) }), "reader_binding_2"))
         }
         marksLegend
     }
@@ -515,20 +515,20 @@ struct AppearanceSheetContent: View {
 
     @ViewBuilder private func advanced(_ r: ReaderCopy, _ prefs: ReadingPrefs) -> some View {
         QhCard(padding: 0) {
-            QhSwitchRow(title: r.highlightWords, isOn: Binding(get: { prefs.highlightWords }, set: { prefs.setHighlightWords($0) }))
+            QhSwitchRow(title: r.highlightWords, isOn: Track.bind(Binding(get: { prefs.highlightWords }, set: { prefs.setHighlightWords($0) }), "reader_highlight_words"))
             QhRowDivider(startIndent: QhSpacing.card)
             TajweedSettingsRows()
             QhRowDivider(startIndent: QhSpacing.card)
             // Word meanings come from the Quran Foundation API: without its credentials (licensed release build) the row is not offered.
             if IosSources.shared.wordMeaningsAvailable {
-                QhSwitchRow(title: copy.tafsir.wordsSwitchTitle, isOn: Binding(get: { prefs.wordMeanings }, set: { prefs.setWordMeanings($0) }),
+                QhSwitchRow(title: copy.tafsir.wordsSwitchTitle, isOn: Track.bind(Binding(get: { prefs.wordMeanings }, set: { prefs.setWordMeanings($0) }), "reader_words_switch_title"),
                             description: copy.tafsir.wordsSwitchHint)
                 QhRowDivider(startIndent: QhSpacing.card)
             }
-            QhSwitchRow(title: copy.similar.switchTitle, isOn: Binding(get: { prefs.similarMarks }, set: { prefs.setSimilarMarks($0) }),
+            QhSwitchRow(title: copy.similar.switchTitle, isOn: Track.bind(Binding(get: { prefs.similarMarks }, set: { prefs.setSimilarMarks($0) }), "reader_switch_title"),
                         description: copy.similar.switchHint)
             QhRowDivider(startIndent: QhSpacing.card)
-            QhSwitchRow(title: r.keepScreenOn, isOn: Binding(get: { prefs.keepScreenOn }, set: { prefs.setKeepScreenOn($0) }))
+            QhSwitchRow(title: r.keepScreenOn, isOn: Track.bind(Binding(get: { prefs.keepScreenOn }, set: { prefs.setKeepScreenOn($0) }), "reader_keep_screen_on"))
         }
     }
 
@@ -588,7 +588,7 @@ struct FontCarousel: View {
         .overlay { qh.shapes.lgShape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
         .scaleEffect(selected ? 1.05 : 1)
         .qhAnimation(QhMotion.snappy, value: selected)
-        .pressable(haptic: .segment, shape: qh.shapes.lgShape) { if !selected { ReadingPrefs.shared.setStyle(style) } }
+        .pressable(haptic: .segment, shape: qh.shapes.lgShape) { Track.tap("reader_tap"); if !selected { ReadingPrefs.shared.setStyle(style) } }
         .accessibilityLabel(label(style))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
@@ -611,14 +611,14 @@ struct SizeStepper: View {
     var body: some View {
         HStack(spacing: QhSpacing.x2) {
             stepButton("minus", label: smaller, delta: -1)
-            QhSlider(value: $value, range: range, step: 1)
+            QhSlider(value: Track.bind($value, "reader_value"), range: range, step: 1)
             stepButton("plus", label: larger, delta: 1)
         }
     }
 
     private func stepButton(_ icon: String, label: String, delta: Double) -> some View {
         let next = min(max(value + delta, range.lowerBound), range.upperBound)
-        return Button {
+        return Button { Track.tap("reader_value_2");
             QhHaptics.shared.perform(.step)
             value = next
         } label: {

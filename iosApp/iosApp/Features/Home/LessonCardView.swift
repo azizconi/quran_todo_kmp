@@ -51,7 +51,7 @@ struct LessonCardView: View {
         let until = Int(card.pausedUntilEpochDay)
         return PlanInvitation(icon: "pause.fill", title: copy.pause.cardTitle(untilDate: copy.day(until)),
                               message: copy.pause.cardBody(resumeDate: copy.day(until + 1)), action: copy.pause.resumeNow, primary: true,
-                              onCardTap: { router.push(.plan) }) { confirmResume = true }
+                              onCardTap: { Track.tap("home_card_tap"); router.push(.plan) }) { confirmResume = true }
     }
 
     // MARK: Start / Continue / Done
@@ -99,7 +99,7 @@ struct LessonCardView: View {
             if day.shortActive && !done {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(cc.shortLessonOn).qhText({ $0.callout }, color: { $0.inkSecondary })
-                    QhButton(cc.fullLesson, variant: .text, size: .m) { LessonToday.setShortLesson(false) }
+                    QhButton(cc.fullLesson, variant: .text, size: .m) { Track.tap("home_full_lesson"); LessonToday.setShortLesson(false) }
                 }
             }
             actions(day: day, done: done)
@@ -112,12 +112,12 @@ struct LessonCardView: View {
         let lc = copy.lessonCopy
         if done {
             // «Lesson done» is a status, not a button; the summary is a quiet link under it.
-            QhButton(cc.lessonSummary, variant: .text, size: .m, fullWidth: true) { router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
+            QhButton(cc.lessonSummary, variant: .text, size: .m, fullWidth: true) { Track.tap("home_lesson_summary"); router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
         } else {
             let label = day.started ? day.next.map { cc.continueBlock(block: $0.name(lc)) } ?? cc.startLesson : cc.startLesson
-            QhButton(label, icon: "play.fill", fullWidth: true, haptic: .tick) { router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
+            QhButton(label, icon: "play.fill", fullWidth: true, haptic: .tick) { Track.tap("home_open_lesson"); router.openLesson(zoomSource: reduced ? nil : zoomSourceID) }
             if day.shortAvailable && !day.started {
-                QhButton(cc.shortLesson(blocks: day.shortBlocks.map { $0.name(lc) }), variant: .text, size: .m, fullWidth: true) {
+                QhButton(cc.shortLesson(blocks: day.shortBlocks.map { $0.name(lc) }), variant: .text, size: .m, fullWidth: true) { Track.tap("home_set_short_lesson");
                     LessonToday.setShortLesson(true)
                     router.openLesson(zoomSource: reduced ? nil : zoomSourceID)
                 }
@@ -126,7 +126,7 @@ struct LessonCardView: View {
         if let old = card.oldListen {
             let listening = home.listening.value
             QhButton(listening.map { copy.listen.oldPlaying(position: $0.position, total: $0.total) } ?? copy.listen.oldButton(minutes: old.minutes),
-                     variant: .text, size: .m, icon: "headphones", fullWidth: true) { listenOpen = true }
+                     variant: .text, size: .m, icon: "headphones", fullWidth: true) { Track.tap("home_listen_open"); listenOpen = true }
         }
     }
 
@@ -216,7 +216,7 @@ private struct PlanInvitation: View {
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { onCardTap?() }
+            .onTapGesture { Track.tap("home_on_card_tap"); onCardTap?() }
             QhButton(action, variant: primary ? .primary : .tonal, fullWidth: true, action: onAction)
         }
         .padding(.vertical, QhSpacing.x1)

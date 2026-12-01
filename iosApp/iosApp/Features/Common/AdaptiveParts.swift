@@ -14,13 +14,13 @@ struct AdaptiveToggleRow: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 Text(title).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
-                Toggle(title, isOn: $isOn).labelsHidden().tint(qh.colors.primary)
+                Toggle(title, isOn: Track.bind($isOn, "common_is_on")).labelsHidden().tint(qh.colors.primary)
             }
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
             .padding(.vertical, QhSpacing.x2)
             .accessibilityElement(children: .combine)
         } else {
-            Toggle(isOn: $isOn) { Text(title).qhText({ $0.title2 }) }
+            Toggle(isOn: Track.bind($isOn, "common_is_on_2")) { Text(title).qhText({ $0.title2 }) }
                 .tint(qh.colors.primary)
                 .frame(minHeight: QhSpacing.minTouch)
         }
@@ -153,7 +153,7 @@ private struct QhUndoBarModifier: ViewModifier {
         content
             .overlay(alignment: .bottom) {
                 if let message {
-                    UndoBar(message: message, actionTitle: actionTitle, onUndo: onUndo)
+                    UndoBar(message: message, actionTitle: actionTitle, onUndo: { Track.tap("common_undo"); onUndo() })
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .onAppear { AccessibilityNotification.Announcement(message).post() }
                 }

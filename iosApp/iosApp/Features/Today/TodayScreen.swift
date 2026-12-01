@@ -35,10 +35,10 @@ struct TodayScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $goalsOpen) { GoalsSheet(model: model, actions: actions) { goalsOpen = false } }
         .sheet(isPresented: $addOpen) { AddCardSheet(model: model, actions: actions) { addOpen = false } }
-        .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { listenOpen = false }) }
+        .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { Track.tap("today_dismiss"); listenOpen = false }) }
         .alert(copy.pause.resumeTitle, isPresented: $confirmResume) {
-            Button(copy.pause.resumeConfirm) { home.resumePlan() }
-            Button(copy.pause.cancel, role: .cancel) {}
+            Button(copy.pause.resumeConfirm) { Track.tap("today_resume_confirm"); home.resumePlan() }
+            Button(copy.pause.cancel, role: .cancel) { Track.tap("today_cancel");}
         } message: {
             Text(copy.pause.resumeBody)
         }
@@ -77,12 +77,12 @@ struct TodayScreen: View {
                         .moveDisabled(true)
                 } else if !ui.strip.rings.isEmpty {
                     GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
-                                  onCelebrated: { model.vm.markAllDoneCelebrated() }, onTap: { openGoals() },
-                                  onLessonSummary: { actions.openLesson(nil) })
+                                  onCelebrated: { Track.tap("today_celebrated"); model.vm.markAllDoneCelebrated() }, onTap: { Track.tap("today_open_goals"); openGoals() },
+                                  onLessonSummary: { Track.tap("today_lesson_summary"); actions.openLesson(nil) })
                         .disabled(editing)
                         .row(bottom: QhSpacing.x3)
                 } else {
-                    Button { openGoals() } label: {
+                    Button { Track.tap("today_open_goals_2"); openGoals() } label: {
                         Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
                             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
                     }
@@ -96,7 +96,7 @@ struct TodayScreen: View {
                             .row(top: 0, bottom: QhSpacing.x2)
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
-                    .onMove { source, destination in move(source, destination) }
+                    .onMove { source, destination in Track.gesture("drag", "today_reorder"); move(source, destination) }
                 } else {
                     // «Khatm» and «My plan» side by side stand as a pair of half-width cards (the mockup).
                     ForEach(pairedGroups(cards), id: \.[0]) { group in
@@ -150,7 +150,7 @@ struct TodayScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             layout {
                 if ui.editing {
-                    Button { addOpen = true } label: {
+                    Button { Track.tap("today_add_open"); addOpen = true } label: {
                         Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(qh.colors.ink)
                             .frame(width: 44, height: 44)
                             .background(.thinMaterial, in: Circle())
@@ -169,7 +169,7 @@ struct TodayScreen: View {
                 }
                 if !stacked { Spacer(minLength: QhSpacing.x2) }
                 if ui.loaded && !ui.empty {
-                    Button { toggleEditing(ui) } label: {
+                    Button { Track.tap("today_toggle_editing"); toggleEditing(ui) } label: {
                         Text(ui.editing ? copy.today.done : copy.today.edit)
                             .font(.system(size: 17, weight: ui.editing ? .bold : .semibold))
                             .foregroundStyle(qh.colors.primary)
@@ -230,7 +230,7 @@ struct TodayScreen: View {
         return TodayEditChrome(editing: editing, index: index, removeLabel: copy.today.removeCardDescription(title: title),
                                title: title, subtitle: editCaption(card, ui), icon: TodayCardStyle.icon(card),
                                tile: card == .continue ? .solid : (card == .khatm ? .gold : .soft),
-                               onRemove: { remove(card, place: TodayPlace.edit) }) {
+                               onRemove: { Track.tap("today_remove"); remove(card, place: TodayPlace.edit) }) {
             TodayCardContent(card: card, ui: ui, home: home, actions: cardActions, listenOpen: $listenOpen, confirmResume: $confirmResume)
         }
         .modifier(CardMenu(editing: editing, title: title, first: index == 0, last: index == ui.cards.count - 1,
@@ -255,20 +255,20 @@ struct TodayScreen: View {
         let open: () -> Void = {
             if let card = season.ui.value.card { actions.openSeason(card) }
         }
-        SeasonHomeCard(onOpenRamadan: open, onOpenNights: open, onOpenSummary: open, onOpenLesson: open, onOpenReader: { _, _ in open() })
+        SeasonHomeCard(onOpenRamadan: { Track.tap("today_open_ramadan"); open() }, onOpenNights: { Track.tap("today_open_nights"); open() }, onOpenSummary: { Track.tap("today_open_summary"); open() }, onOpenLesson: { Track.tap("today_open_lesson"); open() }, onOpenReader: { _, _ in Track.tap("today_open_reader"); open() })
     }
 
     // MARK: Edit mode
 
     @ViewBuilder private func editRows(_ ui: TodayUi_) -> some View {
-        QhButton(copy.today.addCard, variant: .tonal, size: .l, fullWidth: true, haptic: .tick) { addOpen = true }
+        QhButton(copy.today.addCard, variant: .tonal, size: .l, fullWidth: true, haptic: .tick) { Track.tap("today_add_card"); addOpen = true }
             .moveDisabled(true)
             .qhTransition(.scale(scale: 0.92).combined(with: .opacity))
             .row(top: QhSpacing.x2, bottom: QhSpacing.x3)
-        Toggle(isOn: Binding(
+        Toggle(isOn: Track.bind(Binding(
             get: { ui.tabs.todayVisible },
             set: { setTabVisible($0, place: TodayPlace.edit) },
-        )) {
+        ), "today_binding")) {
             Text(copy.today.showTabToggle).qhText({ $0.body })
         }
         .tint(qh.colors.primary)
@@ -354,8 +354,8 @@ struct TodayScreen: View {
     private var emptyState: some View {
         VStack(spacing: QhSpacing.x3) {
             // A symbol, never a drawing, on an empty Today (decision 5): "Only reading is here. Add what you need".
-            QhStateView(screen: .today, kind: .empty, onAction: { addOpen = true })
-            Button { setTabVisible(false, place: TodayPlace.empty) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
+            QhStateView(screen: .today, kind: .empty, onAction: { Track.tap("today_add_open_2"); addOpen = true })
+            Button { Track.tap("today_set_tab_visible"); setTabVisible(false, place: TodayPlace.empty) } label: { Text(copy.today.emptyHide).frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch) }
                 .buttonStyle(.bordered).tint(qh.colors.primary)
         }
         .frame(maxWidth: .infinity)
@@ -396,11 +396,11 @@ private struct CardMenu: ViewModifier {
                 content
             } else {
                 content.contextMenu {
-                    Button { onEdit() } label: { Label(c.editScreen, systemImage: "pencil") }
+                    Button { Track.tap("today_on_edit"); onEdit() } label: { Label(c.editScreen, systemImage: "pencil") }
                     Menu {
-                        Button { onUp() } label: { Label(c.moveUp, systemImage: "arrow.up") }.disabled(first)
-                        Button { onDown() } label: { Label(c.moveDown, systemImage: "arrow.down") }.disabled(last)
-                        Button { onFirst() } label: { Label(c.moveFirst, systemImage: "arrow.up.to.line") }.disabled(first)
+                        Button { Track.tap("today_on_up"); onUp() } label: { Label(c.moveUp, systemImage: "arrow.up") }.disabled(first)
+                        Button { Track.tap("today_on_down"); onDown() } label: { Label(c.moveDown, systemImage: "arrow.down") }.disabled(last)
+                        Button { Track.tap("today_on_first"); onFirst() } label: { Label(c.moveFirst, systemImage: "arrow.up.to.line") }.disabled(first)
                     } label: { Label(c.move, systemImage: "arrow.up.arrow.down") }
                     Button(role: .destructive) { onRemove() } label: { Label(c.removeCard, systemImage: "minus.circle") }
                 }

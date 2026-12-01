@@ -21,13 +21,13 @@ struct GoalsSections: View {
             let on = ui.goals.has(goal: goal)
             let last = goal == todayGoalOrder.last
             Section {
-                Toggle(isOn: Binding(
+                Toggle(isOn: Track.bind(Binding(
                     get: { on },
                     set: { value in
                         QhHaptics.shared.perform(.segment)
                         withQhAnimation(QhMotion.snappy) { model.vm.setGoalEnabled(goal: goal, enabled: value, source: place) }
                     },
-                )) {
+                ), "today_binding")) {
                     Text(copy.today.goalName(goal: goal)).qhText({ $0.title2 })
                 }
                 .tint(qh.colors.primary)
@@ -122,7 +122,7 @@ struct MeasureStepper: View {
         }
         .qhAnimation(QhMotion.snappy, value: title)
         .qhAnimation(QhMotion.snappy, value: note)
-        QhStepper(accessibilityLabel: title, accessibilityValue: note, onUp: { step(up: true) }, onDown: { step(up: false) }) { label }
+        QhStepper(accessibilityLabel: title, accessibilityValue: note, onUp: { Track.tap("today_up"); step(up: true) }, onDown: { Track.tap("today_down"); step(up: false) }) { label }
     }
 
     private func step(up: Bool) {
@@ -166,7 +166,7 @@ struct GoalsSheet: View {
             .toolbar {
                 if !enabled.isEmpty {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(copy.today.goalsEdit) {
+                        Button(copy.today.goalsEdit) { Track.tap("today_goals_edit");
                             QhHaptics.shared.perform(.tick)
                             editing = true
                         }
@@ -224,7 +224,7 @@ struct GoalsSheet: View {
     }
 
     private var screenLink: some View {
-        Button { navigate(actions.openMyGoals) } label: {
+        Button { Track.tap("today_navigate"); navigate(actions.openMyGoals) } label: {
             HStack {
                 Text(copy.today.myGoalsScreenTitle).qhText({ $0.title2 }, color: { $0.primary })
                 Spacer(minLength: QhSpacing.x2)

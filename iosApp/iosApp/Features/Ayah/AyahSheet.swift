@@ -96,7 +96,7 @@ struct AyahSheet: View {
                 }
             }
             .padding(.trailing, 52)
-            Button { dismiss() } label: {
+            Button { Track.tap("ayah_close"); dismiss() } label: {
                 Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
                     .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     .qhGlass(in: Circle(), interactive: true)
@@ -143,12 +143,12 @@ struct AyahSheet: View {
     /// Listen from here, the bookmark and share: round, in a row, they come in 0 / 40 / 80 ms apart (motion 20).
     private func buttons(_ ui: AyahSheetUi, _ r: ReadingCopy) -> some View {
         HStack(alignment: .top, spacing: QhSpacing.x4) {
-            Button { QhHaptics.shared.perform(.tick); leave { actions.listenFrom(surah, ayah) } } label: {
+            Button { Track.tap("ayah_play_fill"); QhHaptics.shared.perform(.tick); leave { actions.listenFrom(surah, ayah) } } label: {
                 AyahRoundButton(icon: "play.fill", label: r.listenHere)
             }
             .buttonStyle(AyahPressStyle())
             .appears(shown[0], reduced: reduced)
-            Button {
+            Button { Track.tap("ayah_tap");
                 // The ribbon fills and bounces; «Успех» only when it was set, taking it off is silent.
                 if model.vm.toggleBookmark() { QhHaptics.shared.perform(.success) }
             } label: {
@@ -165,11 +165,11 @@ struct AyahSheet: View {
 
     private func shareMenu(_ r: ReadingCopy) -> some View {
         Menu {
-            Button {
+            Button { Track.tap("ayah_share_image");
                 later { router.wallpaper = WallpaperRequest(surah: surah, ayah: ayah) }
             } label: { Label(r.shareImage, systemImage: "photo") }
-            ShareLink(item: model.vm.shareText(language: copy.language)) { Label(r.shareText, systemImage: "text.alignleft") }
-            ShareLink(item: model.vm.shareLink()) { Label(r.shareLink, systemImage: "link") }
+            ShareLink(item: model.vm.shareText(language: copy.language)) { Label(r.shareText, systemImage: "text.alignleft") }.trackTap("ayah_share")
+            ShareLink(item: model.vm.shareLink()) { Label(r.shareLink, systemImage: "link") }.trackTap("ayah_share_2")
         } label: {
             AyahRoundButton(icon: "square.and.arrow.up", label: r.share)
         }
@@ -193,7 +193,7 @@ struct AyahSheet: View {
             }
             .padding(QhSpacing.x3).background(qh.colors.surfaceMuted, in: qh.shapes.mdShape)
             if dirty {
-                QhButton(r.saveNote, size: .m, fullWidth: true) {
+                QhButton(r.saveNote, size: .m, fullWidth: true) { Track.tap("ayah_save_note");
                     saveNote(toast: true)
                     withQhAnimation(QhMotion.gentle) { noteOpen = false }
                 }

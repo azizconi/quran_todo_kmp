@@ -193,8 +193,8 @@ struct RecallRowView: View {
                     HifzAyahContent(state: state, ayah: ayah, face: face, readingSize: size, showTajweed: tajweed, translation: translation,
                                     hiddenLabel: recall.copy.hiddenText,
                                     voice: recall.voice.overlay?.inSurah == ayah.ayah ? recall.voice.overlay : nil,
-                                    onReveal: { recall.reveal() }, onPeekAyah: { recall.peekAyah(position: state.position) },
-                                    onFlaggedWord: { word in recall.redWord = word })
+                                    onReveal: { Track.tap("reader_reveal"); recall.reveal() }, onPeekAyah: { Track.tap("reader_peek_ayah"); recall.peekAyah(position: state.position) },
+                                    onFlaggedWord: { word in Track.tap("reader_flagged_word"); recall.redWord = word })
                     // «Hifz+ без замков»: under the first ayah, before the check has started, for a person who does not have Hifz+ yet.
                     if HifzPlusModule.isRelevant, session.index == 0, !session.revealed, session.current?.inSurah == ayah.ayah,
                        recall.voice.session.phase == .idle {
@@ -223,8 +223,8 @@ struct RecallLeaveSheet: View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             Text(hifz.exitTitle).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
             Text(hifz.exitBody(done: Int32(session?.markedCount ?? 0), total: Int32(session?.size ?? 0))).qhText({ $0.body }, color: { $0.inkSecondary })
-            QhButton(hifz.keepGoing, fullWidth: true) { recall.dismissExitPrompt() }.padding(.top, QhSpacing.x2)
-            QhButton(hifz.leave, variant: .tonal, size: .m, fullWidth: true) { recall.exit() }
+            QhButton(hifz.keepGoing, fullWidth: true) { Track.tap("reader_keep_going"); recall.dismissExitPrompt() }.padding(.top, QhSpacing.x2)
+            QhButton(hifz.leave, variant: .tonal, size: .m, fullWidth: true) { Track.tap("reader_leave"); recall.exit() }
         }
         .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

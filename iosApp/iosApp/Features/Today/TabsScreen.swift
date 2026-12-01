@@ -38,7 +38,7 @@ struct TabsScreen: View {
                 .background(qh.colors.surface, in: MockCard.shape)
                 .padding(.top, 16)
                 .accessibilityElement(children: .combine)
-                Button {
+                Button { Track.tap("today_tab_visible_changed");
                     QhHaptics.shared.perform(.tick)
                     withQhAnimation(QhMotion.snappy) {
                         model.vm.setTodayTabFirst(first: true)
@@ -69,7 +69,7 @@ struct TabsScreen: View {
             // The handle: a tap moves Today to the other side of the Quran (only two tabs move); the locked ones leave the slot empty.
             Group {
                 if movable {
-                    Button {
+                    Button { Track.tap("today_line_3_horizontal");
                         QhHaptics.shared.perform(.segment)
                         withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabFirst(first: !tabs.todayFirst) }
                     } label: {
@@ -91,11 +91,11 @@ struct TabsScreen: View {
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: QhSpacing.x2)
-            Toggle("", isOn: Binding(get: { on }, set: { visible in
+            Toggle("", isOn: Track.bind(Binding(get: { on }, set: { visible in
                 QhHaptics.shared.perform(.tick)
                 withQhAnimation(QhMotion.snappy) { model.vm.setTodayTabVisible(visible: visible, source: TodayPlace.myGoals) }
                 actions.todayTabVisibleChanged(visible)
-            }))
+            }), "today_binding"))
             .labelsHidden().tint(qh.colors.primary).disabled(locked)
             .accessibilityLabel(name(tab))
         }

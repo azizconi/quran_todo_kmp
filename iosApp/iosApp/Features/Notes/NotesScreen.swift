@@ -36,7 +36,7 @@ struct NotesScreen: View {
                 } else if ui.total == 0 {
                     // Nothing yet: the first line says what notes are, the empty state teaches the first one and goes to where it is made.
                     VStack(spacing: 0) {
-                        QhStateView(screen: .notes, kind: .empty, onAction: { router.selectedTab = .quran })
+                        QhStateView(screen: .notes, kind: .empty, onAction: { Track.tap("notes_selected_tab"); router.selectedTab = .quran })
                         .frame(maxHeight: .infinity)
                     }
                 } else {
@@ -83,7 +83,7 @@ struct NotesScreen: View {
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) { delete(note) } label: { Label(t.notesDeleteDescription, systemImage: "trash") }
+                            Button(role: .destructive) { Track.tap("notes_delete"); delete(note) } label: { Label(t.notesDeleteDescription, systemImage: "trash") }
                         }
                 }
             }
@@ -99,7 +99,7 @@ struct NotesScreen: View {
         // A visible delete button next to the card (as on Android): the swipe is only its shortcut (design rules §0, question 3).
         // A tap deletes at once; the undo bar brings the note back.
         return HStack(spacing: QhSpacing.x1) {
-            QhCard(onTap: { router.openReader(Int(note.surah), ayah: Int(note.ayah), origin: "search") }) {
+            QhCard(onTap: { Track.tap("notes_open_reader"); router.openReader(Int(note.surah), ayah: Int(note.ayah), origin: "search") }) {
                 HStack {
                     Text(title).qhText({ $0.title2 }).qhSingleLine()
                     Spacer(minLength: QhSpacing.x2)
@@ -109,7 +109,7 @@ struct NotesScreen: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(title). \(note.text). \(date)")
-            QhIconButton(icon: "trash", label: t.notesDeleteDescription, filled: false, tint: qh.colors.inkSecondary) { delete(note) }
+            QhIconButton(icon: "trash", label: t.notesDeleteDescription, filled: false, tint: qh.colors.inkSecondary) { Track.tap("notes_delete_description"); delete(note) }
         }
     }
 

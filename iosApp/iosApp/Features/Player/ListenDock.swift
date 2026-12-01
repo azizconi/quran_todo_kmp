@@ -44,8 +44,8 @@ struct ListenDock: View {
             if let mini {
                 PlayerMiniBar(
                     player: mini, progress: model.progressValue, namespace: namespace,
-                    onToggle: { model.vm.toggle() }, onNext: { model.vm.next() }, onStop: { model.vm.stop() },
-                    onOpen: { showSheet = true }
+                    onToggle: { Track.tap("player_toggle"); model.vm.toggle() }, onNext: { Track.tap("player_next"); model.vm.next() }, onStop: { Track.tap("player_stop"); model.vm.stop() },
+                    onOpen: { Track.tap("player_open"); showSheet = true }
                 )
                 .transition(reduced ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
             } else {
@@ -68,7 +68,7 @@ struct ListenDock: View {
 
     private var listenButton: some View {
         let label = copy.reading.listenFrom(ayah: Int32(currentAyah))
-        return Button {
+        return Button { Track.tap("player_listen_from");
             model.vm.listenFrom(surah: Int32(surah), ayah: Int32(currentAyah))
         } label: {
             Image(systemName: "play.fill").qhIcon(18, weight: .bold, relativeTo: .body)

@@ -25,7 +25,7 @@ struct DownloadsScreen: View {
                 Section {
                     EmptyView()
                 } header: {
-                    QhStateView(screen: .downloads, kind: .empty, onAction: { withQhAnimation { proxy.scrollTo("surahs-section", anchor: .top) } })
+                    QhStateView(screen: .downloads, kind: .empty, onAction: { Track.tap("downloads_scroll_to"); withQhAnimation { proxy.scrollTo("surahs-section", anchor: .top) } })
                         .textCase(nil)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, QhSpacing.x4)
@@ -60,8 +60,8 @@ struct DownloadsScreen: View {
             model.vm.undoDelete()
         }
         .confirmationDialog(askTitle(d), isPresented: askBinding, titleVisibility: .visible, presenting: ask) { current in
-            Button(askConfirm(current, d), role: .destructive) { confirm(current) }
-            Button(d.cancel, role: .cancel) {}
+            Button(askConfirm(current, d), role: .destructive) { Track.tap("downloads_confirm"); confirm(current) }
+            Button(d.cancel, role: .cancel) { Track.tap("downloads_cancel");}
         } message: { current in
             Text(askMessage(current, d, ui))
         }
@@ -78,12 +78,12 @@ struct DownloadsScreen: View {
         Section {
             QhValueRow(title: d.reciter, value: ui.reciter.shortName(language: env.language), description: d.reciterHint,
                        icon: "waveform", iconTint: qh.colors.gold).card(qh, inset: 0)
-            QhSwitchRow(title: d.wifiOnly, isOn: Binding(get: { ui.wifiOnly }, set: { model.vm.setWifiOnly(value: $0) }),
+            QhSwitchRow(title: d.wifiOnly, isOn: Track.bind(Binding(get: { ui.wifiOnly }, set: { model.vm.setWifiOnly(value: $0) }), "downloads_wifi_only"),
                         description: d.wifiOnlyHint, icon: "wifi", iconTint: qh.colors.primary).card(qh, inset: 0)
             // A bundled edition is already on the phone: nothing to download with the audio.
             if TranslationRowState.shared.showsWithTranslationSwitch(chosenBundled: ui.chosenBundled) {
                 QhSwitchRow(title: d.withTranslationLabel(languageName: env.language.nativeLabel),
-                            isOn: Binding(get: { ui.withTranslation }, set: { model.vm.setWithTranslation(value: $0) }),
+                            isOn: Track.bind(Binding(get: { ui.withTranslation }, set: { model.vm.setWithTranslation(value: $0) }), "downloads_binding"),
                             description: d.withTranslationHint, icon: "character.book.closed", iconTint: qh.colors.due).card(qh, inset: 0)
             }
         }
@@ -114,17 +114,17 @@ struct DownloadsScreen: View {
                     HStack {
                         Text(failure).qhText({ $0.callout }, color: { $0.danger })
                         Spacer(minLength: QhSpacing.x2)
-                        QhButton(d.retry, variant: .tonal, size: .s) { model.vm.retry() }
+                        QhButton(d.retry, variant: .tonal, size: .s) { Track.tap("downloads_retry"); model.vm.retry() }
                     }
                 }
                 HStack(spacing: QhSpacing.x2) {
                     if queue.hasActive {
                         QhButton(queue.paused ? d.resume : d.pauseAll, variant: .tonal, size: .s,
-                                 icon: queue.paused ? "play.fill" : "pause.fill") {
+                                 icon: queue.paused ? "play.fill" : "pause.fill") { Track.tap("downloads_tap");
                             if queue.paused { model.vm.resume() } else { model.vm.pauseAll() }
                         }
                     }
-                    QhButton(d.cancelAll, variant: .text, size: .s) { ask = .cancelAll }
+                    QhButton(d.cancelAll, variant: .text, size: .s) { Track.tap("downloads_cancel_all"); ask = .cancelAll }
                 }
             }
             .padding(.vertical, QhSpacing.x2)
@@ -194,7 +194,7 @@ struct DownloadsScreen: View {
         }()
         return Section {
             if shown.isEmpty {
-                QhStateView(screen: .search, kind: .empty, title: copy.state.searchEmpty(query: query.trimmingCharacters(in: .whitespaces)), onAction: { query = "" })
+                QhStateView(screen: .search, kind: .empty, title: copy.state.searchEmpty(query: query.trimmingCharacters(in: .whitespaces)), onAction: { Track.tap("downloads_query"); query = "" })
                     .frame(maxWidth: .infinity).listRowBackground(Color.clear)
             } else {
                 rows(shown, hidden)
@@ -214,7 +214,7 @@ struct DownloadsScreen: View {
                 .transition(.move(edge: .trailing).combined(with: .opacity))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     if row.hasFiles {
-                        Button(role: .destructive) { removeRow(row) } label: { Label(copy.s7Downloads.actionDelete, systemImage: "trash") }
+                        Button(role: .destructive) { Track.tap("downloads_remove_row"); removeRow(row) } label: { Label(copy.s7Downloads.actionDelete, systemImage: "trash") }
                     }
                 }
         }
@@ -250,22 +250,22 @@ struct DownloadsScreen: View {
             }
             Spacer(minLength: QhSpacing.x2)
             if busy {
-                QhIconButton(icon: "xmark", label: "\(d.actionCancel): \(row.name)", filled: false, tint: qh.colors.inkSecondary) {
+                QhIconButton(icon: "xmark", label: "\(d.actionCancel): \(row.name)", filled: false, tint: qh.colors.inkSecondary) { Track.tap("downloads_cancel_2");
                     model.vm.cancel(rowId: DownloadRequest.Companion.shared.translationId(editionKey: row.key))
                 }
             } else if row.bundled {
                 // Never deleted; only an update of it can be downloaded.
                 if row.updateAvailable {
-                    QhIconButton(icon: "arrow.down.circle", label: "\(d.actionDownload): \(row.name)", filled: false, tint: qh.colors.primary) {
+                    QhIconButton(icon: "arrow.down.circle", label: "\(d.actionDownload): \(row.name)", filled: false, tint: qh.colors.primary) { Track.tap("downloads_download_translation");
                         model.downloadTranslation(row.key)
                     }
                 }
             } else if row.complete {
-                QhIconButton(icon: "trash", label: "\(d.actionDelete): \(row.name)", filled: false, tint: qh.colors.inkSecondary) {
+                QhIconButton(icon: "trash", label: "\(d.actionDelete): \(row.name)", filled: false, tint: qh.colors.inkSecondary) { Track.tap("downloads_ask_delete_translation");
                     ask = .deleteTranslation(row)
                 }
             } else {
-                QhIconButton(icon: "arrow.down.circle", label: "\(d.actionDownload): \(row.name)", filled: false, tint: qh.colors.primary) {
+                QhIconButton(icon: "arrow.down.circle", label: "\(d.actionDownload): \(row.name)", filled: false, tint: qh.colors.primary) { Track.tap("downloads_download_translation_2");
                     model.downloadTranslation(row.key)
                 }
             }

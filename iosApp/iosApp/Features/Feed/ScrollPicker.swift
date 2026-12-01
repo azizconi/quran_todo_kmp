@@ -44,7 +44,7 @@ struct ScrollPickerSheet: View {
                 Text(g.title).qhText({ $0.title2 }).accessibilityAddTraits(.isHeader)
                 HStack {
                     Spacer()
-                    Button { dismiss() } label: {
+                    Button { Track.tap("feed_close"); dismiss() } label: {
                         Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
                             .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                             .qhGlass(in: Circle(), interactive: true)
@@ -61,7 +61,7 @@ struct ScrollPickerSheet: View {
             Text(t.goInfo(name: nameOf(surah), count: HomeCopyKt.ayahCountLabel(n: Int32(ayahCount), language: copy.language),
                           juz: FeedPicker.shared.juzOf(surah: Int32(surah), ayah: Int32(ayah))))
                 .qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-            QhButton(t.goButton(reference: "\(surah):\(ayah)"), size: .l, fullWidth: true) {
+            QhButton(t.goButton(reference: "\(surah):\(ayah)"), size: .l, fullWidth: true) { Track.tap("feed_on_go");
                 onGo(surah, ayah)
                 dismiss()
             }
@@ -84,7 +84,7 @@ struct ScrollPickerSheet: View {
                     if let target = FeedPicker.shared.resolve(query: value, names: surahNames) { set(target) }
                 }
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(qh.colors.inkTertiary) }
+                Button { Track.tap("feed_query"); query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(qh.colors.inkTertiary) }
                     .buttonStyle(.plain).accessibilityLabel(g.clearSearch)
             }
         }
@@ -102,7 +102,7 @@ struct ScrollPickerSheet: View {
     }
 
     private func chip(_ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button {
+        Button { Track.tap("feed_tap");
             QhHaptics.shared.perform(.segment)
             withQhAnimation(QhMotion.snappy, action)
         } label: {
@@ -127,16 +127,16 @@ struct ScrollPickerSheet: View {
             .qhText({ $0.label }, color: { $0.inkSecondary })
             .padding(.horizontal, 6)
             HStack(spacing: 10) {
-                Picker(g.surah, selection: Binding(get: { surah }, set: { value in
+                Picker(g.surah, selection: Track.bind(Binding(get: { surah }, set: { value in
                     surah = value
                     ayah = Int(FeedPicker.shared.clampAyah(surah: Int32(value), ayah: Int32(ayah)))
-                })) {
+                }), "feed_surah")) {
                     ForEach(1...114, id: \.self) { number in
                         Text("\(number)  \(nameOf(number))").tag(number)
                     }
                 }
                 .pickerStyle(.wheel)
-                Picker(g.ayah, selection: $ayah) {
+                Picker(g.ayah, selection: Track.bind($ayah, "feed_ayah")) {
                     ForEach(1...max(ayahCount, 1), id: \.self) { Text("\($0)").tag($0) }
                 }
                 .pickerStyle(.wheel)

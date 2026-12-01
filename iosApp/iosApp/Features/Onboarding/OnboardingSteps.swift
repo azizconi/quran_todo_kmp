@@ -106,7 +106,7 @@ struct KnownStep: View {
                     }
                 }
             }
-            QhButton(c.knownOther, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { adding = true }
+            QhButton(c.knownOther, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { Track.tap("onboarding_known_other"); adding = true }
             if !extras.isEmpty {
                 WrapChips {
                     ForEach(extras, id: \.self) { surah in
@@ -169,7 +169,7 @@ struct AddSurahSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            QhSheetHeader(title: copy.plan.addSurah, closeLabel: nil, onClose: { dismiss() })
+            QhSheetHeader(title: copy.plan.addSurah, closeLabel: nil, onClose: { Track.tap("onboarding_close"); dismiss() })
             QhSearchField(text: $query, placeholder: copy.home.searchPlaceholder, clearLabel: copy.home.clearSearch)
                 .padding(.bottom, QhSpacing.x2)
             List(rows, id: \.number) { row in
@@ -181,7 +181,7 @@ struct AddSurahSheet: View {
                 }
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
-                .onTapGesture { QhHaptics.shared.perform(.segment); onAdd(row.number) }
+                .onTapGesture { Track.tap("onboarding_on_add"); QhHaptics.shared.perform(.segment); onAdd(row.number) }
                 .listRowBackground(Color.clear)
                 .listRowSeparatorTint(qh.colors.hairline)
                 .accessibilityAddTraits(.isButton)

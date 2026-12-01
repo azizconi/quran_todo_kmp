@@ -27,7 +27,7 @@ struct MainTabs: View {
         @Bindable var router = router
         // The Selection haptic plays only when the person taps a tab, not when a deep link or the router switches it.
         TabView(selection: Binding(get: { router.selectedTab }, set: { tab in
-            if tab != router.selectedTab { QhHaptics.shared.perform(.segment) }
+            if tab != router.selectedTab { QhHaptics.shared.perform(.segment); Track.tap("tab_" + tab.screenName) }
             router.selectedTab = tab
         })) {
             ForEach(tabs, id: \.self) { tab in
@@ -53,8 +53,8 @@ struct MainTabs: View {
         .fullScreenCover(item: $router.feed) { request in
             FeedScreen(
                 request: request,
-                onClose: { router.feed = nil },
-                onOpenReader: { surah, ayah in
+                onClose: { Track.tap("shell_close"); router.feed = nil },
+                onOpenReader: { surah, ayah in Track.tap("shell_open_reader");
                     router.feed = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { router.openReader(surah, ayah: ayah, origin: "list") }
                 }
@@ -66,7 +66,7 @@ struct MainTabs: View {
                 TarawihScreen()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(VoiceCopy.of(copy.language).close) { router.showTarawih = false }
+                            Button(VoiceCopy.of(copy.language).close) { Track.tap("shell_show_tarawih"); router.showTarawih = false }
                         }
                     }
             }
@@ -167,6 +167,7 @@ struct MainTabs: View {
     }
 
     private func log(_ name: String) {
+        Track.screen = name
         AppTelemetry.shared.logScreen(screenName: name, params: [:])
     }
 }

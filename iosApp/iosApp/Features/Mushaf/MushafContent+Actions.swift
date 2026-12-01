@@ -54,7 +54,7 @@ extension MushafContent {
                 AyahSheet(surah: key.ref.surah, ayah: key.ref.ayah, actions: ayahActions(for: key.ref))
             }
             .sheet(isPresented: $appearanceSheet) {
-                MushafAppearanceSheet(onView: chooseView, onOneByOne: openOneByOne)
+                MushafAppearanceSheet(onView: chooseView, onOneByOne: { Track.tap("mushaf_one_by_one"); openOneByOne() })
             }
             .sheet(isPresented: $gotoSheet) {
                 GoToSheetContent(surahs: goToRows(), currentSurah: Int(MushafPages.shared.firstAyahOf(page: Int32(page)).surah)) { surah, ayah in
@@ -83,12 +83,12 @@ extension MushafContent {
                             memoryCurrent: n == memory.page ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
                             memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
-                            onTap: { ref in tapAyah(ref) },
+                            onTap: { ref in Track.tap("mushaf_tap_ayah"); tapAyah(ref) },
                             zoomEnabled: zoomOn,
-                            onDouble: { point in zoomBridge.toggle(at: point) },
-                            onLong: { ref in tapAyah(ref) },
-                            onBlank: { setChrome(!chrome) },
-                            onOpenText: {
+                            onDouble: { point in Track.tap("mushaf_double"); zoomBridge.toggle(at: point) },
+                            onLong: { ref in Track.tap("mushaf_long"); tapAyah(ref) },
+                            onBlank: { Track.tap("mushaf_blank"); setChrome(!chrome) },
+                            onOpenText: { Track.tap("mushaf_open_text");
                                 let first = MushafPages.shared.firstAyahOf(page: Int32(n))
                                 router.replaceTop(with: .reader(Int(first.surah), ayah: Int(first.ayah), origin: "pages"))
                             }
@@ -97,7 +97,10 @@ extension MushafContent {
                             if zoomOn {
                                 // Hosted outside this tree: it gets the values of the environment it reads by hand.
                                 MushafZoomHost(content: pageView.environment(\.qh, qh).environment(copy).environment(\.dynamicTypeSize, typeSize),
-                                               isCurrent: n == page, bridge: zoomBridge, onZoom: { zoom = $0 })
+                                               isCurrent: n == page, bridge: zoomBridge, onZoom: { scale in
+                                                   if abs(scale - zoom) > 0.05 { Track.gesture(scale > zoom ? "pinch_out" : "pinch_in", "mushaf_page") }
+                                                   zoom = scale
+                                               })
                             } else {
                                 pageView
                             }
@@ -112,7 +115,11 @@ extension MushafContent {
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $current, anchor: .center)
             .environment(\.layoutDirection, .rightToLeft)
-            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualTurn = Date() })
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualTurn = Date() }.onEnded { v in
+                if abs(v.translation.width) > 60, abs(v.translation.width) > abs(v.translation.height) * 1.5 {
+                    Track.gesture(v.translation.width < 0 ? "swipe_left" : "swipe_right", "mushaf_page")
+                }
+            })
             // A zoomed page pans in its own scroll view; at its edge the swipe goes on to the next page (as in Photos).
             .mask(alignment: .top) {
                 // The zoom control sits under the page; a zoomed page ends above it. The pager ignores the safe area, so the mask is the
@@ -123,7 +130,7 @@ extension MushafContent {
             .overlay(alignment: .bottomTrailing) {
                 // "More room" sits on the page-number line, so the bar keeps its title.
                 if chrome && model.check.value == nil {
-                    Button { setChrome(false, hint: true) } label: {
+                    Button { Track.tap("mushaf_set_chrome"); setChrome(false, hint: true) } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 15, weight: .medium))
                             .foregroundStyle(qh.colors.inkTertiary).frame(width: 44, height: 44)
                     }

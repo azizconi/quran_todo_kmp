@@ -93,8 +93,8 @@ private struct ReviewIntro: View {
             QhBottomBar {
                 VStack(spacing: QhSpacing.x2) {
                     QhButton(audio.playing ? c.listenPause : c.listenFirst, variant: .tonal, size: .m,
-                             icon: audio.playing ? "pause.fill" : "headphones", fullWidth: true) { model.vm.toggleListenOnce(work: work) }
-                    QhButton(c.startRecall, fullWidth: true) { model.vm.next(work: work) }
+                             icon: audio.playing ? "pause.fill" : "headphones", fullWidth: true) { Track.tap("lesson_toggle_listen_once"); model.vm.toggleListenOnce(work: work) }
+                    QhButton(c.startRecall, fullWidth: true) { Track.tap("lesson_start_recall"); model.vm.next(work: work) }
                 }
             }
         }

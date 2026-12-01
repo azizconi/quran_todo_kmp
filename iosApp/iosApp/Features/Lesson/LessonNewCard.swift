@@ -246,7 +246,7 @@ private struct ListenPhase: View {
     /// under the other at accessibility sizes). «Next» is the filled main button, «Restart» the tonal one.
     @ViewBuilder
     private func controls(c: LessonCopy, audio: RecallAudioState) -> some View {
-        let restart = QhButton(c.listenReplay, variant: .tonal, size: .l, icon: "arrow.counterclockwise", fullWidth: true) {
+        let restart = QhButton(c.listenReplay, variant: .tonal, size: .l, icon: "arrow.counterclockwise", fullWidth: true) { Track.tap("lesson_listen_replay");
             QhHaptics.shared.perform(.segment)
             model.vm.replayListen(work: work)
         }
@@ -259,7 +259,7 @@ private struct ListenPhase: View {
         }
         .frame(width: 64, height: 64)
         .frame(maxWidth: .infinity)
-        let next = QhButton(c.next, size: .l, fullWidth: true) { model.vm.next(work: work) }
+        let next = QhButton(c.next, size: .l, fullWidth: true) { Track.tap("lesson_next"); model.vm.next(work: work) }
         play
         if typeSize.isAccessibilitySize {
             VStack(spacing: QhSpacing.x2) {
@@ -361,9 +361,9 @@ struct ListenSettingsSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(c.ayahRepeatsLabel, selection: Binding(
+                    Picker(c.ayahRepeatsLabel, selection: Track.bind(Binding(
                         get: { ayahRepeats },
-                        set: { IosUi.shared.uiPrefs.setLessonAyahRepeats(value: Int32($0)) })) {
+                        set: { IosUi.shared.uiPrefs.setLessonAyahRepeats(value: Int32($0)) }), "lesson_ayah_repeats_label")) {
                         ForEach(ayahOptions, id: \.self) { Text("\($0)").tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -374,7 +374,7 @@ struct ListenSettingsSheet: View {
                     Text(c.listenHint(ayahRepeats: Int32(ayahRepeats)))
                 }
                 Section {
-                    Toggle(l.echoSwitch, isOn: Binding(get: { prefs.echo.value.boolValue }, set: { IosUi.shared.uiPrefs.setLessonEcho(value: $0) }))
+                    Toggle(l.echoSwitch, isOn: Track.bind(Binding(get: { prefs.echo.value.boolValue }, set: { IosUi.shared.uiPrefs.setLessonEcho(value: $0) }), "lesson_echo_switch"))
                 } footer: {
                     Text(l.echoSwitchHint)
                 }
@@ -383,7 +383,7 @@ struct ListenSettingsSheet: View {
             .navigationTitle(c.settingsTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(c.done) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(c.done) { Track.tap("lesson_done"); dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])
@@ -403,7 +403,7 @@ private struct ReadPhase: View {
         let c = copy.lessonCopy
         let audio = model.audioState.value
         PassageScroll(model: model, work: work, current: audio.active ? audio.ayah.map { Int(truncating: $0) } : nil, playing: audio.playing,
-                      onTap: { model.vm.toggleListenAyah(work: work, inSurah: Int32($0)) }) {
+                      onTap: { Track.tap("lesson_toggle_listen_ayah"); model.vm.toggleListenAyah(work: work, inSurah: Int32($0)) }) {
             StepRow(work: work)
             PassageHeader(model: model, work: work, overline: nil)
             PhaseHint(model: model, text: c.readHint)
@@ -416,7 +416,7 @@ private struct ReadPhase: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             QhBottomBar {
                 let pause = QhBarAction(icon: "pause.fill", label: c.listenPause, iconOnly: typeSize.isAccessibilitySize) { model.vm.stopAudio() }
-                let next = QhButton(c.next, size: .l, fullWidth: true) { model.vm.next(work: work) }
+                let next = QhButton(c.next, size: .l, fullWidth: true) { Track.tap("lesson_next_2"); model.vm.next(work: work) }
                 if typeSize.isAccessibilitySize {
                     VStack(spacing: QhSpacing.x2) {
                         next
@@ -540,7 +540,7 @@ private struct PassageRow: View {
                 } else if translationMissing {
                     HStack(spacing: 0) {
                         Text("\(copy.readerCopy.translationNotLoaded) · ").qhText({ $0.callout }, color: { $0.inkSecondary })
-                        Button(action: retry) {
+                        Button(action: { Track.tap("lesson_retry"); retry() }) {
                             Text(copy.readerCopy.retry).qhText({ $0.callout }, color: { $0.primary })
                                 .frame(minHeight: QhSpacing.minTouch)
                         }

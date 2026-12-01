@@ -78,7 +78,7 @@ struct LessonStripView: View {
 
     var body: some View {
         let text = done ? copy.today.quranStripLessonDone : copy.today.quranStripLesson(minutes: Int32(minutes))
-        QhCard(padding: 0, onTap: {
+        QhCard(padding: 0, onTap: { Track.tap("home_tap");
             if done { router.push(.memorize, in: router.homeTab) } else { router.openLesson(zoomSource: QhZoomID.lessonStrip) }
         }) {
             HStack(spacing: QhSpacing.x2) {
@@ -203,21 +203,21 @@ struct SurahActionItems: View {
 
     var body: some View {
         let current = SurahStatusChange.shared.targetOf(status: SurahHifzStatus.from(row.status))
-        Button(action: actions.listen) { Label(copy.home.listenSurah, systemImage: "headphones") }
+        Button(action: { Track.tap("home_listen"); actions.listen() }) { Label(copy.home.listenSurah, systemImage: "headphones") }
             .disabled(!row.canOpen)
-        Button(action: actions.togglePin) {
+        Button(action: { Track.tap("home_toggle_pin"); actions.togglePin() }) {
             Label(row.isPinned ? copy.home.unpin : copy.home.pin, systemImage: row.isPinned ? "pin.slash" : "pin")
         }
         if current != .learning {
-            Button { actions.setStatus(.learning) } label: { Label(copy.home.sheetLearning, systemImage: "circle.lefthalf.filled") }
+            Button { Track.tap("home_set_status"); actions.setStatus(.learning) } label: { Label(copy.home.sheetLearning, systemImage: "circle.lefthalf.filled") }
         }
         if current != .known {
-            Button { actions.setStatus(.known) } label: { Label(copy.home.sheetKnown, systemImage: "checkmark.circle") }
+            Button { Track.tap("home_set_status_2"); actions.setStatus(.known) } label: { Label(copy.home.sheetKnown, systemImage: "checkmark.circle") }
         }
         if current != .notStarted {
-            Button { actions.setStatus(.notStarted) } label: { Label(copy.home.statusNotStarted, systemImage: "circle") }
+            Button { Track.tap("home_set_status_3"); actions.setStatus(.notStarted) } label: { Label(copy.home.statusNotStarted, systemImage: "circle") }
         }
-        Button(action: actions.openSheet) { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
+        Button(action: { Track.tap("home_open_sheet"); actions.openSheet() }) { Label(copy.home.sheetStatus, systemImage: "slider.horizontal.3") }
     }
 }
 

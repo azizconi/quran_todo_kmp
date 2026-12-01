@@ -64,7 +64,7 @@ private struct FeatureHowMenu: ViewModifier {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button { open = true } label: { Label(copy.featureWords.howItWorks, systemImage: "questionmark.circle") }
+                        Button { Track.tap("season_open"); open = true } label: { Label(copy.featureWords.howItWorks, systemImage: "questionmark.circle") }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }

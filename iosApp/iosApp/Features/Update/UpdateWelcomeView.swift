@@ -96,7 +96,7 @@ struct UpdateWelcomeView: View {
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
-                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { goBack(ui) }
+                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { Track.tap("update_back_label"); goBack(ui) }
                         .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
@@ -135,7 +135,7 @@ struct UpdateWelcomeView: View {
             if model.failed {
                 Text(copy.onboarding.finishFailed).qhText({ $0.callout }, color: { $0.danger }).multilineTextAlignment(.center)
             }
-            QhButton(last ? c.done : c.next, loading: ui.finishing, fullWidth: true, haptic: last ? .success : nil) {
+            QhButton(last ? c.done : c.next, loading: ui.finishing, fullWidth: true, haptic: last ? .success : nil) { Track.tap("update_tap");
                 if last {
                     Task {
                         if await model.finish() { dismiss() }
@@ -145,7 +145,7 @@ struct UpdateWelcomeView: View {
                 }
             }
             .disabled(!ui.canContinue || ui.finishing)
-            QhButton(c.keepAsIs, variant: .text, size: .m, fullWidth: true) {
+            QhButton(c.keepAsIs, variant: .text, size: .m, fullWidth: true) { Track.tap("update_keep_as_is");
                 model.keepAsIs()
                 dismiss()
             }
@@ -512,7 +512,7 @@ private struct ScreenPage: View {
                 HStack(spacing: QhSpacing.x3) { quran; today }
             }
             TabBarPreview(tabs: ui.preview.tabs)
-            AdaptiveToggleRow(title: copy.showToday, isOn: Binding(get: { ui.todayVisible }, set: setVisible))
+            AdaptiveToggleRow(title: copy.showToday, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "update_show_today"))
                 .padding(.horizontal, QhSpacing.card)
                 .background(qh.colors.surface, in: qh.shapes.lgShape)
         }
@@ -652,7 +652,6 @@ private struct ReadyPage: View {
                 }
             }
             if let offer = ui.translation { translationBlock(offer) }
-            consentBlock
         }
     }
 
@@ -663,25 +662,12 @@ private struct ReadyPage: View {
                 .padding(.vertical, QhSpacing.x3)
             if offer.canKeepPrevious, let previous = offer.previousEditionName {
                 AdaptiveToggleRow(title: copy.keepPrevious(name: previous),
-                                  isOn: Binding(get: { ui.keepPreviousTranslation },
-                                                set: { QhHaptics.shared.perform(.tick); model.vm.keepPreviousTranslation(keep: $0) }))
+                                  isOn: Track.bind(Binding(get: { ui.keepPreviousTranslation },
+                                                set: { QhHaptics.shared.perform(.tick); model.vm.keepPreviousTranslation(keep: $0) }), "update_binding"))
             }
         }
         .padding(.horizontal, QhSpacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(qh.colors.surface, in: qh.shapes.lgShape)
-        .accessibilityElement(children: .contain)
-    }
-
-    /// The honest short line about the anonymous statistics next to a switch that is off until the person turns it on.
-    private var consentBlock: some View {
-        VStack(alignment: .leading, spacing: QhSpacing.x1) {
-            AdaptiveToggleRow(title: all.consent.toggle,
-                              isOn: Binding(get: { ui.analytics }, set: { QhHaptics.shared.perform(.tick); model.vm.setAnalytics(on: $0) }))
-            Text(all.consent.body).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, QhSpacing.x2)
-        }
-        .padding(.horizontal, QhSpacing.card)
         .background(qh.colors.surface, in: qh.shapes.lgShape)
         .accessibilityElement(children: .contain)
     }
@@ -713,7 +699,7 @@ private struct MiniToday: View {
     var body: some View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             GoalStripView(strip: GoalStripUi(rings: ui.preview.rings, allDone: false, welcomeBack: false),
-                          allDoneCelebrated: true, onCelebrated: {}, onTap: {})
+                          allDoneCelebrated: true, onCelebrated: { Track.tap("update_celebrated");}, onTap: { Track.tap("update_tap_2");})
                 .allowsHitTesting(false)
                 .accessibilityRemoveTraits(.isButton)
             ForEach(Array(ui.preview.cards), id: \.self) { card in
@@ -735,7 +721,7 @@ private struct MiniQuran: View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             Text(copy.tabs.tabQuran).qhText({ $0.headline })
             // The two real action cards of the Quran tab, as the person will see them.
-            ScrollEntryButtons(item: nil, onRead: {}, onScroll: {})
+            ScrollEntryButtons(item: nil, onRead: { Track.tap("update_read");}, onScroll: { Track.tap("update_scroll");})
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             ForEach(0..<4, id: \.self) { i in

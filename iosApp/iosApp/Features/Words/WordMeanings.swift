@@ -114,7 +114,7 @@ struct WordMeaningHost: View {
                 }
             case .missing:
                 Text(t.wordsNeedInternet).qhText({ $0.callout }, color: { $0.inkSecondary })
-                Button(t.retry) { attempt += 1 }.qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
+                Button(t.retry) { Track.tap("words_retry"); attempt += 1 }.qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
             case .ready(let chapter):
                 switch onEnum(of: chapter.lookup(ayah: Int32(ayah), index: Int32(word), wordCount: Int32(wordCount))) {
                 case .unavailable:

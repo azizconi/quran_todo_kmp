@@ -55,13 +55,13 @@ struct MemoryPanel: View {
         case .micDenied:
             Text(voice.deniedTitle).qhText({ $0.title2 })
             Text(voice.deniedBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(voice.openSettings, size: .l, icon: "gearshape", fullWidth: true) {
+            QhButton(voice.openSettings, size: .l, icon: "gearshape", fullWidth: true) { Track.tap("recitation_open_settings");
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
             stopButton(rv)
         case .failed:
             Text(voice.failed).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(rv.againAction, size: .l, icon: "arrow.counterclockwise", fullWidth: true) { recital.again() }
+            QhButton(rv.againAction, size: .l, icon: "arrow.counterclockwise", fullWidth: true) { Track.tap("recitation_again_action"); recital.again() }
             stopButton(rv)
         case .checking:
             HStack(spacing: QhSpacing.x2) {
@@ -91,8 +91,8 @@ struct MemoryPanel: View {
             QhButton(rv.nextPageAction, size: .l, icon: "chevron.forward", fullWidth: true, action: onNextPage)
         }
         HStack(spacing: QhSpacing.x2) {
-            QhButton(rv.againAction, variant: .tonal, size: .m, fullWidth: true) { recital.again() }
-            QhButton(voice.done, variant: .tonal, size: .m, fullWidth: true) { recital.stop() }
+            QhButton(rv.againAction, variant: .tonal, size: .m, fullWidth: true) { Track.tap("recitation_again_action_2"); recital.again() }
+            QhButton(voice.done, variant: .tonal, size: .m, fullWidth: true) { Track.tap("recitation_done"); recital.stop() }
         }
     }
 
@@ -138,7 +138,7 @@ struct MemoryPanel: View {
     }
 
     private func stopButton(_ rv: ReaderVoiceCopy) -> some View {
-        QhButton(rv.stop, variant: .tonal, size: .l, icon: "stop.fill", fullWidth: true) { recital.stop() }
+        QhButton(rv.stop, variant: .tonal, size: .l, icon: "stop.fill", fullWidth: true) { Track.tap("recitation_stop"); recital.stop() }
     }
 }
 

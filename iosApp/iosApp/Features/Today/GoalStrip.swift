@@ -77,7 +77,7 @@ struct GoalStripView: View {
             ForEach(Array(list.enumerated()), id: \.element.goal) { index, ring in
                 RingView(ring: ring, index: index, playTick: playTick).frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
-                    .onTapGesture {
+                    .onTapGesture { Track.tap("today_tap");
                         if ring.goal == .memorize, ring.state == .done, let onLessonSummary { onLessonSummary() } else { onTap() }
                     }
             }

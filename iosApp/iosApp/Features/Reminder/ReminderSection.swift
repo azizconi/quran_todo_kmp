@@ -18,17 +18,17 @@ struct ReminderSection: View {
         let on = model.reminderEnabled.value.boolValue
         // The title of the section names what it holds: the daily reminder first, the seasonal ones and the calendar follow.
         SettingsSection(title: "") {
-            QhSwitchRow(title: r.toggleTitle, isOn: enabledBinding(r), icon: "bell", iconTint: qh.colors.primary)
+            QhSwitchRow(title: r.toggleTitle, isOn: Track.bind(enabledBinding(r), "reminder_toggle_title"), icon: "bell", iconTint: qh.colors.primary)
             if on {
                 QhValueRow(title: r.timeTitle, value: Self.timeText(Int(model.reminderMinute.value.int32Value)),
-                           icon: "clock", iconTint: qh.colors.gold) { showTime = true }
+                           icon: "clock", iconTint: qh.colors.gold) { Track.tap("reminder_time_title"); showTime = true }
                 ReminderDaysRow(model: model)
             }
             if on && model.notificationsBlocked {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(r.blockedTitle).qhText({ $0.title2 }, color: { $0.danger })
                     Text(r.blockedBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-                    QhButton(r.openSettings, variant: .tonal, size: .s) {
+                    QhButton(r.openSettings, variant: .tonal, size: .s) { Track.tap("reminder_open_settings");
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
                     }
                 }
@@ -81,7 +81,7 @@ private struct ReminderDaysRow: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(0..<7, id: \.self) { i in
                     let on = mask & (1 << i) != 0
-                    Button { model.toggleReminderDay(i) } label: {
+                    Button { Track.tap("reminder_toggle_reminder_day"); model.toggleReminderDay(i) } label: {
                         Text(r.weekdays[i])
                             .qhText({ $0.label }, color: { on ? $0.onPrimary : $0.inkSecondary })
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -119,7 +119,7 @@ struct ReminderTimeSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(r.done) {
+                    Button(r.done) { Track.tap("reminder_done");
                         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
                         model.setReminderMinute((parts.hour ?? 20) * 60 + (parts.minute ?? 0))
                         dismiss()

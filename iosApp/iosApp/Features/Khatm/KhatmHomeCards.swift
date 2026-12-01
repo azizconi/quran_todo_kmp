@@ -19,7 +19,7 @@ struct KhatmHomeCards: View {
                 if let state = ui.state {
                     KhatmCard(info: KhatmDayInfo(state: state, today: Int(ui.today)), readPage: ui.readPage.map { Int($0.int32Value) },
                               onOpen: onOpenKhatm, onNewTarget: onOpenKhatmPicker, onRead: onOpenMushaf,
-                              onMarkRead: { model.vm.markPortionRead() })
+                              onMarkRead: { Track.tap("khatm_mark_read"); model.vm.markPortionRead() })
                         .transition(.opacity.combined(with: .scale(scale: 0.98)))
                 }
                 // The card of Ramadan is the season card now (Features/Season/SeasonHomeCard.swift): it opens the Ramadan section.

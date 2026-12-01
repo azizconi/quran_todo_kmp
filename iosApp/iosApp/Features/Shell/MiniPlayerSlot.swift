@@ -17,7 +17,7 @@ struct MiniPlayerSlot: View {
         ZStack {
             if let shown = player ?? held, player != nil {
                 MiniPlayerPill(player: shown, progress: model.progressValue,
-                               onToggle: { model.vm.toggle() }, onStop: { model.vm.stop() })
+                               onToggle: { Track.tap("shell_toggle"); model.vm.toggle() }, onStop: { Track.tap("shell_stop"); model.vm.stop() })
                     .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 4)
                     .transition(reduced ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
@@ -43,8 +43,8 @@ struct MiniPlayerPill: View {
 
     var body: some View {
         let height: CGFloat = typeSize.isAccessibilitySize ? 96 : 64
-        PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: { actions.vm.next() }, onStop: onStop,
-                          onOpen: { showSheet = true })
+        PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: { Track.tap("shell_next"); actions.vm.next() }, onStop: onStop,
+                          onOpen: { Track.tap("shell_open"); showSheet = true })
             .frame(maxWidth: 560, minHeight: height)
             .background(qh.colors.surface, in: Capsule())
             .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
@@ -57,6 +57,7 @@ struct MiniPlayerPill: View {
                     .onChanged { drag = max($0.translation.height, 0) }
                     .onEnded { v in
                         if v.translation.height > 56 || v.predictedEndTranslation.height > 200 {
+                            Track.gesture("swipe_down", "mini_player")
                             onStop()
                             drag = 0
                         } else {
@@ -182,7 +183,7 @@ struct MiniPlayerAccessory: View {
         if let player = model.mini.value {
             let h = copy.home
             HStack(spacing: 0) {
-                MiniPlayButton(player: player, progress: model.progressValue, onToggle: { model.vm.toggle() })
+                MiniPlayButton(player: player, progress: model.progressValue, onToggle: { Track.tap("shell_toggle_2"); model.vm.toggle() })
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(player.name).font(.subheadline.weight(.semibold)).foregroundStyle(qh.colors.ink).lineLimit(1)
@@ -201,14 +202,14 @@ struct MiniPlayerAccessory: View {
                 .accessibilityLabel("\(player.name), \(h.playerSub(ayah: player.ayah, speed: player.speed))")
                 .accessibilityHint(h.openPlayer)
                 if placement != .inline {
-                    Button { model.vm.next() } label: {
+                    Button { Track.tap("shell_next_2"); model.vm.next() } label: {
                         Image(systemName: "forward.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.ink)
                             .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(copy.reader.next)
                 }
-                Button { model.vm.stop() } label: {
+                Button { Track.tap("shell_stop_2"); model.vm.stop() } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary)
                         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                 }

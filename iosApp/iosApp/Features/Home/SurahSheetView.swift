@@ -72,8 +72,8 @@ struct SurahSheetView: View {
             isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
             titleVisibility: .visible
         ) {
-            Button(copy.home.forgetConfirm, role: .destructive) { if let c = confirm { commit(c.target) } }
-            Button(copy.home.cancel, role: .cancel) {}
+            Button(copy.home.forgetConfirm, role: .destructive) { Track.tap("home_forget_confirm"); if let c = confirm { commit(c.target) } }
+            Button(copy.home.cancel, role: .cancel) { Track.tap("home_cancel");}
         } message: { Text(copy.home.forgetBody) }
     }
 
@@ -112,7 +112,7 @@ struct SurahSheetView: View {
         .padding(.horizontal, QhSpacing.x2).padding(.vertical, QhSpacing.x3)
         .background(selected ? container : qh.colors.surface, in: qh.shapes.mdShape)
         .overlay { qh.shapes.mdShape.stroke(selected ? accent : qh.colors.hairline, lineWidth: selected ? 2 : 1) }
-        .pressable(haptic: .segment, shape: qh.shapes.mdShape) { choose(target) }
+        .pressable(haptic: .segment, shape: qh.shapes.mdShape) { Track.tap("home_choose"); choose(target) }
         .qhAnimation(QhMotion.snappy, value: selected)
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)

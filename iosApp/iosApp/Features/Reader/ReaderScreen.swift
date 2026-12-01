@@ -65,7 +65,7 @@ private struct ReaderLoading: View {
         Group {
             if model.loadFailed.value.boolValue {
                 // A symbol, never a drawing, in reading (decision 5).
-                QhStateView(screen: .general, kind: .error, onAction: { model.vm.retryLoading() })
+                QhStateView(screen: .general, kind: .error, onAction: { Track.tap("reader_retry_loading"); model.vm.retryLoading() })
                     .padding(.top, QhSpacing.x12)
             } else {
                 // Nothing for the first 300 ms, then the lines of ayahs, and the line "Loading…" after 5 s (decision 7).
@@ -168,8 +168,8 @@ private struct ReaderContent: View {
                         row(index).id(index).trackRow(index + 1, space: space, tracker: tracker, changed: refreshReading)
                     }
                     NextSurahCardView(next: model.nextSurah(copy: copy),
-                                      onOpen: { goNextSurah(proxy) },
-                                      onStartOver: { router.openReader(1, origin: "next") })
+                                      onOpen: { Track.tap("reader_open"); goNextSurah(proxy) },
+                                      onStartOver: { Track.tap("reader_start_over"); router.openReader(1, origin: "next") })
                         .opacity(enter * cardFade).trackRow(total + 1, space: space, tracker: tracker, changed: refreshReading)
                         .padding(.bottom, QhSpacing.x4)
                         .id(total)
@@ -440,14 +440,14 @@ private struct ReaderContent: View {
             let current = min(max(reading, 0), total - 1) + 1
             SurahScrubberView(surah: model.number, ayahCount: total, current: current, topInset: max(insets.top, 0) + QhSpacing.x2,
                               bottomInset: max(insets.bottom, 0) + QhSpacing.x6,
-                              onBegin: { scrubbing = true; following = false; setHeader(hidden: false) },
-                              onScrub: { ayah in
+                              onBegin: { Track.tap("reader_begin"); scrubbing = true; following = false; setHeader(hidden: false) },
+                              onScrub: { ayah in Track.tap("reader_scrub");
                                   tracker.pin = ayah - 1
                                   var transaction = Transaction(); transaction.disablesAnimations = true
                                   withTransaction(transaction) { proxy.scrollTo(ayah - 1, anchor: .top) }
                                   refreshReading()
                               },
-                              onEnd: { from, to in
+                              onEnd: { from, to in Track.tap("reader_end");
                                   scrubbing = false
                                   offerJumpBack(from: from, to: to)
                               })
@@ -580,7 +580,7 @@ private struct ReaderContent: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if let recall, recall.active {
             ToolbarItem(placement: .topBarLeading) {
-                Button { recall.requestExit() } label: {
+                Button { Track.tap("reader_request_exit"); recall.requestExit() } label: {
                     Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
                 }
                 .accessibilityLabel(copy.hifz.exit)
@@ -598,7 +598,7 @@ private struct ReaderContent: View {
             title: model.title(copy: copy),
             place: nil,
             backLabel: copy.reader.back, appearanceLabel: copy.reader.textSettings, goToHint: copy.goTo.title,
-            onBack: { router.pop() }, onGoTo: { sheet = .goTo }, onAppearance: { sheet = .appearance },
+            onBack: { Track.tap("reader_back"); router.pop() }, onGoTo: { Track.tap("reader_go_to"); sheet = .goTo }, onAppearance: { Track.tap("reader_appearance"); sheet = .appearance },
             more: { moreMenu }
         )
         .offset(y: headerHidden ? -90 : 0)
@@ -614,15 +614,15 @@ private struct ReaderContent: View {
         let current = max(Int(truncating: model.currentAyah.value), 1)
         let marked = IosUi.shared.bookmarkStore.isBookmarked(surah: Int32(model.number), ayah: Int32(current))
         return Menu {
-            Button { sheet = .goTo } label: { Label(r.menuGoTo, systemImage: "number") }
-            Button { startRecall(at: nil) } label: { Label(r.menuCheck, systemImage: "eye") }
-            Button { startReadAlong() } label: { Label(r.menuReadAlong, systemImage: "mic") }
-            Button { router.push(.tafsir(surah: model.number, ayah: 1, tafsirId: nil)) } label: { Label(r.menuSurahTafsir, systemImage: "book.pages") }
-            Button {
+            Button { Track.tap("reader_sheet_go_to"); sheet = .goTo } label: { Label(r.menuGoTo, systemImage: "number") }
+            Button { Track.tap("reader_start_recall"); startRecall(at: nil) } label: { Label(r.menuCheck, systemImage: "eye") }
+            Button { Track.tap("reader_start_read_along"); startReadAlong() } label: { Label(r.menuReadAlong, systemImage: "mic") }
+            Button { Track.tap("reader_open_tafsir"); router.push(.tafsir(surah: model.number, ayah: 1, tafsirId: nil)) } label: { Label(r.menuSurahTafsir, systemImage: "book.pages") }
+            Button { Track.tap("reader_menu_bookmark");
                 if IosUi.shared.bookmarkStore.toggle(surah: Int32(model.number), ayah: Int32(current)) { QhHaptics.shared.perform(.success) }
             } label: { Label(r.menuBookmark, systemImage: marked ? "bookmark.fill" : "bookmark") }
             Divider()
-            Button { sheet = .surah(status: false) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
+            Button { Track.tap("reader_sheet_surah"); sheet = .surah(status: false) } label: { Label(copy.reader.surahStatusTitle, systemImage: "circle.dashed") }
         } label: {
             Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink)
                 .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
@@ -696,8 +696,8 @@ private struct ReaderContent: View {
                               meta: "\(model.surah.map { copy.reader.revelationPlace(value: $0.surah.revelationType) } ?? "") \u{00B7} \(copy.reader.ayahCount(count: Int32(model.ayahs.count)))",
                               status: model.status.value,
                               learnedAyahs: model.coverage.value.map { Int($0.coveredAyahs.count) } ?? 0, initialStatusPage: status,
-                              onChoice: { model.vm.chooseSurah(target: $0) },
-                              onGoTo: { sheet = .goTo })
+                              onChoice: { Track.tap("reader_choice"); model.vm.chooseSurah(target: $0) },
+                              onGoTo: { Track.tap("reader_go_to_2"); sheet = .goTo })
         case .goTo:
             GoToSheetContent(surahs: goToSurahs(), currentSurah: model.number) { surah, ayah in goTo(surah, ayah) }
         case .ayah(let index):
@@ -711,7 +711,7 @@ private struct ReaderContent: View {
                     readAloudFrom: { surah, ayah in readAlong.request(surah: surah, ayah: ayah) }))
             }
         case .appearance:
-            AppearanceSheetContent(model: model, previewIndex: max(reading, 0), onView: chooseView, onOneByOne: openOneByOne)
+            AppearanceSheetContent(model: model, previewIndex: max(reading, 0), onView: chooseView, onOneByOne: { Track.tap("reader_one_by_one"); openOneByOne() })
         }
     }
 

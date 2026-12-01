@@ -129,8 +129,8 @@ struct RecallPassage<Bottom: View>: View {
                 state: st, ayah: ayah, face: face, readingSize: readingSize, showTajweed: showTajweed,
                 hiddenLabel: copy.hiddenText,
                 voice: voice?.inSurah == ayah.ayah ? voice : nil,
-                onReveal: { host.reveal() },
-                onPeekAyah: { host.peekAyah(position: st.position) }
+                onReveal: { Track.tap("common_reveal"); host.reveal() },
+                onPeekAyah: { Track.tap("common_peek_ayah"); host.peekAyah(position: st.position) }
             )
         }
         if let state, let content {

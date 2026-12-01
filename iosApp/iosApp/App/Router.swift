@@ -296,10 +296,48 @@ final class Router {
     }
 
     func setPath(_ path: [Route], of tab: AppTab) {
+        reportSurahOpened(old: self.path(of: tab), new: path)
         switch tab {
         case .today: todayPath = path
         case .quran: quranPath = path
         case .settings: settingsPath = path.filter { $0 != .settings }
+        }
+    }
+
+    /// The way the next reader/mushaf was asked for (`surah_opened.source`); set by the entrance, used once by `reportSurahOpened`.
+    private var pendingSource: String?
+    private var linkSource = "deep_link"
+
+    /// `surah_opened`: a reader or a mushaf page came on top of a stack (pushed or replaced; going back to one does not count).
+    private func reportSurahOpened(old: [Route], new: [Route]) {
+        guard let top = new.last, new.count >= old.count, top != old.last else { return }
+        let surah: Int
+        let mode: String
+        var origin = "goto"
+        switch top {
+        case let .reader(s, _, o, _, _, _): surah = s; mode = "list"; origin = o
+        case let .mushaf(page, key):
+            if let key, let first = key.split(separator: ":").first, let s = Int(first) { surah = s }
+            else { surah = Int(MushafPages.shared.firstAyahOf(page: Int32(page)).surah) }
+            mode = "mushaf"
+        default: return
+        }
+        let source = pendingSource ?? Router.surahSource(origin: origin)
+        pendingSource = nil
+        Track.surahOpened(surah, source: source, readingMode: mode)
+    }
+
+    /// The origin words of the entrances (`openReader(origin:)`) as the words of `surah_opened.source`.
+    static func surahSource(origin: String) -> String {
+        switch origin {
+        case "list", "map", "onboarding", "my_surahs": return "surah_list"
+        case "search": return "search"
+        case "hero", "next", "player": return "continue"
+        case "follow", "reminder": return "notification"
+        case "season", "nights": return "today"
+        case "pages", "similar", "quiz": return "goto"
+        case "bookmarks": return "bookmark"
+        default: return origin
         }
     }
 
@@ -480,8 +518,9 @@ final class Router {
     /// Every `quranhifz://` link (notifications, widgets): parsed by the shared `DeepLink` (the same one the
     /// Android activity asks), then mapped to a screen. Returns true when it was one of ours. A link first drops every stack and every cover.
     @discardableResult
-    func open(url: URL) -> Bool {
+    func open(url: URL, source: String = "deep_link") -> Bool {
         guard url.scheme == "quranhifz" else { return false }
+        linkSource = source
         guard let target = DeepLink.shared.parse(url: url.absoluteString) else { return false }
         DeepLink.shared.noteOpened(target: target)
         deepLinkedThisLaunch = true
@@ -529,9 +568,9 @@ final class Router {
         case .listen:
             // The widget's "Listen": the Quran tab at home, and the surah starts on the mini player (back from the reader lands here too).
             if let surah { pendingListen = ListenRequest(surah: surah, ayah: ayah ?? 1) }
-        case .reader: if let surah { openReader(surah, ayah: ayah, origin: "reminder", in: .quran) }
-        case .follow: if let surah { openReader(surah, ayah: ayah, origin: "follow", in: .quran, readAlong: true) }
-        case .mushaf: if let page = target.page { openStack([.mushaf(page: Int(truncating: page), ayahKey: nil)], in: .quran) }
+        case .reader: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "reminder", in: .quran) }
+        case .follow: if let surah { pendingSource = linkSource; openReader(surah, ayah: ayah, origin: "follow", in: .quran, readAlong: true) }
+        case .mushaf: if let page = target.page { pendingSource = linkSource; openStack([.mushaf(page: Int(truncating: page), ayahKey: nil)], in: .quran) }
         case .tafsir: if let surah, let ayah { openStack([.tafsir(surah: surah, ayah: ayah, tafsirId: nil)], in: .quran) }
         }
     }

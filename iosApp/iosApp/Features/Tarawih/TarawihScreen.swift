@@ -95,7 +95,7 @@ struct TarawihScreen: View {
             placeRow(s.tarawihFrom, from) { picking = .from }
             placeRow(s.tarawihTo, to) { picking = .to }
             Text(s.tarawihSummary(range: rangeText, pages: Int32(pages))).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(fromListening ? s.tarawihUseThis : s.tarawihSave, size: .l, icon: "checkmark", fullWidth: true) { saveNight() }
+            QhButton(fromListening ? s.tarawihUseThis : s.tarawihSave, size: .l, icon: "checkmark", fullWidth: true) { Track.tap("tarawih_save_night"); saveNight() }
                 .listRowInsets(EdgeInsets(top: QhSpacing.x2, leading: QhSpacing.x3, bottom: QhSpacing.x2, trailing: QhSpacing.x3))
         } header: {
             Text(fromListening ? s.tarawihAfterTitle : s.tarawihManualTitle).textCase(nil)
@@ -165,12 +165,12 @@ struct TarawihScreen: View {
     @ViewBuilder
     private func nightButtons(_ s: SeasonUiCopy, _ night: TarawihNight, hasPlan: Bool) -> some View {
         if hasPlan {
-            Button { model.khatm.vm.markUpTo(page: Int32(night.lastPage)) } label: {
+            Button { Track.tap("tarawih_mark_up_to"); model.khatm.vm.markUpTo(page: Int32(night.lastPage)) } label: {
                 Label(s.tarawihMarkKhatm, systemImage: "book").frame(minHeight: QhSpacing.minTouch)
             }
             .buttonStyle(.borderless)
         }
-        Button(role: .destructive) { deleteNight(night) } label: {
+        Button(role: .destructive) { Track.tap("tarawih_delete_night"); deleteNight(night) } label: {
             Label(s.tarawihDelete, systemImage: "trash").frame(minHeight: QhSpacing.minTouch)
         }
         .buttonStyle(.borderless)
@@ -180,7 +180,7 @@ struct TarawihScreen: View {
     private func listenSection(_ s: SeasonUiCopy) -> some View {
         Section {
             Text(s.tarawihListenBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(s.tarawihListenStart, size: .l, icon: "mic", fullWidth: true) { startListening() }
+            QhButton(s.tarawihListenStart, size: .l, icon: "mic", fullWidth: true) { Track.tap("tarawih_listen_start"); startListening() }
                 .listRowInsets(EdgeInsets(top: QhSpacing.x2, leading: QhSpacing.x3, bottom: QhSpacing.x2, trailing: QhSpacing.x3))
         } header: {
             HStack(spacing: QhSpacing.x2) {
@@ -370,7 +370,7 @@ private struct TarawihListeningView: View {
         case .denied:
             Text(copy.deniedTitle).qhText({ $0.title2 }, color: { _ in white })
             Text(copy.deniedBody).qhText({ $0.callout }, color: { _ in white.opacity(0.8) }).multilineTextAlignment(.center)
-            QhButton(copy.openSettings, variant: .tonal, size: .m, icon: "gearshape") {
+            QhButton(copy.openSettings, variant: .tonal, size: .m, icon: "gearshape") { Track.tap("tarawih_open_settings");
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
         case .failed:

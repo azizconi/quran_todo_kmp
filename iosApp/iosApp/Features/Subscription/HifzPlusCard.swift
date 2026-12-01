@@ -15,7 +15,7 @@ struct HifzPlusCard: View {
 
     var body: some View {
         let words = SettingsRootCopy.of(copy.language)
-        Button(action: open) {
+        Button(action: { Track.tap("subscription_open"); open() }) {
             HStack(alignment: .center, spacing: QhSpacing.x3) {
                 if !dynamicType.isAccessibilitySize { tile }
                 VStack(alignment: .leading, spacing: 2) {

@@ -110,8 +110,8 @@ struct ReaderVoiceHost: ViewModifier {
             .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
             .confirmationDialog(rv.markCorrect, isPresented: Binding(get: { recall?.redWord != nil }, set: { if !$0 { recall?.redWord = nil } }),
                                 titleVisibility: .hidden) {
-                Button(rv.markCorrect) { recall?.clearRedWord() }
-                Button(voiceCopy.cancel, role: .cancel) { recall?.redWord = nil }
+                Button(rv.markCorrect) { Track.tap("reader_mark_correct"); recall?.clearRedWord() }
+                Button(voiceCopy.cancel, role: .cancel) { Track.tap("reader_cancel"); recall?.redWord = nil }
             }
     }
 }

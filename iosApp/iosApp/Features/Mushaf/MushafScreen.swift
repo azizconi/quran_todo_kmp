@@ -87,8 +87,8 @@ struct MushafContent: View {
             pager(page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
                 if check == nil, zoomOn, chrome {
-                    MushafZoomControl(zoom: zoom, onOut: { stepZoom(-1) }, onIn: { stepZoom(1) }, onReset: { setZoom(1, animated: true) },
-                                      onClose: { withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
+                    MushafZoomControl(zoom: zoom, onOut: { Track.tap("mushaf_out"); stepZoom(-1) }, onIn: { Track.tap("mushaf_in"); stepZoom(1) }, onReset: { Track.tap("mushaf_reset"); setZoom(1, animated: true) },
+                                      onClose: { Track.tap("mushaf_close"); withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
                         .transition(.opacity)
                 }
                 if memory.isOn, check == nil {
@@ -101,7 +101,7 @@ struct MushafContent: View {
                     CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let mini, chrome {
                     MiniPlayerPill(player: mini, progress: model.player.progressValue,
-                                   onToggle: { model.player.vm.toggle() }, onStop: { model.player.vm.stop() })
+                                   onToggle: { Track.tap("mushaf_toggle"); model.player.vm.toggle() }, onStop: { Track.tap("mushaf_stop"); model.player.vm.stop() })
                         .padding(.horizontal, 12)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }

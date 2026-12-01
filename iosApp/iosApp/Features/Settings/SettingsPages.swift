@@ -90,8 +90,8 @@ struct SettingsPageScreen: View {
             }
         }
         .alert(transfer.importDialogTitle, isPresented: importBinding, presenting: model.importPrompt.value) { prompt in
-            Button(transfer.replace, role: .destructive) { model.vm.confirmReplace() }
-            Button(transfer.cancel, role: .cancel) {}
+            Button(transfer.replace, role: .destructive) { Track.tap("settings_replace"); model.vm.confirmReplace() }
+            Button(transfer.cancel, role: .cancel) { Track.tap("settings_cancel");}
         } message: { prompt in
             Text(transfer.importMessage(preview: prompt.preview, zone: .companion.currentSystemDefault()))
         }
@@ -117,19 +117,19 @@ struct SettingsPageScreen: View {
             SettingsSection(title: "") {
                 // The edition name is long («Центр «Рувад»»), so it is the row's second line, not a trailing value that wraps under the icon.
                 QhNavRow(title: f.translationEdition, description: edition.name.of(language: copy.language),
-                         icon: "character.book.closed", iconTint: qh.colors.gold) { sheet = .translation }
-                QhSwitchRow(title: s.translation, isOn: readerBinding(\.showTranslation, model.setShowTranslation),
+                         icon: "character.book.closed", iconTint: qh.colors.gold) { Track.tap("settings_translation_edition"); sheet = .translation }
+                QhSwitchRow(title: s.translation, isOn: Track.bind(readerBinding(\.showTranslation, model.setShowTranslation), "settings_translation"),
                             icon: "text.alignleft", iconTint: qh.colors.primary)
             }
             SettingsSection(title: f.sectionReadingSound) {
                 QhValueRow(title: s.reciter, value: model.reciter.value.shortName(language: env.language),
-                           icon: "waveform", iconTint: qh.colors.gold) { sheet = .reciter }
-                QhSwitchRow(title: s.highlightAyah, isOn: readerBinding(\.highlightPlayingAyah, model.setHighlight),
+                           icon: "waveform", iconTint: qh.colors.gold) { Track.tap("settings_reciter"); sheet = .reciter }
+                QhSwitchRow(title: s.highlightAyah, isOn: Track.bind(readerBinding(\.highlightPlayingAyah, model.setHighlight), "settings_highlight_ayah"),
                             icon: "highlighter", iconTint: qh.colors.gold)
                 QhSwitchRow(title: s.keepScreenOn,
-                            isOn: Binding(get: { model.keepScreenOn.value.boolValue }, set: { model.vm.setKeepScreenOn(value: $0) }),
+                            isOn: Track.bind(Binding(get: { model.keepScreenOn.value.boolValue }, set: { model.vm.setKeepScreenOn(value: $0) }), "settings_keep_screen_on"),
                             icon: "eye", iconTint: qh.colors.learned)
-                QhSwitchRow(title: s.autoplay, isOn: readerBinding(\.autoplayOnOpen, model.setAutoplay),
+                QhSwitchRow(title: s.autoplay, isOn: Track.bind(readerBinding(\.autoplayOnOpen, model.setAutoplay), "settings_autoplay"),
                             icon: "play.circle", iconTint: qh.colors.primary)
             }
         }
@@ -140,13 +140,13 @@ struct SettingsPageScreen: View {
                 return Group {
             SettingsSection(title: "") {
                 QhNavRow(title: f.textAndFont,
-                         icon: "textformat.size", iconTint: qh.colors.due) { router.push(.textSize) }
-                QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) {
+                         icon: "textformat.size", iconTint: qh.colors.due) { Track.tap("settings_text_and_font"); router.push(.textSize) }
+                QhValueRow(title: s.language, value: env.language.nativeLabel, icon: "globe", iconTint: qh.colors.primary) { Track.tap("settings_language");
                     sheet = .language
                 }
             }
             SettingsSection(title: "") {
-                Picker(selection: themeBinding) {
+                Picker(selection: Track.bind(themeBinding, "settings_theme")) {
                     Text(s.themeSystem).tag(ThemeChoice.system)
                     Text(s.themeLight).tag(ThemeChoice.light)
                     Text(s.themeDark).tag(ThemeChoice.dark)
@@ -164,7 +164,7 @@ struct SettingsPageScreen: View {
                         IosTransferApply.shared.refreshWidget()
                     }
                 }
-                QhSwitchRow(title: s.haptics, isOn: hapticsBinding,
+                QhSwitchRow(title: s.haptics, isOn: Track.bind(hapticsBinding, "settings_haptics"),
                             icon: "iphone.radiowaves.left.and.right", iconTint: qh.colors.primary)
             }
         }
@@ -182,31 +182,22 @@ struct SettingsPageScreen: View {
 
     /// Data and backup: downloads, notes, the backup file, iCloud (Hifz+, only where the store exists), usage statistics.
     private func dataAndBackup(_ s: SettingsCopy, _ transfer: TransferCopy) -> some View {
-        let trust = copy.trust
         return Group {
             SettingsSection(title: s.sectionData) {
                 QhValueRow(title: copy.s7Downloads.title, value: audioBytes.map { copy.s7Downloads.sizeLabel(bytes: $0) } ?? "…",
-                           icon: "arrow.down.circle", iconTint: qh.colors.primary) {
+                           icon: "arrow.down.circle", iconTint: qh.colors.primary) { Track.tap("settings_open_downloads");
                     router.push(.downloads)
                 }
                 QhNavRow(title: copy.analyticsCopy.notesRowTitle,
-                         icon: "note.text", iconTint: qh.colors.gold) {
+                         icon: "note.text", iconTint: qh.colors.gold) { Track.tap("settings_notes_row_title");
                     router.push(.notes)
                 }
                 QhNavRow(title: transfer.backupTitle, description: lastBackupLine(transfer),
-                         icon: "square.and.arrow.down", iconTint: qh.colors.primary) { sheet = .backup }
+                         icon: "square.and.arrow.down", iconTint: qh.colors.primary) { Track.tap("settings_backup_title"); sheet = .backup }
                     .disabled(model.busy.value.boolValue)
             }
             // iCloud sync is a Hifz+ feature: hidden while Hifz+ is not available (a Release build without a store key).
             if HifzPlusStore.shared.isAvailable { ICloudSettingsSection(model: model) }
-            // The consent for usage statistics (off until the person agrees). Nothing to switch while the Firebase package is not linked:
-            // the backend is a no-op, so the toggle would promise nothing.
-            if FirebaseTelemetryBackend.isLinked {
-                SettingsSection(title: copy.s7Settings.form.sectionPrivacySources) {
-                    QhSwitchRow(title: trust.analyticsTitle, isOn: analyticsBinding, description: copy.consent.body,
-                                icon: "chart.bar", iconTint: qh.colors.learned)
-                }
-            }
         }
     }
 
@@ -214,17 +205,17 @@ struct SettingsPageScreen: View {
     private func about(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         let trust = copy.trust
         return SettingsSection(title: "") {
-            QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { sheet = .lessonIntro }
-            QhNavRow(title: s.privacyPolicy, icon: "hand.raised", iconTint: qh.colors.gold) {
+            QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { Track.tap("settings_lesson_how_row"); sheet = .lessonIntro }
+            QhNavRow(title: s.privacyPolicy, icon: "hand.raised", iconTint: qh.colors.gold) { Track.tap("settings_privacy_policy");
                 router.push(.privacy)
             }
-            QhNavRow(title: trust.sourcesRowTitle, icon: "books.vertical", iconTint: qh.colors.primary) { router.push(.sources) }
+            QhNavRow(title: trust.sourcesRowTitle, icon: "books.vertical", iconTint: qh.colors.primary) { Track.tap("settings_sources_row_title"); router.push(.sources) }
             if !SettingsLinks.versionLabel.isEmpty {
                 QhValueRow(title: s.version, value: SettingsLinks.versionLabel, icon: "info.circle", iconTint: qh.colors.primary)
             }
             // No dead button: the rate row appears once the app has an App Store id (SettingsLinks.appStoreId).
             if let review = SettingsLinks.reviewURL {
-                QhNavRow(title: s.rateApp, icon: "hand.thumbsup", iconTint: qh.colors.gold) {
+                QhNavRow(title: s.rateApp, icon: "hand.thumbsup", iconTint: qh.colors.gold) { Track.tap("settings_rate_app");
                     if !SettingsLinks.open(review) { toaster.show(s.storeUnavailable, kind: .error) }
                 }
             }
@@ -267,10 +258,6 @@ struct SettingsPageScreen: View {
             // The theme's own haptics are still off at this moment: let the person feel the new state.
             if on { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         })
-    }
-
-    private var analyticsBinding: Binding<Bool> {
-        Binding(get: { model.analyticsEnabled.value.boolValue }, set: { model.vm.setAnalyticsEnabled(value: $0) })
     }
 
     private func readerBinding(_ keyPath: KeyPath<SurahReaderPreferences, Bool>, _ set: @escaping (Bool) -> Void) -> Binding<Bool> {

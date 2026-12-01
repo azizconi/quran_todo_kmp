@@ -75,8 +75,8 @@ struct OnboardingView: View {
             ZStack {
                 Group {
                     switch step {
-                    case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
-                    case .textSize: TextSizeStep(language: env.language, onHold: { held = $0 })
+                    case .language: LanguageStep(language: env.language, onSelect: { Track.tap("onboarding_select"); env.setLanguage($0) })
+                    case .textSize: TextSizeStep(language: env.language, onHold: { Track.tap("onboarding_hold"); held = $0 })
                     case .goals: GoalsStep(model: model, ui: ui)
                     case .measures: MeasuresStep(model: model, ui: ui)
                     case .known: KnownStep(model: model, ui: ui)
@@ -152,6 +152,7 @@ struct OnboardingView: View {
                     withQhAnimation(QhMotion.bouncy) { dragX = 0 }
                     return
                 }
+                Track.gesture(dragX < 0 ? "swipe_left" : "swipe_right", "onboarding_page")
                 let predicted = value.predictedEndTranslation.width
                 let threshold = pageWidth * 0.28
                 if (dragX < -threshold || predicted < -pageWidth * 0.6) && dragX < 0 && canForward(ui, step) {
@@ -180,7 +181,7 @@ struct OnboardingView: View {
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
-                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { goBack() }
+                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { Track.tap("onboarding_back_label"); goBack() }
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
@@ -263,7 +264,7 @@ struct OnboardingView: View {
                 Text(note).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
-            QhButton(primary, loading: loading, fullWidth: true, action: onPrimary).disabled(!enabled)
+            QhButton(primary, loading: loading, fullWidth: true, action: { Track.tap("onboarding_primary"); onPrimary() }).disabled(!enabled)
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x2)

@@ -109,7 +109,7 @@ struct LessonRecallStage: View {
                         FocusAyah(ayah: display, level: Int(current.hint), hiddenLabel: rc.hiddenText,
                                   place: l.ayahOf(place: Int32(index + 1), ayahs: Int32(session.items.count)),
                                   voice: overlay?.inSurah == display.ayah ? overlay : nil, shake: shake,
-                                  onFlaggedWord: { voice.clear(word: $0) })
+                                  onFlaggedWord: { Track.tap("lesson_flagged_word"); voice.clear(word: $0) })
                             .id("focus-\(index)")
                             .transition(reduced ? .opacity : .push(from: .bottom))
                     }
@@ -141,7 +141,7 @@ struct LessonRecallStage: View {
                             if work.partRedoPending {
                                 Text(l.redoHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                             }
-                            QhButton(work.partRedoPending ? l.redoButton : c.next, fullWidth: true) { model.vm.nextChunk(work: work) }
+                            QhButton(work.partRedoPending ? l.redoButton : c.next, fullWidth: true) { Track.tap("lesson_next_chunk"); model.vm.nextChunk(work: work) }
                         }
                     } else if let recallVoice, recallVoice.takesOver {
                         RecallVoiceBar(voice: recallVoice)
@@ -191,7 +191,7 @@ struct LessonRecallStage: View {
         }
         HStack(spacing: QhSpacing.x2) {
             if let nextName, !finished {
-                QhButton("\(l.hintButton) · \(nextName)", variant: .tonal, size: .m, icon: "lightbulb", fullWidth: true) {
+                QhButton("\(l.hintButton) · \(nextName)", variant: .tonal, size: .m, icon: "lightbulb", fullWidth: true) { Track.tap("lesson_hint");
                     hint(item)
                 }
                 .disabled(answering)
@@ -207,8 +207,8 @@ struct LessonRecallStage: View {
                         iconOnly: false) { recallVoice.onStart() }
         }
         // The colours never swap: «With a mistake» is the tonal one on the left (above «I remember» when stacked), «I remember» the filled one.
-        let remembered = QhButton(l.markRemembered, variant: .primary, size: .l, fullWidth: true) { answer(item, remembered: true) }
-        let mistake = QhButton(l.markMistake, variant: .tonal, size: .l, fullWidth: true) { answer(item, remembered: false) }
+        let remembered = QhButton(l.markRemembered, variant: .primary, size: .l, fullWidth: true) { Track.tap("lesson_mark_remembered"); answer(item, remembered: true) }
+        let mistake = QhButton(l.markMistake, variant: .tonal, size: .l, fullWidth: true) { Track.tap("lesson_mark_mistake"); answer(item, remembered: false) }
         if stacked {
             VStack(spacing: QhSpacing.x2) { remembered; mistake }.disabled(answering)
         } else {
@@ -270,7 +270,7 @@ struct LessonRecallStage: View {
             HStack(spacing: QhSpacing.x2) { hardToggle(l); changeMenu(l) }
             VStack(alignment: .leading, spacing: QhSpacing.x1) { hardToggle(l); changeMenu(l) }
         }
-        QhButton(c.next, loading: saving, fullWidth: true) {
+        QhButton(c.next, loading: saving, fullWidth: true) { Track.tap("lesson_next");
             model.vm.finishRecall(work: work, rating: rating, markHard: markedHard)
         }
         .disabled(saving)
@@ -279,7 +279,7 @@ struct LessonRecallStage: View {
     /// «Hard»: one tap marks the whole passage, it comes first next time; a second tap takes the mark off.
     private func hardToggle(_ l: LessonListenCopy) -> some View {
         // Off: tonal with an empty flag; on: filled with a check (not colour alone).
-        QhButton(markedHard ? l.markedHard : l.markHard, variant: markedHard ? .primary : .tonal, size: .m, icon: markedHard ? "checkmark" : "flag") {
+        QhButton(markedHard ? l.markedHard : l.markHard, variant: markedHard ? .primary : .tonal, size: .m, icon: markedHard ? "checkmark" : "flag") { Track.tap("lesson_tap");
             QhHaptics.shared.perform(.segment)
             withQhAnimation(QhMotion.snappy) { markedHard.toggle() }
         }
@@ -301,7 +301,7 @@ struct LessonRecallStage: View {
 
     @ViewBuilder
     private func option(_ title: String, value: PassageRating) -> some View {
-        Button {
+        Button { Track.tap("lesson_rating");
             rating = rating == value ? nil : value
         } label: {
             if rating == value { Label(title, systemImage: "checkmark") } else { Text(title) }

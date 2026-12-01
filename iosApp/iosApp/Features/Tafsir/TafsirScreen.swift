@@ -57,10 +57,10 @@ struct TafsirScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: QhSpacing.x4) {
                 HStack {
-                    QhIconButton(icon: "chevron.backward", label: t.previousAyah) { model.vm.go(delta: -1) }.disabled(ayah <= 1)
+                    QhIconButton(icon: "chevron.backward", label: t.previousAyah) { Track.tap("tafsir_previous_ayah"); model.vm.go(delta: -1) }.disabled(ayah <= 1)
                     Text("\(model.surahName.value) \u{00B7} \(t.ayahWord) \(ayah)").qhText({ $0.title2 }).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity).contentTransition(.numericText())
-                    QhIconButton(icon: "chevron.forward", label: t.nextAyah) { model.vm.go(delta: 1) }.disabled(ayah >= Int(model.vm.ayahCount))
+                    QhIconButton(icon: "chevron.forward", label: t.nextAyah) { Track.tap("tafsir_next_ayah"); model.vm.go(delta: 1) }.disabled(ayah >= Int(model.vm.ayahCount))
                 }
                 .staggeredEnter(index: 0, state: stagger)
                 if let page {
@@ -79,7 +79,7 @@ struct TafsirScreen: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: QhSpacing.x2) {
                         ForEach(TafsirSource.companion.chipsFor(language: copy.language), id: \.key) { entry in
-                            QhChip(label: t.chip(source: entry), selected: entry == source) { model.vm.select(next: entry) }
+                            QhChip(label: t.chip(source: entry), selected: entry == source) { Track.tap("tafsir_select"); model.vm.select(next: entry) }
                         }
                     }
                 }
@@ -108,13 +108,13 @@ struct TafsirScreen: View {
             case .missing:
                 // The sentence of "no network" is the one of the plan: the tafsir needs the network, the rest of the app does not.
                 // «Попробовать снова» is the main button; «Скачать тафсир на потом» keeps trying quietly and says so.
-                QhStateView(screen: .tafsir, kind: .offline, onAction: { model.vm.retry() }, onSecondary: QhSecondaryAction {
+                QhStateView(screen: .tafsir, kind: .offline, onAction: { Track.tap("tafsir_retry"); model.vm.retry() }, onSecondary: QhSecondaryAction {
                     model.vm.downloadLater()
                     env.toaster.show(t.downloadLaterNote, kind: .info)
                 })
             case .ready(let state):
                 if let page, page.passage == nil {
-                    QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source)), onAction: {
+                    QhStateView(screen: .tafsir, kind: .empty, title: copy.state.tafsirEmpty(name: t.chip(source: source)), onAction: { Track.tap("tafsir_action");
                         let all = TafsirSource.companion.chipsFor(language: copy.language)
                         if let index = all.firstIndex(of: source), !all.isEmpty { model.vm.select(next: all[(index + 1) % all.count]) }
                     })
