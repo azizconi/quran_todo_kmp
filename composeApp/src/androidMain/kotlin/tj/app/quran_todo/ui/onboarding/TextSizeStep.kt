@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -120,11 +122,13 @@ internal fun TextSizeStep(
         }
     }
     val latestIndex by rememberUpdatedState(index)
+    val pageDensity = LocalDensity.current
+    val dialDensity = remember { pageDensity }
 
+    // The ayah grows with the size, so it scrolls in its own area; the dial stays put under the finger at the bottom.
     Column(
         Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .fillMaxSize()
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x2, bottom = QhSpacing.x4),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -144,21 +148,32 @@ internal fun TextSizeStep(
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(QhSpacing.x4))
-        ReaderPreviewCard(
-            caption = if (surahName == null) "1:2" else "$surahName · 1:2",
-            ayahs = listOf(FatihaSecondAyah),
-            fontStyle = LocalReadingFontStyle.current,
-            fontSize = arabicSize,
-            translation = translation,
-            translationSize = translationSize,
-            modifier = Modifier.pinchToStep { delta -> choose(latestIndex + delta) },
-        )
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            ReaderPreviewCard(
+                caption = if (surahName == null) "1:2" else "$surahName · 1:2",
+                ayahs = listOf(FatihaSecondAyah),
+                fontStyle = LocalReadingFontStyle.current,
+                fontSize = arabicSize,
+                translation = translation,
+                translationSize = translationSize,
+                modifier = Modifier.pinchToStep { delta -> choose(latestIndex + delta) },
+            )
+        }
         Spacer(Modifier.height(QhSpacing.x4))
-        SizeDial(
-            index = index,
-            labels = TextPresets.all.map { form.presetName(it.id) },
-            onChoose = choose,
-        )
+        // The size changes the density of the page; a pointer node resets its gesture on every density change, so the dial keeps
+        // the density the page opened with and the finger can run across all three stops in one drag.
+        CompositionLocalProvider(LocalDensity provides dialDensity) {
+            SizeDial(
+                index = index,
+                labels = TextPresets.all.map { form.presetName(it.id) },
+                onChoose = choose,
+            )
+        }
     }
 }
 
@@ -226,39 +241,47 @@ private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) 
                 val widthPx = with(density) { maxWidth.toPx() }
                 val thumbPx = with(density) { ThumbSize.toPx() }
                 val travel = (widthPx - thumbPx).coerceAtLeast(1f)
-                val stopX: (Int) -> Float = { travel * it / (stops - 1) }
-                val thumb = remember { Animatable(stopX(index)) }
+                val latestTravel by rememberUpdatedState(travel)
+                // The thumb lives in fractions of the track (0..1): the page grows while the finger is down, and a width change
+                // must neither strand the thumb between stops nor restart the gesture.
+                val stopFraction: (Int) -> Float = { it.toFloat() / (stops - 1) }
+                val stopX: (Int) -> Float = { travel * stopFraction(it) }
+                val thumb = remember { Animatable(stopFraction(index)) }
                 var dragging by remember { mutableStateOf(false) }
-                LaunchedEffect(index, travel) {
+                LaunchedEffect(index) {
                     if (!dragging) {
-                        if (reduced) thumb.snapTo(stopX(index)) else thumb.animateTo(stopX(index), QhMotion.bouncy())
+                        if (reduced) thumb.snapTo(stopFraction(index)) else thumb.animateTo(stopFraction(index), QhMotion.bouncy())
                     }
                 }
-                val nearest: (Float) -> Int = { x -> (x / travel * (stops - 1)).roundToInt().coerceIn(0, stops - 1) }
-                val trackModifier = Modifier
-                    .pointerInput(travel) {
-                        detectTapGestures { offset -> latestChoose(nearest(offset.x - thumbPx / 2)) }
+                val nearest: (Float) -> Int = { f -> (f * (stops - 1)).roundToInt().coerceIn(0, stops - 1) }
+                val settle: () -> Unit = {
+                    dragging = false
+                    scope.launch {
+                        if (reduced) thumb.snapTo(stopFraction(latestIndex)) else thumb.animateTo(stopFraction(latestIndex), QhMotion.bouncy<Float>())
                     }
-                    .pointerInput(travel) {
-                        detectHorizontalDragGestures(
-                            onDragStart = { offset ->
-                                dragging = true
-                                scope.launch { thumb.snapTo((offset.x - thumbPx / 2).coerceIn(0f, travel)) }
-                            },
-                            onDragEnd = {
-                                dragging = false
-                                scope.launch { thumb.animateTo(stopX(latestIndex), QhMotion.bouncy<Float>()) }
-                            },
-                            onDragCancel = {
-                                dragging = false
-                                scope.launch { thumb.animateTo(stopX(latestIndex), QhMotion.bouncy<Float>()) }
-                            },
-                        ) { change, dx ->
-                            change.consume()
-                            val x = (thumb.value + dx).coerceIn(0f, travel)
-                            scope.launch { thumb.snapTo(x) }
-                            val stop = nearest(x)
-                            if (stop != latestIndex) latestChoose(stop)
+                }
+                val trackModifier = Modifier
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset -> latestChoose(nearest((offset.x - thumbPx / 2) / latestTravel)) }
+                    }
+                    .pointerInput(Unit) {
+                        try {
+                            detectHorizontalDragGestures(
+                                onDragStart = { offset ->
+                                    dragging = true
+                                    scope.launch { thumb.snapTo(((offset.x - thumbPx / 2) / latestTravel).coerceIn(0f, 1f)) }
+                                },
+                                onDragEnd = settle,
+                                onDragCancel = settle,
+                            ) { change, dx ->
+                                change.consume()
+                                val f = (thumb.value + dx / latestTravel).coerceIn(0f, 1f)
+                                scope.launch { thumb.snapTo(f) }
+                                val stop = nearest(f)
+                                if (stop != latestIndex) latestChoose(stop)
+                            }
+                        } finally {
+                            if (dragging) settle()
                         }
                     }
                 Box(Modifier.fillMaxWidth().height(48.dp).then(trackModifier), contentAlignment = Alignment.CenterStart) {
@@ -274,7 +297,7 @@ private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) 
                     Box(
                         Modifier
                             .padding(start = ThumbSize / 2)
-                            .width(with(density) { thumb.value.toDp() })
+                            .width(with(density) { (thumb.value * travel).toDp() })
                             .height(6.dp)
                             .clip(CircleShape)
                             .background(colors.primary),
@@ -297,7 +320,7 @@ private fun SizeDial(index: Int, labels: List<String>, onChoose: (Int) -> Unit) 
                     val grow by animateFloatAsState(if (dragging) 1.12f else 1f, QhMotion.press<Float>().orSnap(), label = "thumb-grow")
                     Box(
                         Modifier
-                            .offset { IntOffset(thumb.value.roundToInt(), 0) }
+                            .offset { IntOffset((thumb.value * travel).roundToInt(), 0) }
                             .size(ThumbSize * grow)
                             .shadow(6.dp, CircleShape)
                             .clip(CircleShape)
