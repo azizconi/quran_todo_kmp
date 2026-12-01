@@ -10,6 +10,8 @@ import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -592,6 +594,7 @@ private fun ReaderContent(
                 bottom = dockVisibleHeight + QhSpacing.x8,
             ),
             headerData = headerData,
+            celebration = celebration,
             status = status,
             learnedFraction = learnedFraction,
             headerStyle = headerStyle,
@@ -735,7 +738,8 @@ private fun ReaderContent(
             )
             AnimatedVisibility(
                 visible = player.elsewhereSurah != null,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 val elsewhere = player.elsewhereSurah
@@ -749,7 +753,8 @@ private fun ReaderContent(
             }
             AnimatedVisibility(
                 visible = showJumpPill,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+        enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 JumpToCurrentPill(
@@ -858,6 +863,8 @@ private fun ReaderContent(
                 previewTranslation = ayahs.firstOrNull { it.numberInSurah == (firstVisibleAyah.value.coerceAtLeast(0) + 1) }
                     ?.let { translations[it.number] },
                 onOpenTextSize = onOpenTextSize,
+                previewSurah = surahNumber,
+                previewAyah = firstVisibleAyah.value.coerceAtLeast(0) + 1,
             )
         }
 
@@ -871,6 +878,7 @@ private fun ReaderList(
     surah: SurahWithAyahs,
     contentPadding: PaddingValues,
     headerData: ReaderHeaderData,
+    celebration: Int,
     status: SurahTodoStatus?,
     learnedFraction: Float,
     headerStyle: TextStyle,
@@ -912,6 +920,34 @@ private fun ReaderList(
     val surahNumber = surah.surah.number
     // The settings of the rows are read once here, not by every visible row.
     val rowPrefs = tj.app.quran_todo.ui.reader.components.rememberAyahRowPrefs()
+    // «Следующая сура» as a continuing list (as on iOS): the end of the surah rides up (0.55 s) until the card is at the top, where the
+    // next header will stand, the card dissolves (0.18 s), and only then the next reader opens, so the step reads as one scroll.
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHaptics.current
+    val reducedMotion = LocalReducedMotion.current
+    var leaving by remember { mutableStateOf(false) }
+    var dissolve by remember { mutableStateOf(false) }
+    val cardAlpha by animateFloatAsState(if (dissolve) 0f else 1f, tween(180), label = "next-card")
+    val goNext = {
+        if (!leaving) {
+            haptics.perform(HapticKind.Step)
+            if (reducedMotion) {
+                onOpenNext()
+            } else {
+                leaving = true
+                scope.launch {
+                    launch {
+                        delay(450)
+                        dissolve = true
+                    }
+                    val end = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "end" }
+                    if (end != null && end.offset > 0) listState.animateScrollBy(end.offset.toFloat(), tween(550, easing = FastOutSlowInEasing))
+                    delay(110)
+                    onOpenNext()
+                }
+            }
+        }
+    }
     LazyColumn(
         state = listState,
         contentPadding = contentPadding,
@@ -927,6 +963,7 @@ private fun ReaderList(
                     headerStyle = headerStyle,
                     bismillahStyle = arabicStyle,
                     enter = enter,
+                    celebration = celebration,
                 )
                 if (rowPrefs.tajweed.enabled) {
                     InlineHint(
@@ -1005,7 +1042,8 @@ private fun ReaderList(
                     arabicStyle = nextNameStyle,
                     copy = copy,
                     enter = enter,
-                    onClick = onOpenNext,
+                    onClick = goNext,
+                    modifier = Modifier.graphicsLayer { alpha = cardAlpha },
                 )
             } else {
                 QuranFinishedCard(copy = copy, enter = enter, onStartOver = onStartOver)

@@ -118,6 +118,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.ui.tajweed.TajweedArabicText
 
 private const val MinFontSize = ReadingSizes.MIN
 private const val MaxFontSize = ReadingSizes.MAX
@@ -142,6 +149,9 @@ fun AppearanceSheet(
     previewTranslation: String? = null,
     /** UX26-J: «Текст и шрифт…» opens the screen of E (`Dest.TextSize`); the sheet closes first. */
     onOpenTextSize: () -> Unit = {},
+    /** Where the preview ayah sits, so the preview can colour it with tajweed like the list does (0: unknown, plain text). */
+    previewSurah: Int = 0,
+    previewAyah: Int = 0,
 ) {
     val voice = rememberReaderVoiceCopy()
     val reading = rememberReadingCopy()
@@ -160,18 +170,34 @@ fun AppearanceSheet(
     var translationSlider by remember { mutableFloatStateOf(translationSize.toFloat()) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val size = settings.readingFontSize.coerceIn(MinFontSize, MaxFontSize)
-    // The thumb follows the finger directly; the app-wide setting is written whenever the whole number changes.
-    var sliderValue by remember { mutableFloatStateOf(size.toFloat()) }
+    // Everything on the main page is a draft until «Готово» (as on iOS): the sliders and the view tile only change the preview.
+    // A swipe down or Back throws the draft away, so nothing behind the sheet moves while the thumb does.
+    var sliderValue by remember { mutableFloatStateOf(settings.readingFontSize.coerceIn(MinFontSize, MaxFontSize).toFloat()) }
+    val size = sliderValue.roundToInt().coerceIn(MinFontSize, MaxFontSize)
+    var draftView by remember { mutableStateOf<ReaderView?>(null) }
+    val shownView = draftView ?: view
+    val draftTranslationSize = translationSlider.roundToInt()
 
     val aa = rememberReaderAaCopy()
     val close = rememberSheetCloser(sheetState, onDismiss)
     // Two pages: the main one is what the mockup shows; «Шрифт и тема» opens the page with everything else.
     var morePage by remember { mutableStateOf(false) }
 
+    // «Готово»: the draft is written once. «Страницы» leaves for the mushaf, the caller closes the sheet then.
+    val apply = {
+        if (size != settings.readingFontSize) setSettings(settings.copy(readingFontSize = size))
+        if (draftTranslationSize != translationSize) uiPrefs.setTranslationTextSize(draftTranslationSize)
+        if (shownView != view) onView(shownView)
+        if (shownView != ReaderView.PAGES) close()
+    }
+    // One fixed height that holds every control, so the sheet never jumps when the draft changes.
+    val sheetHeight = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
+
     QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_APPEARANCE) {
+        Column(Modifier.height(sheetHeight)) {
         Column(
             Modifier
+                .weight(1f)
                 // The sheet is its own window: the root never sees the finger that hits the theme control.
                 .themeRevealOriginTracker()
                 .padding(top = QhSpacing.x1)
@@ -182,10 +208,11 @@ fun AppearanceSheet(
                 AaHeader(title = aa.title, closeLabel = aa.close, onClose = close)
 
                 // The view of the reading: four tiles and a wide row that leaves for «Листать».
-                ViewTiles(view = view, copy = reading, oneByOneLabel = aa.oneByOneRow, onView = onView, onOneByOne = onOneByOne)
+                ViewTiles(view = shownView, copy = reading, oneByOneLabel = aa.oneByOneRow, onView = { draftView = it }, onOneByOne = onOneByOne)
 
-                // Two sliders and a short live preview of both sizes.
+                // Both rows always stay (the sheet does not jump); the one that does not apply to the draft view is dimmed and locked.
                 Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                    val arabicOn = shownView != ReaderView.PAGES
                     SizeRow(
                         label = aa.arabicShort,
                         description = reading.arabicSize,
@@ -193,51 +220,32 @@ fun AppearanceSheet(
                         range = MinFontSize..MaxFontSize,
                         sliderValue = sliderValue,
                         onSliderValue = { sliderValue = it },
-                        onChange = { rounded -> if (rounded != size) setSettings(settings.copy(readingFontSize = rounded)) },
+                        onChange = {},
+                        enabled = arabicOn,
+                        modifier = Modifier.alpha(if (arabicOn) 1f else 0.4f),
                     )
-                    // Size of the translation: only while the translation is on.
-                    if (view.showsTranslation) {
-                        SizeRow(
-                            label = aa.translationShort,
-                            description = reading.translationSize,
-                            value = translationSize,
-                            range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
-                            sliderValue = translationSlider,
-                            onSliderValue = { translationSlider = it },
-                            onChange = { rounded -> if (rounded != translationSize) uiPrefs.setTranslationTextSize(rounded) },
-                        )
-                    }
-                }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(QhTheme.shapes.md)
-                        .background(colors.surfaceMuted)
-                        .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
-                    verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
-                ) {
-                    Text(
-                        text = previewArabic.ifBlank { BismillahText },
-                        style = QhTheme.type.quranBody(getQuranFontFamily(), size.sp)
-                            .copy(lineHeight = (size * ReadingLineHeights.factor(LocalReadingFontStyle.current)).sp),
-                        color = colors.ink,
-                        textAlign = TextAlign.Start,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
+                    val translationOn = shownView.showsTranslation
+                    SizeRow(
+                        label = aa.translationShort,
+                        description = reading.translationSize,
+                        value = draftTranslationSize,
+                        range = UiPrefs.MIN_TRANSLATION_TEXT_SIZE..UiPrefs.MAX_TRANSLATION_TEXT_SIZE,
+                        sliderValue = translationSlider,
+                        onSliderValue = { translationSlider = it },
+                        onChange = {},
+                        enabled = translationOn,
+                        modifier = Modifier.alpha(if (translationOn) 1f else 0.4f),
                     )
-                    if (view.showsTranslation && !previewTranslation.isNullOrBlank()) {
-                        FootnoteText(
-                            text = previewTranslation,
-                            footnotes = null,
-                            style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.4f).sp),
-                            color = colors.ink,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
                 }
+                AaPreview(
+                    view = shownView,
+                    arabic = previewArabic,
+                    surah = previewSurah,
+                    ayah = previewAyah,
+                    arabicSize = size,
+                    translation = previewTranslation,
+                    translationSize = draftTranslationSize,
+                )
 
                 // Everything else lives one step further.
                 Row(
@@ -329,6 +337,82 @@ fun AppearanceSheet(
                 }
 
                 MarksLegend(goTo)
+            }
+        }
+        QhButton(
+            text = aa.done,
+            onClick = apply,
+            modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x2),
+            haptic = HapticKind.Step,
+        )
+        }
+    }
+}
+
+/**
+ * A short preview of the draft, in a box of a fixed height (so the sheet never jumps): one line of the ayah in the reader's own face and
+ * tajweed colours at the draft size, faded out at its end when it is cut; one line of its translation. A line the draft view does not show
+ * is left out, «Страницы» shows a page icon.
+ */
+@Composable
+private fun AaPreview(
+    view: ReaderView,
+    arabic: String,
+    surah: Int,
+    ayah: Int,
+    arabicSize: Int,
+    translation: String?,
+    translationSize: Int,
+) {
+    val colors = QhTheme.colors
+    val face = LocalReadingFontStyle.current
+    val lineHeight = (arabicSize * ReadingLineHeights.factor(face)).sp
+    val pages = view == ReaderView.PAGES
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .height(132.dp)
+            .clip(QhTheme.shapes.md)
+            .background(colors.surfaceMuted)
+            .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x1, if (pages) Alignment.CenterVertically else Alignment.Top),
+        horizontalAlignment = if (pages) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        if (pages) {
+            Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = colors.primary, modifier = Modifier.size(40.dp))
+        } else {
+            if (view.showsArabic) {
+                val style = QhTheme.type.quranBody(getQuranFontFamily(), arabicSize.sp).copy(lineHeight = lineHeight)
+                val text = arabic.ifBlank { BismillahText }
+                // One line; a longer ayah is cut and fades at its end, the reader behind the sheet shows all of it.
+                val fade = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = with(LocalDensity.current) { lineHeight.toDp() })
+                    .clipToBounds()
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.horizontalGradient(0.85f to Color.Black, 1f to Color.Transparent),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                if (surah > 0 && ayah > 0) {
+                    TajweedArabicText(surah = surah, ayahInSurah = ayah, text = text, style = style, color = colors.ink, modifier = fade)
+                } else {
+                    Text(text = displayQuranText(text, face), style = style, color = colors.ink, modifier = fade)
+                }
+            }
+            if (view.showsTranslation && !translation.isNullOrBlank()) {
+                FootnoteText(
+                    text = translation,
+                    footnotes = null,
+                    style = QhTheme.type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.4f).sp),
+                    color = colors.inkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -439,9 +523,11 @@ private fun SizeRow(
     sliderValue: Float,
     onSliderValue: (Float) -> Unit,
     onChange: (Int) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
         Text(label, style = QhTheme.type.body, color = colors.ink, modifier = Modifier.widthIn(min = 76.dp, max = 120.dp))
         QhSlider(
             value = sliderValue,
@@ -451,6 +537,7 @@ private fun SizeRow(
             },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = range.last - range.first - 1,
+            enabled = enabled,
             modifier = Modifier
                 .weight(1f)
                 .semantics { contentDescription = description },
