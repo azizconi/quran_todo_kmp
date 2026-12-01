@@ -98,7 +98,7 @@ val SourceGroups: List<SourceGroup> = listOf(
         // Every edition of the choice of the translation (task F4a) with its author, in the language of the edition: the list is made
         // from `TranslationCatalog`, so an edition that is added there is named here at once.
         // An edition still waiting for its check is not in the app for users, so it is not listed either.
-        TranslationCatalog.all.filter { it.approved }.map { edition ->
+        TranslationCatalog.all.filter { it.approved && !TranslationCatalog.isRetired(it) }.map { edition ->
             SourceItem(
                 title = "${edition.language.nativeName} · ${edition.name.of(edition.appLanguage ?: AppLanguage.EN)}",
                 author = edition.author.of(edition.appLanguage ?: AppLanguage.EN),
@@ -109,7 +109,8 @@ val SourceGroups: List<SourceGroup> = listOf(
                     TranslationOrigin.QURAN_COM -> "$QuranCom · api.quran.com · translation ${edition.remoteId}"
                 },
                 url = when (edition.origin) {
-                    TranslationOrigin.ALQURAN_CLOUD -> "https://alquran.cloud"
+                    // Tanzil's translation list (its terms: the text is unchanged and the source is credited with a link).
+                    TranslationOrigin.ALQURAN_CLOUD -> "https://tanzil.net/trans/"
                     TranslationOrigin.QURAN_ENC -> "https://quranenc.com"
                     TranslationOrigin.QURAN_COM -> "https://quran.com"
                 },

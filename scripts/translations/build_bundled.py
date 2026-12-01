@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Builds the translations that ship inside the app (stage 1 of the offline translations plan).
 
-For every edition of EDITIONS it downloads the 114 surahs from QuranEnc
+Editions of QuranEnc (`qe:`), quran.com (`qc:84`) and alquran.cloud (`ru.muntahab`) are bundled; the last two as the app
+downloads them (text of alquran.cloud unchanged, quran.com with footnote markers and tags removed, no footnotes).
+
+For every edition of EDITIONS from QuranEnc it downloads the 114 surahs
 (https://quranenc.com/api/v1/translation/sura/{key}/{sura}, the same address the app uses), checks them (114 surahs, 6236 ayahs,
 the ayah count of every surah, no empty text) and writes
 composeApp/src/commonMain/composeResources/files/translations/{key with ':' -> '_'}.tsvgz
@@ -27,6 +30,7 @@ Python 3, standard library only.
 import gzip
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -34,6 +38,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 API = "https://quranenc.com/api/v1/"
+CLOUD_API = "https://api.alquran.cloud/v1/"
+COM_API = "https://api.quran.com/api/v4/"
 SURAH_COUNT = 114
 AYAH_COUNT = 6236
 AYAHS = [
@@ -45,9 +51,10 @@ AYAHS = [
     11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
 ]
 # key -> language of the text
+# Origins: `qe:` = QuranEnc, `qc:` = quran.com (resource id), anything else = an edition id of alquran.cloud (`ru.muntahab`).
 EDITIONS = {
-    "qe:english_saheeh": "en",
-    "qe:russian_rwwad": "ru",
+    "qc:84": "en",
+    "ru.muntahab": "ru",
     "qe:turkish_shahin": "tr",
     "qe:tajik_arifi": "tg",
     "qe:uzbek_sadiq": "uz",
@@ -72,7 +79,69 @@ def escape(field):
     return field.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r")
 
 
+def clean_quran_com(raw):
+    """The same cleaning as TranslationText.cleanQuranCom of the app (footnote markers with their number, tags, entities)."""
+    text = raw
+    if "<" in text:
+        text = re.sub(r"<sup\b[^>]*>[\s\S]*?</sup>", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"<br\s*/?>", " ", text, flags=re.IGNORECASE)
+        text = re.sub(r"<[^>]*>", "", text)
+    if "&" in text:
+        text = re.sub(r"&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);", decode_entity, text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def decode_entity(match):
+    body = match.group(1)
+    if body[:2] in ("#x", "#X"):
+        code = int(body[2:], 16)
+    elif body.startswith("#"):
+        code = int(body[1:])
+    else:
+        named = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'", "nbsp": " "}.get(body.lower())
+        return named if named is not None else match.group(0)
+    return chr(code) if 1 <= code <= 0xFFFF and not 0xD800 <= code <= 0xDFFF else match.group(0)
+
+
+def lines_from_texts(key, texts):
+    """texts: the 6236 texts in the order of the Quran."""
+    if len(texts) != AYAH_COUNT:
+        raise RuntimeError(f"{key}: {len(texts)} ayahs, expected {AYAH_COUNT}")
+    lines, n = [], 0
+    for sura in range(1, SURAH_COUNT + 1):
+        for index in range(1, AYAHS[sura - 1] + 1):
+            text = texts[n]
+            n += 1
+            if not text or not text.strip():
+                raise RuntimeError(f"{key} {sura}:{index}: empty text")
+            lines.append("\t".join([str(sura), str(index), escape(text), ""]))
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def fetch_alquran_cloud(key):
+    """GET /v1/quran/{id}: the same request and the same text as WholeTranslation.fromAlquranCloud (text unchanged)."""
+    surahs = get_json(f"{CLOUD_API}quran/{key}")["data"]["surahs"]
+    if len(surahs) != SURAH_COUNT:
+        raise RuntimeError(f"{key}: {len(surahs)} surahs")
+    texts = []
+    for number, surah in enumerate(surahs, start=1):
+        if surah["number"] != number or len(surah["ayahs"]) != AYAHS[number - 1]:
+            raise RuntimeError(f"{key} {number}: {len(surah['ayahs'])} ayahs")
+        texts += [ayah["text"] for ayah in surah["ayahs"]]
+    return lines_from_texts(key, texts)
+
+
+def fetch_quran_com(key):
+    """GET /quran/translations/{id}: the 6236 verses in order, cleaned like WholeTranslation.fromQuranCom."""
+    verses = get_json(f"{COM_API}quran/translations/{key.split(':', 1)[1]}")["translations"]
+    return lines_from_texts(key, [clean_quran_com(verse["text"]) for verse in verses])
+
+
 def fetch_edition(key):
+    if key.startswith("qc:"):
+        return fetch_quran_com(key)
+    if not key.startswith("qe:"):
+        return fetch_alquran_cloud(key)
     assert sum(AYAHS) == AYAH_COUNT and len(AYAHS) == SURAH_COUNT
     remote = key.split(":", 1)[1]
     lines = []
@@ -92,6 +161,14 @@ def fetch_edition(key):
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+def source_of(key):
+    if key.startswith("qe:"):
+        return "https://quranenc.com/en/browse/" + key.split(":", 1)[1]
+    if key.startswith("qc:"):
+        return "https://api.quran.com/api/v4/quran/translations/" + key.split(":", 1)[1]
+    return "https://api.alquran.cloud/v1/quran/" + key
+
+
 def main():
     wanted = sys.argv[1:] or list(EDITIONS)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -109,12 +186,12 @@ def main():
             "key": key,
             "language": EDITIONS[key],
             "file": name,
-            "version": versions.get(key.split(":", 1)[1]),
+            "version": versions.get(key.split(":", 1)[1]) if key.startswith("qe:") else None,
             "ayahs": AYAH_COUNT,
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
             "fetchedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": "https://quranenc.com/en/browse/" + key.split(":", 1)[1],
+            "source": source_of(key),
         }
         print(f"{key}: {len(data) // 1024} KB gzip, {len(raw) // 1024} KB raw, version {manifest[key]['version']}")
     ordered = [manifest[k] for k in EDITIONS if k in manifest]

@@ -41,11 +41,11 @@ class TranslationMigrationV2Test {
     @Test
     fun anExplicitChoiceIsNeverTouched() {
         pinOldDefaults()
-        choices.select(AppLanguage.RU, edition("ru.abuadel"))
-        choices.select(AppLanguage.TR, edition("qe:turkish_shaban"))
+        choices.select(AppLanguage.RU, edition("qc:84"))
+        choices.select(AppLanguage.TR, edition("ru.muntahab"))
         migration().runOnce()
-        assertEquals("ru.abuadel", choices.editionFor(AppLanguage.RU).key)
-        assertEquals("qe:turkish_shaban", choices.editionFor(AppLanguage.TR).key)
+        assertEquals("qc:84", choices.editionFor(AppLanguage.RU).key)
+        assertEquals("ru.muntahab", choices.editionFor(AppLanguage.TR).key)
         assertNull(PreviousEditions.decode(previousJson)["ru"])
         assertNull(PreviousEditions.decode(previousJson)["tr"])
     }
@@ -84,26 +84,30 @@ class TranslationMigrationV2Test {
     }
 
     @Test
-    fun theIosProfileDoesNotOfferTanzilBack() = runTest {
+    fun noOldEditionCanComeBackOnEitherPlatform() = runTest {
         pinOldDefaults()
         migration().runOnce()
-        // The old editions of English and Turkish are Tanzil's, the old Russian one is alquran.cloud: none is allowed on iOS.
-        AppLanguage.entries.forEach { assertFalse(assertNotNull(upgrade(it, ios).offer()).canKeepPrevious, "$it") }
-        assertTrue(assertNotNull(upgrade(AppLanguage.EN).offer()).canKeepPrevious)
+        // Every old default is retired (owner decision 2026-12-01): the welcome says so, and there is no way back.
+        listOf(SourceProfile.Open, ios).forEach { profile ->
+            AppLanguage.entries.forEach { language ->
+                val offer = assertNotNull(upgrade(language, profile).offer(), "$language")
+                assertFalse(offer.canKeepPrevious, "$language")
+                assertEquals(TranslationCatalog.defaultFor(language).key, offer.newEditionKey)
+            }
+        }
     }
 
     @Test
-    fun keepPreviousRestoresTheOldEditionOnce() = runTest {
+    fun keepPreviousChangesNothingForARetiredEdition() = runTest {
         pinOldDefaults()
         migration().runOnce()
         val source = upgrade(AppLanguage.EN)
         val offer = assertNotNull(source.offer())
-        assertEquals("qe:english_saheeh", offer.newEditionKey)
+        assertEquals("qc:84", offer.newEditionKey)
         assertEquals("en", offer.previousKey)
         assertNotNull(offer.previousEditionName)
         source.keepPrevious(offer)
-        assertEquals("en", choices.editionFor(AppLanguage.EN).key)
-        assertNull(source.offer())
+        assertEquals("qc:84", choices.editionFor(AppLanguage.EN).key)
         // Other languages keep their own offers.
         assertNotNull(upgrade(AppLanguage.RU).offer())
     }
@@ -112,7 +116,7 @@ class TranslationMigrationV2Test {
     fun noOfferWhenThePersonChoseSomethingElseSince() = runTest {
         pinOldDefaults()
         migration().runOnce()
-        choices.select(AppLanguage.RU, edition("ru.abuadel"))
+        choices.select(AppLanguage.RU, edition("qc:84"))
         assertNull(upgrade(AppLanguage.RU).offer())
     }
 

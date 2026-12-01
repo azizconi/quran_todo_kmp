@@ -132,11 +132,11 @@ class TranslationFootnotesRepositoryTest {
         val dir = BundledFiles.translationsDir()
         val bundled = BundledTranslations(readBytes = { path -> File(dir, path.removePrefix(BundledTranslations.PATH_PREFIX)).readBytes() })
         val repository = repository(bundled)
-        choice.select(AppLanguage.EN, edition("qe:english_saheeh"))
+        choice.select(AppLanguage.UZ, edition("qe:uzbek_sadiq"))
 
-        val notes = repository.getAyahFootnotes(2, AppLanguage.EN, QuranFacts.ayahCount(2))
+        val notes = repository.getAyahFootnotes(2, AppLanguage.UZ, QuranFacts.ayahCount(2))
         assertTrue(notes.isNotEmpty())
-        assertTrue(notes.getValue(QuranFacts.firstAyahNumber(2) + 2).startsWith("[9] "))
+        assertTrue(notes.values.all { it.startsWith("[") })
         assertTrue(dao.notes.isEmpty(), "bundled notes are never copied into Room")
         assertTrue(requests.isEmpty())
     }
