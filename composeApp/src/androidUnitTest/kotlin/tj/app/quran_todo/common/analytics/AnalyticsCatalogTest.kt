@@ -127,7 +127,7 @@ class AnalyticsCatalogTest {
     @Test
     fun everyOnboardingStepHasItsScreenInTheCatalog() {
         val positions = OnboardingStep.entries.map { FlowPosition(it) }
-        assertEquals(5, positions.size)
+        assertEquals(6, positions.size)
         for (position in positions) {
             assertTrue(position.screenName in AnalyticsScreens.all, "'${position.screenName}' is not in the catalog")
         }

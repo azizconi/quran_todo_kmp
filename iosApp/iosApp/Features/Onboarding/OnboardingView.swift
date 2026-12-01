@@ -44,8 +44,10 @@ private extension AnyTransition {
     }
 }
 
-/// The first run (phase 4): «Язык и текст» -> Goals -> Measures -> Known (only with Memorize) -> «Ваш экран готов», whose one button is the
-/// first action of the goals. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen.
+/// The first run (onboarding v2): Language -> Text size -> Goals -> Measures -> «Ваш экран готов», whose one button is the first action of
+/// the goals. No tour, no feature slides, no permission requests. Nothing of the progress is written until the last screen. The pages also
+/// move with a horizontal swipe: the page follows the finger, the progress bar fills with the drag, a release past 28% of the width (or a
+/// fling) moves on; forward only when the main button is enabled. Every page change gives a step haptic.
 struct OnboardingView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onFinished: (OnboardingExit) -> Void
@@ -57,6 +59,12 @@ struct OnboardingView: View {
     @LazyModel private var model = OnboardingModel()
     @State private var forward = true
     @State private var addSheet = false
+    /// The swipe in points (negative = toward the next page); nil while no horizontal swipe is under way.
+    @State private var dragX: CGFloat = 0
+    @State private var swiping: Bool?
+    @State private var pageWidth: CGFloat = 1
+    /// The dial or a pinch of the text-size page holds the finger: no page swipe then.
+    @State private var held = false
 
     var body: some View {
         let ui = model.ui.value
@@ -68,6 +76,7 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case .language: LanguageStep(language: env.language, onSelect: { env.setLanguage($0) })
+                    case .textSize: TextSizeStep(language: env.language, onHold: { held = $0 })
                     case .goals: GoalsStep(model: model, ui: ui)
                     case .measures: MeasuresStep(model: model, ui: ui)
                     case .known: KnownStep(model: model, ui: ui)
@@ -77,12 +86,17 @@ struct OnboardingView: View {
                 .id(step)
                 .transition(.stepMove(forward: forward, reduced: reduced))
             }
+            .offset(x: reduced ? 0 : dragX * 0.6)
+            .opacity(reduced ? 1 : 1 - min(abs(dragX) / pageWidth, 1) * 0.35)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
+            .background { GeometryReader { geo in Color.clear.onAppear { pageWidth = max(geo.size.width, 1) } } }
+            .simultaneousGesture(swipe(ui: ui, step: step))
             footer(ui: ui, step: step, c: c)
         }
         .background(qh.colors.bg.ignoresSafeArea())
         .qhAnimation(QhMotion.enter(0.38), value: step)
+        .qhHaptic(.step, trigger: step)
         .onAppear {
             model.bind(onFinished: onFinished, onFailed: { env.toaster.show(copy.onboarding.finishFailed, kind: .error) })
             model.vm.setLanguage(next: env.language)
@@ -101,6 +115,63 @@ struct OnboardingView: View {
         }
     }
 
+    // MARK: Swipe
+
+    private func canForward(_ ui: OnboardingUi, _ step: OnboardingStep) -> Bool {
+        let sel = ui.selection
+        switch step {
+        case .language, .textSize: return true
+        case .goals: return !ui.goals.isEmpty
+        case .measures: return ui.goals.contains(.memorize) ? !sel.queue.isEmpty : true
+        case .known: return !OnboardingPlanMath.shared.nothingToLearn(selection: sel)
+        case .ready: return false
+        }
+    }
+
+    private func goBack() {
+        forward = false
+        _ = model.vm.back()
+    }
+
+    /// A horizontal drag moves the pages; a mostly vertical one is left to the scroll view. A blocked direction (back on page 1, forward
+    /// with a disabled button) follows the finger with resistance, so the page still feels alive, and springs back.
+    private func swipe(ui: OnboardingUi, step: OnboardingStep) -> some Gesture {
+        DragGesture(minimumDistance: 16)
+            .onChanged { value in
+                if held { return }
+                let dx = value.translation.width
+                let dy = value.translation.height
+                if swiping == nil { swiping = abs(dx) > abs(dy) * 1.3 }
+                guard swiping == true else { return }
+                let blocked = (dx < 0 && !canForward(ui, step)) || (dx > 0 && Int(ui.segmentIndex) == 0)
+                dragX = blocked ? dx * 0.18 : dx
+            }
+            .onEnded { value in
+                defer { swiping = nil }
+                guard swiping == true, !held else {
+                    withQhAnimation(QhMotion.bouncy) { dragX = 0 }
+                    return
+                }
+                let predicted = value.predictedEndTranslation.width
+                let threshold = pageWidth * 0.28
+                if (dragX < -threshold || predicted < -pageWidth * 0.6) && dragX < 0 && canForward(ui, step) {
+                    forward = true
+                    withQhAnimation(QhMotion.enter(0.38)) {
+                        dragX = 0
+                        model.vm.next()
+                    }
+                } else if (dragX > threshold || predicted > pageWidth * 0.6) && dragX > 0 && Int(ui.segmentIndex) > 0 {
+                    forward = false
+                    withQhAnimation(QhMotion.enter(0.38)) {
+                        dragX = 0
+                        _ = model.vm.back()
+                    }
+                } else {
+                    withQhAnimation(QhMotion.bouncy) { dragX = 0 }
+                }
+            }
+    }
+
     // MARK: Chrome
 
     private func topRow(_ ui: OnboardingUi) -> some View {
@@ -109,18 +180,24 @@ struct OnboardingView: View {
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
-                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) {
-                        forward = false
-                        _ = model.vm.back()
-                    }
+                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { goBack() }
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
             .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
             HStack(spacing: 6) {
+                // Filled up to the page index minus the swipe in pages: a drag toward the next page fills its segment with the finger.
+                let progress = CGFloat(index) - max(min(dragX / pageWidth, 1), -1)
                 ForEach(0..<total, id: \.self) { i in
-                    Capsule().fill(i <= index ? qh.colors.primary : qh.colors.surfaceStrong).frame(height: 4)
-                        .qhAnimation(QhMotion.snappy, value: index)
+                    let fill = min(max(progress + 1 - CGFloat(i), 0), 1)
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(qh.colors.surfaceStrong)
+                            Capsule().fill(qh.colors.primary).frame(width: geo.size.width * fill)
+                        }
+                    }
+                    .frame(height: 4)
+                    .animation(swiping == true || reduced ? nil : QhMotion.gentle, value: fill)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -154,6 +231,8 @@ struct OnboardingView: View {
         switch step {
         case .language:
             primary = c.start
+        case .textSize:
+            break
         case .goals:
             enabled = !ui.goals.isEmpty
             // At accessibility sizes the hint would cover the goal cards: the disabled button says enough.
