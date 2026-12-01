@@ -143,3 +143,33 @@ Files: `A/components/Surfaces.kt`, `A/components/Toast.kt`, `A/components/Sheets
 - Wave 2: P1 (after the bottom row is merged) · P5 (Haiku) · P3.
 - Wave 3: P2b · P6 · P7.1. Then P7.2, P7.3.
 After each package: the orchestrator merges into develop, builds and checks on the emulator, then starts the next.
+
+---
+
+## Status 2026-12-01 (all packages merged into local `develop`, not pushed)
+Built: Android debug installs, all ~2970 unit tests pass, iOS simulator build passes and launches.
+
+**Done:** bottom action row (both platforms) · P1 feed · P2a reader/Aa sheet · P2b mushaf · P3 Quran tab · P4 settings · P5 learning
+tools · P6 design system · P7.1 Tarawih · P7.2 Wallpaper · P7.3 widgets (Continue reading, Ayah of the day).
+
+**Orchestrator fixes after review:** feed swipes bounced back to the old page (the model hears of a swipe a frame later; now only a
+change of the model page moves the pager, a jump during a swipe waits for the rest); pull past a long ayah measured on the pager offset
+(the pager takes every delta once it moves) and only for a long ayah; arrow centred in the gap above the row; Aa preview fades at the left
+(RTL) end; wallpaper fonts preloaded (the first picture had no Arabic, saving/sharing could too); look tiles grow with their name at a
+large text size; unit tests updated (fake DAO `getAyah`, bare `wallpaper` link).
+
+**Skipped, with reason:**
+- P2a: word wash animation (lives in `ui/playback`), similar-chip touch size (`ui/similar`), no route slide on «Следующая сура» (navigation
+  files). Tajweed hint toast: Android already has its inline hint.
+- P3: the row swipe is a two-step drag with a colour band (Android idiom), not iOS's revealed buttons; the reader's own mini bar
+  (`player/ListenDock.kt`) has no swipe-to-stop yet.
+- P7.2: the Dark look keeps the translation's own case (iOS uppercases it); no analytics event.
+- P7.3: no Listen button and no lock-screen sizes (no Android equivalent); Glance draws Arabic in the system font.
+
+**Owner checks (not run by the agents):** Save to gallery and Set as wallpaper on a phone; Tarawih hub card and Khatm row (only in
+Shaaban/Ramadan/Eid; the screen itself opens with `quranhifz://tarawih`); reminder weekdays (no notification on a day switched off);
+mushaf veil/underlay fades in «Проверить себя» and «По памяти»; new tg/uz/tr strings (TalkBack next/previous ayah, wallpaper) read by
+a native speaker.
+
+**Seen, not part of this round:** at the largest app text size (step 5) the mushaf top bar's second line («Джуз 2 · Хизб 4») runs into
+the first line of the page (the bar is a fixed 64 dp).
