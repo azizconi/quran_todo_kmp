@@ -35,11 +35,11 @@ class TranslationPickerModelTest {
 
     @Test
     fun thePhoneAndItsRegionBringTheirLanguagesUp() {
-        assertEquals(listOf("en", "bn"), codes(sections(AppLanguage.EN, tags = listOf("en-BD"), region = "BD").forYou))
+        assertEquals(listOf("en", "fa"), codes(sections(AppLanguage.EN, tags = listOf("en-IR"), region = "IR").forYou))
         assertEquals(listOf("ru", "de"), codes(sections(AppLanguage.RU, tags = listOf("de-DE", "ru-DE")).forYou))
         assertEquals(listOf("en", "prs"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
         // At most three besides the interface.
-        assertEquals(4, sections(AppLanguage.EN, region = "IN").forYou.size)
+        assertEquals(4, sections(AppLanguage.EN, tags = listOf("de-DE", "fr-FR", "pt-BR", "ja-JP")).forYou.size)
     }
 
     @Test

@@ -32,36 +32,6 @@
       ]
     },
     {
-      "code": "nl",
-      "nativeName": "Nederlands",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "dutch_center",
-          "kind": "translation",
-          "role": "main",
-          "name": "Dutch Islamic Center",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ro",
-      "nativeName": "Română",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "romanian_project",
-          "kind": "translation",
-          "role": "main",
-          "name": "Islam4ro",
-          "approved": false
-        }
-      ]
-    },
-    {
       "code": "uk",
       "nativeName": "Українська",
       "direction": "ltr",
@@ -192,36 +162,6 @@
           "kind": "translation",
           "role": "main",
           "name": "Harun Ismail",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "rw",
-      "nativeName": "Kinyarwanda",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "kinyarwanda_assoc",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rwanda Muslim Association",
-          "approved": false
-        }
-      ]
-    },
-    {
-      "code": "ny",
-      "nativeName": "Chichewa",
-      "direction": "ltr",
-      "script": "latin",
-      "editions": [
-        {
-          "key": "chichewa_betala",
-          "kind": "translation",
-          "role": "main",
-          "name": "Khalid Betala",
           "approved": false
         }
       ]

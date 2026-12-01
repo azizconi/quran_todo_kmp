@@ -39,25 +39,17 @@ object TranslationPickerModel {
      * the country of the phone names it. Only languages of the catalog; a country with several gives them by size.
      */
     private val regionLanguages: Map<String, List<String>> = buildMap {
-        listOf("SA", "EG", "AE", "QA", "KW", "BH", "OM", "YE", "JO", "SY", "LB", "PS", "IQ", "LY", "TN", "DZ", "MA", "SD", "MR")
-            .forEach { put(it, listOf("ar")) }
-        put("IQ", listOf("ar"))
-        put("IN", listOf("hi", "bn", "ml", "ta"))
-        put("BD", listOf("bn"))
+        put("IN", listOf("ta"))
         put("MY", listOf("ms"))
         put("BN", listOf("ms"))
         put("IR", listOf("fa"))
         put("AF", listOf("prs"))
-        put("NG", listOf("yo"))
         put("NE", listOf("fr"))
         put("KE", listOf("sw"))
         put("TZ", listOf("sw"))
         put("DJ", listOf("fr"))
         put("ET", listOf("am"))
         put("BA", listOf("bs"))
-        put("AL", listOf("sq"))
-        put("XK", listOf("sq"))
-        put("MK", listOf("sq"))
         listOf("FR", "BE", "SN", "ML", "CI", "BF", "GN", "TD", "CM", "KM").forEach { put(it, listOf("fr")) }
         put("GN", listOf("fr"))
         put("TR", listOf("tr"))
@@ -67,7 +59,6 @@ object TranslationPickerModel {
         // Wave B (stage 8): the countries where a language of the other QuranEnc editions is spoken.
         listOf("DE", "AT", "CH").forEach { put(it, listOf("de")) }
         listOf("BR", "PT", "AO").forEach { put(it, listOf("pt")) }
-        put("NL", listOf("nl"))
         put("CN", listOf("zh"))
         put("TW", listOf("zh"))
         put("JP", listOf("ja"))
@@ -75,11 +66,8 @@ object TranslationPickerModel {
         put("KH", listOf("km"))
         put("LK", listOf("ta"))
         put("UA", listOf("uk"))
-        listOf("RO", "MD").forEach { put(it, listOf("ro")) }
-        put("IL", listOf("ar"))
-        put("RW", listOf("rw"))
         put("BI", listOf("fr"))
-        put("MW", listOf("ny", "yao"))
+        put("MW", listOf("yao"))
         put("CD", listOf("fr"))
         put("UG", listOf("sw"))
         put("MG", listOf("fr"))

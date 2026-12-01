@@ -39,8 +39,8 @@ class GeneratedEditionsTest {
 
     @Test
     fun theArabicEditionsAreTafsirs() {
+        // No Arabic tafsir is offered since 2026-12-01 (Mukhtasar and Muyassar: Salafi reading of the attributes, owner decision).
         val arabic = generated.filter { it.language.code == "ar" }
-        assertTrue(arabic.isNotEmpty())
         arabic.forEach { assertEquals(EditionKind.TAFSIR, it.kind, it.key) }
     }
 
