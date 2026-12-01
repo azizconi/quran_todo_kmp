@@ -1,6 +1,11 @@
 package tj.app.quran_todo.ui.feed
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -316,10 +321,15 @@ private fun ActionItem(
 private val ActionButtonSize = 48.dp
 
 /**
- * The scale of the surah at the right edge, a scrubber: the part that is read is filled. Press the thumb (or the line) and drag to go to
- * any ayah of the surah; a bubble «2:255» follows the finger, a light tick marks every ayah crossed, and the pager jumps on release.
- * Only a drag that starts here scrubs, so the swipe of the pages is not touched. A tap shows «Аят 255 из 286 · джуз 3» for a moment.
- * For TalkBack the line is adjustable: one ayah up or down.
+ * The scale of the surah at the right edge, a scrubber (owner 2026-12-01: it was hard to grab and it jumped). A thin line with the part
+ * read filled and a pill handle on it. The grab zone is [ScaleGrab] wide (the touch minimum), the line stays at the edge; the buttons of
+ * the column lie on top of it and keep their own touches. Around the handle the system Back swipe of the right edge is switched off, so
+ * a drag is not taken for Back.
+ *
+ * Moves: while the pages are swiped the handle slides with the finger ([drift] is how far the pager is from the page of [ayah], in pages),
+ * no spring after the page settles. Dragging the handle shows a bubble «2:255» and ticks per ayah; on release the pager jumps and the
+ * handle stays where it was let go until the page arrives (no going back first). A new surah fades the line in afresh.
+ * A tap shows «Аят 255 из 286 · джуз 3» for a moment. For TalkBack the line is adjustable: one ayah up or down.
  */
 @Composable
 internal fun SurahScale(
@@ -327,6 +337,7 @@ internal fun SurahScale(
     ayah: Int,
     total: Int,
     description: String,
+    drift: () -> Float,
     onScrubTick: () -> Unit,
     onScrubStart: () -> Unit,
     onScrubEnd: (Int) -> Unit,
@@ -341,24 +352,48 @@ internal fun SurahScale(
             tooltip = false
         }
     }
-    // The ayah under the finger while dragging, null otherwise.
+    // The ayah under the finger while dragging, null otherwise; then the ayah let go at, until the pager is there.
     var scrubAyah by remember { mutableStateOf<Int?>(null) }
+    var pendingAyah by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(ayah, pendingAyah) {
+        val pending = pendingAyah ?: return@LaunchedEffect
+        if (pending == ayah) pendingAyah = null else {
+            delay(1_500)
+            pendingAyah = null
+        }
+    }
+    // A new surah: the line fades in afresh instead of the fill running from full to empty.
+    val fade = remember { Animatable(1f) }
+    var lastSurah by remember { mutableStateOf(surah) }
+    LaunchedEffect(surah) {
+        if (surah != lastSurah) {
+            lastSurah = surah
+            if (!reduced) {
+                fade.snapTo(0f)
+                fade.animateTo(1f, tween(QhMotion.Medium))
+            }
+        }
+    }
     var heightPx by remember { mutableStateOf(0) }
-    val shownAyah = scrubAyah ?: ayah
-    val target = SurahScrubber.fractionOf(shownAyah, total)
-    val shown by animateFloatAsState(target, if (reduced || scrubAyah != null) tween(0) else QhMotion.gentle(), label = "scale")
-    val track = colors.hairline
-    val fill = colors.primary
     val currentTotal by rememberUpdatedState(total)
     val currentAyah by rememberUpdatedState(ayah)
+    val currentDrift by rememberUpdatedState(drift)
     val tick by rememberUpdatedState(onScrubTick)
     val start by rememberUpdatedState(onScrubStart)
     val end by rememberUpdatedState(onScrubEnd)
     val dragging = scrubAyah != null
-    Box(modifier.width(ScaleTouch).onSizeChanged { heightPx = it.height }, contentAlignment = Alignment.CenterEnd) {
+    // Where the handle is, 0..1 down the line. Read in layout and draw only, so the swipe of the pages does not recompose the screen.
+    fun fraction(): Float {
+        val held = scrubAyah ?: pendingAyah
+        val a = held?.toFloat() ?: (currentAyah + currentDrift().coerceIn(-1f, 1f))
+        return if (currentTotal <= 1) 0f else ((a - 1f) / (currentTotal - 1f)).coerceIn(0f, 1f)
+    }
+    val shownAyah = scrubAyah ?: pendingAyah ?: ayah
+    val exclusionHalf = with(LocalDensity.current) { 100.dp.toPx() }
+    Box(modifier.width(ScaleGrab).onSizeChanged { heightPx = it.height }, contentAlignment = Alignment.CenterEnd) {
         AnimatedVisibility(
             visible = tooltip && !dragging,
-            // The scale is only 24dp wide: the tooltip is measured at its own width and hangs out to the left of it.
+            // The tooltip is measured at its own width and hangs out to the left of the line.
             modifier = Modifier.align(Alignment.CenterEnd).wrapContentWidth(Alignment.End, unbounded = true).padding(end = ScaleTouch + 8.dp),
             enter = if (reduced) fadeIn(tween(QhMotion.Short)) else fadeIn(tween(QhMotion.Short)) + scaleIn(QhMotion.snappy(), initialScale = 0.9f),
             exit = fadeOut(tween(QhMotion.Short)) + if (reduced) fadeOut() else scaleOut(targetScale = 0.9f),
@@ -372,14 +407,14 @@ internal fun SurahScale(
                     .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
             )
         }
-        // The bubble with the ayah number next to the thumb while dragging.
+        // The bubble with the ayah number next to the handle while dragging.
         AnimatedVisibility(
             visible = dragging,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .wrapContentWidth(Alignment.End, unbounded = true)
                 .padding(end = ScaleTouch + 8.dp)
-                .offset { IntOffset(0, (heightPx * shown - 18.dp.toPx()).toInt().coerceIn(0, (heightPx - 36.dp.roundToPx()).coerceAtLeast(0))) },
+                .offset { IntOffset(0, (heightPx * fraction() - 18.dp.toPx()).toInt().coerceIn(0, (heightPx - 36.dp.roundToPx()).coerceAtLeast(0))) },
             enter = fadeIn(tween(QhMotion.Short)),
             exit = fadeOut(tween(QhMotion.Short)),
         ) {
@@ -396,7 +431,14 @@ internal fun SurahScale(
         Box(
             Modifier
                 .fillMaxHeight()
-                .width(ScaleTouch)
+                .width(ScaleGrab)
+                // Back is a swipe from the right edge: around the handle (the system grants 200 dp per edge) it is off.
+                .systemGestureExclusion { coords ->
+                    val h = coords.size.height.toFloat()
+                    val y = h * fraction()
+                    val half = exclusionHalf
+                    Rect(0f, (y - half).coerceAtLeast(0f), coords.size.width.toFloat(), (y + half).coerceAtMost(h))
+                }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -407,11 +449,15 @@ internal fun SurahScale(
                     detectVerticalDragGestures(
                         onDragStart = { offset ->
                             tooltip = false
+                            pendingAyah = null
                             start()
                             scrubAyah = ayahAtY(offset.y)
                         },
                         onDragEnd = {
-                            scrubAyah?.let { end(it) }
+                            scrubAyah?.let { target ->
+                                if (target != currentAyah) pendingAyah = target
+                                end(target)
+                            }
                             scrubAyah = null
                         },
                         onDragCancel = { scrubAyah = null },
@@ -436,22 +482,33 @@ internal fun SurahScale(
                 },
             contentAlignment = Alignment.CenterEnd,
         ) {
-            Canvas(Modifier.fillMaxHeight().width(ScaleTouch)) {
+            val track = colors.hairline
+            val fill = colors.primary
+            val handleColor = colors.surface
+            Canvas(Modifier.fillMaxHeight().width(ScaleTouch).graphicsLayer { alpha = fade.value }) {
                 val line = 3.dp.toPx()
                 val x = size.width - line - 4.dp.toPx()
-                val r = 4.5.dp.toPx() * (if (scrubAyah != null) 1.5f else 1f)
+                val cx = x + line / 2f
                 drawRoundRect(track, Offset(x, 0f), Size(line, size.height), CornerRadius(line / 2f))
-                val filled = size.height * shown
+                val filled = size.height * fraction()
                 if (filled > 0f) drawRoundRect(fill, Offset(x, 0f), Size(line, filled), CornerRadius(line / 2f))
-                // The thumb says where the person is on the line (bigger while it is held).
-                drawCircle(fill, radius = r, center = Offset(x + line / 2f, filled.coerceIn(r, (size.height - r).coerceAtLeast(r))))
+                // The handle: a pill on the line, larger while it is held, with a light rim so it reads on the text.
+                val w = (if (dragging) 10.dp else 8.dp).toPx()
+                val h = (if (dragging) 40.dp else 30.dp).toPx()
+                val top = (filled - h / 2f).coerceIn(0f, (size.height - h).coerceAtLeast(0f))
+                val rim = 2.dp.toPx()
+                drawRoundRect(handleColor, Offset(cx - w / 2f - rim, top - rim), Size(w + rim * 2, h + rim * 2), CornerRadius(w / 2f + rim))
+                drawRoundRect(fill, Offset(cx - w / 2f, top), Size(w, h), CornerRadius(w / 2f))
             }
         }
     }
 }
 
-/** The width of the part of the right edge that grabs the scale. */
+/** The width of the strip at the right edge where the line of the scale is drawn (the column of buttons stands left of it). */
 internal val ScaleTouch = 24.dp
+
+/** The width of the zone that grabs the scale: the touch minimum. It reaches under the buttons, which keep their own touches. */
+internal val ScaleGrab = 48.dp
 
 /**
  * The preview that a long press opens: the card that «Поделиться» would send, in this window, with the button to send it. A tap outside

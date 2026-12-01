@@ -26,6 +26,7 @@ struct FeedScreen: View {
     @LazyModel private var model = FeedModel()
     /// The page of the pager (0-based over `ScrollPages.COUNT`).
     @State private var position: Int?
+    @State private var spot = PagerSpot()
     @State private var chromeVisible = true
     @State private var scrolling = false
     @State private var settledPage: Int?
@@ -138,6 +139,9 @@ struct FeedScreen: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $position, anchor: .top)
         .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: CGFloat.self) { g in
+            g.containerSize.height > 0 ? (g.contentOffset.y + g.contentInsets.top) / g.containerSize.height : 0
+        } action: { _, page in spot.page = page }
         .onScrollPhaseChange { _, phase in
             let moving = phase != .idle
             if moving && !scrolling {
@@ -257,6 +261,8 @@ struct FeedScreen: View {
             surah: Int(place.surah),
             ayah: Int(ui.surahProgress.ayah),
             total: Int(ui.surahProgress.total),
+            namedPage: Int(ScrollPages.shared.pageOfIndex(index: FeedMath.shared.indexOf(surah: place.surah, ayah: ui.surahProgress.ayah))),
+            spot: spot,
             tip: r.ayahOf(ayah: ui.surahProgress.ayah, total: ui.surahProgress.total, juz: ui.surahProgress.juz),
             onStart: { QhHaptics.shared.perform(.longPress) },
             onTick: { QhHaptics.shared.perform(.step) },

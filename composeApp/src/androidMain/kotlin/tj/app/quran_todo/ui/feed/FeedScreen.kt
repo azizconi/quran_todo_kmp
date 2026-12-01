@@ -319,11 +319,14 @@ fun FeedScreen(
             exit = fadeOut(tween(QhMotion.Short)),
         ) {
             val progress = ui.surahProgress
+            // The page of the ayah the scale names: the handle is drawn that far plus how far the pager is from it right now.
+            val namedPage = remember(place.surah, progress.ayah) { ScrollPages.pageOfIndex(FeedMath.indexOf(place.surah, progress.ayah)) }
             SurahScale(
                 surah = place.surah,
                 ayah = progress.ayah,
                 total = progress.total,
                 description = reading.ayahOf(progress.ayah, progress.total, progress.juz),
+                drift = { pagerState.currentPage + pagerState.currentPageOffsetFraction - namedPage },
                 onScrubStart = { haptics.perform(HapticKind.LongPress) },
                 onScrubTick = { haptics.perform(HapticKind.Step) },
                 onScrubEnd = { ayah -> if (ayah != progress.ayah) viewModel.jumpTo(place.surah, ayah) },

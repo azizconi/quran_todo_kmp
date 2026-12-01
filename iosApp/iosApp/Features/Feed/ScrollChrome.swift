@@ -92,9 +92,21 @@ struct ScrollTopBar<MenuContent: View>: View {
     }
 }
 
-/// The scale of the surah at the right edge, a scrubber: the part read so far is filled. Press it and drag to go to any ayah of the
-/// surah; a bubble «2:255» follows the finger, a light tick marks every ayah crossed, and the pager jumps on release. Only a drag that
-/// starts here scrubs (the scale is not inside the pager), so the swipe of the pages is untouched. A tap shows «Аят 255 из 286 · джуз 3».
+/// Where the pager is right now, in pages (2.4 = 40% of the way from page 2 to page 3). Written on every scroll frame and read only by the
+/// scale, so the swipe does not redraw the screen.
+@MainActor
+@Observable
+final class PagerSpot {
+    var page: CGFloat = 0
+}
+
+/// The scale of the surah at the right edge, a scrubber (owner 2026-12-01: it was hard to grab and it jumped). A thin line with the part
+/// read filled and a pill handle on it. The grab zone is `grabWidth` (44, the touch minimum); the line stays at the edge, and the buttons
+/// of the column lie on top of the zone and keep their own touches.
+///
+/// Moves: while the pages are swiped the handle slides with the finger (`spot` against `namedPage`, the page of `ayah`), no spring after
+/// the page settles. Dragging the handle shows a bubble «2:255» and ticks per ayah; on release the pager jumps and the handle stays where
+/// it was let go until the page arrives (no going back first). A new surah fades the line in afresh. A tap shows «Аят 255 из 286 · джуз 3».
 /// For VoiceOver it is adjustable: one ayah up or down.
 struct ScrollScale: View {
     @Environment(\.qh) private var qh
@@ -102,6 +114,8 @@ struct ScrollScale: View {
     let surah: Int
     let ayah: Int
     let total: Int
+    let namedPage: Int
+    let spot: PagerSpot
     let tip: String
     let onStart: () -> Void
     let onTick: () -> Void
@@ -109,10 +123,15 @@ struct ScrollScale: View {
     @State private var showTip = false
     @State private var hideTask: Task<Void, Never>?
     @State private var scrub: Int?
+    @State private var pending: Int?
+    @State private var fade: Double = 1
 
+    /// The strip at the right edge where the line is drawn (the column of buttons stands left of it).
     static let touchWidth: CGFloat = 24
+    /// The zone that grabs the scale.
+    static let grabWidth: CGFloat = 44
 
-    private func fraction(_ a: Int) -> CGFloat { total <= 1 ? 0 : CGFloat(min(max(a, 1), total) - 1) / CGFloat(total - 1) }
+    private func fraction(of a: CGFloat) -> CGFloat { total <= 1 ? 0 : min(max((a - 1) / CGFloat(total - 1), 0), 1) }
 
     private func ayahAt(_ y: CGFloat, _ height: CGFloat) -> Int {
         guard total > 1, height > 0 else { return 1 }
@@ -123,29 +142,38 @@ struct ScrollScale: View {
     var body: some View {
         GeometryReader { geo in
             let h = geo.size.height
-            let shown = scrub ?? ayah
-            let f = fraction(shown)
-            let held = scrub != nil
-            let anim: Animation? = (reduced || held) ? nil : QhMotion.arrive(0.5)
-            ZStack(alignment: .topTrailing) {
-                // The track and what is read of it.
-                Capsule().fill(qh.colors.hairline).frame(width: 3, height: h)
-                    .frame(width: Self.touchWidth, height: h, alignment: .trailing)
-                Capsule().fill(qh.colors.primary).frame(width: 3, height: max(h * f, 3))
-                    .frame(width: Self.touchWidth, height: h, alignment: .topTrailing)
-                    .animation(anim, value: f)
-                Circle().fill(qh.colors.primary).frame(width: held ? 14 : 9, height: held ? 14 : 9)
-                    .frame(width: Self.touchWidth, height: 14, alignment: .trailing)
-                    .offset(y: min(max(h * f - 7, 0), max(h - 14, 0)))
-                    .animation(anim, value: f)
-                if held {
+            let held = scrub ?? pending
+            let drift = min(max(spot.page - CGFloat(namedPage), -1), 1)
+            let f = fraction(of: held.map { CGFloat($0) } ?? (CGFloat(ayah) + drift))
+            let grabbed = scrub != nil
+            let handleW: CGFloat = grabbed ? 10 : 8
+            let handleH: CGFloat = grabbed ? 40 : 30
+            let lineX = Self.grabWidth - 4 - 1.5
+            ZStack(alignment: .topLeading) {
+                Group {
+                    // The track and what is read of it.
+                    Capsule().fill(qh.colors.hairline).frame(width: 3, height: h)
+                        .position(x: lineX, y: h / 2)
+                    Capsule().fill(qh.colors.primary).frame(width: 3, height: max(h * f, 3))
+                        .position(x: lineX, y: max(h * f, 3) / 2)
+                    // The handle: a pill on the line with a light rim, larger while held.
+                    Capsule().fill(qh.colors.primary)
+                        .frame(width: handleW, height: handleH)
+                        .padding(2)
+                        .background(qh.colors.surface, in: Capsule())
+                        .position(x: lineX, y: min(max(h * f, handleH / 2 + 2), max(h - handleH / 2 - 2, handleH / 2 + 2)))
+                        .animation(reduced ? nil : QhMotion.snappy, value: grabbed)
+                }
+                .opacity(fade)
+                if grabbed, let shown = scrub {
                     Text("\(surah):\(shown)")
                         .qhText({ $0.title2.weight("SemiBold") })
                         .qhTabular()
                         .fixedSize()
                         .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x2)
                         .qhGlass(in: Capsule())
-                        .offset(x: -(Self.touchWidth + 8), y: min(max(h * f - 20, 0), max(h - 40, 0)))
+                        .frame(width: 0, alignment: .trailing)
+                        .position(x: Self.grabWidth - Self.touchWidth - 8, y: min(max(h * f, 20), max(h - 20, 20)))
                         .transition(.opacity)
                 } else if showTip {
                     Text(tip)
@@ -153,11 +181,12 @@ struct ScrollScale: View {
                         .fixedSize()
                         .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
                         .qhGlass(in: Capsule())
-                        .offset(x: -(Self.touchWidth + 8), y: min(max(h * f - 16, 0), max(h - 32, 0)))
+                        .frame(width: 0, alignment: .trailing)
+                        .position(x: Self.grabWidth - Self.touchWidth - 8, y: min(max(h * f, 16), max(h - 16, 16)))
                         .transition(reduced ? .opacity : .scale(scale: 0.9, anchor: .trailing).combined(with: .opacity))
                 }
             }
-            .frame(width: Self.touchWidth, height: h, alignment: .topTrailing)
+            .frame(width: Self.grabWidth, height: h)
             .contentShape(Rectangle())
             .onTapGesture { reveal() }
             .gesture(
@@ -166,6 +195,7 @@ struct ScrollScale: View {
                         if scrub == nil {
                             hideTask?.cancel()
                             showTip = false
+                            pending = nil
                             onStart()
                         }
                         let next = ayahAt(v.location.y, h)
@@ -175,12 +205,26 @@ struct ScrollScale: View {
                         }
                     }
                     .onEnded { _ in
-                        if let target = scrub { onEnd(target) }
+                        if let target = scrub {
+                            if target != ayah { pending = target }
+                            onEnd(target)
+                        }
                         scrub = nil
                     }
             )
         }
-        .frame(width: Self.touchWidth)
+        .frame(width: Self.grabWidth)
+        .onChange(of: ayah) { _, now in if now == pending { pending = nil } }
+        .task(id: pending) {
+            guard pending != nil else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            if !Task.isCancelled { pending = nil }
+        }
+        .onChange(of: surah) {
+            guard !reduced else { return }
+            fade = 0
+            withAnimation(.easeOut(duration: QhMotion.medium)) { fade = 1 }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tip)
         .accessibilityValue("\(ayah)")
