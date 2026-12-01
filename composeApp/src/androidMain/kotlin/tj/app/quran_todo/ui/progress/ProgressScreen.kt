@@ -103,6 +103,8 @@ fun ProgressScreen(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
+    /** The empty state of a person with a plan opens today's lesson (without a plan its button makes one). */
+    onOpenLesson: () -> Unit = onOpenPlan,
     /** UX26-H: «Итоги Рамадана» (a row after Ramadan). */
     onOpenRamadanSummary: () -> Unit = {},
 ) {
@@ -126,6 +128,7 @@ fun ProgressScreen(
         onOpenReader = onOpenReader,
         onOpenPlan = onOpenPlan,
         onOpenDrill = onOpenDrill,
+        onOpenLesson = onOpenLesson,
         onOpenRamadanSummary = onOpenRamadanSummary,
         onShareReport = { sheetOpen = true },
     )
@@ -206,6 +209,7 @@ private fun ProgressContent(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
+    onOpenLesson: () -> Unit,
     onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
 ) {
@@ -231,7 +235,7 @@ private fun ProgressContent(
     ) {
         when (ui.phase) {
             ProgressPhase.Loading -> LoadingBody(scrollState, topPadding, navigationBottom)
-            ProgressPhase.Empty -> EmptyBody(ui, copy, onOpenPlan, scrollState, topPadding, navigationBottom)
+            ProgressPhase.Empty -> EmptyBody(ui, copy, onOpenPlan, onOpenLesson, scrollState, topPadding, navigationBottom)
             ProgressPhase.Content -> Body(
                 ui = ui,
                 copy = copy,
@@ -326,14 +330,6 @@ private fun Body(
                 )
             }
         }
-        // The weakest surah by retention, one line, when there is data.
-        ui.weakest?.let { weak ->
-            Text(
-                text = copy.weakest(weak.name, weak.percent),
-                style = QhTheme.type.callout,
-                color = QhTheme.colors.inkSecondary,
-            )
-        }
         // After Ramadan: the summary row, in the same card as the report.
         val ramadan = koinViewModel<RamadanViewModel>()
         val ramadanUi by ramadan.ui.collectAsStateWithLifecycle()
@@ -347,6 +343,14 @@ private fun Body(
             ramadanSummary = if (showRamadan) onOpenRamadanSummary else null,
             modifier = Modifier.staggeredEnter(5, stagger),
         )
+        // The weakest surah by retention, one line, when there is data (after the report, as on iOS).
+        ui.weakest?.let { weak ->
+            Text(
+                text = copy.weakest(weak.name, weak.percent),
+                style = QhTheme.type.callout,
+                color = QhTheme.colors.inkSecondary,
+            )
+        }
     }
 }
 
@@ -356,6 +360,7 @@ private fun EmptyBody(
     ui: ProgressUi,
     copy: ProgressCopy,
     onOpenPlan: () -> Unit,
+    onOpenLesson: () -> Unit,
     scrollState: ScrollState,
     topPadding: Dp,
     navigationBottom: Dp,
@@ -368,7 +373,13 @@ private fun EmptyBody(
             .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8),
         contentAlignment = Alignment.Center,
     ) {
-        StateView(StateScreen.PROGRESS, StateKind.EMPTY) { onOpenPlan() }
+        // Without a plan the button makes one; with a plan it opens today's lesson (the label of the catalogue).
+        val noPlan = ui.plan.status == PlanStatus.NoPlan
+        StateView(
+            StateScreen.PROGRESS,
+            StateKind.EMPTY,
+            actionLabel = if (noPlan) copy.emptyAction else null,
+        ) { if (noPlan) onOpenPlan() else onOpenLesson() }
     }
 }
 

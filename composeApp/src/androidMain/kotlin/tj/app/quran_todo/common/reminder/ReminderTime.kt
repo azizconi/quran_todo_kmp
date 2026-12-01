@@ -2,6 +2,7 @@ package tj.app.quran_todo.common.reminder
 
 import java.time.Instant
 import java.time.ZoneId
+import tj.app.quran_todo.ui.state.ALL_REMINDER_DAYS
 
 /**
  * When the reminder comes. Pure functions over `java.time`, so the tests can pin the clock and the time zone.
@@ -23,11 +24,18 @@ internal object ReminderTime {
      * forward by the length of the gap (03:30), so the reminder still comes that day; a time that exists twice when the clocks go
      * back (01:30) is taken at its first occurrence.
      */
-    fun nextTriggerMillis(nowMillis: Long, minuteOfDay: Int, zone: ZoneId): Long {
+    fun nextTriggerMillis(nowMillis: Long, minuteOfDay: Int, zone: ZoneId, days: Int = ALL_REMINDER_DAYS): Long {
         val minute = minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
         val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
-        val first = today.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
-        if (first > nowMillis) return first
+        val mask = days.and(ALL_REMINDER_DAYS).takeIf { it != 0 } ?: ALL_REMINDER_DAYS
+        // A weekday the person switched off is skipped; with at least one day on, one of the next eight days always fits.
+        for (ahead in 0..7L) {
+            val day = today.plusDays(ahead)
+            // DayOfWeek: Monday is 1, the same day is bit 0 of the mask.
+            if (mask and (1 shl (day.dayOfWeek.value - 1)) == 0) continue
+            val at = day.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
+            if (at > nowMillis) return at
+        }
         return today.plusDays(1).atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
     }
 

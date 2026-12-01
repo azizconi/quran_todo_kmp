@@ -638,6 +638,7 @@ private fun AppNavigation() {
                             onOpenReader = openReader,
                             onOpenPlan = { navController.navigateOnce(Dest.Plan) },
                             onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
+                            onOpenLesson = { navController.navigateOnce(Dest.Lesson) },
                             onOpenRamadanSummary = { navController.navigateOnce(Dest.RamadanSummary) },
                         )
                     }

@@ -13,6 +13,7 @@ internal fun UiPrefs.Companion.readReminder(context: Context): ReminderPrefs {
     return ReminderPrefs(
         enabled = prefs.getBoolean(UiPrefs.KEY_REMINDER_ENABLED, false),
         minuteOfDay = prefs.getInt(UiPrefs.KEY_REMINDER_MINUTE, DEFAULT_REMINDER_MINUTE_OF_DAY).coerceIn(REMINDER_MINUTE_RANGE),
+        days = prefs.getInt(UiPrefs.KEY_REMINDER_DAYS, ALL_REMINDER_DAYS).and(ALL_REMINDER_DAYS).takeIf { it != 0 } ?: ALL_REMINDER_DAYS,
     )
 }
 

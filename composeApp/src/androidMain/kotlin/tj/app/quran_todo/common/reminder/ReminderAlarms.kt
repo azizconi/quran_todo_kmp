@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import java.time.ZoneId
+import tj.app.quran_todo.ui.state.ALL_REMINDER_DAYS
 
 /**
  * The two alarms of the reminder, both one-shot and without the exact-alarm permission:
@@ -53,8 +54,9 @@ internal object ReminderAlarms {
         minuteOfDay: Int,
         nowMillis: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
+        days: Int = ALL_REMINDER_DAYS,
     ): Long {
-        val at = ReminderTime.nextTriggerMillis(nowMillis, minuteOfDay, zone)
+        val at = ReminderTime.nextTriggerMillis(nowMillis, minuteOfDay, zone, days)
         set(context, REQUEST_DAILY, REQUEST_DAILY_WINDOW, ACTION_DAILY, at)
         return at
     }

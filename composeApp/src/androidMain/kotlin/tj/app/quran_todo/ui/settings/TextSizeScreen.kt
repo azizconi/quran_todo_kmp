@@ -57,6 +57,21 @@ import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.SettingsFormCopy
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.SideEffect
+import tj.app.quran_todo.ui.theme.tabular
+import androidx.compose.ui.unit.IntOffset
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.state.UI_TEXT_STEP_MAX
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -204,11 +219,15 @@ fun TextSizeScreen(onBack: () -> Unit) {
 @Composable
 private fun PresetButtons(form: SettingsFormCopy, active: TextPreset?, onChoose: (TextPreset) -> Unit) {
     val stacked = LocalDensity.current.fontScale > 1.3f
+    val haptics = LocalHaptics.current
     val buttons: @Composable (Modifier) -> Unit = { modifier ->
         TextPresets.all.forEach { preset ->
             QhButton(
                 text = form.presetName(preset.id),
-                onClick = { onChoose(preset) },
+                onClick = {
+                    if (preset.id != active?.id) haptics.perform(HapticKind.Segment)
+                    onChoose(preset)
+                },
                 modifier = modifier,
                 variant = if (preset.id == active?.id) QhButtonVariant.Primary else QhButtonVariant.Tonal,
                 size = QhButtonSize.L,
@@ -236,17 +255,20 @@ private fun SizeControl(
     form: SettingsFormCopy,
     onReset: (() -> Unit)? = null,
 ) {
-    val colors = QhTheme.colors
+    val haptics = LocalHaptics.current
     Column(
         Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
-        Text(text = valueLabel, style = QhTheme.type.title2, color = colors.primary)
+        RollingValue(label = valueLabel, value = value)
         Row(verticalAlignment = Alignment.CenterVertically) {
             QhIconButton(
                 icon = Icons.Rounded.Remove,
                 contentDescription = form.smaller,
-                onClick = { onChange((value - 1).coerceAtLeast(range.first)) },
+                onClick = {
+                    haptics.perform(HapticKind.Step)
+                    onChange((value - 1).coerceAtLeast(range.first))
+                },
                 enabled = value > range.first,
             )
             QhSlider(
@@ -265,7 +287,10 @@ private fun SizeControl(
             QhIconButton(
                 icon = Icons.Rounded.Add,
                 contentDescription = form.larger,
-                onClick = { onChange((value + 1).coerceAtMost(range.last)) },
+                onClick = {
+                    haptics.perform(HapticKind.Step)
+                    onChange((value + 1).coerceAtMost(range.last))
+                },
                 enabled = value < range.last,
             )
         }
@@ -277,5 +302,36 @@ private fun SizeControl(
                 size = QhButtonSize.M,
             )
         }
+    }
+}
+
+/**
+ * The number of a size control. When it changes it rolls like iOS `.numericText`: up when it grows, down when it shrinks (the label
+ * is a word for the app text, "Step 2", so the whole label rolls, not one digit). With reduced motion it is plain text.
+ */
+@Composable
+private fun RollingValue(label: String, value: Int) {
+    val style = QhTheme.type.title2.tabular()
+    val color = QhTheme.colors.primary
+    if (LocalReducedMotion.current) {
+        Text(text = label, style = style, color = color)
+        return
+    }
+    // A plain holder, not state: the direction is read when the new value arrives.
+    val previous = remember { intArrayOf(value) }
+    val growing = value >= previous[0]
+    SideEffect { previous[0] = value }
+    AnimatedContent(
+        targetState = label,
+        transitionSpec = {
+            val move = tween<IntOffset>(QhMotion.Medium, easing = QhMotion.Emphasized)
+            val fade = tween<Float>(QhMotion.Short)
+            val sign = if (growing) 1 else -1
+            (slideInVertically(move) { sign * it / 2 } + fadeIn(fade)) togetherWith
+                (slideOutVertically(move) { -sign * it / 2 } + fadeOut(fade)) using SizeTransform(clip = false)
+        },
+        label = "size-value",
+    ) { text ->
+        Text(text = text, style = style, color = color)
     }
 }

@@ -96,8 +96,13 @@ fun SettingsScreen(
     // The values on the right: the active goals, the translation, the reminder time.
     val todayCopy = rememberTodayCopy()
     val goalsUi by koinViewModel<TodayViewModel>().ui.collectAsState()
-    // A count, never the list of names: the list was cut off with an ellipsis.
-    val goalsValue = GoalRings.Order.count { it in goalsUi.goals.enabled }.takeIf { it > 0 }?.toString()
+    // One goal by name, several by count (a list of names was cut off with an ellipsis), none as a dash.
+    val activeGoals = GoalRings.Order.filter { it in goalsUi.goals.enabled }
+    val goalsValue = when (activeGoals.size) {
+        0 -> "\u2014"
+        1 -> todayCopy.goalName(activeGoals[0])
+        else -> activeGoals.size.toString()
+    }
     val edition = rememberChosenEdition(language)
     val reminderOn by prefs.reminderEnabled.collectAsState()
     val reminderMinute by prefs.reminderMinuteOfDay.collectAsState()
