@@ -73,13 +73,13 @@ struct DrillScreen: View {
                     .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4)
                     .frame(maxHeight: .infinity, alignment: .top)
                 case .empty:
-                    QhEmptyState(title: c.emptyTitle, message: c.emptyBody, actionLabel: c.done, onAction: leave)
+                    QhEmptyState(title: c.emptyTitle, message: c.emptyBody, actionLabel: c.done, onAction: { Track.tap("drill_leave"); leave() })
                 case let .card(card):
                     CardView(model: model, host: host, card: card)
                         .id(Int(card.index))
                         .transition(slide)
                 case let .done(done):
-                    DoneView(done: done, saving: model.saving.value.boolValue, onDone: leave)
+                    DoneView(done: done, saving: model.saving.value.boolValue, onDone: { Track.tap("drill_done"); leave() })
                         .id(-1)
                         .transition(slide)
                 }
@@ -95,15 +95,15 @@ struct DrillScreen: View {
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { if let card, card.index > 0 { askLeave = true } else { leave() } } label: { Image(systemName: "xmark") }
+                Button { Track.tap("drill_xmark"); if let card, card.index > 0 { askLeave = true } else { leave() } } label: { Image(systemName: "xmark") }
                     .accessibilityLabel(c.exit)
             }
         }
         .featureHowItWorks(.hardPlaces, icon: "target")
         .toolbar(.hidden, for: .tabBar)
         .alert(c.leaveTitle, isPresented: $askLeave) {
-            Button(c.leaveConfirm, role: .destructive) { leave() }
-            Button(c.leaveStay, role: .cancel) {}
+            Button(c.leaveConfirm, role: .destructive) { Track.tap("drill_leave_confirm"); leave() }
+            Button(c.leaveStay, role: .cancel) { Track.tap("drill_leave_stay");}
         } message: { Text(c.leaveBody) }
         .task { model.bind(toaster: env.toaster, copy: copy) }
         .onChange(of: copy.language) { _, language in model.vm.onLanguage(language: language) }
@@ -196,7 +196,7 @@ private struct CardView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HifzAyahContent(state: state, ayah: ayah, face: LessonArabic.face, readingSize: LessonArabic.lessonSize,
                                         hiddenLabel: host.copy.hiddenText,
-                                        onReveal: { host.reveal() }, onPeekAyah: { host.peekAyah(position: state.position) })
+                                        onReveal: { Track.tap("drill_reveal"); host.reveal() }, onPeekAyah: { Track.tap("drill_peek_ayah"); host.peekAyah(position: state.position) })
                         RecallControlsHost(host: host, inSurah: ayah.ayah)
                     }
                     .hifzRow(state)

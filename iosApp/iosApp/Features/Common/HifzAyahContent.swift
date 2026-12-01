@@ -197,8 +197,8 @@ private struct RecallGesture: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
-                .onTapGesture(perform: onTap)
-                .onLongPressGesture(minimumDuration: 0.45, maximumDistance: 12, perform: onHoldStart, onPressingChanged: { pressing in
+                .onTapGesture { Track.tap("hifz_ayah"); onTap() }
+                .onLongPressGesture(minimumDuration: 0.45, maximumDistance: 12, perform: { Track.gesture("long_press", "hifz_ayah"); onHoldStart() }, onPressingChanged: { pressing in
                     if !pressing { onHoldEnd() }
                 })
                 .accessibilityAddTraits(.isButton)

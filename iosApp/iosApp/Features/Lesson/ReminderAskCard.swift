@@ -41,13 +41,13 @@ struct ReminderAskCard: View {
                 QhCard(padding: QhSpacing.cardLarge) {
                     Text(extras.askTitle).qhText({ $0.title2 })
                     HStack(spacing: QhSpacing.x2) {
-                        QhChip(label: ReminderControllerKt.formatReminderTime(minuteOfDay: Int32(minuteOfDay), is24Hour: is24Hour), selected: true) {}
-                        QhChip(label: extras.askOtherTime, selected: false) { picking = true }
+                        QhChip(label: ReminderControllerKt.formatReminderTime(minuteOfDay: Int32(minuteOfDay), is24Hour: is24Hour), selected: true) { Track.tap("lesson_tap");}
+                        QhChip(label: extras.askOtherTime, selected: false) { Track.tap("lesson_ask_other_time"); picking = true }
                     }
                     .padding(.top, QhSpacing.x3)
                     HStack(spacing: QhSpacing.x2) {
-                        QhButton(extras.askYes, variant: .tonal, size: .m, fullWidth: true) { Task { await accept() } }
-                        QhButton(extras.askNo, variant: .text, size: .m, fullWidth: true) {
+                        QhButton(extras.askYes, variant: .tonal, size: .m, fullWidth: true) { Track.tap("lesson_ask_yes"); Task { await accept() } }
+                        QhButton(extras.askNo, variant: .text, size: .m, fullWidth: true) { Track.tap("lesson_ask_no");
                             IosUi.shared.uiPrefs.setReminderAsked(value: true)
                             AppTelemetry.shared.logEvent(name: "reminder_ask_answer", params: ["answer": "no"])
                         }
@@ -99,7 +99,7 @@ private struct ReminderTimePicker: View {
             QhSheetHeader(title: title)
             DatePicker("", selection: date, displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel).labelsHidden()
-            QhButton(done, fullWidth: true, action: close)
+            QhButton(done, fullWidth: true, action: { Track.tap("lesson_done"); close() })
         }
     }
 }

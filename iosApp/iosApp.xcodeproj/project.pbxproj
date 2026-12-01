@@ -3,14 +3,16 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		C00000142F00000100B00001 /* QuranHifzWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C00000012F00000100B00001 /* QuranHifzWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C20000012F00000100C00001 /* ListeningAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000022F00000100C00001 /* ListeningAttributes.swift */; };
 		D0000001A0000001A0000001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = D0000002A0000001A0000001 /* RevenueCat */; };
 		E0000001A0000001A0000001 /* OnnxRuntimeC in Frameworks */ = {isa = PBXBuildFile; productRef = E0000002A0000001A0000001 /* OnnxRuntimeC */; };
-		C20000012F00000100C00001 /* ListeningAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000022F00000100C00001 /* ListeningAttributes.swift */; };
+		FB000001A0000001A0000001 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB000002A0000001A0000001 /* FirebaseAnalyticsCore */; };
+		FB000003A0000001A0000001 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = FB000004A0000001A0000001 /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,56 +47,35 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		C00000012F00000100B00001 /* QuranHifzWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuranHifzWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		7555FF7B242A565900829871 /* Quran Todo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Quran Todo.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7555FF7B242A565900829871 /* Quran Hifz.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Quran Hifz.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB3632DC29227652001CCB65 /* Config.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		C00000012F00000100B00001 /* QuranHifzWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuranHifzWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C20000022F00000100C00001 /* ListeningAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ListeningAttributes.swift; path = iosApp/Services/LiveActivity/ListeningAttributes.swift; sourceTree = SOURCE_ROOT; };
 		D0000011A0000001A0000001 /* iosAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000001A0000001A0000001 /* QuranHifz.storekit */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = QuranHifz.storekit; sourceTree = "<group>"; };
-		C20000022F00000100C00001 /* ListeningAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ListeningAttributes.swift; path = iosApp/Services/LiveActivity/ListeningAttributes.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		C10000022F00000100A00001 /* Exceptions for "iosApp" folder in "iosApp" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				GoogleService-Info.plist,
-				Info.plist,
-				iosApp.entitlements,
-			);
-			target = 7555FF7A242A565900829871 /* iosApp */;
-		};
-		C00000032F00000100B00001 /* Exceptions for "QuranHifzWidget" folder in "QuranHifzWidget" target */ = {
+		C00000032F00000100B00001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				QuranHifzWidget.entitlements,
 			);
 			target = C00000042F00000100B00001 /* QuranHifzWidget */;
+		};
+		C10000022F00000100A00001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7555FF7A242A565900829871 /* iosApp */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		C10000012F00000100A00001 /* iosApp */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				C10000022F00000100A00001 /* Exceptions for "iosApp" folder in "iosApp" target */,
-			);
-			path = iosApp;
-			sourceTree = "<group>";
-		};
-		C00000022F00000100B00001 /* QuranHifzWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				C00000032F00000100B00001 /* Exceptions for "QuranHifzWidget" folder in "QuranHifzWidget" target */,
-			);
-			path = QuranHifzWidget;
-			sourceTree = "<group>";
-		};
-		D0000012A0000001A0000001 /* iosAppTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = iosAppTests;
-			sourceTree = "<group>";
-		};
+		C00000022F00000100B00001 /* QuranHifzWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C00000032F00000100B00001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = QuranHifzWidget; sourceTree = "<group>"; };
+		C10000012F00000100A00001 /* iosApp */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (C10000022F00000100A00001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = iosApp; sourceTree = "<group>"; };
+		D0000012A0000001A0000001 /* iosAppTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = iosAppTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +85,8 @@
 			files = (
 				D0000001A0000001A0000001 /* RevenueCat in Frameworks */,
 				E0000001A0000001A0000001 /* OnnxRuntimeC in Frameworks */,
+				FB000001A0000001A0000001 /* FirebaseAnalyticsCore in Frameworks */,
+				FB000003A0000001A0000001 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,7 +131,7 @@
 		7555FF7C242A565900829871 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7555FF7B242A565900829871 /* Quran Todo.app */,
+				7555FF7B242A565900829871 /* Quran Hifz.app */,
 				C00000012F00000100B00001 /* QuranHifzWidget.appex */,
 				D0000011A0000001A0000001 /* iosAppTests.xctest */,
 			);
@@ -189,9 +172,11 @@
 			packageProductDependencies = (
 				D0000002A0000001A0000001 /* RevenueCat */,
 				E0000002A0000001A0000001 /* OnnxRuntimeC */,
+				FB000002A0000001A0000001 /* FirebaseAnalyticsCore */,
+				FB000004A0000001A0000001 /* FirebaseCrashlytics */,
 			);
 			productName = iosApp;
-			productReference = 7555FF7B242A565900829871 /* Quran Todo.app */;
+			productReference = 7555FF7B242A565900829871 /* Quran Hifz.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C00000042F00000100B00001 /* QuranHifzWidget */ = {
@@ -274,6 +259,7 @@
 			packageReferences = (
 				D0000003A0000001A0000001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 				E0000003A0000001A0000001 /* XCLocalSwiftPackageReference "Vendor/OnnxRuntimeC" */,
+				FB000005A0000001A0000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
@@ -311,24 +297,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		F36B1CEB2AD83DDC00CB74D5 /* Compile Kotlin Framework */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Compile Kotlin Framework";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew -Dorg.fusesource.jansi.disable=true -Pkotlin.native.cacheKind=none :composeApp:embedAndSignAppleFrameworkForXcode\n";
-		};
 		C00000A02F00000100B00001 /* Check Release Keys */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -347,6 +315,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"$CONFIGURATION\" = \"Release\" ] && [ -z \"$REVENUECAT_API_KEY\" ]; then\n  echo \"error: REVENUECAT_API_KEY is empty. Fill it in iosApp/Configuration/Secrets.xcconfig before a Release build.\"\n  exit 1\nfi\n";
+		};
+		F36B1CEB2AD83DDC00CB74D5 /* Compile Kotlin Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Compile Kotlin Framework";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew -Dorg.fusesource.jansi.disable=true -Pkotlin.native.cacheKind=none :composeApp:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -491,6 +477,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXCLUDED_SOURCE_FILE_NAMES = QuranDemo.json;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -505,7 +492,6 @@
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				EXCLUDED_SOURCE_FILE_NAMES = "QuranDemo.json";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -514,8 +500,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				ENABLE_PREVIEWS = YES;
@@ -523,7 +511,6 @@
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)\n$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				INFOPLIST_FILE = iosApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -531,7 +518,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo";
 				PRODUCT_NAME = "${APP_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -544,8 +530,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				ENABLE_PREVIEWS = YES;
@@ -553,7 +541,6 @@
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)\n$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 				);
-				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				INFOPLIST_FILE = iosApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -561,7 +548,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo";
 				PRODUCT_NAME = "${APP_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -576,6 +562,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuranHifzWidget/QuranHifzWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				INFOPLIST_FILE = QuranHifzWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -585,7 +572,6 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 2.0.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -600,6 +586,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuranHifzWidget/QuranHifzWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				INFOPLIST_FILE = QuranHifzWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -609,7 +596,6 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 2.0.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -623,6 +609,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -631,7 +618,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				CURRENT_PROJECT_VERSION = 1;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -645,6 +631,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 89343UGHBG;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -653,7 +640,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				CURRENT_PROJECT_VERSION = 1;
 				PRODUCT_BUNDLE_IDENTIFIER = "tj.app.quran-todo.tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -719,6 +705,14 @@
 				minimumVersion = 5.103.2;
 			};
 		};
+		FB000005A0000001A0000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = exactVersion;
+				version = 13.1.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -730,6 +724,16 @@
 		E0000002A0000001A0000001 /* OnnxRuntimeC */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = OnnxRuntimeC;
+		};
+		FB000002A0000001A0000001 /* FirebaseAnalyticsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB000005A0000001A0000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsCore;
+		};
+		FB000004A0000001A0000001 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB000005A0000001A0000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

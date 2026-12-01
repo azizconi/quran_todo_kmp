@@ -58,7 +58,7 @@ struct ListenOldSheet: View {
                 } else {
                     Text(l.oldSubtitle(count: Int32(ui.rows.count), minutes: ui.minutes)).qhText({ $0.callout }, color: { $0.inkSecondary })
                     QhSegmentedControl(options: [l.modeOnce, l.modeEcho],
-                                       selection: Binding(get: { ui.echo ? 1 : 0 }, set: { model.vm.setEcho(echo: $0 == 1) }))
+                                       selection: Track.bind(Binding(get: { ui.echo ? 1 : 0 }, set: { model.vm.setEcho(echo: $0 == 1) }), "listen_binding"))
                     Transport(model: model, ui: ui)
                     VStack(spacing: 0) {
                         ForEach(Array(ui.rows.enumerated()), id: \.offset) { position, row in
@@ -108,14 +108,14 @@ private struct Transport: View {
                     YourTurnLine(yourTurn: l.yourTurn, secondsShort: l.secondsShort, remaining: Int(queue?.silenceSeconds ?? 0), active: queue?.yourTurn == true)
                         .padding(.top, QhSpacing.x1)
                     HStack(spacing: QhSpacing.x6) {
-                        QhIconButton(icon: "backward.fill", label: l.previousPassage, tint: queue == nil ? qh.colors.inkTertiary : nil) { model.vm.previous() }
+                        QhIconButton(icon: "backward.fill", label: l.previousPassage, tint: queue == nil ? qh.colors.inkTertiary : nil) { Track.tap("listen_previous_passage"); model.vm.previous() }
                             .disabled(queue == nil)
                         ZStack {
                             EchoRing(remaining: Int(queue?.silenceSeconds ?? 0), total: Int(queue?.silenceTotalSeconds ?? 0), active: queue?.yourTurn == true)
                             PlayButton(playing: playing, label: playing ? l.pause : l.play) { model.vm.toggle() }
                         }
                         .frame(width: 76, height: 76)
-                        QhIconButton(icon: "forward.fill", label: l.nextPassage, tint: queue == nil ? qh.colors.inkTertiary : nil) { model.vm.next() }
+                        QhIconButton(icon: "forward.fill", label: l.nextPassage, tint: queue == nil ? qh.colors.inkTertiary : nil) { Track.tap("listen_next_passage"); model.vm.next() }
                             .disabled(queue == nil)
                     }
                 }
@@ -163,7 +163,7 @@ private struct PassageRowView: View {
         .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(current ? qh.colors.primaryContainer : .clear, in: qh.shapes.mdShape)
-        .pressable(scale: 0.99, shape: qh.shapes.mdShape) { model.vm.play(position: Int32(position)) }
+        .pressable(scale: 0.99, shape: qh.shapes.mdShape) { Track.tap("listen_play"); model.vm.play(position: Int32(position)) }
         .qhAnimation(QhMotion.snappy, value: heard)
         .qhAnimation(QhMotion.snappy, value: current)
         .accessibilityElement(children: .ignore)
@@ -183,13 +183,13 @@ private struct Actions: View {
         if let queue = ui.queue {
             VStack(spacing: QhSpacing.x2) {
                 if !queue.finished {
-                    QhButton(l.done, variant: .tonal, size: .m, fullWidth: true) { model.vm.finish() }
+                    QhButton(l.done, variant: .tonal, size: .m, fullWidth: true) { Track.tap("listen_done"); model.vm.finish() }
                 } else {
                     if !queue.heard.isEmpty {
                         Text(l.heardCount(count: Int32(queue.heard.count))).qhText({ $0.callout }, color: { $0.inkSecondary })
-                        QhButton(l.markHeard, size: .m, icon: "checkmark", fullWidth: true) { model.vm.mark() }
+                        QhButton(l.markHeard, size: .m, icon: "checkmark", fullWidth: true) { Track.tap("listen_mark_heard"); model.vm.mark() }
                     }
-                    QhButton(l.startAgain, variant: .text, size: .m, fullWidth: true) { model.vm.start(position: 0) }
+                    QhButton(l.startAgain, variant: .text, size: .m, fullWidth: true) { Track.tap("listen_start_again"); model.vm.start(position: 0) }
                 }
             }
             .transition(.opacity)

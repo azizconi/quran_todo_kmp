@@ -31,11 +31,11 @@ struct PrivacyScreen: View {
                 }
                 .staggeredEnter(index: 0, state: stagger)
                 VStack(spacing: QhSpacing.x2) {
-                    QhButton(t.privacyFullText, variant: .primary, icon: "safari", fullWidth: true) {
+                    QhButton(t.privacyFullText, variant: .primary, icon: "safari", fullWidth: true) { Track.tap("about_privacy_full_text");
                         SettingsLinks.open(SettingsLinks.privacyPolicy(copy.language))
                     }
                     if SettingsLinks.mailto != nil {
-                        QhButton(t.privacyContact, variant: .tonal, icon: "envelope", fullWidth: true) {
+                        QhButton(t.privacyContact, variant: .tonal, icon: "envelope", fullWidth: true) { Track.tap("about_privacy_contact");
                             SettingsLinks.open(SettingsLinks.mailto)
                         }
                     }
@@ -146,7 +146,7 @@ struct SourcesScreen: View {
                         Text(SourcesDataKt.displayHost(url: link))
                     }
                     .qhText({ $0.label }, color: { $0.primary })
-                }
+                }.trackTap("about_link")
                 .accessibilityLabel("\(t.openLink): \(SourcesDataKt.displayHost(url: link))")
                 .padding(.top, 2)
             }

@@ -23,7 +23,7 @@ struct PlayerSheet: View {
                         PlayerRepeat(sheet: sheet, model: model)
                         PlayerSleep(sheet: sheet, model: model)
                         PlayerVoice(sheet: sheet, model: model, reciterOpen: $reciterOpen)
-                        QhButton(copy.reading.openInReader, variant: .tonal, size: .m, icon: "book", fullWidth: true) {
+                        QhButton(copy.reading.openInReader, variant: .tonal, size: .m, icon: "book", fullWidth: true) { Track.tap("player_open_in_reader");
                             openReader(sheet)
                         }
                     }
@@ -46,9 +46,9 @@ struct PlayerSheet: View {
 
     @ViewBuilder private var closeButton: some View {
         if #available(iOS 26.0, *) {
-            Button(role: .close) { dismiss() }
+            Button(role: .close) { Track.tap("player_close"); dismiss() }
         } else {
-            Button { dismiss() } label: {
+            Button { Track.tap("player_close_2"); dismiss() } label: {
                 Label(copy.a11y.sheetClose, systemImage: "xmark").labelStyle(.iconOnly)
             }
         }
@@ -102,7 +102,7 @@ private struct PlayerHeader: View {
         Image(systemName: symbol).qhIcon(22, weight: .semibold, relativeTo: .title)
             .foregroundStyle(qh.colors.ink)
             .frame(width: 56, height: 56)
-            .pressable(shape: Circle(), highlight: true, action: run)
+            .pressable(shape: Circle(), highlight: true, action: { Track.tap("player_run"); run() })
             .accessibilityLabel(label)
     }
 
@@ -121,7 +121,7 @@ private struct PlayerHeader: View {
             }
         }
         .frame(width: 72, height: 72)
-        .pressable(haptic: .tick, shape: Circle(), highlight: false) { model.vm.toggle() }
+        .pressable(haptic: .tick, shape: Circle(), highlight: false) { Track.tap("player_toggle_vm"); model.vm.toggle() }
         .animation(reduced ? nil : QhMotion.snappy, value: sheet.playing)
         .accessibilityLabel(sheet.playing ? r.pause : r.play)
     }
@@ -139,7 +139,7 @@ private struct PlayerSpeed: View {
             QhSectionHeader(copy.reading.playerSpeed)
             WrapLayout(spacing: QhSpacing.x2, lineSpacing: QhSpacing.x1) {
                 ForEach([Float(0.75), 1, 1.25, 1.5, 2], id: \.self) { speed in
-                    QhChip(label: speedText(speed), selected: abs(sheet.speed - speed) < 0.01) { model.vm.setSpeed(speed: speed) }
+                    QhChip(label: speedText(speed), selected: abs(sheet.speed - speed) < 0.01) { Track.tap("player_set_speed"); model.vm.setSpeed(speed: speed) }
                 }
             }
         }
@@ -170,13 +170,13 @@ private struct PlayerRepeat: View {
             QhSectionHeader(r.playerRepeat)
             QhSegmentedControl(
                 options: [t.modeNone, r.repeatAyah, r.repeatPassage],
-                selection: Binding(get: { chosen }, set: { chosen = $0; model.vm.selectRepeat(mode: Self.modes[$0]) })
+                selection: Track.bind(Binding(get: { chosen }, set: { chosen = $0; model.vm.selectRepeat(mode: Self.modes[$0]) }), "player_binding")
             )
             switch chosen {
             case 1:
                 WrapLayout(spacing: QhSpacing.x2, lineSpacing: QhSpacing.x1) {
                     ForEach(Self.counts, id: \.self) { n in
-                        QhChip(label: timesText(n), selected: Int(sheet.ayahRepeat) == n) { model.vm.setAyahRepeat(count: Int32(n)) }
+                        QhChip(label: timesText(n), selected: Int(sheet.ayahRepeat) == n) { Track.tap("player_set_ayah_repeat"); model.vm.setAyahRepeat(count: Int32(n)) }
                     }
                 }
             case 2:
@@ -202,10 +202,10 @@ private struct PlayerRepeat: View {
         Text("\(reader.ayah) \(from)\u{2013}\(max(to, from))").qhText({ $0.title2 }, color: { $0.primary }).frame(maxWidth: .infinity)
         WrapLayout(spacing: QhSpacing.x2, lineSpacing: QhSpacing.x1) {
             ForEach(Self.counts, id: \.self) { n in
-                QhChip(label: timesText(n), selected: count == n) { count = n }
+                QhChip(label: timesText(n), selected: count == n) { Track.tap("player_count"); count = n }
             }
         }
-        QhButton(applied ? reader.stopRepeat : reader.startRepeat, variant: applied ? .tonal : .primary, size: .m, fullWidth: true) {
+        QhButton(applied ? reader.stopRepeat : reader.startRepeat, variant: applied ? .tonal : .primary, size: .m, fullWidth: true) { Track.tap("player_tap");
             if applied {
                 model.vm.selectRepeat(mode: RepeatMode.none)
                 chosen = 0
@@ -247,7 +247,7 @@ private struct PlayerSleep: View {
             QhSectionHeader(copy.reading.sleepTimer)
             WrapLayout(spacing: QhSpacing.x2, lineSpacing: QhSpacing.x1) {
                 ForEach([(0, r.sleepOff), (-1, r.sleepEndOfSurah), (15, r.sleepMinutes(minutes: 15)), (30, r.sleepMinutes(minutes: 30))], id: \.0) { option in
-                    QhChip(label: option.1, selected: option.0 == current) {
+                    QhChip(label: option.1, selected: option.0 == current) { Track.tap("player_tap_2");
                         switch option.0 {
                         case 0: model.vm.setSleep(timer: SleepTimerOff.shared)
                         case -1: model.vm.setSleep(timer: SleepTimerEndOfSurah.shared)
@@ -276,14 +276,14 @@ private struct PlayerVoice: View {
     var body: some View {
         let r = copy.reading
         QhCard(padding: 0) {
-            QhValueRow(title: r.reciter, value: sheet.reciterName, icon: "person.wave.2.fill", iconTint: qh.colors.gold) { reciterOpen = true }
+            QhValueRow(title: r.reciter, value: sheet.reciterName, icon: "person.wave.2.fill", iconTint: qh.colors.gold) { Track.tap("player_reciter"); reciterOpen = true }
             QhRowDivider()
             QhSwitchRow(
                 title: r.readTranslationAfter,
-                isOn: Binding(
+                isOn: Track.bind(Binding(
                     get: { sheet.readTranslation && !sheet.voiceMissing },
                     set: { model.vm.setReadTranslation(on: $0) }
-                ),
+                ), "player_read_translation_after"),
                 description: sheet.voiceMissing ? r.voiceMissing : nil,
                 icon: "text.bubble.fill", iconTint: qh.colors.gold
             )
@@ -312,7 +312,7 @@ private struct PlayerReciterSheet: View {
                             if name == current { Image(systemName: "checkmark").foregroundStyle(qh.colors.primary).fontWeight(.bold) }
                         }
                         .padding(.horizontal, QhSpacing.screen).frame(minHeight: 56)
-                        .pressable(haptic: .segment) { model.vm.setReciter(id: reciter.id) }
+                        .pressable(haptic: .segment) { Track.tap("player_set_reciter"); model.vm.setReciter(id: reciter.id) }
                         .accessibilityAddTraits(name == current ? .isSelected : [])
                     }
                 }
@@ -322,9 +322,9 @@ private struct PlayerReciterSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     if #available(iOS 26.0, *) {
-                        Button(role: .close) { dismiss() }
+                        Button(role: .close) { Track.tap("player_close_3"); dismiss() }
                     } else {
-                        Button { dismiss() } label: { Label(copy.a11y.sheetClose, systemImage: "xmark").labelStyle(.iconOnly) }
+                        Button { Track.tap("player_close_4"); dismiss() } label: { Label(copy.a11y.sheetClose, systemImage: "xmark").labelStyle(.iconOnly) }
                     }
                 }
             }

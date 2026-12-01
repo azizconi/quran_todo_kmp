@@ -67,8 +67,9 @@ struct ListenDock: View {
         } wideContent: {
             if let shown = mini ?? held {
                 PlayerMiniContent(player: shown, progress: model.progressValue,
-                                  onToggle: { model.vm.toggle() }, onNext: { model.vm.next() }, onStop: { model.vm.stop() },
-                                  onOpen: { showSheet = true })
+                                  onToggle: { Track.tap("player_toggle"); model.vm.toggle() }, onNext: { Track.tap("player_next"); model.vm.next() },
+                                  onStop: { Track.tap("player_stop"); model.vm.stop() },
+                                  onOpen: { Track.tap("player_open"); showSheet = true })
             }
         }
         .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
@@ -103,6 +104,7 @@ struct ListenDock: View {
     }
 
     private func start() {
+        Track.tap("player_listen_from")
         QhHaptics.shared.perform(.tick)
         model.vm.listenFrom(surah: Int32(surah), ayah: Int32(currentAyah))
     }

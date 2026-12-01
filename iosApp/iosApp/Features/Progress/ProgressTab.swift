@@ -65,7 +65,7 @@ struct ProgressRoot: View {
         let action = ui.plan.status == .noPlan ? p.emptyAction : nil as String?
         Section {
             // A drawing of the horizon above the invitation (the catalogue: PROGRESS, empty); a person without a plan is sent to make one.
-            QhStateView(screen: .progress, kind: .empty, actionLabel: action, onAction: {
+            QhStateView(screen: .progress, kind: .empty, actionLabel: action, onAction: { Track.tap("progress_action");
                 if ui.plan.status == .noPlan { router.push(.plan) } else { router.openLesson() }
             })
             .frame(maxWidth: .infinity)
@@ -81,7 +81,7 @@ struct ProgressRoot: View {
         SettingsSection(title: "") {
             RingHeroContent(hero: ui.hero, plan: ui.plan, today: ui.today)
             // 2. «Мой план ›»
-            QhNavRow(title: copy.home.myPlan, icon: "calendar", iconTint: qh.colors.gold) { router.push(.plan) }
+            QhNavRow(title: copy.home.myPlan, icon: "calendar", iconTint: qh.colors.gold) { Track.tap("progress_my_plan"); router.push(.plan) }
         }
         // 3. The week.
         SettingsSection(title: p.activityTitle) {
@@ -90,8 +90,8 @@ struct ProgressRoot: View {
         // 4. The hard places: the only entry to the drill.
         Section {
             HardSpotsRows(spots: ui.hard,
-                          onOpenAyah: { surah, ayah in router.openReader(surah, ayah: ayah, origin: "map") },
-                          onTrain: { router.push(.hardDrill) })
+                          onOpenAyah: { surah, ayah in Track.tap("progress_open_ayah"); router.openReader(surah, ayah: ayah, origin: "map") },
+                          onTrain: { Track.tap("progress_train"); router.push(.hardDrill) })
         } header: {
             Text(p.hardTitle).textCase(nil)
         } footer: {
@@ -100,16 +100,16 @@ struct ProgressRoot: View {
         // 5. The map, collapsed.
         Section {
             QuranMapRows(cells: ui.cells, juz: ui.juz,
-                         onOpenSurah: { router.openReader($0, origin: "map") },
-                         onOpenJuz: { juz in
+                         onOpenSurah: { Track.tap("progress_open_surah"); router.openReader($0, origin: "map") },
+                         onOpenJuz: { juz in Track.tap("progress_open_juz");
                              router.openReader(Int(juz.startSurah), ayah: juz.startAyah > 1 ? Int(juz.startAyah) : nil, origin: "map")
                          })
         }.qhRows()
         // 6. The report for the teacher: the only report entry. 8. After Ramadan: its summary.
         SettingsSection(title: "") {
-            QhNavRow(title: p.reportAction, description: p.reportRowBody, icon: "square.and.arrow.up", iconTint: qh.colors.primary) { reportOpen = true }
+            QhNavRow(title: p.reportAction, description: p.reportRowBody, icon: "square.and.arrow.up", iconTint: qh.colors.primary) { Track.tap("progress_report_action"); reportOpen = true }
             if afterRamadan {
-                QhNavRow(title: p.ramadanSummary, description: p.ramadanSummaryBody, icon: "moon", iconTint: qh.colors.gold) {
+                QhNavRow(title: p.ramadanSummary, description: p.ramadanSummaryBody, icon: "moon", iconTint: qh.colors.gold) { Track.tap("progress_ramadan_summary");
                     router.push(.ramadanSummary)
                 }
             }

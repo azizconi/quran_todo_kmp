@@ -114,7 +114,7 @@ private struct HiddenBar: View {
         let hint = QhBarAction(icon: "lightbulb", label: copy.hintTitle, iconOnly: compact) { hintOpen = true }
         let listen = QhBarAction(icon: host.listening ? "pause.fill" : "headphones", label: host.listening ? copy.listenPause : copy.listen,
                                  iconOnly: compact) { host.toggleListen() }
-        let show = QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: compact) { host.reveal() }
+        let show = QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: compact) { Track.tap("common_reveal"); host.reveal() }
         if let item, item.suggestsHard {
             Text(copy.peeked(item.peeks)).qhText({ $0.label }, color: { $0.inkSecondary })
         }

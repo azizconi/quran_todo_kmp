@@ -30,7 +30,7 @@ struct AddCardSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: QhSpacing.x3) {
-                    QhSegmentedControl(options: labels, selection: $segment)
+                    QhSegmentedControl(options: labels, selection: Track.bind($segment, "today_segment"))
                     if cards.isEmpty {
                         Text(copy.today.addSheetEmpty).qhText({ $0.body }, color: { $0.inkSecondary })
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +38,7 @@ struct AddCardSheet: View {
                     VStack(spacing: 8) {
                         ForEach(cards, id: \.self) { card in row(card, added: shown.contains(card)) }
                     }
-                    Button {
+                    Button { Track.tap("today_on_dismiss");
                         onDismiss()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: actions.openMyGoals)
                     } label: {
@@ -84,7 +84,7 @@ struct AddCardSheet: View {
                     .frame(width: 34, height: 34).background(qh.colors.primaryContainer, in: Circle())
                     .accessibilityLabel(copy.today.addAlready)
             } else {
-                Button {
+                Button { Track.tap("today_plus");
                     QhHaptics.shared.perform(.tick)
                     withQhAnimation(QhMotion.snappy) { model.vm.addCard(id: card, source: TodayPlace.sheet) }
                 } label: {

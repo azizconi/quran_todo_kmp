@@ -53,9 +53,9 @@ struct WallpaperScreen: View {
 
     @ViewBuilder private func closeButton(_ t: WallpaperCopy) -> some View {
         if #available(iOS 26.0, *) {
-            Button(role: .close) { dismiss() }
+            Button(role: .close) { Track.tap("wallpaper_close"); dismiss() }
         } else {
-            Button { dismiss() } label: { Label(t.close, systemImage: "xmark").labelStyle(.iconOnly) }
+            Button { Track.tap("wallpaper_close_2"); dismiss() } label: { Label(t.close, systemImage: "xmark").labelStyle(.iconOnly) }
         }
     }
 
@@ -104,7 +104,7 @@ struct WallpaperScreen: View {
         let locked = !WallpaperStyle.canExport(style, isPlus: store.isPlus)
         let size = WallpaperCard.size
         let scale: CGFloat = 0.115
-        return Button {
+        return Button { Track.tap("wallpaper_style");
             QhHaptics.shared.perform(.segment)
             model.style = style
             if WallpaperStyle.needsPaywall(style, isPlus: store.isPlus) { showPaywall = true }
@@ -138,7 +138,7 @@ struct WallpaperScreen: View {
 
     /// A system-looking row: label «Аят», the value «Сура · N» and a chevron; it opens the picker.
     private func ayahRow(_ t: WallpaperCopy) -> some View {
-        Button { showPicker = true } label: {
+        Button { Track.tap("wallpaper_show_picker"); showPicker = true } label: {
             LabeledContent {
                 HStack(spacing: QhSpacing.x1) {
                     Text("\(model.name(of: model.surah)) \u{00B7} \(model.reference)").qhText({ $0.body }, color: { $0.inkSecondary })
@@ -160,7 +160,7 @@ struct WallpaperScreen: View {
 
     private func buttons(_ t: WallpaperCopy) -> some View {
         HStack(spacing: QhSpacing.x3) {
-            QhButton(t.save, size: .m, icon: "arrow.down.to.line", loading: model.busy, fullWidth: true) { Task { await save(t) } }
+            QhButton(t.save, size: .m, icon: "arrow.down.to.line", loading: model.busy, fullWidth: true) { Track.tap("wallpaper_save"); Task { await save(t) } }
                 .disabled(model.content == nil)
             shareControl(t)
         }
@@ -177,11 +177,11 @@ struct WallpaperScreen: View {
         if WallpaperStyle.canExport(model.style, isPlus: store.isPlus) {
             let model = model, face = face, quranLabel = quranLabel
             ShareLink(item: WallpaperExport { await MainActor.run { model.shareFile(face: face, quranLabel: quranLabel) } },
-                      preview: SharePreview(t.title, image: Image(uiImage: thumbnail ?? UIImage()))) { label }
+                      preview: SharePreview(t.title, image: Image(uiImage: thumbnail ?? UIImage()))) { label }.trackTap("wallpaper_share")
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.regular).tint(qh.colors.primary)
                 .disabled(model.content == nil)
         } else {
-            Button { showPaywall = true } label: { label }
+            Button { Track.tap("wallpaper_show_paywall"); showPaywall = true } label: { label }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.regular).tint(qh.colors.primary)
         }
     }
@@ -261,7 +261,7 @@ private struct WallpaperAyahPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(t.done) {
+                    Button(t.done) { Track.tap("wallpaper_done");
                         model.choose(surah: surah, from: from, to: to, language: copy.language)
                         dismiss()
                     }
@@ -279,7 +279,7 @@ private struct WallpaperAyahPicker: View {
     private func wheel(_ title: String, _ selection: Binding<Int>, _ values: [Int], label: @escaping (Int) -> String) -> some View {
         VStack(spacing: 0) {
             Text(title).qhText({ $0.overline }, color: { $0.inkSecondary })
-            Picker(title, selection: selection) {
+            Picker(title, selection: Track.bind(selection, "wallpaper_selection")) {
                 ForEach(values, id: \.self) { Text(label($0)).tag($0) }
             }
             .pickerStyle(.wheel)

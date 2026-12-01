@@ -36,7 +36,7 @@ struct RamadanHubScreen: View {
                             case .outside:
                                 Text(c.hubFar).qhText({ $0.callout }, color: { $0.inkSecondary })
                                 if ui.khatm == nil {
-                                    QhButton(c.startKhatm, size: .m, fullWidth: true) { router.push(.khatm(pickTarget: false)) }
+                                    QhButton(c.startKhatm, size: .m, fullWidth: true) { Track.tap("season_start_khatm"); router.push(.khatm(pickTarget: false)) }
                                         .padding(.top, QhSpacing.x2)
                                 }
                             default: EmptyView()
@@ -45,8 +45,8 @@ struct RamadanHubScreen: View {
                                 Text(c.hubDaysLeft(days: ui.daysLeft)).qhText({ $0.callout }, color: { $0.inkSecondary })
                                 Text(k.juzTitle(juz: ui.juz)).qhText({ $0.title2 }).padding(.top, QhSpacing.x2)
                                 HStack(spacing: QhSpacing.x2) {
-                                    QhButton(k.listenJuz, size: .m, icon: "headphones", fullWidth: true) { khatm.vm.listenJuz(juz: ui.juz) }
-                                    QhButton(k.readJuz, variant: .tonal, size: .m, icon: "book", fullWidth: true) {
+                                    QhButton(k.listenJuz, size: .m, icon: "headphones", fullWidth: true) { Track.tap("season_listen_juz"); khatm.vm.listenJuz(juz: ui.juz) }
+                                    QhButton(k.readJuz, variant: .tonal, size: .m, icon: "book", fullWidth: true) { Track.tap("season_read_juz");
                                         router.push(.mushaf(page: Int(RamadanCalendar.shared.firstPageOfJuz(juz: ui.juz)), ayahKey: nil))
                                     }
                                 }
@@ -85,7 +85,7 @@ struct RamadanHubScreen: View {
     @ViewBuilder
     private func khatmCard(_ ui: RamadanUi, _ k: KhatmCopy, _ c: SeasonUiCopy) -> some View {
         if let state = ui.khatm {
-            QhCard(onTap: { router.push(.khatm(pickTarget: false)) }) {
+            QhCard(onTap: { Track.tap("season_open_khatm"); router.push(.khatm(pickTarget: false)) }) {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(k.title).qhText({ $0.title2 })
                     Text(k.progress(read: KhatmMath.shared.pagesRead(state: state), total: state.plan.totalPages))
@@ -97,7 +97,7 @@ struct RamadanHubScreen: View {
             QhCard {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(k.title).qhText({ $0.title2 })
-                    QhButton(c.monthPlan, size: .m, fullWidth: true) { khatm.vm.createMonthPlan() }
+                    QhButton(c.monthPlan, size: .m, fullWidth: true) { Track.tap("season_month_plan"); khatm.vm.createMonthPlan() }
                     Text(k.monthPlanHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                 }
             }
@@ -170,7 +170,7 @@ struct RamadanNightsScreen: View {
                     }
                 }
                 ForEach(Array(night.pack.items.enumerated()), id: \.offset) { _, item in
-                    Button { router.openReader(Int(item.surah), ayah: Int(item.startAyah), origin: "nights") } label: {
+                    Button { Track.tap("season_open_reader"); router.openReader(Int(item.surah), ayah: Int(item.startAyah), origin: "nights") } label: {
                         HStack(spacing: QhSpacing.x3) {
                             Text(item.kind == .read ? c.kindRead : c.kindDua)
                                 .qhText({ $0.overline }, color: { $0.inkSecondary })
@@ -184,7 +184,7 @@ struct RamadanNightsScreen: View {
                     .buttonStyle(.plain)
                 }
                 QhButton(night.done ? c.markDoneUndo : c.markDone, variant: night.done ? .tonal : .text, size: .m,
-                         icon: "checkmark", fullWidth: true) { model.vm.toggleNight(night: night.night) }
+                         icon: "checkmark", fullWidth: true) { Track.tap("season_toggle_night"); model.vm.toggleNight(night: night.night) }
                     .padding(.top, QhSpacing.x2)
             }
         }
@@ -222,7 +222,7 @@ struct KhatmByPrayersScreen: View {
                         QhCard {
                             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                                 Text(c.cityTitle).qhText({ $0.label }, color: { $0.inkSecondary })
-                                QhButton(ui.city?.name(language: copy.language) ?? c.chooseCity, variant: .tonal, size: .m, fullWidth: true) {
+                                QhButton(ui.city?.name(language: copy.language) ?? c.chooseCity, variant: .tonal, size: .m, fullWidth: true) { Track.tap("season_picking_city");
                                     pickingCity = true
                                 }
                                 Text(c.cityHint).qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -233,7 +233,7 @@ struct KhatmByPrayersScreen: View {
                             HStack(spacing: QhSpacing.x2) {
                                 ForEach(KhatmByPrayersPlanner.shared.FIVE_PRAYERS, id: \.self) { prayer in
                                     let selected = ui.prayers.contains(prayer)
-                                    QhChip(label: c.prayerName(prayer: prayer), selected: selected) {
+                                    QhChip(label: c.prayerName(prayer: prayer), selected: selected) { Track.tap("season_set_prayers");
                                         var next = ui.prayers.filter { $0 != prayer }
                                         if !selected { next.append(prayer) }
                                         model.vm.setPrayers(prayers: next)
@@ -261,7 +261,7 @@ struct KhatmByPrayersScreen: View {
         .sheet(isPresented: $pickingCity) {
             NavigationStack {
                 List(PrayerCities.shared.all, id: \.id) { city in
-                    Button {
+                    Button { Track.tap("season_set_city");
                         model.vm.setCity(id: city.id)
                         pickingCity = false
                     } label: {
@@ -293,7 +293,7 @@ struct KhatmByPrayersScreen: View {
             }
             QhSectionHeader(plan.isTomorrow ? c.tomorrowTitle : c.todayTitle)
             ForEach(Array(plan.slots.enumerated()), id: \.offset) { index, slot in
-                QhCard(style: index == 0 ? .hero : .standard, onTap: { router.push(.mushaf(page: Int(slot.startPage), ayahKey: nil)) }) {
+                QhCard(style: index == 0 ? .hero : .standard, onTap: { Track.tap("season_open_mushaf"); router.push(.mushaf(page: Int(slot.startPage), ayahKey: nil)) }) {
                     VStack(alignment: .leading, spacing: QhSpacing.x2) {
                         HStack {
                             VStack(alignment: .leading, spacing: 0) {
@@ -304,7 +304,7 @@ struct KhatmByPrayersScreen: View {
                             Text(k.pages(first: slot.startPage, last: slot.endPage)).qhText({ $0.body })
                         }
                         if index == 0 && ui.khatm != nil {
-                            QhButton(c.slotDone, variant: .tonal, size: .m, icon: "checkmark", fullWidth: true) {
+                            QhButton(c.slotDone, variant: .tonal, size: .m, icon: "checkmark", fullWidth: true) { Track.tap("season_slot_done");
                                 khatm.vm.markUpTo(page: slot.endPage)
                             }
                         }
@@ -313,7 +313,7 @@ struct KhatmByPrayersScreen: View {
             }
             if ui.khatm == nil {
                 Text(c.needKhatm).qhText({ $0.callout }, color: { $0.inkSecondary })
-                QhButton(c.monthPlan, size: .m, fullWidth: true) { khatm.vm.createMonthPlan() }
+                QhButton(c.monthPlan, size: .m, fullWidth: true) { Track.tap("season_month_plan_2"); khatm.vm.createMonthPlan() }
             }
         } else {
             Text(c.allRead).qhText({ $0.title2 })
@@ -345,16 +345,16 @@ struct RamadanSummaryScreen: View {
                         }
                     }
                     QhCard(padding: 0) {
-                        QhSwitchRow(title: c.captionToggle, isOn: Binding(
+                        QhSwitchRow(title: c.captionToggle, isOn: Track.bind(Binding(
                             get: { ui.captionOn },
-                            set: { model.vm.setSummaryCaption(value: $0) }))
+                            set: { model.vm.setSummaryCaption(value: $0) }), "season_caption_toggle"))
                     }
                     ShareLink(item: c.shareText(summary: summary, caption: ui.captionOn)) {
                         Label(c.share, systemImage: "square.and.arrow.up")
                             .qhText({ $0.title2 }, color: { $0.onPrimary })
                             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch)
                             .background(qh.colors.primary, in: qh.shapes.lgShape)
-                    }
+                    }.trackTap("season_share")
                 } else {
                     // Before the month there is nothing yet; in the month the review comes near its end; after it, no marks were made.
                     let line: String = {

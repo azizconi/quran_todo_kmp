@@ -20,7 +20,7 @@ struct MushafAppearanceSheet: View {
                     Text(copy.reader.textSettings).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                     HStack {
                         Spacer(minLength: 0)
-                        Button { dismiss() } label: {
+                        Button { Track.tap("mushaf_close"); dismiss() } label: {
                             Image(systemName: "xmark").qhIcon(15, weight: .semibold).foregroundStyle(qh.colors.ink)
                                 .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                                 .qhGlass(in: Circle(), interactive: true)
@@ -29,15 +29,15 @@ struct MushafAppearanceSheet: View {
                         .accessibilityLabel(copy.readerAa.close)
                     }
                 }
-                ReaderViewPicker(selection: draft, onView: { draft = $0 }, onOneByOne: onOneByOne)
+                ReaderViewPicker(selection: draft, onView: { Track.tap("mushaf_view"); draft = $0 }, onOneByOne: onOneByOne)
                 QhCard(padding: 0) {
-                    QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { textAndFont = true }
+                    QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { Track.tap("mushaf_font_link"); textAndFont = true }
                 }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            QhButton(copy.s7Settings.native.done, fullWidth: true) { apply() }
+            QhButton(copy.s7Settings.native.done, fullWidth: true) { Track.tap("mushaf_done"); apply() }
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
                 .background(qh.colors.surface)
         }
@@ -46,7 +46,7 @@ struct MushafAppearanceSheet: View {
             NavigationStack {
                 TextSizeScreen().toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(copy.s7Settings.native.done) { textAndFont = false }.fontWeight(.semibold)
+                        Button(copy.s7Settings.native.done) { Track.tap("mushaf_done_2"); textAndFont = false }.fontWeight(.semibold)
                     }
                 }
             }

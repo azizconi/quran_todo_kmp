@@ -73,12 +73,12 @@ struct SimilarSheetHost: ViewModifier {
             .sheet(isPresented: Binding(get: { service.sheetKey != nil && service.sheet != nil }, set: { if !$0 { service.close() } })) {
                 if let ui = service.sheet, let key = service.sheetKey {
                     SimilarSheetView(ui: ui, key: key,
-                                     onOpen: { target in
+                                     onOpen: { target in Track.tap("similar_open");
                         service.close()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                             router.push(.reader(Int(target.surah), ayah: Int(target.ayah), origin: "similar"))
                         }
-                    }, onTellApart: {
+                    }, onTellApart: { Track.tap("similar_tell_apart");
                         service.close()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                             router.push(.tellApart(surah: Int(key.surah), ayah: Int(key.ayah)))

@@ -19,23 +19,23 @@ struct SettingsScreen: View {
         Form {
             HifzPlusSettingsSection()
             SettingsSection(title: "") {
-                QhValueRow(title: copy.today.myGoalsScreenTitle, value: goalsValue(words), icon: "target", iconTint: SettingsTiles.goals) {
+                QhValueRow(title: copy.today.myGoalsScreenTitle, value: goalsValue(words), icon: "target", iconTint: SettingsTiles.goals) { Track.tap("settings_my_goals_screen_title");
                     router.push(.myGoals, in: .settings)
                 }
                 QhValueRow(title: words.reading, value: SettingsHubCopyKt.shortEditionName(name: TranslationChoiceModel.shared.edition(for: copy.language).name.of(language: copy.language)),
-                           icon: "character.book.closed", iconTint: SettingsTiles.reading) {
+                           icon: "character.book.closed", iconTint: SettingsTiles.reading) { Track.tap("settings_reading");
                     router.push(.settingsPage(.reading))
                 }
-                QhValueRow(title: words.textLook, value: "", icon: "textformat.size", iconTint: SettingsTiles.look) {
+                QhValueRow(title: words.textLook, value: "", icon: "textformat.size", iconTint: SettingsTiles.look) { Track.tap("settings_text_look");
                     router.push(.settingsPage(.look))
                 }
-                QhValueRow(title: words.reminders, value: reminderValue(words), icon: "bell", iconTint: SettingsTiles.reminders) {
+                QhValueRow(title: words.reminders, value: reminderValue(words), icon: "bell", iconTint: SettingsTiles.reminders) { Track.tap("settings_reminders");
                     router.push(.settingsPage(.reminders))
                 }
-                QhValueRow(title: words.data, value: "", icon: "externaldrive", iconTint: SettingsTiles.data) {
+                QhValueRow(title: words.data, value: "", icon: "externaldrive", iconTint: SettingsTiles.data) { Track.tap("settings_data");
                     router.push(.settingsPage(.data))
                 }
-                QhValueRow(title: words.about, value: "", icon: "info.circle", iconTint: SettingsTiles.about) {
+                QhValueRow(title: words.about, value: "", icon: "info.circle", iconTint: SettingsTiles.about) { Track.tap("settings_about");
                     router.push(.settingsPage(.about))
                 }
             }

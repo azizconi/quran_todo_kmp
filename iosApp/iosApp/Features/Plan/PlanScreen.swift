@@ -83,7 +83,7 @@ struct PlanScreen: View {
         .toolbar {
             if ui.edited {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { back(ui) } label: { Label(c.back, systemImage: "chevron.backward") }
+                    Button { Track.tap("plan_back"); back(ui) } label: { Label(c.back, systemImage: "chevron.backward") }
                 }
             }
         }
@@ -100,32 +100,32 @@ struct PlanScreen: View {
             // The system sheet draws its own bar; the shared sheet frame is not used for a calendar.
             TargetDateSheet(title: c.pickDate, initialDay: Int(ui.draft.targetDay?.int32Value ?? ui.suggestedTarget), today: Int(ui.today),
                             okLabel: c.ok, cancelLabel: c.cancel,
-                            onPick: { day in pickDate = false; model.vm.setTarget(epochDay: Int32(day)) },
-                            onCancel: { pickDate = false })
+                            onPick: { day in Track.tap("plan_pick"); pickDate = false; model.vm.setTarget(epochDay: Int32(day)) },
+                            onCancel: { Track.tap("plan_cancel"); pickDate = false })
         }
         .qhSheet(isPresented: $addSurah, detents: [.large]) {
             PlanAddSurahSheet(catalog: ui.catalog, inQueue: Set(ui.draft.queue.map { $0.intValue }),
-                          onAdd: { model.vm.add(surah: Int32($0)) }, onClose: { addSurah = false })
+                          onAdd: { Track.tap("plan_add"); model.vm.add(surah: Int32($0)) }, onClose: { Track.tap("plan_close"); addSurah = false })
         }
         .qhSheet(isPresented: $pauseSheet, detents: [.medium, .large]) {
             let active = activePause(today: Int(ui.today))
-            PauseSheet(pause: active, today: Int(ui.today), onConfirm: { days in
+            PauseSheet(pause: active, today: Int(ui.today), onConfirm: { days in Track.tap("plan_confirm");
                 pauseSheet = false
                 model.vm.pausePlan(days: Int32(days))
-            }, onClose: { pauseSheet = false })
+            }, onClose: { Track.tap("plan_close_2"); pauseSheet = false })
         }
         .confirmationDialog(copy.pause.resumeTitle, isPresented: $askResume, titleVisibility: .visible) {
-            Button(copy.pause.resumeConfirm) { model.vm.resumePlan() }
-            Button(copy.pause.cancel, role: .cancel) {}
+            Button(copy.pause.resumeConfirm) { Track.tap("plan_resume_confirm"); model.vm.resumePlan() }
+            Button(copy.pause.cancel, role: .cancel) { Track.tap("plan_cancel_2");}
         } message: { Text(copy.pause.resumeBody) }
         .confirmationDialog(c.deleteTitle, isPresented: $askDelete, titleVisibility: .visible) {
-            Button(c.deleteConfirm, role: .destructive) { model.vm.clear() }
-            Button(c.cancel, role: .cancel) {}
+            Button(c.deleteConfirm, role: .destructive) { Track.tap("plan_delete_confirm"); model.vm.clear() }
+            Button(c.cancel, role: .cancel) { Track.tap("plan_cancel_3");}
         } message: { Text(c.deleteBody) }
         .confirmationDialog(c.unsavedTitle, isPresented: $askUnsaved, titleVisibility: .visible) {
-            if ui.canSave { Button(c.save) { model.vm.save(silent: false) } }
-            Button(c.discard, role: .destructive) { router.pop() }
-            Button(c.keepEditing, role: .cancel) {}
+            if ui.canSave { Button(c.save) { Track.tap("plan_save"); model.vm.save(silent: false) } }
+            Button(c.discard, role: .destructive) { Track.tap("plan_discard"); router.pop() }
+            Button(c.keepEditing, role: .cancel) { Track.tap("plan_keep_editing");}
         } message: { Text(c.unsavedBody) }
     }
 
@@ -189,15 +189,16 @@ struct PlanScreen: View {
             } else {
                 ForEach(rows, id: \.surah) { row in
                     QueueRow(row: row, editable: custom,
-                             onMoveUp: { move(Int(row.surah), by: -1, in: ui) },
-                             onMoveDown: { move(Int(row.surah), by: 1, in: ui) },
-                             onRemove: { removeSurah(Int32(row.surah), in: ui) })
+                             onMoveUp: { Track.tap("plan_move_up"); move(Int(row.surah), by: -1, in: ui) },
+                             onMoveDown: { Track.tap("plan_move_down"); move(Int(row.surah), by: 1, in: ui) },
+                             onRemove: { Track.tap("plan_remove"); removeSurah(Int32(row.surah), in: ui) })
                         .plan(top: 6)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                         .moveDisabled(!custom)
                         .deleteDisabled(true)
                 }
                 .onMove { source, destination in
+                    Track.gesture("drag", "plan_reorder")
                     guard custom, let from = source.first else { return }
                     let to = from < destination ? destination - 1 : destination
                     guard from != to else { return }
@@ -210,7 +211,7 @@ struct PlanScreen: View {
             }
             queueActions(custom: custom).plan(top: 10)
 
-            PlanSectionRow(title: c.sectionPace, index: 1, stagger: stagger) { PaceCard(model: model, ui: ui, onPickDate: { pickDate = true }) }
+            PlanSectionRow(title: c.sectionPace, index: 1, stagger: stagger) { PaceCard(model: model, ui: ui, onPickDate: { Track.tap("plan_pick_date"); pickDate = true }) }
                 .plan(top: QhSpacing.section)
             PlanSectionRow(title: c.sectionOld, index: 2, stagger: stagger) { OldCard(ui: ui, model: model) }
                 .plan(top: QhSpacing.section)
@@ -221,12 +222,12 @@ struct PlanScreen: View {
 
             let activePause = model.pause.value.flatMap { Int(ui.today) >= Int($0.fromEpochDay) && Int(ui.today) <= Int($0.untilEpochDay) ? $0 : nil }
             if ui.hasSavedPlan || model.pause.value != nil {
-                PauseSection(pause: activePause, today: Int(ui.today), onPause: { pauseSheet = true }, onResume: { askResume = true })
+                PauseSection(pause: activePause, today: Int(ui.today), onPause: { Track.tap("plan_pause"); pauseSheet = true }, onResume: { Track.tap("plan_resume"); askResume = true })
                     .staggeredEnter(index: 4, state: stagger)
                     .plan(top: QhSpacing.section)
             }
             if ui.hasSavedPlan {
-                Button(role: .destructive) { askDelete = true } label: {
+                Button(role: .destructive) { Track.tap("plan_ask_delete"); askDelete = true } label: {
                     Text(c.delete).qhText({ $0.callout.weight("SemiBold") }, color: { $0.danger })
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch)
@@ -262,7 +263,7 @@ struct PlanScreen: View {
     }
 
     private func foldToggle(count: Int) -> some View {
-        Button {
+        Button { Track.tap("plan_toggle_expanded");
             expanded.toggle()
         } label: {
             HStack(spacing: QhSpacing.x2) {
@@ -280,9 +281,9 @@ struct PlanScreen: View {
         let c = copy.plan
         return Group {
             if custom {
-                QhButton(c.addSurah, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { addSurah = true }
+                QhButton(c.addSurah, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { Track.tap("plan_add_surah"); addSurah = true }
             } else {
-                QhButton(c.editOrder, variant: .tonal, size: .m, icon: "pencil", fullWidth: true) {
+                QhButton(c.editOrder, variant: .tonal, size: .m, icon: "pencil", fullWidth: true) { Track.tap("plan_edit_order");
                     withQhAnimation { model.vm.editOrder() }
                 }
             }
@@ -359,9 +360,9 @@ private struct ReadRepeatsCard: View {
     var body: some View {
         let current = Int(truncating: repeats.value)
         QhCard {
-            Picker(LessonText.repeatsPerPart(copy.language), selection: Binding(
+            Picker(LessonText.repeatsPerPart(copy.language), selection: Track.bind(Binding(
                 get: { current },
-                set: { IosUi.shared.uiPrefs.setLessonReadRepeats(value: Int32($0)) })) {
+                set: { IosUi.shared.uiPrefs.setLessonReadRepeats(value: Int32($0)) }), "plan_binding")) {
                 ForEach([3, 5, 10], id: \.self) { Text("\($0)").tag($0) }
             }
             .pickerStyle(.segmented)

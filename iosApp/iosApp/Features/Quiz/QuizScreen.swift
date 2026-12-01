@@ -100,15 +100,15 @@ struct QuizScreen: View {
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { if inProgress { askLeave = true } else { router.pop() } } label: { Image(systemName: "xmark") }
+                Button { Track.tap("quiz_xmark"); if inProgress { askLeave = true } else { router.pop() } } label: { Image(systemName: "xmark") }
                     .accessibilityLabel(c.back)
             }
         }
         .modifier(QuizHowMenu(enabled: !isTell))
         .toolbar(.hidden, for: .tabBar)
         .alert(c.leaveTitle, isPresented: $askLeave) {
-            Button(c.leaveConfirm, role: .destructive) { router.pop() }
-            Button(c.leaveStay, role: .cancel) {}
+            Button(c.leaveConfirm, role: .destructive) { Track.tap("quiz_leave_confirm"); router.pop() }
+            Button(c.leaveStay, role: .cancel) { Track.tap("quiz_leave_stay");}
         } message: { Text(c.leaveBody) }
         .task {
             guard !started else { return }
@@ -301,11 +301,11 @@ private struct SelfGradedPage: View {
             }
         } bottom: {
             if !revealed {
-                QhButton(c.show, fullWidth: true) { withQhAnimation { model.vm.reveal() } }
+                QhButton(c.show, fullWidth: true) { Track.tap("quiz_show"); withQhAnimation { model.vm.reveal() } }
             } else {
                 HStack(spacing: QhSpacing.x3) {
-                    QhButton(c.didNotKnow, variant: .tonal, fullWidth: true) { model.vm.answerSelf(knew: false) }
-                    QhButton(c.knew, fullWidth: true) { QhHaptics.shared.perform(.success); model.vm.answerSelf(knew: true) }
+                    QhButton(c.didNotKnow, variant: .tonal, fullWidth: true) { Track.tap("quiz_did_not_know"); model.vm.answerSelf(knew: false) }
+                    QhButton(c.knew, fullWidth: true) { Track.tap("quiz_knew"); QhHaptics.shared.perform(.success); model.vm.answerSelf(knew: true) }
                 }
             }
         }
@@ -368,12 +368,12 @@ private struct OrderPage: View {
             }
         } bottom: {
             if answer == nil {
-                QhButton(c.check, fullWidth: true) { withQhAnimation { model.vm.checkOrder() } }
+                QhButton(c.check, fullWidth: true) { Track.tap("quiz_check"); withQhAnimation { model.vm.checkOrder() } }
                     .disabled(picks.count != question.inOrder.count)
-                QhButton(c.clearOrder, variant: .text, size: .m, fullWidth: true) { withQhAnimation { model.vm.clearPicks() } }
+                QhButton(c.clearOrder, variant: .text, size: .m, fullWidth: true) { Track.tap("quiz_clear_order"); withQhAnimation { model.vm.clearPicks() } }
                     .disabled(picks.isEmpty)
             } else {
-                QhButton(last ? c.seeResult : c.next, fullWidth: true) { model.vm.next() }
+                QhButton(last ? c.seeResult : c.next, fullWidth: true) { Track.tap("quiz_next"); model.vm.next() }
             }
         }
     }
@@ -466,7 +466,7 @@ private struct WherePage: View {
                 Text(c.itIsSurah(name: model.title(Int(question.surah), language: copy.language))).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
         } bottom: {
-            if answer != nil { QhButton(last ? c.seeResult : c.next, fullWidth: true) { model.vm.next() } }
+            if answer != nil { QhButton(last ? c.seeResult : c.next, fullWidth: true) { Track.tap("quiz_next_2"); model.vm.next() } }
         }
     }
 
@@ -550,11 +550,11 @@ private struct TellApartPage: View {
             if revealed { Text(s.differencesNote).qhText({ $0.callout }, color: { $0.inkSecondary }) }
         } bottom: {
             if !revealed {
-                QhButton(c.show, fullWidth: true) { withQhAnimation { model.vm.reveal() } }
+                QhButton(c.show, fullWidth: true) { Track.tap("quiz_show_2"); withQhAnimation { model.vm.reveal() } }
             } else {
                 HStack(spacing: QhSpacing.x3) {
-                    QhButton(s.mixedUp, variant: .tonal, fullWidth: true) { model.vm.answerSelf(knew: false) }
-                    QhButton(s.knewApart, fullWidth: true) { QhHaptics.shared.perform(.segment); model.vm.answerSelf(knew: true) }
+                    QhButton(s.mixedUp, variant: .tonal, fullWidth: true) { Track.tap("quiz_mixed_up"); model.vm.answerSelf(knew: false) }
+                    QhButton(s.knewApart, fullWidth: true) { Track.tap("quiz_knew_apart"); QhHaptics.shared.perform(.segment); model.vm.answerSelf(knew: true) }
                 }
             }
         }
@@ -602,13 +602,13 @@ private struct QuizResultPage: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: QhSpacing.x2) {
-                QhButton(c.moreQuestions(questions: 5), fullWidth: true) { model.vm.again() }
+                QhButton(c.moreQuestions(questions: 5), fullWidth: true) { Track.tap("quiz_again"); model.vm.again() }
                 if !tellApartMode && state.pairs > 0 {
-                    QhButton(s.entry(pairs: state.pairs), variant: .tonal, size: .m, icon: "arrow.left.arrow.right", fullWidth: true) {
+                    QhButton(s.entry(pairs: state.pairs), variant: .tonal, size: .m, icon: "arrow.left.arrow.right", fullWidth: true) { Track.tap("quiz_replace_top");
                         router.replaceTop(with: .tellApart(surah: 0, ayah: 0))
                     }
                 }
-                QhButton(c.done, variant: .tonal, size: .m, fullWidth: true) { router.pop() }
+                QhButton(c.done, variant: .tonal, size: .m, fullWidth: true) { Track.tap("quiz_done"); router.pop() }
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
             .background(qh.colors.bg.ignoresSafeArea(edges: .bottom))
@@ -633,7 +633,7 @@ private struct QuizResultPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).qhText({ $0.title2 })
                 Text(kindTitle(question, c)).qhText({ $0.callout }, color: { $0.inkSecondary })
-                QhButton(c.openInReader, variant: .text, size: .s) {
+                QhButton(c.openInReader, variant: .text, size: .s) { Track.tap("quiz_open_in_reader");
                     router.openReader(Int(question.surah), ayah: Int(question.focusAyah), origin: "quiz")
                 }
                 .padding(.top, QhSpacing.x2)

@@ -61,13 +61,13 @@ private struct RevealControls: View {
             Text(copy.reciteFromMemory).qhText({ $0.callout }, color: { $0.inkSecondary })
             let action = Group {
                 if hidesMore {
-                    QhButton(copy.hideMore, size: .l, icon: "eye.slash", fullWidth: true) { host.hideMore(position: session.index) }
+                    QhButton(copy.hideMore, size: .l, icon: "eye.slash", fullWidth: true) { Track.tap("common_hide_more"); host.hideMore(position: session.index) }
                 } else {
-                    QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: true) { host.reveal() }
+                    QhButton(copy.reveal, size: .l, icon: "eye", fullWidth: true) { Track.tap("common_reveal"); host.reveal() }
                 }
             }
             let listen = QhButton(host.listening ? copy.listenPause : copy.listen, variant: .tonal, size: .m,
-                                  icon: host.listening ? "pause.fill" : "headphones") { host.toggleListen() }
+                                  icon: host.listening ? "pause.fill" : "headphones") { Track.tap("common_toggle_listen"); host.toggleListen() }
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 12) { action; listen }
             } else {
@@ -78,7 +78,7 @@ private struct RevealControls: View {
             }
             if let voice {
                 VStack(alignment: .leading, spacing: 4) {
-                    QhButton(voice.copy.reciteAloud, variant: .tonal, size: .m, icon: "mic", fullWidth: typeSize.isAccessibilitySize) {
+                    QhButton(voice.copy.reciteAloud, variant: .tonal, size: .m, icon: "mic", fullWidth: typeSize.isAccessibilitySize) { Track.tap("common_recite_aloud");
                         voice.onStart()
                     }
                     if let note = voice.note {

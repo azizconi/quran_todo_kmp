@@ -51,7 +51,7 @@ struct TranslationEditionRow: View {
 
     var body: some View {
         let edition = TranslationChoiceModel.shared.edition(for: copy.language)
-        QhNavRow(title: copy.translation.row(name: edition.name.of(language: copy.language))) { open = true }
+        QhNavRow(title: copy.translation.row(name: edition.name.of(language: copy.language))) { Track.tap("translation_open"); open = true }
             .sheet(isPresented: $open) { TranslationEditionSheet() }
     }
 }
@@ -94,7 +94,7 @@ struct TranslationEditionSheet: View {
                     if several { Text(t.forYou).qhText({ $0.callout }, color: { $0.inkSecondary }).accessibilityAddTraits(.isHeader) }
                     ForEach(sections.forYou, id: \.language.code) { languageGroup($0, header: several, chosen: chosen, language: language) }
                     if !sections.others.isEmpty {
-                        Button {
+                        Button { Track.tap("translation_toggle_others_open");
                             withQhAnimation(QhMotion.gentle) { othersOpen.toggle() }
                         } label: {
                             HStack {
@@ -172,7 +172,7 @@ struct TranslationEditionSheet: View {
         }
         .padding(.horizontal, QhSpacing.card).padding(.vertical, QhSpacing.x3).frame(minHeight: 60)
         .contentShape(Rectangle())
-        .pressable(haptic: .segment, scale: 0.99) {
+        .pressable(haptic: .segment, scale: 0.99) { Track.tap("translation_close");
             TranslationChoice.shared.store.select(language: language, edition: edition)
             dismiss()
         }
@@ -273,7 +273,7 @@ struct TranslationSearchView: View {
             QhRowDivider(startIndent: QhSpacing.screen)
         }
         .contentShape(Rectangle())
-        .pressable(scale: 0.995) { router.openReader(Int(hit.surah), ayah: Int(hit.ayahInSurah), origin: "search") }
+        .pressable(scale: 0.995) { Track.tap("translation_open_reader"); router.openReader(Int(hit.surah), ayah: Int(hit.ayahInSurah), origin: "search") }
         .accessibilityElement(children: .combine)
     }
 }

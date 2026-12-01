@@ -31,7 +31,7 @@ struct BookmarksScreen: View {
         Group {
             // Empty at once, also while the undo window is open: the bar sits above the state.
             if ui.rows.isEmpty {
-                QhStateView(screen: .bookmarks, kind: .empty, onAction: { router.openReader(1, ayah: 1, origin: "search") })
+                QhStateView(screen: .bookmarks, kind: .empty, onAction: { Track.tap("bookmarks_open_reader"); router.openReader(1, ayah: 1, origin: "search") })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
@@ -42,10 +42,10 @@ struct BookmarksScreen: View {
                             .listRowSeparatorTint(qh.colors.hairline)
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) { remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
+                                Button(role: .destructive) { Track.tap("bookmarks_remove"); remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
                             }
                             .contextMenu {
-                                Button(role: .destructive) { remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
+                                Button(role: .destructive) { Track.tap("bookmarks_remove_2"); remove(row) } label: { Label(t.deleteBookmark, systemImage: "trash") }
                             }
                     }
                 }
@@ -68,7 +68,7 @@ struct BookmarksScreen: View {
     }
 
     private func rowView(_ row: BookmarkRow) -> some View {
-        Button {
+        Button { Track.tap("bookmarks_open_reading_place");
             router.openReadingPlace(Int(row.surah), Int(row.ayah))
         } label: {
             VStack(alignment: .leading, spacing: QhSpacing.x1) {

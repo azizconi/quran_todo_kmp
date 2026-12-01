@@ -33,7 +33,7 @@ struct TranslationOfferRow: View {
         let shape = qh.shapes.lgShape
         return QhSwitchRow(
             title: t.row(name: name),
-            isOn: Binding(get: { taken }, set: { on in toggle(on, offer: offer) }),
+            isOn: Track.bind(Binding(get: { taken }, set: { on in toggle(on, offer: offer) }), "onboarding_binding"),
             description: detail.isEmpty ? nil : detail,
             icon: "character.book.closed",
             iconTint: qh.colors.gold)

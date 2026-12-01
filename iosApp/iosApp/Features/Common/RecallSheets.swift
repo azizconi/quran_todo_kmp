@@ -135,7 +135,7 @@ struct RecallGradeSheet: View {
                         Text(copy.hardAyahsTitle).qhText({ $0.title2 }).padding(.top, 16).accessibilityAddTraits(.isHeader)
                         Text(copy.hardAyahsHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                         FlowChips(items: session.items.map(\.inSurah)) { n in
-                            QhChip(label: chipLabel?(n) ?? "\(copy.ayah) \(n)", selected: hard.contains(n)) {
+                            QhChip(label: chipLabel?(n) ?? "\(copy.ayah) \(n)", selected: hard.contains(n)) { Track.tap("common_tap");
                                 if hard.contains(n) { hard.remove(n) } else { hard.insert(n) }
                             }
                         }

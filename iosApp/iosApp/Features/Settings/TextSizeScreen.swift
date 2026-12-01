@@ -72,14 +72,14 @@ struct TextSizeScreen: View {
         if dynamicType.isAccessibilitySize {
             // One labelled menu row; a section header with the same words above it would say it twice.
             return AnyView(Section {
-                Picker(f.presetsTitle, selection: selection) {
+                Picker(f.presetsTitle, selection: Track.bind(selection, "settings_presets_title")) {
                     ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
                 }
                 .pickerStyle(.menu)
             })
         }
         return AnyView(Section(f.presetsTitle) {
-            Picker(f.presetsTitle, selection: selection) {
+            Picker(f.presetsTitle, selection: Track.bind(selection, "settings_presets_title_2")) {
                 ForEach(Array(all.enumerated()), id: \.offset) { Text(f.presetName(id: $1.id)).tag(Int?.some($0)) }
             }
             .pickerStyle(.segmented).labelsHidden()
@@ -135,7 +135,7 @@ struct TextSizeScreen: View {
     }
 
     private func fontChip(_ choice: ReadingFontChoice, selected: Bool) -> some View {
-        Button {
+        Button { Track.tap("settings_set_style");
             QhHaptics.shared.perform(.segment)
             reading.setStyle(storage: choice.storage)
         } label: {
@@ -184,7 +184,7 @@ struct TextSizeScreen: View {
             stepButton("minus", label: smaller, enabled: value.wrappedValue > range.lowerBound) {
                 value.wrappedValue = max(range.lowerBound, value.wrappedValue - step)
             }
-            QhSlider(value: value, range: range, step: step)
+            QhSlider(value: Track.bind(value, "settings_value"), range: range, step: step)
                 .accessibilityLabel(label)
                 .accessibilityValue(valueText)
             stepButton("plus", label: larger, enabled: value.wrappedValue < range.upperBound) {

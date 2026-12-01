@@ -19,25 +19,25 @@ struct AyahNotifSection: View {
         let language = copy.language
         let c = IosAyahNotif.shared.words(language: language)
         SettingsSection(title: "") {
-            QhSwitchRow(title: c.featureTitle, isOn: enabledBinding, icon: "book", iconTint: qh.colors.primary)
+            QhSwitchRow(title: c.featureTitle, isOn: Track.bind(enabledBinding, "ayah_notif_feature_title"), icon: "book", iconTint: qh.colors.primary)
             if enabled {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(c.frequencyLabel).qhText({ $0.body }, color: { $0.ink })
-                    QhSegmentedControl(options: IosAyahNotif.shared.frequencyTitles(language: language), selection: frequencyBinding)
+                    QhSegmentedControl(options: IosAyahNotif.shared.frequencyTitles(language: language), selection: Track.bind(frequencyBinding, "ayah_notif_frequency"))
                 }
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(c.timeLabel).qhText({ $0.body }, color: { $0.ink })
-                    QhSegmentedControl(options: IosAyahNotif.shared.slotTitles(language: language), selection: slotBinding)
+                    QhSegmentedControl(options: IosAyahNotif.shared.slotTitles(language: language), selection: Track.bind(slotBinding, "ayah_notif_slot"))
                 }
-                QhSwitchRow(title: c.hideOnLockScreen, isOn: hideOnLockBinding, icon: "lock", iconTint: qh.colors.primary)
-                QhButton(c.sample, variant: .tonal, size: .s) {
+                QhSwitchRow(title: c.hideOnLockScreen, isOn: Track.bind(hideOnLockBinding, "ayah_notif_hide_on_lock_screen"), icon: "lock", iconTint: qh.colors.primary)
+                QhButton(c.sample, variant: .tonal, size: .s) { Track.tap("ayah_notif_sample");
                     IosAyahNotif.shared.showSample { _ in }
                 }
             }
             if blocked {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                     Text(c.blocked).qhText({ $0.callout }, color: { $0.inkSecondary })
-                    QhButton(c.openSettings, variant: .tonal, size: .s) {
+                    QhButton(c.openSettings, variant: .tonal, size: .s) { Track.tap("ayah_notif_open_settings");
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
                     }
                 }

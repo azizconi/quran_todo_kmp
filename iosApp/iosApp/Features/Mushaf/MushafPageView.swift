@@ -273,7 +273,7 @@ struct MushafPageView: View {
 
     private func missing(_ size: CGSize) -> some View {
         // A symbol with "Try again" and "Read as text" (a drawing never goes over the text of the Quran).
-        QhStateView(screen: .mushaf, kind: .error, onAction: { state = .loading; attempt += 1 }, onSecondary: QhSecondaryAction(onOpenText))
+        QhStateView(screen: .mushaf, kind: .error, onAction: { Track.tap("mushaf_state_loading"); state = .loading; attempt += 1 }, onSecondary: QhSecondaryAction(onOpenText))
             .frame(width: size.width).padding(.top, top)
     }
 }
@@ -315,7 +315,7 @@ struct TouchCatcher: UIViewRepresentable {
 
         @objc func tapped(_ g: UITapGestureRecognizer) { parent.onTap(g.location(in: g.view)) }
         @objc func doubleTapped(_ g: UITapGestureRecognizer) { parent.onDouble(g.location(in: g.view)) }
-        @objc func longPressed(_ g: UILongPressGestureRecognizer) { if g.state == .began { parent.onLong(g.location(in: g.view)) } }
+        @objc func longPressed(_ g: UILongPressGestureRecognizer) { if g.state == .began { Track.gesture("long_press", "mushaf_ayah"); parent.onLong(g.location(in: g.view)) } }
     }
 }
 

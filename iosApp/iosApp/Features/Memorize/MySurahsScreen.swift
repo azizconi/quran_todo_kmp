@@ -32,7 +32,7 @@ struct MySurahsScreen: View {
             if !ui.loaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if ui.isEmpty {
-                QhStateView(screen: .mySurahs, kind: .empty, onAction: { router.openLesson() })
+                QhStateView(screen: .mySurahs, kind: .empty, onAction: { Track.tap("memorize_open_lesson"); router.openLesson() })
             } else {
                 List {
                     section(copy.today.mySurahsLearning, Array(ui.learning))
@@ -53,7 +53,7 @@ struct MySurahsScreen: View {
         if !rows.isEmpty {
             Section {
                 ForEach(rows, id: \.surah) { row in
-                    Button { router.openReader(Int(row.surah), origin: "my_surahs") } label: {
+                    Button { Track.tap("memorize_open_reader"); router.openReader(Int(row.surah), origin: "my_surahs") } label: {
                         HStack(spacing: QhSpacing.x3) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(row.surah). \(row.name)").qhText({ $0.title2 }).multilineTextAlignment(.leading)

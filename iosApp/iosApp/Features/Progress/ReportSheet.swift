@@ -28,28 +28,28 @@ struct ReportSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(p.reportAction).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
                 // The main action: the picture of the last week. Everything else is one step further.
-                QhButton(p.reportWeekImage, size: .l, loading: busy == .week && format == ReportFormat.image.rawValue, fullWidth: true) {
+                QhButton(p.reportWeekImage, size: .l, loading: busy == .week && format == ReportFormat.image.rawValue, fullWidth: true) { Track.tap("progress_report_week_image");
                     format = ReportFormat.image.rawValue
                     pick(.week)
                 }
                 .disabled(busy != nil && busy != .week)
                 .padding(.top, QhSpacing.x4)
-                QhButton(p.reportOtherOptions, variant: .text, size: .m, icon: others ? "chevron.up" : "chevron.down", fullWidth: true) {
+                QhButton(p.reportOtherOptions, variant: .text, size: .m, icon: others ? "chevron.up" : "chevron.down", fullWidth: true) { Track.tap("progress_report_other_options");
                     withQhAnimation(QhMotion.gentle) { others.toggle() }
                 }
                 .padding(.top, QhSpacing.x2)
                 if others {
                     Text(p.sheetBody).qhText({ $0.body }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
                     Text(a.formatTitle).qhText({ $0.label }, color: { $0.inkSecondary }).padding(.top, QhSpacing.x3)
-                    QhSegmentedControl(options: [a.formatImage, a.formatPdf, a.formatText], selection: Binding(
-                        get: { format }, set: { if busy == nil { format = $0 } }))
+                    QhSegmentedControl(options: [a.formatImage, a.formatPdf, a.formatText], selection: Track.bind(Binding(
+                        get: { format }, set: { if busy == nil { format = $0 } }), "progress_binding"))
                         .padding(.top, QhSpacing.x2)
                     VStack(spacing: QhSpacing.x2) {
-                        QhButton(p.periodWeek, variant: .tonal, size: .l, fullWidth: true) { pick(.week) }
+                        QhButton(p.periodWeek, variant: .tonal, size: .l, fullWidth: true) { Track.tap("progress_period_week"); pick(.week) }
                             .disabled(busy != nil)
-                        QhButton(p.periodMonth, variant: .tonal, size: .l, loading: busy == .month, fullWidth: true) { pick(.month) }
+                        QhButton(p.periodMonth, variant: .tonal, size: .l, loading: busy == .month, fullWidth: true) { Track.tap("progress_period_month"); pick(.month) }
                             .disabled(busy != nil && busy != .month)
-                        QhButton(a.periodCustom, variant: .tonal, size: .l, loading: busy == .custom, fullWidth: true) { picking = true }
+                        QhButton(a.periodCustom, variant: .tonal, size: .l, loading: busy == .custom, fullWidth: true) { Track.tap("progress_period_custom"); picking = true }
                             .disabled(busy != nil && busy != .custom)
                     }
                     .padding(.top, QhSpacing.x4)

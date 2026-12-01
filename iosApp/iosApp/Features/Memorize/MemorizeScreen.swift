@@ -20,7 +20,7 @@ struct MemorizeScreen: View {
             switch ui.phase {
             case .error:
                 Section {
-                    QhStateView(screen: .general, kind: .error, onAction: { home.retry() })
+                    QhStateView(screen: .general, kind: .error, onAction: { Track.tap("memorize_retry"); home.retry() })
                         .frame(minHeight: 360)
                         .listRowBackground(Color.clear)
                 }
@@ -29,7 +29,7 @@ struct MemorizeScreen: View {
                     Section {
                         if card.state == .noPlan && !card.quietInvite {
                             // No plan and nothing to repeat: the one invitation of the state catalogue (a drawing, one button).
-                            QhStateView(screen: .memorize, kind: .empty, onAction: { router.push(.plan) })
+                            QhStateView(screen: .memorize, kind: .empty, onAction: { Track.tap("memorize_open_plan"); router.push(.plan) })
                                 .frame(minHeight: 320).listRowBackground(Color.clear)
                         } else {
                             LessonCardView(card: card, home: home, listenOpen: $listenOpen, confirmResume: $confirmResume)
@@ -54,7 +54,7 @@ struct MemorizeScreen: View {
                     // «Как устроен урок»: asked for, never shown by itself; the caption says the order of the lesson.
                     Section {
                         VStack(spacing: QhSpacing.x1) {
-                            Button { introOpen = true } label: {
+                            Button { Track.tap("memorize_intro_open"); introOpen = true } label: {
                                 Text(copy.lessonCard.howItWorks).qhText({ $0.callout }, color: { $0.primary })
                                     .multilineTextAlignment(.center).frame(minHeight: QhSpacing.minTouch)
                             }
@@ -79,10 +79,10 @@ struct MemorizeScreen: View {
         .navigationTitle(copy.today.memorizeTitle)
         .navigationBarTitleDisplayMode(.large)
         .miniPlayerInset(home)
-        .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { listenOpen = false }) }
+        .qhSheet(isPresented: $listenOpen, detents: [.large]) { ListenOldSheet(onDismiss: { Track.tap("memorize_dismiss"); listenOpen = false }) }
         .alert(copy.pause.resumeTitle, isPresented: $confirmResume) {
-            Button(copy.pause.resumeConfirm) { home.resumePlan() }
-            Button(copy.pause.cancel, role: .cancel) {}
+            Button(copy.pause.resumeConfirm) { Track.tap("memorize_resume_confirm"); home.resumePlan() }
+            Button(copy.pause.cancel, role: .cancel) { Track.tap("memorize_cancel");}
         } message: {
             Text(copy.pause.resumeBody)
         }

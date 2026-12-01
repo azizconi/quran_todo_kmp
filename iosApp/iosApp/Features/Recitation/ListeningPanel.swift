@@ -30,7 +30,7 @@ struct ListeningPanel: View {
         .qhAnimation(QhMotion.gentle, value: readAlong.locating)
         .accessibilityElement(children: .contain)
         .alert(rv.followInfoLabel, isPresented: $info) {
-            Button(voice.done, role: .cancel) {}
+            Button(voice.done, role: .cancel) { Track.tap("recitation_done");}
         } message: {
             Text(rv.followInfo)
         }
@@ -51,12 +51,12 @@ struct ListeningPanel: View {
             listening(rv, voice)
         case .interrupted:
             Text(voice.interrupted).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(rv.resumeAction, size: .l, icon: "mic", fullWidth: true) { readAlong.resume() }
+            QhButton(rv.resumeAction, size: .l, icon: "mic", fullWidth: true) { Track.tap("recitation_resume_action"); readAlong.resume() }
             stopButton(rv)
         case .micDenied:
             Text(voice.deniedTitle).qhText({ $0.title2 })
             Text(voice.deniedBody).qhText({ $0.callout }, color: { $0.inkSecondary })
-            QhButton(voice.openSettings, size: .l, icon: "gearshape", fullWidth: true) {
+            QhButton(voice.openSettings, size: .l, icon: "gearshape", fullWidth: true) { Track.tap("recitation_open_settings");
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
             stopButton(rv)
@@ -71,7 +71,7 @@ struct ListeningPanel: View {
             if let onNextSurah {
                 QhButton(rv.nextSurahAction, size: .l, icon: "chevron.forward", fullWidth: true, action: onNextSurah)
             }
-            QhButton(voice.done, variant: .tonal, size: .l, fullWidth: true) { readAlong.stop() }
+            QhButton(voice.done, variant: .tonal, size: .l, fullWidth: true) { Track.tap("recitation_done_2"); readAlong.stop() }
         }
     }
 
@@ -111,7 +111,7 @@ struct ListeningPanel: View {
     }
 
     private func infoButton(_ rv: ReaderVoiceCopy) -> some View {
-        Button { info = true } label: {
+        Button { Track.tap("recitation_info"); info = true } label: {
             Image(systemName: "info.circle").qhIcon(20).foregroundStyle(qh.colors.inkSecondary)
                 .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch)
         }
@@ -120,7 +120,7 @@ struct ListeningPanel: View {
     }
 
     private func stopButton(_ rv: ReaderVoiceCopy) -> some View {
-        QhButton(rv.stop, variant: .tonal, size: .l, icon: "stop.fill", fullWidth: true) { readAlong.stop() }
+        QhButton(rv.stop, variant: .tonal, size: .l, icon: "stop.fill", fullWidth: true) { Track.tap("recitation_stop"); readAlong.stop() }
     }
 }
 

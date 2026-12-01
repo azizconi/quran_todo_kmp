@@ -25,7 +25,7 @@ struct SeasonHomeCard: View {
             QhCard(style: festive(card) ? .hero : .standard) {
                 // One quiet row: the title and the line under it, a chevron; the whole row opens the place (no second button).
                 HStack(alignment: .center, spacing: QhSpacing.x2) {
-                    Button { act(card) } label: {
+                    Button { Track.tap("season_act"); act(card) } label: {
                         HStack(alignment: .center, spacing: QhSpacing.x2) {
                             VStack(alignment: .leading, spacing: QhSpacing.x1) {
                                 Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -45,7 +45,7 @@ struct SeasonHomeCard: View {
                     .disabled(!tappable)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(tappable ? .isButton : [])
-                    Button { model.vm.dismiss() } label: {
+                    Button { Track.tap("season_dismiss"); model.vm.dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
                             .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                     }

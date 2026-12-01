@@ -153,7 +153,7 @@ struct AyahRowView: View, Equatable {
             } else if data.translationMissing {
                 HStack(spacing: 0) {
                     Text("\(copy.reader.translationNotLoaded) \u{00B7} ").qhText({ $0.callout }, color: { $0.inkSecondary })
-                    Button(copy.reader.retry, action: callbacks.retryTranslation).qhText({ $0.callout }, color: { $0.primary })
+                    Button(copy.reader.retry, action: { Track.tap("reader_retry"); callbacks.retryTranslation() }).qhText({ $0.callout }, color: { $0.primary })
                         .frame(minHeight: QhSpacing.minTouch)
                 }
             }
@@ -163,8 +163,9 @@ struct AyahRowView: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { AyahDecoration(marked: data.marked, range: data.range) }
         .contentShape(Rectangle())
-        .onTapGesture { callbacks.select(data.index) }
+        .onTapGesture { Track.tap("reader_select"); callbacks.select(data.index) }
         .onLongPressGesture(minimumDuration: 0.45) {
+            Track.gesture("long_press", "reader_ayah")
             QhHaptics.shared.perform(.longPress)
             callbacks.more(data.index)
         }
@@ -235,7 +236,7 @@ struct AyahRowView: View, Equatable {
             // Word meanings: the words can be tapped, but there is no clock (and no timings to ask for) for an ayah that is silent.
             QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed,
                       anchoredWord: data.meaningWord, endSign: endSign,
-                      onWordTap: { word in callbacks.wordTap(data.index, word, nil) })
+                      onWordTap: { word in Track.tap("reader_word_tap_2"); callbacks.wordTap(data.index, word, nil) })
                 .equatable()
         } else {
             QuranText(ayah: data.ayah, face: data.face, readingSize: CGFloat(data.size), showTajweed: data.tajweed, endSign: endSign,
@@ -257,7 +258,7 @@ struct SimilarMarkButton: View {
             SimilarRings(size: 22)
                 .frame(width: QhSpacing.minTouch - 8, height: QhSpacing.minTouch)
                 .contentShape(Rectangle())
-                .onTapGesture { store.open(surah: surah, ayah: ayah) }
+                .onTapGesture { Track.tap("reader_open"); store.open(surah: surah, ayah: ayah) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(copy.similar.markDescription)
                 .accessibilityAddTraits(.isButton)

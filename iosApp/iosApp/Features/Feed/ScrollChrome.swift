@@ -188,7 +188,7 @@ struct ScrollScale: View {
             }
             .frame(width: Self.grabWidth, height: h)
             .contentShape(Rectangle())
-            .onTapGesture { reveal() }
+            .onTapGesture { Track.tap("feed_reveal"); reveal() }
             .gesture(
                 DragGesture(minimumDistance: 4)
                     .onChanged { v in
@@ -206,6 +206,7 @@ struct ScrollScale: View {
                     }
                     .onEnded { _ in
                         if let target = scrub {
+                            Track.gesture("drag", "feed_scrubber")
                             if target != ayah { pending = target }
                             onEnd(target)
                         }
@@ -356,17 +357,17 @@ struct ScrollShareSheet: View {
                     .background(qh.colors.readerBg, in: qh.shapes.mdShape)
                     if ui.loaded {
                         VStack(spacing: QhSpacing.x2) {
-                            QhButton(r.shareImage, variant: .tonal, size: .m, icon: "photo", fullWidth: true) {
+                            QhButton(r.shareImage, variant: .tonal, size: .m, icon: "photo", fullWidth: true) { Track.tap("feed_share_image");
                                 dismiss()
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onPicture() }
                             }
                             ShareLink(item: model.vm.shareText(language: copy.language)) {
                                 shareRow("text.alignleft", r.shareText)
-                            }
+                            }.trackTap("feed_share")
                             .simultaneousGesture(TapGesture().onEnded { model.vm.log(action: "share_text", from: "scroll") })
                             ShareLink(item: model.vm.shareLink()) {
                                 shareRow("link", r.shareLink)
-                            }
+                            }.trackTap("feed_share_2")
                             .simultaneousGesture(TapGesture().onEnded { model.vm.log(action: "share_link", from: "scroll") })
                         }
                     }
@@ -393,9 +394,9 @@ struct ScrollShareSheet: View {
 
     @ViewBuilder private var closeButton: some View {
         if #available(iOS 26.0, *) {
-            Button(role: .close) { dismiss() }
+            Button(role: .close) { Track.tap("feed_close"); dismiss() }
         } else {
-            Button { dismiss() } label: { Label(copy.a11y.sheetClose, systemImage: "xmark").labelStyle(.iconOnly) }
+            Button { Track.tap("feed_close_2"); dismiss() } label: { Label(copy.a11y.sheetClose, systemImage: "xmark").labelStyle(.iconOnly) }
         }
     }
 }

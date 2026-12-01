@@ -7,7 +7,7 @@ extension MushafContent {
     @ToolbarContentBuilder func toolbar(page: Int) -> some ToolbarContent {
         ToolbarItem(placement: .principal) {
             let first = MushafPages.shared.firstAyahOf(page: Int32(page))
-            Button { gotoSheet = true } label: {
+            Button { Track.tap("mushaf_goto_sheet"); gotoSheet = true } label: {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
                         Text(model.name(Int(first.surah))).qhText({ $0.title2 }).lineLimit(1).minimumScaleFactor(0.85)
@@ -29,9 +29,9 @@ extension MushafContent {
             if !typeSize.isAccessibilitySize {
                 // The voice: «Следить за чтением» (the text stays) or «По памяти» (the ayahs are hidden and open as they are read).
                 Menu {
-                    Button { startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    Button { Track.tap("mushaf_start_follow"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
                     if memory.isOffered {
-                        Button { startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
+                        Button { Track.tap("mushaf_start_memory"); startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
                     }
                 } label: {
                     // The icon alone: a hidden title still took room in the bar and pushed «Aa» and «⋯» apart.
@@ -39,33 +39,33 @@ extension MushafContent {
                 }
                 .accessibilityLabel(rv.follow)
             }
-            Button { appearanceSheet = true } label: {
+            Button { Track.tap("mushaf_appearance_sheet"); appearanceSheet = true } label: {
                 Text(verbatim: "Aa").font(.custom("Manrope-Bold", size: 17)).foregroundStyle(qh.colors.ink)
                     .frame(width: 40, height: 44)
             }
             .accessibilityLabel(copy.reader.textSettings)
             Menu {
-                Button { QhHaptics.shared.perform(.tick); listen(page: page) } label: {
+                Button { Track.tap("mushaf_listen"); QhHaptics.shared.perform(.tick); listen(page: page) } label: {
                     Label(model.anything.value.boolValue ? copy.reader.pause : rv.listenAction,
                           systemImage: model.anything.value.boolValue ? "pause.fill" : "play.fill")
                 }
                 if typeSize.isAccessibilitySize {
-                    Button { startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    Button { Track.tap("mushaf_start_follow_2"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
                     if memory.isOffered {
-                        Button { startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
+                        Button { Track.tap("mushaf_start_memory_2"); startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
                     }
                 }
-                Button { startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
+                Button { Track.tap("mushaf_start_check"); startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
                 if typeSize.isAccessibilitySize {
-                    Button { openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
+                    Button { Track.tap("mushaf_open_text"); openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
                 }
                 // A Button, not a Toggle: a Toggle inside this toolbar menu crashed SwiftUI when the bar was built (iOS 26 simulator).
-                Button { setZoomOn(!zoomOn) } label: {
+                Button { Track.tap("mushaf_set_zoom_on"); setZoomOn(!zoomOn) } label: {
                     Label(rv.mushafZoomSwitch, systemImage: zoomOn ? "checkmark" : "plus.magnifyingglass")
                 }
                 .accessibilityAddTraits(zoomOn ? .isSelected : [])
                 Divider()
-                Button { gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
+                Button { Track.tap("mushaf_goto_sheet_2"); gotoSheet = true } label: { Label(rv.goToAyahMenu, systemImage: "number") }
             } label: {
                 Image(systemName: "ellipsis").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.ink).frame(width: 40, height: 44)
             }

@@ -13,10 +13,10 @@ struct TajweedSettingsRows: View {
         let t = copy.tajweed
         let prefs = ReadingPrefs.shared
         let service = TajweedService.shared
-        QhSwitchRow(title: t.switchTitle, isOn: Binding(get: { prefs.tajweed }, set: { on in
+        QhSwitchRow(title: t.switchTitle, isOn: Track.bind(Binding(get: { prefs.tajweed }, set: { on in
             prefs.setTajweed(on)
             if on { service.ensureDownloaded(force: true) }
-        }), description: t.switchHint)
+        }), "tajweed_switch_title"), description: t.switchHint)
         if prefs.tajweed, service.availability != .ready {
             VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 switch service.availability {
@@ -24,7 +24,7 @@ struct TajweedSettingsRows: View {
                     HStack {
                         Text(t.needInternet).qhText({ $0.callout }, color: { $0.inkSecondary })
                         Spacer(minLength: 0)
-                        Button(t.retry) { service.retry() }.qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
+                        Button(t.retry) { Track.tap("tajweed_retry"); service.retry() }.qhText({ $0.callout }, color: { $0.primary }).frame(minHeight: QhSpacing.minTouch)
                     }
                 case .downloading(let fraction):
                     Text(t.downloading).qhText({ $0.callout }, color: { $0.inkSecondary })
@@ -39,7 +39,7 @@ struct TajweedSettingsRows: View {
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
         QhRowDivider(startIndent: QhSpacing.card)
-        QhNavRow(title: t.legendRow) { legend = true }
+        QhNavRow(title: t.legendRow) { Track.tap("tajweed_legend_row"); legend = true }
             .sheet(isPresented: $legend) { TajweedLegendSheet() }
     }
 }

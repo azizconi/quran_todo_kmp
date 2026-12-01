@@ -175,14 +175,14 @@ struct PauseSheet: View {
             Text(p.daysQuestion).qhText({ $0.callout }, color: { $0.inkSecondary })
             QhChipFlow {
                 ForEach(PauseSheetMath.presets, id: \.self) { preset in
-                    QhChip(label: p.days(count: Int32(preset)), selected: days == preset) {
+                    QhChip(label: p.days(count: Int32(preset)), selected: days == preset) { Track.tap("plan_days");
                         days = PauseSheetMath.clamp(preset, pause, today: today)
                     }
                     .disabled(preset < minimum)
                 }
             }
             HStack {
-                QhIconButton(icon: "minus", label: p.less) {
+                QhIconButton(icon: "minus", label: p.less) { Track.tap("plan_less");
                     QhHaptics.shared.perform(.step)
                     days = PauseSheetMath.clamp(days - 1, pause, today: today)
                 }
@@ -192,7 +192,7 @@ struct PauseSheet: View {
                     .contentTransition(.numericText(value: Double(days)))
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(p.days(count: Int32(days)))
-                QhIconButton(icon: "plus", label: p.more) {
+                QhIconButton(icon: "plus", label: p.more) { Track.tap("plan_more");
                     QhHaptics.shared.perform(.step)
                     days = PauseSheetMath.clamp(days + 1, pause, today: today)
                 }

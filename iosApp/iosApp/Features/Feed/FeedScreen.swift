@@ -190,10 +190,10 @@ struct FeedScreen: View {
                     copy: t,
                     topInset: top,
                     bottomInset: barSpace + ScrollActionRow.size + 16 + (ui.hintVisible ? 48 : 0) + bottom,
-                    onRetry: { model.vm.retry() },
+                    onRetry: { Track.tap("feed_retry"); model.vm.retry() },
                     continuesLabel: copy.reading.ayahContinues,
-                    onStepNext: { step(1) },
-                    onStepPrevious: { step(-1) }
+                    onStepNext: { Track.tap("feed_step_next"); step(1) },
+                    onStepPrevious: { Track.tap("feed_step_previous"); step(-1) }
                 )
                 .accessibilityAdjustableAction { direction in
                     switch direction {
@@ -215,8 +215,8 @@ struct FeedScreen: View {
                     nextLine: next.flatMap { n in nextName.map { t.endNextLine(name: $0, count: HomeCopyKt.ayahCountLabel(n: QuranFacts.shared.ayahCount(surah: Int32(n)), language: copy.language)) } },
                     nextLabel: t.endNext,
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
-                    onKhatm: { markKhatm(t) },
-                    onNext: { if let next { jump(next, 1) } },
+                    onKhatm: { Track.tap("feed_khatm"); markKhatm(t) },
+                    onNext: { Track.tap("feed_next"); if let next { jump(next, 1) } },
                     topInset: top,
                     bottomInset: barSpace + ScrollActionRow.size + 16 + bottom
                 )
@@ -238,9 +238,9 @@ struct FeedScreen: View {
                 .scaleEffect(reduced ? 1 : 1 - 0.03 * a)
         }
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) { doubleTap() }
-        .onTapGesture { toggleChrome() }
-        .onLongPressGesture(minimumDuration: 0.5) { longPress() }
+        .onTapGesture(count: 2) { Track.gesture("double_tap", "feed_double_tap"); doubleTap() }
+        .onTapGesture { Track.tap("feed_toggle_chrome"); toggleChrome() }
+        .onLongPressGesture(minimumDuration: 0.5) { Track.gesture("long_press", "feed_page"); longPress() }
     }
 
     // MARK: Chrome
@@ -251,7 +251,7 @@ struct FeedScreen: View {
         VStack(spacing: 0) {
             ScrollTopBar(
                 surahName: place.surahName, surah: Int(place.surah), ayah: Int(place.ayah), closeLabel: t.backToQuran, menuLabel: t.menu, pickHint: t.choosePlace,
-                onClose: onClose, onPick: { model.vm.openPicker() }
+                onClose: onClose, onPick: { Track.tap("feed_pick"); model.vm.openPicker() }
             ) { moreMenu(ui, r) }
             .padding(.top, QhSpacing.x2)
             Spacer(minLength: 0)
@@ -264,9 +264,9 @@ struct FeedScreen: View {
             namedPage: Int(ScrollPages.shared.pageOfIndex(index: FeedMath.shared.indexOf(surah: place.surah, ayah: ui.surahProgress.ayah))),
             spot: spot,
             tip: r.ayahOf(ayah: ui.surahProgress.ayah, total: ui.surahProgress.total, juz: ui.surahProgress.juz),
-            onStart: { QhHaptics.shared.perform(.longPress) },
-            onTick: { QhHaptics.shared.perform(.step) },
-            onEnd: { target in if target != Int(ui.surahProgress.ayah) { jump(Int(place.surah), target) } }
+            onStart: { Track.tap("feed_start"); QhHaptics.shared.perform(.longPress) },
+            onTick: { Track.tap("feed_tick"); QhHaptics.shared.perform(.step) },
+            onEnd: { target in Track.tap("feed_end"); if target != Int(ui.surahProgress.ayah) { jump(Int(place.surah), target) } }
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         .padding(.top, 72).padding(.bottom, barSpace)
@@ -290,7 +290,7 @@ struct FeedScreen: View {
             listening: ui.listening, bookmarked: ui.bookmarked,
             listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? ReaderText.saved(copy.language) : ReaderText.save(copy.language),
             shareLabel: r.scrollShare, enabled: true,
-            onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
+            onListen: { Track.tap("feed_listen"); listen(ui) }, onSave: { Track.tap("feed_save"); toggleBookmark(draw: true) }, onShare: { Track.tap("feed_share"); share() }
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .padding(.bottom, barSpace)
@@ -301,14 +301,14 @@ struct FeedScreen: View {
     private func moreMenu(_ ui: FeedUi, _ r: ReadingCopy) -> some View {
         let prefs = ReadingPrefs.shared
         return Group {
-            Button { model.vm.toggleArabic() } label: {
+            Button { Track.tap("feed_toggle_arabic"); model.vm.toggleArabic() } label: {
                 if ui.showArabic { Label(r.scrollArabic, systemImage: "checkmark") } else { Text(r.scrollArabic) }
             }
             Menu(r.scrollTextSize) {
-                Picker(r.scrollTextSize, selection: Binding(
+                Picker(r.scrollTextSize, selection: Track.bind(Binding(
                     get: { prefs.translationSize },
                     set: { IosUi.shared.uiPrefs.setTranslationTextSize(value: Int32($0)) }
-                )) {
+                ), "feed_scroll_text_size")) {
                     ForEach(textSizes(including: prefs.translationSize), id: \.self) { Text("\($0)").tag($0) }
                 }
             }

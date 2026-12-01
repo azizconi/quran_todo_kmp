@@ -18,13 +18,13 @@ struct MeasuresStep: View {
         let c = copy.onboarding
         StepColumn(title: c.measuresTitle, subtitle: c.measuresSubtitle) {
             ForEach(Self.order.filter { ui.goals.contains($0) }, id: \.self) { goal in
-                MeasureCardView(goal: goal, value: value(goal), onStep: { up in
+                MeasureCardView(goal: goal, value: value(goal), onStep: { up in Track.tap("onboarding_step");
                     QhHaptics.shared.perform(.step)
                     model.vm.stepMeasure(goal: goal, up: up)
                 })
             }
             if ui.goals.contains(.memorize) {
-                Button { knownOpen = true } label: {
+                Button { Track.tap("onboarding_known_open"); knownOpen = true } label: {
                     HStack(spacing: QhSpacing.x2) {
                         Text(c.knownTitle).qhText({ $0.body }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: QhSpacing.x2)
@@ -46,7 +46,7 @@ struct MeasuresStep: View {
             NavigationStack {
                 KnownStep(model: model, ui: ui)
                     .navigationTitle(c.knownTitle).navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { knownOpen = false } } }
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { Track.tap("onboarding_done"); knownOpen = false } } }
             }
             .presentationDetents([.large])
         }
@@ -93,7 +93,7 @@ private struct MeasureCardView: View {
                     .contentTransition(.numericText(value: Double(value)))
                     .qhAnimation(QhMotion.snappy, value: value)
             }
-            QhSegmentedControl(options: segments.map { String($0) }, selection: selection)
+            QhSegmentedControl(options: segments.map { String($0) }, selection: Track.bind(selection, "onboarding_selection"))
                 .padding(.top, 12)
                 .accessibilityLabel(name)
         }

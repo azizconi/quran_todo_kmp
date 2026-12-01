@@ -31,7 +31,7 @@ struct QuranMapRows: View {
     var body: some View {
         let p = copy.progress
         DisclosureGroup(isExpanded: $expanded) {
-            QhSegmentedControl(options: [copy.mushaf.tabSurahs, copy.mushaf.tabJuz], selection: $mode)
+            QhSegmentedControl(options: [copy.mushaf.tabSurahs, copy.mushaf.tabJuz], selection: Track.bind($mode, "progress_mode"))
             if mode == 0 {
                 Text(p.mapHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                 QuranMapGrid(cells: cells, onOpen: onOpenSurah)
@@ -68,7 +68,7 @@ private struct QuranMapGrid: View {
         TimelineView(.animation(paused: waveStart == nil)) { context in
             let time = waveStart.map { context.date.timeIntervalSince($0) } ?? (reduced || wavePlayed ? waveTotal(cells.count) : 0)
             ZStack(alignment: .topLeading) {
-                Color.clear.contentShape(Rectangle()).onTapGesture { selected = nil }
+                Color.clear.contentShape(Rectangle()).onTapGesture { Track.tap("progress_selected"); selected = nil }
                 VStack(spacing: cellGap) {
                     ForEach(0..<rows, id: \.self) { row in
                         HStack(spacing: cellGap) {

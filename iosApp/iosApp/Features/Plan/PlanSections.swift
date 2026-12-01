@@ -56,7 +56,7 @@ struct WhatHeader: View {
         VStack(alignment: .leading, spacing: QhSpacing.x3) {
             QhChipFlow {
                 ForEach(scopes, id: \.0) { scope, label in
-                    QhChip(label: label, selected: draft.scope == scope) {
+                    QhChip(label: label, selected: draft.scope == scope) { Track.tap("plan_select_scope");
                         withQhAnimation { model.vm.selectScope(scope: scope) }
                     }
                 }
@@ -173,8 +173,8 @@ struct PaceCard: View {
         QhCard {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
                 QhSegmentedControl(options: [c.modePerDay, c.modeByDate],
-                                   selection: Binding(get: { byDate ? 1 : 0 },
-                                                      set: { model.vm.setMode(mode: $0 == 0 ? .perDay : .byDate) }))
+                                   selection: Track.bind(Binding(get: { byDate ? 1 : 0 },
+                                                      set: { model.vm.setMode(mode: $0 == 0 ? .perDay : .byDate) }), "plan_binding"))
                 if byDate {
                     let target = Int(draft.targetDay?.int32Value ?? ui.suggestedTarget)
                     Button(action: onPickDate) {
@@ -231,7 +231,7 @@ struct OldCard: View {
         QhCard {
             VStack(alignment: .leading, spacing: QhSpacing.x3) {
                 Text(c.oldTitle(days: Int32(days))).qhText({ $0.title2 }).contentTransition(.numericText())
-                QhSlider(value: Binding(get: { Double(days) }, set: { model.vm.setManzilDays(days: Int32($0.rounded())) }),
+                QhSlider(value: Track.bind(Binding(get: { Double(days) }, set: { model.vm.setManzilDays(days: Int32($0.rounded())) }), "plan_binding_2"),
                          range: 3 ... 30, step: 1)
                     .accessibilityLabel(c.oldTitle(days: Int32(days)))
                 Text(detail(ui, c)).qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
@@ -243,7 +243,7 @@ struct OldCard: View {
                             Text(c.oldHint(minutes: hint.minutesPerDay, days: hint.suggestedDays, targetMinutes: hint.suggestedMinutes))
                                 .qhText({ $0.callout })
                         }
-                        QhButton(c.daysLabel(n: hint.suggestedDays), variant: .tonal, size: .s) {
+                        QhButton(c.daysLabel(n: hint.suggestedDays), variant: .tonal, size: .s) { Track.tap("plan_apply_suggested_manzil_days");
                             withQhAnimation { model.vm.applySuggestedManzilDays() }
                         }
                         .accessibilityLabel(c.oldSetDays(days: hint.suggestedDays))

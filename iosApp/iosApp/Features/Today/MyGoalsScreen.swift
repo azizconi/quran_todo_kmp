@@ -24,10 +24,11 @@ struct MyGoalsScreen: View {
                 } label: {
                     Text(copy.today.tabsSection).qhText({ $0.title2 }).frame(minHeight: QhSpacing.minTouch, alignment: .leading)
                 }
-                AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Binding(get: { ui.tabs.todayVisible }, set: setVisible))
+                .trackTap("today_open_tabs")
+                AdaptiveToggleRow(title: copy.today.showTabToggle, isOn: Track.bind(Binding(get: { ui.tabs.todayVisible }, set: setVisible), "today_show_tab_toggle"))
             }.qhRows()
             Section {
-                Button { confirmReset = true } label: {
+                Button { Track.tap("today_confirm_reset"); confirmReset = true } label: {
                     Text(copy.today.resetCards).qhText({ $0.title2 }, color: { $0.primary })
                         .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
                         .contentShape(Rectangle())
@@ -35,7 +36,7 @@ struct MyGoalsScreen: View {
                 .buttonStyle(.plain)
             }.qhRows()
             Section {
-                Button(action: actions.openMemorize) {
+                Button(action: { Track.tap("today_open_memorize"); actions.openMemorize() }) {
                     HStack {
                         Text(copy.today.memorizeTitle).qhText({ $0.title2 })
                         Spacer(minLength: QhSpacing.x2)
@@ -50,11 +51,11 @@ struct MyGoalsScreen: View {
         }
         .qhListBackground(grouped: true)
         .confirmationDialog(copy.today.resetCardsTitle, isPresented: $confirmReset, titleVisibility: .visible) {
-            Button(copy.today.resetCardsConfirm, role: .destructive) {
+            Button(copy.today.resetCardsConfirm, role: .destructive) { Track.tap("today_reset_cards_confirm");
                 QhHaptics.shared.perform(.success)
                 model.vm.resetCards(source: TodayPlace.myGoals)
             }
-            Button(copy.today.cancel, role: .cancel) {}
+            Button(copy.today.cancel, role: .cancel) { Track.tap("today_cancel");}
         } message: {
             Text(copy.today.resetCardsBody)
         }

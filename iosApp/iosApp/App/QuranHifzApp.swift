@@ -82,8 +82,8 @@ struct QuranHifzApp: App {
             .onOpenURL { _ = router.open(url: $0) }
             .task {
                 // A tapped reminder: the link of a cold start waits in the router of notifications, later ones come live.
-                NotificationRouter.shared.onLink = { url in _ = router.open(url: url) }
-                if let url = NotificationRouter.shared.consumePendingURL() { _ = router.open(url: url) }
+                NotificationRouter.shared.onLink = { url in _ = router.open(url: url, source: "notification") }
+                if let url = NotificationRouter.shared.consumePendingURL() { _ = router.open(url: url, source: "notification") }
                 #if DEBUG
                 if UserDefaults.standard.bool(forKey: "qhSeedDemo") {
                     do { try await IosDebugSeed.shared.seed(withKhatm: UserDefaults.standard.bool(forKey: "qhSeedKhatm")) } catch { NSLog("SEEDFAIL \(error)") }

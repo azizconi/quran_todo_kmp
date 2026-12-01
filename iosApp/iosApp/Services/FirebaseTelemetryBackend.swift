@@ -1,18 +1,17 @@
 import ComposeApp
 import Foundation
 
-/// The Firebase Analytics side of the telemetry (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 5-6).
+/// The Firebase Analytics + Crashlytics side of the telemetry (docs/redesign/ANALYTICS_FULL_PLAN.md).
 ///
-/// The whole implementation is inside `#if canImport(FirebaseAnalytics)`: until the owner adds the Firebase Swift package the file
-/// compiles to a no-op and the app builds and runs exactly as before. Rules this backend keeps:
-/// - collection is OFF at start (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = NO`) and stays off until the shared layer says
-///   the person agreed (`IosTelemetry`, `UiPrefs.analyticsEnabled`, off by default);
-/// - no IDFA: add the `FirebaseAnalytics` product only (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport; on an older SDK
-///   use `FirebaseAnalyticsWithoutAdId`), no AdSupport framework, and `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`,
-///   `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
-/// - names and values arrive already cleaned by the shared gate, so they are passed on as they are.
+/// Analytics is always on (owner decision 2026-12-01): no switch in Settings, no question in onboarding. Rules this backend keeps:
+/// - collection is on (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = YES`, and `init` enables it again);
+/// - no IDFA: only the `FirebaseAnalytics` product is linked (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport), and
+///   `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
+/// - names and values arrive already cleaned by the shared gate (no free text), so they are passed on as they are.
+///
+/// The code is inside `#if canImport(FirebaseAnalytics)` so the file still compiles if the package is ever unlinked.
 enum FirebaseTelemetryBackend {
-    /// The Firebase package is linked (the analytics switch in Settings is shown only then).
+    /// The Firebase package is linked.
     static var isLinked: Bool {
         #if canImport(FirebaseAnalytics)
         return true
@@ -33,12 +32,17 @@ enum FirebaseTelemetryBackend {
 #if canImport(FirebaseAnalytics)
 import FirebaseAnalytics
 import FirebaseCore
+#if canImport(FirebaseCrashlytics)
+import FirebaseCrashlytics
+#endif
 
 private final class Backend: NSObject, IosTelemetryBackend {
     override init() {
-        // The plist already says collection is off (FIREBASE_ANALYTICS_COLLECTION_ENABLED = NO); configure() reads it.
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
-        Analytics.setAnalyticsCollectionEnabled(false)
+        Analytics.setAnalyticsCollectionEnabled(true)
+        #if canImport(FirebaseCrashlytics)
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+        #endif
         super.init()
     }
 
@@ -59,6 +63,9 @@ private final class Backend: NSObject, IosTelemetryBackend {
         all[AnalyticsParameterScreenName] = screenName
         all[AnalyticsParameterScreenClass] = screenClass
         Analytics.logEvent(AnalyticsEventScreenView, parameters: all)
+        #if canImport(FirebaseCrashlytics)
+        Crashlytics.crashlytics().log("screen: \(screenName)")
+        #endif
     }
 
     func setUserProperty(name: String, value: String?) {

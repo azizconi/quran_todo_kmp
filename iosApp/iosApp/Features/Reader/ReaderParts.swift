@@ -114,7 +114,7 @@ struct SajdaSign: View {
         .padding(.leading, 8).padding(.trailing, 12).padding(.vertical, 5)
         .background(qh.colors.goldContainer, in: Capsule())
         .frame(minHeight: QhSpacing.minTouch)
-        .pressable(shape: Capsule()) { env.toaster.show(copy.mushaf.sajdaExplain) }
+        .pressable(shape: Capsule()) { Track.tap("reader_show"); env.toaster.show(copy.mushaf.sajdaExplain) }
         .accessibilityLabel("\(label). \(copy.mushaf.sajdaExplain)")
     }
 }

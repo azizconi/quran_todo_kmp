@@ -50,7 +50,7 @@ struct PaletteSwatches: View {
         }
         .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
-        .onTapGesture {
+        .onTapGesture { Track.tap("settings_tap");
             guard !isSelected else { return }
             QhHaptics.shared.perform(.segment)
             withQhAnimation(QhMotion.bouncy) { onSelect(palette) }
@@ -109,7 +109,7 @@ struct LanguageSheet: View {
                     Section {
                         ForEach(Array(AppLanguage.allCases), id: \.self) { language in
                             let selected = language == env.language
-                            Button {
+                            Button { Track.tap("settings_set_language");
                                 QhHaptics.shared.perform(.segment)
                                 env.setLanguage(language)
                             } label: {
@@ -135,7 +135,7 @@ struct LanguageSheet: View {
             .navigationTitle(copy.s7Settings.languageSheetTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(copy.s7Settings.native.done) { dismiss() }.fontWeight(.semibold) }
+                ToolbarItem(placement: .confirmationAction) { Button(copy.s7Settings.native.done) { Track.tap("settings_done"); dismiss() }.fontWeight(.semibold) }
             }
         }
         .presentationDetents([.medium, .large])
@@ -157,13 +157,13 @@ struct BackupSheet: View {
             Form {
                 Group {
                     Section(footer: Text(copy.transferFootnote)) {
-                        QhNavRow(title: t.saveTitle, icon: "square.and.arrow.down", iconTint: qh.colors.primary) {
+                        QhNavRow(title: t.saveTitle, icon: "square.and.arrow.down", iconTint: qh.colors.primary) { Track.tap("settings_save_title");
                             choose(.save); dismiss()
                         }
-                        QhNavRow(title: t.shareTitle, icon: "square.and.arrow.up", iconTint: qh.colors.gold) {
+                        QhNavRow(title: t.shareTitle, icon: "square.and.arrow.up", iconTint: qh.colors.gold) { Track.tap("settings_share_title");
                             choose(.share); dismiss()
                         }
-                        QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "doc.badge.arrow.up", iconTint: qh.colors.danger) {
+                        QhNavRow(title: t.restoreTitle, description: t.restoreDescription, icon: "doc.badge.arrow.up", iconTint: qh.colors.danger) { Track.tap("settings_restore_title");
                             choose(.restore); dismiss()
                         }
                         // The copy in iCloud Drive (Hifz+) is a row of this sheet, not a block of Settings of its own.
@@ -176,7 +176,7 @@ struct BackupSheet: View {
             .navigationTitle(t.backupTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(t.cancel) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(t.cancel) { Track.tap("settings_cancel"); dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])
@@ -219,7 +219,7 @@ struct ReciterSheet: View {
             .navigationTitle(audio.reciterSheetTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(copy.s7Settings.native.done) { dismiss() }.fontWeight(.semibold) }
+                ToolbarItem(placement: .confirmationAction) { Button(copy.s7Settings.native.done) { Track.tap("settings_done_2"); dismiss() }.fontWeight(.semibold) }
             }
         }
         .presentationDetents([.large])
@@ -234,7 +234,7 @@ struct ReciterSheet: View {
         let selected = model.reciter.value.id == reciter.id
         let state = sampleState(reciter)
         return HStack(spacing: QhSpacing.x2) {
-            Button {
+            Button { Track.tap("settings_checkmark");
                 QhHaptics.shared.perform(.segment)
                 withQhAnimation(QhMotion.snappy) { model.vm.setReciter(value: reciter) }
             } label: {
@@ -253,7 +253,7 @@ struct ReciterSheet: View {
             }
             .buttonStyle(.borderless)
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            Button {
+            Button { Track.tap("settings_toggle");
                 QhHaptics.shared.perform(.tick)
                 IosUi.shared.reciterPreview.toggle(reciter: reciter)
             } label: {

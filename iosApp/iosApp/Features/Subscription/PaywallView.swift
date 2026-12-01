@@ -66,13 +66,13 @@ struct PaywallView: View {
 
     private func topRow(_ t: HifzPlusCopy) -> some View {
         HStack {
-            Button { Task { await store.restore() } } label: {
+            Button { Track.tap("subscription_restore"); Task { await store.restore() } } label: {
                 Text(t.restore).qhText({ $0.callout }, color: { $0.primary })
                     .frame(minHeight: QhSpacing.minTouch)
             }
             .disabled(store.busy)
             Spacer()
-            Button { dismiss() } label: {
+            Button { Track.tap("subscription_close"); dismiss() } label: {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(qh.colors.inkSecondary)
                     .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
@@ -192,7 +192,7 @@ struct PaywallView: View {
         .frame(minHeight: big ? 72 : (compact ? 48 : 56))
         .background(isOn ? qh.colors.primaryContainer : qh.colors.surface, in: qh.shapes.mdShape)
         .overlay(qh.shapes.mdShape.strokeBorder(isOn ? qh.colors.primary : qh.colors.hairline, lineWidth: isOn ? 1.5 : 1))
-        .pressable(haptic: .segment, shape: qh.shapes.mdShape, action: tap)
+        .pressable(haptic: .segment, shape: qh.shapes.mdShape, action: { Track.tap("subscription_tap"); tap() })
         .animation(QhMotion.reduced ? nil : QhMotion.snappy, value: isOn)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
@@ -201,7 +201,7 @@ struct PaywallView: View {
     private func lifetimeLine(_ t: HifzPlusCopy, _ lifetime: PlanOffer?) -> some View {
         Group {
             if let lifetime {
-                Button { selected = .lifetime } label: {
+                Button { Track.tap("subscription_selected_lifetime"); selected = .lifetime } label: {
                     Text(t.lifetimeLine(lifetime.priceText))
                         .qhText({ $0.label }, color: { selected == .lifetime ? $0.primary : $0.inkSecondary })
                         .underline(selected != .lifetime)
@@ -224,7 +224,7 @@ struct PaywallView: View {
             title = t.buyLifetime(offers.lifetime?.priceText ?? "")
         }
         let unavailable = store.isLive && store.isLoaded && offers.offer(selected) == nil
-        return QhButton(title, loading: store.busy, fullWidth: true) {
+        return QhButton(title, loading: store.busy, fullWidth: true) { Track.tap("subscription_purchase");
             Task { await store.purchase(selected) }
         }
         .disabled(unavailable)
@@ -289,11 +289,11 @@ struct PaywallView: View {
     @ViewBuilder
     private func alertButtons(_ t: HifzPlusCopy) -> some View {
         if store.message == .lifetimeWhileSubscribed {
-            Button(t.openAppleSettings) { _ = SettingsLinks.open(HifzPlusStore.manageURL) }
-            Button(t.buyAnyway) { Task { await store.purchase(.lifetime, force: true) } }
-            Button(t.cancel, role: .cancel) {}
+            Button(t.openAppleSettings) { Track.tap("subscription_open_apple_settings"); _ = SettingsLinks.open(HifzPlusStore.manageURL) }
+            Button(t.buyAnyway) { Track.tap("subscription_buy_anyway"); Task { await store.purchase(.lifetime, force: true) } }
+            Button(t.cancel, role: .cancel) { Track.tap("subscription_cancel");}
         } else {
-            Button(t.ok, role: .cancel) {}
+            Button(t.ok, role: .cancel) { Track.tap("subscription_ok");}
         }
     }
 }

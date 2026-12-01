@@ -44,7 +44,7 @@ struct QuranTabView: View {
             if ui.phase == .content { stagger.markPlayed() }
         }
         .sheet(item: sheetBinding) { item in
-            SurahSheetView(home: home, row: item.row, onPicked: { target in apply(item.row, target) })
+            SurahSheetView(home: home, row: item.row, onPicked: { target in Track.tap("home_picked"); apply(item.row, target) })
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
@@ -55,8 +55,8 @@ struct QuranTabView: View {
             isPresented: Binding(get: { pendingChange != nil }, set: { if !$0 { pendingChange = nil } }),
             titleVisibility: .visible, presenting: pendingChange
         ) { change in
-            Button(copy.home.forgetConfirm, role: .destructive) { apply(change.row, change.target) }
-            Button(copy.home.cancel, role: .cancel) {}
+            Button(copy.home.forgetConfirm, role: .destructive) { Track.tap("home_forget_confirm"); apply(change.row, change.target) }
+            Button(copy.home.cancel, role: .cancel) { Track.tap("home_cancel");}
         } message: { _ in
             Text(copy.home.forgetBody)
         }
@@ -65,9 +65,9 @@ struct QuranTabView: View {
     /// «⋯»: Закладки, Заметки, Загрузки (stage 3). Each row says what it opens in words.
     private var moreMenu: some View {
         Menu {
-            Button { router.openBookmarks(in: .quran) } label: { Label(copy.reading.bookmarksTitle, systemImage: "bookmark") }
-            Button { router.push(.notes, in: .quran) } label: { Label(copy.analyticsCopy.notesRowTitle, systemImage: "note.text") }
-            Button { router.push(.downloads, in: .quran) } label: { Label(copy.s7Downloads.title, systemImage: "arrow.down.circle") }
+            Button { Track.tap("home_open_bookmarks"); router.openBookmarks(in: .quran) } label: { Label(copy.reading.bookmarksTitle, systemImage: "bookmark") }
+            Button { Track.tap("home_open_notes"); router.push(.notes, in: .quran) } label: { Label(copy.analyticsCopy.notesRowTitle, systemImage: "note.text") }
+            Button { Track.tap("home_open_downloads"); router.push(.downloads, in: .quran) } label: { Label(copy.s7Downloads.title, systemImage: "arrow.down.circle") }
         } label: {
             Image(systemName: "ellipsis.circle")
         }
@@ -152,7 +152,7 @@ private struct QuranList: View {
             case .loading:
                 ForEach(0..<8, id: \.self) { _ in SkeletonRow().plainRow() }
             case .error:
-                QhStateView(screen: .general, kind: .error, onAction: { home.retry() })
+                QhStateView(screen: .general, kind: .error, onAction: { Track.tap("home_retry"); home.retry() })
                     .plainRow()
             case .content:
                 content
@@ -189,14 +189,14 @@ private struct QuranList: View {
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x3)
             .staggeredEnter(index: 0, state: stagger)
             .plainRow()
-            QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz], selection: $listTab)
+            QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz], selection: Track.bind($listTab, "home_list_tab"))
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.bottom, QhSpacing.x3)
                 .staggeredEnter(index: 2, state: stagger)
                 .plainRow()
         } else {
             // Searching adds the third tab "In translation" (Android `searchTabLabels`).
-            QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz, copy.translation.searchTab], selection: $listTab)
+            QhSegmentedControl(options: [mushaf.tabSurahs, mushaf.tabJuz, copy.translation.searchTab], selection: Track.bind($listTab, "home_list_tab_2"))
                 .padding(.horizontal, QhSpacing.screen)
                 .padding(.vertical, QhSpacing.x2)
                 .plainRow()
@@ -226,7 +226,7 @@ private struct QuranList: View {
             .plainRow()
         }
         if listing.rows.isEmpty && listing.smartResult == nil {
-            ListEmptyState(searching: listing.isSearching, filter: listing.filter, query: query, onClear: { query = "" }).plainRow()
+            ListEmptyState(searching: listing.isSearching, filter: listing.filter, query: query, onClear: { Track.tap("home_clear"); query = "" }).plainRow()
         }
         ForEach(listing.rows, id: \.number) { row in
             SurahRowView(row: row, celebrate: celebration.surah == Int(row.number) ? celebration.token : 0, actions: actions(for: row)) {
@@ -240,22 +240,22 @@ private struct QuranList: View {
             .listRowSeparatorTint(qh.colors.hairline)
             .alignmentGuide(.listRowSeparatorLeading) { _ in QhSpacing.screen + 40 + 14 }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button { home.togglePin(Int(row.number)) } label: {
+                Button { Track.tap("home_toggle_pin"); home.togglePin(Int(row.number)) } label: {
                     Label(row.isPinned ? copy.home.unpin : copy.home.pin, systemImage: row.isPinned ? "pin.slash" : "pin")
                 }
                 .tint(qh.colors.gold)
                 if SurahStatusChange.shared.targetOf(status: SurahHifzStatus.from(row.status)) != .known {
-                    Button { requestStatus(row, .known) } label: { Label(copy.home.sheetKnown, systemImage: "checkmark.circle") }
+                    Button { Track.tap("home_request_status"); requestStatus(row, .known) } label: { Label(copy.home.sheetKnown, systemImage: "checkmark.circle") }
                         .tint(qh.colors.learned)
                 }
             }
             .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                Button { home.listen(surah: Int(row.number), readAyah: 1) } label: {
+                Button { Track.tap("home_listen"); home.listen(surah: Int(row.number), readAyah: 1) } label: {
                     Label(copy.home.listenSurah, systemImage: "headphones")
                 }
                 .tint(qh.colors.primary)
                 if SurahStatusChange.shared.targetOf(status: SurahHifzStatus.from(row.status)) != .learning {
-                    Button { requestStatus(row, .learning) } label: { Label(copy.home.sheetLearning, systemImage: "circle.lefthalf.filled") }
+                    Button { Track.tap("home_request_status_2"); requestStatus(row, .learning) } label: { Label(copy.home.sheetLearning, systemImage: "circle.lefthalf.filled") }
                         .tint(qh.colors.learning)
                 }
             }
@@ -276,7 +276,7 @@ private struct QuranList: View {
     @ViewBuilder private var juzRows: some View {
         let rows = ui.juzListing
         if rows.isEmpty {
-            ListEmptyState(searching: true, filter: .all, query: query, onClear: { query = "" }).plainRow()
+            ListEmptyState(searching: true, filter: .all, query: query, onClear: { Track.tap("home_clear_2"); query = "" }).plainRow()
         }
         ForEach(rows, id: \.juz) { row in
             JuzRowView(row: row) {

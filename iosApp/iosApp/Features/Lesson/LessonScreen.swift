@@ -50,7 +50,7 @@ struct LessonScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button { back(opened: opened) } label: {
+                Button { Track.tap("lesson_back"); back(opened: opened) } label: {
                     Label(c.close, systemImage: "xmark").labelStyle(.iconOnly)
                 }
                 .accessibilityLabel(c.close)
@@ -58,13 +58,13 @@ struct LessonScreen: View {
             ToolbarItem(placement: .primaryAction) {
                 if !isSummary {
                 Menu {
-                    Toggle(isOn: Binding(get: { model.translationOn.value.boolValue }, set: { model.vm.setTranslationOn(on: $0) })) {
+                    Toggle(isOn: Track.bind(Binding(get: { model.translationOn.value.boolValue }, set: { model.vm.setTranslationOn(on: $0) }), "lesson_binding")) {
                         Label(c.menuTranslation, systemImage: "character.book.closed")
                     }
                     if working?.card is LessonCardNew {
-                        Button { settingsOpen = true } label: { Label(c.listenSettings, systemImage: "slider.horizontal.3") }
+                        Button { Track.tap("lesson_settings_open"); settingsOpen = true } label: { Label(c.listenSettings, systemImage: "slider.horizontal.3") }
                     }
-                    Button { introOpen = true } label: { Label(c.menuHowItWorks, systemImage: "questionmark.circle") }
+                    Button { Track.tap("lesson_intro_open"); introOpen = true } label: { Label(c.menuHowItWorks, systemImage: "questionmark.circle") }
                 } label: {
                     Label(c.menuLabel, systemImage: "ellipsis.circle").labelStyle(.iconOnly)
                 }
@@ -75,11 +75,11 @@ struct LessonScreen: View {
         .sheet(isPresented: $settingsOpen) { ListenSettingsSheet(prefs: listenPrefs) }
         .sheet(isPresented: $introOpen) { LessonIntroSheet { introOpen = false } }
         .alert(c.exitTitle, isPresented: $showExit) {
-            Button(c.leave, role: .destructive) {
+            Button(c.leave, role: .destructive) { Track.tap("lesson_leave");
                 model.vm.onLeaveConfirmed()
                 leave()
             }
-            Button(c.stay, role: .cancel) {}
+            Button(c.stay, role: .cancel) { Track.tap("lesson_stay");}
         } message: {
             Text(copy.lessonListenCopy.exitProgressSaved)
         }
@@ -145,9 +145,9 @@ struct LessonScreen: View {
         if emptyAndPaused, let pause {
             LessonEmpty(title: copy.pause.cardTitle(untilDate: copy.day(Int(pause.untilEpochDay))),
                         message: copy.pause.lessonBody(resumeDate: copy.day(Int(pause.resumeEpochDay))),
-                        actionLabel: c.done, action: { leave() })
+                        actionLabel: c.done, action: { Track.tap("lesson_leave_2"); leave() })
         } else if let welcome {
-            WelcomeBackView(ui: welcome, onCatchUp: { model.vm.chooseCatchUp() }, onLighter: { model.vm.chooseLighter() })
+            WelcomeBackView(ui: welcome, onCatchUp: { Track.tap("lesson_catch_up"); model.vm.chooseCatchUp() }, onLighter: { Track.tap("lesson_lighter"); model.vm.chooseLighter() })
                 .transition(.opacity)
         } else {
             switch onEnum(of: ui) {
@@ -155,11 +155,11 @@ struct LessonScreen: View {
                 LessonLoading()
             case .noPlan:
                 LessonEmpty(title: c.noPlanTitle, message: nil, actionLabel: c.noPlanAction,
-                            action: { router.replaceTop(with: .plan) })
+                            action: { Track.tap("lesson_no_plan_title"); router.replaceTop(with: .plan) })
             case let .nothingToday(state):
                 let finished = state.plan.planFinished
                 LessonEmpty(title: finished ? c.planDoneTitle : c.nothingTitle, message: finished ? c.planDoneBody : c.nothingBody,
-                            actionLabel: c.done, action: { leave() })
+                            actionLabel: c.done, action: { Track.tap("lesson_leave_3"); leave() })
             case let .working(work):
                 LessonBody(model: model, work: work, summary: nil)
             case let .summary(summary):
@@ -231,7 +231,7 @@ private struct TitleMenu: View {
         if let work {
             Section {
                 ForEach(Array(work.steps.enumerated()), id: \.offset) { _, step in
-                    Button { model.vm.focusBlock(block: step.block) } label: {
+                    Button { Track.tap("lesson_focus_block"); model.vm.focusBlock(block: step.block) } label: {
                         Label("\(step.block.name(c)) · \(c.stepProgress(done: step.done, total: step.total))",
                               systemImage: step.complete ? "checkmark.circle.fill" : (step.block == work.card.block ? "circle.inset.filled" : "circle"))
                     }
@@ -252,7 +252,7 @@ private struct TitleMenu: View {
     @ViewBuilder
     private func stepButton(_ name: String, icon: String, phase: CardPhase) -> some View {
         if let work {
-            Button { model.vm.goTo(work: work, phase: phase) } label: { Label(name, systemImage: icon) }
+            Button { Track.tap("lesson_go_to"); model.vm.goTo(work: work, phase: phase) } label: { Label(name, systemImage: icon) }
         }
     }
 }

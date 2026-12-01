@@ -74,17 +74,17 @@ struct HifzPlusScreen: View {
             Form {
                 SettingsSection(title: "") {
                     if store.isPlus {
-                        QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) {
+                        QhNavRow(title: t.manage, icon: "creditcard", iconTint: qh.colors.primary) { Track.tap("subscription_manage");
                             _ = SettingsLinks.open(HifzPlusStore.manageURL)
                         }
                     }
-                    QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) {
+                    QhNavRow(title: t.restorePurchases, icon: "arrow.clockwise", iconTint: qh.colors.primary) { Track.tap("subscription_restore_purchases");
                         Task { await store.restore() }
                     }
                     .disabled(store.busy)
-                    QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { store.redeemCode() }
+                    QhNavRow(title: t.redeem, icon: "ticket", iconTint: qh.colors.gold) { Track.tap("subscription_redeem"); store.redeemCode() }
                     if let id = store.appUserID {
-                        QhValueRow(title: t.userID, value: String(id.suffix(8)), icon: "number", iconTint: qh.colors.inkSecondary) {
+                        QhValueRow(title: t.userID, value: String(id.suffix(8)), icon: "number", iconTint: qh.colors.inkSecondary) { Track.tap("subscription_user_id");
                             UIPasteboard.general.string = id
                             toaster.show(t.userIDCopied, kind: .success)
                         }
@@ -95,11 +95,11 @@ struct HifzPlusScreen: View {
             .navigationTitle("Hifz+")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button(t.close) { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) { Button(t.close) { Track.tap("subscription_close"); dismiss() } }
             }
         }
         .alert("Hifz+", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
-            Button(t.ok, role: .cancel) {}
+            Button(t.ok, role: .cancel) { Track.tap("subscription_ok");}
         } message: {
             Text(HifzPlusStatus.text(for: store.message, t))
         }
