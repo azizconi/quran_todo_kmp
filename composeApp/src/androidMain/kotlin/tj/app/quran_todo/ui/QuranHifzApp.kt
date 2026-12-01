@@ -100,6 +100,7 @@ import tj.app.quran_todo.ui.about.SourcesScreen
 import tj.app.quran_todo.ui.tafsir.TafsirScreen
 import tj.app.quran_todo.ui.widget.LessonWidgetUpdater
 import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
+import tj.app.quran_todo.ui.navigation.LocalWallpaperOpener
 import tj.app.quran_todo.ui.catalog.CatalogScreen
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.ToastHost
@@ -115,6 +116,7 @@ import tj.app.quran_todo.ui.khatm.KhatmScreen
 import tj.app.quran_todo.ui.season.KhatmByPrayersScreen
 import tj.app.quran_todo.ui.season.RamadanHubScreen
 import tj.app.quran_todo.ui.tarawih.TarawihScreen
+import tj.app.quran_todo.ui.wallpaper.WallpaperScreen
 import tj.app.quran_todo.ui.season.RamadanNightsScreen
 import tj.app.quran_todo.ui.season.RamadanSummaryScreen
 import tj.app.quran_todo.ui.lesson.LessonScreen
@@ -579,6 +581,7 @@ private fun AppNavigation() {
         CompositionLocalProvider(
             LocalSharedTransitionScope provides this,
             LocalTafsirOpener provides { surah, ayah -> navController.navigateOnce(Dest.Tafsir(surah, ayah)) },
+            LocalWallpaperOpener provides { surah, ayah -> navController.navigateOnce(Dest.Wallpaper(surah, ayah)) },
         ) {
             NavHost(
                 navController = navController,
@@ -793,6 +796,10 @@ private fun AppNavigation() {
                             onOpenTarawih = { navController.navigateOnce(Dest.Tarawih) },
                         )
                     }
+                }
+                composable<Dest.Wallpaper> { entry ->
+                    val route = entry.toRoute<Dest.Wallpaper>()
+                    ProvideNavScope { WallpaperScreen(surah = route.surah, ayah = route.ayah, onBack = { navController.popOnce() }) }
                 }
                 composable<Dest.Tarawih> {
                     ProvideNavScope { TarawihScreen(onBack = { navController.popOnce() }) }

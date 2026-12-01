@@ -109,8 +109,14 @@ class DeepLinkRoutesTest {
     }
 
     @Test
+    fun wallpaperOpensItsScreenOnTheAyah() {
+        assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 5))), route("quranhifz://wallpaper/94/5"))
+        assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 1))), route("quranhifz://wallpaper/94"))
+        assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper"))
+    }
+
+    @Test
     fun kindsWithoutAnAndroidScreenGoToTheClosestTabRoot() {
-        assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper/94/5"))
         assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://quran"))
     }
 

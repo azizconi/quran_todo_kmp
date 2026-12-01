@@ -30,7 +30,7 @@ internal object DeepLinkRequests {
 /**
  * Where a link leads on Android: the tab whose root is shown ([tab]; [TabId.TODAY] means the *home tab*: the shell resolves it through
  * `TabConfig.resolve`, so with Today hidden it is the Quran) and the destinations pushed over the Home destination, in order.
- * Pure, so a unit test can cover every kind. Kinds without an Android screen (wallpaper) lead to the root of the closest tab;
+ * Pure, so a unit test can cover every kind. Kinds without an Android screen lead to the root of the closest tab;
  * "Follow my reading" (voice, iOS only for now) opens the reader of the surah.
  */
 internal data class DeepLinkRoute(val tab: TabId, val stack: List<Dest>)
@@ -48,9 +48,10 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // the catalog of the features is gone: its old links open the settings
             DeepLinkKind.FEATURES,
-            // no screen of their own on Android: the closest tab root
-            DeepLinkKind.WALLPAPER,
             -> emptyList()
+
+            // a wallpaper link without a surah has nothing to show: the tab root
+            DeepLinkKind.WALLPAPER -> target.surah?.let { listOf(Dest.Wallpaper(it, target.ayah ?: 1)) } ?: emptyList()
 
             DeepLinkKind.TARAWIH -> listOf(Dest.Tarawih)
 
