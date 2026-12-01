@@ -9,7 +9,7 @@ private const val PointDeleting = 6
 
 /**
  * The privacy copy for iOS: the shared [trustCopy] with the three points that speak of Android said for iPhone. The iOS app has no
- * Firebase and no crash reports; statistics go out only with the consent of [ConsentCopy] (off by default), and the "statistics" point says so, and the "deleting" point
+ * Firebase and no crash reports; statistics are always on since 2026-12-01 (ANALYTICS_FULL_PLAN.md), and the "statistics" point says so, and the "deleting" point
  * does not promise a data eraser in the iPhone settings (there is none). Android keeps [trustCopy] unchanged.
  */
 fun trustCopyIos(language: AppLanguage): TrustCopy {
@@ -18,40 +18,40 @@ fun trustCopyIos(language: AppLanguage): TrustCopy {
         AppLanguage.RU -> Triple(
             "Прогресс, заметки и настройки хранятся на устройстве. Если включена копия iCloud, она может храниться в вашем аккаунте Apple.",
             PrivacyPoint(
-                "Только если вы разрешите",
-                "Анонимная статистика использования отправляется только если вы её включите, по умолчанию она выключена: без заметок, текста и имени. Отчётов о сбоях нет. Других данных устройство не отправляет, кроме загрузок аудио Корана, переводов и таджвида из открытых источников.",
+                "Анонимная статистика",
+                "Приложение отправляет в Firebase анонимную статистику использования (какие экраны и кнопки нажимают, какие суры читают и сколько времени) и отчёты о сбоях, чтобы мы улучшали приложение. Без заметок, текста поиска, имени и рекламного идентификатора. Кроме этого уходят только загрузки аудио Корана, переводов и таджвида из открытых источников.",
             ),
             "Удалите приложение — и всё, что хранится на устройстве, исчезнет.",
         )
         AppLanguage.TG -> Triple(
             "Пешрафт, ёддоштҳо ва танзимот дар дастгоҳ нигоҳ дошта мешаванд. Агар нусхабардории iCloud фаъол бошад, нусха метавонад дар ҳисоби Apple-и шумо нигоҳ дошта шавад.",
             PrivacyPoint(
-                "Танҳо бо розигии шумо",
-                "Омори беномии истифода танҳо бо хоҳиши шумо фиристода мешавад ва аз рӯи нобаёнӣ хомӯш аст: бе ёддошт, матн ва ном. Ҳисоботи садамаҳо нест. Дигар маълумот аз дастгоҳ берун намеравад, ғайр аз боргирии аудиои Қуръон, тарҷумаҳо ва таҷвид аз сарчашмаҳои кушод.",
+                "Омори беном",
+                "Барнома ба Firebase омори беномии истифода (кадом экранҳо ва тугмаҳо, кадом сураҳо ва чӣ қадар хонда мешаванд) ва ҳисоботи садамаҳоро мефиристад, то мо барномаро беҳтар кунем. Бе ёддошт, матни ҷустуҷӯ, ном ва шиносаи таблиғотӣ. Ғайр аз ин танҳо боргирии аудиои Қуръон, тарҷумаҳо ва таҷвид аз сарчашмаҳои кушод аз дастгоҳ берун меравад.",
             ),
             "Барномаро нест кунед — ва ҳар чӣ дар дастгоҳ нигоҳ дошта мешавад, нест мешавад.",
         )
         AppLanguage.UZ -> Triple(
             "Jarayon, qaydlar va sozlamalar qurilmada saqlanadi. iCloud zaxira nusxasi yoqilgan bo‘lsa, nusxa Apple hisobingizda saqlanishi mumkin.",
             PrivacyPoint(
-                "Faqat siz ruxsat bersangiz",
-                "Anonim foydalanish statistikasi faqat siz yoqsangiz yuboriladi, odatda u o‘chiq: eslatmalar, matn va ismsiz. Xatolik hisobotlari yo‘q. Qur’on audiosi, tarjimalar va tajvidni ochiq manbalardan yuklashdan tashqari, qurilmadan boshqa ma’lumot chiqmaydi.",
+                "Anonim statistika",
+                "Ilova Firebase’ga anonim foydalanish statistikasini (qaysi ekran va tugmalar ishlatiladi, qaysi suralar va qancha vaqt o‘qiladi) va xatolik hisobotlarini yuboradi, shunda biz ilovani yaxshilaymiz. Qaydlar, qidiruv matni, ism va reklama identifikatorisiz. Bundan tashqari faqat Qur’on audiosi, tarjimalar va tajvidni ochiq manbalardan yuklash qurilmadan chiqadi.",
             ),
             "Ilovani o‘chiring — qurilmada saqlangan hamma narsa yo‘qoladi.",
         )
         AppLanguage.TR -> Triple(
             "İlerleme, notlar ve ayarlar cihazda saklanır. iCloud yedekleme açıksa, bir kopya Apple hesabınızda tutulabilir.",
             PrivacyPoint(
-                "Yalnızca siz izin verirseniz",
-                "Anonim kullanım istatistiği yalnızca siz açarsanız gönderilir, varsayılan olarak kapalıdır: not, metin ve ad olmadan. Çökme raporu yoktur. Kur’an sesi, çeviriler ve tecvidin herkese açık kaynaklardan indirilmesi dışında cihazdan başka veri çıkmaz.",
+                "Anonim istatistikler",
+                "Uygulama, geliştirebilmemiz için Firebase’e anonim kullanım istatistikleri (hangi ekranların ve düğmelerin kullanıldığı, hangi surelerin ne kadar okunduğu) ve çökme raporları gönderir. Not, arama metni, ad ve reklam kimliği olmadan. Bunun dışında cihazdan yalnızca Kur’an sesi, çeviriler ve tecvidin herkese açık kaynaklardan indirilmesi çıkar.",
             ),
             "Uygulamayı silin — cihazda saklanan her şey kaybolur.",
         )
         else -> Triple(
             "Progress, notes and settings live on this device. If iCloud backup is on, Apple can keep a copy in your iCloud account.",
             PrivacyPoint(
-                "Only if you allow it",
-                "Anonymous usage statistics are sent only if you turn them on, and they are off by default: no notes, no text, no name. There are no crash reports. No other data leaves the device except downloads of Quran audio, translations and tajweed from the public sources.",
+                "Anonymous statistics",
+                "The app sends anonymous usage statistics to Firebase (which screens and buttons are used, which surahs are read and for how long) and crash reports, so we can improve it. No notes, no search text, no name and no advertising ID. Apart from that, only downloads of Quran audio, translations and tajweed from public sources leave the device.",
             ),
             "Delete the app, and everything stored on the device is gone.",
         )

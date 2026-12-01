@@ -76,7 +76,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonymous statistics",
-                "Only if you allow statistics (off by default), Firebase collects usage events, the device model, the Android version and crash reports, without an advertising ID. You can turn it off in Settings.",
+                "Firebase collects anonymous usage events (screens, taps, which surahs are read and for how long), the device model, the Android version and crash reports, without an advertising ID, notes or search text. It helps us see what works and fix problems.",
             ),
             PrivacyPoint(
                 "Few permissions",
@@ -132,7 +132,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Анонимная статистика",
-                "Только если вы разрешили статистику (по умолчанию выключено), Firebase собирает события использования, модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора. Выключить можно в настройках.",
+                "Firebase собирает анонимные события использования (экраны, нажатия, какие суры читают и сколько времени), модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора, заметок и текста поиска. Так мы видим, что работает, и исправляем ошибки.",
             ),
             PrivacyPoint(
                 "Минимум разрешений",
@@ -188,7 +188,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Омори беном",
-                "Танҳо агар шумо оморро иҷозат дода бошед (аз рӯи пешфарз хомӯш), Firebase рӯйдодҳои истифода, модели дастгоҳ, версияи Android ва ҳисоботи садамаҳоро ҷамъ мекунад — бе шиносаи таблиғотӣ. Онро дар танзимот хомӯш кардан мумкин аст.",
+                "Firebase рӯйдодҳои беномии истифода (экранҳо, пахшкуниҳо, кадом сураҳо ва чӣ қадар хонда мешаванд), модели дастгоҳ, версияи Android ва ҳисоботи садамаҳоро ҷамъ мекунад — бе шиносаи таблиғотӣ, ёддоштҳо ва матни ҷустуҷӯ. Ин ба мо кӯмак мекунад, ки хатоҳоро ислоҳ кунем.",
             ),
             PrivacyPoint(
                 "Иҷозатҳои ками зарурӣ",
@@ -244,7 +244,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonim statistika",
-                "Faqat statistikaga ruxsat bergan bo‘lsangiz (odatda o‘chiq), Firebase foydalanish hodisalarini, qurilma modelini, Android versiyasini va xatolik hisobotlarini yig‘adi — reklama identifikatorisiz. Uni sozlamalarda o‘chirib qo‘yish mumkin.",
+                "Firebase anonim foydalanish hodisalarini (ekranlar, bosishlar, qaysi suralar va qancha vaqt o‘qiladi), qurilma modelini, Android versiyasini va xatolik hisobotlarini yig‘adi — reklama identifikatori, qaydlar va qidiruv matnisiz. Bu bizga xatolarni tuzatishga yordam beradi.",
             ),
             PrivacyPoint(
                 "Kam ruxsatlar",
@@ -300,7 +300,7 @@ private fun baseTrustCopy(language: AppLanguage): TrustCopy = when (language) {
             ),
             PrivacyPoint(
                 "Anonim istatistikler",
-                "Yalnızca istatistiğe izin verdiyseniz (varsayılan olarak kapalı), Firebase; kullanım olaylarını, cihaz modelini, Android sürümünü ve çökme raporlarını toplar — reklam kimliği olmadan. Ayarlardan kapatabilirsiniz.",
+                "Firebase; anonim kullanım olaylarını (ekranlar, dokunuşlar, hangi surelerin ne kadar okunduğu), cihaz modelini, Android sürümünü ve çökme raporlarını toplar — reklam kimliği, not ve arama metni olmadan. Neyin işe yaradığını görmemize ve hataları düzeltmemize yardımcı olur.",
             ),
             PrivacyPoint(
                 "Az izin",
