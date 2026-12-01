@@ -244,7 +244,14 @@ object AnalyticsEvents {
     /** The one place that writes it is `AppTelemetry.logScreen`; it is listed to keep its parameters in the budget. */
     val SCREEN_VIEW = event("screen_view", AnalyticsParams.SCREEN_NAME, AnalyticsParams.SCREEN_CLASS)
 
-    val APP_OPENED = event("app_opened")
+    /** The app came to the front: `kind` cold (a new process) or warm (back from the background). [AppSessionTelemetry]. */
+    val APP_OPENED = event("app_opened", AnalyticsParams.KIND)
+
+    /** The app went to the background: `duration_sec` it was in front since its `app_opened`. [AppSessionTelemetry]. */
+    val APP_CLOSED = event("app_closed", AnalyticsParams.DURATION_SEC)
+
+    /** How long a screen was in front: sent when the person leaves it or the app goes to the background ([TelemetryGate]). */
+    val SCREEN_TIME = event("screen_time", AnalyticsParams.SCREEN_NAME, AnalyticsParams.DURATION_SEC)
     val TELEMETRY_INITIALIZED = event("telemetry_initialized")
     val NON_FATAL_ERROR = event("non_fatal_error", AnalyticsParams.CONTEXT, AnalyticsParams.TYPE)
     val APP_UPDATE_OFFERED = event("app_update_offered", AnalyticsParams.TYPE)
@@ -479,6 +486,14 @@ object AnalyticsEvents {
 
     /** Sent with `reader_closed`, once per surah seen in the visit: `count` distinct ayahs of it were on screen. */
     val SURAH_READ = event("surah_read", AnalyticsParams.SURAH, AnalyticsParams.COUNT, AnalyticsParams.READING_MODE)
+
+    /**
+     * Every notification of the app, whatever it is (`kind`: the reminder kinds, `ayah`, `trial`, `season`, `download` ...):
+     * shown, opened by a tap (`action`: `open` or the id of its button) and swiped away. [NotificationTelemetry].
+     */
+    val NOTIFICATION_SHOWN = event("notification_shown", AnalyticsParams.KIND)
+    val NOTIFICATION_OPENED = event("notification_opened", AnalyticsParams.KIND, AnalyticsParams.ACTION)
+    val NOTIFICATION_DISMISSED = event("notification_dismissed", AnalyticsParams.KIND)
 }
 
 /**
@@ -552,6 +567,13 @@ object AnalyticsUserProps {
 
 /** The closed lists of values that parameters and user properties take. A value is at most 36 characters, in snake_case. */
 object AnalyticsValues {
+    /** `kind` of `app_opened`: a new process, or back from the background. */
+    val APP_OPEN_COLD = "cold"
+    val APP_OPEN_WARM = "warm"
+
+    /** `action` of `notification_opened` when the notification itself was tapped (not one of its buttons). */
+    val NOTIFICATION_ACTION_OPEN = "open"
+
     private val registered = mutableListOf<String>()
     val all: List<String> get() = registered
 

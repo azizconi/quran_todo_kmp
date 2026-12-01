@@ -79,6 +79,14 @@ actual object AppTelemetry {
         pending.submit { gate.logEvent(name, params) }
     }
 
+    actual fun appForeground() {
+        pending.submit { gate.appForeground() }
+    }
+
+    actual fun appBackground() {
+        pending.submit { gate.appBackground() }
+    }
+
     actual fun setUserProperty(name: String, value: String?) {
         pending.submit { gate.setUserProperty(name, value) }
     }

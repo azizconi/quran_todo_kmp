@@ -29,6 +29,7 @@ internal interface TelemetrySink {
 internal class TelemetryGate(
     private val sink: TelemetrySink,
     initiallyEnabled: Boolean = true,
+    private val now: () -> Long = monotonicMillis(),
 ) {
     private val lock = SyncLock()
     private var state: Boolean = initiallyEnabled
@@ -38,6 +39,9 @@ internal class TelemetryGate(
 
     // The last screen that was reported: the same screen twice in a row is one screen_view (a repeated composition, a restore).
     private var lastScreen: String? = null
+
+    // Since when [lastScreen] is in front (monotonic ms); null while the app is in the background. Each leave sends `screen_time`.
+    private var screenSince: Long? = null
 
     // The user properties the app wants (kept in memory only, never sent while the choice is off) and what the SDK has been given.
     // Turning the choice off clears the SDK's stored data, user properties included, so turning it on again sends them anew.
@@ -77,10 +81,40 @@ internal class TelemetryGate(
         if (!enabled) return
         val name = normalizeTelemetryName(screenName, fallback = "screen")
         lock.withLock {
-            if (name == lastScreen) return
+            if (name == lastScreen) {
+                if (screenSince == null) screenSince = now()
+                return
+            }
+            sendScreenTime()
             lastScreen = name
+            screenSince = now()
         }
         sink.logScreen(name, sanitizeTelemetryParams(params))
+    }
+
+    /** The app went to the background: the screen in front gets its `screen_time`, and its clock stops until [appForeground]. */
+    fun appBackground() {
+        lock.withLock {
+            sendScreenTime()
+            screenSince = null
+        }
+    }
+
+    /** The app is in front again: the clock of the screen that was left in front runs again (no second `screen_view`). */
+    fun appForeground() {
+        lock.withLock { if (lastScreen != null && screenSince == null) screenSince = now() }
+    }
+
+    // Caller holds [lock]. Under a second is a pass-through screen, not time spent on it; a forgotten app is capped.
+    private fun sendScreenTime() {
+        val screen = lastScreen ?: return
+        val since = screenSince ?: return
+        val seconds = ((now() - since) / 1000).coerceAtMost(MaxScreenTimeSeconds)
+        if (!state || seconds < 1) return
+        sink.logEvent(
+            AnalyticsEvents.SCREEN_TIME,
+            mapOf(AnalyticsParams.SCREEN_NAME to screen, AnalyticsParams.DURATION_SEC to seconds.toString()),
+        )
     }
 
     /**
@@ -114,6 +148,15 @@ internal class TelemetryGate(
             params = sanitizeTelemetryParams(params),
         )
     }
+}
+
+/** A screen left in front for hours is counted as at most 3 hours. */
+internal const val MaxScreenTimeSeconds = 3L * 3600
+
+/** Milliseconds of a monotonic clock (not the wall clock: a change of the time or the zone does not bend durations). */
+internal fun monotonicMillis(): () -> Long {
+    val origin = kotlin.time.TimeSource.Monotonic.markNow()
+    return { origin.elapsedNow().inWholeMilliseconds }
 }
 
 internal const val MaxTelemetryNameLength = 40

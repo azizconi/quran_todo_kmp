@@ -102,6 +102,10 @@ actual object AppTelemetry {
 
     actual fun logEvent(name: String, params: Map<String, String>) = gate.logEvent(name, params)
 
+    actual fun appForeground() = gate.appForeground()
+
+    actual fun appBackground() = gate.appBackground()
+
     actual fun setUserProperty(name: String, value: String?) = gate.setUserProperty(name, value)
 
     actual fun logError(

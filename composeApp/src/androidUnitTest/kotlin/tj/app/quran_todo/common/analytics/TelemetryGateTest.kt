@@ -216,4 +216,26 @@ class TelemetryGateTest {
         assertEquals(MaxUserPropertyNameLength, sink.userProps[1].first.length)
         assertEquals<Pair<String, String?>>("reminder" to null, sink.userProps[2])
     }
+
+    @Test
+    fun eachScreenLeftSendsItsTimeAndTheBackgroundDoesNotCount() {
+        val sink = FakeSink()
+        var ms = 0L
+        val gate = TelemetryGate(sink, now = { ms })
+        gate.logScreen("today")
+        ms = 12_400
+        gate.logScreen("reader")
+        ms += 30_000
+        gate.appBackground()
+        ms += 3_600_000 // an hour away
+        gate.appForeground()
+        gate.logScreen("reader") // the same screen again is not a new screen_view and does not restart its clock
+        ms += 5_000
+        gate.logScreen("settings")
+        ms += 500 // under a second: a pass-through
+        gate.logScreen("today")
+        val times = sink.events.filter { it.first == "screen_time" }.map { it.second["screen_name"] to it.second["duration_sec"] }
+        assertEquals(listOf("today" to "12", "reader" to "30", "reader" to "5"), times)
+        assertEquals(listOf("today", "reader", "settings", "today"), sink.screens.map { it.first })
+    }
 }

@@ -7,6 +7,10 @@ expect object AppTelemetry {
     fun logScreen(screenName: String, params: Map<String, String> = emptyMap())
     fun logEvent(name: String, params: Map<String, String> = emptyMap())
 
+    /** The app came to the front / went to the background: drives `screen_time` (call through [AppSessionTelemetry]). */
+    fun appForeground()
+    fun appBackground()
+
     /**
      * Sets (or, with a null [value], clears) a user property: a state of the person such as the app language, attached by the
      * analytics SDK to every later event. Goes through the same consent gate as the events; names and values come from

@@ -42,5 +42,11 @@ object UiTelemetry {
         const val LONG_PRESS = "long_press"
         const val DOUBLE_TAP = "double_tap"
         const val DRAG = "drag"
+
+        /** Back: the system back button or gesture, or the edge swipe of a pushed screen. */
+        const val BACK = "back"
+
+        /** A sheet, dialog or menu closed without a choice: a swipe down, a tap on the scrim, the system back. */
+        const val DISMISS = "dismiss"
     }
 }
