@@ -34,7 +34,7 @@ struct LessonWidgetEntryView: View {
                 let palette = WidgetPalette.of(entry.snapshot.palette, dark: scheme == .dark)
                 if family == .accessoryRectangular || family == .accessoryCircular { Color.clear } else { palette.surface }
             }
-            .widgetURL(entry.snapshot.opensLesson ? URL(string: "quranhifz://lesson") : nil)
+            .widgetURL(entry.snapshot.opensLesson ? URL(string: "quranhifz://lesson?w=lesson") : nil)
     }
 }
 

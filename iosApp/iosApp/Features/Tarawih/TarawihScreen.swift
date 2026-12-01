@@ -92,8 +92,8 @@ struct TarawihScreen: View {
     private func markSection(_ s: SeasonUiCopy) -> some View {
         let pages = max(1, TarawihLog.page((to.surah, to.ayah)) - TarawihLog.page((from.surah, from.ayah)) + 1)
         return Section {
-            placeRow(s.tarawihFrom, from) { picking = .from }
-            placeRow(s.tarawihTo, to) { picking = .to }
+            placeRow(s.tarawihFrom, from) { Track.tap("tarawih_pick_from"); picking = .from }
+            placeRow(s.tarawihTo, to) { Track.tap("tarawih_pick_to"); picking = .to }
             Text(s.tarawihSummary(range: rangeText, pages: Int32(pages))).qhText({ $0.callout }, color: { $0.inkSecondary })
             QhButton(fromListening ? s.tarawihUseThis : s.tarawihSave, size: .l, icon: "checkmark", fullWidth: true) { Track.tap("tarawih_save_night"); saveNight() }
                 .listRowInsets(EdgeInsets(top: QhSpacing.x2, leading: QhSpacing.x3, bottom: QhSpacing.x2, trailing: QhSpacing.x3))

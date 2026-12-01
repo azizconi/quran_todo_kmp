@@ -42,7 +42,7 @@ struct ListeningLiveActivity: Widget {
 }
 
 private func readerURL(_ state: ListeningAttributes.ContentState) -> URL {
-    URL(string: "quranhifz://reader/\(state.surah)/\(state.ayah)") ?? URL(string: "quranhifz://")!
+    URL(string: "quranhifz://reader/\(state.surah)/\(state.ayah)?w=listening") ?? URL(string: "quranhifz://")!
 }
 
 private struct LockScreenView: View {

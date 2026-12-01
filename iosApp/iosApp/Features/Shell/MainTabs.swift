@@ -40,7 +40,7 @@ struct MainTabs: View {
         .tint(qh.colors.primary)
         .miniPlayerAccessory(home)
         .similarSheetHost()
-        .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0) }
+        .fullScreenCover(item: $router.wallpaper) { WallpaperScreen(request: $0).trackCover(AnalyticsScreens.shared.WALLPAPER) }
         // The lesson over any tab: closing it (router.closeLesson / pop at its root) returns where it was opened.
         .fullScreenCover(isPresented: $router.showLesson) {
             NavigationStack(path: $router.lessonSessionPath) {
@@ -49,6 +49,7 @@ struct MainTabs: View {
             }
             .environment(\.qhZoomNamespace, zoomNamespace)
             .qhZoomCover(sourceID: router.lessonZoomSource)
+            .onChange(of: router.lessonSessionPath.count) { old, new in if new < old { Track.gesture("back", "nav") } }
         }
         .fullScreenCover(item: $router.feed) { request in
             FeedScreen(
@@ -60,6 +61,7 @@ struct MainTabs: View {
                 }
             )
             .environment(\.qhZoomNamespace, zoomNamespace)
+            .trackCover(AnalyticsScreens.shared.FEED)
         }
         .fullScreenCover(isPresented: $router.showTarawih) {
             NavigationStack {
@@ -70,8 +72,9 @@ struct MainTabs: View {
                         }
                     }
             }
+            .trackCover(AnalyticsScreens.shared.TARAWIH)
         }
-        .onChange(of: router.showLesson) { _, shown in if shown { log(Route.lesson.screenName) } }
+        .onChange(of: router.showLesson) { _, _ in log(currentScreen) }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
             IosAyahNotif.shared.recordOpenDay()
@@ -90,7 +93,7 @@ struct MainTabs: View {
                 if !router.deepLinkedThisLaunch { router.selectedTab = router.homeTab }
                 router.settleTabs(tabs)
             }
-            log(router.selectedTab.screenName)
+            log(currentScreen)
         }
         .onChange(of: wantedTabs) { _, order in
             guard order != tabs else { return }
@@ -98,10 +101,9 @@ struct MainTabs: View {
             QhHaptics.shared.perform(.tick)
             router.settleTabs(order)
         }
-        .onChange(of: router.selectedTab) { _, tab in
-            log(router.topRoute?.screenName ?? tab.screenName)
-        }
-        .onChange(of: router.topRoute) { _, route in if let route { log(route.screenName) } }
+        .onChange(of: router.selectedTab) { _, _ in log(currentScreen) }
+        // Also when a pushed screen is popped (`topRoute` is the one below, or nil at the root): the time goes to it again.
+        .onChange(of: router.topRoute) { _, _ in log(currentScreen) }
         .onChange(of: copy.language) { _, language in home.setLanguage(language); ReadingWidgetWriter.refresh(language: language) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -119,6 +121,7 @@ struct MainTabs: View {
     /// The "Listen" button of a widget left a note in the App Group: the surah starts on the mini player.
     private func takeWidgetListen() {
         if let request = ListenHandoff.take() {
+            AppTelemetry.shared.logEvent(name: "widget_opened", params: ["kind": "listen"])
             router.pendingListen = request
         }
     }
@@ -166,8 +169,11 @@ struct MainTabs: View {
         .environment(\.qhZoomNamespace, zoomNamespace)
     }
 
-    private func log(_ name: String) {
-        Track.screen = name
-        AppTelemetry.shared.logScreen(screenName: name, params: [:])
+    /// The screen the person is on: the lesson cover (or its pushed screen), a pushed screen, else the selected tab.
+    private var currentScreen: String {
+        if let route = router.topRoute { return route.screenName }
+        return router.showLesson ? Route.lesson.screenName : router.selectedTab.screenName
     }
+
+    private func log(_ name: String) { Track.reportScreen(name) }
 }

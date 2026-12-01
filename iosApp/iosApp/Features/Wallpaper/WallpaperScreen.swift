@@ -274,6 +274,7 @@ private struct WallpaperAyahPicker: View {
             .onChange(of: from) { _, new in to = min(max(to, new), min(count, new + WallpaperContent.maxAyahs - 1)) }
         }
         .presentationDetents([.medium])
+        .trackDismiss()
     }
 
     private func wheel(_ title: String, _ selection: Binding<Int>, _ values: [Int], label: @escaping (Int) -> String) -> some View {

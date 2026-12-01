@@ -387,6 +387,7 @@ struct ListenSettingsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
     }
 }
 

@@ -192,6 +192,7 @@ struct AddSurahSheet: View {
         .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4)
         .background(qh.colors.surface.ignoresSafeArea())
         .presentationDetents([.large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
     }

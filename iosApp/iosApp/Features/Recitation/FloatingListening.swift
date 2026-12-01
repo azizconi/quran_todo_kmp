@@ -65,7 +65,7 @@ struct FloatingListening: View {
         }
         .ignoresSafeArea()
         .alert(rv.followInfoLabel, isPresented: $info) {
-            Button(voice.done, role: .cancel) {}
+            Button(voice.done, role: .cancel) { Track.tap("floating_listening_info_done") }
         } message: {
             Text(rv.followInfo)
         }
@@ -77,11 +77,11 @@ struct FloatingListening: View {
         Image(systemName: "mic.fill").qhIcon(20).foregroundStyle(qh.colors.onPrimary)
             .frame(width: Self.bubbleSize, height: Self.bubbleSize)
             .contentShape(Circle())
-            .onTapGesture { setExpanded(true) }
+            .onTapGesture { Track.tap("floating_listening_open"); setExpanded(true) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(title(rv, voice))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { setExpanded(true) }
+            .accessibilityAction { Track.tap("floating_listening_open"); setExpanded(true) }
     }
 
     // MARK: The open panel
@@ -103,9 +103,9 @@ struct FloatingListening: View {
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityLabel(title(rv, voice))
-            iconButton("info.circle", tint: c.inkSecondary, label: rv.followInfoLabel) { info = true }
-            iconButton("chevron.down", tint: c.inkSecondary, label: rv.collapse) { setExpanded(false) }
-            Button { readAlong.stop() } label: {
+            iconButton("info.circle", tint: c.inkSecondary, label: rv.followInfoLabel) { Track.tap("floating_listening_info"); info = true }
+            iconButton("chevron.down", tint: c.inkSecondary, label: rv.collapse) { Track.tap("floating_listening_collapse"); setExpanded(false) }
+            Button { Track.tap("floating_listening_stop"); readAlong.stop() } label: {
                 Image(systemName: "stop.fill").qhIcon(14).foregroundStyle(c.primary)
                     .frame(width: 40, height: 40)
                     .background(c.primaryContainer, in: Circle())
@@ -142,6 +142,7 @@ struct FloatingListening: View {
         DragGesture(minimumDistance: 4)
             .onChanged { drag = $0.translation }
             .onEnded { v in
+                Track.gesture("drag", "floating_listening")
                 // Where the throw would end decides the side; the button then rests against that edge.
                 let thrown = CGPoint(x: home.x + v.translation.width + v.velocity.width * 0.12,
                                      y: home.y + v.translation.height + v.velocity.height * 0.12)

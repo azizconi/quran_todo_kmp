@@ -61,10 +61,11 @@ struct AddCardSheet: View {
             .navigationTitle(copy.today.addCard)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(copy.today.done, action: onDismiss) }
+                ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { Track.tap("today_add_card_done"); onDismiss() } }
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 

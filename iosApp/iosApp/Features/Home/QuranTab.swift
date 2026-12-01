@@ -46,6 +46,7 @@ struct QuranTabView: View {
         .sheet(item: sheetBinding) { item in
             SurahSheetView(home: home, row: item.row, onPicked: { target in Track.tap("home_picked"); apply(item.row, target) })
                 .presentationDetents([.medium, .large])
+                .trackDismiss()
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
                 .presentationBackground(qh.colors.surface)

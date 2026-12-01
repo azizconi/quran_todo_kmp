@@ -114,7 +114,7 @@ struct TextSizeScreen: View {
                             valueText: "\(reading.size)", smaller: f.smaller, larger: f.larger)
             }
             fonts(f)
-            resetButton(f) { reading.setSize(ReadingPrefs.defaultSize) }
+            resetButton(f) { Track.tap("text_size_reset_arabic"); reading.setSize(ReadingPrefs.defaultSize) }
         } header: {
             Text(f.arabicTitle).textCase(nil)
         }
@@ -169,7 +169,7 @@ struct TextSizeScreen: View {
                             range: Double(ReadingPrefs.minTranslationSize)...Double(ReadingPrefs.maxTranslationSize), step: 1,
                             label: f.translationTitle, valueText: "\(reading.translationSize)", smaller: f.smaller, larger: f.larger)
             }
-            resetButton(f) { reading.setTranslationSize(Int(ReadingSizes.shared.TRANSLATION_DEFAULT)) }
+            resetButton(f) { Track.tap("text_size_reset_translation"); reading.setTranslationSize(Int(ReadingSizes.shared.TRANSLATION_DEFAULT)) }
         } header: {
             Text(f.translationTitle).textCase(nil)
         }
@@ -182,12 +182,14 @@ struct TextSizeScreen: View {
                              smaller: String, larger: String) -> some View {
         HStack(spacing: QhSpacing.x3) {
             stepButton("minus", label: smaller, enabled: value.wrappedValue > range.lowerBound) {
+                Track.tap("text_size_smaller")
                 value.wrappedValue = max(range.lowerBound, value.wrappedValue - step)
             }
             QhSlider(value: Track.bind(value, "settings_value"), range: range, step: step)
                 .accessibilityLabel(label)
                 .accessibilityValue(valueText)
             stepButton("plus", label: larger, enabled: value.wrappedValue < range.upperBound) {
+                Track.tap("text_size_larger")
                 value.wrappedValue = min(range.upperBound, value.wrappedValue + step)
             }
         }

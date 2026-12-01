@@ -60,11 +60,12 @@ struct TargetDateSheet: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(cancelLabel, action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) { Button(okLabel) { onPick(EpochDay.day(date)) } }
+                ToolbarItem(placement: .cancellationAction) { Button(cancelLabel) { Track.tap("date_picker_cancel"); onCancel() } }
+                ToolbarItem(placement: .confirmationAction) { Button(okLabel) { Track.tap("date_picker_ok"); onPick(EpochDay.day(date)) } }
             }
         }
         .presentationDetents([.large])
+        .trackDismiss()
         .presentationCornerRadius(28)
     }
 }

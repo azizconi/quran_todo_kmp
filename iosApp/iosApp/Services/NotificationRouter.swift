@@ -25,13 +25,16 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        NotificationAnalytics.logShown(notification)
+        return [.banner, .sound, .list]
     }
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
+        // Shown / opened / swiped away, before anything below can return early.
+        NotificationAnalytics.logResponse(response)
         let content = response.notification.request.content
         if response.actionIdentifier == IosReminderPlanner.companion.ACTION_SNOOZE {
             snooze(content, center: center)

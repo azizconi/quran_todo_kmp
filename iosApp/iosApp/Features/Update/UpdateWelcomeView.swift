@@ -360,6 +360,7 @@ private struct GoalsPage: View {
             let stacked = typeSize <= .large && (rowWidth == 0 || Self.fitsInRow(titles, rowWidth: rowWidth))
             let tiles = ForEach(Self.order, id: \.self) { goal in
                 GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: stacked) {
+                    Track.tap("update_goal")
                     QhHaptics.shared.perform(.segment)
                     model.vm.toggleGoal(goal: goal)
                 }
@@ -521,6 +522,7 @@ private struct ScreenPage: View {
     }
 
     private func setFirst(_ today: Bool) {
+        Track.tap("update_first_tab")
         QhHaptics.shared.perform(.segment)
         withQhAnimation(spring) { model.vm.setTodayFirst(value: today) }
     }

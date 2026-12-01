@@ -37,6 +37,7 @@ internal object IosSeasonPlanner {
     const val HORIZON_DAYS = 60
     const val MAX_NOTICES = 40
     const val ID_PREFIX = "hifz.season"
+    const val CATEGORY = "hifz.season"
     private const val THREAD = "hifz.season"
     private const val MIN_LEAD_SECONDS = 5.0
 
@@ -61,6 +62,7 @@ internal object IosSeasonPlanner {
             content.setBody(copy.noticeBody(notice.topic, notice.number))
             content.setSound(UNNotificationSound.defaultSound)
             content.setThreadIdentifier(THREAD)
+            content.setCategoryIdentifier(CATEGORY)
             content.setUserInfo(mapOf<Any?, Any?>("url" to notice.link.url, "kind" to "season_${notice.topic.analyticsName}"))
             val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(components, repeats = false)
             val request = UNNotificationRequest.requestWithIdentifier("$ID_PREFIX.${notice.id}", content, trigger)

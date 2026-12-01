@@ -139,6 +139,7 @@ struct SimilarSheetView: View {
         }
         .background(qh.colors.surface)
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
     }

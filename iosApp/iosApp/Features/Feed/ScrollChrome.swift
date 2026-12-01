@@ -379,6 +379,7 @@ struct ScrollShareSheet: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 

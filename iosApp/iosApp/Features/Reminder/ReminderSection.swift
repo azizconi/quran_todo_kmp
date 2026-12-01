@@ -129,6 +129,7 @@ struct ReminderTimeSheet: View {
             }
         }
         .presentationDetents([.height(380)])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .onAppear { time = ReminderSection.date(Int(model.reminderMinute.value.int32Value)) }
     }

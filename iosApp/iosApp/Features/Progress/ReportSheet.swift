@@ -200,11 +200,12 @@ private struct ReportRangePicker: View {
             .navigationTitle(a.pickRangeTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(a.pickRangeCancel, action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) { Button(a.pickRangeConfirm) { onConfirm(epochDay(from), epochDay(to)) } }
+                ToolbarItem(placement: .cancellationAction) { Button(a.pickRangeCancel) { Track.tap("report_range_cancel"); onCancel() } }
+                ToolbarItem(placement: .confirmationAction) { Button(a.pickRangeConfirm) { Track.tap("report_range_ok"); onConfirm(epochDay(from), epochDay(to)) } }
             }
         }
         .presentationDetents([.large])
+        .trackDismiss()
     }
 }
 

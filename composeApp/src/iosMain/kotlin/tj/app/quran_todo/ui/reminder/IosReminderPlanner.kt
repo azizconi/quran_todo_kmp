@@ -27,7 +27,7 @@ import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionNone
 import platform.UserNotifications.UNNotificationCategory
-import platform.UserNotifications.UNNotificationCategoryOptionNone
+import platform.UserNotifications.UNNotificationCategoryOptionCustomDismissAction
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNNotificationTrigger
@@ -214,9 +214,12 @@ class IosReminderPlanner(
     private fun registerCategory(center: UNUserNotificationCenter) {
         val language = LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage()
         val snooze = UNNotificationAction.actionWithIdentifier(ACTION_SNOOZE, reminderCopy(language).snoozeAction, UNNotificationActionOptionNone)
-        val category = UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(snooze), emptyList<String>(), UNNotificationCategoryOptionNone)
+        val category = UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(snooze), emptyList<String>(), UNNotificationCategoryOptionCustomDismissAction)
         // The set replaces every category of the app: the one of the ayah notifications goes with it.
-        center.setNotificationCategories(setOf(category, IosAyahNotifPlanner.category(language)))
+        // The season notices and the trial reminder (Swift) have no buttons, only the dismiss callback of the category.
+        val season = UNNotificationCategory.categoryWithIdentifier(IosSeasonPlanner.CATEGORY, emptyList<String>(), emptyList<String>(), UNNotificationCategoryOptionCustomDismissAction)
+        val trial = UNNotificationCategory.categoryWithIdentifier(TRIAL_CATEGORY, emptyList<String>(), emptyList<String>(), UNNotificationCategoryOptionCustomDismissAction)
+        center.setNotificationCategories(setOf(category, IosAyahNotifPlanner.category(language), season, trial))
     }
 
     /** True when notifications are allowed; asks once when the person was not asked yet (the reminder was just turned on). */
@@ -258,6 +261,8 @@ class IosReminderPlanner(
         const val ID_PREFIX = "hifz.reminder"
         const val CATEGORY = "hifz.lesson"
         const val THREAD = "hifz.lesson"
+        /** The category of the trial reminder, which Swift schedules (`TrialReminder`). */
+        const val TRIAL_CATEGORY = "hifz.trial"
         const val ACTION_SNOOZE = "hifz.snooze"
         private const val LEGACY_ID = "daily_hifz_reminder"
 

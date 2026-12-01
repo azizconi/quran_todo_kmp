@@ -71,7 +71,7 @@ struct AyahWheel: View {
             .frame(maxWidth: .infinity)
             .frame(height: wheelItemHeight)
             .contentShape(Rectangle())
-            .onTapGesture { withQhAnimation(QhMotion.gentle) { position = number } }
+            .onTapGesture { Track.tap("wheel_pick"); withQhAnimation(QhMotion.gentle) { position = number } }
             .scrollTransition(axis: .vertical) { content, phase in
                 let d = min(abs(phase.value) * 2.5, 2.5)
                 let scale = 1 - 0.2 * min(d, 1) - 0.1 * (min(d, 2) - min(d, 1))
