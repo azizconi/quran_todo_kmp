@@ -21,25 +21,27 @@ struct TextSizeStep: View {
         let c = copy.onboarding
         let f = copy.s7Settings.form
         let edition = TranslationChoiceModel.shared.edition(for: language)
-        ScrollView {
-            VStack(spacing: 0) {
-                Text(c.textTitle).qhText({ $0.display }).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, QhSpacing.x2)
-                Text(c.textHint).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                    .padding(.bottom, QhSpacing.x4)
+        // The ayah grows with the size, so it scrolls in its own area; the dial stays put under the finger at the bottom.
+        VStack(spacing: 0) {
+            Text(c.textTitle).qhText({ $0.display }).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                .padding(.bottom, QhSpacing.x2)
+            Text(c.textHint).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                .padding(.bottom, QhSpacing.x4)
+            ScrollView {
                 ReadingPreview(uiSample: f.previewUiSample, arabic: ReadingPreviewSource.shared.ARABIC, face: reading.face,
                                arabicSize: CGFloat(reading.size), translation: translation,
                                translationSize: CGFloat(reading.translationSize))
                     .qhAnimation(QhMotion.gentle, value: index)
                     .simultaneousGesture(pinch)
-                    .padding(.bottom, QhSpacing.x4)
-                SizeDial(index: index, labels: TextPresets.shared.all.map { f.presetName(id: $0.id) },
-                         onChoose: choose, onHold: onHold)
             }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .padding(.bottom, QhSpacing.x4)
+            SizeDial(index: index, labels: TextPresets.shared.all.map { f.presetName(id: $0.id) },
+                     onChoose: choose, onHold: onHold)
         }
-        .scrollIndicators(.hidden)
+        .padding(.horizontal, QhSpacing.screen)
+        .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
         .onAppear { index = currentIndex() }
         .task(id: edition.key) {
             translation = try? await ReadingPreviewSource.shared.translation(language: language)
