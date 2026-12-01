@@ -18,11 +18,12 @@ struct ScrollRoundGlass<Content: View>: View {
     }
 }
 
-/// The top row: back to the Quran «‹», the glass pill «Аль-Бакара · 255 ▾» (it opens the picker of the surah and the ayah), and «⋯».
+/// The top row: back to the Quran «‹», the glass pill «Аль-Бакара · 2:255 ▾» (name, surah number, ayah) (it opens the picker of the surah and the ayah), and «⋯».
 struct ScrollTopBar<MenuContent: View>: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     let surahName: String
+    let surah: Int
     let ayah: Int
     let closeLabel: String
     let menuLabel: String
@@ -31,9 +32,9 @@ struct ScrollTopBar<MenuContent: View>: View {
     let onPick: () -> Void
     let menu: MenuContent
 
-    init(surahName: String, ayah: Int, closeLabel: String, menuLabel: String, pickHint: String,
+    init(surahName: String, surah: Int, ayah: Int, closeLabel: String, menuLabel: String, pickHint: String,
          onClose: @escaping () -> Void, onPick: @escaping () -> Void, @ViewBuilder menu: () -> MenuContent) {
-        self.surahName = surahName; self.ayah = ayah; self.closeLabel = closeLabel; self.menuLabel = menuLabel
+        self.surahName = surahName; self.surah = surah; self.ayah = ayah; self.closeLabel = closeLabel; self.menuLabel = menuLabel
         self.pickHint = pickHint; self.onClose = onClose; self.onPick = onPick; self.menu = menu()
     }
 
@@ -55,12 +56,15 @@ struct ScrollTopBar<MenuContent: View>: View {
                             .animation(reduced ? QhMotion.fade : QhMotion.standard(QhMotion.short), value: surahName)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Text("\u{00B7}").qhText({ $0.callout.weight("SemiBold") }).accessibilityHidden(true)
+                        HStack(spacing: 0) {
+                        Text("\(surah):").qhText({ $0.callout.weight("SemiBold") }).qhTabular().fixedSize()
                         Text("\(ayah)")
                             .qhText({ $0.callout.weight("SemiBold") })
                             .qhTabular()
                             .contentTransition(reduced ? .opacity : .numericText(value: Double(ayah)))
                             .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.45), value: ayah)
                             .fixedSize()
+                        }
                     }
                     .accessibilityHidden(true)
                     Image(systemName: "chevron.down").qhIcon(11, weight: .bold, relativeTo: .caption).foregroundStyle(qh.colors.inkSecondary)
@@ -200,8 +204,8 @@ struct ScrollScale: View {
     }
 }
 
-/// The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 pt with a short name under each,
-/// «Слушать», «Сохранить», «Поделиться». The text of the page keeps `ScrollLayout.endInset` free for the column.
+/// The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 44 pt, icons only (owner 2026-12-01: the
+/// icons say it); «Слушать», «Сохранить», «Поделиться» stay for VoiceOver. The text of the page keeps `ScrollLayout.sideInset` free.
 struct ScrollActionColumn: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
@@ -215,10 +219,10 @@ struct ScrollActionColumn: View {
     let onSave: () -> Void
     let onShare: () -> Void
 
-    static let size: CGFloat = 48
+    static let size: CGFloat = 44
 
     var body: some View {
-        VStack(spacing: QhSpacing.x4) {
+        VStack(spacing: QhSpacing.x3) {
             item(symbol: listening ? "pause.fill" : "headphones", label: listenLabel, active: listening, action: onListen)
             item(symbol: bookmarked ? "bookmark.fill" : "bookmark", label: saveLabel, active: bookmarked, bounce: bookmarked, action: onSave)
             item(symbol: "square.and.arrow.up", label: shareLabel, active: false, action: onShare)
@@ -228,19 +232,13 @@ struct ScrollActionColumn: View {
 
     private func item(symbol: String, label: String, active: Bool, bounce: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: symbol).qhIcon(20, weight: .medium)
-                    .contentTransition(reduced ? .identity : .symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: reduced ? false : bounce)
-                    .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
-                    .frame(width: Self.size, height: Self.size)
-                    .qhGlass(in: Circle(), interactive: true)
-                Text(label)
-                    .qhText({ $0.label }, color: { _ in enabled ? qh.colors.inkSecondary : qh.colors.inkTertiary })
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(maxWidth: 72)
-            }
-            .contentShape(Rectangle())
+            Image(systemName: symbol).qhIcon(20, weight: .medium)
+                .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+                .symbolEffect(.bounce, value: reduced ? false : bounce)
+                .foregroundStyle(!enabled ? qh.colors.inkTertiary : active ? qh.colors.primary : qh.colors.ink)
+                .frame(width: Self.size, height: Self.size)
+                .qhGlass(in: Circle(), interactive: true)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

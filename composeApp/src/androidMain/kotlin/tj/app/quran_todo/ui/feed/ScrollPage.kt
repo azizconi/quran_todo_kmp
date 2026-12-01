@@ -43,7 +43,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import tj.app.quran_todo.ui.components.AyahNumberRing
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -177,7 +176,7 @@ internal fun ScrollPage(
                 Modifier
                     .verticalScroll(scroll)
                     .heightIn(min = maxHeight)
-                    .padding(start = QhSpacing.screen, end = EndInset, top = QhSpacing.x2, bottom = QhSpacing.x2)
+                    .padding(horizontal = SideInset, vertical = QhSpacing.x2)
                     .semantics(mergeDescendants = true) {},
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -207,22 +206,14 @@ internal fun ScrollPage(
                         .fillMaxWidth()
                         .padding(top = if (showArabic) QhSpacing.x6 else 0.dp),
                 )
-                // Which ayah this is, said once and plainly: its number in the ring and the name of the surah (as on iOS).
-                Row(
-                    Modifier
-                        .padding(top = QhSpacing.x5, bottom = QhSpacing.x2)
-                        .clearAndSetSemantics { contentDescription = "${ayah.surahName}, ${ayah.ayah}" },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-                ) {
-                    AyahNumberRing(number = ayah.ayah, size = 30.dp)
-                    Text(
-                        text = ayah.surahName,
-                        style = type.callout.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.inkSecondary,
-                        maxLines = 1,
-                    )
-                }
+                // Which ayah this is, said once and plainly: the surah, its number and the ayah, «Аль-Фатиха · 1:4» (as on iOS).
+                Text(
+                    text = "${ayah.surahName} · ${ayah.reference}",
+                    style = type.callout.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = QhSpacing.x5, bottom = QhSpacing.x2),
+                )
             }
         }
         // While a long ayah goes on below, a small arrow stands at the foot.

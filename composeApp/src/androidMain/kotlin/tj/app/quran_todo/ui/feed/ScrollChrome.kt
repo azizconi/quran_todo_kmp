@@ -101,10 +101,11 @@ internal fun Modifier.scrollGlass(shape: Shape): Modifier {
         .border(1.dp, colors.hairline, shape)
 }
 
-/** The row at the top: close, the pill «Аль-Бакара · 255 ▾» that opens the picker, and «⋯». */
+/** The row at the top: close, the pill «Аль-Бакара · 2:255 ▾» (name, surah number, ayah) that opens the picker, and «⋯». */
 @Composable
 internal fun ScrollTopBar(
     surahName: String,
+    surah: Int,
     ayah: Int,
     copy: FeedCopy,
     reading: ReadingCopy,
@@ -135,7 +136,7 @@ internal fun ScrollTopBar(
             ) {
                 Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "$surahName · ",
+                        text = "$surahName · $surah:",
                         style = QhTheme.type.title2,
                         color = colors.ink,
                         maxLines = 1,
@@ -223,9 +224,9 @@ private fun GlassIconButton(icon: ImageVector, label: String, onClick: () -> Uni
 }
 
 /**
- * The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 dp with a short name under each,
- * «Слушать», «Сохранить», «Поделиться». The names are also what TalkBack reads (and the click label). The text of the page keeps
- * [EndInset] free for this column.
+ * The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 dp, icons only (owner 2026-12-01:
+ * the icons say it). The names «Слушать», «Сохранить», «Поделиться» are what TalkBack reads (and the click label). The text of the page
+ * keeps [SideInset] free on both sides.
  */
 @Composable
 internal fun ScrollActionColumn(
@@ -245,7 +246,7 @@ internal fun ScrollActionColumn(
 ) {
     Column(
         modifier,
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ActionItem(
@@ -309,15 +310,6 @@ private fun ActionItem(
         ) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         }
-        Text(
-            text = label,
-            style = QhTheme.type.label,
-            color = if (enabled) colors.inkSecondary else colors.inkTertiary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 72.dp),
-        )
     }
 }
 

@@ -70,7 +70,7 @@ internal fun SurahEndPage(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = QhSpacing.screen, end = EndInset)
+                .padding(horizontal = SideInset)
                 .padding(top = topSpace, bottom = bottomSpace),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -142,5 +142,8 @@ internal fun SurahEndPage(
     }
 }
 
-/** Room kept free at the right of the text for the column of buttons (48 dp, labels under them) and the scale of the surah. */
-internal val EndInset = 100.dp
+/**
+ * The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen). On the
+ * right it keeps the scale (24 dp), the column of buttons (48 dp) and a gap free; the left takes the same, so the text is centred.
+ */
+internal val SideInset = 76.dp

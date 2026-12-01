@@ -246,7 +246,7 @@ struct FeedScreen: View {
         let place = ui.place
         VStack(spacing: 0) {
             ScrollTopBar(
-                surahName: place.surahName, ayah: Int(place.ayah), closeLabel: t.backToQuran, menuLabel: t.menu, pickHint: t.choosePlace,
+                surahName: place.surahName, surah: Int(place.surah), ayah: Int(place.ayah), closeLabel: t.backToQuran, menuLabel: t.menu, pickHint: t.choosePlace,
                 onClose: onClose, onPick: { model.vm.openPicker() }
             ) { moreMenu(ui, r) }
             .padding(.top, QhSpacing.x2)

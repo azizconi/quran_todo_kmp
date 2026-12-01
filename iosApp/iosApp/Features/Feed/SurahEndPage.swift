@@ -58,7 +58,7 @@ struct ScrollSurahEndPage: View {
                     QhButton(khatmTitle, variant: .tonal, size: .m, icon: "checkmark.circle", action: onKhatm).padding(.top, QhSpacing.x4)
                 }
             }
-            .padding(.leading, QhSpacing.screen).padding(.trailing, ScrollLayout.endInset)
+            .padding(.horizontal, ScrollLayout.sideInset)
             .padding(.top, topInset).padding(.bottom, bottomInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

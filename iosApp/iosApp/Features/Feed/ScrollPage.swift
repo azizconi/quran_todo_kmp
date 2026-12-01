@@ -1,9 +1,10 @@
 import ComposeApp
 import SwiftUI
 
-/// The room kept free at the right of the text for the column of buttons and the scale (the text never runs under them).
+/// The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen). On the
+/// right it keeps the scale (24), the column of buttons (44) and a gap free; the left takes the same, so the text is centred.
 enum ScrollLayout {
-    static let endInset: CGFloat = 100
+    static let sideInset: CGFloat = 76
 }
 
 /// One page of «Листать»: one ayah. The translation is big and in the middle, the Arabic above it is smaller and muted (it can be turned
@@ -60,7 +61,7 @@ struct ScrollAyahPage: View {
                 QhLoadingGate(loading: true, skeleton: { AyahSkeleton(lines: 4, label: appCopy.state.loadingSlow) }) { EmptyView() }
             }
         }
-        .padding(.leading, QhSpacing.screen).padding(.trailing, ScrollLayout.endInset)
+        .padding(.horizontal, ScrollLayout.sideInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
             // While a long ayah goes on below, a small arrow stands at the foot.
@@ -136,14 +137,12 @@ struct ScrollAyahPage: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, showArabic ? QhSpacing.x6 : 0)
-            // Which ayah this is, always on the page (the top pill hides with the chrome): the ayah ring of the mushaf and the surah.
-            HStack(spacing: QhSpacing.x2) {
-                AyahNumberRing(number: Int(ayah.ayah), size: 30)
-                Text(ayah.surahName).qhText({ $0.callout.weight("SemiBold") }, color: { $0.inkSecondary }).lineLimit(1)
-            }
-            .padding(.top, QhSpacing.x5)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(ayah.surahName), \(ayah.ayah)")
+            // Which ayah this is, always on the page (the top pill hides with the chrome): «Аль-Фатиха · 1:4», the surah, its number and
+            // the ayah.
+            Text("\(ayah.surahName) \u{00B7} \(ayah.reference)")
+                .qhText({ $0.callout.weight("SemiBold") }, color: { $0.inkSecondary })
+                .multilineTextAlignment(.center)
+                .padding(.top, QhSpacing.x5)
         }
         .accessibilityElement(children: .combine)
     }

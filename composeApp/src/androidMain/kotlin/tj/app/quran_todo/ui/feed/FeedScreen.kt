@@ -290,6 +290,7 @@ fun FeedScreen(
             CompositionLocalProvider(LocalDensity provides barDensity) {
                 ScrollTopBar(
                     surahName = place.surahName,
+                    surah = place.surah,
                     ayah = place.ayah,
                     copy = copy,
                     reading = reading,
@@ -350,7 +351,6 @@ fun FeedScreen(
                     onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
                     onSave = setBookmark,
                     onShare = { current?.let { cardAyah = it } },
-                    modifier = Modifier.padding(end = 4.dp),
                 )
             }
         }
