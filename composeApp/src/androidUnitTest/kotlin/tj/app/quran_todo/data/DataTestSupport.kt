@@ -67,6 +67,9 @@ class FakeQuranDao : QuranDao {
 
     override suspend fun getEditionIds(): List<String> = editions.map { it.identifier }
 
+    override suspend fun getAyah(surah: Int, ayah: Int): AyahEntity? =
+        ayahs.firstOrNull { it.surahNumber == surah && it.numberInSurah == ayah }
+
     override suspend fun clearAyahs() {
         ayahs = emptyList()
     }

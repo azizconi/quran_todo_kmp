@@ -112,7 +112,8 @@ class DeepLinkRoutesTest {
     fun wallpaperOpensItsScreenOnTheAyah() {
         assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 5))), route("quranhifz://wallpaper/94/5"))
         assertEquals(DeepLinkRoute(TabId.QURAN, listOf(Dest.Wallpaper(94, 1))), route("quranhifz://wallpaper/94"))
-        assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper"))
+        // A wallpaper link needs at least the surah: the shared parser rejects a bare one.
+        assertEquals(null, DeepLink.parse("quranhifz://wallpaper"))
     }
 
     @Test
