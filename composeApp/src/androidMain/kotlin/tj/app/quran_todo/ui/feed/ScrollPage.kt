@@ -69,14 +69,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.translation.styleFootnoteMarks
 
-/** How much of the next ayah peeks out under the current one. */
-internal val PeekHeight = 40.dp
-
 /** The faded edge of the text strip where an ayah goes on. */
 private val FadeEdge = 24.dp
-
-/** The air between the text strip and the peek of the next ayah. */
-private val PeekGap = 8.dp
 
 /** The arabic lags behind the page by this share of the page height while the pager moves (motion №13). */
 
@@ -85,8 +79,7 @@ private val HintHop = 24.dp
 
 /**
  * One ayah on one screen (§3.3): the translation, big and centred (its size comes from the settings), the arabic above it, smaller and
- * muted (it can be turned off in «⋯»), the ayah number in its ring with the surah name under them, and the beginning of the next ayah
- * peeking out over the bottom bar. A long ayah at a big size scrolls inside its page and is never cut.
+ * muted (it can be turned off in «⋯»), the ayah number in its ring with the surah name under them, and nothing of the next ayah (the page fills the screen). A long ayah at a big size scrolls inside its page and is never cut.
  *
  * Gestures: a tap hides or shows the bars, a double tap sets the bookmark, a long press opens the preview of «Поделиться».
  */
@@ -97,7 +90,6 @@ internal fun ScrollPage(
     textSize: Int,
     translationMissing: Boolean,
     isCurrent: Boolean,
-    peek: String?,
     showHint: Boolean,
     copy: FeedCopy,
     reading: ReadingCopy,
@@ -113,7 +105,6 @@ internal fun ScrollPage(
     val reduced = LocalReducedMotion.current
     val quranFamily = getQuranFontFamily()
     val arabicSize = LocalAppSettings.current.readingFontSize
-    val peekSpace = PeekHeight + (if (showHint) 44.dp else 0.dp)
     Box(
         Modifier
             .fillMaxSize()
@@ -148,7 +139,7 @@ internal fun ScrollPage(
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .padding(top = topSpace, bottom = bottomSpace + peekSpace + PeekGap)
+                .padding(top = topSpace, bottom = bottomSpace + (if (showHint) 44.dp else 0.dp))
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
@@ -234,7 +225,7 @@ internal fun ScrollPage(
                 }
             }
         }
-        // While a long ayah goes on below, a small arrow stands instead of the peek of the next one.
+        // While a long ayah goes on below, a small arrow stands at the foot.
         if (isCurrent && scroll.canScrollForward) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -242,77 +233,42 @@ internal fun ScrollPage(
                 tint = colors.inkSecondary,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace + 8.dp).size(28.dp),
             )
-        }
-        if (isCurrent && peek != null && !scroll.canScrollForward) {
-            NextPeek(
-                text = peek,
-                hint = if (showHint) reading.scrollHint else null,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = bottomSpace)
-                    .padding(start = QhSpacing.screen, end = EndInset),
+        } else if (isCurrent && showHint) {
+            SwipeHint(
+                hint = reading.scrollHint,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace),
             )
         }
     }
 }
 
 /**
- * The beginning of the next ayah, 40 dp high and fading out downwards, so it is clear that there is more. The first time it hops once
- * (motion №15) and «Листайте вверх» stands under it until the first swipe; under «reduce motion» there is only the words.
+ * The first-time chip «↑ Листайте вверх» (mockup ScrollFirst): it hops once (motion №15) and stands until the first swipe; under «reduce
+ * motion» it only stands. The next ayah is not shown: a page fills the screen.
  */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun NextPeek(text: String, hint: String?, modifier: Modifier = Modifier) {
+private fun SwipeHint(hint: String, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
     val hop = remember { Animatable(0f) }
     val hopPx = with(LocalDensity.current) { HintHop.toPx() }
-    LaunchedEffect(hint != null, reduced) {
-        if (hint != null && !reduced) {
+    LaunchedEffect(reduced) {
+        if (!reduced) {
             delay(800)
             hop.animateTo(-hopPx, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
             hop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
         }
     }
-    val background = colors.bg
-    Column(modifier.fillMaxWidth().graphicsLayer { translationY = hop.value }, horizontalAlignment = Alignment.CenterHorizontally) {
-        if (hint != null) {
-            // The first time only (mockup ScrollFirst): a green chip «↑ Листайте вверх» over the peek of the next ayah.
-            Row(
-                Modifier
-                    .padding(bottom = QhSpacing.x2)
-                    .clip(QhTheme.shapes.full)
-                    .background(colors.primaryContainer)
-                    .padding(start = QhSpacing.x3, end = QhSpacing.x3 + 2.dp, top = QhSpacing.x1 + 2.dp, bottom = QhSpacing.x1 + 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(16.dp))
-                Text(text = hint, style = QhTheme.type.label, color = colors.onPrimaryContainer)
-            }
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height40()
-                .semantics { invisibleToUser() }
-                .clipToBounds()
-                .drawWithContent {
-                    drawContent()
-                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, background)))
-                },
-        ) {
-            Text(
-                text = text,
-                style = QhTheme.type.body,
-                color = colors.inkTertiary,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    Row(
+        modifier
+            .graphicsLayer { translationY = hop.value }
+            .clip(QhTheme.shapes.full)
+            .background(colors.primaryContainer)
+            .padding(start = QhSpacing.x3, end = QhSpacing.x3 + 2.dp, top = QhSpacing.x1 + 2.dp, bottom = QhSpacing.x1 + 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(16.dp))
+        Text(text = hint, style = QhTheme.type.label, color = colors.onPrimaryContainer)
     }
 }
-
-private fun Modifier.height40(): Modifier = this.then(Modifier.heightIn(min = PeekHeight, max = PeekHeight))

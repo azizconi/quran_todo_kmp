@@ -44,8 +44,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
  * The page after the last ayah of a surah (mockup ScrollEnd): the chip «✓ Аль-Фатиха прочитана», the name of the NEXT surah in the font
- * of the Quran between two gold lines, «Следующая сура · Аль-Бакара · 286 аятов», and at the foot the peek «Листайте дальше · 2:1» with
- * the first ayah of the next surah. Swiping on goes to the next surah; the block with its name does the same by a tap. When the plan of a
+ * of the Quran between two gold lines, «Следующая сура · Аль-Бакара · 286 аятов». Swiping on goes to the next surah; the block with its name does the same by a tap. When the plan of a
  * khatm has something to mark, the offer «Отметить хатм до стр. N» stands under it.
  */
 @Composable
@@ -66,14 +65,13 @@ internal fun SurahEndPage(
     val name = ui.surahNames.firstOrNull { it.number == surah }?.name ?: "№ $surah"
     val nextInfo = next?.let { number -> ui.surahNames.firstOrNull { it.number == number } }
     val nextName = next?.let { number -> nextInfo?.name ?: "№ $number" }
-    val peekAyah = next?.let { ui.ayahs[FeedMath.indexOf(it, 1)] }
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(start = QhSpacing.screen, end = EndInset)
-                .padding(top = topSpace, bottom = bottomSpace + if (peekAyah != null) 104.dp else 0.dp),
+                .padding(top = topSpace, bottom = bottomSpace),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -141,36 +139,8 @@ internal fun SurahEndPage(
                 )
             }
         }
-        if (next != null && peekAyah != null) {
-            val background = colors.bg
-            Column(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = bottomSpace)
-                    .padding(start = QhSpacing.screen, end = EndInset)
-                    .fillMaxWidth()
-                    .height(100.dp)
-                    .semantics { invisibleToUser() }
-                    .clipToBounds()
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(Brush.verticalGradient(listOf(Color.Transparent, background)))
-                    },
-            ) {
-                Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
-                Text(
-                    text = "\u2193 " + copy.endPeek("$next:1"),
-                    style = type.label,
-                    color = colors.primary,
-                    modifier = Modifier.padding(top = QhSpacing.x3),
-                )
-                Row(Modifier.fillMaxWidth().padding(top = QhSpacing.x2), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                    Text(text = peekAyah.translation.orEmpty(), style = type.body, color = colors.inkSecondary, maxLines = 2, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f))
-                }
-            }
-        }
     }
 }
 
-/** Room kept free at the right of the text for the scale of the surah. */
-internal val EndInset = 32.dp
+/** Room kept free at the right of the text for the column of buttons (48 dp, labels under them) and the scale of the surah. */
+internal val EndInset = 100.dp
