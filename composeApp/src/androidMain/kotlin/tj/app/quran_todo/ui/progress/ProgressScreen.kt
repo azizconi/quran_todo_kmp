@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +262,7 @@ private fun ProgressContent(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("progress_content_back", onBack),
                     filled = false,
                 )
             },

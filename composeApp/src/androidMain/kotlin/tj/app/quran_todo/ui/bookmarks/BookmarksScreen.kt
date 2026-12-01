@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.bookmarks
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -142,7 +144,7 @@ fun BookmarksScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
-                    onClick = onBack,
+                    onClick = tracked("bookmarks_screen_back", onBack),
                     filled = false,
                 )
             },
@@ -207,7 +209,7 @@ private fun BookmarkItem(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = onOpen, onLongClick = { menuOpen = true })
+                    .pressable(onClick = tracked("bookmark_item_open", onOpen), onLongClick = trackedLongPress("bookmark_item_menu_open") { menuOpen = true })
                     .padding(vertical = QhSpacing.x3),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,7 +252,7 @@ private fun BookmarkItem(
                 DropdownMenuItem(
                     text = { Text(text = deleteLabel, style = QhTheme.type.body, color = colors.danger) },
                     leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = colors.danger) },
-                    onClick = {
+                    onClick = tracked("bookmark_item_menu_open_2") {
                         menuOpen = false
                         haptics.perform(HapticKind.Tick)
                         onDelete()

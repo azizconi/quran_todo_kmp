@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.season
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -29,7 +30,7 @@ internal fun FeatureLead(id: FeatureId, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(QhSpacing.x1), horizontalAlignment = Alignment.Start) {
         QhButton(
             text = features.howItWorks,
-            onClick = { sheet = true },
+            onClick = tracked("feature_lead_sheet") { sheet = true },
             variant = QhButtonVariant.Ghost,
             size = QhButtonSize.M,
         )

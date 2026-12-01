@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.words
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -179,7 +180,7 @@ internal fun WordMeaningCard(
                     color = colors.primary,
                     modifier = Modifier
                         .heightIn(min = QhSpacing.minTouch)
-                        .pressable(onClick = onRetry, shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
+                        .pressable(onClick = tracked("word_meaning_card_retry", onRetry), shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
                         .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x3),
                 )
             }

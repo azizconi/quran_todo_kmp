@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
@@ -128,13 +129,13 @@ internal fun ScrollTopBar(
 ) {
     val colors = QhTheme.colors
     Row(modifier.fillMaxWidth().padding(horizontal = QhSpacing.x2, vertical = QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, copy.backToQuran, onClose)
+        GlassIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, copy.backToQuran, tracked("scroll_close", onClose))
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Row(
                 Modifier
                     .widthIn(max = 280.dp)
                     .scrollGlass(QhTheme.shapes.full)
-                    .pressable(onClick = onPick, shape = QhTheme.shapes.full, onClickLabel = copy.choosePlace)
+                    .pressable(onClick = tracked("scroll_top_bar_pick", onPick), shape = QhTheme.shapes.full, onClickLabel = copy.choosePlace)
                     .heightIn(min = QhSpacing.minTouch)
                     .padding(start = QhSpacing.x4, end = QhSpacing.x2),
                 verticalAlignment = Alignment.CenterVertically,
@@ -170,11 +171,11 @@ internal fun ScrollTopBar(
             }
         }
         Box {
-            GlassIconButton(Icons.Rounded.MoreVert, copy.menu, onClick = { onMenu(true) })
+            GlassIconButton(Icons.Rounded.MoreVert, copy.menu, onClick = tracked("scroll_top_bar_menu") { onMenu(true) })
             DropdownMenu(expanded = menuOpen, onDismissRequest = { onMenu(false) }) {
                 DropdownMenuItem(
                     text = { Text(reading.scrollArabic, style = QhTheme.type.body) },
-                    onClick = onToggleArabic,
+                    onClick = tracked("scroll_top_bar_toggle_arabic", onToggleArabic),
                     trailingIcon = { if (showArabic) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary) },
                 )
                 // «Размер текста»: the size of the translation, stepped here (the same setting as in «Текст и оформление»).
@@ -183,14 +184,14 @@ internal fun ScrollTopBar(
                     onClick = {},
                     trailingIcon = {
                         Row {
-                            StepButton(Icons.Rounded.Remove, "${reading.scrollTextSize} −", onSmaller)
-                            StepButton(Icons.Rounded.Add, "${reading.scrollTextSize} +", onBigger)
+                            StepButton(Icons.Rounded.Remove, "${reading.scrollTextSize} −", tracked("scroll_text_smaller", onSmaller))
+                            StepButton(Icons.Rounded.Add, "${reading.scrollTextSize} +", tracked("scroll_text_bigger", onBigger))
                         }
                     },
                 )
                 DropdownMenuItem(
                     text = { Text(reading.openInReader, style = QhTheme.type.body) },
-                    onClick = {
+                    onClick = tracked("scroll_top_bar_menu_2") {
                         onMenu(false)
                         onOpenInReader()
                     },
@@ -260,7 +261,7 @@ internal fun ScrollActionRow(
             enabled = enabled,
             active = listening,
             haptic = HapticKind.Tick,
-            onClick = onListen,
+            onClick = tracked("scroll_action_row_listen", onListen),
         )
         ActionItem(
             icon = if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -268,7 +269,7 @@ internal fun ScrollActionRow(
             enabled = enabled,
             active = bookmarked,
             haptic = null,
-            onClick = onSave,
+            onClick = tracked("scroll_action_row_save", onSave),
             state = if (bookmarked) bookmarkedLabel else null,
         )
         ActionItem(
@@ -277,7 +278,7 @@ internal fun ScrollActionRow(
             enabled = enabled,
             active = false,
             haptic = null,
-            onClick = onShare,
+            onClick = tracked("scroll_action_row_share", onShare),
         )
     }
 }
@@ -444,7 +445,7 @@ internal fun SurahScale(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClickLabel = description,
-                ) { tooltip = !tooltip }
+                    onClick = tracked("fraction_tooltip") { tooltip = !tooltip })
                 .pointerInput(Unit) {
                     fun ayahAtY(y: Float): Int = SurahScrubber.ayahAt(y / size.height.coerceAtLeast(1), currentTotal)
                     detectVerticalDragGestures(
@@ -530,7 +531,7 @@ internal fun SharePreview(
         modifier
             .fillMaxSize()
             .background(colors.scrim)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = closeLabel, onClick = onDismiss),
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = closeLabel, onClick = tracked("share_preview_dismiss", onDismiss)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -566,7 +567,7 @@ internal fun SharePreview(
             }
             tj.app.quran_todo.ui.components.QhButton(
                 text = shareLabel,
-                onClick = onShare,
+                onClick = tracked("share_preview_share", onShare),
                 modifier = Modifier.fillMaxWidth(),
                 size = tj.app.quran_todo.ui.components.QhButtonSize.M,
                 icon = Icons.Rounded.Share,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.memorize
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -236,23 +237,23 @@ fun MemorizeScreen(
                     }
                     // The list of the screen, in the order of the mockup. "Review" opens the sheet "Listen to the old".
                     val rows = buildList<@Composable (Modifier) -> Unit> {
-                        add { m -> PlanRow(row = null, onClick = onOpenPlan, modifier = m) }
+                        add { m -> PlanRow(row = null, onClick = tracked("memorize_screen_open_plan", onOpenPlan), modifier = m) }
                         add { m ->
-                            LessonLinkRow(Icons.Rounded.CollectionsBookmark, todayCopy.mySurahsTitle, null, onOpenMySurahs, m, LessonTile.Blue)
+                            LessonLinkRow(Icons.Rounded.CollectionsBookmark, todayCopy.mySurahsTitle, null, tracked("memorize_my_surahs", onOpenMySurahs), m, LessonTile.Blue)
                         }
                         add { m ->
                             LessonLinkRow(
                                 Icons.Rounded.Repeat,
                                 todayCopy.cardTitle(TodayCardId.REVIEW),
                                 lessonCardCopy.reviewRowHint,
-                                { listenOpen = true },
+                                tracked("memorize_listen_old") { listenOpen = true },
                                 m,
                                 LessonTile.Gold,
                             )
                         }
-                        add { m -> LessonLinkRow(Icons.Rounded.Flag, progressLabels.hardTitle, null, onOpenDrill, m, LessonTile.Red) }
-                        if (ui.quizReady) add { m -> QuizRow(onClick = onOpenQuiz, modifier = m) }
-                        add { m -> LessonLinkRow(Icons.Rounded.BarChart, progressLabels.title, null, onOpenProgress, m, LessonTile.Blue) }
+                        add { m -> LessonLinkRow(Icons.Rounded.Flag, progressLabels.hardTitle, null, tracked("memorize_hard_drill", onOpenDrill), m, LessonTile.Red) }
+                        if (ui.quizReady) add { m -> QuizRow(onClick = tracked("memorize_screen_open_quiz", onOpenQuiz), modifier = m) }
+                        add { m -> LessonLinkRow(Icons.Rounded.BarChart, progressLabels.title, null, tracked("memorize_progress", onOpenProgress), m, LessonTile.Blue) }
                     }
                     rows.forEachIndexed { index, row ->
                         row(
@@ -273,7 +274,7 @@ fun MemorizeScreen(
                         Box(
                             Modifier
                                 .defaultMinSize(minHeight = QhSpacing.minTouch)
-                                .pressable(onClick = { introOpen = true }, haptic = HapticKind.Tick, shape = QhTheme.shapes.sm),
+                                .pressable(onClick = tracked("memorize_screen_intro_open") { introOpen = true }, haptic = HapticKind.Tick, shape = QhTheme.shapes.sm),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -306,7 +307,7 @@ fun MemorizeScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = progressLabels.back,
-                    onClick = onBack,
+                    onClick = tracked("memorize_screen_back", onBack),
                     filled = false,
                 )
             },

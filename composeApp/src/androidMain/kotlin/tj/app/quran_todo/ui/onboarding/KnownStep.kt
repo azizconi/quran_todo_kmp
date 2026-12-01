@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,13 +84,13 @@ internal fun KnownStep(
                 number = surah,
                 name = ui.surahName(surah) ?: surah.toString(),
                 selected = surah in known,
-                onClick = { onToggle(surah) },
+                onClick = tracked("known_step_toggle") { onToggle(surah) },
                 modifier = modifier,
             )
         }
         QhButton(
             text = copy.knownOther,
-            onClick = { adding = true },
+            onClick = tracked("known_step_adding") { adding = true },
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -199,7 +200,7 @@ internal fun RemovableChip(label: String, removeLabel: String, onRemove: () -> U
     Row(
         Modifier
             .heightIn(min = 48.dp)
-            .pressable(onClick = onRemove, haptic = HapticKind.Segment, shape = shape, highlight = false, role = Role.Button)
+            .pressable(onClick = tracked("removable_chip_remove", onRemove), haptic = HapticKind.Segment, shape = shape, highlight = false, role = Role.Button)
             .semantics { contentDescription = removeLabel }
             .clip(shape)
             .background(colors.primaryContainer)

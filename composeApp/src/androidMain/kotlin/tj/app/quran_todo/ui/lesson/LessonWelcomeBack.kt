@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,10 +83,10 @@ internal fun WelcomeBackScreen(
                 .padding(bottom = QhSpacing.x4),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
-            QhButton(text = copy.catchUp, onClick = onCatchUp, modifier = Modifier.fillMaxWidth())
+            QhButton(text = copy.catchUp, onClick = tracked("welcome_back_screen_catch_up", onCatchUp), modifier = Modifier.fillMaxWidth())
             QhButton(
                 text = copy.lighter,
-                onClick = onLighter,
+                onClick = tracked("welcome_back_screen_lighter", onLighter),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
             )

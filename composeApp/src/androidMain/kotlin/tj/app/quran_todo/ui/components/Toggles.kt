@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
@@ -103,7 +106,7 @@ fun QhSwitchRow(
         enabled = enabled,
         modifier = modifier
             .pressable(
-                onClick = { onCheckedChange(!checked) },
+                onClick = tracked("qh_switch_row_checked_change") { onCheckedChange(!checked) },
                 haptic = haptic,
                 enabled = enabled,
                 scale = 0.99f,
@@ -281,9 +284,12 @@ fun QhSlider(
     steps: Int = 0,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
+    /** The id of the slider in `ui_tap` (sent when the finger lifts, not on every frame). */
+    element: String = "slider",
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
+    val trackScreen = LocalTrackScreen.current
     val divisions = if (steps > 0) steps + 1 else 20
 
     fun stepOf(v: Float): Int {
@@ -306,7 +312,10 @@ fun QhSlider(
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
+        onValueChangeFinished = {
+            UiTelemetry.tap(trackScreen, element)
+            onValueChangeFinished?.invoke()
+        },
         colors = SliderDefaults.colors(
             thumbColor = colors.primary,
             activeTrackColor = colors.primary,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.translation
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -98,7 +99,7 @@ internal fun LazyListScope.translationSearchItems(
                 else -> {
                     items(hits.size, key = { hits[it].ayahNumber }, contentType = { "translation-hit" }) { position ->
                         val hit = hits[position]
-                        HitRow(hit = hit, surahName = surahName(hit.surah), onClick = { onOpen(hit.surah, hit.ayahInSurah) })
+                        HitRow(hit = hit, surahName = surahName(hit.surah), onClick = tracked("translation_search_items_open") { onOpen(hit.surah, hit.ayahInSurah) })
                     }
                     if (ui.result.truncated) {
                         item(key = "translation-truncated", contentType = "translation-note") {
@@ -126,7 +127,7 @@ private fun StatusCard(text: String, action: String? = null, onAction: () -> Uni
                 color = if (failed) QhTheme.colors.danger else QhTheme.colors.ink,
             )
             if (action != null) {
-                QhButton(text = action, onClick = onAction, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+                QhButton(text = action, onClick = tracked("status_card_action", onAction), variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
             }
         }
     }

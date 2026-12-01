@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.translation
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -91,7 +92,7 @@ fun TranslationEditionRow() {
     val copy = rememberTranslationCopy(language)
     val edition = rememberChosenEdition(language)
     var open by remember { mutableStateOf(false) }
-    QhNavRow(title = copy.row(edition.name.of(language)), onClick = { open = true })
+    QhNavRow(title = copy.row(edition.name.of(language)), onClick = tracked("translation_edition_row_open") { open = true })
     if (open) TranslationSheet(onDismiss = { open = false })
 }
 
@@ -222,7 +223,7 @@ private fun OthersHeader(open: Boolean, copy: TranslationCopy, onToggle: () -> U
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .pressable(onClick = onToggle, scale = 0.99f)
+            .pressable(onClick = tracked("others_header_toggle", onToggle), scale = 0.99f)
             .semantics { contentDescription = copy.otherLanguages },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -269,7 +270,7 @@ private fun EditionGroup(
                 bundled = edition.key in bundled,
                 copy = copy,
                 sizeLabel = sizeLabel,
-                onClick = { onPick(edition) },
+                onClick = tracked("edition_group_pick") { onPick(edition) },
             )
         }
     }

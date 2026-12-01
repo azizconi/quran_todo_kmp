@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -168,7 +169,7 @@ internal fun SmartResultCard(
                     Modifier
                 },
             ),
-        onClick = onOpen,
+        onClick = tracked("smart_result_card_open", onOpen),
         contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {

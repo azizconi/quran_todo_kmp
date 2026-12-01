@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,7 +66,7 @@ internal fun JuzSection(
             juz.chunked(columns).forEach { rowItems ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                     rowItems.forEach { item ->
-                        JuzCell(item = item, copy = copy, onClick = { onOpen(item) }, modifier = Modifier.weight(1f))
+                        JuzCell(item = item, copy = copy, onClick = tracked("juz_section_open") { onOpen(item) }, modifier = Modifier.weight(1f))
                     }
                     // An odd count leaves a hole in the last row: keep the cell the size of the others.
                     repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }

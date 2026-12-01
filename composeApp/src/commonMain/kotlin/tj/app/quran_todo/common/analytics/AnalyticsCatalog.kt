@@ -885,6 +885,18 @@ object AnalyticsValues {
     val SETTING_KEY_THEME_FOLLOWS_SYSTEM = registered.registerOnce("theme_follows_system")
     val SETTING_KEY_RECITER = registered.registerOnce("reciter")
     val SETTING_KEY_REMINDER_OFF = registered.registerOnce("reminder_off")
+    val SETTING_KEY_MUSHAF_ZOOM = registered.registerOnce("mushaf_zoom")
+    val SETTING_KEY_MUSHAF_FOCUS = registered.registerOnce("mushaf_focus")
+    val SETTING_KEY_TRANSLATION_TEXT_SIZE = registered.registerOnce("translation_text_size")
+    val SETTING_KEY_FEED_SHOW_ARABIC = registered.registerOnce("feed_show_arabic")
+    val SETTING_KEY_HIGHLIGHT_WORDS = registered.registerOnce("highlight_words")
+    val SETTING_KEY_LESSON_READ_REPEATS = registered.registerOnce("lesson_read_repeats")
+    val SETTING_KEY_LESSON_TRANSLATION = registered.registerOnce("lesson_translation")
+    val SETTING_KEY_REMINDER_TIME = registered.registerOnce("reminder_time")
+    val SETTING_KEY_REMINDER_DAYS = registered.registerOnce("reminder_days")
+    val SETTING_KEY_HIJRI_OFFSET = registered.registerOnce("hijri_offset")
+    val SETTING_KEY_UI_TEXT_STEP = registered.registerOnce("ui_text_step")
+    val SETTING_KEY_READING_FONT_SIZE = registered.registerOnce("reading_font_size")
 
     // Words of the `setting_value` of `hint_mode`: the three levels a person can pick (`none` is above).
     val HINT_FIRST_WORD = registered.registerOnce("first_word")

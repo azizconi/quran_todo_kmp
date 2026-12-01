@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.update
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -141,13 +143,13 @@ internal fun GoalsPage(
         if (wide) {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 tiles.forEach { (goal, icon, title) ->
-                    GoalTile(icon, title, goal in ui.goals, { onToggle(goal) }, Modifier.weight(1f).fillMaxHeight(), stacked = true)
+                    GoalTile(icon, title, goal in ui.goals, tracked("update_welcome_goal_toggle") { onToggle(goal) }, Modifier.weight(1f).fillMaxHeight(), stacked = true)
                 }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 tiles.forEach { (goal, icon, title) ->
-                    GoalTile(icon, title, goal in ui.goals, { onToggle(goal) }, Modifier.fillMaxWidth(), stacked = false)
+                    GoalTile(icon, title, goal in ui.goals, tracked("update_welcome_goal_toggle_2") { onToggle(goal) }, Modifier.fillMaxWidth(), stacked = false)
                 }
             }
         }
@@ -262,7 +264,7 @@ internal fun ScreenPage(copy: UpdateWelcomeCopy, tabsCopy: TabsCopy, ui: UpdateW
                 hint = copy.tabQuranHint,
                 selected = !todayMain,
                 enabled = true,
-                onClick = { viewModel.setTodayFirst(false) },
+                onClick = tracked("screen_page_set_today_first") { viewModel.setTodayFirst(false) },
                 modifier = m,
             )
         }
@@ -273,7 +275,7 @@ internal fun ScreenPage(copy: UpdateWelcomeCopy, tabsCopy: TabsCopy, ui: UpdateW
                 hint = copy.tabTodayHint,
                 selected = todayMain,
                 enabled = ui.todayVisible,
-                onClick = { viewModel.setTodayFirst(true) },
+                onClick = tracked("screen_page_set_today_first_2") { viewModel.setTodayFirst(true) },
                 modifier = m,
             )
         }
@@ -302,7 +304,7 @@ internal fun ScreenPage(copy: UpdateWelcomeCopy, tabsCopy: TabsCopy, ui: UpdateW
                 checked = ui.todayVisible,
                 // Showing or hiding a tab is a light action of the grammar: a tick.
                 haptic = HapticKind.Tick,
-                onCheckedChange = viewModel::setTodayVisible,
+                onCheckedChange = trackedValue("screen_page_set_today_visible", viewModel::setTodayVisible),
             )
         }
     }
@@ -420,8 +422,6 @@ internal fun ReadyPage(
     onboarding: OnboardingCopy,
     error: String?,
     ui: UpdateWelcomeUi,
-    consentTitle: String,
-    consentBody: String,
     todayCopy: TodayCopy,
     tabsCopy: TabsCopy,
     viewModel: UpdateWelcomeViewModel,
@@ -448,7 +448,7 @@ internal fun ReadyPage(
                 title = copy.showToday,
                 checked = ui.todayVisible,
                 haptic = HapticKind.Tick,
-                onCheckedChange = viewModel::setTodayVisible,
+                onCheckedChange = trackedValue("ready_page_set_today_visible", viewModel::setTodayVisible),
             )
         }
         ui.translation?.let { offer ->
@@ -465,19 +465,11 @@ internal fun ReadyPage(
                         QhSwitchRow(
                             title = copy.keepPrevious(previous),
                             checked = ui.keepPreviousTranslation,
-                            onCheckedChange = viewModel::keepPreviousTranslation,
+                            onCheckedChange = trackedValue("ready_page_keep_previous_translation", viewModel::keepPreviousTranslation),
                         )
                     }
                 }
             }
-        }
-        QhCard(contentPadding = PaddingValues(0.dp)) {
-            QhSwitchRow(
-                title = consentTitle,
-                description = consentBody,
-                checked = ui.analytics,
-                onCheckedChange = viewModel::setAnalytics,
-            )
         }
         if (error != null) Text(error, style = QhTheme.type.callout, color = colors.danger)
     }

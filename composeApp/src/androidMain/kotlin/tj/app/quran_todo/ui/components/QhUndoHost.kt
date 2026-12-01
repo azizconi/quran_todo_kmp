@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
@@ -68,7 +69,7 @@ fun <T : Any> QhUndoHost(
             modifier = Modifier,
             action = {
                 TextButton(
-                    onClick = {
+                    onClick = tracked("qh_undo_host_current_on_undo") {
                         haptics.perform(HapticKind.Tick)
                         currentOnUndo()
                         data.dismiss()

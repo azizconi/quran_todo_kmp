@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,7 +69,7 @@ internal fun GoalsSheet(
                 Box(
                     Modifier
                         .heightIn(min = QhSpacing.minTouch)
-                        .pressable(onClick = { editing = !editing }, role = Role.Button, shape = QhTheme.shapes.full)
+                        .pressable(onClick = tracked("goals_sheet_editing") { editing = !editing }, role = Role.Button, shape = QhTheme.shapes.full)
                         .padding(horizontal = QhSpacing.x3),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -94,7 +96,7 @@ internal fun GoalsSheet(
                 )
             }
             Spacer(Modifier.height(QhSpacing.x3))
-            LinkRow(title = copy.myGoalsScreenTitle, onClick = {
+            LinkRow(title = copy.myGoalsScreenTitle, onClick = tracked("goals_sheet_dismiss") {
                 onDismiss()
                 onOpenMyGoals()
             })
@@ -134,7 +136,7 @@ private fun GoalsSummary(
                 if (ring != null) SummaryLine(copy.goalTodayCaption, copy.ringValue(ring))
                 if (path != null) SummaryLine(copy.goalPathCaption, path)
                 if (goal == Goal.READ && ui.paths[Goal.READ] is GoalPathUi.WholeQuran) {
-                    LinkLine("${copy.pathMakeKhatm} ›", onMakeKhatm)
+                    LinkLine("${copy.pathMakeKhatm} ›", tracked("goals_make_khatm", onMakeKhatm))
                 }
                 if (goal == Goal.MEMORIZE) {
                     // The summary only reads: the stepper lives in the form behind "Edit".
@@ -190,11 +192,11 @@ internal fun MemorizeMeasureRow(
     val memorize = ui.memorize
     Column(modifier.fillMaxWidth()) {
         when {
-            memorize.noPlan -> LinkLine("${copy.makePlan} ›", onChangePlan)
+            memorize.noPlan -> LinkLine("${copy.makePlan} ›", tracked("goals_make_plan", onChangePlan))
             memorize.dateMode -> {
                 val perDay = memorize.perDay
                 val line = if (perDay != null) "${copy.byDatePerDay(perDay)} · ${copy.changePlanLink} ›" else "${copy.changePlanLink} ›"
-                LinkLine(line, onChangePlan)
+                LinkLine(line, tracked("goals_change_plan", onChangePlan))
             }
             else -> Row(
                 Modifier.fillMaxWidth(),
@@ -242,6 +244,7 @@ internal fun MeasureStepper(goal: Goal, value: Int, copy: TodayCopy, viewModel: 
         decreaseLabel = copy.stepperDescription(false, goal, down),
         increaseLabel = copy.stepperDescription(true, goal, up),
         unit = if (goal == Goal.MEMORIZE) copy.minutesUnit else null,
+        element = "goal_${goal.name.lowercase()}_measure",
     )
 }
 
@@ -294,7 +297,7 @@ internal fun GoalsForm(
                         title = copy.goalName(goal),
                         description = description,
                         checked = enabled,
-                        onCheckedChange = { viewModel.setGoalEnabled(goal, it, source) },
+                        onCheckedChange = trackedValue("goals_form_set_goal_enabled") { viewModel.setGoalEnabled(goal, it, source) },
                     )
                     when {
                         !enabled -> Unit

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -205,7 +206,7 @@ internal fun SurahQuickMenu(
                 text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
                 leadingIcon = { Icon(icon, contentDescription = null, tint = colors.inkSecondary) },
                 enabled = enabled,
-                onClick = {
+                onClick = tracked("item_dismiss") {
                     onDismiss()
                     run()
                 },

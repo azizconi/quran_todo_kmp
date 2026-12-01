@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.khatm
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -96,7 +97,7 @@ internal fun KhatmHomeCards(
     }
     // The card of Ramadan is the season card now (ui/season/SeasonHomeCard.kt): it opens the Ramadan section.
     if (showReadingPlanEntry && state == null) {
-        ReadingPlanEntry(label = copy.screenTitle, onClick = onOpenKhatm, modifier = modifier)
+        ReadingPlanEntry(label = copy.screenTitle, onClick = tracked("khatm_home_cards_open_khatm", onOpenKhatm), modifier = modifier)
     }
 }
 
@@ -158,7 +159,7 @@ private fun KhatmCard(
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = false) { contentDescription = "$headline. $progress" },
-        onClick = onOpen,
+        onClick = tracked("khatm_card_open", onOpen),
         contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
     ) {
         // The ring is the card: the share of the plan that is read, and «N pages left» beside it. Nothing is cut at a large font.
@@ -181,14 +182,14 @@ private fun KhatmCard(
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                 QhButton(
                     text = copy.readButton,
-                    onClick = { onRead(status.nextPage) },
+                    onClick = tracked("khatm_card_read") { onRead(status.nextPage) },
                     modifier = Modifier.weight(1f),
                     size = QhButtonSize.M,
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                 )
                 QhButton(
                     text = copy.newTarget,
-                    onClick = onNewTarget,
+                    onClick = tracked("khatm_card_new_target", onNewTarget),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -202,21 +203,21 @@ private fun KhatmCard(
                 Spacer(Modifier.height(QhSpacing.x3))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                     Text(copy.reachedPrompt, style = QhTheme.type.callout, color = colors.ink, modifier = Modifier.weight(1f))
-                    QhButton(copy.reachedConfirm, onClick = onMarkRead, size = QhButtonSize.S, icon = Icons.Rounded.Check)
+                    QhButton(copy.reachedConfirm, onClick = tracked("khatm_card_mark_read", onMarkRead), size = QhButtonSize.S, icon = Icons.Rounded.Check)
                 }
             }
             Spacer(Modifier.height(QhSpacing.x3))
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                 QhButton(
                     text = copy.readButton,
-                    onClick = { onRead(status.portion.firstPage) },
+                    onClick = tracked("khatm_card_read_2") { onRead(status.portion.firstPage) },
                     modifier = Modifier.weight(1f),
                     size = QhButtonSize.M,
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                 )
                 QhButton(
                     text = copy.markReadButton,
-                    onClick = onMarkRead,
+                    onClick = tracked("khatm_card_mark_read_2", onMarkRead),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,

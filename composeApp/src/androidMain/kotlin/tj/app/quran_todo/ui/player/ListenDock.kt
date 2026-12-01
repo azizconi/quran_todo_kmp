@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.player
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -92,7 +93,7 @@ fun ListenDock(
             ListenButton(
                 label = reading.listenFrom(currentAyah()),
                 bottomInset = bottomInset,
-                onClick = { viewModel.listenFrom(surah, currentAyah()) },
+                onClick = tracked("listen_dock_listen_from") { viewModel.listenFrom(surah, currentAyah()) },
             )
         }
         AnimatedVisibility(

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.home
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -490,7 +492,7 @@ private fun HomeContent(
                                     strip = LessonStripUi(text, done = row.done),
                                     // One action per row: the lesson cover, or "Memorize" once the day is done.
                                     onClick = when (row) {
-                                        is QuranStripRow.Lesson -> if (row.done) onOpenMemorize else onOpenLesson
+                                        is QuranStripRow.Lesson -> if (row.done) tracked("quran_strip_memorize", onOpenMemorize) else tracked("quran_strip_lesson", onOpenLesson)
                                     },
                                     modifier = Modifier
                                         .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2)
@@ -665,7 +667,7 @@ private fun HomeContent(
                 Modifier
                     .padding(top = collapsedBar)
                     .size(width = 160.dp, height = titleBlock)
-                    .combinedClickable(onClick = {}, onLongClick = onOpenCatalog),
+                    .combinedClickable(onClick = {}, onLongClick = trackedLongPress("open_open_catalog", onOpenCatalog)),
             )
         }
     }

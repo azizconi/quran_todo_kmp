@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -147,11 +149,20 @@ fun FeedScreen(
         }
     }
     // «Selection» when a swipe of the person rests on a page; the first swipe also ends the hint «Листайте вверх» (motion №13).
+    val trackScreen = LocalTrackScreen.current
     LaunchedEffect(pagerState) {
+        var previousPage = pagerState.settledPage
         snapshotFlow { pagerState.settledPage }.drop(1).collect { page ->
+            val before = previousPage
+            previousPage = page
             if (page == autoTarget) {
                 autoTarget = -1
             } else {
+                UiTelemetry.gesture(
+                    trackScreen,
+                    if (page > before) UiTelemetry.Gestures.SWIPE_UP else UiTelemetry.Gestures.SWIPE_DOWN,
+                    "page",
+                )
                 haptics.perform(HapticKind.Segment)
                 viewModel.hintDone()
             }

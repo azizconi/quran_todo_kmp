@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -38,13 +39,13 @@ fun ReaderMenu(
     onSurahStatus: (() -> Unit)? = null,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        MenuLine(Icons.Rounded.Tag, copy.menuGoTo) { onDismiss(); onGoTo() }
-        MenuLine(Icons.Rounded.Visibility, copy.menuCheck) { onDismiss(); onCheck() }
-        MenuLine(Icons.AutoMirrored.Rounded.MenuBook, copy.menuSurahTafsir) { onDismiss(); onSurahTafsir() }
-        MenuLine(Icons.Rounded.Bookmark, if (bookmarked) copy.bookmarked else copy.menuBookmark) { onDismiss(); onBookmark() }
+        MenuLine(Icons.Rounded.Tag, copy.menuGoTo, tracked("reader_menu_go_to") { onDismiss(); onGoTo() })
+        MenuLine(Icons.Rounded.Visibility, copy.menuCheck, tracked("reader_menu_check") { onDismiss(); onCheck() })
+        MenuLine(Icons.AutoMirrored.Rounded.MenuBook, copy.menuSurahTafsir, tracked("reader_menu_surah_tafsir") { onDismiss(); onSurahTafsir() })
+        MenuLine(Icons.Rounded.Bookmark, if (bookmarked) copy.bookmarked else copy.menuBookmark, tracked("reader_menu_bookmark") { onDismiss(); onBookmark() })
         if (surahStatusLabel != null && onSurahStatus != null) {
             HorizontalDivider(color = QhTheme.colors.hairline)
-            MenuLine(Icons.Rounded.DataUsage, surahStatusLabel) { onDismiss(); onSurahStatus() }
+            MenuLine(Icons.Rounded.DataUsage, surahStatusLabel, tracked("reader_menu_surah_status") { onDismiss(); onSurahStatus() })
         }
     }
 }

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.features
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +67,7 @@ fun FeatureDetailSheet(id: FeatureId, onDismiss: () -> Unit) {
                 }
             }
             features.note(id)?.let { Text(it, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = Modifier.fillMaxWidth()) }
-            QhButton(text = features.gotIt, onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+            QhButton(text = features.gotIt, onClick = tracked("feature_detail_sheet_dismiss", onDismiss), modifier = Modifier.fillMaxWidth())
         }
     }
 }

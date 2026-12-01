@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -57,7 +58,7 @@ fun TranslationOfferLine(
             // A one-time hint, not a question: the translation is a setting of «Aa», and the line only says where it is.
             QhButton(
                 text = copy.yes,
-                onClick = { onAnswer(false) },
+                onClick = tracked("translation_offer_line_answer") { onAnswer(false) },
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.S,
             )

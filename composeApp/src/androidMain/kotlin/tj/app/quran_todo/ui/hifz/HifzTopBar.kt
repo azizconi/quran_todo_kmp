@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -92,7 +93,7 @@ private fun HifzTopBarContent(mode: HifzMode, session: HifzSession) {
             QhIconButton(
                 icon = Icons.Rounded.Close,
                 contentDescription = copy.exit,
-                onClick = mode.viewModel::requestExit,
+                onClick = tracked("hifz_top_bar_content_request_exit", mode.viewModel::requestExit),
                 filled = false,
             )
             Column(

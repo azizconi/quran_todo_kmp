@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.wallpaper
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.content.Context
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -329,7 +330,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = copy.back,
-                onClick = onBack,
+                onClick = tracked("share_back", onBack),
                 modifier = Modifier.align(Alignment.CenterStart),
                 filled = false,
             )
@@ -354,7 +355,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                     name = copy.styleName(look),
                     image = thumbs[look],
                     selected = look == template,
-                    onClick = { templateKey = look.key },
+                    onClick = tracked("share_template_key") { templateKey = look.key },
                 )
             }
         }
@@ -372,7 +373,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .pressable(onClick = { picking = true }, haptic = HapticKind.Tick, shape = RectangleShape)
+                    .pressable(onClick = tracked("share_picking") { picking = true }, haptic = HapticKind.Tick, shape = RectangleShape)
                     .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -398,7 +399,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.Rounded.Remove,
                     contentDescription = copy.less,
-                    onClick = { to = maxOf(from, to - 1) },
+                    onClick = tracked("share_to") { to = maxOf(from, to - 1) },
                     filled = false,
                     enabled = to > from,
                 )
@@ -412,7 +413,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.Rounded.Add,
                     contentDescription = copy.more,
-                    onClick = { to = minOf(maxTo, to + 1) },
+                    onClick = tracked("share_to_2") { to = minOf(maxTo, to + 1) },
                     filled = false,
                     enabled = to < maxTo,
                 )
@@ -426,7 +427,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
         ) {
             QhButton(
                 text = copy.setWallpaper,
-                onClick = { choosing = true },
+                onClick = tracked("share_choosing") { choosing = true },
                 modifier = Modifier.fillMaxWidth(),
                 size = QhButtonSize.M,
                 icon = Icons.Rounded.Wallpaper,
@@ -436,7 +437,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                 QhButton(
                     text = copy.save,
-                    onClick = ::save,
+                    onClick = tracked("share_save", ::save),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -446,7 +447,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                 )
                 QhButton(
                     text = copy.share,
-                    onClick = ::share,
+                    onClick = tracked("share_share", ::share),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -489,7 +490,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
                 ).forEach { (label, target) ->
                     QhButton(
                         text = label,
-                        onClick = {
+                        onClick = tracked("share_choosing_2") {
                             choosing = false
                             setAs(target)
                         },

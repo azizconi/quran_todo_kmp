@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.common.analytics.AnalyticsValues
@@ -170,7 +171,7 @@ private fun SimilarSheet(
                         QhChip(
                             label = if (repeats.inOneSurah) place.ayah.toString() else label(place),
                             selected = false,
-                            onClick = { onOpen(place) },
+                            onClick = tracked("similar_sheet_open") { onOpen(place) },
                         )
                     }
                 }
@@ -187,13 +188,13 @@ private fun SimilarSheet(
                         copy = copy,
                         arabicStyle = arabicStyle,
                         accent = accent,
-                        onClick = { onOpen(place.key) },
+                        onClick = tracked("similar_sheet_open_2") { onOpen(place.key) },
                     )
                 }
                 if (ui.canTellApart) {
                     QhButton(
                         text = copy.tellApart,
-                        onClick = {
+                        onClick = tracked("similar_sheet_tell_apart") {
                             onTellApart()
                             close()
                         },

@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -72,7 +73,7 @@ internal fun QuranMoreMenu(
         QhIconButton(
             icon = Icons.Rounded.MoreVert,
             contentDescription = labels.more,
-            onClick = { open = true },
+            onClick = tracked("quran_more_menu_open") { open = true },
             filled = false,
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -83,7 +84,7 @@ internal fun QuranMoreMenu(
             ).forEach { (label, action) ->
                 DropdownMenuItem(
                     text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
-                    onClick = {
+                    onClick = tracked("quran_more_menu_open_2") {
                         open = false
                         action()
                     },

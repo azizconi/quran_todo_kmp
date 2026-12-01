@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.player
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -132,7 +134,7 @@ internal fun PlayerSheetBody(
                     }
                 }
             }
-            QhIconButton(icon = Icons.Rounded.KeyboardArrowDown, contentDescription = reader.collapsePlayer, onClick = onCollapse, filled = false)
+            QhIconButton(icon = Icons.Rounded.KeyboardArrowDown, contentDescription = reader.collapsePlayer, onClick = tracked("player_sheet_body_collapse", onCollapse), filled = false)
         }
 
         TransportRow(viewModel = viewModel, ui = current)
@@ -170,7 +172,7 @@ internal fun PlayerSheetBody(
             QhValueRow(
                 title = reading.reciter,
                 value = current.reciterName,
-                onClick = { reciterOpen = true },
+                onClick = tracked("player_sheet_body_reciter_open") { reciterOpen = true },
                 icon = Icons.Rounded.RecordVoiceOver,
                 iconTint = colors.gold,
             )
@@ -179,7 +181,7 @@ internal fun PlayerSheetBody(
             QhSwitchRow(
                 title = reading.readTranslationAfter,
                 checked = current.readTranslation && !voiceMissing,
-                onCheckedChange = viewModel::setReadTranslation,
+                onCheckedChange = trackedValue("player_sheet_body_set_read_translation", viewModel::setReadTranslation),
                 description = if (voiceMissing) reading.voiceMissing else null,
                 icon = Icons.Rounded.Translate,
                 iconTint = colors.gold,
@@ -190,7 +192,7 @@ internal fun PlayerSheetBody(
 
         QhButton(
             text = reading.openInReader,
-            onClick = onOpenReader,
+            onClick = tracked("player_sheet_body_open_reader", onOpenReader),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -218,7 +220,7 @@ private fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T)
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
     ) {
-        options.forEach { (value, label) -> QhChip(label = label, selected = value == selected, onClick = { onSelect(value) }) }
+        options.forEach { (value, label) -> QhChip(label = label, selected = value == selected, onClick = tracked("chips_select") { onSelect(value) }) }
     }
 }
 
@@ -243,7 +245,7 @@ private fun TransportRow(viewModel: PlayerViewModel, ui: PlayerSheetUi) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        QhIconButton(icon = Icons.Rounded.SkipPrevious, contentDescription = reader.previous, onClick = viewModel::previous, filled = false, iconSize = 28.dp)
+        QhIconButton(icon = Icons.Rounded.SkipPrevious, contentDescription = reader.previous, onClick = tracked("transport_row_previous", viewModel::previous), filled = false, iconSize = 28.dp)
         Spacer(Modifier.size(QhSpacing.x4))
         val label = if (ui.playing) reader.pause else reader.play
         Box(
@@ -251,7 +253,7 @@ private fun TransportRow(viewModel: PlayerViewModel, ui: PlayerSheetUi) {
                 .size(64.dp)
                 .clip(CircleShape)
                 .background(colors.primary)
-                .pressable(onClick = viewModel::toggle, haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
+                .pressable(onClick = tracked("transport_row_toggle", viewModel::toggle), haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
                 .semantics { contentDescription = label; stateDescription = if (ui.error) home.audioError else "" },
             contentAlignment = Alignment.Center,
         ) {
@@ -265,7 +267,7 @@ private fun TransportRow(viewModel: PlayerViewModel, ui: PlayerSheetUi) {
             }
         }
         Spacer(Modifier.size(QhSpacing.x4))
-        QhIconButton(icon = Icons.Rounded.SkipNext, contentDescription = reader.next, onClick = viewModel::next, filled = false, iconSize = 28.dp)
+        QhIconButton(icon = Icons.Rounded.SkipNext, contentDescription = reader.next, onClick = tracked("transport_row_next", viewModel::next), filled = false, iconSize = 28.dp)
     }
 }
 
@@ -361,7 +363,7 @@ private fun PassageRepeat(viewModel: PlayerViewModel, ui: PlayerSheetUi, hint: S
         )
         QhButton(
             text = if (applied) reader.stopRepeat else reader.startRepeat,
-            onClick = {
+            onClick = tracked("passage_repeat_ayah") {
                 // «Stop» turns the passage off by going back to repeating the ayah; «start» plays the passage from its first ayah.
                 if (applied) viewModel.selectRepeat(RepeatMode.None) else viewModel.setPassage(from, to.coerceAtLeast(from), count)
             },

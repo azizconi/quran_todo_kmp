@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -382,12 +383,12 @@ private fun ExitDialog(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit
         title = { Text(text = copy.exitTitle, style = QhTheme.type.title1, color = colors.ink) },
         text = { Text(text = listenCopy.exitProgressSaved, style = QhTheme.type.body, color = colors.inkSecondary) },
         confirmButton = {
-            TextButton(onClick = onLeave, modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+            TextButton(onClick = tracked("exit_dialog_leave", onLeave), modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
                 Text(text = copy.leave, style = QhTheme.type.label, color = colors.primary)
             }
         },
         dismissButton = {
-            TextButton(onClick = onStay, modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+            TextButton(onClick = tracked("exit_dialog_stay", onStay), modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
                 Text(text = copy.stay, style = QhTheme.type.label, color = colors.primary)
             }
         },

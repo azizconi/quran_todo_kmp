@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.words
 
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,7 +21,7 @@ fun WordMeaningsSwitchRow() {
     QhSwitchRow(
         title = copy.wordsSwitchTitle,
         checked = enabled,
-        onCheckedChange = prefs::setWordMeanings,
+        onCheckedChange = trackedValue("word_meanings_switch_row_set_word_meanings", prefs::setWordMeanings),
         description = copy.wordsSwitchHint,
     )
 }

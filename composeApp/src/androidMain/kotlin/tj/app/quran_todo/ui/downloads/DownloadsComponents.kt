@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.downloads
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -123,7 +125,7 @@ internal fun OptionsCard(
             title = copy.wifiOnly,
             description = copy.wifiOnlyHint,
             checked = ui.wifiOnly,
-            onCheckedChange = onWifiOnly,
+            onCheckedChange = trackedValue("options_card_wifi_only", onWifiOnly),
             icon = Icons.Rounded.Wifi,
             iconTint = colors.primary,
         )
@@ -134,7 +136,7 @@ internal fun OptionsCard(
                 title = copy.withTranslationLabel(language.nativeName()),
                 description = copy.withTranslationHint,
                 checked = ui.withTranslation,
-                onCheckedChange = onWithTranslation,
+                onCheckedChange = trackedValue("options_card_with_translation", onWithTranslation),
                 icon = Icons.Rounded.Translate,
                 iconTint = colors.due,
             )
@@ -199,20 +201,20 @@ internal fun QueueCard(
                         color = colors.danger,
                         modifier = Modifier.weight(1f),
                     )
-                    QhButton(text = copy.retry, onClick = onRetry, variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
+                    QhButton(text = copy.retry, onClick = tracked("queue_card_retry", onRetry), variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
                 if (queue.hasActive) {
                     QhButton(
                         text = if (queue.paused) copy.resume else copy.pauseAll,
-                        onClick = if (queue.paused) onResume else onPause,
+                        onClick = if (queue.paused) tracked("downloads_resume_all", onResume) else tracked("downloads_pause_all", onPause),
                         variant = QhButtonVariant.Tonal,
                         size = QhButtonSize.S,
                         icon = if (queue.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                     )
                 }
-                QhButton(text = copy.cancelAll, onClick = onCancelAll, variant = QhButtonVariant.Ghost, size = QhButtonSize.S)
+                QhButton(text = copy.cancelAll, onClick = tracked("queue_card_cancel_all", onCancelAll), variant = QhButtonVariant.Ghost, size = QhButtonSize.S)
             }
         }
     }
@@ -288,7 +290,7 @@ private fun StorageLine(
         }
         QhButton(
             text = action,
-            onClick = onAction,
+            onClick = tracked("storage_line_action", onAction),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.S,
             enabled = actionEnabled,
@@ -618,14 +620,14 @@ internal fun ConfirmDialog(
             Spacer(Modifier.height(QhSpacing.x1))
             QhButton(
                 text = confirm,
-                onClick = onConfirm,
+                onClick = tracked("confirm_dialog_confirm", onConfirm),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Danger,
                 size = QhButtonSize.M,
             )
             QhButton(
                 text = cancel,
-                onClick = onDismiss,
+                onClick = tracked("confirm_dialog_dismiss", onDismiss),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

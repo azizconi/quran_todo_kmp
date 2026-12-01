@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.haptics.HapticKind
 import android.os.Build
@@ -101,6 +103,7 @@ internal fun PageBody(
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
+    val screen = LocalTrackScreen.current
     val latestDouble by rememberUpdatedState(onDoubleTap)
     val lineCount = layout.page.lineCount
     val latestTapAyah by rememberUpdatedState(onTapAyah)
@@ -135,7 +138,13 @@ internal fun PageBody(
                                 val x = point.x - (size.width - layout.blockWidth) / 2f
                                 val line = lineAt(point.y, size.height.toFloat())
                                 val key = if (line > 0) layout.ayahAt(x, line) else null
-                                if (key != null) latestTapAyah(key) else latestBlank()
+                                if (key != null) {
+                                    UiTelemetry.tap(screen, "page_ayah")
+                                    latestTapAyah(key)
+                                } else {
+                                    UiTelemetry.tap(screen, "page_blank")
+                                    latestBlank()
+                                }
                             },
                             onLongPress = { point ->
                                 val x = point.x - (size.width - layout.blockWidth) / 2f
@@ -143,6 +152,7 @@ internal fun PageBody(
                                 val key = if (line > 0) layout.ayahAt(x, line) else null
                                 if (key != null) {
                                     haptics.perform(HapticKind.LongPress)
+                                    UiTelemetry.gesture(screen, UiTelemetry.Gestures.LONG_PRESS, "page_ayah")
                                     latestLong(key)
                                 }
                             },

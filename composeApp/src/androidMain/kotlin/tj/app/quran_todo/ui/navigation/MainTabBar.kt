@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.runtime.mutableFloatStateOf
@@ -155,7 +156,7 @@ internal fun MainTabBar(
                             tab = tab,
                             label = labels.of(tab),
                             selected = tab == selected,
-                            onClick = { onSelect(tab) },
+                            onClick = tracked("main_tab_bar_select") { onSelect(tab) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.x1 / 2),
                         )
                     }

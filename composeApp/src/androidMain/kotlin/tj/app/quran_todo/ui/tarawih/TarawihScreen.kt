@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.tarawih
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
@@ -163,8 +164,8 @@ fun TarawihScreen(onBack: () -> Unit) {
 
             Column(Modifier.staggeredEnter(0, stagger), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                 QhSectionHeader(copy.tarawihManualTitle)
-                PlaceRow(copy.tarawihFrom, "${nameOf(fromSurah)} · $fromAyah") { picking = Picking.From }
-                PlaceRow(copy.tarawihTo, "${nameOf(toSurah)} · $toAyah") { picking = Picking.To }
+                PlaceRow(copy.tarawihFrom, "${nameOf(fromSurah)} · $fromAyah", tracked("tarawih_pick_from") { picking = Picking.From })
+                PlaceRow(copy.tarawihTo, "${nameOf(toSurah)} · $toAyah", tracked("tarawih_pick_to") { picking = Picking.To })
                 Text(
                     copy.tarawihSummary(TarawihPlaces.range(fromSurah, fromAyah, toSurah, toAyah), pages),
                     style = QhTheme.type.callout,
@@ -172,7 +173,7 @@ fun TarawihScreen(onBack: () -> Unit) {
                 )
                 QhButton(
                     text = copy.tarawihSave,
-                    onClick = {
+                    onClick = tracked("preset_day") {
                         val day = if (khatm.today > 0) khatm.today else (System.currentTimeMillis() / 86_400_000L).toInt()
                         store.save(day, fromSurah, fromAyah, toSurah, toAyah)
                         haptics.perform(HapticKind.Success)
@@ -319,7 +320,7 @@ private fun NightCard(
             if (hasPlan) {
                 QhButton(
                     text = copy.tarawihMarkKhatm,
-                    onClick = onMarkKhatm,
+                    onClick = tracked("night_card_mark_khatm", onMarkKhatm),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -329,7 +330,7 @@ private fun NightCard(
             }
             QhButton(
                 text = copy.tarawihDelete,
-                onClick = onDelete,
+                onClick = tracked("night_card_delete", onDelete),
                 modifier = Modifier.weight(1f),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

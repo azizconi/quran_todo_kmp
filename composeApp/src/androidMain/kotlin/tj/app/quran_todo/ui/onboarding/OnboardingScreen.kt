@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -392,7 +393,7 @@ private fun OnboardingTopRow(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
-                    onClick = onBack,
+                    onClick = tracked("onboarding_top_row_back", onBack),
                     filled = false,
                 )
             }
@@ -522,12 +523,12 @@ private fun OnboardingFooter(spec: FooterSpec) {
             showArrow = spec.showArrow,
             enabled = spec.enabled,
             loading = spec.loading,
-            onClick = spec.onPrimary,
+            onClick = tracked("onboarding_footer_primary", spec.onPrimary),
         )
         AnimatedVisibility(visible = spec.secondary != null, enter = expand, exit = shrink) {
             QhButton(
                 text = lastSecondary,
-                onClick = { latestOnSecondary() },
+                onClick = tracked("onboarding_footer_latest_on_secondary") { latestOnSecondary() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = QhSpacing.x2),
@@ -575,7 +576,7 @@ private fun OnboardingCta(
             .then(if (enabled) Modifier.softShadow(shape) else Modifier)
             .heightIn(min = 52.dp)
             .pressable(
-                onClick = {
+                onClick = tracked("onboarding_cta_animate_to") {
                     if (!reduced) {
                         scope.launch {
                             nudge.animateTo(ArrowNudge, QhMotion.press())

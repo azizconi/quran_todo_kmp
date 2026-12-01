@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.navigation
 
+import tj.app.quran_todo.common.analytics.SurahOpenLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +43,7 @@ internal object DeepLinkRoutes {
     fun of(target: DeepLinkTarget, layout: ReaderLayout, lastRead: LastReadPosition?): DeepLinkRoute {
         fun reader(): List<Dest> {
             val surah = target.surah ?: return emptyList()
-            return listOf(ReaderRouting.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
+            return listOf(SurahOpenLog.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
         }
         val stack: List<Dest> = when (target.kind) {
             DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,

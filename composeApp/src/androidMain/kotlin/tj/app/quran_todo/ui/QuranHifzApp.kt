@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui
 
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.SettingTelemetry
+import tj.app.quran_todo.common.analytics.SurahOpenLog
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ApplicationInfo
@@ -62,6 +65,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.AnalyticsScreens
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.destScreenNames
 import tj.app.quran_todo.common.analytics.TelemetryUserProperties
@@ -343,6 +347,7 @@ fun QuranHifzApp() {
                 if (appSettings.targetEpochDay != next.targetEpochDay) add("target_day")
                 if (appSettings.examModeEnabled != next.examModeEnabled) add("exam_mode")
             }
+            SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_READING_FONT_SIZE, appSettings.readingFontSize, next.readingFontSize) { it.toString() }
             if (changedFields.isNotEmpty()) {
                 AppTelemetry.logEvent(
                     name = "app_settings_changed",
@@ -580,6 +585,7 @@ private fun AppNavigation() {
     SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(
             LocalSharedTransitionScope provides this,
+            LocalTrackScreen provides (screenName ?: AnalyticsScreens.TAB_TODAY),
             LocalTafsirOpener provides { surah, ayah -> navController.navigateOnce(Dest.Tafsir(surah, ayah)) },
             LocalWallpaperOpener provides { surah, ayah -> navController.navigateOnce(Dest.Wallpaper(surah, ayah)) },
         ) {
@@ -603,7 +609,7 @@ private fun AppNavigation() {
                                 when (exit) {
                                     OnboardingExit.Lesson -> navController.navigate(Dest.Lesson)
                                     OnboardingExit.Reader -> navController.navigate(
-                                        ReaderRouting.route(Dest.Reader(surah = 1, origin = OnboardingOrigin), uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value),
+                                        SurahOpenLog.route(Dest.Reader(surah = 1, origin = OnboardingOrigin), uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value),
                                     )
                                     // Phase 4 stub (package K): the scroll from Al-Fatihah 1:1; the real screens come with package AO.
                                     OnboardingExit.Scroll -> navController.navigate(Dest.Feed(1, 1))
@@ -666,6 +672,8 @@ private fun AppNavigation() {
                 }
                 composable<Dest.Reader> { entry ->
                     val route = entry.toRoute<Dest.Reader>()
+                    var opened by rememberSaveable { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { if (!opened) { opened = true; SurahOpenLog.reader(route) } }
                     ProvideNavScope {
                         ReaderScreen(
                             route = route,
@@ -689,6 +697,8 @@ private fun AppNavigation() {
                 }
                 composable<Dest.Mushaf> { entry ->
                     val route = entry.toRoute<Dest.Mushaf>()
+                    var opened by rememberSaveable { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { if (!opened) { opened = true; SurahOpenLog.mushaf(route) } }
                     ProvideNavScope {
                         MushafScreen(
                             route = route,
@@ -959,7 +969,8 @@ private fun NavController.popOnce() {
  * the mode the person chose ([UiPrefs.readerLayout]). Like every navigation it is taken only while the screen is still.
  */
 private fun NavController.openReader(dest: Dest.Reader, uiPrefs: UiPrefs) {
-    navigateOnce(ReaderRouting.route(dest, uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value))
+    val routed = SurahOpenLog.route(dest, uiPrefs.readerLayout.value, uiPrefs.lastReadPosition.value)
+    navigateOnce(routed)
 }
 
 /** Back to Home from deep inside (the lesson summary); when Home is not on the stack it becomes the root. */
@@ -995,7 +1006,7 @@ private fun NavController.openFromReminder(target: ReminderTarget, uiPrefs: UiPr
         ReminderTarget.RamadanNights -> navigate(Dest.RamadanNights) { popUpTo<Dest.Home> { inclusive = false } }
         ReminderTarget.Season -> popBackStack<Dest.Home>(inclusive = false)
         is ReminderTarget.Reader -> navigate(
-            ReaderRouting.route(
+            SurahOpenLog.route(
                 Dest.Reader(surah = target.surah, ayah = target.ayah, origin = ReminderOrigin),
                 uiPrefs.readerLayout.value,
                 uiPrefs.lastReadPosition.value,

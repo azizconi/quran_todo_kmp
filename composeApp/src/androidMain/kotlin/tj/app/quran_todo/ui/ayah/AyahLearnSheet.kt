@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.ayah
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,8 +33,8 @@ internal fun AyahLearnPage(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
         when (ui.learn) {
             LearnState.NOT_IN_PLAN -> {
-                SheetRow(Icons.Rounded.School, copy.learnFromSurah, onClick = onLearnFromSurah)
-                SheetRow(Icons.Rounded.Check, copy.alreadyKnow, onClick = onMarkKnown)
+                SheetRow(Icons.Rounded.School, copy.learnFromSurah, onClick = tracked("ayah_learn_page_learn_from_surah", onLearnFromSurah))
+                SheetRow(Icons.Rounded.Check, copy.alreadyKnow, onClick = tracked("ayah_learn_page_mark_known", onMarkKnown))
             }
             LearnState.LEARNING, LearnState.LEARNED -> {
                 ui.stateLine?.let { line ->
@@ -43,8 +44,8 @@ internal fun AyahLearnPage(
                         color = if (ui.stateDue) QhTheme.colors.due else QhTheme.colors.inkSecondary,
                     )
                 }
-                if (onCheckFromHere != null) SheetRow(Icons.Rounded.Visibility, copy.checkFromHere, onClick = onCheckFromHere)
-                SheetRow(Icons.Rounded.Delete, copy.removeLearned, onClick = onForget)
+                if (onCheckFromHere != null) SheetRow(Icons.Rounded.Visibility, copy.checkFromHere, onClick = tracked("ayah_learn_page_check_from_here", onCheckFromHere))
+                SheetRow(Icons.Rounded.Delete, copy.removeLearned, onClick = tracked("ayah_learn_page_forget", onForget))
             }
         }
     }

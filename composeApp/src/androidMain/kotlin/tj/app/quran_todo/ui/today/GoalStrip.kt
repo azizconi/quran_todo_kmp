@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -105,7 +106,7 @@ internal fun GoalStrip(
 
     MockCard(
         modifier = modifier.fillMaxWidth(),
-        onClick = if (enabled) onClick else null,
+        onClick = if (enabled) tracked("goal_strip_open", onClick) else null,
     ) {
         if (stacked) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
@@ -149,9 +150,10 @@ private fun AllDoneLines(copy: TodayCopy) {
 }
 
 /** The «Урок» ring of a finished lesson takes its own tap (the summary); every other ring leaves the tap to the card («Мои цели»). */
+@Composable
 private fun Modifier.lessonSummaryTap(ring: GoalRingUi, enabled: Boolean, onLessonSummary: (() -> Unit)?): Modifier =
     if (enabled && onLessonSummary != null && ring.goal == Goal.MEMORIZE && ring.state == RingState.DONE) {
-        clickable(onClick = onLessonSummary)
+        clickable(onClick = tracked("lesson_summary_tap_lesson_summary", onLessonSummary))
     } else {
         this
     }

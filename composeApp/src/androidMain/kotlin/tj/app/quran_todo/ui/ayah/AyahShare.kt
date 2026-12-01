@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.ayah
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -83,12 +84,12 @@ internal fun ShareMenu(
     onWallpaper: (() -> Unit)? = null,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(text = { Text(copy.shareImage, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onImage)
+        DropdownMenuItem(text = { Text(copy.shareImage, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_image", onImage))
         if (onWallpaper != null) {
-            DropdownMenuItem(text = { Text(rememberWallpaperCopy().title, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onWallpaper)
+            DropdownMenuItem(text = { Text(rememberWallpaperCopy().title, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_wallpaper", onWallpaper))
         }
-        DropdownMenuItem(text = { Text(copy.shareText, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onText)
-        DropdownMenuItem(text = { Text(copy.shareLink, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = onLink)
+        DropdownMenuItem(text = { Text(copy.shareText, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_text", onText))
+        DropdownMenuItem(text = { Text(copy.shareLink, style = QhTheme.type.body, color = QhTheme.colors.ink) }, onClick = tracked("share_menu_link", onLink))
     }
 }
 
@@ -194,10 +195,10 @@ internal fun ShareCardSheet(
                                 this.selected = isSelected
                                 contentDescription = "$name. ${copy.cardDescription(content.reference())}"
                             }
-                            .clickable {
+                            .clickable(onClick = tracked("share_card_sheet_selected_key") {
                                 if (!isSelected) haptics.perform(HapticKind.Segment)
                                 selectedKey = template.key
-                            },
+                            }),
                         verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
                     ) {
                         val shape = QhTheme.shapes.md
@@ -225,8 +226,8 @@ internal fun ShareCardSheet(
             }
             QhButton(
                 text = copy.share,
-                onClick = {
-                    if (sharing) return@QhButton
+                onClick = tracked("share_card_sheet_sharing") {
+                    if (sharing) return@tracked
                     sharing = true
                     scope.launch {
                         try {
@@ -252,7 +253,7 @@ internal fun ShareCardSheet(
             if (onText != null && textLabel.isNotEmpty()) {
                 QhButton(
                     text = textLabel,
-                    onClick = { onDismiss(); onText() },
+                    onClick = tracked("share_card_sheet_dismiss") { onDismiss(); onText() },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Ghost,
                     size = QhButtonSize.M,

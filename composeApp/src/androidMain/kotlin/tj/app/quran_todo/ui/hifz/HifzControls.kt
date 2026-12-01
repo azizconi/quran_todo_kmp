@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -226,7 +227,7 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            HintChip(label = copy.hintChip(mode), onClick = { hintOpen = true }, modifier = Modifier.align(Alignment.CenterVertically))
+            HintChip(label = copy.hintChip(mode), onClick = tracked("reveal_controls_hint_open") { hintOpen = true }, modifier = Modifier.align(Alignment.CenterVertically))
         }
         if (firstAyah) {
             Text(text = copy.peekHint, style = QhTheme.type.label, color = colors.inkSecondary)
@@ -247,7 +248,7 @@ private val WideRevealMinWidth = 360.dp
 private fun RevealButton(copy: HifzCopy, host: RecallHost, modifier: Modifier = Modifier) {
     QhButton(
         text = copy.reveal,
-        onClick = host::reveal,
+        onClick = tracked("reveal_button_reveal", host::reveal),
         modifier = modifier,
         size = QhButtonSize.L,
         icon = Icons.Rounded.Visibility,
@@ -286,7 +287,7 @@ internal fun HintChip(label: String, onClick: () -> Unit, modifier: Modifier = M
 private fun ListenButton(copy: HifzCopy, listening: Boolean, host: RecallHost, modifier: Modifier = Modifier) {
     QhButton(
         text = if (listening) copy.listenPause else copy.listen,
-        onClick = host::toggleListen,
+        onClick = tracked("listen_button_toggle_listen", host::toggleListen),
         modifier = modifier,
         variant = QhButtonVariant.Tonal,
         size = QhButtonSize.M,
@@ -303,7 +304,7 @@ private fun ListenIconButton(copy: HifzCopy, listening: Boolean, host: RecallHos
         modifier
             .size(QhSpacing.minTouch)
             .pressable(
-                onClick = host::toggleListen,
+                onClick = tracked("listen_icon_button_toggle_listen", host::toggleListen),
                 shape = CircleShape,
                 onClickLabel = label,
             )
@@ -377,7 +378,7 @@ private fun RememberedPill(copy: HifzCopy, quiet: Boolean, onMark: (AyahMark) ->
         content = if (quiet) colors.onPrimaryContainer else colors.onPrimary,
         dot = null,
         haptic = HapticKind.Success,
-        onClick = { onMark(AyahMark.REMEMBERED) },
+        onClick = tracked("remembered_pill_mark") { onMark(AyahMark.REMEMBERED) },
         modifier = modifier,
     )
 }
@@ -391,7 +392,7 @@ private fun HardPill(copy: HifzCopy, main: Boolean, onMark: (AyahMark) -> Unit, 
         content = if (main) colors.onDanger else colors.ink,
         dot = if (main) null else colors.due,
         haptic = HapticKind.Segment,
-        onClick = { onMark(AyahMark.HARD) },
+        onClick = tracked("hard_pill_mark") { onMark(AyahMark.HARD) },
         modifier = modifier,
     )
 }

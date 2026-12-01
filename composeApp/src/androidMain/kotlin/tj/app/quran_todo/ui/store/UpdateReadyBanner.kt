@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.store
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -89,13 +90,13 @@ fun UpdateReadyBanner(modifier: Modifier = Modifier) {
             ) {
                 QhButton(
                     text = copy.later,
-                    onClick = { dismissed = true },
+                    onClick = tracked("update_ready_banner_dismissed") { dismissed = true },
                     variant = QhButtonVariant.Ghost,
                     size = QhButtonSize.M,
                 )
                 QhButton(
                     text = copy.restart,
-                    onClick = { AppUpdates.installNow() },
+                    onClick = tracked("update_ready_banner_install_now") { AppUpdates.installNow() },
                     size = QhButtonSize.M,
                 )
             }

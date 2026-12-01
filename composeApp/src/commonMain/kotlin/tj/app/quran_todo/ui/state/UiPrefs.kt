@@ -312,13 +312,17 @@ class UiPrefs(
     val mushafZoomOn: StateFlow<Boolean> = _mushafZoomOn.asStateFlow()
 
     fun setMushafZoomOn(value: Boolean) {
+        val previous = _mushafZoomOn.value
         prefs.putBoolean(KEY_MUSHAF_ZOOM_ON, value)
         _mushafZoomOn.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_MUSHAF_ZOOM, previous, value)
     }
 
     fun setMushafFocus(value: Boolean) {
+        val previous = _mushafFocus.value
         prefs.putBoolean(KEY_MUSHAF_FOCUS, value)
         _mushafFocus.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_MUSHAF_FOCUS, previous, value)
     }
 
     /**
@@ -331,9 +335,11 @@ class UiPrefs(
     val translationTextSize: StateFlow<Int> = _translationTextSize.asStateFlow()
 
     fun setTranslationTextSize(value: Int) {
+        val previous = _translationTextSize.value
         val clamped = value.coerceIn(MIN_TRANSLATION_TEXT_SIZE, MAX_TRANSLATION_TEXT_SIZE)
         prefs.putInt(KEY_TRANSLATION_TEXT_SIZE, clamped)
         _translationTextSize.value = clamped
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_TRANSLATION_TEXT_SIZE, previous, clamped) { it.toString() }
     }
 
     /** The Arabic text above the translation in the feed (a tap on the page shows or hides it). On by default. */
@@ -341,8 +347,10 @@ class UiPrefs(
     val feedShowArabic: StateFlow<Boolean> = _feedShowArabic.asStateFlow()
 
     fun setFeedShowArabic(value: Boolean) {
+        val previous = _feedShowArabic.value
         prefs.putBoolean(KEY_FEED_SHOW_ARABIC, value)
         _feedShowArabic.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_FEED_SHOW_ARABIC, previous, value)
     }
 
     /** "Highlight words while listening" (the "Aa" sheet of the reader): the word that sounds is marked in the text. On by default. */
@@ -350,8 +358,10 @@ class UiPrefs(
     val highlightWords: StateFlow<Boolean> = _highlightWords.asStateFlow()
 
     fun setHighlightWords(value: Boolean) {
+        val previous = _highlightWords.value
         prefs.putBoolean(KEY_HIGHLIGHT_WORDS, value)
         _highlightWords.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_HIGHLIGHT_WORDS, previous, value)
     }
 
     /**
@@ -619,9 +629,11 @@ class UiPrefs(
     val lessonReadRepeats: StateFlow<Int> = _lessonReadRepeats.asStateFlow()
 
     fun setLessonReadRepeats(value: Int) {
+        val previous = _lessonReadRepeats.value
         val next = NewSteps.normalizeRepeats(value)
         prefs.putInt(KEY_LESSON_READ_REPEATS, next)
         _lessonReadRepeats.value = next
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_READ_REPEATS, previous, next) { it.toString() }
     }
 
     /**
@@ -673,8 +685,10 @@ class UiPrefs(
     val lessonTranslation: StateFlow<Boolean> = _lessonTranslation.asStateFlow()
 
     fun setLessonTranslation(value: Boolean) {
+        val previous = _lessonTranslation.value
         prefs.putBoolean(KEY_LESSON_TRANSLATION, value)
         _lessonTranslation.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_LESSON_TRANSLATION, previous, value)
     }
 
     /** "Listen to the old" (task F1b): the way the person last listened, with the echo silences or once. */
@@ -749,9 +763,11 @@ class UiPrefs(
     val reminderMinuteOfDay: StateFlow<Int> = _reminderMinuteOfDay.asStateFlow()
 
     fun setReminderMinuteOfDay(value: Int) {
+        val previous = _reminderMinuteOfDay.value
         val next = value.coerceIn(REMINDER_MINUTE_RANGE)
         prefs.putInt(KEY_REMINDER_MINUTE, next)
         _reminderMinuteOfDay.value = next
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_REMINDER_TIME, previous, next) { it.toString() }
     }
 
     /**
@@ -764,9 +780,11 @@ class UiPrefs(
     val reminderDays: StateFlow<Int> = _reminderDays.asStateFlow()
 
     fun setReminderDays(mask: Int) {
+        val previous = _reminderDays.value
         val next = mask.and(ALL_REMINDER_DAYS).takeIf { it != 0 } ?: ALL_REMINDER_DAYS
         prefs.putInt(KEY_REMINDER_DAYS, next)
         _reminderDays.value = next
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_REMINDER_DAYS, previous, next) { it.toString() }
     }
 
     /**
@@ -833,9 +851,11 @@ class UiPrefs(
     val hijriOffset: StateFlow<Int> = _hijriOffset.asStateFlow()
 
     fun setHijriOffset(value: Int) {
+        val previous = _hijriOffset.value
         val clamped = value.coerceIn(HIJRI_OFFSET_RANGE)
         prefs.putInt(KEY_HIJRI_OFFSET, clamped)
         _hijriOffset.value = clamped
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_HIJRI_OFFSET, previous, clamped) { it.toString() }
     }
 
     /**
@@ -846,9 +866,11 @@ class UiPrefs(
     val uiTextStep: StateFlow<Int> = _uiTextStep.asStateFlow()
 
     fun setUiTextStep(value: Int) {
+        val previous = _uiTextStep.value
         val clamped = value.coerceIn(0, UI_TEXT_STEP_MAX)
         prefs.putInt(KEY_UI_TEXT_STEP, clamped)
         _uiTextStep.value = clamped
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_UI_TEXT_STEP, previous, clamped) { it.toString() }
     }
 
     /**

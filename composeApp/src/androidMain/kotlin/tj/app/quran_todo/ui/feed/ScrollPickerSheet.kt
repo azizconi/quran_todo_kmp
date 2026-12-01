@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +127,7 @@ internal fun ScrollPickerSheet(
                         .align(Alignment.CenterEnd)
                         .size(QhSpacing.minTouch)
                         .clip(CircleShape)
-                        .pressable(onClick = close, shape = CircleShape, onClickLabel = copy.close)
+                        .pressable(onClick = tracked("set_place_close", close), shape = CircleShape, onClickLabel = copy.close)
                         .semantics { contentDescription = copy.close },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -146,9 +147,9 @@ internal fun ScrollPickerSheet(
                 Modifier.padding(top = QhSpacing.x2),
                 horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
             ) {
-                PickerChip(copy.chipStart, enabled = true) { setPlace(FeedPicker.startOf(surah)) }
-                PickerChip(copy.chipPlace, enabled = place != null) { place?.let(::setPlace) }
-                PickerChip(copy.chipDay, enabled = true) { setPlace(FeedPicker.dayAyah()) }
+                PickerChip(copy.chipStart, enabled = true, onClick = tracked("scroll_picker_chip_start") { setPlace(FeedPicker.startOf(surah)) })
+                PickerChip(copy.chipPlace, enabled = place != null, onClick = tracked("scroll_picker_chip_place") { place?.let(::setPlace) })
+                PickerChip(copy.chipDay, enabled = true, onClick = tracked("scroll_picker_chip_day") { setPlace(FeedPicker.dayAyah()) })
             }
             Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = QhSpacing.x4)) {
                 Text(goTo.surah, style = QhTheme.type.label, color = colors.inkSecondary, modifier = Modifier.weight(1f))
@@ -210,7 +211,7 @@ internal fun ScrollPickerSheet(
             )
             QhButton(
                 text = copy.goButton("$surah:$ayah"),
-                onClick = {
+                onClick = tracked("set_place_go") {
                     onGo(PickerTarget(surah, ayah))
                     close()
                 },

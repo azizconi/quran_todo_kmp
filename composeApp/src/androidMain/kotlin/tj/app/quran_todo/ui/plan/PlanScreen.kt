@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
@@ -244,7 +245,7 @@ fun PlanScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = { leave() },
+                    onClick = tracked("plan_screen_leave") { leave() },
                     filled = false,
                 )
             },
@@ -296,13 +297,13 @@ fun PlanScreen(onBack: () -> Unit) {
             title = { Text(pauseCopy.resumeTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(pauseCopy.resumeBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = pauseCopy.resumeConfirm, color = QhTheme.colors.primary, onClick = {
+                QhDialogButton(text = pauseCopy.resumeConfirm, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_resume") {
                     askResume = false
                     viewModel.resumePlan()
                 })
             },
             dismissButton = {
-                QhDialogButton(text = pauseCopy.cancel, color = QhTheme.colors.inkSecondary, onClick = { askResume = false })
+                QhDialogButton(text = pauseCopy.cancel, color = QhTheme.colors.inkSecondary, onClick = tracked("plan_screen_ask_resume_2") { askResume = false })
             },
         )
     }
@@ -313,13 +314,13 @@ fun PlanScreen(onBack: () -> Unit) {
             title = { Text(copy.deleteTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.deleteBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.deleteConfirm, color = QhTheme.colors.danger, onClick = {
+                QhDialogButton(text = copy.deleteConfirm, color = QhTheme.colors.danger, onClick = tracked("plan_screen_ask_delete") {
                         askDelete = false
                         viewModel.clear()
                     })
             },
             dismissButton = {
-                QhDialogButton(text = copy.cancel, color = QhTheme.colors.primary, onClick = { askDelete = false })
+                QhDialogButton(text = copy.cancel, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_delete_2") { askDelete = false })
             },
         )
     }
@@ -331,13 +332,13 @@ fun PlanScreen(onBack: () -> Unit) {
             title = { Text(copy.unsavedTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.unsavedBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.save, color = QhTheme.colors.primary, onClick = {
+                QhDialogButton(text = copy.save, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_unsaved") {
                         askUnsaved = false
                         if (ui.canSave) viewModel.save()
                     }, enabled = ui.canSave)
             },
             dismissButton = {
-                QhDialogButton(text = copy.discard, color = QhTheme.colors.danger, onClick = {
+                QhDialogButton(text = copy.discard, color = QhTheme.colors.danger, onClick = tracked("plan_screen_ask_unsaved_2") {
                         askUnsaved = false
                         onBack()
                     })
@@ -401,7 +402,7 @@ private fun PlanContent(
         }
         if (ui.hasSavedPlan) {
             TextButton(
-                onClick = onDelete,
+                onClick = tracked("plan_content_delete", onDelete),
                 modifier = Modifier.align(Alignment.CenterHorizontally).staggeredEnter(5, stagger),
                 colors = ButtonDefaults.textButtonColors(contentColor = QhTheme.colors.danger),
             ) {
@@ -445,7 +446,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             HifzScope.FROM_START to copy.scopeFromStart,
             HifzScope.CUSTOM to copy.scopeCustom,
         ).forEach { (scope, label) ->
-            QhChip(label = label, selected = draft.scope == scope, onClick = { viewModel.selectScope(scope) })
+            QhChip(label = label, selected = draft.scope == scope, onClick = tracked("what_section_select_scope") { viewModel.selectScope(scope) })
         }
     }
     val description = when (draft.scope) {
@@ -481,7 +482,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = { expanded = !expanded })
+                    .pressable(onClick = tracked("what_section_expanded") { expanded = !expanded })
                     .padding(vertical = QhSpacing.x2),
                 horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
@@ -503,7 +504,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
     if (draft.isCustom) {
         QhButton(
             text = copy.addSurah,
-            onClick = onAddSurah,
+            onClick = tracked("what_section_add_surah", onAddSurah),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -512,7 +513,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
     } else {
         QhButton(
             text = copy.editOrder,
-            onClick = viewModel::editOrder,
+            onClick = tracked("what_section_edit_order", viewModel::editOrder),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -551,7 +552,7 @@ private fun PaceSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = onPickDate, shape = QhTheme.shapes.md)
+                    .pressable(onClick = tracked("pace_section_pick_date", onPickDate), shape = QhTheme.shapes.md)
                     .background(colors.surfaceMuted, QhTheme.shapes.md)
                     .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3)
                     .semantics(mergeDescendants = true) {
@@ -617,6 +618,7 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
         valueRange = HifzConstants.MANZIL_DAYS_MIN.toFloat()..HifzConstants.MANZIL_DAYS_MAX.toFloat(),
         steps = HifzConstants.MANZIL_DAYS_MAX - HifzConstants.MANZIL_DAYS_MIN - 1,
         modifier = Modifier.semantics { contentDescription = copy.oldTitle(days) },
+        element = "manzil_days_slider",
     )
     val pages = ui.oldPagesPerDay
     val minutes = ui.oldMinutesPerDay
@@ -651,7 +653,7 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
             }
             QhButton(
                 text = copy.daysLabel(hint.suggestedDays),
-                onClick = viewModel::applySuggestedManzilDays,
+                onClick = tracked("old_section_apply_suggested_manzil_days", viewModel::applySuggestedManzilDays),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
                 modifier = Modifier.semantics { contentDescription = copy.oldSetDays(hint.suggestedDays) },
@@ -749,7 +751,7 @@ private fun SaveBar(
     ) {
         QhButton(
             text = if (creating) copy.create else copy.save,
-            onClick = onSave,
+            onClick = tracked("save_bar_save", onSave),
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
         )

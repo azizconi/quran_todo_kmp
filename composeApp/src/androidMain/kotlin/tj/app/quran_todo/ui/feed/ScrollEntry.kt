@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.feed
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,7 +77,7 @@ fun ScrollEntryButtons(
                 icon = Icons.Rounded.MenuBook,
                 filled = true,
                 key = QuranCardKeys.Read,
-                onClick = onRead,
+                onClick = tracked("scroll_entry_buttons_read", onRead),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             EntryCard(
@@ -84,7 +85,7 @@ fun ScrollEntryButtons(
                 icon = Icons.Rounded.ViewAgenda,
                 filled = false,
                 key = QuranCardKeys.Scroll,
-                onClick = onScroll,
+                onClick = tracked("scroll_entry_buttons_scroll", onScroll),
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
@@ -96,7 +97,7 @@ fun ScrollEntryButtons(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = QhSpacing.minTouch)
-                    .pressable(onClick = onRead, shape = QhTheme.shapes.md, role = Role.Button)
+                    .pressable(onClick = tracked("scroll_entry_buttons_read_2", onRead), shape = QhTheme.shapes.md, role = Role.Button)
                     .padding(horizontal = QhSpacing.x1)
                     .semantics { contentDescription = line },
                 verticalAlignment = Alignment.CenterVertically,

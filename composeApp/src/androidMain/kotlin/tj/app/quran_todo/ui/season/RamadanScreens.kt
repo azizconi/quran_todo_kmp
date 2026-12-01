@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.season
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -124,7 +126,7 @@ fun RamadanHubScreen(
             }
             if (ui.phase == RamadanPhase.OUTSIDE && ui.khatm == null) {
                 Spacer(Modifier.height(QhSpacing.x3))
-                QhButton(text = copy.startKhatm, onClick = onOpenKhatm, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+                QhButton(text = copy.startKhatm, onClick = tracked("ramadan_hub_screen_open_khatm", onOpenKhatm), modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
             }
             if (ui.phase == RamadanPhase.DURING) {
                 Text(copy.hubDaysLeft(ui.daysLeft), style = QhTheme.type.callout, color = colors.inkSecondary)
@@ -134,14 +136,14 @@ fun RamadanHubScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                     QhButton(
                         text = khatmCopy.listenJuz,
-                        onClick = { khatm.listenJuz(ui.juz) },
+                        onClick = tracked("ramadan_hub_screen_listen_juz") { khatm.listenJuz(ui.juz) },
                         modifier = Modifier.weight(1f),
                         size = QhButtonSize.M,
                         icon = Icons.Rounded.Headphones,
                     )
                     QhButton(
                         text = khatmCopy.readJuz,
-                        onClick = { onOpenMushaf(RamadanCalendar.firstPageOfJuz(ui.juz)) },
+                        onClick = tracked("ramadan_hub_screen_open_mushaf") { onOpenMushaf(RamadanCalendar.firstPageOfJuz(ui.juz)) },
                         modifier = Modifier.weight(1f),
                         variant = QhButtonVariant.Tonal,
                         size = QhButtonSize.M,
@@ -152,7 +154,7 @@ fun RamadanHubScreen(
         }
         if (ui.phase == RamadanPhase.DURING || ui.phase == RamadanPhase.BEFORE) {
             val state = ui.khatm
-            QhCard(Modifier.staggeredEnter(1, stagger), onClick = if (state != null) onOpenKhatm else null) {
+            QhCard(Modifier.staggeredEnter(1, stagger), onClick = if (state != null) tracked("ramadan_khatm_card_open", onOpenKhatm) else null) {
                 Text(khatmCopy.title, style = QhTheme.type.title2, color = colors.ink)
                 Spacer(Modifier.height(QhSpacing.x2))
                 if (state != null) {
@@ -164,7 +166,7 @@ fun RamadanHubScreen(
                     Spacer(Modifier.height(QhSpacing.x2))
                     QhLinearProgress(progress = KhatmMath.fraction(state))
                 } else {
-                    QhButton(text = copy.monthPlan, onClick = khatm::createMonthPlan, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+                    QhButton(text = copy.monthPlan, onClick = tracked("ramadan_hub_screen_create_month_plan", khatm::createMonthPlan), modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
                     Spacer(Modifier.height(QhSpacing.x1))
                     Text(khatmCopy.monthPlanHint, style = QhTheme.type.callout, color = colors.inkSecondary)
                 }
@@ -172,13 +174,13 @@ fun RamadanHubScreen(
         }
         // Taraweeh with me while it is the season (Shaaban, Ramadan, Eid).
         if (tarawihOpen) {
-            EntryRow(copy.tarawihTitle, copy.tarawihRowSubtitle, onOpenTarawih, Modifier.staggeredEnter(2, stagger))
+            EntryRow(copy.tarawihTitle, copy.tarawihRowSubtitle, tracked("ramadan_tarawih", onOpenTarawih), Modifier.staggeredEnter(2, stagger))
         }
         // The three sections stay reachable all year: out of the month each opens with a clear state of its own.
-        EntryRow(copy.nightsRow, copy.nightsRowBody, onOpenNights, Modifier.staggeredEnter(3, stagger))
-        EntryRow(copy.prayersRow, copy.prayersRowBody, onOpenPrayers, Modifier.staggeredEnter(4, stagger))
+        EntryRow(copy.nightsRow, copy.nightsRowBody, tracked("ramadan_nights", onOpenNights), Modifier.staggeredEnter(3, stagger))
+        EntryRow(copy.prayersRow, copy.prayersRowBody, tracked("ramadan_khatm_by_prayers", onOpenPrayers), Modifier.staggeredEnter(4, stagger))
         if (ui.summaryReady) {
-            EntryRow(copy.summaryRow, copy.summaryRowBody, onOpenSummary, Modifier.staggeredEnter(5, stagger))
+            EntryRow(copy.summaryRow, copy.summaryRowBody, tracked("ramadan_summary", onOpenSummary), Modifier.staggeredEnter(5, stagger))
         }
     }
 }
@@ -271,7 +273,7 @@ private fun NightCard(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = QhSpacing.minTouch)
-                    .pressable(onClick = { onOpen(item) }, shape = QhTheme.shapes.md),
+                    .pressable(onClick = tracked("night_card_open") { onOpen(item) }, shape = QhTheme.shapes.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {
@@ -292,7 +294,7 @@ private fun NightCard(
         Spacer(Modifier.height(QhSpacing.x2))
         QhButton(
             text = if (night.done) copy.markDoneUndo else copy.markDone,
-            onClick = onToggle,
+            onClick = tracked("night_card_toggle", onToggle),
             modifier = Modifier.fillMaxWidth(),
             variant = if (night.done) QhButtonVariant.Tonal else QhButtonVariant.Ghost,
             size = QhButtonSize.M,
@@ -330,7 +332,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
             Spacer(Modifier.height(QhSpacing.x1))
             QhButton(
                 text = ui.city?.name(language) ?: copy.chooseCity,
-                onClick = { pickingCity = true },
+                onClick = tracked("khatm_by_prayers_screen_picking_city") { pickingCity = true },
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -345,7 +347,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
                 QhChip(
                     label = copy.prayerName(prayer),
                     selected = selected,
-                    onClick = {
+                    onClick = tracked("khatm_by_prayers_screen_next") {
                         val next = if (selected) ui.prayers - prayer else ui.prayers + prayer
                         viewModel.setPrayers(next)
                     },
@@ -376,7 +378,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
                 }
                 if (ui.khatm == null) {
                     Text(copy.needKhatm, style = QhTheme.type.callout, color = colors.inkSecondary)
-                    QhButton(text = copy.monthPlan, onClick = khatm::createMonthPlan, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+                    QhButton(text = copy.monthPlan, onClick = tracked("khatm_by_prayers_screen_create_month_plan", khatm::createMonthPlan), modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
                 }
             }
         }
@@ -397,7 +399,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = QhSpacing.minTouch)
-                                .pressable(onClick = {
+                                .pressable(onClick = tracked("khatm_by_prayers_screen_set_city") {
                                     viewModel.setCity(city.id)
                                     pickingCity = false
                                 }, shape = QhTheme.shapes.md)
@@ -407,7 +409,7 @@ fun KhatmByPrayersScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit) 
                 }
             },
             confirmButton = {},
-            dismissButton = { QhDialogButton(text = khatmCopy.cancel, color = colors.inkSecondary, onClick = { pickingCity = false }) },
+            dismissButton = { QhDialogButton(text = khatmCopy.cancel, color = colors.inkSecondary, onClick = tracked("khatm_by_prayers_screen_picking_city_2") { pickingCity = false }) },
         )
     }
 }
@@ -423,7 +425,7 @@ private fun SlotRow(
     onMark: () -> Unit,
 ) {
     val colors = QhTheme.colors
-    QhCard(onClick = onRead, style = if (highlighted) QhCardStyle.Hero else QhCardStyle.Standard) {
+    QhCard(onClick = tracked("slot_row_read", onRead), style = if (highlighted) QhCardStyle.Hero else QhCardStyle.Standard) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(copy.prayerName(slot.prayer), style = QhTheme.type.title2, color = colors.ink)
@@ -435,7 +437,7 @@ private fun SlotRow(
             Spacer(Modifier.height(QhSpacing.x2))
             QhButton(
                 text = copy.slotDone,
-                onClick = onMark,
+                onClick = tracked("slot_row_mark", onMark),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -486,11 +488,11 @@ fun RamadanSummaryScreen(onBack: () -> Unit) {
             SummaryLine(copy.rowAyahs, summary.newAyahs)
         }
         QhCard(Modifier.staggeredEnter(1, stagger)) {
-            QhSwitchRow(title = copy.captionToggle, checked = ui.captionOn, onCheckedChange = viewModel::setSummaryCaption)
+            QhSwitchRow(title = copy.captionToggle, checked = ui.captionOn, onCheckedChange = trackedValue("ramadan_summary_screen_set_summary_caption", viewModel::setSummaryCaption))
         }
         QhButton(
             text = copy.share,
-            onClick = {
+            onClick = tracked("ramadan_summary_screen_send") {
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, copy.shareText(summary, ui.captionOn))

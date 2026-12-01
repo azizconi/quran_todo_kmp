@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,7 @@ internal fun QuranMapBlock(
             .fillMaxWidth()
             .then(if (reduced) Modifier else Modifier.animateContentSize(QhMotion.gentle())),
     ) {
-        QhCard(onClick = { expanded = !expanded }) {
+        QhCard(onClick = tracked("quran_map_block_expanded") { expanded = !expanded }) {
             Row(
                 Modifier.semantics {
                     role = Role.Button

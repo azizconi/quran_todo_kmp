@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -56,7 +57,7 @@ fun BackToPageChip(
     ) {
         val current = shown
         if (current != null) {
-            FloatingPill(label = label(current.page), onClick = { onBack(current) }) {
+            FloatingPill(label = label(current.page), onClick = tracked("back_to_page_chip_back") { onBack(current) }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.Undo,
                     contentDescription = null,

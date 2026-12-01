@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
@@ -91,7 +92,7 @@ internal fun HintSheet(
                         selected = mode == current,
                         copy = copy,
                         example = RecallHints.preview(mode, words),
-                        onClick = {
+                        onClick = tracked("hint_sheet_pick") {
                             onPick(mode)
                             scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
                         },

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +74,7 @@ internal fun CheckPanel(
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = onClose, filled = false)
+            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = tracked("check_panel_close", onClose), filled = false)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = "${copy.ayah} ${current.key.ayah} · ${check.index + 1} / ${check.size}",
@@ -92,19 +93,19 @@ internal fun CheckPanel(
             }
         }
         if (!check.revealed) {
-            QhButton(text = copy.reveal, onClick = onReveal, modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
+            QhButton(text = copy.reveal, onClick = tracked("check_panel_reveal", onReveal), modifier = Modifier.fillMaxWidth(), size = QhButtonSize.M)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                 QhButton(
                     text = copy.hardMark,
-                    onClick = { onMark(AyahMark.HARD) },
+                    onClick = tracked("check_panel_mark") { onMark(AyahMark.HARD) },
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
                 )
                 QhButton(
                     text = copy.remembered,
-                    onClick = { onMark(AyahMark.REMEMBERED) },
+                    onClick = tracked("check_panel_mark_2") { onMark(AyahMark.REMEMBERED) },
                     modifier = Modifier.weight(1f),
                     size = QhButtonSize.M,
                 )
@@ -140,10 +141,10 @@ internal fun CheckLeaveSheet(check: PageCheck, copy: HifzCopy, onKeepGoing: () -
             )
             Text(text = copy.exitBody(check.markedCount, check.size), style = QhTheme.type.body, color = colors.inkSecondary)
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                QhButton(text = copy.keepGoing, onClick = { hideThen(onKeepGoing) }, modifier = Modifier.fillMaxWidth())
+                QhButton(text = copy.keepGoing, onClick = tracked("check_leave_sheet_hide_then") { hideThen(onKeepGoing) }, modifier = Modifier.fillMaxWidth())
                 QhButton(
                     text = copy.leave,
-                    onClick = { hideThen(onLeave) },
+                    onClick = tracked("check_leave_sheet_hide_then_2") { hideThen(onLeave) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.trackedValue
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +99,7 @@ internal fun TabsScreen(
         ) {
             Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.align(Alignment.CenterStart)) {
-                    QhIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backLabel, onClick = onBack, filled = false)
+                    QhIconButton(icon = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backLabel, onClick = tracked("tabs_screen_back", onBack), filled = false)
                 }
                 Text(copy.tabsSection, style = QhTheme.type.title2, color = colors.ink)
             }
@@ -164,7 +166,7 @@ internal fun TabsScreen(
                     .padding(top = 18.dp)
                     .fillMaxWidth()
                     .heightIn(min = QhSpacing.minTouch)
-                    .pressable(onClick = onReset, role = Role.Button),
+                    .pressable(onClick = tracked("tabs_screen_reset", onReset), role = Role.Button),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(copy.tabsReset, style = QhTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.primary)
@@ -205,7 +207,7 @@ private fun TabRow(
                 Box(
                     Modifier
                         .size(QhSpacing.minTouch)
-                        .pressable(onClick = onMove, shape = RoundedCornerShape(12.dp), role = Role.Button)
+                        .pressable(onClick = tracked("tab_row_move", onMove), shape = RoundedCornerShape(12.dp), role = Role.Button)
                         .semantics { contentDescription = "$moveLabel: $title" },
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.DragHandle, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(22.dp)) }
@@ -220,7 +222,7 @@ private fun TabRow(
         }
         Switch(
             checked = on,
-            onCheckedChange = if (locked) null else onToggle,
+            onCheckedChange = if (locked) null else trackedValue("tabs_toggle_tab", onToggle),
             enabled = !locked,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onPrimary,

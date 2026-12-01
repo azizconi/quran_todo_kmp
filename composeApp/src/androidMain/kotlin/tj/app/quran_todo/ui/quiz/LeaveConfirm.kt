@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +26,7 @@ internal fun LeaveConfirmDialog(
         containerColor = colors.surface,
         title = { Text(title, style = QhTheme.type.title1, color = colors.ink) },
         text = { Text(body, style = QhTheme.type.body, color = colors.inkSecondary) },
-        confirmButton = { QhDialogButton(text = stay, color = colors.primary, onClick = onStay) },
-        dismissButton = { QhDialogButton(text = leave, color = colors.inkSecondary, onClick = onLeave) },
+        confirmButton = { QhDialogButton(text = stay, color = colors.primary, onClick = tracked("leave_confirm_dialog_stay", onStay)) },
+        dismissButton = { QhDialogButton(text = leave, color = colors.inkSecondary, onClick = tracked("leave_confirm_dialog_leave", onLeave)) },
     )
 }

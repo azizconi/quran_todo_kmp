@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,7 +66,7 @@ internal fun ReportSection(
                 QhNavRow(
                     title = copy.ramadanSummary,
                     description = copy.ramadanSummaryBody,
-                    onClick = ramadanSummary,
+                    onClick = tracked("report_section_ramadan_summary", ramadanSummary),
                     icon = Icons.Rounded.BarChart,
                     iconTint = QhTheme.colors.primary,
                 )
@@ -74,7 +75,7 @@ internal fun ReportSection(
             QhNavRow(
                 title = copy.reportAction,
                 description = copy.reportRowBody,
-                onClick = onShare,
+                onClick = tracked("report_section_share", onShare),
                 icon = Icons.Rounded.Share,
                 iconTint = QhTheme.colors.primary,
             )
@@ -147,7 +148,7 @@ internal fun ReportSheet(
         // The main action: the picture of the last week. Everything else is one step further.
         QhButton(
             text = copy.reportWeekImage,
-            onClick = {
+            onClick = tracked("pick_format_index") {
                 formatIndex = ReportFormat.Image.ordinal
                 pick(ReportPeriod.Week)
             },
@@ -160,7 +161,7 @@ internal fun ReportSheet(
         Spacer(Modifier.height(QhSpacing.x2))
         QhButton(
             text = copy.reportOtherOptions,
-            onClick = { others = !others },
+            onClick = tracked("pick_others") { others = !others },
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Ghost,
             size = QhButtonSize.M,
@@ -180,7 +181,7 @@ internal fun ReportSheet(
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                 QhButton(
                     text = copy.periodWeek,
-                    onClick = { pick(ReportPeriod.Week) },
+                    onClick = tracked("pick_pick") { pick(ReportPeriod.Week) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.L,
@@ -188,7 +189,7 @@ internal fun ReportSheet(
                 )
                 QhButton(
                     text = copy.periodMonth,
-                    onClick = { pick(ReportPeriod.Month) },
+                    onClick = tracked("pick_pick_2") { pick(ReportPeriod.Month) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.L,
@@ -196,7 +197,7 @@ internal fun ReportSheet(
                 )
                 QhButton(
                     text = analytics.periodCustom,
-                    onClick = { picking = true },
+                    onClick = tracked("pick_picking") { picking = true },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.L,
@@ -243,7 +244,7 @@ private fun ReportRangeDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
-                onClick = {
+                onClick = tracked("is_selectable_year_from") {
                     val from = Math.floorDiv(start!!, millisPerDay).toInt()
                     // One tapped day is a one-day period.
                     val to = Math.floorDiv(end ?: start, millisPerDay).toInt()
@@ -252,7 +253,7 @@ private fun ReportRangeDialog(
                 enabled = start != null,
             ) { Text(analytics.pickRangeConfirm) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(analytics.pickRangeCancel) } },
+        dismissButton = { TextButton(onClick = tracked("is_selectable_year_dismiss", onDismiss)) { Text(analytics.pickRangeCancel) } },
     ) {
         DateRangePicker(
             state = state,

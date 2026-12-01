@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.memorize
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,7 +114,7 @@ fun MySurahsScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = back,
-                    onClick = onBack,
+                    onClick = tracked("my_surahs_screen_back", onBack),
                     filled = false,
                 )
             },
@@ -146,7 +147,7 @@ private fun LazyListScope.surahSection(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = { onOpenSurah(row.surah) }, role = Role.Button),
+                    .pressable(onClick = tracked("surah_section_open_surah") { onOpenSurah(row.surah) }, role = Role.Button),
             )
         }
     }

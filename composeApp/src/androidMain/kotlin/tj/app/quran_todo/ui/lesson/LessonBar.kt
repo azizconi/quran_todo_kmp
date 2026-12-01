@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,7 +80,7 @@ internal fun LessonTopBar(
                         .heightIn(min = QhSpacing.minTouch)
                         .then(
                             if (titleMenu != null) {
-                                Modifier.clickable(role = Role.Button, onClickLabel = copy.menuLabel) { open = true }
+                                Modifier.clickable(role = Role.Button, onClickLabel = copy.menuLabel, onClick = tracked("lesson_top_bar_open") { open = true })
                             } else {
                                 Modifier
                             },
@@ -114,7 +115,7 @@ internal fun LessonTopBar(
             }
         },
         navigationIcon = {
-            IconButton(onClick = onBack, modifier = Modifier.size(QhSpacing.minTouch)) {
+            IconButton(onClick = tracked("lesson_top_bar_back", onBack), modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(Icons.Rounded.Close, contentDescription = copy.close, tint = colors.ink)
             }
         },
@@ -163,7 +164,7 @@ internal fun LessonTitleMenu(
                     tint = if (step.complete) colors.learned else colors.primary,
                 )
             },
-            onClick = {
+            onClick = tracked("lesson_title_menu_dismiss") {
                 dismiss()
                 viewModel.focusBlock(step.block)
             },
@@ -186,7 +187,7 @@ internal fun LessonTitleMenu(
                     )
                 },
                 leadingIcon = { Icon(icon, contentDescription = null, tint = colors.primary) },
-                onClick = {
+                onClick = tracked("lesson_title_menu_dismiss_2") {
                     dismiss()
                     viewModel.goTo(work, phase)
                 },
@@ -209,7 +210,7 @@ internal fun LessonMoreMenu(
     val colors = QhTheme.colors
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(QhSpacing.minTouch)) {
+        IconButton(onClick = tracked("lesson_more_menu_open") { open = true }, modifier = Modifier.size(QhSpacing.minTouch)) {
             Icon(Icons.Rounded.MoreVert, contentDescription = copy.menuLabel, tint = colors.ink)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
@@ -219,7 +220,7 @@ internal fun LessonMoreMenu(
                 trailingIcon = {
                     if (translationOn) Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary)
                 },
-                onClick = {
+                onClick = tracked("lesson_more_menu_open_2") {
                     open = false
                     onTranslation(!translationOn)
                 },
@@ -229,7 +230,7 @@ internal fun LessonMoreMenu(
                 DropdownMenuItem(
                     text = { Text(copy.listenSettings, style = QhTheme.type.body, color = colors.ink) },
                     leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null, tint = colors.primary) },
-                    onClick = {
+                    onClick = tracked("lesson_more_menu_open_3") {
                         open = false
                         onListenSettings()
                     },
@@ -241,7 +242,7 @@ internal fun LessonMoreMenu(
                 leadingIcon = {
                     Icon(Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = null, tint = colors.primary)
                 },
-                onClick = {
+                onClick = tracked("lesson_more_menu_open_4") {
                     open = false
                     onHowItWorks()
                 },

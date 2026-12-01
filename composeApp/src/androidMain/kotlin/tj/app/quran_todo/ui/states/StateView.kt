@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.states
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -75,7 +76,7 @@ fun StateView(
         if (second != null && secondLabel != null) {
             QhButton(
                 text = secondLabel,
-                onClick = { onAction(second) },
+                onClick = tracked("state_view_action") { onAction(second) },
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
                 maxLines = 2,

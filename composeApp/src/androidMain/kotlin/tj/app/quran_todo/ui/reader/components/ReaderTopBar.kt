@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ fun ReaderTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
-            GlassButton(contentDescription = copy.back, onClick = onBack) {
+            GlassButton(contentDescription = copy.back, onClick = tracked("reader_top_bar_back", onBack)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
             }
             // The title takes the room between the buttons and grows with the font instead of being cut.
@@ -95,7 +96,7 @@ fun ReaderTopBar(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .pressable(onClick = onGoTo, shape = RoundedCornerShape(12.dp), onClickLabel = goTo.title)
+                    .pressable(onClick = tracked("reader_top_bar_go_to", onGoTo), shape = RoundedCornerShape(12.dp), onClickLabel = goTo.title)
                     .heightIn(min = QhSpacing.minTouch)
                     .padding(horizontal = QhSpacing.x1),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,11 +110,11 @@ fun ReaderTopBar(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            GlassButton(contentDescription = copy.textSettings, onClick = onTextSettings) {
+            GlassButton(contentDescription = copy.textSettings, onClick = tracked("reader_top_bar_text_settings", onTextSettings)) {
                 Text(text = "Aa", style = QhTheme.type.title2, color = colors.ink, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
             }
             Box {
-                GlassButton(contentDescription = copy.more, onClick = onMore) {
+                GlassButton(contentDescription = copy.more, onClick = tracked("reader_top_bar_more", onMore)) {
                     Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
                 }
                 moreMenu()

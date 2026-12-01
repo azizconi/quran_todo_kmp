@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -142,23 +143,23 @@ fun SettingsScreen(
             FeaturesCard(
                 title = hub.featuresTitle,
                 subtitle = hub.featuresSubtitle,
-                onClick = { onOpenPage(SettingsPageId.Features) },
+                onClick = tracked("settings_screen_open_page") { onOpenPage(SettingsPageId.Features) },
             )
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                HubRow(hub.rowGoals, goalsValue, Icons.Rounded.TrackChanges, TileGoals, stacked, onOpenMyGoals)
+                HubRow(hub.rowGoals, goalsValue, Icons.Rounded.TrackChanges, TileGoals, stacked, tracked("settings_hub_goals", onOpenMyGoals))
                 QhRowDivider()
                 HubRow(
                     hub.rowReading, hub.translationValue(edition.name.of(language)), Icons.Rounded.MenuBook, TileReading, stacked,
-                    { onOpenPage(SettingsPageId.Reading) },
+                    tracked("settings_hub_reading") { onOpenPage(SettingsPageId.Reading) },
                 )
                 QhRowDivider()
-                HubRow(hub.rowLook, null, Icons.Rounded.TextFields, TileLook, stacked, { onOpenPage(SettingsPageId.Look) })
+                HubRow(hub.rowLook, null, Icons.Rounded.TextFields, TileLook, stacked, tracked("settings_hub_look") { onOpenPage(SettingsPageId.Look) })
                 QhRowDivider()
-                HubRow(hub.rowReminders, reminderValue, Icons.Rounded.Alarm, TileReminders, stacked, { onOpenPage(SettingsPageId.Reminders) })
+                HubRow(hub.rowReminders, reminderValue, Icons.Rounded.Alarm, TileReminders, stacked, tracked("settings_hub_reminders") { onOpenPage(SettingsPageId.Reminders) })
                 QhRowDivider()
-                HubRow(hub.rowData, null, Icons.Rounded.Storage, TileData, stacked, { onOpenPage(SettingsPageId.Data) })
+                HubRow(hub.rowData, null, Icons.Rounded.Storage, TileData, stacked, tracked("settings_hub_data") { onOpenPage(SettingsPageId.Data) })
                 QhRowDivider()
-                HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, { onOpenPage(SettingsPageId.About) })
+                HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, tracked("settings_hub_about") { onOpenPage(SettingsPageId.About) })
             }
         }
         QhLargeTopBar(

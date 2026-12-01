@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +87,7 @@ internal fun AddCardSheet(
                 cards.forEach { card -> AddCardRow(card, added = card in shown, copy = copy, onAdd = { onAdd(card) }) }
             }
             Spacer(Modifier.height(QhSpacing.x4))
-            LinkRow(title = copy.addSheetGoalsLink, onClick = {
+            LinkRow(title = copy.addSheetGoalsLink, onClick = tracked("add_card_sheet_dismiss") {
                 onDismiss()
                 onOpenMyGoals()
             })
@@ -127,7 +128,7 @@ private fun AddCardRow(card: TodayCardId, added: Boolean, copy: TodayCopy, onAdd
             Box(
                 Modifier
                     .size(QhSpacing.minTouch)
-                    .pressable(onClick = onAdd, haptic = HapticKind.Tick, shape = CircleShape, role = Role.Button),
+                    .pressable(onClick = tracked("add_card_row_add", onAdd), haptic = HapticKind.Tick, shape = CircleShape, role = Role.Button),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {

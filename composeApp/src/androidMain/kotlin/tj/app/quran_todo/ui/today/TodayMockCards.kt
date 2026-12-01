@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +99,7 @@ internal fun ContinueGreenCard(item: ContinueUi, arabic: String?, copy: TodayCop
             .fillMaxWidth()
             .sharedBoundsKey(SharedKeys.surahContainer(origin, item.surah), SharedResize.Remeasure),
         color = colors.primary,
-        onClick = { actions.openReader(item) },
+        onClick = tracked("continue_green_card_open_reader") { actions.openReader(item) },
         contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 18.dp),
     ) {
         Text(copy.cardTitle(TodayCardId.CONTINUE), style = type.label, color = on.copy(alpha = 0.78f))
@@ -149,7 +150,7 @@ internal fun LessonRowCard(
     val subtitle = listOfNotNull(place, if (card.minutes > 0) "≈${copy.minutesShort(card.minutes)}" else null).joinToString(" · ")
     MockCard(
         modifier = modifier.fillMaxWidth().sharedBoundsKey(SharedKeys.LessonCard, SharedResize.Remeasure),
-        onClick = {
+        onClick = tracked("lesson_row_card_lesson_card_tap") {
             haptics.perform(HapticKind.Tick)
             homeViewModel.onLessonCardTap()
             actions.openLesson()
@@ -185,7 +186,7 @@ internal fun MeaningFeedCard(ui: TodayUi, copy: TodayCopy, actions: TodayActions
     val colors = QhTheme.colors
     val type = QhTheme.type
     val feed = ui.feedAyah
-    MockCard(modifier = modifier.fillMaxWidth(), onClick = { actions.openFeed(0, 0) }) {
+    MockCard(modifier = modifier.fillMaxWidth(), onClick = tracked("meaning_feed_card_open_feed") { actions.openFeed(0, 0) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(copy.cardTitle(TodayCardId.MEANING_FEED), style = type.title2, color = colors.ink, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
@@ -218,7 +219,7 @@ internal fun KhatmHalfCard(ui: TodayUi, copy: TodayCopy, actions: TodayActions, 
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = copy.cardTitle(TodayCardId.KHATM) + if (state != null) " $percent %" else ""
         },
-        onClick = if (state != null) actions.openKhatm else actions.openKhatm,
+        onClick = tracked("today_khatm_card_open", actions.openKhatm),
     ) {
         ProgressRing(progress = fraction, size = 56.dp, strokeWidth = 6.dp, color = colors.gold, trackColor = goldTrack) {
             if (state != null) Text("$percent %", style = type.label.copy(fontSize = 13.sp), color = colors.gold)
@@ -241,7 +242,7 @@ internal fun PlanHalfCard(home: HomeUi, copy: TodayCopy, actions: TodayActions, 
     val language = LocalAppLanguage.current
     val row = home.planRow
     val name = remember(row, language) { row?.let { progressCopy(language).scopeName(it.scope) } }
-    MockCard(modifier = modifier, onClick = actions.openPlan) {
+    MockCard(modifier = modifier, onClick = tracked("plan_half_card_open_plan", actions.openPlan)) {
         Text(copy.cardTitle(TodayCardId.PLAN), style = type.label, color = colors.inkSecondary)
         Spacer(Modifier.height(10.dp))
         if (row != null && name != null) {

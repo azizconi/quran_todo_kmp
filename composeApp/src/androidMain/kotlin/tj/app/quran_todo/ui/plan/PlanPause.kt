@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -102,7 +103,7 @@ internal fun PauseSection(
     if (pause == null || today !in pause) {
         QhCard(
             modifier = modifier.fillMaxWidth(),
-            onClick = onPause,
+            onClick = tracked("pause_section_pause", onPause),
             contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
@@ -138,14 +139,14 @@ internal fun PauseSection(
         ) {
             QhButton(
                 text = copy.resumeNow,
-                onClick = onResume,
+                onClick = tracked("pause_section_resume", onResume),
                 modifier = Modifier.fillMaxWidth(),
                 size = QhButtonSize.M,
             )
             if (PauseSheetMath.canExtend(pause, today)) {
                 QhButton(
                     text = copy.extend,
-                    onClick = onExtend,
+                    onClick = tracked("pause_section_extend", onExtend),
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -199,7 +200,7 @@ internal fun PauseSheet(
                     QhChip(
                         label = copy.days(preset),
                         selected = days == preset,
-                        onClick = { days = PauseSheetMath.clamp(preset, pause, today) },
+                        onClick = tracked("hide_then_days") { days = PauseSheetMath.clamp(preset, pause, today) },
                         enabled = preset >= minimum,
                     )
                 }
@@ -212,7 +213,7 @@ internal fun PauseSheet(
                 QhIconButton(
                     icon = Icons.Rounded.Remove,
                     contentDescription = copy.less,
-                    onClick = { days = PauseSheetMath.clamp(days - 1, pause, today) },
+                    onClick = tracked("hide_then_days_2") { days = PauseSheetMath.clamp(days - 1, pause, today) },
                     enabled = days > minimum,
                 )
                 Text(
@@ -227,7 +228,7 @@ internal fun PauseSheet(
                 QhIconButton(
                     icon = Icons.Rounded.Add,
                     contentDescription = copy.more,
-                    onClick = { days = PauseSheetMath.clamp(days + 1, pause, today) },
+                    onClick = tracked("hide_then_days_3") { days = PauseSheetMath.clamp(days + 1, pause, today) },
                     enabled = days < PlanPauses.MAX_DAYS,
                 )
             }
@@ -243,7 +244,7 @@ internal fun PauseSheet(
             )
             QhButton(
                 text = if (extending) copy.confirmExtend else copy.confirmPause,
-                onClick = { hideThen { onConfirm(days) } },
+                onClick = tracked("hide_then_hide_then") { hideThen { onConfirm(days) } },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !extending || shift > 0,
             )

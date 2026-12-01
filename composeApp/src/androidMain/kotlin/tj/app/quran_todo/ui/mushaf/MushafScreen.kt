@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import androidx.compose.ui.geometry.Offset
@@ -264,6 +267,27 @@ fun MushafScreen(
     LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { viewModel.onPageSettled(it + 1) }
     }
+    // A page turned by the finger (not by a jump from the menu or the player): `ui_gesture` swipe. The pager is reversed (RTL book), so
+    // a later page comes in from the left: the finger moves to the right.
+    val trackScreen = LocalTrackScreen.current
+    LaunchedEffect(pagerState) {
+        var dragged = false
+        launch {
+            pagerState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true }
+        }
+        var previous = pagerState.settledPage
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            if (dragged && page != previous) {
+                UiTelemetry.gesture(
+                    trackScreen,
+                    if (page > previous) UiTelemetry.Gestures.SWIPE_RIGHT else UiTelemetry.Gestures.SWIPE_LEFT,
+                    "page",
+                )
+            }
+            dragged = false
+            previous = page
+        }
+    }
 
     // The tap on the page hides and shows the margins; a tap on an ayah marks it, another tap on the same ayah lets it go.
     var chromeVisible by rememberSaveable { mutableStateOf(!uiPrefs.mushafFocus.value) }
@@ -506,7 +530,7 @@ fun MushafScreen(
         ) {
             MushafFocusButton(
                 label = mushafText.focusAction,
-                onClick = {
+                onClick = tracked("show_chrome_selected_text") {
                     selectedText = null
                     showChrome(false)
                     hintTick++

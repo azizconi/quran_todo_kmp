@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -103,7 +104,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 if (fullTextUrl != null) {
                     QhButton(
                         text = copy.privacyFullText,
-                        onClick = {
+                        onClick = tracked("privacy_screen_open_link") {
                             if (!openLink(context, fullTextUrl)) {
                                 toaster.show(settingsCopy.linkUnavailable, ToastKind.Error)
                             }
@@ -115,7 +116,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 if (contactEmail != null) {
                     QhButton(
                         text = copy.privacyContact,
-                        onClick = {
+                        onClick = tracked("privacy_screen_open_mail_to") {
                             if (!openMailTo(context, contactEmail)) {
                                 toaster.show(settingsCopy.linkUnavailable, ToastKind.Error)
                             }

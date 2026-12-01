@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -136,7 +137,7 @@ private fun SheetHeader(title: String, closeLabel: String, onClose: () -> Unit) 
                 .size(QhSpacing.minTouch)
                 .clip(CircleShape)
                 .background(colors.surfaceMuted)
-                .pressable(onClick = onClose, shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
+                .pressable(onClick = tracked("sheet_header_close", onClose), shape = CircleShape, role = Role.Button, onClickLabel = closeLabel)
                 .semantics { contentDescription = closeLabel },
             contentAlignment = Alignment.Center,
         ) {

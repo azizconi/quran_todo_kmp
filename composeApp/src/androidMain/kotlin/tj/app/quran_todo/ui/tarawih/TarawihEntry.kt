@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.tarawih
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +42,7 @@ fun rememberTarawihIsOpen(epochDay: Int): Boolean {
 fun TarawihRow(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val copy = rememberSeasonUiCopy()
     val colors = QhTheme.colors
-    QhCard(modifier.fillMaxWidth(), onClick = onOpen) {
+    QhCard(modifier.fillMaxWidth(), onClick = tracked("tarawih_row_open", onOpen)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),

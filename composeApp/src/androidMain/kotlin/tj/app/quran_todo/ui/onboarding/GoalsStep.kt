@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,7 +102,7 @@ internal fun GoalsStep(
                     Goal.MEMORIZE -> copy.goalMemorizeHint
                 },
                 selected = goal in goals,
-                onClick = { onToggle(goal) },
+                onClick = tracked("goals_step_toggle") { onToggle(goal) },
             )
         }
         AnimatedVisibility(
@@ -140,10 +141,10 @@ private fun GoalCard(icon: ImageVector, title: String, hint: String, selected: B
             .clip(shape)
             .background(colors.surface)
             .border(if (selected) 2.dp else 0.dp, if (selected) colors.primary else androidx.compose.ui.graphics.Color.Transparent, shape)
-            .clickable(interactionSource = interaction, indication = null) {
+            .clickable(interactionSource = interaction, indication = null, onClick = tracked("goal_card_click") {
                 haptics.perform(HapticKind.Segment)
                 onClick()
-            }
+            })
             .semantics { role = Role.Checkbox; this.selected = selected },
     ) {
         Row(

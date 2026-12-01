@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.season
 
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.runtime.Composable
@@ -41,7 +42,7 @@ internal fun SeasonSection(language: AppLanguage, modifier: Modifier = Modifier,
             QhSwitchRow(
                 title = copy.notifyLabel(kind),
                 checked = kind in on,
-                onCheckedChange = { enable ->
+                onCheckedChange = trackedValue("season_section_pending") { enable ->
                     if (enable) {
                         pending = kind
                         requestPermission()

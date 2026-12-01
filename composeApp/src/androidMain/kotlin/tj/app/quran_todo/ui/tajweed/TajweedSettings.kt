@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.tajweed
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
@@ -62,7 +64,7 @@ fun TajweedSettingsRows() {
     QhSwitchRow(
         title = copy.switchTitle,
         checked = enabled,
-        onCheckedChange = { on ->
+        onCheckedChange = trackedValue("tajweed_settings_rows_set_tajweed") { on ->
             prefs.setTajweed(on)
             if (on) store.ensureDownloaded(force = true)
         },
@@ -81,7 +83,7 @@ fun TajweedSettingsRows() {
         )
     }
     QhRowDivider(startIndent = QhSpacing.card)
-    QhNavRow(title = copy.legendRow, onClick = { legendOpen = true })
+    QhNavRow(title = copy.legendRow, onClick = tracked("tajweed_settings_rows_legend_open") { legendOpen = true })
     if (legendOpen) TajweedLegendSheet(onDismiss = { legendOpen = false })
 }
 
@@ -108,7 +110,7 @@ private fun TajweedFileStatus(availability: TajweedAvailability, copy: TajweedCo
                 Box(
                     Modifier
                         .heightIn(min = QhSpacing.minTouch)
-                        .pressable(onClick = onRetry, shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
+                        .pressable(onClick = tracked("tajweed_file_status_retry", onRetry), shape = QhTheme.shapes.sm, onClickLabel = copy.retry)
                         .padding(horizontal = QhSpacing.x2),
                     contentAlignment = Alignment.Center,
                 ) {

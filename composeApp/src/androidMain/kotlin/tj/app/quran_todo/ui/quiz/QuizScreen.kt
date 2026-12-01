@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
@@ -234,7 +235,7 @@ private fun QuizTopBar(title: String, copy: QuizCopy, progress: String?, onBack:
         QhIconButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = copy.back,
-            onClick = onBack,
+            onClick = tracked("quiz_top_bar_back", onBack),
             filled = false,
         )
         Text(

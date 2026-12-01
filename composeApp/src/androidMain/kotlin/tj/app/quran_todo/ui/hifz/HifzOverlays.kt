@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,12 +115,12 @@ private fun LeaveSheet(mode: HifzMode, session: HifzSession) {
             ) {
                 QhButton(
                     text = copy.keepGoing,
-                    onClick = { hideThen(viewModel::dismissExitPrompt) },
+                    onClick = tracked("leave_sheet_hide_then") { hideThen(viewModel::dismissExitPrompt) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 QhButton(
                     text = copy.leave,
-                    onClick = { hideThen(viewModel::exit) },
+                    onClick = tracked("leave_sheet_hide_then_2") { hideThen(viewModel::exit) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,

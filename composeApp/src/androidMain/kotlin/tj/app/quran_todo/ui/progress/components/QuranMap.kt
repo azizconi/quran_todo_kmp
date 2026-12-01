@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -209,7 +210,7 @@ private fun QuranMapGrid(
                                 copy = copy,
                                 isSelected = selected == cell.number,
                                 waveTime = waveTime,
-                                onClick = { selected = if (selected == cell.number) null else cell.number },
+                                onClick = tracked("quran_map_grid_selected") { selected = if (selected == cell.number) null else cell.number },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -496,7 +497,7 @@ private fun BubbleBody(
             Modifier
                 .minimumInteractiveComponentSize()
                 .heightIn(min = 36.dp)
-                .pressable(onClick = onOpen, shape = pill, highlight = false, role = Role.Button)
+                .pressable(onClick = tracked("bubble_body_open", onOpen), shape = pill, highlight = false, role = Role.Button)
                 .clip(pill)
                 .background(palette.onBubble)
                 .padding(horizontal = QhSpacing.x4),

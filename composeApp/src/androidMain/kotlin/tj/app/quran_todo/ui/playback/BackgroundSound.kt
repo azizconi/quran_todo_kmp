@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.playback
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
@@ -125,7 +126,7 @@ fun BackgroundSoundCard(copy: AudioCopy, modifier: Modifier = Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                 QhButton(
                     text = copy.backgroundOpenSettings,
-                    onClick = {
+                    onClick = tracked("background_sound_card_card_answered") {
                         tracker.onCardAnswered()
                         visible = false
                         BackgroundSound.openSettings(context)
@@ -136,7 +137,7 @@ fun BackgroundSoundCard(copy: AudioCopy, modifier: Modifier = Modifier) {
                 )
                 QhButton(
                     text = copy.backgroundNotNow,
-                    onClick = {
+                    onClick = tracked("background_sound_card_card_answered_2") {
                         tracker.onCardAnswered()
                         visible = false
                     },

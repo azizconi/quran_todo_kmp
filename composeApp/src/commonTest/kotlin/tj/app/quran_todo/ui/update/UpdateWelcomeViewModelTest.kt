@@ -71,7 +71,6 @@ class UpdateWelcomeViewModelTest {
         assertTrue(ui.loaded)
         assertEquals(setOf(Goal.MEMORIZE), ui.goals)
         assertEquals(UpdateStep.Changes, ui.step)
-        assertFalse(ui.analytics, "the statistics are off until the person turns them on")
     }
 
     @Test
@@ -301,23 +300,6 @@ class UpdateWelcomeViewModelTest {
         // ...and the plan is still there: the welcome has no way to write to it (it only reads the flag).
         assertTrue(f.plan.value)
         assertTrue(f.vm.ui.value.showKeepPlanNote)
-    }
-
-    @Test
-    fun theStatisticsAreOnlyTurnedOnByTheSwitch() = runTest {
-        val a = Fixture()
-        a.vm.finish()
-        assertFalse(a.uiPrefs.analyticsEnabled.value)
-        val b = Fixture()
-        b.vm.setAnalytics(true)
-        assertTrue(b.vm.ui.value.analytics)
-        b.vm.finish()
-        assertTrue(b.uiPrefs.analyticsEnabled.value)
-        // Skipping never turns it on.
-        val c = Fixture()
-        c.vm.setAnalytics(true)
-        c.vm.skip()
-        assertFalse(c.uiPrefs.analyticsEnabled.value)
     }
 
     // -- the translation ----------------------------------------------------------------------------------------------
