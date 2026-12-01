@@ -37,6 +37,32 @@ setting change, what is read and for how long, which features are used. It repla
 - A SwiftUI helper (`.trackTap(screen, element)` / `TrackedButton`) and wire it to every control of every screen, sheet and
   dialog; same gestures and `surah_opened` sources as Android.
 
+## Round 2 (2026-12-01): time, sessions, notifications
+- `screen_time{screen_name, duration_sec}`: sent by `TelemetryGate` for the screen being left (another screen_view, or the app
+  going to the background). Under 1 s is not sent; capped at 3 h. Needs every screen to log a screen_view.
+- `app_opened{kind: cold|warm}` on every coming to the front, `app_closed{duration_sec}` on every going to the background
+  (`AppSessionTelemetry`; Android process lifecycle, iOS scene phase).
+- `notification_shown{kind}`, `notification_opened{kind, action}`, `notification_dismissed{kind}` for every notification the app
+  posts (`NotificationTelemetry`). Old `reminder_shown` / `reminder_opened` / `widget_opened` stay for the old reports.
+- Gestures `back` (a screen left by back / edge swipe) and `dismiss` (a sheet or dialog closed without a choice).
+
+## Which report answers which question (GA4 → Explore)
+| Question | Event and breakdown |
+|---|---|
+| Do people come back? | built-in Retention + `app_opened` users per day; `kind=warm` share |
+| How long is a visit? | `app_closed` · sum/avg of `duration_sec` |
+| Which screens hold people? | `screen_time` · `screen_name` · sum and avg `duration_sec` |
+| What do they tap / ignore? | `ui_tap` · `screen_name` × `element` (an element never tapped is a feature not used) |
+| How do they move? | `ui_gesture` · `gesture` × `screen_name`; Path exploration on `screen_view` |
+| Which surahs? | `surah_opened` / `surah_read` · `surah`; `reader_closed` · `duration_sec` |
+| Do notifications work? | `notification_opened` / `notification_shown` per `kind`; `notification_dismissed` per `kind` |
+| Which settings are changed? | `setting_changed` · `key` × `setting_value` |
+| Do they like it? | retention, `rate_app_tapped`, `review_prompt_requested`; repeated use of a feature over weeks |
+
+GA4 custom definitions to register (event scope): `element`, `gesture`, `surah`, `screen_name`, `source`, `reading_mode`, `key`,
+`setting_value`, `kind`, `action`; metric `duration_sec` (seconds). Until they are registered the values are collected but not
+shown in standard reports (Explore and BigQuery still see them only after registration for GA4 UI).
+
 ## Outside the code
 - App Store privacy label: from "Data Not Collected" to Usage Data (Product Interaction), Diagnostics (Crash, Performance),
   Identifiers? no. Not linked to the user, not used for tracking. Needs the owner's OK before `asc` push.
