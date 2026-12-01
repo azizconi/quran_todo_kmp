@@ -31,8 +31,21 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -100,6 +113,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val bodySize = (fontSize * 0.62f).coerceIn(15f, 24f)
     val bodyStyle = remember(type, bodySize) { type.body.copy(fontSize = bodySize.sp, lineHeight = (bodySize * 1.55f).sp) }
     val arabicBodyStyle = remember(type, quranFamily, bodySize) { type.quranBody(quranFamily, (bodySize * 1.25f).sp) }
+    val reduced = LocalReducedMotion.current
 
     AboutScaffold(title = copy.title, backLabel = settingsCopy.native.back, onBack = onBack) { stagger ->
         // Which ayah, and the arrows.
@@ -115,15 +129,33 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
                 onClick = { viewModel.go(-1) },
                 enabled = ayah > 1,
             )
-            Text(
-                text = "$surahName · ${copy.ayahWord} $ayah",
-                style = type.title2,
-                color = colors.ink,
-                textAlign = TextAlign.Center,
+            // The number rolls up or down with the ayah (the reduced motion: a plain fade).
+            AnimatedContent(
+                targetState = ayah,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = QhSpacing.x2),
-            )
+                transitionSpec = {
+                    if (reduced) {
+                        fadeIn(tween(QhMotion.Short)) togetherWith fadeOut(tween(QhMotion.Short))
+                    } else if (targetState > initialState) {
+                        (slideInVertically(tween(QhMotion.Short)) { it / 2 } + fadeIn(tween(QhMotion.Short))) togetherWith
+                            (slideOutVertically(tween(QhMotion.Short)) { -it / 2 } + fadeOut(tween(QhMotion.Short)))
+                    } else {
+                        (slideInVertically(tween(QhMotion.Short)) { -it / 2 } + fadeIn(tween(QhMotion.Short))) togetherWith
+                            (slideOutVertically(tween(QhMotion.Short)) { it / 2 } + fadeOut(tween(QhMotion.Short)))
+                    }
+                },
+                label = "tafsir-ayah-number",
+            ) { number ->
+                Text(
+                    text = "$surahName · ${copy.ayahWord} $number",
+                    style = type.title2,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = copy.nextAyah,
@@ -133,8 +165,14 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
         }
 
         // The ayah and its translation.
-        page?.let { shown ->
-            QhCard(Modifier.staggeredEnter(1, stagger)) {
+        // The ayah cross-fades to the next one (the card keeps its place; a fade under reduced motion too).
+        AnimatedContent(
+            targetState = page,
+            contentKey = { it?.arabic },
+            transitionSpec = { fadeIn(tween(QhMotion.Medium)) togetherWith fadeOut(tween(QhMotion.Short)) },
+            label = "tafsir-ayah-card",
+        ) { shown ->
+            if (shown != null) QhCard(Modifier.staggeredEnter(1, stagger)) {
                 Text(
                     text = displayQuranText(shown.arabic),
                     style = arabicStyle,
@@ -247,8 +285,11 @@ private fun PassageText(
 ) {
     val face = LocalReadingFontStyle.current
     val colors = QhTheme.colors
-    val blocks by produceState<List<AnnotatedString>?>(null, passage.text, quranFamily) {
-        value = withContext(Dispatchers.Default) { blocksOf(passage.text, quranFamily) }
+    // The Arabic commentary (Muyassar) is set right to left and end-aligned; the Arabic runs of the others are 1.1 times the text.
+    val rtl = source == TafsirSource.Muyassar
+    val arabicSize = if (rtl) bodyStyle.fontSize else bodyStyle.fontSize * 1.1f
+    val blocks by produceState<List<AnnotatedString>?>(null, passage.text, quranFamily, arabicSize) {
+        value = withContext(Dispatchers.Default) { blocksOf(passage.text, quranFamily, arabicSize) }
     }
     val shown = blocks
     if (shown == null) {
@@ -256,15 +297,23 @@ private fun PassageText(
         LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        shown.forEach { block ->
-            Text(text = displayQuranText(block, face), style = bodyStyle, color = colors.ink, modifier = Modifier.fillMaxWidth())
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            shown.forEach { block ->
+                Text(
+                    text = displayQuranText(block, face),
+                    style = bodyStyle,
+                    color = colors.ink,
+                    textAlign = if (rtl) TextAlign.End else TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
 
 /** The text as the screen draws it: plain paragraphs, or the HTML of [TafsirHtml.blocks] read by `AnnotatedString.fromHtml`. */
-private fun blocksOf(text: String, quranFamily: FontFamily): List<AnnotatedString> {
+private fun blocksOf(text: String, quranFamily: FontFamily, arabicSize: TextUnit): List<AnnotatedString> {
     val html = TafsirHtml.isHtml(text)
     return TafsirHtml.blocks(text).map { block ->
         val annotated = if (html) {
@@ -276,7 +325,7 @@ private fun blocksOf(text: String, quranFamily: FontFamily): List<AnnotatedStrin
         } else {
             AnnotatedString(block)
         }
-        withArabicFont(trimmed(annotated), quranFamily)
+        withArabicFont(trimmed(annotated), quranFamily, arabicSize)
     }
 }
 
@@ -291,12 +340,12 @@ private fun trimmed(text: AnnotatedString): AnnotatedString {
 private val ArabicRun = Regex("[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF][\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF\\s]*")
 
 /** Arabic inside a Russian or English commentary (the ayahs it quotes) is drawn in the reading font; the text keeps its direction. */
-private fun withArabicFont(text: AnnotatedString, family: FontFamily): AnnotatedString {
+private fun withArabicFont(text: AnnotatedString, family: FontFamily, size: TextUnit): AnnotatedString {
     val runs = ArabicRun.findAll(text.text).toList()
     if (runs.isEmpty()) return text
     return buildAnnotatedString {
         append(text)
-        runs.forEach { run -> addStyle(SpanStyle(fontFamily = family), run.range.first, run.range.last + 1) }
+        runs.forEach { run -> addStyle(SpanStyle(fontFamily = family, fontSize = size), run.range.first, run.range.last + 1) }
     }
 }
 

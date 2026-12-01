@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,7 +63,13 @@ import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.i18n.TranslationCopy
 import tj.app.quran_todo.ui.i18n.rememberTranslationCopy
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.rotate
 import tj.app.quran_todo.ui.reader.components.SheetTitle
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -129,7 +134,9 @@ fun TranslationSheet(onDismiss: () -> Unit) {
     val searchable = remember { TranslationCatalog.textLanguages().size >= TranslationPickerModel.SEARCH_FROM }
     var othersOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptics = LocalHaptics.current
     val pick: (TranslationEdition) -> Unit = { edition ->
+        haptics.perform(HapticKind.Segment)
         TranslationChoice.store.select(language, edition)
         onDismiss()
     }
@@ -225,10 +232,17 @@ private fun OthersHeader(open: Boolean, copy: TranslationCopy, onToggle: () -> U
             color = colors.ink,
             modifier = Modifier.weight(1f),
         )
+        // The chevron turns over when the list opens (a spring; a snap under reduced motion), as on iOS.
+        val turn by animateFloatAsState(
+            targetValue = if (open) 180f else 0f,
+            animationSpec = QhMotion.gentle<Float>().orSnap(),
+            label = "others-chevron",
+        )
         Icon(
-            imageVector = if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            imageVector = Icons.Rounded.ExpandMore,
             contentDescription = null,
             tint = colors.inkSecondary,
+            modifier = Modifier.rotate(turn),
         )
     }
 }

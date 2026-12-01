@@ -529,6 +529,7 @@ private fun AnswerBar(
             onClick = { viewModel.markAyah(key, item.inSurah, remembered = false) },
             modifier = modifier,
             variant = QhButtonVariant.Tonal,
+            haptic = HapticKind.Reject,
             maxLines = 2,
         )
     }

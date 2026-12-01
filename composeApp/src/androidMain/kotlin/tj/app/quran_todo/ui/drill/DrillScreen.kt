@@ -10,6 +10,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.alpha
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -364,6 +370,24 @@ private fun DrillCard(viewModel: DrillViewModel, host: DrillHost, copy: DrillCop
 @Composable
 private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDone: () -> Unit) {
     val colors = QhTheme.colors
+    val haptics = LocalHaptics.current
+    val reduced = LocalReducedMotion.current
+    // The check and the words fade in and rise 12 dp; the finish is a success.
+    var shown by remember { mutableStateOf(false) }
+    val fade by animateFloatAsState(
+        targetValue = if (shown || reduced) 1f else 0f,
+        animationSpec = QhMotion.enter(QhMotion.Long),
+        label = "drill-done-fade",
+    )
+    val rise by animateDpAsState(
+        targetValue = if (shown || reduced) 0.dp else 12.dp,
+        animationSpec = QhMotion.enter(QhMotion.Long),
+        label = "drill-done-rise",
+    )
+    LaunchedEffect(Unit) {
+        haptics.perform(HapticKind.Success)
+        shown = true
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -372,7 +396,10 @@ private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDo
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            Modifier.weight(1f),
+            Modifier
+                .weight(1f)
+                .alpha(fade)
+                .offset(y = rise),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3, Alignment.CenterVertically),
         ) {

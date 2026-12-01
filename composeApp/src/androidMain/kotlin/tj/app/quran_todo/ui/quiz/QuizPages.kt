@@ -61,6 +61,8 @@ import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.ui.i18n.QuizCopy
 import tj.app.quran_todo.ui.i18n.passageRangeLabel
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.AyahWords
@@ -82,6 +84,7 @@ internal fun SelfGradedPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val language = LocalAppLanguage.current
     val names by viewModel.chapterNames.collectAsState()
     val type = QhTheme.type
@@ -101,7 +104,7 @@ internal fun SelfGradedPage(
                         modifier = Modifier.weight(1f),
                         variant = QhButtonVariant.Tonal,
                     )
-                    QhButton(text = copy.knew, onClick = { viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
+                    QhButton(text = copy.knew, onClick = { haptics.perform(HapticKind.Success); viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
                 }
             }
         },
@@ -194,6 +197,7 @@ internal fun OrderPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val type = QhTheme.type
     val colors = QhTheme.colors
     val answer = session.currentAnswer
@@ -239,7 +243,7 @@ internal fun OrderPage(
                     ayah = ayah,
                     place = session.picks.indexOf(ayah) + 1,
                     tone = tone,
-                    onClick = if (answer == null) ({ viewModel.pick(ayah) }) else null,
+                    onClick = if (answer == null) ({ haptics.perform(HapticKind.Segment); viewModel.pick(ayah) }) else null,
                     copy = copy,
                     arabicStyle = arabicStyle,
                 )
@@ -368,6 +372,7 @@ internal fun WherePage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val language = LocalAppLanguage.current
     val names by viewModel.chapterNames.collectAsState()
     val family = getQuranFontFamily()
@@ -403,7 +408,10 @@ internal fun WherePage(
                         surah == session.chosen -> OptionState.Wrong
                         else -> OptionState.Dim
                     },
-                    onClick = { viewModel.choose(surah) },
+                    onClick = {
+                        if (answer == null) haptics.perform(HapticKind.Segment)
+                        viewModel.choose(surah)
+                    },
                 )
             }
         }
@@ -478,6 +486,7 @@ internal fun TellApartPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val similar = rememberSimilarCopy()
     val label = rememberPlaceLabel()
     val revealed = session.revealed
@@ -497,7 +506,7 @@ internal fun TellApartPage(
                         modifier = Modifier.weight(1f),
                         variant = QhButtonVariant.Tonal,
                     )
-                    QhButton(text = similar.knewApart, onClick = { viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
+                    QhButton(text = similar.knewApart, onClick = { haptics.perform(HapticKind.Success); viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
                 }
             }
         },
@@ -550,6 +559,9 @@ internal fun QuizResultPage(
     val known = session.known
     val total = session.total
     val missed = session.answers.filter { !it.knew }
+    val haptics = LocalHaptics.current
+    // A flawless result is a success; a result with misses plays nothing.
+    LaunchedEffect(Unit) { if (missed.isEmpty()) haptics.perform(HapticKind.Success) }
     val marked = session.answers.any { it.hardAyahs.isNotEmpty() }
 
     // The ring fills and its number rolls up, calmly: no burst, nothing falls.
