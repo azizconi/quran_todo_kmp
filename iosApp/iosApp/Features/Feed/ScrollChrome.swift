@@ -248,9 +248,10 @@ struct ScrollScale: View {
     }
 }
 
-/// The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 44 pt, icons only (owner 2026-12-01: the
-/// icons say it); «Слушать», «Сохранить», «Поделиться» stay for VoiceOver. The text of the page keeps `ScrollLayout.sideInset` free.
-struct ScrollActionColumn: View {
+/// The three actions in a row at the bottom, centred (owner 2026-12-01: the column on the right made the text too narrow): round glass
+/// buttons of 44 pt with 20 pt between them, icons only (the icons say it); «Слушать», «Сохранить», «Поделиться» stay for VoiceOver. The
+/// text of the page keeps `ScrollLayout.sideInset` free; the row is narrow and never meets the scale at the right edge.
+struct ScrollActionRow: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     let listening: Bool
@@ -266,7 +267,7 @@ struct ScrollActionColumn: View {
     static let size: CGFloat = 44
 
     var body: some View {
-        VStack(spacing: QhSpacing.x3) {
+        HStack(spacing: 20) {
             item(symbol: listening ? "pause.fill" : "headphones", label: listenLabel, active: listening, action: onListen)
             item(symbol: bookmarked ? "bookmark.fill" : "bookmark", label: saveLabel, active: bookmarked, bounce: bookmarked, action: onSave)
             item(symbol: "square.and.arrow.up", label: shareLabel, active: false, action: onShare)

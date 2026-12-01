@@ -229,12 +229,12 @@ private fun GlassIconButton(icon: ImageVector, label: String, onClick: () -> Uni
 }
 
 /**
- * The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 dp, icons only (owner 2026-12-01:
- * the icons say it). The names «Слушать», «Сохранить», «Поделиться» are what TalkBack reads (and the click label). The text of the page
- * keeps [SideInset] free on both sides.
+ * The three actions in a row at the bottom, centred (owner 2026-12-01: the column on the right made the text too narrow): round glass
+ * buttons of 48 dp with 20 dp between them, icons only (the icons say it). The names «Слушать», «Сохранить», «Поделиться» are what TalkBack reads (and the click label). The text of the page
+ * keeps [SideInset] free on both sides; the row is narrow (184 dp) and never meets the scale at the right edge.
  */
 @Composable
-internal fun ScrollActionColumn(
+internal fun ScrollActionRow(
     listening: Boolean,
     bookmarked: Boolean,
     enabled: Boolean,
@@ -249,10 +249,10 @@ internal fun ScrollActionColumn(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Row(
         modifier,
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         ActionItem(
             icon = if (listening) Icons.Rounded.Pause else Icons.Rounded.Headphones,
@@ -318,12 +318,13 @@ private fun ActionItem(
     }
 }
 
-private val ActionButtonSize = 48.dp
+/** The size of an action button; the page keeps this much (plus a gap) free at the bottom for the row. */
+internal val ActionButtonSize = 48.dp
 
 /**
  * The scale of the surah at the right edge, a scrubber (owner 2026-12-01: it was hard to grab and it jumped). A thin line with the part
- * read filled and a pill handle on it. The grab zone is [ScaleGrab] wide (the touch minimum), the line stays at the edge; the buttons of
- * the column lie on top of it and keep their own touches. Around the handle the system Back swipe of the right edge is switched off, so
+ * read filled and a pill handle on it. The grab zone is [ScaleGrab] wide (the touch minimum), the line stays at the edge; the strip is
+ * clear of the row of buttons, which is centred. Around the handle the system Back swipe of the right edge is switched off, so
  * a drag is not taken for Back.
  *
  * Moves: while the pages are swiped the handle slides with the finger ([drift] is how far the pager is from the page of [ayah], in pages),
@@ -504,10 +505,10 @@ internal fun SurahScale(
     }
 }
 
-/** The width of the strip at the right edge where the line of the scale is drawn (the column of buttons stands left of it). */
+/** The width of the strip at the right edge where the line of the scale is drawn (the text stands left of it). */
 internal val ScaleTouch = 24.dp
 
-/** The width of the zone that grabs the scale: the touch minimum. It reaches under the buttons, which keep their own touches. */
+/** The width of the zone that grabs the scale: the touch minimum. It stays at the right edge, clear of the row of buttons. */
 internal val ScaleGrab = 48.dp
 
 /**

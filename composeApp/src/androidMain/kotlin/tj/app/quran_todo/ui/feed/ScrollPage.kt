@@ -225,9 +225,10 @@ internal fun ScrollPage(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace + 8.dp).size(28.dp),
             )
         } else if (isCurrent && showHint) {
+            // bottomSpace clears the row of actions (barSpace + 48 + 16); the chip sits 12 above the row, so 4 less.
             SwipeHint(
                 hint = reading.scrollHint,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace - 4.dp),
             )
         }
     }

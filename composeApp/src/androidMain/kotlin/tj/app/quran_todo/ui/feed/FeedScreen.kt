@@ -231,7 +231,7 @@ fun FeedScreen(
                         copy = copy,
                         reading = reading,
                         topSpace = topSpace,
-                        bottomSpace = barSpace,
+                        bottomSpace = barSpace + ActionButtonSize + 16.dp,
                         onTap = { chromeShown = !chromeShown },
                         onDoubleTap = addBookmark,
                         onLongPress = {
@@ -252,7 +252,7 @@ fun FeedScreen(
                     copy = copy,
                     reading = reading,
                     topSpace = topSpace,
-                    bottomSpace = barSpace,
+                    bottomSpace = barSpace + ActionButtonSize + 16.dp,
                     onOpenNext = { number -> viewModel.jumpTo(number, 1) },
                     onMarkKhatm = {
                         viewModel.markKhatm { ok ->
@@ -336,12 +336,13 @@ fun FeedScreen(
 
         AnimatedVisibility(
             visible = chromeVisible,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = ScaleTouch),
-            enter = fadeIn(tween(QhMotion.Short)),
-            exit = fadeOut(tween(QhMotion.Short)),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barSpace),
+            // Like the top bar but from below: a small slide up with the fade; under reduced motion: fade only.
+            enter = if (reduced) fadeIn(tween(QhMotion.Short)) else slideInVertically(QhMotion.snappy()) { it / 4 } + fadeIn(tween(QhMotion.Short)),
+            exit = if (reduced) fadeOut(tween(QhMotion.Short)) else slideOutVertically(QhMotion.snappy()) { it / 4 } + fadeOut(tween(QhMotion.Short)),
         ) {
             CompositionLocalProvider(LocalDensity provides barDensity) {
-                ScrollActionColumn(
+                ScrollActionRow(
                     listening = ui.listening,
                     bookmarked = ui.bookmarked,
                     enabled = current != null || ui.item is ScrollItem.SurahEnd,

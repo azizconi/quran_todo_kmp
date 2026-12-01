@@ -1,10 +1,11 @@
 import ComposeApp
 import SwiftUI
 
-/// The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen). On the
-/// right it keeps the scale (24), the column of buttons (44) and a gap free; the left takes the same, so the text is centred.
+/// The side margin of the text, the same on the left and the right (owner 2026-12-01: the text stands in the middle of the screen and must
+/// be wide enough to read). On the right it keeps the scale line (24) and a gap free; the left takes the same, so the text is centred.
+/// The actions stand in a row at the bottom, not at the sides, so the text gets the width: 36 pt each side.
 enum ScrollLayout {
-    static let sideInset: CGFloat = 76
+    static let sideInset: CGFloat = 36
 }
 
 /// One page of «Листать»: one ayah. The translation is big and in the middle, the Arabic above it is smaller and muted (it can be turned
