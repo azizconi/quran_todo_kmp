@@ -60,8 +60,8 @@ setting change, what is read and for how long, which features are used. It repla
 | Do they like it? | retention, `rate_app_tapped`, `review_prompt_requested`; repeated use of a feature over weeks |
 
 GA4 custom definitions to register (event scope): `element`, `gesture`, `surah`, `screen_name`, `source`, `reading_mode`, `key`,
-`setting_value`, `kind`, `action`; metric `duration_sec` (seconds). Until they are registered the values are collected but not
-shown in standard reports (Explore and BigQuery still see them only after registration for GA4 UI).
+`setting_value`, `kind`, `action`; metric `duration_sec` (seconds). GA4 shows a parameter in reports only from the day it is
+registered (not retroactively), so register them before the release that sends them.
 
 ## Outside the code
 - App Store privacy label: from "Data Not Collected" to Usage Data (Product Interaction), Diagnostics (Crash, Performance),
