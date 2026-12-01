@@ -24,6 +24,11 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import tj.app.quran_todo.ui.motion.rememberSharedSettled
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -117,10 +122,13 @@ fun FeedScreen(
     val prefs = koinInject<UiPrefs>()
     val place = ui.place
 
+    // The first page is known before the first frame, from the link or the one saved place (as on iOS), so the pager never starts on
+    // a neighbour and slides or flashes it: the model's own page may still be the one of an older place.
     val start = remember(route) {
-        if (route.surah > 0 && firstTime) ScrollPages.pageOfIndex(FeedMath.indexOf(route.surah, route.ayah.coerceAtLeast(1))) else viewModel.ui.value.page
+        FeedStart.page(route.surah.takeIf { it > 0 && firstTime }, route.ayah, prefs.readingPlace.value?.feedIndex)
     }
     val pagerState = rememberPagerState(initialPage = start) { ScrollPages.COUNT }
+    val scope = rememberCoroutineScope()
 
     // On a link the pager opens on the place of the route before the model has taken it (its page is still the saved one for a moment):
     // the pager waits until the model says the same page, so the saved place never pulls it back.
@@ -128,8 +136,14 @@ fun FeedScreen(
 
     // The page that the screen moved by itself (the sound, the picker): no click for it, and it is not «the first swipe».
     var autoTarget by remember { mutableIntStateOf(-1) }
+    var lastReported by remember { mutableIntStateOf(-1) }
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { if (synced) viewModel.onPagerPage(it) }
+        snapshotFlow { pagerState.settledPage }.collect {
+            if (synced) {
+                lastReported = it
+                viewModel.onPagerPage(it)
+            }
+        }
     }
     // «Selection» when a swipe of the person rests on a page; the first swipe also ends the hint «Листайте вверх» (motion №13).
     LaunchedEffect(pagerState) {
@@ -142,20 +156,31 @@ fun FeedScreen(
             }
         }
     }
-    // The model moved the place (the sound, the picker, a link): the pager follows it, with the spring when it is a step.
-    LaunchedEffect(ui.page) {
-        val target = ui.page
-        if (!synced) {
-            if (target == start) {
-                synced = true
-                viewModel.onPagerPage(pagerState.settledPage)
+    // The model moved the place (the sound, the picker, a link): the pager follows it, with the spring when it is a step. A jump that
+    // comes while the person is dragging waits for the pager to rest (it is not dropped); the pager then goes on from the model's page.
+    var firstJump by remember { mutableStateOf(true) }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { Triple(ui.page, synced, pagerState.isScrollInProgress) }.collect { (target, ready, moving) ->
+            if (!ready) {
+                if (target == start) {
+                    synced = true
+                    viewModel.onPagerPage(pagerState.settledPage)
+                }
+                return@collect
             }
-            return@LaunchedEffect
-        }
-        if (pagerState.settledPage != target && !pagerState.isScrollInProgress) {
+            if (moving || pagerState.settledPage == target) return@collect
+            // The page the pager itself came to rest on is reported to the model; the model's echo of it is not a jump.
+            if (pagerState.settledPage == pagerState.currentPage && pagerState.currentPageOffsetFraction == 0f && target == lastReported) return@collect
             autoTarget = target
-            if (reduced || abs(target - pagerState.settledPage) > 1) {
+            if (firstJump || reduced || abs(target - pagerState.settledPage) > 1) {
+                firstJump = false
                 pagerState.scrollToPage(target)
+                // A far jump into the pager can land between two pages while the screen is still opening: snap again, as iOS does.
+                for (wait in longArrayOf(50, 400)) {
+                    delay(wait)
+                    if (pagerState.isScrollInProgress || ui.page != target) break
+                    if (pagerState.currentPage != target || pagerState.currentPageOffsetFraction != 0f) pagerState.scrollToPage(target)
+                }
             } else {
                 pagerState.animateScrollToPage(target, animationSpec = QhMotion.snappy())
             }
@@ -198,11 +223,17 @@ fun FeedScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().sharedBoundsKey(QuranCardKeys.Scroll, SharedResize.Remeasure).background(colors.bg)) {
+    // While the screen opens or closes as a card the pager is card-sized and a neighbour page could show at its edge: no neighbour is
+    // composed until the transition has settled, and everything is clipped to the box.
+    val settled = rememberSharedSettled()
+    // The room under the text for the first-time hint: the same on every page while the hint is on, so the text does not jump when it ends.
+    val hintSpace = if (ui.hintVisible) 48.dp else 0.dp
+    val pageBottom = barSpace + ActionButtonSize + 16.dp + hintSpace
+    Box(Modifier.fillMaxSize().sharedBoundsKey(QuranCardKeys.Scroll, SharedResize.Remeasure).background(colors.bg).clipToBounds()) {
         VerticalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1,
+            modifier = Modifier.fillMaxSize().clipToBounds(),
+            beyondViewportPageCount = if (settled) 1 else 0,
             key = { it },
             flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.25f, snapAnimationSpec = if (reduced) tween(150) else QhMotion.snappy()),
         ) { page ->
@@ -227,11 +258,12 @@ fun FeedScreen(
                         textSize = ui.textSize,
                         translationMissing = ui.translationMissing,
                         isCurrent = page == pagerState.settledPage,
-                        showHint = ui.hintVisible && page == pagerState.settledPage && page + 1 < ScrollPages.COUNT,
+                        onStep = { dir -> stepPage(scope, pagerState, page + dir) },
+                        onAdjust = { dir -> stepPage(scope, pagerState, page + dir) },
                         copy = copy,
                         reading = reading,
                         topSpace = topSpace,
-                        bottomSpace = barSpace + ActionButtonSize + 16.dp,
+                        bottomSpace = pageBottom,
                         onTap = { chromeShown = !chromeShown },
                         onDoubleTap = addBookmark,
                         onLongPress = {
@@ -252,7 +284,7 @@ fun FeedScreen(
                     copy = copy,
                     reading = reading,
                     topSpace = topSpace,
-                    bottomSpace = barSpace + ActionButtonSize + 16.dp,
+                    bottomSpace = pageBottom,
                     onOpenNext = { number -> viewModel.jumpTo(number, 1) },
                     onMarkKhatm = {
                         viewModel.markKhatm { ok ->
@@ -334,6 +366,18 @@ fun FeedScreen(
             )
         }
 
+        // The first-time chip stands in the chrome just above the row of actions: it fades with a tap and does not hop.
+        AnimatedVisibility(
+            visible = chromeVisible && ui.hintVisible && pagerState.settledPage + 1 < ScrollPages.COUNT,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barSpace + ActionButtonSize + 12.dp),
+            enter = fadeIn(tween(QhMotion.Short)),
+            exit = fadeOut(tween(QhMotion.Short)),
+        ) {
+            CompositionLocalProvider(LocalDensity provides barDensity) {
+                SwipeHint(hint = reading.scrollHint, modifier = Modifier.clearAndSetSemantics {})
+            }
+        }
+
         AnimatedVisibility(
             visible = chromeVisible,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barSpace),
@@ -404,6 +448,12 @@ fun FeedScreen(
             onDismiss = viewModel::closePicker,
         )
     }
+}
+
+/** One ayah up or down for TalkBack and for a pull past the end of a page; a page outside the pager is ignored. */
+private fun stepPage(scope: kotlinx.coroutines.CoroutineScope, state: androidx.compose.foundation.pager.PagerState, target: Int) {
+    if (target !in 0 until ScrollPages.COUNT) return
+    scope.launch { state.animateScrollToPage(target, animationSpec = QhMotion.snappy()) }
 }
 
 private fun shareTextOf(ayah: FeedAyah, language: AppLanguage): String =

@@ -1,8 +1,14 @@
 package tj.app.quran_todo.ui.feed
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.unit.Velocity
+import kotlin.math.abs
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,8 +79,8 @@ private val FadeEdge = 24.dp
 
 /** The arabic lags behind the page by this share of the page height while the pager moves (motion №13). */
 
-/** The size of the hop of the first-time hint (motion №15). */
-private val HintHop = 24.dp
+/** How far the person pulls past the end of a page before it turns (as on iOS). */
+private val PullStep = 48.dp
 
 /**
  * One ayah on one screen (§3.3): the translation, big and centred (its size comes from the settings), the arabic above it, smaller and
@@ -89,7 +95,8 @@ internal fun ScrollPage(
     textSize: Int,
     translationMissing: Boolean,
     isCurrent: Boolean,
-    showHint: Boolean,
+    onStep: (Int) -> Unit,
+    onAdjust: (Int) -> Unit,
     copy: FeedCopy,
     reading: ReadingCopy,
     topSpace: Dp,
@@ -104,9 +111,33 @@ internal fun ScrollPage(
     val reduced = LocalReducedMotion.current
     val quranFamily = getQuranFontFamily()
     val arabicSize = LocalAppSettings.current.readingFontSize
+    // A pull past the end of the text (or of a short ayah) turns the page once it is 48 dp long, both ways, like on iOS: the pager
+    // alone only turns it after a quarter of the screen. The step waits for the pager to come to rest, so it never fights its fling.
+    val pullPx = with(LocalDensity.current) { PullStep.toPx() }
+    val onStepNow by rememberUpdatedState(onStep)
+    val pull = remember {
+        object : NestedScrollConnection {
+            var over = 0f
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput) {
+                    if (available.y == 0f || (over != 0f && (over > 0f) != (available.y > 0f))) over = 0f
+                    over += available.y
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                val past = over
+                over = 0f
+                if (abs(past) >= pullPx) onStepNow(if (past < 0f) 1 else -1)
+                return Velocity.Zero
+            }
+        }
+    }
     Box(
         Modifier
             .fillMaxSize()
+            .nestedScroll(pull)
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
             },
@@ -138,7 +169,7 @@ internal fun ScrollPage(
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .padding(top = topSpace, bottom = bottomSpace + (if (showHint) 44.dp else 0.dp))
+                .padding(top = topSpace, bottom = bottomSpace)
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
@@ -177,7 +208,13 @@ internal fun ScrollPage(
                     .verticalScroll(scroll)
                     .heightIn(min = maxHeight)
                     .padding(horizontal = SideInset, vertical = QhSpacing.x2)
-                    .semantics(mergeDescendants = true) {},
+                    .semantics(mergeDescendants = true) {
+                        // TalkBack: one ayah down or up without a swipe on the pager.
+                        customActions = listOf(
+                            CustomAccessibilityAction(reading.scrollNextAyah) { onAdjust(1); true },
+                            CustomAccessibilityAction(reading.scrollPreviousAyah) { onAdjust(-1); true },
+                        )
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -216,44 +253,28 @@ internal fun ScrollPage(
                 )
             }
         }
-        // While a long ayah goes on below, a small arrow stands at the foot.
+        // While a long ayah goes on below, a small arrow stands in the gap between the text and the row of actions (its centre about
+        // 6 dp under the text strip, never on the faded last line and never on the row).
         if (isCurrent && scroll.canScrollForward) {
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = reading.ayahContinues,
                 tint = colors.inkSecondary,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace + 8.dp).size(28.dp),
-            )
-        } else if (isCurrent && showHint) {
-            // bottomSpace clears the row of actions (barSpace + 48 + 16); the chip sits 12 above the row, so 4 less.
-            SwipeHint(
-                hint = reading.scrollHint,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace - 4.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomSpace - 16.dp).size(20.dp),
             )
         }
     }
 }
 
 /**
- * The first-time chip «↑ Листайте вверх» (mockup ScrollFirst): it hops once (motion №15) and stands until the first swipe; under «reduce
- * motion» it only stands. The next ayah is not shown: a page fills the screen.
+ * The first-time chip «↑ Листайте вверх» (mockup ScrollFirst): it stands in the chrome just above the row of actions, fades with a tap
+ * and goes at the first swipe. It does not hop (iOS has no hop either).
  */
 @Composable
-private fun SwipeHint(hint: String, modifier: Modifier = Modifier) {
+internal fun SwipeHint(hint: String, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
-    val reduced = LocalReducedMotion.current
-    val hop = remember { Animatable(0f) }
-    val hopPx = with(LocalDensity.current) { HintHop.toPx() }
-    LaunchedEffect(reduced) {
-        if (!reduced) {
-            delay(800)
-            hop.animateTo(-hopPx, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
-            hop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
-        }
-    }
     Row(
         modifier
-            .graphicsLayer { translationY = hop.value }
             .clip(QhTheme.shapes.full)
             .background(colors.primaryContainer)
             .padding(start = QhSpacing.x3, end = QhSpacing.x3 + 2.dp, top = QhSpacing.x1 + 2.dp, bottom = QhSpacing.x1 + 2.dp),
