@@ -52,6 +52,12 @@ struct MushafContent: View {
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
     @State var focusHint = false
+    /// Height of whatever sits at the bottom (mini player, check, «Слушаю», «По памяти», zoom): the page keeps its last line above it.
+    @State var panelHeight: CGFloat = 0
+    /// The floating listening control is open as the bottom panel (else the round button).
+    @State var listenExpanded = false
+    /// Where the ayah being read is on the page in view (screen points), so the round button can step off it.
+    @State var readingSpot = ReadingSpot()
     /// Zoom of the page in view (1...4), as its scroll view last settled it; `zoomBridge` reaches that scroll view.
     @State var zoom: CGFloat = 1
     @State var zoomBridge = MushafZoomBridge()
@@ -63,6 +69,8 @@ struct MushafContent: View {
     @State var memory = MemoryRecital()
 
     let total = 604
+    /// Listening over the pages shows the slim pill instead of the full panel.
+    var pillListening: Bool { readAlong.state == .listening && !memory.isOn && model.check.value == nil }
     let initial: Int
 
     init(model: MushafModel) {
@@ -94,7 +102,7 @@ struct MushafContent: View {
                 if memory.isOn, check == nil {
                     MemoryPanel(recital: memory, onNextPage: memory.page < total ? { nextPageMemory() } : nil)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
-                } else if readAlong.state != .idle, check == nil {
+                } else if readAlong.state != .idle, check == nil, !pillListening {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let check {
@@ -107,11 +115,23 @@ struct MushafContent: View {
                 }
             }
             .padding(.bottom, readAlong.state != .idle || memory.isOn ? 0 : 6)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                withQhAnimation(QhMotion.bounds) { panelHeight = h }
+            }
             .animation(reduced ? nil : QhMotion.bounds, value: mini != nil && chrome)
             .animation(reduced ? nil : QhMotion.snappy, value: readAlong.state)
             .animation(reduced ? nil : QhMotion.snappy, value: memory.isOn)
             .animation(reduced ? nil : QhMotion.snappy, value: check != nil)
         }
+        .overlay {
+            // While it listens: a floating round button over the page (dragged anywhere, moves off the ayah being read); opened, it is
+            // a slim panel in the free room under the last line, so the page keeps its size either way.
+            if pillListening {
+                FloatingListening(readAlong: readAlong, spot: readingSpot, expanded: $listenExpanded)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .animation(reduced ? nil : QhMotion.snappy, value: pillListening)
         .overlay(alignment: .top) {
             if focusHint && check == nil {
                 Text(copy.mushaf.focusHint).qhText({ $0.label }, color: { $0.inkSecondary })

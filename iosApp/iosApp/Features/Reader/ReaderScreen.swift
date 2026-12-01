@@ -47,7 +47,8 @@ struct ReaderScreen: View {
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)
         .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: copy.language.name) { model.vm.onLanguage(language: copy.language) }
+        // Keyed by the route too: a reader put in place of another of its kind (same view, new model) must load its translation again.
+        .task(id: "\(copy.language.name)-\(AnyHashable(route).hashValue)") { model.vm.onLanguage(language: copy.language) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.vm.reloadPrefs(); model.vm.ensureTranslations() }
         }
@@ -200,9 +201,14 @@ private struct ReaderContent: View {
                 }
             }
             .onAppear { start(proxy) }
-            .onChange(of: followTarget(playingHere)) { _, target in
+            .onChange(of: followTarget(playingHere)) { old, target in
                 guard let target else { return }
-                bring(target, proxy: proxy)
+                // The first follow waits for the dock to finish turning into the player, so two motions do not run at once.
+                if old == nil, !reduced {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { follow(target, proxy: proxy) }
+                } else {
+                    follow(target, proxy: proxy)
+                }
             }
             .onChange(of: player.index) { _, now in
                 if !player.active, player.selected { bringIfHidden(Int(now), proxy: proxy) }
@@ -214,7 +220,7 @@ private struct ReaderContent: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + (reduced ? 0 : 0.55)) { revealRow(now, proxy: proxy, force: true) }
             }
             .onChange(of: readAlong.state) { _, state in
-                if state == .listening { following = true; bring(max(readAlong.ayah - 1, 0), proxy: proxy) }
+                if state == .listening { following = true; follow(max(readAlong.ayah - 1, 0), proxy: proxy) }
             }
             .onChange(of: scrollTarget) { _, target in
                 guard let target else { return }
@@ -476,6 +482,11 @@ private struct ReaderContent: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.66) {
             router.continueReader(next, origin: "next")
         }
+        // This surah stays under the next one: once covered, its end comes back as it was (the card, no extra room), for Back.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            leaving = false
+            cardFade = 1
+        }
     }
 
     // MARK: Geometry and scrolling
@@ -514,6 +525,20 @@ private struct ReaderContent: View {
         refreshReading()
         // A jump that never arrives (the list could not move there) must not hold the reading for ever.
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if tracker.pin == i { releasePinIfAway() } }
+    }
+
+    /// Following the sound or the voice, page-turn style: while the ayah's top is between the top of the view and 60 % of its height the
+    /// list stays still (it does not move for every ayah, nor when the start is already in view); once the ayah goes lower or out of view,
+    /// one smooth scroll brings it up.
+    private func follow(_ index: Int, proxy: ScrollViewProxy) {
+        guard total > 0 else { return }
+        let i = min(max(index, 0), total - 1)
+        let m = tracker.metrics
+        if let f = tracker.frames[i + 1], f.minY >= m.visibleTop - 4, f.minY <= m.visibleTop + m.visibleHeight * 0.6 {
+            refreshReading()
+            return
+        }
+        bring(i, proxy: proxy)
     }
 
     private func bringIfHidden(_ index: Int, proxy: ScrollViewProxy) {

@@ -72,8 +72,13 @@ extension MushafContent {
             // In focus the bars, the status bar and the mini player are gone, and the page takes the freed room.
             let focused = !chrome && model.check.value == nil
             let topInset = focused ? max(proxy.safeAreaInsets.top, 24) + 4 : max(proxy.safeAreaInsets.top, 100)
-            let reserve: CGFloat = focused ? max(proxy.safeAreaInsets.bottom, 12) + 22
-                : 64 + (model.check.value != nil || model.player.mini.value != nil ? 88 : 0) + (readAlong.state != .idle || memory.isOn ? 130 : 0)
+            // Below the last line: the page number, and whatever panel is up (measured, so a taller panel never covers the text).
+            // The listening pill fits in the room of the page number (which steps aside for it), so it does not shrink the page.
+            let pill = pillListening
+            let open = pill && listenExpanded
+            let base: CGFloat = open ? max(focused ? max(proxy.safeAreaInsets.bottom, 12) + 22 : 64, FloatingListening.panelTop + 6)
+                : focused ? max(proxy.safeAreaInsets.bottom, 12) + 22 : 64
+            let reserve: CGFloat = panelHeight > 8 && !pill ? max(base, panelHeight + proxy.safeAreaInsets.bottom + 30) : base
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(1...total, id: \.self) { n in
@@ -81,7 +86,8 @@ extension MushafContent {
                             page: n, model: model, selected: selected, playing: playing, flash: flash,
                             looks: memory.looks(page: n) ?? model.looks(page: n),
                             memoryCurrent: n == memory.page ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
-                            memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve,
+                            memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve, showsNumber: !open,
+                            onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
                             onTap: { ref in tapAyah(ref) },
                             zoomEnabled: zoomOn,
@@ -122,7 +128,7 @@ extension MushafContent {
             }
             .overlay(alignment: .bottomTrailing) {
                 // "More room" sits on the page-number line, so the bar keeps its title.
-                if chrome && model.check.value == nil {
+                if chrome && model.check.value == nil && !open {
                     Button { setChrome(false, hint: true) } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 15, weight: .medium))
                             .foregroundStyle(qh.colors.inkTertiary).frame(width: 44, height: 44)

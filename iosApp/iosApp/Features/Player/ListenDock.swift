@@ -22,63 +22,89 @@ final class PlayerStateModel {
     var progressValue: CGFloat { CGFloat(truncating: progress.value) }
 }
 
-/// «Слушать с аята N» of the reader and the pages (stage 3): a glass button that starts the sound from the ayah on the reading line.
-/// While the sound is on it turns into the mini player (play/pause, the live ayah number, next, close); a tap on the text opens
-/// `PlayerSheet` with a zoom out of the mini player (motion 18). The button and the mini player are glass capsules, so the swap is
-/// one shape changing its content.
+/// «Слушать с аята N» of the reader: a centred primary capsule (▶ and the words) that starts the sound from the ayah on the reading line.
+/// When the sound starts the same capsule widens into the mini player (play/pause, the live ayah number, next, close) — one shape
+/// (`MorphCapsule`), never two cross-fading — and narrows back when it stops. A tap on the text opens `PlayerSheet` with a zoom out of
+/// the mini player (motion 18). The dock keeps one height in both forms, so the text above it never moves.
 struct ListenDock: View {
     @Environment(\.qh) private var qh
     @Environment(Copy.self) private var copy
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var typeSize
     let surah: Int
     let currentAyah: Int
     /// The idle play button goes away with the bar while the person reads down; the mini player stays.
     var hideIdle = false
     @State private var model = PlayerStateModel()
     @State private var showSheet = false
+    /// The last mini player shown: it stays drawn while the capsule narrows after the sound stops.
+    @State private var held: MiniPlayerUi?
+    @State private var expanded = false
+    @State private var width: CGFloat = 360
+    @State private var labelWidth: CGFloat = 200
     @Namespace private var namespace
+
+    private var barHeight: CGFloat { typeSize.isAccessibilitySize ? 96 : 64 }
+    private var buttonHeight: CGFloat { typeSize.isAccessibilitySize ? 64 : 52 }
 
     var body: some View {
         let mini = model.mini.value
-        ZStack {
-            if let mini {
-                PlayerMiniBar(
-                    player: mini, progress: model.progressValue, namespace: namespace,
-                    onToggle: { model.vm.toggle() }, onNext: { model.vm.next() }, onStop: { model.vm.stop() },
-                    onOpen: { showSheet = true }
-                )
-                .transition(reduced ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
-            } else {
-                listenButton
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .opacity(hideIdle ? 0 : 1)
-                    .offset(y: hideIdle ? 24 : 0)
-                    .allowsHitTesting(!hideIdle)
-                    .accessibilityHidden(hideIdle)
-                    .animation(reduced ? .easeOut(duration: 0.15) : QhMotion.snappy, value: hideIdle)
-                    .transition(reduced ? .opacity : .scale(scale: 0.92).combined(with: .opacity))
+        let label = copy.reading.listenFrom(ayah: Int32(currentAyah))
+        let wideWidth = min(width, 560)
+        let smallWidth = min(labelWidth + 44, wideWidth)
+        let idleHidden = hideIdle && !expanded
+        MorphCapsule(expanded: expanded,
+                     small: CGSize(width: smallWidth, height: buttonHeight),
+                     wide: CGSize(width: wideWidth, height: barHeight),
+                     smallFill: qh.colors.primary, wideFill: qh.colors.surface, wideStroke: qh.colors.hairline) {
+            buttonLabel(label)
+                .contentShape(Capsule())
+                .onTapGesture { start() }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { start() }
+        } wideContent: {
+            if let shown = mini ?? held {
+                PlayerMiniContent(player: shown, progress: model.progressValue,
+                                  onToggle: { model.vm.toggle() }, onNext: { model.vm.next() }, onStop: { model.vm.stop() },
+                                  onOpen: { showSheet = true })
             }
         }
-        .frame(maxWidth: 560)
-        .animation(reduced ? .easeOut(duration: 0.15) : QhMotion.bounds, value: mini != nil)
-        .padding(.horizontal, QhSpacing.x4)
-        .frame(maxWidth: .infinity)
+        .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
+        .opacity(idleHidden ? 0 : 1)
+        .offset(y: idleHidden ? 24 : 0)
+        .allowsHitTesting(!idleHidden)
+        .accessibilityHidden(idleHidden)
+        .animation(reduced ? .easeOut(duration: 0.15) : QhMotion.snappy, value: idleHidden)
+        // The words measured once at their own width, so the button hugs them.
+        .background(alignment: .center) {
+            buttonLabel(label).fixedSize().hidden()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidth = $0 }
+        }
+        .frame(maxWidth: .infinity, minHeight: barHeight)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = max($0 - 2 * QhSpacing.x4, 120) }
+        .onAppear { held = mini; expanded = mini != nil }
+        .onChange(of: mini) { _, now in
+            if let now { held = now }
+            guard (now != nil) != expanded else { return }
+            withAnimation(reduced ? .easeOut(duration: 0.15) : QhMotion.morph) { expanded = now != nil }
+        }
         .playerSheet(isPresented: $showSheet, namespace: namespace)
     }
 
-    private var listenButton: some View {
-        let label = copy.reading.listenFrom(ayah: Int32(currentAyah))
-        return Button {
-            model.vm.listenFrom(surah: Int32(surah), ayah: Int32(currentAyah))
-        } label: {
-            Image(systemName: "play.fill").qhIcon(18, weight: .bold, relativeTo: .body)
-                .foregroundStyle(qh.colors.ink)
-                .frame(width: 52, height: 52)
-                .qhGlass(in: Circle(), interactive: true)
-                .contentShape(Circle())
+    private func buttonLabel(_ label: String) -> some View {
+        HStack(spacing: QhSpacing.x2) {
+            Image(systemName: "play.fill").font(.system(size: 15, weight: .bold))
+            Text(label).font(.custom("Manrope-SemiBold", size: 16)).lineLimit(1)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .foregroundStyle(qh.colors.onPrimary)
+        .padding(.horizontal, 2)
+    }
+
+    private func start() {
+        QhHaptics.shared.perform(.tick)
+        model.vm.listenFrom(surah: Int32(surah), ayah: Int32(currentAyah))
     }
 }
 
@@ -147,14 +173,29 @@ struct PlayerMiniBar: View {
 
     var body: some View {
         PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: onNext, onStop: onStop, onOpen: onOpen)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 88 : 60)
-            .qhGlass(in: Capsule(), interactive: false)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 96 : 64)
+            .playerCapsule()
             .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
             .contentShape(Capsule())
     }
 }
 
 enum PlayerZoom { static let id = "player" }
+
+extension View {
+    /// The one look of every mini player (reader, mushaf, above the tabs): a surface capsule with a hairline and a soft shadow.
+    func playerCapsule() -> some View { modifier(PlayerCapsuleStyle()) }
+}
+
+private struct PlayerCapsuleStyle: ViewModifier {
+    @Environment(\.qh) private var qh
+    func body(content: Content) -> some View {
+        content
+            .background(qh.colors.surface, in: Capsule())
+            .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
+            .qhSoftShadow()
+    }
+}
 
 extension View {
     /// Presents `PlayerSheet`; on iOS 18+ it zooms out of the view marked `matchedTransitionSource(id: PlayerZoom.id, in: namespace)`

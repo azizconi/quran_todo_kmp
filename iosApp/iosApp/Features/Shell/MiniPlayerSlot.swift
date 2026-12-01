@@ -18,7 +18,7 @@ struct MiniPlayerSlot: View {
             if let shown = player ?? held, player != nil {
                 MiniPlayerPill(player: shown, progress: model.progressValue,
                                onToggle: { model.vm.toggle() }, onStop: { model.vm.stop() })
-                    .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 4)
+                    .padding(.horizontal, QhSpacing.x4).padding(.bottom, 8).padding(.top, 4)
                     .transition(reduced ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -46,9 +46,7 @@ struct MiniPlayerPill: View {
         PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: { actions.vm.next() }, onStop: onStop,
                           onOpen: { showSheet = true })
             .frame(maxWidth: 560, minHeight: height)
-            .background(qh.colors.surface, in: Capsule())
-            .overlay { Capsule().stroke(qh.colors.hairline, lineWidth: 1) }
-            .qhSoftShadow()
+            .playerCapsule()
             .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
             .contentShape(Capsule())
             .offset(y: drag)
@@ -82,22 +80,24 @@ struct MiniPlayButton: View {
     var body: some View {
         let label = player.isPlaying ? copy.home.pause : copy.home.play
         ZStack {
-            Circle().stroke(qh.colors.hairline, lineWidth: 3)
+            Circle().stroke(qh.colors.primary.opacity(0.14), lineWidth: 3)
             Circle().trim(from: 0, to: smooth).stroke(qh.colors.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-            Circle().fill(qh.colors.primary).padding(5)
+            Circle().fill(qh.colors.primary).padding(6)
             Group {
                 if player.hasError {
-                    Image(systemName: "exclamationmark").font(.system(size: 14, weight: .bold))
+                    Image(systemName: "exclamationmark").font(.system(size: 16, weight: .bold))
                 } else if player.isPreparing {
                     DotSpinner(color: qh.colors.onPrimary)
                 } else {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 14, weight: .bold))
+                    // The triangle's weight sits left of its box: nudged right it looks centred in the disc.
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .bold))
+                        .offset(x: player.isPlaying ? 0 : 1.5)
                         .contentTransition(reduced ? .identity : .symbolEffect(.replace))
                 }
             }
             .foregroundStyle(qh.colors.onPrimary)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 50, height: 50)
         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
         .contentShape(Circle())
         .pressable(haptic: .tick, shape: Circle(), highlight: false) { onToggle() }

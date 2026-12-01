@@ -67,6 +67,27 @@ enum SettingsLinks {
     }
 }
 
+/// iOS shows the system rating alert at most 3 times in 365 days and silently ignores further requests.
+/// We count our own requests so the rate row never becomes a button that does nothing.
+enum ReviewPromptBudget {
+    private static let key = "settings.reviewPromptDates"
+    private static let limit = 3
+    private static let window: TimeInterval = 365 * 24 * 60 * 60
+
+    /// True (and the request is counted) while the yearly budget is not spent.
+    static func take(now: Date = Date()) -> Bool {
+        let defaults = UserDefaults.standard
+        let recent = (defaults.array(forKey: key) as? [Double] ?? [])
+            .filter { now.timeIntervalSince1970 - $0 < window }
+        guard recent.count < limit else {
+            defaults.set(recent, forKey: key)
+            return false
+        }
+        defaults.set(recent + [now.timeIntervalSince1970], forKey: key)
+        return true
+    }
+}
+
 /// The name of an app language in itself ("Русский", "Тоҷикӣ", "O‘zbekcha", "English", "Türkçe").
 extension AppLanguage {
     var nativeLabel: String {

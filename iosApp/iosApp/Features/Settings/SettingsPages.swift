@@ -1,4 +1,5 @@
 import ComposeApp
+import StoreKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -41,6 +42,7 @@ struct SettingsPageScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(Router.self) private var router
     @Environment(\.toaster) private var toaster
+    @Environment(\.requestReview) private var requestReview
     @State private var model = SettingsModel()
     @State private var sheet: SettingsSheetKind?
     @State private var backupAction: BackupAction?
@@ -223,9 +225,15 @@ struct SettingsPageScreen: View {
                 QhValueRow(title: s.version, value: SettingsLinks.versionLabel, icon: "info.circle", iconTint: qh.colors.primary)
             }
             // No dead button: the rate row appears once the app has an App Store id (SettingsLinks.appStoreId).
+            // The system rating alert (stars, then an optional review) comes first; iOS shows it at most 3 times a year,
+            // so once that budget is spent the row opens the App Store review page instead of doing nothing.
             if let review = SettingsLinks.reviewURL {
                 QhNavRow(title: s.rateApp, icon: "hand.thumbsup", iconTint: qh.colors.gold) {
-                    if !SettingsLinks.open(review) { toaster.show(s.storeUnavailable, kind: .error) }
+                    if ReviewPromptBudget.take() {
+                        requestReview()
+                    } else if !SettingsLinks.open(review) {
+                        toaster.show(s.storeUnavailable, kind: .error)
+                    }
                 }
             }
         }

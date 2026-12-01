@@ -244,53 +244,8 @@ struct PageInk {
     init(_ c: QhColors) { ink = UIColor(c.ink); inkSecondary = UIColor(c.inkSecondary); primary = UIColor(c.primary); due = UIColor(c.due); gold = UIColor(c.gold) }
 }
 
+/// The drawing of the parts of a page (word sprites, markers, Bismillahs, header names); pure CoreText/UIKit, safe on any thread.
 enum MushafRenderer {
-    /// The words of the page (those whose look is hidden/waiting are drawn only when `hidden`), headers and Bismillahs, in an image
-    /// `size` big. Pure CoreText/UIKit drawing, safe on any thread.
-    /// `flagged`: the words (positions in their ayah) that «По памяти» found wrong, drawn in the due colour.
-    /// `shown`: in a hidden ayah, the first words (by position) already read aloud, drawn as they are.
-    static func render(_ layout: MushafLayout, size: CGSize, slot: CGFloat, looks: [AyahRef: AyahLook], flagged: [AyahRef: Set<Int>] = [:],
-                       shown: [AyahRef: Int] = [:], hidden: Bool, ink: PageInk, scale: CGFloat) -> UIImage {
-        let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = false
-        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-            let left = (size.width - layout.blockWidth) / 2
-            let top = MushafLayout.pageTop(height: size.height, slot: slot, lineCount: layout.lineCount)
-            func center(_ line: Int) -> CGFloat { top + CGFloat(line - 1) * slot + slot * 0.5 }
-            if !hidden {
-                for h in layout.headers { drawHeader(h, layout: layout, left: left, top: top, slot: slot, ink: ink, ctx: ctx.cgContext) }
-                for line in layout.bismillahs {
-                    var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
-                    var text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
-                    var s = text.size()
-                    if s.width > layout.blockWidth * 0.95 {
-                        let fit = layout.headerSize * layout.blockWidth * 0.95 / s.width
-                        font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
-                        text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
-                        s = text.size()
-                    }
-                    text.draw(at: CGPoint(x: left + (layout.blockWidth - s.width) / 2, y: center(line) - s.height / 2))
-                }
-            }
-            for w in layout.words {
-                var look = looks[w.key] ?? .normal
-                if look == .hidden, !w.isEnd, let read = shown[w.key], w.position <= read { look = .normal }
-                let isHidden = look == .hidden || look == .waiting
-                if isHidden != hidden { continue }
-                let wrong = !w.isEnd && flagged[w.key]?.contains(w.position) == true
-                var color = w.isEnd ? ink.primary : (look == .hard || wrong ? ink.due : ink.ink)
-                let alpha: CGFloat = look == .dimmed ? 0.4 : (look == .hidden ? 0.5 : (look == .waiting ? 0.4 : 1))
-                color = color.withAlphaComponent(alpha)
-                if w.marker > 0 {
-                    drawMarker(w, cx: left + w.x + w.width / 2, cy: center(w.line), alpha: alpha, ink: ink, ctx: ctx.cgContext)
-                    continue
-                }
-                let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
-                let text = NSAttributedString(string: w.text, attributes: [.font: font, .foregroundColor: color])
-                text.draw(at: CGPoint(x: left + w.x, y: center(w.line) - font.lineHeight / 2))
-            }
-        }
-    }
-
     /// The ayah end as in the list (`AyahEndMarker`): two gold rings and the number, a plain circle `w.width` wide.
     private static func drawMarker(_ w: PlacedWordS, cx: CGFloat, cy: CGFloat, alpha: CGFloat, ink: PageInk, ctx: CGContext) {
         let d = w.width
@@ -305,36 +260,104 @@ enum MushafRenderer {
         let s = text.size()
         text.draw(at: CGPoint(x: cx - s.width / 2, y: cy - s.height / 2))
     }
+}
 
-    private static func drawHeader(_ h: (line: Int, surah: Int), layout: MushafLayout, left: CGFloat, top: CGFloat, slot: CGFloat, ink: PageInk, ctx: CGContext) {
-        let height = min(slot * 0.84, layout.glyphSize * 1.9)
-        let y = top + CGFloat(h.line - 1) * slot + (slot - height) / 2
-        let width = layout.blockWidth, corner = height * 0.42
-        ctx.setStrokeColor(ink.gold.cgColor); ctx.setLineWidth(1.5)
-        ctx.addPath(UIBezierPath(roundedRect: CGRect(x: left + 0.75, y: y + 0.75, width: width - 1.5, height: height - 1.5), cornerRadius: corner).cgPath); ctx.strokePath()
-        let gap: CGFloat = 4
-        ctx.setStrokeColor(ink.gold.withAlphaComponent(0.55).cgColor); ctx.setLineWidth(1)
-        ctx.addPath(UIBezierPath(roundedRect: CGRect(x: left + gap, y: y + gap, width: width - 2 * gap, height: height - 2 * gap), cornerRadius: max(corner - gap, 0)).cgPath); ctx.strokePath()
-        let cy = y + height / 2, half = height * 0.17, inset = corner * 0.95 + half
-        for side in [-1.0, 1.0] {
-            let cx = side < 0 ? left + inset : left + width - inset
-            ctx.setFillColor(ink.gold.cgColor)
-            ctx.move(to: CGPoint(x: cx, y: cy - half)); ctx.addLine(to: CGPoint(x: cx + half, y: cy))
-            ctx.addLine(to: CGPoint(x: cx, y: cy + half)); ctx.addLine(to: CGPoint(x: cx - half, y: cy)); ctx.closePath(); ctx.fillPath()
-            ctx.setFillColor(ink.gold.withAlphaComponent(0.8).cgColor)
-            for dx in [-half * 2.2, half * 2.2] { ctx.fillEllipse(in: CGRect(x: cx + dx - 1.6, y: cy - 1.6, width: 3.2, height: 3.2)) }
+// MARK: - Sprites (one image per word)
+
+/// The words of a page drawn one by one, so the screen can move a line (focus on and off), blur an ayah and open it again
+/// (check yourself, «По памяти») and recolour a word with SwiftUI animations, without drawing the page again.
+/// Words are alpha masks (drawn black, shown as templates tinted by the screen); ayah-end markers keep their own colours.
+struct WordSprite {
+    let image: UIImage
+    /// The word's left edge inside the image (glyphs overhang their advance) and the image height (centred on the line).
+    let pad: CGFloat
+    let isMarker: Bool
+}
+
+struct PageSprites {
+    let layout: MushafLayout
+    let words: [WordSprite]
+    let scale: CGFloat
+    let isDark: Bool
+    /// Changes whenever the word images were drawn again (another size, face or sharpness): the screen cross-fades then.
+    let version: Int
+}
+
+/// The decorated lines: the Bismillahs and the surah names of the headers, as images that do not depend on the line height (the
+/// header frame is drawn by SwiftUI, so it follows the line height smoothly when focus changes it).
+struct LineArt {
+    struct Item: Identifiable { let line: Int; let image: UIImage; let isHeader: Bool; var id: Int { line } }
+    let items: [Item]
+}
+
+extension MushafRenderer {
+    static func sprites(_ layout: MushafLayout, ink: PageInk, scale: CGFloat) -> [WordSprite] {
+        let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = false
+        let pad = (layout.glyphSize * 0.45).rounded(.up)
+        return layout.words.map { w in
+            if w.marker > 0 {
+                let side = w.width + 2 * pad
+                let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { ctx in
+                    drawMarker(w, cx: side / 2, cy: side / 2, alpha: 1, ink: ink, ctx: ctx.cgContext)
+                }
+                return WordSprite(image: image, pad: pad, isMarker: true)
+            }
+            let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
+            let height = (font.lineHeight + 2 * pad).rounded(.up)
+            let image = UIGraphicsImageRenderer(size: CGSize(width: w.width + 2 * pad, height: height), format: format).image { _ in
+                let text = NSAttributedString(string: w.text, attributes: [.font: font, .foregroundColor: UIColor.black])
+                text.draw(at: CGPoint(x: pad, y: (height - font.lineHeight) / 2))
+            }.withRenderingMode(.alwaysTemplate)
+            return WordSprite(image: image, pad: pad, isMarker: false)
         }
-        let name = layout.headerNames[h.surah] ?? ""
-        var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
-        var text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
-        var s = text.size()
-        let room = width - 2 * (inset + half * 2.2 + 6)
-        if s.width > room, room > 0 {
-            let fit = layout.headerSize * room / s.width
-            font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
-            text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
-            s = text.size()
-        }
-        text.draw(at: CGPoint(x: left + (width - s.width) / 2, y: cy - s.height / 2))
     }
+
+    /// The name of every header (fitted to the widest room a header can give) and every Bismillah.
+    static func lineArt(_ layout: MushafLayout, width: CGFloat, ink: PageInk, scale: CGFloat) -> LineArt {
+        let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = false
+        var items: [LineArt.Item] = layout.headers.map { h in
+            let height = MushafHeaderGeometry(width: layout.blockWidth, height: layout.glyphSize * 1.9)
+            let name = layout.headerNames[h.surah] ?? ""
+            var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
+            var text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
+            var s = text.size()
+            if s.width > height.room, height.room > 0 {
+                let fit = layout.headerSize * height.room / s.width
+                font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
+                text = NSAttributedString(string: name, attributes: [.font: font, .foregroundColor: ink.ink])
+                s = text.size()
+            }
+            let size = CGSize(width: max(s.width.rounded(.up), 1), height: max(s.height.rounded(.up), 1))
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in text.draw(at: .zero) }
+            return LineArt.Item(line: h.line, image: image, isHeader: true)
+        }
+        let left = (width - layout.blockWidth) / 2
+        for line in layout.bismillahs {
+            var font = UIFont(name: layout.faceFont, size: layout.headerSize) ?? .systemFont(ofSize: layout.headerSize)
+            var text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
+            var s = text.size()
+            if s.width > layout.blockWidth * 0.95 {
+                let fit = layout.headerSize * layout.blockWidth * 0.95 / s.width
+                font = UIFont(name: layout.faceFont, size: fit) ?? .systemFont(ofSize: fit)
+                text = NSAttributedString(string: QuranDisplay.bismillahText, attributes: [.font: font, .foregroundColor: ink.ink])
+                s = text.size()
+            }
+            let height = (s.height + layout.glyphSize).rounded(.up)
+            let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { _ in
+                text.draw(at: CGPoint(x: left + (layout.blockWidth - s.width) / 2, y: (height - s.height) / 2))
+            }
+            items.append(LineArt.Item(line: line, image: image, isHeader: false))
+        }
+        return LineArt(items: items)
+    }
+}
+
+/// The sizes of a surah header frame of a given height (the same numbers the drawn frame used).
+struct MushafHeaderGeometry {
+    let width: CGFloat, height: CGFloat
+    var corner: CGFloat { height * 0.42 }
+    var half: CGFloat { height * 0.17 }
+    var inset: CGFloat { corner * 0.95 + half }
+    var room: CGFloat { width - 2 * (inset + half * 2.2 + 6) }
+    static func height(slot: CGFloat, glyph: CGFloat) -> CGFloat { min(slot * 0.84, glyph * 1.9) }
 }
