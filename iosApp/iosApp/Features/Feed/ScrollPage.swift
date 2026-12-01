@@ -66,7 +66,8 @@ struct ScrollAyahPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
             // While a long ayah goes on below, a small arrow stands at the foot.
-            if long && !atBottom { continuesArrow.padding(.bottom, bottomInset) }
+            // It stands in the gap between the text and the row of buttons, not on the last (faded) line.
+            if long && !atBottom { continuesArrow.padding(.bottom, max(bottomInset - 22, 0)) }
         }
     }
 
@@ -117,7 +118,7 @@ struct ScrollAyahPage: View {
         Image(systemName: "chevron.down")
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(qh.colors.inkSecondary)
-            .frame(maxWidth: .infinity, minHeight: 40, alignment: .center)
+            .frame(maxWidth: .infinity, minHeight: 24, alignment: .center)
             .accessibilityLabel(continuesLabel)
     }
 
