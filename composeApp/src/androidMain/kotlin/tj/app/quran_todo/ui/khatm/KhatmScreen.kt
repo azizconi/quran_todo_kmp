@@ -63,6 +63,8 @@ import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberKhatmCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.plan.TargetDateDialog
+import tj.app.quran_todo.ui.tarawih.TarawihRow
+import tj.app.quran_todo.ui.tarawih.rememberTarawihIsOpen
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -75,12 +77,18 @@ import tj.app.quran_todo.ui.season.FeatureLead
  * new end date, "Mark up to a page" for a manual fix and "Delete the plan". Reading here never touches the lessons.
  */
 @Composable
-fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTargetPicker: Boolean = false) {
+fun KhatmScreen(
+    onBack: () -> Unit,
+    onOpenMushaf: (page: Int) -> Unit,
+    openTargetPicker: Boolean = false,
+    onOpenTarawih: (() -> Unit)? = null,
+) {
     val viewModel = koinViewModel<KhatmViewModel>()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val language = LocalAppLanguage.current
     val copy = rememberKhatmCopy(language)
     val toaster = LocalToaster.current
+    val tarawihOpen = rememberTarawihIsOpen(ui.today)
     LaunchedEffect(viewModel, copy) {
         viewModel.eventFlow.collect { event ->
             when (event) {
@@ -118,6 +126,8 @@ fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTarge
         }
         // The first line says what a khatm is; the empty state under it is "Choose a time" with the buttons.
         FeatureLead(FeatureId.KHATM, Modifier.staggeredEnter(0, stagger))
+        // The way into "Taraweeh with me" while it is the season.
+        if (onOpenTarawih != null && tarawihOpen) TarawihRow(onOpen = onOpenTarawih, modifier = Modifier.staggeredEnter(0, stagger))
         if (state == null) {
             NewPlan(
                 copy = copy,

@@ -64,6 +64,7 @@ import tj.app.quran_todo.ui.khatm.KhatmViewModel
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.tarawih.rememberTarawihIsOpen
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.features.FeatureId
@@ -83,10 +84,12 @@ fun RamadanHubScreen(
     onOpenSummary: () -> Unit,
     onOpenKhatm: () -> Unit,
     onOpenMushaf: (page: Int) -> Unit,
+    onOpenTarawih: () -> Unit,
 ) {
     val viewModel = koinViewModel<RamadanViewModel>()
     val khatm = koinViewModel<KhatmViewModel>()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val tarawihOpen = rememberTarawihIsOpen(ui.today)
     val copy = rememberSeasonUiCopy()
     val khatmCopy = rememberKhatmCopy()
     val colors = QhTheme.colors
@@ -167,11 +170,15 @@ fun RamadanHubScreen(
                 }
             }
         }
+        // Taraweeh with me while it is the season (Shaaban, Ramadan, Eid).
+        if (tarawihOpen) {
+            EntryRow(copy.tarawihTitle, copy.tarawihRowSubtitle, onOpenTarawih, Modifier.staggeredEnter(2, stagger))
+        }
         // The three sections stay reachable all year: out of the month each opens with a clear state of its own.
-        EntryRow(copy.nightsRow, copy.nightsRowBody, onOpenNights, Modifier.staggeredEnter(2, stagger))
-        EntryRow(copy.prayersRow, copy.prayersRowBody, onOpenPrayers, Modifier.staggeredEnter(3, stagger))
+        EntryRow(copy.nightsRow, copy.nightsRowBody, onOpenNights, Modifier.staggeredEnter(3, stagger))
+        EntryRow(copy.prayersRow, copy.prayersRowBody, onOpenPrayers, Modifier.staggeredEnter(4, stagger))
         if (ui.summaryReady) {
-            EntryRow(copy.summaryRow, copy.summaryRowBody, onOpenSummary, Modifier.staggeredEnter(4, stagger))
+            EntryRow(copy.summaryRow, copy.summaryRowBody, onOpenSummary, Modifier.staggeredEnter(5, stagger))
         }
     }
 }

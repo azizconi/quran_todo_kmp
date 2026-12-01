@@ -114,6 +114,7 @@ import tj.app.quran_todo.ui.feed.FeedScreen
 import tj.app.quran_todo.ui.khatm.KhatmScreen
 import tj.app.quran_todo.ui.season.KhatmByPrayersScreen
 import tj.app.quran_todo.ui.season.RamadanHubScreen
+import tj.app.quran_todo.ui.tarawih.TarawihScreen
 import tj.app.quran_todo.ui.season.RamadanNightsScreen
 import tj.app.quran_todo.ui.season.RamadanSummaryScreen
 import tj.app.quran_todo.ui.lesson.LessonScreen
@@ -776,6 +777,7 @@ private fun AppNavigation() {
                             openTargetPicker = route.pickTarget,
                             onBack = { navController.popOnce() },
                             onOpenMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
+                            onOpenTarawih = { navController.navigateOnce(Dest.Tarawih) },
                         )
                     }
                 }
@@ -788,8 +790,12 @@ private fun AppNavigation() {
                             onOpenSummary = { navController.navigateOnce(Dest.RamadanSummary) },
                             onOpenKhatm = { navController.navigateOnce(Dest.Khatm()) },
                             onOpenMushaf = { page -> navController.navigateOnce(Dest.Mushaf(page = page)) },
+                            onOpenTarawih = { navController.navigateOnce(Dest.Tarawih) },
                         )
                     }
+                }
+                composable<Dest.Tarawih> {
+                    ProvideNavScope { TarawihScreen(onBack = { navController.popOnce() }) }
                 }
                 composable<Dest.RamadanNights> {
                     ProvideNavScope {
