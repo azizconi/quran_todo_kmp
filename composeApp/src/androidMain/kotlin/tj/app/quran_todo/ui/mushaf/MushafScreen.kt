@@ -361,7 +361,7 @@ fun MushafScreen(
         val widthPx = with(density) { maxWidth.toPx() }
         val blockWidth = PageGeometry.blockWidth(widthPx, density.density)
         val glyphSize = PageGeometry.glyphSize(blockWidth)
-        val bodyTop = if (focused) statusInset + FocusTopGap else topInset + MushafBarRowHeight
+        val bodyTop = if (focused) statusInset + FocusTopGap else topInset + mushafBarRowHeight(fontScale)
         val footHeight = if (focused) MushafFocusFootHeight else MushafBottomBarHeight
         val bodyBottom = navInset + footHeight + bottomReserve
         val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }

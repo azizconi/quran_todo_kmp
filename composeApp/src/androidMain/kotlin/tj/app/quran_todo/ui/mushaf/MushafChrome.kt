@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
@@ -82,8 +83,15 @@ import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 
-/** Height of the button row of the top margin, below the status bar. */
+/** Height of the button row of the top margin, below the status bar, at the normal text size. */
 internal val MushafBarRowHeight = 64.dp
+
+/**
+ * The button row grows with the text size: its two lines (the surah name in title2, 25 sp a line, and the place in callout, 21 sp)
+ * and 8 dp above and below must fit, or the place line ran into the first line of the page at the largest sizes. 64 dp at the
+ * normal size. The page starts under this height ([MushafScreen]).
+ */
+internal fun mushafBarRowHeight(fontScale: Float): Dp = maxOf(MushafBarRowHeight, ((25f + 21f) * fontScale + 16f).dp)
 
 /** Height of the bottom margin (the page number), above the navigation bar. */
 internal val MushafFootHeight = 40.dp
@@ -151,7 +159,7 @@ internal fun MushafTopBar(
         AdaptiveActionBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(MushafBarRowHeight)
+                .height(mushafBarRowHeight(LocalDensity.current.fontScale))
                 .padding(horizontal = 4.dp),
             leading = {
                 QhIconButton(

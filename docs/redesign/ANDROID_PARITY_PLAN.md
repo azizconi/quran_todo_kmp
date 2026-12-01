@@ -171,5 +171,5 @@ Shaaban/Ramadan/Eid; the screen itself opens with `quranhifz://tarawih`); remind
 mushaf veil/underlay fades in «Проверить себя» and «По памяти»; new tg/uz/tr strings (TalkBack next/previous ayah, wallpaper) read by
 a native speaker.
 
-**Seen, not part of this round:** at the largest app text size (step 5) the mushaf top bar's second line («Джуз 2 · Хизб 4») runs into
-the first line of the page (the bar is a fixed 64 dp).
+**Fixed after the round:** at the largest app text size (step 5) the mushaf top bar's second line («Джуз 2 · Хизб 4») ran into the
+first line of the page (the bar was a fixed 64 dp); the bar row and the page top now grow with the text size (64 dp at the normal size).
