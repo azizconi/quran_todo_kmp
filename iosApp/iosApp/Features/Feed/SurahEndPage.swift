@@ -2,16 +2,13 @@ import ComposeApp
 import SwiftUI
 
 /// «Конец суры» (mockup ScrollEnd): the chip «✓ Аль-Фатиха прочитана», the NEXT surah in calligraphy between two gold lines,
-/// «Следующая сура · Аль-Бакара · 286 аятов», the offer to mark the khatm when there is one, and at the foot the peek «Листайте дальше · 2:1»
-/// with the first ayah of the next surah. Scrolling on goes on with the next surah; «Слушать» there starts it.
+/// «Следующая сура · Аль-Бакара · 286 аятов», the offer to mark the khatm when there is one. Scrolling on goes on with the next surah; «Слушать» there starts it.
 struct ScrollSurahEndPage: View {
     let readLine: String
     /// The next surah: its Arabic name, its name and the line «Аль-Бакара · 286 аятов»; nil after Al-Nas.
     let nextArabic: String?
     let nextLine: String?
     let nextLabel: String
-    let peekTitle: String?
-    let peekText: String?
     let khatmTitle: String?
     let onKhatm: () -> Void
     let onNext: () -> Void
@@ -61,22 +58,9 @@ struct ScrollSurahEndPage: View {
                     QhButton(khatmTitle, variant: .tonal, size: .m, icon: "checkmark.circle", action: onKhatm).padding(.top, QhSpacing.x4)
                 }
             }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, topInset).padding(.bottom, bottomInset + (peekText == nil ? 0 : 104))
+            .padding(.leading, QhSpacing.screen).padding(.trailing, ScrollLayout.endInset)
+            .padding(.top, topInset).padding(.bottom, bottomInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if let peekTitle, let peekText {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Rectangle().fill(qh.colors.hairline).frame(height: 1)
-                    Text("\u{2193} \(peekTitle)").qhText({ $0.label }, color: { $0.primary })
-                    Text(peekText).qhText({ $0.body }, color: { $0.inkSecondary }).lineLimit(2)
-                }
-                .frame(maxWidth: .infinity, maxHeight: 100, alignment: .top)
-                .clipped()
-                .mask(LinearGradient(colors: [.black, .black.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom))
-                .padding(.horizontal, QhSpacing.screen)
-                .padding(.bottom, bottomInset)
-                .accessibilityHidden(true)
-            }
         }
         .accessibilityElement(children: .contain)
     }

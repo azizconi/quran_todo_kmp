@@ -6,10 +6,11 @@ import SwiftUI
 ///
 /// - The glass pill at the top («Аль-Бакара · 255 ▾») opens the picker of the surah and the ayah; «⋯» has the Arabic text, the text size
 ///   and «Открыть в чтении»; the thin scale at the right shows how far the surah is read, a tap says «Аят 255 из 286 · джуз 3».
-/// - The glass bar at the bottom has three named buttons: «Слушать», «Сохранить», «Поделиться».
+/// - A column of three round buttons with names at the right edge, centred: «Слушать», «Сохранить», «Поделиться»; the scale of the
+///   surah at the edge can be dragged to go to any ayah.
 /// - Gestures: a swipe turns the page (a selection tick when it came to rest); a double tap draws the bookmark with a pen; a long press
 ///   shows the card of «Поделиться»; a tap hides or shows the chrome.
-/// - The first time the next ayah looks out, jumps once and says «Листайте вверх».
+/// - The first time a chip says «Листайте вверх» (nothing of the next ayah looks out: a page fills the screen).
 /// - «Слушать» reads from this ayah to the end of the surah and the screen turns the pages by itself, also with the screen locked.
 ///
 /// Presented as a full screen cover (`router.feed`); `onOpenReader` closes it first.
@@ -49,8 +50,8 @@ struct FeedScreen: View {
     private var pageCount: Int { Int(ScrollPages.shared.COUNT) }
     private var current: Int { position ?? Int(model.ui.value.page) }
     private var showChrome: Bool { chromeVisible || voiceOver }
-    /// The room the bottom bar takes, so a page keeps its text and the peek of the next ayah above it.
-    private var barSpace: CGFloat { 72 }
+    /// The air under the text and the chips at the foot (the page fills the screen; the buttons stand at the right edge).
+    private var barSpace: CGFloat { 16 }
 
     var body: some View {
         let ui = model.ui.value
@@ -177,17 +178,14 @@ struct FeedScreen: View {
                 let ayah = model.ayah(at: index)
                 ScrollAyahPage(
                     ayah: ayah,
-                    next: nextAyah(after: page, index: index),
                     showArabic: ui.showArabic,
                     arabicSize: arabicSize,
                     translationSize: translationSize,
                     face: face,
                     failed: index == Int(ui.index) && ui.translationMissing && ayah == nil,
                     copy: t,
-                    bounceTrigger: bounceTrigger,
                     topInset: top,
-                    bottomInset: barSpace + 56 + bottom,
-                    peekBottom: barSpace + bottom,
+                    bottomInset: barSpace + (ui.hintVisible ? 48 : 0) + bottom,
                     onRetry: { model.vm.retry() },
                     continuesLabel: copy.reading.ayahContinues,
                     onStepNext: { step(1) },
@@ -207,14 +205,11 @@ struct FeedScreen: View {
                 let next = end.next.map { Int(truncating: $0) }
                 let nextInfo = next.flatMap { n in names.first { Int($0.number) == n } }
                 let nextName = nextInfo?.name ?? next.map { "\u{2116} \($0)" }
-                let first = next.flatMap { model.ayah(at: Int(FeedMath.shared.indexOf(surah: Int32($0), ayah: 1))) }
                 ScrollSurahEndPage(
                     readLine: t.endRead(name: name),
                     nextArabic: nextInfo?.arabic,
                     nextLine: next.flatMap { n in nextName.map { t.endNextLine(name: $0, count: HomeCopyKt.ayahCountLabel(n: QuranFacts.shared.ayahCount(surah: Int32(n)), language: copy.language)) } },
                     nextLabel: t.endNext,
-                    peekTitle: next.map { t.endPeek(reference: "\($0):1") },
-                    peekText: first?.translation,
                     khatmTitle: ui.khatmOfferPage.map { t.markKhatm(page: $0.int32Value) },
                     onKhatm: { markKhatm(t) },
                     onNext: { if let next { jump(next, 1) } },
@@ -244,12 +239,6 @@ struct FeedScreen: View {
         .onLongPressGesture(minimumDuration: 0.5) { longPress() }
     }
 
-    /// The ayah that follows on the next page, when the next page is an ayah of the same surah.
-    private func nextAyah(after page: Int, index: Int) -> FeedAyah? {
-        guard page + 1 < pageCount, case .ayah = onEnum(of: ScrollPages.shared.itemAt(page: Int32(page + 1))) else { return nil }
-        return model.ayah(at: index + 1)
-    }
-
     // MARK: Chrome
 
     @ViewBuilder
@@ -265,14 +254,19 @@ struct FeedScreen: View {
         }
         .transition(reduced ? .opacity : .opacity.combined(with: .offset(y: -12)))
         ScrollScale(
-            fraction: CGFloat(ui.surahFraction),
-            tip: r.ayahOf(ayah: ui.surahProgress.ayah, total: ui.surahProgress.total, juz: ui.surahProgress.juz)
+            surah: Int(place.surah),
+            ayah: Int(ui.surahProgress.ayah),
+            total: Int(ui.surahProgress.total),
+            tip: r.ayahOf(ayah: ui.surahProgress.ayah, total: ui.surahProgress.total, juz: ui.surahProgress.juz),
+            onStart: { QhHaptics.shared.perform(.longPress) },
+            onTick: { QhHaptics.shared.perform(.step) },
+            onEnd: { target in if target != Int(ui.surahProgress.ayah) { jump(Int(place.surah), target) } }
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-        .padding(.trailing, QhSpacing.x1)
+        .padding(.top, 72).padding(.bottom, barSpace)
         .transition(.opacity)
         if ui.hintVisible {
-            // The first time only (mockup ScrollFirst): a green chip «↑ Листайте вверх» over the peek of the next ayah.
+            // The first time only (mockup ScrollFirst): a green chip «↑ Листайте вверх» at the foot of the page.
             HStack(spacing: 6) {
                 Image(systemName: "arrow.up").qhIcon(13, weight: .bold)
                 Text(r.scrollHint).qhText({ $0.callout.weight("SemiBold") }, color: { $0.onPrimaryContainer })
@@ -281,20 +275,19 @@ struct FeedScreen: View {
             .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
             .background(qh.colors.primaryContainer, in: Capsule())
             .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, barSpace + 52)
+            .padding(.bottom, barSpace)
             .transition(.opacity)
             .accessibilityHidden(true)
         }
-        VStack {
-            Spacer(minLength: 0)
-            ScrollBottomBar(
-                listening: ui.listening, bookmarked: ui.bookmarked,
-                listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? ReaderText.saved(copy.language) : ReaderText.save(copy.language),
-                shareLabel: r.scrollShare, enabled: true,
-                onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
-            )
-        }
-        .transition(reduced ? .opacity : .opacity.combined(with: .offset(y: 16)))
+        ScrollActionColumn(
+            listening: ui.listening, bookmarked: ui.bookmarked,
+            listenLabel: ui.listening ? copy.reader.pause : r.scrollListen, saveLabel: ui.bookmarked ? ReaderText.saved(copy.language) : ReaderText.save(copy.language),
+            shareLabel: r.scrollShare, enabled: true,
+            onListen: { listen(ui) }, onSave: { toggleBookmark(draw: true) }, onShare: { share() }
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+        .padding(.trailing, ScrollScale.touchWidth + 4)
+        .transition(reduced ? .opacity : .opacity.combined(with: .offset(x: 16)))
     }
 
     private func moreMenu(_ ui: FeedUi, _ r: ReadingCopy) -> some View {

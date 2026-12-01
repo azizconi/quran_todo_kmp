@@ -1,25 +1,24 @@
 import ComposeApp
 import SwiftUI
 
+/// The room kept free at the right of the text for the column of buttons and the scale (the text never runs under them).
+enum ScrollLayout {
+    static let endInset: CGFloat = 100
+}
+
 /// One page of «Листать»: one ayah. The translation is big and in the middle, the Arabic above it is smaller and muted (it can be turned
-/// off), and at the foot of the page the first lines of the next ayah look out (40 pt), so it is clear that there is
-/// more. Under the text: the ayah ring and the surah, so the ayah is always named. The text of the translation is shown as stored: a short
+/// off). The page fills the screen: nothing of the next ayah looks out. Under the text: the ayah ring and the surah, so the ayah is always named. The text of the translation is shown as stored: a short
 /// ayah sits in the middle, a long one scrolls inside its page, nothing is cut.
 struct ScrollAyahPage: View {
     let ayah: FeedAyah?
-    let next: FeedAyah?
     let showArabic: Bool
     let arabicSize: CGFloat
     let translationSize: CGFloat
     let face: QhQuranFace
     let failed: Bool
     let copy: FeedCopy
-    /// Raised once for the first-time bounce of the peek.
-    let bounceTrigger: Int
     let topInset: CGFloat
     let bottomInset: CGFloat
-    /// How far above the foot of the page the peek of the next ayah sits (over the bottom bar).
-    let peekBottom: CGFloat
     let onRetry: () -> Void
     /// The accessibility label of the small arrow under a long ayah: «Аят продолжается».
     let continuesLabel: String
@@ -58,14 +57,11 @@ struct ScrollAyahPage: View {
                 QhLoadingGate(loading: true, skeleton: { AyahSkeleton(lines: 4, label: appCopy.state.loadingSlow) }) { EmptyView() }
             }
         }
-        .padding(.horizontal, QhSpacing.screen)
+        .padding(.leading, QhSpacing.screen).padding(.trailing, ScrollLayout.endInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
-            Group {
-                if !long || atBottom { peek } else { continuesArrow }
-            }
-            .animation(reduced ? nil : .easeOut(duration: 0.2), value: atBottom)
-            .padding(.horizontal, QhSpacing.screen + QhSpacing.x4).padding(.bottom, peekBottom)
+            // While a long ayah goes on below, a small arrow stands at the foot.
+            if long && !atBottom { continuesArrow.padding(.bottom, bottomInset) }
         }
     }
 
@@ -111,7 +107,7 @@ struct ScrollAyahPage: View {
         .onDisappear { long = false }
     }
 
-    /// While a long ayah goes on below, a small arrow instead of the peek of the next one.
+    /// While a long ayah goes on below, a small arrow.
     private var continuesArrow: some View {
         Image(systemName: "chevron.down")
             .font(.system(size: 16, weight: .semibold))
@@ -147,29 +143,6 @@ struct ScrollAyahPage: View {
             .accessibilityLabel("\(ayah.surahName), \(ayah.ayah)")
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// The start of the next ayah, faded out at the bottom. At the end of a surah it is the end page that follows: nothing to show.
-    @ViewBuilder private var peek: some View {
-        if let text = next?.translation {
-            let preview = Text(Self.marked(text, size: 15))
-                .font(.system(size: 15))
-                .foregroundStyle(qh.colors.inkTertiary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, maxHeight: 40, alignment: .top)
-                .clipped()
-                .mask(LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom))
-                .scrollTransition(axis: .vertical) { view, phase in view.opacity(phase.isIdentity ? 1 : 0) }
-                .accessibilityHidden(true)
-            if reduced {
-                preview
-            } else {
-                PhaseAnimator([0, -24, 0], trigger: bounceTrigger) { offset in
-                    preview.offset(y: CGFloat(offset))
-                } animation: { _ in QhMotion.bouncy }
-            }
-        }
     }
 
     /// The QuranEnc footnote marks (`[2]`) drawn small and raised, as in the reader; the characters of the text stay as they are.

@@ -23,6 +23,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.runtime.rememberUpdatedState
+import kotlin.math.roundToInt
+import tj.app.quran_todo.ui.reader.SurahScrubber
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -211,11 +222,12 @@ private fun GlassIconButton(icon: ImageVector, label: String, onClick: () -> Uni
 }
 
 /**
- * Three round glass buttons at the bottom, «Слушать», «Сохранить», «Поделиться»: icons only, like «‹» and «⋯» at the top, so the ayah
- * stays the only text on the screen. The names are what TalkBack reads (and the click label).
+ * The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 dp with a short name under each,
+ * «Слушать», «Сохранить», «Поделиться». The names are also what TalkBack reads (and the click label). The text of the page keeps
+ * [EndInset] free for this column.
  */
 @Composable
-internal fun ScrollBottomBar(
+internal fun ScrollActionColumn(
     listening: Boolean,
     bookmarked: Boolean,
     enabled: Boolean,
@@ -230,12 +242,12 @@ internal fun ScrollBottomBar(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x6, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BarButton(
+        ActionItem(
             icon = if (listening) Icons.Rounded.Pause else Icons.Rounded.Headphones,
             label = if (listening) stopLabel else listenLabel,
             enabled = enabled,
@@ -243,7 +255,7 @@ internal fun ScrollBottomBar(
             haptic = HapticKind.Tick,
             onClick = onListen,
         )
-        BarButton(
+        ActionItem(
             icon = if (bookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
             label = if (bookmarked) savedLabel else saveLabel,
             enabled = enabled,
@@ -252,7 +264,7 @@ internal fun ScrollBottomBar(
             onClick = onSave,
             state = if (bookmarked) bookmarkedLabel else null,
         )
-        BarButton(
+        ActionItem(
             icon = Icons.Rounded.Share,
             label = reading.scrollShare,
             enabled = enabled,
@@ -264,7 +276,7 @@ internal fun ScrollBottomBar(
 }
 
 @Composable
-private fun BarButton(
+private fun ActionItem(
     icon: ImageVector,
     label: String,
     enabled: Boolean,
@@ -279,31 +291,52 @@ private fun BarButton(
         active -> colors.primary
         else -> colors.ink
     }
-    Box(
-        Modifier
-            .size(BarButtonSize)
-            .scrollGlass(CircleShape)
-            .pressable(onClick = onClick, haptic = haptic, enabled = enabled, shape = CircleShape, onClickLabel = label)
-            .semantics {
-                contentDescription = label
-                if (state != null) stateDescription = state
-            },
-        contentAlignment = Alignment.Center,
+    Column(
+        Modifier.semantics(mergeDescendants = true) {
+            contentDescription = label
+            if (state != null) stateDescription = state
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Box(
+            Modifier
+                .size(ActionButtonSize)
+                .scrollGlass(CircleShape)
+                .pressable(onClick = onClick, haptic = haptic, enabled = enabled, shape = CircleShape, onClickLabel = label),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        }
+        Text(
+            text = label,
+            style = QhTheme.type.label,
+            color = if (enabled) colors.inkSecondary else colors.inkTertiary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 72.dp),
+        )
     }
 }
 
-private val BarButtonSize = 56.dp
+private val ActionButtonSize = 48.dp
 
 /**
- * The thin scale of the surah at the right edge: the part that is read is filled; a tap shows «Аят 255 из 286 · джуз 3» for a moment.
- * The whole line is one button for TalkBack, which reads the same words.
+ * The scale of the surah at the right edge, a scrubber: the part that is read is filled. Press the thumb (or the line) and drag to go to
+ * any ayah of the surah; a bubble «2:255» follows the finger, a light tick marks every ayah crossed, and the pager jumps on release.
+ * Only a drag that starts here scrubs, so the swipe of the pages is not touched. A tap shows «Аят 255 из 286 · джуз 3» for a moment.
+ * For TalkBack the line is adjustable: one ayah up or down.
  */
 @Composable
 internal fun SurahScale(
-    fraction: Float,
+    surah: Int,
+    ayah: Int,
+    total: Int,
     description: String,
+    onScrubTick: () -> Unit,
+    onScrubStart: () -> Unit,
+    onScrubEnd: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
@@ -315,13 +348,24 @@ internal fun SurahScale(
             tooltip = false
         }
     }
-    val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), if (reduced) tween(0) else QhMotion.gentle(), label = "scale")
+    // The ayah under the finger while dragging, null otherwise.
+    var scrubAyah by remember { mutableStateOf<Int?>(null) }
+    var heightPx by remember { mutableStateOf(0) }
+    val shownAyah = scrubAyah ?: ayah
+    val target = SurahScrubber.fractionOf(shownAyah, total)
+    val shown by animateFloatAsState(target, if (reduced || scrubAyah != null) tween(0) else QhMotion.gentle(), label = "scale")
     val track = colors.hairline
     val fill = colors.primary
-    Box(modifier.fillMaxHeight(0.5f), contentAlignment = Alignment.CenterEnd) {
+    val currentTotal by rememberUpdatedState(total)
+    val currentAyah by rememberUpdatedState(ayah)
+    val tick by rememberUpdatedState(onScrubTick)
+    val start by rememberUpdatedState(onScrubStart)
+    val end by rememberUpdatedState(onScrubEnd)
+    val dragging = scrubAyah != null
+    Box(modifier.width(ScaleTouch).onSizeChanged { heightPx = it.height }, contentAlignment = Alignment.CenterEnd) {
         AnimatedVisibility(
-            visible = tooltip,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 36.dp),
+            visible = tooltip && !dragging,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = ScaleTouch + 8.dp),
             enter = if (reduced) fadeIn(tween(QhMotion.Short)) else fadeIn(tween(QhMotion.Short)) + scaleIn(QhMotion.snappy(), initialScale = 0.9f),
             exit = fadeOut(tween(QhMotion.Short)) + if (reduced) fadeOut() else scaleOut(targetScale = 0.9f),
         ) {
@@ -334,31 +378,85 @@ internal fun SurahScale(
                     .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
             )
         }
+        // The bubble with the ayah number next to the thumb while dragging.
+        AnimatedVisibility(
+            visible = dragging,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = ScaleTouch + 8.dp)
+                .offset { IntOffset(0, (heightPx * shown - 18.dp.toPx()).toInt().coerceIn(0, (heightPx - 36.dp.roundToPx()).coerceAtLeast(0))) },
+            enter = fadeIn(tween(QhMotion.Short)),
+            exit = fadeOut(tween(QhMotion.Short)),
+        ) {
+            Text(
+                text = "$surah:$shownAyah",
+                style = QhTheme.type.title2,
+                color = colors.ink,
+                maxLines = 1,
+                modifier = Modifier
+                    .scrollGlass(QhTheme.shapes.full)
+                    .padding(horizontal = QhSpacing.x4, vertical = QhSpacing.x2),
+            )
+        }
         Box(
             Modifier
                 .fillMaxHeight()
-                .width(QhSpacing.minTouch)
+                .width(ScaleTouch)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    role = Role.Button,
                     onClickLabel = description,
                 ) { tooltip = !tooltip }
-                .semantics { contentDescription = description },
+                .pointerInput(Unit) {
+                    fun ayahAtY(y: Float): Int = SurahScrubber.ayahAt(y / size.height.coerceAtLeast(1), currentTotal)
+                    detectVerticalDragGestures(
+                        onDragStart = { offset ->
+                            tooltip = false
+                            start()
+                            scrubAyah = ayahAtY(offset.y)
+                        },
+                        onDragEnd = {
+                            scrubAyah?.let { end(it) }
+                            scrubAyah = null
+                        },
+                        onDragCancel = { scrubAyah = null },
+                        onVerticalDrag = { change, _ ->
+                            change.consume()
+                            val next = ayahAtY(change.position.y)
+                            if (next != scrubAyah) {
+                                scrubAyah = next
+                                tick()
+                            }
+                        },
+                    )
+                }
+                .semantics {
+                    contentDescription = description
+                    progressBarRangeInfo = ProgressBarRangeInfo(ayah.toFloat(), 1f..total.coerceAtLeast(2).toFloat(), (total - 2).coerceAtLeast(0))
+                    setProgress { value ->
+                        val next = value.roundToInt().coerceIn(1, currentTotal)
+                        if (next != currentAyah) end(next)
+                        true
+                    }
+                },
             contentAlignment = Alignment.CenterEnd,
         ) {
-            Canvas(Modifier.fillMaxHeight().width(12.dp)) {
+            Canvas(Modifier.fillMaxHeight().width(ScaleTouch)) {
                 val line = 3.dp.toPx()
                 val x = size.width - line - 4.dp.toPx()
+                val r = 4.5.dp.toPx() * (if (scrubAyah != null) 1.5f else 1f)
                 drawRoundRect(track, Offset(x, 0f), Size(line, size.height), CornerRadius(line / 2f))
                 val filled = size.height * shown
                 if (filled > 0f) drawRoundRect(fill, Offset(x, 0f), Size(line, filled), CornerRadius(line / 2f))
-                // The thumb says where the person is on the line.
-                drawCircle(fill, radius = 4.5.dp.toPx(), center = Offset(x + line / 2f, filled.coerceIn(4.5.dp.toPx(), size.height - 4.5.dp.toPx())))
+                // The thumb says where the person is on the line (bigger while it is held).
+                drawCircle(fill, radius = r, center = Offset(x + line / 2f, filled.coerceIn(r, (size.height - r).coerceAtLeast(r))))
             }
         }
     }
 }
+
+/** The width of the part of the right edge that grabs the scale. */
+internal val ScaleTouch = 24.dp
 
 /**
  * The preview that a long press opens: the card that «Поделиться» would send, in this window, with the button to send it. A tap outside

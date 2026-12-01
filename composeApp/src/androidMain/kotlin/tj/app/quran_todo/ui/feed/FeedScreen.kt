@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -175,11 +176,9 @@ fun FeedScreen(
     val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val topSpace = statusInset + 64.dp
-    // The room of the bottom bar is its measured height (it grows with the labels), so the text and the peek stay above it.
+    // The page fills the screen to the bottom (no peek of the next ayah); the buttons stand in a column at the right edge.
     val density = LocalDensity.current
-    var barHeightPx by remember { mutableIntStateOf(0) }
-    val barHeight = if (barHeightPx > 0) with(density) { barHeightPx.toDp() } else 68.dp
-    val barSpace = navInset + 12.dp + barHeight + 8.dp
+    val barSpace = navInset + 16.dp
     // The bars of «Листать» stop growing at 1.3 of the font scale (the text of the pages follows its own size).
     val barDensity = Density(density.density, density.fontScale.coerceAtMost(1.3f))
     var pen by remember { mutableIntStateOf(0) }
@@ -222,15 +221,13 @@ fun FeedScreen(
           ) {
             when (val item = ScrollPages.itemAt(page)) {
                 is ScrollItem.Ayah -> {
-                    val peek = peekOf(page, ui, reading)
                     ScrollPage(
                         ayah = ui.ayahs[item.index],
                         showArabic = ui.showArabic,
                         textSize = ui.textSize,
                         translationMissing = ui.translationMissing,
                         isCurrent = page == pagerState.settledPage,
-                        peek = peek,
-                        showHint = ui.hintVisible && page == pagerState.settledPage && peek != null,
+                        showHint = ui.hintVisible && page == pagerState.settledPage && page + 1 < ScrollPages.COUNT,
                         copy = copy,
                         reading = reading,
                         topSpace = topSpace,
@@ -322,19 +319,25 @@ fun FeedScreen(
         ) {
             val progress = ui.surahProgress
             SurahScale(
-                fraction = ui.surahFraction,
+                surah = place.surah,
+                ayah = progress.ayah,
+                total = progress.total,
                 description = reading.ayahOf(progress.ayah, progress.total, progress.juz),
+                onScrubStart = { haptics.perform(HapticKind.LongPress) },
+                onScrubTick = { haptics.perform(HapticKind.Step) },
+                onScrubEnd = { ayah -> if (ayah != progress.ayah) viewModel.jumpTo(place.surah, ayah) },
+                modifier = Modifier.fillMaxHeight().padding(top = topSpace, bottom = barSpace),
             )
         }
 
         AnimatedVisibility(
             visible = chromeVisible,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = if (reduced) fadeIn(tween(QhMotion.Short)) else slideInVertically(QhMotion.snappy()) { it } + fadeIn(tween(QhMotion.Short)),
-            exit = if (reduced) fadeOut(tween(QhMotion.Short)) else slideOutVertically(QhMotion.snappy()) { it } + fadeOut(tween(QhMotion.Short)),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = ScaleTouch),
+            enter = fadeIn(tween(QhMotion.Short)),
+            exit = fadeOut(tween(QhMotion.Short)),
         ) {
             CompositionLocalProvider(LocalDensity provides barDensity) {
-                ScrollBottomBar(
+                ScrollActionColumn(
                     listening = ui.listening,
                     bookmarked = ui.bookmarked,
                     enabled = current != null || ui.item is ScrollItem.SurahEnd,
@@ -347,10 +350,7 @@ fun FeedScreen(
                     onListen = { if (ui.listening) viewModel.stopListening() else viewModel.listenFromCurrent() },
                     onSave = setBookmark,
                     onShare = { current?.let { cardAyah = it } },
-                    modifier = Modifier
-                        .padding(horizontal = QhSpacing.x3)
-                        .padding(bottom = navInset + 12.dp)
-                        .onSizeChanged { barHeightPx = it.height },
+                    modifier = Modifier.padding(end = 4.dp),
                 )
             }
         }
@@ -399,15 +399,6 @@ fun FeedScreen(
             onGo = { target -> viewModel.onPicked(target.surah, target.ayah) },
             onDismiss = viewModel::closePicker,
         )
-    }
-}
-
-/** What peeks out under the page [page]: the beginning of the next ayah, or «Следующая: …» before an end page; null on the last page. */
-private fun peekOf(page: Int, ui: FeedUi, reading: tj.app.quran_todo.ui.i18n.ReadingCopy): String? {
-    if (page + 1 >= ScrollPages.COUNT) return null
-    return when (val next = ScrollPages.itemAt(page + 1)) {
-        is ScrollItem.Ayah -> ui.ayahs[next.index]?.translation
-        is ScrollItem.SurahEnd -> next.next?.let { number -> ui.surahNames.firstOrNull { it.number == number }?.name }?.let(reading::surahEnd)
     }
 }
 

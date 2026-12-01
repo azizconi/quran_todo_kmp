@@ -88,47 +88,105 @@ struct ScrollTopBar<MenuContent: View>: View {
     }
 }
 
-/// The thin scale of the surah at the right edge: the part read so far is filled. A tap shows «Аят 255 из 286 · джуз 3».
+/// The scale of the surah at the right edge, a scrubber: the part read so far is filled. Press it and drag to go to any ayah of the
+/// surah; a bubble «2:255» follows the finger, a light tick marks every ayah crossed, and the pager jumps on release. Only a drag that
+/// starts here scrubs (the scale is not inside the pager), so the swipe of the pages is untouched. A tap shows «Аят 255 из 286 · джуз 3».
+/// For VoiceOver it is adjustable: one ayah up or down.
 struct ScrollScale: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
-    let fraction: CGFloat
+    let surah: Int
+    let ayah: Int
+    let total: Int
     let tip: String
+    let onStart: () -> Void
+    let onTick: () -> Void
+    let onEnd: (Int) -> Void
     @State private var showTip = false
     @State private var hideTask: Task<Void, Never>?
+    @State private var scrub: Int?
 
-    private let height: CGFloat = 220
+    static let touchWidth: CGFloat = 24
+
+    private func fraction(_ a: Int) -> CGFloat { total <= 1 ? 0 : CGFloat(min(max(a, 1), total) - 1) / CGFloat(total - 1) }
+
+    private func ayahAt(_ y: CGFloat, _ height: CGFloat) -> Int {
+        guard total > 1, height > 0 else { return 1 }
+        let f = min(max(y / height, 0), 1)
+        return Int((f * CGFloat(total - 1)).rounded()) + 1
+    }
 
     var body: some View {
-        let f = min(max(fraction, 0), 1)
-        ZStack(alignment: .topTrailing) {
-            // The track and what is read of it.
-            Capsule().fill(qh.colors.hairline).frame(width: 3, height: height)
-                .frame(width: 28, height: height, alignment: .trailing)
-            Capsule().fill(qh.colors.primary).frame(width: 3, height: max(height * f, 3))
-                .frame(width: 28, height: height, alignment: .topTrailing)
-                .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.5), value: f)
-            Circle().fill(qh.colors.primary).frame(width: 9, height: 9)
-                .frame(width: 28, height: 9, alignment: .trailing)
-                .offset(y: height * f - 4.5)
-                .animation(reduced ? QhMotion.fade : QhMotion.arrive(0.5), value: f)
-            if showTip {
-                Text(tip)
-                    .qhText({ $0.label.weight("SemiBold") })
-                    .fixedSize()
-                    .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
-                    .qhGlass(in: Capsule())
-                    .offset(x: -34, y: min(max(height * f - 16, 0), height - 32))
-                    .transition(reduced ? .opacity : .scale(scale: 0.9, anchor: .trailing).combined(with: .opacity))
+        GeometryReader { geo in
+            let h = geo.size.height
+            let shown = scrub ?? ayah
+            let f = fraction(shown)
+            let held = scrub != nil
+            let anim: Animation? = (reduced || held) ? nil : QhMotion.arrive(0.5)
+            ZStack(alignment: .topTrailing) {
+                // The track and what is read of it.
+                Capsule().fill(qh.colors.hairline).frame(width: 3, height: h)
+                    .frame(width: Self.touchWidth, height: h, alignment: .trailing)
+                Capsule().fill(qh.colors.primary).frame(width: 3, height: max(h * f, 3))
+                    .frame(width: Self.touchWidth, height: h, alignment: .topTrailing)
+                    .animation(anim, value: f)
+                Circle().fill(qh.colors.primary).frame(width: held ? 14 : 9, height: held ? 14 : 9)
+                    .frame(width: Self.touchWidth, height: 14, alignment: .trailing)
+                    .offset(y: min(max(h * f - 7, 0), max(h - 14, 0)))
+                    .animation(anim, value: f)
+                if held {
+                    Text("\(surah):\(shown)")
+                        .qhText({ $0.title2.weight("SemiBold") })
+                        .qhTabular()
+                        .fixedSize()
+                        .padding(.horizontal, QhSpacing.x4).padding(.vertical, QhSpacing.x2)
+                        .qhGlass(in: Capsule())
+                        .offset(x: -(Self.touchWidth + 8), y: min(max(h * f - 20, 0), max(h - 40, 0)))
+                        .transition(.opacity)
+                } else if showTip {
+                    Text(tip)
+                        .qhText({ $0.label.weight("SemiBold") })
+                        .fixedSize()
+                        .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
+                        .qhGlass(in: Capsule())
+                        .offset(x: -(Self.touchWidth + 8), y: min(max(h * f - 16, 0), max(h - 32, 0)))
+                        .transition(reduced ? .opacity : .scale(scale: 0.9, anchor: .trailing).combined(with: .opacity))
+                }
             }
+            .frame(width: Self.touchWidth, height: h, alignment: .topTrailing)
+            .contentShape(Rectangle())
+            .onTapGesture { reveal() }
+            .gesture(
+                DragGesture(minimumDistance: 4)
+                    .onChanged { v in
+                        if scrub == nil {
+                            hideTask?.cancel()
+                            showTip = false
+                            onStart()
+                        }
+                        let next = ayahAt(v.location.y, h)
+                        if next != scrub {
+                            scrub = next
+                            onTick()
+                        }
+                    }
+                    .onEnded { _ in
+                        if let target = scrub { onEnd(target) }
+                        scrub = nil
+                    }
+            )
         }
-        .frame(width: 28, height: height, alignment: .topTrailing)
-        .padding(.vertical, QhSpacing.x4)
-        .padding(.leading, QhSpacing.x4)
-        .contentShape(Rectangle())
-        .onTapGesture { reveal() }
+        .frame(width: Self.touchWidth)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tip)
+        .accessibilityValue("\(ayah)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: if ayah < total { onEnd(ayah + 1) }
+            case .decrement: if ayah > 1 { onEnd(ayah - 1) }
+            @unknown default: break
+            }
+        }
     }
 
     private func reveal() {
@@ -142,9 +200,9 @@ struct ScrollScale: View {
     }
 }
 
-/// Three round glass buttons at the bottom, «Слушать», «Сохранить», «Поделиться»: icons only, like «‹» and «⋯» at the top, so the ayah
-/// stays the only text on the screen. The names are for VoiceOver and the long press (the large content viewer of the system).
-struct ScrollBottomBar: View {
+/// The three actions in a column on the right edge, centred (as in TikTok): round glass buttons of 48 pt with a short name under each,
+/// «Слушать», «Сохранить», «Поделиться». The text of the page keeps `ScrollLayout.endInset` free for the column.
+struct ScrollActionColumn: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     let listening: Bool
@@ -157,33 +215,37 @@ struct ScrollBottomBar: View {
     let onSave: () -> Void
     let onShare: () -> Void
 
-    static let size: CGFloat = 52
+    static let size: CGFloat = 48
 
     var body: some View {
-        HStack(spacing: QhSpacing.x6) {
+        VStack(spacing: QhSpacing.x4) {
             item(symbol: listening ? "pause.fill" : "headphones", label: listenLabel, active: listening, action: onListen)
             item(symbol: bookmarked ? "bookmark.fill" : "bookmark", label: saveLabel, active: bookmarked, bounce: bookmarked, action: onSave)
             item(symbol: "square.and.arrow.up", label: shareLabel, active: false, action: onShare)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, QhSpacing.x2)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func item(symbol: String, label: String, active: Bool, bounce: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).qhIcon(20, weight: .medium)
-                .contentTransition(reduced ? .identity : .symbolEffect(.replace))
-                .symbolEffect(.bounce, value: reduced ? false : bounce)
-                .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
-                .frame(width: Self.size, height: Self.size)
-                .qhGlass(in: Circle(), interactive: true)
-                .contentShape(Circle())
+            VStack(spacing: 2) {
+                Image(systemName: symbol).qhIcon(20, weight: .medium)
+                    .contentTransition(reduced ? .identity : .symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: reduced ? false : bounce)
+                    .foregroundStyle(active ? qh.colors.primary : qh.colors.ink)
+                    .frame(width: Self.size, height: Self.size)
+                    .qhGlass(in: Circle(), interactive: true)
+                Text(label)
+                    .qhText({ $0.label }, color: { _ in enabled ? qh.colors.inkSecondary : qh.colors.inkTertiary })
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: 72)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityShowsLargeContentViewer { Image(systemName: symbol); Text(label) }
     }
 }
 
