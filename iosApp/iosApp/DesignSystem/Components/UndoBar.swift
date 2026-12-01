@@ -14,7 +14,7 @@ struct UndoBar: View {
             Text(message).qhText({ $0.callout }, color: { $0.bg }).fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, QhSpacing.x3)
             Spacer(minLength: 0)
-            Button(action: onUndo) {
+            Button(action: { Track.tap("undo_bar_undo"); onUndo() }) {
                 Text(actionTitle).qhText({ $0.label }, color: { $0.gold })
                     .padding(.horizontal, QhSpacing.x3).frame(minHeight: QhSpacing.minTouch)
             }

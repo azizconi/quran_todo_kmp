@@ -86,10 +86,10 @@ struct TodayCardContent: View {
                     .frame(minHeight: QhSpacing.minTouch)
                     .accessibilityElement(children: .combine)
                     Divider()
-                    linkAction("headphones", copy.today.reviewListenOld, actions.openListenOld)
+                    linkAction("headphones", copy.today.reviewListenOld) { Track.tap("today_review_listen_old"); actions.openListenOld() }
                     if review.hasHard {
                         Divider()
-                        linkAction("exclamationmark.triangle", copy.today.reviewHard, actions.openHardDrill)
+                        linkAction("exclamationmark.triangle", copy.today.reviewHard) { Track.tap("today_review_hard"); actions.openHardDrill() }
                     }
                 }
             }

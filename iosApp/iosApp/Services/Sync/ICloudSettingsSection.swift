@@ -152,7 +152,7 @@ private struct ICloudRestoreSheet: View {
                         Text(copy.restoreEmpty).qhText({ $0.body }, color: { $0.inkSecondary }).padding(QhSpacing.x4)
                     } else {
                         List(items) { item in
-                            Button { Task { await open(item) } } label: {
+                            Button { Track.tap("icloud_restore_item"); Task { await open(item) } } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.date == .distantPast ? item.name : item.date.formatted(date: .long, time: .shortened))
@@ -173,7 +173,7 @@ private struct ICloudRestoreSheet: View {
             .navigationTitle(copy.restoreSheetTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(copy.cancel) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(copy.cancel) { Track.tap("icloud_restore_cancel"); dismiss() } }
             }
         }
         .task { items = await ICloudDrive.list() }

@@ -172,7 +172,7 @@ struct GoalsSheet: View {
                         }
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) { Button(copy.today.done, action: onDismiss) }
+                ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { Track.tap("today_goals_done"); onDismiss() } }
             }
             .navigationDestination(isPresented: $editing) {
                 Form { form }
@@ -183,6 +183,7 @@ struct GoalsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 

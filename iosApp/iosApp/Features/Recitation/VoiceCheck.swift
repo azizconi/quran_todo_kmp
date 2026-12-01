@@ -141,6 +141,7 @@ struct VoiceIntroSheet: View {
         }
         .background(qh.colors.bg.ignoresSafeArea())
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 }

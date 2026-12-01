@@ -297,6 +297,7 @@ struct FootnoteSheetContent: View {
         .padding(QhSpacing.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .presentationDetents([.medium, .large])
+        .trackDismiss()
     }
 }
 

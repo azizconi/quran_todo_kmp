@@ -37,6 +37,7 @@ struct PlayerSheet: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .onAppear { model.vm.onSheetOpened() }
         // The sound was stopped (the close button of the mini player, the sleep timer): there is nothing left to control.
@@ -330,6 +331,7 @@ private struct PlayerReciterSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 }

@@ -92,6 +92,7 @@ private extension View {
         sheet(item: item) { value in
             content(value)
                 .presentationDetents(detents)
+                .trackDismiss()
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(28)
         }

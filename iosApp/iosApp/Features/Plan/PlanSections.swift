@@ -202,7 +202,7 @@ struct PaceCard: View {
                     }
                 } else {
                     AyahWheel(label: c.perDayLabel, minimum: 1, maximum: 20,
-                              value: Binding(get: { Int(draft.perDay) }, set: { model.vm.setPerDay(value: Int32($0)) }))
+                              value: Track.bind(Binding(get: { Int(draft.perDay) }, set: { model.vm.setPerDay(value: Int32($0)) }), "plan_per_day"))
                 }
                 if let estimate = ui.estimate {
                     HStack(spacing: QhSpacing.x2) {

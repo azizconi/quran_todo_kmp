@@ -277,6 +277,7 @@ struct KhatmByPrayersScreen: View {
                 .navigationBarTitleDisplayMode(.inline)
             }
             .presentationDetents([.medium, .large])
+            .trackDismiss()
         }
     }
 

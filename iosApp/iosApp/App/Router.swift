@@ -297,6 +297,8 @@ final class Router {
 
     func setPath(_ path: [Route], of tab: AppTab) {
         reportSurahOpened(old: self.path(of: tab), new: path)
+        // A stack that shrinks is a way back: the back button, the edge swipe, or `pop()`.
+        if path.count < self.path(of: tab).count { Track.gesture("back", "nav") }
         switch tab {
         case .today: todayPath = path
         case .quran: quranPath = path
@@ -449,7 +451,7 @@ final class Router {
 
     func pop() {
         if showLesson {
-            if lessonSessionPath.isEmpty { closeLesson() } else { lessonSessionPath.removeLast() }
+            if lessonSessionPath.isEmpty { Track.gesture("back", "nav"); closeLesson() } else { lessonSessionPath.removeLast() }
             return
         }
         var path = path(of: selectedTab)
@@ -518,8 +520,16 @@ final class Router {
     /// Every `quranhifz://` link (notifications, widgets): parsed by the shared `DeepLink` (the same one the
     /// Android activity asks), then mapped to a screen. Returns true when it was one of ours. A link first drops every stack and every cover.
     @discardableResult
-    func open(url: URL, source: String = "deep_link") -> Bool {
-        guard url.scheme == "quranhifz" else { return false }
+    func open(url original: URL, source: String = "deep_link") -> Bool {
+        guard original.scheme == "quranhifz" else { return false }
+        // A widget tags its link with `?w=<kind>` (lesson, reading, ayah, listening): `widget_opened{kind}` like Android, then the tag is dropped.
+        var url = original
+        if var parts = URLComponents(url: original, resolvingAgainstBaseURL: false), let tag = parts.queryItems?.first(where: { $0.name == "w" }) {
+            AppTelemetry.shared.logEvent(name: "widget_opened", params: ["kind": tag.value ?? "other"])
+            parts.queryItems = parts.queryItems?.filter { $0.name != "w" }
+            if parts.queryItems?.isEmpty == true { parts.queryItems = nil }
+            url = parts.url ?? original
+        }
         linkSource = source
         guard let target = DeepLink.shared.parse(url: url.absoluteString) else { return false }
         DeepLink.shared.noteOpened(target: target)

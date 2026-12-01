@@ -9,12 +9,14 @@ extension View {
         title: String? = nil,
         detents: Set<PresentationDetent> = [.medium, .large],
         onDismiss: (() -> Void)? = nil,
+        file: String = #fileID,
         @ViewBuilder content: @escaping () -> SheetContent
     ) -> some View {
         sheet(isPresented: isPresented, onDismiss: onDismiss) {
             QhSheetBody(title: title, dismiss: { isPresented.wrappedValue = false }, content: content())
                 .presentationDetents(detents)
                 .presentationDragIndicator(.visible)
+                .trackDismiss(file: file)
         }
     }
 }
@@ -42,9 +44,9 @@ private struct QhSheetBody<Content: View>: View {
 
     @ViewBuilder private var closeButton: some View {
         if #available(iOS 26.0, *) {
-            Button(role: .close) { dismiss() }
+            Button(role: .close) { Track.tap("sheet_close"); dismiss() }
         } else {
-            Button { dismiss() } label: {
+            Button { Track.tap("sheet_close"); dismiss() } label: {
                 Label(copy?.a11y.sheetClose ?? "Close", systemImage: "xmark").labelStyle(.iconOnly)
             }
         }

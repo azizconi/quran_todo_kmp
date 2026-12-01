@@ -19,6 +19,7 @@ import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionForeground
 import platform.UserNotifications.UNNotificationCategory
+import platform.UserNotifications.UNNotificationCategoryOptionCustomDismissAction
 import platform.UserNotifications.UNNotificationCategoryOptionHiddenPreviewsShowTitle
 import platform.UserNotifications.UNNotificationCategoryOptionNone
 import platform.UserNotifications.UNNotificationRequest
@@ -80,10 +81,11 @@ object IosAyahNotifPlanner {
         // notification is shown, so the setting also covers the ones already planned.
         if (prefs.settings.value.hideOnLockScreen) {
             return UNNotificationCategory.categoryWithIdentifier(
-                CATEGORY, listOf(read, share), emptyList<String>(), copy.hiddenPlaceholder, UNNotificationCategoryOptionHiddenPreviewsShowTitle,
+                CATEGORY, listOf(read, share), emptyList<String>(), copy.hiddenPlaceholder,
+                UNNotificationCategoryOptionHiddenPreviewsShowTitle or UNNotificationCategoryOptionCustomDismissAction,
             )
         }
-        return UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(read, share), emptyList<String>(), UNNotificationCategoryOptionNone)
+        return UNNotificationCategory.categoryWithIdentifier(CATEGORY, listOf(read, share), emptyList<String>(), UNNotificationCategoryOptionCustomDismissAction)
     }
 
     suspend fun plan(center: UNUserNotificationCenter, absence: IosReminderAbsence = IosReminderAbsence()) {

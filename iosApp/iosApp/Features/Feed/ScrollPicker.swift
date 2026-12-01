@@ -69,6 +69,7 @@ struct ScrollPickerSheet: View {
         .padding(.horizontal, QhSpacing.x4).padding(.bottom, QhSpacing.x3)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .presentationDetents([.height(660), .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(38)
         .presentationBackground(qh.colors.surface)

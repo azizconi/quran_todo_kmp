@@ -70,6 +70,7 @@ struct FeatureIntroSheet: View {
             .padding(.vertical, QhSpacing.x6)
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 }

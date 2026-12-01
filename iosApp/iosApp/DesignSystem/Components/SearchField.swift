@@ -25,6 +25,7 @@ struct QhSearchField: View {
                 .autocorrectionDisabled()
             if !text.isEmpty {
                 Button {
+                    Track.tap("search_clear")
                     text = ""
                 } label: {
                     Image(systemName: "xmark")
@@ -45,7 +46,7 @@ struct QhSearchField: View {
         .background(qh.colors.surfaceMuted, in: qh.shapes.full)
         .overlay { qh.shapes.full.strokeBorder(focused ? qh.colors.primary : .clear, lineWidth: 1.5) }
         .contentShape(Rectangle())
-        .onTapGesture { focused = true }
+        .onTapGesture { Track.tap("search_focus"); focused = true }
         .qhAnimation(QhMotion.snappy, value: focused)
         .qhAnimation(QhMotion.snappy, value: text.isEmpty)
         .onChange(of: focused) { _, new in onFocusChange(new) }

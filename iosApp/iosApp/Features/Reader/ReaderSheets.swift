@@ -20,8 +20,8 @@ enum ReaderSheet: Identifiable, Equatable {
 
 extension View {
     /// Detents, grabber and `xl` corners of a sheet in our style, on the `surface` colour.
-    func qhSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
-        modifier(QhSheetStyle(detents: detents))
+    func qhSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large], file: String = #fileID) -> some View {
+        modifier(QhSheetStyle(detents: detents)).trackDismiss(file: file)
     }
 }
 

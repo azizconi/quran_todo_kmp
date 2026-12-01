@@ -70,8 +70,8 @@ struct ContinueWidgetEntryView: View {
     }
 
     private var link: URL? {
-        if let last = entry.snapshot.last { return URL(string: "quranhifz://reader/\(last.surah)/\(last.ayah)") }
-        return URL(string: "quranhifz://reader/1/1")
+        if let last = entry.snapshot.last { return URL(string: "quranhifz://reader/\(last.surah)/\(last.ayah)?w=reading") }
+        return URL(string: "quranhifz://reader/1/1?w=reading")
     }
 }
 
@@ -230,7 +230,7 @@ struct AyahWidgetEntryView: View {
             .containerBackground(for: .widget) {
                 if family == .accessoryRectangular || family == .accessoryInline { Color.clear } else { palette.surface }
             }
-            .widgetURL(entry.day.flatMap { URL(string: "quranhifz://reader/\($0.surah)/\($0.ayah)") })
+            .widgetURL(entry.day.flatMap { URL(string: "quranhifz://reader/\($0.surah)/\($0.ayah)?w=ayah") })
     }
 }
 

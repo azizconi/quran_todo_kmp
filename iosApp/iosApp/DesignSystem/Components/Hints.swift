@@ -71,7 +71,7 @@ struct QhInlineHint: View {
         if !hints.isUsed(id) {
             HStack(spacing: 0) {
                 Text(text).qhText({ $0.callout }, color: { $0.inkSecondary }).frame(maxWidth: .infinity, alignment: .leading)
-                Button { withQhAnimation(QhMotion.snappy) { hints.markUsed(id) } } label: {
+                Button { Track.tap("hint_dismiss"); withQhAnimation(QhMotion.snappy) { hints.markUsed(id) } } label: {
                     Image(systemName: "xmark").qhIcon(13, weight: .bold).foregroundStyle(qh.colors.inkSecondary)
                         .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
                 }

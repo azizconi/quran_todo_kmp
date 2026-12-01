@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct QuranHifzApp: App {
     @UIApplicationDelegateAdaptor(ServicesAppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     private let env: AppEnvironment
     @State private var router = Router()
     private let showOnboardingAtLaunch: Bool
@@ -80,7 +81,21 @@ struct QuranHifzApp: App {
             .environment(env.copy)
             .environment(router)
             .onOpenURL { _ = router.open(url: $0) }
+            // The app in front and in the background (`app_opened` / `app_closed` / `screen_time`). `.inactive` (Control Center, a call
+            // banner) is not a close. The first `.active` of a launch comes before `onChange` can see it, so the task asks once.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    AppSessionTelemetry.shared.foreground()
+                    NotificationAnalytics.countDelivered()
+                } else if phase == .background {
+                    AppSessionTelemetry.shared.background()
+                }
+            }
             .task {
+                if scenePhase == .active {
+                    AppSessionTelemetry.shared.foreground()
+                    NotificationAnalytics.countDelivered()
+                }
                 // A tapped reminder: the link of a cold start waits in the router of notifications, later ones come live.
                 NotificationRouter.shared.onLink = { url in _ = router.open(url: url, source: "notification") }
                 if let url = NotificationRouter.shared.consumePendingURL() { _ = router.open(url: url, source: "notification") }
@@ -142,8 +157,11 @@ struct AppRoot: View {
             try? await Task.sleep(for: .milliseconds(500))
             showUpdateWelcome = true
         }
-        .sheet(isPresented: $showUpdateWelcome) {
+        .sheet(isPresented: $showUpdateWelcome, onDismiss: { Track.coverClosed() }) {
+            // Its steps report themselves (Kotlin); closing it puts the time back on the screen below.
             UpdateWelcomeView()
+                .onAppear { Track.coverOpened(AnalyticsScreens.shared.UPDATE_WELCOME_CHANGES) }
+                .trackDismiss("update_welcome")
         }
         // The paywall comes once, after the first finished lesson: when the lesson cover is closed and the request is waiting.
         .onChange(of: router.showLesson) { _, _ in presentAutoPaywallIfDue() }

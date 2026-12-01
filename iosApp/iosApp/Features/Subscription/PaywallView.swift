@@ -21,6 +21,7 @@ struct PaywallView: View {
                 ScrollView { column(t, shown, pending: pending) }
             }
         }
+        .trackCover(AnalyticsScreens.shared.PAYWALL)
         .onAppear { store.language = copy.language; store.start() }
         .task { notificationsDenied = await TrialReminder.remindersDenied() }
         .alert(alertTitle(t), isPresented: alertBinding) {
@@ -244,11 +245,11 @@ struct PaywallView: View {
 
     private func links(_ t: HifzPlusCopy) -> some View {
         HStack(spacing: QhSpacing.x2) {
-            link(t.terms) { _ = SettingsLinks.open(PaywallLinks.terms) }
+            link(t.terms) { Track.tap("paywall_terms"); _ = SettingsLinks.open(PaywallLinks.terms) }
             dot
-            link(t.privacy) { _ = SettingsLinks.open(SettingsLinks.privacyPolicy(copy.language)) }
+            link(t.privacy) { Track.tap("paywall_privacy"); _ = SettingsLinks.open(SettingsLinks.privacyPolicy(copy.language)) }
             dot
-            link(t.code) { store.redeemCode() }
+            link(t.code) { Track.tap("paywall_code"); store.redeemCode() }
         }
     }
 

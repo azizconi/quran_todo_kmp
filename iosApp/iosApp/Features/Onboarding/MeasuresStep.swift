@@ -49,6 +49,7 @@ struct MeasuresStep: View {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { Track.tap("onboarding_done"); knownOpen = false } } }
             }
             .presentationDetents([.large])
+            .trackDismiss()
         }
     }
 

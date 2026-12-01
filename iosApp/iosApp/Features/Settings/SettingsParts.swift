@@ -139,6 +139,7 @@ struct LanguageSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 }
@@ -180,6 +181,7 @@ struct BackupSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
     }
 }
@@ -223,6 +225,7 @@ struct ReciterSheet: View {
             }
         }
         .presentationDetents([.large])
+        .trackDismiss()
         .presentationDragIndicator(.visible)
         .onAppear {
             failures = FlowEvents(IosUi.shared.reciterPreview.failures) { _ in toaster.show(audio.sampleFailed, kind: .error) }

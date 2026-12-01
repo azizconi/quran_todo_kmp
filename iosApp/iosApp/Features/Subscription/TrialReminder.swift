@@ -53,6 +53,9 @@ struct SystemTrialNotificationCenter: TrialNotificationCenter {
         content.title = title
         content.body = body
         content.sound = .default
+        // `NotificationAnalytics` reads the kind and the category (registered with `IosReminderPlanner`, which keeps the dismiss callback).
+        content.userInfo = ["kind": NotificationAnalytics.trialKind]
+        content.categoryIdentifier = "hifz.trial"
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         // The same identifier replaces an earlier request, so scheduling twice never doubles the reminder.
