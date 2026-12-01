@@ -194,7 +194,7 @@ class AnalyticsCatalogTest {
         val known = AnalyticsValues.all.toSet()
         val lists = mapOf(
             "ayah actions" to listOf(
-                "listen_from_here", "repeat", "check_from_here", "mark_known", "forget", "note_saved", "copy", "share", "tafsir", "similar",
+                "listen_from_here", "repeat", "check_from_here", "mark_known", "forget", "note_saved", "copy", "share", "tafsir", "similar", "report_translation",
             ),
             "places" to listOf("reader", "mushaf"),
             "audio sources" to listOf("reader", "mushaf", "lesson", "listen_old", "quran_tab", "khatm", "miniplayer"),

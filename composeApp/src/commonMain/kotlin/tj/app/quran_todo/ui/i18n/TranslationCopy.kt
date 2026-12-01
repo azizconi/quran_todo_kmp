@@ -44,6 +44,8 @@ data class TranslationCopy(
     val cyrillicMark: String,
     /** Pattern with `{version}`: the source line of a QuranEnc edition, as its terms ask. */
     val quranEncLine: String,
+    /** The quiet row of the ayah sheet that opens the QuranEnc page of the ayah, with its form for remarks. */
+    val reportError: String,
     /** Shown when the edition on the phone is older than the version the app knows. */
     val updateAvailable: String,
     // "Downloads and storage"
@@ -122,6 +124,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         selected = "Выбрано",
         cyrillicMark = "кириллица",
         quranEncLine = "QuranEnc.com · версия {version}",
+        reportError = "Ошибка в переводе",
         updateAvailable = "Есть обновление",
         downloadsSection = "Переводы",
         downloadsHint = "Перевод, скачанный целиком, читается и ищется без интернета.",
@@ -161,6 +164,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         selected = "Selected",
         cyrillicMark = "Cyrillic",
         quranEncLine = "QuranEnc.com · version {version}",
+        reportError = "Error in the translation",
         updateAvailable = "Update available",
         downloadsSection = "Translations",
         downloadsHint = "A translation that is downloaded whole can be read and searched without the internet.",
@@ -200,6 +204,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         selected = "Интихоб шуд",
         cyrillicMark = "хатти кириллӣ",
         quranEncLine = "QuranEnc.com · нусхаи {version}",
+        reportError = "Хато дар тарҷума",
         updateAvailable = "Навсозӣ мавҷуд аст",
         downloadsSection = "Тарҷумаҳо",
         downloadsHint = "Тарҷумаи пурра боргиришуда бе интернет хонда ва ҷустуҷӯ мешавад.",
@@ -239,6 +244,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         selected = "Tanlangan",
         cyrillicMark = "kirill yozuvi",
         quranEncLine = "QuranEnc.com · {version}-versiya",
+        reportError = "Tarjimada xato",
         updateAvailable = "Yangilanish bor",
         downloadsSection = "Tarjimalar",
         downloadsHint = "To‘liq yuklangan tarjimani internetsiz o‘qish va qidirish mumkin.",
@@ -278,6 +284,7 @@ fun translationCopy(language: AppLanguage): TranslationCopy = when (language) {
         selected = "Seçili",
         cyrillicMark = "Kiril alfabesi",
         quranEncLine = "QuranEnc.com · sürüm {version}",
+        reportError = "Çeviride hata",
         updateAvailable = "Güncelleme var",
         downloadsSection = "Çeviriler",
         downloadsHint = "Tamamı indirilen çeviri internetsiz okunur ve aranır.",

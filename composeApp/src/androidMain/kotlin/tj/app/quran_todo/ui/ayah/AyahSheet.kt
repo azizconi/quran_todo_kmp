@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.StickyNote2
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Share
@@ -67,6 +68,8 @@ import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.reader.components.SheetTitle
 import tj.app.quran_todo.ui.reader.components.rememberSheetCloser
+import tj.app.quran_todo.ui.i18n.rememberTranslationCopy
+import tj.app.quran_todo.ui.settings.openLink
 import tj.app.quran_todo.ui.similar.SimilarIcon
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -92,6 +95,7 @@ fun AyahSheet(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val language = LocalAppLanguage.current
     val copy = rememberReadingCopy()
+    val translationText = rememberTranslationCopy(language)
     val reader = remember(language) { readerCopy(language) }
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
@@ -231,13 +235,20 @@ fun AyahSheet(
                                             title = copy.note,
                             detail = ui.note.takeIf { it.isNotBlank() },
                             onClick = { page = AyahPage.Note },
-                            last = ui.similarCount <= 0,
+                            last = ui.similarCount <= 0 && ui.reportUrl == null,
                         )
                         if (ui.similarCount > 0) {
                             ColorRow(SimilarIcon, copy.similar(ui.similarCount), onClick = {
                                 viewModel.log(AnalyticsValues.AYAH_SIMILAR)
                                 actions.onOpenSimilar(surah, ayah)
                                 close()
+                            }, last = ui.reportUrl == null)
+                        }
+                        // Only for a QuranEnc edition: its page of this ayah has QuranEnc's own form for remarks.
+                        ui.reportUrl?.let { url ->
+                            ColorRow(Icons.Rounded.Flag, translationText.reportError, onClick = {
+                                viewModel.log(AnalyticsValues.AYAH_REPORT_TRANSLATION)
+                                openLink(context, url)
                             }, last = true)
                         }
                     }

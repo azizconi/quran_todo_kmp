@@ -129,6 +129,14 @@ struct AyahSheet: View {
                     later { actions.openSimilar(surah, ayah) }
                 }
             }
+            // Only for a QuranEnc edition: its page of this ayah has QuranEnc's own form for remarks.
+            if let report = ui.reportUrl {
+                AyahSheetDivider()
+                AyahSheetRow(icon: "flag", tile: qh.colors.primary, title: copy.translation.reportError, chevron: "arrow.up.right") {
+                    model.vm.log(action: AnalyticsValues.shared.AYAH_REPORT_TRANSLATION)
+                    SettingsLinks.open(URL(string: report))
+                }
+            }
         }
     }
 

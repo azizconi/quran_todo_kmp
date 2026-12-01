@@ -25,6 +25,7 @@ import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.dao.AyahNoteDao
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationOrigin
+import tj.app.quran_todo.data.translation.TranslationReport
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.PassageStage
@@ -67,6 +68,8 @@ data class AyahSheetUi(
     /** «Повторение через 3 дня», «Трудный аят · Пора повторить»; null when there is nothing to say. */
     val stateLine: String?,
     val stateDue: Boolean,
+    /** The QuranEnc page of this ayah in the shown edition (its form for remarks); null when the edition is not from QuranEnc. */
+    val reportUrl: String? = null,
 )
 
 /** The lines under the title of the sheet: the difficult mark and when the ayah comes back. */
@@ -104,7 +107,7 @@ object AyahSheetLines {
 }
 
 /** The text of the translation and where it comes from. */
-internal class SheetTranslation(val text: String, val source: String)
+internal class SheetTranslation(val text: String, val source: String, val reportUrl: String? = null)
 
 /** What the sheet reads and writes in the app; the real one is [AppAyahSheetSource], the tests give a fake. */
 internal interface AyahSheetSource {
@@ -176,6 +179,7 @@ class AyahSheetViewModel internal constructor(
             learn = AyahSheetLines.learnStateOf(coverage, ayah),
             stateLine = line?.first,
             stateDue = line?.second == true,
+            reportUrl = translation?.reportUrl,
         )
     }.distinctUntilChanged().stateIn(
         viewModelScope,
@@ -301,7 +305,7 @@ internal class AppAyahSheetSource(
         .distinctUntilChanged()
 
     override val translation: Flow<SheetTranslation?> = surahViewModel.ayahTranslations
-        .map { byGlobal -> byGlobal[global]?.takeIf { it.isNotBlank() }?.let { SheetTranslation(it, translationSourceLine(language())) } }
+        .map { byGlobal -> byGlobal[global]?.takeIf { it.isNotBlank() }?.let { SheetTranslation(it, translationSourceLine(language()), translationReportUrl(surah, ayah, language())) } }
         .distinctUntilChanged { a, b -> a?.text == b?.text && a?.source == b?.source }
 
     override val surahName: Flow<String> = home.uiState
@@ -322,6 +326,15 @@ internal class AppAyahSheetSource(
     override suspend fun learnNext() = hifz.learnNext(surah, ticker.day.value)
     override suspend fun markKnown() = hifz.markKnown(surah, ayah, ayah, ticker.day.value)
     override suspend fun forget() = hifz.forget(surah, ayah, ayah)
+}
+
+/** The page of the ayah on QuranEnc for the shown edition, where the reader can send a remark to the publisher; null for other origins. */
+internal fun translationReportUrl(surah: Int, ayah: Int, language: AppLanguage): String? = try {
+    TranslationReport.urlFor(TranslationChoice.selection.editionFor(language), surah, ayah, language)
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
 }
 
 /** «Рувад · QuranEnc.com · версия 1.0.2»: the edition the person reads and where it comes from, as the terms of QuranEnc ask. */
