@@ -35,7 +35,7 @@ class TranslationPickerModelTest {
 
     @Test
     fun thePhoneAndItsRegionBringTheirLanguagesUp() {
-        assertEquals(listOf("en", "fa"), codes(sections(AppLanguage.EN, tags = listOf("en-IR"), region = "IR").forYou))
+        assertEquals(listOf("en", "sw"), codes(sections(AppLanguage.EN, tags = listOf("en-KE"), region = "KE").forYou))
         assertEquals(listOf("ru", "de"), codes(sections(AppLanguage.RU, tags = listOf("de-DE", "ru-DE")).forYou))
         assertEquals(listOf("en", "prs"), codes(sections(AppLanguage.EN, tags = listOf("fa-AF"), region = "AF").forYou))
         // At most three besides the interface.
@@ -52,7 +52,7 @@ class TranslationPickerModelTest {
     fun deviceTags() {
         assertEquals("ms", TranslationPickerModel.languageOfTag("ms-MY")?.code)
         assertEquals("prs", TranslationPickerModel.languageOfTag("fa_AF")?.code)
-        assertEquals("fa", TranslationPickerModel.languageOfTag("fa-IR")?.code)
+        assertNull(TranslationPickerModel.languageOfTag("fa-IR"))
         // Sorani Kurdish left the waves (its only edition has no documented reputation): the tag finds no language.
         assertNull(TranslationPickerModel.languageOfTag("ku-IQ"))
         assertEquals("uz", TranslationPickerModel.languageOfTag("uz-Latn-UZ")?.code)

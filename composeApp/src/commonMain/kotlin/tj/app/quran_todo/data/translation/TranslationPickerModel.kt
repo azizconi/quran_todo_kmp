@@ -42,7 +42,6 @@ object TranslationPickerModel {
         put("IN", listOf("ta"))
         put("MY", listOf("ms"))
         put("BN", listOf("ms"))
-        put("IR", listOf("fa"))
         put("AF", listOf("prs"))
         put("NE", listOf("fr"))
         put("KE", listOf("sw"))

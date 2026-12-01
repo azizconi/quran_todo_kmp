@@ -17,7 +17,6 @@ object LanguageNames {
         "uz" to listOf("Uzbek", "Узбекский", "Ӯзбекӣ", "O‘zbekcha", "Özbekçe"),
         "tg" to listOf("Tajik", "Таджикский", "Тоҷикӣ", "Tojikcha", "Tacikçe"),
         "tr" to listOf("Turkish", "Турецкий", "Туркӣ", "Turkcha", "Türkçe"),
-        "fa" to listOf("Persian", "Персидский", "Форсӣ", "Forscha", "Farsça"),
         "prs" to listOf("Dari", "Дари", "Дарӣ", "Dariy", "Darice"),
         "ms" to listOf("Malay", "Малайский", "Малайӣ", "Malaycha", "Malayca"),
         "sw" to listOf("Swahili", "Суахили", "Суаҳилӣ", "Suaxili", "Svahili"),

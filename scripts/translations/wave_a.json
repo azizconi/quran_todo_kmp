@@ -2,21 +2,6 @@
   "_doc": "Wave A of docs/redesign/MORE_LANGUAGES_PLAN.md. Read by scripts/translations/build_mirror.py. Every edition stays hidden in the app (approved: false) until its row in docs/redesign/TRANSLATION_QUALITY.md is filled, the check is clean and a native reader signed off (AGENTS.md). Set approved to true only then. role: main = the default of the language, alt = also offered. kind: tafsir is shown as an explanation, not as a translation.",
   "languages": [
     {
-      "code": "fa",
-      "nativeName": "فارسی",
-      "direction": "rtl",
-      "script": "arabic",
-      "editions": [
-        {
-          "key": "persian_ih",
-          "kind": "translation",
-          "role": "main",
-          "name": "Rowwad Translation Center",
-          "approved": true
-        }
-      ]
-    },
-    {
       "code": "prs",
       "nativeName": "دری",
       "direction": "rtl",

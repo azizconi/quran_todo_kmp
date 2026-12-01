@@ -6,7 +6,6 @@ package tj.app.quran_todo.data.translation
 /** The text languages of the editions below (more languages, waves A and B): code, name in itself, right to left. */
 internal object GeneratedTextLanguages {
     val rows: List<Triple<String, String, Boolean>> = listOf(
-        Triple("fa", "فارسی", true),
         Triple("prs", "دری", true),
         Triple("ms", "Bahasa Melayu", false),
         Triple("sw", "Kiswahili", false),
@@ -39,19 +38,6 @@ internal object GeneratedEditions {
     private fun name(text: String) = LocalizedText(text, text, text, text, text)
 
     val all: List<TranslationEdition> = listOf(
-        TranslationEdition(
-            key = "qe:persian_ih",
-            language = language("fa"),
-            origin = TranslationOrigin.QURAN_ENC,
-            remoteId = "persian_ih",
-            name = name("Rowwad Translation Center"),
-            author = name("Persian Translation - Rowwad Translation Center"),
-            script = TranslationScript.LATIN,
-            wireKb = 400,
-            version = "1.1.3",
-            kind = EditionKind.TRANSLATION,
-            approved = true,
-        ),
         TranslationEdition(
             key = "qe:dari_badkhashani",
             language = language("prs"),
