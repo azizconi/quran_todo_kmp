@@ -37,6 +37,7 @@ import tj.app.quran_todo.ui.reader.SurahScrubber
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -365,7 +366,8 @@ internal fun SurahScale(
     Box(modifier.width(ScaleTouch).onSizeChanged { heightPx = it.height }, contentAlignment = Alignment.CenterEnd) {
         AnimatedVisibility(
             visible = tooltip && !dragging,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = ScaleTouch + 8.dp),
+            // The scale is only 24dp wide: the tooltip is measured at its own width and hangs out to the left of it.
+            modifier = Modifier.align(Alignment.CenterEnd).wrapContentWidth(Alignment.End, unbounded = true).padding(end = ScaleTouch + 8.dp),
             enter = if (reduced) fadeIn(tween(QhMotion.Short)) else fadeIn(tween(QhMotion.Short)) + scaleIn(QhMotion.snappy(), initialScale = 0.9f),
             exit = fadeOut(tween(QhMotion.Short)) + if (reduced) fadeOut() else scaleOut(targetScale = 0.9f),
         ) {
@@ -383,6 +385,7 @@ internal fun SurahScale(
             visible = dragging,
             modifier = Modifier
                 .align(Alignment.TopEnd)
+                .wrapContentWidth(Alignment.End, unbounded = true)
                 .padding(end = ScaleTouch + 8.dp)
                 .offset { IntOffset(0, (heightPx * shown - 18.dp.toPx()).toInt().coerceIn(0, (heightPx - 36.dp.roundToPx()).coerceAtLeast(0))) },
             enter = fadeIn(tween(QhMotion.Short)),
