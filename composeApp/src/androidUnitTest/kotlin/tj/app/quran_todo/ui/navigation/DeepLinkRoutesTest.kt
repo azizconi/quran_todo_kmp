@@ -104,8 +104,12 @@ class DeepLinkRoutesTest {
     }
 
     @Test
+    fun tarawihOpensItsScreen() {
+        assertEquals(DeepLinkRoute(TabId.TODAY, listOf(Dest.Tarawih)), route("quranhifz://tarawih"))
+    }
+
+    @Test
     fun kindsWithoutAnAndroidScreenGoToTheClosestTabRoot() {
-        assertEquals(DeepLinkRoute(TabId.TODAY, emptyList()), route("quranhifz://tarawih"))
         assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://wallpaper/94/5"))
         assertEquals(DeepLinkRoute(TabId.QURAN, emptyList()), route("quranhifz://quran"))
     }

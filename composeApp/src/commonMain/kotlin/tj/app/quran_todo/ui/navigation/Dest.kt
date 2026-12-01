@@ -111,6 +111,10 @@ sealed interface Dest {
     @Serializable
     data object Bookmarks : Dest
 
+    /** "Taraweeh with me" (Android parity P7.1): mark what the imam read tonight; opened from the Ramadan hub, the khatm and the link `tarawih`. */
+    @Serializable
+    data object Tarawih : Dest
+
     /** "My notes": every note of an ayah with a search; opened from the progress and the settings (task F5a). */
     @Serializable
     data object Notes : Dest
