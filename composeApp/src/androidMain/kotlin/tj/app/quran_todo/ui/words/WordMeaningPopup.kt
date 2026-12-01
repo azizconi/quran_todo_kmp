@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
@@ -43,6 +46,8 @@ import tj.app.quran_todo.common.words.WordLookup
 import tj.app.quran_todo.common.words.WordMeaningsChapter
 import tj.app.quran_todo.ui.i18n.TafsirCopy
 import tj.app.quran_todo.ui.i18n.rememberTafsirCopy
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -106,6 +111,15 @@ internal fun WordMeaningPopup(
         onDismissRequest = { selection.word = null },
         properties = PopupProperties(focusable = false, dismissOnClickOutside = true),
     ) {
+        // Enters like iOS: scale from 0.92 with a fade; under reduced motion only the fade.
+        val reduced = LocalReducedMotion.current
+        var shown by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { shown = true }
+        val enter by animateFloatAsState(
+            targetValue = if (shown) 1f else 0f,
+            animationSpec = QhMotion.enter(QhMotion.Short),
+            label = "word-popup-enter",
+        )
         WordMeaningCard(
             load = load,
             surah = selection.surah,
@@ -114,7 +128,12 @@ internal fun WordMeaningPopup(
             wordCount = wordCount,
             copy = copy,
             onRetry = { attempt++ },
-            modifier = modifier,
+            modifier = modifier.graphicsLayer {
+                alpha = enter
+                val scale = if (reduced) 1f else 0.92f + 0.08f * enter
+                scaleX = scale
+                scaleY = scale
+            },
         )
     }
 }

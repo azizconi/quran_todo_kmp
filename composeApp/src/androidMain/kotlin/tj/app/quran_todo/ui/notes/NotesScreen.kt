@@ -63,7 +63,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 import androidx.compose.foundation.layout.Column
 import tj.app.quran_todo.ui.features.FeatureId
-import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.states.StateKind
 import tj.app.quran_todo.ui.states.StateScreen
 import tj.app.quran_todo.ui.states.StateView
@@ -86,7 +87,6 @@ fun NotesScreen(
     val viewModel = koinViewModel<NotesViewModel>()
     val language = LocalAppLanguage.current
     val copy = remember(language) { analyticsCopy(language) }
-    val stateCopy = rememberStateCopy()
     LaunchedEffect(viewModel, language) { viewModel.setLanguage(language) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val undo = rememberUndoHandle<NoteItem>(UndoKind.NOTE, onRestore = { viewModel.restore(it) })
@@ -151,7 +151,8 @@ fun NotesScreen(
                         StateView(
                             StateScreen.SEARCH,
                             StateKind.EMPTY,
-                            title = stateCopy.searchEmpty(ui.query),
+                            title = copy.notesNoMatchTitle,
+                            message = copy.notesNoMatchBody,
                         ) { viewModel.setQuery("") }
                     }
                 }
@@ -208,9 +209,11 @@ private fun NoteRow(
 ) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.lg
+    val haptics = LocalHaptics.current
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.perform(HapticKind.Tick)
                 onDelete()
                 true
             } else {
@@ -273,7 +276,10 @@ private fun NoteRow(
             QhIconButton(
                 icon = Icons.Rounded.Delete,
                 contentDescription = deleteDescription,
-                onClick = onDelete,
+                onClick = {
+                    haptics.perform(HapticKind.Tick)
+                    onDelete()
+                },
                 filled = false,
                 tint = colors.inkSecondary,
             )

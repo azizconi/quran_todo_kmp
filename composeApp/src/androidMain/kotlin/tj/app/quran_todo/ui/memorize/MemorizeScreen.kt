@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.BarChart
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.home.HomeEvent
 import tj.app.quran_todo.ui.home.HomePhase
+import tj.app.quran_todo.ui.home.LessonCardState
 import tj.app.quran_todo.ui.home.HomeUiViewModel
 import tj.app.quran_todo.ui.i18n.progressCopy
 import tj.app.quran_todo.ui.i18n.rememberTodayCopy
@@ -24,6 +25,8 @@ import tj.app.quran_todo.ui.state.UiPrefs
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,9 +72,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import tj.app.quran_todo.ui.components.QhButton
-import tj.app.quran_todo.ui.components.QhButtonSize
-import tj.app.quran_todo.ui.components.QhButtonVariant
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhLinearProgress
 import tj.app.quran_todo.ui.home.PlanRowUi
@@ -183,33 +185,46 @@ fun MemorizeScreen(
                 ) {}
 
                 else -> {
-                    LessonCard(
-                        card = card,
-                        copy = copy,
-                        // The model decides what a tap is (lesson_card_tap): the face of the card now, one event per tap.
-                        onOpenLesson = {
-                            viewModel.onLessonCardTap()
-                            onOpenLesson()
-                        },
-                        onOpenPlan = {
-                            viewModel.onLessonCardPlanTap()
-                            onOpenPlan()
-                        },
-                        modifier = Modifier
-                            .padding(horizontal = QhSpacing.screen)
-                            .staggeredEnter(0, stagger),
-                        onListenOld = { listenOpen = true },
-                        listening = listening,
-                        onResumePlan = viewModel::resumePlan,
-                        // "Short on time? Short lesson": today's lesson without Recent; the skipped review stays due tomorrow.
-                        onShortLesson = {
-                            uiPrefs.setShortLessonDay(ticker.day.value)
-                            viewModel.onLessonCardTap()
-                            onOpenLesson()
-                        },
-                        onFullLesson = { uiPrefs.setShortLessonDay(null) },
-                        sharedKey = null,
-                    )
+                    if (card.state == LessonCardState.NoPlan && !card.quietInvite) {
+                        // No plan and nothing to repeat: the one invitation of the state catalogue (a drawing, one button).
+                        StateView(
+                            StateScreen.MEMORIZE,
+                            StateKind.EMPTY,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 320.dp)
+                                .padding(horizontal = QhSpacing.screen)
+                                .staggeredEnter(0, stagger),
+                        ) { onOpenPlan() }
+                    } else {
+                        LessonCard(
+                            card = card,
+                            copy = copy,
+                            // The model decides what a tap is (lesson_card_tap): the face of the card now, one event per tap.
+                            onOpenLesson = {
+                                viewModel.onLessonCardTap()
+                                onOpenLesson()
+                            },
+                            onOpenPlan = {
+                                viewModel.onLessonCardPlanTap()
+                                onOpenPlan()
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = QhSpacing.screen)
+                                .staggeredEnter(0, stagger),
+                            onListenOld = { listenOpen = true },
+                            listening = listening,
+                            onResumePlan = viewModel::resumePlan,
+                            // "Short on time? Short lesson": today's lesson without Recent; the skipped review stays due tomorrow.
+                            onShortLesson = {
+                                uiPrefs.setShortLessonDay(ticker.day.value)
+                                viewModel.onLessonCardTap()
+                                onOpenLesson()
+                            },
+                            onFullLesson = { uiPrefs.setShortLessonDay(null) },
+                            sharedKey = null,
+                        )
+                    }
                     // The goal of the plan: its name, a gold-free bar and "41 of 564 ayahs" (the same numbers as "My plan").
                     ui.planRow?.let { row ->
                         GoalCard(
@@ -254,17 +269,24 @@ fun MemorizeScreen(
                             .staggeredEnter(4, stagger),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        QhButton(
-                            text = lessonCardCopy.howItWorks,
-                            onClick = { introOpen = true },
-                            variant = QhButtonVariant.Ghost,
-                            size = QhButtonSize.M,
-                            maxLines = 2,
-                        )
+                        // A text link in the primary colour, like iOS; the caption under it is the quiet line.
+                        Box(
+                            Modifier
+                                .defaultMinSize(minHeight = QhSpacing.minTouch)
+                                .pressable(onClick = { introOpen = true }, haptic = HapticKind.Tick, shape = QhTheme.shapes.sm),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = lessonCardCopy.howItWorks,
+                                style = QhTheme.type.callout,
+                                color = colors.primary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                         Text(
                             text = lessonCardCopy.howItWorksCaption,
-                            style = QhTheme.type.callout,
-                            color = colors.inkSecondary,
+                            style = QhTheme.type.label,
+                            color = colors.inkTertiary,
                             textAlign = TextAlign.Center,
                         )
                     }

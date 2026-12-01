@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +20,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
@@ -38,8 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,8 +50,10 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhIconButton
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.analyticsCopy
@@ -66,7 +71,7 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** Lines of the translation a row shows: the text itself is whole in the data, the row only limits how much of it is drawn. */
-private const val PreviewLines = 3
+private const val PreviewLines = 2
 
 /**
  * «Закладки» (`Dest.Bookmarks`, stage 3): the ayahs marked with the ribbon, newest first. A tap opens the reader at the ayah (through the
@@ -115,7 +120,6 @@ fun BookmarksScreen(
                     start = QhSpacing.screen,
                     end = QhSpacing.screen,
                 ),
-                verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {
                 items(ui.rows, key = { "${it.surah}:${it.ayah}" }) { row ->
                     BookmarkItem(
@@ -162,10 +166,12 @@ private fun BookmarkItem(
     onDelete: () -> Unit,
 ) {
     val colors = QhTheme.colors
-    val shape = QhTheme.shapes.lg
+    val haptics = LocalHaptics.current
+    var menuOpen by remember { mutableStateOf(false) }
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.perform(HapticKind.Tick)
                 onDelete()
                 true
             } else {
@@ -181,7 +187,7 @@ private fun BookmarkItem(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clip(shape)
+                    .clip(QhTheme.shapes.lg)
                     .background(colors.danger),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -194,33 +200,41 @@ private fun BookmarkItem(
             }
         },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            QhCard(
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = listOfNotNull("${row.surahName}, ${row.reference}", row.preview).joinToString(". ")
-                    },
-                onClick = onOpen,
+        // A plain list row like iOS: a gold bookmark, "Surah · 2:255", a chevron and two lines of the text, a hairline under it.
+        // Delete is a swipe or the long-press menu; the row has no delete button.
+        Column(Modifier.fillMaxWidth().background(colors.bg)) {
+        Box {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .pressable(onClick = onOpen, onLongClick = { menuOpen = true })
+                    .padding(vertical = QhSpacing.x3),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bookmark,
+                        contentDescription = null,
+                        tint = colors.gold,
+                        modifier = Modifier.size(14.dp),
+                    )
                     Text(
-                        text = row.surahName,
+                        text = "${row.surahName} · ${row.reference}",
                         style = QhTheme.type.title2,
                         color = colors.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = QhSpacing.x2),
                     )
-                    Text(
-                        text = row.reference,
-                        style = QhTheme.type.label,
-                        color = colors.inkSecondary,
-                        modifier = Modifier.padding(start = QhSpacing.x2),
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = colors.inkTertiary,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
-                row.preview?.let { text ->
-                    Spacer(Modifier.height(QhSpacing.x1))
+                row.preview?.takeIf { it.isNotEmpty() }?.let { text ->
                     // The data keeps the whole text of the translation; the row draws its first lines.
                     Text(
                         text = text,
@@ -228,16 +242,23 @@ private fun BookmarkItem(
                         color = colors.inkSecondary,
                         maxLines = PreviewLines,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = QhSpacing.x1),
                     )
                 }
             }
-            QhIconButton(
-                icon = Icons.Rounded.Delete,
-                contentDescription = "$deleteLabel: ${row.reference}",
-                onClick = onDelete,
-                filled = false,
-                tint = colors.inkSecondary,
-            )
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(text = deleteLabel, style = QhTheme.type.body, color = colors.danger) },
+                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = colors.danger) },
+                    onClick = {
+                        menuOpen = false
+                        haptics.perform(HapticKind.Tick)
+                        onDelete()
+                    },
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
         }
     }
 }
