@@ -3,13 +3,16 @@ package tj.app.quran_todo.ui.onboarding
 import tj.app.quran_todo.ui.today.Goal
 
 /**
- * The steps of the first run (phase 4): [Language] (the app language and the comfortable text size on a live ayah), [Goals] (what the
+ * The steps of the first run (onboarding v2): [Language] (only the app language), [TextSize] (the comfortable text size on a live ayah), [Goals] (what the
  * person came for, one or more), [Measures] (the measure of each chosen goal), [Known] (the surahs already known, only for the goal
  * Memorize) and [Ready] (the screen the person gets, and the one button of the first action). No tour and no feature slides: the
  * first action is the tutorial.
  */
 enum class OnboardingStep {
     Language,
+
+    /** The text size on a live ayah (onboarding v2: its own page, no longer under the languages). */
+    TextSize,
     Goals,
     Measures,
 
@@ -24,6 +27,7 @@ data class FlowPosition(val step: OnboardingStep) {
     val analyticsName: String
         get() = when (step) {
             OnboardingStep.Language -> "language"
+            OnboardingStep.TextSize -> "text_size"
             OnboardingStep.Goals -> "goals"
             OnboardingStep.Measures -> "measures"
             OnboardingStep.Known -> "known"
@@ -40,12 +44,13 @@ data class FlowPosition(val step: OnboardingStep) {
 }
 
 /**
- * The step machine, without Compose: one straight path, the same on Android and iOS. Four steps for every set of goals (mockups): "What do you already know?" is a row inside the measures step.
+ * The step machine, without Compose: one straight path, the same on Android and iOS. Five steps for every set of goals (mockups): "What do you already know?" is a row inside the measures step.
  */
 object OnboardingFlow {
-    /** The steps of the path for [goals]: Language, Goals, Measures, Ready. */
+    /** The steps of the path for [goals]: Language, TextSize, Goals, Measures, Ready. */
     fun path(goals: Set<Goal>): List<OnboardingStep> = buildList {
         add(OnboardingStep.Language)
+        add(OnboardingStep.TextSize)
         add(OnboardingStep.Goals)
         add(OnboardingStep.Measures)
         add(OnboardingStep.Ready)

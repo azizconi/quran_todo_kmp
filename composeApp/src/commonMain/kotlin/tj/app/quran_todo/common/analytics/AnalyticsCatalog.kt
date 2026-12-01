@@ -37,6 +37,7 @@ object AnalyticsScreens {
     // The onboarding: one screen_view per step (the container below is not logged: the steps say where the person is).
     val ONBOARDING = registered.register("onboarding")
     val ONBOARDING_LANGUAGE = registered.register("onboarding_language")
+    val ONBOARDING_TEXT_SIZE = registered.register("onboarding_text_size")
     val ONBOARDING_READING_MODE = registered.register("onboarding_reading_mode")
     val ONBOARDING_GOALS = registered.register("onboarding_goals")
     val ONBOARDING_MEASURES = registered.register("onboarding_measures")
