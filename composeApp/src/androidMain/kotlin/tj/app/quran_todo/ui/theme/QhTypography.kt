@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import tj.app.quran_todo.R
+import tj.app.quran_todo.shared.R
 
 /**
  * UI font: Manrope (OFL), a single variable TTF in `res/font/manrope_variable.ttf` instanced at the

@@ -10,7 +10,6 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -25,12 +24,13 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         mavenCentral()
     }
 }
 
 include(":composeApp")
+// AGP 9: the Android app is its own module; composeApp is the shared Kotlin Multiplatform library (and the iOS framework).
+include(":androidApp")
 // F7 prototype (on-device voice check): debug builds only and only when asked for: -Pvoiceproto=true, or voiceproto=true in
 // local.properties / the user's gradle.properties. Off by default, so a normal build neither compiles whisper.cpp nor downloads it.
 val voiceprotoOn = (providers.gradleProperty("voiceproto").orNull

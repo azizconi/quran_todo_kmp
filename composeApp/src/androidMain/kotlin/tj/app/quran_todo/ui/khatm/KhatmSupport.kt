@@ -15,7 +15,7 @@ import tj.app.quran_todo.khatm.HijriDate
  * The Hijri date by the Umm al-Qura calendar of `android.icu` (API 24+): no table of dates, the library computes it. The epoch day is a calendar
  * day of the phone's time zone, so it is read at noon of that civil date in GMT.
  */
-internal object IcuHijriConverter : HijriConverter {
+object IcuHijriConverter : HijriConverter {
     override fun toHijri(epochDay: Int): HijriDate {
         val calendar = Calendar.getInstance(TimeZone.GMT_ZONE, ULocale("en@calendar=islamic-umalqura"))
         calendar.timeInMillis = epochDay * MILLIS_PER_DAY + MILLIS_PER_DAY / 2
@@ -30,7 +30,7 @@ internal object IcuHijriConverter : HijriConverter {
  * `adb shell am broadcast -a tj.app.quran_todo.debug.SET_DATE ...`) stores a day here to see Ramadan on an emulator. A release build never reads
  * the stored value (`FLAG_DEBUGGABLE` is off) and has no receiver, so the override does not exist there.
  */
-internal object DebugToday {
+object DebugToday {
     private const val PREFS = "debug_today"
     private const val KEY_EPOCH_DAY = "epoch_day"
 

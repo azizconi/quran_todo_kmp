@@ -1,31 +1,27 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
- * F7 prototype: whisper.cpp on the phone (JNI) and the recorder of 16 kHz PCM. A debug-only module: `composeApp` takes it with
+ * F7 prototype: whisper.cpp on the phone (JNI) and the recorder of 16 kHz PCM. A debug-only module: `androidApp` takes it with
  * `debugImplementation` only, so the release APK has neither this code nor `libvoiceproto.so`.
  *
  * whisper.cpp is not copied into the repository: CMake downloads the tagged source archive of the release (URL + SHA-256, see
  * src/androidMain/cpp/CMakeLists.txt). To build offline point `-Pwhisper.src=<an unpacked copy of the same tag>` at it.
  */
+// AGP 9: an Android-only module with AGP's built-in Kotlin (kotlin.multiplatform cannot be combined with com.android.library any more).
+// The sources keep their old KMP layout (src/androidMain), wired in below.
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidLibrary)
 }
 
 kotlin {
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
-        }
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
     }
-    sourceSets {
-        // The phoneme model (Hisnlabs/tajweed-v2) runs on ONNX Runtime; the model file itself is downloaded to files/voice/ at run time.
-        androidMain.dependencies {
-            implementation(libs.onnxruntime.android)
-        }
-    }
+}
+
+dependencies {
+    // The phoneme model (Hisnlabs/tajweed-v2) runs on ONNX Runtime; the model file itself is downloaded to files/voice/ at run time.
+    implementation(libs.onnxruntime.android)
 }
 
 android {
@@ -46,6 +42,11 @@ android {
                 if (local != null) arguments += "-DWHISPER_SRC_DIR=$local"
             }
         }
+    }
+    sourceSets.getByName("main") {
+        manifest.srcFile("src/androidMain/AndroidManifest.xml")
+        kotlin.directories.add("src/androidMain/kotlin")
+        assets.directories.add("src/androidMain/assets")
     }
     externalNativeBuild {
         cmake {

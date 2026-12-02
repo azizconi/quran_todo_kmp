@@ -5,5 +5,11 @@
         <receiver
             android:name=".debug.DebugDateReceiver"
             android:exported="true" />
+
+        <!-- Debug only: installs the launch hooks of MainActivity (store screenshot states, demo seed, translation review; see DemoHooks). -->
+        <provider
+            android:name=".debug.DebugHooksInit"
+            android:authorities="${applicationId}.debughooks"
+            android:exported="false" />
     </application>
 </manifest>

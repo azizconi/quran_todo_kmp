@@ -9,7 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import org.koin.mp.KoinPlatform
-import tj.app.quran_todo.R
+import tj.app.quran_todo.shared.R
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.hifz.EpochDays
 import tj.app.quran_todo.season.SeasonLink

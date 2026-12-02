@@ -13,6 +13,12 @@
             android:name=".debug.DebugDateReceiver"
             android:exported="true" />
 
+        <!-- Debug only: installs the launch hooks of MainActivity (store screenshot states, demo seed, translation review; see DemoHooks). -->
+        <provider
+            android:name=".debug.DebugHooksInit"
+            android:authorities="${applicationId}.debughooks"
+            android:exported="false" />
+
         <!-- F7 prototype: hangs "Check by voice" on the Recall step at process start (see VoiceProtoInit). -->
         <provider
             android:name=".debug.voice.VoiceProtoInit"
