@@ -214,7 +214,7 @@ def background(st, size, anchors, pair, W1, accents_b):
             add_blob(img, xo + 0.85 * W1, 0.02 * H, 0.62 * W1, ga, 70)
         if pair:
             c1, c2 = A_PAL[anchors[0][1]][0], A_PAL[anchors[1][1]][0]
-            draw_mark(img, W1, int(0.16 * H), int(1.9 * W1), 4, lerp(c1, c2, 0.5), A_BG, 0.26)
+            draw_mark(img, W1, int(0.30 * H), int(2.3 * W1), 6, lerp(c1, c2, 0.5), A_BG, 0.30)
             H1 = H
             pts = []
             for i in range(41):
@@ -222,7 +222,7 @@ def background(st, size, anchors, pair, W1, accents_b):
                 x = t * Wt
                 y = H1 * (0.97 - 0.34 * t + 0.06 * math.sin(t * math.pi * 2.0) - 0.10 * math.sin(t * math.pi))
                 pts.append((x, y))
-            glow_curve(img, pts, P(5), c1, c2, 0.9, P(26))
+            glow_curve(img, pts, P(8), c1, c2, 1.0, P(30))
         else:
             c = A_PAL[anchors[0][1]][0]
             draw_mark(img, int(0.66 * W1), int(0.17 * H), int(1.25 * W1), -6, lerp(c, A_BG, 0.1), A_BG, 0.26)
@@ -239,8 +239,8 @@ def background(st, size, anchors, pair, W1, accents_b):
         add_blob(img, xo + 0.1 * W1, 0.05 * H, 0.60 * W1, col, 26)
     lattice(img, B_GREEN, 0.20, P(150), fade=True)
     if pair:
-        ring(img, W1, int(0.47 * H), int(0.62 * W1), P(3), B_GOLD, 120)
-        ring(img, W1, int(0.47 * H), int(0.70 * W1), P(1.5), B_GREEN, 90)
+        ring(img, W1, int(0.47 * H), int(0.62 * W1), P(4), B_GOLD, 170)
+        ring(img, W1, int(0.47 * H), int(0.70 * W1), P(2), B_GREEN, 130)
         draw_mark(img, W1, int(0.47 * H), int(1.15 * W1), 0, B_GREEN, (12, 80, 60), 0.10)
     else:
         draw_mark(img, int(0.66 * W1), int(0.17 * H), int(1.25 * W1), -6, B_GREEN, (12, 80, 60), 0.06)
@@ -248,14 +248,41 @@ def background(st, size, anchors, pair, W1, accents_b):
 
 
 # ---------------------------------------------------------------- headline, chip
-def fit_head(lines, max_w, hmax, hmin):
-    """Largest size (final px) at which every line fits one row of max_w: no hyphenation, shrink instead."""
+def wrap_balanced(text, f, max_w, max_lines=2):
+    """Lines of `text` for font f: one line if it fits, else the two-line split with the narrowest widest line
+    (a break after a dash is preferred). An explicit \n in the copy wins."""
+    if "\n" in text:
+        return text.split("\n")
+    limit = max_w * S
+    if tw(text, f) <= limit:
+        return [text]
+    words = text.split()
+    best = None
+    for k in range(1, len(words)):
+        a, b = " ".join(words[:k]), " ".join(words[k:])
+        m = max(tw(a, f), tw(b, f))
+        if a.endswith(("—", "-", ",")):
+            m *= 0.9
+        if max(tw(a, f), tw(b, f)) <= limit and (best is None or m < best[0]):
+            best = (m, [a, b])
+    return best[1] if best else wrap(text, f, max_w)
+
+
+def fit_l1(texts, max_w, hmax, hmin):
+    """Largest common size of the huge word: every l1 fits in <= 2 lines (room left for the dot), no hyphenation."""
     size = hmax
     while size > hmin:
         f = font(FONT_HEAVY, size)
-        if max(tw(t, f) for t in lines) <= max_w * S:
+        room = max_w - size * 0.34
+        ok = True
+        for t in texts:
+            ls = wrap_balanced(t, f, room)
+            if len(ls) > 2 or max(tw(x, f) for x in ls) > room * S:
+                ok = False
+                break
+        if ok:
             break
-        size -= 1
+        size -= 2
     return size
 
 
@@ -263,27 +290,36 @@ def fit_sub(lines, max_w, hmax, hmin, max_lines=2):
     size = hmax
     while size > hmin:
         f = font(FONT_BOLD, size)
-        if all(len(wrap(t, f, max_w)) <= max_lines for t in lines):
+        if all(len(wrap_balanced(t, f, max_w)) <= max_lines for t in lines):
             break
         size -= 1
     return size
 
 
-def draw_headline(img, xo, st, accent, l1, l2, h1, h2, margin, top, W):
-    """l1: huge word (Heavy, white/dark green); l2: benefit line(s) in the accent, up to two lines, two always reserved."""
+def block_end(n1, n2, h1, h2, top):
+    return top + 0.74 * h1 + (n1 - 1) * 0.96 * h1 + 0.20 * h1 + 0.80 * h2 + (n2 - 1) * 1.16 * h2 + 0.22 * h2
+
+
+def draw_headline(img, xo, st, accent, l1, l2, h1, h2, margin, top):
+    """l1: list of lines of the huge word (Heavy) + a coloured dot; l2: list of benefit lines in the accent colour."""
     d = ImageDraw.Draw(img)
     f1, f2 = font(FONT_HEAVY, h1), font(FONT_BOLD, h2)
     if st == "A":
-        c1, c2 = A_TEXT, lerp(A_PAL[accent][0], A_TEXT, 0.08)
+        c1, c2, dot = A_TEXT, lerp(A_PAL[accent][0], A_TEXT, 0.08), A_PAL[accent][0]
     else:
         c1, c2 = B_TEXT, B_GOLD if accent == "gold" else B_GREEN
+        dot = c2
     x = P(xo) + P(margin)
-    b1 = top + 0.74 * h1
-    d.text((x, P(b1)), l1, font=f1, fill=c1, anchor="ls")
-    y = b1 + 0.24 * h1 + 0.80 * h2
-    for k, ln in enumerate(wrap(l2, f2, W - 2 * margin)[:2]):
+    b = top + 0.74 * h1
+    for k, ln in enumerate(l1):
+        d.text((x, P(b + k * 0.96 * h1)), ln, font=f1, fill=c1, anchor="ls")
+    bl = b + (len(l1) - 1) * 0.96 * h1
+    r = h1 * 0.115
+    xe = x + tw(l1[-1], f1) + P(r * 0.55)
+    d.ellipse((xe, P(bl - 2 * r), xe + P(2 * r), P(bl)), fill=dot)
+    y = bl + 0.20 * h1 + 0.80 * h2
+    for k, ln in enumerate(l2):
         d.text((x, P(y + k * 1.16 * h2)), ln, font=f2, fill=c2, anchor="ls")
-    return y + 1.16 * h2 + 0.22 * h2
 
 
 def draw_chip(img, xo, st, accent, text, margin, y, h):
@@ -411,7 +447,8 @@ def pop_card(img, st, accent, crop, pw, tilt, cx, cy, W1, xmin, xmax, top_min, b
 
 # ---------------------------------------------------------------- one screen (foreground)
 def draw_screen(img, xo, st, spec, pops):
-    """xo: left of this screen on the canvas, final px. The pop card is queued in `pops` (drawn after every device)."""
+    """xo: left of this screen on the canvas, final px. The pop card is queued in `pops` (drawn after every device).
+    The phone sits at the same place on every screen (spec['ref_top'] = the tallest headline block of the set)."""
     W, H = spec["W"], spec["H"]
     shot = spec["shot"]
     accent = spec["accent"]
@@ -419,23 +456,22 @@ def draw_screen(img, xo, st, spec, pops):
     land = shot.width > shot.height
     margin = round(0.056 * W)
     top_pad = 0.045 * H
-    end = top_pad + 0.74 * h1 + 0.24 * h1 + 0.80 * h2 + 1.16 * h2 + 0.22 * h2
-    min_top = end + 0.022 * H
+    end = block_end(len(spec["l1"]), len(spec["l2"]), h1, h2, top_pad)
+    own_top = end + 0.022 * H
+    min_top = spec["ref_top"]
     aspect = shot.height / shot.width
     if land:
         dw = round(0.90 * W)
         dev_h = dw * aspect + 2 * 0.027 * dw
         top = min_top + max(0.0, (H - min_top - dev_h) * 0.62)
-        extra = 0.0
     else:
         fmin = 0.74 if spec["frame"] != "tablet" else 0.70
         need = (H - min_top) / 0.90 / aspect
         dw = round(min(max(need, fmin * W), 0.90 * W))
         dev_h = dw * aspect * 1.03
         top = max(min_top, H - 0.90 * dev_h)
-        extra = top - min_top
-    shift = 0.38 * extra
-    draw_headline(img, xo, st, accent, spec["l1"], spec["l2"], h1, h2, margin, top_pad + shift, W)
+    shift = 0.38 * (top - own_top)
+    draw_headline(img, xo, st, accent, spec["l1"], spec["l2"], h1, h2, margin, top_pad + shift)
     body, off, scale, R = build_device(st, shot, P(dw), spec["frame"], "land" if land else "port", spec["island"])
     dx = P(xo) + (P(W) - body.width) // 2
     dy = P(top)
@@ -444,12 +480,11 @@ def draw_screen(img, xo, st, spec, pops):
     if box:
         x0, y0, x1, y1 = box[0] * shot.width, box[1] * shot.height, box[2] * shot.width, box[3] * shot.height
         crop = shot.crop((round(x0), round(y0), round(x1), round(y1)))
-        pw = int(min(0.94 * P(W), crop.width * scale * 1.34, 0.46 * P(H) * crop.width / crop.height))
-        ccx = dx + off + (box[0] + box[2]) / 2 * shot.width * scale + spec.get("pop_dx", 0) * P(W)
+        pw = int(min(0.94 * P(W), crop.width * scale * 1.34, spec["maxh"] * P(H) * crop.width / crop.height))
+        ccx = dx + off + (box[0] + box[2]) / 2 * shot.width * scale
         ccy = dy + off + (box[1] + box[3]) / 2 * shot.height * scale
-        xmin, xmax = spec.get("bounds", (P(xo), P(xo + W)))
-        pops.append(lambda: pop_card(img, st, accent, crop, pw, spec["tilt"], ccx, ccy, P(W), xmin, xmax,
-                                     min_top - 0.01 * H, H - 0.03 * H))
+        pops.append(lambda: pop_card(img, st, accent, crop, pw, spec["tilt"], ccx, ccy, P(W), P(xo), P(xo + W),
+                                     top_pad + shift + (end - top_pad) + 0.01 * H, H - 0.03 * H))
 
 
 # ---------------------------------------------------------------- inputs
@@ -457,7 +492,7 @@ def load_raw(fmt, lang, sid, placeholders):
     """Returns (PIL image, box fractions, is_placeholder) or None. Boxes of storyboard.json (checked by eye) win over boxes.json.
     Fallbacks: ios/<device> -> android/<device> -> android/phone; then (only with --placeholders) the old captures."""
     f = FORMATS[fmt]
-    name = SB["screens"][sid].get("raw", sid)
+    alias = SB["screens"][sid].get("raw", sid)
     cands = [(f["platform"], f["device"])]
     if f["platform"] == "ios":
         cands.append(("android", "phone"))
@@ -465,12 +500,16 @@ def load_raw(fmt, lang, sid, placeholders):
         cands.append(("android", "phone"))
     for plat, dev in cands:
         d = RAW4 / plat / dev / lang
-        p = d / f"{name}.png"
-        if p.exists():
-            box = SB["boxes"].get(sid)
-            if box is None and (d / "boxes.json").exists():
-                box = json.loads((d / "boxes.json").read_text()).get(sid)
-            return Image.open(p).convert("RGB"), box, False
+        for name in (alias, sid):
+            p = d / f"{name}.png"
+            if p.exists():
+                bj = json.loads((d / "boxes.json").read_text()) if (d / "boxes.json").exists() else {}
+                # iOS: the boxes of the iOS capture; Android: the storyboard boxes (checked by eye) win over the driver's
+                if plat == "ios":
+                    box = bj.get(name) or bj.get(sid) or SB["boxes"].get(sid)
+                else:
+                    box = SB["boxes"].get(sid) or bj.get(name) or bj.get(sid)
+                return Image.open(p).convert("RGB"), box, False
     if placeholders:
         ph = SB["placeholders"][sid]
         return Image.open(ROOT / ph["src"]).convert("RGB"), ph["box"], True
@@ -501,8 +540,15 @@ def render_set(st, fmt, lang, ids, placeholders):
     margin = round(0.056 * W)
     l1s = [copy["screens"][k]["l1"] for k in SB["order"]]
     l2s = [copy["screens"][k]["l2"] for k in SB["order"]]
-    h1 = fit_head(l1s, W - 2 * margin, 0.14 * W, 0.07 * W)
-    h2 = fit_sub(l2s, W - 2 * margin, 0.058 * W, 0.04 * W)
+    h1 = fit_l1(l1s, W - 2 * margin, 0.19 * W, 0.08 * W)
+    h2 = fit_sub(l2s, W - 2 * margin, 0.056 * W, 0.04 * W)
+    f1, f2 = font(FONT_HEAVY, h1), font(FONT_BOLD, h2)
+
+    def lines_of(sid):
+        c = copy["screens"][sid]
+        return wrap_balanced(c["l1"], f1, W - 2 * margin - h1 * 0.34), wrap_balanced(c["l2"], f2, W - 2 * margin)
+
+    ref_top = max(block_end(len(lines_of(k)[0]), len(lines_of(k)[1]), h1, h2, 0.045 * H) for k in SB["order"]) + 0.022 * H
     pano = [s for s in SB["panorama"] if s in ids]
     groups = [pano] if len(pano) == 2 else []
     groups += [[s] for s in ids if s not in pano or len(pano) < 2]
@@ -514,20 +560,18 @@ def render_set(st, fmt, lang, ids, placeholders):
             if raw is None:
                 continue
             shot, box, isph = raw
-            c = copy["screens"][sid]
-            specs.append(dict(W=W, H=H, shot=shot, box=box, accent=accent_for(st, sid), h1=h1, h2=h2, l1=c["l1"], l2=c["l2"],
+            l1, l2 = lines_of(sid)
+            specs.append(dict(W=W, H=H, shot=shot, box=box, accent=accent_for(st, sid), h1=h1, h2=h2, l1=l1, l2=l2,
+                              ref_top=ref_top, maxh=SB["screens"][sid].get("maxh", 0.42),
                               tilt=SB["screens"][sid]["tilt"], frame=f["frame"], island=isph, sid=sid))
         if not specs:
             continue
         n = len(specs)
-        if n == 2:
-            specs[0]["pop_dx"] = 0.19
-            specs[0]["bounds"] = specs[1]["bounds"] = (0, 2 * P(W))
         img = background(st, (P(W) * n, P(H)), [(P(W) * i, sp["accent"]) for i, sp in enumerate(specs)], n == 2, P(W), None)
         pops = []
         for i, sp in enumerate(specs):
             draw_screen(img, W * i, st, sp, pops)
-        for job in reversed(pops):
+        for job in pops:
             job()
         for i, sp in enumerate(specs):
             part = img.crop((P(W) * i, 0, P(W) * (i + 1), P(H))).resize((W, H), Image.Resampling.LANCZOS).convert("RGB")
@@ -648,6 +692,8 @@ def play_ids(last):
 
 
 def run(st, formats, langs, base, placeholders, last, only=None):
+    if st == "v3":
+        return run_v3(formats, langs, base, placeholders, last, only)
     written = []
     for lang in langs:
         for fmt in formats:
@@ -765,19 +811,151 @@ def concepts(placeholders):
     print("wrote concepts/sheet-ru.png", sheet.size)
 
 
+# ---------------------------------------------------------------- style v3: exactly the v3 look (screens_v3 + app_store + brand_v3)
+# Nothing is redrawn: draw_title / background / device / pop_card come from build_v3, the iPhone frame from build_app_store
+# and the banner from build_brand. Only the content (captures, boxes, copy) is new.
+sys.path.insert(0, str(ROOT / "screens_v3"))
+sys.path.insert(0, str(ROOT / "app_store_screenshots"))
+sys.path.insert(0, str(ROOT / "brand_v3"))
+import build_v3 as B3  # noqa: E402
+
+_KEYS = ("W", "H", "MARGIN", "HEAD_TOP", "HEAD_MAX", "HEAD_MIN", "SUB_SIZE_MAX", "SUB_SIZE_MIN", "DEV_W", "DEV_GAP",
+         "DEV_TOP_MIN", "BEZEL", "RIM", "DEV_R", "POP_W", "device")
+_PLAY = {k: getattr(B3, k) for k in _KEYS}
+import build_app_store as AS  # noqa: E402,F401  (sets the iPhone values on build_v3 at import)
+_IOS = {k: getattr(B3, k) for k in _KEYS}
+import build_brand as BR  # noqa: E402
+
+V3_ACCENTS = ["emerald", "gold", "cyan", "rose", "violet", "sky", "lime", "amber"]
+
+
+def v3_mode(mode):
+    for k, v in (_PLAY if mode == "play" else _IOS).items():
+        setattr(B3, k, v)
+
+
+def v3_text(c, key, store):
+    v = c[key]
+    return v.get(store, v.get("play")) if isinstance(v, dict) else v
+
+
+def v3_render(mode, lang, sid, accent, copy, placeholders):
+    fmt = "phone" if mode == "play" else "appstore69"
+    raw = load_raw(fmt, lang, sid, placeholders)
+    if raw is None:
+        return None
+    shot, box, _ = raw
+    v3_mode(mode)
+    S3 = B3.S
+    c = copy["screens"][sid]
+    img = B3.background(accent)
+    tb = B3.draw_title(img, c["word"], v3_text(c, "sub1", mode), v3_text(c, "sub2", mode), accent, None)
+    sx, sy, scale = B3.device(img, shot, max(tb + B3.DEV_GAP * S3, B3.DEV_TOP_MIN * S3))
+    if box:
+        px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
+        cw, ch = px[2] - px[0], px[3] - px[1]
+        # a very tall box would grow off the canvas: narrow the card so that it is at most 55 % of the canvas high
+        B3.POP_W = min(_PLAY["POP_W"] if mode == "play" else _IOS["POP_W"], int(0.55 * B3.H * cw / ch))
+        ph = ch * B3.POP_W * S3 / cw
+        mid = (px[1] + px[3]) / 2 * scale
+        cy = sy + mid
+        lo, hi = tb + 28 * S3 + ph / 2, B3.H * S3 - 34 * S3 - ph / 2     # the card stays below the title and inside the canvas
+        cy2 = max(min(cy, hi), lo) if lo <= hi else lo
+        B3.pop_card(img, shot, px, SB["screens"][sid]["tilt"], (sx, int(sy + (cy2 - cy))), scale)
+        B3.POP_W = _PLAY["POP_W"] if mode == "play" else _IOS["POP_W"]
+    return img.resize((B3.W, B3.H), Image.Resampling.LANCZOS).convert("RGB")
+
+
+def v3_banner(lang, placeholders):
+    """The current feature graphic composition (build_brand.banner_lesson) with the new Today capture."""
+    raw = load_raw("phone", lang, "01_today", placeholders)
+    if raw is None:
+        return None
+    shot, box, _ = raw
+    img = BR.banner_bg("emerald")
+    BR.banner_title(img, lang, "emerald")
+    BR.place_device(img, shot, 800, 46, 290)
+    box = SB.get("banner_box", box)
+    px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
+    BR.place_card(img, shot, px, 790, 248, 360, -2.0)
+    return img.resize((1024, 500), Image.Resampling.LANCZOS).convert("RGB")
+
+
+def run_v3(formats, langs, base, placeholders, last, only=None):
+    for lang in langs:
+        copy = load_copy(lang)
+        for fmt in formats:
+            if fmt == "banner":
+                im = v3_banner(lang, placeholders)
+                if im is not None:
+                    p = banner_path(base, lang)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    im.save(p, optimize=True)
+                    print("wrote", p)
+                continue
+            if fmt not in ("phone", "appstore69", "appstore65"):
+                print("style v3 has no", fmt)
+                continue
+            play = fmt == "phone"
+            ids = play_ids(last) if play else SB["order"]
+            if play:
+                ids = [x for x in ids if SB["screens"][x]["android"]]
+            full = list(ids)
+            if only:
+                ids = [x for x in ids if x in only]
+            for sid in ids:
+                pos = full.index(sid) + 1
+                accent = V3_ACCENTS[(pos - 1) % 8] if play else V3_ACCENTS[SB["order"].index(sid) % 8]
+                im = v3_render("play" if play else "ios", lang, sid, accent, copy, placeholders)
+                if im is None:
+                    continue
+                if fmt == "appstore65":
+                    im = to_65(im)
+                p = out_path(base, fmt, lang, pos, sid)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                im.save(p, optimize=True)
+                print("wrote", p)
+
+
+def v3_sheet(placeholders):
+    """Contact sheet of the whole ru set: Play 8, App Store 10 and the banner."""
+    tmp = HERE / "out" / "v3"
+    run_v3(["phone", "appstore69", "banner"], ["ru"], tmp, placeholders, SB["play_last_default"])
+    play = sorted((tmp / "localized" / "ru-RU" / "phone").glob("*.png"))
+    store = sorted((tmp / "app_store_screenshots" / "ru" / "6.9").glob("*.png"))
+    ban = Image.open(banner_path(tmp, "ru"))
+    pw, sw = 405, 330
+    ph, sh = 720, round(2868 * 330 / 1320)
+    W = max(4 * pw, 5 * sw, 1024)
+    sheet = Image.new("RGB", (W, 2 * ph + 2 * sh + 500 + 60), (30, 32, 32))
+    for i, f in enumerate(play):
+        sheet.paste(Image.open(f).resize((pw, ph), Image.Resampling.LANCZOS), ((i % 4) * pw, (i // 4) * ph))
+    y = 2 * ph + 10
+    for i, f in enumerate(store):
+        sheet.paste(Image.open(f).resize((sw, sh), Image.Resampling.LANCZOS), ((i % 5) * sw, y + (i // 5) * sh))
+    sheet.paste(ban, (0, y + 2 * sh + 20))
+    out = HERE / "concepts" / "v3-sheet-ru.png"
+    sheet.save(out, optimize=True)
+    print("wrote", out, sheet.size)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--style", choices=["A", "B"], default="A")
+    ap.add_argument("--style", choices=["v3", "A", "B"], default="v3")
     ap.add_argument("--formats", default="phone,tablet7,tablet10,appstore69,appstore65,banner")
     ap.add_argument("--langs", default="ru")
     ap.add_argument("--ids", nargs="*", help="only these storyboard ids")
     ap.add_argument("--placeholders", action="store_true")
     ap.add_argument("--publish", action="store_true", help="write into the contract folders instead of screens_v4/out/<style>")
-    ap.add_argument("--concept", action="store_true")
+    ap.add_argument("--concept", action="store_true", help="v3: contact sheet concepts/v3-sheet-ru.png")
+    ap.add_argument("--concept-ab", action="store_true", help="the old A/B concept sheet")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--play-last", default=SB["play_last_default"], choices=SB["play_last_options"])
     a = ap.parse_args()
     if a.concept:
+        v3_sheet(a.placeholders)
+        return
+    if a.concept_ab:
         concepts(False)
         return
     base = ROOT if a.publish else HERE / "out" / a.style
