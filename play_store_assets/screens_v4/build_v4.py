@@ -846,6 +846,33 @@ def v3_text(c, key, store):
     return v.get(store, v.get("play")) if isinstance(v, dict) else v
 
 
+V3_FLAT = True    # owner: no shadow / halo under the pop card, and no duplicated "source" content behind it (--card-shadow turns it off)
+
+
+def dominant(im):
+    """The screen's background colour: the most frequent colour of the capture."""
+    t = im.resize((72, 144))
+    return max(t.getcolors(72 * 144))[1]
+
+
+def lift_out(shot, px):
+    """The capture with the source rectangle of the pop card painted over in the screen background (the card is lifted out)."""
+    out = shot.copy()
+    ImageDraw.Draw(out).rectangle((px[0], px[1], px[2] - 1, px[3] - 1), fill=dominant(shot))
+    return out
+
+
+def flat_card(img, shot, px, tilt, cx, cy, pw, S_, rounded, R):
+    """The pop card without shadow or halo: only a hairline edge so a light card on a light screen still reads as a card."""
+    crop = shot.crop(px)
+    ph = int(crop.height * pw / crop.width)
+    card = rounded(crop.resize((pw, ph), Image.Resampling.LANCZOS), R)
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=R, outline=(0, 0, 0, 64), width=max(2, S_))
+    if tilt:
+        card = card.rotate(tilt, resample=Image.Resampling.BICUBIC, expand=True)
+    img.alpha_composite(card, (int(cx - card.width // 2), int(cy - card.height // 2)))
+
+
 def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
     fmt = fmt or ("phone" if mode == "play" else "appstore69")
     raw = load_raw(fmt, lang, sid, placeholders)
@@ -860,9 +887,9 @@ def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
     c = copy["screens"][sid]
     img = B3.background(accent)
     tb = B3.draw_title(img, c["word"], v3_text(c, "sub1", mode), v3_text(c, "sub2", mode), accent, None)
-    sx, sy, scale = B3.device(img, shot, max(tb + B3.DEV_GAP * S3, B3.DEV_TOP_MIN * S3))
+    px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height)) if box else None
+    sx, sy, scale = B3.device(img, lift_out(shot, px) if (V3_FLAT and px) else shot, max(tb + B3.DEV_GAP * S3, B3.DEV_TOP_MIN * S3))
     if box:
-        px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
         cw, ch = px[2] - px[0], px[3] - px[1]
         # a very tall box would grow off the canvas: narrow the card so that it is at most 55 % of the canvas high
         B3.POP_W = min(_PLAY["POP_W"] if mode == "play" else _IOS["POP_W"], int(0.55 * B3.H * cw / ch))
@@ -871,7 +898,10 @@ def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
         cy = sy + mid
         lo, hi = tb + 28 * S3 + ph / 2, B3.H * S3 - 34 * S3 - ph / 2     # the card stays below the title and inside the canvas
         cy2 = max(min(cy, hi), lo) if lo <= hi else lo
-        B3.pop_card(img, shot, px, SB["screens"][sid]["tilt"], (sx, int(sy + (cy2 - cy))), scale)
+        if V3_FLAT:
+            flat_card(img, shot, px, SB["screens"][sid]["tilt"], B3.W * S3 // 2, cy2, B3.POP_W * S3, S3, B3.rounded, 40 * S3)
+        else:
+            B3.pop_card(img, shot, px, SB["screens"][sid]["tilt"], (sx, int(sy + (cy2 - cy))), scale)
         B3.POP_W = _PLAY["POP_W"] if mode == "play" else _IOS["POP_W"]
     return img.resize(canvas or (B3.W, B3.H), Image.Resampling.LANCZOS).convert("RGB")
 
@@ -889,10 +919,13 @@ def v3_banner(lang, placeholders):
         BR.SUB[lang] = (bn["tag"], bn["sub"])
     img = BR.banner_bg("emerald")
     BR.banner_title(img, lang, "emerald")
-    BR.place_device(img, shot, 800, 46, 290)
     box = SB.get("banner_box_feed", box) if sid == "13_feed" else SB.get("banner_box", box)
     px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
-    BR.place_card(img, shot, px, 790, 248, 360, -2.0)
+    BR.place_device(img, lift_out(shot, px) if V3_FLAT else shot, 800, 46, 290)
+    if V3_FLAT:
+        flat_card(img, shot, px, -2.0, 790 * BR.S, 248 * BR.S, 360 * BR.S, BR.S, BR.rounded, 22 * BR.S)
+    else:
+        BR.place_card(img, shot, px, 790, 248, 360, -2.0)
     return img.resize((1024, 500), Image.Resampling.LANCZOS).convert("RGB")
 
 
@@ -989,8 +1022,11 @@ def main():
     ap.add_argument("--concept", action="store_true", help="v3: contact sheet concepts/v3-sheet-ru.png")
     ap.add_argument("--concept-ab", action="store_true", help="the old A/B concept sheet")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--card-shadow", action="store_true", help="v3: the old shadow under the pop card and the source content behind it")
     ap.add_argument("--play-last", default=None, help="unused: the Play order is storyboard.json play_order")
     a = ap.parse_args()
+    global V3_FLAT
+    V3_FLAT = not a.card_shadow
     if a.concept:
         v3_sheet(a.placeholders)
         return
