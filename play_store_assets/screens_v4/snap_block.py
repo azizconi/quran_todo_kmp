@@ -109,7 +109,12 @@ def snap(shot, spec, label):
         around = px.im[max(0, x0 - 6), (y0 + y1) // 2]
     elif mode == "cards":
         rects = []
+        first_fill = px.im[round(spec["cards"][0]["seed"][0] * W), round(spec["cards"][0]["seed"][1] * H)]
         for sub in spec["cards"]:
+            sp = px.im[round(sub["seed"][0] * W), round(sub["seed"][1] * H)]
+            if not _close(sp, first_fill, tol):
+                print(f"snap {label}: seed {sub['seed']} is not on the card colour, skipped")
+                continue
             r = _card(px, W, H, sub["seed"], sub["box"], tol, label)
             rects.append(r)
         fill = rects[0][4]
@@ -120,6 +125,37 @@ def snap(shot, spec, label):
         y1 = max(r[3] for r in rects) + grow
         radius = _radius(px, (rects[0][0], rects[0][1], rects[0][2], rects[0][3]), fill, tol) + grow
         around = px.im[max(0, x0 - 6), (y0 + y1) // 2]
+    elif mode == "stack":
+        # a stack of cards of one colour (the quiz answers): runs of the card colour down one column near the left edge;
+        # the number of cards differs per language, so no fixed seeds
+        fill = tuple(spec["fill"])
+        cx = round(spec["x"] * W)
+        ys0, ys1 = round(box[1] * H), round(box[3] * H)
+        runs, start, gap = [], None, 0
+        for y in range(ys0, ys1):
+            if _close(px.im[cx, y], fill, tol):
+                if start is None:
+                    start = y
+                gap = 0
+            elif start is not None:
+                gap += 1
+                if gap > 4:
+                    runs.append((start, y - gap))
+                    start = None
+        if start is not None:
+            runs.append((start, ys1 - 1))
+        runs = [r for r in runs if r[1] - r[0] > 0.04 * H]
+        if not runs:
+            raise RuntimeError(f"{label}: no card of colour {fill} down x={spec['x']}")
+        rects = [_card(px, W, H, (spec["x"], (r[0] + r[1]) / 2 / H), [box[0], r[0] / H, box[2], r[1] / H], tol, label) for r in runs]
+        grow = spec.get("grow", 0)
+        x0 = min(r[0] for r in rects) - grow
+        y0 = min(r[1] for r in rects) - grow
+        x1 = max(r[2] for r in rects) + grow
+        y1 = max(r[3] for r in rects) + grow
+        radius = _radius(px, (rects[0][0], rects[0][1], rects[0][2], rects[0][3]), fill, tol) + grow
+        around = px.im[max(0, x0 - 6), (y0 + y1) // 2]
+        print(f"snap {label}: {len(runs)} cards in the stack")
     elif mode == "gap":
         cx0, cy0, cx1, cy1, fill = _card(px, W, H, spec["seed"], spec.get("card_box", box), tol, label)
         inset = spec.get("inset", 14)
@@ -147,6 +183,27 @@ def snap(shot, spec, label):
         by0, by1 = round(box[1] * H), round(box[3] * H)
         minx = miny = 10 ** 9
         maxx = maxy = -1
+        if spec.get("first_block"):
+            # the first block of text rows in a wide band (the position of the Arabic differs per language): rows with at
+            # least `min_row` of the width in ink are text rows; rows closer than `gap` of the height belong to one block
+            need = spec.get("min_row", 0.04) * W
+            rows = []
+            for y in range(by0, by1):
+                n = 0
+                for x in range(xl, xr, 2):
+                    if not _close(px.im[x, y], bg, 14):
+                        n += 2
+                if n >= need:
+                    rows.append(y)
+            if not rows:
+                raise RuntimeError(f"{label}: no text rows in {box}")
+            end = rows[0]
+            for y in rows:
+                if y - end > spec.get("gap", 0.03) * H:
+                    break
+                end = y
+            by0, by1 = rows[0], end + 1
+            spec = dict(spec, _fb=True)
         for y in range(by0, by1):
             for x in range(xl, xr, 1):
                 if not _close(px.im[x, y], bg, 14):
@@ -167,7 +224,7 @@ def snap(shot, spec, label):
         y0 = max(y0, round(spec["y_min"] * H))
     x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
     w, h = x1 - x0, y1 - y0
-    ratio = (w * h) / area
+    ratio = 1.0 if spec.get("_fb") else (w * h) / area
     ok = w > 0.12 * W and h > 0.02 * H and 0.25 <= ratio <= 3.0
     print(f"snap {label}: {mode} rect=({x0},{y0},{x1},{y1}) {w}x{h} r={radius} fill={fill} ratio={ratio:.2f}" + ("" if ok else "  UNSURE"))
     if not ok:

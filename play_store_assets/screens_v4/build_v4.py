@@ -852,6 +852,7 @@ def v3_text(c, key, store):
     return v.get(store, v.get("play")) if isinstance(v, dict) else v
 
 
+FAILURES = []
 V3_FLAT = True    # owner: no shadow / halo under the pop card, and no duplicated "source" content behind it (--card-shadow turns it off)
 
 
@@ -955,7 +956,12 @@ def run_v3(formats, langs, base, placeholders, last, only=None):
         copy = load_copy(lang)
         for fmt in formats:
             if fmt == "banner":
-                im = v3_banner(lang, placeholders)
+                try:
+                    im = v3_banner(lang, placeholders)
+                except RuntimeError as e:
+                    print("FAILED", lang, fmt, e)
+                    FAILURES.append((lang, fmt, "banner", str(e)))
+                    im = None
                 if im is not None:
                     p = banner_path(base, lang)
                     p.parent.mkdir(parents=True, exist_ok=True)
@@ -980,7 +986,12 @@ def run_v3(formats, langs, base, placeholders, last, only=None):
                 pos = full.index(sid) + 1
                 accent = V3_ACCENTS[(pos - 1) % 8]
                 src = "appstore69" if fmt == "appstore65" else fmt
-                im = v3_render("play" if play else "ios", lang, sid, accent, copy, placeholders, src)
+                try:
+                    im = v3_render("play" if play else "ios", lang, sid, accent, copy, placeholders, src)
+                except RuntimeError as e:
+                    print("FAILED", lang, fmt, sid, e)
+                    FAILURES.append((lang, fmt, sid, str(e)))
+                    continue
                 if im is None:
                     continue
                 if fmt == "appstore65":
@@ -1031,6 +1042,27 @@ def v3_sheet(placeholders):
     print("wrote", out, sheet.size)
 
 
+def v3_review(lang):
+    """screens_v4/review-<lang>.png from out/v3: Play phone shots, App Store 6.9 shots and the banner of one language."""
+    tmp = HERE / "out" / "v3"
+    play = sorted((tmp / "localized" / LOCALES[lang] / "phone").glob("*.png"))
+    store = sorted((tmp / "app_store_screenshots" / lang / "6.9").glob("*.png"))
+    ban = Image.open(banner_path(tmp, lang))
+    pw, ph = 360, 640
+    sw, sh = 300, round(2868 * 300 / 1320)
+    W = max(4 * pw, 5 * sw + 0, 1024)
+    sheet = Image.new("RGB", (W, 2 * ph + 2 * sh + 500 + 40), (30, 32, 32))
+    for i, f in enumerate(play):
+        sheet.paste(Image.open(f).resize((pw, ph), Image.Resampling.LANCZOS), ((i % 4) * pw, (i // 4) * ph))
+    y = 2 * ph + 10
+    for i, f in enumerate(store):
+        sheet.paste(Image.open(f).resize((sw, sh), Image.Resampling.LANCZOS), ((i % 4) * sw, y + (i // 4) * sh))
+    sheet.paste(ban, (0, y + 2 * sh + 10))
+    out = HERE / f"review-{lang}.png"
+    sheet.save(out, optimize=True)
+    print("wrote", out, sheet.size)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--style", choices=["v3", "A", "B"], default="v3")
@@ -1041,12 +1073,17 @@ def main():
     ap.add_argument("--publish", action="store_true", help="write into the contract folders instead of screens_v4/out/<style>")
     ap.add_argument("--concept", action="store_true", help="v3: contact sheet concepts/v3-sheet-ru.png")
     ap.add_argument("--concept-ab", action="store_true", help="the old A/B concept sheet")
+    ap.add_argument("--review", action="store_true", help="v3: review-<lang>.png contact sheets from out/v3 (render first)")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--card-shadow", action="store_true", help="v3: the old shadow under the pop card and the source content behind it")
     ap.add_argument("--play-last", default=None, help="unused: the Play order is storyboard.json play_order")
     a = ap.parse_args()
     global V3_FLAT
     V3_FLAT = not a.card_shadow
+    if a.review:
+        for lg in a.langs.split(","):
+            v3_review(lg)
+        return
     if a.concept:
         v3_sheet(a.placeholders)
         return
@@ -1060,6 +1097,11 @@ def main():
         sys.exit(0 if check(base, langs, formats) else 1)
     run(a.style, formats, langs, base, a.placeholders, a.play_last, a.ids)
     check(base, langs, formats)
+    if FAILURES:
+        print(f"{len(FAILURES)} shots FAILED:")
+        for f in FAILURES:
+            print("  ", *f)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
