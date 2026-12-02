@@ -1,0 +1,771 @@
+#!/usr/bin/env python3
+"""Store screenshots v4 (App Store 6.9/6.5, Play phone/tablet7/tablet10, Play feature graphic), two concepts.
+
+    python3 screens_v4/build_v4.py --style A --formats phone,appstore69 --placeholders      -> screens_v4/out/A/...
+    python3 screens_v4/build_v4.py --concept --placeholders                                 -> screens_v4/concepts/
+    python3 screens_v4/build_v4.py --style B --publish --langs ru                           -> final folders (contract)
+    python3 screens_v4/build_v4.py --style A --check                                        -> pixel sizes of every output
+
+Style A "v3+" : dark #050E0C, one accent glow per screen, big benefit headline (line 2 in the accent), faint Thuluth
+                calligraphy mark, modern phone frame with the pop card lifted out of it.
+Style B "light": ivory, deep green text, no device frame (screen cut out with a big radius), ogee lattice, soft shadows.
+Screens 01 and 02 are one panorama: one wide canvas (shared background and one crossing element), split at the seam.
+
+Input : capture/raw_v4/<platform>/<device>/<lang>/<id>.png (+ boxes.json, fractions), storyboard.json for default boxes,
+        --placeholders maps missing captures to old ones (storyboard.json "placeholders").
+        copy/<lang>.json for the texts. Arabic only from the PNGs of brand_v3 (PIL cannot shape Arabic).
+No stars of any kind: ornaments are calligraphy, circles/rings and the ogee lattice.
+Everything is drawn at 2x and scaled down.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent                       # play_store_assets
+RAW4 = ROOT / "capture" / "raw_v4"
+BRAND = ROOT / "brand_v3"
+S = 2
+
+FONT_HEAVY = "/Library/Fonts/SF-Pro-Display-Heavy.otf"
+FONT_BOLD = "/Library/Fonts/SF-Pro-Display-Bold.otf"
+FONT_SEMI = "/Library/Fonts/SF-Pro-Display-Semibold.otf"
+
+LOCALES = {"ru": "ru-RU", "en": "en-US", "tg": "tg", "uz": "uz", "tr": "tr-TR"}
+SB = json.loads((HERE / "storyboard.json").read_text(encoding="utf-8"))
+
+# ---------------------------------------------------------------- palettes
+A_BG = (5, 14, 12)
+A_TEXT = (244, 247, 245)
+# accent: (colour, glow 1, glow 2)
+A_PAL = {
+    "emerald": ((61, 220, 151), (16, 120, 90), (30, 70, 160)),
+    "gold": ((242, 193, 78), (150, 96, 20), (20, 110, 90)),
+    "cyan": ((76, 200, 222), (14, 98, 130), (70, 50, 150)),
+    "violet": ((172, 148, 255), (80, 52, 170), (20, 110, 110)),
+    "sky": ((96, 160, 255), (30, 70, 180), (16, 120, 90)),
+    "amber": ((255, 170, 80), (160, 80, 20), (110, 40, 120)),
+}
+B_IVORY, B_IVORY2 = (250, 247, 241), (243, 239, 231)
+B_TEXT = (15, 61, 46)
+B_GREEN = (16, 120, 90)
+B_GOLD = (176, 120, 34)
+
+# formats: size, store, platform folder, device folder, frame
+FORMATS = {
+    "phone": dict(size=(1080, 1920), store="play", platform="android", device="phone", frame="android"),
+    "tablet7": dict(size=(1200, 1920), store="play", platform="android", device="tablet", frame="tablet"),
+    "tablet10": dict(size=(1600, 2560), store="play", platform="android", device="tablet", frame="tablet"),
+    "appstore69": dict(size=(1320, 2868), store="appstore", platform="ios", device="phone", frame="iphone"),
+    "appstore65": dict(size=(1242, 2688), store="appstore", platform="ios", device="phone", frame="iphone", derived="appstore69"),
+}
+# frame geometry as fractions of the device width: bezel, rim, corner radius
+FRAMES = {
+    "android": dict(bezel=0.017, rim=0.005, R=0.125),
+    "iphone": dict(bezel=0.012, rim=0.008, R=0.148),
+    "tablet": dict(bezel=0.022, rim=0.005, R=0.045),
+}
+
+
+def P(v):
+    return int(round(v * S))
+
+
+@lru_cache(maxsize=None)
+def font(path, px):
+    return ImageFont.truetype(path, max(1, int(round(px * S))))
+
+
+def lerp(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+def tw(text, f):
+    return ImageDraw.Draw(Image.new("L", (1, 1))).textlength(text, font=f)
+
+
+# ---------------------------------------------------------------- drawing helpers
+def add_blob(img, cx, cy, r, color, alpha):
+    """Soft radial glow pasted onto an opaque RGBA canvas (coordinates in S-pixels)."""
+    d = int(2 * r)
+    if d < 4:
+        return
+    g = Image.radial_gradient("L").resize((d, d), Image.Resampling.BILINEAR)
+    m = g.point(lambda v: int(alpha * (1 - min(1.0, v / 181)) ** 2))
+    img.paste(Image.new("RGBA", (d, d), color + (255,)), (int(cx - r), int(cy - r)), m)
+
+
+def vgradient(size, top, bottom):
+    g = Image.linear_gradient("L").resize(size)
+    return Image.composite(Image.new("RGB", size, bottom), Image.new("RGB", size, top), g).convert("RGBA")
+
+
+def rounded(img, radius):
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, img.size[0] - 1, img.size[1] - 1), radius=radius, fill=255)
+    out = img.convert("RGBA")
+    out.putalpha(m)
+    return out
+
+
+def shadow(size, radius, blur, color, alpha, spread=0):
+    pad = int(blur * 3 + spread)
+    sh = Image.new("RGBA", (size[0] + 2 * pad, size[1] + 2 * pad), color + (0,))
+    ImageDraw.Draw(sh).rounded_rectangle((pad - spread, pad - spread, pad + size[0] + spread, pad + size[1] + spread),
+                                         radius=radius + spread, fill=color + (alpha,))
+    return sh.filter(ImageFilter.GaussianBlur(blur)), pad
+
+
+def overlay(img, layer, x, y):
+    img.alpha_composite(layer, (int(x), int(y))) if x >= 0 and y >= 0 else _overlay_clip(img, layer, int(x), int(y))
+
+
+def _overlay_clip(img, layer, x, y):
+    sx, sy = max(0, -x), max(0, -y)
+    if sx >= layer.width or sy >= layer.height:
+        return
+    img.alpha_composite(layer.crop((sx, sy, layer.width, layer.height)), (x + sx, y + sy))
+
+
+@lru_cache(maxsize=None)
+def _cal_alpha():
+    return Image.open(BRAND / "cal-thuluth.png").convert("RGBA").split()[3]
+
+
+def draw_mark(img, cx, cy, width, rot, c_top, c_bot, opacity):
+    """Calligraphy mark (rendered PNG, white on alpha) tinted with a vertical gradient. Sizes in S-pixels."""
+    a = _cal_alpha()
+    h = int(width * a.height / a.width)
+    a = a.resize((int(width), h), Image.Resampling.LANCZOS).point(lambda v: int(v * opacity))
+    rgb = vgradient(a.size, c_top, c_bot).convert("RGB")
+    layer = rgb.convert("RGBA")
+    layer.putalpha(a)
+    if rot:
+        layer = layer.rotate(rot, resample=Image.Resampling.BICUBIC, expand=True)
+    overlay(img, layer, cx - layer.width // 2, cy - layer.height // 2)
+
+
+def lattice(img, color, alpha, cell, fade=True):
+    """Ogee lattice (pointed S-curved diamonds). Pure curves, no stars. Sizes in S-pixels."""
+    W, H = img.size
+    a, b = cell / 2, cell * 0.68
+    pts = []
+    for i in range(25):
+        t = i / 24
+        p0, c1, c2, p3 = (0, -1), (0.12, -0.5), (0.88, -0.5), (1, 0)
+        x = (1 - t) ** 3 * p0[0] + 3 * (1 - t) ** 2 * t * c1[0] + 3 * (1 - t) * t * t * c2[0] + t ** 3 * p3[0]
+        y = (1 - t) ** 3 * p0[1] + 3 * (1 - t) ** 2 * t * c1[1] + 3 * (1 - t) * t * t * c2[1] + t ** 3 * p3[1]
+        pts.append((x, y))
+    L = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(L)
+    lw = max(2, int(S * 1.6))
+    rows = int(H / b) + 3
+    cols = int(W / (2 * a)) + 3
+    for j in range(-1, rows):
+        for i in range(-1, cols):
+            cx = i * 2 * a + (a if j % 2 else 0)
+            cy = j * b
+            for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                d.line([(cx + sx * x * a, cy + sy * y * b) for x, y in pts], fill=255, width=lw)
+    L = L.point(lambda v: int(v * alpha))
+    if fade:   # stronger low on the canvas, almost gone behind the headline
+        g = Image.linear_gradient("L").resize((W, H)).point(lambda v: int(70 + v * 0.7))
+        from PIL import ImageChops
+        L = ImageChops.multiply(L, g)
+    img.paste(Image.new("RGBA", (W, H), color + (255,)), (0, 0), L)
+
+
+def ring(img, cx, cy, r, width, color, alpha):
+    layer = Image.new("RGBA", img.size, color + (0,))
+    ImageDraw.Draw(layer).ellipse((cx - r, cy - r, cx + r, cy + r), outline=color + (alpha,), width=int(width))
+    img.alpha_composite(layer)
+
+
+def glow_curve(img, pts, width, c1, c2, alpha, blur):
+    """Ribbon along a polyline with a horizontal colour gradient and a soft glow. S-pixels."""
+    W, H = img.size
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    d.line(pts, fill=255, width=int(width), joint="curve")
+    glow = m.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(v * alpha * 0.8))
+    g = Image.linear_gradient("L").rotate(90, expand=True).resize((W, H))
+    col = Image.composite(Image.new("RGB", (W, H), c2), Image.new("RGB", (W, H), c1), g.transpose(Image.FLIP_LEFT_RIGHT))
+    img.paste(col.convert("RGBA"), (0, 0), glow)
+    img.paste(col.convert("RGBA"), (0, 0), m.point(lambda v: int(v * alpha)))
+
+
+# ---------------------------------------------------------------- backgrounds
+def background(st, size, anchors, pair, W1, accents_b):
+    """size: S-pixels of the whole canvas; anchors: [(x offset, accent key)] (S-pixels); W1: one screen width (S-pixels)."""
+    Wt, H = size
+    if st == "A":
+        img = Image.new("RGBA", size, A_BG + (255,))
+        for xo, acc in anchors:
+            c, ga, gb = A_PAL[acc]
+            add_blob(img, xo - 0.10 * W1, 0.80 * H, 0.95 * W1, ga, 255)
+            add_blob(img, xo + 1.05 * W1, 0.96 * H, 0.90 * W1, gb, 235)
+            add_blob(img, xo + 0.85 * W1, 0.02 * H, 0.62 * W1, ga, 70)
+        if pair:
+            c1, c2 = A_PAL[anchors[0][1]][0], A_PAL[anchors[1][1]][0]
+            draw_mark(img, W1, int(0.44 * H), int(2.5 * W1), 6, lerp(c1, c2, 0.5), A_BG, 0.34)
+            H1 = H
+            pts = []
+            for i in range(41):
+                t = i / 40
+                x = t * Wt
+                y = H1 * (0.97 - 0.34 * t + 0.06 * math.sin(t * math.pi * 2.0) - 0.10 * math.sin(t * math.pi))
+                pts.append((x, y))
+            glow_curve(img, pts, P(5), c1, c2, 0.9, P(26))
+        else:
+            c = A_PAL[anchors[0][1]][0]
+            draw_mark(img, int(0.70 * W1), int(0.40 * H), int(1.75 * W1), -9, lerp(c, A_BG, 0.2), A_BG, 0.30)
+        top = Image.linear_gradient("L").resize((Wt, int(0.34 * H))).point(lambda v: int((255 - v) * 0.5))
+        sh = Image.new("RGBA", top.size, A_BG + (255,))
+        sh.putalpha(top)
+        img.alpha_composite(sh, (0, 0))
+        return img
+    # light
+    img = vgradient(size, B_IVORY, B_IVORY2)
+    for xo, acc in anchors:
+        col = B_GOLD if acc == "gold" else B_GREEN
+        add_blob(img, xo + 0.5 * W1, 0.80 * H, 0.95 * W1, col, 46)
+        add_blob(img, xo + 0.1 * W1, 0.05 * H, 0.60 * W1, col, 26)
+    lattice(img, B_GREEN, 0.20, P(150), fade=True)
+    if pair:
+        ring(img, W1, int(0.47 * H), int(0.62 * W1), P(3), B_GOLD, 120)
+        ring(img, W1, int(0.47 * H), int(0.70 * W1), P(1.5), B_GREEN, 90)
+        draw_mark(img, W1, int(0.47 * H), int(1.15 * W1), 0, B_GREEN, (12, 80, 60), 0.10)
+    else:
+        draw_mark(img, int(0.72 * W1), int(0.42 * H), int(1.55 * W1), -9, B_GREEN, (12, 80, 60), 0.07)
+    return img
+
+
+# ---------------------------------------------------------------- headline, chip
+def fit_head(lines, max_w, hmax, hmin):
+    """Largest headline size (final px) at which every line fits one row of max_w (final px): no hyphenation, shrink."""
+    size = hmax
+    while size > hmin:
+        f = font(FONT_HEAVY, size)
+        if max(tw(t, f) for t in lines) <= max_w * S:
+            break
+        size -= 1
+    return size
+
+
+def draw_headline(img, xo, st, accent, l1, l2, size, margin, top):
+    """xo, margin, top, size in final px (xo is the offset of this screen on the canvas, S-pixels handled inside)."""
+    d = ImageDraw.Draw(img)
+    f = font(FONT_HEAVY, size)
+    if st == "A":
+        c1, c2 = A_TEXT, lerp(A_PAL[accent][0], A_TEXT, 0.12)
+    else:
+        c1, c2 = B_TEXT, B_GOLD if accent == "gold" else B_GREEN
+    b1 = top + 0.74 * size
+    b2 = b1 + 1.10 * size
+    x = P(xo) + P(margin)
+    d.text((x, P(b1)), l1, font=f, fill=c1, anchor="ls")
+    d.text((x, P(b2)), l2, font=f, fill=c2, anchor="ls")
+    return b2 + 0.22 * size
+
+
+def draw_chip(img, xo, st, accent, text, margin, y, h):
+    if not text:
+        return
+    d = ImageDraw.Draw(img)
+    f = font(FONT_SEMI, h * 0.50)
+    pad = h * 0.45
+    dot = h * 0.17
+    w = tw(text, f) / S + 2 * pad + dot * 2 + h * 0.22
+    x0, y0 = P(xo) + P(margin), P(y)
+    box = (x0, y0, x0 + P(w), y0 + P(h))
+    if st == "A":
+        c = A_PAL[accent][0]
+        d.rounded_rectangle(box, radius=P(h / 2), fill=lerp(A_BG, c, 0.16) + (255,), outline=c + (255,), width=P(1.6))
+        tc, dc = lerp(c, A_TEXT, 0.35), c
+    else:
+        c = B_GOLD if accent == "gold" else B_GREEN
+        d.rounded_rectangle(box, radius=P(h / 2), fill=(255, 255, 255, 255), outline=lerp(c, B_IVORY, 0.45) + (255,), width=P(1.6))
+        tc, dc = B_TEXT, c
+    cx, cy, r = x0 + P(pad + dot), y0 + P(h / 2), P(dot)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=dc)
+    d.text((cx + r + P(h * 0.22), cy), text, font=f, fill=tc, anchor="lm")
+
+
+# ---------------------------------------------------------------- device + pop card
+def build_device(st, shot, dw, frame, kind, island):
+    """Returns (RGBA body at S-pixels, screen offset, scale raw->S-px). dw in S-pixels."""
+    if st == "A":
+        fr = FRAMES[frame]
+        off = int(dw * (fr["bezel"] + fr["rim"]))
+        R = int(dw * fr["R"])
+        rim = int(dw * fr["rim"])
+    else:
+        off, rim = 0, 0
+        R = int(dw * (0.036 if frame == "tablet" else 0.085))
+    sw = dw - 2 * off
+    scale = sw / shot.width
+    sh = int(shot.height * scale)
+    dh = sh + 2 * off
+    body = Image.new("RGBA", (dw, dh), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(body)
+    if st == "A":
+        iph = frame == "iphone"
+        m = Image.new("L", (dw, dh), 0)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, dw - 1, dh - 1), radius=R, fill=255)
+        g = Image.linear_gradient("L").resize((dw, dh)).point(lambda v: 150 + int(70 * abs(v / 255 - 0.3)))
+        base = (176, 176, 182) if iph else (150, 154, 152)
+        tintc = Image.merge("RGBA", tuple(g.point(lambda v, c=c: min(255, int(v * c / 160))) for c in base) + (Image.new("L", (dw, dh), 255),))
+        body.paste(tintc, (0, 0), m)
+        bd.rounded_rectangle((rim, rim, dw - 1 - rim, dh - 1 - rim), radius=R - rim, fill=(8, 10, 10, 255))
+        bd.rounded_rectangle((rim + 1, rim + 1, dw - 2 - rim, dh - 2 - rim), radius=R - rim - 1, outline=(70, 76, 74, 255), width=1)
+    screen = rounded(shot.resize((sw, sh), Image.Resampling.LANCZOS), R - off)
+    body.alpha_composite(screen, (off, off))
+    if st == "A":
+        if frame == "android":
+            cx, cy, cr = dw // 2, off + int(34 * scale), int(dw * 0.0185)
+            bd.ellipse((cx - cr, cy - cr, cx + cr, cy + cr), fill=(6, 6, 8, 255))
+            bd.ellipse((cx - cr // 2.4, cy - cr // 2.4, cx + cr // 2.4, cy + cr // 2.4), fill=(26, 30, 46, 255))
+        elif frame == "iphone" and island:
+            iw, ih = int(sw * 0.31), int(sw * 0.088)
+            cx, cy = dw // 2, off + int(sw * 0.027) + ih // 2
+            bd.rounded_rectangle((cx - iw // 2, cy - ih // 2, cx + iw // 2, cy + ih // 2), radius=ih // 2, fill=(0, 0, 0, 255))
+        elif frame == "tablet":
+            cr = int(dw * 0.004)
+            bd.ellipse((dw // 2 - cr, off // 2 - cr, dw // 2 + cr, off // 2 + cr), fill=(30, 34, 40, 255))
+    else:
+        bd.rounded_rectangle((0, 0, dw - 1, dh - 1), radius=R, outline=(15, 61, 46, 40), width=max(1, S))
+    return body, off, scale, R
+
+
+def place_device(img, st, accent, body, x, y, R):
+    dw, dh = body.size
+    if st == "A":
+        c = A_PAL[accent][0]
+        g, pad = shadow((dw, dh), R, P(80), c, 120, spread=P(6))
+        overlay(img, g, x - pad, y - pad + P(10))
+        s, pad = shadow((dw, dh), R, P(46), (0, 0, 0), 200)
+        overlay(img, s, x - pad, y - pad + P(30))
+        # side buttons
+    else:
+        s, pad = shadow((dw, dh), R, P(70), (22, 60, 46), 85)
+        overlay(img, s, x - pad + P(34), y - pad + P(70))
+        s, pad = shadow((dw, dh), R, P(14), (22, 60, 46), 70)
+        overlay(img, s, x - pad + P(4), y - pad + P(12))
+    overlay(img, body, x, y)
+
+
+def pop_card(img, st, accent, crop, pw, tilt, cx, cy, W1, xo, top_min, bot_max):
+    """Lays the cropped region (enlarged to pw S-px) over the canvas, centre (cx, cy) in canvas S-px, clamped to its screen."""
+    ph = int(crop.height * pw / crop.width)
+    Rc = int(pw * 0.042)
+    card = rounded(crop.resize((pw, ph), Image.Resampling.LANCZOS), Rc)
+    cd = ImageDraw.Draw(card)
+    if st == "A":
+        cd.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=Rc, outline=(255, 255, 255, 70), width=P(1.5))
+    else:
+        cd.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=Rc, outline=(15, 61, 46, 46), width=P(1.5))
+    layers = []
+    if st == "A":
+        c = A_PAL[accent][0]
+        g, pad = shadow((pw, ph), Rc, P(60), c, 110, spread=P(4))
+        layers.append((g, pad, P(8)))
+        s, pad = shadow((pw, ph), Rc, P(44), (0, 0, 0), 205)
+        layers.append((s, pad, P(26)))
+    else:
+        s, pad = shadow((pw, ph), Rc, P(64), (22, 60, 46), 100)
+        layers.append((s, pad, P(46)))
+        s, pad = shadow((pw, ph), Rc, P(12), (22, 60, 46), 70)
+        layers.append((s, pad, P(10)))
+    pad = layers[0][1]
+    lay = Image.new("RGBA", (pw + 2 * pad, ph + 2 * pad), (0, 0, 0, 0))
+    for im, p, dy in layers:
+        lay.alpha_composite(im, (pad - p, pad - p + dy))
+    lay.alpha_composite(card, (pad, pad))
+    if tilt:
+        lay = lay.rotate(tilt, resample=Image.Resampling.BICUBIC, expand=True)
+    # clamp: stay inside this screen (allow 3% bleed), below the chip row, above the bottom margin
+    half_w = (pw * math.cos(math.radians(abs(tilt))) + ph * math.sin(math.radians(abs(tilt)))) / 2
+    cx = min(max(cx, P(xo) + half_w - 0.03 * W1), P(xo) + W1 - half_w + 0.03 * W1)
+    half_h = (ph * math.cos(math.radians(abs(tilt))) + pw * math.sin(math.radians(abs(tilt)))) / 2
+    cy = min(max(cy, P(top_min) + half_h), P(bot_max) - half_h)
+    overlay(img, lay, cx - lay.width // 2, cy - lay.height // 2)
+
+
+# ---------------------------------------------------------------- one screen (foreground)
+def draw_screen(img, xo, st, spec):
+    """xo: left of this screen on the canvas, final px."""
+    W, H = spec["W"], spec["H"]
+    shot = spec["shot"]
+    accent = spec["accent"]
+    hs = spec["hsize"]
+    land = shot.width > shot.height
+    margin = round(0.056 * W)
+    top_pad = 0.052 * H
+    chip_h = 0.92 * hs
+    # first pass: text block height and minimal device top
+    b_end = top_pad + 0.74 * hs + 1.10 * hs + 0.22 * hs
+    chip_y = b_end + 0.28 * hs
+    min_top = chip_y + chip_h + 0.55 * hs
+    aspect = shot.height / shot.width
+    if land:
+        dw = round(0.90 * W)
+        dev_h = dw * aspect + 2 * 0.027 * dw
+        top = min_top + max(0.0, (H - min_top - dev_h) * 0.62)
+        extra = 0.0
+    else:
+        fmin = 0.74 if spec["frame"] != "tablet" else 0.70
+        need = (H - min_top) / 0.90 / aspect
+        dw = round(min(max(need, fmin * W), 0.90 * W))
+        dev_h = dw * aspect * 1.03
+        top = max(min_top, H - 0.90 * dev_h)
+        extra = top - min_top
+    shift = 0.38 * extra
+    bottom = draw_headline(img, xo, st, accent, spec["l1"], spec["l2"], hs, margin, top_pad + shift)
+    draw_chip(img, xo, st, accent, spec.get("chip"), margin, chip_y + shift, chip_h)
+    body, off, scale, R = build_device(st, shot, P(dw), spec["frame"], "land" if land else "port", spec["island"])
+    dx = P(xo) + (P(W) - body.width) // 2
+    dy = P(top)
+    place_device(img, st, accent, body, dx, dy, R)
+    # pop card
+    box = spec["box"]
+    if box:
+        x0, y0, x1, y1 = box[0] * shot.width, box[1] * shot.height, box[2] * shot.width, box[3] * shot.height
+        crop = shot.crop((round(x0), round(y0), round(x1), round(y1)))
+        pw_px = min(0.94 * P(W), crop.width * scale * 1.34, 0.36 * P(H) * crop.width / crop.height)
+        pw = int(pw_px)
+        ccx = dx + off + (box[0] + box[2]) / 2 * shot.width * scale
+        ccy = dy + off + (box[1] + box[3]) / 2 * shot.height * scale
+        pop_card(img, st, accent, crop, pw, spec["tilt"], ccx, ccy, P(W), xo, chip_y + chip_h + 0.25 * hs, H - 0.03 * H)
+
+
+# ---------------------------------------------------------------- inputs
+def load_raw(fmt, lang, sid, placeholders):
+    """Returns (PIL image, box fractions, is_placeholder) or None."""
+    f = FORMATS[fmt]
+    d = RAW4 / f["platform"] / f["device"] / lang
+    p = d / f"{sid}.png"
+    if p.exists():
+        boxes = {}
+        if (d / "boxes.json").exists():
+            boxes = json.loads((d / "boxes.json").read_text())
+        return Image.open(p).convert("RGB"), boxes.get(sid) or SB["boxes"].get(sid), False
+    if placeholders:
+        ph = SB["placeholders"][sid]
+        return Image.open(ROOT / ph["src"]).convert("RGB"), ph["box"], True
+    print("MISSING", p)
+    return None
+
+
+def load_copy(lang):
+    p = HERE / "copy" / f"{lang}.json"
+    if not p.exists():
+        print(f"no copy/{lang}.json, using ru")
+        p = HERE / "copy" / "ru.json"
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def accent_for(st, sid):
+    a = SB["screens"][sid]["accent"]
+    if st == "A":
+        return a
+    return "gold" if SB["order"].index(sid) % 2 else "emerald"
+
+
+def render_set(st, fmt, lang, ids, placeholders):
+    """Renders `ids` for one format; returns {id: final-size PIL image}. Panorama pair is one wide canvas split at the seam."""
+    f = FORMATS[fmt]
+    W, H = f["size"]
+    copy = load_copy(lang)
+    margin = round(0.056 * W)
+    lines = [copy["screens"][s][k] for s in SB["order"] for k in ("l1", "l2")]
+    hs = fit_head(lines, W - 2 * margin, 0.092 * W, 0.045 * W)
+    pano = [s for s in SB["panorama"] if s in ids]
+    groups = [pano] if len(pano) == 2 else []
+    groups += [[s] for s in ids if s not in pano or len(pano) < 2]
+    out = {}
+    for g in groups:
+        specs = []
+        for sid in g:
+            raw = load_raw(fmt, lang, sid, placeholders)
+            if raw is None:
+                continue
+            shot, box, isph = raw
+            c = copy["screens"][sid]
+            specs.append(dict(W=W, H=H, shot=shot, box=box, accent=accent_for(st, sid), hsize=hs, l1=c["l1"], l2=c["l2"],
+                              chip=(lambda ch: ch.get(f["store"]) if isinstance(ch, dict) else ch)(c.get("chip")), tilt=SB["screens"][sid]["tilt"], frame=f["frame"], island=isph, sid=sid))
+        if not specs:
+            continue
+        n = len(specs)
+        img = background(st, (P(W) * n, P(H)), [(P(W) * i, sp["accent"]) for i, sp in enumerate(specs)], n == 2, P(W), None)
+        for i, sp in enumerate(specs):
+            draw_screen(img, W * i, st, sp)
+        for i, sp in enumerate(specs):
+            part = img.crop((P(W) * i, 0, P(W) * (i + 1), P(H))).resize((W, H), Image.Resampling.LANCZOS).convert("RGB")
+            out[sp["sid"]] = part
+    return out
+
+
+def to_65(im):
+    k = 1242 / im.width
+    return im.resize((1242, round(im.height * k)), Image.Resampling.LANCZOS).crop((0, 0, 1242, 2688))
+
+
+# ---------------------------------------------------------------- feature graphic
+def split_title(t):
+    for sep in (" — ", " - ", " – "):
+        if sep in t:
+            a, b = t.split(sep, 1)
+            return a, b
+    return t, ""
+
+
+def wrap(text, f, max_w):
+    words, lines, cur = text.split(), [], ""
+    for w_ in words:
+        t = (cur + " " + w_).strip()
+        if tw(t, f) <= max_w * S or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w_
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def render_banner(st, lang, placeholders):
+    BW, BH = 1024, 500
+    copy = load_copy(lang)
+    raw = load_raw("phone", lang, "02_memory", placeholders)
+    if raw is None:
+        return None
+    shot, box, isph = raw
+    acc = "emerald" if st == "A" else "emerald"
+    size = (P(BW), P(BH))
+    if st == "A":
+        c, ga, gb = A_PAL["emerald"]
+        img = Image.new("RGBA", size, A_BG + (255,))
+        add_blob(img, P(-30), P(560), P(560), ga, 235)
+        add_blob(img, P(1040), P(300), P(520), A_PAL["sky"][1], 225)
+        add_blob(img, P(720), P(560), P(380), lerp(ga, gb, 0.5), 120)
+        draw_mark(img, P(770), P(230), P(780), -8, lerp(c, A_BG, 0.2), A_BG, 0.22)
+        tcol, ccol, scol = A_TEXT, A_TEXT, lerp(c, A_TEXT, 0.12)
+    else:
+        img = vgradient(size, B_IVORY, B_IVORY2)
+        add_blob(img, P(150), P(520), P(460), B_GREEN, 46)
+        add_blob(img, P(980), P(60), P(380), B_GOLD, 40)
+        lattice(img, B_GREEN, 0.20, P(120), fade=False)
+        draw_mark(img, P(790), P(240), P(700), -8, B_GREEN, (12, 80, 60), 0.08)
+        tcol, ccol, scol = B_TEXT, B_TEXT, B_GREEN
+    d = ImageDraw.Draw(img)
+    t1, t2 = split_title(copy["banner"]["title"])
+    x = 56
+    # fit big word
+    hs = 150
+    while tw(t1, font(FONT_HEAVY, hs)) > 330 * S:
+        hs -= 4
+    sf = font(FONT_BOLD, 46)
+    t2s = 46
+    while t2 and tw(t2, font(FONT_BOLD, t2s)) > 440 * S:
+        t2s -= 2
+    subf = font(FONT_SEMI, 27)
+    sub = wrap(copy["banner"]["sub"], subf, 430)
+    block = hs * 0.74 + 24 + t2s * 1.1 + 26 + len(sub) * 27 * 1.28
+    y = (BH - block) / 2 - 4
+    base = y + hs * 0.74
+    d.text((P(x), P(base)), t1, font=font(FONT_HEAVY, hs), fill=tcol, anchor="ls")
+    if st == "A":
+        r = hs * 0.115
+        xe = P(x) + tw(t1, font(FONT_HEAVY, hs)) + P(r * 0.55)
+        d.ellipse((xe, P(base - 2 * r), xe + P(2 * r), P(base)), fill=A_PAL["emerald"][0])
+    by = base + 24 + t2s * 0.85
+    if t2:
+        d.text((P(x), P(by)), t2, font=font(FONT_BOLD, t2s), fill=ccol, anchor="ls")
+    sy = by + 26
+    for i, ln in enumerate(sub):
+        d.text((P(x), P(sy + 27 * 1.28 * i + 22)), ln, font=subf, fill=scol, anchor="ls")
+    # phone + pop card
+    pdw = 300
+    body, off, scale, R = build_device(st, shot, P(pdw), "android", "port", isph)
+    lay = Image.new("RGBA", (body.width + P(260), body.height + P(260)), (0, 0, 0, 0))
+    place_device(lay, st, "emerald", body, P(130), P(130), R)
+    lay = lay.rotate(5, resample=Image.Resampling.BICUBIC, expand=True)
+    overlay(img, lay, P(770) - lay.width // 2, P(48) - P(130) + 0)
+    if box:
+        x0, y0, x1, y1 = box[0] * shot.width, box[1] * shot.height, box[2] * shot.width, box[3] * shot.height
+        crop = shot.crop((round(x0), round(y0), round(x1), round(y1)))
+        pw = P(300)
+        pop_card(img, st, "emerald", crop, pw, -3.5, P(686), P(372), P(BW), 0, 0, BH)
+    return img.resize((BW, BH), Image.Resampling.LANCZOS).convert("RGB")
+
+
+# ---------------------------------------------------------------- outputs
+def out_path(base, fmt, lang, pos, sid):
+    short = sid.split("_", 1)[1]
+    loc = LOCALES[lang]
+    if fmt in ("phone", "tablet7", "tablet10"):
+        w, h = FORMATS[fmt]["size"]
+        return base / "localized" / loc / fmt / f"{pos:02d}-{short}-{w}x{h}.png"
+    label = "6.9" if fmt == "appstore69" else "6.5"
+    return base / "app_store_screenshots" / lang / label / f"{int(sid[:2]):02d}-{short}.png"
+
+
+def banner_path(base, lang):
+    return base / "localized" / LOCALES[lang] / "feature-graphic-1024x500.png"
+
+
+def play_ids(last):
+    return SB["play"] + [last]
+
+
+def run(st, formats, langs, base, placeholders, last, only=None):
+    written = []
+    for lang in langs:
+        for fmt in formats:
+            if fmt == "banner":
+                im = render_banner(st, lang, placeholders)
+                if im is not None:
+                    p = banner_path(base, lang)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    im.save(p, optimize=True)
+                    written.append((p, im.size, (1024, 500)))
+                    print("wrote", p)
+                continue
+            f = FORMATS[fmt]
+            ids = SB["order"] if f["store"] == "appstore" else play_ids(last)
+            if f["store"] == "play":
+                ids = [s for s in ids if SB["screens"][s]["android"]]
+            full = list(ids)
+            if only:
+                ids = [s for s in ids if s in only]
+            src = f.get("derived", fmt)
+            res = render_set(st, src, lang, ids, placeholders)
+            for sid, im in res.items():
+                if fmt == "appstore65":
+                    im = to_65(im)
+                pos = full.index(sid) + 1
+                p = out_path(base, fmt, lang, pos, sid)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                im.save(p, optimize=True)
+                written.append((p, im.size, tuple(f["size"])))
+                print("wrote", p)
+    return written
+
+
+def check(base, langs, formats):
+    bad = 0
+    n = 0
+    for p in sorted(base.rglob("*.png")):
+        rel = str(p.relative_to(base))
+        if rel.startswith(("localized", "app_store_screenshots")):
+            exp = None
+            if "feature-graphic" in rel:
+                exp = (1024, 500)
+            elif "/phone/" in rel:
+                exp = (1080, 1920)
+            elif "/tablet7/" in rel:
+                exp = (1200, 1920)
+            elif "/tablet10/" in rel:
+                exp = (1600, 2560)
+            elif "/6.9/" in rel:
+                exp = (1320, 2868)
+            elif "/6.5/" in rel:
+                exp = (1242, 2688)
+            if exp:
+                n += 1
+                got = Image.open(p).size
+                if got != exp:
+                    bad += 1
+                    print("BAD", rel, got, "expected", exp)
+    print(f"checked {n} files, {bad} wrong")
+    return bad == 0
+
+
+# ---------------------------------------------------------------- concept sheet
+def label_img(text, w, h, st):
+    im = Image.new("RGB", (w, h), (20, 22, 22) if st == "A" else (236, 232, 222))
+    d = ImageDraw.Draw(im)
+    d.text((40, h // 2), text, font=ImageFont.truetype(FONT_BOLD, 54), fill=(240, 240, 240) if st == "A" else B_TEXT, anchor="lm")
+    return im
+
+
+def concepts(placeholders):
+    ids = ["01_today", "02_memory", "03_review"]
+    rows = []
+    for st in ("A", "B"):
+        d = HERE / "concepts" / st
+        d.mkdir(parents=True, exist_ok=True)
+        aps = render_set(st, "appstore69", "ru", ids, placeholders)
+        pls = render_set(st, "phone", "ru", ids, placeholders)
+        ban = render_banner(st, "ru", placeholders)
+        for sid in ids:
+            aps[sid].save(d / f"appstore-{sid}.png", optimize=True)
+            pls[sid].save(d / f"play-{sid}.png", optimize=True)
+        ban.save(d / "banner-1024x500.png", optimize=True)
+        rows.append((st, aps, pls, ban))
+    H1 = 900
+    gap, seam_gap = 60, 0
+    names = {"A": "A  v3+  dark", "B": "B  light"}
+    parts = []
+    for st, aps, pls, ban in rows:
+        def strip(imgs):
+            ims = [im.resize((round(im.width * H1 / im.height), H1), Image.Resampling.LANCZOS) for im in imgs]
+            w = sum(i.width for i in ims) + gap
+            s = Image.new("RGB", (w, H1), (255, 255, 255))
+            x = 0
+            for k, i in enumerate(ims):
+                s.paste(i, (x, 0))
+                x += i.width + (gap if k == 1 else 0)
+            return s
+        a, p_ = strip([aps[i] for i in ids]), strip([pls[i] for i in ids])
+        bw = 1024
+        total_w = a.width + 100 + p_.width
+        row = Image.new("RGB", (total_w, H1 + 640 + 120), (255, 255, 255) if st == "B" else (30, 32, 32))
+        row.paste(label_img(names[st] + "   App Store 6.9 (left) / Google Play phone (right)", total_w, 120, st), (0, 0))
+        row.paste(a, (0, 120))
+        row.paste(p_, (a.width + 100, 120))
+        ban2 = ban.resize((1024 + 200, round(500 * (1224 / 1024))), Image.Resampling.LANCZOS)
+        row.paste(ban2.resize((1148, 560)), (40, H1 + 120 + 40))
+        parts.append(row)
+    sheet = Image.new("RGB", (max(p.width for p in parts), sum(p.height for p in parts) + 20), (120, 120, 120))
+    y = 0
+    for p in parts:
+        sheet.paste(p, (0, y))
+        y += p.height + 20
+    sheet.save(HERE / "concepts" / "sheet-ru.png", optimize=True)
+    print("wrote concepts/sheet-ru.png", sheet.size)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--style", choices=["A", "B"], default="A")
+    ap.add_argument("--formats", default="phone,tablet7,tablet10,appstore69,appstore65,banner")
+    ap.add_argument("--langs", default="ru")
+    ap.add_argument("--ids", nargs="*", help="only these storyboard ids")
+    ap.add_argument("--placeholders", action="store_true")
+    ap.add_argument("--publish", action="store_true", help="write into the contract folders instead of screens_v4/out/<style>")
+    ap.add_argument("--concept", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--play-last", default=SB["play_last_default"], choices=SB["play_last_options"])
+    a = ap.parse_args()
+    if a.concept:
+        concepts(a.placeholders)
+        return
+    base = ROOT if a.publish else HERE / "out" / a.style
+    langs = a.langs.split(",")
+    formats = a.formats.split(",")
+    if a.check:
+        sys.exit(0 if check(base, langs, formats) else 1)
+    run(a.style, formats, langs, base, a.placeholders, a.play_last, a.ids)
+    check(base, langs, formats)
+
+
+if __name__ == "__main__":
+    main()
