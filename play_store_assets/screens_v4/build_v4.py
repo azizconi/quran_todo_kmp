@@ -890,7 +890,7 @@ def v3_banner(lang, placeholders):
     img = BR.banner_bg("emerald")
     BR.banner_title(img, lang, "emerald")
     BR.place_device(img, shot, 800, 46, 290)
-    box = box if sid == "13_feed" else SB.get("banner_box", box)
+    box = SB.get("banner_box_feed", box) if sid == "13_feed" else SB.get("banner_box", box)
     px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
     BR.place_card(img, shot, px, 790, 248, 360, -2.0)
     return img.resize((1024, 500), Image.Resampling.LANCZOS).convert("RGB")
