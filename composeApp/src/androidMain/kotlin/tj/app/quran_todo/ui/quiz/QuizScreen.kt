@@ -95,6 +95,10 @@ fun QuizScreen(
     val ui by viewModel.ui.collectAsState()
     LaunchedEffect(language, viewModel) { viewModel.onLanguage(language) }
     LaunchedEffect(viewModel) { viewModel.begin(mode) }
+    // DEBUG screenshots: the ayah-order question first, two ayahs already numbered
+    val debugQuiz = tj.app.quran_todo.debug.DemoScreenshot.mode == "quiz"
+    val playingRound = (ui as? QuizUi.Playing)?.round
+    LaunchedEffect(debugQuiz, playingRound) { if (debugQuiz && playingRound == 1) viewModel.debugPromote(2) }
 
     // Closing in the middle of a test asks first: the answers of a test are not kept (it writes nothing to the reviews).
     var askLeave by rememberSaveable { mutableStateOf(false) }

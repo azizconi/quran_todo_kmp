@@ -227,6 +227,23 @@ class QuizViewModel(
 
     // -- Steps of the session -------------------------------------------------------------------------
 
+    /**
+     * DEBUG screenshots (docs/redesign/STORE_SCREENS_V4.md): puts the "put in order" question (else "tell apart") first and numbers
+     * its first [picked] ayahs the right way. Called only by the debug hook `qhDemoState=quiz`, once.
+     */
+    fun debugPromote(picked: Int) {
+        val current = state.value as? QuizUi.Playing ?: return
+        val session = current.session
+        if (session.position != 0 || session.answers.isNotEmpty()) return
+        val index = session.questions.indexOfFirst { it is tj.app.quran_todo.hifz.quiz.OrderQuestion }
+            .takeIf { it >= 0 } ?: session.questions.indexOfFirst { it is TellApartQuestion }.takeIf { it >= 0 } ?: return
+        val reordered = listOf(session.questions[index]) + session.questions.filterIndexed { i, _ -> i != index }
+        var changed = session.copy(questions = reordered)
+        val first = reordered.first()
+        if (first is tj.app.quran_todo.hifz.quiz.OrderQuestion) first.inOrder.take(picked).forEach { changed = changed.pick(it) }
+        state.value = current.copy(session = changed)
+    }
+
     fun reveal() = edit { it.reveal() }
 
     fun answerSelf(knew: Boolean) = edit { it.answerSelf(knew) }
