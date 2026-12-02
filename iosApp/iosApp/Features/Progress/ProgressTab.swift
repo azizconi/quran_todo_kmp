@@ -28,7 +28,12 @@ struct ProgressRoot: View {
     @Environment(\.scenePhase) private var scenePhase
     @LazyModel private var model = ProgressModel()
     @LazyModel private var ramadan = RamadanModel()
+    #if DEBUG
+    // DEBUG screenshots: `-qhDemoState report` opens the report sheet at once.
+    @State private var reportOpen = DemoState.isOn(.report)
+    #else
     @State private var reportOpen = false
+    #endif
 
     var body: some View {
         let ui = model.ui.value

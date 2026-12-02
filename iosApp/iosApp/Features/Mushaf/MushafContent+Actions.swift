@@ -44,6 +44,10 @@ extension MushafContent {
             }
             .task {
                 model.vm.onPageSettled(page: Int32(initial))
+                #if DEBUG
+                // DEBUG screenshots: `-qhDemoState memory` starts «По памяти» (a frozen picture, see `MemoryRecital`) on the opened page.
+                if DemoState.isOn(.memory) { try? await Task.sleep(for: .milliseconds(800)); startMemory(page: initial, from: nil) }
+                #endif
                 // The link `quranhifz://follow/S/A` opened the pages: the voice starts from that ayah.
                 if let request = router.pendingReadAlong {
                     router.pendingReadAlong = nil

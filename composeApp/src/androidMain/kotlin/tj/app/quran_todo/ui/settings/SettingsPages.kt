@@ -119,7 +119,7 @@ internal fun SettingsReadingPage(onBack: () -> Unit) {
     val reader by viewModel.readerPreferences.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val edition = rememberChosenEdition(language)
-    var translationSheet by remember { mutableStateOf(false) }
+    var translationSheet by remember { mutableStateOf(tj.app.quran_todo.debug.DemoScreenshot.mode == "translations") } // DEBUG screenshots
 
     AboutScaffold(title = hub.rowReading, backLabel = copy.native.back, onBack = onBack) {
         SettingsSection(null) {

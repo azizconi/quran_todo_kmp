@@ -64,7 +64,11 @@ struct TranslationEditionSheet: View {
     @Environment(\.qh) private var qh
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
+    #if DEBUG
+    @State private var othersOpen = UserDefaults.standard.bool(forKey: "qhTranslationPicker") // DEBUG screenshots: the long list open
+    #else
     @State private var othersOpen = false
+    #endif
     @State private var query = ""
     @State private var downloaded: Set<String> = []
     @State private var bundled: Set<String> = []

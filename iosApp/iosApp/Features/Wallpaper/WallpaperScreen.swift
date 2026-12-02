@@ -216,6 +216,17 @@ struct WallpaperScreen: View {
         renderer.scale = 0.3
         renderer.isOpaque = true
         thumbnail = renderer.uiImage
+        #if DEBUG
+        // DEBUG screenshots: `-qhRenderWidgets <dir>` writes the ayah picture (the wallpaper card) to <dir>/ayah-card.png.
+        if let dir = UserDefaults.standard.string(forKey: "qhRenderWidgets") {
+            let big = ImageRenderer(content: WallpaperCard(style: model.style, content: content, face: face, quranLabel: quranLabel)
+                .frame(width: WallpaperCard.size.width, height: WallpaperCard.size.height))
+            big.scale = WallpaperCard.scale
+            big.isOpaque = true
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            if let data = big.uiImage?.pngData() { try? data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ayah-card.png")) }
+        }
+        #endif
     }
 }
 
