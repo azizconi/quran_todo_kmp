@@ -13,11 +13,14 @@ enum class ReviewMoment(val analyticsName: String) {
 
     /** The summary of Ramadan was opened. */
     RAMADAN_SUMMARY("ramadan_summary"),
+
+    /** The person read (the reader or the mushaf, [ReadingReview.MIN_SECONDS] or more) and left the pages. */
+    READING("reading"),
 }
 
 /**
  * The rule of when the card may be asked for, the same on both platforms (each platform keeps the numbers; this decides).
- * Never earlier than [MIN_DAYS_SINCE_INSTALL] days after install, never twice within [ASK_AGAIN_DAYS] days, never within
+ * Never earlier than [MIN_DAYS_SINCE_INSTALL] days after install (except [ReviewMoment.READING]), never twice within [ASK_AGAIN_DAYS] days, never within
  * [QUIET_AFTER_ERROR_MS] after an error was shown to the person, and a lesson needs [MIN_LESSON_DAYS] lesson days first.
  */
 object ReviewRules {
@@ -33,7 +36,8 @@ object ReviewRules {
      */
     fun mayAsk(moment: ReviewMoment, now: Long, installedAt: Long, lastAskedAt: Long, lastErrorAt: Long, lessonDays: Int): Boolean {
         if (moment == ReviewMoment.LESSON && lessonDays < MIN_LESSON_DAYS) return false
-        if ((now - installedAt) / DAY_MS < MIN_DAYS_SINCE_INSTALL) return false
+        // Owner decision 2026-12-02: the card comes right after reading, from the first days on (the store's own quota still holds).
+        if (moment != ReviewMoment.READING && (now - installedAt) / DAY_MS < MIN_DAYS_SINCE_INSTALL) return false
         if (lastAskedAt > 0L && (now - lastAskedAt) / DAY_MS < ASK_AGAIN_DAYS) return false
         if (lastErrorAt > 0L && now - lastErrorAt in 0 until QUIET_AFTER_ERROR_MS) return false
         return true
@@ -65,4 +69,37 @@ interface ReviewPrompt {
 /** Does nothing: tests, previews and a platform without a card. */
 object NoReviewPrompt : ReviewPrompt {
     override suspend fun onLessonFinished() = Unit
+}
+
+/**
+ * The end of reading: the reader and the mushaf call [onVisitStarted] when their view model is made and [onVisitFinished] from
+ * `onCleared()`. When the last open visit ends (the person left the pages, not a switch between the reader and the mushaf, which
+ * makes the new screen before the old one is cleared) and the visits together lasted [MIN_SECONDS] or more, [listener] is called.
+ * The platform sets [listener] and asks for the card with [ReviewMoment.READING] after a short wait, re-checking [isReading].
+ * Main thread only.
+ */
+object ReadingReview {
+    const val MIN_SECONDS = 30L
+
+    private var open = 0
+    private var seconds = 0L
+
+    var listener: (() -> Unit)? = null
+
+    /** A reader or a mushaf is open (a new one may have replaced the one that just closed). */
+    val isReading: Boolean get() = open > 0
+
+    fun onVisitStarted() {
+        open++
+    }
+
+    /** A visit ended after [shownSeconds] seconds in the foreground. */
+    fun onVisitFinished(shownSeconds: Long) {
+        open = (open - 1).coerceAtLeast(0)
+        seconds += shownSeconds
+        if (open > 0) return
+        val total = seconds
+        seconds = 0L
+        if (total >= MIN_SECONDS) listener?.invoke()
+    }
 }

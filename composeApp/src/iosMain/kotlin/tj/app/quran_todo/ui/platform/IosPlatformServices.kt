@@ -5,6 +5,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -230,6 +231,13 @@ object IosServicesRuntime {
     fun onLaunch() {
         val koin = KoinPlatform.getKoin()
         (koin.get<tj.app.quran_todo.ui.store.ReviewPrompt>() as? IosReviewPrompt)?.recordFirstLaunch()
+        // The person read and left the pages: the App Store's rate card right away (`ReviewRules` and the system's quota decide).
+        tj.app.quran_todo.ui.store.ReadingReview.listener = {
+            MainScope().launch {
+                delay(READING_REVIEW_DELAY_MS)
+                if (!tj.app.quran_todo.ui.store.ReadingReview.isReading) koin.get<ReviewPrompt>().onMoment(ReviewMoment.READING)
+            }
+        }
         tj.app.quran_todo.ui.downloads.BackgroundFetch.attach()
         onForeground()
     }
@@ -279,3 +287,6 @@ object IosServicesRuntime {
         }
     }
 }
+
+/** The wait after the reading screen closed: a swap to the other reading screen has shown itself. */
+private const val READING_REVIEW_DELAY_MS = 400L

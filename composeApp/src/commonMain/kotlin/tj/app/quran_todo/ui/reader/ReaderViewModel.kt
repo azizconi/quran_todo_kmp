@@ -200,6 +200,7 @@ class ReaderViewModel(
      * one). A process that is killed while the reader is open sends nothing.
      */
     private val visit = ReadingSessionTracker(readingMode = ReaderLayout.LIST.analyticsName)
+        .also { tj.app.quran_todo.ui.store.ReadingReview.onVisitStarted() }
 
     /** The screen is in the foreground (resumed): its time counts. Wired to the lifecycle of the back stack entry. */
     fun onScreenResumed() = visit.onForeground()
@@ -1036,6 +1037,8 @@ class ReaderViewModel(
         flushReadingPosition()
         // The person left the reader: the one `reader_closed` of this visit (nothing when it was under 3 seconds).
         visit.finishAndLog()
+        // Leaving the pages after reading brings the store's rate card (unless another reading screen replaced this one).
+        tj.app.quran_todo.ui.store.ReadingReview.onVisitFinished(visit.shownSeconds())
         super.onCleared()
     }
 }

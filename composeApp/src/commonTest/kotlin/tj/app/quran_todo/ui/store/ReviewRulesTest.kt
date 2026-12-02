@@ -30,6 +30,33 @@ class ReviewRulesTest {
     }
 
     @Test
+    fun readingAsksFromTheFirstDayButNotTwiceInNinetyDays() {
+        assertTrue(may(ReviewMoment.READING, installedAt = now - 60_000))
+        assertFalse(may(ReviewMoment.READING, asked = now - 10 * day))
+    }
+
+    @Test
+    fun theCardComesWhenTheLastReadingScreenClosesAfterEnoughReading() {
+        var calls = 0
+        ReadingReview.listener = { calls++ }
+        try {
+            // The reader swaps to the mushaf (the new one is made before the old one is cleared): no card yet.
+            ReadingReview.onVisitStarted()
+            ReadingReview.onVisitStarted()
+            ReadingReview.onVisitFinished(20)
+            assertEquals(0, calls)
+            ReadingReview.onVisitFinished(15)
+            assertEquals(1, calls)
+            // A short look is not reading.
+            ReadingReview.onVisitStarted()
+            ReadingReview.onVisitFinished(ReadingReview.MIN_SECONDS - 1)
+            assertEquals(1, calls)
+        } finally {
+            ReadingReview.listener = null
+        }
+    }
+
+    @Test
     fun notAgainWithinNinetyDays() {
         assertFalse(may(ReviewMoment.JUZ_DONE, asked = now - 89 * day))
         assertTrue(may(ReviewMoment.JUZ_DONE, asked = now - 91 * day))

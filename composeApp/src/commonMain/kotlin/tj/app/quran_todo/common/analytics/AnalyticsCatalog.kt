@@ -868,6 +868,7 @@ object AnalyticsValues {
     val REVIEW_STREAK_7 = registered.registerOnce("streak_7")
     val REVIEW_JUZ_DONE = registered.registerOnce("juz_done")
     val REVIEW_RAMADAN_SUMMARY = registered.registerOnce("ramadan_summary")
+    val REVIEW_READING = registered.registerOnce("reading")
 
     // The places of `share_link_opened.kind`.
     val SHARE_KIND_READER = registered.registerOnce("reader")

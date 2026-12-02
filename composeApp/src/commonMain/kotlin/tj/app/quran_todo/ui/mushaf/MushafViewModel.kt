@@ -144,6 +144,7 @@ class MushafViewModel(
      * came to rest on screen.
      */
     private val visit = ReadingSessionTracker(readingMode = ReaderLayout.MUSHAF.analyticsName)
+        .also { tj.app.quran_todo.ui.store.ReadingReview.onVisitStarted() }
 
     /** The screen is in the foreground (resumed): its time counts. Wired to the lifecycle of the back stack entry. */
     fun onScreenResumed() = visit.onForeground()
@@ -510,6 +511,8 @@ class MushafViewModel(
         flushReadingPosition()
         // The person left the pages: the one `reader_closed` of this visit (nothing when it was under 3 seconds).
         visit.finishAndLog()
+        // Leaving the pages after reading brings the store's rate card (unless another reading screen replaced this one).
+        tj.app.quran_todo.ui.store.ReadingReview.onVisitFinished(visit.shownSeconds())
         super.onCleared()
     }
 

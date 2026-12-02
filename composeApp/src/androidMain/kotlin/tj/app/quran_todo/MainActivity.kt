@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -31,10 +32,21 @@ import tj.app.quran_todo.ui.reminder.ReminderLink
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.store.AppUpdates
+import tj.app.quran_todo.ui.store.InAppReview
+import tj.app.quran_todo.ui.store.ReadingReview
+import tj.app.quran_todo.ui.store.ReviewMoment
 import tj.app.quran_todo.data.translation.TranslationCatalog
 
 class MainActivity : ComponentActivity() {
     private val homeViewModel: HomeViewModel by inject()
+
+    /** Asks for the rate card once the pop of the reading screen is over, unless the reader and the mushaf only swapped places. */
+    private val readingReviewListener: () -> Unit = {
+        lifecycleScope.launch {
+            delay(READING_REVIEW_DELAY_MS)
+            if (!ReadingReview.isReading) InAppReview.onMoment(this@MainActivity, ReviewMoment.READING)
+        }
+    }
 
     /** Google Play in-app updates; registered as a property, before the activity starts. */
     private val appUpdates = AppUpdates(this)
@@ -50,6 +62,8 @@ class MainActivity : ComponentActivity() {
         // Android 13+: a language picked in the system settings becomes the app's choice (before the first screen reads it).
         AppLocale.syncFromSystem(this)
         if (savedInstanceState == null) appUpdates.check()
+        // The person read and left the pages: Google Play's rate card right away (`ReviewRules` and Play's own quota decide).
+        ReadingReview.listener = readingReviewListener
         // A native reader checks an edition before it is approved: debug builds only,
         // `adb shell am start -n tj.app.quran_todo/.MainActivity --ez qhTranslationReview true` (AGENTS.md: the human check).
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent.getBooleanExtra("qhTranslationReview", false)) {
@@ -171,6 +185,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (ReadingReview.listener === readingReviewListener) ReadingReview.listener = null
         appUpdates.onDestroy()
         super.onDestroy()
     }
@@ -183,6 +198,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        /** The wait after the reading screen closed: the pop animation is over and a swap to the other reading screen has shown itself. */
+        const val READING_REVIEW_DELAY_MS = 400L
         const val SPLASH_MAX_MILLIS = 900L
         const val ONBOARDING_WAIT_MILLIS = 5_000L
     }
