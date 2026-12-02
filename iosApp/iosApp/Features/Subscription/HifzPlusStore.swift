@@ -217,14 +217,16 @@ final class HifzPlusStore {
 
     // MARK: Actions
 
-    func purchase(_ kind: PlanKind, force: Bool = false) async {
-        guard isLive, let package = packages[kind] else { message = .unavailable; return }
+    /// Returns true when the purchase went through and Hifz+ is now active (the paywall then closes).
+    @discardableResult
+    func purchase(_ kind: PlanKind, force: Bool = false) async -> Bool {
+        guard isLive, let package = packages[kind] else { message = .unavailable; return false }
         if kind == .lifetime {
             // Either RevenueCat or the device's own StoreKit entitlements saying "subscribed" is enough (works offline too).
             let local = await StoreKitEntitlements.snapshot()
             if LifetimeGuard.shouldWarn(revenueCatSubscribed: hasActiveSubscription, storeKit: local, forced: force) {
                 message = .lifetimeWhileSubscribed
-                return
+                return false
             }
         }
         busy = true
@@ -237,7 +239,9 @@ final class HifzPlusStore {
             } else {
                 result = try await Purchases.shared.purchase(package: package)
             }
-            if !result.userCancelled { apply(result.customerInfo) }
+            guard !result.userCancelled else { return false }
+            apply(result.customerInfo)
+            return isPlus
         } catch {
             if let code = error as? ErrorCode, code == .paymentPendingError {
                 message = .pendingApproval
@@ -246,6 +250,7 @@ final class HifzPlusStore {
             } else {
                 message = .purchaseFailed
             }
+            return false
         }
     }
 

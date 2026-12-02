@@ -24,6 +24,12 @@ struct PaywallView: View {
         .trackCover(AnalyticsScreens.shared.PAYWALL)
         .onAppear { store.language = copy.language; store.start() }
         .task { notificationsDenied = await TrialReminder.remindersDenied() }
+        // Bought or restored: the paywall has done its job. "Restored" needs no alert when the screen closes.
+        .onChange(of: store.isPlus) { _, plus in
+            guard plus else { return }
+            if store.message == .restoredOk { store.message = nil }
+            dismiss()
+        }
         .alert(alertTitle(t), isPresented: alertBinding) {
             alertButtons(t)
         } message: {
@@ -226,7 +232,7 @@ struct PaywallView: View {
         }
         let unavailable = store.isLive && store.isLoaded && offers.offer(selected) == nil
         return QhButton(title, loading: store.busy, fullWidth: true) { Track.tap("subscription_purchase");
-            Task { await store.purchase(selected) }
+            Task { if await store.purchase(selected) { dismiss() } }
         }
         .disabled(unavailable)
     }
@@ -291,7 +297,7 @@ struct PaywallView: View {
     private func alertButtons(_ t: HifzPlusCopy) -> some View {
         if store.message == .lifetimeWhileSubscribed {
             Button(t.openAppleSettings) { Track.tap("subscription_open_apple_settings"); _ = SettingsLinks.open(HifzPlusStore.manageURL) }
-            Button(t.buyAnyway) { Track.tap("subscription_buy_anyway"); Task { await store.purchase(.lifetime, force: true) } }
+            Button(t.buyAnyway) { Track.tap("subscription_buy_anyway"); Task { if await store.purchase(.lifetime, force: true) { dismiss() } } }
             Button(t.cancel, role: .cancel) { Track.tap("subscription_cancel");}
         } else {
             Button(t.ok, role: .cancel) { Track.tap("subscription_ok");}
