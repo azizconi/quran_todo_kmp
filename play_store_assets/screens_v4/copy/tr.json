@@ -29,11 +29,6 @@
    },
    "sub2": "ve tekrar sırası sizde."
   },
-  "08_ramadan": {
-   "word": "Ramazan",
-   "sub1": "Benimle teravih —",
-   "sub2": "ve 30 gecede hatim."
-  },
   "09_report": {
    "word": "Rapor",
    "sub1": "Hocanız için —",
@@ -48,11 +43,16 @@
    "word": "Test",
    "sub1": "Sorular ve benzer ayetler —",
    "sub2": "karıştırmamak için."
+  },
+  "13_feed": {
+   "word": "Kaydır",
+   "sub1": "Kur’an’ı kaydırın —",
+   "sub2": "ayet ayet, mealiyle."
   }
  },
  "banner": {
   "title": "Hıfz",
-  "tag": "Kur’an ezberden",
-  "sub": "Günde bir ders, sesle kontrol"
+  "tag": "Kur’an’ı kaydırın —",
+  "sub": "ve ezberleyin."
  }
 }

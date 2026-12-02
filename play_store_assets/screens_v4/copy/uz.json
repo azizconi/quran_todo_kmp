@@ -29,11 +29,6 @@
    },
    "sub2": "va takrorlash navbati sizda."
   },
-  "08_ramadan": {
-   "word": "Ramazon",
-   "sub1": "Men bilan taroveh —",
-   "sub2": "va 30 kechada xatm."
-  },
   "09_report": {
    "word": "Hisobot",
    "sub1": "Ustoz uchun —",
@@ -48,11 +43,16 @@
    "word": "Test",
    "sub1": "Savollar va o‘xshash oyatlar —",
    "sub2": "adashmaslik uchun."
+  },
+  "13_feed": {
+   "word": "Varaqlash",
+   "sub1": "Qur’onni varaqlang —",
+   "sub2": "oyatma-oyat, tarjima bilan."
   }
  },
  "banner": {
   "title": "Hifz",
-  "tag": "Qur’on yoddan",
-  "sub": "Kuniga bir dars, ovoz bilan tekshirish"
+  "tag": "Qur’onni varaqlang —",
+  "sub": "va yod oling."
  }
 }

@@ -29,11 +29,6 @@
    },
    "sub2": "and your turn to repeat."
   },
-  "08_ramadan": {
-   "word": "Ramadan",
-   "sub1": "Taraweeh with me —",
-   "sub2": "and a khatm in 30 nights."
-  },
   "09_report": {
    "word": "Report",
    "sub1": "For your ustaz —",
@@ -48,11 +43,16 @@
    "word": "Test",
    "sub1": "Questions and similar ayahs —",
    "sub2": "so you never mix them up."
+  },
+  "13_feed": {
+   "word": "Scroll",
+   "sub1": "Scroll the Quran —",
+   "sub2": "ayah by ayah, with meaning."
   }
  },
  "banner": {
   "title": "Hifz",
-  "tag": "The Quran by heart",
-  "sub": "One lesson a day, voice check"
+  "tag": "Scroll the Quran —",
+  "sub": "and learn it by heart."
  }
 }
