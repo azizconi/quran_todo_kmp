@@ -11,20 +11,6 @@
   "09_report",
   "10_daily"
  ],
- "play": [
-  "01_today",
-  "02_memory",
-  "03_review",
-  "05_listen",
-  "06_mushaf",
-  "07_meaning",
-  "08_ramadan"
- ],
- "play_last_options": [
-  "09_report",
-  "10_daily"
- ],
- "play_last_default": "10_daily",
  "panorama": [
   "01_today",
   "02_memory"
@@ -90,6 +76,12 @@
    "tilt": -1.5,
    "ios": true,
    "android": true
+  },
+  "12_quiz": {
+   "accent": "amber",
+   "tilt": -2.5,
+   "ios": true,
+   "android": true
   }
  },
  "boxes": {
@@ -152,6 +144,12 @@
    0.1,
    1.0,
    0.66
+  ],
+  "12_quiz": [
+   0.048,
+   0.1125,
+   0.952,
+   0.531
   ]
  },
  "placeholders": {
@@ -244,6 +242,15 @@
     0.9491,
     0.5229
    ]
+  },
+  "12_quiz": {
+   "src": "capture/raw/ru/08_quiz.png",
+   "box": [
+    0.048,
+    0.1125,
+    0.952,
+    0.531
+   ]
   }
  },
  "banner_box": [
@@ -251,5 +258,32 @@
   0.31,
   0.97,
   0.585
- ]
+ ],
+ "play_order": [
+  "01_today",
+  "02_memory",
+  "03_review",
+  "05_listen",
+  "12_quiz",
+  "08_ramadan",
+  "10_daily"
+ ],
+ "appstore_order": [
+  "01_today",
+  "02_memory",
+  "04_follow",
+  "03_review",
+  "05_listen",
+  "08_ramadan",
+  "09_report",
+  "10_daily"
+ ],
+ "boxes_ios": {
+  "01_today": [
+   0.03,
+   0.165,
+   0.97,
+   0.53
+  ]
+ }
 }
