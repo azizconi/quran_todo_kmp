@@ -34,6 +34,7 @@ struct TextSizeScreen: View {
         GeometryReader { geo in
             VStack(spacing: 0) {
                 previewArea(f)
+                undoToast(f)
                 panel(f, maxHeight: dynamicType.isAccessibilitySize ? geo.size.height * 0.6 : nil)
             }
         }
@@ -110,23 +111,31 @@ struct TextSizeScreen: View {
                 LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
             }
         )
+        // The paper goes down to the panel even when the text is short (no empty band of the screen colour under it).
+        .background(PaperFill().qhReadingSurface())
         .padding(.horizontal, QhSpacing.x4)
         .padding(.top, QhSpacing.x2)
         .frame(maxHeight: .infinity)
-        .overlay(alignment: .bottom) {
-            if undo != nil {
+    }
+
+    /// «Сброшено · Вернуть» for 5 s after a reset; the whole capsule is the undo button.
+    @ViewBuilder private func undoToast(_ f: SettingsFormCopy) -> some View {
+        if undo != nil {
+            Button { undoReset() } label: {
                 HStack(spacing: QhSpacing.x3) {
                     Text(f.resetDone).qhText({ $0.body }, color: { $0.onPrimary })
                     Text("·").foregroundStyle(qh.colors.onPrimary.opacity(0.6)).accessibilityHidden(true)
-                    Button(f.undo) { undoReset() }
-                        .qhText({ $0.body }, color: { $0.onPrimary }).fontWeight(.semibold).underline()
-                        .frame(minHeight: 44)
+                    Text(f.undo).qhText({ $0.body }, color: { $0.onPrimary }).fontWeight(.semibold).underline()
                 }
+                .frame(minHeight: 44)
                 .padding(.horizontal, QhSpacing.x5)
                 .background(qh.colors.primary, in: Capsule())
-                .padding(.bottom, QhSpacing.x2)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .contentShape(Capsule())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(f.resetDone). \(f.undo)")
+            .padding(.vertical, QhSpacing.x2)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 
@@ -142,6 +151,8 @@ struct TextSizeScreen: View {
             if tab == .size { sizeTab(f) } else { fontTab(f) }
         }
         .padding(.top, QhSpacing.x4).padding(.horizontal, QhSpacing.x5).padding(.bottom, QhSpacing.x2)
+        // Past AX2 the controls stop growing: the panel would push the page off the screen and labels break word by word.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .animation(spring, value: tab)
         .animation(spring, value: separatelyOpen)
 
@@ -193,7 +204,7 @@ struct TextSizeScreen: View {
                 separatelyOpen.toggle()
             } label: {
                 HStack(spacing: QhSpacing.x1) {
-                    Text(f.separately).qhText({ $0.body }, color: { $0.primary })
+                    Text(f.separately).qhText({ $0.body }, color: { $0.primary }).lineLimit(1).minimumScaleFactor(0.6)
                     Image(systemName: "chevron.down").qhIcon(13, weight: .semibold).foregroundStyle(qh.colors.primary)
                         .rotationEffect(.degrees(separatelyOpen ? 180 : 0))
                 }
@@ -215,7 +226,7 @@ struct TextSizeScreen: View {
 
     private func aButton(size: Font.TextStyle, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text("A").font(.system(size, design: .serif)).fontWeight(.semibold)
+            Text("A").font(.system(size)).fontWeight(.semibold)
                 .foregroundStyle(enabled ? qh.colors.ink : qh.colors.inkTertiary)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(qh.colors.surfaceMuted))
@@ -372,4 +383,10 @@ private struct SizeScale: View {
             }
         }
     }
+}
+
+/// The reader paper behind the preview card; reads `\.qh` after `qhReadingSurface()` so it is the same paper as the card.
+private struct PaperFill: View {
+    @Environment(\.qh) private var qh
+    var body: some View { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(qh.colors.readerBg) }
 }
