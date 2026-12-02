@@ -1078,6 +1078,8 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--card-shadow", action="store_true", help="v3: the old shadow under the pop card and the source content behind it")
     ap.add_argument("--play-last", default=None, help="unused: the Play order is storyboard.json play_order")
+    ap.add_argument("--play-order", default=None, help="comma list of ids: a Play order other than storyboard.json (A/B variants)")
+    ap.add_argument("--out", default=None, help="base folder for the outputs (localized/... under it), e.g. play_store_assets/ab_tests/memory_first")
     a = ap.parse_args()
     global V3_FLAT
     V3_FLAT = not a.card_shadow
@@ -1092,6 +1094,14 @@ def main():
         concepts(False)
         return
     base = ROOT if a.publish else HERE / "out" / a.style
+    if a.out:
+        base = Path(a.out).resolve()
+    if a.play_order:
+        order = a.play_order.split(",")
+        unknown = [s for s in order if s not in SB["screens"]]
+        if unknown or sorted(order) != sorted(SB["play_order"]):
+            sys.exit(f"--play-order must be a permutation of {SB['play_order']} (unknown: {unknown})")
+        SB["play_order"] = order
     langs = a.langs.split(",")
     formats = a.formats.split(",")
     if a.check:
