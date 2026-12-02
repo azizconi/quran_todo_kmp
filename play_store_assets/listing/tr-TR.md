@@ -8,12 +8,12 @@ Sınırlar: başlık 30, kısa açıklama 80, tam açıklama 4000, «Yenilikler�
 Quran Hifz: Kuran Ezberleme
 
 ## Short description
-Her gün hıfz dersi ve sesle «Ezberden» kontrolü. Mushaf, 12 kâri.
+Kuran ezberleme: günlük hıfz dersi, sesle kontrol, mushaf, tecvid, kâriler
 
 ## Full description
-Quran Hifz, Kur’an’ı ezberleme (hıfz) uygulamasıdır. Her gün tek bir ders hazırdır: yeni, yakın zamanda ve tekrar. Mushafı açın, «Ezberden»i açın ve sesli okuyun: okuduğunuz ayetler açılır, hatalar işaretlenir.
+Quran Hifz, Kur’an-ı Kerim’i adım adım ezberlemenize yardım eden bir Kuran ezberleme (hıfz) uygulamasıdır. Her gün tek bir ders hazırdır: yeni, yakın zamanda ve tekrar. Mushafı açın, «Ezberden»i açın ve sesli okuyun: okuduğunuz ayetler açılır, hatalar işaretlenir.
 
-Hafızlık yolunda olanlar, Amme cüzünü ezberleyenler, hocasıyla çalışanlar ve Kur’an’a yeniden dönenler için.
+Hafızlık yolunda olanlar, Amme cüzünü ve diğer sureleri ezberleyenler, hocasıyla tecvid çalışanlar ve Kur’an’a yeniden dönenler için.
 
 HER GÜN HIFZ DERSİ
 • Yeni — bugün için kısa bir bölüm.
@@ -79,6 +79,9 @@ VERİLERİNİZ
 • Hesap gerekmez.
 • İlerleme telefonunuzda saklanır; başka telefona dosya ile taşıyabilirsiniz.
 • Uygulama anonim kullanım istatistikleri ve çökme raporları toplar. Sesiniz kaydedilmez.
+
+KİMLER İÇİN
+Hafızlık öğrencileri, Kur’an kursları, çocuğuyla Amme cüzünü ezberleyen anne babalar ve ezberini tekrarla koruyanlar için. Kur’an-ı Kerim okuyun, Kuran dinleyin, tecvid öğrenin; her surenin ve ayetin mealini ve tefsirini okuyun.
 
 UYGULAMA DİLLERİ
 Rusça, İngilizce, Tacikçe, Özbekçe ve Türkçe.

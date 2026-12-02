@@ -3,15 +3,15 @@
 Limits: title 30, short description 80, full description 4000, what's new 500. Checked by `check_listing.py`.
 
 ## Title
-Quran Hifz: Memorization Plan
+Quran Hifz: Memorize Quran
 
 ## Short description
-A hifz lesson every day and voice check "From memory". Mushaf, 12 reciters.
+Memorize the Quran: daily hifz lesson, voice check, mushaf, tajweed, reciters
 
 ## Full description
-Quran Hifz is an app for memorizing the Quran (hifz). One lesson is ready every day: new, recent and review. Open the mushaf, turn on "From memory" and read aloud: ayahs you read open, mistakes are marked.
+Quran Hifz helps you memorize the Quran (Qur'an, Koran, Al-Quran) by heart: hifz step by step. One lesson is ready every day: new, recent and review. Open the mushaf, turn on "From memory" and read aloud: ayahs you read open, mistakes are marked.
 
-For anyone on the way to becoming a hafiz, memorizing Juz Amma, studying with a teacher or returning to the Quran.
+For anyone on the way to becoming a hafiz, memorizing Juz Amma or other surahs of the Holy Quran, studying tajweed with a teacher, or returning to the Quran.
 
 A HIFZ LESSON EVERY DAY
 • New: a short passage for today.
@@ -77,6 +77,9 @@ YOUR DATA
 • No account needed.
 • Progress is stored on your phone; move it to another phone through a file.
 • The app collects anonymous usage statistics and crash reports. Your voice is not recorded.
+
+WHO IT IS FOR
+Hifz and tahfiz students, Quran classes and madrasas, parents memorizing Juz Amma with their children, and anyone keeping their memorization through murajaah (revision): sabaq, sabqi and manzil in one daily lesson. Read the Holy Quran (Quran Kareem), listen to a qari, learn tajweed, and read the translation and tafsir of every surah and ayah.
 
 APP LANGUAGES
 Russian, English, Tajik, Uzbek and Turkish.

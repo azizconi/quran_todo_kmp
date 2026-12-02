@@ -1,1 +1,1 @@
-hifdh,memorize,hafiz,tajweed,mushaf,juz amma,murajaah,sabaq,manzil,reciter,tarawih,khatm,tafsir
+koran,quraan,kuran,islam,muslim,surah,ayah,juz amma,hifdh,murajaah,sabaq,tarawih,khatm,tafsir,audio
