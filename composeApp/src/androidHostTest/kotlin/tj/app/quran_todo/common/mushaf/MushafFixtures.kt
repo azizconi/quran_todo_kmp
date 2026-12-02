@@ -10,12 +10,12 @@ import java.io.File
  * lines hold words, where a surah starts, how the page ends.
  */
 internal object MushafFixtures {
-    /** The folder `src/androidUnitTest/resources/mushaf`, found from the working directory of the test (the module or the repository). */
+    /** The folder `src/androidHostTest/resources/mushaf`, found from the working directory of the test (the module or the repository). */
     private val folder: File = generateSequence(File("").absoluteFile) { it.parentFile }
         .flatMap { dir ->
             sequenceOf(
-                File(dir, "src/androidUnitTest/resources/mushaf"),
-                File(dir, "composeApp/src/androidUnitTest/resources/mushaf"),
+                File(dir, "src/androidHostTest/resources/mushaf"),
+                File(dir, "composeApp/src/androidHostTest/resources/mushaf"),
             )
         }
         .first { it.isDirectory }

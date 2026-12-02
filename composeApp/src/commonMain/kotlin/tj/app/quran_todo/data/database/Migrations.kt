@@ -27,7 +27,7 @@ import androidx.sqlite.execSQL
  * 2. add `val MIGRATION_12_13 = object : Migration(12, 13) { override fun migrate(connection: SQLiteConnection) { ... } }`
  *    with the SQL copied word for word from the `createSql` fields of the new `<n>.json` (the placeholder
  *    TABLE_NAME in them is the name of the table), and list it in [AllMigrations];
- * 3. extend `androidInstrumentedTest/.../MigrationTest.kt` (it creates a database of the previous version from the
+ * 3. extend `androidDeviceTest/.../MigrationTest.kt` (it creates a database of the previous version from the
  *    exported schema, runs the migration through Room's validator and checks that user data survives).
  */
 val MIGRATION_10_11: Migration = object : Migration(10, 11) {
