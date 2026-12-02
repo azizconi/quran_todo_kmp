@@ -12,7 +12,7 @@ Task F3a (mushaf pages). What it does, in this order:
 3. Compares the page of every ayah with the bundled text (composeApp/src/commonMain/composeResources/files/quran/quran-uthmani.tsv).
 4. Writes composeApp/src/commonMain/kotlin/tj/app/quran_todo/common/mushaf/MushafPages.kt (the table of the first ayah and the quarter of a
    hizb of every page) and the trimmed answers + page_shapes.txt used by the unit tests
-   (composeApp/src/androidUnitTest/resources/mushaf/).
+   (composeApp/src/androidHostTest/resources/mushaf/).
 
 Usage:  python3 scripts/build_mushaf_pages.py CACHE_DIR [--no-write]
 Needs only the standard library. Run from the root of the repository.
@@ -27,7 +27,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TSV = os.path.join(ROOT, "composeApp/src/commonMain/composeResources/files/quran/quran-uthmani.tsv")
 KOTLIN = os.path.join(ROOT, "composeApp/src/commonMain/kotlin/tj/app/quran_todo/common/mushaf/MushafPages.kt")
-FIXTURES = os.path.join(ROOT, "composeApp/src/androidUnitTest/resources/mushaf")
+FIXTURES = os.path.join(ROOT, "composeApp/src/androidHostTest/resources/mushaf")
 URL = (
     "https://api.quran.com/api/v4/verses/by_page/{n}?words=true&word_fields=code_v1,line_number,page_number"
     "&per_page=50&fields=chapter_id"

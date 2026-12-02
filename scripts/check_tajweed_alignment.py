@@ -9,7 +9,7 @@ off, only 774 of the 6236 ayahs are equal), so the app aligns the two texts lett
 It does not re-implement anything: it fetches the real answer (one request, about 2.5 MB), puts it where the check expects it and runs
 the Kotlin check with the real functions of the app (`splitBismillah`, `TajweedMarkup`, `TajweedAlignment`):
 
-    composeApp/src/androidUnitTest/.../ui/tajweed/TajweedFullQuranCheck.kt
+    composeApp/src/androidHostTest/.../ui/tajweed/TajweedFullQuranCheck.kt
 
 The check is not part of the normal unit tests (the data comes from the network): without the file it is skipped.
 
@@ -97,8 +97,8 @@ def main():
     command = [
         os.path.join(ROOT, "gradlew"),
         "-Dorg.gradle.jvmargs=-Xmx3g",
-        ":composeApp:cleanTestDebugUnitTest",
-        ":composeApp:testDebugUnitTest",
+        ":composeApp:cleanTestAndroidHostTest",
+        ":composeApp:testAndroidHostTest",
         "--tests",
         TEST,
     ]

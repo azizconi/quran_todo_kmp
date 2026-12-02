@@ -45,7 +45,7 @@ fetch "$JSON_URL" "$CACHE/tajweed.json" "$JSON_SHA256"
 fetch "$TEXT_URL" "$CACHE/quran-uthmani.txt" "$TEXT_SHA256"
 
 CPFAIR_JSON="$CACHE/tajweed.json" CPFAIR_TEXT="$CACHE/quran-uthmani.txt" CPFAIR_OUT="$OUT" \
-  "$ROOT/gradlew" -p "$ROOT" :composeApp:testDebugUnitTest --tests 'tj.app.quran_todo.ui.tajweed.CpfairTajweedBuild' -i --rerun-tasks \
+  "$ROOT/gradlew" -p "$ROOT" :composeApp:testAndroidHostTest --tests 'tj.app.quran_todo.ui.tajweed.CpfairTajweedBuild' -i --rerun-tasks \
   | grep -E 'CPFAIR|FAILED|BUILD' || true
 
 test -s "$OUT" || { echo "The bundled file was not written." >&2; exit 1; }

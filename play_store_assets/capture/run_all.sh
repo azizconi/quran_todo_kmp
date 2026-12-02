@@ -2,7 +2,7 @@
 # Captures the eight 2.0 screens (01_home .. 08_quiz) in every language: about 5 minutes per language on a loaded machine,
 # plus 10 minutes for the one-time setup (fresh onboarding, demo backup restored for today, reader parked at Al-Mu'minun 18).
 # Usage: OUT=/some/dir ./run_all.sh [lang ...]     (default: ru en tg uz tr; set SETUP=0 to skip the setup)
-# Needs: emulator DoruIman_API_35 running with today's date, debug APK installed (./gradlew :composeApp:installDebug),
+# Needs: emulator DoruIman_API_35 running with today's date, debug APK installed (./gradlew :androidApp:installDebug),
 #        python3 with Pillow, sqlite3 is not needed any more.
 cd "$(dirname "$0")" || exit 1
 LANGS=${*:-ru en tg uz tr}

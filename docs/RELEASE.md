@@ -1,6 +1,6 @@
 # Выпуск Android-версии
 
-Как подписать и собрать релиз, что делать с ключом и что проверить перед публикацией. Версия приложения — `versionCode` / `versionName` в `composeApp/build.gradle.kts`.
+Как подписать и собрать релиз, что делать с ключом и что проверить перед публикацией. Версия приложения — `versionCode` / `versionName` в `androidApp/build.gradle.kts` (модуль приложения с AGP 9; `composeApp` — общая библиотека).
 
 ## 1. Подпись релиза
 
@@ -23,7 +23,7 @@ release.keyAlias=<алиас>
 release.keyPassword=<пароль ключа>
 ```
 
-Если задано не всё или файла ключа нет, релиз собирается **неподписанным** (`composeApp-release-unsigned.apk`); конфигурация Gradle при этом не падает, а при отсутствующем файле ключа печатает предупреждение. Неподписанный APK на устройство не установится: для проверки на телефоне подпишите сборку своим ключом (задайте свойства выше).
+Если задано не всё или файла ключа нет, релиз собирается **неподписанным** (`androidApp-release-unsigned.apk`); конфигурация Gradle при этом не падает, а при отсутствующем файле ключа печатает предупреждение. Неподписанный APK на устройство не установится: для проверки на телефоне подпишите сборку своим ключом (задайте свойства выше).
 
 Новый ключ загрузки:
 
@@ -37,11 +37,11 @@ keytool -genkeypair -v -keystore quran-hifz-upload.jks -alias upload \
 ## 2. Сборка
 
 ```bash
-./gradlew :composeApp:assembleRelease   # APK: composeApp/build/outputs/apk/release/
-./gradlew :composeApp:bundleRelease     # AAB для Google Play: composeApp/build/outputs/bundle/release/composeApp-release.aab
+./gradlew :androidApp:assembleRelease   # APK: androidApp/build/outputs/apk/release/
+./gradlew :androidApp:bundleRelease     # AAB для Google Play: androidApp/build/outputs/bundle/release/androidApp-release.aab
 ```
 
-В Play Console загружается **AAB**. Сборка release включает R8 (`isMinifyEnabled`, `isShrinkResources`); правила — `composeApp/proguard-rules.pro`. Файл сопоставления имён (`composeApp/build/outputs/mapping/release/mapping.txt`) плагин Crashlytics выгружает в Firebase сам (задача `uploadCrashlyticsMappingFileRelease` входит в сборку release; нужен интернет). Руками: `./gradlew :composeApp:uploadCrashlyticsMappingFileRelease`. Play Console деобфусцирует ANR и сбои по `mapping.txt` из AAB.
+В Play Console загружается **AAB**. Сборка release включает R8 (`isMinifyEnabled`, `isShrinkResources`); правила — `androidApp/proguard-rules.pro`. Файл сопоставления имён (`androidApp/build/outputs/mapping/release/mapping.txt`) плагин Crashlytics выгружает в Firebase сам (задача `uploadCrashlyticsMappingFileRelease` входит в сборку release; нужен интернет). Руками: `./gradlew :androidApp:uploadCrashlyticsMappingFileRelease`. Play Console деобфусцирует ANR и сбои по `mapping.txt` из AAB.
 
 ### R8: что смотреть
 
@@ -73,4 +73,4 @@ R8 сам не сообщил ни об одной отсутствующей з
 
 ## 5. Резервное копирование Android
 
-Правила в `composeApp/src/androidMain/res/xml/backup_rules.xml` (Android 11 и ниже) и `data_extraction_rules.xml` (Android 12+, облачная копия и перенос на новый телефон). Копируются база `quran_todo.db` (с журналом `-wal`) и все SharedPreferences, кроме файлов Firebase и сервисов Google Play; скачанное аудио, кэши и `filesDir` не копируются. Обновляйте оба файла вместе: lint (`FullBackupContent`) проверяет их при сборке release. Если появится другая база или файлы, которые нужно переносить, добавьте их в `include`.
+Правила в `androidApp/src/main/res/xml/backup_rules.xml` (Android 11 и ниже) и `data_extraction_rules.xml` (Android 12+, облачная копия и перенос на новый телефон). Копируются база `quran_todo.db` (с журналом `-wal`) и все SharedPreferences, кроме файлов Firebase и сервисов Google Play; скачанное аудио, кэши и `filesDir` не копируются. Обновляйте оба файла вместе: lint (`FullBackupContent`) проверяет их при сборке release. Если появится другая база или файлы, которые нужно переносить, добавьте их в `include`.
