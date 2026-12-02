@@ -39,18 +39,24 @@ object DemoScreenshot {
     var wallpaperStyle: String? = null
         private set
 
+    /** The last ayah of the wallpaper range asked for by `qhWallpaperTo` (the first is in the link), or null. */
+    @Volatile
+    var wallpaperTo: Int? = null
+        private set
+
     private fun isDebuggable(context: Context) = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     /** Whether [intent] asks for any of the hooks (so the activity knows to wait for [prepare]). */
     fun requested(context: Context, intent: Intent?): Boolean =
         isDebuggable(context) && intent != null && (
-            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhRamadan") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed") || intent.hasExtra("qhWallpaperStyle")
+            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhRamadan") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed") || intent.hasExtra("qhWallpaperStyle") || intent.hasExtra("qhWallpaperTo")
             )
 
     suspend fun prepare(context: Context, intent: Intent) {
         if (!isDebuggable(context)) return
         mode = intent.getStringExtra("qhDemoState")
         wallpaperStyle = intent.getStringExtra("qhWallpaperStyle")
+        wallpaperTo = if (intent.hasExtra("qhWallpaperTo")) intent.getIntExtra("qhWallpaperTo", 0).takeIf { it > 0 } else null
         val koin = KoinPlatform.getKoin()
         val prefs: UiPrefs = koin.get()
         if (intent.hasExtra("qhMushaf")) prefs.setReaderLayout(if (intent.getBooleanExtra("qhMushaf", false)) ReaderLayout.MUSHAF else ReaderLayout.LIST)

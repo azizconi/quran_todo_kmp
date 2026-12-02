@@ -169,7 +169,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
     val startSurah = surah.coerceIn(1, 114)
     var curSurah by rememberSaveable { mutableIntStateOf(startSurah) }
     var from by rememberSaveable { mutableIntStateOf(ayah.coerceIn(1, maxOf(1, QuranFacts.ayahCount(startSurah)))) }
-    var to by rememberSaveable { mutableIntStateOf(from) }
+    var to by rememberSaveable { mutableIntStateOf(tj.app.quran_todo.debug.DemoScreenshot.wallpaperTo?.coerceIn(from, from + ShareCardContent.MAX_AYAHS - 1) ?: from) } // DEBUG screenshots: qhWallpaperTo
     var templateKey by rememberSaveable { mutableStateOf(tj.app.quran_todo.debug.DemoScreenshot.wallpaperStyle ?: ShareTemplate.DARK.key) } // DEBUG screenshots: qhWallpaperStyle
     var picking by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
