@@ -13,7 +13,13 @@ extension MushafContent {
                 if zoom != 1 { zoom = 1 }
                 Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
             }
-            .onChange(of: playing) { _, now in followSound(now) }
+            .onChange(of: playing) { _, now in
+                followSound(now)
+                // «Послушать» plays that one ayah: when the sound moves on, it stops.
+                if let one = listenOne {
+                    if now == nil { listenOne = nil } else if now != one { listenOne = nil; IosUi.shared.playback.stop() }
+                }
+            }
             .onChange(of: memory.currentPage) { _, now in followMemory(now) }
             .onChange(of: sheet) { _, now in if now == nil { withQhAnimation(QhMotion.gentle) { selected = nil } } }
             .onChange(of: check?.finished) { _, finished in
@@ -28,7 +34,8 @@ extension MushafContent {
                 IdleLock.set(on || ReadingPrefs.shared.keepScreenOn, owner: model)
                 // The audio and the voice never run together: sound that starts ends the listening.
                 if on, readAlong.isActive { readAlong.stop() }
-                if on, memory.isOn { memory.stop() }
+                // The result of «По памяти» stays up while one of its ayahs with a mistake is played.
+                if on, memory.isOn, memory.state != .done { memory.stop() }
             }
             .onChange(of: readAlong.state) { _, state in if state != .idle, memory.isOn { memory.stop() } }
             .onChange(of: memory.isOn) { _, on in
@@ -91,7 +98,9 @@ extension MushafContent {
                             page: n, model: model, selected: selected, playing: playing, flash: flash,
                             looks: memory.looks(page: n) ?? model.looks(page: n),
                             memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
-                            memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve, showsNumber: !open,
+                            memoryFlagged: memory.flagged(page: n),
+                            memoryHinted: memory.hinted(page: n), memoryHintedOpen: n == memory.currentPage ? memory.hintedOpen : 0, memoryVeil: memory.veil,
+                            top: topInset, bottom: reserve, showsNumber: !open,
                             onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
                             onTap: { ref in Track.tap("mushaf_tap_ayah"); tapAyah(ref) },
@@ -162,6 +171,8 @@ extension MushafContent {
     }
 
     func tapAyah(_ ref: AyahRef) {
+        // The result of «По памяти»: an ayah with a mistake is played (never while the microphone listens).
+        if memory.isOn, memory.state == .done, !memory.mistakes(ref).isEmpty { listenMistake(ref); return }
         QhHaptics.shared.perform(.step)
         selected = ref
         sheet = ref
@@ -178,6 +189,30 @@ extension MushafContent {
     func followMemory(_ page: Int?) {
         guard let page, memory.isOn, Date().timeIntervalSince(lastManualTurn) > 5 else { return }
         if page != (current ?? initial) { withQhAnimation(.smooth(duration: 0.4)) { current = page } }
+    }
+
+    /// «Послушать»: that one ayah with the current reciter, the page turns to it. Only when the session is done.
+    func listenMistake(_ ref: AyahRef) {
+        guard memory.state == .done else { return }
+        Track.tap("memory_listen")
+        QhHaptics.shared.perform(.step)
+        lastManualTurn = .distantPast
+        listenOne = ref
+        model.vm.listenFrom(key: ref.kotlin)
+    }
+
+    /// «Повторить трудные»: Hifz+ starts a session over only those ayahs (the pager goes to the first), a free user sees the paywall.
+    func repeatHard(_ refs: [AyahRef]) {
+        guard let hard = memory.hardRequest(), let first = hard.first else { return }
+        IosUi.shared.playback.stop()
+        lastManualTurn = .distantPast
+        memory.loader = { p in await memoryWords(page: p) }
+        let page = MemoryRecital.page(of: first)
+        withQhAnimation(.smooth(duration: 0.4)) { current = page }
+        Task {
+            let texts = await memoryWords(page: page)
+            memory.request(.init(page: page, from: nil, end: memory.end, texts: texts, only: hard))
+        }
     }
 
     func startCheck(from ref: AyahRef?) {

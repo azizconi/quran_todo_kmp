@@ -43,6 +43,17 @@ final class MemoryRecital {
     private(set) var end: MemoryEnd = .page
     private(set) var items: [Item] = []
     var prompt: Prompt?
+    /// Words of the passage opened by «Подсказка» (indices in the passage).
+    private(set) var hinted: Set<Int> = []
+    /// No new word was heard for `MemoryPass.HintAfterMillis`: the panel offers «Подсказка».
+    private(set) var hintReady = false
+    /// How the hidden words look; the Plus levels are kept in the prefs but used only with Hifz+.
+    private(set) var savedVeil = MemoryPrefs(store: IosPlatformStubsKt.iosPrefs(fileName: MemoryPrefs.companion.PREFS_NAME)).veil
+    /// The paywall asked for by a Plus level or by «Повторить трудные» (the host shows it).
+    var paywall = false
+    @ObservationIgnored private var hintTask: Task<Void, Never>?
+    /// Set when the session covers only these ayahs (the hard ones of the last session).
+    @ObservationIgnored private var only: [AyahRef]?
     @ObservationIgnored private var pending: Request?
     /// The Arabic words known so far (the start page at once, the other pages of the passage in the background).
     @ObservationIgnored private var texts: [AyahRef: [String]] = [:]
@@ -56,6 +67,8 @@ final class MemoryRecital {
         let from: AyahRef?
         let end: MemoryEnd
         let texts: [AyahRef: [String]]
+        /// Only these ayahs (in order) instead of `from` to `end`: «Повторить трудные».
+        var only: [AyahRef]?
     }
     @ObservationIgnored private var counted = false
 
@@ -116,8 +129,11 @@ final class MemoryRecital {
         page = request.page
         end = request.end
         texts = request.texts
+        only = request.only
+        hinted = []
+        stopHintClock()
         let start = request.from ?? AyahRef(MushafPages.shared.firstAyahOf(page: Int32(request.page)))
-        let refs = MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
+        let refs = request.only ?? MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
         items = refs.map { Item(ref: $0, start: 0, count: 0, texts: [], page: Self.page(of: $0)) }
         active = true
         counted = false
@@ -180,11 +196,17 @@ final class MemoryRecital {
         // Open ayahs while they stay within 60 % of the words; the ayah after them is being read (its first half is said).
         var shown = 0
         var next = 0
-        for (i, item) in built.enumerated() where Double(shown + item.count) <= Double(total) * 0.6 { shown += item.count; next = i + 1 }
+        for (i, item) in built.enumerated() {
+            guard Double(shown + item.count) <= Double(total) * 0.6 else { break }
+            shown += item.count
+            next = i + 1
+        }
         if built.indices.contains(next) { shown += built[next].count / 2 }
         var marks = [LiveMark](repeating: .correct, count: shown)
         // The wrong word: in the last open ayah with at least three words (a word said differently).
         if let wrong = built.prefix(next).last(where: { $0.count >= 3 }) { marks[wrong.start + wrong.count / 2] = .replaced }
+        // A hint in the first open ayah with at least three words (its first word).
+        hinted = built.prefix(next).first(where: { $0.count >= 3 }).map { [$0.start] } ?? []
         session.debugFreeze(words: Array(repeating: "x", count: total), shown: shown, marks: marks)
         active = true
         counted = true
@@ -194,7 +216,94 @@ final class MemoryRecital {
     /// The same passage again, from where it started.
     func again() {
         guard let first = items.first?.ref else { return }
-        request(Request(page: page, from: first, end: end, texts: texts))
+        request(Request(page: page, from: first, end: end, texts: texts, only: only))
+    }
+
+    // MARK: Veil
+
+    /// The level in use: a Plus level only with Hifz+.
+    var veil: MemoryVeil { savedVeil.isPlus && !plus ? .outline : savedVeil }
+
+    /// A pick of the chooser: a Plus level without Hifz+ opens the paywall instead.
+    func chooseVeil(_ value: MemoryVeil) {
+        if value.isPlus, !plus { paywall = true; return }
+        savedVeil = value
+        MemoryPrefs(store: IosPlatformStubsKt.iosPrefs(fileName: MemoryPrefs.companion.PREFS_NAME)).veil = value
+    }
+
+    // MARK: Hint
+
+    /// The word «Подсказка» opens now: the first word not yet heard, or the one after the last hint when that is further.
+    var nextHint: Int? {
+        guard current != nil, items.contains(where: { $0.count > 0 }) else { return nil }
+        let next = max(session.shown, (hinted.max() ?? -1) + 1)
+        return next < wordCount ? next : nil
+    }
+
+    private var wordCount: Int { items.last.map { $0.start + $0.count } ?? 0 }
+
+    /// Opens the next word at once.
+    func hint() {
+        guard let next = nextHint else { return }
+        hinted.insert(next)
+        QhHaptics.shared.perform(.tick)
+        heard()
+    }
+
+    /// A word was heard (or a hint taken): the offer goes, and comes back after `MemoryPass.HintAfterMillis` of quiet.
+    func heard() {
+        stopHintClock()
+        guard state == .listening else { return }
+        hintTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(Int(MemoryPass.companion.HintAfterMillis)))
+            guard !Task.isCancelled, let self, self.state == .listening, self.nextHint != nil else { return }
+            self.hintReady = true
+        }
+    }
+
+    private func stopHintClock() {
+        hintTask?.cancel()
+        hintTask = nil
+        hintReady = false
+    }
+
+    /// The hinted words of `item` (0-based in the ayah) that are not mistakes: they show as «подсказано».
+    func hints(_ item: Item) -> Set<Int> {
+        let wrong = Set(mistakes(item).map(\.word))
+        return Set(hinted.filter { $0 >= item.start && $0 < item.start + item.count }.map { $0 - item.start }.filter { !wrong.contains($0) })
+    }
+
+    func hints(_ ref: AyahRef) -> Set<Int> { items.first { $0.ref == ref }.map { hints($0) } ?? [] }
+
+    var hintCount: Int { items.reduce(0) { $0 + hints($1).count } }
+
+    /// The ayahs to go over again: a mistake or a hint in them, in reading order.
+    var hardAyahs: [AyahRef] { items.filter { !mistakes($0).isEmpty || !hints($0).isEmpty }.map(\.ref) }
+
+    /// The words of the current ayah opened by hints (how many from its start: the last hinted one and all before it).
+    var hintedOpen: Int {
+        guard let item = current else { return 0 }
+        return hinted.filter { $0 >= item.start && $0 < item.start + item.count }.max().map { $0 - item.start + 1 } ?? 0
+    }
+
+    /// The hinted words by ayah for the page (only where the word count matches the page, like `flagged`).
+    func hinted(page: Int) -> [AyahRef: (words: Set<Int>, count: Int)] {
+        guard let range = pages, range.contains(page) else { return [:] }
+        var out: [AyahRef: (words: Set<Int>, count: Int)] = [:]
+        for item in items(on: page) {
+            let h = hints(item)
+            if !h.isEmpty { out[item.ref] = (h, item.count) }
+        }
+        return out
+    }
+
+    /// «Повторить трудные» (Hifz+): a new session over only the hard ayahs; a free user is sent to the paywall.
+    /// Returns the first page and the refs to start with, or nil when the paywall opened.
+    func hardRequest() -> [AyahRef]? {
+        let hard = hardAyahs
+        guard !hard.isEmpty else { return nil }
+        if !plus { paywall = true; return nil }
+        return hard
     }
 
     /// The ayah after the passage (nil at the end of the Quran).
@@ -218,6 +327,9 @@ final class MemoryRecital {
         session.cancel()
         active = false
         items = []
+        hinted = []
+        only = nil
+        stopHintClock()
         IdleLock.set(false, owner: self)
     }
 
@@ -232,6 +344,7 @@ final class MemoryRecital {
             counted = true
             if !plus { allowance.use(today: VoiceDay.today) }
         }
+        if phase == .listening { heard() } else { stopHintClock() }
         if phase == .finished { IdleLock.set(false, owner: self); QhHaptics.shared.perform(mistakeCount == 0 ? .success : .reject) }
     }
 

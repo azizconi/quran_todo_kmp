@@ -67,6 +67,8 @@ struct MushafContent: View {
     @State var readAlong = ReadAlong()
     /// «По памяти»: the ayahs of the page are hidden and open as they are read aloud.
     @State var memory = MemoryRecital()
+    /// The one ayah with a mistake that «Послушать» plays: the sound stops when it moves on to the next one.
+    @State var listenOne: AyahRef?
 
     let total = 604
     /// Listening over the pages shows the slim pill instead of the full panel.
@@ -100,7 +102,7 @@ struct MushafContent: View {
                         .transition(.opacity)
                 }
                 if memory.isOn, check == nil {
-                    MemoryPanel(recital: memory, onContinue: { continueMemory() })
+                    MemoryPanel(recital: memory, onContinue: { continueMemory() }, onListen: { listenMistake($0) }, onRepeat: { repeatHard($0) })
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if readAlong.state != .idle, check == nil, !pillListening {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
