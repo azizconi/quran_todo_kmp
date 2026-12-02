@@ -21,6 +21,7 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLocale
 import tj.app.quran_todo.common.platform.AndroidContextHolder
 import tj.app.quran_todo.common.settings.SettingsChangeNotifier
+import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.QuranHifzApp
@@ -71,13 +72,17 @@ class MainActivity : ComponentActivity() {
         }
         // The onboarding decision comes from a worker thread (it reads the stored flags, `OnboardingStartup`): the splash screen stays
         // until it is there, so the main thread never waits for the disk and the first screen is never the wrong one.
-        if (OnboardingStartup.isReady) {
+        // DEBUG screenshots: the demo hooks (seed, frozen states) run before the first screen reads anything.
+        val demoHooks = savedInstanceState == null && DemoScreenshot.requested(this, intent)
+        if (OnboardingStartup.isReady && !demoHooks) {
             startContent(splashScreen, savedInstanceState)
         } else {
             splashScreen.setKeepOnScreenCondition { true }
             lifecycleScope.launch {
                 // On a timeout (the worker failed) needsOnboarding() reads the flags itself.
                 withTimeoutOrNull(ONBOARDING_WAIT_MILLIS) { OnboardingStartup.await() }
+                // DEBUG screenshots
+                if (demoHooks) runCatching { DemoScreenshot.prepare(this@MainActivity, intent) }
                 startContent(splashScreen, savedInstanceState)
             }
         }

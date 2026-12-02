@@ -89,6 +89,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
+import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
@@ -242,6 +243,13 @@ fun MushafScreen(
     LaunchedEffect(memoryState) {
         if (memoryState == MemoryRecital.State.PageDone) {
             haptics.perform(if ((memoryPass?.mistakeCount ?: 0) == 0) HapticKind.Success else HapticKind.Reject)
+        }
+    }
+    // DEBUG screenshots: `qhDemoState=memory` opens «По памяти» on this page as a frozen picture (60 % of the words open, one wrong).
+    val memoryPage = (loads[route.page] as? PageLoad.Ready)?.loaded?.page
+    LaunchedEffect(memoryPage) {
+        if (DemoScreenshot.mode == "memory" && memoryPage != null && !memory.isOn) {
+            memory.startFrozen(route.page, viewModel.wordTexts(memoryPage))
         }
     }
     val askingToLeave by viewModel.exitPrompt.collectAsState()

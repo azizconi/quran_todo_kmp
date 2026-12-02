@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress
 
+import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -119,7 +120,8 @@ fun ProgressScreen(
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    // DEBUG screenshots: `qhDemoState=report` opens the report sheet at once.
+    var sheetOpen by rememberSaveable { mutableStateOf(DemoScreenshot.mode == "report") }
     val share = rememberReportSharing(viewModel, copy)
 
     ProgressContent(
