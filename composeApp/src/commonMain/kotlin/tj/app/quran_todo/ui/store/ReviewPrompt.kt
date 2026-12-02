@@ -20,7 +20,8 @@ enum class ReviewMoment(val analyticsName: String) {
 
 /**
  * The rule of when the card may be asked for, the same on both platforms (each platform keeps the numbers; this decides).
- * Never earlier than [MIN_DAYS_SINCE_INSTALL] days after install (except [ReviewMoment.READING]), never twice within [ASK_AGAIN_DAYS] days, never within
+ * Never earlier than [MIN_DAYS_SINCE_INSTALL] days after install, never twice within [ASK_AGAIN_DAYS] days (neither applies to
+ * [ReviewMoment.READING]), never within
  * [QUIET_AFTER_ERROR_MS] after an error was shown to the person, and a lesson needs [MIN_LESSON_DAYS] lesson days first.
  */
 object ReviewRules {
@@ -37,8 +38,9 @@ object ReviewRules {
     fun mayAsk(moment: ReviewMoment, now: Long, installedAt: Long, lastAskedAt: Long, lastErrorAt: Long, lessonDays: Int): Boolean {
         if (moment == ReviewMoment.LESSON && lessonDays < MIN_LESSON_DAYS) return false
         // Owner decision 2026-12-02: the card comes right after reading, from the first days on (the store's own quota still holds).
+        // Owner decision 2026-12-02 (same day): after every reading, no gap of our own; only the store's quota limits it.
         if (moment != ReviewMoment.READING && (now - installedAt) / DAY_MS < MIN_DAYS_SINCE_INSTALL) return false
-        if (lastAskedAt > 0L && (now - lastAskedAt) / DAY_MS < ASK_AGAIN_DAYS) return false
+        if (moment != ReviewMoment.READING && lastAskedAt > 0L && (now - lastAskedAt) / DAY_MS < ASK_AGAIN_DAYS) return false
         if (lastErrorAt > 0L && now - lastErrorAt in 0 until QUIET_AFTER_ERROR_MS) return false
         return true
     }

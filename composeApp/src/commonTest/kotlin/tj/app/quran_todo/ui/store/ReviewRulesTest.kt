@@ -30,9 +30,10 @@ class ReviewRulesTest {
     }
 
     @Test
-    fun readingAsksFromTheFirstDayButNotTwiceInNinetyDays() {
+    fun readingAsksFromTheFirstDayAndAfterEveryReading() {
         assertTrue(may(ReviewMoment.READING, installedAt = now - 60_000))
-        assertFalse(may(ReviewMoment.READING, asked = now - 10 * day))
+        assertTrue(may(ReviewMoment.READING, asked = now - 60_000))
+        assertFalse(may(ReviewMoment.READING, error = now - 60_000))
     }
 
     @Test
