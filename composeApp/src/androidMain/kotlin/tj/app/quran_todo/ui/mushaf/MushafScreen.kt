@@ -137,6 +137,7 @@ import tj.app.quran_todo.ui.reader.components.KeepScreenOnEffect
 import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.platform.SharedPreferencesStore
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 import tj.app.quran_todo.ui.theme.rememberArabicSize
@@ -204,6 +205,9 @@ fun MushafScreen(
     val check by viewModel.check.collectAsState()
     // «По памяти»: one listening over the hidden page (MemoryRecital); it ends with the screen.
     val memory = remember { MemoryRecital(scope) }
+    // How the hidden words look (kept between sessions).
+    val memoryPrefs = remember { MemoryPrefs(SharedPreferencesStore(context, MemoryPrefs.PREFS_NAME)) }
+    var memoryVeil by remember { mutableStateOf(memoryPrefs.veil) }
     val voiceState by memory.session.state.collectAsState()
     val voiceLevel by memory.session.level.collectAsState()
     val modelProgress by VoiceEngineHost.shared.downloadProgress.collectAsState()
@@ -215,10 +219,19 @@ fun MushafScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (memory.isOn) memory.stop() }
     var memoryRequest by remember { mutableStateOf<Triple<Int, AyahKey?, MemoryEnd>?>(null) }
     fun micGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    fun againMemory() {
+        playerViewModel.stop()
+        memory.again(micGranted())
+    }
     fun beginMemory(pageNumber: Int, from: AyahKey?, end: MemoryEnd) {
         val page = (viewModel.loads.value[pageNumber] as? PageLoad.Ready)?.loaded?.page ?: return
         playerViewModel.stop()
         memory.start(pageNumber, from, end, viewModel.wordTexts(page), micGranted())
+    }
+    // An ayah with a mistake, played once with the current reciter (only when the listening is over: the mic is off).
+    fun listenOne(key: AyahKey) {
+        if (memoryState != MemoryRecital.State.Done) return
+        viewModel.listenOnce(key)
     }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
         memoryRequest?.let { (pageNumber, from, end) -> beginMemory(pageNumber, from, end) }
@@ -267,6 +280,8 @@ fun MushafScreen(
     LaunchedEffect(memoryPage) {
         if (DemoScreenshot.mode == "memory" && memoryPage != null && !memory.isOn) {
             memory.startFrozen(route.page, viewModel.wordTexts(memoryPage))
+        } else if (DemoScreenshot.mode == "memory_done" && memoryPage != null && !memory.isOn) {
+            memory.startFrozen(route.page, viewModel.wordTexts(memoryPage), done = true)
         }
     }
     val askingToLeave by viewModel.exitPrompt.collectAsState()
@@ -465,23 +480,30 @@ fun MushafScreen(
                         glyphSize = glyphSize,
                         slot = slotState,
                         bodyHeightPx = bodyHeightPx,
-                        marks = remember(selected, flash, playing, check, memoryPass, load.loaded.page) {
-                            memoryPass?.takeIf { it.covers(number) }?.let { memoryMarksFor(load.loaded.page, it, playing) }
+                        marks = remember(selected, flash, playing, check, memoryPass, memoryVeil, load.loaded.page) {
+                            memoryPass?.takeIf { it.covers(number) }?.let { memoryMarksFor(load.loaded.page, it, playing, memoryVeil) }
                                 ?: marksFor(load.loaded.page, selected ?: flash, playing, check)
                         },
-                        interactive = !checkShown,
+                        interactive = !checkShown || memoryState == MemoryRecital.State.Done,
                         copy = pages,
                         onTapAyah = { key ->
+                            // The listening is over: an ayah with a mistake plays (the mic is off); nothing else answers a tap.
+                            if (memoryOn) {
+                                if (memoryPass?.hardAyahs?.contains(key) == true) listenOne(key)
+                                return@ReadyPage
+                            }
                             // A tap on an ayah marks it and opens the one sheet of the ayah (stage 3); the margins come with it.
                             selectedText = key.text
                             showChrome(true)
                             viewModel.openSheet(key)
                         },
                         onLongPressAyah = { key ->
+                            if (memoryOn) return@ReadyPage
                             selectedText = key.text
                             viewModel.openSheet(key)
                         },
                         onTapBlank = {
+                            if (memoryOn) return@ReadyPage
                             selectedText = null
                             showChrome(!chromeVisible)
                         },
@@ -652,14 +674,25 @@ fun MushafScreen(
                 copy = voice,
                 reduced = reduced,
                 onStop = memory::stop,
-                onAgain = { memory.again(micGranted()) },
+                onAgain = ::againMemory,
                 onOpenSettings = {
                     context.startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 },
-                onContinue = if (memory.nextAfter != null) ({ memory.continueOn(micGranted()) }) else null,
+                onContinue = if (memory.nextAfter != null) ({ playerViewModel.stop(); memory.continueOn(micGranted()) }) else null,
+                veil = memoryVeil,
+                onVeil = { level ->
+                    memoryVeil = level
+                    memoryPrefs.veil = level
+                },
+                onHint = { memory.hint(voiceState) },
+                onListen = ::listenOne,
+                onRepeatHard = {
+                    playerViewModel.stop()
+                    memory.repeatHard(voiceState, micGranted())
+                },
             )
         }
     }
@@ -752,14 +785,14 @@ fun MushafScreen(
 private const val GradeDelayMillis = 480L
 
 /** Room the panel of «По памяти» takes at the foot of the body. */
-private val MemoryPanelReserve = 150.dp
+private val MemoryPanelReserve = 190.dp
 
 /**
  * The marks of «По памяти» on [page]: the ayahs of the passage hidden until read (the current one with the underlay), the words
  * already read open one by one, the wrong ones in the colour of a mistake. A mistake is placed on a word of the page only when the
  * page has as many words for the ayah as the check knows (otherwise the panel names them and the page stays plain).
  */
-private fun memoryMarksFor(page: MushafPage, pass: MemoryPass, playing: AyahKey?): PageMarks {
+private fun memoryMarksFor(page: MushafPage, pass: MemoryPass, playing: AyahKey?, level: MemoryVeil): PageMarks {
     val looks = HashMap<AyahKey, AyahLook>()
     for ((key, look) in pass.looks()) {
         looks[key] = when (look) {
@@ -775,7 +808,17 @@ private fun memoryMarksFor(page: MushafPage, pass: MemoryPass, playing: AyahKey?
         }
     }
     val open = pass.openWords().filterKeys { counts[it] == pass.items.firstOrNull { item -> item.key == it }?.count }
-    return PageMarks(selected = null, playing = playing, current = pass.current?.key, looks = looks, openWords = open, flagged = flagged, veil = true)
+    // The words «Подсказка» opened (and that are not mistakes) show in gold, also after their ayah is open.
+    val hinted = buildMap {
+        for (item in pass.items) {
+            val words = pass.hints(item.key)
+            if (words.isNotEmpty() && counts[item.key] == item.count) put(item.key, words.map { it + 1 }.toSet())
+        }
+    }
+    return PageMarks(
+        selected = null, playing = playing, current = pass.current?.key, looks = looks, openWords = open, flagged = flagged,
+        veil = true, level = level, hinted = hinted,
+    )
 }
 
 /** Room the check panel takes at the foot of the body. */
