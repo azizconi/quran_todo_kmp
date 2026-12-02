@@ -1,6 +1,7 @@
 package tj.app.quran_todo.ui.i18n
 
 import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.theme.ReadingFontStyle
 import tj.app.quran_todo.ui.settings.TextPresetId
 
 /**
@@ -32,8 +33,31 @@ class SettingsFormCopy(
     val smaller: String,
     val larger: String,
     private val textWord: String,
+    // "Text and font", design of 2026-12-02 (docs/redesign/TEXT_FONT_REDESIGN.md)
+    /** The tab with the size scale ("Size"); the other tab is [fontTitle]. */
+    val sizeTab: String,
+    /** Opens the three separate steppers (Arabic, translation, menus). */
+    val separately: String,
+    /** The name above the scale when the sizes were tuned one by one and match no step. */
+    val customSize: String,
+    /** The stepper of the text of the app (menus, buttons). */
+    val menusTitle: String,
+    val resetDone: String,
+    val undo: String,
+    private val ladderNames: List<String>,
+    private val fontNames: List<String>,
+    private val fontHints: List<String>,
 ) {
     fun presetName(id: TextPresetId): String = presetNames[id.ordinal]
+
+    /** The name of a step of `TextPresets.ladder` (9 steps, Normal is step 2). */
+    fun ladderName(index: Int): String = ladderNames[index.coerceIn(0, ladderNames.lastIndex)]
+
+    /** The short name of a reading font for its tile (fits 4 tiles in a row). */
+    fun fontName(style: ReadingFontStyle): String = fontNames[style.ordinal]
+
+    /** One short line about the selected font, shown under the tiles. */
+    fun fontHint(style: ReadingFontStyle): String = fontHints[style.ordinal]
 
     /** The label of a step of the text of the app: "As in the system", "Larger 3". */
     fun stepLabel(step: Int): String = if (step <= 0) stepSystem else stepLargerTemplate.replace("{n}", step.toString())
@@ -58,6 +82,17 @@ fun settingsFormCopy(language: AppLanguage): SettingsFormCopy {
             systemFootnoteAndroid = "Размер текста можно изменить и в настройках телефона: Экран → Размер шрифта.",
             arabicTitle = "Арабский", translationTitle = "Перевод", fontTitle = "Шрифт", reset = "Сбросить",
             smaller = "Меньше", larger = "Больше", textWord = "Текст",
+            sizeTab = "Размер", separately = "По отдельности", customSize = "Свой размер", menusTitle = "Меню и кнопки",
+            resetDone = "Сброшено", undo = "Вернуть",
+            ladderNames = listOf(
+                "Мелкий", "Чуть мельче", "Обычный", "Чуть крупнее", "Крупный", "Ещё крупнее", "Очень крупный", "Огромный",
+                "Самый крупный",
+            ),
+            fontNames = listOf("Мадина", "Амири", "Шехерезада", "Насх", "Латиф", "Насталик", "Рукаа"),
+            fontHints = listOf(
+                "Как в мусхафе Медины", "Классический, книжный", "Крупные огласовки", "Простой и чёткий",
+                "Лёгкий и спокойный", "Наклонное письмо", "Как от руки",
+            ),
         )
 
         AppLanguage.EN -> SettingsFormCopy(
@@ -71,6 +106,16 @@ fun settingsFormCopy(language: AppLanguage): SettingsFormCopy {
             systemFootnoteAndroid = "You can also change the text size in the phone's settings: Display → Font size.",
             arabicTitle = "Arabic", translationTitle = "Translation", fontTitle = "Font", reset = "Reset",
             smaller = "Smaller", larger = "Larger", textWord = "Text",
+            sizeTab = "Size", separately = "Separately", customSize = "Custom size", menusTitle = "Menus and buttons",
+            resetDone = "Reset done", undo = "Undo",
+            ladderNames = listOf(
+                "Small", "A bit smaller", "Normal", "A bit larger", "Large", "Larger", "Extra large", "Huge", "Largest",
+            ),
+            fontNames = listOf("Madinah", "Amiri", "Scheherazade", "Naskh", "Lateef", "Nastaliq", "Ruqaa"),
+            fontHints = listOf(
+                "Like the Madinah mushaf", "Classic book style", "Large vowel marks", "Simple and clear",
+                "Light and calm", "Slanted script", "Like handwriting",
+            ),
         )
 
         AppLanguage.TG -> SettingsFormCopy(
@@ -84,6 +129,17 @@ fun settingsFormCopy(language: AppLanguage): SettingsFormCopy {
             systemFootnoteAndroid = "Андозаи матнро дар танзимоти телефон низ тағйир додан мумкин аст: Экран → Андозаи ҳарф.",
             arabicTitle = "Арабӣ", translationTitle = "Тарҷума", fontTitle = "Хат", reset = "Аз нав",
             smaller = "Хурдтар", larger = "Калонтар", textWord = "Матн",
+            sizeTab = "Андоза", separately = "Алоҳида", customSize = "Андозаи худ", menusTitle = "Меню ва тугмаҳо",
+            resetDone = "Аз нав шуд", undo = "Баргардондан",
+            ladderNames = listOf(
+                "Хурд", "Каме хурдтар", "Муқаррарӣ", "Каме калонтар", "Калон", "Боз калонтар", "Хеле калон", "Бисёр калон",
+                "Аз ҳама калон",
+            ),
+            fontNames = listOf("Мадина", "Амирӣ", "Шаҳризод", "Насх", "Латиф", "Настаълиқ", "Руқъа"),
+            fontHints = listOf(
+                "Мисли Мусҳафи Мадина", "Классикӣ, китобӣ", "Ҳаракатҳои калон", "Содда ва равшан",
+                "Сабук ва ором", "Хатти моил", "Мисли дастнавис",
+            ),
         )
 
         AppLanguage.UZ -> SettingsFormCopy(
@@ -97,6 +153,17 @@ fun settingsFormCopy(language: AppLanguage): SettingsFormCopy {
             systemFootnoteAndroid = "Matn o‘lchamini telefon sozlamalarida ham o‘zgartirish mumkin: Ekran → Shrift o‘lchami.",
             arabicTitle = "Arabcha", translationTitle = "Tarjima", fontTitle = "Shrift", reset = "Asl holiga",
             smaller = "Kichikroq", larger = "Kattaroq", textWord = "Matn",
+            sizeTab = "O‘lcham", separately = "Alohida", customSize = "O‘z o‘lchamim", menusTitle = "Menyu va tugmalar",
+            resetDone = "Asl holiga qaytdi", undo = "Qaytarish",
+            ladderNames = listOf(
+                "Kichik", "Biroz kichikroq", "Oddiy", "Biroz kattaroq", "Katta", "Yana kattaroq", "Juda katta", "Ulkan",
+                "Eng katta",
+            ),
+            fontNames = listOf("Madina", "Amiriy", "Shahrizoda", "Nasx", "Latif", "Nasta’liq", "Ruq’a"),
+            fontHints = listOf(
+                "Madina mushafidagidek", "Klassik, kitobiy", "Katta harakatlar", "Oddiy va aniq",
+                "Yengil va sokin", "Qiya yozuv", "Qo‘lyozmadek",
+            ),
         )
 
         AppLanguage.TR -> SettingsFormCopy(
@@ -110,6 +177,16 @@ fun settingsFormCopy(language: AppLanguage): SettingsFormCopy {
             systemFootnoteAndroid = "Metin boyutunu telefon ayarlarından da değiştirebilirsiniz: Ekran → Yazı tipi boyutu.",
             arabicTitle = "Arapça", translationTitle = "Meal", fontTitle = "Yazı tipi", reset = "Sıfırla",
             smaller = "Küçült", larger = "Büyüt", textWord = "Metin",
+            sizeTab = "Boyut", separately = "Ayrı ayrı", customSize = "Özel boyut", menusTitle = "Menü ve düğmeler",
+            resetDone = "Sıfırlandı", undo = "Geri al",
+            ladderNames = listOf(
+                "Küçük", "Biraz küçük", "Normal", "Biraz büyük", "Büyük", "Daha büyük", "Çok büyük", "Kocaman", "En büyük",
+            ),
+            fontNames = listOf("Medine", "Amiri", "Şehrazat", "Nesih", "Latif", "Talik", "Rika"),
+            fontHints = listOf(
+                "Medine Mushafı gibi", "Klasik, kitap tarzı", "Büyük harekeler", "Sade ve net",
+                "Hafif ve sakin", "Eğik yazı", "El yazısı gibi",
+            ),
         )
     }
 }
