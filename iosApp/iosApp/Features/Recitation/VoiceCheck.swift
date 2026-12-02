@@ -31,6 +31,16 @@ final class VoiceCheck {
         self.inSurah = inSurah
         self.wordCount = wordCount
         session.stopsWhenDone = true
+        #if DEBUG
+        // DEBUG screenshots: `-qhDemoState check` shows 60 % of the ayah's words said, one of them wrong, and nothing listens.
+        if DemoState.isOn(.check), wordCount > 0 {
+            let shown = max(1, wordCount * 3 / 5)
+            var marks = [LiveMark](repeating: .correct, count: shown)
+            if shown > 2 { marks[shown / 2] = .replaced }
+            session.debugFreeze(words: Array(repeating: "x", count: wordCount), shown: shown, marks: marks)
+            return
+        }
+        #endif
         Task {
             await session.start { engine in engine.scripts.ayah(surah: Int32(surah), ayah: Int32(inSurah)) ?? [] }
             if session.phase == .failed, session.words.isEmpty { /* no text: the failed state says so */ }

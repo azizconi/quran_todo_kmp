@@ -20,6 +20,10 @@ struct ReportSheet: View {
     @State private var busy: ReportPeriod?
     @State private var picking = false
     @State private var others = false
+    #if DEBUG
+    // DEBUG screenshots: the month's report card is shown in the sheet (`-qhDemoState report`).
+    @State private var demoDoc: ReportDoc?
+    #endif
 
     var body: some View {
         let p = copy.progress
@@ -27,6 +31,11 @@ struct ReportSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(p.reportAction).qhText({ $0.title1 }).accessibilityAddTraits(.isHeader)
+                #if DEBUG
+                if let demoDoc {
+                    ReportCardView(doc: demoDoc).frame(maxWidth: .infinity).padding(.top, QhSpacing.x2)
+                }
+                #endif
                 // The main action: the picture of the last week. Everything else is one step further.
                 QhButton(p.reportWeekImage, size: .l, loading: busy == .week && format == ReportFormat.image.rawValue, fullWidth: true) { Track.tap("progress_report_week_image");
                     format = ReportFormat.image.rawValue
@@ -57,6 +66,12 @@ struct ReportSheet: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        #if DEBUG
+        .task {
+            guard DemoState.isOn(.report) else { return }
+            demoDoc = try? await model.vm.prepareReport(period: .month, fromDay: nil, toDay: nil)?.doc
+        }
+        #endif
         .sheet(isPresented: $picking) {
             ReportRangePicker(today: today) { from, to in
                 picking = false
