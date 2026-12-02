@@ -19,6 +19,11 @@ struct MushafPageView: View {
     var memoryCurrent: AyahRef?
     var memoryProgress: Double = 0
     var memoryFlagged: [AyahRef: (words: Set<Int>, count: Int)] = [:]
+    /// The words opened by «Подсказка» that are not mistakes (drawn in gold), and how many words of the current ayah the hints have opened.
+    var memoryHinted: [AyahRef: (words: Set<Int>, count: Int)] = [:]
+    var memoryHintedOpen = 0
+    /// How the hidden words look: blurred, only their first letter, or not at all.
+    var memoryVeil: MemoryVeil = .outline
     let top: CGFloat
     let bottom: CGFloat
     /// The page number under the last line steps aside for the listening pill.
@@ -133,7 +138,14 @@ struct MushafPageView: View {
         let layout = sprites.layout
         let blur = layout.glyphSize * 0.32
         var read: [AyahRef: Int] = [:]
-        if let ref = memoryCurrent { read[ref] = Int((memoryProgress * Double(layout.wordCount(of: ref))).rounded(.down)) }
+        if let ref = memoryCurrent {
+            read[ref] = max(Int((memoryProgress * Double(layout.wordCount(of: ref))).rounded(.down)), memoryHintedOpen)
+        }
+        var gilded: [AyahRef: Set<Int>] = [:]
+        for (ref, hinted) in memoryHinted where layout.wordCount(of: ref) == hinted.count {
+            gilded[ref] = Set(hinted.words.map { $0 + 1 })
+        }
+        let veil = memoryVeil
         var wrong: [AyahRef: Set<Int>] = [:]
         for (ref, flagged) in memoryFlagged where layout.wordCount(of: ref) == flagged.count {
             wrong[ref] = Set(flagged.words.map { $0 + 1 })
@@ -148,20 +160,38 @@ struct MushafPageView: View {
                 }()
                 let veiled = look == .hidden || look == .waiting
                 let isWrong = !w.isEnd && wrong[w.key]?.contains(w.position) == true
-                let color: Color = w.isEnd ? c.primary : (look == .hard || isWrong ? c.due : c.ink)
+                let isHinted = !w.isEnd && !isWrong && gilded[w.key]?.contains(w.position) == true
+                let color: Color = w.isEnd ? c.primary : (look == .hard || isWrong ? c.due : isHinted ? c.gold : c.ink)
+                // The first letters and the blank take the place of the blur (the ayah-end markers stay as they are).
+                let letters = veiled && !w.isEnd && veil == .firstLetters
+                let blank = veiled && !w.isEnd && veil == .blank
                 let alpha: Double = look == .dimmed ? 0.4 : (look == .hidden ? 0.55 : (look == .waiting ? 0.4 : 1))
+                let spriteAlpha: Double = letters || blank ? 0 : alpha
                 let center = areaTop + CGFloat(w.line - 1) * slot + slot * 0.5
-                Image(uiImage: sprite.image)
-                    .renderingMode(sprite.isMarker ? .original : .template)
-                    .resizable()
-                    .foregroundStyle(color)
-                    .frame(width: sprite.image.size.width, height: sprite.image.size.height)
-                    .blur(radius: veiled ? blur : 0)
-                    .opacity(alpha)
-                    .animation(reduced ? nil : .easeInOut(duration: 0.55), value: veiled)
-                    .animation(reduced ? nil : .easeOut(duration: 0.3), value: alpha)
-                    .animation(reduced ? nil : .easeOut(duration: 0.3), value: isWrong || look == .hard)
-                    .offset(x: left + w.x - sprite.pad, y: center - sprite.image.size.height / 2)
+                ZStack(alignment: .topLeading) {
+                    Image(uiImage: sprite.image)
+                        .renderingMode(sprite.isMarker ? .original : .template)
+                        .resizable()
+                        .foregroundStyle(color)
+                        .frame(width: sprite.image.size.width, height: sprite.image.size.height)
+                        .blur(radius: veiled && !letters && !blank ? blur : 0)
+                        .opacity(spriteAlpha)
+                        .animation(reduced ? nil : .easeInOut(duration: 0.55), value: veiled)
+                        .animation(reduced ? nil : .easeOut(duration: 0.3), value: spriteAlpha)
+                        .animation(reduced ? nil : .easeOut(duration: 0.3), value: isWrong || isHinted || look == .hard)
+                        .offset(x: left + w.x - sprite.pad, y: center - sprite.image.size.height / 2)
+                    if letters {
+                        // Only the first letter, in ink, at the size and face of the page, at the right edge of the word's place.
+                        let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
+                        Text(MemoryVeils.shared.firstLetter(word: w.text))
+                            .font(Font(font as CTFont))
+                            .foregroundStyle(c.ink)
+                            .frame(width: w.width, height: font.lineHeight, alignment: .trailing)
+                            .opacity(look == .waiting ? 0.45 : 1)
+                            .offset(x: left + w.x, y: center - font.lineHeight / 2)
+                            .transition(.opacity)
+                    }
+                }
             }
         }
         .allowsHitTesting(false)
