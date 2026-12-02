@@ -133,9 +133,10 @@ internal fun MushafTopBar(
     zoomLabel: String,
     zoomOn: Boolean,
     onZoomToggle: () -> Unit,
-    /** «По памяти»: read the page aloud from memory, the ayahs hidden (null: not offered). */
+    /** «По памяти»: read aloud from memory, the ayahs hidden (null: not offered); the ends to choose from, with their labels. */
     memoryLabel: String? = null,
-    onMemory: () -> Unit = {},
+    memoryEnds: List<Pair<MemoryEnd, String>> = emptyList(),
+    onMemory: (MemoryEnd) -> Unit = {},
     /** The tap on the surah name: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -265,11 +266,28 @@ internal fun MushafTopBar(
                             onClick = tracked("mushaf_top_bar_menu_open_4") { menuOpen = false; onZoomToggle() },
                         )
                         if (memoryLabel != null) {
-                            DropdownMenuItem(
-                                text = { Text(memoryLabel, style = QhTheme.type.body, color = colors.ink) },
-                                leadingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
-                                onClick = tracked("mushaf_top_bar_menu_open_5") { menuOpen = false; onMemory() },
-                            )
+                            // A header and the ends to choose from under it.
+                            Row(
+                                Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
+                                Text(memoryLabel, style = QhTheme.type.label, color = colors.inkSecondary)
+                            }
+                            for ((end, label) in memoryEnds) {
+                                DropdownMenuItem(
+                                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
+                                    modifier = Modifier.padding(start = 32.dp),
+                                    onClick = tracked(
+                                        when (end) {
+                                            MemoryEnd.Page -> "mushaf_start_memory_page"
+                                            MemoryEnd.Surah -> "mushaf_start_memory_surah"
+                                            MemoryEnd.Juz -> "mushaf_start_memory_juz"
+                                        },
+                                    ) { menuOpen = false; onMemory(end) },
+                                )
+                            }
                         }
                     }
                 }

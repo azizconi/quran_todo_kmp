@@ -213,22 +213,22 @@ fun MushafScreen(
     DisposableEffect(memory) { onDispose { memory.stop() } }
     // The microphone is let go when the screen is left for another app (it is never kept in the background).
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (memory.isOn) memory.stop() }
-    var memoryRequest by remember { mutableStateOf<Pair<Int, AyahKey?>?>(null) }
+    var memoryRequest by remember { mutableStateOf<Triple<Int, AyahKey?, MemoryEnd>?>(null) }
     fun micGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-    fun beginMemory(pageNumber: Int, from: AyahKey?) {
+    fun beginMemory(pageNumber: Int, from: AyahKey?, end: MemoryEnd) {
         val page = (viewModel.loads.value[pageNumber] as? PageLoad.Ready)?.loaded?.page ?: return
         playerViewModel.stop()
-        memory.start(pageNumber, from, viewModel.wordTexts(page), micGranted())
+        memory.start(pageNumber, from, end, viewModel.wordTexts(page), micGranted())
     }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-        memoryRequest?.let { (pageNumber, from) -> beginMemory(pageNumber, from) }
+        memoryRequest?.let { (pageNumber, from, end) -> beginMemory(pageNumber, from, end) }
         memoryRequest = null
     }
-    fun requestMemory(pageNumber: Int, from: AyahKey?) {
+    fun requestMemory(pageNumber: Int, from: AyahKey?, end: MemoryEnd) {
         if (micGranted()) {
-            beginMemory(pageNumber, from)
+            beginMemory(pageNumber, from, end)
         } else {
-            memoryRequest = pageNumber to from
+            memoryRequest = Triple(pageNumber, from, end)
             micLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
@@ -240,10 +240,27 @@ fun MushafScreen(
             haptics.perform(if (pass.mistakes(lastOpened).isEmpty()) HapticKind.Tick else HapticKind.Reject)
         }
     }
+    // A page of the passage is done: a light tick.
+    val pagesDone = memoryPass?.let { p -> (p.firstPage..p.lastPage).count { p.pageDone(it) } } ?: 0
+    LaunchedEffect(pagesDone) {
+        if (pagesDone > 0 && memoryState == MemoryRecital.State.Listening) haptics.perform(HapticKind.Tick)
+    }
     LaunchedEffect(memoryState) {
-        if (memoryState == MemoryRecital.State.PageDone) {
+        if (memoryState == MemoryRecital.State.Done) {
             haptics.perform(if ((memoryPass?.mistakeCount ?: 0) == 0) HapticKind.Success else HapticKind.Reject)
         }
+    }
+    // The Arabic words of the pages of the passage, as they load, name the mistakes; the pages ahead are loaded in good time.
+    val wordsPass = memoryPass
+    LaunchedEffect(wordsPass?.currentPage, loads) {
+        val pass = wordsPass ?: return@LaunchedEffect
+        val at = pass.currentPage ?: pass.firstPage
+        for (n in at..minOf(at + 2, MushafPages.COUNT)) if (pass.covers(n)) viewModel.ensure(n)
+        val texts = HashMap<AyahKey, List<String>>()
+        for (n in pass.firstPage..minOf(pass.lastPage + 1, MushafPages.COUNT)) {
+            (loads[n] as? PageLoad.Ready)?.loaded?.page?.let { texts += viewModel.wordTexts(it) }
+        }
+        memory.addTexts(texts)
     }
     // DEBUG screenshots: `qhDemoState=memory` opens «По памяти» on this page as a frozen picture (60 % of the words open, one wrong).
     val memoryPage = (loads[route.page] as? PageLoad.Ready)?.loaded?.page
@@ -339,6 +356,15 @@ fun MushafScreen(
         if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1)
     }
 
+    // «По памяти»: the page turns by itself to the ayah being read (not for 5 s after the person turned a page by hand).
+    val readingPage = memoryPass?.currentPage
+    LaunchedEffect(readingPage) {
+        val target = readingPage ?: return@LaunchedEffect
+        if (pagerState.settledPage == target - 1) return@LaunchedEffect
+        if (lastTurnAt != 0L && SystemClock.uptimeMillis() - lastTurnAt < FollowIdleMillis) return@LaunchedEffect
+        if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1)
+    }
+
     BackHandler(enabled = check != null) { viewModel.requestExit() }
     BackHandler(enabled = memoryOn) { memory.stop() }
     LaunchedEffect(viewModel) {
@@ -408,7 +434,7 @@ fun MushafScreen(
             // A printed mushaf is turned from the left: the next page comes in from the left.
             reverseLayout = true,
             // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
-            userScrollEnabled = !checkShown && (!zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
+            userScrollEnabled = check == null && (!zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
             beyondViewportPageCount = 1,
             key = { it },
         ) { index ->
@@ -440,7 +466,7 @@ fun MushafScreen(
                         slot = slotState,
                         bodyHeightPx = bodyHeightPx,
                         marks = remember(selected, flash, playing, check, memoryPass, load.loaded.page) {
-                            memoryPass?.takeIf { it.page == number }?.let { memoryMarksFor(load.loaded.page, it, playing) }
+                            memoryPass?.takeIf { it.covers(number) }?.let { memoryMarksFor(load.loaded.page, it, playing) }
                                 ?: marksFor(load.loaded.page, selected ?: flash, playing, check)
                         },
                         interactive = !checkShown,
@@ -511,9 +537,15 @@ fun MushafScreen(
                 zoomOn = zoomOn,
                 onZoomToggle = { uiPrefs.setMushafZoomOn(!zoomOn) },
                 memoryLabel = voice.memoryMode,
-                onMemory = {
+                memoryEnds = listOf(
+                    MemoryEnd.Page to voice.memoryEndPage,
+                    MemoryEnd.Surah to voice.memoryEndSurah,
+                    MemoryEnd.Juz to voice.memoryEndJuz,
+                ),
+                onMemory = { end ->
+                    val from = selected?.takeIf { MushafPages.pageOf(it.surah, it.ayah) == currentPage }
                     selectedText = null
-                    requestMemory(currentPage, selected)
+                    requestMemory(currentPage, from, end)
                 },
             )
         }
@@ -612,7 +644,6 @@ fun MushafScreen(
             enter = fadeIn() + slideInVertically { it },
             exit = fadeOut() + slideOutVertically { it },
         ) {
-            val page = memoryPass?.page ?: currentPage
             MemoryPanel(
                 state = memoryState,
                 pass = memoryPass,
@@ -628,23 +659,7 @@ fun MushafScreen(
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 },
-                onNextPage = if (page < MushafPages.COUNT) {
-                    {
-                        memory.stop()
-                        scope.launch {
-                            if (reduced) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page)
-                            viewModel.ensure(page + 1)
-                            // The page may still be loading: wait for it a moment before listening.
-                            repeat(30) {
-                                if (viewModel.loads.value[page + 1] is PageLoad.Ready) return@repeat
-                                delay(100)
-                            }
-                            requestMemory(page + 1, null)
-                        }
-                    }
-                } else {
-                    null
-                },
+                onContinue = if (memory.nextAfter != null) ({ memory.continueOn(micGranted()) }) else null,
             )
         }
     }

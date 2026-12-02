@@ -47,7 +47,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
  * The bottom panel of «По памяти»: the voice pulse, which ayah is read now, the result of the ayah that opened last (no mistakes, or
- * the words that were missed or not exact), and at the end of the page its result with «Следующая страница» / «Ещё раз» / «Готово».
+ * the words that were missed or not exact), and at the end of the passage its result with «Дальше» / «Ещё раз» / «Готово».
  */
 @Composable
 internal fun MemoryPanel(
@@ -60,8 +60,8 @@ internal fun MemoryPanel(
     onStop: () -> Unit,
     onAgain: () -> Unit,
     onOpenSettings: () -> Unit,
-    /** Null on the last page. */
-    onNextPage: (() -> Unit)?,
+    /** Starts the next passage of the same kind; null at the end of the Quran. */
+    onContinue: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
@@ -97,7 +97,7 @@ internal fun MemoryPanel(
                             Pulse(level = if (reduced) 0f else level)
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    text = pass?.current?.let { copy.memoryListening(it.key.ayah) } ?: copy.memoryMode,
+                                    text = pass?.current?.let { listeningLabel(copy, pass, it.key) } ?: copy.memoryMode,
                                     style = QhTheme.type.title2,
                                     color = colors.ink,
                                     maxLines = 1,
@@ -130,7 +130,7 @@ internal fun MemoryPanel(
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.primary)
                         Text(copy.memoryChecking, style = QhTheme.type.callout, color = colors.inkSecondary)
                     }
-                    MemoryRecital.State.PageDone -> PageDone(pass, copy, onAgain, onStop, onNextPage)
+                    MemoryRecital.State.Done -> Done(pass, copy, onAgain, onStop, onContinue)
                 }
             }
         }
@@ -138,7 +138,7 @@ internal fun MemoryPanel(
 }
 
 @Composable
-private fun PageDone(pass: MemoryPass?, copy: ReaderVoiceCopy, onAgain: () -> Unit, onDone: () -> Unit, onNextPage: (() -> Unit)?) {
+private fun Done(pass: MemoryPass?, copy: ReaderVoiceCopy, onAgain: () -> Unit, onDone: () -> Unit, onContinue: (() -> Unit)?) {
     val colors = QhTheme.colors
     val count = pass?.mistakeCount ?: 0
     Row(
@@ -153,18 +153,18 @@ private fun PageDone(pass: MemoryPass?, copy: ReaderVoiceCopy, onAgain: () -> Un
             modifier = Modifier.size(22.dp),
         )
         Column {
-            Text(copy.pageDone, style = QhTheme.type.title2, color = colors.ink)
+            Text(copy.memoryDone, style = QhTheme.type.title2, color = colors.ink)
             Text(if (count == 0) copy.pageClean else copy.pageMistakes(count), style = QhTheme.type.callout, color = colors.inkSecondary)
         }
     }
-    // The ayahs with mistakes, at most three lines (the page shows the rest in red).
+    // The ayahs with mistakes, at most three lines (the pages show the rest in red).
     pass?.wrongAyahs?.take(3)?.forEach { ResultLine(pass, it.key, copy) }
-    if (onNextPage != null) {
-        QhButton(text = copy.nextPageAction, onClick = tracked("page_done_next_page", onNextPage), icon = Icons.Rounded.ChevronLeft, modifier = Modifier.fillMaxWidth())
+    if (onContinue != null) {
+        QhButton(text = copy.memoryContinue, onClick = tracked("memory_done_continue", onContinue), icon = Icons.Rounded.ChevronLeft, modifier = Modifier.fillMaxWidth())
     }
     Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-        QhButton(text = copy.againAction, onClick = tracked("page_done_again", onAgain), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
-        QhButton(text = copy.doneAction, onClick = tracked("page_done_done", onDone), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
+        QhButton(text = copy.againAction, onClick = tracked("memory_done_again", onAgain), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
+        QhButton(text = copy.doneAction, onClick = tracked("memory_done_done", onDone), variant = QhButtonVariant.Tonal, size = QhButtonSize.M, modifier = Modifier.weight(1f))
     }
 }
 
@@ -175,7 +175,7 @@ private fun ResultLine(pass: MemoryPass, key: AyahKey, copy: ReaderVoiceCopy) {
     val wrong = pass.mistakes(key)
     val texts = pass.items.firstOrNull { it.key == key }?.texts.orEmpty()
     val text = when {
-        wrong.isEmpty() -> copy.memoryClean(key.ayah)
+        wrong.isEmpty() -> copy.memoryCleanPattern.replace("{n}", ayahLabel(pass, key))
         texts.isNotEmpty() -> {
             fun named(list: List<MemoryMistake>) = list.take(3).mapNotNull { texts.getOrNull(it.word)?.let { w -> "«$w»" } }.joinToString(" ")
             val missed = wrong.filter { it.missed }
@@ -185,9 +185,9 @@ private fun ResultLine(pass: MemoryPass, key: AyahKey, copy: ReaderVoiceCopy) {
                 if (other.isNotEmpty()) add("${copy.memoryNotExact} ${named(other)}")
             }
             // "Ayah 4: mistakes" gives the head "Ayah 4" (each language puts the number in its own place).
-            copy.memoryMistakes(key.ayah).substringBefore(":") + ": " + parts.joinToString(" · ")
+            copy.memoryMistakesPattern.substringBefore(":").replace("{n}", ayahLabel(pass, key)) + ": " + parts.joinToString(" · ")
         }
-        else -> copy.memoryMistakes(key.ayah)
+        else -> copy.memoryMistakesPattern.replace("{n}", ayahLabel(pass, key))
     }
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(
@@ -199,6 +199,13 @@ private fun ResultLine(pass: MemoryPass, key: AyahKey, copy: ReaderVoiceCopy) {
         Text(text, style = QhTheme.type.label, color = if (wrong.isEmpty()) colors.inkSecondary else colors.due, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** "5", or "2:5" when the passage runs over more than one surah (only then the surah is named). */
+private fun ayahLabel(pass: MemoryPass, key: AyahKey): String =
+    if (pass.items.any { it.key.surah != key.surah }) "${key.surah}:${key.ayah}" else key.ayah.toString()
+
+private fun listeningLabel(copy: ReaderVoiceCopy, pass: MemoryPass, key: AyahKey): String =
+    copy.memoryListeningPattern.replace("{n}", ayahLabel(pass, key))
 
 /** The "I hear you" pulse: a halo that grows with the voice around the closed eye of the mode. */
 @Composable
