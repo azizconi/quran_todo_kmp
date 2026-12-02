@@ -488,6 +488,9 @@ def draw_screen(img, xo, st, spec, pops):
 
 
 # ---------------------------------------------------------------- inputs
+LAST_PLATFORM = "android"
+
+
 def load_raw(fmt, lang, sid, placeholders):
     """Returns (PIL image, box fractions, is_placeholder) or None. Boxes of storyboard.json (checked by eye) win over boxes.json.
     Fallbacks: ios/<device> -> android/<device> -> android/phone; then (only with --placeholders) the old captures."""
@@ -509,6 +512,8 @@ def load_raw(fmt, lang, sid, placeholders):
                     box = SB.get("boxes_ios", {}).get(sid) or bj.get(name) or bj.get(sid) or SB["boxes"].get(sid)
                 else:
                     box = SB["boxes"].get(sid) or bj.get(name) or bj.get(sid)
+                global LAST_PLATFORM
+                LAST_PLATFORM = plat
                 return Image.open(p).convert("RGB"), box, False
     if placeholders:
         ph = SB["placeholders"][sid]
@@ -825,6 +830,7 @@ sys.path.insert(0, str(ROOT / "screens_v3"))
 sys.path.insert(0, str(ROOT / "app_store_screenshots"))
 sys.path.insert(0, str(ROOT / "brand_v3"))
 import build_v3 as B3  # noqa: E402
+import snap_block  # noqa: E402
 
 _KEYS = ("W", "H", "MARGIN", "HEAD_TOP", "HEAD_MAX", "HEAD_MIN", "SUB_SIZE_MAX", "SUB_SIZE_MIN", "DEV_W", "DEV_GAP",
          "DEV_TOP_MIN", "BEZEL", "RIM", "DEV_R", "POP_W", "device")
@@ -855,10 +861,23 @@ def dominant(im):
     return max(t.getcolors(72 * 144))[1]
 
 
-def lift_out(shot, px):
+def snapped(shot, sid, box, label):
+    """(px rect, radius, colour around the block) of the pop block: snapped to the real UI block when the storyboard has a
+    `snap` spec for this screen and platform, else the rough box."""
+    spec = SB.get("snap", {}).get(sid, {}).get(LAST_PLATFORM)
+    if spec and V3_FLAT:
+        x0, y0, x1, y1, r, around = snap_block.snap(shot, spec, f"{label}/{LAST_PLATFORM}/{sid}")
+        return (x0, y0, x1, y1), r, around
+    if not box:
+        return None, 0, None
+    px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
+    return px, 0, dominant(shot)
+
+
+def lift_out(shot, px, color=None):
     """The capture with the source rectangle of the pop card painted over in the screen background (the card is lifted out)."""
     out = shot.copy()
-    ImageDraw.Draw(out).rectangle((px[0], px[1], px[2] - 1, px[3] - 1), fill=dominant(shot))
+    ImageDraw.Draw(out).rectangle((px[0], px[1], px[2] - 1, px[3] - 1), fill=color or dominant(shot))
     return out
 
 
@@ -887,9 +906,9 @@ def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
     c = copy["screens"][sid]
     img = B3.background(accent)
     tb = B3.draw_title(img, c["word"], v3_text(c, "sub1", mode), v3_text(c, "sub2", mode), accent, None)
-    px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height)) if box else None
-    sx, sy, scale = B3.device(img, lift_out(shot, px) if (V3_FLAT and px) else shot, max(tb + B3.DEV_GAP * S3, B3.DEV_TOP_MIN * S3))
-    if box:
+    px, rad, around = snapped(shot, sid, box, f"{lang}")
+    sx, sy, scale = B3.device(img, lift_out(shot, px, around) if (V3_FLAT and px) else shot, max(tb + B3.DEV_GAP * S3, B3.DEV_TOP_MIN * S3))
+    if px:
         cw, ch = px[2] - px[0], px[3] - px[1]
         # a very tall box would grow off the canvas: narrow the card so that it is at most 55 % of the canvas high
         B3.POP_W = min(_PLAY["POP_W"] if mode == "play" else _IOS["POP_W"], int(0.55 * B3.H * cw / ch))
@@ -899,7 +918,8 @@ def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
         lo, hi = tb + 28 * S3 + ph / 2, B3.H * S3 - 34 * S3 - ph / 2     # the card stays below the title and inside the canvas
         cy2 = max(min(cy, hi), lo) if lo <= hi else lo
         if V3_FLAT:
-            flat_card(img, shot, px, SB["screens"][sid]["tilt"], B3.W * S3 // 2, cy2, B3.POP_W * S3, S3, B3.rounded, 40 * S3)
+            flat_card(img, shot, px, SB["screens"][sid]["tilt"], B3.W * S3 // 2, cy2, B3.POP_W * S3, S3, B3.rounded,
+                      round(min(rad, 0.045 * shot.width) * B3.POP_W * S3 / cw) if rad >= 10 else 40 * S3)
         else:
             B3.pop_card(img, shot, px, SB["screens"][sid]["tilt"], (sx, int(sy + (cy2 - cy))), scale)
         B3.POP_W = _PLAY["POP_W"] if mode == "play" else _IOS["POP_W"]
@@ -920,8 +940,8 @@ def v3_banner(lang, placeholders):
     img = BR.banner_bg("emerald")
     BR.banner_title(img, lang, "emerald")
     box = SB.get("banner_box_feed", box) if sid == "13_feed" else SB.get("banner_box", box)
-    px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
-    BR.place_device(img, lift_out(shot, px) if V3_FLAT else shot, 800, 46, 290)
+    px, _r, around = snapped(shot, sid, box, f"{lang}/banner")
+    BR.place_device(img, lift_out(shot, px, around) if V3_FLAT else shot, 800, 46, 290)
     if V3_FLAT:
         flat_card(img, shot, px, -2.0, 790 * BR.S, 248 * BR.S, 360 * BR.S, BR.S, BR.rounded, 22 * BR.S)
     else:
