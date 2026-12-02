@@ -39,8 +39,10 @@ class LiveMatcher(
     private var streak = IntArray(words.size)
 
     /** One tick: the whole [heard] script (collapsed) so far. */
-    fun update(heard: String) {
-        val progress = PhoneticCheck.follow(words, heard, options)
+    fun update(heard: String) = update(PhoneticCheck.follow(words, heard, options))
+
+    /** One tick, the progress found another way (the forced alignment of [LiveFollower]). */
+    fun update(progress: PhoneticCheck.Progress) {
         if (progress.shown < shown) return
         shown = progress.shown
         verdicts = progress.verdicts

@@ -2,6 +2,7 @@ package tj.app.quran_todo.common.voice.live
 
 import kotlin.time.TimeSource
 import tj.app.quran_todo.common.voice.LogMel
+import tj.app.quran_todo.common.voice.PhonemeClasses
 import tj.app.quran_todo.common.voice.PhoneticCheck
 
 /**
@@ -22,8 +23,25 @@ interface Hearing {
     }
 }
 
-/** What the model heard in a piece of audio: the [script] (collapsed) and how long the mel and the model took. */
-class Heard(val script: String, val melMillis: Long, val modelMillis: Long)
+/**
+ * A [Hearing] that also gives the model's log-probabilities (the real model on both platforms; test fakes give only the script). The
+ * check by forced alignment ([tj.app.quran_todo.common.voice.ForcedAligner]) needs them.
+ */
+interface ProbHearing : Hearing {
+    /**
+     * The log-probabilities of the model for a finished log-mel ([Hearing.hear] takes the same input): one row of
+     * [PhonemeClasses.Count] values per output step, row-major. Empty when the run failed. Blocking.
+     */
+    fun logProbs(mel: FloatArray, frames: Int): FloatArray
+}
+
+/**
+ * What the model heard in a piece of audio: the [script] (collapsed), how long the mel and the model took, and the [logProbs]
+ * ([steps] rows of [PhonemeClasses.Count]) when the hearing gives them ([ProbHearing]), else null.
+ */
+class Heard(val script: String, val melMillis: Long, val modelMillis: Long, val logProbs: FloatArray? = null) {
+    val steps: Int get() = (logProbs?.size ?: 0) / PhonemeClasses.Count
+}
 
 /** The model with the transform in front of it: pads the audio, makes the log-mel, trims the frames and asks the [Hearing]. */
 class PhonemeHearing(private val hearing: Hearing, private val mel: LogMel) {
@@ -33,6 +51,7 @@ class PhonemeHearing(private val hearing: Hearing, private val mel: LogMel) {
         var script = ""
         var melNanos = 0L
         var modelNanos = 0L
+        val probs = if (hearing is ProbHearing) ArrayList<FloatArray>() else null
         var from = 0
         do {
             val to = minOf(pcm.size, from + piece)
@@ -48,16 +67,34 @@ class PhonemeHearing(private val hearing: Hearing, private val mel: LogMel) {
             }
             melNanos += started.elapsedNow().inWholeNanoseconds
             val modelStarted = TimeSource.Monotonic.markNow()
-            val heard = if (frames > 0) hearing.hear(trimmed, frames) else ""
+            val heard = when {
+                frames <= 0 -> ""
+                hearing is ProbHearing -> hearing.logProbs(trimmed, frames).let {
+                    probs!! += it
+                    PhonemeClasses.greedy(it, it.size / PhonemeClasses.Count)
+                }
+                else -> hearing.hear(trimmed, frames)
+            }
             modelNanos += modelStarted.elapsedNow().inWholeNanoseconds
             script = PhoneticCheck.collapse(script + heard)
             from = to
         } while (from < pcm.size)
-        return Heard(script, melNanos / 1_000_000, modelNanos / 1_000_000)
+        return Heard(script, melNanos / 1_000_000, modelNanos / 1_000_000, probs?.let { join(it) })
     }
 
     companion object {
         /** 0.4 s of zeros at both ends of the audio, as the model was trained. */
         const val Pad = 6400
+
+        /** The arrays one after another. */
+        fun join(parts: List<FloatArray>): FloatArray {
+            val out = FloatArray(parts.sumOf { it.size })
+            var at = 0
+            for (part in parts) {
+                part.copyInto(out, at)
+                at += part.size
+            }
+            return out
+        }
     }
 }

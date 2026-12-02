@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import tj.app.quran_todo.common.voice.LogMel
+import tj.app.quran_todo.common.voice.PhonemeClasses
 import tj.app.quran_todo.common.voice.WordVerdict
 
 class LiveFollowerTest {
@@ -131,6 +132,59 @@ class LiveFollowerTest {
         val entry = RecitationBench.hear(PhonemeHearing(FakeHearing(words), mel()), pcm)
         assertEquals(2, entry.chunks)
         assertEquals(2, entry.parts.size)
+    }
+
+    /**
+     * The real model's side ([ProbHearing]): one word of [arabic] per [FramesPerWord] frames, as sure log-probabilities (each sign
+     * one step, a blank after it); the word at [skip] is not said.
+     */
+    private class ProbFake(private val arabic: List<String>, private val skip: Int = -1) : ProbHearing {
+        override fun hear(mel: FloatArray, frames: Int): String =
+            logProbs(mel, frames).let { PhonemeClasses.greedy(it, it.size / PhonemeClasses.Count) }
+
+        override fun logProbs(mel: FloatArray, frames: Int): FloatArray {
+            val padFrames = 2 * 6400 / 160
+            val count = ((frames - padFrames) / FramesPerWord).coerceIn(0, arabic.size)
+            val steps = frames / 2
+            val out = FloatArray(steps * PhonemeClasses.Count) { if (it % PhonemeClasses.Count == 0) 0f else -20f }
+            var t = 10
+            for (index in 0 until count) {
+                if (index != skip) {
+                    for (label in PhonemeClasses.labels(arabic[index])) {
+                        if (t + 1 >= steps) break
+                        out[t * PhonemeClasses.Count] = -20f
+                        out[t * PhonemeClasses.Count + label] = 0f
+                        t += 2
+                    }
+                }
+                t += 4
+            }
+            return out
+        }
+    }
+
+    /** Surah Al-Ikhlas, the phonetic words of the app (`quran-phonetics.tsv`). */
+    private val ikhlas = listOf("قُل", "هُوَ", "لَاهُ", "ءَحَدڇ", "ءَلَاهُ", "صَمَدڇ")
+
+    @Test
+    fun withTheModelsProbabilitiesTheWordsAreAligned() {
+        val follower = LiveFollower(PhonemeHearing(ProbFake(ikhlas), mel()), ikhlas)
+        follower.push(tone(2.0))
+        val early = follower.tick()
+        assertTrue(early.shown in 1 until ikhlas.size, "shown ${early.shown}")
+        assertTrue(early.verdicts.all { it == WordVerdict.Correct }, "${early.verdicts}")
+        follower.push(tone(ikhlas.size * FramesPerWord / 100.0 - 1.5))
+        val final = follower.finish()
+        assertEquals(List(ikhlas.size) { WordVerdict.Correct }, final.judgement.verdicts)
+    }
+
+    @Test
+    fun withTheModelsProbabilitiesAWordNotSaidIsMissed() {
+        val follower = LiveFollower(PhonemeHearing(ProbFake(ikhlas, skip = 2), mel()), ikhlas)
+        follower.push(tone(ikhlas.size * FramesPerWord / 100.0 + 0.5))
+        val final = follower.finish()
+        assertEquals(WordVerdict.Missed, final.judgement.verdicts[2], "${final.judgement.verdicts}")
+        assertEquals(1, final.judgement.verdicts.count { it != WordVerdict.Correct })
     }
 
     companion object {

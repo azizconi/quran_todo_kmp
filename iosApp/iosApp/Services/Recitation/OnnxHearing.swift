@@ -5,10 +5,10 @@ import Foundation
 import OnnxRuntimeC
 
 /// The phoneme model on the phone: ONNX Runtime (official Microsoft build, C API), CPU execution provider (IOS_PRO_PLAN 6.3).
-/// Takes the finished log-mel of the shared `PhonemeHearing`, runs `tajweed-v2-int8.onnx` and decodes the CTC output greedily
-/// (blank = class 0, repeats removed), as the Android prototype does. `hear` blocks: call it off the main thread (the shared
-/// `LiveFollower` is driven from a background queue).
-final class OnnxHearing: NSObject, Hearing {
+/// Takes the finished log-mel of the shared `PhonemeHearing`, runs `tajweed-v2-int8.onnx` and gives its log-probabilities
+/// (`logProbs`, for the shared forced alignment) or the greedy script made from them (`hear`), as Android does. Both block: call
+/// them off the main thread (the shared `LiveFollower` is driven from a background queue).
+final class OnnxHearing: NSObject, ProbHearing {
     struct OrtError: Error, CustomStringConvertible { let description: String }
 
     private let api: OrtApi
@@ -41,17 +41,22 @@ final class OnnxHearing: NSObject, Hearing {
     }
 
     func hear(mel: KotlinFloatArray, frames: Int32) -> String {
+        let probs = logProbs(mel: mel, frames: frames)
+        return PhonemeClasses.shared.greedy(logProbs: probs, steps: probs.size / PhonemeClasses.shared.Count)
+    }
+
+    func logProbs(mel: KotlinFloatArray, frames: Int32) -> KotlinFloatArray {
         lock.lock(); defer { lock.unlock() }
         do {
-            let script = try run(mel: mel, frames: Int(frames))
+            let probs = try run(mel: mel, frames: Int(frames))
             failures = 0
-            return script
+            return probs
         } catch {
             // Not a silent empty answer: the loop that owns the microphone listens for this and ends in its `failed` state.
             NSLog("RECITATION hear failed: \(error)")
             failures += 1
             if failures == 2 { NotificationCenter.default.post(name: .recitationHearingFailed, object: nil, userInfo: ["error": "\(error)"]) }
-            return ""
+            return KotlinFloatArray(size: 0)
         }
     }
 
@@ -62,7 +67,7 @@ final class OnnxHearing: NSObject, Hearing {
         throw OrtError(description: message)
     }
 
-    private func run(mel: KotlinFloatArray, frames: Int) throws -> String {
+    private func run(mel: KotlinFloatArray, frames: Int) throws -> KotlinFloatArray {
         let count = Self.mels * frames
         var melValues = [Float](repeating: 0, count: count)
         // One bridge call for the whole mel, not one per value.
@@ -109,40 +114,19 @@ final class OnnxHearing: NSObject, Hearing {
         var dims = [Int64](repeating: 0, count: rank)
         try check(api.GetDimensions(info, &dims, rank))
         let steps = Int(dims[1]), classes = Int(dims[2])
-        guard steps > 0, classes > 1 else { throw OrtError(description: "output shape \(steps) x \(classes)") }
+        guard steps > 0, classes == Int(PhonemeClasses.shared.Count) else { throw OrtError(description: "output shape \(steps) x \(classes)") }
 
         var data: UnsafeMutableRawPointer?
         try check(api.GetTensorMutableData(output, &data))
         guard let data else { throw OrtError(description: "no output data") }
         let values = data.bindMemory(to: Float.self, capacity: steps * classes)
-
-        var out = String.UnicodeScalarView()
-        var previous = 0
-        for t in 0..<steps {
-            let row = t * classes
-            var best = 0
-            var bestValue = values[row]
-            for c in 1..<classes where values[row + c] > bestValue {
-                bestValue = values[row + c]
-                best = c
-            }
-            if best != 0, best != previous, best <= Self.phonemes.count { out.append(Self.phonemes[best - 1]) }
-            previous = best
-        }
-        return String(out)
+        // One bridge call for the whole output, not one per value.
+        return IosRecitationNative.shared.floatsFrom(pointer: values, count: Int32(steps * classes))
     }
 
     private static let inputNames: [UnsafePointer<CChar>?] = [UnsafePointer(strdup("mel")), UnsafePointer(strdup("riwaya"))]
     private static let outputNames: [UnsafePointer<CChar>?] = [UnsafePointer(strdup("logprobs"))]
 
     private static let mels = 80
-
-    /// The 42 signs of the model in the order of its config.json (output class i is `phonemes[i - 1]`, class 0 is the CTC blank).
-    private static let phonemes: [Unicode.Scalar] = [
-        0x0621, 0x0628, 0x062A, 0x062B, 0x062C, 0x062D, 0x062E, 0x062F, 0x0630, 0x0631, 0x0632, 0x0633, 0x0634, 0x0635,
-        0x0636, 0x0637, 0x0638, 0x0639, 0x063A, 0x0641, 0x0642, 0x0643, 0x0644, 0x0645, 0x0646, 0x0647, 0x0648, 0x064A,
-        0x0627,
-        0x06E6, 0x06E5, 0x064E, 0x064F, 0x0650, 0x06EA, 0x0640, 0x0672, 0x0687, 0x06BA, 0x06FE, 0x06DC, 0x0619,
-    ].map { Unicode.Scalar($0)! }
 }
 #endif

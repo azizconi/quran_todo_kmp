@@ -2,6 +2,8 @@ package tj.app.quran_todo.common.voice.live
 
 import kotlin.math.ceil
 import kotlin.time.TimeSource
+import tj.app.quran_todo.common.voice.ForcedAligner
+import tj.app.quran_todo.common.voice.PhonemeClasses
 import tj.app.quran_todo.common.voice.PhoneticCheck
 import tj.app.quran_todo.common.voice.SilenceSplitter
 import tj.app.quran_todo.common.voice.WordVerdict
@@ -63,12 +65,19 @@ class LatencyStats {
  * The audio is kept as *finished pieces* (cut at a pause, heard once, the script cached) and an *open tail* after the last of them
  * that is heard again on every tick. A tail longer than [MaxTailSeconds] is finished by force. The number of shown words never goes
  * down. [finish] hears the rest once more and judges the whole passage.
+ *
+ * When the hearing gives the model's log-probabilities ([ProbHearing], the real model), the words are judged by forced alignment
+ * ([ForcedAligner], VOICE_ACCURACY_PLAN step 2); otherwise (test fakes) by the greedy script ([PhoneticCheck]).
  */
 class LiveFollower(private val hearing: PhonemeHearing, private val words: List<String>) {
     private var audio = FloatArray(Hearing.SampleRate * 60)
     private var size = 0
     private val finished = ArrayList<String>()
+    private val finishedProbs = ArrayList<FloatArray?>()
     private var finishedEnd = 0
+    private val labels = words.map { PhonemeClasses.labels(it) }
+    private val graphStates = 2 * (words.size + 1) + 2 * labels.sumOf { it.size }
+    private val aligner = ForcedAligner()
     private var lastTickSize = 0
     private val matcher = LiveMatcher(words)
 
@@ -103,6 +112,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             modelMillis += heard.modelMillis
             finishedEnd += piece.size
             finished += heard.script
+            finishedProbs += heard.logProbs
         }
         val pieces = SilenceSplitter.split(tail)
         for (piece in pieces.dropLast(1)) closePiece(tail.copyOfRange(piece.first, piece.last + 1))
@@ -115,16 +125,24 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             tail = tail.copyOfRange(cut, tail.size)
         }
         var script = finished.joinToString("")
+        var tailProbs: FloatArray? = FloatArray(0)
         if (tail.size >= MinTailSamples) {
             val heard = hearing.hear(tail)
             melMillis += heard.melMillis
             modelMillis += heard.modelMillis
             script += heard.script
+            tailProbs = heard.logProbs
         }
         script = PhoneticCheck.collapse(script)
         val followStarted = TimeSource.Monotonic.markNow()
         // The shown words only grow: a later, shorter reading does not hide what was shown (the matcher keeps that).
-        matcher.update(script)
+        val probs = probsWith(tailProbs)
+        val steps = (probs?.size ?: 0) / PhonemeClasses.Count
+        if (probs != null && steps.toLong() * graphStates <= MaxAlignCells) {
+            matcher.update(aligner.align(probs, steps, labels, prefix = true).progress())
+        } else {
+            matcher.update(script)
+        }
         val followMillis = followStarted.elapsedNow().inWholeMilliseconds
         val tickMillis = started.elapsedNow().inWholeMilliseconds
         latency.add(tickMillis)
@@ -173,6 +191,12 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         return best
     }
 
+    /** The log-probabilities of the finished pieces and then [tail]; null when the hearing does not give them. */
+    private fun probsWith(tail: FloatArray?): FloatArray? {
+        if (tail == null || finishedProbs.any { it == null }) return null
+        return PhonemeHearing.join(finishedProbs.filterNotNull() + tail)
+    }
+
     /** The audio after the finished pieces (the open tail), for the follower that takes over in a long session. */
     fun tailAudio(): FloatArray = audio.copyOfRange(minOf(finishedEnd, size), size)
 
@@ -181,6 +205,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         var script = finished.joinToString("")
         var melMillis = 0L
         var modelMillis = 0L
+        val restProbs = ArrayList<FloatArray?>()
         val rest = audio.copyOfRange(minOf(finishedEnd, size), size)
         if (rest.isNotEmpty()) {
             for (range in SilenceSplitter.split(rest)) {
@@ -188,11 +213,17 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
                 script += heard.script
                 melMillis += heard.melMillis
                 modelMillis += heard.modelMillis
+                restProbs += heard.logProbs
             }
         }
         val collapsed = PhoneticCheck.collapse(script)
         val judgeStarted = TimeSource.Monotonic.markNow()
-        val judgement = PhoneticCheck.judge(words, collapsed, PhoneticCheck.Options.Tuned)
+        val probs = if (restProbs.any { it == null }) null else probsWith(PhonemeHearing.join(restProbs.filterNotNull()))
+        val judgement = if (probs != null) {
+            aligner.align(probs, probs.size / PhonemeClasses.Count, labels).judgement()
+        } else {
+            PhoneticCheck.judge(words, collapsed, PhoneticCheck.Options.Tuned)
+        }
         return FinalState(
             judgement = judgement,
             marks = matcher.finalMarks(judgement),
@@ -218,5 +249,11 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
 
         /** Less than half a second of new audio is not worth a run. */
         const val MinTailSamples = Hearing.SampleRate / 2
+
+        /**
+         * Frames times states of the alignment above which a live tick falls back to the greedy match (the final judgement always
+         * aligns): about 3 minutes of a page of text, tens of milliseconds on a phone.
+         */
+        const val MaxAlignCells = 8_000_000L
     }
 }

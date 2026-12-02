@@ -483,25 +483,123 @@ def pct(a, b):
     return "%5.1f %%" % (100.0 * a / b) if b else "   —   "
 
 
+PHONEME_CLASS = {c: i + 1 for i, c in enumerate(PHONEMES)}
+
+
+def labels_of(words):
+    return [[PHONEME_CLASS[c] for c in w if c in PHONEME_CLASS] if w != "-" else [] for w in words]
+
+
+def make_judge(args):
+    """(clip, heard entry, words) -> (verdicts, extras) by the chosen method."""
+    if args.method == "greedy":
+        return lambda clip, h, words: judge_tuned(words, h["heard"])
+    import numpy as np
+    import voice_align_ref as align_ref
+    params = align_ref.Params(**{k: float(v) for k, v in (kv.split("=") for kv in args.params.split(",") if kv)})
+    cache = {}
+
+    def judge(clip, h, words):
+        if clip["id"] not in cache:
+            path = os.path.join(args.work, "logprobs", clip["id"] + ".npy")
+            cache[clip["id"]] = np.load(path).astype(np.float32) if os.path.exists(path) else np.zeros((0, 43), np.float32)
+        lp = cache[clip["id"]]
+        if len(lp) == 0:
+            return [ref.MISSED] * len(words), []
+        result = align_ref.align(lp, labels_of(words), params)
+        return result.verdicts, result.extras
+    return judge
+
+
+def damage_test(args, rows, judge, phonetics):
+    """Correct recitations against a damaged text: a word put in that was not read (-> missed), a word changed to another one
+    (-> replaced), a word taken out (-> extra). The audio is real; only the expected text is changed, so the truth is known."""
+    import random
+    pool = [w for ws in phonetics.values() if ws for w in ws if w != "-" and len(w) >= 2]
+
+    def donor(rng, near, low=0.0, high=0.5):
+        for _ in range(2000):
+            w = rng.choice(pool)
+            if w != near and abs(len(w) - len(near)) <= 2 and low <= difflib.SequenceMatcher(None, w, near).ratio() < high:
+                return w
+        return None
+
+    found = collections.Counter()
+    total = collections.Counter()
+    false_other = collections.Counter()
+    words_other = collections.Counter()
+    for clip, h, words, _, _ in rows:
+        if clip["label"] != "correct" or len(words) < 2:
+            continue
+        rng = random.Random(clip["id"])
+        group = clip["set"]
+        cases = []
+        i = rng.randrange(len(words))
+        cases.append(("replaced", words[:i] + [donor(rng, words[i]) or "-"] + words[i + 1:], i))
+        i = rng.randrange(len(words))
+        similar = donor(rng, words[i], 0.5, 0.8) if len(words[i]) >= 3 else None
+        if similar:
+            # A near word (half to four fifths of the signs alike): the mistakes a learner really makes.
+            cases.append(("replaced by a near word", words[:i] + [similar] + words[i + 1:], i))
+        i = rng.randrange(len(words) + 1)
+        cases.append(("missed", words[:i] + [donor(rng, words[min(i, len(words) - 1)]) or "-"] + words[i:], i))
+        if len(words) >= 3:
+            i = rng.randrange(1, len(words) - 1)
+            cases.append(("extra", words[:i] + words[i + 1:], i))
+        for kind, damaged, at in cases:
+            verdicts, extras = judge(clip, h, damaged)
+            verdicts = [ref.OK if v == "unsure" else v for v in verdicts]
+            if kind == "extra":
+                hit = any(gap in (at, at) for gap, _ in extras) or any(
+                    verdicts[k] != ref.OK for k in (at - 1, at) if 0 <= k < len(verdicts))
+                near = {at - 1, at}
+            else:
+                hit = verdicts[at] != ref.OK
+                near = {at}
+            for key in (kind, kind + " / " + group):
+                total[key] += 1
+                found[key] += hit
+            other = [k for k in range(len(verdicts)) if k not in near]
+            false_other[kind] += sum(verdicts[k] != ref.OK for k in other)
+            words_other[kind] += len(other)
+    print("\nDAMAGED TEXT ON CORRECT RECITATIONS (found: the damaged place is flagged; other: false errors on the rest, per 100 words)\n")
+    for key in sorted(total):
+        extra = ""
+        if key in false_other:
+            extra = "   other: %.1f" % (100.0 * false_other[key] / max(1, words_other[key]))
+        print("%-26s %6d  %s%s" % (key, total[key], pct(found[key], total[key]), extra))
+
+
 def cmd_score(args):
     phonetics = load_phonetics()
     clips = json.load(open(os.path.join(args.work, "clips.json"), encoding="utf-8"))
     heard = json.load(open(os.path.join(args.work, args.heard), encoding="utf-8"))
+    judge = make_judge(args)
     rows = []
     mismatches = 0
+    unsure = 0
+    if args.sets:
+        clips = [c for c in clips if c["set"] in args.sets.split(",")]
     for clip in clips:
         h = heard.get(clip["id"])
         if h is None:
             continue
         words, offsets = passage_words(phonetics, clip)
-        verdicts, extras = judge_tuned(words, h["heard"])
-        ref_verdicts, ref_extras = judge_tuned(words, h["heard"], ref.THRESHOLD, tolerate_repeats=False)
-        if (ref_verdicts, ref_extras) != ref.judge(words, h["heard"]):
-            mismatches += 1
+        verdicts, extras = judge(clip, h, words)
+        unsure += verdicts.count("unsure")
+        verdicts = [ref.OK if v == "unsure" else v for v in verdicts]
+        if args.method == "greedy":
+            ref_verdicts, ref_extras = judge_tuned(words, h["heard"], ref.THRESHOLD, tolerate_repeats=False)
+            if (ref_verdicts, ref_extras) != ref.judge(words, h["heard"]):
+                mismatches += 1
         clip["offsets"] = offsets
         rows.append((clip, h, words, verdicts, extras))
     if mismatches:
         print("WARNING: the port disagrees with voice_phonetic_ref.py on %d clips" % mismatches)
+    print("method: %s; %d words were 'unsure' (shown as read)" % (args.method, unsure))
+    if args.damage:
+        damage_test(args, rows, judge, phonetics)
+        return
 
     def group_of(clip, h):
         groups = ["all", "set:" + clip["set"]]
@@ -624,6 +722,10 @@ def main():
     p.add_argument("--work", required=True)
     p.add_argument("--heard", default="heard.json")
     p.add_argument("--worst", type=int, default=15)
+    p.add_argument("--method", choices=["greedy", "align"], default="greedy")
+    p.add_argument("--params", default="", help="align: Params overrides, e.g. ok_loss=1.0,filler=4")
+    p.add_argument("--damage", action="store_true", help="the damaged-text test instead of the tables")
+    p.add_argument("--sets", default="", help="score only these sets (comma separated)")
     args = parser.parse_args()
     {"fetch": cmd_fetch, "hear": cmd_hear, "score": cmd_score}[args.cmd](args)
 
