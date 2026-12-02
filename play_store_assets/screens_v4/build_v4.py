@@ -214,7 +214,7 @@ def background(st, size, anchors, pair, W1, accents_b):
             add_blob(img, xo + 0.85 * W1, 0.02 * H, 0.62 * W1, ga, 70)
         if pair:
             c1, c2 = A_PAL[anchors[0][1]][0], A_PAL[anchors[1][1]][0]
-            draw_mark(img, W1, int(0.44 * H), int(2.5 * W1), 6, lerp(c1, c2, 0.5), A_BG, 0.34)
+            draw_mark(img, W1, int(0.16 * H), int(1.9 * W1), 4, lerp(c1, c2, 0.5), A_BG, 0.26)
             H1 = H
             pts = []
             for i in range(41):
@@ -225,7 +225,7 @@ def background(st, size, anchors, pair, W1, accents_b):
             glow_curve(img, pts, P(5), c1, c2, 0.9, P(26))
         else:
             c = A_PAL[anchors[0][1]][0]
-            draw_mark(img, int(0.70 * W1), int(0.40 * H), int(1.75 * W1), -9, lerp(c, A_BG, 0.2), A_BG, 0.30)
+            draw_mark(img, int(0.66 * W1), int(0.17 * H), int(1.25 * W1), -6, lerp(c, A_BG, 0.1), A_BG, 0.26)
         top = Image.linear_gradient("L").resize((Wt, int(0.34 * H))).point(lambda v: int((255 - v) * 0.5))
         sh = Image.new("RGBA", top.size, A_BG + (255,))
         sh.putalpha(top)
@@ -243,13 +243,13 @@ def background(st, size, anchors, pair, W1, accents_b):
         ring(img, W1, int(0.47 * H), int(0.70 * W1), P(1.5), B_GREEN, 90)
         draw_mark(img, W1, int(0.47 * H), int(1.15 * W1), 0, B_GREEN, (12, 80, 60), 0.10)
     else:
-        draw_mark(img, int(0.72 * W1), int(0.42 * H), int(1.55 * W1), -9, B_GREEN, (12, 80, 60), 0.07)
+        draw_mark(img, int(0.66 * W1), int(0.17 * H), int(1.25 * W1), -6, B_GREEN, (12, 80, 60), 0.06)
     return img
 
 
 # ---------------------------------------------------------------- headline, chip
 def fit_head(lines, max_w, hmax, hmin):
-    """Largest headline size (final px) at which every line fits one row of max_w (final px): no hyphenation, shrink."""
+    """Largest size (final px) at which every line fits one row of max_w: no hyphenation, shrink instead."""
     size = hmax
     while size > hmin:
         f = font(FONT_HEAVY, size)
@@ -259,20 +259,31 @@ def fit_head(lines, max_w, hmax, hmin):
     return size
 
 
-def draw_headline(img, xo, st, accent, l1, l2, size, margin, top):
-    """xo, margin, top, size in final px (xo is the offset of this screen on the canvas, S-pixels handled inside)."""
+def fit_sub(lines, max_w, hmax, hmin, max_lines=2):
+    size = hmax
+    while size > hmin:
+        f = font(FONT_BOLD, size)
+        if all(len(wrap(t, f, max_w)) <= max_lines for t in lines):
+            break
+        size -= 1
+    return size
+
+
+def draw_headline(img, xo, st, accent, l1, l2, h1, h2, margin, top, W):
+    """l1: huge word (Heavy, white/dark green); l2: benefit line(s) in the accent, up to two lines, two always reserved."""
     d = ImageDraw.Draw(img)
-    f = font(FONT_HEAVY, size)
+    f1, f2 = font(FONT_HEAVY, h1), font(FONT_BOLD, h2)
     if st == "A":
-        c1, c2 = A_TEXT, lerp(A_PAL[accent][0], A_TEXT, 0.12)
+        c1, c2 = A_TEXT, lerp(A_PAL[accent][0], A_TEXT, 0.08)
     else:
         c1, c2 = B_TEXT, B_GOLD if accent == "gold" else B_GREEN
-    b1 = top + 0.74 * size
-    b2 = b1 + 1.10 * size
     x = P(xo) + P(margin)
-    d.text((x, P(b1)), l1, font=f, fill=c1, anchor="ls")
-    d.text((x, P(b2)), l2, font=f, fill=c2, anchor="ls")
-    return b2 + 0.22 * size
+    b1 = top + 0.74 * h1
+    d.text((x, P(b1)), l1, font=f1, fill=c1, anchor="ls")
+    y = b1 + 0.24 * h1 + 0.80 * h2
+    for k, ln in enumerate(wrap(l2, f2, W - 2 * margin)[:2]):
+        d.text((x, P(y + k * 1.16 * h2)), ln, font=f2, fill=c2, anchor="ls")
+    return y + 1.16 * h2 + 0.22 * h2
 
 
 def draw_chip(img, xo, st, accent, text, margin, y, h):
@@ -361,7 +372,7 @@ def place_device(img, st, accent, body, x, y, R):
     overlay(img, body, x, y)
 
 
-def pop_card(img, st, accent, crop, pw, tilt, cx, cy, W1, xo, top_min, bot_max):
+def pop_card(img, st, accent, crop, pw, tilt, cx, cy, W1, xmin, xmax, top_min, bot_max):
     """Lays the cropped region (enlarged to pw S-px) over the canvas, centre (cx, cy) in canvas S-px, clamped to its screen."""
     ph = int(crop.height * pw / crop.width)
     Rc = int(pw * 0.042)
@@ -392,27 +403,24 @@ def pop_card(img, st, accent, crop, pw, tilt, cx, cy, W1, xo, top_min, bot_max):
         lay = lay.rotate(tilt, resample=Image.Resampling.BICUBIC, expand=True)
     # clamp: stay inside this screen (allow 3% bleed), below the chip row, above the bottom margin
     half_w = (pw * math.cos(math.radians(abs(tilt))) + ph * math.sin(math.radians(abs(tilt)))) / 2
-    cx = min(max(cx, P(xo) + half_w - 0.03 * W1), P(xo) + W1 - half_w + 0.03 * W1)
+    cx = min(max(cx, xmin + half_w - 0.03 * W1), xmax - half_w + 0.03 * W1)
     half_h = (ph * math.cos(math.radians(abs(tilt))) + pw * math.sin(math.radians(abs(tilt)))) / 2
     cy = min(max(cy, P(top_min) + half_h), P(bot_max) - half_h)
     overlay(img, lay, cx - lay.width // 2, cy - lay.height // 2)
 
 
 # ---------------------------------------------------------------- one screen (foreground)
-def draw_screen(img, xo, st, spec):
-    """xo: left of this screen on the canvas, final px."""
+def draw_screen(img, xo, st, spec, pops):
+    """xo: left of this screen on the canvas, final px. The pop card is queued in `pops` (drawn after every device)."""
     W, H = spec["W"], spec["H"]
     shot = spec["shot"]
     accent = spec["accent"]
-    hs = spec["hsize"]
+    h1, h2 = spec["h1"], spec["h2"]
     land = shot.width > shot.height
     margin = round(0.056 * W)
-    top_pad = 0.052 * H
-    chip_h = 0.92 * hs
-    # first pass: text block height and minimal device top
-    b_end = top_pad + 0.74 * hs + 1.10 * hs + 0.22 * hs
-    chip_y = b_end + 0.28 * hs
-    min_top = chip_y + chip_h + 0.55 * hs
+    top_pad = 0.045 * H
+    end = top_pad + 0.74 * h1 + 0.24 * h1 + 0.80 * h2 + 1.16 * h2 + 0.22 * h2
+    min_top = end + 0.022 * H
     aspect = shot.height / shot.width
     if land:
         dw = round(0.90 * W)
@@ -427,39 +435,46 @@ def draw_screen(img, xo, st, spec):
         top = max(min_top, H - 0.90 * dev_h)
         extra = top - min_top
     shift = 0.38 * extra
-    bottom = draw_headline(img, xo, st, accent, spec["l1"], spec["l2"], hs, margin, top_pad + shift)
-    draw_chip(img, xo, st, accent, spec.get("chip"), margin, chip_y + shift, chip_h)
+    draw_headline(img, xo, st, accent, spec["l1"], spec["l2"], h1, h2, margin, top_pad + shift, W)
     body, off, scale, R = build_device(st, shot, P(dw), spec["frame"], "land" if land else "port", spec["island"])
     dx = P(xo) + (P(W) - body.width) // 2
     dy = P(top)
     place_device(img, st, accent, body, dx, dy, R)
-    # pop card
     box = spec["box"]
     if box:
         x0, y0, x1, y1 = box[0] * shot.width, box[1] * shot.height, box[2] * shot.width, box[3] * shot.height
         crop = shot.crop((round(x0), round(y0), round(x1), round(y1)))
-        pw_px = min(0.94 * P(W), crop.width * scale * 1.34, 0.36 * P(H) * crop.width / crop.height)
-        pw = int(pw_px)
-        ccx = dx + off + (box[0] + box[2]) / 2 * shot.width * scale
+        pw = int(min(0.94 * P(W), crop.width * scale * 1.34, 0.46 * P(H) * crop.width / crop.height))
+        ccx = dx + off + (box[0] + box[2]) / 2 * shot.width * scale + spec.get("pop_dx", 0) * P(W)
         ccy = dy + off + (box[1] + box[3]) / 2 * shot.height * scale
-        pop_card(img, st, accent, crop, pw, spec["tilt"], ccx, ccy, P(W), xo, chip_y + chip_h + 0.25 * hs, H - 0.03 * H)
+        xmin, xmax = spec.get("bounds", (P(xo), P(xo + W)))
+        pops.append(lambda: pop_card(img, st, accent, crop, pw, spec["tilt"], ccx, ccy, P(W), xmin, xmax,
+                                     min_top - 0.01 * H, H - 0.03 * H))
 
 
 # ---------------------------------------------------------------- inputs
 def load_raw(fmt, lang, sid, placeholders):
-    """Returns (PIL image, box fractions, is_placeholder) or None."""
+    """Returns (PIL image, box fractions, is_placeholder) or None. Boxes of storyboard.json (checked by eye) win over boxes.json.
+    Fallbacks: ios/<device> -> android/<device> -> android/phone; then (only with --placeholders) the old captures."""
     f = FORMATS[fmt]
-    d = RAW4 / f["platform"] / f["device"] / lang
-    p = d / f"{sid}.png"
-    if p.exists():
-        boxes = {}
-        if (d / "boxes.json").exists():
-            boxes = json.loads((d / "boxes.json").read_text())
-        return Image.open(p).convert("RGB"), boxes.get(sid) or SB["boxes"].get(sid), False
+    name = SB["screens"][sid].get("raw", sid)
+    cands = [(f["platform"], f["device"])]
+    if f["platform"] == "ios":
+        cands.append(("android", "phone"))
+    if f["device"] == "tablet":
+        cands.append(("android", "phone"))
+    for plat, dev in cands:
+        d = RAW4 / plat / dev / lang
+        p = d / f"{name}.png"
+        if p.exists():
+            box = SB["boxes"].get(sid)
+            if box is None and (d / "boxes.json").exists():
+                box = json.loads((d / "boxes.json").read_text()).get(sid)
+            return Image.open(p).convert("RGB"), box, False
     if placeholders:
         ph = SB["placeholders"][sid]
         return Image.open(ROOT / ph["src"]).convert("RGB"), ph["box"], True
-    print("MISSING", p)
+    print("MISSING", sid, fmt)
     return None
 
 
@@ -484,8 +499,10 @@ def render_set(st, fmt, lang, ids, placeholders):
     W, H = f["size"]
     copy = load_copy(lang)
     margin = round(0.056 * W)
-    lines = [copy["screens"][s][k] for s in SB["order"] for k in ("l1", "l2")]
-    hs = fit_head(lines, W - 2 * margin, 0.092 * W, 0.045 * W)
+    l1s = [copy["screens"][k]["l1"] for k in SB["order"]]
+    l2s = [copy["screens"][k]["l2"] for k in SB["order"]]
+    h1 = fit_head(l1s, W - 2 * margin, 0.14 * W, 0.07 * W)
+    h2 = fit_sub(l2s, W - 2 * margin, 0.058 * W, 0.04 * W)
     pano = [s for s in SB["panorama"] if s in ids]
     groups = [pano] if len(pano) == 2 else []
     groups += [[s] for s in ids if s not in pano or len(pano) < 2]
@@ -498,14 +515,20 @@ def render_set(st, fmt, lang, ids, placeholders):
                 continue
             shot, box, isph = raw
             c = copy["screens"][sid]
-            specs.append(dict(W=W, H=H, shot=shot, box=box, accent=accent_for(st, sid), hsize=hs, l1=c["l1"], l2=c["l2"],
-                              chip=(lambda ch: ch.get(f["store"]) if isinstance(ch, dict) else ch)(c.get("chip")), tilt=SB["screens"][sid]["tilt"], frame=f["frame"], island=isph, sid=sid))
+            specs.append(dict(W=W, H=H, shot=shot, box=box, accent=accent_for(st, sid), h1=h1, h2=h2, l1=c["l1"], l2=c["l2"],
+                              tilt=SB["screens"][sid]["tilt"], frame=f["frame"], island=isph, sid=sid))
         if not specs:
             continue
         n = len(specs)
+        if n == 2:
+            specs[0]["pop_dx"] = 0.19
+            specs[0]["bounds"] = specs[1]["bounds"] = (0, 2 * P(W))
         img = background(st, (P(W) * n, P(H)), [(P(W) * i, sp["accent"]) for i, sp in enumerate(specs)], n == 2, P(W), None)
+        pops = []
         for i, sp in enumerate(specs):
-            draw_screen(img, W * i, st, sp)
+            draw_screen(img, W * i, st, sp, pops)
+        for job in reversed(pops):
+            job()
         for i, sp in enumerate(specs):
             part = img.crop((P(W) * i, 0, P(W) * (i + 1), P(H))).resize((W, H), Image.Resampling.LANCZOS).convert("RGB")
             out[sp["sid"]] = part
@@ -541,68 +564,67 @@ def wrap(text, f, max_w):
 
 
 def render_banner(st, lang, placeholders):
+    """Feature graphic 1024x500: brand word + tagline + one line on the left; on the right a phone with the frozen
+    'По памяти' screen and a large crop of its panel."""
     BW, BH = 1024, 500
     copy = load_copy(lang)
     raw = load_raw("phone", lang, "02_memory", placeholders)
     if raw is None:
         return None
     shot, box, isph = raw
-    acc = "emerald" if st == "A" else "emerald"
+    bn = copy["banner"]
     size = (P(BW), P(BH))
     if st == "A":
         c, ga, gb = A_PAL["emerald"]
         img = Image.new("RGBA", size, A_BG + (255,))
-        add_blob(img, P(-30), P(560), P(560), ga, 235)
-        add_blob(img, P(1040), P(300), P(520), A_PAL["sky"][1], 225)
-        add_blob(img, P(720), P(560), P(380), lerp(ga, gb, 0.5), 120)
-        draw_mark(img, P(770), P(230), P(780), -8, lerp(c, A_BG, 0.2), A_BG, 0.22)
-        tcol, ccol, scol = A_TEXT, A_TEXT, lerp(c, A_TEXT, 0.12)
+        add_blob(img, P(-30), P(560), P(560), ga, 255)
+        add_blob(img, P(1040), P(300), P(520), A_PAL["sky"][1], 235)
+        add_blob(img, P(720), P(560), P(380), lerp(ga, gb, 0.5), 140)
+        draw_mark(img, P(560), P(150), P(620), -8, lerp(c, A_BG, 0.1), A_BG, 0.26)
+        tcol, scol = A_TEXT, lerp(c, A_TEXT, 0.08)
     else:
         img = vgradient(size, B_IVORY, B_IVORY2)
         add_blob(img, P(150), P(520), P(460), B_GREEN, 46)
         add_blob(img, P(980), P(60), P(380), B_GOLD, 40)
         lattice(img, B_GREEN, 0.20, P(120), fade=False)
-        draw_mark(img, P(790), P(240), P(700), -8, B_GREEN, (12, 80, 60), 0.08)
-        tcol, ccol, scol = B_TEXT, B_TEXT, B_GREEN
+        draw_mark(img, P(560), P(150), P(620), -8, B_GREEN, (12, 80, 60), 0.09)
+        tcol, scol = B_TEXT, B_GREEN
     d = ImageDraw.Draw(img)
-    t1, t2 = split_title(copy["banner"]["title"])
-    x = 56
-    # fit big word
-    hs = 150
-    while tw(t1, font(FONT_HEAVY, hs)) > 330 * S:
+    word = bn.get("title", "")
+    x, mw = 56, 440
+    hs = 170
+    while tw(word, font(FONT_HEAVY, hs)) > (mw - 46) * S:
         hs -= 4
-    sf = font(FONT_BOLD, 46)
-    t2s = 46
-    while t2 and tw(t2, font(FONT_BOLD, t2s)) > 440 * S:
-        t2s -= 2
-    subf = font(FONT_SEMI, 27)
-    sub = wrap(copy["banner"]["sub"], subf, 430)
-    block = hs * 0.74 + 24 + t2s * 1.1 + 26 + len(sub) * 27 * 1.28
-    y = (BH - block) / 2 - 4
+    tag = bn.get("tag", "")
+    ts = 40
+    while ts > 32 and tw(tag, font(FONT_BOLD, ts)) > 452 * S:
+        ts -= 1
+    lines_t = wrap(tag, font(FONT_BOLD, ts), 452)
+    subf = font(FONT_SEMI, 25)
+    sub = wrap(bn.get("sub", ""), subf, 390)
+    block = hs * 0.74 + 22 + len(lines_t) * ts * 1.14 + 20 + len(sub) * 25 * 1.3
+    y = (BH - block) / 2
     base = y + hs * 0.74
-    d.text((P(x), P(base)), t1, font=font(FONT_HEAVY, hs), fill=tcol, anchor="ls")
-    if st == "A":
-        r = hs * 0.115
-        xe = P(x) + tw(t1, font(FONT_HEAVY, hs)) + P(r * 0.55)
-        d.ellipse((xe, P(base - 2 * r), xe + P(2 * r), P(base)), fill=A_PAL["emerald"][0])
-    by = base + 24 + t2s * 0.85
-    if t2:
-        d.text((P(x), P(by)), t2, font=font(FONT_BOLD, t2s), fill=ccol, anchor="ls")
-    sy = by + 26
-    for i, ln in enumerate(sub):
-        d.text((P(x), P(sy + 27 * 1.28 * i + 22)), ln, font=subf, fill=scol, anchor="ls")
-    # phone + pop card
-    pdw = 300
+    wf = font(FONT_HEAVY, hs)
+    d.text((P(x), P(base)), word, font=wf, fill=tcol, anchor="ls")
+    r = hs * 0.115
+    xe = P(x) + tw(word, wf) + P(r * 0.5)
+    d.ellipse((xe, P(base - 2 * r), xe + P(2 * r), P(base)), fill=A_PAL["emerald"][0] if st == "A" else B_GOLD)
+    ty = base + 22 + ts * 0.85
+    for k, ln in enumerate(lines_t):
+        d.text((P(x), P(ty + k * ts * 1.14)), ln, font=font(FONT_BOLD, ts), fill=tcol, anchor="ls")
+    sy = ty + (len(lines_t) - 1) * ts * 1.14 + 20 + 25
+    for k, ln in enumerate(sub):
+        d.text((P(x), P(sy + k * 25 * 1.3)), ln, font=subf, fill=scol, anchor="ls")
+    pdw = 340
     body, off, scale, R = build_device(st, shot, P(pdw), "android", "port", isph)
-    lay = Image.new("RGBA", (body.width + P(260), body.height + P(260)), (0, 0, 0, 0))
-    place_device(lay, st, "emerald", body, P(130), P(130), R)
-    lay = lay.rotate(5, resample=Image.Resampling.BICUBIC, expand=True)
-    overlay(img, lay, P(770) - lay.width // 2, P(48) - P(130) + 0)
-    if box:
-        x0, y0, x1, y1 = box[0] * shot.width, box[1] * shot.height, box[2] * shot.width, box[3] * shot.height
-        crop = shot.crop((round(x0), round(y0), round(x1), round(y1)))
-        pw = P(300)
-        pop_card(img, st, "emerald", crop, pw, -3.5, P(686), P(372), P(BW), 0, 0, BH)
+    lay = Image.new("RGBA", (body.width + P(300), body.height + P(300)), (0, 0, 0, 0))
+    place_device(lay, st, "emerald", body, P(150), P(150), R)
+    lay = lay.rotate(4, resample=Image.Resampling.BICUBIC, expand=True)
+    overlay(img, lay, P(840) - lay.width // 2, P(40) - P(150))
+    cb = bn.get("crop") or [0.02, 0.765, 0.98, 0.975]
+    crop = shot.crop((round(cb[0] * shot.width), round(cb[1] * shot.height), round(cb[2] * shot.width), round(cb[3] * shot.height)))
+    pop_card(img, st, "emerald", crop, P(450), -3, P(762), P(352), P(BW), 0, P(BW), 0, BH)
     return img.resize((BW, BH), Image.Resampling.LANCZOS).convert("RGB")
 
 
@@ -756,7 +778,7 @@ def main():
     ap.add_argument("--play-last", default=SB["play_last_default"], choices=SB["play_last_options"])
     a = ap.parse_args()
     if a.concept:
-        concepts(a.placeholders)
+        concepts(False)
         return
     base = ROOT if a.publish else HERE / "out" / a.style
     langs = a.langs.split(",")
