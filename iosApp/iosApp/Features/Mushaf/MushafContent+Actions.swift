@@ -14,6 +14,7 @@ extension MushafContent {
                 Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
             }
             .onChange(of: playing) { _, now in followSound(now) }
+            .onChange(of: memory.currentPage) { _, now in followMemory(now) }
             .onChange(of: sheet) { _, now in if now == nil { withQhAnimation(QhMotion.gentle) { selected = nil } } }
             .onChange(of: check?.finished) { _, finished in
                 if finished == true {
@@ -46,7 +47,7 @@ extension MushafContent {
                 model.vm.onPageSettled(page: Int32(initial))
                 #if DEBUG
                 // DEBUG screenshots: `-qhDemoState memory` starts «По памяти» (a frozen picture, see `MemoryRecital`) on the opened page.
-                if DemoState.isOn(.memory) { try? await Task.sleep(for: .milliseconds(800)); startMemory(page: initial, from: nil) }
+                if DemoState.isOn(.memory) { try? await Task.sleep(for: .milliseconds(800)); startMemory(page: initial, from: nil, end: .page) }
                 #endif
                 // The link `quranhifz://follow/S/A` opened the pages: the voice starts from that ayah.
                 if let request = router.pendingReadAlong {
@@ -89,7 +90,7 @@ extension MushafContent {
                         let pageView = MushafPageView(
                             page: n, model: model, selected: selected, playing: playing, flash: flash,
                             looks: memory.looks(page: n) ?? model.looks(page: n),
-                            memoryCurrent: n == memory.page ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
+                            memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
                             memoryFlagged: memory.flagged(page: n), top: topInset, bottom: reserve, showsNumber: !open,
                             onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
                             active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
@@ -173,6 +174,12 @@ extension MushafContent {
         if target != (current ?? initial) { withQhAnimation(.smooth(duration: 0.4)) { current = target } }
     }
 
+    /// «По памяти»: the pager turns to the page that shows the ayah being read; not within five seconds of a manual turn.
+    func followMemory(_ page: Int?) {
+        guard let page, memory.isOn, Date().timeIntervalSince(lastManualTurn) > 5 else { return }
+        if page != (current ?? initial) { withQhAnimation(.smooth(duration: 0.4)) { current = page } }
+    }
+
     func startCheck(from ref: AyahRef?) {
         let page = current ?? initial
         Task {
@@ -253,24 +260,32 @@ extension MushafContent {
         setZoom(next, animated: true)
     }
 
-    /// «По памяти» from `from` (or the first ayah of `page`) to the end of the page. The Arabic words of the page name the wrong ones.
-    func startMemory(page: Int, from: AyahRef?) {
+    /// «По памяти» from `from` (or the first ayah of `page`) to the chosen end. The Arabic words of the start page name the wrong ones;
+    /// those of the other pages of the passage come in the background (`MemoryRecital`).
+    func startMemory(page: Int, from: AyahRef?, end: MemoryEnd) {
+        // The start is the selected ayah when it is on this page, else the first ayah of the page.
+        let start = from.flatMap { MemoryRecital.page(of: $0) == page ? $0 : nil }
+        memory.loader = { p in await memoryWords(page: p) }
         Task {
-            var texts: [AyahRef: [String]] = [:]
-            if let data = await MushafPageService.shared.load(page) {
-                for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
-            }
-            memory.request(page: page, from: from, texts: texts)
+            let texts = await memoryWords(page: page)
+            memory.request(.init(page: page, from: start, end: end, texts: texts))
         }
     }
 
-    /// «Следующая страница» of the page result: the page turns and the next one is read from its first ayah.
-    func nextPageMemory() {
-        let next = memory.page + 1
-        guard next <= total else { return }
-        lastManualTurn = Date()
-        withQhAnimation(QhMotion.gentle) { current = next }
-        startMemory(page: next, from: nil)
+    /// The Arabic words of the ayahs that start on `page`, by ayah.
+    func memoryWords(page: Int) async -> [AyahRef: [String]] {
+        var texts: [AyahRef: [String]] = [:]
+        if let data = await MushafPageService.shared.load(page) {
+            for (k, v) in model.vm.wordTexts(page: data.page) { texts[AyahRef(k)] = v }
+        }
+        return texts
+    }
+
+    /// «Дальше» of the result: the next passage of the same end type, from the ayah after this one (the pager follows by itself).
+    func continueMemory() {
+        guard let from = memory.next else { return }
+        lastManualTurn = .distantPast
+        startMemory(page: MemoryRecital.page(of: from), from: from, end: memory.end)
     }
 
     func nextSurahReadAlong() {

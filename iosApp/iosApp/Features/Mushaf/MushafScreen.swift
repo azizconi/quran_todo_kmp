@@ -100,7 +100,7 @@ struct MushafContent: View {
                         .transition(.opacity)
                 }
                 if memory.isOn, check == nil {
-                    MemoryPanel(recital: memory, onNextPage: memory.page < total ? { nextPageMemory() } : nil)
+                    MemoryPanel(recital: memory, onContinue: { continueMemory() })
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if readAlong.state != .idle, check == nil, !pillListening {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)

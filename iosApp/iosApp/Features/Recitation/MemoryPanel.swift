@@ -2,14 +2,14 @@ import ComposeApp
 import SwiftUI
 
 /// The bottom panel of «По памяти»: the voice pulse, which ayah is read now, the result of the ayah that opened last (no mistakes, or
-/// the words that were missed or not exact), and at the end of the page its result with «Следующая страница» / «Ещё раз» / «Готово».
+/// the words that were missed or not exact), and at the end of the passage its result with «Дальше» / «Ещё раз» / «Готово».
 struct MemoryPanel: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(Copy.self) private var copy
     let recital: MemoryRecital
-    /// Turns to the next page and starts there (nil on the last page).
-    var onNextPage: (() -> Void)?
+    /// Starts the next passage (the same end type) from the ayah after this one; nil at the end of the Quran.
+    var onContinue: (() -> Void)?
 
     var body: some View {
         let rv = copy.readerVoice
@@ -40,7 +40,7 @@ struct MemoryPanel: View {
             HStack(spacing: QhSpacing.x3) {
                 pulse
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(recital.current.map { rv.memoryListening(ayah: Int32($0.ref.ayah)) } ?? rv.memoryMode)
+                    Text(recital.current.map { label($0.ref, rv.memoryListening) } ?? rv.memoryMode)
                         .qhText({ $0.title2 }).contentTransition(.numericText())
                     if recital.state == .interrupted {
                         Text(voice.interrupted).qhText({ $0.label }, color: { $0.inkSecondary })
@@ -68,18 +68,18 @@ struct MemoryPanel: View {
                 ProgressView()
                 Text(rv.memoryChecking).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
-        case .pageDone:
-            pageDone(rv, voice)
+        case .done:
+            done(rv, voice)
         }
     }
 
-    @ViewBuilder private func pageDone(_ rv: ReaderVoiceCopy, _ voice: VoiceCopy) -> some View {
+    @ViewBuilder private func done(_ rv: ReaderVoiceCopy, _ voice: VoiceCopy) -> some View {
         let count = recital.mistakeCount
         HStack(spacing: QhSpacing.x2) {
             Image(systemName: count == 0 ? "checkmark.circle.fill" : "exclamationmark.circle.fill").qhIcon(22)
                 .foregroundStyle(count == 0 ? qh.colors.primary : qh.colors.due).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(rv.pageDone).qhText({ $0.title2 })
+                Text(rv.memoryDone).qhText({ $0.title2 })
                 Text(count == 0 ? rv.pageClean : rv.pageMistakes(count: Int32(count))).qhText({ $0.callout }, color: { $0.inkSecondary })
             }
         }
@@ -87,8 +87,8 @@ struct MemoryPanel: View {
         // The ayahs with mistakes, at most three lines (the page shows the rest in red).
         let wrong = recital.items.filter { !recital.mistakes($0.ref).isEmpty }
         ForEach(wrong.prefix(3), id: \.ref) { item in resultLine(item.ref, rv) }
-        if let onNextPage {
-            QhButton(rv.nextPageAction, size: .l, icon: "chevron.forward", fullWidth: true, action: onNextPage)
+        if let onContinue, recital.next != nil {
+            QhButton(rv.memoryContinue, size: .l, icon: "chevron.forward", fullWidth: true) { Track.tap("recitation_memory_continue"); onContinue() }
         }
         HStack(spacing: QhSpacing.x2) {
             QhButton(rv.againAction, variant: .tonal, size: .m, fullWidth: true) { Track.tap("recitation_again_action_2"); recital.again() }
@@ -102,7 +102,7 @@ struct MemoryPanel: View {
         let item = recital.items.first { $0.ref == ref }
         let text: String
         if wrong.isEmpty {
-            text = rv.memoryClean(ayah: Int32(ref.ayah))
+            text = label(ref, rv.memoryClean)
         } else if let texts = item?.texts, !texts.isEmpty {
             func named(_ list: [MemoryRecital.Mistake]) -> String {
                 list.prefix(3).map { texts.indices.contains($0.word) ? "«\(texts[$0.word])»" : "" }.filter { !$0.isEmpty }.joined(separator: " ")
@@ -112,16 +112,24 @@ struct MemoryPanel: View {
             if !missed.isEmpty { parts.append("\(rv.memoryMissed) \(named(missed))") }
             if !other.isEmpty { parts.append("\(rv.memoryNotExact) \(named(other))") }
             // "Ayah 4: mistakes" gives the head "Ayah 4" (each language puts the number in its own place).
-            let head = rv.memoryMistakes(ayah: Int32(ref.ayah)).components(separatedBy: ":").first ?? ""
+            let head = label(ref, rv.memoryMistakes).components(separatedBy: ":").first ?? ""
             text = head + ": " + parts.joined(separator: " · ")
         } else {
-            text = rv.memoryMistakes(ayah: Int32(ref.ayah))
+            text = label(ref, rv.memoryMistakes)
         }
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: wrong.isEmpty ? "checkmark" : "exclamationmark").font(.system(size: 12, weight: .bold))
                 .foregroundStyle(wrong.isEmpty ? qh.colors.primary : qh.colors.due).accessibilityHidden(true)
             Text(text).qhText({ $0.label }, color: { wrong.isEmpty ? $0.inkSecondary : $0.due }).lineLimit(2)
         }
+    }
+
+    /// A line of the panel for an ayah: "Ayah 4", or "Ayah 2:4" when the passage spans surahs. The strings take a number, so a marker
+    /// number stands in for it and is replaced by the label.
+    private func label(_ ref: AyahRef, _ make: (Int32) -> String) -> String {
+        guard recital.spansSurahs else { return make(Int32(ref.ayah)) }
+        let marker: Int32 = 987_654_321
+        return make(marker).replacingOccurrences(of: String(marker), with: "\(ref.surah):\(ref.ayah)")
     }
 
     private var pulse: some View {
