@@ -22,7 +22,8 @@ enum ServicesBootstrap {
         registered = true
 
         IosServices.shared.hooks = SwiftPlatformHooks()
-        // Analytics + Crashlytics: always on (owner decision 2026-12-01, docs/redesign/ANALYTICS_FULL_PLAN.md).
+        // Analytics + Crashlytics: always on in Release (owner decision 2026-12-01, docs/redesign/ANALYTICS_FULL_PLAN.md);
+        // a Debug build only prints the events to the console.
         FirebaseTelemetryBackend.register()
         // «После аята читать перевод»: the system voice reads the translation between two ayahs.
         IosUi.shared.setTranslationVoice(backend: SpeechTranslationVoice.shared)

@@ -21,13 +21,39 @@ enum FirebaseTelemetryBackend {
     }
 
     /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
+    ///
+    /// A Debug build never reaches Firebase, so the production project shows only real users (as on Android): Firebase is not even
+    /// configured (no automatic `first_open`/`session_start`, no Crashlytics), and the events are printed to the Xcode console.
     static func register() {
-        #if canImport(FirebaseAnalytics)
+        #if DEBUG
+        IosTelemetry.shared.register(backend: ConsoleBackend())
+        #elseif canImport(FirebaseAnalytics)
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
         IosTelemetry.shared.register(backend: Backend())
         #endif
     }
 }
+
+#if DEBUG
+/// Debug builds: the events are printed to the console and never leave the device.
+private final class ConsoleBackend: NSObject, IosTelemetryBackend {
+    func setCollectionEnabled(enabled: Bool) {}
+
+    func clearStoredData() {}
+
+    func logEvent(name: String, params: [String: String]) {
+        print("[AppTelemetry] event \(name) \(params)")
+    }
+
+    func logScreen(screenName: String, screenClass: String, params: [String: String]) {
+        print("[AppTelemetry] screen \(screenName) class=\(screenClass) \(params)")
+    }
+
+    func setUserProperty(name: String, value: String?) {
+        print("[AppTelemetry] userprop \(name)=\(value ?? "nil")")
+    }
+}
+#endif
 
 #if canImport(FirebaseAnalytics)
 import FirebaseAnalytics
