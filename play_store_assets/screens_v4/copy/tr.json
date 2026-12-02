@@ -1,0 +1,58 @@
+{
+ "lang": "tr",
+ "screens": {
+  "01_today": {
+   "word": "Ders",
+   "sub1": "Her gün hazır:",
+   "sub2": "yeni, yakın zamanda, tekrar."
+  },
+  "02_memory": {
+   "word": "Ezberden",
+   "sub1": "Sesli okuyun —",
+   "sub2": "kelimeler sesinizle açılır."
+  },
+  "03_review": {
+   "word": "Plan",
+   "sub1": "Sizin hızınız —",
+   "sub2": "ve bitirme tarihiniz."
+  },
+  "04_follow": {
+   "word": "Sesli",
+   "sub1": "Kendiniz okuyun —",
+   "sub2": "uygulama sizi izler."
+  },
+  "05_listen": {
+   "word": "Kâriler",
+   "sub1": {
+    "play": "12 ses —",
+    "appstore": "9 ses —"
+   },
+   "sub2": "ve tekrar sırası sizde."
+  },
+  "09_report": {
+   "word": "Rapor",
+   "sub1": "Hocanız için —",
+   "sub2": "hafta veya ay için."
+  },
+  "10_daily": {
+   "word": "Duvar kağıdı",
+   "sub1": "Ekranda ayet —",
+   "sub2": "her gün."
+  },
+  "12_quiz": {
+   "word": "Test",
+   "sub1": "Sorular ve benzer ayetler —",
+   "sub2": "karıştırmamak için."
+  },
+  "13_feed": {
+   "word": "Kaydır",
+   "sub1": "Kur’an’ı kaydırın —",
+   "sub2": "ayet ayet, mealiyle."
+  }
+ },
+ "banner": {
+  "title": "Hıfz",
+  "tag": "Kur’an’ı kaydırın —",
+  "sub": "ve ezberleyin."
+ }
+}

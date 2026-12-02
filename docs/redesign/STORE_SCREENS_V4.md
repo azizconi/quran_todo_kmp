@@ -2,7 +2,7 @@
 
 Owner request 2026-12-02. The v3 set (13–14 Nov) shows the old UI and none of the new killer features. This file is the single brief for every agent working on v4.
 
-Owner decisions: two concepts on ru first (A "v3+" dark, B "light"), owner picks; headlines say the benefit in big type; scope is 5 languages (ru en tg uz tr), Play phone + 7"/10" tablets, App Store 6.9" + 6.5", new Play feature graphic 1024x500, updated listing texts.
+Owner decisions: two concepts (A dark, B light) were shown 2026-12-02 and REJECTED: keep the v3 style exactly (big word + dot, two-line subtitle, dark glow, phone + tilted pop card), only new captures, screens and copy (v3 format word/sub1/sub2). Scope: 5 languages, Play phone + tablets, App Store 6.9/6.5, feature graphic, listing texts.
 
 ## Copy rules (owner, mandatory)
 - Never "бесплатно / без рекламы / free / no ads" or translations, anywhere.
@@ -66,3 +66,4 @@ Demo data = the debug seed (Juz Amma plan at 5 ayahs/day, 105–114 known, recen
 ## Status
 - 2026-12-02: plan approved; phase 1 (S1 iOS hooks, S2 Android hooks + driver + shared seed, S3 compositor) started.
 - 2026-12-02 (S5): listing texts rewritten for the new features (Play ru-RU en-US tg uz tr-TR, App Store ru en-US tr). Facts: 24 translation languages offered (5 app languages bundled + 19 QuranEnc, `GeneratedTranslations.kt`); 12 reciters on Android, 9 on iOS (the licensed profile hides reciters without a Quran Foundation path: no Husary, Tablawi, slow Husary); tafsir: as-Sa'di (ru), Ibn Kathir abridged (en), al-Muyassar (ar), al-Mukhtasar (ru en tr uz). Removed outdated claims: "5 languages" of translation, "Rowwad", statistics "off by default" (now always on). tg/uz/tr Play texts still need a native read.
+- 2026-12-02 (owner): style = v3 exactly. Only 7–8 killer-feature screens, no generic Quran screens (mushaf/tajweed/tafsir dropped). App Store (8): today, memory, follow, plan, listen, ramadan, report, daily. Play phone + tablets (7, +report if the Android capture is good): today, memory, plan, listen, quiz (new id 12_quiz), ramadan, daily.
