@@ -1,0 +1,58 @@
+{
+ "lang": "en",
+ "screens": {
+  "01_today": {
+   "word": "Lesson",
+   "sub1": "Ready every day:",
+   "sub2": "new, recent, review."
+  },
+  "02_memory": {
+   "word": "From memory",
+   "sub1": "Read aloud —",
+   "sub2": "words open with your voice."
+  },
+  "03_review": {
+   "word": "Plan",
+   "sub1": "Your pace —",
+   "sub2": "and the day you finish."
+  },
+  "04_follow": {
+   "word": "Aloud",
+   "sub1": "Read it yourself —",
+   "sub2": "the app follows you."
+  },
+  "05_listen": {
+   "word": "Reciters",
+   "sub1": {
+    "play": "12 voices —",
+    "appstore": "9 voices —"
+   },
+   "sub2": "and your turn to repeat."
+  },
+  "08_ramadan": {
+   "word": "Ramadan",
+   "sub1": "Taraweeh with me —",
+   "sub2": "and a khatm in 30 nights."
+  },
+  "09_report": {
+   "word": "Report",
+   "sub1": "For your ustaz —",
+   "sub2": "for a week or a month."
+  },
+  "10_daily": {
+   "word": "Wallpaper",
+   "sub1": "An ayah on screen —",
+   "sub2": "every day."
+  },
+  "12_quiz": {
+   "word": "Test",
+   "sub1": "Questions and similar ayahs —",
+   "sub2": "so you never mix them up."
+  }
+ },
+ "banner": {
+  "title": "Hifz",
+  "tag": "The Quran by heart",
+  "sub": "One lesson a day, voice check"
+ }
+}
