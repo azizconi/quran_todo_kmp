@@ -2,18 +2,19 @@ import ComposeApp
 import Foundation
 import Observation
 
-/// «По памяти» on the pages: the ayahs of the page are hidden, the person reads them aloud from memory, and each ayah opens when its
-/// last word is heard; the words the check found wrong are red, and the panel names them. One listening (`VoiceSession`) covers the
-/// ayahs from the chosen one to the end of the page; at the end the whole passage is judged once more and the page result is shown.
+/// «По памяти» on the pages: the ayahs of the passage are hidden on every page it covers, the person reads them aloud from memory, and
+/// each ayah opens when its last word is heard; the words the check found wrong are red, and the panel names them. One listening
+/// (`VoiceSession`) covers the ayahs from the chosen one to the chosen end (page, surah or juz, `MemoryEnd`), across the pages (the
+/// pager turns by itself); at the end the whole passage is judged once more and its result is shown.
 /// The gate is that of every voice check: Hifz+, or one free check a day. Nothing is recorded and nothing is sent anywhere.
 ///
-///     idle --request--> (intro / limit sheet) --> preparing --> listening --(last word)--> checking --> pageDone
+///     idle --request--> (intro / limit sheet) --> preparing --> listening --(last word)--> checking --> done
 ///                                                    |  ^ interrupted / micDenied / failed       |
-///     stop() from every state goes back to idle      +--------------------------------------------+-- again / next page
+///     stop() from every state goes back to idle      +--------------------------------------------+-- again / continue
 @MainActor
 @Observable
 final class MemoryRecital {
-    enum State: Equatable { case idle, preparing, listening, interrupted, micDenied, failed, checking, pageDone }
+    enum State: Equatable { case idle, preparing, listening, interrupted, micDenied, failed, checking, done }
 
     /// One ayah of the passage: its words in the passage are `start ..< start + count` (0 when it has no phonetic script: it opens at once).
     struct Item: Equatable {
@@ -21,7 +22,9 @@ final class MemoryRecital {
         let start: Int
         let count: Int
         /// The Arabic words of the ayah, one to one with its phonetic words (empty when the two do not line up: the words are then not named).
-        let texts: [String]
+        var texts: [String]
+        /// The page the ayah starts on.
+        let page: Int
     }
 
     /// A word found wrong: its index in the ayah (0-based) and whether it was left out or said differently.
@@ -35,10 +38,25 @@ final class MemoryRecital {
 
     let session = VoiceSession()
     private(set) var active = false
+    /// The page the passage starts on.
     private(set) var page = 0
+    private(set) var end: MemoryEnd = .page
     private(set) var items: [Item] = []
     var prompt: Prompt?
-    @ObservationIgnored private var pending: (page: Int, from: AyahRef?, texts: [AyahRef: [String]])?
+    @ObservationIgnored private var pending: Request?
+    /// The Arabic words known so far (the start page at once, the other pages of the passage in the background).
+    @ObservationIgnored private var texts: [AyahRef: [String]] = [:]
+    @ObservationIgnored private var generation = 0
+    /// The Arabic words of the ayahs that start on a page (set by the screen; used for the other pages of the passage).
+    @ObservationIgnored var loader: @MainActor (Int) async -> [AyahRef: [String]] = { _ in [:] }
+
+    /// What the menu asked for.
+    struct Request {
+        let page: Int
+        let from: AyahRef?
+        let end: MemoryEnd
+        let texts: [AyahRef: [String]]
+    }
     @ObservationIgnored private var counted = false
 
     private var plus: Bool { HifzPlusStore.shared.isPlus }
@@ -53,7 +71,7 @@ final class MemoryRecital {
         case .permissionDenied: return .micDenied
         case .failed: return .failed
         case .finishing: return .checking
-        case .finished: return .pageDone
+        case .finished: return .done
         }
     }
 
@@ -66,22 +84,23 @@ final class MemoryRecital {
 
     // MARK: Start and stop
 
-    /// The entry of the menu: from `from` (or the first ayah of `page`) to the end of the page. `texts` are the Arabic words of the
-    /// page's ayahs (`MushafViewModel.wordTexts`), used to name the wrong words.
-    func request(page: Int, from: AyahRef?, texts: [AyahRef: [String]]) {
+    /// The entry of the menu: from `from` (or the first ayah of `page`) to the chosen end. `texts` are the Arabic words of the start
+    /// page's ayahs (`MushafViewModel.wordTexts`), used to name the wrong words; `loader` gives those of the other pages.
+    /// The gate is checked once, here: a session spans pages, so the limit never shows in the middle of reading.
+    func request(_ request: Request) {
         #if DEBUG
         // DEBUG screenshots: `-qhDemoState memory` shows a frozen picture instead of listening.
-        if DemoState.isOn(.memory) { debugFreeze(page: page, texts: texts); return }
+        if DemoState.isOn(.memory) { debugFreeze(page: request.page, texts: request.texts); return }
         #endif
         if !plus, !allowance.canUse(today: VoiceDay.today) { prompt = .limit; return }
-        guard VoiceIntro.seen else { pending = (page, from, texts); prompt = .intro; return }
-        begin(page: page, from: from, texts: texts)
+        guard VoiceIntro.seen else { pending = request; prompt = .intro; return }
+        begin(request)
     }
 
     func introContinued() {
         VoiceIntro.markSeen()
         prompt = nil
-        if let p = pending { pending = nil; begin(page: p.page, from: p.from, texts: p.texts) }
+        if let p = pending { pending = nil; begin(p) }
     }
 
     func promptDismissed() {
@@ -89,31 +108,59 @@ final class MemoryRecital {
         pending = nil
     }
 
-    private func begin(page: Int, from: AyahRef?, texts: [AyahRef: [String]]) {
+    private func begin(_ request: Request) {
         session.cancel()
         IosUi.shared.playback.stop()
-        self.page = page
-        let refs = Self.ayahs(of: page, from: from)
-        items = refs.map { Item(ref: $0, start: 0, count: 0, texts: []) }
+        generation += 1
+        let mine = generation
+        page = request.page
+        end = request.end
+        texts = request.texts
+        let start = request.from ?? AyahRef(MushafPages.shared.firstAyahOf(page: Int32(request.page)))
+        let refs = MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
+        items = refs.map { Item(ref: $0, start: 0, count: 0, texts: [], page: Self.page(of: $0)) }
         active = true
         counted = false
         session.stopsWhenDone = true
         IdleLock.set(true, owner: self)
         Task {
             await session.start { [weak self] engine in
+                guard let self else { return [] }
                 var words: [String] = []
                 var built: [Item] = []
                 for ref in refs {
                     let script = engine.scripts.ayah(surah: Int32(ref.surah), ayah: Int32(ref.ayah)) ?? []
-                    let arabic = texts[ref] ?? []
-                    built.append(Item(ref: ref, start: words.count, count: script.count, texts: arabic.count == script.count ? arabic : []))
+                    let arabic = self.texts[ref] ?? []
+                    built.append(Item(ref: ref, start: words.count, count: script.count, texts: arabic.count == script.count ? arabic : [], page: Self.page(of: ref)))
                     words += script
                 }
-                self?.items = built
+                self.items = built
                 return words
             }
         }
+        // The Arabic words of the other pages come in the background; the start does not wait for them.
+        let pages = Array(Set(refs.map { Self.page(of: $0) })).sorted().filter { $0 != request.page }
+        Task {
+            for p in pages {
+                let more = await loader(p)
+                guard mine == generation, active else { return }
+                merge(more)
+            }
+        }
     }
+
+    /// Adds Arabic words to the items (only where their count matches the phonetic words).
+    private func merge(_ more: [AyahRef: [String]]) {
+        for (k, v) in more where texts[k] == nil { texts[k] = v }
+        items = items.map { item in
+            guard item.texts.isEmpty, item.count > 0, let arabic = texts[item.ref], arabic.count == item.count else { return item }
+            var copy = item
+            copy.texts = arabic
+            return copy
+        }
+    }
+
+    static func page(of ref: AyahRef) -> Int { Int(MushafPages.shared.pageOf(surah: Int32(ref.surah), ayah: Int32(ref.ayah))) }
 
     #if DEBUG
     /// DEBUG screenshots: about 60 % of the page's words are open (whole ayahs, in order), one word of an open ayah is wrong, the next ayah
@@ -121,11 +168,12 @@ final class MemoryRecital {
     private func debugFreeze(page: Int, texts: [AyahRef: [String]]) {
         session.cancel()
         self.page = page
+        end = .page
         var built: [Item] = []
         var total = 0
         for ref in Self.ayahs(of: page, from: nil) {
             let arabic = texts[ref] ?? []
-            built.append(Item(ref: ref, start: total, count: arabic.count, texts: arabic))
+            built.append(Item(ref: ref, start: total, count: arabic.count, texts: arabic, page: Self.page(of: ref)))
             total += arabic.count
         }
         items = built
@@ -143,12 +191,27 @@ final class MemoryRecital {
     }
     #endif
 
-    /// The same page again, from where it started.
+    /// The same passage again, from where it started.
     func again() {
         guard let first = items.first?.ref else { return }
-        let texts = Dictionary(items.map { ($0.ref, $0.texts) }, uniquingKeysWith: { a, _ in a })
-        request(page: page, from: first, texts: texts)
+        request(Request(page: page, from: first, end: end, texts: texts))
     }
+
+    /// The ayah after the passage (nil at the end of the Quran).
+    var next: AyahRef? {
+        guard let last = items.last?.ref else { return nil }
+        if last.ayah < Int(QuranMeta.shared.ayahCount(surah: Int32(last.surah))) { return AyahRef(last.surah, last.ayah + 1) }
+        return last.surah < 114 ? AyahRef(last.surah + 1, 1) : nil
+    }
+
+    /// «Дальше»: a new session with the same end type from the ayah after the passage (the gate is checked again, before the start).
+    func continueOn() {
+        guard let from = next else { return }
+        request(Request(page: Self.page(of: from), from: from, end: end, texts: [:]))
+    }
+
+    /// More than one surah in the passage: the labels read "S:A".
+    var spansSurahs: Bool { Set(items.map(\.ref.surah)).count > 1 }
 
     /// Ends the mode (the page opens again).
     func stop() {
@@ -172,10 +235,13 @@ final class MemoryRecital {
         if phase == .finished { IdleLock.set(false, owner: self); QhHaptics.shared.perform(mistakeCount == 0 ? .success : .reject) }
     }
 
-    /// An ayah opened: a light tick, or the reject haptic when it has a mistake.
+    /// An ayah opened: a light tick, a firmer one when it was the last of its page (the page is fully open), or the reject haptic when it
+    /// has a mistake.
     func revealedChanged() {
-        guard session.phase == .listening, let done = lastRevealed else { return }
-        QhHaptics.shared.perform(mistakes(done).isEmpty ? .tick : .reject)
+        guard session.phase == .listening, let done = lastRevealed, let index = items.firstIndex(where: { $0.ref == done }) else { return }
+        let item = items[index]
+        let endsPage = !items.indices.contains(index + 1) || items[index + 1].page != item.page
+        QhHaptics.shared.perform(!mistakes(item).isEmpty ? .reject : endsPage ? .step : .tick)
     }
 
     // MARK: What the page and the panel show
@@ -201,6 +267,10 @@ final class MemoryRecital {
 
     func mistakes(_ ref: AyahRef) -> [Mistake] {
         guard let item = items.first(where: { $0.ref == ref }) else { return [] }
+        return mistakes(item)
+    }
+
+    func mistakes(_ item: Item) -> [Mistake] {
         // An opened ayah: all its words; the ayah being read: the words already said (they are open on the page).
         let said = isRevealed(item) ? item.count : min(max(session.shown - item.start, 0), item.count)
         let marks = session.marks
@@ -212,28 +282,41 @@ final class MemoryRecital {
         return out
     }
 
-    var mistakeCount: Int { items.reduce(0) { $0 + mistakes($1.ref).count } }
+    var mistakeCount: Int { items.reduce(0) { $0 + mistakes($1).count } }
 
-    /// The looks of `page`: opened ayahs as they are, the current one hidden, the rest waiting (hidden and paler).
+    /// The pages the passage covers: from the one it starts on to the one after its last ayah (an ayah may run on); nil when idle.
+    var pages: ClosedRange<Int>? {
+        guard active, let first = items.first, let last = items.last else { return nil }
+        return first.page ... min(last.page + 1, 604)
+    }
+
+    /// The page that shows the ayah being read (it turns the pager).
+    var currentPage: Int? { current?.page }
+
+    /// The items an ayah of which can be on `page` (an ayah starts there or on the page before).
+    private func items(on page: Int) -> [Item] { items.filter { $0.page == page || $0.page == page - 1 } }
+
+    /// The looks of `page` (every page of the passage): opened ayahs as they are, the current one hidden, the rest waiting (hidden and paler).
     func looks(page: Int) -> [AyahRef: AyahLook]? {
-        // Without the microphone (or after a failure) nothing is being read: the page stays readable behind the panel.
-        guard active, page == self.page, state != .micDenied, state != .failed else { return nil }
+        // Without the microphone (or after a failure) nothing is being read: the pages stay readable behind the panel.
+        guard let range = pages, range.contains(page), state != .micDenied, state != .failed else { return nil }
         var out: [AyahRef: AyahLook] = [:]
         let now = current?.ref
-        for item in items {
+        let here = items(on: page)
+        for item in here {
             if isRevealed(item) { out[item.ref] = .normal } else { out[item.ref] = item.ref == now ? .hidden : .waiting }
         }
         // Until the words are known every ayah of the passage waits.
-        if items.allSatisfy({ $0.count == 0 }) && !finished { for item in items { out[item.ref] = item.ref == items.first?.ref ? .hidden : .waiting } }
+        if items.allSatisfy({ $0.count == 0 }) && !finished { for item in here { out[item.ref] = item.ref == items.first?.ref ? .hidden : .waiting } }
         return out
     }
 
     /// The wrong words of `page` by ayah, as 0-based word indices, with the number of words the check knows for that ayah.
     func flagged(page: Int) -> [AyahRef: (words: Set<Int>, count: Int)] {
-        guard active, page == self.page else { return [:] }
+        guard let range = pages, range.contains(page) else { return [:] }
         var out: [AyahRef: (words: Set<Int>, count: Int)] = [:]
-        for item in items {
-            let wrong = mistakes(item.ref)
+        for item in items(on: page) {
+            let wrong = mistakes(item)
             if !wrong.isEmpty { out[item.ref] = (Set(wrong.map(\.word)), item.count) }
         }
         return out

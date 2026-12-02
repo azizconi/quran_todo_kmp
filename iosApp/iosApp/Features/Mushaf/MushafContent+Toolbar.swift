@@ -30,9 +30,7 @@ extension MushafContent {
                 // The voice: «Следить за чтением» (the text stays) or «По памяти» (the ayahs are hidden and open as they are read).
                 Menu {
                     Button { Track.tap("mushaf_start_follow"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
-                    if memory.isOffered {
-                        Button { Track.tap("mushaf_start_memory"); startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
-                    }
+                    if memory.isOffered { memoryMenu(page: page, rv, suffix: "") }
                 } label: {
                     // The icon alone: a hidden title still took room in the bar and pushed «Aa» and «⋯» apart.
                     Image(systemName: "mic").qhIcon(17, weight: .medium).foregroundStyle(qh.colors.primary).frame(width: 40, height: 44)
@@ -51,9 +49,7 @@ extension MushafContent {
                 }
                 if typeSize.isAccessibilitySize {
                     Button { Track.tap("mushaf_start_follow_2"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
-                    if memory.isOffered {
-                        Button { Track.tap("mushaf_start_memory_2"); startMemory(page: page, from: selected) } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
-                    }
+                    if memory.isOffered { memoryMenu(page: page, rv, suffix: "_2") }
                 }
                 Button { Track.tap("mushaf_start_check"); startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
                 if typeSize.isAccessibilitySize {
@@ -98,6 +94,15 @@ extension MushafContent {
         IosUi.shared.uiPrefs.setReaderLayout(value: ReaderLayout.list)
         let first = MushafPages.shared.firstAyahOf(page: Int32(page))
         router.replaceTop(with: .reader(Int(selected?.surah ?? Int(first.surah)), ayah: Int(selected?.ayah ?? Int(first.ayah)), origin: "pages"))
+    }
+
+    /// «По памяти» with the end to choose: this page, the end of the surah, the end of the juz.
+    @ViewBuilder func memoryMenu(page: Int, _ rv: ReaderVoiceCopy, suffix: String) -> some View {
+        Menu {
+            Button { Track.tap("mushaf_start_memory_page" + suffix); startMemory(page: page, from: selected, end: .page) } label: { Text(rv.memoryEndPage) }
+            Button { Track.tap("mushaf_start_memory_surah" + suffix); startMemory(page: page, from: selected, end: .surah) } label: { Text(rv.memoryEndSurah) }
+            Button { Track.tap("mushaf_start_memory_juz" + suffix); startMemory(page: page, from: selected, end: .juz) } label: { Text(rv.memoryEndJuz) }
+        } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
     }
 
     /// "Follow my reading" from the ayah that is selected or the first one of the page.
