@@ -37,7 +37,7 @@ object DemoScreenshot {
     /** Whether [intent] asks for any of the hooks (so the activity knows to wait for [prepare]). */
     fun requested(context: Context, intent: Intent?): Boolean =
         isDebuggable(context) && intent != null && (
-            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed")
+            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhRamadan") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed")
             )
 
     suspend fun prepare(context: Context, intent: Intent) {
@@ -47,16 +47,19 @@ object DemoScreenshot {
         val prefs: UiPrefs = koin.get()
         if (intent.hasExtra("qhMushaf")) prefs.setReaderLayout(if (intent.getBooleanExtra("qhMushaf", false)) ReaderLayout.MUSHAF else ReaderLayout.LIST)
         if (intent.hasExtra("qhTajweed")) prefs.setTajweed(intent.getBooleanExtra("qhTajweed", false))
+        val ramadan = intent.getBooleanExtra("qhRamadan", false)
+        // The debug date is stored (DebugToday) but the shared one is not: both are set on every launch that asks for Ramadan.
+        val first = if (ramadan) nextRamadanFirstDay() else null
+        if (first != null) {
+            DebugToday.set(context, first + 17)
+            DebugDay.override.value = first + 17
+        }
         if (!intent.getBooleanExtra("qhSeedDemo", false)) return
 
         DemoSeed.passOnboarding(prefs, isDebug = true)
         val hifz: HifzRepository = koin.get()
-        if (intent.getBooleanExtra("qhRamadan", false)) {
-            val first = nextRamadanFirstDay()
-            val today = first + 17
-            DebugToday.set(context, today)
-            DebugDay.override.value = today
-            DemoSeed.seed(hifz, isDebug = true, withKhatm = true, today = today, ramadanFirstDay = first)
+        if (first != null) {
+            DemoSeed.seed(hifz, isDebug = true, withKhatm = true, today = first + 17, ramadanFirstDay = first)
             seedTarawih(context, first)
         } else {
             DemoSeed.seed(hifz, isDebug = true, withKhatm = true)
