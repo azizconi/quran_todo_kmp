@@ -8,78 +8,88 @@ Limitlar: nom 30, qisqa tavsif 80, to‘liq tavsif 4000, «Yangiliklar» 500. `c
 Quran Hifz: Qur’on yodlash
 
 ## Short description
-Qur’onni yodlang va unutmang: kunlik dars, takror, mushaf va 12 qori.
+Har kuni hifz darsi va ovozli «Yoddan» tekshiruvi. Mushaf, 12 qori.
 
 ## Full description
-Qur’onni har kuni yodlang — oz-ozdan, har bir takror o‘z kunida, unutmasdan.
+Quran Hifz — Qur’onni yodlash (hifz) ilovasi. Har kuni bitta dars tayyor: yangi, yaqinda va takror. Mushafni oching, «Yoddan»ni yoqing va ovoz chiqarib o‘qing: o‘qilgan oyatlar ochiladi, xatolar belgilanadi.
 
-Quran Hifz har kuni bitta tushunarli dars beradi va yodlaganlaringizni unutishingizdan oldin qaytaradi. O‘zi o‘rganayotganlar, ustoz huzurida o‘qiyotganlar va shunchaki Qur’onga qaytayotganlar uchun.
+Hifz yo‘lidagilar, Amma juzini yodlayotganlar, ustoz huzurida o‘qiyotganlar va Qur’onga qaytayotganlar uchun.
 
-KUNLIK DARS
-Ilovani oching — dars tayyor, an’anaviy tartibda:
-• Yangi — bugunga qisqa parcha. Tinglang, o‘qing va yoddan eslab ayting.
-• Yaqinda — oxirgi kunlar va haftalarning parchalari; ular zinapoya bo‘yicha takrorlanadi: 1, 3, 7, 14 va 30 kundan keyin.
-• Takrorlash — yaxshi yodlanganlar mushaf sahifalari bo‘yicha aylana bo‘ylab o‘tadi, hech narsa yo‘qolmasligi uchun.
-Dars 2–3 oyatlik qismlardan iborat: tinglang, o‘qing, yoddan eslang. Har qismdan keyin halol javob berasiz: «Esimda» yoki «Xato bilan». Xato bilan o‘tgan oyatlar mustahkamlanguncha qaytib keladi.
+HAR KUNI HIFZ DARSI
+• Yangi — bugunga qisqa parcha.
+• Yaqinda — oxirgi haftalar parchalari: 1, 3, 7, 14 va 30 kundan keyin.
+• Takror — yodlanganlar mushaf sahifalari bo‘yicha aylanadi.
+Dars 2–3 oyatlik qismlardan iborat: tinglang, o‘qing, eslang. Har qismdan keyin «Esimda» yoki «Xato bilan»ni tanlang. Xato bilan o‘tgan oyatlar mustahkamlanguncha qaytadi.
 
-MENING REJAM VA PROGNOZ
-Nimani yodlashni tanlang: Amma juzi, Tabarak juzi, Qur’onni boshidan yoki o‘z suralaringiz. Tezlikni kuniga nechta oyat bilan belgilang yoki tugatmoqchi bo‘lgan sanangizni tanlang — ilova qachon tugatishingizni ko‘rsatadi. Ba’zi suralarni allaqachon bilasizmi? Ularni belgilang: ular darhol takrorlash aylanasiga tushadi, qaytadan o‘rgatilmaydi.
+OVOZLI «YODDAN»
+• Oyatlari yashirilgan mushaf sahifasi.
+• Yoddan ovoz chiqarib o‘qing.
+• To‘g‘ri oyat ochiladi, xato belgilanadi.
+• Ilova so‘zlarni solishtiradi, tajvid va harakatlarni tekshirmaydi.
+• Ovozingiz telefonda qayta ishlanadi, yuborilmaydi.
+• Model bir marta yuklanadi, keyin internet kerak emas.
 
-TIYIB TURUVCHI ESLATMA
-Vaqtni o‘zingiz tanlaysiz. Bugungi dars bajarilgan bo‘lsa, eslatma kelmaydi. Rejani 1-14 kunga to‘xtatish mumkin: seriya uzilmaydi.
-
-O‘QING VA TINGLANG
-• O‘qishning ikki ko‘rinishi: matn va bosma Qur’ondagidek mushaf sahifalari (604 sahifa, 15 qator); joriy oyat ajratib ko‘rsatiladi.
-• Juz, hizb va sahifa belgilari, katta shrift, uchta mavzu.
-• 12 qori, jumladan Mishari al-Afosiy, Sudays, Shuraym, al-Husariy va Abdulbosit. Yodlash uchun al-Husariyning sekin yozuvi bor.
-• Qori o‘qiyotganda joriy so‘z ajralib turadi. So‘zni bossangiz, ovoz shu joydan boshlanadi.
-• Parchani takrorlash va «aks-sado» rejimi: qori o‘qiydi, keyin navbat sizda. Ekran o‘chiq bo‘lsa ham ovoz davom etadi.
-• «Varaqlash»: ekranda bitta oyat, tarjimasi bilan.
-• Tajvid: o‘qish qoidalari rang bilan ajratilgan.
-
-TUSHUNING
-• QuranEnc (Rowwad markazi) ma’no tarjimasi: o‘zbek, rus, ingliz, turk va tojik tillarida, ilovaning ichida.
-• Oyat varag‘ida tafsir; tilingizda bo‘lmasa, ilova boshqasini ko‘rsatadi va tilini belgilaydi.
-• Tarjimani to‘liq yuklab olsangiz, uning matnidan qidirish mumkin.
-• O‘xshash oyatlar: oyatda belgi va farqi ajratilgan ro‘yxat.
+MENING REJAM
+Amma juzi, Tabarak juzi, butun Qur’on yoki o‘z suralaringiz. Tezlikni kuniga nechta oyat bilan yoki tugatish sanasi bilan belgilang; ilova qachon tugatishingizni ko‘rsatadi. Ba’zi suralarni bilasizmi? Belgilang: ular darhol takrorga tushadi.
 
 O‘ZINGIZNI TEKSHIRING
-• «Eslang»: birinchi harflar, har ikkinchi so‘z yoki asta yashirish bo‘yicha maslahat.
-• «Test»: oyatni davom ettiring, keyingisini ayting, sura boshini toping, oyatlarni tartibga soling, oyat qayerdaligini ayting.
-• «O‘xshashlarini farqlang» va qiyin oyatlar mashqi.
+• «Eslang»: birinchi harflar, har ikkinchi so‘z, asta yashirish.
+• «Test»: oyatni davom ettiring, keyingisini ayting, tartibga soling.
+• O‘xshash oyatlar va qiyin joylar mashqi.
 
-INTERNETSIZ HAM ISHLAYDI
-Arabcha matn ilovaning ichida. Ovoz va tarjimalarni oldindan «Yuklashlar va xotira» bo‘limida yuklab olish mumkin («Faqat Wi-Fi orqali» rejimi bor).
+O‘QING VA TINGLANG
+• Bosma Qur’ondagidek mushaf sahifalari (604 sahifa) va katta matn.
+• 12 qori: Mishari al-Afosiy, Sudays, Shuraym, al-Husariy, Abdulbosit va boshqalar.
+• Yodlash uchun al-Husariyning sekin o‘qishi.
+• Qori o‘qiganda so‘z ajraladi; so‘zni bossangiz, ovoz shu joydan boshlanadi.
+• Parchani takrorlash va aks-sado: qori o‘qiydi, keyin navbat sizda.
+• «Varaqlash»: bitta oyat, tarjimasi bilan.
+• Rangli tajvid va uning izohi.
 
-HALOL NATIJA
-Rejangiz: qancha o‘tilgani va qachon tugatishingiz. Kunlar seriyasi, oxirgi 30 kundagi faollik, butun Qur’on xaritasi va juzlar bo‘yicha natija. «Batafsil» bo‘limida: har bir sura va juzni qanchalik eslab qolganingiz, yil kalendari, reja suralari bo‘yicha prognoz va eng qiyin joylar.
-Ustoz uchun hafta, oy yoki o‘zingiz tanlagan davr hisoboti: rasm, PDF yoki matn ko‘rinishida.
-
-HAR KUNI BITTA OYAT
-O‘zingiz tanlagan vaqtda oyat va tarjimasi bilan bildirishnoma. Oyatni chiroyli karta ko‘rinishida ulashing.
+OYAT MA’NOSI
+• Ma’no tarjimasi 24 tilda.
+• O‘zbek, rus, ingliz, turk va tojik tillari ilovaning ichida.
+• Tafsir: as-Sa’diy, Ibn Kasir (qisqartirilgan), al-Muxtasar, al-Muyassar.
+• So‘z ma’nolari (inglizcha).
 
 RAMAZON VA XATM
-30 kunlik yoki sanagacha xatm rejasi. Ramazonda: oy ekrani, «Men bilan taroveh» va tunning juzi.
+• 30 kechada yoki sanagacha xatm.
+• «Men bilan taroveh»: imom nima o‘qiganini belgilang.
+• Tunning juzi va oy ekrani.
 
-VIDJET
-• Asosiy ekrandagi vidjet bugungi dars va seriyani ko‘rsatadi.
+NATIJA VA USTOZ UCHUN HISOBOT
+• Qancha o‘tilgani va qachon tugatishingiz.
+• Kun ketma-ket, 30 kunlik faollik, Qur’on xaritasi.
+• Har bir sura va juzni qanchalik eslaysiz.
+• Ustoz uchun hafta, oy yoki o‘zingiz tanlagan davr hisoboti: rasm, PDF yoki matn.
 
-MA’LUMOTLARINGIZ — O‘ZINGIZNIKI
+HAR KUNI BITTA OYAT
+• O‘zingiz tanlagan vaqtda oyat va tarjimasi bilan bildirishnoma.
+• Vidjetlar: bugungi dars va oyat.
+• Telefon ekrani uchun oyatli fon rasmi.
+• Ulashish uchun oyat kartasi.
+
+TIYIB TURUVCHI ESLATMA
+Vaqtni o‘zingiz tanlaysiz. Bugungi dars bajarilgan bo‘lsa, eslatma kelmaydi. Rejani 1–14 kunga to‘xtatsangiz, kun ketma-ket uzilmaydi.
+
+INTERNETSIZ
+Arabcha matn ilovaning ichida. Ovoz va tarjimalarni oldindan «Yuklashlar va xotira» bo‘limida yuklab olish mumkin («Faqat Wi-Fi orqali» rejimi bor).
+
+MA’LUMOTLARINGIZ
 • Akkaunt kerak emas.
-• Anonim statistika va nosozlik hisobotlari odatda o‘chiq: ularni faqat siz sozlamalarda yoqasiz.
-• Natijalarni boshqa telefonga fayl orqali ko‘chiring.
+• Natija telefoningizda saqlanadi; boshqa telefonga fayl orqali ko‘chiring.
+• Ilova anonim foydalanish statistikasi va nosozlik hisobotlarini yig‘adi. Ovozingiz yozilmaydi.
 
-TILLAR
+ILOVA TILLARI
 Rus, ingliz, tojik, o‘zbek va turk tillari.
 
 BILISH FOYDALI
-Quran Hifz o‘qishingizni tekshirmaydi va ustozning o‘rnini bosmaydi: o‘zingizni o‘zingiz baholaysiz, ilova esa jadvalni yuritadi.
+Quran Hifz ustozning o‘rnini bosmaydi va xato qilishi mumkin: o‘zingizni o‘zingiz baholaysiz, ilova jadvalni yuritadi va so‘zlarni tinglaydi.
 
 ## What's new
-Uchta bo‘lim: Bugun, Qur’on va Sozlamalar
-• 2–3 oyatlik qismlardan dars: tinglang, o‘qing, eslang
-• Yangi, Yaqinda va Takrorlash mushaf sahifalari bo‘yicha
-• «Varaqlash»: bitta oyat tarjimasi bilan
-• Oyat bildirishnomalari va ulashiladigan kartalar
-• Ramazon, «Men bilan taroveh», 30 kechada xatm, ustoz uchun hisobot
-• Statistika siz yoqmaguningizcha o‘chiq
+Mushaf sahifalarida ovozli «Yoddan»
+• Har kuni dars: yangi, yaqinda, takror
+• Ma’no tarjimasi 24 tilda, tafsir
+• Men bilan taroveh va 30 kechada xatm
+• Ustoz uchun hisobot: rasm, PDF yoki matn
+• Vidjet, fon rasmi va oyat bildirishnomalari

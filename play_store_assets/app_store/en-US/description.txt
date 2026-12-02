@@ -1,56 +1,63 @@
-Quran Hifz helps you memorize the Quran step by step: a short lesson every day, review on the right day, and what you have learned stays with you.
+Quran Hifz helps you memorize the Quran step by step. One lesson is ready every day: new, recent and review. Open the mushaf, turn on "From memory" and read aloud: ayahs you read open, mistakes are marked.
 
-For anyone on the way to becoming a hafiz, memorizing Juz Amma, studying with a teacher or returning to the Quran.
+A HIFZ LESSON EVERY DAY
+• New: a short passage for today.
+• Recent: passages of the last weeks, after 1, 3, 7, 14 and 30 days.
+• Review: what you know goes round in a circle by mushaf pages.
+The lesson runs in parts of 2–3 ayahs: listen, read, recall. After each part, mark "I remember" or "With a mistake". Ayahs with mistakes come back until they stick.
 
-YOUR LESSON IS READY EVERY DAY
-Built on the traditional sabaq, sabqi and manzil:
-• New: a short passage for today. Listen, read, then recite it from memory.
-• Recent: passages from the last weeks come back after 1, 3, 7, 14 and 30 days.
-• Review: what you know well goes round in a circle by mushaf pages, so nothing is lost.
-The lesson runs in parts of 2–3 ayahs: listen, read, recall from memory. After each part, mark "I remember" or "With mistakes". Ayahs with mistakes come back until they stick.
+BY VOICE: "FROM MEMORY" AND "FOLLOW MY READING"
+• "From memory": a mushaf page with the ayahs hidden. Read aloud, a correct ayah opens, a mistake is marked.
+• "Follow my reading": read aloud from the text, the highlight and the pages follow your voice.
+• "Check yourself by voice": words appear as you read them correctly; skipped, replaced and extra words are marked.
+• The app compares words, not tajweed or vowel marks.
+• Your voice is processed on the device and is not saved.
 
 A PLAN THAT FITS YOU
-Choose Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace or a finish date and see when you will complete it. Surahs you know go straight into review.
+Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a finish date and see when you will finish. Surahs you know go straight into review.
 
-TEST YOURSELF
-• Recall with hints: first letters, every other word or gradual hiding.
-• Quizzes: continue the ayah, name the next one, put ayahs in order, find where an ayah is.
 
 READ AND LISTEN
-• Mushaf pages like the printed Quran (604 pages), or clear large text.
-• 12 reciters, including Alafasy, Sudais, Shuraim, Husary and Abdul Basit, plus a slow Husary recitation for memorizing.
-• Each word lights up as it is recited. Tap a word to start from it.
-• Repeat a passage or use echo mode: the reciter reads, then you. Audio plays with the screen off.
-• Colour-coded tajweed with a legend.
+• Mushaf pages like the printed Quran (604 pages), and large text.
+• 9 reciters: Mishary Alafasy, Sudais, Shuraym, Abdul Basit, Minshawi and more.
+• The word is highlighted as the reciter reads.
+• Repeat a passage, or echo: the reciter reads, then you.
+• Swipe: one ayah at a time, with translation.
+• Tajweed in colour, with a legend.
 
-UNDERSTAND WHAT YOU MEMORIZE
-• Translation of the meanings by QuranEnc (Rowwad Translation Center) in the app's five languages, and tafsir.
-• Swipe mode: one ayah at a time, with its translation.
-• Similar ayahs with the differences highlighted.
+THE MEANING OF AN AYAH
+• Translation of the meanings in 24 languages; English, Russian, Turkish, Tajik and Uzbek are already inside.
+• Tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.
 
-SEE YOUR PROGRESS
-Day streak, a map of the Quran, progress by juz and a forecast for your plan. See where it is hardest. Send your teacher a report as an image, PDF or text.
+RAMADAN AND KHATM
+• A khatm in 30 nights or by a date.
+• "Tarawih with me": mark what the imam read.
+
+PROGRESS AND A REPORT FOR YOUR USTAZ
+What is covered and when you finish. Days in a row, a map of the Quran, progress by juz. A report for your ustaz for a week, a month or your own period: as a picture, PDF or text.
+
+AN AYAH EVERY DAY
+• A notification with an ayah and its translation at a time you choose.
+• A Home Screen widget with today's lesson.
+• An ayah wallpaper and a card you can share.
 
 AND MORE
-• A reminder at the time you choose. If today's lesson is done, it stays silent. Pause the plan for 1–14 days and keep your streak.
-• An ayah notification, and an ayah card you can share.
-• Khatm plan for 30 days or by any date. In Ramadan: a screen for the month, "Tarawih with me" and the "Juz of the night". Everything for Ramadan and the teacher report need no purchase.
-• Home Screen widget with today's lesson.
+• A reminder at the time you choose; if today's lesson is done, it stays silent.
 • Works offline: the Arabic text is built in, and audio and translations can be downloaded ahead.
+• Everything for Ramadan, "Follow my reading" and the ustaz report need no purchase.
 
 HIFZ+ (SUBSCRIPTION)
-The lesson, reading, mushaf, translation, tafsir, listening, khatm, Ramadan and the teacher report work without a subscription. Hifz+ adds voice checking of your recitation:
-• "Test yourself by voice" without limits: the text is hidden, words appear as you read them correctly, and skipped, replaced and extra words are marked. Without a subscription: one check a day.
+The lesson, reading, mushaf, translation, tafsir, listening, khatm, Ramadan, "Follow my reading" and the ustaz report work without a subscription. Hifz+ lifts the daily limit on voice checks ("From memory", "Check yourself by voice"; without a subscription you get one check a day) and adds:
 • The "Recall" step of the lesson by voice.
 • Mistake history and smart review: ayahs with mistakes come back more often.
-Your voice is processed on the device and is not saved; a recognition model is downloaded once. The app can be wrong, does not check vowel marks or tajweed, and does not replace a teacher.
+A recognition model is downloaded once. The app can be wrong, does not check vowel marks or tajweed, and does not replace a teacher.
 Year: $59.99 (7-day trial), month: $9.99, lifetime: $149.99; the price in your country may differ. Payment is charged to your Apple ID at confirmation. It renews automatically unless auto-renew is turned off 24 hours before the period ends; manage it in Apple ID settings. Restore purchases: Settings > Hifz+.
 Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy: https://azizconi.github.io/quran_todo_kmp/privacy/
 
-YOUR DATA STAYS WITH YOU
-No account and no ads. Your progress is stored on your device; if you turn on iCloud, it syncs through your iCloud. You can also move it with a file.
+YOUR DATA
+No account needed. Your progress is stored on your device; if you turn on iCloud, it syncs through your iCloud. You can also move it with a file. The app collects anonymous usage statistics and crash reports; your voice is not recorded.
 
-Languages: English, Russian, Turkish, Tajik and Uzbek.
+App languages: English, Russian, Turkish, Tajik and Uzbek.
 
 Quran Hifz does not replace a teacher: the app keeps the schedule, and its checks can be wrong.

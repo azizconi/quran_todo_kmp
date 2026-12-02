@@ -6,78 +6,88 @@ Limits: title 30, short description 80, full description 4000, what's new 500. C
 Quran Hifz: Memorization Plan
 
 ## Short description
-Quran memorization made steady: daily hifz lesson, review, mushaf, 12 reciters.
+A hifz lesson every day and voice check "From memory". Mushaf, 12 reciters.
 
 ## Full description
-Quran Hifz is a Quran memorization app: memorize the Quran a little every day, review each passage on the right day, and keep what you learned.
+Quran Hifz is an app for memorizing the Quran (hifz). One lesson is ready every day: new, recent and review. Open the mushaf, turn on "From memory" and read aloud: ayahs you read open, mistakes are marked.
 
-One clear hifz lesson a day, and what you know comes back before you forget it. For those on the way to becoming a hafiz, memorizing Juz Amma, learning with a teacher, or returning to the Quran.
+For anyone on the way to becoming a hafiz, memorizing Juz Amma, studying with a teacher or returning to the Quran.
 
-DAILY HIFZ LESSON
-The lesson is ready, in the traditional order of sabaq, sabqi and manzil:
-• New — a short passage to learn today. Listen, read, then recall it from memory.
-• Recent — passages from the last days and weeks, repeated on a ladder: +1, +3, +7, +14 and +30 days.
-• Review — the passages you know well, passed in a circle by mushaf pages so that nothing is lost.
-The lesson runs in parts of 2–3 ayahs: listen, read, recall from memory. After each part you answer honestly: "I remember" or "With mistakes". Ayahs with mistakes come back until they stick.
+A HIFZ LESSON EVERY DAY
+• New: a short passage for today.
+• Recent: passages of the last weeks, after 1, 3, 7, 14 and 30 days.
+• Review: what you know goes round in a circle by mushaf pages.
+The lesson runs in parts of 2–3 ayahs: listen, read, recall. After each part, mark "I remember" or "With a mistake". Ayahs with mistakes come back until they stick.
 
-MY PLAN AND FORECAST
-Choose what to learn — Juz Amma, Juz Tabarak, the Quran from the start or your own surahs — and set the pace in ayahs a day, or pick a date you want to finish by. The app shows when you will finish. Already know some surahs? Mark them: they go straight into review.
+"FROM MEMORY" BY VOICE
+• A mushaf page with the ayahs hidden.
+• Read aloud from memory.
+• A correct ayah opens, a mistake is marked.
+• The app compares words, not tajweed or vowel marks.
+• Your voice is processed on the phone and is not sent anywhere.
+• The model downloads once, then no internet is needed.
+
+MY PLAN
+Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a finish date, and see when you will finish. Already know some surahs? Mark them: they go straight into review.
 
 CHECK YOURSELF
-• Recall: hints by first letters, every second word or gradual hiding; tap a hidden word to reveal only it.
-• Test: continue the ayah, name the next one, find the start of a surah, put ayahs in order, say where an ayah is.
-• "Tell similar ayahs apart" and practice for your hard ayahs.
-
-A REMINDER THAT RESPECTS YOU
-Pick the time yourself. If today's lesson is already done, the reminder does not arrive. Pause the plan for 1-14 days: the streak is kept.
+• Recall: first letters, every second word, gradual hiding.
+• Test: continue the ayah, name the next one, put ayahs in order.
+• Similar ayahs and practice for hard places.
 
 READ AND LISTEN
-• Two ways to read: text, and mushaf pages like the printed Quran (604 pages, 15 lines), with the current ayah highlighted.
-• Juz, Hizb and page marks, large font, three themes.
-• Quran audio from 12 reciters, including Mishary Alafasy, Sudais, Shuraym, Husary and Abdul Basit. A slow Husary recording is made for memorizing.
-• While the reciter reads, the current word is highlighted. Tap a word and the audio starts from it.
-• Repeat a passage, or echo mode: the reciter reads, then it is your turn. Audio plays with the screen off.
-• Swipe mode: one ayah at a time, with its translation.
-• Tajweed rules in colour, with a legend.
+• Mushaf pages like the printed Quran (604 pages), and large text.
+• 12 reciters: Mishary Alafasy, Sudais, Shuraym, Husary, Abdul Basit and more.
+• A slow Husary recitation for memorizing.
+• The word is highlighted as the reciter reads; tap a word to start from it.
+• Repeat a passage, or echo: the reciter reads, then you.
+• Swipe: one ayah at a time, with translation.
+• Tajweed in colour, with a legend.
 
-UNDERSTAND
-• Translation of the meanings by QuranEnc (Rowwad Translation Center) in English, Russian, Turkish, Uzbek and Tajik, built into the app.
-• Tafsir in the ayah sheet; if your language has none, the app shows another and marks its language.
-• Search in a translation downloaded whole.
-• Similar ayahs: a mark on the ayah and a list with the difference highlighted.
-
-QURAN OFFLINE
-The Arabic text is inside the app, no internet needed. Audio and translations can be downloaded ahead in "Downloads and storage" (Wi-Fi only option).
-
-HONEST PROGRESS
-Progress shows your plan: what is covered and when you finish. Day streak, 30-day activity, a map of the whole Quran and progress by juz. In the "In detail" section: how well you remember each surah and juz, a calendar of the year, a forecast for the surahs of your plan and your hardest places.
-A report for your teacher (ustaz) for a week, a month or your own period: as a picture, a PDF or text.
-
-AN AYAH EVERY DAY
-A notification with an ayah and its translation at a time you choose. Share an ayah as a neat card.
+THE MEANING OF AN AYAH
+• Translation of the meanings in 24 languages.
+• English, Russian, Turkish, Tajik and Uzbek are already inside.
+• Tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.
+• Word meanings (in English).
 
 RAMADAN AND KHATM
-A khatm plan for 30 days or by a date. In Ramadan: a screen for the month, "Tarawih with me" and the juz of the night.
+• A khatm in 30 nights or by a date.
+• "Tarawih with me": mark what the imam read.
+• Juz of the night and a screen for the month.
 
-WIDGET
-• A home screen widget shows today's lesson and your streak.
+PROGRESS AND A REPORT FOR YOUR USTAZ
+• What is covered and when you finish.
+• Days in a row, 30-day activity, a map of the Quran.
+• How well you remember each surah and juz.
+• A report for your ustaz for a week, a month or your own period: as a picture, PDF or text.
 
-YOUR DATA IS YOURS
+AN AYAH EVERY DAY
+• A notification with an ayah and its translation at a time you choose.
+• Widgets: today's lesson and an ayah.
+• A wallpaper with an ayah for your phone screen.
+• An ayah card you can share.
+
+A REMINDER THAT RESPECTS YOU
+Pick the time yourself. If today's lesson is done, no reminder comes. Pause the plan for 1–14 days and your days in a row are kept.
+
+OFFLINE
+The Arabic text is inside the app. Audio and translations can be downloaded ahead ("Downloads and storage", Wi-Fi only option).
+
+YOUR DATA
 • No account needed.
-• Anonymous statistics and crash reports are off by default: only you can switch them on, in settings.
-• Move your progress to another phone through a file.
+• Progress is stored on your phone; move it to another phone through a file.
+• The app collects anonymous usage statistics and crash reports. Your voice is not recorded.
 
-LANGUAGES
+APP LANGUAGES
 Russian, English, Tajik, Uzbek and Turkish.
 
 GOOD TO KNOW
-Quran Hifz does not check your recitation and does not replace a teacher: you judge yourself, the app keeps the schedule.
+Quran Hifz does not replace a teacher and can be wrong: you judge yourself, the app keeps the schedule and listens for words.
 
 ## What's new
-Three tabs: Today, Quran and Settings
-• A lesson in parts of 2–3 ayahs: listen, read, recall
-• New, Recent and Review by mushaf pages
-• Swipe mode: one ayah at a time, with translation
-• Ayah notifications and cards you can share
-• Ramadan, "Tarawih with me", a khatm in 30 nights, a teacher report
-• Statistics stay off until you switch them on
+"From memory" by voice on mushaf pages
+• A lesson every day: new, recent, review
+• Translation of the meanings in 24 languages, tafsir
+• Tarawih with me and a khatm in 30 nights
+• A report for your ustaz: picture, PDF or text
+• Widgets, wallpaper and ayah notifications

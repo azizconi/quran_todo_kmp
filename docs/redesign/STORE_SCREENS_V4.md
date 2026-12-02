@@ -23,7 +23,7 @@ Panorama: screens 01 and 02 share one background and one element crossing their 
 | 04_follow | «Следить за чтением» | Читайте вслух / страницы листаются сами | ✓ | — |
 | 05_listen | Reciters + echo «Слушать и повторять» | Слушайте чтеца / и повторяйте за ним | ✓ | ✓ |
 | 06_mushaf | Mushaf pages + tajweed colours | Как в печатном Коране / с цветами таджвида | ✓ | ✓ |
-| 07_meaning | Translation + tafsir, 19 languages offline | Смысл каждого аята / на вашем языке | ✓ | ✓ |
+| 07_meaning | Translation + tafsir, 24 languages (5 bundled offline) | Смысл каждого аята / на вашем языке | ✓ | ✓ |
 | 08_ramadan | Tarawih log + 30-night khatm | Таравих и хатм / в Рамадан | ✓ | ✓ |
 | 09_report | Progress + report for the ustaz (PDF) | Отчёт устазу / одним касанием | ✓ | ✓ |
 | 10_daily | Ayah every day: widget, wallpaper, notification | Аят каждый день / на вашем экране | ✓ | ✓ |
@@ -65,3 +65,4 @@ Demo data = the debug seed (Juz Amma plan at 5 ayahs/day, 105–114 known, recen
 
 ## Status
 - 2026-12-02: plan approved; phase 1 (S1 iOS hooks, S2 Android hooks + driver + shared seed, S3 compositor) started.
+- 2026-12-02 (S5): listing texts rewritten for the new features (Play ru-RU en-US tg uz tr-TR, App Store ru en-US tr). Facts: 24 translation languages offered (5 app languages bundled + 19 QuranEnc, `GeneratedTranslations.kt`); 12 reciters on Android, 9 on iOS (the licensed profile hides reciters without a Quran Foundation path: no Husary, Tablawi, slow Husary); tafsir: as-Sa'di (ru), Ibn Kathir abridged (en), al-Muyassar (ar), al-Mukhtasar (ru en tr uz). Removed outdated claims: "5 languages" of translation, "Rowwad", statistics "off by default" (now always on). tg/uz/tr Play texts still need a native read.
