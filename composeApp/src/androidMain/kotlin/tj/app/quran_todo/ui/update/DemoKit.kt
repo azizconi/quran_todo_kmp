@@ -463,7 +463,3 @@ internal class Pen(scope: DrawScope, val c: QhColors, val t: Float, val texts: D
 internal fun lerpColor(a: Color, b: Color, f: Float): Color = androidx.compose.ui.graphics.lerp(a, b, f.coerceIn(0f, 1f))
 
 internal val SurahNames = listOf("الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام")
-
-internal fun angleX(deg: Float): Float = cos(deg * PI.toFloat() / 180f)
-
-internal fun angleY(deg: Float): Float = sin(deg * PI.toFloat() / 180f)

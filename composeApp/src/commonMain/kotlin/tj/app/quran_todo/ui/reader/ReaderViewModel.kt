@@ -4,7 +4,6 @@ import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.ReadingSessionTracker
 import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
-import tj.app.quran_todo.common.audio.RepeatMode
 import tj.app.quran_todo.common.audio.freshRepeats
 import tj.app.quran_todo.common.audio.RepeatModes
 import tj.app.quran_todo.common.audio.RepeatState
@@ -16,7 +15,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -755,22 +753,6 @@ class ReaderViewModel(
         if (!playback.isSoundOn(surahNumber)) ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.PLACE_READER)
     }
 
-    /** The play button of the dock. */
-    fun togglePlayback() {
-        val surah = _surah.value ?: return
-        countListeningStart()
-        if (!isActive()) {
-            startHere(readyIndex.value, autoplay = true)
-            return
-        }
-        val s = playback.state.value
-        val finishedWholeSurah = !s.isPlaying && !s.canResume && !_practice.value.rangeEnabled &&
-            s.index == surah.ayahs.lastIndex && s.durationMs > 0 && s.positionMs >= s.durationMs
-        if (finishedWholeSurah) playback.select(0)
-        playback.toggle()
-        selected.value = true
-    }
-
     fun nextAyah() {
         if (isActive()) {
             playback.next()
@@ -879,15 +861,6 @@ class ReaderViewModel(
         }
     }
 
-    /** The three-way "Repeat" block: [RepeatMode.None] and [RepeatMode.Ayah] apply at once, [RepeatMode.Passage] waits for its start button. */
-    fun selectRepeatMode(mode: RepeatMode) {
-        // Compared with the mode the stored values give, so a tap on the tab that is already on is not a change.
-        if (mode != RepeatModes.derive(repeatState())) {
-            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_REPEAT_MODE, mode.telemetryValue())
-        }
-        commitRepeat(RepeatModes.select(repeatState(), mode))
-    }
-
     /** Every ayah plays [count] times (1, 3, 5 or -1 for endless); a passage repeat is switched off. */
     fun setAyahRepeat(count: Int) {
         if (count != _prefs.value.repeatCount) {
@@ -896,31 +869,11 @@ class ReaderViewModel(
         commitRepeat(RepeatModes.withAyahCount(repeatState(), count))
     }
 
-    fun setAutoAdvance(on: Boolean) {
-        if (on != _prefs.value.autoAdvanceAyahs) {
-            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_AUTO_ADVANCE, ReadingTelemetry.onOff(on))
-        }
-        commitSettings(_prefs.value.copy(autoAdvanceAyahs = on), _practice.value)
-    }
-
     private fun repeatState() = RepeatState(_prefs.value.repeatCount, _practice.value)
 
     private fun commitRepeat(next: RepeatState) {
         val surah = _surah.value ?: return
         commitSettings(_prefs.value.copy(repeatCount = next.ayahRepeat), next.practice.normalized(surah.ayahs.size))
-    }
-
-    fun stopPassage() {
-        val surah = _surah.value ?: return
-        commitSettings(_prefs.value, _practice.value.copy(rangeEnabled = false).normalized(surah.ayahs.size))
-    }
-
-    fun setPauseSeconds(seconds: Int) {
-        val surah = _surah.value ?: return
-        if (seconds != _practice.value.pauseSeconds) {
-            ReadingTelemetry.logAudioOption(AnalyticsValues.OPTION_PAUSE, seconds.toString())
-        }
-        commitSettings(_prefs.value, _practice.value.copy(pauseSeconds = seconds).normalized(surah.ayahs.size))
     }
 
     /**

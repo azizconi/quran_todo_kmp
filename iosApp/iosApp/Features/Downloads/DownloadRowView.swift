@@ -10,14 +10,6 @@ extension RowUi {
         }
     }
 
-    var bytesOnPhone: Int64 {
-        switch onEnum(of: state) {
-        case .notDownloaded: return 0
-        case let .partial(p): return p.bytes
-        case let .complete(c): return c.bytes
-        }
-    }
-
     func displayTitle(_ d: DownloadsCopy) -> String {
         switch kind {
         case .juz: return d.juzTitleLabel(juz: number)

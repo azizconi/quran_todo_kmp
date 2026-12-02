@@ -1,12 +1,9 @@
 package tj.app.quran_todo.ui.i18n
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.hifz.backup.BackupPreview
 import tj.app.quran_todo.hifz.model.HifzScope
 
@@ -138,10 +135,6 @@ class TransferCopy internal constructor(
     ) + months + listOf(passages.form(1), passages.form(2), passages.form(5)) +
         listOf(hardAyahs.form(1), hardAyahs.form(2), hardAyahs.form(5)) + listOf(notes.form(1), notes.form(2), notes.form(5))
 }
-
-@Composable
-fun rememberTransferCopy(language: AppLanguage = LocalAppLanguage.current): TransferCopy =
-    remember(language) { transferCopy(language) }
 
 fun transferCopy(language: AppLanguage): TransferCopy = when (language) {
     AppLanguage.EN -> TransferCopy(

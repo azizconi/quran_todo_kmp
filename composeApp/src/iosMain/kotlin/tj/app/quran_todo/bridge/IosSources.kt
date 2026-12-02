@@ -6,8 +6,6 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
-import kotlin.experimental.ExperimentalNativeApi
-import kotlin.native.Platform
 import kotlinx.coroutines.CancellationException
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.tajweed.CpfairTajweedStore
@@ -34,10 +32,6 @@ object IosSources {
     fun configure(debug: Boolean, clientId: String?, clientSecret: String?, environment: String?) {
         DataSources.configure(SourceProfile.ios(debug, clientId, clientSecret, environment))
     }
-
-    /** `Platform.isDebugBinary` is true for a Debug build of the Kotlin framework; the Swift side passes `#if DEBUG` instead. Kept for logs. */
-    @OptIn(ExperimentalNativeApi::class)
-    val kotlinDebugBinary: Boolean get() = Platform.isDebugBinary
 
     private val http: HttpClient by lazy {
         HttpClient(Darwin) {

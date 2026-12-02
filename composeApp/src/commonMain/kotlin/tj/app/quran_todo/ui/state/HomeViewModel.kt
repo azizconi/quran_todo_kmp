@@ -3,7 +3,6 @@ package tj.app.quran_todo.ui.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.ktor.util.date.getTimeMillis
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
@@ -11,52 +10,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
-import tj.app.quran_todo.common.analytics.AppTelemetry
-import tj.app.quran_todo.common.settings.AppSettings
-import tj.app.quran_todo.common.audio.AudioCache
-import tj.app.quran_todo.common.audio.ayahAudioCacheKey
 import tj.app.quran_todo.common.utils.Resource
 import tj.app.quran_todo.common.utils.currentLocalDate
 import tj.app.quran_todo.common.utils.parseSurahList
-import tj.app.quran_todo.data.database.dao.AyahNoteDao
-import tj.app.quran_todo.data.database.dao.AyahTodoDao
 import tj.app.quran_todo.data.database.dao.AyahReviewDao
-import tj.app.quran_todo.data.database.dao.FocusSessionDao
-import tj.app.quran_todo.data.database.dao.SurahTodoDao
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoEntity
-import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoEntity
-import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.AyahReviewEntity
-import tj.app.quran_todo.data.database.entity.todo.FocusSessionEntity
 import tj.app.quran_todo.domain.model.SurahModel
-import tj.app.quran_todo.domain.use_case.AyahTodoDeleteBySurahUseCase
-import tj.app.quran_todo.domain.use_case.AyahTodoUpsertUseCase
-import tj.app.quran_todo.domain.use_case.GetAyahTranslationsUseCase
 import tj.app.quran_todo.domain.use_case.GetChapterNamesUseCase
 import tj.app.quran_todo.domain.use_case.GetCompleteQuranUseCase
-import tj.app.quran_todo.domain.use_case.TodoDeleteSurahByNumberUseCase
-import tj.app.quran_todo.domain.use_case.TodoDeleteSurahUseCase
 import tj.app.quran_todo.domain.use_case.TodoGetSurahListUseCase
-import tj.app.quran_todo.domain.use_case.TodoUpsertSurahUseCase
 import tj.app.quran_todo.domain.use_case.AyahTodoGetAllUseCase
 import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.settings.addWeakAyah
-import tj.app.quran_todo.common.settings.removeWeakAyah
 import tj.app.quran_todo.common.settings.weakAyahKeySet
-import tj.app.quran_todo.common.settings.ReviewMemoryState
 import tj.app.quran_todo.common.settings.ReviewStateStore
-import tj.app.quran_todo.common.settings.UserSettingsStorage
 import tj.app.quran_todo.domain.model.ChapterNameModel
-import tj.app.quran_todo.domain.review.ReviewQuality
-import tj.app.quran_todo.domain.review.Sm2Scheduler
 
 sealed interface QuranLoadState {
     data object Loading : QuranLoadState
@@ -72,46 +43,15 @@ data class HomeUiState(
     val chapterNames: Map<Int, ChapterNameModel> = emptyMap(),
     val dueReviews: List<AyahReviewEntity> = emptyList(),
     val lastActivityAt: Long? = null,
-    val selectedSurah: SurahWithAyahs? = null,
-    val selectedSurahNumbers: Set<Int> = emptySet(),
     val weakAyahKeys: Set<String> = emptySet(),
-    val filter: SurahTodoStatus? = null,
     val quranLoadState: QuranLoadState = QuranLoadState.Loading,
-    val pendingSurahStatuses: Map<Int, PendingSurahStatus> = emptyMap(),
-    val statusUpdateError: String? = null,
-    val offlineDownloadRunning: Boolean = false,
-    val offlineDownloadDone: Int = 0,
-    val offlineDownloadTotal: Int = 0,
-    val offlineDownloadStatus: String? = null,
     val currentEpochDay: Int = currentLocalDate().toEpochDays(),
-) {
-    /** Compatibility accessors for legacy screens; [quranLoadState] is the source of truth. */
-    val isLoadingQuran: Boolean
-        get() = quranLoadState is QuranLoadState.Loading
-
-    val errorMessage: String?
-        get() = (quranLoadState as? QuranLoadState.Error)?.message
-}
-
-data class PendingSurahStatus(
-    val status: SurahTodoStatus?,
-    val requestId: Long,
 )
 
 class HomeViewModel(
-    private val surahTodoDao: SurahTodoDao,
-    private val ayahTodoDao: AyahTodoDao,
-    private val ayahNoteDao: AyahNoteDao,
     private val ayahReviewDao: AyahReviewDao,
-    private val focusSessionDao: FocusSessionDao,
-    private val todoDeleteSurahUseCase: TodoDeleteSurahUseCase,
-    private val todoDeleteSurahByNumberUseCase: TodoDeleteSurahByNumberUseCase,
-    private val todoUpsertSurahUseCase: TodoUpsertSurahUseCase,
     todoGetSurahListUseCase: TodoGetSurahListUseCase,
     private val getCompleteQuranUseCase: GetCompleteQuranUseCase,
-    private val getAyahTranslationsUseCase: GetAyahTranslationsUseCase,
-    private val ayahTodoUpsertUseCase: AyahTodoUpsertUseCase,
-    private val ayahTodoDeleteBySurahUseCase: AyahTodoDeleteBySurahUseCase,
     private val getChapterNamesUseCase: GetChapterNamesUseCase,
     ayahTodoGetAllUseCase: AyahTodoGetAllUseCase,
 ): ViewModel() {
@@ -122,11 +62,6 @@ class HomeViewModel(
     private var completeQuranJob: Job? = null
     private var chapterNamesJob: Job? = null
     private var lastChapterLanguage: AppLanguage? = null
-    private var offlineDownloadJob: Job? = null
-    private val offlineDownloadMutex = Mutex()
-    private val surahStatusMutationMutex = Mutex()
-    private val latestSurahStatusRequestIds = mutableMapOf<Int, Long>()
-    private var nextSurahStatusRequestId = 0L
 
     init {
         val initialWeakAyahKeys = weakAyahKeySet()
@@ -141,15 +76,7 @@ class HomeViewModel(
 
         viewModelScope.launch {
             todoGetSurahListUseCase().collect { list ->
-                val confirmedStatuses = list.associate { it.surahNumber to it.status }
-                _uiState.update { state ->
-                    state.copy(
-                        todoSurahs = list,
-                        pendingSurahStatuses = state.pendingSurahStatuses.filter { (surahNumber, pendingStatus) ->
-                            confirmedStatuses[surahNumber] != pendingStatus.status
-                        },
-                    )
-                }
+                _uiState.update { it.copy(todoSurahs = list) }
             }
         }
 
@@ -186,198 +113,6 @@ class HomeViewModel(
         }
     }
 
-    fun deleteSurahFromTodo(entity: SurahTodoEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            todoDeleteSurahUseCase(entity)
-        }
-    }
-
-    fun upsertSurahToTodo(entity: SurahTodoEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            todoUpsertSurahUseCase(entity)
-        }
-    }
-
-    fun clearStatusUpdateError() {
-        _uiState.update { it.copy(statusUpdateError = null) }
-    }
-
-    fun setSurahStatus(surahNumber: Int, status: SurahTodoStatus?) {
-        viewModelScope.launch {
-            val requestId = surahStatusMutationMutex.withLock {
-                (++nextSurahStatusRequestId).also { id ->
-                    latestSurahStatusRequestIds[surahNumber] = id
-                }
-            }
-            _uiState.update { state ->
-                state.copy(
-                    pendingSurahStatuses = state.pendingSurahStatuses +
-                        (surahNumber to PendingSurahStatus(status, requestId)),
-                    statusUpdateError = null,
-                )
-            }
-            val result = withContext(Dispatchers.IO) {
-                surahStatusMutationMutex.withLock {
-                    if (latestSurahStatusRequestIds[surahNumber] != requestId) {
-                        null
-                    } else {
-                        runCatching {
-                            if (status == null) {
-                                todoDeleteSurahByNumberUseCase(surahNumber)
-                            } else {
-                                todoUpsertSurahUseCase(SurahTodoEntity(surahNumber, status))
-                            }
-                        }
-                    }
-                }
-            }
-            result?.onFailure { throwable ->
-                val isLatestRequest = surahStatusMutationMutex.withLock {
-                    latestSurahStatusRequestIds[surahNumber] == requestId
-                }
-                val pendingStatus = _uiState.value.pendingSurahStatuses[surahNumber]
-                if (isLatestRequest && pendingStatus?.requestId == requestId) {
-                    _uiState.update {
-                        it.copy(
-                            pendingSurahStatuses = it.pendingSurahStatuses - surahNumber,
-                            statusUpdateError = throwable.message ?: "Не удалось изменить статус суры",
-                        )
-                    }
-                    AppTelemetry.logError(
-                        throwable = throwable,
-                        context = "surah_status_update_failed",
-                        params = mapOf("surah_number" to surahNumber.toString()),
-                    )
-                }
-            }
-        }
-    }
-
-    fun completeReview(
-        ayahNumber: Int,
-        surahNumber: Int,
-        quality: ReviewQuality = ReviewQuality.GOOD,
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            ReviewStateStore.withExclusiveAccess {
-                val now = getTimeMillis()
-                val currentState = get(ayahNumber)
-                val nextState = Sm2Scheduler.nextState(currentState, quality)
-                put(ayahNumber, nextState)
-                val nextAt = now + nextState.intervalDays.toLong() * dayMillis
-                ayahReviewDao.upsert(
-                    AyahReviewEntity(
-                        ayahNumber = ayahNumber,
-                        surahNumber = surahNumber,
-                        nextReviewAt = nextAt,
-                        intervalIndex = nextState.repetitions,
-                        lastReviewedAt = now
-                    )
-                )
-                when (quality) {
-                    ReviewQuality.FORGOT,
-                    ReviewQuality.HARD,
-                    -> addWeakAyah(surahNumber, ayahNumber)
-                    ReviewQuality.EASY -> removeWeakAyah(surahNumber, ayahNumber)
-                    ReviewQuality.GOOD -> Unit
-                }
-                val weakAyahKeys = weakAyahKeySet()
-                _uiState.update { it.copy(weakAyahKeys = weakAyahKeys) }
-                refreshDueReviews()
-            }
-        }
-    }
-
-    fun startOfflinePackage(language: AppLanguage) {
-        if (offlineDownloadJob?.isActive == true || _uiState.value.offlineDownloadRunning) return
-        offlineDownloadJob = viewModelScope.launch(Dispatchers.IO) {
-            offlineDownloadMutex.withLock {
-                if (_uiState.value.offlineDownloadRunning) return@withLock
-
-                val complete = _uiState.value.completeQuran
-                if (complete.isEmpty()) return@withLock
-                val learningSurahNumbers = _uiState.value.todoSurahs
-                    .filter { it.status == SurahTodoStatus.LEARNING || it.status == SurahTodoStatus.LEARNED }
-                    .map { it.surahNumber }
-                    .toSet()
-                val targets = if (learningSurahNumbers.isNotEmpty()) {
-                    complete.filter { learningSurahNumbers.contains(it.surah.number) }
-                } else {
-                    complete.take(3)
-                }
-                val total = targets.sumOf { it.ayahs.size }
-                if (total <= 0) return@withLock
-
-                _uiState.update {
-                    it.copy(
-                        offlineDownloadRunning = true,
-                        offlineDownloadDone = 0,
-                        offlineDownloadTotal = total,
-                        offlineDownloadStatus = "DOWNLOADING"
-                    )
-                }
-
-                val cache = AudioCache()
-                var done = 0
-                var translationFailures = 0
-                targets.forEach { surah ->
-                    val translations = runCatching {
-                        getAyahTranslationsUseCase(
-                            surahNumber = surah.surah.number,
-                            language = language,
-                            expectedCount = surah.ayahs.size
-                        )
-                    }.getOrNull().orEmpty()
-                    if (translations.size < surah.ayahs.size) {
-                        translationFailures += 1
-                    }
-
-                    surah.ayahs.forEach { ayah ->
-                        val url = "https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.number}.mp3"
-                        val cacheKey = ayahAudioCacheKey(
-                            surahNumber = ayah.surahNumber,
-                            ayahNumberInSurah = ayah.numberInSurah
-                        )
-                        if (cache.prefetch(url, cacheKey)) {
-                            done += 1
-                        }
-                        _uiState.update {
-                            it.copy(
-                                offlineDownloadDone = done,
-                                offlineDownloadTotal = total
-                            )
-                        }
-                    }
-                }
-
-                val ready = done == total && translationFailures == 0
-                _uiState.update {
-                    it.copy(
-                        offlineDownloadRunning = false,
-                        offlineDownloadStatus = if (ready) "READY" else "PARTIAL"
-                    )
-                }
-            }
-        }
-    }
-
-    fun recordFocusSession(durationMinutes: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            focusSessionDao.insert(
-                FocusSessionEntity(
-                    startedAt = getTimeMillis(),
-                    durationMinutes = durationMinutes
-                )
-            )
-        }
-    }
-
-    fun refreshDueReviewsNow() {
-        viewModelScope.launch(Dispatchers.IO) {
-            refreshDueReviews()
-        }
-    }
-
     private suspend fun refreshDueReviews() {
         val due = ayahReviewDao.getDue(getTimeMillis())
         val today = currentLocalDate().toEpochDays()
@@ -387,10 +122,6 @@ class HomeViewModel(
                 currentEpochDay = today
             )
         }
-    }
-
-    private companion object {
-        const val dayMillis = 24L * 60 * 60 * 1000
     }
 
     fun refreshQuran(withLocalAction: Boolean = true) {
@@ -425,50 +156,6 @@ class HomeViewModel(
                     is Resource.Idle -> Unit
                 }
             }
-        }
-    }
-
-    fun setFilter(filter: SurahTodoStatus?) {
-        _uiState.update { it.copy(filter = filter) }
-    }
-
-    fun toggleSelection(surahNumber: Int) {
-        val current = _uiState.value.selectedSurahNumbers
-        val updated = if (current.contains(surahNumber)) {
-            current - surahNumber
-        } else {
-            current + surahNumber
-        }
-        _uiState.update { it.copy(selectedSurahNumbers = updated) }
-    }
-
-    fun clearSelection() {
-        _uiState.update { it.copy(selectedSurahNumbers = emptySet()) }
-    }
-
-    fun markSelected(status: SurahTodoStatus) {
-        val selected = _uiState.value.selectedSurahNumbers
-        if (selected.isEmpty()) return
-        selected.forEach { number ->
-            setSurahStatus(number, status)
-        }
-        _uiState.update { it.copy(selectedSurahNumbers = emptySet()) }
-    }
-
-    fun openSurahDetail(surahNumber: Int) {
-        val surah = _uiState.value.completeQuran.firstOrNull {
-            it.surah.number == surahNumber
-        }
-        _uiState.update { it.copy(selectedSurah = surah) }
-    }
-
-    fun dismissSurahDetail() {
-        val weakAyahKeys = weakAyahKeySet()
-        _uiState.update {
-            it.copy(
-                selectedSurah = null,
-                weakAyahKeys = weakAyahKeys
-            )
         }
     }
 }

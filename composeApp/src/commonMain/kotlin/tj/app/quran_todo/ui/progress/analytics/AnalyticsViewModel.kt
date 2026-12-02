@@ -135,11 +135,6 @@ class AnalyticsViewModel internal constructor(
         ticker.refresh()
     }
 
-    /** The heat map shows [year] (one of [AnalyticsUi.years]; anything else falls back to the last). */
-    fun selectYear(year: Int) {
-        selectedYear.value = year
-    }
-
     private companion object {
         const val StopTimeoutMillis = 5_000L
     }

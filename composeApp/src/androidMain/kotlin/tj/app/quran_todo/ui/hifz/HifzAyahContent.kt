@@ -80,9 +80,6 @@ private val BlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 /** Share of a bar's height inside the line of the Arabic text (the glyphs are about 0.4 of a 1.85x line). */
 private const val BarHeightOfLine = 0.4f
 
-/** A finger is bigger than a letter: a tap this close to a hidden word (in dp) still means that word. */
-private const val WordTapSlackDp = 8
-
 /** The thin line under a word that was opened by a tap: it sits this far (in font sizes) under the baseline. */
 private const val UnderlineBelowBaseline = 0.3f
 

@@ -11,15 +11,6 @@ import Foundation
 ///
 /// The code is inside `#if canImport(FirebaseAnalytics)` so the file still compiles if the package is ever unlinked.
 enum FirebaseTelemetryBackend {
-    /// The Firebase package is linked.
-    static var isLinked: Bool {
-        #if canImport(FirebaseAnalytics)
-        return true
-        #else
-        return false
-        #endif
-    }
-
     /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
     ///
     /// A Debug build never reaches Firebase, so the production project shows only real users (as on Android): Firebase is not even

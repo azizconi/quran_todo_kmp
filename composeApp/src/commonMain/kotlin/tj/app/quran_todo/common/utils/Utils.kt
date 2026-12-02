@@ -1,8 +1,6 @@
 package tj.app.quran_todo.common.utils
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -17,8 +15,6 @@ import qurantodo.composeapp.generated.resources.noto_nastaliq_urdu
 import qurantodo.composeapp.generated.resources.scheherazade_new
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.common.theme.ReadingFontStyle
-
-fun <T> MutableState<T>.asState(): State<T> = this
 
 @Composable
 fun getQuranFontFamily(style: ReadingFontStyle = LocalReadingFontStyle.current): FontFamily {

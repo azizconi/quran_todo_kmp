@@ -35,8 +35,6 @@ class Coverage(passages: List<Passage>, private val metrics: TextMetrics) {
 
     fun uncoveredCount(surah: Int): Int = metrics.ayahCount(surah) - coveredCount(surah)
 
-    fun isFullyCovered(surah: Int): Boolean = metrics.ayahCount(surah) > 0 && uncoveredCount(surah) == 0
-
     /** The lowest uncovered ayah of [surah], or null when the surah is covered completely. */
     fun firstUncovered(surah: Int): Int? =
         (1..metrics.ayahCount(surah)).firstOrNull { !isCovered(surah, it) }
@@ -87,8 +85,6 @@ class LearnedAyahs(passages: List<Passage>, private val metrics: TextMetrics) {
 
     fun learnedAyahs(surah: Int): Set<Int> =
         (1..metrics.ayahCount(surah)).filterTo(LinkedHashSet()) { isLearned(surah, it) }
-
-    fun isFullyLearned(surah: Int): Boolean = metrics.ayahCount(surah) > 0 && learnedCount(surah) == metrics.ayahCount(surah)
 
     companion object {
         /** Past the 7-day repetition: R14, R30 or OLD. */

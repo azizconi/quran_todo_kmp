@@ -26,8 +26,7 @@ final class SettingsModel {
     /// The text size step of the app (`UiPrefs.uiTextStep`, 0...5).
     let uiTextStep: FlowState<KotlinInt>
 
-    /// The reading font (`ReadingFontStyle.storageValue`) and size, not observable in Kotlin: kept here and written through.
-    var fontStorage: String { ReadingPrefs.shared.styleStorage }
+    /// The reading size, not observable in Kotlin: read through `ReadingPrefs`.
     var fontSize: Int { ReadingPrefs.shared.size }
 
     /// Notification permission is denied in the system while the reminder is on (the "blocked" note).
@@ -104,14 +103,6 @@ final class SettingsModel {
     }
 
     // MARK: Reading font
-
-    func setFont(_ storage: String) {
-        ReadingPrefs.shared.setStyle(storage: storage)
-    }
-
-    func setFontSize(_ size: Int) {
-        ReadingPrefs.shared.setSize(size)
-    }
 
     // MARK: Text and font
 

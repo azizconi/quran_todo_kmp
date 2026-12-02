@@ -313,7 +313,6 @@ struct AppearanceSheetContent: View {
     @State private var translationSlider: Double = Double(ReadingPrefs.shared.translationSize)
     /// The view picked in the sheet; nothing is written until «Готово» (nil = the view the reader shows now).
     @State private var draftView: ReaderView?
-    @State private var tafsirLegend = false
     @State private var translationSheet = false
     /// «Текст и шрифт» opens over the reader, so the person comes back to the same ayah (a deep link would reset the stacks).
     @State private var textAndFont = false
@@ -597,50 +596,5 @@ struct FontCarousel: View {
     private func label(_ style: ReadingFontStyle) -> String {
         if let choice = ReadingFontChoice.all.first(where: { $0.storage == style.storageValue }) { return choice.name }
         return style.label(strings: AppStringsKt.stringsFor(language: copy.language))
-    }
-}
-
-/// A size slider with a visible «−» and «+» on its sides (a slider alone is hard to hit exactly; the buttons step by one).
-struct SizeStepper: View {
-    @Environment(\.qh) private var qh
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    let smaller: String
-    let larger: String
-
-    var body: some View {
-        HStack(spacing: QhSpacing.x2) {
-            stepButton("minus", label: smaller, delta: -1)
-            QhSlider(value: Track.bind($value, "reader_value"), range: range, step: 1)
-            stepButton("plus", label: larger, delta: 1)
-        }
-    }
-
-    private func stepButton(_ icon: String, label: String, delta: Double) -> some View {
-        let next = min(max(value + delta, range.lowerBound), range.upperBound)
-        return Button { Track.tap("reader_value_2");
-            QhHaptics.shared.perform(.step)
-            value = next
-        } label: {
-            Image(systemName: icon).qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.primary)
-                .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                .background(qh.colors.primaryContainer, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(next == value)
-        .accessibilityLabel(label)
-    }
-}
-
-/// The «Похожие» row's tile: the two rings drawn white on the same filled tile as `QhIconTile`, so the row lines up with its neighbours.
-private struct SimilarIconTile: View {
-    @Environment(\.qh) private var qh
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 28
-
-    var body: some View {
-        SimilarRings(size: side * 0.6, color: qh.isDark ? Color.black.opacity(0.75) : Color.white)
-            .frame(width: side, height: side)
-            .background(qh.colors.primary, in: RoundedRectangle(cornerRadius: side * 0.23, style: .continuous))
-            .accessibilityHidden(true)
     }
 }

@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
@@ -60,13 +59,6 @@ enum class QhStatus {
 
     /** Time to review, weak ayah. */
     Due,
-}
-
-/** Maps the stored surah status (`null` = not started) to [QhStatus]. */
-fun SurahTodoStatus?.toQhStatus(): QhStatus = when (this) {
-    SurahTodoStatus.LEARNED -> QhStatus.Learned
-    SurahTodoStatus.LEARNING -> QhStatus.Learning
-    null -> QhStatus.NotStarted
 }
 
 /**

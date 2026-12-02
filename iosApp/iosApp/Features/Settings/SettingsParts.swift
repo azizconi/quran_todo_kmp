@@ -89,10 +89,6 @@ struct ReadingFontChoice: Identifiable, Hashable {
     ]
 }
 
-func fontShortName(_ storage: String) -> String {
-    ReadingFontChoice.all.first { $0.storage == storage }?.name ?? "Madinah"
-}
-
 // MARK: - Language sheet
 
 /// The app language: a `Form` in a sheet. A choice applies at once (the whole UI follows), so the only button is "Done".

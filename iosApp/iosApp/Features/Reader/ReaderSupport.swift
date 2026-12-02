@@ -170,8 +170,6 @@ func speedText(_ speed: Float) -> String {
     return "\(text)\u{00D7}"
 }
 
-func repeatText(_ count: Int) -> String { count == -1 ? "\u{221E}" : "\(count)\u{00D7}" }
-
 /// Keeps the screen awake while at least one reader (or the player) asks for it: a reference count over `isIdleTimerDisabled`.
 @MainActor
 enum IdleLock {

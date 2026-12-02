@@ -70,8 +70,6 @@ import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguageSetter
-import tj.app.quran_todo.common.i18n.LocalAppStrings
-import tj.app.quran_todo.common.i18n.stringsFor
 import tj.app.quran_todo.common.reminder.ReminderChannel
 import tj.app.quran_todo.common.reminder.ReminderAbsenceStore
 import tj.app.quran_todo.common.reminder.ReminderSync
@@ -197,7 +195,6 @@ fun QuranHifzApp() {
     // Language
     val initialLanguage = remember { LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage() }
     var language by remember { mutableStateOf<AppLanguage>(initialLanguage) }
-    val strings = remember(language) { stringsFor(language) }
 
     // Theme. The stored mode is what the person picked; it is ignored while "follow system" is on.
     val systemDark = isSystemInDarkTheme()
@@ -273,7 +270,6 @@ fun QuranHifzApp() {
 
     CompositionLocalProvider(
         LocalHints provides hints,
-        LocalAppStrings provides strings,
         LocalAppLanguage provides language,
         LocalAppLanguageSetter provides { next ->
             if (language != next) {

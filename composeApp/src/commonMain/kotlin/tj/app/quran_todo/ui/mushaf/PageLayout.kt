@@ -1,6 +1,5 @@
 package tj.app.quran_todo.ui.mushaf
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -99,10 +98,6 @@ class PageLayout(
         // Nothing within a word width of the tap: the margin, not a word.
         return best?.takeIf { bestDistance <= glyphSize * 0.6f }?.word?.key
     }
-
-    /** The place of a line in a block whose lines are [slot] px high, from [top]: the rectangle that holds the line. */
-    fun lineRect(lineNumber: Int, top: Float, slot: Float): Rect =
-        Rect(0f, top + (lineNumber - 1) * slot, blockWidth, top + lineNumber * slot)
 }
 
 /**

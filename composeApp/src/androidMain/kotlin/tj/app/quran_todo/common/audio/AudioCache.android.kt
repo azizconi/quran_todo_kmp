@@ -12,7 +12,5 @@ actual class AudioCache {
 
     actual suspend fun prefetch(url: String, cacheKey: String): Boolean = store.prefetch(url, cacheKey)
 
-    actual fun isCached(cacheKey: String): Boolean = store.isAvailable(cacheKey)
-
     actual fun clear(cacheKey: String) = store.clear(cacheKey)
 }

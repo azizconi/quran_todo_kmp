@@ -23,7 +23,6 @@ extension Copy {
     var s7Downloads: DownloadsCopy { S7CopyCache.get(self, "downloads") { IosCopy.shared.downloadsCopy() } }
     var s7Pages: PagesCopy { S7CopyCache.get(self, "pages") { IosCopy.shared.pagesCopy() } }
     var s7Translation: TranslationCopy { S7CopyCache.get(self, "translation") { IosCopy.shared.translationCopy() } }
-    var s7Widget: WidgetCopy { S7CopyCache.get(self, "widget") { IosCopy.shared.widgetCopy() } }
     var s7Features: FeaturesCopy { S7CopyCache.get(self, "features") { IosCopy.shared.featuresCopy() } }
 }
 

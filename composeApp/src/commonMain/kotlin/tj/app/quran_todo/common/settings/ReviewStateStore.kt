@@ -62,12 +62,6 @@ object ReviewStateStore {
             }
             if (changed) ReviewStateStore.persist(map)
         }
-
-        fun replaceAll(states: Map<Int, ReviewMemoryState>) {
-            val replacement = states.toMutableMap()
-            ReviewStateStore.cached = replacement
-            ReviewStateStore.persist(replacement)
-        }
     }
 
     suspend fun <T> withExclusiveAccess(

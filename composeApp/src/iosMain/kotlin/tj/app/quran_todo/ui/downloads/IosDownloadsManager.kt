@@ -193,10 +193,6 @@ internal class IosDownloadsManager(
 object IosDownloadsHooks {
     /** Pins the word timings of a surah next to its audio; the playback code sets it when it has the store of timings. */
     internal var timings: TimingsSource = TimingsSource { _, _ -> true }
-
-    fun setTimingsPinner(pin: suspend (recitationId: Int, surah: Int) -> Boolean) {
-        timings = TimingsSource { recitationId, surah -> pin(recitationId, surah) }
-    }
 }
 
 /** The size bucket of `download_started` (no free text, no exact size). */

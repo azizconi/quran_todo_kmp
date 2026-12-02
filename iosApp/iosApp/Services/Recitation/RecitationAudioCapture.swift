@@ -30,8 +30,6 @@ final class RecitationAudioCapture {
         }
     }
 
-    static var permissionGranted: Bool { AVAudioApplication.shared.recordPermission == .granted }
-
     func start() throws {
         guard !running else { return }
         let session = AVAudioSession.sharedInstance()

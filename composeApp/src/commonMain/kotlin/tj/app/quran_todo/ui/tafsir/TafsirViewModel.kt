@@ -138,9 +138,6 @@ class TafsirViewModel(
 
     private val _savedForLater = MutableStateFlow(false)
 
-    /** "Download the tafsir for later" was pressed and the quiet attempts in the background have not finished yet. */
-    val savedForLater: StateFlow<Boolean> = _savedForLater
-
     /**
      * "Download the tafsir for later": the surah is fetched in the background as soon as the network is there. The app has no network
      * monitor, so it tries again a few times, quietly, while this screen is open (the answer is cached by the store, so the next

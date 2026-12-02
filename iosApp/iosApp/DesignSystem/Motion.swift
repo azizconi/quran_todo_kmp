@@ -45,7 +45,6 @@ enum QhMotion {
 
     /// Control points for UIKit/CoreAnimation use.
     static let emphasizedTiming = CAMediaTimingFunction(controlPoints: 0.2, 0, 0, 1)
-    static let enterTiming = CAMediaTimingFunction(controlPoints: 0.05, 0.7, 0.1, 1)
 
     /// System Reduce Motion or the in-app toggle, for code without access to the environment.
     static var reduced: Bool { UIAccessibility.isReduceMotionEnabled || ThemeSettings.shared.reducedMotion }

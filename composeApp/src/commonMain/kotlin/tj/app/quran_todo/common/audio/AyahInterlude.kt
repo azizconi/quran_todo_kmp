@@ -24,13 +24,6 @@ interface TranslationVoice {
     fun stop()
 }
 
-/** No voice at all (tests, previews, a platform that has not bound one). */
-object NoTranslationVoice : TranslationVoice {
-    override fun available(language: AppLanguage): Boolean = false
-    override suspend fun speak(text: String, language: AppLanguage): Boolean = false
-    override fun stop() = Unit
-}
-
 /**
  * The interlude that reads the translation of an ayah aloud. The translation of the surah is asked for once and kept for the next ayahs;
  * the text goes to the voice as it is. Without a voice for the language of the translation it reads nothing and says so ([voiceMissing]).

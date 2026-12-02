@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -366,35 +365,6 @@ val LocalExtendedColors = staticCompositionLocalOf {
 val MaterialTheme.extendedColors: ExtendedColors
     @Composable
     get() = LocalExtendedColors.current
-
-val Colors.mutedText: Color
-    @Composable
-    get() = MaterialTheme.extendedColors.textSecondary
-
-val Colors.faintText: Color
-    @Composable
-    get() = MaterialTheme.extendedColors.textTertiary
-
-val Colors.softSurface: Color
-    @Composable
-    get() = MaterialTheme.extendedColors.surfaceAlt
-
-val Colors.softSurfaceStrong: Color
-    @Composable
-    get() = lerp(surface, onSurface, if (isLight) 0.12f else 0.22f)
-
-val Colors.subtleBorder: Color
-    @Composable
-    get() = MaterialTheme.extendedColors.border
-
-val Colors.progressTrack: Color
-    @Composable
-    get() = lerp(surface, onSurface, if (isLight) 0.1f else 0.2f)
-
-fun Colors.tintedSurface(tint: Color, emphasis: Float = 0.16f): Color {
-    val adjusted = if (isLight) emphasis else emphasis + 0.08f
-    return lerp(surface, tint, adjusted.coerceIn(0f, 1f))
-}
 
 @Composable
 fun AppTheme(

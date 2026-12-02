@@ -690,13 +690,6 @@ private struct ReaderContent: View {
         }
     }
 
-    private func barButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(qh.colors.ink).frame(minWidth: 32, minHeight: 44)
-        }
-        .accessibilityLabel(label)
-    }
-
     // MARK: Sheets
 
     /// The sheet has gone: what waited for it (a navigation, a second sheet) goes now.
@@ -786,12 +779,6 @@ private struct ReaderContent: View {
         recall = r
         let practice = model.practice.value
         r.start(at: index ?? max(reading, 0), rangeEnd: practice.rangeEnabled ? Int(practice.endAyah) - 1 : nil)
-    }
-
-    private func recallPassageTitle(_ session: HifzSession) -> String {
-        let first = session.items.first?.inSurah ?? 1, last = session.items.last?.inSurah ?? first
-        let range = first == last ? "\(copy.reader.ayah) \(first)" : "\(copy.reader.ayah) \(first)\u{2013}\(last)"
-        return "\(model.title(copy: copy)) \u{00B7} \(range)"
     }
 }
 

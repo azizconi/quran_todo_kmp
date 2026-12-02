@@ -162,26 +162,6 @@ struct PlayerMiniContent: View {
     }
 }
 
-/// The mini player of the reader dock: `PlayerMiniContent` on a glass capsule, the source of the zoom into `PlayerSheet`.
-struct PlayerMiniBar: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let player: MiniPlayerUi
-    let progress: CGFloat
-    let namespace: Namespace.ID
-    let onToggle: () -> Void
-    let onNext: () -> Void
-    let onStop: () -> Void
-    let onOpen: () -> Void
-
-    var body: some View {
-        PlayerMiniContent(player: player, progress: progress, onToggle: onToggle, onNext: onNext, onStop: onStop, onOpen: onOpen)
-            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 96 : 64)
-            .playerCapsule()
-            .matchedTransitionSource(id: PlayerZoom.id, in: namespace)
-            .contentShape(Capsule())
-    }
-}
-
 enum PlayerZoom { static let id = "player" }
 
 extension View {

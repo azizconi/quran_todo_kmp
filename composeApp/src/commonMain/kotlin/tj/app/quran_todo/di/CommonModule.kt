@@ -16,22 +16,14 @@ import tj.app.quran_todo.domain.repository.QuranTodoRepository
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.HifzRepositoryImpl
-import tj.app.quran_todo.domain.use_case.AyahTodoDeleteByAyahUseCase
-import tj.app.quran_todo.domain.use_case.AyahTodoDeleteBySurahUseCase
 import tj.app.quran_todo.domain.use_case.AyahTodoGetAllUseCase
-import tj.app.quran_todo.domain.use_case.AyahTodoGetBySurahUseCase
-import tj.app.quran_todo.domain.use_case.AyahTodoGetBySurahOnceUseCase
-import tj.app.quran_todo.domain.use_case.AyahTodoUpsertUseCase
 import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.domain.use_case.GetAyahTranslationsUseCase
 import tj.app.quran_todo.domain.use_case.GetChapterNamesUseCase
 import tj.app.quran_todo.domain.use_case.GetCompleteQuranUseCase
-import tj.app.quran_todo.domain.use_case.TodoDeleteSurahUseCase
-import tj.app.quran_todo.domain.use_case.TodoDeleteSurahByNumberUseCase
 import tj.app.quran_todo.domain.use_case.TodoGetSurahListUseCase
-import tj.app.quran_todo.domain.use_case.TodoUpsertSurahUseCase
 
 val commonModule = module {
     single { get<QuranTodoDatabase>().getSurahTodoDao() }
@@ -73,17 +65,9 @@ val commonModule = module {
     single<HifzRepository> { HifzRepositoryImpl(db = get(), quran = get()) }
 
     // Use Cases
-    single<TodoDeleteSurahUseCase> { TodoDeleteSurahUseCase(get()) }
-    single<TodoDeleteSurahByNumberUseCase> { TodoDeleteSurahByNumberUseCase(get()) }
-    single<TodoUpsertSurahUseCase> { TodoUpsertSurahUseCase(get()) }
     single<TodoGetSurahListUseCase> { TodoGetSurahListUseCase(get()) }
     single<GetCompleteQuranUseCase> { GetCompleteQuranUseCase(get()) }
-    single<AyahTodoGetBySurahUseCase> { AyahTodoGetBySurahUseCase(get()) }
-    single<AyahTodoGetBySurahOnceUseCase> { AyahTodoGetBySurahOnceUseCase(get()) }
     single<AyahTodoGetAllUseCase> { AyahTodoGetAllUseCase(get()) }
-    single<AyahTodoUpsertUseCase> { AyahTodoUpsertUseCase(get()) }
-    single<AyahTodoDeleteBySurahUseCase> { AyahTodoDeleteBySurahUseCase(get()) }
-    single<AyahTodoDeleteByAyahUseCase> { AyahTodoDeleteByAyahUseCase(get()) }
     single<GetChapterNamesUseCase> { GetChapterNamesUseCase(get()) }
     single<GetAyahTranslationsUseCase> { GetAyahTranslationsUseCase(get()) }
 }

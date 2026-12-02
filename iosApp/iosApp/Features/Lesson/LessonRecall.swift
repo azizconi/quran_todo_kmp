@@ -347,13 +347,6 @@ struct LessonRecallStage: View {
     }
 }
 
-extension LessonModel {
-    /// The working card now (the closures of a host outlive the render that made them).
-    var currentWork: LessonUiWorking? {
-        if case let .working(work) = onEnum(of: ui.value) { return work }
-        return nil
-    }
-}
 
 // MARK: - The progress strip
 

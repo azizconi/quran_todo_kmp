@@ -5,22 +5,13 @@ expect object UserSettingsStorage {
     fun saveDailyGoal(goal: Int)
     fun getFocusMinutes(): Int?
     fun saveFocusMinutes(minutes: Int)
-    fun isReminderEnabled(): Boolean?
-    fun saveReminderEnabled(enabled: Boolean)
     fun getLastPlaybackSurah(): Int?
     fun getLastPlaybackAyahNumber(): Int?
     fun saveLastPlaybackPosition(surahNumber: Int, ayahNumber: Int)
     fun getPlaybackSpeed(): Float?
     fun savePlaybackSpeed(speed: Float)
-    fun getPlaybackMode(): String?
-    fun savePlaybackMode(mode: String)
     fun getRepeatCount(): Int?
     fun saveRepeatCount(count: Int)
-    fun getLoopStartAyahNumber(): Int?
-    fun getLoopEndAyahNumber(): Int?
-    fun saveLoopRange(startAyahNumber: Int?, endAyahNumber: Int?)
-    fun isTranslationModeEnabled(): Boolean?
-    fun saveTranslationModeEnabled(enabled: Boolean)
     fun isShowAyahTranslationEnabled(): Boolean?
     fun saveShowAyahTranslation(enabled: Boolean)
     fun isAutoplayOnSurahOpenEnabled(): Boolean?
@@ -29,8 +20,6 @@ expect object UserSettingsStorage {
     fun saveAutoAdvanceAyahs(enabled: Boolean)
     fun isHighlightPlayingAyahEnabled(): Boolean?
     fun saveHighlightPlayingAyah(enabled: Boolean)
-    fun getTranslationDelayMs(): Long?
-    fun saveTranslationDelayMs(delayMs: Long)
     fun isExamModeEnabled(): Boolean?
     fun saveExamModeEnabled(enabled: Boolean)
     fun getTargetAyahs(): Int?
@@ -41,12 +30,8 @@ expect object UserSettingsStorage {
     fun saveReadingFontSize(value: Int)
     fun getWeakAyahKeys(): Set<String>?
     fun saveWeakAyahKeys(keys: Set<String>)
-    fun getRecitationMetricsJson(): String?
-    fun saveRecitationMetricsJson(value: String)
     fun getReviewStateJson(): String?
     fun saveReviewStateJson(value: String)
-    fun isFeatureGuideSeen(): Boolean?
-    fun saveFeatureGuideSeen(seen: Boolean)
     fun getReaderPracticeJson(): String?
     fun saveReaderPracticeJson(value: String)
     /** The chosen translation per language of the interface (F4a): JSON `{"ru":"ru.abuadel"}`. */
@@ -64,6 +49,4 @@ expect object UserSettingsStorage {
     /** The edition each language had before the second step: JSON `{"tg":"tg"}` (language code to edition key). */
     fun getTranslationPreviousV2Json(): String?
     fun saveTranslationPreviousV2Json(value: String)
-    fun isPlayerGuideSeen(feature: String = "all"): Boolean?
-    fun savePlayerGuideSeen(seen: Boolean, feature: String = "all")
 }

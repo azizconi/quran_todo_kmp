@@ -12,7 +12,6 @@ object SharedKeys {
 
     const val PlayButton = "player-play"
     const val ProgressRing = "progress-ring"
-    const val SettingsIcon = "settings-icon"
 
     /** The "Today's lesson" card on Home and the frame of the lesson screen. */
     const val LessonCard = "lesson-card"
@@ -25,7 +24,4 @@ object SharedKeys {
 
     /** The goal strip of the Today tab (a ring grows into "My goals"). */
     const val GoalStrip = "goal-strip"
-
-    /** A card of the Today tab by its `TodayCardId.key`: for the cards that open a full screen other than the reader and the lesson. */
-    fun todayCard(key: String) = "today-card-$key"
 }

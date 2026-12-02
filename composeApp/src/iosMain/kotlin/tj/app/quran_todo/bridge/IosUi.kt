@@ -49,7 +49,6 @@ import tj.app.quran_todo.ui.settings.SettingsViewModel
 import tj.app.quran_todo.ui.similar.SimilarStore
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tafsir.TafsirViewModel
-import tj.app.quran_todo.ui.today.DailyActivity
 import tj.app.quran_todo.ui.today.MySurahsViewModel
 import tj.app.quran_todo.ui.today.TodayPrefs
 import tj.app.quran_todo.ui.today.TodayViewModel
@@ -133,8 +132,6 @@ object IosUi {
     val uiPrefs: UiPrefs get() = koin.get()
     /** The device-local settings of the Today tab: goals, cards, tabs (`settings` is a StateFlow of [TodaySettings]). */
     val todayPrefs: TodayPrefs get() = koin.get()
-    /** What the person did today (pages, ayahs with meaning); the readers and the feed write it. */
-    val dailyActivity: DailyActivity get() = koin.get()
     /** The free daily voice check (`canUse(today)`, `use(today)` with the epoch day). */
     val voiceAllowance: VoiceAllowance get() = koin.get()
     val hifz: HifzRepository get() = koin.get()

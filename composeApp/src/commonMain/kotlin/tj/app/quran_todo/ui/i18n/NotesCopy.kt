@@ -1,10 +1,7 @@
 package tj.app.quran_todo.ui.i18n
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.i18n.LocalAppLanguage
 
 /**
  * The teaching empty state of "My notes" (UX26-I): what a note is and how to make the first one, with a button to the place where it
@@ -19,9 +16,6 @@ data class NotesCopy(
     /** The button of the empty state: goes to the Quran, where an ayah is tapped. */
     val emptyAction: String,
 )
-
-@Composable
-fun rememberNotesCopy(language: AppLanguage = LocalAppLanguage.current): NotesCopy = remember(language) { notesCopy(language) }
 
 fun notesCopy(language: AppLanguage): NotesCopy = when (language) {
     AppLanguage.RU -> NotesCopy(

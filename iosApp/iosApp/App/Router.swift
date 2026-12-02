@@ -277,7 +277,6 @@ final class Router {
     /// The stack the person is on: the lesson's own while the cover is up, else the one of the selected tab.
     private var activePath: [Route] { showLesson ? lessonSessionPath : path(of: selectedTab) }
     var topRoute: Route? { activePath.last }
-    var isAtHome: Bool { !showLesson && path(of: selectedTab).isEmpty }
     /// Which tabs are on the bar and their order (the settings of the Today tab).
     var tabConfig: TabConfig { IosUi.shared.todayPrefs.settings.value.tabs }
     /// The first tab of the bar: where the app opens and where "home" links land.
@@ -426,9 +425,6 @@ final class Router {
         feed = FeedRequest(surah: surah, ayah: surah == nil ? nil : ayah)
     }
 
-    /// «Листать» with the surah and ayah picker first (the pill «Аль-Бакара · 255 ▾» of the scroll screen).
-    func openScrollPicker() { feed = FeedRequest(surah: nil, ayah: nil, pick: true) }
-
     /// The list «Закладки» (pushed on the selected tab; a second tap within 350 ms is swallowed by `push`).
     func openBookmarks(in tab: AppTab? = nil) { push(.bookmarks, in: tab) }
 
@@ -478,8 +474,6 @@ final class Router {
     func settleTabs(_ order: [AppTab]) {
         if !order.contains(selectedTab) { selectedTab = .quran }
     }
-
-    func popToRoot(of tab: AppTab) { setPath([], of: tab) }
 
     // -- After onboarding, deep links ---------------------------------------------------------------------------------
 

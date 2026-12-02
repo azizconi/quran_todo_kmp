@@ -81,11 +81,6 @@ struct QhFeatureIntroStore {
     var isSeen: (String) -> Bool
     var markSeen: (String) -> Void
 
-    static let userDefaults = QhFeatureIntroStore(
-        isSeen: { UserDefaults.standard.bool(forKey: "qh_feature_intro_seen_\($0)") },
-        markSeen: { UserDefaults.standard.set(true, forKey: "qh_feature_intro_seen_\($0)") }
-    )
-
     /// The shared `UiPrefs` flags (UX26-A), reset by «Показать подсказки снова» on both platforms.
     static let prefs = QhFeatureIntroStore(
         isSeen: { IosUi.shared.uiPrefs.isFeatureIntroSeen(id: $0) },

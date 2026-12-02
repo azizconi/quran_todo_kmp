@@ -581,12 +581,6 @@ class LessonViewModel(
         moveTo(work, NewStep(phase, if (phase == CardPhase.Whole) 0 else work.progress.chunk))
     }
 
-    /** Jumps to the start (Listen) of part [chunk] of a new passage. */
-    fun goToChunk(work: LessonUi.Working, chunk: Int) {
-        if (work.card !is LessonCard.New || chunk !in work.chunks.indices) return
-        moveTo(work, NewStep(CardPhase.Listen, chunk))
-    }
-
     /**
      * Moves to [step]. [redo] is the number of re-reads of the part after a mistake (kept while the person stays in the same part, 0 in
      * Listen, in another part and in Whole), [partHard] the ayahs with a mistake of the parts before (kept by default). A Recall or a Whole
@@ -617,16 +611,6 @@ class LessonViewModel(
     private fun newSession(work: LessonUi.Working, step: NewStep): HifzSession? {
         val range = rangeOf(work, step)
         return HifzSessions.range(range.surah, work.ayahs, range.startAyah, range.endAyah)
-    }
-
-    /** Starts the Recall that is on screen (a part, "Whole" or a repetition) again from its first ayah. */
-    fun restartRecall(work: LessonUi.Working) {
-        stopAudio()
-        val old = work.progress
-        val phase = if (old.phase == CardPhase.Whole) CardPhase.Whole else CardPhase.Recall
-        val step = NewStep(phase, if (phase == CardPhase.Whole) 0 else old.chunk)
-        val session = newSession(work, step) ?: return
-        setProgress(CardProgress.at(work.card.key, step, session, old.partHard, old.redo))
     }
 
     /** How much of a hidden ayah stays readable (the five levels of the hint). Drill and quiz use it; the lesson has its own [hintStep]. */

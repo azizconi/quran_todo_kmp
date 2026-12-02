@@ -19,8 +19,6 @@ import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
-import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.i18n.code
 import tj.app.quran_todo.data.translation.NoTranslationUpgrade
 import tj.app.quran_todo.data.translation.TranslationUpgradeOffer
 import tj.app.quran_todo.data.translation.TranslationUpgradeSource
@@ -220,9 +218,6 @@ class UpdateWelcomeViewModel(
 
     /** "Keep the previous translation" on the last step (only when the offer allows it). */
     fun keepPreviousTranslation(keep: Boolean) = edits.update { it.copy(keepPrevious = keep) }
-
-    /** The switch of the anonymous statistics on the last step. */
-    fun setAnalytics(on: Boolean) = edits.update { it.copy(analytics = on) }
 
     // -- Leaving --------------------------------------------------------------------------------------------------------
 

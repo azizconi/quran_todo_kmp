@@ -8,8 +8,6 @@ import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
 import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhIconButton
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Add
 import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,7 +40,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
@@ -71,7 +68,6 @@ import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.components.QhSectionHeader
-import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.components.QhSwitchRow
@@ -668,15 +664,4 @@ private fun LegendRow(text: String, mark: @Composable () -> Unit) {
         Text(text, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary, modifier = Modifier.padding(start = QhSpacing.x2))
     }
 }
-
-/** Fades the last third of the content out when [cut]: the sign that the preview shows only the start of the ayah. */
-private fun Modifier.fadeBottomWhen(cut: Boolean): Modifier = if (!cut) this else this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        drawRect(
-            brush = Brush.verticalGradient(0.65f to Color.Black, 1f to Color.Transparent),
-            blendMode = BlendMode.DstIn,
-        )
-    }
 

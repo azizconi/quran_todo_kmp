@@ -84,13 +84,8 @@ object IosTransferApply {
     fun setAutoplayOnOpen(viewModel: SettingsViewModel, value: Boolean) =
         viewModel.updateReaderPreferences { it.copy(autoplayOnOpen = value) }
 
-    /** `ReadingFontStyle.storageValue` of the saved choice (default "madinah_mushaf"). */
-    fun readingFontStorageValue(): String = (ThemeStorage.getSavedReadingFontStyle() ?: ReadingFontStyle.MADINAH_MUSHAF).storageValue
-
     fun setReadingFont(storageValue: String) = ThemeStorage.saveReadingFontStyle(ReadingFontStyle.fromStorage(storageValue))
 
     /** The reading size of the reader, [ReadingSizes.MIN]..[ReadingSizes.MAX]. */
     fun readingFontSize(): Int = ReadingSizes.clampArabic(UserSettingsStorage.getReadingFontSize() ?: ReadingSizes.DEFAULT)
-
-    fun setReadingFontSize(value: Int) = UserSettingsStorage.saveReadingFontSize(ReadingSizes.clampArabic(value))
 }

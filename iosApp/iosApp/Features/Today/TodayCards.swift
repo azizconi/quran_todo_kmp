@@ -213,21 +213,6 @@ struct TodayCardContent: View {
         }
     }
 
-    /// "Seen N of M ayahs" from the meaning ring; the plain target line when the ring is not on the strip.
-    private func meaningSubtitle(_ ui: TodayUi_) -> String {
-        let progress: String
-        if let ring = ui.strip.rings.first(where: { $0.goal == .meaning }) {
-            progress = copy.today.meaningProgress(seen: ring.current, target: ring.target)
-        } else {
-            progress = copy.today.meaningToday(count: ui.goals.ayahs)
-        }
-        // The ayah of the shared place first: «Аль-Бакара · 255 · …».
-        if let item = home.ui.value.continueItem, !item.isFresh {
-            return "\(copy.reading.quranFrom(name: item.name, ayah: item.ayah)) · \(progress)"
-        }
-        return progress
-    }
-
     private func link(_ card: TodayCardId, subtitle: String, action: @escaping () -> Void) -> some View {
         QhCard(padding: QhSpacing.card) {
             LessonLinkRow(icon: TodayCardStyle.icon(card), title: copy.today.cardTitle(card: card), subtitle: subtitle, action: action)

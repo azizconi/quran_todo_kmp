@@ -2,7 +2,6 @@ package tj.app.quran_todo.data.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Upsert
 import tj.app.quran_todo.data.database.entity.todo.AyahNoteEntity
 import tj.app.quran_todo.data.database.entity.todo.AyahReviewEntity
@@ -38,21 +37,4 @@ interface ProgressRestoreDao {
 
     @Upsert
     suspend fun upsertAyahNotes(entities: List<AyahNoteEntity>)
-
-    @Transaction
-    suspend fun replaceUserProgress(
-        surahTodos: List<SurahTodoEntity>,
-        ayahTodos: List<AyahTodoEntity>,
-        ayahReviews: List<AyahReviewEntity>,
-        ayahNotes: List<AyahNoteEntity>,
-    ) {
-        clearSurahTodos()
-        clearAyahTodos()
-        clearAyahReviews()
-        clearAyahNotes()
-        if (surahTodos.isNotEmpty()) upsertSurahTodos(surahTodos)
-        if (ayahTodos.isNotEmpty()) upsertAyahTodos(ayahTodos)
-        if (ayahReviews.isNotEmpty()) upsertAyahReviews(ayahReviews)
-        if (ayahNotes.isNotEmpty()) upsertAyahNotes(ayahNotes)
-    }
 }

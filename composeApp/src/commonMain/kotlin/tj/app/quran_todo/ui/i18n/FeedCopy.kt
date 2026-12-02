@@ -97,8 +97,6 @@ data class FeedCopy(
 
     fun endNextLine(name: String, count: String): String = endNextPattern.replace("{name}", name).replace("{count}", count)
 
-    fun endPeek(reference: String): String = endPeekPattern.replace("{ref}", reference)
-
     fun juz(juz: Int, percent: Int): String = juzPattern.replace("{juz}", juz.toString()).replace("{percent}", percent.toString())
 
     fun plan(percent: Int): String = planPattern.replace("{percent}", percent.toString())

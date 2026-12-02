@@ -12,8 +12,6 @@ enum class PassageStage(val intervalDays: Int?) {
     /** Index in the ladder (0 for R1 ... 4 for R30), 5 for [OLD]. */
     val rank: Int get() = ordinal
 
-    val isLadder: Boolean get() = this != OLD
-
     companion object {
         /** The stage for the ladder rank, anything past R30 is [OLD]. */
         fun ofRank(rank: Int): PassageStage = entries[rank.coerceIn(0, OLD.ordinal)]

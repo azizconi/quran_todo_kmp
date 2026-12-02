@@ -50,9 +50,6 @@ data class RowUi(
     val ring: Float? = null,
 )
 
-/** The name the plan gives the row of the downloads. */
-typealias DownloadRowUi = RowUi
-
 /**
  * One row of the section "Translations" (task F4a): the edition chosen for the language of the interface, and every other edition that
  * is stored whole (so it can be deleted). [wireBytes] is the size of the download.

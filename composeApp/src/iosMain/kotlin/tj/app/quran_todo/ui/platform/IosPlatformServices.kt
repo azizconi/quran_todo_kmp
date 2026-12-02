@@ -1,6 +1,5 @@
 package tj.app.quran_todo.ui.platform
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,12 +41,6 @@ import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 import tj.app.quran_todo.ui.store.ReviewPrompt
 import tj.app.quran_todo.ui.widget.LessonWidgetBuilder
 import tj.app.quran_todo.ui.widget.WidgetRefresher
-
-/** The key-value store on the App Group suite: the values the widget (another process) reads too. */
-fun iosGroupPrefs(fileName: String): KeyValueStore {
-    val suite = NSUserDefaults(suiteName = IosServices.APP_GROUP) ?: NSUserDefaults.standardUserDefaults
-    return UserDefaultsStore(fileName, suite)
-}
 
 /** The App Group folder (widget snapshot); the Application Support folder of the app when the group is not available (no entitlement). */
 @OptIn(ExperimentalForeignApi::class)

@@ -362,14 +362,6 @@ class OnboardingViewModel(
         if (surah in selection.known || surah !in 1..114) selection else selection.copy(known = (selection.known + surah).sorted())
     }
 
-    fun choosePreset(preset: PresetChoice) = editSelection { it.copy(preset = preset) }
-
-    fun addCustom(surah: Int) = editSelection { selection ->
-        if (surah in selection.customQueue || surah !in 1..114) selection else selection.copy(customQueue = selection.customQueue + surah)
-    }
-
-    fun removeCustom(surah: Int) = editSelection { it.copy(customQueue = it.customQueue - surah) }
-
     fun setPerDay(value: Int) = editSelection { it.copy(perDay = value.coerceIn(MinPerDay, MaxPerDay)) }
 
     // -- The end ------------------------------------------------------------------------------

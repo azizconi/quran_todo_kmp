@@ -25,9 +25,4 @@ enum TransferAccess {
 
     /// The url of a location that `createShareFile` returned.
     static func url(of location: String) -> URL? { URL(string: location) }
-
-    /// Removes the staged import.
-    static func clearStaged() {
-        try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent("transfer-in", isDirectory: true))
-    }
 }

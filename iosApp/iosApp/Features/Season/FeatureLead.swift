@@ -7,36 +7,6 @@ import SwiftUI
 /// The words of the features (`FeaturesCopy`), the same as the catalog and Android.
 extension Copy {
     var featureWords: FeaturesCopy { s7Features }
-    /// The teaching empty state of «Мои заметки».
-    var notesWords: NotesCopy { NotesCopyKt.notesCopy(language: language) }
-}
-
-/// The first line of a feature screen: what it is, from `FeaturesCopy.oneLine`. For a `ScrollView` screen.
-struct FeatureLeadText: View {
-    @Environment(Copy.self) private var copy
-    let id: FeatureId
-
-    var body: some View {
-        Text(copy.featureWords.oneLine(id: id))
-            .qhText({ $0.callout }, color: { $0.inkSecondary })
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, QhSpacing.x1)
-    }
-}
-
-/// The same line as the first row of a `List` / `Form`, with no card behind it.
-struct FeatureLeadSection: View {
-    @Environment(Copy.self) private var copy
-    let id: FeatureId
-
-    var body: some View {
-        Section {
-            Text(copy.featureWords.oneLine(id: id))
-                .qhText({ $0.callout }, color: { $0.inkSecondary })
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: QhSpacing.screen, bottom: 0, trailing: QhSpacing.screen))
-        }
-    }
 }
 
 /// The intro sheet of a feature: its steps, one button that closes it. Opened from «Как это работает» and, once, by [View.featureAutoIntro].

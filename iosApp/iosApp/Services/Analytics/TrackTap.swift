@@ -116,9 +116,4 @@ extension View {
     func trackTap(_ element: String) -> some View {
         simultaneousGesture(TapGesture().onEnded { Track.tap(element) })
     }
-
-    /// Reports a long press on this view without taking the touch from it.
-    func trackLongPress(_ element: String, minimumDuration: Double = 0.5) -> some View {
-        simultaneousGesture(LongPressGesture(minimumDuration: minimumDuration).onEnded { _ in Track.gesture("long_press", element) })
-    }
 }

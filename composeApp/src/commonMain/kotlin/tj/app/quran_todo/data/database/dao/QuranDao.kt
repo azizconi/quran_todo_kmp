@@ -51,13 +51,6 @@ interface QuranDao {
     @Query("SELECT text FROM ayahs WHERE number = 1")
     suspend fun getFirstAyahText(): String?
 
-    @Transaction
-    suspend fun clearAllData() {
-        clearAyahs()
-        clearSurahs()
-        clearEditions()
-    }
-
     /**
      * Replaces the whole Quran text in ONE transaction: either the new text is in the database completely, or
      * nothing changed. The tables are emptied first (`ayahs` before `surahs`, and a surah delete would cascade

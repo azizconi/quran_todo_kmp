@@ -138,9 +138,6 @@ object LessonDays {
         if (onWhole || chunks.size < 2 || chunk == null) return copy.range(range.startAyah, range.endAyah)
         return listenCopy.partRange(copy.range(chunk.startAyah, chunk.endAyah), chunkIndex + 1, chunks.size)
     }
-
-    /** "Step 2 of 3": the 1-based place of [block] among [steps], or 0 when it is not one of them. */
-    fun stepNumber(steps: List<LessonStep>, block: LessonBlock): Int = steps.indexOfFirst { it.block == block } + 1
 }
 
 /**

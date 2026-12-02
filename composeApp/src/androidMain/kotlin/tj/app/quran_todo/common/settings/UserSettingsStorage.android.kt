@@ -6,28 +6,20 @@ import tj.app.quran_todo.common.platform.AndroidContextHolder
 private const val PREFS_NAME = "quran_todo_prefs"
 private const val KEY_DAILY_GOAL = "daily_goal"
 private const val KEY_FOCUS_MINUTES = "focus_minutes"
-private const val KEY_REMINDERS = "reminders_enabled"
 private const val KEY_LAST_SURAH = "last_surah"
 private const val KEY_LAST_AYAH = "last_ayah"
 private const val KEY_PLAYBACK_SPEED = "playback_speed"
-private const val KEY_PLAYBACK_MODE = "playback_mode"
 private const val KEY_REPEAT_COUNT = "repeat_count"
-private const val KEY_LOOP_START_AYAH = "loop_start_ayah"
-private const val KEY_LOOP_END_AYAH = "loop_end_ayah"
-private const val KEY_TRANSLATION_MODE = "translation_mode"
 private const val KEY_SHOW_AYAH_TRANSLATION = "show_ayah_translation"
 private const val KEY_AUTOPLAY_ON_SURAH_OPEN = "autoplay_on_surah_open"
 private const val KEY_AUTO_ADVANCE_AYAHS = "auto_advance_ayahs"
 private const val KEY_HIGHLIGHT_PLAYING_AYAH = "highlight_playing_ayah"
-private const val KEY_TRANSLATION_DELAY = "translation_delay"
 private const val KEY_EXAM_MODE = "exam_mode"
 private const val KEY_TARGET_AYAHS = "target_ayahs"
 private const val KEY_TARGET_EPOCH_DAY = "target_epoch_day"
 private const val KEY_READING_FONT_SIZE = "reading_font_size"
 private const val KEY_WEAK_AYAHS = "weak_ayahs"
-private const val KEY_RECITATION_METRICS_JSON = "recitation_metrics_json"
 private const val KEY_REVIEW_STATE_JSON = "review_state_json"
-private const val KEY_FEATURE_GUIDE_SEEN = "feature_guide_seen"
 
 actual object UserSettingsStorage {
     private fun prefs() =
@@ -47,12 +39,6 @@ actual object UserSettingsStorage {
         prefs().edit().putInt(KEY_FOCUS_MINUTES, minutes).apply()
     }
 
-    actual fun isReminderEnabled(): Boolean? =
-        if (prefs().contains(KEY_REMINDERS)) prefs().getBoolean(KEY_REMINDERS, true) else null
-
-    actual fun saveReminderEnabled(enabled: Boolean) {
-        prefs().edit().putBoolean(KEY_REMINDERS, enabled).apply()
-    }
 
     actual fun getLastPlaybackSurah(): Int? =
         if (prefs().contains(KEY_LAST_SURAH)) prefs().getInt(KEY_LAST_SURAH, 0) else null
@@ -74,12 +60,6 @@ actual object UserSettingsStorage {
         prefs().edit().putFloat(KEY_PLAYBACK_SPEED, speed).apply()
     }
 
-    actual fun getPlaybackMode(): String? =
-        if (prefs().contains(KEY_PLAYBACK_MODE)) prefs().getString(KEY_PLAYBACK_MODE, null) else null
-
-    actual fun savePlaybackMode(mode: String) {
-        prefs().edit().putString(KEY_PLAYBACK_MODE, mode).apply()
-    }
 
     actual fun getRepeatCount(): Int? =
         if (prefs().contains(KEY_REPEAT_COUNT)) prefs().getInt(KEY_REPEAT_COUNT, 1) else null
@@ -88,33 +68,7 @@ actual object UserSettingsStorage {
         prefs().edit().putInt(KEY_REPEAT_COUNT, count).apply()
     }
 
-    actual fun getLoopStartAyahNumber(): Int? =
-        if (prefs().contains(KEY_LOOP_START_AYAH)) prefs().getInt(KEY_LOOP_START_AYAH, 0) else null
 
-    actual fun getLoopEndAyahNumber(): Int? =
-        if (prefs().contains(KEY_LOOP_END_AYAH)) prefs().getInt(KEY_LOOP_END_AYAH, 0) else null
-
-    actual fun saveLoopRange(startAyahNumber: Int?, endAyahNumber: Int?) {
-        val editor = prefs().edit()
-        if (startAyahNumber == null) {
-            editor.remove(KEY_LOOP_START_AYAH)
-        } else {
-            editor.putInt(KEY_LOOP_START_AYAH, startAyahNumber)
-        }
-        if (endAyahNumber == null) {
-            editor.remove(KEY_LOOP_END_AYAH)
-        } else {
-            editor.putInt(KEY_LOOP_END_AYAH, endAyahNumber)
-        }
-        editor.apply()
-    }
-
-    actual fun isTranslationModeEnabled(): Boolean? =
-        if (prefs().contains(KEY_TRANSLATION_MODE)) prefs().getBoolean(KEY_TRANSLATION_MODE, false) else null
-
-    actual fun saveTranslationModeEnabled(enabled: Boolean) {
-        prefs().edit().putBoolean(KEY_TRANSLATION_MODE, enabled).apply()
-    }
 
     actual fun isShowAyahTranslationEnabled(): Boolean? =
         if (prefs().contains(KEY_SHOW_AYAH_TRANSLATION)) {
@@ -160,12 +114,6 @@ actual object UserSettingsStorage {
         prefs().edit().putBoolean(KEY_HIGHLIGHT_PLAYING_AYAH, enabled).apply()
     }
 
-    actual fun getTranslationDelayMs(): Long? =
-        if (prefs().contains(KEY_TRANSLATION_DELAY)) prefs().getLong(KEY_TRANSLATION_DELAY, 3000L) else null
-
-    actual fun saveTranslationDelayMs(delayMs: Long) {
-        prefs().edit().putLong(KEY_TRANSLATION_DELAY, delayMs).apply()
-    }
 
     actual fun isExamModeEnabled(): Boolean? =
         if (prefs().contains(KEY_EXAM_MODE)) prefs().getBoolean(KEY_EXAM_MODE, false) else null
@@ -206,16 +154,6 @@ actual object UserSettingsStorage {
         prefs().edit().putStringSet(KEY_WEAK_AYAHS, keys).apply()
     }
 
-    actual fun getRecitationMetricsJson(): String? =
-        if (prefs().contains(KEY_RECITATION_METRICS_JSON)) {
-            prefs().getString(KEY_RECITATION_METRICS_JSON, null)
-        } else {
-            null
-        }
-
-    actual fun saveRecitationMetricsJson(value: String) {
-        prefs().edit().putString(KEY_RECITATION_METRICS_JSON, value).apply()
-    }
 
     actual fun getReviewStateJson(): String? =
         if (prefs().contains(KEY_REVIEW_STATE_JSON)) {
@@ -228,16 +166,6 @@ actual object UserSettingsStorage {
         prefs().edit().putString(KEY_REVIEW_STATE_JSON, value).apply()
     }
 
-    actual fun isFeatureGuideSeen(): Boolean? =
-        if (prefs().contains(KEY_FEATURE_GUIDE_SEEN)) {
-            prefs().getBoolean(KEY_FEATURE_GUIDE_SEEN, false)
-        } else {
-            null
-        }
-
-    actual fun saveFeatureGuideSeen(seen: Boolean) {
-        prefs().edit().putBoolean(KEY_FEATURE_GUIDE_SEEN, seen).apply()
-    }
     actual fun getReaderPracticeJson(): String? = prefs().getString("reader_practice_v1", null)
 
     actual fun saveReaderPracticeJson(value: String) {
@@ -274,9 +202,4 @@ actual object UserSettingsStorage {
         prefs().edit().putString("translation_previous_v2", value).commit()
     }
 
-    actual fun isPlayerGuideSeen(feature: String): Boolean? = prefs().getBoolean("player_guide_v2_$feature", false)
-
-    actual fun savePlayerGuideSeen(seen: Boolean, feature: String) {
-        prefs().edit().putBoolean("player_guide_v2_$feature", seen).apply()
-    }
 }

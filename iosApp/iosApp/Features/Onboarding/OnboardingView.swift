@@ -58,7 +58,6 @@ struct OnboardingView: View {
     @Environment(\.qhReduceMotion) private var reduced
     @LazyModel private var model = OnboardingModel()
     @State private var forward = true
-    @State private var addSheet = false
     /// The swipe in points (negative = toward the next page); nil while no horizontal swipe is under way.
     @State private var dragX: CGFloat = 0
     @State private var swiping: Bool?

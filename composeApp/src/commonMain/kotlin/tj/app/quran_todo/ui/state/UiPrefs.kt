@@ -647,11 +647,6 @@ class UiPrefs(
         if (text.isNullOrEmpty()) prefs.remove(KEY_LESSON_CARD_PROGRESS) else prefs.putString(KEY_LESSON_CARD_PROGRESS, text)
     }
 
-    /** `first_value_reached` was logged: the very first part of a passage was recalled (once per install). Not in the backup file. */
-    fun firstValueLogged(): Boolean = prefs.getBoolean(KEY_FIRST_VALUE_LOGGED, false)
-
-    fun setFirstValueLogged() = prefs.putBoolean(KEY_FIRST_VALUE_LOGGED, true)
-
     /** "Listen" phase of the lesson: how many times the whole new passage sounds after that (1..4, default 2). */
     private val _lessonPassageRepeats = MutableStateFlow(
         prefs.getInt(KEY_LESSON_PASSAGE_REPEATS, DEFAULT_LESSON_PASSAGE_REPEATS).coerceIn(LESSON_PASSAGE_REPEATS_RANGE),
@@ -942,7 +937,6 @@ class UiPrefs(
         const val KEY_LESSON_AYAH_REPEATS = "lesson_ayah_repeats"
         const val KEY_LESSON_READ_REPEATS = "lesson_read_repeats"
         const val KEY_LESSON_CARD_PROGRESS = "lesson_card_progress"
-        const val KEY_FIRST_VALUE_LOGGED = "first_value_logged"
         const val KEY_LESSON_PASSAGE_REPEATS = "lesson_passage_repeats"
         const val KEY_LESSON_ECHO = "lesson_echo"
         const val KEY_LESSON_TRANSLATION = "lesson_translation"
@@ -1029,9 +1023,6 @@ fun combinedFontScale(systemScale: Float, step: Int): Float {
 
 /** The cap of [combinedFontScale]. */
 const val MAX_COMBINED_FONT_SCALE: Float = 2.0f
-
-/** How many steps the slider of the text size has (6: "as in the system" and five larger ones). */
-fun uiTextStepCount(): Int = UI_TEXT_SCALES.size
 
 private fun decodeKeys(raw: String?): Set<String> =
     raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toCollection(LinkedHashSet()) ?: emptySet()

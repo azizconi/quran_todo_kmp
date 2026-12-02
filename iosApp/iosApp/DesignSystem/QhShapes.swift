@@ -9,7 +9,6 @@ struct QhShapes: Equatable {
     var lg: CGFloat = 22
     var xl: CGFloat = 28
 
-    var xsShape: RoundedRectangle { RoundedRectangle(cornerRadius: xs, style: .continuous) }
     var smShape: RoundedRectangle { RoundedRectangle(cornerRadius: sm, style: .continuous) }
     var mdShape: RoundedRectangle { RoundedRectangle(cornerRadius: md, style: .continuous) }
     var lgShape: RoundedRectangle { RoundedRectangle(cornerRadius: lg, style: .continuous) }

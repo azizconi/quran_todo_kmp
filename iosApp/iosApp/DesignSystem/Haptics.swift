@@ -59,19 +59,6 @@ final class QhHaptics {
     }
 }
 
-extension QhHapticKind {
-    /// The matching `sensoryFeedback` for declarative use; `nil` for the silent `.reject`.
-    var sensory: SensoryFeedback? {
-        switch self {
-        case .tick: return .impact(weight: .light)
-        case .segment: return .selection
-        case .step: return .selection
-        case .longPress: return .impact(weight: .medium)
-        case .success: return .success
-        case .reject: return nil
-        }
-    }
-}
 
 extension View {
     /// Plays a haptic when `trigger` changes, honouring the in-app toggle.

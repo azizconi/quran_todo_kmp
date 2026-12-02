@@ -1,12 +1,9 @@
 package tj.app.quran_todo.ui.onboarding
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,23 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import tj.app.quran_todo.common.theme.ThemeMode
-import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
-import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -90,11 +79,4 @@ internal fun StepHeader(title: String, subtitle: String, modifier: Modifier = Mo
         )
         CrossfadeText(text = subtitle, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary)
     }
-}
-
-/** Index of the theme segment: 0 light, 1 dark, 2 follow the system. */
-internal fun themeSegment(followsSystem: Boolean, mode: ThemeMode): Int = when {
-    followsSystem -> 2
-    mode == ThemeMode.DARK -> 1
-    else -> 0
 }

@@ -1,10 +1,7 @@
 package tj.app.quran_todo.ui.i18n
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import tj.app.quran_todo.common.i18n.AppLanguage
-import tj.app.quran_todo.common.i18n.LocalAppLanguage
 
 /**
  * The honest line about the anonymous statistics (phase 5, B): what it never holds and where to turn it off, in two short lines. It sits
@@ -22,9 +19,6 @@ class ConsentCopy(
         const val DEFAULT_ON = false
     }
 }
-
-@Composable
-fun rememberConsentCopy(language: AppLanguage = LocalAppLanguage.current): ConsentCopy = remember(language) { consentCopy(language) }
 
 fun consentCopy(language: AppLanguage): ConsentCopy = when (language) {
     AppLanguage.RU -> ConsentCopy(
