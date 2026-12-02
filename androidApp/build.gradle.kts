@@ -68,6 +68,9 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Compose Multiplatform 1.9 puts the composeResources of the KMP library into the APK twice: as assets (what the app reads,
+            // as before AGP 9) and again as Java resources at the root (~5.5 MB more). Only the assets copy is kept.
+            excludes += "/composeResources/**"
         }
     }
     signingConfigs {
