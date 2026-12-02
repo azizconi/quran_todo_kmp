@@ -2,7 +2,6 @@ package tj.app.quran_todo
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
@@ -20,7 +19,7 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLocale
 import tj.app.quran_todo.common.platform.AndroidContextHolder
 import tj.app.quran_todo.common.settings.SettingsChangeNotifier
-import tj.app.quran_todo.debug.DemoScreenshot
+import tj.app.quran_todo.debug.LaunchHooks
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.QuranHifzApp
@@ -65,15 +64,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) appUpdates.check()
         // The person read and left the pages: Google Play's rate card right away (`ReviewRules` and Play's own quota decide).
         ReadingReview.listener = readingReviewListener
-        // A native reader checks an edition before it is approved: debug builds only,
+        // A native reader checks an edition before it is approved: debug builds only (the hooks are installed by androidApp/src/debug),
         // `adb shell am start -n tj.app.quran_todo/.MainActivity --ez qhTranslationReview true` (AGENTS.md: the human check).
-        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent.getBooleanExtra("qhTranslationReview", false)) {
+        val hooks = LaunchHooks.installed
+        if (hooks != null && hooks.translationReview(this, intent)) {
             TranslationCatalog.reviewMode = true
         }
         // The onboarding decision comes from a worker thread (it reads the stored flags, `OnboardingStartup`): the splash screen stays
         // until it is there, so the main thread never waits for the disk and the first screen is never the wrong one.
         // DEBUG screenshots: the demo hooks (seed, frozen states) run before the first screen reads anything.
-        val demoHooks = savedInstanceState == null && DemoScreenshot.requested(this, intent)
+        val demoHooks = savedInstanceState == null && hooks != null && hooks.requested(this, intent)
         if (OnboardingStartup.isReady && !demoHooks) {
             startContent(splashScreen, savedInstanceState)
         } else {
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
                 // On a timeout (the worker failed) needsOnboarding() reads the flags itself.
                 withTimeoutOrNull(ONBOARDING_WAIT_MILLIS) { OnboardingStartup.await() }
                 // DEBUG screenshots
-                if (demoHooks) runCatching { DemoScreenshot.prepare(this@MainActivity, intent) }
+                if (demoHooks && hooks != null) runCatching { hooks.prepare(this@MainActivity, intent) }
                 startContent(splashScreen, savedInstanceState)
             }
         }

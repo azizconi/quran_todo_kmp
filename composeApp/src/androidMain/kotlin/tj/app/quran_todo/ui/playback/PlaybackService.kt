@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import tj.app.quran_todo.MainActivity
-import tj.app.quran_todo.R
+import tj.app.quran_todo.shared.R
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
@@ -151,7 +151,8 @@ internal class AppPlaybackMetadata(
     override fun artwork(): ByteArray? = artwork
 
     private fun encodeLauncherIcon(context: Context): ByteArray? = runCatching {
-        val icon = ContextCompat.getDrawable(context, R.mipmap.ic_launcher) ?: return@runCatching null
+        // The launcher icon lives in the app module (androidApp), so it is read through the application's own icon resource.
+        val icon = ContextCompat.getDrawable(context, context.applicationInfo.icon) ?: return@runCatching null
         val bitmap = icon.toBitmap(ARTWORK_SIZE, ARTWORK_SIZE)
         ByteArrayOutputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)

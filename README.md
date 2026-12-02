@@ -7,6 +7,8 @@ This is a Kotlin Multiplatform project targeting Android, iOS.
     For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
     `iosMain` would be the right folder for such calls.
 
+* `/androidApp` is the Android application module (AGP 9): application id, signing, R8, manifest, launcher icon.
+
 * `/iosApp` contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform, 
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
 
@@ -15,11 +17,11 @@ Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-mu
 
 ## Firebase (Android)
 
-- Firebase Analytics and Crashlytics are integrated in `composeApp`.
+- Firebase Analytics and Crashlytics are integrated in `composeApp` (the SDK) and `androidApp` (the Gradle plugins).
 - Add your Firebase config file to:
-  - `composeApp/google-services.json`
+  - `androidApp/google-services.json`
 - Then build/run Android:
-  - `./gradlew :composeApp:assembleDebug`
+  - `./gradlew :androidApp:assembleDebug`
 
 Notes:
 - Shared `AppTelemetry` API is available in `commonMain`; Android sends events/errors to Firebase.

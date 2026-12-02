@@ -11,7 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import org.koin.mp.KoinPlatform
 import java.time.LocalTime
-import tj.app.quran_todo.R
+import tj.app.quran_todo.shared.R
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.reminder.ReminderAbsenceStore
 import tj.app.quran_todo.ui.reminder.ReminderSurahNames

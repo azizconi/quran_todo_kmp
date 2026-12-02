@@ -13,7 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.ForegroundInfo
 import tj.app.quran_todo.MainActivity
-import tj.app.quran_todo.R
+import tj.app.quran_todo.shared.R
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.platform.AndroidContextHolder
