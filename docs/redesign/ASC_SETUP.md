@@ -86,3 +86,12 @@ App Store Connect → **Users and Access → Integrations → In-App Purchase** 
 ## Когда готово
 
 Напишите «App Store Connect готов» — проверю в коде, что идентификаторы и offering совпадают, и соберу тестовую покупку в песочнице StoreKit.
+
+## RevenueCat status (2026-12-02)
+- Project «Quran Hifz» (54f22895), App Store app app549286d6d9, bundle tj.app.quran-todo, IAP key 6UMBLZAVHQ (shared with the team's other apps), credentials valid.
+- Products: hifz_plus_annual, hifz_plus_monthly, annual_ramadan, hifz_plus_lifetime; all four attached to entitlement `hifz_plus` (Hifz+).
+- Offering `default` (current): $rc_annual→hifz_plus_annual, $rc_monthly→hifz_plus_monthly, $rc_lifetime→hifz_plus_lifetime.
+- Offering `ramadan`: $rc_annual→annual_ramadan, custom `annual_trial`→hifz_plus_annual, $rc_monthly, $rc_lifetime.
+- Owner, open: (1) Apple Server Notification URL (app settings → Reveal asks the RevenueCat password) → App Store Connect → App Information → App Store Server Notifications, production + sandbox, version 2; (2) public SDK key `appl_…` (API keys) → `iosApp/Configuration/Secrets.xcconfig` as `REVENUECAT_API_KEY = appl_…`; (3) confirm the e-mail of the RevenueCat account.
+- Metadata `returning_offer` is not set on `ramadan` (the promotional offer `ramadan_returning` is not created in App Store Connect yet).
+- Prices 2026-12-02: affordability ladder applied to all 175 territories (World Bank income groups: HIC ≥ $40k GNI 1.0, other HIC 0.75, UMC 0.55, LMC 0.40, LIC 0.30; owner prices kept for TUR KAZ UZB TJK KGZ AZE TKM EGY IDN PAK RUS). Ramadan Pay Up Front intro recreated where the price changed; lifetime has 175 manual prices. All 3 subscriptions and the lifetime IAP are READY_TO_SUBMIT. Spot check: RUS 2490/399 ₽, TUR ₺1499.99/₺199.99, IND ₹2499/399, NGA ₦39900/6900, DEU €69.99/9.99. Bucket map: scratchpad ppp/plan.json (not in the repo).
