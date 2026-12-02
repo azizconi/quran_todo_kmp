@@ -196,9 +196,17 @@ private struct ListenPhase: View {
     /// "Next" turns into the main button once this part was played (the play button used, or the sound ran through).
     @State private var played = false
 
+    /// The audio state of the screen; DEBUG screenshots: `-qhDemoState echo` freezes the echo "your turn" picture.
+    private static func shown(_ audio: RecallAudioState) -> RecallAudioState {
+        #if DEBUG
+        if DemoState.isOn(.echo) { return DemoState.echoAudio }
+        #endif
+        return audio
+    }
+
     var body: some View {
         let c = copy.lessonCopy
-        let audio = model.audioState.value
+        let audio = Self.shown(model.audioState.value)
         let progress = model.listenProgress.value
         let running = progress.flatMap { $0.done ? nil : $0 }
         let ayahRepeats = Int(truncating: prefs.ayahRepeats.value)

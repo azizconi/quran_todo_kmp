@@ -85,6 +85,14 @@ final class ReadAlong {
 
     /// The entry of every button and link: the intro sheet comes first, once; then the reading starts.
     func request(surah: Int, ayah: Int) {
+        #if DEBUG
+        // DEBUG screenshots: `-qhDemoState follow` shows a frozen picture (the voice is on a word in the middle of the ayah).
+        if DemoState.isOn(.follow) {
+            self.surah = surah; self.ayah = ayah; wordInAyah = 4; ayahsDone = 0; quiet = false; locating = false
+            state = .listening
+            return
+        }
+        #endif
         guard state != .preparing else { return }
         var exact = false
         if let chosen = Self.exactStart, chosen.surah == surah, chosen.ayah == ayah { exact = true }

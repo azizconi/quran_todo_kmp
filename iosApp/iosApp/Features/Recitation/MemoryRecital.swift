@@ -69,6 +69,10 @@ final class MemoryRecital {
     /// The entry of the menu: from `from` (or the first ayah of `page`) to the end of the page. `texts` are the Arabic words of the
     /// page's ayahs (`MushafViewModel.wordTexts`), used to name the wrong words.
     func request(page: Int, from: AyahRef?, texts: [AyahRef: [String]]) {
+        #if DEBUG
+        // DEBUG screenshots: `-qhDemoState memory` shows a frozen picture instead of listening.
+        if DemoState.isOn(.memory) { debugFreeze(page: page, texts: texts); return }
+        #endif
         if !plus, !allowance.canUse(today: VoiceDay.today) { prompt = .limit; return }
         guard VoiceIntro.seen else { pending = (page, from, texts); prompt = .intro; return }
         begin(page: page, from: from, texts: texts)
@@ -110,6 +114,34 @@ final class MemoryRecital {
             }
         }
     }
+
+    #if DEBUG
+    /// DEBUG screenshots: about 60 % of the page's words are open (whole ayahs, in order), one word of an open ayah is wrong, the next ayah
+    /// is half read; the listening panel is up and nothing listens.
+    private func debugFreeze(page: Int, texts: [AyahRef: [String]]) {
+        session.cancel()
+        self.page = page
+        var built: [Item] = []
+        var total = 0
+        for ref in Self.ayahs(of: page, from: nil) {
+            let arabic = texts[ref] ?? []
+            built.append(Item(ref: ref, start: total, count: arabic.count, texts: arabic))
+            total += arabic.count
+        }
+        items = built
+        // Open ayahs while they stay within 60 % of the words; the ayah after them is being read (its first half is said).
+        var shown = 0
+        var next = 0
+        for (i, item) in built.enumerated() where Double(shown + item.count) <= Double(total) * 0.6 { shown += item.count; next = i + 1 }
+        if built.indices.contains(next) { shown += built[next].count / 2 }
+        var marks = [LiveMark](repeating: .correct, count: shown)
+        // The wrong word: in the last open ayah with at least three words (a word said differently).
+        if let wrong = built.prefix(next).last(where: { $0.count >= 3 }) { marks[wrong.start + wrong.count / 2] = .replaced }
+        session.debugFreeze(words: Array(repeating: "x", count: total), shown: shown, marks: marks)
+        active = true
+        counted = true
+    }
+    #endif
 
     /// The same page again, from where it started.
     func again() {

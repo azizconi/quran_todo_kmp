@@ -37,7 +37,10 @@ struct QuranHifzApp: App {
         ServicesBootstrap.register()
         #if DEBUG
         // QA: `-qhSeedDemo YES` passes the onboarding, fills the database (a plan, history, hard ayahs) in `.task` below.
-        if UserDefaults.standard.bool(forKey: "qhSeedDemo") { IosDebugSeed.shared.passOnboarding() }
+        if UserDefaults.standard.bool(forKey: "qhSeedDemo") {
+            IosDebugSeed.shared.passOnboarding()
+            IosUi.shared.uiPrefs.setTranslationOfferAnswered(value: true) // DEBUG screenshots: no "turn on translation?" question in the reader
+        }
         // A native reader checks an edition before it is approved: `-qhTranslationReview YES` (AGENTS.md: the human check).
         if UserDefaults.standard.bool(forKey: "qhTranslationReview") { TranslationCatalog.shared.reviewMode = true }
         #endif
@@ -64,6 +67,7 @@ struct QuranHifzApp: App {
             RecitationDebugView()
         } else {
             AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, updateWelcomePending: updateWelcomePending)
+                .modifier(DebugTranslationPicker()) // DEBUG screenshots
         }
         #else
         AppRoot(showOnboardingAtLaunch: showOnboardingAtLaunch, updateWelcomePending: updateWelcomePending)

@@ -123,6 +123,17 @@ final class VoiceSession {
         phase = .finished
     }
 
+    #if DEBUG
+    /// DEBUG screenshots: a frozen "listening" picture (no microphone, nothing ticks).
+    func debugFreeze(words: [String], shown: Int, marks: [LiveMark]) {
+        generation += 1
+        self.words = words
+        self.shown = shown
+        self.marks = marks
+        phase = .listening
+    }
+    #endif
+
     /// Drops the listening without a verdict.
     func cancel() {
         generation += 1
