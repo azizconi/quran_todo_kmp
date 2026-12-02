@@ -198,7 +198,8 @@ extension MushafContent {
         QhHaptics.shared.perform(.step)
         lastManualTurn = .distantPast
         listenOne = ref
-        model.vm.listenFrom(key: ref.kotlin)
+        // One ayah once, nothing saved (shared with Android).
+        model.vm.listenOnce(key: ref.kotlin)
     }
 
     /// «Повторить трудные»: Hifz+ starts a session over only those ayahs (the pager goes to the first), a free user sees the paywall.

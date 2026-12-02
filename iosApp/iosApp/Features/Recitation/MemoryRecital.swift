@@ -54,6 +54,8 @@ final class MemoryRecital {
     @ObservationIgnored private var hintTask: Task<Void, Never>?
     /// Set when the session covers only these ayahs (the hard ones of the last session).
     @ObservationIgnored private var only: [AyahRef]?
+    /// The last ayah of the passage the person chose (kept through a «Повторить трудные» session, so «Дальше» goes on from there).
+    @ObservationIgnored private var passageLast: AyahRef?
     @ObservationIgnored private var pending: Request?
     /// The Arabic words known so far (the start page at once, the other pages of the passage in the background).
     @ObservationIgnored private var texts: [AyahRef: [String]] = [:]
@@ -134,6 +136,7 @@ final class MemoryRecital {
         stopHintClock()
         let start = request.from ?? AyahRef(MushafPages.shared.firstAyahOf(page: Int32(request.page)))
         let refs = request.only ?? MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
+        if request.only == nil { passageLast = refs.last }
         items = refs.map { Item(ref: $0, start: 0, count: 0, texts: [], page: Self.page(of: $0)) }
         active = true
         counted = false
@@ -308,7 +311,7 @@ final class MemoryRecital {
 
     /// The ayah after the passage (nil at the end of the Quran).
     var next: AyahRef? {
-        guard let last = items.last?.ref else { return nil }
+        guard let last = (only == nil ? items.last?.ref : passageLast) ?? items.last?.ref else { return nil }
         if last.ayah < Int(QuranMeta.shared.ayahCount(surah: Int32(last.surah))) { return AyahRef(last.surah, last.ayah + 1) }
         return last.surah < 114 ? AyahRef(last.surah + 1, 1) : nil
     }
