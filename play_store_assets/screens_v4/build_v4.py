@@ -849,6 +849,7 @@ def v3_mode(mode):
 
 def v3_text(c, key, store):
     v = c[key]
+    store = "appstore" if store in ("ios", "appstore") else "play"    # v3_render passes its mode ("play" | "ios")
     return v.get(store, v.get("play")) if isinstance(v, dict) else v
 
 
