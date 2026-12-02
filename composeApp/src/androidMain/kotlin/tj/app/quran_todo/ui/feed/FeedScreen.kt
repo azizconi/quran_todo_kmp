@@ -258,7 +258,7 @@ fun FeedScreen(
     // composed until the transition has settled, and everything is clipped to the box.
     val settled = rememberSharedSettled()
     // The room under the text for the first-time hint: the same on every page while the hint is on, so the text does not jump when it ends.
-    val hintSpace = if (ui.hintVisible) 48.dp else 0.dp
+    val hintSpace = if (ui.hintVisible && tj.app.quran_todo.debug.DemoScreenshot.mode != "feed") 48.dp else 0.dp // DEBUG screenshots: qhDemoState=feed hides the hint
     val pageBottom = barSpace + ActionButtonSize + 16.dp + hintSpace
     Box(Modifier.fillMaxSize().sharedBoundsKey(QuranCardKeys.Scroll, SharedResize.Remeasure).background(colors.bg).clipToBounds()) {
         VerticalPager(
@@ -400,7 +400,7 @@ fun FeedScreen(
 
         // The first-time chip stands in the chrome just above the row of actions: it fades with a tap and does not hop.
         AnimatedVisibility(
-            visible = chromeVisible && ui.hintVisible && pagerState.settledPage + 1 < ScrollPages.COUNT,
+            visible = chromeVisible && ui.hintVisible && tj.app.quran_todo.debug.DemoScreenshot.mode != "feed" && pagerState.settledPage + 1 < ScrollPages.COUNT,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barSpace + ActionButtonSize + 12.dp),
             enter = fadeIn(tween(QhMotion.Short)),
             exit = fadeOut(tween(QhMotion.Short)),
