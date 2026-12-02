@@ -24,6 +24,51 @@ data class MemoryItem(
 /** Where a «По памяти» session ends (MEMORY_MODE_PLAN stage 1): the end of the page it starts on, of the surah, or of the juz. */
 enum class MemoryEnd { Page, Surah, Juz }
 
+/**
+ * How the hidden words look (MEMORY_MODE_PLAN stage 2): [Outline] blurred (the length of the lines stays: the eye's memory of the
+ * mushaf), [FirstLetters] only the first letter of every word ([MemoryVeils.firstLetter]), [Blank] nothing (the ayah-end markers stay).
+ * On iOS the last two are Hifz+.
+ */
+enum class MemoryVeil(val key: String) {
+    Outline("outline"), FirstLetters("letters"), Blank("blank");
+
+    /** Hifz+ on iOS (Android is free). */
+    val isPlus: Boolean get() = this != Outline
+
+    companion object {
+        fun of(key: String?): MemoryVeil = entries.firstOrNull { it.key == key } ?: Outline
+    }
+}
+
+object MemoryVeils {
+    /**
+     * The first letter of an Arabic [word] with nothing on it: the first letter of the Arabic alphabet in it (marks, tatweel and the
+     * small Quranic signs are skipped; a hamza on a seat, alef wasla and the other forms are kept as they are written). Empty when there
+     * is none.
+     */
+    fun firstLetter(word: String): String {
+        for (c in word) if (isLetter(c)) return c.toString()
+        return ""
+    }
+
+    private fun isLetter(c: Char): Boolean {
+        val code = c.code
+        return code in 0x0621..0x063A || code in 0x0641..0x064A || code == 0x0671 || code in 0x0672..0x06D3
+    }
+}
+
+/** What «По памяти» remembers: the [veil] chosen last. Android: `SharedPreferencesStore`; iOS: `iosPrefs`. */
+class MemoryPrefs(private val store: tj.app.quran_todo.ui.platform.KeyValueStore) {
+    var veil: MemoryVeil
+        get() = MemoryVeil.of(store.getString(KEY_VEIL, null))
+        set(value) = store.putString(KEY_VEIL, value.key)
+
+    companion object {
+        const val PREFS_NAME = "memory_prefs"
+        private const val KEY_VEIL = "memory_veil"
+    }
+}
+
 /** A word found wrong: its index in the ayah (0-based) and whether it was left out or said differently. */
 @Immutable
 data class MemoryMistake(val word: Int, val missed: Boolean)
@@ -47,6 +92,8 @@ data class MemoryPass(
     val marks: List<LiveMark> = emptyList(),
     val finished: Boolean = false,
     val following: Boolean = true,
+    /** Words of the passage opened by «Подсказка» (indices in the passage), MEMORY_MODE_PLAN stage 2. */
+    val hinted: Set<Int> = emptySet(),
 ) {
     fun isRevealed(item: MemoryItem): Boolean = finished || shown >= item.start + item.count
 
@@ -116,11 +163,39 @@ data class MemoryPass(
         }
     }
 
-    /** The words of the current ayah already read (it stays hidden, they show one by one), by ayah. */
+    /** The words of the current ayah already read or hinted (it stays hidden, they show one by one), by ayah. */
     fun openWords(): Map<AyahKey, Int> {
         val item = current ?: return emptyMap()
-        return mapOf(item.key to readIn(item))
+        val hintedIn = hinted.filter { it >= item.start && it < item.start + item.count }.maxOrNull()?.let { it - item.start + 1 } ?: 0
+        return mapOf(item.key to maxOf(readIn(item), hintedIn))
     }
+
+    /** The total number of words of the passage. */
+    val wordCount: Int get() = items.lastOrNull()?.let { it.start + it.count } ?: 0
+
+    /**
+     * The word «Подсказка» opens now: the first word not yet heard, or the one after the last hint when that is further. Null when
+     * nothing is being read or every word is open.
+     */
+    val nextHint: Int?
+        get() {
+            if (current == null || items.all { it.count == 0 }) return null
+            val next = maxOf(shown, (hinted.maxOrNull() ?: -1) + 1)
+            return next.takeIf { it < wordCount }
+        }
+
+    /** The hinted words of [key] (0-based in the ayah) that are not mistakes: they show as «подсказано». */
+    fun hints(key: AyahKey): Set<Int> {
+        val item = items.firstOrNull { it.key == key } ?: return emptySet()
+        val wrong = mistakes(key).map { it.word }.toSet()
+        return hinted.filter { it >= item.start && it < item.start + item.count }.map { it - item.start }.filter { it !in wrong }.toSet()
+    }
+
+    /** The hinted words that are not mistakes, in the whole passage. */
+    val hintCount: Int get() = items.sumOf { hints(it.key).size }
+
+    /** The ayahs to go over again: a mistake or a hint in them, in reading order («Повторить трудные»). */
+    val hardAyahs: List<AyahKey> get() = items.filter { mistakes(it.key).isNotEmpty() || hints(it.key).isNotEmpty() }.map { it.key }
 
     /** The wrong words by ayah, 0-based, with the number of words the check knows for that ayah (to match them with the page). */
     fun flagged(): Map<AyahKey, Pair<Set<Int>, Int>> = buildMap {
@@ -162,6 +237,15 @@ data class MemoryPass(
             val first = from?.takeIf { MushafPages.pageOf(it.surah, it.ayah) == page } ?: MushafPages.firstAyahOf(page)
             return MemoryPass(page, ayahsFrom(first, end).map { MemoryItem(it, 0, 0, texts[it].orEmpty()) })
         }
+
+        /** A pass over just [keys] (in this order), e.g. the hard ayahs of the last session; [texts] are their Arabic words. */
+        fun of(keys: List<AyahKey>, texts: Map<AyahKey, List<String>>): MemoryPass {
+            val items = keys.map { MemoryItem(it, 0, 0, texts[it].orEmpty()) }
+            return MemoryPass(items.firstOrNull()?.page ?: 1, items)
+        }
+
+        /** Quiet this long (no new word heard) before «Подсказка» is offered. */
+        const val HintAfterMillis = 4_000L
 
         /** The ayahs from [from] to [end] in mushaf order. */
         fun ayahsFrom(from: AyahKey, end: MemoryEnd): List<AyahKey> {

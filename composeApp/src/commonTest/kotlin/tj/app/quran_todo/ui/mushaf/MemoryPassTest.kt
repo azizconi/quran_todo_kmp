@@ -104,4 +104,45 @@ class MemoryPassTest {
         assertEquals(listOf("x", "y"), more.items[2].texts)
         assertEquals(emptyList(), more.items[0].texts)
     }
+
+    @Test
+    fun aHintOpensTheNextWordAndIsShownApart() {
+        // a: words 0-2, b: 3-4, c: 5-7; the reciter has said 4 words (b is current, its first word heard).
+        val p = pass(shown = 4)
+        assertEquals(4, p.nextHint)
+        val hinted = p.copy(hinted = setOf(4))
+        assertEquals(mapOf(b to 2), hinted.openWords())
+        assertEquals(5, hinted.nextHint)
+        assertEquals(setOf(1), hinted.hints(b))
+        assertEquals(1, hinted.hintCount)
+        assertEquals(listOf(b), hinted.hardAyahs)
+        // A hinted word that was also wrong counts as a mistake only.
+        val marks = listOf(LiveMark.Correct, LiveMark.Correct, LiveMark.Correct, LiveMark.Correct, LiveMark.Missed)
+        val both = pass(shown = 5, marks = marks).copy(hinted = setOf(4))
+        assertEquals(emptySet(), both.hints(b))
+        assertEquals(listOf(b), both.hardAyahs)
+        assertNull(pass(shown = 8, finished = true).nextHint)
+    }
+
+    @Test
+    fun aRepeatPassHoldsOnlyTheGivenAyahs() {
+        val keys = listOf(AyahKey(67, 3), AyahKey(67, 15))
+        val p = MemoryPass.of(keys, emptyMap())
+        assertEquals(keys, p.items.map { it.key })
+        assertEquals(562, p.firstPage)
+        assertEquals(563, p.lastPage)
+    }
+
+    @Test
+    fun theFirstLetterSkipsTheMarks() {
+        assertEquals("\u0642", MemoryVeils.firstLetter("\u0642\u064F\u0644\u0652"))
+        assertEquals("\u0671", MemoryVeils.firstLetter("\u0671\u0644\u0644\u0651\u064E\u0647\u0650"))
+        assertEquals("\u0623", MemoryVeils.firstLetter("\u0640\u0623\u064E\u062D\u064E\u062F\u064C"))
+        assertEquals("", MemoryVeils.firstLetter("\u06DE"))
+        assertEquals(MemoryVeil.Blank, MemoryVeil.of("blank"))
+        assertEquals(MemoryVeil.Outline, MemoryVeil.of(null))
+        val prefs = MemoryPrefs(tj.app.quran_todo.ui.platform.MemoryKeyValueStore())
+        prefs.veil = MemoryVeil.FirstLetters
+        assertEquals(MemoryVeil.FirstLetters, prefs.veil)
+    }
 }
