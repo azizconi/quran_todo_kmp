@@ -4,15 +4,25 @@ import androidx.compose.runtime.Immutable
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.common.voice.live.LiveMark
+import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.home.QuranMeta
 
 /**
  * One ayah of «По памяти»: its words in the passage are `start until start + count` (0 when it has no phonetic script: it opens at
  * once). [texts] are its Arabic words, one to one with the phonetic ones (empty when the two do not line up: the words are then not
- * named).
+ * named). [page] is the page the ayah starts on.
  */
 @Immutable
-data class MemoryItem(val key: AyahKey, val start: Int, val count: Int, val texts: List<String> = emptyList())
+data class MemoryItem(
+    val key: AyahKey,
+    val start: Int,
+    val count: Int,
+    val texts: List<String> = emptyList(),
+    val page: Int = MushafPages.pageOf(key.surah, key.ayah),
+)
+
+/** Where a «По памяти» session ends (MEMORY_MODE_PLAN stage 1): the end of the page it starts on, of the surah, or of the juz. */
+enum class MemoryEnd { Page, Surah, Juz }
 
 /** A word found wrong: its index in the ayah (0-based) and whether it was left out or said differently. */
 @Immutable
@@ -22,8 +32,9 @@ data class MemoryMistake(val word: Int, val missed: Boolean)
 enum class MemoryLook { Open, Current, Waiting }
 
 /**
- * «По памяти» on a page, as pure data (the Android twin of iOS `MemoryRecital`, the listening itself is the platform's): the ayahs of
- * the page from the chosen one to the end are hidden; one listening covers them all, and an ayah opens when its last word is heard.
+ * «По памяти» as pure data (the Android twin of iOS `MemoryRecital`, the listening itself is the platform's): the ayahs from the chosen
+ * one to the [MemoryEnd] are hidden, on every page they cover; one listening covers them all, and an ayah opens when its last word is
+ * heard. [page] is the page the passage starts on.
  * [shown] and [marks] are those of the listening (words reached, what to show about each); [finished] is the end of the page (the
  * whole passage was judged once more: every ayah is open, the marks are the final ones); [following] is true while the voice is on
  * (preparing, listening or interrupted), when there is an ayah being read.
@@ -68,6 +79,25 @@ data class MemoryPass(
 
     val mistakeCount: Int get() = items.sumOf { mistakes(it.key).size }
 
+    /** The first and the last page of the passage (the last ayah may run on to the page after [lastPage]). */
+    val firstPage: Int get() = items.firstOrNull()?.page ?: page
+    val lastPage: Int get() = items.lastOrNull()?.page ?: page
+
+    /** True when [number] shows ayahs of the passage: from its first page to the page after its last one (where its last ayah may end). */
+    fun covers(number: Int): Boolean = items.isNotEmpty() && number in firstPage..minOf(lastPage + 1, MushafPages.COUNT)
+
+    /** The page of the ayah being read now (the page the screen follows), null when nothing is being read. */
+    val currentPage: Int? get() = current?.page
+
+    /** The ayahs of the passage that start on [number]. */
+    fun itemsOn(number: Int): List<MemoryItem> = items.filter { it.page == number }
+
+    /** True when every ayah of the passage that starts on [number] is open (and there is at least one). */
+    fun pageDone(number: Int): Boolean = itemsOn(number).let { on -> on.isNotEmpty() && on.all { isRevealed(it) } }
+
+    /** The mistakes in the ayahs that start on [number]. */
+    fun mistakeCount(number: Int): Int = itemsOn(number).sumOf { mistakes(it.key).size }
+
     /** The ayahs with at least one mistake, in reading order. */
     val wrongAyahs: List<MemoryItem> get() = items.filter { mistakes(it.key).isNotEmpty() }
 
@@ -106,15 +136,51 @@ data class MemoryPass(
         val built = items.map { item ->
             val script = scripts(item.key).orEmpty()
             val texts = item.texts.takeIf { it.size == script.size }.orEmpty()
-            MemoryItem(item.key, words.size, script.size, texts).also { words += script }
+            MemoryItem(item.key, words.size, script.size, texts, item.page).also { words += script }
         }
         return copy(items = built) to words
     }
 
+    /** The same pass with the Arabic words of more ayahs (loaded page by page after the start), to name mistakes. */
+    fun withTexts(texts: Map<AyahKey, List<String>>): MemoryPass = copy(
+        items = items.map { item ->
+            val more = texts[item.key]
+            if (item.texts.isEmpty() && more != null && (item.count == 0 || more.size == item.count)) item.copy(texts = more) else item
+        },
+    )
+
     companion object {
         /** A pass over [page] from [from] (the whole page when [from] is not on it); [texts] are the Arabic words of its ayahs. */
         fun start(page: Int, from: AyahKey?, texts: Map<AyahKey, List<String>>): MemoryPass =
-            MemoryPass(page, ayahsOf(page, from).map { MemoryItem(it, 0, 0, texts[it].orEmpty()) })
+            MemoryPass(page, ayahsOf(page, from).map { MemoryItem(it, 0, 0, texts[it].orEmpty(), page) })
+
+        /**
+         * A pass from [from] (or the first ayah of [page] when [from] is null or not on it) to [end]; [texts] are the Arabic words
+         * known so far (more can be added with [withTexts]).
+         */
+        fun start(page: Int, from: AyahKey?, end: MemoryEnd, texts: Map<AyahKey, List<String>>): MemoryPass {
+            val first = from?.takeIf { MushafPages.pageOf(it.surah, it.ayah) == page } ?: MushafPages.firstAyahOf(page)
+            return MemoryPass(page, ayahsFrom(first, end).map { MemoryItem(it, 0, 0, texts[it].orEmpty()) })
+        }
+
+        /** The ayahs from [from] to [end] in mushaf order. */
+        fun ayahsFrom(from: AyahKey, end: MemoryEnd): List<AyahKey> {
+            val last: AyahKey = when (end) {
+                MemoryEnd.Page -> return ayahsOf(MushafPages.pageOf(from.surah, from.ayah), from)
+                MemoryEnd.Surah -> AyahKey(from.surah, QuranMeta.ayahCount(from.surah))
+                MemoryEnd.Juz -> JuzIndex.range(JuzIndex.juzOf(from.surah, from.ayah)).let { AyahKey(it.endSurah, it.endAyah) }
+            }
+            val refs = ArrayList<AyahKey>()
+            var surah = from.surah
+            var ayah = from.ayah
+            while (surah <= 114) {
+                val key = AyahKey(surah, ayah)
+                refs += key
+                if (key == last) break
+                if (ayah < QuranMeta.ayahCount(surah)) ayah++ else { surah++; ayah = 1 }
+            }
+            return refs
+        }
 
         /** The ayahs that start on [page], from [from] on (the whole page when [from] is not on it). */
         fun ayahsOf(page: Int, from: AyahKey?): List<AyahKey> {

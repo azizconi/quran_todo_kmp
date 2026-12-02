@@ -71,9 +71,15 @@ class LatencyStats {
 class LiveFollower(private val hearing: PhonemeHearing, private val words: List<String>) {
     private var audio = FloatArray(Hearing.SampleRate * 60)
     private var size = 0
+    /** Samples dropped from the front of [audio] (finished pieces are heard once; their audio is not kept). */
+    private var droppedSamples = 0L
     private val finished = ArrayList<String>()
-    private val finishedProbs = ArrayList<FloatArray?>()
     private var finishedEnd = 0
+
+    /** The model's log-probabilities of the finished pieces: [probRows] rows from frame [probOffset] on; null once a piece had none. */
+    private var probs: FloatArray? = FloatArray(0)
+    private var probRows = 0
+    private var probOffset = 0
     private val aligner = WindowAligner(words)
     private var lastTickSize = 0
     private val matcher = LiveMatcher(words)
@@ -83,7 +89,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     var state = LiveState()
         private set
 
-    val sampleCount: Int get() = size
+    val sampleCount: Long get() = droppedSamples + size
 
     fun push(samples: FloatArray) = push(samples, samples.size)
 
@@ -109,7 +115,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             modelMillis += heard.modelMillis
             finishedEnd += piece.size
             finished += heard.script
-            finishedProbs += heard.logProbs
+            appendProbs(heard.logProbs)
         }
         val pieces = SilenceSplitter.split(tail)
         for (piece in pieces.dropLast(1)) closePiece(tail.copyOfRange(piece.first, piece.last + 1))
@@ -121,6 +127,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             closePiece(tail.copyOfRange(0, cut))
             tail = tail.copyOfRange(cut, tail.size)
         }
+        compactAudio()
         var script = finished.joinToString("")
         var tailProbs: FloatArray? = FloatArray(0)
         if (tail.size >= MinTailSamples) {
@@ -134,8 +141,9 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         val followStarted = TimeSource.Monotonic.markNow()
         // The shown words only grow: a later, shorter reading does not hide what was shown (the matcher keeps that).
         val probs = probsWith(tailProbs)
-        val steps = (probs?.size ?: 0) / PhonemeClasses.Count
-        val window = if (probs != null) aligner.progress(probs, steps) else null
+        val steps = probOffset + (probs?.size ?: 0) / PhonemeClasses.Count
+        val window = if (probs != null) aligner.progress(probs, steps, probOffset) else null
+        if (window != null) dropProbsBefore(aligner.droppable(steps))
         if (window != null) {
             matcher.update(window)
         } else {
@@ -155,7 +163,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             followMillis = followMillis,
             tickMillis = tickMillis,
             ticks = before.ticks + 1,
-            audioSeconds = size / Hearing.SampleRate.toDouble(),
+            audioSeconds = sampleCount / Hearing.SampleRate.toDouble(),
         )
         return state
     }
@@ -189,10 +197,47 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         return best
     }
 
-    /** The log-probabilities of the finished pieces and then [tail]; null when the hearing does not give them. */
+    /** The log-probabilities kept (from frame [probOffset]) and then [tail]; null when the hearing does not give them. */
     private fun probsWith(tail: FloatArray?): FloatArray? {
-        if (tail == null || finishedProbs.any { it == null }) return null
-        return PhonemeHearing.join(finishedProbs.filterNotNull() + tail)
+        val kept = probs ?: return null
+        if (tail == null) return null
+        val out = FloatArray(probRows * PhonemeClasses.Count + tail.size)
+        kept.copyInto(out, 0, 0, probRows * PhonemeClasses.Count)
+        tail.copyInto(out, probRows * PhonemeClasses.Count)
+        return out
+    }
+
+    private fun appendProbs(part: FloatArray?) {
+        val kept = probs ?: return
+        if (part == null) {
+            probs = null
+            return
+        }
+        val used = probRows * PhonemeClasses.Count
+        val grown = if (used + part.size > kept.size) kept.copyOf(maxOf(kept.size * 2, used + part.size)) else kept
+        part.copyInto(grown, used)
+        probs = grown
+        probRows += part.size / PhonemeClasses.Count
+    }
+
+    /** Forgets the log-probabilities of the frames before [frame] (the window aligner no longer needs them). */
+    private fun dropProbsBefore(frame: Int) {
+        val kept = probs ?: return
+        val rows = frame - probOffset
+        if (rows < DropRows || rows > probRows) return
+        kept.copyInto(kept, 0, rows * PhonemeClasses.Count, probRows * PhonemeClasses.Count)
+        probRows -= rows
+        probOffset = frame
+    }
+
+    /** Drops the audio of the finished pieces (heard once, never again) when there is a lot of it. */
+    private fun compactAudio() {
+        if (finishedEnd < KeepSamples) return
+        audio.copyInto(audio, 0, finishedEnd, size)
+        size -= finishedEnd
+        lastTickSize = maxOf(0, lastTickSize - finishedEnd)
+        droppedSamples += finishedEnd
+        finishedEnd = 0
     }
 
     /** The audio after the finished pieces (the open tail), for the follower that takes over in a long session. */
@@ -218,7 +263,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
         val judgeStarted = TimeSource.Monotonic.markNow()
         val probs = if (restProbs.any { it == null }) null else probsWith(PhonemeHearing.join(restProbs.filterNotNull()))
         val judgement = if (probs != null) {
-            aligner.judge(probs, probs.size / PhonemeClasses.Count)
+            aligner.judge(probs, probOffset + probs.size / PhonemeClasses.Count, probOffset)
         } else {
             PhoneticCheck.judge(words, collapsed, PhoneticCheck.Options.Tuned)
         }
@@ -229,7 +274,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
             melMillis = melMillis,
             modelMillis = modelMillis,
             judgeMillis = judgeStarted.elapsedNow().inWholeMilliseconds,
-            audioSeconds = size / Hearing.SampleRate.toDouble(),
+            audioSeconds = sampleCount / Hearing.SampleRate.toDouble(),
         )
     }
 
@@ -247,5 +292,11 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
 
         /** Less than half a second of new audio is not worth a run. */
         const val MinTailSamples = Hearing.SampleRate / 2
+
+        /** Finished audio beyond this is dropped from the buffer (a long reading does not keep all its audio). */
+        const val KeepSamples = Hearing.SampleRate * 30
+
+        /** Log-probabilities are dropped in steps of at least this many frames (about 20 s), not on every tick. */
+        const val DropRows = 1000
     }
 }

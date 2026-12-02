@@ -187,6 +187,19 @@ class LiveFollowerTest {
         assertEquals(1, final.judgement.verdicts.count { it != WordVerdict.Correct })
     }
 
+    @Test
+    fun aLongRecordingDropsItsFinishedAudioAndKeepsTheTime() {
+        val follower = LiveFollower(PhonemeHearing(ProbFake(ikhlas), mel()), ikhlas)
+        repeat(70) {
+            follower.push(tone(1.0))
+            follower.tick()
+        }
+        assertEquals(70 * 16_000L, follower.sampleCount)
+        assertTrue(follower.state.audioSeconds >= 69.9, "${follower.state.audioSeconds}")
+        assertTrue(follower.tailAudio().size < 16_000 * 12, "tail ${follower.tailAudio().size}")
+        assertEquals(ikhlas.size, follower.finish().judgement.verdicts.size)
+    }
+
     companion object {
         const val FramesPerWord = 40
     }

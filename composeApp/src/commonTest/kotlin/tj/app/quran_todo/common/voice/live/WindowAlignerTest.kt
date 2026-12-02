@@ -81,4 +81,35 @@ class WindowAlignerTest {
         assertEquals(WordVerdict.Missed, judgement.verdicts[120])
         assertEquals(1, judgement.verdicts.count { it != WordVerdict.Correct })
     }
+
+    @Test
+    fun theFramesOfSettledWordsCanBeDropped() {
+        val (lp, steps) = sure(words.filterIndexed { index, _ -> index != 120 })
+        // A small limit: the whole passage can never be judged at once, so the settled frames go.
+        val aligner = WindowAligner(words, maxFinishCells = 10_000)
+        var offset = 0
+        var kept = lp
+        var t = 50
+        var dropped = false
+        var last: List<WordVerdict> = emptyList()
+        while (true) {
+            val now = minOf(t, steps)
+            val rows = kept.copyOf((now - offset) * PhonemeClasses.Count)
+            last = aligner.progress(rows, now, offset)!!.verdicts
+            val drop = aligner.droppable(now)
+            if (drop > offset) {
+                kept = kept.copyOfRange((drop - offset) * PhonemeClasses.Count, kept.size)
+                offset = drop
+                dropped = true
+            }
+            if (now == steps) break
+            t += 50
+        }
+        assertTrue(dropped)
+        assertEquals(WordVerdict.Missed, last[120])
+        val judgement = aligner.judge(kept, steps, offset)
+        assertEquals(words.size, judgement.verdicts.size)
+        assertEquals(WordVerdict.Missed, judgement.verdicts[120])
+        assertEquals(1, judgement.verdicts.count { it != WordVerdict.Correct }, "${judgement.verdicts}")
+    }
 }
