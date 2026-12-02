@@ -41,7 +41,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.theme.QhColors
@@ -64,6 +67,10 @@ internal class PageMarks(
     val flagged: Map<AyahKey, Set<Int>> = emptyMap(),
     /** «По памяти»: pale bars lie under the hidden lines, so a blurred page keeps the shape of its lines. */
     val veil: Boolean = false,
+    /** «По памяти»: how the hidden words look (blurred, first letters only, or nothing). */
+    val level: MemoryVeil = MemoryVeil.Outline,
+    /** «По памяти»: the words «Подсказка» opened and that were not mistakes (positions from 1): drawn in gold. */
+    val hinted: Map<AyahKey, Set<Int>> = emptyMap(),
 ) {
     fun lookOf(key: AyahKey): AyahLook = looks[key] ?: AyahLook.Normal
 
@@ -116,6 +123,9 @@ internal fun PageBody(
     val playingFade = rememberKeyFade(marks.playing, reduced)
     // «Check yourself» / «По памяти»: the hidden <-> shown change of the ayahs and the colour of a mistake are eased too.
     val fade = rememberMarksFade(marks, reduced)
+    // «По памяти», first letters: the letter of a hidden word is measured once, in the style of the word.
+    val measurer = rememberTextMeasurer()
+    val letters = remember(layout) { HashMap<PlacedWord, TextLayoutResult?>() }
 
     fun lineAt(y: Float, height: Float): Int {
         val top = pageTop(height, slot.value, lineCount)
@@ -167,13 +177,14 @@ internal fun PageBody(
             val left = (size.width - layout.blockWidth) / 2f
             val top = pageTop(size.height, slot.value, lineCount)
             drawUnderlays(layout, pickedFade, currentFade, playingFade, colors, left, top, slot.value)
-            if (fade.cur.veil && BlurSupported) drawVeil(layout, fade, colors, left, top, slot.value)
+            if (fade.cur.veil && fade.cur.level == MemoryVeil.Outline && BlurSupported) drawVeil(layout, fade, colors, left, top, slot.value)
             drawHeaders(layout, colors, left, top, slot.value)
             drawBismillahs(layout, colors, left, top, slot.value)
             drawWords(layout, fade, colors, left, top, slot.value, hidden = false)
-            if (!BlurSupported) drawBars(layout, fade, colors, left, top, slot.value)
+            if (fade.cur.level == MemoryVeil.FirstLetters) drawFirstLetters(layout, fade, colors, measurer, letters, left, top, slot.value)
+            if (!BlurSupported && fade.cur.level == MemoryVeil.Outline) drawBars(layout, fade, colors, left, top, slot.value)
         }
-        if (BlurSupported && (fade.cur.anyHidden || fade.prev.anyHidden)) {
+        if (BlurSupported && fade.cur.level == MemoryVeil.Outline && (fade.cur.anyHidden || fade.prev.anyHidden)) {
             val radius = layout.glyphSize * BlurOfGlyph
             Canvas(
                 Modifier
@@ -242,7 +253,7 @@ private class MarksFade(initial: PageMarks) {
 @Composable
 private fun rememberMarksFade(marks: PageMarks, reduced: Boolean): MarksFade {
     val fade = remember { MarksFade(marks) }
-    LaunchedEffect(marks.looks, marks.openWords, marks.flagged, marks.veil, reduced) {
+    LaunchedEffect(marks.looks, marks.openWords, marks.flagged, marks.hinted, marks.level, marks.veil, reduced) {
         if (fade.cur === marks) return@LaunchedEffect
         if (reduced) {
             fade.cur = marks
@@ -265,12 +276,15 @@ private fun rememberMarksFade(marks: PageMarks, reduced: Boolean): MarksFade {
 }
 
 private fun wordHidden(marks: PageMarks, word: MushafWord): Boolean {
+    // The ayah-end markers stay in the levels without a blur.
+    if (word.isAyahEnd && marks.level != MemoryVeil.Outline) return false
     val look = marks.lookOf(word.key)
     return (look == AyahLook.Hidden || look == AyahLook.Waiting) && !marks.isOpen(word)
 }
 
 private fun wordAlpha(marks: PageMarks, word: MushafWord): Float = when {
     marks.isOpen(word) -> 1f
+    word.isAyahEnd && marks.level != MemoryVeil.Outline -> 1f
     else -> when (marks.lookOf(word.key)) {
         AyahLook.Dimmed -> DimmedAlpha
         AyahLook.Hidden -> HiddenAlpha
@@ -284,6 +298,7 @@ private fun wordInk(marks: PageMarks, word: MushafWord, colors: QhColors): Color
     return when {
         word.isAyahEnd -> colors.primary
         marks.lookOf(word.key) == AyahLook.Hard || wrong -> colors.due
+        marks.hinted[word.key]?.contains(word.position) == true -> colors.gold
         else -> colors.ink
     }
 }
@@ -344,6 +359,8 @@ private fun DrawScope.drawWords(
     val tone = fade.tone.value
     for (placed in layout.words) {
         val word = placed.word
+        // Without a blur (first letters, blank) a hidden word is not drawn here: the sharp layer fades it out, the letters come apart.
+        if (hidden && now.level != MemoryVeil.Outline) continue
         val hiddenNow = if (wordHidden(now, word)) 1f else 0f
         val weight = if (animating) lerp(if (wordHidden(was, word)) 1f else 0f, hiddenNow, veil) else hiddenNow
         // A word that changes between hidden and shown is in both layers (the blurred one and the sharp one) for a moment.
@@ -361,6 +378,37 @@ private fun DrawScope.drawWords(
         drawText(placed.layout, color = base.copy(alpha = base.alpha * alpha), topLeft = Offset(left + placed.x, y))
     }
 }
+
+/** «По памяти», first letters: only the first letter of every hidden word, at the right edge of its place (the words run right to left). */
+private fun DrawScope.drawFirstLetters(
+    layout: PageLayout,
+    fade: MarksFade,
+    colors: QhColors,
+    measurer: TextMeasurer,
+    cache: HashMap<PlacedWord, TextLayoutResult?>,
+    left: Float,
+    top: Float,
+    slot: Float,
+) {
+    val now = fade.cur
+    val was = fade.prev
+    val animating = was !== now
+    for (placed in layout.words) {
+        val word = placed.word
+        if (placed.isMarker || word.isAyahEnd || !wordHidden(now, word)) continue
+        val letter = cache.getOrPut(placed) {
+            val input = placed.layout.layoutInput
+            MemoryVeils.firstLetter(input.text.text).takeIf { it.isNotEmpty() }?.let { measurer.measure(it, input.style) }
+        } ?: continue
+        val look = if (now.lookOf(word.key) == AyahLook.Waiting) LetterWaitingAlpha else LetterAlpha
+        val come = if (animating && !wordHidden(was, word)) fade.veil.value else 1f
+        val y = lineCenter(top, slot, placed.lineNumber) - letter.size.height / 2f
+        drawText(letter, color = colors.ink.copy(alpha = colors.ink.alpha * look * come), topLeft = Offset(left + placed.x + placed.width - letter.size.width, y))
+    }
+}
+
+private const val LetterAlpha = 0.8f
+private const val LetterWaitingAlpha = 0.5f
 
 /**
  * The end of an ayah in a reading font: two thin gold circles, one in the other, and the number in the middle. A plain circle, as

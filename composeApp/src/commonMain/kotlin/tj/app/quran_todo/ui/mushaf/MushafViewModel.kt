@@ -337,6 +337,15 @@ class MushafViewModel(
         start(surah, prefs, practice, key)
     }
 
+    /** Plays one ayah once with the current reciter (an ayah with a mistake in «По памяти»); nothing is saved. */
+    fun listenOnce(key: AyahKey) {
+        val surah = surahOf(key.surah) ?: return
+        val practice = ReaderPracticeSettings.load(key.surah, surah.ayahs.size)
+            .copy(rangeEnabled = true, startAyah = key.ayah, endAyah = key.ayah, rangeRepeatCount = 1)
+            .normalized(surah.ayahs.size)
+        start(surah, SurahReaderPreferences.load().copy(repeatCount = 1), practice, key)
+    }
+
     private fun startAt(key: AyahKey) {
         val surah = surahOf(key.surah) ?: return
         start(surah, SurahReaderPreferences.load(), ReaderPracticeSettings.load(key.surah, surah.ayahs.size), key)

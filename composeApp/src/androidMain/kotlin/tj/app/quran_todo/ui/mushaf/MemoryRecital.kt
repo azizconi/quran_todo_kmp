@@ -40,10 +40,18 @@ class MemoryRecital(scope: CoroutineScope) {
 
     /** Starts on [page] from [from] (the first ayah of the page when null) to [end]; [texts] are the Arabic words known so far. */
     fun start(page: Int, from: AyahKey?, end: MemoryEnd, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
-        session.cancel()
         this.end = end
+        resumeAfter = null
+        isRepeat = false
+        begin(MemoryPass.start(page, from, end, texts), texts, micGranted)
+    }
+
+    /** Starts the listening over [pass] (the hints are cleared). */
+    private fun begin(pass: MemoryPass, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
+        session.cancel()
         extraTexts = texts
-        val pass = MemoryPass.start(page, from, end, texts)
+        hinted = emptySet()
+        frozen = null
         base = pass
         session.stopsWhenDone = true
         session.start(hasMicPermission = micGranted) { engine ->
@@ -63,16 +71,48 @@ class MemoryRecital(scope: CoroutineScope) {
     /** The passage with its words laid out, set when the engine is loaded (a snapshot write, safe from another thread). */
     private var laidOut by mutableStateOf<MemoryPass?>(null)
 
+    /** The words «Подсказка» opened in this session (indices in the passage); they show on the page at once. */
+    var hinted by mutableStateOf<Set<Int>>(emptySet())
+        private set
+
+    /** Set while the passage is the hard ayahs of the one before: «Дальше» goes on after that one, not after these. */
+    private var resumeAfter: AyahKey? = null
+
+    /** True while the passage is the hard ayahs of an earlier session, not a stretch of the mushaf. */
+    private var isRepeat by mutableStateOf(false)
+
+    /** «Подсказка»: opens the word the listening waits for (or the one after the last hint); does nothing when there is none. */
+    fun hint(state: VoiceSession.State) {
+        val next = view(state)?.nextHint ?: return
+        hinted = hinted + next
+    }
+
     /** The same passage again, from where it started. */
     fun again(micGranted: Boolean) {
         val pass = base ?: return
         val first = pass.items.firstOrNull()?.key ?: return
-        start(pass.page, first, end, extraTexts, micGranted)
+        if (isRepeat) {
+            begin(MemoryPass.of(pass.items.map { it.key }, extraTexts), extraTexts, micGranted)
+        } else {
+            start(pass.page, first, end, extraTexts, micGranted)
+        }
+    }
+
+    /** «Повторить трудные»: a new session over the ayahs of the finished one that had a mistake or a hint (only those are hidden). */
+    fun repeatHard(state: VoiceSession.State, micGranted: Boolean) {
+        val done = view(state) ?: return
+        val keys = done.hardAyahs
+        if (keys.isEmpty()) return
+        val after = nextAfter
+        begin(MemoryPass.of(keys, extraTexts), extraTexts, micGranted)
+        resumeAfter = after
+        isRepeat = true
     }
 
     /** The ayah after the passage's last one (null at the end of the Quran). */
     val nextAfter: AyahKey?
         get() {
+            if (isRepeat) return resumeAfter
             val last = base?.items?.lastOrNull()?.key ?: return null
             return when {
                 last.ayah < QuranMeta.ayahCount(last.surah) -> AyahKey(last.surah, last.ayah + 1)
@@ -93,14 +133,19 @@ class MemoryRecital(scope: CoroutineScope) {
         base = null
         laidOut = null
         frozen = null
+        hinted = emptySet()
+        isRepeat = false
+        resumeAfter = null
     }
 
     // DEBUG screenshots: a frozen picture of the mode (no listening, no microphone): [ratio] of the page's words are open, one wrong word.
     private var frozen by mutableStateOf<MemoryPass?>(null)
+    private var frozenDone = false
 
-    // DEBUG screenshots
-    fun startFrozen(page: Int, texts: Map<AyahKey, List<String>>, ratio: Float = 0.6f) {
+    // DEBUG screenshots: [done] shows the end of the passage (every word open, two ayahs with a wrong word, one hint).
+    fun startFrozen(page: Int, texts: Map<AyahKey, List<String>>, ratio: Float = 0.6f, done: Boolean = false) {
         session.cancel()
+        frozenDone = done
         var next = 0
         val items = MemoryPass.ayahsOf(page, null).map { key ->
             val words = texts[key].orEmpty()
@@ -110,7 +155,14 @@ class MemoryRecital(scope: CoroutineScope) {
         val marks = MutableList(next) { if (it < shown) LiveMark.Correct else LiveMark.Pending }
         // The wrong word: the second word of the last ayah that is already open (its line is the one the panel shows).
         items.lastOrNull { it.count >= 3 && it.start + it.count <= shown }?.let { marks[it.start + 1] = LiveMark.Replaced }
-        val pass = MemoryPass(page, items, shown = shown, marks = marks, finished = false, following = true)
+        if (done) {
+            val long = items.filter { it.count >= 3 }
+            long.getOrNull(0)?.let { marks[it.start + 1] = LiveMark.Replaced }
+            long.getOrNull(1)?.let { marks[it.start + 2] = LiveMark.Missed }
+            hinted = setOf(long.getOrNull(2)?.let { it.start + 1 } ?: 0)
+            for (i in marks.indices) if (marks[i] == LiveMark.Pending) marks[i] = LiveMark.Correct
+        }
+        val pass = MemoryPass(page, items, shown = if (done) next else shown, marks = marks, finished = done, following = !done)
         base = pass
         frozen = pass
     }
@@ -118,7 +170,7 @@ class MemoryRecital(scope: CoroutineScope) {
     /** The state of the panel for the listening [state]. */
     fun stateOf(state: VoiceSession.State): State = when {
         base == null -> State.Idle
-        frozen != null -> State.Listening // DEBUG screenshots
+        frozen != null -> if (frozenDone) State.Done else State.Listening // DEBUG screenshots
         else -> when (state.phase) {
             VoiceSession.Phase.Idle, VoiceSession.Phase.Preparing -> State.Preparing
             VoiceSession.Phase.Listening -> State.Listening
@@ -132,7 +184,7 @@ class MemoryRecital(scope: CoroutineScope) {
 
     /** What the page and the panel show now: the passage with the words reached and their marks. */
     fun view(state: VoiceSession.State): MemoryPass? {
-        frozen?.let { return it } // DEBUG screenshots
+        frozen?.let { return it.copy(hinted = hinted) } // DEBUG screenshots
         val pass = base ?: return null
         val laid = (laidOut?.takeIf { it.page == pass.page && it.items.map { i -> i.key } == pass.items.map { i -> i.key } } ?: pass)
             .withTexts(extraTexts)
@@ -143,6 +195,7 @@ class MemoryRecital(scope: CoroutineScope) {
             finished = phase == VoiceSession.Phase.Finished,
             following = phase == VoiceSession.Phase.Idle || phase == VoiceSession.Phase.Preparing ||
                 phase == VoiceSession.Phase.Listening || phase == VoiceSession.Phase.Interrupted,
+            hinted = hinted,
         )
     }
 }
