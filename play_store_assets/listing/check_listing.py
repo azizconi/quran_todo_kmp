@@ -13,9 +13,12 @@ STARS = set("★☆✦✧✩✪✫✬✭✮✯✰⭐🌟۞✡⍟⭑⭒※")  # t
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 # Competitor names are rejected by both stores; "free / no ads" is the owner's rule; the rest are features we do not have.
 BANNED = ["tarteel", "muslim pro", "quran majeed", "athan", "azan", "qibla", "prayer time", "бесплатно", "без рекламы",
-          "намаз", "кибла", "ücretsiz", "reklamsız", "namaz vakit", "kıble", "no ads", "free"]
+          "намаз", "кибла", "ücretsiz", "reklamsız", "namaz vakit", "kıble", "no ads", "free",
+          "مجاني", "إعلانات", "قبلة", "أذان", "مواقيت الصلاة", "gratuit", "sans pub", "horaires de prière", "gratis",
+          "sin anuncios", "tanpa iklan", "jadwal sholat", "kiblat", "percuma", "waktu solat"]
 # Main search term per listing and the minimum count in the full description (ASO_PLAN.md §4.2).
-MAIN_TERM = {"en-US.md": ("quran", 6), "ru-RU.md": ("коран", 6), "tr-TR.md": ("kur", 6)}
+MAIN_TERM = {"en-US.md": ("quran", 6), "ru-RU.md": ("коран", 6), "tr-TR.md": ("kur", 6), "ar.md": ("قرآن", 6),
+             "fr-FR.md": ("coran", 6), "es-419.md": ("corán", 6), "id.md": ("quran", 6), "ms.md": ("quran", 6)}
 
 bad = 0
 for path in sorted(HERE.glob("*.md")):
@@ -57,7 +60,7 @@ for path in sorted(HERE.glob("*.md")):
     review = "needs native review" if "NEEDS NATIVE-SPEAKER REVIEW" in text else "-"
     print(f"{path.name:10} " + " | ".join(row) + f" | {review}")
 APP_STORE = HERE.parent / "app_store"
-AS_LIMITS = {"name.txt": 30, "subtitle.txt": 30, "keywords.txt": 100, "promotional_text.txt": 170}
+AS_LIMITS = {"name.txt": 30, "subtitle.txt": 30, "keywords.txt": 100, "promotional_text.txt": 170, "description.txt": 4000}
 for loc in sorted(d for d in APP_STORE.iterdir() if (d / "keywords.txt").exists()):
     row = []
     for name, limit in AS_LIMITS.items():

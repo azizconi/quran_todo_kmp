@@ -1,0 +1,42 @@
+Quran Hifz te ayuda a memorizar el Corán paso a paso. Cada día tienes una lección lista: pasaje nuevo, repaso reciente y repaso de lo aprendido. Abre el mushaf, activa «De memoria» (From memory) y recita en voz alta: las aleyas recitadas aparecen y los errores se marcan.
+
+Para quien quiere llegar a ser hafiz, memoriza el Juz Amma u otras suras del Sagrado Corán, estudia con un maestro o vuelve al Corán.
+
+UNA LECCIÓN DE HIFZ CADA DÍA
+• Nuevo: un pasaje corto para hoy.
+• Reciente: los pasajes de las últimas semanas, después de 1, 3, 7, 14 y 30 días.
+• Repaso: lo que ya sabes vuelve en ciclo, por páginas del mushaf.
+La lección avanza de 2 a 3 aleyas: escucha, lee, recuerda. Las aleyas con error vuelven hasta que se fijan.
+
+EN VOZ ALTA
+• «De memoria»: una página del mushaf con las aleyas ocultas. Recita: la aleya correcta aparece y el error se marca.
+• «Seguir mi lectura» (Follow my reading): lee el texto: el resaltado y las páginas siguen tu voz.
+• La app compara palabras, no el tajwid ni las vocales.
+• Tu voz se procesa en el dispositivo y no se guarda.
+
+UN PLAN A TU MEDIDA
+Juz Amma, Juz Tabarak, todo el Corán o tus propias suras. Elige cuántas aleyas al día o una fecha final y mira cuándo terminarás. Las suras que ya sabes pasan directamente al repaso.
+
+LEE Y ESCUCHA
+• Páginas del mushaf como en el Corán impreso (604 páginas).
+• Recitadores como Mishary Alafasy, Sudais, Shuraym, Abdul Basit y Minshawi.
+• La palabra se resalta durante la recitación; repetición de un pasaje.
+• Tajwid en colores.
+• Traducción del significado del Corán a 24 idiomas (aún no al español).
+
+RAMADÁN Y JATM
+• Un jatm (khatm) del Corán en 30 noches o para una fecha.
+• «Tarawih conmigo»: marca lo que leyó el imam.
+
+PROGRESO E INFORME PARA TU MAESTRO
+Mapa del Corán, progreso por juz, días seguidos y un informe para tu maestro: imagen, PDF o texto.
+
+Idiomas de la app: inglés, ruso, turco, tayiko y uzbeko; la interfaz aún no está en español. El texto árabe del Corán está incluido y funciona sin internet.
+
+Quran Hifz no reemplaza a un maestro: la app lleva el calendario y sus comprobaciones pueden equivocarse.
+
+HIFZ+ (SUSCRIPCIÓN)
+La lección, la lectura, el mushaf, la escucha, el jatm, Ramadán, «Seguir mi lectura» y el informe funcionan sin suscripción. Hifz+ quita el límite diario de comprobaciones en voz alta (sin suscripción: una al día) y añade el paso «Recordar» en voz alta, el historial de errores y el repaso inteligente.
+Año: 59.99 US$ (prueba de 7 días), mes: 9.99 US$, de por vida: 149.99 US$; el precio en tu país puede variar. El pago se carga a tu cuenta de Apple al confirmar. La suscripción se renueva automáticamente salvo que desactives la renovación al menos 24 horas antes del final del período; adminístrala en la configuración de tu cuenta de Apple.
+Términos: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacidad: https://azizconi.github.io/quran_todo_kmp/privacy/
