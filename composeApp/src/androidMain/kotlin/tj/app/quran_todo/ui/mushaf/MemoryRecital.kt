@@ -7,18 +7,21 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.common.voice.live.LiveMark
+import tj.app.quran_todo.common.mushaf.MushafPages
+import tj.app.quran_todo.ui.home.QuranMeta
 import tj.app.quran_todo.voice.VoiceSession
 
 /**
- * «По памяти» on the pages of Android: the ayahs of the page are hidden, the person reads them aloud from memory, every word opens as
- * it is heard and the ayah opens with its last word; wrong words are red and the panel names them. One listening ([VoiceSession])
- * covers the ayahs from the chosen one to the end of the page; at the end the whole passage is judged once more. What the page shows
+ * «По памяти» on the pages of Android: the ayahs of the passage are hidden, the person reads them aloud from memory, every word opens
+ * as it is heard and the ayah opens with its last word; wrong words are red and the panel names them. One listening ([VoiceSession])
+ * covers the ayahs from the chosen one to the end of the page, the surah or the juz ([MemoryEnd]), over all the pages between; at the
+ * end the whole passage is judged once more. What the page shows
  * is [MemoryPass] (shared, tested); this class only joins it to the listening. Android is free: no gate. Nothing is recorded and
  * nothing is sent anywhere.
  */
 @Stable
 class MemoryRecital(scope: CoroutineScope) {
-    enum class State { Idle, Preparing, Listening, Interrupted, MicDenied, Failed, Checking, PageDone }
+    enum class State { Idle, Preparing, Listening, Interrupted, MicDenied, Failed, Checking, Done }
 
     val session = VoiceSession(scope)
 
@@ -28,10 +31,19 @@ class MemoryRecital(scope: CoroutineScope) {
 
     val isOn: Boolean get() = base != null
 
-    /** Starts on [page] from [from] (the whole page when null); [texts] are the Arabic words of the page's ayahs, to name mistakes. */
-    fun start(page: Int, from: AyahKey?, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
+    /** How the passage ends (kept for «Ещё раз» and «Дальше»). */
+    var end by mutableStateOf(MemoryEnd.Page)
+        private set
+
+    /** Arabic words of ayahs loaded after the start (page by page), to name mistakes. */
+    private var extraTexts by mutableStateOf<Map<AyahKey, List<String>>>(emptyMap())
+
+    /** Starts on [page] from [from] (the first ayah of the page when null) to [end]; [texts] are the Arabic words known so far. */
+    fun start(page: Int, from: AyahKey?, end: MemoryEnd, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
         session.cancel()
-        val pass = MemoryPass.start(page, from, texts)
+        this.end = end
+        extraTexts = texts
+        val pass = MemoryPass.start(page, from, end, texts)
         base = pass
         session.stopsWhenDone = true
         session.start(hasMicPermission = micGranted) { engine ->
@@ -42,14 +54,37 @@ class MemoryRecital(scope: CoroutineScope) {
         }
     }
 
+    /** Adds the Arabic words of more ayahs (a page that has loaded since the start). */
+    fun addTexts(texts: Map<AyahKey, List<String>>) {
+        if (texts.isEmpty() || base == null) return
+        extraTexts = extraTexts + texts
+    }
+
     /** The passage with its words laid out, set when the engine is loaded (a snapshot write, safe from another thread). */
     private var laidOut by mutableStateOf<MemoryPass?>(null)
 
-    /** The same page again, from where it started. */
+    /** The same passage again, from where it started. */
     fun again(micGranted: Boolean) {
         val pass = base ?: return
         val first = pass.items.firstOrNull()?.key ?: return
-        start(pass.page, first, pass.items.associate { it.key to it.texts }, micGranted)
+        start(pass.page, first, end, extraTexts, micGranted)
+    }
+
+    /** The ayah after the passage's last one (null at the end of the Quran). */
+    val nextAfter: AyahKey?
+        get() {
+            val last = base?.items?.lastOrNull()?.key ?: return null
+            return when {
+                last.ayah < QuranMeta.ayahCount(last.surah) -> AyahKey(last.surah, last.ayah + 1)
+                last.surah < 114 -> AyahKey(last.surah + 1, 1)
+                else -> null
+            }
+        }
+
+    /** A new session of the same kind from the ayah after the passage (does nothing at the end of the Quran). */
+    fun continueOn(micGranted: Boolean) {
+        val next = nextAfter ?: return
+        start(MushafPages.pageOf(next.surah, next.ayah), next, end, extraTexts, micGranted)
     }
 
     /** Ends the mode (the page opens again). */
@@ -91,7 +126,7 @@ class MemoryRecital(scope: CoroutineScope) {
             VoiceSession.Phase.PermissionDenied -> State.MicDenied
             VoiceSession.Phase.Failed -> State.Failed
             VoiceSession.Phase.Finishing -> State.Checking
-            VoiceSession.Phase.Finished -> State.PageDone
+            VoiceSession.Phase.Finished -> State.Done
         }
     }
 
@@ -99,7 +134,8 @@ class MemoryRecital(scope: CoroutineScope) {
     fun view(state: VoiceSession.State): MemoryPass? {
         frozen?.let { return it } // DEBUG screenshots
         val pass = base ?: return null
-        val laid = laidOut?.takeIf { it.page == pass.page && it.items.map { i -> i.key } == pass.items.map { i -> i.key } } ?: pass
+        val laid = (laidOut?.takeIf { it.page == pass.page && it.items.map { i -> i.key } == pass.items.map { i -> i.key } } ?: pass)
+            .withTexts(extraTexts)
         val phase = state.phase
         return laid.copy(
             shown = state.shown,
