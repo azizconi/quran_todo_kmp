@@ -122,7 +122,7 @@ dependencies {
         // The voice lab screens of src/voiceproto are Compose.
         debugImplementation(compose.runtime)
         debugImplementation(compose.foundation)
-        debugImplementation(compose.material3)
+        debugImplementation(libs.compose.material3)
         debugImplementation(compose.ui)
         debugImplementation(compose.components.resources)
         debugImplementation(libs.androidx.activity.compose)

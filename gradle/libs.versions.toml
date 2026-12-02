@@ -18,6 +18,9 @@ androidx-material = "1.12.0"
 androidx-test-junit = "1.2.1"
 compose-multiplatform = "1.9.3"
 calf = "0.8.0"
+# Material 3 stays at 1.8.0 (what 2.0.1 shipped with) while the rest of Compose Multiplatform is 1.9.3 (the first one that supports AGP 9):
+# material3 1.9.0 for iOS pulls kotlinx-datetime 0.7, which the date code and adhan2 0.0.5 are not ready for.
+compose-material3 = "1.8.0"
 junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinxSerializationJson = "1.8.0"
@@ -77,6 +80,7 @@ navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-co
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 decompose = { module = "com.arkivanov.decompose:decompose", version.ref = "decompose" }
 decompose-compose = { module = "com.arkivanov.decompose:extensions-compose", version.ref = "decompose" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
 calf-ui = { module = "com.mohamedrejeb.calf:calf-ui", version.ref = "calf" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-runtime-android = { module = "androidx.room:room-runtime-android", version.ref = "room" }

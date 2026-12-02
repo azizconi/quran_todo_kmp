@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCacheApi
 
 // The shared module: all the UI and logic for Android (an Android library, AGP 9's com.android.kotlin.multiplatform.library) and iOS
 // (the ComposeApp framework). The Android app itself (application id, signing, R8, Firebase plugins, debug-only code) is :androidApp.
@@ -48,6 +50,14 @@ kotlin {
             isStatic = true
             binaryOption("bundleId", "tj.app.quran_todo.compose")
             export(libs.calf.ui)
+            // Kotlin/Native compiler caches fail on navigation-common (AssertionError in the cache builder) when linking the framework.
+            // Kotlin 2.3.20 removed the old `kotlin.native.cacheKind=none` property; the cache is switched off here instead. Must name the
+            // exact Kotlin version: after a Kotlin bump, check whether the bug is gone (remove this) or move the version along.
+            @OptIn(KotlinNativeCacheApi::class)
+            disableNativeCache(
+                version = DisableCacheInKotlinVersion.`2_4_21`,
+                reason = "AssertionError in the cache builder on navigation-common",
+            )
             linkerOpts.add("-lsqlite3")
             linkerOpts.add("-framework")
             linkerOpts.add("Speech")
@@ -94,7 +104,7 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material)
-            implementation(compose.material3)
+            implementation(libs.compose.material3)
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
