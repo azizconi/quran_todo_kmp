@@ -878,7 +878,8 @@ def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
 
 def v3_banner(lang, placeholders):
     """The current feature graphic composition (build_brand.banner_lesson) with the new Today capture."""
-    raw = load_raw("phone", lang, "01_today", placeholders)
+    sid = "13_feed" if (RAW4 / "android" / "phone" / lang / "13_feed.png").exists() else "01_today"   # until the feed capture exists
+    raw = load_raw("phone", lang, sid, placeholders)
     if raw is None:
         return None
     shot, box, _ = raw
@@ -889,7 +890,7 @@ def v3_banner(lang, placeholders):
     img = BR.banner_bg("emerald")
     BR.banner_title(img, lang, "emerald")
     BR.place_device(img, shot, 800, 46, 290)
-    box = SB.get("banner_box", box)
+    box = box if sid == "13_feed" else SB.get("banner_box", box)
     px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
     BR.place_card(img, shot, px, 790, 248, 360, -2.0)
     return img.resize((1024, 500), Image.Resampling.LANCZOS).convert("RGB")

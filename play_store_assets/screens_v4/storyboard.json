@@ -1,5 +1,6 @@
 {
  "order": [
+  "13_feed",
   "01_today",
   "02_memory",
   "03_review",
@@ -82,6 +83,12 @@
    "tilt": -2.5,
    "ios": true,
    "android": true
+  },
+  "13_feed": {
+   "accent": "emerald",
+   "tilt": -2.0,
+   "ios": true,
+   "android": true
   }
  },
  "boxes": {
@@ -150,6 +157,12 @@
    0.1125,
    0.952,
    0.531
+  ],
+  "13_feed": [
+   0.03,
+   0.155,
+   0.97,
+   0.585
   ]
  },
  "placeholders": {
@@ -251,6 +264,15 @@
     0.952,
     0.531
    ]
+  },
+  "13_feed": {
+   "src": "capture/raw/ru/01_home.png",
+   "box": [
+    0.0509,
+    0.1604,
+    0.9491,
+    0.5229
+   ]
   }
  },
  "banner_box": [
@@ -260,21 +282,22 @@
   0.585
  ],
  "play_order": [
+  "13_feed",
   "01_today",
   "02_memory",
-  "03_review",
   "05_listen",
   "12_quiz",
-  "08_ramadan",
-  "10_daily"
+  "03_review",
+  "10_daily",
+  "09_report"
  ],
  "appstore_order": [
+  "13_feed",
   "01_today",
   "02_memory",
   "04_follow",
-  "03_review",
   "05_listen",
-  "08_ramadan",
+  "03_review",
   "09_report",
   "10_daily"
  ],
