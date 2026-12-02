@@ -59,7 +59,7 @@ setting change, what is read and for how long, which features are used. It repla
 | Which settings are changed? | `setting_changed` · `key` × `setting_value` |
 | Do they like it? | retention, `rate_app_tapped`, `review_prompt_requested`; repeated use of a feature over weeks |
 
-GA4 custom definitions to register (event scope): `element`, `gesture`, `surah`, `screen_name`, `source`, `reading_mode`, `key`,
+GA4 custom definitions (event scope; registered 2026-12-02): `element`, `gesture`, `surah`, `screen_name`, `source`, `reading_mode`, `key`,
 `setting_value`, `kind`, `action`; metric `duration_sec` (seconds). GA4 shows a parameter in reports only from the day it is
 registered (not retroactively), so register them before the release that sends them.
 
