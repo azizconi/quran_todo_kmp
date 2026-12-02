@@ -74,10 +74,17 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val extraFrames: Int,
         /** Foreign signs next to a skipped word that make it replaced, not missed. */
         val replaceFrames: Int,
+        /**
+         * Another passage was read: when fewer words than this share are [Mark.Ok] and the mean loss of the heard words is above
+         * [passageLoss], the unsure words are not given the benefit of the doubt (they become replaced). Whole passages only.
+         */
+        val passageOkShare: Double,
+        val passageLoss: Double,
     ) {
         companion object {
             val Default = Params(
                 skipBase = 8.0, skipPerSign = 4.0, filler = 5.0, okLoss = 2.0, badLoss = 5.0, extraFrames = 3, replaceFrames = 2,
+                passageOkShare = 0.3, passageLoss = 5.0,
             )
         }
     }
@@ -91,6 +98,8 @@ class ForcedAligner(private val params: Params = Params.Default) {
         val extras: List<PhoneticCheck.Extra>,
         /** The loss per sign of every word of the text; NaN for a skipped word or one the path never reached. */
         val losses: DoubleArray,
+        /** The last frame of every word on the path; -1 for a skipped word, one the path never reached, or one without sound. */
+        val ends: IntArray = IntArray(losses.size) { -1 },
     ) {
         val verdicts: List<WordVerdict>
             get() = marks.map {
@@ -283,6 +292,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
 
         val lossSum = DoubleArray(g.n)
         val seen = BooleanArray(g.n)
+        val lastFrame = IntArray(g.n) { -1 }
         val fillerSigns = IntArray(g.n + 1)
         var reached = -1
         for (t in 0 until steps) {
@@ -292,6 +302,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
                     val w = g.word[st]
                     lossSum[w] += bestClass[t] - logProbs[t * classes + g.label[st]]
                     seen[w] = true
+                    lastFrame[w] = t
                     reached = maxOf(reached, if (st == g.lastB[w]) w else w - 1)
                 }
                 Graph.F -> {
@@ -328,12 +339,27 @@ class ForcedAligner(private val params: Params = Params.Default) {
             }
         }
 
+        if (!prefix && g.n > 0) {
+            var heard = 0
+            var lossTotal = 0.0
+            for (w in 0 until g.n) if (!losses[w].isNaN()) {
+                heard++
+                lossTotal += losses[w]
+            }
+            val ok = marks.count { it == Mark.Ok }
+            if (heard > 0 && ok < params.passageOkShare * g.n && lossTotal / heard > params.passageLoss) {
+                for (w in 0 until g.n) if (marks[w] == Mark.Unsure) marks[w] = Mark.Replaced
+            }
+        }
+
         // Back to the caller's numbering: the words without sound are read.
         val full = MutableList(n) { Mark.Ok }
         val fullLosses = DoubleArray(n)
+        val fullEnds = IntArray(n) { -1 }
         for ((gi, wi) in withSound.withIndex()) {
             full[wi] = marks[gi]
             fullLosses[wi] = losses[gi]
+            fullEnds[wi] = lastFrame[gi]
         }
         if (prefix) {
             val shown = when {
@@ -341,7 +367,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
                 reached < withSound.size -> withSound[reached] + 1
                 else -> n
             }
-            return Result(full.subList(0, shown).toList(), emptyList(), fullLosses)
+            return Result(full.subList(0, shown).toList(), emptyList(), fullLosses, fullEnds)
         }
         val extras = ArrayList<PhoneticCheck.Extra>()
         for (j in 0..g.n) {
@@ -349,7 +375,7 @@ class ForcedAligner(private val params: Params = Params.Default) {
                 extras += PhoneticCheck.Extra(if (j < withSound.size) withSound[j] else n, fillerSigns[j])
             }
         }
-        return Result(full, extras, fullLosses)
+        return Result(full, extras, fullLosses, fullEnds)
     }
 
     companion object {

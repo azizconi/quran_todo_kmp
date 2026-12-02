@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * [ForcedAligner] against `align_cases.txt`, made by `scripts/voice_align_ref.py golden` from real log-probabilities of the model
- * (three correct recitations of Surah Al-Ikhlas, the text as read and damaged, judged whole and as a prefix).
+ * (three correct recitations of Surah Al-Ikhlas, the text as read, damaged and another ayah, judged whole and as a prefix).
  */
 class ForcedAlignerTest {
     private class Case(
@@ -87,7 +87,7 @@ class ForcedAlignerTest {
                 cases++
             }
         }
-        assertEquals(24, cases)
+        assertEquals(30, cases)
     }
 
     /** Log-probabilities of a model that is sure of every frame: each sign of [script] for two frames, then a blank. */

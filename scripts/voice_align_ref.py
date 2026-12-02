@@ -21,7 +21,7 @@ NEG = -1e9
 
 class Params:
     def __init__(self, skip_base=8.0, skip_per_sign=4.0, filler=5.0, ok_loss=2.0, bad_loss=5.0, extra_frames=3,
-                 replace_frames=2):
+                 replace_frames=2, passage_ok_share=0.3, passage_loss=5.0):
         self.skip_base = skip_base          # nats to skip a word ...
         self.skip_per_sign = skip_per_sign  # ... plus this per sign of the word
         self.filler = filler                # nats for every frame in which foreign sound (a sign, not the blank) is heard
@@ -29,6 +29,10 @@ class Params:
         self.bad_loss = bad_loss            # at or above this: it was not (between the two: unsure, shown as read)
         self.extra_frames = extra_frames    # foreign signs heard between two words that make an extra word
         self.replace_frames = replace_frames  # foreign signs next to a skipped word that make it "replaced" instead of "missed"
+        # Another passage read: fewer words than this share are ok and the mean loss of the heard words is above passage_loss ->
+        # the unsure words are not given the benefit of the doubt (they become replaced). Whole passages only, not the live prefix.
+        self.passage_ok_share = passage_ok_share
+        self.passage_loss = passage_loss
 
 
 DEFAULT = Params()
@@ -231,6 +235,10 @@ def decide(r, params=DEFAULT):
         else:
             verdicts.append(UNSURE)
     extras = [(j, filler_signs[j]) for j in range(count + 1) if filler_signs[j] >= params.extra_frames and j not in used]
+    heard = [x for x in losses if x is not None]
+    if (not prefix and count > 0 and heard and sum(v == OK for v in verdicts) < params.passage_ok_share * count
+            and sum(heard) / len(heard) > params.passage_loss):
+        verdicts = [REPLACED if v == UNSURE else v for v in verdicts]
 
     # Back to the caller's word numbering.
     full = [OK] * n
@@ -253,7 +261,7 @@ def decide(r, params=DEFAULT):
 
 def _golden(work, out_path, count=3):
     """Cases for ForcedAlignerTest: real log-probabilities of a few short correct recitations (Ikhlas), the expected text as it is
-    and damaged (a word changed, a word put in, a word taken out), judged whole and as a prefix (the first 60 % of the frames)."""
+    and damaged (a word changed, a word put in, a word taken out, another ayah), judged whole and as a prefix (the first 60 % of the frames)."""
     import json
     import os
     import random
@@ -280,7 +288,8 @@ def _golden(work, out_path, count=3):
         variants = [("as read", words),
                     ("changed", words[:1] + [other[1]] + words[2:]),
                     ("put in", words[:2] + [other[3]] + words[2:]),
-                    ("taken out", words[:1] + words[2:])]
+                    ("taken out", words[:1] + words[2:]),
+                    ("another ayah", phonetics[(112, 3)])]
         for name, text in variants:
             for prefix, frames in ((False, len(lp)), (True, int(len(lp) * 0.6))):
                 part = lp[:frames]
@@ -296,7 +305,7 @@ def _golden(work, out_path, count=3):
             break
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
-    print("%d clips, %d cases -> %s" % (made, made * 8, out_path))
+    print("%d clips, %d cases -> %s" % (made, made * 10, out_path))
 
 
 if __name__ == "__main__":
