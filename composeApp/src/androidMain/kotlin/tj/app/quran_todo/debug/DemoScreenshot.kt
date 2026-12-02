@@ -23,7 +23,9 @@ import tj.app.quran_todo.ui.tarawih.TarawihStore
  * - `qhSeedDemo` (bool): pass the onboarding and every first-run sheet, fill the demo history ([DemoSeed]).
  * - `qhRamadan` (bool, with qhSeedDemo): "today" is day 18 of the next Ramadan, the khatm is the 30-night plan with 17 juz read and
  *   taraweeh nights 1..17 are logged.
- * - `qhDemoState`: `memory` (mushaf «По памяти» frozen), `echo` (lesson listening in "your turn"), `report` (the report sheet open).
+ * - `qhDemoState`: `memory` (mushaf «По памяти» frozen), `echo` (lesson listening in "your turn"), `report` (the month report picture full screen),
+ *   `quiz` (the quiz opens on the ayah-order question, two ayahs numbered, nothing answered), `feed` (the swipe hint of «Листать» hidden).
+ * - `qhWallpaperStyle`: the look of the wallpaper preview (`dark`, `paper`, `emerald`, `arabicOnly`, `blur`, `minimal`).
  * - `qhMushaf` / `qhTajweed` (bool): the reader as mushaf pages / tajweed colours on.
  */
 object DemoScreenshot {
@@ -32,17 +34,23 @@ object DemoScreenshot {
     var mode: String? = null
         private set
 
+    /** The wallpaper look asked for by `qhWallpaperStyle`, or null. */
+    @Volatile
+    var wallpaperStyle: String? = null
+        private set
+
     private fun isDebuggable(context: Context) = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     /** Whether [intent] asks for any of the hooks (so the activity knows to wait for [prepare]). */
     fun requested(context: Context, intent: Intent?): Boolean =
         isDebuggable(context) && intent != null && (
-            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhRamadan") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed")
+            intent.hasExtra("qhSeedDemo") || intent.hasExtra("qhRamadan") || intent.hasExtra("qhDemoState") || intent.hasExtra("qhMushaf") || intent.hasExtra("qhTajweed") || intent.hasExtra("qhWallpaperStyle")
             )
 
     suspend fun prepare(context: Context, intent: Intent) {
         if (!isDebuggable(context)) return
         mode = intent.getStringExtra("qhDemoState")
+        wallpaperStyle = intent.getStringExtra("qhWallpaperStyle")
         val koin = KoinPlatform.getKoin()
         val prefs: UiPrefs = koin.get()
         if (intent.hasExtra("qhMushaf")) prefs.setReaderLayout(if (intent.getBooleanExtra("qhMushaf", false)) ReaderLayout.MUSHAF else ReaderLayout.LIST)

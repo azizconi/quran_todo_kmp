@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
@@ -121,7 +122,7 @@ fun ProgressScreen(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     // DEBUG screenshots: `qhDemoState=report` opens the report sheet at once.
-    var sheetOpen by rememberSaveable { mutableStateOf(DemoScreenshot.mode == "report") }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val share = rememberReportSharing(viewModel, copy)
 
     ProgressContent(
@@ -135,6 +136,7 @@ fun ProgressScreen(
         onOpenRamadanSummary = onOpenRamadanSummary,
         onShareReport = { sheetOpen = true },
     )
+    if (DemoScreenshot.mode == "report") DebugReportPreview(viewModel) // DEBUG screenshots
     if (sheetOpen) {
         ReportSheet(
             copy = copy,
@@ -142,6 +144,43 @@ fun ProgressScreen(
             today = ui.today,
             onShare = share,
             onDismiss = { sheetOpen = false },
+        )
+    }
+}
+
+/**
+ * DEBUG screenshots: `qhDemoState=report` draws the picture of the month report (the card that "Picture" sharing renders) full screen
+ * on the app background, instead of the sheet. Never reached in a release build ([DemoScreenshot.mode] stays null).
+ */
+@Composable
+private fun DebugReportPreview(viewModel: ProgressViewModel) {
+    val measurer = rememberTextMeasurer()
+    val calligraphy = Font(Res.font.amiri_quran, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val style = remember(calligraphy) {
+        ReportCardStyle(
+            colors = qhColors(ThemeMode.LIGHT, ThemePalette.FOREST),
+            uiFont = QhFontFamily,
+            calligraphyFont = FontFamily(calligraphy),
+        )
+    }
+    var bitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(viewModel) {
+        repeat(40) {
+            val prepared = viewModel.prepareReport(tj.app.quran_todo.ui.progress.report.ReportPeriod.Month)
+            if (prepared != null) {
+                bitmap = ReportImage.render(prepared.doc, style, measurer)
+                return@LaunchedEffect
+            }
+            kotlinx.coroutines.delay(250)
+        }
+    }
+    val image = bitmap ?: return
+    Box(Modifier.fillMaxSize().background(QhTheme.colors.bg).windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
+        androidx.compose.foundation.Image(
+            bitmap = image,
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
         )
     }
 }

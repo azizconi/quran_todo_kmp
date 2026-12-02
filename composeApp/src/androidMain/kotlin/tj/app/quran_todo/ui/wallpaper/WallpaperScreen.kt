@@ -170,7 +170,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
     var curSurah by rememberSaveable { mutableIntStateOf(startSurah) }
     var from by rememberSaveable { mutableIntStateOf(ayah.coerceIn(1, maxOf(1, QuranFacts.ayahCount(startSurah)))) }
     var to by rememberSaveable { mutableIntStateOf(from) }
-    var templateKey by rememberSaveable { mutableStateOf(ShareTemplate.DARK.key) }
+    var templateKey by rememberSaveable { mutableStateOf(tj.app.quran_todo.debug.DemoScreenshot.wallpaperStyle ?: ShareTemplate.DARK.key) } // DEBUG screenshots: qhWallpaperStyle
     var picking by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }

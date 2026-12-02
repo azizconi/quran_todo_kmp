@@ -52,7 +52,13 @@ SCREENS = [
     dict(id="07_meaning_b", link="quranhifz://settings", extras=["--es", "qhDemoState", "translations"], wait=8, group="main",
          swipe=(0.5, 0.8, 0.5, 0.35)),
     dict(id="09_report", link="quranhifz://progress", extras=["--es", "qhDemoState", "report"], wait=8, group="main"),
-    dict(id="10_daily", link="quranhifz://wallpaper/2/286", extras=[], wait=7, group="main"),
+    # light look with dark text and a short ayah (94:6), so the Arabic and the translation are big
+    dict(id="10_daily", link="quranhifz://wallpaper/94/6", extras=["--es", "qhWallpaperStyle", "paper"], wait=8, group="main"),
+    # «Листать»: one short ayah per screen (94:5), the swipe hint is hidden by qhDemoState=feed
+    dict(id="13_feed", link="quranhifz://feed/94/5", extras=["--es", "qhDemoState", "feed"], wait=9, group="main"),
+    # the quiz opens on the ayah-order question (qhDemoState=quiz), the card with its options is the pop box
+    dict(id="12_quiz", link="quranhifz://quiz", extras=["--es", "qhDemoState", "quiz"], wait=8, group="main",
+         box=dict(y=(0.12, 0.95), min_w=0.8, pick="largest", clickable=None)),
     dict(id="08_ramadan", link="quranhifz://tarawih", extras=["--ez", "qhRamadan", "true"], wait=7, group="ramadan",
          box=dict(y=(0.15, 0.95), min_w=0.8, pick="first", clickable=None)),
     dict(id="08_ramadan_b", link="quranhifz://ramadan", extras=["--ez", "qhRamadan", "true"], wait=7, group="ramadan"),
