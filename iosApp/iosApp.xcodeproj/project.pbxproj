@@ -159,6 +159,7 @@
 				B92378962B6B1156000C7307 /* Frameworks */,
 				7555FF79242A565900829871 /* Resources */,
 				C00000132F00000100B00001 /* Embed Foundation Extensions */,
+				C00000B02F00000100B00001 /* Fix Embedded Frameworks */,
 			);
 			buildRules = (
 			);
@@ -333,6 +334,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew -Dorg.fusesource.jansi.disable=true -Pkotlin.native.cacheKind=none :composeApp:embedAndSignAppleFrameworkForXcode\n";
+		};
+		C00000B02F00000100B00001 /* Fix Embedded Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Fix Embedded Frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/fix_embedded_frameworks.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
