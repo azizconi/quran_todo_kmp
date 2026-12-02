@@ -1,0 +1,248 @@
+{
+ "order": [
+  "01_today",
+  "02_memory",
+  "03_review",
+  "04_follow",
+  "05_listen",
+  "06_mushaf",
+  "07_meaning",
+  "08_ramadan",
+  "09_report",
+  "10_daily"
+ ],
+ "play": [
+  "01_today",
+  "02_memory",
+  "03_review",
+  "05_listen",
+  "06_mushaf",
+  "07_meaning",
+  "08_ramadan"
+ ],
+ "play_last_options": [
+  "09_report",
+  "10_daily"
+ ],
+ "play_last_default": "09_report",
+ "panorama": [
+  "01_today",
+  "02_memory"
+ ],
+ "screens": {
+  "01_today": {
+   "accent": "emerald",
+   "tilt": -2.0,
+   "ios": true,
+   "android": true
+  },
+  "02_memory": {
+   "accent": "cyan",
+   "tilt": 1.5,
+   "ios": true,
+   "android": true
+  },
+  "03_review": {
+   "accent": "gold",
+   "tilt": -2.0,
+   "ios": true,
+   "android": true
+  },
+  "04_follow": {
+   "accent": "sky",
+   "tilt": -1.5,
+   "ios": true,
+   "android": false
+  },
+  "05_listen": {
+   "accent": "violet",
+   "tilt": 1.5,
+   "ios": true,
+   "android": true
+  },
+  "06_mushaf": {
+   "accent": "amber",
+   "tilt": -1.5,
+   "ios": true,
+   "android": true
+  },
+  "07_meaning": {
+   "accent": "sky",
+   "tilt": 1.5,
+   "ios": true,
+   "android": true
+  },
+  "08_ramadan": {
+   "accent": "emerald",
+   "tilt": -2.0,
+   "ios": true,
+   "android": true
+  },
+  "09_report": {
+   "accent": "gold",
+   "tilt": 1.5,
+   "ios": true,
+   "android": true
+  },
+  "10_daily": {
+   "accent": "cyan",
+   "tilt": -1.5,
+   "ios": true,
+   "android": true
+  }
+ },
+ "boxes": {
+  "01_today": [
+   0.0509,
+   0.1604,
+   0.9491,
+   0.5229
+  ],
+  "02_memory": [
+   0.0,
+   0.1562,
+   1.0,
+   0.3221
+  ],
+  "03_review": [
+   0.0509,
+   0.1854,
+   0.9491,
+   0.5062
+  ],
+  "04_follow": [
+   0.0,
+   0.325,
+   1.0,
+   0.5188
+  ],
+  "05_listen": [
+   0.0,
+   0.3271,
+   1.0,
+   0.6
+  ],
+  "06_mushaf": [
+   0.0,
+   0.325,
+   1.0,
+   0.5188
+  ],
+  "07_meaning": [
+   0.037,
+   0.2417,
+   0.963,
+   0.5646
+  ],
+  "08_ramadan": [
+   0.0463,
+   0.1583,
+   0.9537,
+   0.4938
+  ],
+  "09_report": [
+   0.0481,
+   0.1125,
+   0.9519,
+   0.5312
+  ],
+  "10_daily": [
+   0.0509,
+   0.1604,
+   0.9491,
+   0.5229
+  ]
+ },
+ "placeholders": {
+  "01_today": {
+   "src": "capture/raw/ru/01_home.png",
+   "box": [
+    0.0509,
+    0.1604,
+    0.9491,
+    0.5229
+   ]
+  },
+  "02_memory": {
+   "src": "capture/raw/ru/03_mushaf.png",
+   "box": [
+    0.0,
+    0.1562,
+    1.0,
+    0.3221
+   ]
+  },
+  "03_review": {
+   "src": "capture/raw/ru/06_plan.png",
+   "box": [
+    0.0509,
+    0.1854,
+    0.9491,
+    0.5062
+   ]
+  },
+  "04_follow": {
+   "src": "capture/raw/ru/04_tajweed.png",
+   "box": [
+    0.0,
+    0.325,
+    1.0,
+    0.5188
+   ]
+  },
+  "05_listen": {
+   "src": "capture/raw/ru/02_reader.png",
+   "box": [
+    0.0,
+    0.3271,
+    1.0,
+    0.6
+   ]
+  },
+  "06_mushaf": {
+   "src": "capture/raw/ru/04_tajweed.png",
+   "box": [
+    0.0,
+    0.325,
+    1.0,
+    0.5188
+   ]
+  },
+  "07_meaning": {
+   "src": "capture/raw/ru/05_tafsir.png",
+   "box": [
+    0.037,
+    0.2417,
+    0.963,
+    0.5646
+   ]
+  },
+  "08_ramadan": {
+   "src": "capture/raw/ru/07_details.png",
+   "box": [
+    0.0463,
+    0.1583,
+    0.9537,
+    0.4938
+   ]
+  },
+  "09_report": {
+   "src": "capture/raw/ru/08_quiz.png",
+   "box": [
+    0.0481,
+    0.1125,
+    0.9519,
+    0.5312
+   ]
+  },
+  "10_daily": {
+   "src": "capture/raw/ru/01_home.png",
+   "box": [
+    0.0509,
+    0.1604,
+    0.9491,
+    0.5229
+   ]
+  }
+ }
+}
