@@ -14,11 +14,13 @@ HERE=${0:A:h}
 OUT=$HERE/../capture/raw_v4/ios/phone
 LANGS=(ru en tg uz tr)
 ONLY=""
+APP=""   # unused (kept for the callers)
 while [[ $# -gt 0 ]]; do
   case $1 in
     --langs) LANGS=(${=2}); shift 2;;
     --only) ONLY=$2; shift 2;;
     --out) OUT=$2; shift 2;;
+    --app) APP=$2; shift 2;;
     *) echo "unknown arg $1"; exit 2;;
   esac
 done
@@ -47,19 +49,20 @@ for l in $LANGS; do
   shoot $l 05_listen 10 quranhifz://lesson -qhDemoState echo
   shoot $l 06_mushaf 12 quranhifz://mushaf/42 -qhMushaf YES
   # tajweed colours exist only in the text reader on iOS (the mushaf pages have none): second shot
-  shoot $l 06_mushaf_b 35 quranhifz://reader/2/255 -qhTajweed YES
+  shoot $l 06_mushaf_b 20 quranhifz://reader/2/255 -qhTajweed YES
   shoot $l 07_meaning 8 quranhifz://tafsir/2/255
   shoot $l 07_meaning_b 12 quranhifz://tafsir/2/255 -qhTranslationPicker YES
-  shoot $l 08_ramadan 8 quranhifz://tarawih
   shoot $l 09_report 10 quranhifz://progress -qhDemoState report
   # the daily ayah: the wallpaper screen; the app also writes the ayah card (3x) to widgets/ayah-card.png
   if [[ -z $ONLY || $ONLY == 10_daily ]]; then
     mkdir -p $OUT/$l/widgets
     WDIR=$(xcrun simctl get_app_container $UD $BID data)/Documents/qh-widgets
     rm -rf $WDIR
-    shoot $l 10_daily 10 quranhifz://wallpaper/2/286 -qhRenderWidgets $WDIR
+    shoot $l 10_daily 10 quranhifz://wallpaper/94/5 -qhWallpaperStyle paper -qhWallpaperTo 6 -qhRenderWidgets $WDIR
     [[ -f $WDIR/ayah-card.png ]] && cp $WDIR/ayah-card.png $OUT/$l/widgets/ayah-card.png
   fi
+  # last: the feed moves the reading place shown on Today
+  shoot $l 13_feed 10 quranhifz://feed/13/28
   # pop boxes: fractions [x0, y0, x1, y1] of the frame, see boxes.json next to this script (derived by inspecting the ru captures)
   [[ -f $HERE/boxes_v4.json ]] && python3 -I - "$HERE/boxes_v4.json" "$OUT/$l/boxes.json" <<'PY'
 import json, sys

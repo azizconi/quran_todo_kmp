@@ -39,6 +39,7 @@ struct QuranHifzApp: App {
         // QA: `-qhSeedDemo YES` passes the onboarding, fills the database (a plan, history, hard ayahs) in `.task` below.
         if UserDefaults.standard.bool(forKey: "qhSeedDemo") {
             IosDebugSeed.shared.passOnboarding()
+            IosUi.shared.uiPrefs.setScrollHintDone() // DEBUG screenshots: no «Листайте вверх» hint over the feed
             IosUi.shared.uiPrefs.setTranslationOfferAnswered(value: true) // DEBUG screenshots: no "turn on translation?" question in the reader
         }
         // A native reader checks an edition before it is approved: `-qhTranslationReview YES` (AGENTS.md: the human check).

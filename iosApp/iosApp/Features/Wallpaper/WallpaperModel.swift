@@ -18,7 +18,12 @@ final class WallpaperModel {
     var surah: Int
     var from: Int
     var to: Int
+    #if DEBUG
+    // DEBUG screenshots: `-qhWallpaperStyle paper` starts on that style.
+    var style: WallpaperStyle = UserDefaults.standard.string(forKey: "qhWallpaperStyle").flatMap(WallpaperStyle.init(rawValue:)) ?? .dark
+    #else
     var style: WallpaperStyle = .dark
+    #endif
     private(set) var content: WallpaperContent?
     private(set) var failed = false
     private(set) var surahNames: [String] = []
@@ -33,6 +38,10 @@ final class WallpaperModel {
         let first = min(max(ayah, 1), max(count, 1))
         from = first
         to = first
+        #if DEBUG
+        // DEBUG screenshots: `-qhWallpaperTo 6` makes the range first...6 (94:5-6).
+        if let last = UserDefaults.standard.string(forKey: "qhWallpaperTo").flatMap(Int.init) { to = min(max(last, first), count) }
+        #endif
     }
 
     func ayahCount(of surah: Int) -> Int { max(Int(QuranMeta.shared.ayahCount(surah: Int32(surah))), 1) }
