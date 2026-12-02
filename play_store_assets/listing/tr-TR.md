@@ -8,74 +8,88 @@ Sınırlar: başlık 30, kısa açıklama 80, tam açıklama 4000, «Yenilikler�
 Quran Hifz: Kuran Ezberleme
 
 ## Short description
-Kuran ezberle, unutma: hafızlık için günün dersi, tekrar, mushaf, 12 kâri.
+Her gün hıfz dersi ve sesle «Ezberden» kontrolü. Mushaf, 12 kâri.
 
 ## Full description
-Quran Hifz bir Kuran ezberleme uygulamasıdır: Kur’an’ı her gün azar azar ezberleyin, her tekrar tam zamanında, unutmadan. İnternetsiz çalışır.
+Quran Hifz, Kur’an’ı ezberleme (hıfz) uygulamasıdır. Her gün tek bir ders hazırdır: yeni, yakın zamanda ve tekrar. Mushafı açın, «Ezberden»i açın ve sesli okuyun: okuduğunuz ayetler açılır, hatalar işaretlenir.
 
-Her gün tek ve anlaşılır bir hıfz dersi; öğrendikleriniz unutulmadan geri gelir. Hafızlık yolunda olanlar, Amme cüzünü ezberleyenler, hocasının yanında okuyanlar ve Kur’an’a yeniden dönenler için.
+Hafızlık yolunda olanlar, Amme cüzünü ezberleyenler, hocasıyla çalışanlar ve Kur’an’a yeniden dönenler için.
 
-GÜNÜN HIFZ DERSİ
-Uygulamayı açın — ders hazır, geleneksel sırayla:
-• Yeni — bugün için kısa bir bölüm. Dinleyin, okuyun ve ezberden hatırlayın.
-• Yakın zamanda — son günlerin ve haftaların bölümleri; basamak basamak tekrarlanır: 1, 3, 7, 14 ve 30 gün sonra.
-• Eski — iyi ezberlenenler hiçbir şey kaybolmasın diye döngü içinde dolaşır.
-Her ayetten sonra dürüstçe cevap verirsiniz: «Hatırlıyorum» ya da «Zor». Zor ayetler işaretlenir ve oturana kadar geri gelir.
+HER GÜN HIFZ DERSİ
+• Yeni — bugün için kısa bir bölüm.
+• Yakın zamanda — son haftaların bölümleri: 1, 3, 7, 14 ve 30 gün sonra.
+• Tekrar — ezberlenenler mushaf sayfalarıyla döngüde dolaşır.
+Ders 2–3 ayetlik bölümlerle ilerler: dinleyin, okuyun, hatırlayın. Her bölümden sonra «Hatırlıyorum» ya da «Hatalı» seçin. Hatalı ayetler oturana kadar geri gelir.
 
-PLANIM VE TAHMİN
-Neyi ezberleyeceğinizi seçin: Amme cüzü, Tebâreke cüzü, Kur’an’ı baştan veya kendi sureleriniz. Hızı günde kaç ayet olarak belirleyin ya da bitirmek istediğiniz tarihi seçin — uygulama ne zaman bitireceğinizi gösterir. Bazı sureleri zaten biliyor musunuz? İşaretleyin: yeniden öğretilmek yerine doğrudan tekrar döngüsüne girer.
+SESLE «EZBERDEN»
+• Ayetleri gizlenmiş mushaf sayfası.
+• Ezberden sesli okuyun.
+• Doğru ayet açılır, hata işaretlenir.
+• Uygulama kelimeleri karşılaştırır; tecvidi ve harekeleri denetlemez.
+• Sesiniz telefonda işlenir, gönderilmez.
+• Model bir kez indirilir, sonra internet gerekmez.
 
-BASKI YAPMAYAN HATIRLATMA
-Saati kendiniz seçersiniz. Bugünün dersi yapıldıysa hatırlatma gelmez. Hasta mısınız ya da yolda mısınız? Planı 1-14 gün durdurun: seri bozulmaz.
-
-OKUYUN VE DİNLEYİN
-• İki okuma biçimi: metin ve basılı Kur’an gibi mushaf sayfaları (604 sayfa, 15 satır); okunan ayet vurgulanır.
-• Cüz, hizb ve sayfa işaretleri, büyük yazı tipi, üç tema.
-• Kuran dinle: 12 kâri; aralarında Mişari el-Afasi, Sudeys, Şureym, el-Husari ve Abdülbasit var. Ezber için el-Husari’nin yavaş kaydı da bulunur.
-• Kâri okurken o anki kelime vurgulanır. Kelimeye dokunun, ses oradan başlasın.
-• Bölümü tekrarlama ve «yankı» modu: kâri okur, sonra sıra sizde. Ekran kapalıyken ses çalmaya devam eder.
-• Tecvid: okuma kuralları renkle gösterilir, altta açıklama vardır.
-
-ANLAYIN
-• Her dil için birkaç meal.
-• Ayet sayfasında tefsir; dilinizde yoksa uygulama başka birini gösterir ve dilini belirtir.
-• Kelime anlamları yalnızca İngilizce.
-• Meali tamamen indirirseniz metninde arama yapabilirsiniz.
-• Benzer ayetler: ayette işaret ve farkı vurgulanmış liste.
+PLANIM
+Amme cüzü, Tebâreke cüzü, tüm Kur’an ya da kendi sureleriniz. Hızı günde kaç ayet olarak ya da bitiş tarihiyle belirleyin; uygulama ne zaman bitireceğinizi gösterir. Bazı sureleri biliyor musunuz? İşaretleyin: doğrudan tekrara girer.
 
 KENDİNİZİ SINAYIN
-• «Hatırla»: ilk harfler, her ikinci kelime ya da yavaş yavaş gizleme ipuçları; gizli kelimeye dokunursanız yalnızca o açılır.
-• «Sınav» bölümü: ayeti sürdürün, sonrakini söyleyin, surenin başlangıcını bulun, ayetleri sıraya koyun, ayetin yerini söyleyin. Yalnızca ezberlenenler sorulur.
-• «Benzerleri ayırt et» ve zor ayetler için çalışma.
-• «Hatırla»da kendi okuyuşunuzu kaydedip kâri ile karşılaştırabilirsiniz; kayıt telefonunuzda kalır. Uygulama okuyuşunuzu puanlamaz.
+• «Hatırlayın»: ilk harfler, iki kelimede bir, yavaş yavaş gizleme.
+• «Test»: ayeti sürdürün, sonrakini söyleyin, sıraya koyun.
+• Benzer ayetler ve zor yerlere çalışma.
 
-İNTERNETSİZ ÇALIŞIR
+OKUYUN VE DİNLEYİN
+• Basılı Kur’an gibi mushaf sayfaları (604 sayfa) ve büyük yazılı metin.
+• 12 kâri: Mişari el-Afasi, Sudeys, Şureym, el-Husari, Abdülbasit ve diğerleri.
+• Ezber için el-Husari’nin yavaş okuyuşu.
+• Kâri okurken kelime vurgulanır; kelimeye dokunun, ses oradan başlasın.
+• Bölüm tekrarı ve yankı: kâri okur, sonra sıra sizde.
+• «Kaydır»: tek ayet, meali ile birlikte.
+• Renkli tecvid ve açıklaması.
+
+AYETİN ANLAMI
+• 24 dilde meal.
+• Türkçe, İngilizce, Rusça, Tacikçe ve Özbekçe uygulamanın içinde.
+• Tefsir: es-Sa’di, İbn Kesir (kısaltılmış), el-Muhtasar, el-Müyesser.
+• Kelime anlamları (İngilizce).
+
+RAMAZAN VE HATİM
+• 30 gecede ya da tarihe göre hatim.
+• «Benimle teravih»: imamın okuduğunu işaretleyin.
+• Gecenin cüzü ve ay ekranı.
+
+İLERLEME VE HOCAYA RAPOR
+• Ne kadar geçtiniz, ne zaman bitirirsiniz.
+• Gün üst üste, son 30 günün etkinliği, Kur’an haritası.
+• Her sureyi ve cüzü ne kadar hatırlıyorsunuz.
+• Hocanız için hafta, ay ya da seçtiğiniz dönemin raporu: resim, PDF veya metin.
+
+HER GÜN BİR AYET
+• Seçtiğiniz saatte ayet ve mealiyle bildirim.
+• Widget’lar: günün dersi ve ayet.
+• Telefon ekranı için ayetli duvar kağıdı.
+• Paylaşabileceğiniz ayet kartı.
+
+BASKI YAPMAYAN HATIRLATMA
+Saati kendiniz seçersiniz. Bugünün dersi yapıldıysa hatırlatma gelmez. Planı 1–14 gün durdurursanız gün üst üste sayınız bozulmaz.
+
+İNTERNETSİZ
 Arapça metin uygulamanın içindedir. Ses ve mealler «İndirmeler ve depolama» bölümünden önceden indirilebilir («yalnızca Wi-Fi» seçeneği var).
 
-DÜRÜST İLERLEME
-Gün serisi, son 30 günün etkinliği, tüm Kur’an haritası ve cüzlere göre ilerleme. «Ayrıntılı» bölümünde: her sureyi ve cüzü ne kadar hatırladığınız, yıl takvimi, plandaki sureler için tahmin ve en zor yerler.
-Hocanız için hafta, ay ya da istediğiniz dönemin raporu: resim, PDF veya metin olarak. Tüm notlarınız tek listede.
-
-HATİM, RAMAZAN VE WİDGET
-• Kur’an’ı 30 günde ya da istediğiniz tarihe kadar okuma planı, günlük pay sayfa olarak.
-• Ramazan’da: bir aylık hatim tek dokunuşla ve teravih için «Gecenin cüzü».
-• Ana ekrandaki widget bugünün dersini ve serinizi gösterir.
-
-VERİLERİNİZ SİZİN
+VERİLERİNİZ
 • Hesap gerekmez.
-• Anonim istatistikler ve çökme raporları hataları bulmaya yardım eder; uygulamadan kapatabilirsiniz.
-• İlerlemenizi başka bir telefona dosya ile taşıyın. Bulut senkronizasyonu yoktur.
+• İlerleme telefonunuzda saklanır; başka telefona dosya ile taşıyabilirsiniz.
+• Uygulama anonim kullanım istatistikleri ve çökme raporları toplar. Sesiniz kaydedilmez.
 
-DİLLER
+UYGULAMA DİLLERİ
 Rusça, İngilizce, Tacikçe, Özbekçe ve Türkçe.
 
 BİLMENİZDE FAYDA VAR
-Quran Hifz okuyuşunuzu denetlemez ve hocanın yerini tutmaz: kendinizi siz değerlendirirsiniz, uygulama programı tutar.
+Quran Hifz hocanın yerini tutmaz ve yanılabilir: kendinizi siz değerlendirirsiniz, uygulama programı tutar ve kelimeleri dinler.
 
 ## What's new
-Quran Hifz 2.0 — büyük güncelleme
-• Günün dersi: yeni, yakın ve eski — her gün hazır, plan ve bitiş tarihiyle
-• Mushaf sayfaları, renkli tecvid ve kelime vurgulu 12 kâri
-• Kendinizi sınayın: sınavlar, benzer ayetler, kendi kıraatinizin kaydı
-• Meal seçimi ve ayetin yanında tefsir
-• Ayrıntılı ilerleme, hocanız için rapor, Ramazan hatmi ve widget
+Mushaf sayfalarında sesle «Ezberden»
+• Her gün ders: yeni, yakın zamanda, tekrar
+• 24 dilde meal, tefsir
+• Benimle teravih ve 30 geceye hatim
+• Hocaya rapor: resim, PDF veya metin
+• Widget, duvar kağıdı ve ayet bildirimleri

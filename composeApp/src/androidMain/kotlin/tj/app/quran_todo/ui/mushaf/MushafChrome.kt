@@ -1,6 +1,17 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
+import androidx.compose.ui.input.pointer.pointerInput
+import android.app.Activity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import tj.app.quran_todo.ui.motion.orSnap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,15 +21,39 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Article
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -27,22 +62,50 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.i18n.GoToCopy
 import tj.app.quran_todo.ui.i18n.PagesCopy
+import tj.app.quran_todo.ui.motion.pressable
+import tj.app.quran_todo.ui.reader.components.AdaptiveActionBar
+import tj.app.quran_todo.ui.reader.components.LabeledAction
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateAction
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 
-/** Height of the button row of the top margin, below the status bar. */
-internal val MushafBarRowHeight = 56.dp
+/** Height of the button row of the top margin, below the status bar, at the normal text size. */
+internal val MushafBarRowHeight = 64.dp
+
+/**
+ * The button row grows with the text size: its two lines (the surah name in title2, 25 sp a line, and the place in callout, 21 sp)
+ * and 8 dp above and below must fit, or the place line ran into the first line of the page at the largest sizes. 64 dp at the
+ * normal size. The page starts under this height ([MushafScreen]).
+ */
+internal fun mushafBarRowHeight(fontScale: Float): Dp = maxOf(MushafBarRowHeight, ((25f + 21f) * fontScale + 16f).dp)
 
 /** Height of the bottom margin (the page number), above the navigation bar. */
 internal val MushafFootHeight = 40.dp
+
+/** The solid bottom bar with the margins on (UX26 P0-6): zoom, the page number and the focus button sit in it, never over the page. */
+internal val MushafBottomBarHeight = 56.dp
+
+/** Height of the bottom margin in focus: just the page number. */
+internal val MushafFocusFootHeight = 28.dp
+
+/** The gap above a page in focus, under the status bar. */
+internal val FocusTopGap = 4.dp
 
 /**
  * The top margin of a page of the mushaf: back, the surah of the first line with "Juz 2 · Hizb 3" under it, and the actions: listen,
@@ -60,16 +123,29 @@ internal fun MushafTopBar(
     pauseLabel: String,
     checkLabel: String,
     textLabel: String,
+    moreLabel: String,
+    goTo: GoToCopy,
     onBack: () -> Unit,
     onPlay: () -> Unit,
     onCheck: () -> Unit,
     onText: () -> Unit,
+    /** The zoom switch is in «⋯» too (as on iOS): its label, state and toggle. */
+    zoomLabel: String,
+    zoomOn: Boolean,
+    onZoomToggle: () -> Unit,
+    /** «По памяти»: read the page aloud from memory, the ayahs hidden (null: not offered). */
+    memoryLabel: String? = null,
+    onMemory: () -> Unit = {},
+    /** The tap on the surah name: opens the sheet "Go to". */
+    onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
     Column(
         modifier
             .fillMaxWidth()
+            // The bar sits over the page: a touch on its empty part must not reach the page behind it.
+            .pointerInput(Unit) { }
             .drawBehind {
                 drawRect(colors.readerBg)
                 drawLine(
@@ -81,33 +157,48 @@ internal fun MushafTopBar(
             }
             .statusBarsPadding(),
     ) {
-        Row(
-            Modifier
+        // On a narrow phone or with a large font the labels under the icons give way to the surah name (AdaptiveActionBar).
+        AdaptiveActionBar(
+            modifier = Modifier
                 .fillMaxWidth()
-                .height(MushafBarRowHeight)
+                .height(mushafBarRowHeight(LocalDensity.current.fontScale))
                 .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            QhIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = backLabel,
-                onClick = onBack,
-                filled = false,
-            )
+            leading = {
+                QhIconButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = backLabel,
+                    onClick = tracked("mushaf_top_bar_back", onBack),
+                    filled = false,
+                )
+            },
+            title = {
             Column(
                 Modifier
-                    .weight(1f)
                     .padding(start = QhSpacing.x1),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    text = surahName,
-                    style = QhTheme.type.title2,
-                    color = colors.ink,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
+                Row(
+                    Modifier
+                        .pressable(onClick = tracked("mushaf_top_bar_go_to", onGoTo), shape = RoundedCornerShape(8.dp), onClickLabel = goTo.title, enabled = !checking),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = surahName,
+                        style = QhTheme.type.title2,
+                        color = colors.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .semantics { heading() },
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowDropDown,
+                        contentDescription = null,
+                        tint = colors.inkSecondary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
                 Text(
                     text = place,
                     style = QhTheme.type.callout.tabular(),
@@ -116,64 +207,115 @@ internal fun MushafTopBar(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            QhIconButton(
-                icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (playing) pauseLabel else listenLabel,
-                onClick = onPlay,
-                filled = false,
-                enabled = !checking,
-            )
-            QhIconButton(
-                icon = Icons.Rounded.Visibility,
-                contentDescription = checkLabel,
-                onClick = onCheck,
-                filled = false,
-                enabled = !checking,
-            )
-            QhIconButton(
-                icon = Icons.Rounded.Article,
-                contentDescription = textLabel,
-                onClick = onText,
-                filled = false,
-                enabled = !checking,
-            )
-        }
+            },
+            actions = {
+                // As on iOS: «Aa» (the view of the reading) and «⋯»; listen and «by heart» are in the menu.
+                Box(
+                    Modifier
+                        .size(QhSpacing.minTouch)
+                        .pressable(onClick = tracked("mushaf_top_bar_text", onText), enabled = !checking, shape = CircleShape)
+                        .semantics { contentDescription = textLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "Aa", style = QhTheme.type.title2, color = colors.ink, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+                }
+                var menuOpen by remember { mutableStateOf(false) }
+                Box {
+                    QhIconButton(
+                        icon = Icons.Rounded.MoreVert,
+                        contentDescription = moreLabel,
+                        onClick = tracked("mushaf_top_bar_menu_open") { menuOpen = true },
+                        filled = false,
+                        enabled = !checking,
+                    )
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(if (playing) pauseLabel else listenLabel, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = {
+                                Icon(
+                                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = colors.inkSecondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            onClick = tracked("mushaf_top_bar_menu_open_2") { menuOpen = false; onPlay() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(goTo.labelByHeart, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
+                            onClick = tracked("mushaf_top_bar_menu_open_3") { menuOpen = false; onCheck() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(zoomLabel, style = QhTheme.type.body, color = colors.ink) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.ZoomIn,
+                                    contentDescription = null,
+                                    tint = if (zoomOn) colors.primary else colors.inkSecondary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
+                            trailingIcon = if (zoomOn) {
+                                { Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.semantics { selected = zoomOn },
+                            onClick = tracked("mushaf_top_bar_menu_open_4") { menuOpen = false; onZoomToggle() },
+                        )
+                        if (memoryLabel != null) {
+                            DropdownMenuItem(
+                                text = { Text(memoryLabel, style = QhTheme.type.body, color = colors.ink) },
+                                leadingIcon = { Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
+                                onClick = tracked("mushaf_top_bar_menu_open_5") { menuOpen = false; onMemory() },
+                            )
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 
 /** The page number in the bottom margin, between two thin lines (a printed mushaf has it there). */
 @Composable
-internal fun MushafFoot(page: Int, modifier: Modifier = Modifier) {
+internal fun MushafFoot(page: Int, modifier: Modifier = Modifier, height: Dp = MushafFootHeight, solid: Boolean = false) {
     val colors = QhTheme.colors
-    Box(modifier.fillMaxWidth().height(MushafFootHeight), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .then(
+                if (solid) {
+                    Modifier
+                        .background(colors.readerBg)
+                        .drawBehind { drawLine(colors.hairline, Offset(0f, 0.5.dp.toPx()), Offset(size.width, 0.5.dp.toPx()), strokeWidth = 1.dp.toPx()) }
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
-            Text(text = page.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)
+            // The number changes with a 0.2 s cross-fade (snap with reduced motion).
+            Crossfade(targetState = page, animationSpec = tween<Float>(200).orSnap(), label = "page number") { number ->
+                Text(text = number.toString(), style = QhTheme.type.callout.tabular(), color = colors.inkSecondary)
+            }
             Box(Modifier.width(28.dp).height(1.dp).background(colors.gold.copy(alpha = 0.6f)))
         }
     }
 }
 
-/** What a page shows while its layout and font are on the way: quiet bars where the lines will be. */
+/** What a page shows while its layout and font are on the way: the skeleton of ayahs, after the rule of waiting. */
 @Composable
 internal fun PageSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = QhSpacing.screen + 8.dp),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x6, Alignment.CenterVertically),
-    ) {
-        repeat(SkeletonLines) { index ->
-            Skeleton(
-                Modifier
-                    .fillMaxWidth(if (index == SkeletonLines - 1) 0.6f else 1f)
-                    .height(12.dp),
-            )
-        }
+    // The rule of waiting: nothing for 300 ms (a page that is ready at once never flashes), then lines of ayahs on paper.
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        LoadingGateBox(loading = true, skeleton = { AyahSkeleton(lines = 5) }) {}
     }
 }
-
-private const val SkeletonLines = 12
 
 /**
  * The page is not on the phone and cannot be fetched: "Page not loaded. The internet is needed once", with "Retry" and "Open as text"
@@ -186,26 +328,113 @@ internal fun PageMissing(
     onOpenText: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    // A reading error gets a symbol, never a drawing (the reader has none): "The pages did not load" with "Retry" and "Read as text".
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        StateView(StateScreen.MUSHAF, StateKind.ERROR) { action ->
+            if (action == StateAction.RETRY) onRetry() else onOpenText()
+        }
+    }
+}
+
+/** The small muted button of the foot that gives the page more room (focus); it sits on the line of the page number. */
+@Composable
+internal fun MushafFocusButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
         modifier
-            .fillMaxSize()
-            .padding(horizontal = QhSpacing.x8),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .size(MushafFootHeight)
+            .pressable(onClick = onClick, shape = RoundedCornerShape(20.dp), onClickLabel = label),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.OpenInFull,
+            contentDescription = label,
+            tint = QhTheme.colors.inkSecondary.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/** The faint pill that tells how to bring the bar back; it fades in and out and lets every touch through. */
+@Composable
+internal fun FocusHint(visible: Boolean, text: String, top: Dp, modifier: Modifier = Modifier) {
+    val colors = QhTheme.colors
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier.padding(top = top, start = QhSpacing.screen, end = QhSpacing.screen),
+        enter = fadeIn(),
+        exit = fadeOut(),
     ) {
         Text(
-            text = copy.notLoaded,
-            style = QhTheme.type.title2,
-            color = QhTheme.colors.ink,
+            text = text,
+            style = QhTheme.type.label,
+            color = colors.inkSecondary,
             textAlign = TextAlign.Center,
+            modifier = Modifier
+                .background(colors.surface, RoundedCornerShape(50))
+                .border(1.dp, colors.hairline, RoundedCornerShape(50))
+                .padding(horizontal = 14.dp, vertical = 6.dp),
         )
-        Column(
-            Modifier.padding(top = QhSpacing.x5),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
-        ) {
-            QhButton(text = copy.retry, onClick = onRetry, size = QhButtonSize.M)
-            QhButton(text = copy.openAsText, onClick = onOpenText, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+    }
+}
+
+/** Hides the status bar while the page is in focus; it comes back when focus ends and when the screen goes. A swipe shows it for a moment. */
+@Composable
+internal fun SystemBarsFocusEffect(hidden: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(hidden, view) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (hidden && controller != null) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose { controller?.show(WindowInsetsCompat.Type.statusBars()) }
+    }
+}
+
+/**
+ * «Aa» of the pages (stage 3): the same five rows of the view of reading as in the text reader, with «Страницы» ticked, and the link
+ * «Шрифт и оформление». A text view hands over to the text reader; «По одному аяту» to «Листать».
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MushafViewSheet(
+    copy: tj.app.quran_todo.ui.i18n.ReadingCopy,
+    zoomLabel: String,
+    zoomOn: Boolean,
+    onZoomChange: (Boolean) -> Unit,
+    onPick: (tj.app.quran_todo.ui.reader.ReaderView) -> Unit,
+    onOneByOne: () -> Unit,
+    onOpenTextSize: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    tj.app.quran_todo.ui.components.QhSheet(onDismiss = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            tj.app.quran_todo.ui.reader.components.SheetTitle(copy.viewTitle)
+            tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                tj.app.quran_todo.ui.reader.ReaderView.Offered.forEachIndexed { index, option ->
+                    if (index > 0) tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                    tj.app.quran_todo.ui.reader.components.ViewRow(
+                        text = copy.view(option),
+                        selected = option == tj.app.quran_todo.ui.reader.ReaderView.PAGES,
+                        onClick = tracked("mushaf_view_sheet_pick") { onPick(option) },
+                    )
+                }
+                tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                tj.app.quran_todo.ui.reader.components.ViewRow(text = copy.viewOneByOne, selected = false, onClick = tracked("mushaf_view_sheet_one_by_one", onOneByOne))
+            }
+            tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                tj.app.quran_todo.ui.components.QhNavRow(
+                    title = copy.fontLink,
+                    onClick = tracked("mushaf_view_sheet_dismiss") {
+                        onDismiss()
+                        onOpenTextSize()
+                    },
+                    icon = Icons.Rounded.TextFields,
+                )
+                tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                tj.app.quran_todo.ui.components.QhSwitchRow(title = zoomLabel, checked = zoomOn, onCheckedChange = trackedValue("mushaf_view_sheet_zoom_change", onZoomChange))
+            }
         }
     }
 }

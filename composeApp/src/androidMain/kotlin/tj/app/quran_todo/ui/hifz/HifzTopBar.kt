@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -33,22 +34,8 @@ import tj.app.quran_todo.ui.motion.AnimatedCounter
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.reader.components.ReaderTopBarRowHeight
-import tj.app.quran_todo.ui.recording.PassageKey
-import tj.app.quran_todo.ui.recording.VoiceBarButton
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
-
-/** The eye button of the reader's top bar: starts the memorize mode at the ayah the reader is on. */
-@Composable
-fun HifzEyeButton(mode: HifzMode, modifier: Modifier = Modifier) {
-    QhIconButton(
-        icon = Icons.Rounded.Visibility,
-        contentDescription = mode.copy.eyeAction,
-        onClick = mode::start,
-        filled = false,
-        modifier = modifier,
-    )
-}
 
 /**
  * The top bar of the mode. It takes the place of the reader's bar (same height, status bar included) with a
@@ -87,7 +74,7 @@ private fun HifzTopBarContent(mode: HifzMode, session: HifzSession) {
     val copy = mode.copy
     val title = QhTheme.type.title2
     val position = (session.index + 1).coerceAtMost(session.size)
-    val ayahNumber = (session.current ?: session.items.last()).inSurah
+    val ayahNumber = (session.current ?: session.items.lastOrNull())?.inSurah ?: return
     Column(
         Modifier
             .fillMaxWidth()
@@ -106,7 +93,7 @@ private fun HifzTopBarContent(mode: HifzMode, session: HifzSession) {
             QhIconButton(
                 icon = Icons.Rounded.Close,
                 contentDescription = copy.exit,
-                onClick = mode.viewModel::requestExit,
+                onClick = tracked("hifz_top_bar_content_request_exit", mode.viewModel::requestExit),
                 filled = false,
             )
             Column(
@@ -136,11 +123,6 @@ private fun HifzTopBarContent(mode: HifzMode, session: HifzSession) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            // The person's own voice for the passage of the session (it stays on the phone).
-            VoiceBarButton(
-                key = PassageKey(session.surah, session.firstAyah, session.lastAyah),
-                state = mode.voice,
-            )
         }
         QhLinearProgress(
             progress = position.toFloat() / session.size.coerceAtLeast(1),

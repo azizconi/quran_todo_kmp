@@ -9,7 +9,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 /**
  * A [ViewModelStoreOwner] that lives as long as the process.
  *
- * HomeViewModel, SurahViewModel and StatsViewModel are Koin singletons shared with iOS, but
+ * HomeViewModel and SurahViewModel are Koin singletons shared with iOS, but
  * `koinViewModel()` also puts them into the store of the current owner. Inside a NavHost that is the
  * back stack entry, and popping the entry clears the store: `onCleared()` runs and `viewModelScope`
  * is cancelled for a singleton that other screens keep using (for example, surah status changes on

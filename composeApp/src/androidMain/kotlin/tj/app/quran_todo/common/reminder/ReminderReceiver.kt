@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.readReminder
 
 /**
  * The receiver of the app's own reminder broadcasts (not exported, no intent filter: only our `PendingIntent`s reach it).
@@ -33,7 +34,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (!ReminderAlarms.claim(app, intent)) return
                 val settings = UiPrefs.readReminder(app)
                 if (!settings.enabled) return
-                ReminderAlarms.scheduleDaily(app, settings.minuteOfDay)
+                ReminderAlarms.scheduleDaily(app, settings.minuteOfDay, days = settings.days)
                 showInBackground(app)
             }
             ReminderAlarms.ACTION_SNOOZE_FIRE -> {
@@ -44,6 +45,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 NotificationManagerCompat.from(app).cancel(ReminderNotifier.NOTIFICATION_ID)
                 ReminderAlarms.snooze(app)
                 AppTelemetry.logEvent("reminder_snoozed")
+                tj.app.quran_todo.common.analytics.NotificationTelemetry.opened(
+                    intent.getStringExtra(EXTRA_KIND) ?: "lesson", action = "snooze",
+                )
             }
         }
     }
@@ -67,6 +71,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         /** The "In an hour" button of the notification. */
         const val ACTION_SNOOZE = "tj.app.quran_todo.reminder.SNOOZE"
+        const val EXTRA_KIND = "tj.app.quran_todo.reminder.KIND"
 
         private const val SHOW_TIMEOUT_MILLIS = 8_000L
 

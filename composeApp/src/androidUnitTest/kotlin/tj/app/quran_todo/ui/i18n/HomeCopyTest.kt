@@ -70,7 +70,7 @@ class HomeCopyTest {
     @Test
     fun speedIsShownInTheShortestExactForm() {
         val copy = homeCopy(AppLanguage.EN)
-        assertEquals("Ayah 12 · 1×", copy.playerSub(12, 1f))
+        assertEquals("Ayah 12", copy.playerSub(12, 1f))
         assertEquals("Ayah 12 · 1.25×", copy.playerSub(12, 1.25f))
         assertEquals("Ayah 12 · 0.75×", copy.playerSub(12, 0.75f))
         assertEquals("Ayah 12 · 2×", copy.playerSub(12, 2f))

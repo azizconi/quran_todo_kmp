@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -72,7 +73,7 @@ internal fun PaletteSwatches(
                 mode = mode,
                 selected = palette == selected,
                 label = labelOf(palette),
-                onClick = { onSelect(palette) },
+                onClick = tracked("palette_swatches_select") { onSelect(palette) },
             )
         }
     }
@@ -119,15 +120,6 @@ private fun Swatch(
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
         SwatchDisc(preview = preview, selected = selected, pop = pop, ring = ring)
-        Text(
-            text = label,
-            style = QhTheme.type.label,
-            color = if (selected) colors.ink else colors.inkSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

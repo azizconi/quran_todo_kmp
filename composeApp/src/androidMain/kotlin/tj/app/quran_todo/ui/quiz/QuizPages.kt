@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +62,8 @@ import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.ui.i18n.QuizCopy
 import tj.app.quran_todo.ui.i18n.passageRangeLabel
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.reader.AyahWords
@@ -81,6 +85,7 @@ internal fun SelfGradedPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val language = LocalAppLanguage.current
     val names by viewModel.chapterNames.collectAsState()
     val type = QhTheme.type
@@ -91,16 +96,16 @@ internal fun SelfGradedPage(
         hint = kindHint(question, copy),
         bottom = {
             if (!revealed) {
-                QhButton(text = copy.show, onClick = viewModel::reveal, modifier = Modifier.fillMaxWidth())
+                QhButton(text = copy.show, onClick = tracked("self_graded_page_reveal", viewModel::reveal), modifier = Modifier.fillMaxWidth())
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                     QhButton(
                         text = copy.didNotKnow,
-                        onClick = { viewModel.answerSelf(false) },
+                        onClick = tracked("self_graded_page_answer_self") { viewModel.answerSelf(false) },
                         modifier = Modifier.weight(1f),
                         variant = QhButtonVariant.Tonal,
                     )
-                    QhButton(text = copy.knew, onClick = { viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
+                    QhButton(text = copy.knew, onClick = tracked("self_graded_page_answer_self_2") { haptics.perform(HapticKind.Success); viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
                 }
             }
         },
@@ -193,6 +198,7 @@ internal fun OrderPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val type = QhTheme.type
     val colors = QhTheme.colors
     val answer = session.currentAnswer
@@ -204,13 +210,13 @@ internal fun OrderPage(
             if (answer == null) {
                 QhButton(
                     text = copy.check,
-                    onClick = viewModel::checkOrder,
+                    onClick = tracked("order_page_check_order", viewModel::checkOrder),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = session.picks.size == question.inOrder.size,
                 )
                 QhButton(
                     text = copy.clearOrder,
-                    onClick = viewModel::clearPicks,
+                    onClick = tracked("order_page_clear_picks", viewModel::clearPicks),
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Ghost,
                     size = QhButtonSize.M,
@@ -219,7 +225,7 @@ internal fun OrderPage(
             } else {
                 QhButton(
                     text = if (last) copy.seeResult else copy.next,
-                    onClick = viewModel::next,
+                    onClick = tracked("order_page_next", viewModel::next),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -238,7 +244,7 @@ internal fun OrderPage(
                     ayah = ayah,
                     place = session.picks.indexOf(ayah) + 1,
                     tone = tone,
-                    onClick = if (answer == null) ({ viewModel.pick(ayah) }) else null,
+                    onClick = if (answer == null) tracked("order_pick_ayah") { haptics.perform(HapticKind.Segment); viewModel.pick(ayah) } else null,
                     copy = copy,
                     arabicStyle = arabicStyle,
                 )
@@ -304,7 +310,7 @@ private fun OrderCard(
         PlaceBadge(place = place, tone = tone)
         if (words != null) {
             Text(
-                text = words.text,
+                text = displayQuranText(words.text),
                 style = arabicStyle,
                 color = colors.ink,
                 textAlign = TextAlign.Start,
@@ -367,6 +373,7 @@ internal fun WherePage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val language = LocalAppLanguage.current
     val names by viewModel.chapterNames.collectAsState()
     val family = getQuranFontFamily()
@@ -381,7 +388,7 @@ internal fun WherePage(
             if (answer != null) {
                 QhButton(
                     text = if (last) copy.seeResult else copy.next,
-                    onClick = viewModel::next,
+                    onClick = tracked("where_page_next", viewModel::next),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -402,7 +409,10 @@ internal fun WherePage(
                         surah == session.chosen -> OptionState.Wrong
                         else -> OptionState.Dim
                     },
-                    onClick = { viewModel.choose(surah) },
+                    onClick = tracked("where_page_answer") {
+                        if (answer == null) haptics.perform(HapticKind.Segment)
+                        viewModel.choose(surah)
+                    },
                 )
             }
         }
@@ -477,6 +487,7 @@ internal fun TellApartPage(
     copy: QuizCopy,
     arabicStyle: TextStyle,
 ) {
+    val haptics = LocalHaptics.current
     val similar = rememberSimilarCopy()
     val label = rememberPlaceLabel()
     val revealed = session.revealed
@@ -487,16 +498,16 @@ internal fun TellApartPage(
         hint = similar.drillHint,
         bottom = {
             if (!revealed) {
-                QhButton(text = copy.show, onClick = viewModel::reveal, modifier = Modifier.fillMaxWidth())
+                QhButton(text = copy.show, onClick = tracked("tell_apart_page_reveal", viewModel::reveal), modifier = Modifier.fillMaxWidth())
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                     QhButton(
                         text = similar.mixedUp,
-                        onClick = { viewModel.answerSelf(false) },
+                        onClick = tracked("tell_apart_page_answer_self") { viewModel.answerSelf(false) },
                         modifier = Modifier.weight(1f),
                         variant = QhButtonVariant.Tonal,
                     )
-                    QhButton(text = similar.knewApart, onClick = { viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
+                    QhButton(text = similar.knewApart, onClick = tracked("tell_apart_page_answer_self_2") { haptics.perform(HapticKind.Success); viewModel.answerSelf(true) }, modifier = Modifier.weight(1f))
                 }
             }
         },
@@ -549,6 +560,9 @@ internal fun QuizResultPage(
     val known = session.known
     val total = session.total
     val missed = session.answers.filter { !it.knew }
+    val haptics = LocalHaptics.current
+    // A flawless result is a success; a result with misses plays nothing.
+    LaunchedEffect(Unit) { if (missed.isEmpty()) haptics.perform(HapticKind.Success) }
     val marked = session.answers.any { it.hardAyahs.isNotEmpty() }
 
     // The ring fills and its number rolls up, calmly: no burst, nothing falls.
@@ -613,7 +627,7 @@ internal fun QuizResultPage(
                         Text(text = kindTitle(question, copy), style = type.callout, color = colors.inkSecondary)
                         QhButton(
                             text = copy.openInReader,
-                            onClick = { onOpenReader(Dest.Reader(surah = question.surah, ayah = question.focusAyah, origin = QuizOrigin)) },
+                            onClick = tracked("quiz_result_page_open_reader") { onOpenReader(Dest.Reader(surah = question.surah, ayah = question.focusAyah, origin = QuizOrigin)) },
                             modifier = Modifier.padding(top = QhSpacing.x2),
                             variant = QhButtonVariant.Ghost,
                             size = QhButtonSize.S,
@@ -631,11 +645,11 @@ internal fun QuizResultPage(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
-            QhButton(text = copy.moreQuestions(QuizBuilder.DEFAULT_COUNT), onClick = onAgain, modifier = Modifier.fillMaxWidth())
+            QhButton(text = copy.moreQuestions(QuizBuilder.DEFAULT_COUNT), onClick = tracked("quiz_result_page_again", onAgain), modifier = Modifier.fillMaxWidth())
             if (onTellApart != null && pairs > 0) {
                 QhButton(
                     text = similarCopy.entry(pairs),
-                    onClick = onTellApart,
+                    onClick = tracked("quiz_result_page_tell_apart", onTellApart),
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -644,7 +658,7 @@ internal fun QuizResultPage(
             }
             QhButton(
                 text = copy.done,
-                onClick = onDone,
+                onClick = tracked("quiz_result_page_done", onDone),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,

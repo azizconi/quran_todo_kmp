@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.components
 
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -15,12 +17,16 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -74,7 +80,7 @@ fun rememberQhTopBarState(scrollState: ScrollState, collapseDistance: Dp = 48.dp
 
 /**
  * A large top bar: the [title] in `display` collapses into a compact `title2` as the list scrolls
- * (see [rememberQhTopBarState]); on the way a hairline and a `bg` @ 96% backdrop appear. Draw it over
+ * (see [rememberQhTopBarState]); on the way a hairline and an opaque `bg` backdrop appear. Draw it over
  * the list (e.g. in a `Box`) and give the list top content padding for the expanded height.
  *
  * @param overline a line above the large title in the top row (a greeting); it fades out within the
@@ -91,16 +97,21 @@ fun QhLargeTopBar(
     navigation: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = WindowInsets.statusBars,
+    /** The opaque backdrop once the list is under the bar: the screen's own background ([QhColors.bgGrouped] on Settings-like pages). */
+    backdrop: Color = QhTheme.colors.bg,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     Column(
         modifier
             .fillMaxWidth()
+            // A touch on the bar belongs to the bar: it never reaches the list that scrolls under it.
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .drawBehind {
                 val fraction = state.collapsedFraction
                 if (fraction > 0f) {
-                    drawRect(colors.bg.copy(alpha = 0.96f * fraction))
+                    // Opaque as soon as the list is under it, so no line of it shows through.
+                    drawRect(backdrop)
                     drawLine(
                         color = colors.hairline.copy(alpha = fraction),
                         start = Offset(0f, size.height - 0.5.dp.toPx()),
@@ -114,7 +125,7 @@ fun QhLargeTopBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .heightIn(min = 56.dp)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -130,7 +141,8 @@ fun QhLargeTopBar(
                         text = overline,
                         style = type.callout,
                         color = colors.inkSecondary,
-                        maxLines = 1,
+                        // Two lines: at a large font the date wraps instead of being cut.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         // Gone within the first 40% of the collapse, before the compact title shows up.
                         modifier = Modifier.graphicsLayer { alpha = overlineAlpha(state.collapsedFraction) },
@@ -140,7 +152,7 @@ fun QhLargeTopBar(
                     text = title,
                     style = type.title2,
                     color = colors.ink,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .graphicsLayer { alpha = compactTitleAlpha(state.collapsedFraction, hasOverline = overline != null) }
@@ -159,14 +171,18 @@ fun QhLargeTopBar(
                     layout(placeable.width, height) { placeable.placeRelative(0, 0) }
                 }
                 .clipToBounds()
-                .graphicsLayer { alpha = (1f - state.collapsedFraction * 1.4f).coerceIn(0f, 1f) },
+                // Gone within the first 40% of the collapse: no ghost of the large title under the compact bar.
+                .graphicsLayer { alpha = overlineAlpha(state.collapsedFraction) },
         ) {
+            // At a large font scale a long word does not fit the width: the title steps down until it does, it is never cut.
+            var fit by remember(title) { mutableStateOf(1f) }
             Text(
                 text = title,
-                style = type.display,
+                style = type.display.copy(fontSize = type.display.fontSize * fit, lineHeight = type.display.lineHeight * fit),
                 color = colors.ink,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Clip,
+                onTextLayout = { layout -> if (layout.hasVisualOverflow && fit > 0.4f) fit *= 0.92f },
                 modifier = Modifier
                     .padding(start = QhSpacing.screen, end = QhSpacing.screen, bottom = QhSpacing.x2)
                     .semantics { heading() },

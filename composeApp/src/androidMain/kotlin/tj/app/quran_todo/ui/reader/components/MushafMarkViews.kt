@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -99,7 +100,7 @@ internal fun SajdaSign(sajda: Sajda, mushaf: MushafCopy, modifier: Modifier = Mo
         modifier
             .heightIn(min = QhSpacing.minTouch)
             .pressable(
-                onClick = { toaster.show(mushaf.sajdaExplain) },
+                onClick = tracked("sajda_sign_show") { toaster.show(mushaf.sajdaExplain) },
                 shape = shape,
                 onClickLabel = mushaf.sajdaWhat,
             )

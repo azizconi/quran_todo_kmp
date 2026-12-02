@@ -1,5 +1,12 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.PaddingValues
+import tj.app.quran_todo.ui.components.QhNavRow
+import tj.app.quran_todo.ui.components.QhRowDivider
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -41,30 +48,38 @@ import tj.app.quran_todo.ui.progress.report.ReportPeriod
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The card at the bottom of the screen that explains the report for the teacher and opens the choice of the period. */
+/**
+ * The card at the bottom of the page: the report for the teacher, which opens the choice of the period (and, after Ramadan, its summary).
+ */
 @Composable
 internal fun ReportSection(
     copy: ProgressCopy,
+    analytics: AnalyticsCopy,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Non-null for the weeks after Ramadan: the row that opens «Итоги Рамадана». */
+    ramadanSummary: (() -> Unit)? = null,
 ) {
-    val colors = QhTheme.colors
-    QhCard(modifier.fillMaxWidth()) {
-        Text(
-            text = copy.reportAction,
-            style = QhTheme.type.title1,
-            color = colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(Modifier.height(QhSpacing.x1))
-        Text(text = copy.reportCardBody, style = QhTheme.type.callout, color = colors.inkSecondary)
-        Spacer(Modifier.height(QhSpacing.x4))
-        QhButton(
-            text = copy.reportShare,
-            onClick = onShare,
-            size = QhButtonSize.M,
-            icon = Icons.Rounded.Share,
-        )
+    QhCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
+        Column {
+            if (ramadanSummary != null) {
+                QhNavRow(
+                    title = copy.ramadanSummary,
+                    description = copy.ramadanSummaryBody,
+                    onClick = tracked("report_section_ramadan_summary", ramadanSummary),
+                    icon = Icons.Rounded.BarChart,
+                    iconTint = QhTheme.colors.primary,
+                )
+                QhRowDivider()
+            }
+            QhNavRow(
+                title = copy.reportAction,
+                description = copy.reportRowBody,
+                onClick = tracked("report_section_share", onShare),
+                icon = Icons.Rounded.Share,
+                iconTint = QhTheme.colors.primary,
+            )
+        }
     }
 }
 
@@ -102,6 +117,7 @@ internal fun ReportSheet(
     var formatIndex by rememberSaveable { mutableIntStateOf(ReportFormat.Image.ordinal) }
     var busy by remember { mutableStateOf<ReportPeriod?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
+    var others by rememberSaveable { mutableStateOf(false) }
 
     fun pick(period: ReportPeriod, from: Int? = null, to: Int? = null) {
         if (busy != null) return
@@ -119,7 +135,7 @@ internal fun ReportSheet(
         }
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_REPORT) {
         val colors = QhTheme.colors
         Text(
             text = copy.reportAction,
@@ -128,44 +144,66 @@ internal fun ReportSheet(
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(QhSpacing.x1))
-        Text(text = copy.sheetBody, style = QhTheme.type.body, color = colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
-        Text(text = analytics.formatTitle, style = QhTheme.type.label, color = colors.inkSecondary)
-        Spacer(Modifier.height(QhSpacing.x2))
-        QhSegmentedControl(
-            options = listOf(analytics.formatImage, analytics.formatPdf, analytics.formatText),
-            selectedIndex = formatIndex,
-            onSelect = { if (busy == null) formatIndex = it },
+        // The main action: the picture of the last week. Everything else is one step further.
+        QhButton(
+            text = copy.reportWeekImage,
+            onClick = tracked("pick_format_index") {
+                formatIndex = ReportFormat.Image.ordinal
+                pick(ReportPeriod.Week)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Primary,
+            size = QhButtonSize.L,
+            enabled = busy == null || busy == ReportPeriod.Week,
+            loading = busy == ReportPeriod.Week && formatIndex == ReportFormat.Image.ordinal,
         )
-        Spacer(Modifier.height(QhSpacing.x4))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-            QhButton(
-                text = copy.periodWeek,
-                onClick = { pick(ReportPeriod.Week) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Primary,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Week,
-                loading = busy == ReportPeriod.Week,
+        Spacer(Modifier.height(QhSpacing.x2))
+        QhButton(
+            text = copy.reportOtherOptions,
+            onClick = tracked("pick_others") { others = !others },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Ghost,
+            size = QhButtonSize.M,
+        )
+        if (others) {
+            Spacer(Modifier.height(QhSpacing.x3))
+            Text(text = copy.sheetBody, style = QhTheme.type.body, color = colors.inkSecondary)
+            Spacer(Modifier.height(QhSpacing.x3))
+            Text(text = analytics.formatTitle, style = QhTheme.type.label, color = colors.inkSecondary)
+            Spacer(Modifier.height(QhSpacing.x2))
+            QhSegmentedControl(
+                options = listOf(analytics.formatImage, analytics.formatPdf, analytics.formatText),
+                selectedIndex = formatIndex,
+                onSelect = { if (busy == null) formatIndex = it },
             )
-            QhButton(
-                text = copy.periodMonth,
-                onClick = { pick(ReportPeriod.Month) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Month,
-                loading = busy == ReportPeriod.Month,
-            )
-            QhButton(
-                text = analytics.periodCustom,
-                onClick = { picking = true },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.L,
-                enabled = busy == null || busy == ReportPeriod.Custom,
-                loading = busy == ReportPeriod.Custom,
-            )
+            Spacer(Modifier.height(QhSpacing.x4))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
+                QhButton(
+                    text = copy.periodWeek,
+                    onClick = tracked("pick_pick") { pick(ReportPeriod.Week) },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Week,
+                )
+                QhButton(
+                    text = copy.periodMonth,
+                    onClick = tracked("pick_pick_2") { pick(ReportPeriod.Month) },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Month,
+                )
+                QhButton(
+                    text = analytics.periodCustom,
+                    onClick = tracked("pick_picking") { picking = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = QhButtonVariant.Tonal,
+                    size = QhButtonSize.L,
+                    enabled = busy == null || busy == ReportPeriod.Custom,
+                )
+            }
         }
     }
 
@@ -206,7 +244,7 @@ private fun ReportRangeDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
-                onClick = {
+                onClick = tracked("is_selectable_year_from") {
                     val from = Math.floorDiv(start!!, millisPerDay).toInt()
                     // One tapped day is a one-day period.
                     val to = Math.floorDiv(end ?: start, millisPerDay).toInt()
@@ -215,7 +253,7 @@ private fun ReportRangeDialog(
                 enabled = start != null,
             ) { Text(analytics.pickRangeConfirm) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(analytics.pickRangeCancel) } },
+        dismissButton = { TextButton(onClick = tracked("is_selectable_year_dismiss", onDismiss)) { Text(analytics.pickRangeCancel) } },
     ) {
         DateRangePicker(
             state = state,

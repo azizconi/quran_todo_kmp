@@ -1,0 +1,161 @@
+import ComposeApp
+import SwiftUI
+import UIKit
+
+/// The pages of the mushaf (S5.3): a horizontal pager of 604 pages that turns right to left, each page its own font fitted to the block,
+/// tap an ayah to open its sheet, "Check yourself" on a page, the mini player at the bottom, the page follows the sound.
+struct MushafScreen: View {
+    let route: Route
+    @State private var box = LazyModelBox<MushafModel>()
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    private var model: MushafModel {
+        if let made = box.value { return made }
+        let made = MushafModel(route: route)
+        box.value = made
+        return made
+    }
+
+    var body: some View {
+        MushafContent(model: model)
+            .qhReadingSurface()
+            .background(qh.colors.readerBg.ignoresSafeArea())
+            .toolbar(.hidden, for: .tabBar)
+            .ownsMiniPlayer()
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: copy.language.name) { model.vm.onLanguage(next: copy.language) }
+            .onDisappear { model.vm.flushReadingPosition() }
+    }
+}
+
+struct MushafSheetKey: Identifiable {
+    let ref: AyahRef
+    var id: AyahRef { ref }
+}
+
+struct MushafContent: View {
+    let model: MushafModel
+    @Environment(\.qh) var qh
+    @Environment(\.qhReduceMotion) var reduced
+    @Environment(Copy.self) var copy
+    @Environment(Router.self) var router
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.scenePhase) var scenePhase
+
+    @State var current: Int?
+    @State var selected: AyahRef?
+    @State var flash: AyahRef?
+    @State var chrome = true
+    @State var sheet: AyahRef?
+    @State var appearanceSheet = false
+    @State var lastManualTurn = Date.distantPast
+    @State var gotoSheet = false
+    @State var focusHint = false
+    /// Height of whatever sits at the bottom (mini player, check, «Слушаю», «По памяти», zoom): the page keeps its last line above it.
+    @State var panelHeight: CGFloat = 0
+    /// The floating listening control is open as the bottom panel (else the round button).
+    @State var listenExpanded = false
+    /// Where the ayah being read is on the page in view (screen points), so the round button can step off it.
+    @State var readingSpot = ReadingSpot()
+    /// Zoom of the page in view (1...4), as its scroll view last settled it; `zoomBridge` reaches that scroll view.
+    @State var zoom: CGFloat = 1
+    @State var zoomBridge = MushafZoomBridge()
+    /// The option «Масштаб» of the «...» menu: the control, the pinch and the double tap exist only with it on.
+    @State var zoomOn = IosUi.shared.uiPrefs.mushafZoomOn.value.boolValue
+    /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
+    @State var readAlong = ReadAlong()
+    /// «По памяти»: the ayahs of the page are hidden and open as they are read aloud.
+    @State var memory = MemoryRecital()
+
+    let total = 604
+    /// Listening over the pages shows the slim pill instead of the full panel.
+    var pillListening: Bool { readAlong.state == .listening && !memory.isOn && model.check.value == nil }
+    let initial: Int
+
+    init(model: MushafModel) {
+        self.model = model
+        initial = Int(model.vm.initialPage)
+        _current = State(initialValue: Int(model.vm.initialPage))
+        _chrome = State(initialValue: !IosUi.shared.uiPrefs.mushafFocus.value.boolValue)
+        _flash = State(initialValue: model.vm.initialFlash.map { AyahRef($0) })
+    }
+
+    var body: some View {
+        let page = current ?? initial
+        let reading: AyahRef? = readAlong.state == .listening ? AyahRef(readAlong.surah, readAlong.ayah) : nil
+        let playing = model.playing.value.map { AyahRef($0) } ?? reading
+        return reacted(base(page: page, playing: playing), page: page, playing: playing)
+    }
+
+    @ViewBuilder func base(page: Int, playing: AyahRef?) -> some View {
+        let mini = model.player.mini.value
+        let check = model.check.value
+        ZStack(alignment: .bottom) {
+            pager(page: page, playing: playing)
+            VStack(spacing: QhSpacing.x2) {
+                if check == nil, zoomOn, chrome {
+                    MushafZoomControl(zoom: zoom, onOut: { Track.tap("mushaf_out"); stepZoom(-1) }, onIn: { Track.tap("mushaf_in"); stepZoom(1) }, onReset: { Track.tap("mushaf_reset"); setZoom(1, animated: true) },
+                                      onClose: { Track.tap("mushaf_close"); withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
+                        .transition(.opacity)
+                }
+                if memory.isOn, check == nil {
+                    MemoryPanel(recital: memory, onNextPage: memory.page < total ? { nextPageMemory() } : nil)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if readAlong.state != .idle, check == nil, !pillListening {
+                    ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let check {
+                    CheckPanel(model: model, check: check).transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let mini, chrome {
+                    MiniPlayerPill(player: mini, progress: model.player.progressValue,
+                                   onToggle: { Track.tap("mushaf_toggle"); model.player.vm.toggle() }, onStop: { Track.tap("mushaf_stop"); model.player.vm.stop() })
+                        .padding(.horizontal, 12)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .padding(.bottom, readAlong.state != .idle || memory.isOn ? 0 : 6)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                withQhAnimation(QhMotion.bounds) { panelHeight = h }
+            }
+            .animation(reduced ? nil : QhMotion.bounds, value: mini != nil && chrome)
+            .animation(reduced ? nil : QhMotion.snappy, value: readAlong.state)
+            .animation(reduced ? nil : QhMotion.snappy, value: memory.isOn)
+            .animation(reduced ? nil : QhMotion.snappy, value: check != nil)
+        }
+        .overlay {
+            // While it listens: a floating round button over the page (dragged anywhere, moves off the ayah being read); opened, it is
+            // a slim panel in the free room under the last line, so the page keeps its size either way.
+            if pillListening {
+                FloatingListening(readAlong: readAlong, spot: readingSpot, expanded: $listenExpanded)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .animation(reduced ? nil : QhMotion.snappy, value: pillListening)
+        .overlay(alignment: .top) {
+            if focusHint && check == nil {
+                Text(copy.mushaf.focusHint).qhText({ $0.label }, color: { $0.inkSecondary })
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(qh.colors.surface, in: Capsule())
+                    .padding(.top, 6)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .toolbar { toolbar(page: page) }
+        .toolbar(chrome && check == nil ? .visible : .hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(check != nil)
+        .toolbarBackground(qh.colors.readerBg, for: .navigationBar)
+        .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
+        .navigationTitle("")
+        .statusBarHidden(!chrome && check == nil)
+        .animation(reduced ? nil : QhMotion.gentle, value: chrome)
+        .animation(reduced ? nil : QhMotion.gentle, value: focusHint)
+        .task(id: focusHint) {
+            guard focusHint else { return }
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            focusHint = false
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}

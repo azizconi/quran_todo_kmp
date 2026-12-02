@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -47,8 +49,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -92,11 +96,14 @@ private const val BubbleLifetimeMillis = 4_500L
 /** The days under which a date is written (the first one, then every sixth) and the last one says "Today". */
 private const val LabelEvery = 6
 
+/** A chart of this many days or fewer (the week) writes a date under every other bar. */
+private const val WeekLabelDays = 8
+
 /** A date is not written this close to "Today" (the two would run into each other). */
 private const val LabelClearance = 9
 
 /**
- * Activity over the last 30 days: one stacked bar per day, the ayahs repeated at the bottom and the new ones on top, in two
+ * Activity over the days given (the week, 7 days): one stacked bar per day, the ayahs repeated at the bottom and the new ones on top, in two
  * tones (and a legend). Empty days are a short hairline, so they are visible. The bars grow when the section appears; a tap on
  * a day, or a finger dragged along the bars, shows its date and numbers in a bubble above the bar.
  */
@@ -105,6 +112,8 @@ internal fun ActivitySection(
     activity: ActivityUi,
     copy: ProgressCopy,
     modifier: Modifier = Modifier,
+    /** "5 days in a row" above the chart; nothing while there is no streak. */
+    streakDays: Int = 0,
 ) {
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
@@ -118,6 +127,10 @@ internal fun ActivitySection(
         )
         Spacer(Modifier.height(QhSpacing.x3))
         QhCard {
+            if (streakDays > 0) {
+                Text(text = copy.streakLine(streakDays), style = QhTheme.type.title2, color = colors.ink)
+                Spacer(Modifier.height(QhSpacing.x3))
+            }
             ActivityChart(days = activity.days, copy = copy)
             Spacer(Modifier.height(QhSpacing.x3))
             ActivityLegend(copy)
@@ -138,14 +151,14 @@ internal fun ActivitySection(
 
 /**
  * "Listened: 3 passages" (task F1b, "Listen to the old"): a line of its own under the legend, not a part of the bars and not a
- * repetition. Today's count when there is one, otherwise the count of the 30 days; nothing when nothing was listened to.
+ * repetition. Today's count when there is one, otherwise the count of the shown days; nothing when nothing was listened to.
  */
 @Composable
 private fun ListenedLine(activity: ActivityUi) {
     val listen = rememberListenCopy()
     val text = when {
         activity.listenedToday > 0 -> listen.progressListened(activity.listenedToday)
-        activity.totalListened > 0 -> listen.progressListenedMonth(activity.totalListened)
+        activity.totalListened > 0 -> listen.progressListened(activity.totalListened)
         else -> return
     }
     Row(
@@ -162,6 +175,7 @@ private fun ListenedLine(activity: ActivityUi) {
 
 @Composable
 private fun ActivityChart(days: List<ActivityDayUi>, copy: ProgressCopy) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
     val density = LocalDensity.current
@@ -265,13 +279,17 @@ private fun ActivityChart(days: List<ActivityDayUi>, copy: ProgressCopy) {
                     .matchParentSize()
                     .pointerInput(count, width) {
                         detectTapGestures { offset ->
+                            UiTelemetry.tap(screen, "activity_chart_day")
                             val index = slotOf(offset.x)
                             chosenIndex = if (chosenIndex == index) null else index
                         }
                     }
                     .pointerInput(count, width) {
                         detectHorizontalDragGestures(
-                            onDragStart = { offset -> chosenIndex = slotOf(offset.x) },
+                            onDragStart = { offset ->
+                                UiTelemetry.gesture(screen, UiTelemetry.Gestures.DRAG, "activity_chart")
+                                chosenIndex = slotOf(offset.x)
+                            },
                             onHorizontalDrag = { change, _ -> chosenIndex = slotOf(change.position.x) },
                         )
                     },
@@ -288,6 +306,7 @@ private fun ActivityChart(days: List<ActivityDayUi>, copy: ProgressCopy) {
                             .fillMaxHeight()
                             .semantics {
                                 contentDescription = description
+                                role = Role.Button
                                 selected = chosenIndex == index
                                 onClick(label = null) {
                                     chosenIndex = if (chosenIndex == index) null else index
@@ -343,7 +362,11 @@ private fun DayLabels(days: List<ActivityDayUi>, copy: ProgressCopy) {
     Row(Modifier.fillMaxWidth()) {
         days.forEachIndexed { index, day ->
             val isToday = index == count - 1
-            val labelled = (index % LabelEvery == 0 && index <= count - LabelClearance) || isToday
+            val labelled = if (count <= WeekLabelDays) {
+                (index % 2 == 0 && index <= count - 2) || isToday
+            } else {
+                (index % LabelEvery == 0 && index <= count - LabelClearance) || isToday
+            }
             val align = when {
                 index == 0 -> Alignment.Start
                 isToday -> Alignment.End

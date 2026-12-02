@@ -40,23 +40,23 @@ class LessonCopyTest {
         AppLanguage.entries.forEach { language ->
             val copy = lessonCopy(language)
             val texts = listOf(
-                copy.minutesLeft(12), copy.stepProgress(2, 5), copy.stepDescription("x", 1, 3), copy.listenHint(3, 2),
-                copy.listenHint(3, 0), copy.range(3, 3), copy.range(3, 9), copy.overdue(4), copy.hardCount(2),
-                copy.streak(7), copy.forecastFinish("14"), copy.forecastBehind(12), copy.repetitions(3),
+                copy.minutesLeft(12), copy.stepProgress(2, 5), copy.listenHint(3),
+                copy.range(3, 3), copy.range(3, 9), copy.overdue(4), copy.hardCount(2),
+                copy.streak(7), copy.repetitions(3),
                 copy.tomorrow("x 6–10", 3), copy.tomorrow(null, 2), copy.tomorrow("x 1–5", 0),
             )
             texts.forEach { assertTrue('{' !in it && '}' !in it, "$language leaves a placeholder: $it") }
             assertTrue("12" in copy.minutesLeft(12), "$language minutes")
-            assertTrue("3" in copy.listenHint(3, 2) && "2" in copy.listenHint(3, 2), "$language listen hint")
+            assertTrue("3" in copy.listenHint(3), "$language listen hint")
         }
     }
 
     @Test
     fun theHeaderStepsFollowTheBrief() {
         val ru = lessonCopy(AppLanguage.RU)
-        assertEquals(listOf("Новое", "Недавнее", "Старое"), listOf(ru.stepNew, ru.stepRecent, ru.stepOld))
+        assertEquals(listOf("Новое", "Недавнее", "Повторение"), listOf(ru.stepNew, ru.stepRecent, ru.stepOld))
         assertEquals("Урок дня", ru.title)
-        assertEquals(listOf("Послушай", "Прочитай", "Вспомни"), listOf(ru.phaseListen, ru.phaseRead, ru.phaseRecall))
+        assertEquals(listOf("Слушать", "Читать", "Вспомнить"), listOf(ru.phaseListen, ru.phaseRead, ru.phaseRecall))
     }
 
     @Test

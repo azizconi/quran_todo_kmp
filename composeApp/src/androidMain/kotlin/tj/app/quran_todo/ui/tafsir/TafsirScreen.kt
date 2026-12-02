@@ -1,10 +1,14 @@
 package tj.app.quran_todo.ui.tafsir
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +32,21 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -54,6 +71,16 @@ import tj.app.quran_todo.ui.i18n.rememberTafsirCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.theme.QhSpacing
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateAction
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.components.LocalToaster
+import tj.app.quran_todo.ui.components.ToastKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
@@ -67,6 +94,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val viewModel = koinViewModel<TafsirViewModel>(parameters = { parametersOf(route) })
     val language = LocalAppLanguage.current
     val copy = rememberTafsirCopy(language)
+    val toaster = LocalToaster.current
     val settingsCopy = rememberSettingsCopy(language)
     LaunchedEffect(language) { viewModel.onLanguage(language) }
 
@@ -75,6 +103,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val load by viewModel.load.collectAsState()
     val page by viewModel.page.collectAsState()
     val surahName by viewModel.surahName.collectAsState()
+    val stateCopy = rememberStateCopy(language)
 
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -85,6 +114,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
     val bodySize = (fontSize * 0.62f).coerceIn(15f, 24f)
     val bodyStyle = remember(type, bodySize) { type.body.copy(fontSize = bodySize.sp, lineHeight = (bodySize * 1.55f).sp) }
     val arabicBodyStyle = remember(type, quranFamily, bodySize) { type.quranBody(quranFamily, (bodySize * 1.25f).sp) }
+    val reduced = LocalReducedMotion.current
 
     AboutScaffold(title = copy.title, backLabel = settingsCopy.native.back, onBack = onBack) { stagger ->
         // Which ayah, and the arrows.
@@ -97,31 +127,55 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = copy.previousAyah,
-                onClick = { viewModel.go(-1) },
+                onClick = tracked("tafsir_screen_go") { viewModel.go(-1) },
                 enabled = ayah > 1,
             )
-            Text(
-                text = "$surahName · ${copy.ayahWord} $ayah",
-                style = type.title2,
-                color = colors.ink,
-                textAlign = TextAlign.Center,
+            // The number rolls up or down with the ayah (the reduced motion: a plain fade).
+            AnimatedContent(
+                targetState = ayah,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = QhSpacing.x2),
-            )
+                transitionSpec = {
+                    if (reduced) {
+                        fadeIn(tween(QhMotion.Short)) togetherWith fadeOut(tween(QhMotion.Short))
+                    } else if (targetState > initialState) {
+                        (slideInVertically(tween(QhMotion.Short)) { it / 2 } + fadeIn(tween(QhMotion.Short))) togetherWith
+                            (slideOutVertically(tween(QhMotion.Short)) { -it / 2 } + fadeOut(tween(QhMotion.Short)))
+                    } else {
+                        (slideInVertically(tween(QhMotion.Short)) { -it / 2 } + fadeIn(tween(QhMotion.Short))) togetherWith
+                            (slideOutVertically(tween(QhMotion.Short)) { it / 2 } + fadeOut(tween(QhMotion.Short)))
+                    }
+                },
+                label = "tafsir-ayah-number",
+            ) { number ->
+                Text(
+                    text = "$surahName · ${copy.ayahWord} $number",
+                    style = type.title2,
+                    color = colors.ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             QhIconButton(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = copy.nextAyah,
-                onClick = { viewModel.go(1) },
+                onClick = tracked("tafsir_screen_go_2") { viewModel.go(1) },
                 enabled = ayah < viewModel.ayahCount,
             )
         }
 
         // The ayah and its translation.
-        page?.let { shown ->
-            QhCard(Modifier.staggeredEnter(1, stagger)) {
+        // The ayah cross-fades to the next one (the card keeps its place; a fade under reduced motion too).
+        AnimatedContent(
+            targetState = page,
+            contentKey = { it?.arabic },
+            transitionSpec = { fadeIn(tween(QhMotion.Medium)) togetherWith fadeOut(tween(QhMotion.Short)) },
+            label = "tafsir-ayah-card",
+        ) { shown ->
+            if (shown != null) QhCard(Modifier.staggeredEnter(1, stagger)) {
                 Text(
-                    text = shown.arabic,
+                    text = displayQuranText(shown.arabic),
                     style = arabicStyle,
                     color = colors.ink,
                     modifier = Modifier.fillMaxWidth(),
@@ -148,7 +202,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
             TafsirSource.chipsFor(language).forEach { entry ->
-                QhChip(label = copy.chip(entry), selected = entry == source, onClick = { viewModel.select(entry) })
+                QhChip(label = copy.chip(entry), selected = entry == source, onClick = tracked("tafsir_screen_select") { viewModel.select(entry) })
             }
         }
 
@@ -160,12 +214,29 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         ) {
             when (val state = load) {
-                TafsirLoad.Loading -> LoadingLine(copy)
-                TafsirLoad.Missing -> NeedInternet(copy, onRetry = viewModel::retry)
+                TafsirLoad.Loading -> LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
+                // No network and no copy on the phone: the lantern; "Try again" asks once more, "Download the tafsir for later" keeps
+                // trying quietly in the background and says so.
+                TafsirLoad.Missing -> StateView(StateScreen.TAFSIR, StateKind.OFFLINE) { action ->
+                    if (action == StateAction.DOWNLOAD_FOR_OFFLINE) {
+                        viewModel.downloadLater()
+                        toaster.show(copy.downloadLaterNote, ToastKind.Info)
+                    } else {
+                        viewModel.retry()
+                    }
+                }
                 is TafsirLoad.Ready -> {
                     val passage = page?.passage
                     if (page != null && passage == null) {
-                        Text(copy.noCommentary, style = type.callout, color = colors.inkSecondary)
+                        StateView(
+                            StateScreen.TAFSIR,
+                            StateKind.EMPTY,
+                            title = stateCopy.tafsirEmpty(copy.chip(source)),
+                        ) {
+                            // "Another tafsir": the next book of the chips.
+                            val books = TafsirSource.chipsFor(language)
+                            books.getOrNull((books.indexOf(source) + 1) % books.size.coerceAtLeast(1))?.let(viewModel::select)
+                        }
                     } else if (passage != null) {
                         PassageNotes(copy, source, viewModel.surah, passage, language)
                         PassageText(
@@ -213,25 +284,37 @@ private fun PassageText(
     bodyStyle: TextStyle,
     quranFamily: FontFamily,
 ) {
+    val face = LocalReadingFontStyle.current
     val colors = QhTheme.colors
-    val blocks by produceState<List<AnnotatedString>?>(null, passage.text, quranFamily) {
-        value = withContext(Dispatchers.Default) { blocksOf(passage.text, quranFamily) }
+    // The Arabic commentary (Muyassar) is set right to left and end-aligned; the Arabic runs of the others are 1.1 times the text.
+    val rtl = source == TafsirSource.Muyassar
+    val arabicSize = if (rtl) bodyStyle.fontSize else bodyStyle.fontSize * 1.1f
+    val blocks by produceState<List<AnnotatedString>?>(null, passage.text, quranFamily, arabicSize) {
+        value = withContext(Dispatchers.Default) { blocksOf(passage.text, quranFamily, arabicSize) }
     }
     val shown = blocks
     if (shown == null) {
-        // The HTML of a long text takes a moment to read: the same line as for the network, no jump.
-        CircularProgressIndicator(Modifier.size(20.dp), color = colors.primary, strokeWidth = 2.dp)
+        // The HTML of a long text takes a moment to read: the same skeleton as for the network, no jump.
+        LoadingGateBox(loading = true, skeleton = { ParagraphSkeleton() }) {}
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        shown.forEach { block ->
-            Text(text = block, style = bodyStyle, color = colors.ink, modifier = Modifier.fillMaxWidth())
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+            shown.forEach { block ->
+                Text(
+                    text = displayQuranText(block, face),
+                    style = bodyStyle,
+                    color = colors.ink,
+                    textAlign = if (rtl) TextAlign.End else TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
 
 /** The text as the screen draws it: plain paragraphs, or the HTML of [TafsirHtml.blocks] read by `AnnotatedString.fromHtml`. */
-private fun blocksOf(text: String, quranFamily: FontFamily): List<AnnotatedString> {
+private fun blocksOf(text: String, quranFamily: FontFamily, arabicSize: TextUnit): List<AnnotatedString> {
     val html = TafsirHtml.isHtml(text)
     return TafsirHtml.blocks(text).map { block ->
         val annotated = if (html) {
@@ -243,7 +326,7 @@ private fun blocksOf(text: String, quranFamily: FontFamily): List<AnnotatedStrin
         } else {
             AnnotatedString(block)
         }
-        withArabicFont(trimmed(annotated), quranFamily)
+        withArabicFont(trimmed(annotated), quranFamily, arabicSize)
     }
 }
 
@@ -258,27 +341,24 @@ private fun trimmed(text: AnnotatedString): AnnotatedString {
 private val ArabicRun = Regex("[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF][\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF\\s]*")
 
 /** Arabic inside a Russian or English commentary (the ayahs it quotes) is drawn in the reading font; the text keeps its direction. */
-private fun withArabicFont(text: AnnotatedString, family: FontFamily): AnnotatedString {
+private fun withArabicFont(text: AnnotatedString, family: FontFamily, size: TextUnit): AnnotatedString {
     val runs = ArabicRun.findAll(text.text).toList()
     if (runs.isEmpty()) return text
     return buildAnnotatedString {
         append(text)
-        runs.forEach { run -> addStyle(SpanStyle(fontFamily = family), run.range.first, run.range.last + 1) }
+        runs.forEach { run -> addStyle(SpanStyle(fontFamily = family, fontSize = size), run.range.first, run.range.last + 1) }
     }
 }
 
+/** Five lines of a paragraph (the commentary is not ayahs: no circle with a number), shimmering; static under reduced motion. */
 @Composable
-private fun LoadingLine(copy: TafsirCopy) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        CircularProgressIndicator(Modifier.size(20.dp), color = QhTheme.colors.primary, strokeWidth = 2.dp)
-        Text(copy.loading, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
+private fun ParagraphSkeleton() {
+    Column(
+        Modifier.fillMaxWidth().clearAndSetSemantics { },
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+    ) {
+        ParagraphWidths.forEach { width -> Skeleton(Modifier.fillMaxWidth(width).height(16.dp)) }
     }
 }
 
-@Composable
-private fun NeedInternet(copy: TafsirCopy, onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-        Text(copy.needInternet, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary)
-        QhButton(text = copy.retry, onClick = onRetry, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
-    }
-}
+private val ParagraphWidths = floatArrayOf(1f, 0.96f, 0.99f, 0.93f, 0.6f)

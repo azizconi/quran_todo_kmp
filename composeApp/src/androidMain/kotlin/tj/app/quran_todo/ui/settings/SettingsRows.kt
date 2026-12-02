@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -38,21 +39,24 @@ import tj.app.quran_todo.ui.theme.tabular
  */
 @Composable
 internal fun SettingsSection(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     footnote: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title, Modifier.padding(horizontal = QhSpacing.x1))
-        Spacer(Modifier.height(QhSpacing.x2))
+        // A null title is a list with no header (the page title already says what it is).
+        if (title != null) {
+            QhSectionHeader(title)
+            Spacer(Modifier.height(QhSpacing.x2))
+        }
         QhCard(contentPadding = PaddingValues(0.dp), content = content)
         if (footnote != null) {
             Text(
                 text = footnote,
                 style = QhTheme.type.callout,
                 color = QhTheme.colors.inkSecondary,
-                modifier = Modifier.padding(start = QhSpacing.x1, end = QhSpacing.x1, top = QhSpacing.x2),
+                modifier = Modifier.padding(top = QhSpacing.x2),
             )
         }
     }
@@ -139,36 +143,10 @@ internal fun <T> ChipChoiceBlock(
                 QhChip(
                     label = labelOf(option),
                     selected = option == selected,
-                    onClick = { onSelect(option) },
+                    onClick = tracked("chip_choice_block_select") { onSelect(option) },
                 )
             }
         }
-    }
-}
-
-/**
- * The frame of a settings row with a custom [body] in the middle, laid out exactly like the design
- * system's rows (16dp inset, 12dp gaps, 56dp minimum height, 32dp icon tile).
- */
-@Composable
-internal fun SettingsRowFrame(
-    icon: ImageVector,
-    tint: Color,
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
-    body: @Composable ColumnScope.() -> Unit,
-) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QhIconTile(icon, tint = tint)
-        Column(Modifier.weight(1f), content = body)
-        if (trailing != null) trailing()
     }
 }
 
@@ -190,6 +168,7 @@ internal fun StepperRow(
     decreaseLabel: String,
     increaseLabel: String,
     modifier: Modifier = Modifier,
+    element: String = "stepper_row",
 ) {
     Column(
         modifier
@@ -216,6 +195,7 @@ internal fun StepperRow(
                 canIncrease = canIncrease,
                 decreaseLabel = decreaseLabel,
                 increaseLabel = increaseLabel,
+                element = element,
             )
         }
         if (description != null) {

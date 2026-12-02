@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +63,7 @@ internal fun AboutScaffold(
     Box(
         Modifier
             .fillMaxSize()
-            .background(QhTheme.colors.bg),
+            .background(QhTheme.colors.bgGrouped),
     ) {
         Column(
             Modifier
@@ -75,6 +76,7 @@ internal fun AboutScaffold(
             content(stagger)
         }
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = title,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->
@@ -85,7 +87,7 @@ internal fun AboutScaffold(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
-                    onClick = onBack,
+                    onClick = tracked("about_scaffold_back", onBack),
                     filled = false,
                 )
             },

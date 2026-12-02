@@ -1,5 +1,9 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -53,6 +57,7 @@ import tj.app.quran_todo.ui.reader.components.SheetTitle
 import tj.app.quran_todo.ui.reader.components.rememberSheetCloser
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** Origin of a reader opened from the sheet of similar ayahs: it matches no shared element, so the reader simply slides in. */
 internal const val SimilarOrigin = "similar"
@@ -122,10 +127,11 @@ private fun SimilarSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close = rememberSheetCloser(sheetState, onDismiss)
     val family = getQuranFontFamily()
-    val arabicStyle = remember(type, family) { type.quranBody(family, 24.sp) }
+    val arabicSize = rememberArabicSize(24f)
+    val arabicStyle = remember(type, family, arabicSize) { type.quranBody(family, arabicSize) }
     val accent = colors.primary
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SIMILAR) {
         Column(
             Modifier
                 .heightIn(max = 680.dp)
@@ -165,7 +171,7 @@ private fun SimilarSheet(
                         QhChip(
                             label = if (repeats.inOneSurah) place.ayah.toString() else label(place),
                             selected = false,
-                            onClick = { onOpen(place) },
+                            onClick = tracked("similar_sheet_open") { onOpen(place) },
                         )
                     }
                 }
@@ -182,13 +188,13 @@ private fun SimilarSheet(
                         copy = copy,
                         arabicStyle = arabicStyle,
                         accent = accent,
-                        onClick = { onOpen(place.key) },
+                        onClick = tracked("similar_sheet_open_2") { onOpen(place.key) },
                     )
                 }
                 if (ui.canTellApart) {
                     QhButton(
                         text = copy.tellApart,
-                        onClick = {
+                        onClick = tracked("similar_sheet_tell_apart") {
                             onTellApart()
                             close()
                         },
@@ -240,7 +246,7 @@ private fun PlaceCard(
             }
         }
         Text(
-            text = text,
+            text = displayQuranText(text, LocalReadingFontStyle.current),
             style = arabicStyle,
             color = colors.ink,
             textAlign = TextAlign.Start,

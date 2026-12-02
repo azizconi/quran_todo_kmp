@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,7 +92,7 @@ private fun SourceRow(item: SourceItem, copy: TrustCopy, onOpen: (String) -> Uni
     val colors = QhTheme.colors
     val url = item.url
     val clickable = if (url != null) {
-        Modifier.pressable(onClick = { onOpen(url) }, scale = 0.99f, onClickLabel = copy.openLink)
+        Modifier.pressable(onClick = tracked("source_row_open") { onOpen(url) }, scale = 0.99f, onClickLabel = copy.openLink)
     } else {
         Modifier
     }
@@ -106,12 +107,13 @@ private fun SourceRow(item: SourceItem, copy: TrustCopy, onOpen: (String) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = item.title, style = QhTheme.type.title2, color = colors.ink)
+            Text(text = item.shownTitle(LocalAppLanguage.current), style = QhTheme.type.title2, color = colors.ink)
             if (item.author != null) {
                 Text(text = item.author, style = QhTheme.type.callout, color = colors.ink)
             }
-            if (item.provider != null) {
-                Text(text = item.provider, style = QhTheme.type.callout, color = colors.inkSecondary)
+            val provider = item.shownProvider()
+            if (provider != null) {
+                Text(text = provider, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
             if (item.license != null) {
                 Text(

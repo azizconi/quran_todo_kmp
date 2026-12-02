@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.drill
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -9,6 +11,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.alpha
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +83,12 @@ import tj.app.quran_todo.ui.reader.splitBismillah
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.quiz.LeaveConfirmDialog
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /**
  * The drill of the difficult ayahs (`Dest.HardDrill`, task F2a): the ayahs the person marked as hard, in the order of the mushaf, at most
@@ -110,7 +124,24 @@ fun DrillScreen(onBack: () -> Unit) {
         viewModel.exit()
         onBack()
     }
-    BackHandler { leave() }
+    // Leaving in the middle of the practice asks first; what was answered is saved either way.
+    var askLeave by rememberSaveable { mutableStateOf(false) }
+    val midway = card != null && card.index > 0
+    val requestLeave: () -> Unit = { if (midway) askLeave = true else leave() }
+    BackHandler { requestLeave() }
+    if (askLeave && midway) {
+        LeaveConfirmDialog(
+            title = copy.leaveTitle,
+            body = copy.leaveBody,
+            stay = copy.leaveStay,
+            leave = copy.leaveConfirm,
+            onStay = { askLeave = false },
+            onLeave = {
+                askLeave = false
+                leave()
+            },
+        )
+    }
 
     val cardState = rememberUpdatedState(card)
     val host = remember(viewModel, recallCopy) { DrillHost(viewModel, cardState, hintState, recallCopy) }
@@ -121,7 +152,11 @@ fun DrillScreen(onBack: () -> Unit) {
             .background(QhTheme.colors.bg),
     ) {
         Column(Modifier.fillMaxSize()) {
-            DrillTopBar(copy = copy, ui = ui, onClose = leave)
+            DrillTopBar(copy = copy, ui = ui, onClose = requestLeave)
+            // The first card says what the hard places are; later cards do not repeat it.
+            if (card != null && card.index == 0) {
+                FeatureLead(FeatureId.HARD_PLACES, Modifier.padding(horizontal = QhSpacing.screen).padding(top = QhSpacing.x1))
+            }
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when (val state = ui) {
                     DrillUi.Loading -> DrillLoading()
@@ -172,11 +207,6 @@ private class DrillHost(
 
     override fun markEarly(mark: AyahMark, position: Int) = viewModel.mark(mark, position, early = true)
 
-    override fun hideMore(position: Int) {
-        val inSurah = session?.items?.getOrNull(position)?.inSurah ?: return
-        viewModel.hideMore(position, words(inSurah)?.wordCount ?: return)
-    }
-
     override fun peekWord(position: Int, word: Int) = viewModel.peekWord(position, word)
 
     override fun peekAyah(position: Int) = viewModel.peekAyah(position)
@@ -199,7 +229,7 @@ private fun DrillTopBar(copy: DrillCopy, ui: DrillUi, onClose: () -> Unit) {
                 .padding(start = 4.dp, end = QhSpacing.screen),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = onClose, filled = false)
+            QhIconButton(icon = Icons.Rounded.Close, contentDescription = copy.exit, onClick = tracked("drill_top_bar_close", onClose), filled = false)
             Text(
                 text = copy.title,
                 style = QhTheme.type.title1,
@@ -327,7 +357,7 @@ private fun DrillCard(viewModel: DrillViewModel, host: DrillHost, copy: DrillCop
         Column(Modifier.fillMaxWidth().hifzRow(state)) {
             HifzAyahContent(
                 state = state,
-                arabic = splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text),
+                arabic = displayQuranText(splitBismillah(ayah.surahNumber, ayah.numberInSurah, ayah.text)),
                 arabicStyle = arabicStyle,
                 translation = null,
                 translationStyle = QhTheme.type.body,
@@ -341,6 +371,24 @@ private fun DrillCard(viewModel: DrillViewModel, host: DrillHost, copy: DrillCop
 @Composable
 private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDone: () -> Unit) {
     val colors = QhTheme.colors
+    val haptics = LocalHaptics.current
+    val reduced = LocalReducedMotion.current
+    // The check and the words fade in and rise 12 dp; the finish is a success.
+    var shown by remember { mutableStateOf(false) }
+    val fade by animateFloatAsState(
+        targetValue = if (shown || reduced) 1f else 0f,
+        animationSpec = QhMotion.enter(QhMotion.Long),
+        label = "drill-done-fade",
+    )
+    val rise by animateDpAsState(
+        targetValue = if (shown || reduced) 0.dp else 12.dp,
+        animationSpec = QhMotion.enter(QhMotion.Long),
+        label = "drill-done-rise",
+    )
+    LaunchedEffect(Unit) {
+        haptics.perform(HapticKind.Success)
+        shown = true
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -349,7 +397,10 @@ private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDo
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            Modifier.weight(1f),
+            Modifier
+                .weight(1f)
+                .alpha(fade)
+                .offset(y = rise),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3, Alignment.CenterVertically),
         ) {
@@ -371,6 +422,6 @@ private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDo
                 Text(text = copy.more(done.more), style = QhTheme.type.callout, color = colors.inkSecondary, textAlign = TextAlign.Center)
             }
         }
-        QhButton(text = copy.done, onClick = onDone, modifier = Modifier.fillMaxWidth(), loading = saving, enabled = !saving)
+        QhButton(text = copy.done, onClick = tracked("drill_done_done", onDone), modifier = Modifier.fillMaxWidth(), loading = saving, enabled = !saving)
     }
 }

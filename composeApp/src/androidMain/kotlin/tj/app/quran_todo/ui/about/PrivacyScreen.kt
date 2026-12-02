@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mail
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material.icons.rounded.PhoneAndroid
@@ -38,7 +38,7 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
-import tj.app.quran_todo.ui.settings.PrivacyPolicyUrl
+import tj.app.quran_todo.ui.settings.privacyPolicyUrl
 import tj.app.quran_todo.ui.settings.configuredContactEmail
 import tj.app.quran_todo.ui.settings.openLink
 import tj.app.quran_todo.ui.settings.openMailTo
@@ -47,7 +47,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
  * The short privacy summary (`Dest.Privacy`): the main facts in a few lines. "Full text" opens
- * [PrivacyPolicyUrl] when the owner has set it; the contact button shows once a contact address is set.
+ * the published policy ([privacyPolicyUrl]); the contact button shows once a contact address is set.
  */
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
@@ -65,11 +65,10 @@ fun PrivacyScreen(onBack: () -> Unit) {
             Icons.Rounded.BarChart to colors.learned,
             Icons.Rounded.Lock to colors.primary,
             Icons.Rounded.Block to colors.gold,
-            Icons.Rounded.Mic to colors.primary,
             Icons.Rounded.DeleteOutline to colors.danger,
         )
     }
-    val fullTextUrl = PrivacyPolicyUrl
+    val fullTextUrl: String? = privacyPolicyUrl(language)
     val contactEmail = configuredContactEmail()
 
     AboutScaffold(
@@ -105,7 +104,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 if (fullTextUrl != null) {
                     QhButton(
                         text = copy.privacyFullText,
-                        onClick = {
+                        onClick = tracked("privacy_screen_open_link") {
                             if (!openLink(context, fullTextUrl)) {
                                 toaster.show(settingsCopy.linkUnavailable, ToastKind.Error)
                             }
@@ -117,7 +116,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 if (contactEmail != null) {
                     QhButton(
                         text = copy.privacyContact,
-                        onClick = {
+                        onClick = tracked("privacy_screen_open_mail_to") {
                             if (!openMailTo(context, contactEmail)) {
                                 toaster.show(settingsCopy.linkUnavailable, ToastKind.Error)
                             }

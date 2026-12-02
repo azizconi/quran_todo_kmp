@@ -1,0 +1,1981 @@
+﻿key,ru,en,uz
+A11yCopy:a11yCopy.sheetHandle,Ручка панели,Sheet handle,Panel tutqichi
+A11yCopy:a11yCopy.sheetClose,Закрыть панель,Close sheet,Panelni yopish
+A11yCopy:a11yCopy.wheelMore,Больше,More,Ko'proq
+A11yCopy:a11yCopy.wheelLess,Меньше,Less,Kamroq
+A11yCopy:a11yCopy.heatPreviousDay,Предыдущий день,Previous day,Oldingi kun
+A11yCopy:a11yCopy.heatNextDay,Следующий день,Next day,Keyingi kun
+A11yCopy:a11yCopy.heatPreviousWeek,Предыдущая неделя,Previous week,Oldingi hafta
+A11yCopy:a11yCopy.heatNextWeek,Следующая неделя,Next week,Keyingi hafta
+AnalyticsCopy:analyticsCopy.detailsTitle,Подробно,In detail,Batafsil
+AnalyticsCopy:analyticsCopy.detailsBody,"Вспомнили с первого раза: по сурам и джузам, календарь года, прогноз по сурам и самые трудные места.","Recalled first time, by surah and juz, a calendar of the year, a forecast by surah and the hardest places.","Sura va juz bo‘yicha birinchi marta esga tushganlar, yil taqvimi, suralar prognozi va eng qiyin joylar."
+AnalyticsCopy:analyticsCopy.detailsOpen,Открыть подробности,Open the details,Batafsilni ochish
+AnalyticsCopy:analyticsCopy.notesRowTitle,Мои заметки,My notes,Eslatmalarim
+AnalyticsCopy:analyticsCopy.notesRowBody,Все ваши заметки к аятам в одном месте.,All your notes on ayahs in one place.,Oyatlarga yozgan barcha eslatmalaringiz bir joyda.
+AnalyticsCopy:analyticsCopy.screenTitle,Подробно,In detail,Batafsil
+AnalyticsCopy:analyticsCopy.back,Назад,Back,Orqaga
+AnalyticsCopy:analyticsCopy.retentionTitle,Вспомнили с первого раза,Recalled first time,Birinchi marta esga tushdi
+AnalyticsCopy:analyticsCopy.retentionHint,"Доля повторений без «Забыл» за 90 дней. Только там, где было хотя бы 3 повторения; слабые сверху.","The share of reviews without ""Forgot"" over 90 days. Only where there were at least 3 reviews; the weakest on top.",90 kunda «Unutdim»siz takrorlar ulushi. Kamida 3 takror bo‘lgan joylar; zaiflari tepada.
+AnalyticsCopy:analyticsCopy.toggleSurahs,Суры,Surahs,Suralar
+AnalyticsCopy:analyticsCopy.toggleJuz,Джузы,Juz,Juzlar
+AnalyticsCopy:analyticsCopy.retentionEmpty,Пока мало повторений: нужно хотя бы 3 в одной суре.,Not enough reviews yet: at least 3 in one surah.,Takror hali kam: bitta surada kamida 3 ta kerak.
+AnalyticsCopy:analyticsCopy.heatTitle,Календарь года,Year calendar,Yil taqvimi
+AnalyticsCopy:analyticsCopy.heatHint,"Каждая клетка — день. Чем темнее, тем больше было занятий.","Each cell is a day. The darker, the more you studied.","Har bir katak — bir kun. Qanchalik to‘q bo‘lsa, shunchalik ko‘p shug‘ullangansiz."
+AnalyticsCopy:analyticsCopy.legendLess,Меньше,Less,Kamroq
+AnalyticsCopy:analyticsCopy.legendMore,Больше,More,Ko‘proq
+AnalyticsCopy:analyticsCopy.legendPause,Пауза плана,Plan pause,Reja pauzasi
+AnalyticsCopy:analyticsCopy.activeDaysFmt,Дней с занятиями: {n},Days with studying: {n},Mashg‘ulot kunlari: {n}
+AnalyticsCopy:analyticsCopy.previousYear,Предыдущий год,Previous year,Oldingi yil
+AnalyticsCopy:analyticsCopy.nextYear,Следующий год,Next year,Keyingi yil
+AnalyticsCopy:analyticsCopy.dayNewFmt,новое {n},new {n},yangi {n}
+AnalyticsCopy:analyticsCopy.dayReviewedFmt,повторено {n},reviewed {n},takror {n}
+AnalyticsCopy:analyticsCopy.dayListenedFmt,прослушано {n},listened {n},tinglangan {n}
+AnalyticsCopy:analyticsCopy.dayNothing,занятий не было,no studying,mashg‘ulot bo‘lmagan
+AnalyticsCopy:analyticsCopy.dayPause,пауза плана,plan pause,reja pauzasi
+AnalyticsCopy:analyticsCopy.forecastTitle,Прогноз по сурам,Forecast by surah,Suralar prognozi
+AnalyticsCopy:analyticsCopy.forecastHint,Когда вы закончите каждую суру плана в нынешнем темпе.,When you will finish each surah of the plan at the current pace.,Hozirgi sur’atda reja suralarining har birini qachon tugatasiz.
+AnalyticsCopy:analyticsCopy.forecastLearned,пройдена,covered,o‘tildi
+AnalyticsCopy:analyticsCopy.forecastCurrent,сейчас,now,hozir
+AnalyticsCopy:analyticsCopy.forecastLeftFmt,осталось {n},{n} left,{n} qoldi
+AnalyticsCopy:analyticsCopy.forecastEmpty,"Составьте план, и здесь появится прогноз по сурам.",Make a plan and the forecast by surah will appear here.,"Reja tuzing, suralar prognozi shu yerda paydo bo‘ladi."
+AnalyticsCopy:analyticsCopy.hardPlacesTitle,Самые трудные места,Hardest places,Eng qiyin joylar
+AnalyticsCopy:analyticsCopy.hardPlacesHint,"Аяты, на которых за 90 дней чаще всего ставили «Трудно» или «Забыл», и аяты с отметкой сейчас.","Ayahs graded ""Hard"" or ""Forgot"" most often in 90 days, and ayahs marked now.",90 kunda eng ko‘p «Qiyin» yoki «Unutdim» baho olgan oyatlar va hozir belgilanganlari.
+AnalyticsCopy:analyticsCopy.hardPlacesTrain,Тренировать,Practice,Mashq qilish
+AnalyticsCopy:analyticsCopy.hardPlacesEmpty,Трудных мест нет. Так держать.,No hard places. Keep it up.,Qiyin joylar yo‘q. Shunday davom eting.
+AnalyticsCopy:analyticsCopy.hardPlaceFmt,{name} · аят {n},{name} · ayah {n},{name} · {n}-oyat
+AnalyticsCopy:analyticsCopy.hardMissesFmt,{n} раз,{n} times,{n} marta
+AnalyticsCopy:analyticsCopy.hardMarked,отмечен,marked,belgilangan
+AnalyticsCopy:analyticsCopy.periodCustom,Свой период,Custom period,O‘z davrim
+AnalyticsCopy:analyticsCopy.formatImage,Картинка,Image,Rasm
+AnalyticsCopy:analyticsCopy.formatText,Текст,Text,Matn
+AnalyticsCopy:analyticsCopy.formatTitle,Формат,Format,Format
+AnalyticsCopy:analyticsCopy.pickRangeTitle,Выберите даты отчёта,Choose the dates of the report,Hisobot sanalarini tanlang
+AnalyticsCopy:analyticsCopy.pickRangeConfirm,Готово,Done,Tayyor
+AnalyticsCopy:analyticsCopy.pickRangeCancel,Отмена,Cancel,Bekor qilish
+AnalyticsCopy:analyticsCopy.reportStripLabel,Дни периода,Days of the period,Davr kunlari
+AnalyticsCopy:analyticsCopy.notesTitle,Мои заметки,My notes,Eslatmalarim
+AnalyticsCopy:analyticsCopy.notesSearch,Поиск по заметкам,Search notes,Eslatmalardan qidirish
+AnalyticsCopy:analyticsCopy.notesSearchClear,Очистить поиск,Clear search,Qidiruvni tozalash
+AnalyticsCopy:analyticsCopy.notesEmptyTitle,Заметок пока нет,No notes yet,Hozircha eslatma yo‘q
+AnalyticsCopy:analyticsCopy.notesEmptyBody,"Откройте аят в Коране, нажмите «Заметка» в листе аята и запишите мысль. Она появится здесь.","Open an ayah in the reader, tap ""Note"" in the ayah sheet and write a thought. It will appear here.","O‘quvchida oyatni oching, oyat oynasidagi «Eslatma»ni bosing va fikringizni yozing. U shu yerda ko‘rinadi."
+AnalyticsCopy:analyticsCopy.notesNoMatchTitle,Ничего не найдено,Nothing found,Hech narsa topilmadi
+AnalyticsCopy:analyticsCopy.notesNoMatchBody,Попробуйте другое слово.,Try another word.,Boshqa so‘zni sinab ko‘ring.
+AnalyticsCopy:analyticsCopy.notesDeleted,Заметка удалена,Note deleted,Eslatma o‘chirildi
+AnalyticsCopy:analyticsCopy.notesUndo,Отменить,Undo,Bekor qilish
+AnalyticsCopy:analyticsCopy.notesAyahFmt,{name} · аят {n},{name} · ayah {n},{name} · {n}-oyat
+AnalyticsCopy:analyticsCopy.notesDeleteDescription,Удалить заметку,Delete the note,Eslatmani o‘chirish
+AudioCopy:audioCopy.reciterSheetTitle,Чтец,Reciter,Qori
+AudioCopy:audioCopy.reciterSheetHint,"Голос, которым читаются аяты. Нажмите ▶, чтобы послушать образец.",The voice that reads the ayahs. Tap ▶ to hear a sample.,Oyatlarni o‘qiydigan ovoz. Namunani eshitish uchun ▶ ni bosing.
+AudioCopy:audioCopy.playSample,Послушать образец,Play sample,Namunani eshitish
+AudioCopy:audioCopy.stopSample,Остановить образец,Stop sample,Namunani to‘xtatish
+AudioCopy:audioCopy.sampleFailed,Нет связи,No connection,Aloqa yo‘q
+AudioCopy:audioCopy.groupTeaching,Для заучивания,For memorizing,Yodlash uchun
+AudioCopy:audioCopy.groupMurattal,Чтение (муратталь),Reading (murattal),O‘qish (murattal)
+AudioCopy:audioCopy.groupMujawwad,Распевное чтение (муджаввад),Melodic reading (mujawwad),Navoli o‘qish (mujavvad)
+AudioCopy:audioCopy.groupTeachingHint,"Медленно, с паузами для повтора","Slow, with pauses to repeat","Sekin, takrorlash uchun pauzalar bilan"
+AudioCopy:audioCopy.backgroundTitle,Звук при выключенном экране,Sound with the screen off,Ekran o‘chiq paytida ovoz
+AudioCopy:audioCopy.backgroundAllowed,Разрешено,Allowed,Ruxsat berilgan
+AudioCopy:audioCopy.backgroundRestricted,Ограничено системой,Limited by the system,Tizim cheklagan
+AudioCopy:audioCopy.backgroundOpenSettings,Открыть настройки,Open settings,Sozlamalarni ochish
+AudioCopy:audioCopy.backgroundCard,"Звук остановился, когда погас экран? Разрешите приложению работать в фоне.",Did the sound stop when the screen went off? Let the app run in the background.,Ekran o‘chganda ovoz to‘xtadimi? Ilovaga fonda ishlashga ruxsat bering.
+AudioCopy:audioCopy.backgroundNotNow,Не сейчас,Not now,Hozir emas
+AudioCopy:audioCopy.backgroundVendorHint,"На Xiaomi, Huawei и других: Настройки → Батарея → приложение → Без ограничений","On Xiaomi, Huawei and others: Settings → Battery → the app → No restrictions","Xiaomi, Huawei va boshqalarda: Sozlamalar → Batareya → ilova → Cheklovsiz"
+AudioCopy:audioCopy.styles,"Учитель: медленная фраза, затем пауза, чтобы повторить за ним","The teacher: a slow phrase, then a pause for you to repeat it","Muallim: sekin ibora, so‘ng takrorlash uchun pauza"
+AudioCopy:audioCopy.#1,"Средний темп, мягкий голос","Medium tempo, soft voice","O‘rtacha tezlik, mayin ovoz"
+AudioCopy:audioCopy.#2,"Медленно и очень чётко, удобно для заучивания","Slow and very clear, good for memorizing","Sekin va juda aniq, yodlash uchun qulay"
+AudioCopy:audioCopy.#3,Спокойно и неторопливо,Calm and unhurried,Sokin va shoshilmasdan
+AudioCopy:audioCopy.#4,"Классический голос, живой темп","Classic voice, lively tempo","Klassik ovoz, jonli tezlik"
+AudioCopy:audioCopy.#5,"Имам Запретной мечети, чётко и плавно","Imam of the Sacred Mosque, clear and flowing","Haram imomi, aniq va ravon"
+AudioCopy:audioCopy.#6,"Тихий, мягкий голос",Soft and quiet voice,"Yumshoq, sokin ovoz"
+AudioCopy:audioCopy.#7,Нежно и неторопливо,Tender and unhurried,Mayin va shoshilmasdan
+AudioCopy:audioCopy.#8,"Имам Запретной мечети, быстро и сильно","Imam of the Sacred Mosque, fast and strong","Haram imomi, tez va kuchli"
+AudioCopy:audioCopy.#9,"Спокойно, египетская школа","Calm, in the Egyptian school","Sokin, Misr maktabi"
+AudioCopy:audioCopy.#10,"Распевно, с долгими протяжными дыханиями","Melodic, with long drawn-out breaths","Navoli, uzoq cho‘ziladigan nafas bilan"
+AudioCopy:audioCopy.#11,"Распевно, медленно и протяжно","Melodic, slow and drawn-out","Navoli, sekin va cho‘ziq"
+AyahActionsCopy:ayahActionsCopy.listen,Слушать,Listen,Tinglash
+AyahActionsCopy:ayahActionsCopy.repeat,Повтор,Repeat,Takror
+AyahActionsCopy:ayahActionsCopy.more,Ещё,More,Yana
+AyahActionsCopy:ayahActionsCopy.offerQuestion,Показать перевод под аятами?,Show the translation under the ayahs?,Oyatlar ostida tarjima ko'rsatilsinmi?
+AyahActionsCopy:ayahActionsCopy.yes,Да,Yes,Ha
+AyahActionsCopy:ayahActionsCopy.no,Нет,No,Yo'q
+ConsentCopy:consentCopy.toggle,Помочь улучшить приложение,Help improve the app,Ilovani yaxshilashga yordam berish
+ConsentCopy:consentCopy.body,"Помогите понять, чем пользуются в приложении. Анонимно: без заметок, текста и вашего имени. Выключить — в Настройках.","Help us understand what is used in the app. Anonymous: no notes, no text, no name. You can turn it off in Settings.","Ilovadan nimalar ishlatilishini tushunishga yordam bering. Anonim: eslatmalar, matn va ismingizsiz. Sozlamalarda o‘chirish mumkin."
+DownloadsCopy:downloadsCopy.title,Загрузки и хранилище,Downloads and storage,Yuklashlar va xotira
+DownloadsCopy:downloadsCopy.back,Назад,Back,Orqaga
+DownloadsCopy:downloadsCopy.reciter,Чтец,Reciter,Qori
+DownloadsCopy:downloadsCopy.reciterHint,Меняется в настройках звука.,Change it in the sound settings.,Ovoz sozlamalarida o‘zgartiriladi.
+DownloadsCopy:downloadsCopy.wifiOnly,Только по Wi-Fi,Wi-Fi only,Faqat Wi-Fi orqali
+DownloadsCopy:downloadsCopy.wifiOnlyHint,Мобильный интернет не используется.,Mobile data is not used.,Mobil internet ishlatilmaydi.
+DownloadsCopy:downloadsCopy.withTranslation,С переводом: {language},With translation: {language},Tarjima bilan: {language}
+DownloadsCopy:downloadsCopy.withTranslationHint,"Перевод небольшой, он скачивается раньше аудио.",The translation is small and comes before the audio.,"Tarjima kichik, u audiodan oldin yuklanadi."
+DownloadsCopy:downloadsCopy.queueTitle,Загрузка: {title} · {done} из {total},Downloading: {title} · {done} of {total},Yuklanmoqda: {title} · {done} / {total}
+DownloadsCopy:downloadsCopy.queueWaiting,Ещё в очереди: {n},{n} more in the queue,Navbatda yana: {n}
+DownloadsCopy:downloadsCopy.queueRemaining,Осталось {size},{size} left,Qoldi: {size}
+DownloadsCopy:downloadsCopy.queuePaused,На паузе,Paused,To‘xtatilgan
+DownloadsCopy:downloadsCopy.queueWaitingWifi,Ждём Wi-Fi,Waiting for Wi-Fi,Wi-Fi kutilmoqda
+DownloadsCopy:downloadsCopy.queueWaitingNetwork,Ждём сеть,Waiting for a connection,Aloqa kutilmoqda
+DownloadsCopy:downloadsCopy.pauseAll,Пауза всего,Pause all,Hammasini to‘xtatish
+DownloadsCopy:downloadsCopy.resume,Продолжить,Resume,Davom ettirish
+DownloadsCopy:downloadsCopy.cancelAll,Отменить,Cancel,Bekor qilish
+DownloadsCopy:downloadsCopy.retry,Ещё раз,Retry,Qayta urinish
+DownloadsCopy:downloadsCopy.failedAyahsOne,{n} не скачался,{n} did not download,{n} yuklanmadi
+DownloadsCopy:downloadsCopy.failedAyahsMany,{n} не скачались,{n} did not download,{n} yuklanmadi
+DownloadsCopy:downloadsCopy.failedTranslation,Перевод не скачался,Translation did not download,Tarjima yuklanmadi
+DownloadsCopy:downloadsCopy.notEnoughSpace,На телефоне не хватает места,Not enough space on the phone,Telefonda joy yetarli emas
+DownloadsCopy:downloadsCopy.nothingToDownload,Пока нечего скачивать,Nothing to download yet,Hozircha yuklaydigan narsa yo‘q
+DownloadsCopy:downloadsCopy.sectionPlan,Мой план,My plan,Mening rejam
+DownloadsCopy:downloadsCopy.sectionJuz,Джузы,Juz,Juzlar
+DownloadsCopy:downloadsCopy.sectionSurahs,Суры,Surahs,Suralar
+DownloadsCopy:downloadsCopy.sectionStorage,Хранилище,Storage,Xotira
+DownloadsCopy:downloadsCopy.planAll,Всё из моего плана,Everything in my plan,Rejamdagi hammasi
+DownloadsCopy:downloadsCopy.searchPlaceholder,Поиск суры,Search surahs,Sura qidirish
+DownloadsCopy:downloadsCopy.searchClear,Очистить,Clear,Tozalash
+DownloadsCopy:downloadsCopy.searchEmpty,Сура не найдена,No surah found,Sura topilmadi
+DownloadsCopy:downloadsCopy.juzTitle,Джуз {n},Juz {n},{n}-juz
+DownloadsCopy:downloadsCopy.juzAmma,Джуз Амма,Juz Amma,Amma juzi
+DownloadsCopy:downloadsCopy.juzTabarak,Джуз Табарак,Juz Tabarak,Tabarak juzi
+DownloadsCopy:downloadsCopy.juzSurahs,Суры {a}–{b},Surahs {a}–{b},{a}–{b}-suralar
+DownloadsCopy:downloadsCopy.juzSurahsOne,Сура {a},Surah {a},{a}-sura
+DownloadsCopy:downloadsCopy.rowPartial,Скачано {done} из {total} · {size},Downloaded {done} of {total} · {size},Yuklandi: {done} / {total} · {size}
+DownloadsCopy:downloadsCopy.rowComplete,Скачано · {size},Downloaded · {size},Yuklab olingan · {size}
+DownloadsCopy:downloadsCopy.rowQueued,В очереди,In the queue,Navbatda
+DownloadsCopy:downloadsCopy.rowDownloading,Скачиваем {done} из {total},Downloading {done} of {total},Yuklanmoqda: {done} / {total}
+DownloadsCopy:downloadsCopy.actionDownload,Скачать,Download,Yuklab olish
+DownloadsCopy:downloadsCopy.actionPause,Пауза,Pause,To‘xtatish
+DownloadsCopy:downloadsCopy.actionResume,Продолжить,Resume,Davom ettirish
+DownloadsCopy:downloadsCopy.actionCancel,Убрать из очереди,Remove from the queue,Navbatdan olib tashlash
+DownloadsCopy:downloadsCopy.actionDelete,Удалить,Delete,O‘chirish
+DownloadsCopy:downloadsCopy.cancel,Отмена,Cancel,Bekor qilish
+DownloadsCopy:downloadsCopy.deleteTitle,Удалить загрузку?,Delete this download?,Yuklab olingan o‘chirilsinmi?
+DownloadsCopy:downloadsCopy.deleteBody,Аудио «{title}» ({size}) будет удалено с телефона. Скачать его можно снова в любой момент.,The audio of {title} ({size}) will be removed from this phone. You can download it again at any time.,«{title}» audiosi ({size}) telefondan o‘chiriladi. Uni istalgan vaqtda qayta yuklab olish mumkin.
+DownloadsCopy:downloadsCopy.deleteConfirm,Удалить,Delete,O‘chirish
+DownloadsCopy:downloadsCopy.deleteAllTitle,Удалить все загрузки?,Delete all downloads?,Barcha yuklashlar o‘chirilsinmi?
+DownloadsCopy:downloadsCopy.deleteAllBody,"Всё скачанное аудио ({size}) будет удалено с телефона. Без сети оно не будет играть, пока вы не скачаете его снова.",All downloaded audio ({size}) will be removed from this phone. Without a connection it will not play until you download it again.,Yuklab olingan barcha audio ({size}) telefondan o‘chiriladi. Aloqasiz u qayta yuklab olinmaguncha ijro etilmaydi.
+DownloadsCopy:downloadsCopy.deleteAllConfirm,Удалить всё,Delete all,Hammasini o‘chirish
+DownloadsCopy:downloadsCopy.deletedToast,Загрузки удалены,Downloads deleted,Yuklashlar o‘chirildi
+DownloadsCopy:downloadsCopy.cacheClearTitle,Очистить кэш прослушивания?,Clear the listening cache?,Tinglash keshi tozalansinmi?
+DownloadsCopy:downloadsCopy.cacheClearBody,"Прослушанные аяты скачаются снова, когда вы их включите. Загрузки останутся.",Ayahs you listened to are fetched again when you play them. Downloads stay.,Tinglangan oyatlar ijro etilganda qayta yuklanadi. Yuklab olinganlar qoladi.
+DownloadsCopy:downloadsCopy.cacheClearConfirm,Очистить,Clear,Tozalash
+DownloadsCopy:downloadsCopy.cacheClearedToast,Кэш очищен,Cache cleared,Kesh tozalandi
+DownloadsCopy:downloadsCopy.cancelAllTitle,Отменить все загрузки?,Cancel all downloads?,Barcha yuklashlar bekor qilinsinmi?
+DownloadsCopy:downloadsCopy.cancelAllBody,Уже скачанное останется на телефоне. Остальное уйдёт из очереди.,What has been downloaded stays on the phone. The rest is removed from the queue.,Yuklab olingani telefonda qoladi. Qolgani navbatdan olib tashlanadi.
+DownloadsCopy:downloadsCopy.cancelAllConfirm,Отменить загрузки,Cancel downloads,Yuklashlarni bekor qilish
+DownloadsCopy:downloadsCopy.storageDownloads,Загрузки,Downloads,Yuklashlar
+DownloadsCopy:downloadsCopy.storageDownloadsHint,"Хранятся, пока вы их не удалите.",Kept until you delete them.,Siz o‘chirmaguncha saqlanadi.
+DownloadsCopy:downloadsCopy.storageDeleteAll,Удалить все загрузки,Delete all downloads,Barcha yuklashlarni o‘chirish
+DownloadsCopy:downloadsCopy.storageCache,Кэш прослушивания,Listening cache,Tinglash keshi
+DownloadsCopy:downloadsCopy.storageCacheHint,До 1 ГБ; старые файлы удаляются первыми.,Up to 1 GB; the oldest files go first.,1 GB gacha; eng eski fayllar birinchi o‘chadi.
+DownloadsCopy:downloadsCopy.storageClear,Очистить,Clear,Tozalash
+DownloadsCopy:downloadsCopy.storageFree,Свободно на телефоне,Free on the phone,Telefonda bo‘sh joy
+DownloadsCopy:downloadsCopy.channelName,Загрузки,Downloads,Yuklashlar
+DownloadsCopy:downloadsCopy.channelDescription,Ход загрузки аудио.,Progress of audio downloads.,Audio yuklash jarayoni.
+DownloadsCopy:downloadsCopy.notificationQueued,Ещё в очереди: {n},{n} more in the queue,Navbatda yana: {n}
+DownloadsCopy:downloadsCopy.notificationCancel,Отменить,Cancel,Bekor qilish
+DownloadsCopy:downloadsCopy.unitKb,КБ,KB,KB
+DownloadsCopy:downloadsCopy.unitMb,МБ,MB,MB
+DownloadsCopy:downloadsCopy.unitGb,ГБ,GB,GB
+DrillCopy:leaveTitle.#1,Закончить тренировку?,End the practice?,Mashqni tugatamizmi?
+DrillCopy:leaveBody.#1,"Ответы, которые вы уже дали, сохранятся.",The answers you have already given will be saved.,Berilgan javoblar saqlanadi.
+DrillCopy:leaveStay.#1,Продолжить,Keep going,Davom etish
+DrillCopy:leaveConfirm.#1,Закончить,End,Tugatish
+DrillCopy:drillCopy.title,Трудные места,Hard places,Qiyin joylar
+DrillCopy:drillCopy.progressFmt,{a} из {b},{a} of {b},{a} / {b}
+DrillCopy:drillCopy.previousAyah,Предыдущий аят,Previous ayah,Oldingi oyat
+DrillCopy:drillCopy.question,"Вспомните аят, который идёт следом",Recall the ayah that follows,Keyingi oyatni eslang
+DrillCopy:drillCopy.ayahFmt,Аят {n},Ayah {n},{n}-oyat
+DrillCopy:drillCopy.exit,Закрыть тренировку,Close the practice,Mashqdan chiqish
+DrillCopy:drillCopy.saveFailed,Не удалось сохранить результат,Could not save the result,Natijani saqlab bo‘lmadi
+DrillCopy:drillCopy.doneTitle,Тренировка завершена,Practice finished,Mashq tugadi
+DrillCopy:drillCopy.summaryFmt,Помню: {a} · Ещё трудные: {b},I remember: {a} · Still hard: {b},Esimda: {a} · Hali qiyin: {b}
+DrillCopy:drillCopy.moreFmt,Ещё {n} в следующий раз,{n} more next time,Yana {n} tasi keyingi safar
+DrillCopy:drillCopy.done,Готово,Done,Tayyor
+DrillCopy:drillCopy.emptyTitle,Пока нет трудных мест,No hard places yet,Hozircha qiyin joylar yo‘q
+DrillCopy:drillCopy.emptyBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,Ular darsdagi birinchi tekshiruvlardan keyin paydo bo‘ladi.
+DrillCopy:drillCopy.trainFmt,Тренировать трудные места · {n},Practice hard places · {n},Qiyin joylarni mashq qilish · {n}
+DrillCopy:drillCopy.tileTrain,Тренировать,Practice,Mashq qilish
+FeatureFinderCopy:featureFinderCopy.textOneLine,"Размер арабского текста, перевода и самого приложения, и сразу образец.","The size of the Arabic text, the translation and the app itself, with a sample.","Arabcha matn, tarjima va ilovaning o‘zi o‘lchami, namuna bilan."
+FeatureFinderCopy:featureFinderCopy.textSteps,Откройте «Настройки» и нажмите «Текст и шрифт».,Open «Settings» and tap «Text and font».,«Sozlamalar»ni oching va «Matn va shrift»ni bosing.
+FeatureFinderCopy:featureFinderCopy.#1,"Нажмите «Обычный», «Крупный» или «Очень крупный».","Tap «Normal», «Large» or «Extra large».","«Oddiy», «Katta» yoki «Juda katta»ni bosing."
+FeatureFinderCopy:featureFinderCopy.#2,Или подберите размеры ползунками: образец сверху меняется сразу.,Or set the sizes with the sliders: the sample at the top changes at once.,Yoki o‘lchamlarni slayder bilan tanlang: yuqoridagi namuna darhol o‘zgaradi.
+FeatureFinderCopy:featureFinderCopy.textWhere,«Настройки» → «Текст и шрифт»; на экране суры — кнопка «Aa».,"«Settings» → «Text and font»; on the surah screen, the «Aa» button.",«Sozlamalar» → «Matn va shrift»; sura ekranida — «Aa» tugmasi.
+FeatureFinderCopy:featureFinderCopy.textSynonyms,размер шрифт буквы крупнее крупный мелкий мелко не вижу плохо вижу очки зрение арабский перевод масштаб,size font letters bigger larger smaller small can't see eyesight glasses arabic translation zoom,o'lcham razmer shrift harf katta kichik ko'rmayman ko'z ko'zoynak arabcha tarjima
+FeaturesCopy:featuresCopy.catalogTitle,Возможности,Features,Imkoniyatlar
+FeaturesCopy:featuresCopy.catalogSubtitle,"Всё, что умеет приложение, и как этим пользоваться","Everything the app can do, and how to use it",Ilova nimalarni qila oladi va ulardan qanday foydalanish
+FeaturesCopy:featuresCopy.howItWorks,Как это работает,How it works,Bu qanday ishlaydi
+FeaturesCopy:featuresCopy.start,Начать,Start,Boshlash
+FeaturesCopy:featuresCopy.open,Открыть,Open,Ochish
+FeaturesCopy:featuresCopy.showTipsAgain,Показать подсказки снова,Show tips again,Maslahatlarni qayta ko‘rsatish
+FeaturesCopy:featuresCopy.tipsReset,Подсказки появятся снова,The tips will show again,Maslahatlar yana ko‘rsatiladi
+FeaturesCopy:featuresCopy.gotIt,Понятно,Got it,Tushunarli
+FeaturesCopy:featuresCopy.textAndFont,Текст и шрифт,Text and font,Matn va shrift
+FeaturesCopy:featuresCopy.iosOnly,Только на iPhone,iPhone only,Faqat iPhone’da
+FeaturesCopy:featuresCopy.sections,Учёба,Learning,O‘rganish
+FeaturesCopy:featuresCopy.#1,Чтение,Reading,O‘qish
+FeaturesCopy:featuresCopy.#2,Хатм и сезоны,Khatm and seasons,Xatm va mavsumlar
+FeaturesCopy:featuresCopy.#3,Звук,Sound,Ovoz
+FeaturesCopy:featuresCopy.#4,Данные,Data,Ma’lumotlar
+FeedCopy:feedCopy.title,Листать,Scroll,Varaqlash
+FeedCopy:feedCopy.short,Листать,Scroll,Varaqlash
+FeedCopy:feedCopy.entry,Листать,Scroll,Varaqlash
+FeedCopy:feedCopy.summary,"Один аят на экране: перевод крупно, арабский над ним.","One ayah on the screen: the translation large, the Arabic above it.","Ekranda bitta oyat: tarjima yirik, arabcha matn uning tepasida."
+FeedCopy:feedCopy.continuePattern,"Продолжить · {name}, {ref}","Continue · {name}, {ref}","Davom etish · {name}, {ref}"
+FeedCopy:feedCopy.fromStartPattern,С начала · {name},From the start · {name},Boshidan · {name}
+FeedCopy:feedCopy.beginPattern,Начать · {name},Start · {name},Boshlash · {name}
+FeedCopy:feedCopy.pickSurah,Выбрать суру,Choose a surah,Surani tanlash
+FeedCopy:feedCopy.placePattern,{ref} · джуз {juz} · {percent} %,{ref} · juz {juz} · {percent}%,{ref} · {juz}-juz · {percent} %
+FeedCopy:feedCopy.choosePlace,Выбрать суру и аят,Choose a surah and an ayah,Sura va oyatni tanlash
+FeedCopy:feedCopy.menu,Меню,Menu,Menyu
+FeedCopy:feedCopy.howItWorks,Как это работает,How it works,Qanday ishlaydi
+FeedCopy:feedCopy.close,Закрыть,Close,Yopish
+FeedCopy:feedCopy.arabicText,Арабский текст,Arabic text,Arab matni
+FeedCopy:feedCopy.previousAyah,Предыдущий аят,Previous ayah,Oldingi oyat
+FeedCopy:feedCopy.nextAyah,Следующий аят,Next ayah,Keyingi oyat
+FeedCopy:feedCopy.juzPattern,Джуз {juz} · {percent} %,Juz {juz} · {percent}%,{juz}-juz · {percent} %
+FeedCopy:feedCopy.planPattern,План хатма · {percent} %,Khatm plan · {percent}%,Xatm rejasi · {percent} %
+FeedCopy:feedCopy.markKhatmPattern,Отметить хатм до страницы {page},Mark khatm up to page {page},Xatmni {page}-betgacha belgilash
+FeedCopy:feedCopy.khatmMarked,Хатм отмечен,Khatm marked,Xatm belgilandi
+FeedCopy:feedCopy.khatmFailed,Не удалось сохранить,Could not save,Saqlab bo‘lmadi
+FeedCopy:feedCopy.listen,Слушать,Listen,Tinglash
+FeedCopy:feedCopy.listenTranslation,Перевод вслух,Translation aloud,Tarjima ovozda
+FeedCopy:feedCopy.stopTranslation,Остановить,Stop,To‘xtatish
+FeedCopy:feedCopy.share,Поделиться,Share,Ulashish
+FeedCopy:feedCopy.wallpaper,Обои,Wallpaper,Fon rasmi
+FeedCopy:feedCopy.openInReader,В тексте,In the text,Matnda
+FeedCopy:feedCopy.back,Назад,Back,Orqaga
+FeedCopy:feedCopy.ayahPattern,Аят {ref},Ayah {ref},Oyat {ref}
+FeedCopy:feedCopy.loadFailed,Не удалось загрузить текст,Could not load the text,Matnni yuklab bo‘lmadi
+FeedCopy:feedCopy.noTranslation,Перевода этого аята нет на телефоне,This ayah has no translation on the phone,Bu oyatning tarjimasi telefonda yo‘q
+FeedCopy:feedCopy.retry,Повторить,Try again,Qayta urinish
+FeedCopy:feedCopy.voiceMissing,На телефоне нет голоса для этого языка,No voice for this language on the phone,Telefonda bu til uchun ovoz yo‘q
+FeedCopy:feedCopy.locked,Входит в Hifz+,Part of Hifz+,Hifz+ tarkibida
+FootnoteCopy:footnoteCopy.markPattern,Сноска {n},Footnote {n},Izoh {n}
+FootnoteCopy:footnoteCopy.sheetTitlePattern,Сноска {n},Footnote {n},Izoh {n}
+FootnoteCopy:footnoteCopy.close,Закрыть,Close,Yopish
+GoToCopy:goToCopy.title,Перейти,Go to,O‘tish
+GoToCopy:goToCopy.surah,Сура,Surah,Sura
+GoToCopy:goToCopy.ayah,Аят,Ayah,Oyat
+GoToCopy:goToCopy.rangePattern,от 1 до {n},1 to {n},1 dan {n} gacha
+GoToCopy:goToCopy.go,Перейти,Go,O‘tish
+GoToCopy:goToCopy.chooseSurah,Выбрать суру,Choose a surah,Sura tanlash
+GoToCopy:goToCopy.searchHint,Название или номер суры,Surah name or number,Sura nomi yoki raqami
+GoToCopy:goToCopy.clearSearch,Очистить,Clear,Tozalash
+GoToCopy:goToCopy.nothingFound,Ничего не найдено,Nothing found,Hech narsa topilmadi
+GoToCopy:goToCopy.labelView,Вид,Text,Ko‘rinish
+GoToCopy:goToCopy.labelPages,Страницы,Pages,Sahifalar
+GoToCopy:goToCopy.labelByHeart,Наизусть,By heart,Yoddan
+GoToCopy:goToCopy.labelMore,Ещё,More,Yana
+GoToCopy:goToCopy.labelPlay,Слушать,Play,Tinglash
+GoToCopy:goToCopy.labelPause,Пауза,Pause,Pauza
+GoToCopy:goToCopy.labelText,Текстом,As text,Matn
+GoToCopy:goToCopy.tabText,Текст,Text,Matn
+GoToCopy:goToCopy.tabAdvanced,Дополнительно,More,Qo‘shimcha
+GoToCopy:goToCopy.legendTitle,Значки у аята,Ayah marks,Oyat belgilari
+GoToCopy:goToCopy.legendHard,трудный аят,hard ayah,qiyin oyat
+GoToCopy:goToCopy.legendSimilar,есть похожие аяты,has similar ayahs,o‘xshash oyatlar bor
+GoToCopy:goToCopy.legendNote,есть заметка,has a note,eslatma bor
+HifzCopy:wordCountLabel.#1,"$n ${russianPlural(n, ""слово"", ""слова"", ""слов"")}","$n ${if (n == 1) ""word"" else ""words""}",$n ta so‘z
+HifzCopy:hifzCopy.modeName,Проверьте себя,Check yourself,O‘zingizni tekshiring
+HifzCopy:hifzCopy.eyeAction,Проверьте себя,Check yourself,O‘zingizni tekshiring
+HifzCopy:hifzCopy.exit,Выйти из проверки,Leave the check,Tekshiruvdan chiqish
+HifzCopy:hifzCopy.ayah,Аят,Ayah,Oyat
+HifzCopy:hifzCopy.hiddenText,Текст аята скрыт,Ayah text is hidden,Oyat matni yashirilgan
+HifzCopy:hifzCopy.peekHint,"Нажмите на аят, чтобы открыть его; удерживайте, чтобы подсмотреть",Tap the ayah to open it; hold it to peek,Oyatni ochish uchun bosing; ko‘rish uchun bosib turing
+HifzCopy:hifzCopy.reciteFromMemory,Прочитайте по памяти,Recite from memory,Yoddan o‘qing
+HifzCopy:hifzCopy.listen,Послушать,Listen,Tinglash
+HifzCopy:hifzCopy.listenPause,Пауза,Pause,Pauza
+HifzCopy:hifzCopy.reveal,Показать,Reveal,Ko‘rsatish
+HifzCopy:hifzCopy.markTitle,Как получилось с этим аятом?,How did this ayah go?,Bu oyat qanday chiqdi?
+HifzCopy:hifzCopy.remembered,Помню,I remember,Esimda
+HifzCopy:hifzCopy.hardMark,Ошибся,I slipped,Adashdim
+HifzCopy:hifzCopy.answeredFmt,Ответ: {mark},Answer: {mark},Javob: {mark}
+HifzCopy:hifzCopy.forgot,Забыл,Forgot,Unutdim
+HifzCopy:hifzCopy.hard,Трудно,Hard,Qiyin
+HifzCopy:hifzCopy.good,Хорошо,Good,Yaxshi
+HifzCopy:hifzCopy.easy,Легко,Easy,Oson
+HifzCopy:hifzCopy.exitTitle,Выйти из проверки?,Leave the check?,Tekshiruvdan chiqasizmi?
+HifzCopy:hifzCopy.exitBodyFmt,"Отвечено {done} из {total}. Результат запишется, только когда вы дойдёте до конца.",Answered {done} of {total}. The result is written only when you reach the end.,Javob berildi: {done} / {total}. Natija faqat oxirigacha yetganingizda yoziladi.
+HifzCopy:hifzCopy.keepGoing,Продолжить,Keep going,Davom etish
+HifzCopy:hifzCopy.leave,Выйти,Leave,Chiqish
+HifzCopy:hifzCopy.gradeTitle,Оцените отрывок,Grade the passage,Parchani baholang
+HifzCopy:hifzCopy.gradeSuggested,Предложено по вашим ответам,Suggested from your answers,Javoblaringiz asosida taklif qilindi
+HifzCopy:hifzCopy.gradeChosen,Вы выбрали сами,Your own choice,O‘zingiz tanladingiz
+HifzCopy:hifzCopy.hardAyahsTitle,Трудные аяты,Hard ayahs,Qiyin oyatlar
+HifzCopy:hifzCopy.hardAyahsHint,"Нажмите на аят, чтобы поставить или снять отметку",Tap an ayah to mark or unmark it,Belgilash yoki olib tashlash uchun oyatni bosing
+HifzCopy:hifzCopy.done,Готово,Done,Tayyor
+HifzCopy:hifzCopy.savedReview,Повторение отрывка засчитано,Passage review counted,Parchani takrorlash hisobga olindi
+HifzCopy:hifzCopy.savedCheck,Проверка записана,Check recorded,Tekshiruv yozildi
+HifzCopy:hifzCopy.hintChipFmt,Подсказка: {level},Hint: {level},Yordam: {level}
+HifzCopy:hifzCopy.hintTitle,Подсказка,Hint,Yordam
+HifzCopy:hifzCopy.hintSubtitle,"Сколько аята остаётся на экране, пока вы вспоминаете",How much of the ayah stays on screen while you recall,Yodga olayotganda oyatning qancha qismi ekranda qoladi
+HifzCopy:hifzCopy.hintNone,Нет,None,Yo‘q
+HifzCopy:hifzCopy.hintFirstWord,Первое слово,First word,Birinchi so‘z
+HifzCopy:hifzCopy.hintFirstLetters,Первые буквы,First letters,Birinchi harflar
+HifzCopy:hifzCopy.hintEveryOther,Каждое второе слово,Every other word,Har ikkinchi so‘z
+HifzCopy:hifzCopy.hintProgressive,Постепенно скрывать,Hide gradually,Asta-sekin yashirish
+HifzCopy:hifzCopy.hintNoneInfo,Аят скрыт целиком,The whole ayah is hidden,Oyat butunlay yashirilgan
+HifzCopy:hifzCopy.hintFirstWordInfo,Видно первое слово,The first word stays visible,Birinchi so‘z ko‘rinib turadi
+HifzCopy:hifzCopy.hintFirstLettersInfo,На месте каждого слова — его первая буква,Each word shows only its first letter,Har bir so‘z o‘rnida uning birinchi harfi turadi
+HifzCopy:hifzCopy.hintEveryOtherInfo,"Видны 1-е, 3-е, 5-е слова, остальные скрыты","Words 1, 3, 5... stay visible, the rest is hidden","1, 3, 5-so‘zlar ko‘rinadi, qolganlari yashirin"
+HifzCopy:hifzCopy.hintProgressiveInfo,"Аят виден целиком, вы скрываете его по четвертям",The ayah starts whole and you hide it a quarter at a time,"Oyat avval butun, uni choraklab yashirasiz"
+HifzCopy:hifzCopy.hideMore,Скрыть ещё,Hide more,Yana yashirish
+HifzCopy:hifzCopy.hiddenShareFmt,Скрыто {n} %,{n}% hidden,{n}% yashirilgan
+HifzCopy:hifzCopy.peekedFmt,Подсмотрено: {n},Peeked: {n},Qarab olindi: {n}
+HifzCopy:hifzCopy.resultFmt,Отрывок: {grade},Passage: {grade},Parcha: {grade}
+HifzCopy:hifzCopy.change,Изменить,Change,O‘zgartirish
+HifzCopy:hifzCopy.returnsTomorrow,вернётся завтра,back tomorrow,ertaga qaytadi
+HifzCopy:hifzCopy.returnsInDaysFmt,вернётся через {n} дн.,back in {n} days,{n} kundan keyin qaytadi
+HintsCopy:hintsCopy.dismiss,Скрыть подсказку,Hide this tip,Maslahatni yashirish
+HintsCopy:hintsCopy.lessonGrade,"От ответа зависит, когда отрывок вернётся",Your answer decides when the passage comes back,Javobingizga qarab parcha qachon qaytishi belgilanadi
+HomeCopy:main.#1,Выучено $covered из $total аятов,Memorized $covered of $total ayahs,$total ta oyatdan $covered tasi yodlangan
+HomeCopy:main[1].#1,Пройдено $covered из $total аятов · выучено $learned,Covered $covered of $total ayahs · memorized $learned,O‘tilgan: $covered / $total oyat · yodlangan: $learned
+HomeCopy:hardText.#1,"$hard ${if (hard % 10 == 1 && hard % 100 != 11) ""трудный"" else ""трудных""}",$hard hard,$hard ta qiyin
+HomeCopy:forgetTitle.#1,"Убрать $n ${russianPlural(n, ""выученный аят"", ""выученных аята"", ""выученных аятов"")} из повторений?","Remove $n memorized ${if (n == 1) ""ayah"" else ""ayahs""} from your reviews?",$n ta yodlangan oyat takrorlardan olib tashlansinmi?
+HomeCopy:ayahCountLabel.#1,"$n ${russianPlural(n, ""аят"", ""аята"", ""аятов"")}","$n ${if (n == 1) ""ayah"" else ""ayahs""}",$n oyat
+HomeCopy:ayahShareLabel.#1,"$covered из $total ${if (total % 10 == 1 && total % 100 != 11) ""аята"" else ""аятов""}","$covered of $total ${if (total == 1) ""ayah"" else ""ayahs""}",$covered / $total oyat
+HomeCopy:stepCountLabel.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n qadam
+HomeCopy:surahCountLabel.#1,"$n ${russianPlural(n, ""сура"", ""суры"", ""сур"")}","$n ${if (n == 1) ""surah"" else ""surahs""}",$n sura
+HomeCopy:passageCountLabel.#1,"$n ${russianPlural(n, ""отрывок"", ""отрывка"", ""отрывков"")}","$n ${if (n == 1) ""passage"" else ""passages""}",$n ta parcha
+HomeCopy:single.#1,Аят $start,Ayah $start,$start-oyat
+HomeCopy:single.#2,Аяты $start–$end,Ayahs $start–$end,$start–$end-oyatlar
+HomeCopy:homeCopy.continuePlacePattern,Продолжить · {place},Continue · {place},Davom etish · {place}
+HomeCopy:homeCopy.mushafPagePattern,Страница {n},Page {n},{n}-sahifa
+HomeCopy:homeCopy.lessonStripStepsPattern,Урок дня · {steps} · ≈{n} мин,Today’s lesson · {steps} · ≈{n} min,Kun darsi · {steps} · ≈{n} daq
+HomeCopy:homeCopy.lessonStripContinuePattern,Урок дня · Продолжить: {block},Today’s lesson · Continue: {block},Kun darsi · Davom etish: {block}
+HomeCopy:homeCopy.lessonStripAllDone,На сегодня всё,All done for today,Bugunga hammasi tayyor
+HomeCopy:homeCopy.lessonBlockNew,Новое,New,Yangi
+HomeCopy:homeCopy.lessonBlockRecent,Недавнее,Recent,Yaqinda
+HomeCopy:homeCopy.lessonBlockOld,Старое,Old,Eski
+HomeCopy:homeCopy.filterMenuPattern,Фильтр: {value},Filter: {value},Filtr: {value}
+HomeCopy:homeCopy.surahActions,Действия с сурой,Surah actions,Sura amallari
+HomeCopy:homeCopy.greeting,Ассаляму алейкум,Assalamu alaikum,Assalomu alaykum
+HomeCopy:homeCopy.title,Коран,Quran,Qur'on
+HomeCopy:homeCopy.settings,Настройки,Settings,Sozlamalar
+HomeCopy:homeCopy.progress,Прогресс,Progress,Natija
+HomeCopy:homeCopy.progressPattern,Прогресс: {n}%,Progress: {n}%,Natija: {n}%
+HomeCopy:homeCopy.continueLabel,Продолжить,Continue,Davom etish
+HomeCopy:homeCopy.startWithFatiha,Начните с Аль-Фатихи,Start with Al-Fatihah,Fotiha surasidan boshlang
+HomeCopy:homeCopy.read,Читать,Read,O‘qish
+HomeCopy:homeCopy.listen,Слушать,Listen,Tinglash
+HomeCopy:homeCopy.pause,Пауза,Pause,Pauza
+HomeCopy:homeCopy.ayahOfPattern,Аят {a} из {b},Ayah {a} of {b},Oyat {a} / {b}
+HomeCopy:homeCopy.lessonTitle,Урок дня,Today’s lesson,Kunlik dars
+HomeCopy:homeCopy.lessonNewPattern,Новое: {range},New: {range},Yangi: {range}
+HomeCopy:homeCopy.lessonRecentPattern,Недавнее: {passages},Recent: {passages},Yaqinda: {passages}
+HomeCopy:homeCopy.lessonRecentProgressPattern,Недавнее: {a} из {b},Recent: {a} of {b},Yaqinda: {b} tadan {a} tasi
+HomeCopy:homeCopy.lessonOldPattern,Старое: {range},Old: {range},Eski: {range}
+HomeCopy:homeCopy.lessonMinutesPattern,≈{n} мин,≈{n} min,≈{n} daq
+HomeCopy:homeCopy.lessonMinutesLeftPattern,ещё ≈{n} мин,≈{n} min left,yana ≈{n} daq
+HomeCopy:homeCopy.lessonStart,Начать урок,Start lesson,Darsni boshlash
+HomeCopy:homeCopy.lessonContinue,Продолжить урок,Continue lesson,Darsni davom ettirish
+HomeCopy:homeCopy.lessonDone,Урок выполнен,Lesson done,Dars bajarildi
+HomeCopy:homeCopy.lessonTomorrowPattern,Завтра: {what},Tomorrow: {what},Ertaga: {what}
+HomeCopy:homeCopy.lessonTomorrowDuePattern,повторить: {n},{n} to review,takrorlash: {n}
+HomeCopy:homeCopy.lessonTomorrowNothing,Завтра: повторений нет,Tomorrow: nothing to review,Ertaga: takrorlash yo‘q
+HomeCopy:homeCopy.lessonCatchingUp,Догоняем: часть урока перенесена на следующие дни,Catching up: part of the lesson moved to the coming days,Yetib olyapmiz: darsning bir qismi keyingi kunlarga qoldi
+HomeCopy:homeCopy.lessonInviteTitle,Составьте план,Make a plan,Reja tuzing
+HomeCopy:homeCopy.lessonInviteBody,"Каждый день будет готовый урок: новое, недавнее и старое.","Every day you get a ready lesson: new, recent and old.","Har kuni tayyor dars bo‘ladi: yangi, yaqinda va eski."
+HomeCopy:homeCopy.lessonMakePlan,Составить план,Create a plan,Reja tuzish
+HomeCopy:homeCopy.lessonPlanFinished,План выполнен,Plan complete,Reja bajarildi
+HomeCopy:homeCopy.lessonPlanFinishedBody,Все суры плана пройдены. Составьте следующий.,You have been through all the surahs of the plan. Make the next one.,Rejadagi barcha suralar o‘tildi. Keyingisini tuzing.
+HomeCopy:homeCopy.lessonNewPlan,Новый план,New plan,Yangi reja
+HomeCopy:homeCopy.myPlan,Мой план,My plan,Mening rejam
+HomeCopy:homeCopy.lessonMore,Ещё,More,Yana
+HomeCopy:homeCopy.recent,Вы читали,You read,Siz o‘qiganlar
+HomeCopy:homeCopy.pinned,Закреплено,Pinned,Mahkamlangan
+HomeCopy:homeCopy.searchPlaceholder,"Сура, аят или слово","Surah, ayah or word","Sura, oyat yoki so‘z"
+HomeCopy:homeCopy.clearSearch,Очистить,Clear,Tozalash
+HomeCopy:homeCopy.filterAll,Все,All,Barchasi
+HomeCopy:homeCopy.filterLearning,Учу,Learning,Yodlayapman
+HomeCopy:homeCopy.filterLearned,Выучено,Memorized,Yodlangan
+HomeCopy:homeCopy.smartOpen,Открыть,Open,Ochish
+HomeCopy:homeCopy.smartTitlePattern,{name} · аят {n},{name} · ayah {n},{name} · {n}-oyat
+HomeCopy:homeCopy.noResultsTitle,Ничего не найдено,Nothing found,Hech narsa topilmadi
+HomeCopy:homeCopy.noResultsBody,Попробуйте номер суры или «2:255».,Try a surah number or “2:255”.,Sura raqamini yoki “2:255” ni sinab ko‘ring.
+HomeCopy:homeCopy.emptyLearningTitle,Пока ничего не заучивается,Nothing memorizing yet,Hozircha yodlanayotgan sura yo‘q
+HomeCopy:homeCopy.emptyLearningBody,"Нажмите и удерживайте суру, чтобы отметить её как «Учу».",Press and hold a surah to mark it as “Learning”.,Surani bosib turing va «Yodlayapman» deb belgilang.
+HomeCopy:homeCopy.emptyLearnedTitle,Выученных сур пока нет,No memorized surahs yet,Yodlangan suralar hali yo‘q
+HomeCopy:homeCopy.emptyLearnedBody,"Когда выучите суру, отметьте её — она появится здесь.",Mark a surah as “Memorized” once you know it by heart.,"Surani yodlab bo‘lgach, uni belgilang — u shu yerda paydo bo‘ladi."
+HomeCopy:homeCopy.open,Открыть,Open,Ochish
+HomeCopy:homeCopy.loadErrorTitle,Не удалось загрузить Коран,Can’t load the Quran,Qur'on yuklanmadi
+HomeCopy:homeCopy.loadErrorBody,"Проверьте интернет. При первом запуске он нужен, чтобы скачать текст.",Check your connection. The first launch needs it to download the text.,Internetni tekshiring. Birinchi ishga tushirishda matnni yuklab olish uchun u kerak.
+HomeCopy:homeCopy.retry,Ещё раз,Try again,Qayta urinish
+HomeCopy:homeCopy.sheetStatus,Статус суры,Surah status,Sura holati
+HomeCopy:homeCopy.statusNotStarted,Не начато,Not started,Boshlanmagan
+HomeCopy:homeCopy.statusLearning,Учу,Learning,Yodlayapman
+HomeCopy:homeCopy.statusLearned,Выучено,Memorized,Yodlangan
+HomeCopy:homeCopy.sheetLearning,Учу,Learning,Yodlayapman
+HomeCopy:homeCopy.sheetKnown,Выучено,Memorized,Yodlangan
+HomeCopy:homeCopy.learningPercentPattern,"Учу, выучено {n}%","Learning, {n}% memorized","Yodlayapman, {n}% yodlangan"
+HomeCopy:homeCopy.pin,Закрепить,Pin,Mahkamlash
+HomeCopy:homeCopy.unpin,Открепить,Unpin,Mahkamlashni olib tashlash
+HomeCopy:homeCopy.listenSurah,Слушать суру,Listen to surah,Surani tinglash
+HomeCopy:homeCopy.inPlan,в плане,in plan,rejada
+HomeCopy:homeCopy.forgetBody,Расписание повторений этих аятов будет удалено.,The review schedule of these ayahs will be deleted.,Bu oyatlarning takrorlash jadvali o‘chiriladi.
+HomeCopy:homeCopy.forgetConfirm,Убрать,Remove,Olib tashlash
+HomeCopy:homeCopy.cancel,Отмена,Cancel,Bekor qilish
+HomeCopy:homeCopy.play,Играть,Play,Ijro etish
+HomeCopy:homeCopy.stop,Остановить,Stop,To‘xtatish
+HomeCopy:homeCopy.openPlayer,Открыть плеер,Open player,Pleyerni ochish
+HomeCopy:homeCopy.audioError,Нет связи · Ещё раз,No connection · Retry,Aloqa yo‘q · Qayta urinish
+HomeCopy:homeCopy.playerSubPattern,Аят {a} · {s},Ayah {a} · {s},{a}-oyat · {s}
+HomeCopy:homeCopy.learnedToastPattern,{name} — выучено,{name} — memorized,{name} — yodlangan
+HomeCopy:homeCopy.learningToastPattern,{name} — в плане,{name} — in your plan,{name} — rejada
+HomeCopy:homeCopy.statusUpdateFailed,Не удалось изменить статус суры,Couldn’t change the surah status,Sura holatini o‘zgartirib bo‘lmadi
+KhatmCopy:khatmCopy.title,Хатм,Khatm,Xatm
+KhatmCopy:khatmCopy.cardPendingPattern,Хатм: сегодня {pages} · {minutes},Khatm: today {pages} · {minutes},Xatm: bugun {pages} · {minutes}
+KhatmCopy:khatmCopy.cardDonePattern,Хатм: сегодня прочитано · завтра {pages},Khatm: read today · tomorrow {pages},Xatm: bugun o‘qildi · ertaga {pages}
+KhatmCopy:khatmCopy.cardCompleteTitle,Хатм завершён,Khatm complete,Xatm yakunlandi
+KhatmCopy:khatmCopy.cardCompleteBody,Все страницы плана прочитаны.,Every page of the plan is read.,Rejadagi barcha sahifalar o‘qildi.
+KhatmCopy:khatmCopy.progressPattern,Прочитано {read} из {total} стр.,{read} of {total} pages read,{total} sahifadan {read} tasi o‘qildi
+KhatmCopy:khatmCopy.behindPattern,Отстаёте на {pages},{pages} behind,{pages} orqada
+KhatmCopy:khatmCopy.aheadPattern,Опережаете на {pages},{pages} ahead,{pages} oldinda
+KhatmCopy:khatmCopy.readButton,Читать,Read,O‘qish
+KhatmCopy:khatmCopy.markReadButton,Прочитано,Mark as read,O‘qildi
+KhatmCopy:khatmCopy.reachedPrompt,Вы дочитали сегодняшнюю норму. Отметить прочитанной?,You reached the end of today’s portion. Mark it as read?,Bugungi qismni tugatdingiz. O‘qilgan deb belgilaymizmi?
+KhatmCopy:khatmCopy.reachedConfirm,Отметить,Mark,Belgilash
+KhatmCopy:khatmCopy.minutesPattern,≈{n} мин,≈{n} min,≈{n} daq
+KhatmCopy:khatmCopy.pagesRangePattern,стр. {a}–{b},pages {a}–{b},{a}–{b}-sahifalar
+KhatmCopy:khatmCopy.pageOnePattern,стр. {a},page {a},{a}-sahifa
+KhatmCopy:khatmCopy.markedToast,Норма отмечена,Portion marked as read,Qism belgilandi
+KhatmCopy:khatmCopy.failed,Не удалось сохранить,Couldn’t save,Saqlab bo‘lmadi
+KhatmCopy:khatmCopy.screenTitle,Хатм,Khatm,Xatm
+KhatmCopy:khatmCopy.newPlanTitle,Выберите срок,Choose a time,Muddatni tanlang
+KhatmCopy:khatmCopy.newPlanBody,"Хатм — прочитать Коран целиком. Выберите срок, и приложение разделит его на дни. На уроки хифза он не влияет.",A khatm is reading the whole Quran. Choose a time and the app splits it into days. It does not affect your memorization lessons.,"Xatm — butun Qur’onni o‘qib chiqish. Muddatni tanlang, ilova uni kunlarga bo‘lib beradi. Yodlash darslariga ta’sir qilmaydi."
+KhatmCopy:khatmCopy.presetPattern,Начать хатм за {days},Start a khatm in {days},{days}da xatm boshlash
+KhatmCopy:khatmCopy.toDate,Выбрать дату окончания,Choose an end date,Tugash sanasini tanlash
+KhatmCopy:khatmCopy.startTitle,С какой страницы начать,Where to start,Qaysi sahifadan boshlash
+KhatmCopy:khatmCopy.fromFirstPage,С первой страницы,From the first page,Birinchi sahifadan
+KhatmCopy:khatmCopy.fromCurrentPattern,С текущей страницы {page},From my current page {page},Hozirgi {page}-sahifadan
+KhatmCopy:khatmCopy.summaryPattern,{pages} · до {date},{pages} · until {date},{pages} · {date} gacha
+KhatmCopy:khatmCopy.dailyPattern,В день: {pages},A day: {pages},Kuniga: {pages}
+KhatmCopy:khatmCopy.daysLeftPattern,Осталось {days},{days} left,Qoldi: {days}
+KhatmCopy:khatmCopy.lastDay,Последний день хатма,The last day of the khatm,Xatmning oxirgi kuni
+KhatmCopy:khatmCopy.overdueTitle,Срок хатма прошёл,The khatm’s end date has passed,Xatm muddati o‘tdi
+KhatmCopy:khatmCopy.newTarget,Новый срок,New end date,Yangi muddat
+KhatmCopy:khatmCopy.changeTarget,Изменить срок,Change the end date,Muddatni o‘zgartirish
+KhatmCopy:khatmCopy.deletePlan,Удалить хатм,Delete the khatm,Xatmni o‘chirish
+KhatmCopy:khatmCopy.deleteTitle,Удалить хатм?,Delete the khatm?,Xatm o‘chirilsinmi?
+KhatmCopy:khatmCopy.deleteBody,Отметки о прочитанном исчезнут. Уроки хифза не затрагиваются.,The marks of what you read will be gone. Your memorization lessons are not touched.,O‘qilgan belgilar yo‘qoladi. Yodlash darslariga tegilmaydi.
+KhatmCopy:khatmCopy.delete,Удалить,Delete,O‘chirish
+KhatmCopy:khatmCopy.cancel,Отмена,Cancel,Bekor qilish
+KhatmCopy:khatmCopy.markUpToTitle,Отметить до страницы,Mark up to a page,Sahifagacha belgilash
+KhatmCopy:khatmCopy.markUpToHint,"Если читали сами, укажите последнюю прочитанную страницу.","If you read on your own, enter the last page you read.","O‘zingiz o‘qigan bo‘lsangiz, oxirgi o‘qigan sahifangizni kiriting."
+KhatmCopy:khatmCopy.markUpToAction,Отметить,Mark,Belgilash
+KhatmCopy:khatmCopy.pageLabel,Страница,Page,Sahifa
+KhatmCopy:khatmCopy.calendarTitle,Дни хатма,Days of the khatm,Xatm kunlari
+KhatmCopy:khatmCopy.legendRead,Прочитано,Read,O‘qildi
+KhatmCopy:khatmCopy.legendMissed,Пропущено,Missed,O‘tkazildi
+KhatmCopy:khatmCopy.legendToday,Сегодня,Today,Bugun
+KhatmCopy:khatmCopy.completeBanner,Хатм завершён,Khatm complete,Xatm yakunlandi
+KhatmCopy:khatmCopy.startNew,Начать новый хатм,Start a new khatm,Yangi xatm boshlash
+KhatmCopy:khatmCopy.back,Назад,Back,Orqaga
+KhatmCopy:khatmCopy.createdToast,Хатм начат,Khatm started,Xatm boshlandi
+KhatmCopy:khatmCopy.deletedToast,Хатм удалён,Khatm deleted,Xatm o‘chirildi
+KhatmCopy:khatmCopy.ramadanTitle,Рамадан,Ramadan,Ramazon
+KhatmCopy:khatmCopy.ramadanUpcomingPattern,Рамадан начнётся через {days},Ramadan begins in {days},Ramazon {days}dan keyin boshlanadi
+KhatmCopy:khatmCopy.ramadanNightPattern,Ночь {n} · осталось {days},Night {n} · {days} left,{n}-kecha · qoldi: {days}
+KhatmCopy:khatmCopy.monthPlan,Хатм на месяц Рамадана,Khatm for the month of Ramadan,Ramazon oyi uchun xatm
+KhatmCopy:khatmCopy.monthPlanHint,604 страницы до конца Рамадана,604 pages until the end of Ramadan,Ramazon oxirigacha 604 sahifa
+KhatmCopy:khatmCopy.monthPlanCreatedToast,Хатм на месяц создан,Khatm for the month created,Oy uchun xatm yaratildi
+KhatmCopy:khatmCopy.juzTitlePattern,Джуз ночи: {n},Juz of the night: {n},Kechaning juzi: {n}
+KhatmCopy:khatmCopy.listenJuz,Слушать,Listen,Tinglash
+KhatmCopy:khatmCopy.readJuz,Читать,Read,O‘qish
+KhatmCopy:khatmCopy.juzUnavailable,Не удалось запустить аудио,Couldn’t start the audio,Audioni boshlab bo‘lmadi
+LessonCardCopy:stepsWord.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n qadam
+LessonCardCopy:lessonCardCopy.continueMemorizing,Продолжить заучивание,Continue memorizing,Yodlashni davom ettirish
+LessonCardCopy:lessonCardCopy.lessonSummary,Итоги урока,Lesson summary,Dars yakunlari
+LessonCardCopy:lessonCardCopy.quietInvite,Хотите заучивать? Составьте план — урок появится здесь,Want to memorize? Make a plan — the lesson will appear here,Yodlamoqchimisiz? Reja tuzing — dars shu yerda paydo bo‘ladi
+LessonCardCopy:lessonCardCopy.recentHint,"Недавнее — то, что вы выучили за последние дни",Recent — what you learned in the last few days,Yaqinda — so‘nggi kunlarda yodlaganlaringiz
+LessonCardCopy:lessonCardCopy.oldHint,"Старое — давно выученное, чтобы не забылось","Old — learned long ago, reviewed so it is not forgotten","Eski — anchadan beri yodlanganlar, esdan chiqmasligi uchun"
+LessonCardCopy:lessonCardCopy.startLesson,Начать урок,Start the lesson,Darsni boshlash
+LessonCardCopy:lessonCardCopy.continueBlockFmt,Продолжить: {block},Continue: {block},Davom etish: {block}
+LessonCardCopy:lessonCardCopy.minutesFmt,≈{n} мин,≈{n} min,≈{n} daq
+LessonCardCopy:lessonCardCopy.stepsHeaderFmt,{steps} · ≈{n} мин,{steps} · ≈{n} min,{steps} · ≈{n} daq
+LessonCardCopy:lessonCardCopy.shortLessonFmt,Мало времени? Короткий урок: {blocks},Short on time? Short lesson: {blocks},Vaqt kammi? Qisqa dars: {blocks}
+LessonCardCopy:lessonCardCopy.shortJoin,и,and,va
+LessonCardCopy:lessonCardCopy.shortLessonOn,Сегодня короткий урок. Недавнее повторите завтра.,A short lesson today. Review Recent tomorrow.,Bugun qisqa dars. «Yaqinda»ni ertaga takrorlang.
+LessonCardCopy:lessonCardCopy.fullLesson,Вернуть Недавнее,Bring back Recent,«Yaqinda»ni qaytarish
+LessonCardCopy:lessonCardCopy.reviewFirstLine,Сегодня начнём с повторения,Today we start with review,Bugun takrordan boshlaymiz
+LessonCardCopy:lessonCardCopy.howItWorks,Как устроен урок,How the lesson works,Dars qanday ishlaydi
+LessonCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n kun
+LessonCopy:lessonCopy.title,Урок дня,Today's lesson,Kun darsi
+LessonCopy:lessonCopy.back,Назад,Back,Orqaga
+LessonCopy:lessonCopy.stepNew,Новое,New,Yangi
+LessonCopy:lessonCopy.stepRecent,Недавнее,Recent,Yaqinda
+LessonCopy:lessonCopy.stepOld,Старое,Old,Eski
+LessonCopy:lessonCopy.minutesLeftFmt,Осталось ≈ {n} мин,≈ {n} min left,Qoldi ≈ {n} daq
+LessonCopy:lessonCopy.catchingUp,Догоняем: часть повторений перенесена на следующие дни,Catching up: some reviews were moved to the next days,Yetib olyapmiz: ba’zi takrorlar keyingi kunlarga ko‘chirildi
+LessonCopy:lessonCopy.stepProgressFmt,{a} из {b},{a} of {b},{a} / {b}
+LessonCopy:lessonCopy.stepDoneFmt,{name}: {a} из {b},{name}: {a} of {b},{name}: {a} / {b}
+LessonCopy:lessonCopy.phaseListen,Слушать,Listen,Tinglang
+LessonCopy:lessonCopy.phaseRead,Читать,Read,O‘qing
+LessonCopy:lessonCopy.phaseRecall,Вспомнить,Recall,Eslang
+LessonCopy:lessonCopy.listenPlay,Слушать,Listen,Tinglash
+LessonCopy:lessonCopy.listenPause,Пауза,Pause,Pauza
+LessonCopy:lessonCopy.listenReplay,Сначала,Restart,Boshidan
+LessonCopy:lessonCopy.listenHintFmt,"Каждый аят ×{n}, затем весь отрывок ×{m}","Every ayah ×{n}, then the whole passage ×{m}","Har bir oyat ×{n}, keyin butun parcha ×{m}"
+LessonCopy:lessonCopy.listenHintOnlyAyahsFmt,Каждый аят ×{n},Every ayah ×{n},Har bir oyat ×{n}
+LessonCopy:lessonCopy.readHint,"Нажмите на аят, чтобы послушать его",Tap an ayah to hear it,Eshitish uchun oyatni bosing
+LessonCopy:lessonCopy.next,Дальше,Next,Keyingi
+LessonCopy:lessonCopy.listenSettings,Настройки прослушивания,Listening settings,Tinglash sozlamalari
+LessonCopy:lessonCopy.settingsTitle,Настройки урока,Lesson settings,Dars sozlamalari
+LessonCopy:lessonCopy.ayahRepeatsLabel,Повторов каждого аята,Repeats of every ayah,Har bir oyat takrori
+LessonCopy:lessonCopy.passageRepeatsLabel,Повторов всего отрывка,Repeats of the whole passage,Butun parcha takrori
+LessonCopy:lessonCopy.rangeOneFmt,Аят {a},Ayah {a},{a}-oyat
+LessonCopy:lessonCopy.rangeManyFmt,Аяты {a}–{b},Ayahs {a}–{b},{a}–{b}-oyatlar
+LessonCopy:lessonCopy.overdueFmt,Просрочено на {n} дн.,{n} d overdue,{n} kunga kechikkan
+LessonCopy:lessonCopy.hardCountFmt,Трудных аятов: {n},Hard ayahs: {n},Qiyin oyatlar: {n}
+LessonCopy:lessonCopy.listenFirst,Послушать сначала,Listen first,Avval tinglash
+LessonCopy:lessonCopy.startRecall,Вспомнить,Recall,Eslab aytish
+LessonCopy:lessonCopy.exitTitle,Выйти из урока?,Leave the lesson?,Darsdan chiqasizmi?
+LessonCopy:lessonCopy.exitBody,Сделанное сохранено. Урок продолжится с первого невыполненного отрывка.,What you did is saved. The lesson goes on from the first passage that is not done.,Bajarilgani saqlandi. Dars bajarilmagan birinchi parchadan davom etadi.
+LessonCopy:lessonCopy.stay,Остаться,Stay,Qolish
+LessonCopy:lessonCopy.leave,Выйти,Leave,Chiqish
+LessonCopy:lessonCopy.noPlanTitle,"Составьте план, и здесь появится урок",Make a plan and your lesson will appear here,"Reja tuzing, dars shu yerda paydo bo‘ladi"
+LessonCopy:lessonCopy.noPlanAction,Составить план,Make a plan,Reja tuzish
+LessonCopy:lessonCopy.nothingTitle,На сегодня заданий нет,Nothing to do today,Bugun vazifa yo‘q
+LessonCopy:lessonCopy.nothingBody,Загляните завтра — урок появится сам.,Come back tomorrow — the lesson will be here.,Ertaga qaytib keling — dars o‘zi paydo bo‘ladi.
+LessonCopy:lessonCopy.planDoneTitle,План выполнен,Plan complete,Reja bajarildi
+LessonCopy:lessonCopy.planDoneBody,Все суры плана пройдены. Повторения вернутся по расписанию.,Every surah of the plan is covered. Reviews will come back on schedule.,Rejadagi barcha suralar o‘tildi. Takrorlar jadval bo‘yicha qaytadi.
+LessonCopy:lessonCopy.toHome,На главную,To home,Bosh sahifaga
+LessonCopy:lessonCopy.saveFailed,Не удалось сохранить результат,Couldn't save the result,Natijani saqlab bo‘lmadi
+LessonCopy:lessonCopy.summaryTitle,Урок выполнен,Lesson complete,Dars tugadi
+LessonCopy:lessonCopy.summaryCaption,На сегодня всё. Хорошая работа!,That's all for today. Well done!,Bugunga shu. Barakalla!
+LessonCopy:lessonCopy.streakFmt,{n} подряд,{n} in a row,{n} ketma-ket
+LessonCopy:lessonCopy.forecastFinishFmt,План закончите ≈ {date},You will finish the plan ≈ {date},Rejani taxminan {date} tugatasiz
+LessonCopy:lessonCopy.forecastBehindFmt,Отстаёте от срока: {ayahs},Behind schedule: {ayahs},Muddatdan orqadasiz: {ayahs}
+LessonCopy:lessonCopy.planFinished,План выполнен,Plan complete,Reja bajarildi
+LessonCopy:lessonCopy.tomorrowFmt,Завтра: {what},Tomorrow: {what},Ertaga: {what}
+LessonCopy:lessonCopy.tomorrowNothing,До завтра,See you tomorrow,Ertagacha
+LessonCopy:lessonCopy.tomorrowAnd,и,and,va
+LessonCopy:lessonCopy.tomorrowNewFmt,Новое · {name},New · {name},Yangi · {name}
+LessonCopy:lessonCopy.repetitionOne,{n} повторение,{n} review,{n} ta takror
+LessonCopy:lessonCopy.repetitionFew,{n} повторения,{n} reviews,{n} ta takror
+LessonCopy:lessonCopy.repetitionMany,{n} повторений,{n} reviews,{n} ta takror
+LessonCopy:lessonCopy.stepOfFmt,Шаг {a} из {b} · ≈{n} мин,Step {a} of {b} · ≈{n} min,"{a}-qadam, jami {b} · ≈{n} daq"
+LessonCopy:lessonCopy.listenStepHint,Слушайте аят и повторяйте за чтецом,Listen to the ayah and repeat after the reciter,Oyatni tinglang va qori ortidan takrorlang
+LessonCopy:lessonCopy.recallStepHint,"Прочитайте по памяти, текст скрыт","Recite from memory, the text is hidden","Yoddan o‘qing, matn yashirilgan"
+LessonCopy:lessonCopy.linkTitle,Связка с прошлым уроком,Link with the last lesson,O‘tgan dars bilan bog‘lanish
+LessonCopy:lessonCopy.menuTranslation,Перевод,Translation,Tarjima
+LessonCopy:lessonCopy.menuHowItWorks,Как устроен урок,How the lesson works,Dars qanday ishlaydi
+LessonCopy:lessonCopy.menuLabel,Меню урока,Lesson menu,Dars menyusi
+LessonCopy:lessonCopy.close,Закрыть,Close,Yopish
+LessonCopy:lessonCopy.done,Готово,Done,Tayyor
+LessonCopy:lessonCopy.allDone,На сегодня всё,That's all for today,Bugunga shu
+LessonCopy:lessonCopy.voiceFreePerDay,1 бесплатная проверка в день,1 free check a day,Kuniga 1 ta bepul tekshiruv
+LessonCopy:lessonCopy.voiceUsedUp,Бесплатная проверка на сегодня использована,Today's free check is used,Bugungi bepul tekshiruv ishlatildi
+LessonCopy:lessonCopy.stepsLabel,"Шаги нового: слушать, читать, вспомнить","Steps of the new passage: listen, read, recall","Yangi parcha qadamlari: tinglash, o‘qish, eslash"
+LessonCopy:lessonCopy.tomorrowReview,повторение,review,takror
+LessonListenCopy:lessonListenCopy.ayahProgressPattern,Аят {a} из {n} · повтор {r} из {m},Ayah {a} of {n} · repeat {r} of {m},Oyat {a} / {n} · takror {r} / {m}
+LessonListenCopy:lessonListenCopy.passageProgressPattern,Весь отрывок · {p} из {m},Whole passage · {p} of {m},Butun parcha · {p} / {m}
+LessonListenCopy:lessonListenCopy.translationChip,Перевод,Translation,Tarjima
+ListenCopy:reader.echoChip,Эхо,Echo,Aks-sado
+ListenCopy:reader.echoTitle,Эхо,Echo,Aks-sado
+ListenCopy:reader.echoHint,"Чтец читает аят, затем идёт тишина чуть длиннее аята: повторите вслух. Цифра — сколько раз на каждый аят.","The reciter reads an ayah, then comes a silence a little longer than the ayah: repeat it aloud. The number is how many times per ayah.","Qori oyatni o‘qiydi, so‘ng oyatdan biroz uzunroq sukunat keladi: ovoz chiqarib takrorlang. Raqam — har oyat necha marta."
+ListenCopy:reader.echoSwitch,Повторяю за чтецом,I repeat after the reciter,Qoridan keyin takrorlayman
+ListenCopy:reader.echoSwitchHint,После каждого чтения — тишина: повторите вслух.,After every reading there is a silence: repeat it aloud.,Har o‘qishdan keyin sukunat: ovoz chiqarib takrorlang.
+ListenCopy:reader.oldButtonPattern,Слушать старое · ≈{n} мин,Listen to the old · ≈{n} min,Eskini tinglash · ≈{n} daq
+ListenCopy:reader.oldPlayingPattern,Слушаю старое · {a} из {b},Listening to the old · {a} of {b},Eskini tinglayapman · {a}/{b}
+ListenCopy:reader.oldTitle,Слушать старое,Listen to the old,Eskini tinglash
+ListenCopy:reader.oldSubtitlePattern,Круг на сегодня: {passages} · ≈{n} мин,Today's circle: {passages} · ≈{n} min,Bugungi doira: {passages} · ≈{n} daq
+ListenCopy:reader.modeOnce,Один раз,Once,Bir marta
+ListenCopy:reader.modeEcho,С эхом,With echo,Aks-sado bilan
+ListenCopy:reader.passageOfPattern,Отрывок {a} из {b},Passage {a} of {b},{b} parchadan {a}-parcha
+ListenCopy:reader.previousPassage,Предыдущий отрывок,Previous passage,Oldingi parcha
+ListenCopy:reader.nextPassage,Следующий отрывок,Next passage,Keyingi parcha
+ListenCopy:reader.done,Готово,Done,Tayyor
+ListenCopy:reader.markHeard,Отметить: повторил на слух,Mark: I repeated it by ear,Belgilash: quloq bilan takrorladim
+ListenCopy:reader.heardCountPattern,Дослушано до конца: {passages},Heard to the end: {passages},Oxirigacha eshitildi: {passages}
+ListenCopy:reader.markedPattern,Отмечено: прослушано {passages},Marked: listened to {passages},Belgilandi: eshitildi {passages}
+ListenCopy:reader.listenedBadge,Прослушано ✓,Listened ✓,Eshitildi ✓
+ListenCopy:reader.recalledBadge,Вспомнено ✓,Recalled ✓,Eslab aytildi ✓
+ListenCopy:reader.startAgain,Слушать снова,Listen again,Yana tinglash
+ListenCopy:reader.notRecallNote,"Это помощь, а не проверка: оценку «Помню / Ошибся» даёт только «Вспомнить», круг не сдвигается.","This is a help, not a check: only ""Recall"" gives ""I remember / I slipped"", and the circle does not move.","Bu yordam, tekshiruv emas: «Esimda / Adashdim» bahosini faqat «Eslang» beradi, doira siljimaydi."
+ListenCopy:reader.dockQueuePattern,Старое {a}/{b},Old {a}/{b},Eski {a}/{b}
+ListenCopy:reader.sheetEmpty,В круге на сегодня нет отрывков.,There are no passages in today's circle.,Bugungi doirada parcha yo‘q.
+ListenCopy:reader.nowPlayingLabel,Играет сейчас,Playing now,Hozir eshitilmoqda
+ListenCopy:reader.progressListenedPattern,Прослушано: {passages},Listened: {passages},Eshitildi: {passages}
+ListenCopy:reader.progressListenedMonthPattern,Прослушано за 30 дней: {passages},Listened in 30 days: {passages},30 kunda eshitildi: {passages}
+MushafCopy:mushafCopy.tabSurahs,Суры,Surahs,Suralar
+MushafCopy:mushafCopy.tabJuz,Джузы,Juz,Juzlar
+MushafCopy:mushafCopy.juzSearchPlaceholder,Номер или название джуза,Juz number or name,Juz raqami yoki nomi
+MushafCopy:mushafCopy.juzNoResultsBody,"Попробуйте номер джуза, «джуз 30» или аят в виде 2:255.","Try a juz number, ""juz 30"", or an ayah like 2:255.","Juz raqami, «30-juz» yoki 2:255 kabi oyatni kiriting."
+MushafCopy:mushafCopy.juzPattern,Джуз {n},Juz {n},{n}-juz
+MushafCopy:mushafCopy.hizbPattern,Хизб {n},Hizb {n},{n}-hizb
+MushafCopy:mushafCopy.hizbQuarterPattern,¼ хизба {n},¼ Hizb {n},¼ {n}-hizb
+MushafCopy:mushafCopy.hizbHalfPattern,½ хизба {n},½ Hizb {n},½ {n}-hizb
+MushafCopy:mushafCopy.hizbThreeQuartersPattern,¾ хизба {n},¾ Hizb {n},¾ {n}-hizb
+MushafCopy:mushafCopy.pagePattern,стр. {n},p. {n},{n}-bet
+MushafCopy:mushafCopy.sajda,Саджда,Sajdah,Sajda
+MushafCopy:mushafCopy.sajdaObligatory,обязательная,obligatory,majburiy
+MushafCopy:mushafCopy.sajdaRecommended,желательная,recommended,tavsiya etilgan
+MushafCopy:mushafCopy.sajdaExplain,В этом месте совершают земной поклон (саджда тилава),A prostration (sajdah of recitation) is made at this place,Bu yerda tilovat sajdasi qilinadi
+MushafCopy:mushafCopy.sajdaWhat,Что это значит,What this means,Bu nimani anglatadi
+MushafCopy:mushafCopy.focusAction,Больше места,More room,Ko‘proq joy
+MushafCopy:mushafCopy.focusHint,"Коснитесь страницы, чтобы вернуть панель",Tap the page to bring the bar back,Panelni qaytarish uchun sahifaga teging
+NotesCopy:notesCopy.emptyTitle,Заметок пока нет,No notes yet,Hozircha eslatma yo‘q
+NotesCopy:notesCopy.emptyBody,Нажмите на номер аята и выберите «Заметка». Ваша мысль появится здесь.,Tap an ayah number and choose “Note”. Your thought will appear here.,Oyat raqamini bosing va «Eslatma»ni tanlang. Fikringiz shu yerda ko‘rinadi.
+NotesCopy:notesCopy.emptyAction,Открыть Коран,Open the Quran,Qur’onni ochish
+OnboardingCopy:measureRead.#1,$pages стр.,"$pages ${if (pages == 1) ""page"" else ""pages""}",$pages bet
+OnboardingCopy:measureMemorize.#1,$minutes мин,$minutes min,$minutes daq.
+OnboardingCopy:perDayHint.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ kuniga $perDay ta yangi oyat
+OnboardingCopy:perDayHint.#2,новый аят,,
+OnboardingCopy:perDayHint.#3,новых аята,,
+OnboardingCopy:perDayHint.#4,новых аятов,,
+OnboardingCopy:perDayHint.#5, в день,,
+OnboardingCopy:n.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n kun
+OnboardingCopy:n.#2,"$n ${russianPlural(n, ""неделя"", ""недели"", ""недель"")}","$n ${if (n == 1) ""week"" else ""weeks""}",$n hafta
+OnboardingCopy:n.#3,"$n ${russianPlural(n, ""месяц"", ""месяца"", ""месяцев"")}","$n ${if (n == 1) ""month"" else ""months""}",$n oy
+OnboardingCopy:n.#4,"$n ${russianPlural(n, ""год"", ""года"", ""лет"")}","$n ${if (n == 1) ""year"" else ""years""}",$n yil
+OnboardingCopy:unit.#1,минуту,minutes,daqiqa
+OnboardingCopy:unit.#2,минуты,,
+OnboardingCopy:unit.#3,минут,,
+OnboardingCopy:onboardingCopy.goalsTitle,Что вы хотите делать с Кораном?,What do you want to do with the Quran?,Qur’on bilan nima qilmoqchisiz?
+OnboardingCopy:onboardingCopy.goalsSubtitle,Выберите одну или несколько. Это можно изменить в любой момент.,Choose one or more. You can change this at any time.,Bittasini yoki bir nechtasini tanlang. Buni istalgan vaqt o‘zgartirish mumkin.
+OnboardingCopy:onboardingCopy.goalReadTitle,Читать,Read,O‘qish
+OnboardingCopy:onboardingCopy.goalReadHint,"Читать Коран по страницам, понемногу каждый день","Read the Quran by pages, a little every day","Qur’onni sahifalab, har kuni ozdan o‘qish"
+OnboardingCopy:onboardingCopy.goalMeaningTitle,Понимать,Understand,Tushunish
+OnboardingCopy:onboardingCopy.goalMeaningHint,Читать смысл аятов понемногу каждый день,Read the meaning of the ayahs a little each day,Oyatlarning ma’nosini har kuni ozdan o‘qish
+OnboardingCopy:onboardingCopy.goalMemorizeTitle,Учить,Memorize,Yodlash
+OnboardingCopy:onboardingCopy.goalMemorizeHint,Учить суры наизусть и не забывать их,Learn surahs by heart and keep them,Suralarni yod olish va unutmaslik
+OnboardingCopy:onboardingCopy.goalsNeedOne,Выберите хотя бы одну цель,Choose at least one goal,Kamida bitta maqsadni tanlang
+OnboardingCopy:onboardingCopy.measuresTitle,Сколько в день?,How much a day?,Kuniga qancha?
+OnboardingCopy:onboardingCopy.measuresSubtitle,"Небольшая мера, которую можно выдержать. Её можно изменить в любой момент.",A small measure you can keep. You can change it at any time.,Bajarish mumkin bo‘lgan kichik me’yor. Uni istalgan vaqt o‘zgartirish mumkin.
+OnboardingCopy:onboardingCopy.measureReadLabel,Читать,Read,O‘qish
+OnboardingCopy:onboardingCopy.measureMeaningLabel,Понимать,Understand,Tushunish
+OnboardingCopy:onboardingCopy.measureMemorizeLabel,Учить,Memorize,Yodlash
+OnboardingCopy:onboardingCopy.measureLess,Меньше,Less,Kamroq
+OnboardingCopy:onboardingCopy.measureMore,Больше,More,Ko‘proq
+OnboardingCopy:onboardingCopy.whatToLearnTitle,Что учить,What to learn,Nimani o‘rganish
+OnboardingCopy:onboardingCopy.screenTitle,Ваш экран готов,Your screen is ready,Ekraningiz tayyor
+OnboardingCopy:onboardingCopy.screenSubtitle,Так будет выглядеть «Сегодня».,This is how Today will look.,“Bugun” shunday ko‘rinadi.
+OnboardingCopy:onboardingCopy.screenSubtitleQuran,Так будет выглядеть «Коран».,This is how the Quran tab will look.,“Qur’on” shunday ko‘rinadi.
+OnboardingCopy:onboardingCopy.screenSubtitleNoPreview,Так будет выглядеть панель.,This is how the bar will look.,Panel shunday ko‘rinadi.
+OnboardingCopy:onboardingCopy.screenTodayToggle,Показывать вкладку «Сегодня»,Show the “Today” tab,“Bugun” yorlig‘ini ko‘rsatish
+OnboardingCopy:onboardingCopy.screenFooter,Карточки и вкладки можно менять в любой момент.,Cards and tabs can be changed at any time.,Kartalar va yorliqlarni istalgan vaqt o‘zgartirish mumkin.
+OnboardingCopy:onboardingCopy.startReadFromStart,Начать с Аль-Фатихи,Start with Al-Fatihah,Fotiha surasidan boshlash
+OnboardingCopy:onboardingCopy.continueReadingFmt,Продолжить с {place},Continue from {place},{place} dan davom etish
+OnboardingCopy:onboardingCopy.startScroll,Листать с Аль-Фатихи,Scroll from Al-Fatihah,Fotihadan varaqlash
+OnboardingCopy:onboardingCopy.next,Далее,Next,Davom etish
+OnboardingCopy:onboardingCopy.later,Позже,Later,Keyinroq
+OnboardingCopy:onboardingCopy.start,Начать,Start,Boshlash
+OnboardingCopy:onboardingCopy.stepOf,Шаг {n} из {total},Step {n} of {total},"{n}-qadam, jami {total}"
+OnboardingCopy:onboardingCopy.welcomeSubtitle,Заучивайте Коран каждый день — понемногу и без забывания,"Memorize the Quran every day — a little at a time, and never forget it",Qur’onni har kuni yodlang — oz-ozdan va unutmasdan
+OnboardingCopy:onboardingCopy.chooseLanguage,Выберите язык,Choose your language,Tilni tanlang
+OnboardingCopy:onboardingCopy.chooseLanguageHint,Позже его можно изменить в настройках.,You can change it later in Settings.,Keyinroq sozlamalarda o‘zgartirishingiz mumkin.
+OnboardingCopy:onboardingCopy.textTitle,Размер текста,Text size,Matn o‘lchami
+OnboardingCopy:onboardingCopy.textHint,"Нажмите на размер, который удобно читать: аят выше меняется сразу. Позже его можно изменить в настройках.",Tap the size that is easy to read. The ayah above changes at once. You can change it later in Settings.,O‘qishga qulay o‘lchamni bosing: yuqoridagi oyat darhol o‘zgaradi. Keyinroq sozlamalarda o‘zgartirishingiz mumkin.
+OnboardingCopy:onboardingCopy.knownTitle,Что уже знаете?,What do you already know?,Nimani allaqachon bilasiz?
+OnboardingCopy:onboardingCopy.knownSubtitle,"Отметьте суры, которые знаете наизусть. Мы будем их повторять, а не учить заново.",Mark the surahs you know by heart. We will review them instead of teaching them again.,"Yoddan biladigan suralaringizni belgilang. Ularni qaytadan o‘rganmaymiz, takrorlaymiz."
+OnboardingCopy:onboardingCopy.knownOther,Другие суры,Other surahs,Boshqa suralar
+OnboardingCopy:onboardingCopy.knownNone,Пока ничего,Nothing yet,Hozircha hech narsa
+OnboardingCopy:onboardingCopy.knownCountFmt,Отмечено: {count},Marked: {count},Belgilandi: {count}
+OnboardingCopy:onboardingCopy.removeFmt,Убрать: {name},Remove: {name},Olib tashlash: {name}
+OnboardingCopy:onboardingCopy.presetTitle,Что будем учить?,What shall we learn?,Nimani o‘rganamiz?
+OnboardingCopy:onboardingCopy.presetSubtitle,Начнём с посильного. Список можно изменить в «Моём плане».,Let’s start with something doable. You can change the list in My plan.,Osonidan boshlaymiz. Ro‘yxatni «Mening rejam»da o‘zgartirish mumkin.
+OnboardingCopy:onboardingCopy.presetJuzAmma,Джуз Амма (с конца),Juz Amma (from the end),Amma juzi (oxiridan)
+OnboardingCopy:onboardingCopy.presetJuzTabarak,Джуз Табарак,Juz Tabarak,Tabarak juzi
+OnboardingCopy:onboardingCopy.presetFromStart,С начала Корана,From the start of the Quran,Qur’onning boshidan
+OnboardingCopy:onboardingCopy.presetChoose,Выбрать суры,Choose surahs,Suralarni tanlash
+OnboardingCopy:onboardingCopy.presetStartFmt,Начнём с {name} · {ayahs},We start with {name} · {ayahs},Boshlaymiz: {name} · {ayahs}
+OnboardingCopy:onboardingCopy.allKnownJuzAmma,Вы уже знаете весь Джуз Амма,You already know all of Juz Amma,Siz butun Amma juzini allaqachon bilasiz
+OnboardingCopy:onboardingCopy.allKnownJuzTabarak,Вы уже знаете весь Джуз Табарак,You already know all of Juz Tabarak,Siz butun Tabarak juzini allaqachon bilasiz
+OnboardingCopy:onboardingCopy.allKnownFromStart,Вы уже знаете весь Коран,You already know the whole Quran,Siz butun Qur’onni allaqachon bilasiz
+OnboardingCopy:onboardingCopy.allKnownCustom,Вы уже знаете все выбранные суры,You already know all the chosen surahs,Siz tanlangan barcha suralarni allaqachon bilasiz
+OnboardingCopy:onboardingCopy.customEmpty,"Выберите суры в том порядке, в каком будете их учить",Choose surahs in the order you will learn them,Suralarni o‘rganish tartibida tanlang
+OnboardingCopy:onboardingCopy.customOrderHint,Порядок — как вы выбрали,In the order you chose them,Tartib — siz tanlagandek
+OnboardingCopy:onboardingCopy.presetReadOnly,Пока только читать и слушать,Just read and listen for now,Hozircha faqat o‘qish va tinglash
+OnboardingCopy:onboardingCopy.readyTitle,План готов,Your plan is ready,Reja tayyor
+OnboardingCopy:onboardingCopy.readySubtitle,Вот с чего мы начнём.,Here is where we start.,"Mana, shundan boshlaymiz."
+OnboardingCopy:onboardingCopy.readyLessonFmt,Урок 1: {range} · {min},Lesson 1: {range} · {min},1-dars: {range} · {min}
+OnboardingCopy:onboardingCopy.readyKnownFmt,Знаете: {count} — будем повторять,You know: {count} — we will review them,Bilasiz: {count} — takrorlab turamiz
+OnboardingCopy:onboardingCopy.readyForecastFmt,{name}: закончите ≈ {date},{name}: you will finish ≈ {date},{name}: ≈ {date} tugatasiz
+OnboardingCopy:onboardingCopy.readyStart,Начать первый урок,Start the first lesson,Birinchi darsni boshlash
+OnboardingCopy:onboardingCopy.readyPerDay,Аятов в день,Ayahs a day,Kuniga oyat
+OnboardingCopy:onboardingCopy.readyFewer,Меньше аятов в день,Fewer ayahs a day,Kuniga kamroq oyat
+OnboardingCopy:onboardingCopy.readyMore,Больше аятов в день,More ayahs a day,Kuniga ko‘proq oyat
+OnboardingCopy:onboardingCopy.readyMinutesFmt,{min}–{max} {unit} в день,{min}–{max} {unit} a day,Kuniga {min}–{max} {unit}
+OnboardingCopy:onboardingCopy.finishFailed,Не получилось сохранить. Попробуйте ещё раз.,Couldn’t save. Please try again.,Saqlab bo‘lmadi. Yana urinib ko‘ring.
+PagesCopy:pagesCopy.openAsText,Открыть текстом,Open as text,Matn ko‘rinishida ochish
+PagesCopy:pagesCopy.openAsPages,Открыть страницами,Open as pages,Sahifalar ko‘rinishida ochish
+PagesCopy:pagesCopy.notLoaded,Страница не загружена. Нужен интернет один раз,Page not loaded. The internet is needed once,Sahifa yuklanmagan. Bir marta internet kerak
+PagesCopy:pagesCopy.retry,Ещё раз,Retry,Qayta urinish
+PagesCopy:pagesCopy.pageOfPattern,Страница {n} из 604,Page {n} of 604,604 betdan {n}-bet
+PagesCopy:pagesCopy.downloadsSection,Страницы мусхафа,Mushaf pages,Mushaf sahifalari
+PagesCopy:pagesCopy.downloadsHint,Раскладка и шрифты режима «Страницы»: с ними страницы открываются без интернета.,"The layout and fonts of the ""Pages"" mode: with them the pages open without the internet.",«Sahifalar» rejimining sahifa tuzilishi va shriftlari: ular bilan sahifalar internetsiz ochiladi.
+PagesCopy:pagesCopy.downloadsJuzTitle,Страницы джуза {n},Pages of juz {n},{n}-juz sahifalari
+PagesCopy:pagesCopy.downloadsAllTitle,Все 604 страницы,All 604 pages,Barcha 604 sahifa
+PagesCopy:pagesCopy.downloadsPagesCount,{n} стр.,{n} pages,{n} bet
+PagesCopy:pagesCopy.downloadsFailedPages,Не скачано страниц: {n},{n} pages did not download,{n} ta sahifa yuklab olinmadi
+PauseCopy:pauseCopy.rowTitle,Пауза,Pause,Pauza
+PauseCopy:pauseCopy.rowSubtitle,Остановить уроки на несколько дней,Stop the lessons for a few days,Darslarni bir necha kunga to‘xtatish
+PauseCopy:pauseCopy.rowActivePattern,На паузе до {date},On pause until {date},{date} gacha pauzada
+PauseCopy:pauseCopy.extend,Продлить,Extend,Uzaytirish
+PauseCopy:pauseCopy.resumeNow,Продолжить сейчас,Continue now,Hozir davom ettirish
+PauseCopy:pauseCopy.sheetTitle,Пауза плана,Pause the plan,Rejani pauzaga qo‘yish
+PauseCopy:pauseCopy.extendTitle,Продлить паузу,Extend the pause,Pauzani uzaytirish
+PauseCopy:pauseCopy.daysQuestion,На сколько дней,For how many days,Necha kunga
+PauseCopy:pauseCopy.less,Меньше дней,Fewer days,Kamroq kun
+PauseCopy:pauseCopy.more,Больше дней,More days,Ko‘proq kun
+PauseCopy:pauseCopy.infoPattern,"Уроки вернутся {date}. Повторения сдвинутся на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days}; your days in a row are kept.,"Darslar {date} kuni qaytadi. Takrorlar {days}ga suriladi, ketma-ket kunlar saqlanadi."
+PauseCopy:pauseCopy.extendInfoPattern,"Уроки вернутся {date}. Повторения сдвинутся ещё на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days} more; your days in a row are kept.,"Darslar {date} kuni qaytadi. Takrorlar yana {days}ga suriladi, ketma-ket kunlar saqlanadi."
+PauseCopy:pauseCopy.confirmPause,Поставить на паузу,Pause the plan,Pauzaga qo‘yish
+PauseCopy:pauseCopy.confirmExtend,Продлить паузу,Extend the pause,Pauzani uzaytirish
+PauseCopy:pauseCopy.resumeTitle,Продолжить сейчас?,Continue now?,Hozir davom ettiramizmi?
+PauseCopy:pauseCopy.resumeBody,"Уроки вернутся сегодня, повторения встанут на прежние места. Дни подряд сохранятся.",Lessons come back today and reviews return to their places. Your days in a row are kept.,"Darslar bugun qaytadi, takrorlar oldingi joyiga turadi. Ketma-ket kunlar saqlanadi."
+PauseCopy:pauseCopy.resumeConfirm,Продолжить,Continue,Davom ettirish
+PauseCopy:pauseCopy.cancel,Отмена,Cancel,Bekor qilish
+PauseCopy:pauseCopy.cardTitlePattern,План на паузе до {date},Plan paused until {date},Reja {date} gacha pauzada
+PauseCopy:pauseCopy.cardBodyPattern,Уроки вернутся {date}. Дни подряд сохранены.,Lessons return on {date}. Your days in a row are kept.,Darslar {date} kuni qaytadi. Ketma-ket kunlar saqlangan.
+PauseCopy:pauseCopy.lessonBodyPattern,Уроки вернутся {date}.,Lessons return on {date}.,Darslar {date} kuni qaytadi.
+PauseCopy:pauseCopy.pausedToastPattern,План на паузе до {date},Plan paused until {date},Reja {date} gacha pauzada
+PauseCopy:pauseCopy.resumedToast,Уроки возобновлены,Lessons are back,Darslar qayta boshlandi
+PauseCopy:pauseCopy.failed,Не удалось сохранить,Couldn’t save,Saqlab bo‘lmadi
+PlanCopy:aboutMinutesLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""минуты"" else ""минут""}",,
+PlanCopy:remaining.#1,Осталось $remaining из $total аятов,$remaining of $total ayahs left,Qoldi: $total ta oyatdan $remaining tasi
+PlanCopy:dayAndMonth.#1,,"$dayAndMonth, ${date.year}",
+PlanCopy:minutesLabel.#1,"$n ${russianPlural(n, ""минуту"", ""минуты"", ""минут"")}","$n ${if (n == 1) ""minute"" else ""minutes""}",$n daqiqa
+PlanCopy:daysLabel.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n kun
+PlanCopy:sign.#1,"$whole ${russianPlural(whole, ""страницу"", ""страницы"", ""страниц"")}","$whole ${if (whole == 1) ""page"" else ""pages""}",$whole sahifa
+PlanCopy:number.#1,$number страницы,$number pages,$number sahifa
+PlanCopy:planCopy.title,Мой план,My plan,Mening rejam
+PlanCopy:planCopy.back,Назад,Back,Orqaga
+PlanCopy:planCopy.sectionWhat,Что учу,What I learn,Nimani yodlayman
+PlanCopy:planCopy.scopeJuz30,Джуз Амма,Juz Amma,Amma juzi
+PlanCopy:planCopy.scopeJuz29,Джуз Табарак,Juz Tabarak,Tabarak juzi
+PlanCopy:planCopy.scopeFromStart,С начала,From the start,Boshidan
+PlanCopy:planCopy.scopeCustom,Свои суры,My surahs,O‘z suralarim
+PlanCopy:planCopy.describeJuz30,С конца: от коротких сур к длинным (114 → 78),From the end: short surahs first (114 → 78),Oxiridan: qisqa suralardan uzunlariga (114 → 78)
+PlanCopy:planCopy.describeJuz29,От коротких сур к длинным (77 → 67),Short surahs first (77 → 67),Qisqa suralardan uzunlariga (77 → 67)
+PlanCopy:planCopy.describeFromStart,По порядку мусхафа (1 → 114),In the order of the mushaf (1 → 114),Mushaf tartibida (1 → 114)
+PlanCopy:planCopy.describeCustom,Ваш список и порядок,Your list and your order,Sizning ro‘yxatingiz va tartibingiz
+PlanCopy:planCopy.editOrder,Изменить порядок,Change the order,Tartibni o‘zgartirish
+PlanCopy:planCopy.addSurah,Добавить суру,Add a surah,Sura qo‘shish
+PlanCopy:planCopy.remove,Убрать,Remove,Olib tashlash
+PlanCopy:planCopy.dragHandle,Перетащить,Drag,Siljitish
+PlanCopy:planCopy.moveUp,Выше,Move up,Yuqoriga
+PlanCopy:planCopy.moveDown,Ниже,Move down,Pastga
+PlanCopy:planCopy.showAllPattern,Показать все ({n}),Show all ({n}),Hammasini ko‘rsatish ({n})
+PlanCopy:planCopy.showLess,Свернуть,Show less,Yig‘ish
+PlanCopy:planCopy.queueEmpty,Добавьте хотя бы одну суру,Add at least one surah,Kamida bitta sura qo‘shing
+PlanCopy:planCopy.learnedMark,пройдена,covered,o‘tildi
+PlanCopy:planCopy.currentMark,сейчас,now,hozir
+PlanCopy:planCopy.sectionPace,Темп,Pace,Sur’at
+PlanCopy:planCopy.modePerDay,Аятов в день,Ayahs a day,Kuniga oyat
+PlanCopy:planCopy.modeByDate,Закончить к дате,Finish by a date,Sanagacha
+PlanCopy:planCopy.perDayLabel,аятов в день,ayahs a day,oyat kuniga
+PlanCopy:planCopy.finishBy,Закончить к,Finish by,Tugatish sanasi
+PlanCopy:planCopy.needPerDayPattern,нужно {ayahs} в день,you need {ayahs} a day,kerak: kuniga {ayahs}
+PlanCopy:planCopy.minutesPerDayPattern,≈ {n} в день,≈ {n} a day,≈ kuniga {n}
+PlanCopy:planCopy.longLessonPattern,Это около {n} минут в день — урок будет длинным,That is about {n} minutes a day — the lesson will be long,Bu kuniga taxminan {n} daqiqa — dars uzun bo‘ladi
+PlanCopy:planCopy.tooFastPattern,"Слишком быстро: нужно {ayahs} в день, а в плане не больше 20.","Too fast: that needs {ayahs} a day, and a plan allows at most 20.","Juda tez: kuniga {ayahs} kerak, rejada esa 20 tadan ko‘p bo‘lmaydi."
+PlanCopy:planCopy.sectionOld,Круг старого,Review circle,Eski yodlanganlar doirasi
+PlanCopy:planCopy.oldTitlePattern,Повторять всё выученное за {n},Review everything memorized over {n},Yodlanganlarning hammasini {n}da takrorlash
+PlanCopy:planCopy.oldPagesPattern,≈ {pages} в день,≈ {pages} a day,≈ kuniga {pages}
+PlanCopy:planCopy.oldNone,"Когда появится выученное, здесь будет видно, сколько страниц в день вы повторяете.","Once something is memorized, this shows how many pages a day you review.","Yodlangan narsa paydo bo‘lgach, bu yerda kuniga necha sahifa takrorlashingiz ko‘rinadi."
+PlanCopy:planCopy.oldHintPattern,Это около {minutes} в день. Круг в {days} — около {target}.,That is about {minutes} a day. A circle of {days} is about {target}.,Bu kuniga taxminan {minutes}. {days}lik doira — taxminan {target}.
+PlanCopy:planCopy.oldSetDaysPattern,Поставить круг в {days},Set the circle to {days},Doirani {days}ga qo‘yish
+PlanCopy:planCopy.sectionForecast,Прогноз,Forecast,Bashorat
+PlanCopy:planCopy.finishOnPattern,Закончите ≈ {date},You will finish ≈ {date},Tugatasiz ≈ {date}
+PlanCopy:planCopy.finished,Все суры плана пройдены,All the surahs of the plan are covered,Rejadagi barcha suralar o‘tilgan
+PlanCopy:planCopy.forecastEmpty,"Добавьте суры, чтобы увидеть прогноз",Add surahs to see the forecast,Bashorat uchun sura qo‘shing
+PlanCopy:planCopy.behindPattern,отстаёте на {ayahs},you are {ayahs} behind,{ayahs} orqadasiz
+PlanCopy:planCopy.save,Сохранить,Save,Saqlash
+PlanCopy:planCopy.create,Создать план,Create plan,Reja tuzish
+PlanCopy:planCopy.savedToast,План сохранён,Plan saved,Reja saqlandi
+PlanCopy:planCopy.saveFailed,Не удалось сохранить план,Couldn’t save the plan,Rejani saqlab bo‘lmadi
+PlanCopy:planCopy.delete,Удалить план,Delete plan,Rejani o‘chirish
+PlanCopy:planCopy.deleteTitle,Удалить план?,Delete the plan?,Reja o‘chirilsinmi?
+PlanCopy:planCopy.deleteBody,Выученное останется: пропадут только очередь и темп.,What you memorized stays: only the queue and the pace go.,Yodlanganlar qoladi: faqat navbat va sur’at o‘chadi.
+PlanCopy:planCopy.deleteConfirm,Удалить,Delete,O‘chirish
+PlanCopy:planCopy.deletedToast,План удалён,Plan deleted,Reja o‘chirildi
+PlanCopy:planCopy.cancel,Отмена,Cancel,Bekor qilish
+PlanCopy:planCopy.unsavedTitle,Сохранить изменения?,Save the changes?,O‘zgarishlar saqlansinmi?
+PlanCopy:planCopy.unsavedBody,Изменения плана ещё не сохранены.,The changes to the plan are not saved yet.,Reja o‘zgarishlari hali saqlanmagan.
+PlanCopy:planCopy.discard,Не сохранять,Don’t save,Saqlamaslik
+PlanCopy:planCopy.keepEditing,Продолжить,Keep editing,Davom etish
+PlanCopy:planCopy.addTitle,Добавить суру,Add a surah,Sura qo‘shish
+PlanCopy:planCopy.searchPlaceholder,Сура или номер,Surah or number,Sura yoki raqam
+PlanCopy:planCopy.clearSearch,Очистить,Clear,Tozalash
+PlanCopy:planCopy.added,Добавлена,Added,Qo‘shildi
+PlanCopy:planCopy.noResults,Ничего не нашлось,Nothing found,Hech narsa topilmadi
+PlanCopy:planCopy.done,Готово,Done,Tayyor
+PlanCopy:planCopy.pickDate,Выберите дату,Choose a date,Sanani tanlang
+PlanCopy:planCopy.ok,Готово,Done,Tayyor
+PlanCopy:planCopy.months,января,January,yanvar
+PlanCopy:planCopy.#1,февраля,February,fevral
+PlanCopy:planCopy.#2,марта,March,mart
+PlanCopy:planCopy.#3,апреля,April,aprel
+PlanCopy:planCopy.#4,мая,May,may
+PlanCopy:planCopy.#5,июня,June,iyun
+PlanCopy:planCopy.#6,июля,July,iyul
+PlanCopy:planCopy.#7,августа,August,avgust
+PlanCopy:planCopy.#8,сентября,September,sentabr
+PlanCopy:planCopy.#9,октября,October,oktabr
+PlanCopy:planCopy.#10,ноября,November,noyabr
+PlanCopy:planCopy.#11,декабря,December,dekabr
+PlayerRepeatCopy:playerRepeatCopy.reciterRow,Чтец,Reciter,Qori
+PlayerRepeatCopy:playerRepeatCopy.repeatTitle,Повтор,Repeat,Takror
+PlayerRepeatCopy:playerRepeatCopy.modeNone,Нет,Off,Yo‘q
+PlayerRepeatCopy:playerRepeatCopy.modeAyah,Аят,Ayah,Oyat
+PlayerRepeatCopy:playerRepeatCopy.modePassage,Отрывок,Passage,Parcha
+PlayerRepeatCopy:playerRepeatCopy.ayahHint,"Каждый аят звучит столько раз, сколько выбрано.",Every ayah plays as many times as chosen.,Har bir oyat tanlangan marta yangraydi.
+PlayerRepeatCopy:playerRepeatCopy.passageHint,"Звучит выбранный отрывок, снова и снова.",The chosen passage plays again and again.,Tanlangan parcha qayta-qayta yangraydi.
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceTitle,Следующий аят автоматически,Next ayah automatically,Keyingi oyat avtomatik
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceHint,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Takrorlardan so‘ng ovoz o‘zi davom etadi.
+PlayerRepeatCopy:playerRepeatCopy.statusWord,Повтор,Repeat,Takror
+PlayerRepeatCopy:playerRepeatCopy.statusAyah,аят,ayah,oyat
+PlayerRepeatCopy:playerRepeatCopy.statusPassage,отрывок,passage,parcha
+ProgressCopy:heroAyahs.#1,"Пройдено: ${ayahCountLabel(covered, language)} · выучено: $learned","Covered: ${ayahCountLabel(covered, language)} · memorized: $learned","O‘tilgan: ${ayahCountLabel(covered, language)} · yodlangan: $learned"
+ProgressCopy:hardCountLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""трудный"" else ""трудных""}",$n hard,$n ta qiyin
+ProgressCopy:streakWordsLabel.last,дней подряд,,
+ProgressCopy:streakWordsLabel.#1,день подряд,day in a row,kun ketma-ket
+ProgressCopy:streakWordsLabel.#2,дня подряд,days in a row,
+ProgressCopy:streakWordsLabel.#3,дней подряд,,
+ProgressCopy:progressCopy.heroWholePattern,Весь Коран: {s},Whole Quran: {s},Butun Qur’on: {s}
+ProgressCopy:progressCopy.heroMemorizedPattern,Наизусть: {n},By heart: {n},Yoddan: {n}
+ProgressCopy:progressCopy.hardBody,"Аяты, где вы чаще ошибались",Ayahs where you slipped most often,Ko‘proq xato qilgan oyatlaringiz
+ProgressCopy:progressCopy.weakestPattern,"Слабее всего: {name}, {p}","Weakest: {name}, {p}","Eng zaif: {name}, {p}"
+ProgressCopy:progressCopy.ramadanSummary,Итоги Рамадана,Ramadan in review,Ramazon yakunlari
+ProgressCopy:progressCopy.ramadanSummaryBody,Что вы прочитали и выучили за месяц,What you read and learned over the month,Oy davomida o‘qiganlaringiz va yodlaganlaringiz
+ProgressCopy:progressCopy.reportWeekImage,Картинка за неделю,Picture for the week,Haftalik rasm
+ProgressCopy:progressCopy.reportOtherOptions,Другие варианты,Other options,Boshqa variantlar
+ProgressCopy:progressCopy.title,Прогресс,Progress,Natija
+ProgressCopy:progressCopy.back,Назад,Back,Orqaga
+ProgressCopy:progressCopy.ringDescriptionPattern,"{p}%: пройдено {a} из {b} аятов, выучено {l}","{p}%: {a} of {b} ayahs covered, {l} memorized","{p}%: {b} ta oyatdan {a} tasi o‘tildi, {l} tasi yodlandi"
+ProgressCopy:progressCopy.knownPattern,Выучено: {n},Memorized: {n},Yodlangan: {n}
+ProgressCopy:progressCopy.learningPattern,Учу: {n},Learning: {n},Yodlayapman: {n}
+ProgressCopy:progressCopy.planTitle,План,Plan,Reja
+ProgressCopy:progressCopy.planNoneTitle,Плана пока нет,No plan yet,Reja hali yo‘q
+ProgressCopy:progressCopy.planNoneBody,Составьте план — здесь появится прогноз окончания,Make a plan and the finish forecast will show up here,Reja tuzing — shu yerda tugash prognozi ko‘rinadi
+ProgressCopy:progressCopy.planCreate,Составить план,Make a plan,Reja tuzish
+ProgressCopy:progressCopy.planFinishPattern,{scope}: закончите ≈ {date},{scope}: you will finish ≈ {date},{scope}: tugatasiz ≈ {date}
+ProgressCopy:progressCopy.planFinishedPattern,{scope}: все суры пройдены,{scope}: all surahs covered,{scope}: barcha suralar o‘tildi
+ProgressCopy:progressCopy.planBehindPattern,Отстаёте на {ayahs},You are {ayahs} behind,{ayahs} orqadasiz
+ProgressCopy:progressCopy.planAhead,Идёте с опережением,You are ahead of schedule,Jadvaldan oldindasiz
+ProgressCopy:progressCopy.planOnTrack,Идёте по графику,You are on schedule,Jadval bo‘yicha ketyapsiz
+ProgressCopy:progressCopy.planNeedPacePattern,"Чтобы успеть к сроку, нужно {ayahs} в день",To make the date you need {ayahs} a day,Muddatga ulgurish uchun kuniga {ayahs} kerak
+ProgressCopy:progressCopy.planRingPattern,{scope}: {a} из {b} · {p} %,{scope}: {a} of {b} · {p}%,{scope}: {a} / {b} · {p}%
+ProgressCopy:progressCopy.wholeQuranPattern,Весь Коран: {a} из {b} · выучено {l},Whole Quran: {a} of {b} · memorized {l},Butun Qur‘on: {a} / {b} · yodlangan {l}
+ProgressCopy:progressCopy.tileStreak,Дней подряд,Days in a row,Ketma-ket kun
+ProgressCopy:progressCopy.tileToday,Сегодня,Today,Bugun
+ProgressCopy:progressCopy.lessonDone,Урок выполнен,Lesson done,Dars bajarildi
+ProgressCopy:progressCopy.lessonLeftPattern,Осталось {a} из {b},{a} of {b} left,Qoldi: {b} tadan {a} tasi
+ProgressCopy:progressCopy.lessonNone,Урока нет,No lesson,Dars yo‘q
+ProgressCopy:progressCopy.tileRetention,"Вспомнили с первого раза, 30 дней","Recalled first time, 30 days","Birinchi marta esga tushdi, 30 kun"
+ProgressCopy:progressCopy.tileHard,Трудных аятов сейчас,Hard ayahs now,Hozirgi qiyin oyatlar
+ProgressCopy:progressCopy.activityTitle,Неделя занятий,This week,Shu hafta
+ProgressCopy:progressCopy.activityEmpty,Выучите отрывок или повторите — здесь вырастут столбики.,Learn a passage or review one and the bars will grow here.,Parcha yodlang yoki takrorlang — ustunlar shu yerda o‘sadi.
+ProgressCopy:progressCopy.activityNew,Новое,New,Yangi
+ProgressCopy:progressCopy.activityReviewed,Повторено,Reviewed,Takrorlandi
+ProgressCopy:progressCopy.activityNone,без занятий,no activity,mashg‘ulot yo‘q
+ProgressCopy:progressCopy.today,Сегодня,Today,Bugun
+ProgressCopy:progressCopy.months,янв,Jan,yan
+ProgressCopy:progressCopy.#1,фев,Feb,fev
+ProgressCopy:progressCopy.#2,мар,Mar,mar
+ProgressCopy:progressCopy.#3,апр,Apr,apr
+ProgressCopy:progressCopy.#4,мая,May,may
+ProgressCopy:progressCopy.#5,июн,Jun,iyn
+ProgressCopy:progressCopy.#6,июл,Jul,iyl
+ProgressCopy:progressCopy.#7,авг,Aug,avg
+ProgressCopy:progressCopy.#8,сен,Sep,sen
+ProgressCopy:progressCopy.#9,окт,Oct,okt
+ProgressCopy:progressCopy.#10,ноя,Nov,noy
+ProgressCopy:progressCopy.#11,дек,Dec,dek
+ProgressCopy:progressCopy.datePattern,{d} {m},{m} {d},{d} {m}
+ProgressCopy:progressCopy.mapTitle,Карта Корана,Quran map,Qur'on xaritasi
+ProgressCopy:progressCopy.mapExpand,Показать карту,Show the map,Xaritani ko‘rsatish
+ProgressCopy:progressCopy.mapCollapse,Скрыть карту,Hide the map,Xaritani yashirish
+ProgressCopy:progressCopy.mapHint,"Нажмите на ячейку, чтобы увидеть суру",Tap a cell to see the surah,Surani ko‘rish uchun katakchani bosing
+ProgressCopy:progressCopy.statusNotStarted,Не начато,Not started,Boshlanmagan
+ProgressCopy:progressCopy.statusLearning,Учу,Learning,Yodlayapman
+ProgressCopy:progressCopy.statusLearned,Выучено,Memorized,Yodlangan
+ProgressCopy:progressCopy.ayahsOfPattern,{a} из {b} аятов,{a} of {b} ayahs,{b} ta oyatdan {a} tasi
+ProgressCopy:progressCopy.open,Открыть,Open,Ochish
+ProgressCopy:progressCopy.juzTitle,Джузы,Juz,Juzlar
+ProgressCopy:progressCopy.juzHint,Нажмите на джуз — Коран откроется на его начале,Tap a juz to open the reader at its start,Juzni bosing — o‘quvchi uning boshidan ochiladi
+ProgressCopy:progressCopy.juzPattern,Джуз {n},Juz {n},{n}-juz
+ProgressCopy:progressCopy.hardTitle,Трудные места,Hard spots,Qiyin joylar
+ProgressCopy:progressCopy.hardNoneTitle,Пока нет трудных мест,No hard places yet,Hozircha qiyin joylar yo‘q
+ProgressCopy:progressCopy.hardNoneBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,Ular darsdagi birinchi tekshiruvlardan keyin paydo bo‘ladi.
+ProgressCopy:progressCopy.hardMorePattern,Ещё {n},{n} more,Yana {n} ta
+ProgressCopy:progressCopy.hardLess,Свернуть,Show less,Yig‘ish
+ProgressCopy:progressCopy.hardAyahDescriptionPattern,"{name}, аят {n}","{name}, ayah {n}","{name}, {n}-oyat"
+ProgressCopy:progressCopy.reportAction,Отчёт для устаза,Report for your teacher,Ustoz uchun hisobot
+ProgressCopy:progressCopy.reportCardBody,"Что выучено и повторено за неделю или месяц, трудные аяты и дни подряд — картинкой и текстом для Telegram или WhatsApp.","What you learned and reviewed over a week or a month, hard ayahs and your days in a row: a picture and a text for Telegram or WhatsApp.","Hafta yoki oy davomida nima yodlangani va takrorlangani, qiyin oyatlar va ketma-ketlik — Telegram yoki WhatsApp uchun rasm va matn."
+ProgressCopy:progressCopy.reportRowBody,"За неделю или месяц: картинкой, PDF или текстом","A week or a month, as a picture, PDF or text","Hafta yoki oy: rasm, PDF yoki matn"
+ProgressCopy:progressCopy.reportShare,Поделиться отчётом,Share the report,Hisobotni ulashish
+ProgressCopy:progressCopy.sheetBody,За какой период?,Which period?,Qaysi davr uchun?
+ProgressCopy:progressCopy.periodWeek,За неделю,Past week,Hafta uchun
+ProgressCopy:progressCopy.periodMonth,За месяц,Past month,Oy uchun
+ProgressCopy:progressCopy.withImage,С картинкой,With a picture,Rasm bilan
+ProgressCopy:progressCopy.withImageHint,Картинка-карточка и текст вместе,A card image together with the text,Kartochka rasmi matn bilan birga
+ProgressCopy:progressCopy.shareFailed,Не удалось подготовить отчёт,Couldn’t prepare the report,Hisobotni tayyorlab bo‘lmadi
+ProgressCopy:progressCopy.chooserTitle,Отправить отчёт,Send the report,Hisobotni yuborish
+ProgressCopy:progressCopy.emptyTitle,Здесь появится ваш прогресс,Your progress will appear here,Natijangiz shu yerda ko‘rinadi
+ProgressCopy:progressCopy.emptyBody,Выучите первый отрывок в уроке или отметьте суру «Выучено» — и карта Корана оживёт.,"Learn your first passage in the lesson, or mark a surah as “Memorized”, and the Quran map will come to life.",Darsda birinchi parchani yodlang yoki surani «Yodlangan» deb belgilang — Qur'on xaritasi jonlanadi.
+ProgressCopy:progressCopy.emptyAction,Составить план,Make a plan,Reja tuzish
+ProgressCopy:reportCopy.title,Отчёт по хифзу,Hifz report,Hifz hisoboti
+ProgressCopy:reportCopy.totalPattern,Пройдено: {a} из {b} аятов · выучено: {l},Covered: {a} of {b} ayahs · memorized: {l},O‘tilgan: {b} ta oyatdan {a} tasi · yodlangan: {l}
+ProgressCopy:reportCopy.newLabel,Пройдено новое,Newly covered,Yangi o‘tilgan
+ProgressCopy:reportCopy.none,нет,none,yo‘q
+ProgressCopy:reportCopy.reviewedLabel,Повторено,Reviewed,Takrorlangan
+ProgressCopy:reportCopy.surahsPattern,Суры: {list},Surahs: {list},Suralar: {list}
+ProgressCopy:reportCopy.moreSurahsPattern,и ещё {n},and {n} more,va yana {n} ta
+ProgressCopy:reportCopy.retentionLabel,Вспомнено без ошибок,Recalled first time,Birinchi marta esga tushgan
+ProgressCopy:reportCopy.hardLabel,Трудные аяты,Hard ayahs,Qiyin oyatlar
+ProgressCopy:reportCopy.activeDaysLabel,Дней с занятиями,Days with practice,Mashg‘ulot kunlari
+ProgressCopy:reportCopy.streakLabel,Дней подряд,Days in a row,Ketma-ket kun
+ProgressCopy:reportCopy.planLabel,План,Plan,Reja
+ProgressCopy:reportCopy.finishPattern,Прогноз окончания: ≈ {date},Expected finish: ≈ {date},Taxminiy tugash: ≈ {date}
+ProgressCopy:reportCopy.finishedText,все суры плана пройдены,all surahs of the plan are covered,rejadagi barcha suralar o‘tildi
+ProgressCopy:reportCopy.behindPattern,Отставание от срока: {ayahs},Behind schedule: {ayahs},Muddatdan orqada: {ayahs}
+ProgressCopy:reportCopy.aheadText,Опережает срок,Ahead of schedule,Muddatdan oldinda
+ProgressCopy:reportCopy.onTrackText,Идёт по графику,On schedule,Jadval bo‘yicha
+ProgressCopy:reportCopy.needPacePattern,Для срока нужно {ayahs} в день,Needs {ayahs} a day to meet the date,Muddat uchun kuniga {ayahs} kerak
+QuizCopy:leaveTitle.#1,Закончить тест?,End the test?,Testni tugatamizmi?
+QuizCopy:leaveBody.#1,Ответы этого теста не сохранятся.,Your answers in this test will not be saved.,Bu testdagi javoblar saqlanmaydi.
+QuizCopy:leaveStay.#1,Продолжить,Keep going,Davom etish
+QuizCopy:leaveConfirm.#1,Закончить,End,Tugatish
+QuizCopy:questionCountLabel.#1,"$n ${russianPlural(n, ""вопрос"", ""вопроса"", ""вопросов"")}","$n ${if (n == 1) ""question"" else ""questions""}",$n ta savol
+QuizCopy:quizCopy.title,Тест,Test,Test
+QuizCopy:quizCopy.back,Назад,Back,Orqaga
+QuizCopy:quizCopy.loadingMessage,Готовим вопросы,Preparing the questions,Savollar tayyorlanmoqda
+QuizCopy:quizCopy.entrySubtitlePattern,{questions} по пройденному,{questions} on what you know,O‘tilganlar bo‘yicha {questions}
+QuizCopy:quizCopy.lessonButtonPattern,Тест · {questions},Test · {questions},Test · {questions}
+QuizCopy:quizCopy.progressPattern,{a} из {b},{a} of {b},{a} / {b}
+QuizCopy:quizCopy.continueTitle,Продолжите аят,Continue the ayah,Oyatni davom ettiring
+QuizCopy:quizCopy.continueHint,"Вспомните, как он продолжается.",Recall how it continues.,Uning davomini eslang.
+QuizCopy:quizCopy.nextTitle,Какой аят дальше?,Which ayah comes next?,Keyingi oyat qaysi?
+QuizCopy:quizCopy.nextHint,Вспомните следующий аят.,Recall the next ayah.,Keyingi oyatni eslang.
+QuizCopy:quizCopy.whatNext,Что дальше?,What comes next?,Keyin nima?
+QuizCopy:quizCopy.startTitle,С чего начинается сура,How the surah begins,Sura nimadan boshlanadi
+QuizCopy:quizCopy.startHint,Вспомните первый аят этой суры.,Recall the first ayah of this surah.,Bu surening birinchi oyatini eslang.
+QuizCopy:quizCopy.orderTitle,Расставьте по порядку,Put them in order,Tartib bilan joylashtiring
+QuizCopy:quizCopy.orderHint,"Нажимайте на аяты по порядку, как они идут в суре.",Tap the ayahs in the order they come in the surah.,Oyatlarni surada kelgan tartibda bosing.
+QuizCopy:quizCopy.whereTitle,Где этот аят?,Where is this ayah?,Bu oyat qayerda?
+QuizCopy:quizCopy.whereHint,"Выберите суру, из которой этот аят.",Choose the surah this ayah is from.,Bu oyat qaysi suradan ekanini tanlang.
+QuizCopy:quizCopy.tellApartTitle,Сравните похожие аяты,Compare similar ayahs,O‘xshash oyatlarni solishtiring
+QuizCopy:quizCopy.tellApartHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",Ikkala oyatni umumiy boshlanishiga qarab eslang. Keyin solishtiring.
+QuizCopy:quizCopy.hiddenText,Текст скрыт,Text is hidden,Matn yashirilgan
+QuizCopy:quizCopy.show,Показать,Show,Ko‘rsatish
+QuizCopy:quizCopy.knew,Знал,Knew it,Bilardim
+QuizCopy:quizCopy.didNotKnow,Не знал,Didn’t know,Bilmasdim
+QuizCopy:quizCopy.check,Проверить,Check,Tekshirish
+QuizCopy:quizCopy.clearOrder,Сначала,Start over,Qaytadan
+QuizCopy:quizCopy.next,Дальше,Next,Keyingisi
+QuizCopy:quizCopy.seeResult,Итог,Result,Natija
+QuizCopy:quizCopy.right,Верно,Correct,To‘g‘ri
+QuizCopy:quizCopy.wrong,Не совсем,Not quite,Unchalik emas
+QuizCopy:quizCopy.correctOrder,Правильный порядок,The right order,To‘g‘ri tartib
+QuizCopy:quizCopy.itIsSurahPattern,Это сура {name},It is {name},Bu {name} surasi
+QuizCopy:quizCopy.orderPlacePattern,Место {a},Place {a},{a}-o‘rin
+QuizCopy:quizCopy.ayahPattern,Аят {a},Ayah {a},{a}-oyat
+QuizCopy:quizCopy.resultPattern,Знал {a} из {b},Knew {a} of {b},{b} tadan {a} tasini bildim
+QuizCopy:quizCopy.allRight,Все ответы верные.,Every answer was right.,Hamma javoblar to‘g‘ri.
+QuizCopy:quizCopy.missedHeader,К чему стоит вернуться,Worth going back to,Qaytib ko‘rib chiqing
+QuizCopy:quizCopy.markedNote,"Аяты, в которых ошибся в тексте, отмечены как трудные.",Ayahs you got wrong in the text are marked as difficult.,Matnda xato qilingan oyatlar qiyin deb belgilandi.
+QuizCopy:quizCopy.openInReader,Открыть в Коране,Open in the reader,O‘qish ekranida ochish
+QuizCopy:quizCopy.moreQuestionsPattern,Ещё {questions},Another {questions},Yana {questions}
+QuizCopy:quizCopy.done,Готово,Done,Tayyor
+QuizCopy:quizCopy.emptyTitle,Пока рано для теста,Too early for a test,Test uchun hali erta
+QuizCopy:quizCopy.emptyBody,"Тест появится, когда пройдено хотя бы 5 аятов.",The test appears once at least 5 ayahs are covered.,Kamida 5 ta oyat o‘tilganda test paydo bo‘ladi.
+ReaderCopy:readerCopy.back,Назад,Back,Orqaga
+ReaderCopy:readerCopy.textSettings,Вид текста,Text appearance,Matn ko‘rinishi
+ReaderCopy:readerCopy.more,Ещё,More,Yana
+ReaderCopy:readerCopy.readingProgress,Прогресс чтения,Reading progress,O‘qish jarayoni
+ReaderCopy:readerCopy.ayah,Аят,Ayah,Oyat
+ReaderCopy:readerCopy.meccan,Мекканская,Meccan,Makkiy
+ReaderCopy:readerCopy.medinan,Мединская,Medinan,Madaniy
+ReaderCopy:readerCopy.ofWord,из,of,
+ReaderCopy:readerCopy.ayahWord,аят,ayah,oyat
+ReaderCopy:readerCopy.ayahWordFew,аята,ayahs,oyat
+ReaderCopy:readerCopy.ayahWordMany,аятов,ayahs,oyat
+ReaderCopy:readerCopy.goToAyah,Перейти к аяту…,Go to ayah…,Oyatga o‘tish…
+ReaderCopy:readerCopy.goToTitle,Перейти к аяту,Go to ayah,Oyatga o‘tish
+ReaderCopy:readerCopy.goTo,Перейти,Go,O‘tish
+ReaderCopy:readerCopy.surahStatusTitle,Статус суры,Surah status,Sura holati
+ReaderCopy:readerCopy.surahStatusHint,"«Выучено» добавит суру в повторения, «Учу» — в ваш план.","""Memorized"" adds the surah to your reviews, ""Learning"" adds it to your plan.","«Yodlangan» surani takrorlarga, «Yodlayapman» — rejangizga qo‘shadi."
+ReaderCopy:readerCopy.notStarted,Не начато,Not started,Boshlanmagan
+ReaderCopy:readerCopy.learning,Учу,Learning,Yodlayapman
+ReaderCopy:readerCopy.learned,Выучено,Memorized,Yodlangan
+ReaderCopy:readerCopy.learnedToastFmt,{name} — выучено,{name} — memorized,{name} — yodlangan
+ReaderCopy:readerCopy.statusError,Не удалось обновить статус,Couldn't update the status,Holatni yangilab bo‘lmadi
+ReaderCopy:readerCopy.choiceLearning,Учу,Learning,Yodlayapman
+ReaderCopy:readerCopy.choiceKnown,Выучено,Memorized,Yodlangan
+ReaderCopy:readerCopy.removeLearnedOne,Убрать {n} выученный аят из повторений?,Remove {n} memorized ayah from your reviews?,{n} ta yodlangan oyatni takrorlardan olib tashlaysizmi?
+ReaderCopy:readerCopy.removeLearnedFew,Убрать {n} выученных аята из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ta yodlangan oyatni takrorlardan olib tashlaysizmi?
+ReaderCopy:readerCopy.removeLearnedMany,Убрать {n} выученных аятов из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ta yodlangan oyatni takrorlardan olib tashlaysizmi?
+ReaderCopy:readerCopy.removeLearnedHint,Прогресс повторений этих аятов будет потерян.,The review progress of these ayahs will be lost.,Bu oyatlarning takror jarayoni yo‘qoladi.
+ReaderCopy:readerCopy.removeAction,Убрать,Remove,Olib tashlash
+ReaderCopy:readerCopy.cancelAction,Отмена,Cancel,Bekor qilish
+ReaderCopy:readerCopy.nextSurah,Следующая сура,Next surah,Keyingi sura
+ReaderCopy:readerCopy.quranFinished,Вы дочитали Коран до конца,You have reached the end of the Quran,Siz Qur’onni oxirigacha o‘qib chiqdingiz
+ReaderCopy:readerCopy.startOver,Начать сначала,Start over,Boshidan boshlash
+ReaderCopy:readerCopy.notLoaded,Не удалось загрузить суру,Couldn't load the surah,Surani yuklab bo‘lmadi
+ReaderCopy:readerCopy.retry,Ещё раз,Retry,Qayta urinish
+ReaderCopy:readerCopy.translationNotLoaded,Перевод не загружен,Translation not loaded,Tarjima yuklanmadi
+ReaderCopy:readerCopy.jumpToCurrent,К текущему аяту,Back to current ayah,Joriy oyatga
+ReaderCopy:readerCopy.playingElsewhereFmt,Играет: {name},Playing: {name},Ijro etilmoqda: {name}
+ReaderCopy:readerCopy.reciter,Аль-Афаси,Al-Afasy,Al-Afasi
+ReaderCopy:readerCopy.play,Воспроизвести,Play,Tinglash
+ReaderCopy:readerCopy.pause,Пауза,Pause,Pauza
+ReaderCopy:readerCopy.previous,Предыдущий аят,Previous ayah,Oldingi oyat
+ReaderCopy:readerCopy.next,Следующий аят,Next ayah,Keyingi oyat
+ReaderCopy:readerCopy.expandPlayer,Развернуть плеер,Expand player,Pleyerni ochish
+ReaderCopy:readerCopy.collapsePlayer,Свернуть плеер,Collapse player,Pleyerni yig‘ish
+ReaderCopy:readerCopy.noConnectionRetry,Нет связи · Ещё раз,No connection · Retry,Aloqa yo‘q · Qayta urinish
+ReaderCopy:readerCopy.yourTurn,Ваша очередь,Your turn,Sizning navbatingiz
+ReaderCopy:readerCopy.secondsShort,сек,s,s
+ReaderCopy:readerCopy.repeatPassage,Повтор отрывка,Repeat a passage,Parcha takrori
+ReaderCopy:readerCopy.fromAyah,С аята,From ayah,Oyatdan
+ReaderCopy:readerCopy.toAyah,По аят,To ayah,Oyatgacha
+ReaderCopy:readerCopy.startRepeat,Повторять,Repeat,Takrorlash
+ReaderCopy:readerCopy.stopRepeat,Остановить повтор,Stop repeating,Takrorni to‘xtatish
+ReaderCopy:readerCopy.pauseBetween,Пауза между аятами,Pause between ayahs,Oyatlar orasida tanaffus
+ReaderCopy:readerCopy.pauseHint,"Время, чтобы повторить за чтецом.",Time to recite after the reciter.,Qoridan keyin takrorlash uchun vaqt.
+ReaderCopy:readerCopy.none,Нет,None,Yo‘q
+ReaderCopy:readerCopy.speed,Скорость,Speed,Tezlik
+ReaderCopy:readerCopy.sleepTimer,Таймер сна,Sleep timer,Uyqu taymeri
+ReaderCopy:readerCopy.sleepOff,Выкл,Off,O‘chiq
+ReaderCopy:readerCopy.sleepEndOfSurah,Конец суры,End of surah,Sura oxiri
+ReaderCopy:readerCopy.sleepMinutesFmt,{m} мин,{m} min,{m} daq
+ReaderCopy:readerCopy.sleepLeftFmt,Осталось {time},{time} left,Qoldi: {time}
+ReaderCopy:readerCopy.audioPosition,Позиция в аяте,Position in the ayah,Oyatdagi o‘rni
+ReaderCopy:readerCopy.selectAyahFmt,Выбрать аят {n},Select ayah {n},{n}-oyatni tanlash
+ReaderCopy:readerCopy.ayahActions,Действия с аятом,Ayah actions,Oyat amallari
+ReaderCopy:readerCopy.listenFromHere,Слушать отсюда,Listen from here,Shu yerdan tinglash
+ReaderCopy:readerCopy.repeatThisAyah,Повторять этот аят,Repeat this ayah,Shu oyatni takrorlash
+ReaderCopy:readerCopy.ayahStatus,Статус аята,Ayah status,Oyat holati
+ReaderCopy:readerCopy.note,Заметка,Note,Eslatma
+ReaderCopy:readerCopy.noteHint,Добавьте заметку к этому аяту,Add a note to this ayah,Bu oyatga eslatma qo‘shing
+ReaderCopy:readerCopy.saveNote,Сохранить,Save,Saqlash
+ReaderCopy:readerCopy.noteSaved,Заметка сохранена,Note saved,Eslatma saqlandi
+ReaderCopy:readerCopy.noteRemoved,Заметка удалена,Note removed,Eslatma o‘chirildi
+ReaderCopy:readerCopy.hasNote,Есть заметка,Has a note,Eslatma bor
+ReaderCopy:readerCopy.weakAyah,Трудный аят,Hard ayah,Qiyin oyat
+ReaderCopy:readerCopy.reviewDue,Пора повторить,Due for review,Takrorlash vaqti keldi
+ReaderCopy:readerCopy.reviewInFmt,Повторение через {n} дн.,Review in {n} d,Takror {n} kundan keyin
+ReaderCopy:readerCopy.inOldCircle,В круге старого,In the review circle,Takror doirasida
+ReaderCopy:readerCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Shu yerdan o‘zingizni tekshiring
+ReaderCopy:readerCopy.knowThisAyah,Знаю этот аят,I know this ayah,Bu oyatni bilaman
+ReaderCopy:readerCopy.removeFromLearned,Убрать из выученных,Remove from memorized,Yodlanganlardan olib tashlash
+ReaderCopy:readerCopy.copyAction,Копировать,Copy,Nusxalash
+ReaderCopy:readerCopy.copied,Скопировано,Copied,Nusxalandi
+ReaderCopy:readerCopy.share,Поделиться,Share,Ulashish
+ReaderCopy:readerCopy.quranRef,Коран,Quran,Qur’on
+ReaderCopy:readerCopy.textSize,Размер текста,Text size,Matn o‘lchami
+ReaderCopy:readerCopy.translationSize,Размер перевода,Translation size,Tarjima o'lchami
+ReaderCopy:readerCopy.fontStyle,Шрифт,Font,Shrift
+ReaderCopy:readerCopy.translation,Перевод,Translation,Tarjima
+ReaderCopy:readerCopy.theme,Тема,Theme,Mavzu
+ReaderCopy:readerCopy.highlightWords,Подсветка слов при слушании,Highlight words while listening,Tinglaganda so‘zlarni ajratib ko‘rsatish
+ReaderCopy:readerCopy.keepScreenOn,Не гасить экран,Keep screen on,Ekranni o‘chirmaslik
+ReaderVoiceCopy:readerVoiceCopy.listenAction,Слушать,Listen,Tinglash
+ReaderVoiceCopy:readerVoiceCopy.follow,Следить за чтением,Follow my reading,O‘qishni kuzatish
+ReaderVoiceCopy:readerVoiceCopy.followShort,Следить,Follow,Kuzatish
+ReaderVoiceCopy:readerVoiceCopy.checkYourself,Проверьте себя,Check yourself,O‘zingizni tekshiring
+ReaderVoiceCopy:readerVoiceCopy.pagesAction,Страницы,Pages,Sahifalar
+ReaderVoiceCopy:readerVoiceCopy.textAction,Текст,Text,Matn
+ReaderVoiceCopy:readerVoiceCopy.feedFromPlace,Смыслы с этого места,Meanings from here,Ma’nolar shu joydan
+ReaderVoiceCopy:readerVoiceCopy.feedFromAyah,Смыслы с этого аята,Meanings from this ayah,Ma’nolar shu oyatdan
+ReaderVoiceCopy:readerVoiceCopy.goToAyahMenu,Перейти к аяту…,Go to ayah…,Oyatga o‘tish…
+ReaderVoiceCopy:readerVoiceCopy.textAndFont,Текст и шрифт…,Text and font…,Matn va shrift…
+ReaderVoiceCopy:readerVoiceCopy.arabicText,Арабский текст,Arabic text,Arabcha matn
+ReaderVoiceCopy:readerVoiceCopy.smaller,Меньше,Smaller,Kichikroq
+ReaderVoiceCopy:readerVoiceCopy.larger,Больше,Larger,Kattaroq
+ReaderVoiceCopy:readerVoiceCopy.repeatPattern,Повтор {n} из {total},Repeat {n} of {total},Takror {n} / {total}
+ReaderVoiceCopy:readerVoiceCopy.followIntro,"Вы читаете вслух, а подсветка идёт за вашим голосом.",You read aloud and the highlight follows your voice.,"Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi."
+ReaderVoiceCopy:readerVoiceCopy.listeningPattern,Слушаю · аят {n},Listening · ayah {n},Tinglayapman · {n}-oyat
+ReaderVoiceCopy:readerVoiceCopy.stop,Стоп,Stop,To‘xtatish
+ReaderVoiceCopy:readerVoiceCopy.louder,Не слышно? Читайте громче и ближе к телефону,Can't hear you? Read louder and closer to the phone,Eshitilmayaptimi? Balandroq va telefonga yaqinroq o‘qing
+ReaderVoiceCopy:readerVoiceCopy.surahDone,Сура прочитана,Surah finished,Sura o‘qib bo‘lindi
+ReaderVoiceCopy:readerVoiceCopy.nextSurahAction,Следующая сура,Next surah,Keyingi sura
+ReaderVoiceCopy:readerVoiceCopy.followInfo,"Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.","It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.","So‘zlarni solishtiradi, tajvidni emas. Sokin xonada yaxshiroq. Ustozning o‘rnini bosmaydi."
+ReaderVoiceCopy:readerVoiceCopy.followInfoLabel,Как это работает,How it works,Qanday ishlaydi
+ReaderVoiceCopy:readerVoiceCopy.resumeAction,Продолжить,Continue,Davom etish
+ReaderVoiceCopy:readerVoiceCopy.redWordHint,"Слово красное, но вы прочитали его верно? Нажмите на него.",A word is red but you read it right? Tap it.,"So‘z qizil, lekin to‘g‘ri o‘qidingizmi? Uni bosing."
+ReaderVoiceCopy:readerVoiceCopy.markCorrect,Я прочитал верно,I read it right,To‘g‘ri o‘qidim
+ReaderVoiceCopy:readerVoiceCopy.freePerDay,1 раз в день бесплатно,1 a day is free,Kuniga 1 marta bepul
+ReaderVoiceCopy:readerVoiceCopy.paywallReason,Проверьте себя голосом — 1 раз в день бесплатно,Check yourself by voice — 1 a day is free,O‘zingizni ovoz bilan tekshiring — kuniga 1 marta bepul
+ReaderVoiceCopy:readerVoiceCopy.zoomIn,Увеличить,Zoom in,Kattalashtirish
+ReaderVoiceCopy:readerVoiceCopy.zoomOut,Уменьшить,Zoom out,Kichraytirish
+ReaderVoiceCopy:readerVoiceCopy.zoomReset,Вернуть масштаб,Reset zoom,Masshtabni qaytarish
+ReadingCopy:readingCopy.viewTitle,Вид чтения,Reading view,O‘qish ko‘rinishi
+ReadingCopy:readingCopy.viewArabicTranslation,Арабский и перевод,Arabic and translation,Arabcha va tarjima
+ReadingCopy:readingCopy.viewTranslation,Только перевод,Translation only,Faqat tarjima
+ReadingCopy:readingCopy.viewArabic,Только арабский,Arabic only,Faqat arabcha
+ReadingCopy:readingCopy.viewPages,Страницы,Pages,Sahifalar
+ReadingCopy:readingCopy.viewOneByOne,По одному аяту,One ayah at a time,Oyatma-oyat
+ReadingCopy:readingCopy.arabicSize,Размер арабского,Arabic size,Arabcha o‘lchami
+ReadingCopy:readingCopy.translationSize,Размер перевода,Translation size,Tarjima o‘lchami
+ReadingCopy:readingCopy.fontLink,Шрифт и оформление,Font and style,Shrift va ko‘rinish
+ReadingCopy:readingCopy.tapToShowArabic,"Нажмите, чтобы показать арабский",Tap to show the Arabic,Arabchani ko‘rsatish uchun bosing
+ReadingCopy:readingCopy.scrubBubblePattern,Аят {a} · стр. {p} · джуз {j},Ayah {a} · p. {p} · juz {j},{a}-oyat · {p}-bet · {j}-juz
+ReadingCopy:readingCopy.backToPagePattern,Назад к стр. {n},Back to p. {n},{n}-betga qaytish
+ReadingCopy:readingCopy.listenFromPattern,Слушать с аята {n},Listen from ayah {n},{n}-oyatdan tinglash
+ReadingCopy:readingCopy.playerSpeed,Скорость,Speed,Tezlik
+ReadingCopy:readingCopy.playerRepeat,Повтор,Repeat,Takrorlash
+ReadingCopy:readingCopy.repeatAyah,Аят,Ayah,Oyat
+ReadingCopy:readingCopy.repeatPassage,Отрывок,Passage,Parcha
+ReadingCopy:readingCopy.sleepTimer,Таймер сна,Sleep timer,Uyqu taymeri
+ReadingCopy:readingCopy.reciter,Чтец,Reciter,Qori
+ReadingCopy:readingCopy.readTranslationAfter,После аята читать перевод,Read the translation after each ayah,Har oyatdan keyin tarjimani o‘qish
+ReadingCopy:readingCopy.voiceMissing,Нет голоса для языка,No voice for this language,Bu til uchun ovoz yo‘q
+ReadingCopy:readingCopy.openInReader,Открыть в чтении,Open in the reader,O‘qishda ochish
+ReadingCopy:readingCopy.menuGoTo,Перейти,Go to,O‘tish
+ReadingCopy:readingCopy.menuCheck,Проверьте себя,Check yourself,O‘zingizni tekshiring
+ReadingCopy:readingCopy.menuReadAlong,Читать за чтецом,Read along,Qori bilan o‘qish
+ReadingCopy:readingCopy.menuSurahTafsir,Тафсир суры,Tafsir of the surah,Sura tafsiri
+ReadingCopy:readingCopy.menuBookmark,Закладка,Bookmark,Xatcho‘p
+ReadingCopy:readingCopy.listenHere,Слушать отсюда,Listen from here,Shu yerdan tinglash
+ReadingCopy:readingCopy.bookmark,Закладка,Bookmark,Xatcho‘p
+ReadingCopy:readingCopy.bookmarked,В закладках,Bookmarked,Xatcho‘pda
+ReadingCopy:readingCopy.share,Поделиться,Share,Ulashish
+ReadingCopy:readingCopy.shareImage,Картинка,Image,Rasm
+ReadingCopy:readingCopy.shareText,Текст,Text,Matn
+ReadingCopy:readingCopy.shareLink,Ссылка,Link,Havola
+ReadingCopy:readingCopy.meaningTafsir,Смысл и тафсир,Meaning and tafsir,Ma’no va tafsir
+ReadingCopy:readingCopy.learnThis,Учить этот аят,Learn this ayah,Bu oyatni yodlash
+ReadingCopy:readingCopy.learnFromSurah,Учить с этой суры,Learn from this surah,Shu suradan yodlash
+ReadingCopy:readingCopy.alreadyKnow,Я уже знаю этот аят,I already know this ayah,Bu oyatni allaqachon bilaman
+ReadingCopy:readingCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Shu yerdan o‘zingizni tekshiring
+ReadingCopy:readingCopy.removeLearned,Убрать из выученных,Remove from learned,O‘rganilganlardan olib tashlash
+ReadingCopy:readingCopy.note,Заметка,Note,Eslatma
+ReadingCopy:readingCopy.similarPattern,Похожие аяты · {n},Similar ayahs · {n},O‘xshash oyatlar · {n}
+ReadingCopy:readingCopy.scrollFrom,Листать отсюда,Scroll from here,Shu yerdan varaqlash
+ReadingCopy:readingCopy.scrollTitle,Листать,Scroll,Varaqlash
+ReadingCopy:readingCopy.scrollHint,Листайте вверх,Swipe up,Yuqoriga suring
+ReadingCopy:readingCopy.scrollListen,Слушать,Listen,Tinglash
+ReadingCopy:readingCopy.scrollShare,Поделиться,Share,Ulashish
+ReadingCopy:readingCopy.scrollArabic,Арабский текст,Arabic text,Arabcha matn
+ReadingCopy:readingCopy.scrollTextSize,Размер текста,Text size,Matn o‘lchami
+ReadingCopy:readingCopy.surahEndPattern,Следующая: {name},Next: {name},Keyingisi: {name}
+ReadingCopy:readingCopy.surahEndTitle,Конец суры,End of surah,Sura oxiri
+ReadingCopy:readingCopy.ayahOfPattern,Аят {a} из {total} · джуз {j},Ayah {a} of {total} · juz {j},"{a}-oyat, jami {total} · {j}-juz"
+ReadingCopy:readingCopy.bookmarksTitle,Закладки,Bookmarks,Xatcho‘plar
+ReadingCopy:readingCopy.bookmarksEmpty,Закладок пока нет. Дважды коснитесь аята в «Листать» или нажмите ленту в листе аята.,"No bookmarks yet. Double-tap an ayah in Scroll, or tap the ribbon in the ayah sheet.",Hozircha xatcho‘p yo‘q. «Varaqlash»da oyatni ikki marta bosing yoki oyat varag‘idagi lentani bosing.
+ReadingCopy:readingCopy.bookmarkRemoved,Закладка удалена,Bookmark removed,Xatcho‘p o‘chirildi
+ReadingCopy:readingCopy.deleteBookmark,Удалить закладку,Delete bookmark,Xatcho‘pni o‘chirish
+ReadingCopy:readingCopy.undo,Отменить,Undo,Bekor qilish
+ReadingCopy:readingCopy.quranRead,Читать,Read,O‘qish
+ReadingCopy:readingCopy.quranScroll,Листать,Scroll,Varaqlash
+ReadingCopy:readingCopy.ayahContinues,Аят продолжается,The ayah continues,Oyat davom etadi
+ReadingCopy:readingCopy.quranContinuePrefix,Продолжим с:,Continue from:,Davomi:
+ReminderCopy:daysTitle.#1,Дни,Days,Kunlar
+ReminderCopy:weekdays.#1,Пн,Mon,Du
+ReminderCopy:weekdays.#2,Вт,Tue,Se
+ReminderCopy:weekdays.#3,Ср,Wed,Ch
+ReminderCopy:weekdays.#4,Чт,Thu,Pa
+ReminderCopy:weekdays.#5,Пт,Fri,Ju
+ReminderCopy:weekdays.#6,Сб,Sat,Sh
+ReminderCopy:weekdays.#7,Вс,Sun,Ya
+ReminderCopy:reminderCopy.sectionTitle,Напоминание,Reminder,Eslatma
+ReminderCopy:reminderCopy.toggleTitle,Напоминать об уроке,Remind me about the lesson,Dars haqida eslatish
+ReminderCopy:reminderCopy.footnote,"Не приходит, если урок уже сделан",Not sent if today’s lesson is already done,"Dars bajarilgan bo'lsa, kelmaydi"
+ReminderCopy:reminderCopy.timeTitle,Время,Time,Vaqt
+ReminderCopy:reminderCopy.timeDialogTitle,Время напоминания,Reminder time,Eslatma vaqti
+ReminderCopy:reminderCopy.done,Готово,Done,Tayyor
+ReminderCopy:reminderCopy.cancel,Отмена,Cancel,Bekor qilish
+ReminderCopy:reminderCopy.blockedTitle,Уведомления выключены,Notifications are off,Bildirishnomalar o'chirilgan
+ReminderCopy:reminderCopy.blockedBody,"Включите их для Quran Hifz в настройках телефона, иначе напоминание не придёт.","Turn them on for Quran Hifz in the phone settings, otherwise the reminder will not arrive.","Quran Hifz uchun ularni telefon sozlamalarida yoqing, aks holda eslatma kelmaydi."
+ReminderCopy:reminderCopy.openSettings,Открыть настройки,Open settings,Sozlamalarni ochish
+ReminderCopy:reminderCopy.deniedToast,Без разрешения напоминание не придёт,Without permission the reminder will not arrive,Ruxsatsiz eslatma kelmaydi
+ReminderCopy:reminderCopy.channelName,Урок дня,Today’s lesson,Kunlik dars
+ReminderCopy:reminderCopy.channelDescription,Ежедневное напоминание об уроке заучивания,A daily reminder about the memorization lesson,Yodlash darsi haqida har kungi eslatma
+ReminderCopy:reminderCopy.snoozeAction,Через час,In an hour,Bir soatdan keyin
+ReminderCopy:reminderCopy.lessonTitle,Урок дня,Today’s lesson,Kunlik dars
+ReminderCopy:reminderCopy.todayFmt,Сегодня: {what} · {min},Today: {what} · {min},Bugun: {what} · {min}
+ReminderCopy:reminderCopy.todayRepetitionsOnlyFmt,Сегодня {what} · {min},Today: {what} · {min},Bugun: {what} · {min}
+ReminderCopy:reminderCopy.leftFmt,Осталось: {what} · {min},Left: {what} · {min},Qoldi: {what} · {min}
+ReminderCopy:reminderCopy.readingFmt,"Продолжить чтение: {name}, аят {a}","Continue reading: {name}, ayah {a}","O'qishni davom ettiring: {name}, {a}-oyat"
+ReminderCopy:reminderCopy.readingNoAyahFmt,Продолжить чтение: {name},Continue reading: {name},O'qishni davom ettiring: {name}
+ReminderCopy:reminderCopy.gentleFmt,"Вернуться легко: урок ждёт, {min}","Coming back is easy: your lesson is waiting, {min}","Qaytish oson: dars kutmoqda, {min}"
+SeasonCopy:seasonCopy.hijriOffsetTitle,Поправка хиджры,Hijri date correction,Hijriy sana tuzatmasi
+SeasonCopy:seasonCopy.hijriOffsetDescription,"Если Рамадан или праздник у вас начинается в другой день, сдвиньте дату на 1–2 дня","If Ramadan or a feast starts on a different day where you live, move the date by 1–2 days","Ramazon yoki hayit sizda boshqa kunda boshlansa, sanani 1–2 kunga suring"
+SeasonCopy:seasonCopy.hijriOffsetEarlier,Сдвинуть дату на день назад,Move the date one day back,Sanani bir kun orqaga surish
+SeasonCopy:seasonCopy.hijriOffsetLater,Сдвинуть дату на день вперёд,Move the date one day forward,Sanani bir kun oldinga surish
+SeasonCopy:seasonCopy.hijriOffsetValueFmt,Поправка хиджры: {d},Hijri date correction: {d},Hijriy sana tuzatmasi: {d}
+SettingsCopy:form.sectionAppearance,Внешний вид,Appearance,Ko‘rinish
+SettingsCopy:form.sectionReading,Чтение,Reading,O‘qish
+SettingsCopy:form.sectionSound,Звук,Sound,Ovoz
+SettingsCopy:form.sectionMemorization,Заучивание,Memorization,Yodlash
+SettingsCopy:form.sectionLanguage,Язык,Language,Til
+SettingsCopy:form.sectionData,Данные,Data,Ma’lumotlar
+SettingsCopy:form.sectionAbout,О приложении,About,Ilova haqida
+SettingsCopy:form.theme,Тема,Theme,Mavzu
+SettingsCopy:form.themeLight,Светлая,Light,Yorug‘
+SettingsCopy:form.themeDark,Тёмная,Dark,Qorong‘i
+SettingsCopy:form.themeSystem,Система,System,Tizim
+SettingsCopy:form.palette,Палитра,Palette,Palitra
+SettingsCopy:form.paletteForest,Лес,Forest,O‘rmon
+SettingsCopy:form.paletteSand,Песок,Sand,Qum
+SettingsCopy:form.paletteOcean,Океан,Ocean,Okean
+SettingsCopy:form.arabicFont,Арабский шрифт,Arabic font,Arab shrifti
+SettingsCopy:form.translation,Показывать перевод,Show translation,Tarjimani ko‘rsatish
+SettingsCopy:form.translationDescription,Под арабским текстом каждого аята.,Under the Arabic text of every ayah.,Har bir oyatning arabcha matni ostida.
+SettingsCopy:form.highlightAyah,Подсвечивать играющий аят,Highlight the playing ayah,Ijro etilayotgan oyatni ajratish
+SettingsCopy:form.highlightAyahDescription,Мягкая подсветка текущего аята во время звука.,A soft highlight on the current ayah while audio plays.,Ovoz vaqtida joriy oyat mayin ajratiladi.
+SettingsCopy:form.keepScreenOn,Не гасить экран,Keep the screen on,Ekran o‘chmasin
+SettingsCopy:form.keepScreenOnDescription,Пока вы читаете или слушаете.,While you read or listen.,O‘qiyotganda yoki tinglayotganda.
+SettingsCopy:form.autoplay,Включать звук при открытии суры,Play audio when a surah opens,Ochilganda avtomatik boshlash
+SettingsCopy:form.autoplayDescription,"Звук начинается, как только открывается сура.",Audio starts as soon as a surah opens.,Sura ochilishi bilan ovoz boshlanadi.
+SettingsCopy:form.autoAdvance,Следующий аят автоматически,Next ayah automatically,Keyingi oyat avtomatik
+SettingsCopy:form.autoAdvanceDescription,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Takrorlardan so‘ng ovoz o‘zi davom etadi.
+SettingsCopy:form.speed,Скорость,Speed,Tezlik
+SettingsCopy:form.repeatAyah,Повтор аята,Ayah repeat,Oyat takrori
+SettingsCopy:form.reciter,Чтец,Reciter,Qori
+SettingsCopy:form.reciterName,Мишари Аль-Афаси,Mishary Alafasy,Mishari Alafasi
+SettingsCopy:form.myPlanDescription,"Что учите, сколько аятов в день и круг повторения.","What you learn, ayahs per day and the review circle.","Nimani yodlayapsiz, kuniga nechta oyat va takrorlash davrasi."
+SettingsCopy:form.decrease,Уменьшить,Decrease,Kamaytirish
+SettingsCopy:form.increase,Увеличить,Increase,Ko‘paytirish
+SettingsCopy:form.language,Язык,Language,Til
+SettingsCopy:form.languageSheetTitle,Язык приложения,App language,Ilova tili
+SettingsCopy:form.haptics,Тактильный отклик,Haptic feedback,Tebranish javobi
+SettingsCopy:form.hapticsDescription,Лёгкая вибрация при нажатиях.,A light vibration on taps.,Bosganda yengil tebranish.
+SettingsCopy:form.reduceMotion,Меньше анимаций,Reduce motion,Kamroq animatsiya
+SettingsCopy:form.reduceMotionDescription,"Без пружин, частиц и параллакса.","No springs, particles or parallax.","Prujinasiz, zarrachalarsiz va parallakssiz."
+SettingsCopy:form.showTipsAgain,Показать подсказки снова,Show tips again,Maslahatlarni qayta ko‘rsatish
+SettingsCopy:form.showTipsAgainDescription,Короткие подсказки на экранах появятся снова.,The short hints on the screens will appear again.,Ekranlardagi qisqa maslahatlar yana paydo bo‘ladi.
+SettingsCopy:form.tipsWillShowAgain,Подсказки покажутся снова,Tips will show again,Maslahatlar yana ko‘rsatiladi
+SettingsCopy:form.version,Версия,Version,Versiya
+SettingsCopy:form.privacyPolicy,Политика конфиденциальности,Privacy policy,Maxfiylik siyosati
+SettingsCopy:form.rateApp,Оценить приложение,Rate the app,Ilovani baholash
+SettingsCopy:form.rateAppDescription,Ваш отзыв помогает другим найти приложение.,Your review helps others find the app.,Fikringiz boshqalarga ilovani topishda yordam beradi.
+SettingsCopy:form.storeUnavailable,Не удалось открыть магазин приложений,Could not open the app store,Ilovalar do‘konini ochib bo‘lmadi
+SettingsCopy:form.linkUnavailable,Не удалось открыть ссылку,Could not open the link,Havolani ochib bo‘lmadi
+SettingsFormCopy:finder.textAndFont,Текст и шрифт,Text and font,Matn va shrift
+SettingsFormCopy:finder.translationEdition,Перевод смыслов,Translation of the meanings,Ma’nolar tarjimasi
+SettingsFormCopy:finder.sectionReadingSound,Чтение и звук,Reading and sound,O‘qish va ovoz
+SettingsFormCopy:finder.sectionReminders,Напоминания,Reminders,Eslatmalar
+SettingsFormCopy:finder.sectionLook,Оформление,Look,Ko‘rinish
+SettingsFormCopy:finder.sectionHelp,Помощь,Help,Yordam
+SettingsFormCopy:finder.sectionPrivacySources,Конфиденциальность и источники,Privacy and sources,Maxfiylik va manbalar
+SettingsFormCopy:finder.calendar,Календарь,Calendar,Taqvim
+SettingsFormCopy:finder.featuresRow,Возможности,Features,Imkoniyatlar
+SettingsFormCopy:finder.featuresRowSubtitle,Все функции и где их найти,All the functions and where to find them,Barcha funksiyalar va ularni qayerdan topish
+SettingsFormCopy:finder.lessonHowRow,Как устроен урок,How the lesson works,Dars qanday tuzilgan
+SettingsFormCopy:finder.previewUiSample,Так выглядит текст приложения,This is how the text of the app looks,Ilova matni shunday ko‘rinadi
+SettingsFormCopy:finder.presetsTitle,Быстрый выбор,Quick choice,Tez tanlash
+SettingsFormCopy:finder.presetNames,Обычный,Normal,Oddiy
+SettingsFormCopy:finder.#1,Крупный,Large,Katta
+SettingsFormCopy:finder.#2,Очень крупный,Extra large,Juda katta
+SettingsFormCopy:finder.appTextTitle,Текст приложения,App text,Ilova matni
+SettingsFormCopy:finder.stepSystem,Как в системе,As in the system,Tizimdagidek
+SettingsFormCopy:finder.stepLargerTemplate,Крупнее {n},Larger {n},Kattaroq {n}
+SettingsFormCopy:finder.systemFootnoteIos,Также можно изменить размер текста в Настройках iPhone → Экран и яркость → Размер текста.,You can also change the text size in iPhone Settings → Display & Brightness → Text Size.,Matn o‘lchamini iPhone Sozlamalari → Ekran va yorqinlik → Matn o‘lchami orqali ham o‘zgartirish mumkin.
+SettingsFormCopy:finder.systemFootnoteAndroid,Размер текста можно изменить и в настройках телефона: Экран → Размер шрифта.,You can also change the text size in the phone's settings: Display → Font size.,Matn o‘lchamini telefon sozlamalarida ham o‘zgartirish mumkin: Ekran → Shrift o‘lchami.
+SettingsFormCopy:finder.arabicTitle,Арабский,Arabic,Arabcha
+SettingsFormCopy:finder.translationTitle,Перевод,Translation,Tarjima
+SettingsFormCopy:finder.fontTitle,Шрифт,Font,Shrift
+SettingsFormCopy:finder.reset,Сбросить,Reset,Asl holiga
+SettingsFormCopy:finder.smaller,Меньше,Smaller,Kichikroq
+SettingsFormCopy:finder.larger,Больше,Larger,Kattaroq
+SettingsFormCopy:finder.textWord,Текст,Text,Matn
+SettingsFormCopy:finder.searchPrompt,"Например: размер текста, хатм","For example: text size, khatm","Masalan: matn o‘lchami, xatm"
+SettingsFormCopy:finder.dailyFreeBadge,1 раз в день бесплатно,1 a day free,Kuniga 1 marta bepul
+SettingsFormCopy:finder.whereToFind,Где найти,Where to find it,Qayerdan topish
+SettingsFormCopy:finder.noResults,Ничего не найдено,Nothing found,Hech narsa topilmadi
+SettingsFormCopy:finder.noResultsHint,"Попробуйте другое слово, например «хатм» или «звук».","Try another word, for example «khatm» or «sound».","Boshqa so‘zni sinab ko‘ring, masalan «xatm» yoki «ovoz»."
+ShareCardCopy:shareCardCopy.title,Карточка аята,Ayah card,Oyat kartochkasi
+ShareCardCopy:shareCardCopy.share,Поделиться,Share,Ulashish
+ShareCardCopy:shareCardCopy.chooserTitle,Поделиться аятом,Share the ayah,Oyatni ulashish
+ShareCardCopy:shareCardCopy.failed,Не удалось подготовить карточку,The card could not be made,Kartochkani tayyorlab bo‘lmadi
+ShareCardCopy:shareCardCopy.cardDescriptionFormat,Карточка с аятом {reference},Card with the ayah {reference},{reference} oyati kartochkasi
+ShareCardCopy:shareCardCopy.sourceFormat,Перевод: {name},Translation: {name},Tarjima: {name}
+ShareCardCopy:shareCardCopy.templateNames,Ночь,Night,Tun
+ShareCardCopy:shareCardCopy.#1,Бумага,Paper,Qog‘oz
+ShareCardCopy:shareCardCopy.#2,Изумруд,Emerald,Zumrad
+ShareCardCopy:shareCardCopy.#3,Только арабский,Arabic only,Faqat arabcha
+ShareCardCopy:shareCardCopy.#4,Размытие,Blur,Xira
+ShareCardCopy:shareCardCopy.#5,Минимализм,Minimal,Minimal
+SimilarCopy:timesLabel.#1,"$n ${russianPlural(n, ""раз"", ""раза"", ""раз"")}",once,$n marta
+SimilarCopy:timesLabel.#2,,$n times,
+SimilarCopy:pairCountLabel.#1,"$n ${russianPlural(n, ""пара"", ""пары"", ""пар"")}","$n ${if (n == 1) ""pair"" else ""pairs""}",$n juft
+SimilarCopy:similarCopy.markDescription,Есть похожие аяты,Has similar verses,O‘xshash oyatlari bor
+SimilarCopy:similarCopy.sheetRowPattern,Похожие ({n}),Similar ({n}),O‘xshashlari ({n})
+SimilarCopy:similarCopy.switchTitle,Метки похожих аятов,Similar verse marks,O‘xshash oyatlar belgisi
+SimilarCopy:similarCopy.switchHint,"Значок у аята и строка в уроке, если он похож на уже выученный.","A mark by the verse, and a line in the lesson when it looks like one you know.",Oyat yonidagi belgi va darsdagi satr: oyat yodlangan oyatga o‘xshasa.
+SimilarCopy:similarCopy.title,Похожие аяты,Similar ayahs,O‘xshash oyatlar
+SimilarCopy:similarCopy.legend,"Места, где слова почти совпадают (муташабихат). Отличия выделены цветом.",Places where the words almost match (mutashabihat). The differences are highlighted.,So‘zlari deyarli mos keladigan o‘rinlar (mutashobihot). Farqlar rang bilan ajratilgan.
+SimilarCopy:similarCopy.thisAyah,Этот аят,This verse,Bu oyat
+SimilarCopy:similarCopy.learned,выучен,learned,yodlangan
+SimilarCopy:similarCopy.repeatsPattern,Повторяется {times},Repeated {times},{times} takrorlanadi
+SimilarCopy:similarCopy.repeatsInSurahPattern,Повторяется {times} в суре {surah},Repeated {times} in {surah},{surah} surasida {times} takrorlanadi
+SimilarCopy:similarCopy.places,Все места,All places,Barcha o‘rinlar
+SimilarCopy:similarCopy.tellApart,Сравнить,Compare,Solishtirish
+SimilarCopy:similarCopy.tellApartNeedsTwo,"Чтобы различать, выучите хотя бы два места.",Memorize at least two of the places to tell them apart.,Farqlash uchun kamida ikkita o‘rinni yodlang.
+SimilarCopy:similarCopy.openInReader,Открыть в Коране,Open in the reader,O‘qish ekranida ochish
+SimilarCopy:similarCopy.lessonHintPattern,Похож на {place} — сравнить,Similar to {place} — compare,{place} oyatiga o‘xshash — solishtiring
+SimilarCopy:similarCopy.drillTitle,Сравните похожие аяты,Compare similar ayahs,O‘xshash oyatlarni solishtiring
+SimilarCopy:similarCopy.drillHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",Ikkala oyatni umumiy boshlanishiga qarab eslang. Keyin solishtiring.
+SimilarCopy:similarCopy.placePattern,Место {a},Place {a},{a}-o‘rin
+SimilarCopy:similarCopy.knewApart,Различил,Told apart,Farqladim
+SimilarCopy:similarCopy.mixedUp,Перепутал,Mixed up,Adashtirdim
+SimilarCopy:similarCopy.differencesNote,Отличия выделены цветом.,The differences are highlighted.,Farqlar rang bilan ajratilgan.
+SimilarCopy:similarCopy.entryPattern,Сравнить похожие · {pairs},Compare similar ayahs · {pairs},O‘xshash oyatlarni solishtirish · {pairs}
+SimilarCopy:similarCopy.emptyTitle,Пока нечего сравнивать,Nothing to compare yet,Hozircha solishtiradigan narsa yo‘q
+SimilarCopy:similarCopy.emptyBody,"Когда выучены оба места похожих аятов, они появятся здесь. Нажмите «Сравнить», чтобы вспомнить оба.","Once both places of similar verses are memorized, they appear here.","O‘xshash oyatlarning ikkala o‘rni ham yodlanganda, ular shu yerda paydo bo‘ladi."
+StateCopy:kinds.offline,"Тафсир откроется, когда появится сеть. Текст Корана, перевод и скачанные суры работают без интернета.","The tafsir opens when you are online. The Quran text, translation and downloaded surahs work without internet.","Tafsir internet paydo bo‘lganda ochiladi. Qur’on matni, tarjima va yuklangan suralar internetsiz ishlaydi."
+StateCopy:kinds.loadingSlow,Загружаем…,Loading…,Yuklanmoqda…
+StateCopy:kinds.undo,Отменить,Undo,Bekor qilish
+StateCopy:kinds.removed,Закладка удалена,Bookmark deleted,Xatcho‘p o‘chirildi
+StateCopy:kinds.#1,Заметка удалена,Note deleted,Eslatma o‘chirildi
+StateCopy:kinds.#2,Карточка убрана,Card removed,Kartochka olib tashlandi
+StateCopy:kinds.#3,Сура убрана из плана,Surah removed from the plan,Sura rejadan olib tashlandi
+StateCopy:kinds.#4,Загрузка удалена,Download deleted,Yuklama o‘chirildi
+StateCopy:kinds.#5,Ночь таравиха удалена,Tarawih night deleted,Taravih kechasi o‘chirildi
+StateCopy:kinds.searchEmpty,Ничего не нашли по «{query}»,Nothing found for “{query}”,«{query}» bo‘yicha hech narsa topilmadi
+StateCopy:kinds.tafsirEmpty,К этому аяту в «{name}» нет комментария,No commentary for this ayah in “{name}”,«{name}»da bu oyat uchun tafsir yo‘q
+StateCopy:kinds.downloadDone,Скачано: {name},Downloaded: {name},Yuklandi: {name}
+StateCopy:kinds.tomorrow,Завтра — {next},Tomorrow — {next},Ertaga — {next}
+StateCopy:kinds.#6,Ваш экран готов. Начнём с Аль-Фатихи,Your screen is ready. Let’s begin with Al-Fatihah,Ekraningiz tayyor. Fotiha surasidan boshlaymiz
+StateCopy:kinds.action,Читать,Read,O‘qish
+StateCopy:kinds.#7,"Здесь только чтение. Добавьте то, что нужно вам",Only reading is here. Add what you need,Bu yerda faqat o‘qish bor. Kerakli narsani qo‘shing
+StateCopy:kinds.action~2,Изменить экран,Edit screen,Ekranni o‘zgartirish
+StateCopy:kinds.#8,На сегодня всё,That’s all for today,Bugungi vazifa bajarildi
+StateCopy:kinds.action~3,Читать,Read,O‘qish
+StateCopy:kinds.#9,Нет сети. Скачанные суры и уроки работают,No connection. Downloaded surahs and lessons work,Internet yo‘q. Yuklangan suralar va darslar ishlaydi
+StateCopy:kinds.action~4,Скачанные суры,Downloaded surahs,Yuklangan suralar
+StateCopy:kinds.#10,С возвращением. Начнём с повторения,Welcome back. Let’s start with a review,Xush kelibsiz. Takrordan boshlaymiz
+StateCopy:kinds.action~5,Повторить 5 мин,Review for 5 min,5 daqiqa takrorlash
+StateCopy:kinds.#11,Список работает без сети,The list works offline,Ro‘yxat internetsiz ishlaydi
+StateCopy:kinds.#12,Звук — только у скачанных сур,Audio only for downloaded surahs,Ovoz — faqat yuklangan suralarda
+StateCopy:kinds.#13,Закладок пока нет,No bookmarks yet,Hozircha xatcho‘plar yo‘q
+StateCopy:kinds.#14,"Нажмите на номер аята, чтобы добавить",Tap an ayah number to add one,Qo‘shish uchun oyat raqamini bosing
+StateCopy:kinds.#15,Открыть Аль-Фатиху,Open Al-Fatihah,Fotihani ochish
+StateCopy:kinds.#16,Заметок пока нет,No notes yet,Hozircha eslatmalar yo‘q
+StateCopy:kinds.#17,Откройте аят и выберите «Заметка»,Open an ayah and choose “Note”,Oyatni oching va «Eslatma»ni tanlang
+StateCopy:kinds.#18,Открыть Коран,Open the Quran,Qur’onni ochish
+StateCopy:kinds.#19,Ничего не нашли,Nothing found,Hech narsa topilmadi
+StateCopy:kinds.#20,Попробуйте номер суры или «2:255»,Try a surah number or “2:255”,Sura raqamini yoki «2:255»ni sinab ko‘ring
+StateCopy:kinds.#21,Очистить,Clear,Tozalash
+StateCopy:kinds.#22,Страницы не загрузились,The pages did not load,Sahifalar yuklanmadi
+StateCopy:kinds.#23,Текст аятов доступен,The text of the ayahs is available,Oyatlar matni mavjud
+StateCopy:kinds.#24,Повторить,Try again,Qayta urinish
+StateCopy:kinds.#25,Читать текстом,Read as text,Matn bilan o‘qish
+StateCopy:kinds.#26,Эта сура не скачана,This surah is not downloaded,Bu sura yuklanmagan
+StateCopy:kinds.#27,"Скачать, когда будет сеть?",Download when you are online?,Internet paydo bo‘lganda yuklaymizmi?
+StateCopy:kinds.#28,Скачать позже,Download later,Keyinroq yuklash
+StateCopy:kinds.#29,Вы дошли до конца,You have reached the end,Oxiriga yetdingiz
+StateCopy:kinds.#30,Начните сначала или откройте другую суру,Start again or open another surah,Boshidan boshlang yoki boshqa surani oching
+StateCopy:kinds.#31,К этому аяту нет комментария,No commentary for this ayah,Bu oyat uchun tafsir yo‘q
+StateCopy:kinds.action~6,Другой тафсир,Another tafsir,Boshqa tafsir
+StateCopy:kinds.#32,"Тафсир откроется, когда появится сеть.",The tafsir opens when you are online.,Tafsir internet paydo bo‘lganda ochiladi.
+StateCopy:kinds.#33,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Qur’on matni, tarjima va yuklangan suralar internetsiz ishlaydi."
+StateCopy:kinds.#34,Скачать для чтения без сети,Download for offline reading,Internetsiz o‘qish uchun yuklash
+StateCopy:kinds.#35,Хотите учить наизусть?,Want to memorize?,Yodlamoqchimisiz?
+StateCopy:kinds.action~7,Составить план,Make a plan,Reja tuzish
+StateCopy:kinds.#36,На сегодня всё,That’s all for today,Bugungi vazifa bajarildi
+StateCopy:kinds.action~8,Повторить ещё,Review more,Yana takrorlash
+StateCopy:kinds.#37,Начнём с повторения,Let’s start with a review,Takrordan boshlaymiz
+StateCopy:kinds.action~9,Начать,Start,Boshlash
+StateCopy:kinds.#38,Пока ни одной выученной суры,No memorized surahs yet,Hozircha yodlangan sura yo‘q
+StateCopy:kinds.#39,Первая — после урока,The first one comes after a lesson,Birinchisi — darsdan keyin
+StateCopy:kinds.#40,Начать урок,Start a lesson,Darsni boshlash
+StateCopy:kinds.#41,Плана ещё нет,No plan yet,Reja hali yo‘q
+StateCopy:kinds.#42,Две минуты — и он готов,Two minutes and it is ready,Ikki daqiqa — va u tayyor
+StateCopy:kinds.#43,Составить план,Make a plan,Reja tuzish
+StateCopy:kinds.#44,План выполнен,Plan completed,Reja bajarildi
+StateCopy:kinds.action~10,Новый план,New plan,Yangi reja
+StateCopy:kinds.#45,Здесь появится ваш путь,Your path will appear here,Yo‘lingiz shu yerda ko‘rinadi
+StateCopy:kinds.#46,После первого урока,After the first lesson,Birinchi darsdan keyin
+StateCopy:kinds.#47,Начать урок,Start a lesson,Darsni boshlash
+StateCopy:kinds.#48,Ничего не скачано,Nothing downloaded,Hech narsa yuklanmagan
+StateCopy:kinds.#49,Скачайте суры для чтения без сети,Download surahs to read offline,Internetsiz o‘qish uchun suralarni yuklab oling
+StateCopy:kinds.#50,Выбрать суры,Choose surahs,Suralarni tanlash
+StateCopy:kinds.#51,Не удалось скачать,The download did not finish,Yuklash tugamadi
+StateCopy:kinds.#52,Уже скачанное сохранено,What is already downloaded is kept,Yuklab olingani saqlandi
+StateCopy:kinds.#53,Повторить,Try again,Qayta urinish
+StateCopy:kinds.#54,Нет сети,No connection,Internet yo‘q
+StateCopy:kinds.#55,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Qur’on matni, tarjima va yuklangan suralar internetsiz ishlaydi."
+StateCopy:kinds.#56,Повторить,Try again,Qayta urinish
+StateCopy:kinds.#57,Что-то пошло не так,Something went wrong,Nimadir xato ketdi
+StateCopy:kinds.#58,Ваши данные сохранены,Your data is safe,Ma’lumotlaringiz saqlangan
+StateCopy:kinds.#59,Повторить,Try again,Qayta urinish
+SummaryExtrasCopy:minuteWord.#1,минуты,minute,daqiqa
+SummaryExtrasCopy:minuteWord.#2,минут,minutes,
+SummaryExtrasCopy:summaryExtrasCopy.askTitle,Напомнить завтра об уроке?,Remind you about tomorrow's lesson?,Ertangi dars haqida eslatib qo‘yaylikmi?
+SummaryExtrasCopy:summaryExtrasCopy.askOtherTime,Другое…,Other…,Boshqa vaqt…
+SummaryExtrasCopy:summaryExtrasCopy.askYes,Напоминать,Remind me,Eslatib turing
+SummaryExtrasCopy:summaryExtrasCopy.askNo,Не сейчас,Not now,Hozir emas
+SummaryExtrasCopy:summaryExtrasCopy.takesAboutFmt,Ваш урок занимает около {min},Your lesson takes about {min},Darsingiz taxminan {min} davom etadi
+SummaryExtrasCopy:summaryExtrasCopy.surahCompleteFmt,Сура {name} пройдена полностью,Surah {name} is complete,{name} surasi to‘liq o‘tildi
+SyncCopy:syncCopy.syncTitle,Синхронизация через iCloud,Sync with iCloud,iCloud orqali sinxronlash
+SyncCopy:syncCopy.syncDescription,"Прогресс, хатм и настройки на всех ваших устройствах","Progress, khatm and settings on all your devices","Natija, xatm va sozlamalar barcha qurilmalaringizda"
+SyncCopy:syncCopy.statusOff,Выключено,Off,O‘chiq
+SyncCopy:syncCopy.statusNever,Ещё не синхронизировано,Not synced yet,Hali sinxronlanmagan
+SyncCopy:syncCopy.statusSyncing,Синхронизация…,Syncing…,Sinxronlanmoqda…
+SyncCopy:syncCopy.statusLast,Синхронизировано: {date},Synced {date},Sinxronlandi: {date}
+SyncCopy:syncCopy.needsPlus,Доступно в Hifz+,Included in Hifz+,Hifz+ ga kiradi
+SyncCopy:syncCopy.signedOut,"Войдите в iCloud в настройках iPhone, чтобы включить синхронизацию. Пока всё остаётся на этом устройстве.",Sign in to iCloud in the iPhone Settings to turn sync on. Meanwhile everything stays on this device.,Sinxronlashni yoqish uchun iPhone sozlamalarida iCloud’ga kiring. Hozircha hammasi shu qurilmada qoladi.
+SyncCopy:syncCopy.unavailable,"iCloud сейчас недоступен. Ничего не изменилось, всё хранится на этом устройстве.","iCloud is not available right now. Nothing changed, everything stays on this device.","iCloud hozir mavjud emas. Hech narsa o‘zgarmadi, hammasi shu qurilmada qoladi."
+SyncCopy:syncCopy.newerFormat,Данные в iCloud записала более новая версия приложения. Обновите приложение.,The data in iCloud was written by a newer version of the app. Please update the app.,iCloud’dagi ma’lumotni ilovaning yangiroq versiyasi yozgan. Ilovani yangilang.
+SyncCopy:syncCopy.tooLarge,Данных слишком много для синхронизации. Сделайте копию в iCloud Drive.,There is too much data to sync. Make a copy in iCloud Drive instead.,Sinxronlash uchun ma’lumot juda ko‘p. Nusxani iCloud Drive’da saqlang.
+SyncCopy:syncCopy.syncNow,Синхронизировать сейчас,Sync now,Hozir sinxronlash
+SyncCopy:syncCopy.received,Данные из iCloud получены,Data from iCloud received,iCloud’dan ma’lumot olindi
+SyncCopy:syncCopy.driveTitle,Копия в iCloud Drive,Copy in iCloud Drive,iCloud Drive’dagi nusxa
+SyncCopy:syncCopy.driveDescription,"Один файл со всем прогрессом, заметками и настройками","One file with all progress, notes and settings","Barcha natija, qaydlar va sozlamalar bitta faylda"
+SyncCopy:syncCopy.driveLast,Последняя копия: {date},Last copy: {date},Oxirgi nusxa: {date}
+SyncCopy:syncCopy.driveSaved,Копия сохранена в iCloud Drive,Copy saved to iCloud Drive,Nusxa iCloud Drive’da saqlandi
+SyncCopy:syncCopy.driveFailed,Не удалось сохранить копию в iCloud Drive,Could not save the copy to iCloud Drive,Nusxani iCloud Drive’da saqlab bo‘lmadi
+SyncCopy:syncCopy.restoreTitle,Восстановить из iCloud,Restore from iCloud,iCloud’dan tiklash
+SyncCopy:syncCopy.restoreDescription,Выбрать копию из iCloud Drive,Choose a copy from iCloud Drive,iCloud Drive’dan nusxani tanlang
+SyncCopy:syncCopy.restoreSheetTitle,Копии в iCloud Drive,Copies in iCloud Drive,iCloud Drive’dagi nusxalar
+SyncCopy:syncCopy.restoreEmpty,В iCloud Drive пока нет копий,There are no copies in iCloud Drive yet,iCloud Drive’da hali nusxa yo‘q
+SyncCopy:syncCopy.restoreFailed,Не удалось открыть копию из iCloud Drive,Could not open the copy from iCloud Drive,iCloud Drive’dagi nusxani ochib bo‘lmadi
+SyncCopy:syncCopy.footnote,"Данные хранятся в вашем личном iCloud. У нас нет сервера, мы их не видим. Файл копии и перенос вручную остаются у всех.",Your data lives in your own iCloud. We have no server and cannot see it. The backup file and manual transfer stay available to everyone.,"Ma’lumotlaringiz shaxsiy iCloud’ingizda saqlanadi. Bizda server yo‘q, ularni ko‘rmaymiz. Nusxa fayli va qo‘lda ko‘chirish hamma uchun qoladi."
+SyncCopy:syncCopy.cancel,Отмена,Cancel,Bekor qilish
+TabsCopy:tabsCopy.tabLesson,Урок,Lesson,Dars
+TabsCopy:tabsCopy.tabToday,Сегодня,Today,Bugun
+TabsCopy:tabsCopy.tabQuran,Коран,Quran,Qur'on
+TabsCopy:tabsCopy.tabProgress,Прогресс,Progress,Natija
+TabsCopy:tabsCopy.tabSettings,Настройки,Settings,Sozlamalar
+TabsCopy:tabsCopy.barDescription,Разделы,Sections,Bo‘limlar
+TabsCopy:tabsCopy.planChange,Изменить,Change,O‘zgartirish
+TabsCopy:tabsCopy.planRowPattern,{name} · пройдено {share},{name} · {share} covered,{name} · o‘tilgan {share}
+TabsCopy:tabsCopy.planFinishPattern,закончите ≈ {date},finish ≈ {date},tugatasiz ≈ {date}
+TafsirCopy:tafsirCopy.sheetRow,Тафсир,Tafsir,Tafsir
+TafsirCopy:tafsirCopy.title,Тафсир,Tafsir,Tafsir
+TafsirCopy:tafsirCopy.ayahWord,аят,ayah,oyat
+TafsirCopy:tafsirCopy.previousAyah,Предыдущий аят,Previous ayah,Oldingi oyat
+TafsirCopy:tafsirCopy.nextAyah,Следующий аят,Next ayah,Keyingi oyat
+TafsirCopy:tafsirCopy.loading,Загружаю толкование…,Loading the commentary…,Tafsir yuklanmoqda…
+TafsirCopy:tafsirCopy.needInternet,"Нужен интернет, чтобы загрузить толкование",An internet connection is needed to load the commentary,Tafsirni yuklash uchun internet kerak
+TafsirCopy:tafsirCopy.retry,Ещё раз,Retry,Qayta urinish
+TafsirCopy:tafsirCopy.sourceLabel,Источник толкования,Commentary source,Tafsir manbasi
+TafsirCopy:tafsirCopy.noCommentary,В этом источнике нет толкования этого аята,This source has no commentary on this ayah,Bu manbada ushbu oyat tafsiri yo‘q
+TafsirCopy:tafsirCopy.chipSaadi,ас-Саади · рус.,As-Sa'di · Russian,Sa'diy · rus.
+TafsirCopy:tafsirCopy.chipIbnKathir,Ибн Касир · англ.,Ibn Kathir · English,Ibn Kasir · ingl.
+TafsirCopy:tafsirCopy.chipMuyassar,Муяссар · араб.,Al-Muyassar · Arabic,Muyassar · arab.
+TafsirCopy:tafsirCopy.chipMokhtasarRu,Мухтасар · рус.,Al-Mukhtasar · Russian,Muxtasar · rus.
+TafsirCopy:tafsirCopy.chipMokhtasarEn,Мухтасар · англ.,Al-Mukhtasar · English,Muxtasar · ingl.
+TafsirCopy:tafsirCopy.chipMokhtasarTr,Мухтасар · тур.,Al-Mukhtasar · Turkish,Muxtasar · turk.
+TafsirCopy:tafsirCopy.chipMokhtasarUz,Мухтасар · узб.,Al-Mukhtasar · Uzbek,Muxtasar · o‘zb.
+TafsirCopy:tafsirCopy.inRussian,Толкование на русском,Commentary in Russian,Tafsir rus tilida
+TafsirCopy:tafsirCopy.inEnglish,Толкование на английском,Commentary in English,Tafsir ingliz tilida
+TafsirCopy:tafsirCopy.inArabic,Толкование на арабском,Commentary in Arabic,Tafsir arab tilida
+TafsirCopy:tafsirCopy.inTurkish,Толкование на турецком,Commentary in Turkish,Tafsir turk tilida
+TafsirCopy:tafsirCopy.inUzbek,Толкование на узбекском,Commentary in Uzbek,Tafsir o‘zbek tilida
+TafsirCopy:tafsirCopy.cyrillicNote,кириллица,Cyrillic script,kirill alifbosida
+TafsirCopy:tafsirCopy.credit,Аль-Мухтасар фи тафсир аль-Куран · QuranEnc.com,Al-Mukhtasar fi Tafsir al-Quran · QuranEnc.com,Al-Muxtasar fi tafsir al-Qur’on · QuranEnc.com
+TafsirCopy:tafsirCopy.versionWord,версия,version,versiya
+TafsirCopy:tafsirCopy.groupNote,Толкование аятов %s,Commentary on ayahs %s,%s oyatlar tafsiri
+TafsirCopy:tafsirCopy.wordsSwitchTitle,Значения слов (англ.),Word meanings (English),So‘zlar ma’nosi (inglizcha)
+TafsirCopy:tafsirCopy.wordsSwitchHint,Нажмите на слово в тексте,Tap a word in the text,Matndagi so‘zga bosing
+TafsirCopy:tafsirCopy.wordNumber,Слово {n} из {total} · по-английски,Word {n} of {total} · in English,"{n}-so‘z, jami {total} ta · inglizcha"
+TafsirCopy:tafsirCopy.wordsLoading,Загружаю значения…,Loading the meanings…,Ma’nolar yuklanmoqda…
+TafsirCopy:tafsirCopy.wordsNeedInternet,Нужен интернет один раз для этой суры,An internet connection is needed once for this surah,Bu sura uchun internet bir marta kerak
+TafsirCopy:tafsirCopy.wordsUnavailable,Для этого аята значения слов недоступны,Word meanings are not available for this ayah,Bu oyat uchun so‘zlar ma’nosi mavjud emas
+TajweedCopy:tajweedCopy.switchTitle,Таджвид,Tajweed,Tajvid
+TajweedCopy:tajweedCopy.switchHint,Правила чтения — цветом,"Rules of recitation, in colour",Qiroat qoidalari rang bilan
+TajweedCopy:tajweedCopy.legendRow,Что значат цвета,What the colours mean,Ranglar nimani anglatadi
+TajweedCopy:tajweedCopy.downloading,"Загружаю разметку таджвида · 2,5 МБ",Downloading tajweed markup · 2.5 MB,"Tajvid belgilari yuklanmoqda · 2,5 MB"
+TajweedCopy:tajweedCopy.needInternet,Нужен интернет один раз,An internet connection is needed once,Bir marta internet kerak
+TajweedCopy:tajweedCopy.retry,Ещё раз,Retry,Qayta urinish
+TajweedCopy:tajweedCopy.legendTitle,Что значат цвета,What the colours mean,Ranglar nimani anglatadi
+TajweedCopy:tajweedCopy.legendIntro,Цвет буквы показывает правило чтения. Сам текст не меняется.,The colour of a letter shows its rule of recitation. The text itself does not change.,Harfning rangi o‘qish qoidasini ko‘rsatadi. Matnning o‘zi o‘zgarmaydi.
+TajweedCopy:tajweedCopy.silent,Не читается,Not pronounced,O‘qilmaydi
+TajweedCopy:tajweedCopy.madd,Мадд — протяжение,Madd: prolongation,Madd — cho‘zish
+TajweedCopy:tajweedCopy.nasal,Гунна и ихфа,Ghunna and ikhfa,G‘unna va ixfo
+TajweedCopy:tajweedCopy.iqlab,Икляб,Iqlab,Iqlob
+TajweedCopy:tajweedCopy.qalqalah,Калькаля,Qalqalah,Qalqala
+TajweedCopy:tajweedCopy.merge,Идгам — слияние,Idgham: merging,Idg‘om — qo‘shib o‘qish
+TajweedCopy:tajweedCopy.rules,Хамзат аль-васль,Hamzat al-wasl,Hamzatul vasl
+TajweedCopy:tajweedCopy.#1,"Не произносится, если читать слитно с предыдущим словом.",Not pronounced when it is joined to the word before.,Oldingi so‘z bilan ulab o‘qilganda talaffuz qilinmaydi.
+TajweedCopy:tajweedCopy.#2,Лям шамсия,Lam shamsiyah,Lomi shamsiya
+TajweedCopy:tajweedCopy.#3,"«Ль» не произносится, следующая буква читается удвоенной.",The lam is silent and the next letter is doubled.,"«Lom» o‘qilmaydi, undan keyingi harf ikki marta (tashdid bilan) o‘qiladi."
+TajweedCopy:tajweedCopy.#4,Непроизносимая буква,Silent letter,O‘qilmaydigan harf
+TajweedCopy:tajweedCopy.#5,"Буква написана, но при чтении пропускается.","Written, but skipped in reading.","Harf yozilgan, lekin o‘qilmaydi."
+TajweedCopy:tajweedCopy.#6,Мадд табии,Madd tabii,Madd tabiiy
+TajweedCopy:tajweedCopy.#7,Гласный тянется 2 счёта.,The vowel is stretched for 2 counts.,Unli tovush 2 harakat cho‘ziladi.
+TajweedCopy:tajweedCopy.#8,Мадд джаиз,Madd jaiz,Madd joiz
+TajweedCopy:tajweedCopy.#9,"Допустимое протяжение: 2, 4 или 6 счётов.","Permissible madd: 2, 4 or 6 counts.","Joiz cho‘zish: 2, 4 yoki 6 harakat."
+TajweedCopy:tajweedCopy.#10,Мадд ваджиб,Madd wajib,Madd vojib
+TajweedCopy:tajweedCopy.#11,Обязательное протяжение: 4–5 счётов.,Obligatory madd: 4–5 counts.,Vojib cho‘zish: 4–5 harakat.
+TajweedCopy:tajweedCopy.#12,Мадд лязим,Madd lazim,Madd lozim
+TajweedCopy:tajweedCopy.#13,Необходимое протяжение: 6 счётов.,Necessary madd: 6 counts.,Lozim cho‘zish: 6 harakat.
+TajweedCopy:tajweedCopy.#14,Гунна,Ghunna,G‘unna
+TajweedCopy:tajweedCopy.#15,"Носовой звук на нуне и миме с шаддой, 2 счёта.","A nasal sound on noon and meem with shaddah, 2 counts.","Tashdidli nun va mimda burun tovushi, 2 harakat."
+TajweedCopy:tajweedCopy.#16,Идгам с гунной,Idgham with ghunna,G‘unnali idg‘om
+TajweedCopy:tajweedCopy.#17,Нун сакина или танвин сливается с буквами ي ن م و с носовым звуком.,Noon sakinah or tanween merges into ي ن م و with a nasal sound.,Sokin nun yoki tanvin ي ن م و harflariga burun tovushi bilan qo‘shiladi.
+TajweedCopy:tajweedCopy.#18,Ихфа,Ikhfa,Ixfo
+TajweedCopy:tajweedCopy.#19,"Нун сакина или танвин скрывается перед 15 буквами, с носовым звуком.","Noon sakinah or tanween is hidden before 15 letters, with a nasal sound.",Sokin nun yoki tanvin 15 ta harf oldida burun tovushi bilan yashirib o‘qiladi.
+TajweedCopy:tajweedCopy.#20,Ихфа шафави,Ikhfa shafawi,Ixfoi shafaviy
+TajweedCopy:tajweedCopy.#21,"Мим сакина перед «ба» произносится скрыто, губы едва размыкаются.",Meem sakinah before ba is hidden; the lips barely open.,"Sokin mim «ba» oldida yashirib o‘qiladi, lablar zo‘rg‘a ochiladi."
+TajweedCopy:tajweedCopy.#22,Икляб,Iqlab,Iqlob
+TajweedCopy:tajweedCopy.#23,"Нун сакина или танвин перед «ба» становится «мим», с носовым звуком.","Noon sakinah or tanween before ba turns into meem, with a nasal sound.",«Ba» oldida sokin nun yoki tanvin burun tovushi bilan «mim»ga aylanadi.
+TajweedCopy:tajweedCopy.#24,Калькаля,Qalqalah,Qalqala
+TajweedCopy:tajweedCopy.#25,Лёгкий отскок звука на буквах ق ط ب ج د с сукуном.,A light echo on ق ط ب ج د with a sukun.,Sukunli ق ط ب ج د harflarida yengil aks-sado.
+TajweedCopy:tajweedCopy.#26,Идгам без гунны,Idgham without ghunna,G‘unnasiz idg‘om
+TajweedCopy:tajweedCopy.#27,Нун сакина или танвин сливается с «ль» или «ра» без носового звука.,Noon sakinah or tanween merges into lam or ra without a nasal sound.,Sokin nun yoki tanvin burun tovushisiz «lom» yoki «ro»ga qo‘shiladi.
+TajweedCopy:tajweedCopy.#28,Идгам мутаджанисайн,Idgham mutajanisayn,Idg‘omi mutajonisayn
+TajweedCopy:tajweedCopy.#29,Две буквы с одним местом произнесения сливаются в одну.,Two letters from the same place of articulation merge.,Chiqish joyi bir xil ikki harf qo‘shilib o‘qiladi.
+TajweedCopy:tajweedCopy.#30,Идгам мутакарибайн,Idgham mutaqaribayn,Idg‘omi mutaqoribayn
+TajweedCopy:tajweedCopy.#31,Две буквы с близким местом произнесения сливаются в одну.,Two letters from close places of articulation merge.,Chiqish joyi yaqin ikki harf qo‘shilib o‘qiladi.
+TajweedCopy:tajweedCopy.#32,Идгам шафави,Idgham shafawi,Idg‘omi shafaviy
+TajweedCopy:tajweedCopy.#33,Мим сакина сливается со следующим «мим».,Meem sakinah merges into the meem after it.,Sokin mim o‘zidan keyingi mimga qo‘shiladi.
+TodayCopy:names.#1,Понедельник,Monday,Dushanba
+TodayCopy:names.#2,Вторник,Tuesday,Seshanba
+TodayCopy:names.#3,Среда,Wednesday,Chorshanba
+TodayCopy:names.#4,Четверг,Thursday,Payshanba
+TodayCopy:names.#5,Пятница,Friday,Juma
+TodayCopy:names.#6,Суббота,Saturday,Shanba
+TodayCopy:names.#7,Воскресенье,Sunday,Yakshanba
+TodayCopy:names[1].#1,мухаррама,Muharram,Muharram
+TodayCopy:names[1].#2,сафара,Safar,Safar
+TodayCopy:names[1].#3,раби-уль-авваля,Rabi al-Awwal,Rabiul-avval
+TodayCopy:names[1].#4,раби-уль-ахира,Rabi al-Thani,Rabiul-oxir
+TodayCopy:names[1].#5,джумада-уль-уля,Jumada al-Ula,Jumodul-avval
+TodayCopy:names[1].#6,джумада-ль-ахира,Jumada al-Akhirah,Jumodul-oxir
+TodayCopy:names[1].#7,раджаба,Rajab,Rajab
+TodayCopy:names[1].#8,шаабана,Shaban,Sha‘bon
+TodayCopy:names[1].#9,рамадана,Ramadan,Ramazon
+TodayCopy:names[1].#10,шаввала,Shawwal,Shavvol
+TodayCopy:names[1].#11,зуль-каада,Dhul Qadah,Zulqa‘da
+TodayCopy:names[1].#12,зуль-хиджжи,Dhul Hijjah,Zulhijja
+TodayCopy:meaningToday.#1,$count ,1 ayah for today,Bugun uchun $count ta oyat
+TodayCopy:meaningToday.#2,аят,$count ayahs for today,
+TodayCopy:meaningToday.#3,аята,,
+TodayCopy:meaningToday.#4,аятов,,
+TodayCopy:meaningToday.#5, на сегодня,,
+TodayCopy:newPerDay.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ kuniga $perDay ta yangi oyat
+TodayCopy:newPerDay.#2,новый аят,,
+TodayCopy:newPerDay.#3,новых аята,,
+TodayCopy:newPerDay.#4,новых аятов,,
+TodayCopy:newPerDay.#5, в день,,
+TodayCopy:byDatePerDay.#1,"По дате: ${ayahCountLabel(perDay, language)} в день","By date: ${ayahCountLabel(perDay, language)} a day","Sana bo‘yicha: kuniga ${ayahCountLabel(perDay, language)}"
+TodayCopy:reviewSummary.#1,$passages ,"$passages ${if (passages == 1) ""passage"" else ""passages""} ≈ ${minutesShort(minutes)}",$passages ta parcha ≈ ${minutesShort(minutes)}
+TodayCopy:reviewSummary.#2,отрывок,,
+TodayCopy:reviewSummary.#3,отрывка,,
+TodayCopy:reviewSummary.#4,отрывков,,
+TodayCopy:reviewSummary.#5, ≈ ${minutesShort(minutes)},,
+TodayCopy:ayahsProgress.#1,$seen из $target ,$seen of $target ayahs,$target ta oyatdan $seen tasi
+TodayCopy:ayahsProgress.#2,аята,,
+TodayCopy:ayahsProgress.#3,аятов,,
+TodayCopy:ayahsProgress.#4,аятов,,
+TodayCopy:meaningProgress.#1, сегодня, today,Bugun $target ta oyatdan $seen tasi
+TodayCopy:pagesPerDay.#1,$count ,1 page a day,Kuniga $count bet
+TodayCopy:pagesPerDay.#2,страница,$count pages a day,
+TodayCopy:pagesPerDay.#3,страницы,,
+TodayCopy:pagesPerDay.#4,страниц,,
+TodayCopy:pagesPerDay.#5, в день,,
+TodayCopy:ayahsPerDay.#1,$count ,1 ayah with meaning a day,Kuniga ma’nosi bilan $count ta oyat
+TodayCopy:ayahsPerDay.#2,аят,$count ayahs with meaning a day,
+TodayCopy:ayahsPerDay.#3,аята,,
+TodayCopy:ayahsPerDay.#4,аятов,,
+TodayCopy:ayahsPerDay.#5, со смыслом в день,,
+TransferCopy:transferCopy.sectionTitle,Перенос и копия,Transfer and backup,Ko‘chirish va nusxa
+TransferCopy:transferCopy.backupTitle,Резервная копия,Backup,Zaxira nusxa
+TransferCopy:transferCopy.backupDescription,"Сохранить, отправить или восстановить копию данных","Save, share or restore a copy of your data","Nusxani saqlash, yuborish yoki tiklash"
+TransferCopy:transferCopy.saveTitle,Сохранить копию в файл,Save a copy to a file,Nusxani faylga saqlash
+TransferCopy:transferCopy.saveDescription,"Прогресс, заметки и настройки — одним файлом","Progress, notes and settings in one file","Jarayon, eslatmalar va sozlamalar bitta faylda"
+TransferCopy:transferCopy.shareTitle,Отправить копию,Send a copy,Nusxani yuborish
+TransferCopy:transferCopy.shareDescription,"Например, себе в Telegram или в Google Диск",For example to yourself in Telegram or Google Drive,"Masalan, o‘zingizga Telegram yoki Google Drive orqali"
+TransferCopy:transferCopy.restoreTitle,Восстановить из файла,Restore from a file,Fayldan tiklash
+TransferCopy:transferCopy.restoreDescription,Заменит данные на этом телефоне,Replaces the data on this phone,Shu telefondagi ma’lumotlarni almashtiradi
+TransferCopy:transferCopy.lastBackup,Последняя копия: {date},Last copy: {date},So‘nggi nusxa: {date}
+TransferCopy:transferCopy.footnote,"Прогресс хранится на этом телефоне. Android также сохраняет его в вашем аккаунте Google, если резервное копирование включено.",Your progress is stored on this phone. Android also keeps it in your Google account if backup is turned on.,"Jarayon shu telefonda saqlanadi. Zaxira nusxa yoqilgan bo‘lsa, Android uni Google hisobingizda ham saqlaydi."
+TransferCopy:transferCopy.shareChooserTitle,Отправить копию,Send a copy,Nusxani yuborish
+TransferCopy:transferCopy.importDialogTitle,Восстановить из файла?,Restore from a file?,Fayldan tiklansinmi?
+TransferCopy:transferCopy.previewCopyOf,Копия от {date},Copy of {date},{date} dagi nusxa
+TransferCopy:transferCopy.previewPlan,план «{plan}»,plan “{plan}”,«{plan}» rejasi
+TransferCopy:transferCopy.previewEmpty,данных заучивания в ней нет,it holds no memorization data,unda yodlash ma’lumotlari yo‘q
+TransferCopy:transferCopy.previewReplace,Текущие данные на этом телефоне будут заменены.,The current data on this phone will be replaced.,Shu telefondagi joriy ma’lumotlar almashtiriladi.
+TransferCopy:transferCopy.replace,Заменить,Replace,Almashtirish
+TransferCopy:transferCopy.cancel,Отмена,Cancel,Bekor qilish
+TransferCopy:transferCopy.exportSaved,Копия сохранена,Copy saved,Nusxa saqlandi
+TransferCopy:transferCopy.exportFailed,Не удалось сохранить копию,Could not save the copy,Nusxani saqlab bo‘lmadi
+TransferCopy:transferCopy.importDone,Данные восстановлены,Data restored,Ma’lumotlar tiklandi
+TransferCopy:transferCopy.importNotBackup,Это не файл копии Quran Hifz,This is not a Quran Hifz backup file,Bu Quran Hifz nusxa fayli emas
+TransferCopy:transferCopy.importNewer,Копия сделана более новой версией приложения. Обновите приложение,This copy was made by a newer version of the app. Please update the app,Bu nusxa ilovaning yangiroq versiyasida yaratilgan. Ilovani yangilang
+TransferCopy:transferCopy.importCorrupt,Файл копии повреждён,The backup file is damaged,Nusxa fayli shikastlangan
+TransferCopy:transferCopy.importOutOfRange,"В файле неверные данные, восстановление отменено","The file holds invalid data, restore cancelled","Faylda noto‘g‘ri ma’lumotlar bor, tiklash bekor qilindi"
+TransferCopy:transferCopy.importUnreadable,Не удалось прочитать файл,Could not read the file,Faylni o‘qib bo‘lmadi
+TransferCopy:transferCopy.importFailed,Не удалось восстановить. Ваши данные не изменены,Could not restore. Your data is unchanged,Tiklab bo‘lmadi. Ma’lumotlaringiz o‘zgarmadi
+TransferCopy:transferCopy.planJuz30,Джуз Амма,Juz Amma,Amma juzi
+TransferCopy:transferCopy.planJuz29,Джуз Табарак,Juz Tabarak,Tabarak juzi
+TransferCopy:transferCopy.planFromStart,С начала Корана,From the start of the Quran,Qur’onning boshidan
+TransferCopy:transferCopy.planCustom,Свой список сур,My own list of surahs,O‘z suralar ro‘yxatim
+TransferCopy:transferCopy.months,января,January,yanvar
+TransferCopy:transferCopy.#1,февраля,February,fevral
+TransferCopy:transferCopy.#2,марта,March,mart
+TransferCopy:transferCopy.#3,апреля,April,aprel
+TransferCopy:transferCopy.#4,мая,May,may
+TransferCopy:transferCopy.#5,июня,June,iyun
+TransferCopy:transferCopy.#6,июля,July,iyul
+TransferCopy:transferCopy.#7,августа,August,avgust
+TransferCopy:transferCopy.#8,сентября,September,sentabr
+TransferCopy:transferCopy.#9,октября,October,oktabr
+TransferCopy:transferCopy.#10,ноября,November,noyabr
+TransferCopy:transferCopy.#11,декабря,December,dekabr
+TransferCopy:transferCopy.passages,отрывок,passage,ta parcha
+TransferCopy:transferCopy.#12,отрывка,passages,ta parcha
+TransferCopy:transferCopy.#13,отрывков,passages,ta parcha
+TransferCopy:transferCopy.hardAyahs,трудный аят,hard ayah,ta qiyin oyat
+TransferCopy:transferCopy.#14,трудных аята,hard ayahs,ta qiyin oyat
+TransferCopy:transferCopy.#15,трудных аятов,hard ayahs,ta qiyin oyat
+TransferCopy:transferCopy.notes,заметка,note,ta eslatma
+TransferCopy:transferCopy.#16,заметки,notes,ta eslatma
+TransferCopy:transferCopy.#17,заметок,notes,ta eslatma
+TranslationCopy:translationCopy.rowPattern,Перевод: {name},Translation: {name},Tarjima: {name}
+TranslationCopy:translationCopy.sheetTitle,Перевод,Translation,Tarjima
+TranslationCopy:translationCopy.sheetHint,Какой перевод показывать под аятом. Текст Корана не меняется.,Which translation is shown under the ayah. The text of the Quran does not change.,Oyat ostida qaysi tarjima ko‘rsatiladi. Qur’on matni o‘zgarmaydi.
+TranslationCopy:translationCopy.otherLanguages,Другие языки,Other languages,Boshqa tillar
+TranslationCopy:translationCopy.downloadedBadge,Скачан целиком,Downloaded,To‘liq yuklangan
+TranslationCopy:translationCopy.onDevice,На устройстве,On this device,Qurilmada
+TranslationCopy:translationCopy.selected,Выбрано,Selected,Tanlangan
+TranslationCopy:translationCopy.cyrillicMark,кириллица,Cyrillic,kirill yozuvi
+TranslationCopy:translationCopy.quranEncLine,QuranEnc.com · версия {version},QuranEnc.com · version {version},QuranEnc.com · {version}-versiya
+TranslationCopy:translationCopy.updateAvailable,Есть обновление,Update available,Yangilanish bor
+TranslationCopy:translationCopy.downloadsSection,Переводы,Translations,Tarjimalar
+TranslationCopy:translationCopy.downloadsHint,"Перевод, скачанный целиком, читается и ищется без интернета.",A translation that is downloaded whole can be read and searched without the internet.,To‘liq yuklangan tarjimani internetsiz o‘qish va qidirish mumkin.
+TranslationCopy:translationCopy.downloadsOffer,Скачать целиком · ≈ {size},Download whole · ≈ {size},To‘liq yuklab olish · ≈ {size}
+TranslationCopy:translationCopy.downloadsComplete,Скачан целиком,Downloaded,To‘liq yuklangan
+TranslationCopy:translationCopy.downloadsRunning,Скачивается…,Downloading…,Yuklanmoqda…
+TranslationCopy:translationCopy.downloadsDeleteBody,Перевод «{name}» будет удалён с телефона. Его можно скачать снова.,"The translation ""{name}"" will be removed from the phone. You can download it again.",«{name}» tarjimasi telefondan o‘chiriladi. Uni qayta yuklab olish mumkin.
+TranslationCopy:translationCopy.downloadsFailed,Перевод не скачался,The translation did not download,Tarjima yuklanmadi
+TranslationCopy:translationCopy.searchTab,В переводе,In translation,Tarjimada
+TranslationCopy:translationCopy.searchPlaceholder,Слово из перевода,A word from the translation,Tarjimadan so‘z
+TranslationCopy:translationCopy.searchTooShort,Введите хотя бы две буквы,Type at least two letters,Kamida ikki harf kiriting
+TranslationCopy:translationCopy.searchingIn,Ищем в переводе: {name},Searching in: {name},Tarjimada qidiryapmiz: {name}
+TranslationCopy:translationCopy.needDownload,"Чтобы искать по переводу, скачайте его целиком · ≈ {size}","To search the translation, download it whole · ≈ {size}",Tarjimadan qidirish uchun uni to‘liq yuklab oling · ≈ {size}
+TranslationCopy:translationCopy.download,Скачать,Download,Yuklab olish
+TranslationCopy:translationCopy.downloading,Скачивается…,Downloading…,Yuklanmoqda…
+TranslationCopy:translationCopy.downloadFailed,Не получилось скачать. Проверьте интернет,Could not download. Check the internet,Yuklab bo‘lmadi. Internetni tekshiring
+TranslationCopy:translationCopy.retry,Ещё раз,Retry,Qayta urinish
+TranslationCopy:translationCopy.loading,Открываем перевод…,Opening the translation…,Tarjima ochilmoqda…
+TranslationCopy:translationCopy.noResultsTitle,Ничего не нашлось,Nothing found,Hech narsa topilmadi
+TranslationCopy:translationCopy.noResultsBody,Попробуйте другое слово или другой перевод.,Try another word or another translation.,Boshqa so‘z yoki boshqa tarjimani sinab ko‘ring.
+TranslationCopy:translationCopy.truncated,Показаны первые {n},Showing the first {n},Dastlabki {n} ta ko‘rsatildi
+TrustCopy:trustCopy.sectionPrivacy,Конфиденциальность,Privacy,Maxfiylik
+TrustCopy:trustCopy.analyticsTitle,Помочь улучшать приложение,Help improve the app,Ilovani yaxshilashga yordam bering
+TrustCopy:trustCopy.analyticsDescription,Отправлять анонимную статистику использования и отчёты о сбоях. Без личных данных.,Send anonymous usage statistics and crash reports. No personal data.,Anonim foydalanish statistikasi va xatolik hisobotlari yuborilsin. Shaxsiy ma’lumotlarsiz.
+TrustCopy:trustCopy.privacyRowDescription,Что хранится и что отправляется,What is stored and what is sent,Nima saqlanadi va nima yuboriladi
+TrustCopy:trustCopy.sourcesRowTitle,Источники,Sources,Manbalar
+TrustCopy:trustCopy.sourcesRowDescription,"Текст Корана, переводы, аудио, шрифты","Quran text, translations, audio, fonts","Qur’on matni, tarjimalar, audio, shriftlar"
+TrustCopy:trustCopy.privacyTitle,Конфиденциальность,Privacy,Maxfiylik
+TrustCopy:trustCopy.privacyIntro,Коротко о главном. Полный текст — в политике конфиденциальности.,The short version. The full text is in the privacy policy.,Eng muhimi qisqacha. To‘liq matn — maxfiylik siyosatida.
+TrustCopy:trustCopy.privacyPoints,Без аккаунтов,No accounts,Akkauntsiz
+TrustCopy:trustCopy.#1,"Входить никуда не нужно, ничто не привязано к имени или почте. У приложения нет собственного сервера.",You don't sign in and nothing is tied to a name or an e-mail. The app has no server of its own.,"Hech qayerga kirish shart emas, hech narsa ism yoki pochtaga bog‘lanmaydi. Ilovaning o‘z serveri yo‘q."
+TrustCopy:trustCopy.#2,Данные на вашем телефоне,Stays on your phone,Ma’lumotlar telefoningizda
+TrustCopy:trustCopy.#3,"Прогресс, заметки и настройки хранятся на устройстве. Если на телефоне включено резервное копирование Android, копия может храниться в вашем аккаунте Google.","Progress, notes and settings live on this device. If Android backup is on, Google can keep a copy in your Google account.","Jarayon, qaydlar va sozlamalar qurilmada saqlanadi. Android zaxira nusxalash yoqilgan bo‘lsa, nusxa Google hisobingizda saqlanishi mumkin."
+TrustCopy:trustCopy.#4,Обращения к интернету,Internet use,Internetdan foydalanish
+TrustCopy:trustCopy.#5,"Текст Корана встроен в приложение. Чтобы загрузить переводы и аудио, приложение обращается к api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com и mirrors.quranicaudio.com. Они видят ваш IP-адрес. Прогресс и заметки не отправляются.","The Quran text comes with the app. To load translations and audio it contacts api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com and mirrors.quranicaudio.com. They can see your IP address. Your progress and notes are never sent.","Qur’on matni ilovaning o‘zida bor. Tarjimalar va audioni yuklash uchun ilova api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com va mirrors.quranicaudio.com manzillariga murojaat qiladi. Ular IP-manzilingizni ko‘radi. Jarayon va qaydlar yuborilmaydi."
+TrustCopy:trustCopy.#6,Анонимная статистика,Anonymous statistics,Anonim statistika
+TrustCopy:trustCopy.#7,"Firebase собирает события использования, модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора. Выключить можно в настройках.","Firebase collects usage events, the device model, the Android version and crash reports, without an advertising ID. You can turn this off in Settings.","Firebase foydalanish hodisalarini, qurilma modelini, Android versiyasini va xatolik hisobotlarini yig‘adi — reklama identifikatorisiz. Uni sozlamalarda o‘chirib qo‘yish mumkin."
+TrustCopy:trustCopy.#8,Минимум разрешений,Few permissions,Kam ruxsatlar
+TrustCopy:trustCopy.#9,"Доступ в интернет, уведомления — только если вы включили напоминания. Контакты, местоположение и файлы приложению не нужны.","Internet access, notifications only if you turn on reminders. The app does not access your contacts, location or files.","Internetga kirish, bildirishnomalar — faqat eslatmalarni yoqsangiz. Ilovaga kontaktlar, joylashuv va fayllar kerak emas."
+TrustCopy:trustCopy.#10,Без рекламы,No ads,Reklamasiz
+TrustCopy:trustCopy.#11,"В приложении нет рекламы, а ваши данные не продаются и не передаются для рекламы.","There are no ads, and your data is never sold or shared for advertising.","Ilovada reklama yo‘q, ma’lumotlaringiz sotilmaydi va reklama uchun berilmaydi."
+TrustCopy:trustCopy.#12,Удаление данных,Deleting data,Ma’lumotlarni o‘chirish
+TrustCopy:trustCopy.#13,"Удалите приложение или очистите его данные в настройках Android — и всё, что хранится на устройстве, исчезнет.","Delete the app or clear its data in Android settings, and everything stored on the device is gone.",Ilovani o‘chiring yoki uning ma’lumotlarini Android sozlamalarida tozalang — qurilmada saqlangan hamma narsa yo‘qoladi.
+TrustCopy:trustCopy.privacyFullText,Полный текст,Full text,To‘liq matn
+TrustCopy:trustCopy.privacyContact,Связаться с разработчиком,Contact the developer,Dasturchi bilan bog‘lanish
+TrustCopy:trustCopy.sourcesTitle,Источники,Sources,Manbalar
+TrustCopy:trustCopy.sourcesIntro,"Откуда взяты текст Корана, переводы, аудио и шрифты и на каких условиях они используются.","Where the Quran text, translations, audio and fonts come from, and on what terms.","Qur’on matni, tarjimalar, audio va shriftlar qayerdan olingan va qanday shartlarda ishlatiladi."
+TrustCopy:trustCopy.groupQuranText,Текст Корана,Quran text,Qur’on matni
+TrustCopy:trustCopy.groupTranslations,Переводы,Translations,Tarjimalar
+TrustCopy:trustCopy.groupSurahNames,Названия сур,Surah names,Sura nomlari
+TrustCopy:trustCopy.groupAudio,Аудио,Audio,Audio
+TrustCopy:trustCopy.groupFonts,Шрифты,Fonts,Shriftlar
+TrustCopy:trustCopy.groupLibraries,Библиотеки с открытым кодом,Open-source libraries,Ochiq kodli kutubxonalar
+TrustCopy:trustCopy.licenseLabel,Лицензия,License,Litsenziya
+TrustCopy:trustCopy.noteTanzilTerms,"Условие Tanzil: текст не изменяется, источник указывается со ссылкой.",Tanzil's condition: the text is not changed and the source is credited with a link.,"Tanzil sharti: matn o‘zgartirilmaydi, manba havola bilan ko‘rsatiladi."
+TrustCopy:trustCopy.noteTranslatorRights,Права на перевод принадлежат переводчику и издателю.,Rights to the translation belong to the translator and the publisher.,Tarjimaga bo‘lgan huquqlar tarjimon va nashriyotga tegishli.
+TrustCopy:trustCopy.noteAppTeamNames,Составлено командой приложения.,Compiled by the app team.,Ilova jamoasi tomonidan tuzilgan.
+TrustCopy:trustCopy.noteReciterRights,Запись принадлежит чтецу.,The recitation belongs to the reciter.,Yozuv qoriga tegishli.
+TrustCopy:trustCopy.openLink,Открыть ссылку,Open link,Havolani ochish
+TrustCopy:trustCopy.sourcesFooter,"Имена авторов, названия изданий и сервисов даны так, как их публикуют источники, и не переводятся.","Names of authors, editions and services are given as the sources publish them and are not translated.","Mualliflar, nashrlar va xizmatlar nomlari manbalar e’lon qilgandek berilgan va tarjima qilinmaydi."
+TrustCopyIos:base.#1,"Прогресс, заметки и настройки хранятся на устройстве. Если включена копия iCloud, она может храниться в вашем аккаунте Apple.",,"Jarayon, qaydlar va sozlamalar qurilmada saqlanadi. iCloud zaxira nusxasi yoqilgan bo‘lsa, nusxa Apple hisobingizda saqlanishi mumkin."
+TrustCopyIos:base.#2,Ничего не собираем,,Hech narsa yig‘ilmaydi
+TrustCopyIos:base.#3,"Приложение не собирает статистику и отчёты о сбоях. Никакие данные не покидают устройство, кроме загрузок аудио Корана, переводов и таджвида из открытых источников.",,"Ilova statistika va xatolik hisobotlarini yig‘maydi. Qur’on audiosi, tarjimalar va tajvidni ochiq manbalardan yuklashdan tashqari, qurilmadan hech qanday ma’lumot chiqmaydi."
+TrustCopyIos:base.#4,"Удалите приложение — и всё, что хранится на устройстве, исчезнет.",,Ilovani o‘chiring — qurilmada saqlangan hamma narsa yo‘qoladi.
+UpdateWelcomeCopy:updateWelcomeCopy.changesTitle,Что изменилось,What’s changed,Nima o‘zgardi
+UpdateWelcomeCopy:updateWelcomeCopy.changesLines,Три вкладки,Three tabs,Uchta bo‘lim
+UpdateWelcomeCopy:updateWelcomeCopy.#1,"Сегодня, Коран и Настройки: всё нужное под рукой","Today, the Quran and Settings: everything within reach","Bugun, Qur’on va Sozlamalar: hammasi qo‘l ostida"
+UpdateWelcomeCopy:updateWelcomeCopy.#2,«Сегодня» — ваш экран,“Today” is your screen,«Bugun» — sizning ekraningiz
+UpdateWelcomeCopy:updateWelcomeCopy.#3,"Карточки, которые вы выбираете сами",Cards that you choose yourself,O‘zingiz tanlaydigan kartochkalar
+UpdateWelcomeCopy:updateWelcomeCopy.#4,«Листать»,“Scroll”,«Varaqlash»
+UpdateWelcomeCopy:updateWelcomeCopy.#5,"Аяты с переводом подряд, одним движением","Ayahs with translation, one after another",Oyatlar tarjimasi bilan ketma-ket
+UpdateWelcomeCopy:updateWelcomeCopy.goalsTitle,Что вы делаете с Кораном?,What do you do with the Quran?,Qur’on bilan nima qilasiz?
+UpdateWelcomeCopy:updateWelcomeCopy.goalsHint,"Мы заполнили это по тому, как вы пользовались приложением. Измените, если нужно.",We filled this in from the way you used the app. Change it if you like.,"Buni ilovadan qanday foydalanganingizga qarab to‘ldirdik. Kerak bo‘lsa, o‘zgartiring."
+UpdateWelcomeCopy:updateWelcomeCopy.keepPlanNote,"Если снять «Учить», карточки заучивания уйдут, а ваш план останется.","If you turn off “Memorize”, its cards go away and your plan stays.","«Yodlash»ni o‘chirsangiz, uning kartochkalari yo‘qoladi, rejangiz esa qoladi."
+UpdateWelcomeCopy:updateWelcomeCopy.screenTitle,Ваш экран,Your screen,Sizning ekraningiz
+UpdateWelcomeCopy:updateWelcomeCopy.mainTabLabel,Главная вкладка,Main tab,Asosiy bo‘lim
+UpdateWelcomeCopy:updateWelcomeCopy.tabToday,Сегодня,Today,Bugun
+UpdateWelcomeCopy:updateWelcomeCopy.tabQuran,Коран,Quran,Qur’on
+UpdateWelcomeCopy:updateWelcomeCopy.showToday,Показывать «Сегодня»,Show “Today”,«Bugun»ni ko‘rsatish
+UpdateWelcomeCopy:updateWelcomeCopy.readyTitle,Всё готово,All set,Hammasi tayyor
+UpdateWelcomeCopy:updateWelcomeCopy.readyHint,Вот как будет выглядеть ваш экран.,This is how your screen will look.,Ekraningiz shunday ko‘rinadi.
+UpdateWelcomeCopy:updateWelcomeCopy.translationNowFormat,Перевод теперь: «{name}»,The translation is now “{name}”,Endi tarjima: «{name}»
+UpdateWelcomeCopy:updateWelcomeCopy.keepPreviousFormat,Оставить «{name}»,Keep “{name}”,«{name}»ni qoldirish
+UpdateWelcomeCopy:updateWelcomeCopy.next,Дальше,Next,Keyingisi
+UpdateWelcomeCopy:updateWelcomeCopy.done,Готово,Done,Tayyor
+UpdateWelcomeCopy:updateWelcomeCopy.keepAsIs,Оставить как есть,Keep as it is,Shundayligicha qoldirish
+UpdateWelcomeCopy:updateWelcomeCopy.stepOfFormat,Шаг {n} из {total},Step {n} of {total},"{n}-qadam, jami {total}"
+WelcomeBackCopy:shortDaysWord.#1,$n дн.,,
+WelcomeBackCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n kun
+WelcomeBackCopy:repetitionsWord.#1,"$n ${russianPlural(n, ""повторение"", ""повторения"", ""повторений"")}","$n ${if (n == 1) ""review"" else ""reviews""}",$n takror
+WelcomeBackCopy:welcomeBackCopy.title,С возвращением,Welcome back,Xush kelibsiz
+WelcomeBackCopy:welcomeBackCopy.missedPattern,Пропущено {n},Missed {n},O‘tkazilgan: {n}
+WelcomeBackCopy:welcomeBackCopy.todayPattern,Сегодня: {k} · ≈{m} мин,Today: {k} · ≈{m} min,Bugun: {k} · ≈{m} daq
+WelcomeBackCopy:welcomeBackCopy.newSuffix, · и новое, · plus a new passage, · va yangi qism
+WelcomeBackCopy:welcomeBackCopy.bestPattern,Лучший результат: {n} подряд,Best result: {n} in a row,Eng yaxshi natija: {n} ketma-ket
+WelcomeBackCopy:welcomeBackCopy.catchUp,Догнать за несколько дней,Catch up over a few days,Bir necha kunda yetib olish
+WelcomeBackCopy:welcomeBackCopy.lighter,Облегчить неделю,A lighter week,Haftani yengillashtirish
+WelcomeBackCopy:welcomeBackCopy.lighterNote,"7 дней — вдвое меньше нового, повторения как обычно","7 days: half as much new, reviews as usual","7 kun — yangisi ikki barobar kam, takrorlar odatdagidek"
+WelcomeBackCopy:welcomeBackCopy.lighterLinePattern,Лёгкая неделя: до {date},Lighter week: until {date},Yengil hafta: {date} gacha
+WelcomeBackCopy:welcomeBackCopy.returnLine,С возвращением. Сегодня начнём с повторения.,Welcome back. Today we start with review.,Xush kelibsiz. Bugun takrordan boshlaymiz.
+WelcomeBackCopy:welcomeBackCopy.returnLineNoReview,"С возвращением. Продолжим с того места, где остановились.",Welcome back. We go on where you stopped.,Xush kelibsiz. To‘xtagan joyingizdan davom etamiz.
+WidgetCopy:streak.#1,"$days ${russianPlural(days, ""день"", ""дня"", ""дней"")} подряд","$days ${if (days == 1) ""day"" else ""days""} in a row",$days kun ketma-ket
+WidgetCopy:repetitions.#1,"$count ${russianPlural(count, ""повторение"", ""повторения"", ""повторений"")}","$count ${if (count == 1) ""review"" else ""reviews""}",$count ta takror
+WidgetCopy:widgetCopy.allDone,Сегодня всё,All done today,Bugun hammasi tayyor
+WidgetCopy:widgetCopy.choosePlan,Выбрать план,Choose a plan,Reja tanlash
+WidgetCopy:widgetCopy.contentDescription,Урок дня,Today’s lesson,Kunlik dars
+AppStrings:code.#1,ru,en,uz
+AppStrings:stringsFor.homeTitle,Прогресс,Home,Progress
+AppStrings:stringsFor.homeSubtitle,Небольшие шаги каждый день,Daily plan • SRS • Recitation,Har kuni kichik qadamlar
+AppStrings:stringsFor.statsTitle,Статистика,Stats,Statistika
+AppStrings:stringsFor.settingsTitle,Настройки,Settings,Sozlamalar
+AppStrings:stringsFor.languageLabel,Язык,Language,Til
+AppStrings:stringsFor.onboardingLanguageTitle,Выберите язык приложения,Choose app language,Ilova tilini tanlang
+AppStrings:stringsFor.onboardingLanguageSubtitle,Этот язык будет использован во всех экранах. Позже можно изменить в настройках.,Select your language now. You can change it later in Settings.,Quran Hifz shu tilda ishlaydi. Keyin sozlamalarda o'zgartira olasiz.
+AppStrings:stringsFor.onboardingContinueLabel,Продолжить,Continue,Davom etish
+AppStrings:stringsFor.themeLabel,Тема,Theme,Mavzu
+AppStrings:stringsFor.themeLight,Светлая,Light,Yorug'
+AppStrings:stringsFor.themeDark,Темная,Dark,Qorong'i
+AppStrings:stringsFor.themeStyleLabel,Стиль,Style,Uslub
+AppStrings:stringsFor.themeSand,Песок,Sand,Qum
+AppStrings:stringsFor.themeOcean,Океан,Ocean,Okean
+AppStrings:stringsFor.themeForest,Лес,Forest,O'rmon
+AppStrings:stringsFor.dailyGoalLabel,Цель на день,Daily goal,Kunlik maqsad
+AppStrings:stringsFor.focusMinutesLabel,"Фокус, минут",Focus minutes,Fokus daqiqalari
+AppStrings:stringsFor.remindersLabel,Мягкие напоминания,Gentle reminders,Yengil eslatmalar
+AppStrings:stringsFor.statsSurahs,Суры,Surahs,Suralar
+AppStrings:stringsFor.statsAyahs,Аяты,Ayahs,Oyatlar
+AppStrings:stringsFor.totalLabel,Всего,Total,Jami
+AppStrings:stringsFor.learnedLabel,Выучено,Learned,Yodlangan
+AppStrings:stringsFor.learningLabel,Учу,Learning,Yodlayapman
+AppStrings:stringsFor.noStateLabel,Без статуса,No status,Holatsiz
+AppStrings:stringsFor.planTitle,Ваш план,Your plan,Reja
+AppStrings:stringsFor.planSubtitle,Цель на сегодня и темп,Today’s goal and momentum,Bugungi maqsad va ritm
+AppStrings:stringsFor.todayProgressLabel,Сегодня,Today,Bugun
+AppStrings:stringsFor.reviewDueTitle,Повторы,Reviews due,Takrorlashlar
+AppStrings:stringsFor.reviewNowLabel,Повторить,Review now,Takrorlash
+AppStrings:stringsFor.reviewEmptyLabel,Нет повторов,No reviews due,Takrorlash yoq
+AppStrings:stringsFor.reminderTitle,Скучаем по вам,We missed you,Sizni sogindik
+AppStrings:stringsFor.reminderBody,Пара дней без прогресса. Продолжим?,It’s been a couple days. Want to continue?,Bir necha kun tanaffus. Davom etamizmi?
+AppStrings:stringsFor.streakLabel,Серия,Streak,Ketma-ketlik
+AppStrings:stringsFor.bestDayLabel,Лучший день,Best day,Eng yaxshi kun
+AppStrings:stringsFor.avgPerDayLabel,Среднее / день,Avg / day,O'rtacha / kun
+AppStrings:stringsFor.focusMinutesStatsLabel,Минуты фокуса,Focus minutes,Fokus daqiqalari
+AppStrings:stringsFor.focusSessionTitle,Фокус-сессия,Focus session,Fokus sessiya
+AppStrings:stringsFor.focusSessionSubtitle,Спокойная концентрация на повторении,Stay present and review calmly,Tinch va diqqat bilan takrorlash
+AppStrings:stringsFor.focusStartLabel,Начать,Start,Boshlash
+AppStrings:stringsFor.focusStopLabel,Пауза,Pause,Pauza
+AppStrings:stringsFor.focusDoneLabel,Завершить,Finish,Tugatish
+AppStrings:stringsFor.enabledLabel,Вкл,On,Yoqilgan
+AppStrings:stringsFor.disabledLabel,Выкл,Off,O'chirilgan
+AppStrings:stringsFor.noteTitle,Заметка,Note,Eslatma
+AppStrings:stringsFor.notePlaceholder,Добавьте заметку,Add a note,Eslatma yozing
+AppStrings:stringsFor.saveLabel,Сохранить,Save,Saqlash
+AppStrings:stringsFor.filterAll,Все,All,Barchasi
+AppStrings:stringsFor.filterLearned,Выучено,Learned,Yodlangan
+AppStrings:stringsFor.filterLearning,Учу,Learning,Yodlayapman
+AppStrings:stringsFor.selectionLabel,Выбрано,Selected,Tanlangan
+AppStrings:stringsFor.actionsLabel,Действия,Actions,Amallar
+AppStrings:stringsFor.resetSelection,Сбросить выбранные,Clear selection,Tanlovni tozalash
+AppStrings:stringsFor.focusTitle,Фокус-сессия,Focus session,Fokus sessiya
+AppStrings:stringsFor.focusSubtitle,Продолжить с места остановки,Continue where you left off,Toxtagan joydan davom etish
+AppStrings:stringsFor.startFocus,Начать,Start session,Boshlash
+AppStrings:stringsFor.noLearningYet,Пока нет сур в изучении,No learning surahs yet,Hozircha organilayotgan sura yoq
+AppStrings:stringsFor.statusLabel,Статус,Status,Holat
+AppStrings:stringsFor.clearLabel,Сбросить,Clear,Tozalash
+AppStrings:stringsFor.surahLabel,Сура,Surah,Sura
+AppStrings:stringsFor.ayahsLabel,Аятов,Ayahs,Oyatlar
+AppStrings:stringsFor.revelationOrderLabel,Ниспослано,Revelation order,Nozil bolish tartibi
+AppStrings:stringsFor.meccaLabel,Мекка,Mecca,Makka
+AppStrings:stringsFor.medinaLabel,Медина,Medina,Madina
+AppStrings:stringsFor.insightsTitle,Инсайты,Insights,Insights
+AppStrings:stringsFor.goalTitle,Дневная цель,Daily goal,Kundalik maqsad
+AppStrings:stringsFor.goalSubtitle,Рекомендуемое число аятов,Suggested ayahs per day,Kunlik tavsiya etilgan oyatlar
+AppStrings:stringsFor.progressTitle,Общий прогресс,Overall progress,Umumiy progress
+AppStrings:stringsFor.progressSubtitle,По выученным аятам,Based on learned ayahs,Yodlangan oyatlar boyicha
+AppStrings:stringsFor.playbackModeSurah,Сура,Surah,Sura
+AppStrings:stringsFor.playbackModeAyah,Аят,Ayah,Oyat
+AppStrings:stringsFor.loopSetStartLabel,Уст. A,Set A,A belgilash
+AppStrings:stringsFor.loopSetEndLabel,Уст. B,Set B,B belgilash
+AppStrings:stringsFor.loopRangeEmptyLabel,Цикл не задан,Loop not set,A-B tanlanmagan
+AppStrings:stringsFor.translationModeOnLabel,Пауза перевода: вкл,Translation pause: on,Tarjima pauza: yoq
+AppStrings:stringsFor.translationModeOffLabel,Пауза перевода: выкл,Translation pause: off,Tarjima pauza: ochiq emas
+AppStrings:stringsFor.translationDelayLabel,Пауза,Delay,Pauza
+AppStrings:stringsFor.nowReadingLabel,Читается,Now reading,Hozir oqilmoqda
+AppStrings:stringsFor.translationPauseLabel,Пауза перевода,Translation pause,Tarjima pauzasi
+AppStrings:stringsFor.mistakesFilterLabel,Ошибки,Mistakes,Xatolar
+AppStrings:stringsFor.targetAyahsLabel,Цель аятов,Target ayahs,Maqsad oyatlar
+AppStrings:stringsFor.deadlineDaysLabel,Срок (дней),Deadline (days),Muddat (kun)
+AppStrings:stringsFor.examModeDefaultLabel,Экзамен по умолчанию,Exam mode default,Imtihon rejimi (default)
+AppStrings:stringsFor.targetPaceLabel,Целевой темп,Target pace,Maqsad surati
+AppStrings:stringsFor.leftLabel,осталось,left,qoldi
+AppStrings:stringsFor.daysLabel,дней,days,kun
+AppStrings:stringsFor.perDayShortLabel,день,day,kun
+AppStrings:stringsFor.offlinePackageTitle,Оффлайн пакет,Offline package,Offline paket
+AppStrings:stringsFor.offlinePackageSubtitle,Скачать аудио и кэш переводов для изучаемых сур,Download audio + translation cache for learning surahs,O'rganayotgan suralar uchun audio va tarjima keshini yuklash
+AppStrings:stringsFor.offlinePackageDownloadLabel,Скачать пакет,Download package,Paketni yuklash
+AppStrings:stringsFor.offlinePackageDownloadingLabel,Загрузка...,Downloading...,Yuklanmoqda...
+AppStrings:stringsFor.offlinePackageReadyLabel,Оффлайн пакет готов,Offline package is ready,Offline paket tayyor
+AppStrings:stringsFor.weakAyahBankTitle,Банк слабых аятов,Weak ayah bank,Zaif oyatlar banki
+AppStrings:stringsFor.last14DaysTitle,Последние 14 дней,Last 14 days,Oxirgi 14 kun
+AppStrings:stringsFor.projectionTitle,Прогноз,Projection,Prognoz
+AppStrings:stringsFor.finishEstimateLabel,Оценка завершения,Finish estimate,Tugatish bahosi
+AppStrings:stringsFor.targetWindowLabel,Окно цели,Target window,Maqsad oynasi
+AppStrings:stringsFor.onTrackLabel,По плану,On track,Reja bo'yicha
+AppStrings:stringsFor.behindPaceLabel,Отставание,Behind pace,Surat past
+AppStrings:stringsFor.ayahsLeftLabel,аятов осталось,ayahs left,oyat qoldi
+AppStrings:stringsFor.recitationCoachTitle,Тренер чтения,Recitation coach,Qiroat treneri
+AppStrings:stringsFor.startMicLabel,Старт микрофона,Start mic,Mikrofonni boshlash
+AppStrings:stringsFor.stopMicLabel,Стоп микрофона,Stop mic,Mikrofonni to'xtatish
+AppStrings:stringsFor.recitationListeningLabel,Слушаю...,Listening...,Eshitmoqda...
+AppStrings:stringsFor.recitationStoppedLabel,Чтение остановлено,Recitation stopped,Qiroat to'xtatildi
+AppStrings:stringsFor.recitationUnavailableLabel,Распознавание речи недоступно,Speech recognition is unavailable,Nutqni tanish mavjud emas
+AppStrings:stringsFor.recitationMicPermissionLabel,Нужен доступ к микрофону,Microphone permission is required,Mikrofon ruxsati kerak
+AppStrings:stringsFor.recitationSpeechPermissionLabel,Нужен доступ к распознаванию речи,Speech recognition permission is required,Nutqni tanish ruxsati kerak
+AppStrings:stringsFor.recitationGenericErrorLabel,Не удалось запустить живое распознавание,Could not start live recitation,Jonli qiroatni ishga tushirib bo'lmadi
+AppStrings:stringsFor.recitationNoMatchLabel,Не удалось уверенно определить аят. Попробуйте еще раз.,Could not confidently match ayah. Try again.,Oyаt aniq topilmadi. Yana urinib ko'ring.
+AppStrings:stringsFor.recitationAyahMatchedLabel,совпадение,matched,mos
+AppStrings:stringsFor.recitationAyahIssueLabel,ошибка,issue,xato
+AppStrings:stringsFor.noWeakAyahsLabel,Пока нет слабых аятов,No weak ayahs yet,Hozircha zaif oyatlar yo'q
+AppStrings:stringsFor.examModeOnLabel,Экзамен: вкл,Exam mode: on,Imtihon: yoqilgan
+AppStrings:stringsFor.examModeOffLabel,Экзамен: выкл,Exam mode: off,Imtihon: o'chirilgan
+AppStrings:stringsFor.weakOnlyOnLabel,Только слабые: вкл,Weak only: on,Faqat zaiflar: yoq
+AppStrings:stringsFor.weakOnlyOffLabel,Только слабые: выкл,Weak only: off,Faqat zaiflar: o'ch
+AppStrings:stringsFor.weakLabel,Слабый,Weak,Zaif
+AppStrings:stringsFor.hideLabel,Скрыть,Hide,Yashirish
+AppStrings:stringsFor.revealLabel,Показать,Reveal,Ochish
+AppStrings:stringsFor.voiceLabel,Голос,Voice,Ovoz
+AppStrings:stringsFor.playbackModeImam,Имам,Imam,Imom
+AppStrings:stringsFor.hardLabel,Сложно,Hard,Qiyin
+AppStrings:stringsFor.goodLabel,Норм,Good,Yaxshi
+AppStrings:stringsFor.easyLabel,Легко,Easy,Oson
+AppStrings:stringsFor.readingFontLabel,Шрифт чтения,Reading font,O'qish shrifti
+AppStrings:stringsFor.onboardingFontTitle,Выберите шрифт чтения,Choose reading font,O'qish shriftini tanlang
+AppStrings:stringsFor.onboardingFontSubtitle,"Подберите шрифт, с которым удобнее читать и запоминать.",Pick the font style that feels best for memorization.,Yodlash uchun qulay bo'lgan shrift uslubini tanlang.
+AppStrings:stringsFor.fontMushafModernLabel,Мушаф современный,Mushaf modern,Mushaf modern
+AppStrings:stringsFor.fontMushafClassicLabel,Мушаф классический,Mushaf classic,Mushaf classic
+AppStrings:stringsFor.cardStyleLabel,Стиль карточек аятов,Ayah card style,Oyat kartasi uslubi
+AppStrings:stringsFor.onboardingCardStyleTitle,Выберите стиль карточек,Choose ayah card style,Oyat kartasi uslubini tanlang
+AppStrings:stringsFor.onboardingCardStyleSubtitle,"Определите, как будут выглядеть карточки аятов при чтении и повторении.",Pick how ayah cards should look while you read and review.,O'qish va takrorlash paytida oyat kartalari qanday ko'rinishini tanlang.
+AppStrings:stringsFor.cardStyleClassicLabel,Классический,Classic,Klassik
+AppStrings:stringsFor.cardStyleCompactLabel,Компактный,Compact,Kompakt
+AppStrings:stringsFor.cardStyleFocusLabel,Фокус,Focus,Fokus
+AppStrings:stringsFor.onboardingFeaturesTitle,Короткий гид по функциям,Quick feature guide,Qisqa funksiyalar gidi
+AppStrings:stringsFor.onboardingFeaturesSubtitle,Что умеет приложение для ежедневного заучивания.,Here is what the app can do for your memorization routine.,Ilova yodlash jarayonida nimani bera oladi.
+AppStrings:stringsFor.onboardingStartLabel,Начать обучение,Start learning,Boshlash
+AppStrings:stringsFor.featureGuideTitle,Гид по функциям,Feature guide,Funksiyalar gidi
+AppStrings:stringsFor.featureGuideSubtitle,Мини-инструкции по ключевым возможностям.,Mini instructions for each core feature.,Asosiy funksiyalar bo'yicha mini yo'riqnoma.
+AppStrings:stringsFor.featureGuideRecitationBody,Живой микрофон определяет текущий аят и сразу показывает обратную связь.,Use live microphone mode to detect the current ayah and see instant feedback.,"Jonli mikrofon hozir o'qilayotgan oyatni aniqlab, darhol feedback beradi."
+AppStrings:stringsFor.featureGuideExamBody,Режим экзамена скрывает текст аята. Нажмите «Показать» или прочитайте голосом.,Exam mode hides ayah text. Tap Reveal or read by voice to open it.,"Imtihon rejimi oyat matnini yashiradi. ""Ochish"" ni bosing yoki ovoz bilan oching."
+AppStrings:stringsFor.featureGuideWeakBody,Банк слабых аятов собирает сложные места для быстрых повторений.,Weak ayah bank stores difficult ayahs so you can review them faster.,Zaif oyatlar banki qiyin oyatlarni tezroq takrorlash uchun yig'adi.
+AppStrings:stringsFor.featureGuideVoiceBody,Проверка голосом с оценкой Сложно/Норм/Легко обновляет интервалы повторений.,Voice check gives Hard/Good/Easy rating and updates your review schedule.,"Voice check Qiyin/Yaxshi/Oson bahosini olib, takrorlash intervalini yangilaydi."
+AppStrings:stringsFor.featureGuideAbBody,A/B сравнение проигрывает один и тот же аят на двух скоростях.,A/B compare plays the same ayah at two speeds for precision practice.,A/B compare bir xil oyatni ikki xil tezlikda eshittiradi.
+AppStrings:stringsFor.featureGuideOfflineBody,Оффлайн пакет заранее загружает аудио и переводы для выбранных сур.,Offline package preloads audio and translations for selected surahs.,Offline paket tanlangan suralar uchun audio va tarjimani oldindan yuklaydi.
+AppStrings:stringsFor.featureGuideProjectionBody,"Прогноз показывает, хватает ли текущего темпа для вашей даты цели.",Projection shows if your daily pace is enough to hit your target date.,Prognoz maqsad sanasiga yetish uchun suratingiz yetarliligini ko'rsatadi.
+AppStrings:stringsFor.featureGuideRecitationReportBody,"Отчёт чтения считает точность, плавность, ошибки и самые практикуемые суры.","Recitation report tracks accuracy, fluency, errors, and top practiced surahs.","Qiroat hisobotida aniqlik, ravonlik, xatolar va eng ko'p mashq qilingan suralar bor."
+AppStrings:stringsFor.recitationReportTitle,Отчёт чтения,Recitation report,Qiroat hisobot
+AppStrings:stringsFor.recitationScoreLabel,Общая оценка,Overall score,Umumiy baho
+AppStrings:stringsFor.recitationSessionsLabel,Сессии,Sessions,Sessiyalar
+AppStrings:stringsFor.recitationAttemptsLabel,Попытки,Attempts,Urinishlar
+AppStrings:stringsFor.recitationMatchedLabel,Совпало,Matched,Mos
+AppStrings:stringsFor.recitationAccuracyLabel,Точность,Accuracy,Aniqlik
+AppStrings:stringsFor.recitationFluencyLabel,Плавность,Fluency,Ravonlik
+AppStrings:stringsFor.recitationIssueRateLabel,Ошибки / аят,Errors / ayah,Xato / oyat
+AppStrings:stringsFor.recitationBestStreakLabel,Лучший стрик,Best streak,Eng yaxshi seriya
+AppStrings:stringsFor.recitationTopSurahsTitle,Топ практикуемых сур,Top practiced surahs,Ko'p mashq qilingan suralar
+AppStrings:stringsFor.recitationNoDataLabel,"Пока нет данных чтения. Запустите микрофон, чтобы начать сбор отчёта.",No recitation data yet. Start microphone recitation to build this report.,Hali qiroat ma'lumotlari yo'q. Hisobotni boshlash uchun mikrofonni ishga tushiring.
+NativeSettingsCopy:nativeSettingsCopy.settingsTitle,Настройки,Settings,Sozlamalar
+NativeSettingsCopy:nativeSettingsCopy.back,Назад,Back,Orqaga
+NativeSettingsCopy:nativeSettingsCopy.applicationSection,Приложение,App,Ilova
+NativeSettingsCopy:nativeSettingsCopy.language,Язык,Language,Til
+NativeSettingsCopy:nativeSettingsCopy.languageDescription,"Язык используется во всей библиотеке, на экране суры и в подсказках.","Language is used across the library, reader, and guidance.","Til kutubxona, sura ekrani va yo‘riqnomalarda ishlatiladi."
+NativeSettingsCopy:nativeSettingsCopy.readingAudioSection,Чтение и аудио,Reading & audio,O‘qish va audio
+NativeSettingsCopy:nativeSettingsCopy.readerDescription,Эти параметры применяются ко всем сурам.,These settings apply to every surah.,Bu sozlamalar barcha suralarga qo‘llanadi.
+NativeSettingsCopy:nativeSettingsCopy.showTranslation,Показывать перевод,Show translation,Tarjimani ko‘rsatish
+NativeSettingsCopy:nativeSettingsCopy.showTranslationDescription,Показывать перевод сразу под арабским текстом.,Show it below the Arabic text.,Tarjimani arabcha matn ostida ko‘rsating.
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpen,Автозапуск при открытии,Autoplay on open,Ochilganda avtomatik boshlash
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpenDescription,Начинать воспроизведение после открытия суры.,Start audio when a surah opens.,Sura ochilganda audioni boshlang.
+NativeSettingsCopy:nativeSettingsCopy.autoAdvance,Переходить к следующему аяту,Advance to next ayah,Keyingi oyatga o‘tish
+NativeSettingsCopy:nativeSettingsCopy.autoAdvanceDescription,После повтора продолжать со следующим аятом.,Continue after the selected repeats.,Takrorlardan so‘ng keyingi oyatga davom eting.
+NativeSettingsCopy:nativeSettingsCopy.highlightAyah,Подсвечивать проигрываемый аят,Highlight playing ayah,Ijro etilayotgan oyatni ajratish
+NativeSettingsCopy:nativeSettingsCopy.highlightAyahDescription,Мягко выделять текущую строку во время аудио.,Gently highlight the current ayah during playback.,Audio vaqtida joriy oyatni mayin ajrating.
+NativeSettingsCopy:nativeSettingsCopy.speed,Скорость,Speed,Tezlik
+NativeSettingsCopy:nativeSettingsCopy.repeatAyah,Повтор аята,Ayah repeat,Oyat takrori
+NativeSettingsCopy:nativeSettingsCopy.repeatForever,Бесконечно,Forever,Cheksiz
+NativeSettingsCopy:nativeSettingsCopy.appearanceSection,Внешний вид,Appearance,Ko‘rinish
+NativeSettingsCopy:nativeSettingsCopy.appearanceDescription,Выбранный шрифт и размер сразу используются на экране суры.,The selected font and size apply immediately in the reader.,Tanlangan shrift va o‘lcham sura ekranida darhol qo‘llanadi.
+NativeSettingsCopy:nativeSettingsCopy.theme,Тема,Theme,Mavzu
+NativeSettingsCopy:nativeSettingsCopy.lightTheme,Светлая,Light,Yorug‘
+NativeSettingsCopy:nativeSettingsCopy.darkTheme,Тёмная,Dark,Qorong‘i
+NativeSettingsCopy:nativeSettingsCopy.quranText,Текст Корана,Quran text,Qur’on matni
+NativeSettingsCopy:nativeSettingsCopy.dataSection,Данные и офлайн,Data & offline,Ma’lumotlar va oflayn
+NativeSettingsCopy:nativeSettingsCopy.dataDescription,Скачивание сохраняет аудио для активных сур.,Download saves audio for active surahs.,Yuklab olish faol suralar audiosini saqlaydi.
+NativeSettingsCopy:nativeSettingsCopy.downloadOffline,Скачать для офлайн,Download for offline,Oflayn uchun yuklash
+NativeSettingsCopy:nativeSettingsCopy.downloadDescription,Сохранить аудио для чтения без сети.,Save audio for reading without a connection.,Tarmoqqa ulanmasdan o‘qish uchun audioni saqlang.
+NativeSettingsCopy:nativeSettingsCopy.downloading,Скачиваем {done}/{total},Downloading {done}/{total},Yuklanmoqda {done}/{total}
+NativeSettingsCopy:nativeSettingsCopy.restore,Восстановить,Restore,Tiklash
+NativeSettingsCopy:nativeSettingsCopy.cancel,Отмена,Cancel,Bekor qilish
+NativeSettingsCopy:nativeSettingsCopy.done,Готово,Done,Tayyor
+NativeSettingsCopy:nativeSettingsCopy.downloadStarted,Загрузка началась. Вы можете продолжать чтение.,Download started. You can continue reading.,Yuklash boshlandi. O‘qishni davom ettirishingiz mumkin.
+NativeSettingsCopy:nativeSettingsCopy.preview,Предпросмотр,Preview,Ko‘rib chiqish
+NativeSettingsCopy:nativeSettingsCopy.previewDescription,Этот аят обновляется сразу. Такой же шрифт и размер используются на экране суры.,This ayah updates right away. The same font and size are used in the reader.,Bu oyat darhol yangilanadi. Xuddi shu shrift va o‘lcham sura ekranida ishlatiladi.
+NativeSettingsCopy:nativeSettingsCopy.size,Размер,Size,O‘lcham
+NativeSettingsCopy:nativeSettingsCopy.smaller,Меньше,Smaller,Kichikroq
+NativeSettingsCopy:nativeSettingsCopy.larger,Больше,Larger,Kattaroq
+NativeSettingsCopy:nativeSettingsCopy.textSize,Размер текста,Text size,Matn o‘lchami
+NativeSettingsCopy:nativeSettingsCopy.font,Шрифт,Font,Shrift
+NativeSettingsCopy:nativeSettingsCopy.fontsDescription,Все семь вариантов встроены в приложение и доступны без сети.,All seven options are built into the app and available offline.,Barcha yetti variant ilovaga kiritilgan va oflayn mavjud.
+NativeSettingsCopy:nativeSettingsCopy.ayahPreview,Предпросмотр аята,Ayah preview,Oyat ko‘rinishi
+NativeSettingsCopy:nativeSettingsCopy.selected,Выбран,Selected,Tanlangan
+NativeSettingsCopy:nativeSettingsCopy.fontMadinahDescription,Классический мединский мусхаф · Hafs,Classic Madinah mushaf · Hafs,Klassik Madina mushafi · Hafs
+NativeSettingsCopy:nativeSettingsCopy.fontAmiriDescription,Коранная наборная гарнитура Amiri,Amiri Quran typeface,Amiri Qur’on garniturasi
+NativeSettingsCopy:nativeSettingsCopy.fontScheherazadeDescription,Традиционный открытый naskh,Traditional open naskh,An’anaviy ochiq naskh
+NativeSettingsCopy:nativeSettingsCopy.fontNotoNaskhDescription,Чистый naskh с высокой читаемостью,"Clear, highly readable naskh",Aniq va o‘qilishi oson naskh
+NativeSettingsCopy:nativeSettingsCopy.fontLateefDescription,Мягкий каллиграфический арабский,Soft calligraphic Arabic,Yumshoq xattotlik arabchasi
+NativeSettingsCopy:nativeSettingsCopy.fontNastaliqDescription,Насталик для привычного урду-стиля,Nastaliq for a familiar Urdu style,Urdu uslubi uchun nastaliq
+NativeSettingsCopy:nativeSettingsCopy.fontRuqaaDescription,Выразительный рукаа для крупного текста,Expressive ruqaa for large text,Katta matn uchun ifodali ruqaa
+PlayerFeatureCopy:playerFeatureCopy.repeatAction,Повтор,,Takror
+PlayerFeatureCopy:playerFeatureCopy.pauseAction,Пауза,,Tanaffus
+PlayerFeatureCopy:playerFeatureCopy.chooseAyahs,Какие аяты повторять?,,Qaysi oyatlar takrorlansin?
+PlayerFeatureCopy:playerFeatureCopy.startRepeat,Начать повтор,,Takrorlashni boshlash
+PlayerFeatureCopy:playerFeatureCopy.stopRepeat,Выключить повтор,,Takrorni o‘chirish
+PlayerFeatureCopy:playerFeatureCopy.onLoop,По кругу,,Doimiy
+PlayerFeatureCopy:playerFeatureCopy.noPause,Без паузы,,Tanaffussiz
+PlayerFeatureCopy:playerFeatureCopy.pauseHint,"Время, чтобы повторить за чтецом.",,Qoridan keyin takrorlash uchun vaqt.
+PlayerFeatureCopy:playerFeatureCopy.ayahsLabel,Аяты,,Oyatlar
+PlayerFeatureCopy:playerFeatureCopy.timesLabel,раз,,marta
+PlayerFeatureCopy:playerFeatureCopy.timesFew,раза,,
+PlayerFeatureCopy:playerFeatureCopy.rangeTitle,Повторяйте отрывок,,Parchani takrorlang
+PlayerFeatureCopy:playerFeatureCopy.rangeBody,Выберите аяты и слушайте их по кругу.,,Oyatlarni tanlang va qayta-qayta tinglang.
+PlayerFeatureCopy:playerFeatureCopy.pauseTitle,Повторяйте за чтецом,,Qoridan keyin takrorlang
+PlayerFeatureCopy:playerFeatureCopy.pauseBody,"Добавьте паузу после аята, чтобы повторить его вслух.",,O‘zingiz takrorlash uchun har oyatdan keyin tanaffus qoldiring.
+PlayerFeatureCopy:playerFeatureCopy.controlsTitle,Всё под рукой,,Hammasi qo‘l ostida
+PlayerFeatureCopy:playerFeatureCopy.controlsBody,"Меняйте скорость, повторы и паузу прямо в плеере.",,"Tezlik, takror va tanaffusni pleyerda sozlang."
+PlayerFeatureCopy:playerFeatureCopy.settings,Плеер,,Pleyer
+PlayerFeatureCopy:playerFeatureCopy.range,Отрывок аятов,,Oyatlar oralig‘i
+PlayerFeatureCopy:playerFeatureCopy.from,С аята,,Oyatdan
+PlayerFeatureCopy:playerFeatureCopy.to,По аят,,Oyatgacha
+PlayerFeatureCopy:playerFeatureCopy.repeatAyah,Повтор аята,,Oyat takrori
+PlayerFeatureCopy:playerFeatureCopy.repeatRange,Повтор отрывка,,Parcha takrori
+PlayerFeatureCopy:playerFeatureCopy.pause,Пауза после аята,,Oyatdan keyin tanaffus
+PlayerFeatureCopy:playerFeatureCopy.speed,Скорость,,Tezlik
+PlayerFeatureCopy:playerFeatureCopy.off,Нет,,Yo‘q
+PlayerFeatureCopy:playerFeatureCopy.seconds,сек,,s
+PlayerFeatureCopy:playerFeatureCopy.next,Далее,,Keyingi
+PlayerFeatureCopy:playerFeatureCopy.tryIt,Попробовать,,Sinab ko‘rish
+PlayerFeatureCopy:playerFeatureCopy.done,Готово,,Tayyor
+PlayerFeatureCopy:playerFeatureCopy.close,Закрыть,,Yopish
+PlayerFeatureCopy:playerFeatureCopy.help,Как это работает,,Qanday ishlaydi
+PlayerFeatureCopy:playerFeatureCopy.invalidRange,"Укажите аяты по порядку, в пределах этой суры.",,Oyatlarni ushbu sura doirasida tartib bilan kiriting.
+PlayerFeatureCopy:playerFeatureCopy.waiting,Ваша очередь,,Sizning navbatingiz
+PlayerFeatureCopy:playerFeatureCopy.audioError,Аудио недоступно. Проверьте соединение и попробуйте снова.,,Audio mavjud emas. Ulanishni tekshiring va qayta urinib ko‘ring.
+PlayerFeatureCopy:playerFeatureCopy.rangeHint,Повторяется весь отрывок — от первого до последнего аята.,,Parcha birinchi oyatdan oxirgisigacha to‘liq takrorlanadi.

@@ -24,3 +24,12 @@ captures
 *.aab
 *.apk
 composeApp/release/
+
+# iOS local secrets
+iosApp/Configuration/Secrets.xcconfig
+
+# ONNX Runtime binary (official NuGet), fetched by scripts/fetch_onnxruntime_ios.sh
+iosApp/Vendor/OnnxRuntimeC/onnxruntime.xcframework/
+iosApp/Vendor/OnnxRuntimeC/licenses/
+iosApp/Vendor/OnnxRuntimeC/.build/
+iosApp/Vendor/OnnxRuntimeC/.swiftpm/

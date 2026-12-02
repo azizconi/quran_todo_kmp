@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.tajweed.TajweedGroup
 import tj.app.quran_todo.common.tajweed.TajweedRule
 import tj.app.quran_todo.common.tajweed.TajweedSpan
@@ -49,9 +52,11 @@ import tj.app.quran_todo.ui.theme.QhTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TajweedLegendSheet(onDismiss: () -> Unit) {
+    // The legend "What the colours mean" was opened (once per opening: the sheet is composed once while it is open).
+    LaunchedEffect(Unit) { ReadingTelemetry.logFeature(AnalyticsValues.FEATURE_TAJWEED_OPEN) }
     val copy = rememberTajweedCopy()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TAJWEED_LEGEND) {
         Column(
             Modifier
                 .padding(top = QhSpacing.x1)

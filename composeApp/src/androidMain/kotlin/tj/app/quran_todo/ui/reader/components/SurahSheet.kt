@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,7 +12,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -53,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
-import tj.app.quran_todo.ui.components.AyahWheel
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
@@ -72,7 +75,7 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** Pages of the sheet behind the "more" button and the status pill. */
-enum class SurahSheetPage { Menu, Status, GoTo }
+enum class SurahSheetPage { Menu, Status }
 
 /** Slides the sheet out before reporting the dismissal, so a button press does not make it vanish. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,29 +99,32 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier) {
 
 /**
  * The sheet of the surah: a small menu (status, go to ayah) whose pages slide into one another, opened by
- * the "more" button; the status pill of the header opens it directly on the status page.
+ * the "more" button; the status pill of the header opens it directly on the status page. The row "Go to ayah..." hands over to the sheet
+ * "Go to" ([GoToSheet]) through [onGoTo].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SurahSheet(
     initialPage: SurahSheetPage,
     surahName: String,
+    /** What the header of the reader no longer says: the meaning of the name and "Meccan · 7 ayahs". Blank: no line. */
+    meaning: String = "",
+    meta: String = "",
     status: SurahTodoStatus?,
     /** How many ayahs of the surah are covered by passages; "not started" with some asks first. */
     learnedAyahs: Int,
-    totalAyahs: Int,
-    currentAyah: Int,
     copy: ReaderCopy,
     onChoice: (SurahTarget) -> Unit,
-    onGoTo: (Int) -> Unit,
+    onGoTo: () -> Unit,
     onDismiss: () -> Unit,
+    /** UX26-J: the entries of the strip repeated in the menu, and «Смыслы с этого места». Null: the menu is as it was. */
+    actions: SurahMenuActions? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close = rememberSheetCloser(sheetState, onDismiss)
     var page by remember { mutableStateOf(initialPage) }
-    var ayah by remember { mutableIntStateOf(currentAyah.coerceIn(1, totalAyahs.coerceAtLeast(1))) }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS) {
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -135,25 +141,25 @@ fun SurahSheet(
                         QhIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = copy.back,
-                            onClick = { page = SurahSheetPage.Menu },
+                            onClick = tracked("surah_sheet_page") { page = SurahSheetPage.Menu },
                             filled = false,
                             modifier = Modifier.offset(x = (-12).dp),
                         )
-                        SheetTitle(if (current == SurahSheetPage.Status) copy.surahStatusTitle else copy.goToTitle)
+                        SheetTitle(copy.surahStatusTitle)
                     }
                 } else if (current == SurahSheetPage.Menu) {
                     SheetTitle(surahName)
-                } else if (current == SurahSheetPage.Status) {
+                    SurahFacts(meaning = meaning, meta = meta)
+                } else {
                     SheetTitle(copy.surahStatusTitle)
-                } else if (current == SurahSheetPage.GoTo) {
-                    SheetTitle(copy.goToTitle)
                 }
                 when (current) {
                     SurahSheetPage.Menu -> MenuPage(
                         statusLabel = status.label(copy),
                         copy = copy,
                         onStatus = { page = SurahSheetPage.Status },
-                        onGoTo = { page = SurahSheetPage.GoTo },
+                        onGoTo = onGoTo,
+                        actions = actions,
                     )
                     SurahSheetPage.Status -> StatusPage(
                         status = status,
@@ -165,21 +171,25 @@ fun SurahSheet(
                         },
                         onCancel = close,
                     )
-                    SurahSheetPage.GoTo -> GoToPage(
-                        value = ayah,
-                        total = totalAyahs,
-                        copy = copy,
-                        onValueChange = { ayah = it },
-                        onGo = {
-                            onGoTo(ayah)
-                            close()
-                        },
-                    )
                 }
             }
         }
     }
 }
+
+/** What the «⋯» menu of the reader adds to the surah sheet; the labels are those of `ReaderVoiceCopy`. */
+class SurahMenuActions(
+    val playing: Boolean,
+    val listenLabel: String,
+    val checkLabel: String,
+    val pagesLabel: String,
+    val feedLabel: String,
+    val goToLabel: String,
+    val onListen: () -> Unit,
+    val onCheck: () -> Unit,
+    val onPages: () -> Unit,
+    val onFeed: () -> Unit,
+)
 
 internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
     SurahTodoStatus.LEARNED -> copy.learned
@@ -187,25 +197,50 @@ internal fun SurahTodoStatus?.label(copy: ReaderCopy): String = when (this) {
     null -> copy.notStarted
 }
 
+/** The meaning of the name and "Meccan · 7 ayahs", in two quiet lines under the title (the status is the row below). */
 @Composable
-private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit, onGoTo: () -> Unit) {
+private fun SurahFacts(meaning: String, meta: String) {
+    val colors = QhTheme.colors
+    Column(Modifier.padding(top = QhSpacing.x1)) {
+        if (meaning.isNotBlank()) Text(meaning, style = QhTheme.type.body, color = colors.inkSecondary)
+        if (meta.isNotBlank()) Text(meta, style = QhTheme.type.callout, color = colors.inkSecondary)
+    }
+}
+
+@Composable
+private fun MenuPage(statusLabel: String, copy: ReaderCopy, onStatus: () -> Unit, onGoTo: () -> Unit, actions: SurahMenuActions?) {
     QhCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = QhSpacing.x2),
         contentPadding = PaddingValues(0.dp),
     ) {
+        if (actions != null) {
+            // The same words as the strip under the header, then the ones that belong to a place (UX26-J, as «⋯» on iOS).
+            QhNavRow(
+                title = if (actions.playing) copy.pause else actions.listenLabel,
+                onClick = tracked("menu_page_listen", actions.onListen),
+                icon = if (actions.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            )
+            QhRowDivider()
+            QhNavRow(title = actions.checkLabel, onClick = tracked("menu_page_check", actions.onCheck), icon = Icons.Rounded.Visibility)
+            QhRowDivider()
+            QhNavRow(title = actions.pagesLabel, onClick = tracked("menu_page_pages", actions.onPages), icon = Icons.Rounded.MenuBook)
+            QhRowDivider()
+            QhNavRow(title = actions.feedLabel, onClick = tracked("menu_page_feed", actions.onFeed), icon = Icons.Rounded.Translate)
+            QhRowDivider()
+        }
         QhValueRow(
             title = copy.surahStatusTitle,
             value = statusLabel,
-            onClick = onStatus,
+            onClick = tracked("menu_page_status", onStatus),
             icon = Icons.Rounded.RadioButtonUnchecked,
             iconTint = QhTheme.colors.gold,
         )
         QhRowDivider()
         QhNavRow(
-            title = copy.goToAyah,
-            onClick = onGoTo,
+            title = actions?.goToLabel ?: copy.goToAyah,
+            onClick = tracked("menu_page_go_to", onGoTo),
             icon = Icons.Rounded.Tag,
         )
     }
@@ -250,21 +285,21 @@ private fun StatusPage(
                 icon = Icons.Rounded.RadioButtonUnchecked,
                 label = copy.notStarted,
                 selected = status == null,
-                onClick = { choose(SurahTarget.NotStarted) },
+                onClick = tracked("choose_choose") { choose(SurahTarget.NotStarted) },
                 modifier = Modifier.weight(1f),
             )
             StatusOption(
                 icon = Icons.Rounded.Contrast,
                 label = copy.choiceLearning,
                 selected = status == SurahTodoStatus.LEARNING,
-                onClick = { choose(SurahTarget.Learning) },
+                onClick = tracked("choose_choose_2") { choose(SurahTarget.Learning) },
                 modifier = Modifier.weight(1f),
             )
             StatusOption(
                 icon = Icons.Rounded.CheckCircle,
                 label = copy.choiceKnown,
                 selected = status == SurahTodoStatus.LEARNED,
-                onClick = { choose(SurahTarget.Known) },
+                onClick = tracked("choose_choose_3") { choose(SurahTarget.Known) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -280,14 +315,14 @@ private fun RemovalPage(lostAyahs: Int, copy: ReaderCopy, onRemove: () -> Unit, 
         Spacer(Modifier.height(QhSpacing.x1))
         QhButton(
             text = copy.removeAction,
-            onClick = onRemove,
+            onClick = tracked("removal_page_remove", onRemove),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Danger,
             size = QhButtonSize.M,
         )
         QhButton(
             text = copy.cancelAction,
-            onClick = onCancel,
+            onClick = tracked("removal_page_cancel", onCancel),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -326,34 +361,5 @@ private fun StatusOption(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-private fun GoToPage(
-    value: Int,
-    total: Int,
-    copy: ReaderCopy,
-    onValueChange: (Int) -> Unit,
-    onGo: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = QhSpacing.x2),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // A wheel that has reached its end must not pass the drag on to the sheet and dismiss it.
-        Box(Modifier.fillMaxWidth(0.5f).nestedScroll(ConsumeLeftoverScroll)) {
-            AyahWheel(
-                label = copy.ayah,
-                minimum = 1,
-                maximum = total.coerceAtLeast(1),
-                value = value,
-                onValueChange = onValueChange,
-            )
-        }
-        Spacer(Modifier.height(QhSpacing.x4))
-        QhButton(text = copy.goTo, onClick = onGo, modifier = Modifier.fillMaxWidth())
     }
 }

@@ -38,8 +38,10 @@ import tj.app.quran_todo.hifz.schedule.Coverage
 import tj.app.quran_todo.hifz.schedule.Forecast
 import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.hifz.schedule.HifzStatuses
+import tj.app.quran_todo.hifz.schedule.LearnedAyahs
 import tj.app.quran_todo.hifz.schedule.LegacyMirror
 import tj.app.quran_todo.hifz.schedule.LessonBuilder
+import tj.app.quran_todo.hifz.schedule.HardFirst
 import tj.app.quran_todo.hifz.schedule.LessonInput
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.PassageOps
@@ -51,7 +53,10 @@ import tj.app.quran_todo.khatm.KhatmPlan
 import tj.app.quran_todo.khatm.KhatmProgress
 import tj.app.quran_todo.khatm.KhatmState
 import tj.app.quran_todo.khatm.KhatmStorage
+import tj.app.quran_todo.hifz.schedule.LighterWeek
+import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.Streak
+import tj.app.quran_todo.hifz.schedule.WelcomeBack
 import tj.app.quran_todo.hifz.schedule.TextMetrics
 
 /**
@@ -134,16 +139,43 @@ class HifzRepositoryImpl(
     }
 
     override fun lesson(today: Int): Flow<LessonPlan> = observeWithMetrics(PASSAGES, HARD, PLAN, LOG, META) { metrics ->
+        val passages = loadPassages()
         LessonBuilder.build(
             LessonInput(
                 today = today,
                 plan = loadPlan(),
-                passages = loadPassages(),
+                passages = passages,
                 todayLog = dao.getLog(today, today).map { it.toDomain() },
                 metrics = metrics,
                 pause = PlanPauses.covering(loadPauses(), today),
+                lighterUntil = dao.getMeta(LighterWeek.META_KEY)?.toIntOrNull(),
+                hardFirst = HardFirst.decode(dao.getMeta(HardFirst.META_KEY)),
+                yesterdayLog = dao.getLog(today - 1, today - 1).map { it.toDomain() },
+                firstEver = passages.isEmpty() && dao.getLogDays(today).isEmpty(),
             ),
         )
+    }
+
+    override fun hardFirst(): Flow<List<Long>> = observe(META) { HardFirst.decode(dao.getMeta(HardFirst.META_KEY)) }
+
+    override suspend fun markHardFirst(passageId: Long) {
+        write {
+            if (loadPassages().none { it.id == passageId }) return@write
+            val marked = HardFirst.add(HardFirst.decode(dao.getMeta(HardFirst.META_KEY)), passageId)
+            dao.upsertMeta(HifzMetaEntity(HardFirst.META_KEY, HardFirst.encode(marked)))
+        }
+    }
+
+    /**
+     * Takes the mark off [passageId] when [grade] was a remembered one, and drops the marks of passages that no longer exist. A mark of a
+     * passage that was merged into [passageId] ([absorbed]) is not lost: the merged passage carries it (that part was not repeated now).
+     */
+    private suspend fun settleHardFirst(passageId: Long, grade: ReviewGrade, passages: List<Passage>, absorbed: List<Long> = emptyList()) {
+        val before = HardFirst.decode(dao.getMeta(HardFirst.META_KEY))
+        if (before.isEmpty()) return
+        val after = HardFirst.settle(before, passageId, grade, absorbed, passages.mapTo(HashSet()) { it.id })
+        if (after == before) return
+        if (after.isEmpty()) dao.deleteMeta(HardFirst.META_KEY) else dao.upsertMeta(HifzMetaEntity(HardFirst.META_KEY, HardFirst.encode(after)))
     }
 
     override fun lesson(today: Flow<Int>): Flow<LessonPlan> =
@@ -174,6 +206,22 @@ class HifzRepositoryImpl(
     override fun streak(today: Int): Flow<Int> = observe(LOG, META) { Streak.compute(dao.getLogDays(today), today, loadPauses()) }
 
     override fun streak(today: Flow<Int>): Flow<Int> = today.distinctUntilChanged().flatMapLatest { streak(it) }
+
+    override fun returnInfo(today: Flow<Int>): Flow<ReturnInfo> = today.distinctUntilChanged().flatMapLatest { day ->
+        observe(LOG, META) { WelcomeBack.info(dao.getLogDays(day), day, loadPauses()) }
+    }
+
+    override fun lighterUntil(): Flow<Int?> = observe(META) { dao.getMeta(LighterWeek.META_KEY)?.toIntOrNull() }
+
+    override suspend fun setLighterWeek(today: Int?) {
+        write {
+            if (today == null) {
+                dao.deleteMeta(LighterWeek.META_KEY)
+            } else {
+                dao.upsertMeta(HifzMetaEntity(LighterWeek.META_KEY, LighterWeek.untilFor(today).toString()))
+            }
+        }
+    }
 
     override fun pause(today: Int): Flow<PlanPause?> = observe(META) { PlanPauses.active(loadPauses(), today) }
 
@@ -226,7 +274,20 @@ class HifzRepositoryImpl(
     }
 
     override fun surahStatuses(): Flow<Map<Int, SurahHifzStatus>> = observeWithMetrics(PASSAGES, PLAN) { metrics ->
+        HifzStatuses.allDisplay(loadPassages(), loadPlan(), metrics)
+    }
+
+    override fun coverageStatuses(): Flow<Map<Int, SurahHifzStatus>> = observeWithMetrics(PASSAGES, PLAN) { metrics ->
         HifzStatuses.all(loadPassages(), loadPlan(), metrics)
+    }
+
+    override fun learnedAyahs(): Flow<Map<Int, Set<Int>>> = observeWithMetrics(PASSAGES) { metrics ->
+        val learned = LearnedAyahs(loadPassages(), metrics)
+        val ayahs = LinkedHashMap<Int, Set<Int>>()
+        for (surah in 1..QuranFacts.SURAH_COUNT) {
+            if (learned.learnedCount(surah) > 0) ayahs[surah] = learned.learnedAyahs(surah)
+        }
+        ayahs
     }
 
     override fun coveredCounts(): Flow<Map<Int, Int>> = observeWithMetrics(PASSAGES) { metrics ->
@@ -266,12 +327,14 @@ class HifzRepositoryImpl(
         loadPassages().filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) }
     }
 
-    override suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int {
+    override suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int =
+        HifzConstants.minutes(estimateSeconds(surah, startAyah, endAyah, isNew))
+
+    override suspend fun estimateSeconds(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int {
         val metrics = metrics()
         requireRange(metrics, surah, startAyah, endAyah)
         val chars = metrics.chars(surah, startAyah, endAyah)
-        val seconds = if (isNew) HifzConstants.newSeconds(chars) else HifzConstants.reviewSeconds(chars)
-        return HifzConstants.minutes(seconds)
+        return if (isNew) HifzConstants.newSeconds(chars) else HifzConstants.reviewSeconds(chars)
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -301,6 +364,7 @@ class HifzRepositoryImpl(
             val after = persist(before, before + created)
             val id = after.last().id
             insertLog(id, surah, startAyah, endAyah, ReviewKind.NEW, grade, today)
+            settleHardFirst(id, grade, after)
             mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
             NewPassageResult.Created(id)
         }
@@ -319,7 +383,11 @@ class HifzRepositoryImpl(
             val outcome = PassageOps.review(before, passageId, grade, hardAyahs, today, metrics) ?: return@write null
             val after = persist(before, outcome.passages)
             val was = outcome.before
+            // The records of today that name a passage swallowed by the merge now name the merged one, so the lesson still sees them as
+            // done (no second "lesson completed") and the card of the merged passage is not asked for again.
+            if (outcome.absorbed.isNotEmpty()) dao.rewriteLogPassage(outcome.absorbed, passageId, today)
             insertLog(passageId, was.surah, was.startAyah, was.endAyah, outcome.kind, grade, today)
+            settleHardFirst(passageId, grade, after, outcome.absorbed)
             mirror(affectedSurahs(before, after, plan, plan, metrics), after, plan, metrics)
             val now = after.first { it.id == passageId }
             ReviewResult(

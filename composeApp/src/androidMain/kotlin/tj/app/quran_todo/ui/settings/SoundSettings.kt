@@ -1,5 +1,12 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.components.QhRowDivider
+import tj.app.quran_todo.ui.playback.rememberBackgroundSoundAllowed
+import tj.app.quran_todo.ui.playback.BackgroundSound
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.ui.platform.LocalContext
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -56,6 +63,7 @@ import tj.app.quran_todo.ui.components.DotSpinner
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSheet
+import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhValueRow
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.haptics.HapticKind
@@ -80,27 +88,56 @@ import tj.app.quran_todo.ui.theme.QhTheme
 internal fun SoundVoiceRows(language: AppLanguage, reciterTitle: String) {
     val prefs = koinInject<UiPrefs>()
     val reciter by prefs.reciter.collectAsState()
-    val copy = rememberAudioCopy(language)
     var sheetOpen by remember { mutableStateOf(false) }
 
     QhValueRow(
         title = reciterTitle,
         value = reciter.shortName(language),
-        onClick = { sheetOpen = true },
+        onClick = tracked("sound_voice_rows_sheet_open") { sheetOpen = true },
         icon = Icons.Rounded.RecordVoiceOver,
         iconTint = QhTheme.colors.gold,
     )
 
     if (sheetOpen) {
-        ReciterSheet(
-            title = reciterTitle,
-            copy = copy,
-            language = language,
-            selected = reciter,
-            onSelect = prefs::setReciter,
-            onDismiss = { sheetOpen = false },
-        )
+        ReciterPickerSheet(title = reciterTitle, language = language, onDismiss = { sheetOpen = false })
     }
+
+    // UX26-J: «Звук при выключенном экране»: allowed or limited by the system, and the same action as the card of the reader.
+    val audio = rememberAudioCopy(language)
+    val context = LocalContext.current
+    QhRowDivider()
+    // Not a status row: a button that helps when the sound breaks off with the screen off; it opens the system battery screen.
+    QhNavRow(
+        title = audio.backgroundHelp,
+        onClick = tracked("sound_voice_rows_open_settings") { BackgroundSound.openSettings(context) },
+        icon = Icons.Rounded.BatteryChargingFull,
+        iconTint = QhTheme.colors.gold,
+    )
+    // Some makers keep the switch elsewhere: one line says where.
+    Text(
+        text = audio.backgroundVendorHint,
+        style = QhTheme.type.callout,
+        color = QhTheme.colors.inkSecondary,
+        modifier = Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x2),
+    )
+}
+
+/**
+ * The reciter sheet bound to the saved reciter. The settings row and the expanded player dock both open it, so the list, the samples
+ * and the storage are the same in both places.
+ */
+@Composable
+internal fun ReciterPickerSheet(title: String, language: AppLanguage, onDismiss: () -> Unit) {
+    val prefs = koinInject<UiPrefs>()
+    val reciter by prefs.reciter.collectAsState()
+    ReciterSheet(
+        title = title,
+        copy = rememberAudioCopy(language),
+        language = language,
+        selected = reciter,
+        onSelect = prefs::setReciter,
+        onDismiss = onDismiss,
+    )
 }
 
 /**
@@ -124,7 +161,11 @@ private fun ReciterSheet(
     LaunchedEffect(preview) {
         preview.failures.collect { toaster.show(copy.sampleFailed, ToastKind.Error) }
     }
-    QhSheet(onDismiss = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    QhSheet(
+        onDismiss = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        analyticsName = AnalyticsValues.SHEET_RECITER_PICKER,
+    ) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
@@ -194,7 +235,7 @@ private fun ReciterCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .pressable(onClick = onSelect, haptic = HapticKind.Segment, shape = shape, role = Role.RadioButton)
+            .pressable(onClick = tracked("reciter_card_select", onSelect), haptic = HapticKind.Segment, shape = shape, role = Role.RadioButton)
             .semantics { this.selected = selected }
             .clip(shape)
             .background(container)
@@ -204,7 +245,7 @@ private fun ReciterCard(
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SampleButton(glyph = sample, copy = copy, onClick = onSample)
+        SampleButton(glyph = sample, copy = copy, onClick = tracked("reciter_card_sample", onSample))
         Column(Modifier.weight(1f)) {
             Text(
                 text = reciter.name(language),

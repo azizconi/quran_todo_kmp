@@ -2,10 +2,11 @@ package tj.app.quran_todo.database
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSLog
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 import tj.app.quran_todo.data.database.QuranTodoDatabase
@@ -20,9 +21,12 @@ fun getDatabaseBuilder(): RoomDatabase.Builder<QuranTodoDatabase> {
 
 fun databasePath(): String = applicationSupportDirectory() + "/quran_todo.db"
 
+/** Debug binaries only: a release build prints nothing about where the database lives. */
+@OptIn(ExperimentalNativeApi::class)
 fun logDatabaseFile(stage: String, path: String) {
+    if (!Platform.isDebugBinary) return
     val exists = NSFileManager.defaultManager.fileExistsAtPath(path)
-    NSLog("Room DB (%s): %s exists=%s", stage, path, exists.toString())
+    println("Room DB ($stage): $path exists=$exists")
 }
 
 @OptIn(ExperimentalForeignApi::class)

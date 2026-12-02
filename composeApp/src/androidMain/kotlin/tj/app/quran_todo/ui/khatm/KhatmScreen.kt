@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.khatm
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -63,8 +65,13 @@ import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberKhatmCopy
 import tj.app.quran_todo.ui.motion.staggeredEnter
 import tj.app.quran_todo.ui.plan.TargetDateDialog
+import tj.app.quran_todo.ui.tarawih.TarawihRow
+import tj.app.quran_todo.ui.tarawih.rememberTarawihIsOpen
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /**
  * The reading plan (`Dest.Khatm`, task F5b). No plan: the presets (7, 15, 30, 60 days) and "By a chosen date", from the first page or from the
@@ -72,12 +79,18 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * new end date, "Mark up to a page" for a manual fix and "Delete the plan". Reading here never touches the lessons.
  */
 @Composable
-fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTargetPicker: Boolean = false) {
+fun KhatmScreen(
+    onBack: () -> Unit,
+    onOpenMushaf: (page: Int) -> Unit,
+    openTargetPicker: Boolean = false,
+    onOpenTarawih: (() -> Unit)? = null,
+) {
     val viewModel = koinViewModel<KhatmViewModel>()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val language = LocalAppLanguage.current
     val copy = rememberKhatmCopy(language)
     val toaster = LocalToaster.current
+    val tarawihOpen = rememberTarawihIsOpen(ui.today)
     LaunchedEffect(viewModel, copy) {
         viewModel.eventFlow.collect { event ->
             when (event) {
@@ -90,13 +103,33 @@ fun KhatmScreen(onBack: () -> Unit, onOpenMushaf: (page: Int) -> Unit, openTarge
             }
         }
     }
+    // A juz of the plan was finished by this change of the read page: a happy moment for the review card.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val lastPage = ui.state?.progress?.lastPage
+    var previousPage by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(lastPage) {
+        val before = previousPage
+        previousPage = lastPage
+        if (before != null && lastPage != null && tj.app.quran_todo.ui.store.InAppReview.juzFinishedBetween(before, lastPage)) {
+            kotlinx.coroutines.delay(1_500)
+            tj.app.quran_todo.ui.store.InAppReview.onMoment(context, tj.app.quran_todo.ui.store.ReviewMoment.JUZ_DONE)
+        }
+    }
     var datePickerFor by rememberSaveable { mutableStateOf<String?>(if (openTargetPicker) "change" else null) }
     // The page a new plan starts on: the first one, or the page the person is on now.
     var fromPage by rememberSaveable { mutableIntStateOf(1) }
 
     AboutScaffold(title = copy.screenTitle, backLabel = copy.back, onBack = onBack) { stagger ->
         val state = ui.state
-        if (!ui.loaded) return@AboutScaffold
+        if (!ui.loaded) {
+            // The place of the plan is held while it loads (as the skeleton on iOS), so the page does not jump when it appears.
+            Skeleton(Modifier.fillMaxWidth().height(200.dp), QhTheme.shapes.lg)
+            return@AboutScaffold
+        }
+        // The first line says what a khatm is; the empty state under it is "Choose a time" with the buttons.
+        FeatureLead(FeatureId.KHATM, Modifier.staggeredEnter(0, stagger))
+        // The way into "Taraweeh with me" while it is the season.
+        if (onOpenTarawih != null && tarawihOpen) TarawihRow(onOpen = onOpenTarawih, modifier = Modifier.staggeredEnter(0, stagger))
         if (state == null) {
             NewPlan(
                 copy = copy,
@@ -165,14 +198,14 @@ private fun NewPlan(
         if (currentPage != null && currentPage > 1) {
             QhSectionHeader(copy.startTitle)
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                QhChip(copy.fromFirstPage, selected = fromPage == 1, onClick = { onFromPage(1) })
-                QhChip(copy.fromCurrent(currentPage), selected = fromPage == currentPage, onClick = { onFromPage(currentPage) })
+                QhChip(copy.fromFirstPage, selected = fromPage == 1, onClick = tracked("new_plan_from_page") { onFromPage(1) })
+                QhChip(copy.fromCurrent(currentPage), selected = fromPage == currentPage, onClick = tracked("new_plan_from_page_2") { onFromPage(currentPage) })
             }
         }
         KhatmMath.PRESET_DAYS.forEach { days ->
             QhButton(
                 text = copy.preset(days),
-                onClick = { onPreset(days) },
+                onClick = tracked("new_plan_preset") { onPreset(days) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = if (days == 30) QhButtonVariant.Primary else QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -180,7 +213,7 @@ private fun NewPlan(
         }
         QhButton(
             text = copy.toDate,
-            onClick = onPickDate,
+            onClick = tracked("new_plan_pick_date", onPickDate),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Ghost,
             size = QhButtonSize.M,
@@ -230,14 +263,14 @@ private fun PlanOverview(
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                 QhButton(
                     text = copy.readButton,
-                    onClick = { onRead(status.nextPage) },
+                    onClick = tracked("plan_overview_read") { onRead(status.nextPage) },
                     modifier = Modifier.weight(1f),
                     size = QhButtonSize.M,
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                 )
                 QhButton(
                     text = copy.newTarget,
-                    onClick = onNewTarget,
+                    onClick = tracked("plan_overview_new_target", onNewTarget),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -272,14 +305,14 @@ private fun PlanOverview(
             Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), modifier = Modifier.fillMaxWidth()) {
                 QhButton(
                     text = copy.readButton,
-                    onClick = { onRead(status.portion.firstPage) },
+                    onClick = tracked("plan_overview_read_2") { onRead(status.portion.firstPage) },
                     modifier = Modifier.weight(1f),
                     size = QhButtonSize.M,
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                 )
                 QhButton(
                     text = copy.markReadButton,
-                    onClick = onMarkRead,
+                    onClick = tracked("plan_overview_mark_read", onMarkRead),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -408,7 +441,7 @@ private fun ManagePlan(
         if (!KhatmMath.isComplete(state)) {
             QhButton(
                 text = copy.changeTarget,
-                onClick = onChangeTarget,
+                onClick = tracked("manage_plan_change_target", onChangeTarget),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.M,
@@ -440,7 +473,7 @@ private fun ManagePlan(
                 )
                 QhButton(
                     text = copy.markUpToAction,
-                    onClick = {
+                    onClick = tracked("manage_plan_page_text") {
                         page?.let(onMarkUpTo)
                         pageText = ""
                     },
@@ -451,7 +484,7 @@ private fun ManagePlan(
         }
         QhButton(
             text = if (KhatmMath.isComplete(state)) copy.startNew else copy.deletePlan,
-            onClick = { if (KhatmMath.isComplete(state)) onDelete() else confirmDelete = true },
+            onClick = tracked("manage_plan_is_complete") { if (KhatmMath.isComplete(state)) onDelete() else confirmDelete = true },
             modifier = Modifier.fillMaxWidth(),
             variant = if (KhatmMath.isComplete(state)) QhButtonVariant.Primary else QhButtonVariant.Ghost,
             size = QhButtonSize.M,
@@ -460,18 +493,18 @@ private fun ManagePlan(
     }
     if (confirmDelete) {
         AlertDialog(
-            onDismissRequest = { confirmDelete = false },
+            onDismissRequest = trackedDismiss("khatm_delete_dialog", { confirmDelete = false }),
             containerColor = colors.surface,
             title = { Text(copy.deleteTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = { Text(copy.deleteBody, style = QhTheme.type.body, color = colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.delete, color = colors.danger, onClick = {
+                QhDialogButton(text = copy.delete, color = colors.danger, onClick = tracked("manage_plan_confirm_delete") {
                     confirmDelete = false
                     onDelete()
                 })
             },
             dismissButton = {
-                QhDialogButton(text = copy.cancel, color = colors.inkSecondary, onClick = { confirmDelete = false })
+                QhDialogButton(text = copy.cancel, color = colors.inkSecondary, onClick = tracked("manage_plan_confirm_delete_2") { confirmDelete = false })
             },
         )
     }

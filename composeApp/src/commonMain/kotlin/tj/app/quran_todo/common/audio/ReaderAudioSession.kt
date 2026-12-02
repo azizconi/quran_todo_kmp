@@ -1,5 +1,6 @@
 package tj.app.quran_todo.common.audio
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -30,6 +31,14 @@ data class ReaderAudioState(
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     val hasError: Boolean = false,
+    /** While an explicit script ([ReaderAudioSession.playScript]) is on: the place in it (0-based), else -1. */
+    val scriptPosition: Int = -1,
+    /** The number of steps of that script; 0 outside a script. */
+    val scriptLength: Int = 0,
+    /** The script has been played to its very end by itself (not stopped, skipped away or restarted). */
+    val scriptDone: Boolean = false,
+    /** The repeat counter of the ayah (or passage) being played: how many readings are left including this one; -1 is endless. */
+    val repeatsRemaining: Int = 0,
 )
 
 /** Owned by a reader screen. All commands and callbacks run on the main dispatcher. */
@@ -63,6 +72,17 @@ class ReaderAudioSession internal constructor(
     private var pendingEnd = false
     private var gapRemainingMs = 0L
     private var stopAfterIndex: Int? = null
+
+    /**
+     * Told when an ayah has been read to its end, before the pause, the next reading or the end of the sequence: the owner may speak
+     * (the translation of the ayah) and the session waits for it. Not called in the echo mode and in a script (the lesson). A pause or
+     * a stop cuts it short. See [AyahInterlude].
+     */
+    var interlude: AyahInterlude? = null
+
+    /** The interlude is speaking (or stands paused halfway): the audio of the ayah is over, the next step waits for the voice. */
+    private var interludeActive = false
+    private var interludePaused = false
 
     /** The silence between two readings (a pause or the echo silence) is running or is paused. */
     private val inGap: Boolean get() = pendingStep != null || pendingEnd
@@ -128,6 +148,13 @@ class ReaderAudioSession internal constructor(
     fun toggle() {
         when {
             state.value.isPlaying -> pause()
+            state.value.canResume && interludePaused -> {
+                // The rest of the spoken translation is not read after a pause: the session goes on to what follows it.
+                interludePaused = false
+                interludeActive = false
+                mutableState.value = state.value.copy(isPlaying = true, canResume = false)
+                continueAfterAyah()
+            }
             state.value.canResume && inGap -> {
                 mutableState.value = state.value.copy(isPlaying = true, canResume = false)
                 waitForNext()
@@ -220,7 +247,11 @@ class ReaderAudioSession internal constructor(
         repeatsRemaining = step.repeatsRemaining
         echoRound = step.echoRound
         sequenceCompleted = false
-        mutableState.value = ReaderAudioState(index = step.index, isPlaying = true, isPreparing = true)
+        mutableState.value = ReaderAudioState(
+            index = step.index, isPlaying = true, isPreparing = true,
+            scriptPosition = if (script != null) step.repeatsRemaining else -1, scriptLength = script?.size ?: 0,
+            repeatsRemaining = step.repeatsRemaining,
+        )
         savePosition(step.index)
         pendingJob = scope.launch {
             val audioSource = source(ayah, surahNumber)
@@ -244,6 +275,31 @@ class ReaderAudioSession internal constructor(
     }
 
     private fun finishedAyah() {
+        val hook = interlude
+        val ayah = ayahs.getOrNull(state.value.index)
+        if (hook != null && ayah != null && script == null && !practice.echo) {
+            val request = generation
+            interludeActive = true
+            interludePaused = false
+            pendingJob = scope.launch {
+                try {
+                    hook.afterAyah(surahNumber, ayah.numberInSurah)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // A voice that fails is silence: the recitation goes on.
+                }
+                if (request == generation && interludeActive && !interludePaused) {
+                    interludeActive = false
+                    continueAfterAyah()
+                }
+            }
+            return
+        }
+        continueAfterAyah()
+    }
+
+    private fun continueAfterAyah() {
         val order = script
         val limited = state.value.index == stopAfterIndex
         val step = when {
@@ -283,6 +339,7 @@ class ReaderAudioSession internal constructor(
         mutableState.value = state.value.copy(
             isPlaying = false, canResume = false, positionMs = state.value.durationMs,
             pauseRemainingSeconds = 0, pauseTotalSeconds = 0,
+            scriptDone = natural && script != null,
         )
     }
 
@@ -308,6 +365,13 @@ class ReaderAudioSession internal constructor(
     }
 
     private fun pause() {
+        if (interludeActive) {
+            pendingJob?.cancel()
+            pendingJob = null
+            interludePaused = true
+            mutableState.value = state.value.copy(isPlaying = false, canResume = true)
+            return
+        }
         if (state.value.isPreparing) {
             stop()
         } else {
@@ -334,6 +398,8 @@ class ReaderAudioSession internal constructor(
     }
 
     private fun invalidate() {
+        interludeActive = false
+        interludePaused = false
         generation++
         pendingJob?.cancel()
         pendingJob = null

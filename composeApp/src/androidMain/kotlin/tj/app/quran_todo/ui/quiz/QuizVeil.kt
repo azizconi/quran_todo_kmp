@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -66,6 +68,8 @@ internal fun QuizVeiledText(
     /** Words that differ from another ayah (task F6): character ranges in the text, drawn in the accent colour once they are shown. */
     emphasis: List<IntRange> = emptyList(),
 ) {
+    val face = LocalReadingFontStyle.current
+    val words = remember(words, face) { displayQuranText(words.text, face).let { if (it === words.text) words else AyahWords(it, words.ranges) } }
     val colors = QhTheme.colors
     val accent = colors.primary
     val reduced = LocalReducedMotion.current

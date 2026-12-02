@@ -1,0 +1,101 @@
+import ComposeApp
+import Foundation
+
+/// The Firebase Analytics + Crashlytics side of the telemetry (docs/redesign/ANALYTICS_FULL_PLAN.md).
+///
+/// Analytics is always on (owner decision 2026-12-01): no switch in Settings, no question in onboarding. Rules this backend keeps:
+/// - collection is on (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = YES`, and `init` enables it again);
+/// - no IDFA: only the `FirebaseAnalytics` product is linked (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport), and
+///   `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
+/// - names and values arrive already cleaned by the shared gate (no free text), so they are passed on as they are.
+///
+/// The code is inside `#if canImport(FirebaseAnalytics)` so the file still compiles if the package is ever unlinked.
+enum FirebaseTelemetryBackend {
+    /// The Firebase package is linked.
+    static var isLinked: Bool {
+        #if canImport(FirebaseAnalytics)
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
+    ///
+    /// A Debug build never reaches Firebase, so the production project shows only real users (as on Android): Firebase is not even
+    /// configured (no automatic `first_open`/`session_start`, no Crashlytics), and the events are printed to the Xcode console.
+    static func register() {
+        #if DEBUG
+        IosTelemetry.shared.register(backend: ConsoleBackend())
+        #elseif canImport(FirebaseAnalytics)
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
+        IosTelemetry.shared.register(backend: Backend())
+        #endif
+    }
+}
+
+#if DEBUG
+/// Debug builds: the events are printed to the console and never leave the device.
+private final class ConsoleBackend: NSObject, IosTelemetryBackend {
+    func setCollectionEnabled(enabled: Bool) {}
+
+    func clearStoredData() {}
+
+    func logEvent(name: String, params: [String: String]) {
+        print("[AppTelemetry] event \(name) \(params)")
+    }
+
+    func logScreen(screenName: String, screenClass: String, params: [String: String]) {
+        print("[AppTelemetry] screen \(screenName) class=\(screenClass) \(params)")
+    }
+
+    func setUserProperty(name: String, value: String?) {
+        print("[AppTelemetry] userprop \(name)=\(value ?? "nil")")
+    }
+}
+#endif
+
+#if canImport(FirebaseAnalytics)
+import FirebaseAnalytics
+import FirebaseCore
+#if canImport(FirebaseCrashlytics)
+import FirebaseCrashlytics
+#endif
+
+private final class Backend: NSObject, IosTelemetryBackend {
+    override init() {
+        if FirebaseApp.app() == nil { FirebaseApp.configure() }
+        Analytics.setAnalyticsCollectionEnabled(true)
+        #if canImport(FirebaseCrashlytics)
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
+        #endif
+        super.init()
+    }
+
+    func setCollectionEnabled(enabled: Bool) {
+        Analytics.setAnalyticsCollectionEnabled(enabled)
+    }
+
+    func clearStoredData() {
+        Analytics.resetAnalyticsData()
+    }
+
+    func logEvent(name: String, params: [String: String]) {
+        Analytics.logEvent(name, parameters: params)
+    }
+
+    func logScreen(screenName: String, screenClass: String, params: [String: String]) {
+        var all: [String: Any] = params
+        all[AnalyticsParameterScreenName] = screenName
+        all[AnalyticsParameterScreenClass] = screenClass
+        Analytics.logEvent(AnalyticsEventScreenView, parameters: all)
+        #if canImport(FirebaseCrashlytics)
+        Crashlytics.crashlytics().log("screen: \(screenName)")
+        #endif
+    }
+
+    func setUserProperty(name: String, value: String?) {
+        Analytics.setUserProperty(value, forName: name)
+    }
+}
+#endif

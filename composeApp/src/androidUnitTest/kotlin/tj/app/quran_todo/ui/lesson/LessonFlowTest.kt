@@ -48,7 +48,8 @@ class LessonFlowTest {
     fun theNewPassageComesFirst() {
         val card = LessonCards.current(plan(new = newBlock(), recent = listOf(item(1)), old = listOf(item(2))))
         assertIs<LessonCard.New>(card)
-        assertEquals("new", card.key)
+        assertEquals("new:${card.item.surah}:${card.item.startAyah}-${card.item.endAyah}:${card.day}", card.key)
+        assertTrue(card.day > 0, "the card carries the day of the plan")
         assertEquals(LessonBlock.New, card.block)
     }
 
@@ -66,7 +67,7 @@ class LessonFlowTest {
         val card = LessonCards.current(plan(recent = listOf(item(1)), old = listOf(item(2))))
         assertIs<LessonCard.Review>(card)
         assertEquals(LessonBlock.Recent, card.block)
-        assertEquals("p1", card.key)
+        assertEquals("p1:${card.item.startAyah}-${card.item.endAyah}:${card.day}", card.key)
     }
 
     @Test
@@ -210,7 +211,7 @@ class LessonFlowTest {
     @Test
     fun theFirstProgressOfACardStartsAtItsFirstPhase() {
         val card = LessonCard.New(newBlock())
-        assertEquals(CardProgress("new", CardPhase.Listen), CardProgress.first(card))
+        assertEquals(CardProgress(card.key, CardPhase.Listen), CardProgress.first(card))
     }
 
     // -- The sound of "Listen" ---------------------------------------------------------------------------------
@@ -261,12 +262,13 @@ class LessonFlowTest {
     @Test
     fun tomorrowIsBuiltFromWhatWaits() {
         val ru = lessonCopy(AppLanguage.RU)
-        assertEquals("Завтра: Ан-Наба 6–10 и 3 повторения", ru.tomorrow("Ан-Наба 6–10", 3))
-        assertEquals("Завтра: Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 0))
-        assertEquals("Завтра: 1 повторение", ru.tomorrow(null, 1))
-        assertEquals("Завтра: 5 повторений", ru.tomorrow(null, 5))
+        // UX26-D: tomorrow names the new passage, never a count of repetitions.
+        assertEquals("Завтра: Новое · Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 3))
+        assertEquals("Завтра: Новое · Ан-Наба 6–10", ru.tomorrow("Ан-Наба 6–10", 0))
+        assertEquals("Завтра: повторение", ru.tomorrow(null, 1))
+        assertEquals("Завтра: повторение", ru.tomorrow(null, 143))
         assertEquals("До завтра", ru.tomorrow(null, 0))
-        assertEquals("Tomorrow: 1 repetition", lessonCopy(AppLanguage.EN).tomorrow(null, 1))
-        assertEquals("Tomorrow: An-Naba 6–10 and 2 repetitions", lessonCopy(AppLanguage.EN).tomorrow("An-Naba 6–10", 2))
+        assertEquals("Tomorrow: review", lessonCopy(AppLanguage.EN).tomorrow(null, 1))
+        assertEquals("Tomorrow: New · An-Naba 6–10", lessonCopy(AppLanguage.EN).tomorrow("An-Naba 6–10", 2))
     }
 }

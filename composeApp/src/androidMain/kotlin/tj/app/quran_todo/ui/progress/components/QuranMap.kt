@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -123,8 +126,6 @@ internal fun QuranMapSection(
 ) {
     val colors = QhTheme.colors
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title = copy.mapTitle)
-        Spacer(Modifier.height(QhSpacing.x1))
         Text(text = copy.mapHint, style = QhTheme.type.callout, color = colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
         QhCard(contentPadding = PaddingValues(QhSpacing.card)) {
@@ -179,6 +180,7 @@ private fun QuranMapGrid(
         selected = null
     }
 
+    val screen = LocalTrackScreen.current
     val gapPx = with(density) { CellGap.toPx() }
     val cellPx = if (gridWidth > 0) (gridWidth - gapPx * (Columns - 1)) / Columns else 0f
     val rows = (cells.size + Columns - 1) / Columns
@@ -193,7 +195,7 @@ private fun QuranMapGrid(
         Box(
             Modifier
                 .matchParentSize()
-                .pointerInput(Unit) { detectTapGestures { selected = null } },
+                .pointerInput(Unit) { detectTapGestures { UiTelemetry.tap(screen, "quran_map_blank"); selected = null } },
         )
         Column(verticalArrangement = Arrangement.spacedBy(CellGap)) {
             for (row in 0 until rows) {
@@ -211,7 +213,7 @@ private fun QuranMapGrid(
                                 copy = copy,
                                 isSelected = selected == cell.number,
                                 waveTime = waveTime,
-                                onClick = { selected = if (selected == cell.number) null else cell.number },
+                                onClick = tracked("quran_map_grid_selected") { selected = if (selected == cell.number) null else cell.number },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -498,7 +500,7 @@ private fun BubbleBody(
             Modifier
                 .minimumInteractiveComponentSize()
                 .heightIn(min = 36.dp)
-                .pressable(onClick = onOpen, shape = pill, highlight = false, role = Role.Button)
+                .pressable(onClick = tracked("bubble_body_open", onOpen), shape = pill, highlight = false, role = Role.Button)
                 .clip(pill)
                 .background(palette.onBubble)
                 .padding(horizontal = QhSpacing.x4),

@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -36,10 +37,11 @@ import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.i18n.rememberLessonCardCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
-import tj.app.quran_todo.ui.listen.ListenOldSheet
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /**
  * One repetition of the Recent or Old block ("2 of 5"): first the card of the passage with "listen first", then
@@ -49,20 +51,39 @@ import tj.app.quran_todo.ui.theme.QhTheme
 internal fun ReviewCard(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val card = work.card as LessonCard.Review
     if (work.progress.phase == CardPhase.Recall) {
-        Column(Modifier.fillMaxSize()) {
-            PassageHeader(viewModel = viewModel, copy = copy, work = work, overline = overline(card, copy))
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                RecallStage(viewModel, copy, work)
-            }
-        }
+        // The surah, its range and "Recent · 2 of 5" scroll with the ayahs (RecallStage draws them).
+        RecallStage(viewModel, copy, work)
     } else {
         ReviewIntro(viewModel = viewModel, copy = copy, work = work, card = card)
     }
 }
 
-private fun overline(card: LessonCard.Review, copy: LessonCopy): String {
-    val block = if (card.block == LessonBlock.Old) copy.stepOld else copy.stepRecent
-    return "$block · ${copy.stepProgress(card.position, card.total)}"
+/**
+ * The title of a repetition (phase 6): "Recent · Al-Mulk 1-15 · ≈4 min", "Yesterday's · ..." for the passage learned yesterday, and
+ * "Old · p. 562-563 · ≈5 min" for the Old block (the pages of the passage; the surah when its pages are not known).
+ */
+@Composable
+internal fun rememberReviewTitle(viewModel: LessonViewModel, copy: LessonCopy, card: LessonCard.Review): String {
+    val language = LocalAppLanguage.current
+    val cardCopy = rememberLessonCardCopy()
+    val names by viewModel.chapterNames.collectAsState()
+    val item = card.item
+    val surahName = viewModel.surahTitle(item.surah, language, names)
+    return remember(card.key, card.block, item, cardCopy, copy, surahName) {
+        val name = when {
+            card.block == LessonBlock.Old -> copy.stepOld
+            item.yesterday -> cardCopy.yesterdayTitle
+            else -> copy.stepRecent
+        }
+        val first = item.firstPage
+        val last = item.lastPage
+        val detail = if (card.block == LessonBlock.Old && first != null && last != null) {
+            cardCopy.pages((minOf(first, last)..maxOf(first, last)).toList())
+        } else {
+            LessonSummaryBuilder.rangeText(surahName, item.startAyah, item.endAyah)
+        }
+        cardCopy.blockTitle(name, detail, HifzConstants.minutes(item.estimateSeconds).coerceAtLeast(1))
+    }
 }
 
 @Composable
@@ -74,17 +95,19 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val audio by viewModel.audioState.collectAsState()
     val listenCopy = rememberListenCopy()
     val listenedToday by viewModel.listenedToday.collectAsState()
-    var listenOldOpen by remember { mutableStateOf(false) }
     val range = card.range
     val title = viewModel.surahTitle(range.surah, language, names)
     val arabic = viewModel.surahArabicName(range.surah, names)
     val family = getQuranFontFamily()
-    val arabicStyle = remember(type, family) { type.quranHeader(family, 38.sp) }
+    val arabicSize = rememberArabicSize(38f)
+    val arabicStyle = remember(type, family, arabicSize) { type.quranHeader(family, arabicSize) }
     val item = card.item
 
+    Column(Modifier.fillMaxSize()) {
     Column(
         Modifier
-            .fillMaxSize()
+            .weight(1f)
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x4, bottom = QhSpacing.x3),
@@ -95,10 +118,20 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             style = QhCardStyle.Hero,
             contentPadding = PaddingValues(QhSpacing.cardLarge),
         ) {
-            Text(text = overline(card, copy).uppercase(), style = type.overline, color = colors.gold)
+            // Sentence case, the secondary ink (the gold on the mint card is under 4.5:1); "1 of 1" is not said.
+            Text(text = rememberReviewTitle(viewModel, copy, card), style = type.label, color = colors.inkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (card.total > 1) {
+                Text(
+                    text = copy.stepProgress(card.position, card.total),
+                    style = type.callout,
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = QhSpacing.x1),
+                )
+            }
             if (arabic.isNotEmpty()) {
                 Text(
-                    text = arabic,
+                    text = displayQuranText(arabic),
                     style = arabicStyle,
                     color = colors.primary,
                     textAlign = TextAlign.Center,
@@ -117,13 +150,16 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                     .padding(top = QhSpacing.x2)
                     .semantics { heading() },
             )
-            Text(
-                text = "${copy.range(range.startAyah, range.endAyah)} · ${copy.ayahCount(range.ayahCount)}",
-                style = type.body,
-                color = colors.inkSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // The title line above already names the ayahs; only the Old block (named by pages) needs the range.
+            if (card.block == LessonBlock.Old) {
+                Text(
+                    text = copy.range(range.startAyah, range.endAyah),
+                    style = type.body,
+                    color = colors.inkSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (card.block == LessonBlock.Old && item.passageId in listenedToday) {
                 // Listening is a help: the card is still to be recalled, it only says the passage was heard today.
                 Text(
@@ -136,66 +172,36 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
                         .padding(top = QhSpacing.x3),
                 )
             }
-            if (item.overdueDays > 0) {
+            // No count of overdue days here (UX26): never "you missed N days".
+            if (item.hardAyahs.isNotEmpty()) {
                 Text(
-                    text = copy.overdue(item.overdueDays),
+                    text = copy.hardCount(item.hardAyahs.size),
                     style = type.callout,
-                    color = colors.due,
+                    color = colors.inkSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = QhSpacing.x3),
                 )
             }
-            if (item.hardAyahs.isNotEmpty()) {
-                Text(
-                    text = copy.hardCount(item.hardAyahs.size),
-                    style = type.callout,
-                    color = colors.due,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = if (item.overdueDays > 0) QhSpacing.x1 else QhSpacing.x3),
-                )
-            }
-        }
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            QhButton(
-                text = if (audio.playing) copy.listenPause else copy.listenFirst,
-                onClick = { viewModel.toggleListenOnce(work) },
-                modifier = Modifier.fillMaxWidth(),
-                variant = QhButtonVariant.Tonal,
-                size = QhButtonSize.M,
-                icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
-            )
-            if (card.block == LessonBlock.Old && work.plan.old.isNotEmpty()) {
-                // "Listen to the old": the whole portion of the circle as audio, for the road; it grades nothing.
-                val minutes = HifzConstants.minutes(work.plan.old.sumOf { it.listenSeconds }).coerceAtLeast(1)
-                QhButton(
-                    text = listenCopy.oldButton(minutes),
-                    onClick = {
-                        // The lesson's own listening gives the player to the queue.
-                        viewModel.stopAudio()
-                        listenOldOpen = true
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = QhButtonVariant.Ghost,
-                    size = QhButtonSize.M,
-                    icon = Icons.Rounded.Headphones,
-                )
-            }
-            QhButton(
-                text = copy.startRecall,
-                onClick = { viewModel.next(work) },
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
-    if (listenOldOpen) ListenOldSheet(onDismiss = { listenOldOpen = false })
+    // The one bottom bar: listen first (quiet) and the main button.
+    LessonBottomBar {
+        QhButton(
+            text = if (audio.playing) copy.listenPause else copy.listenFirst,
+            onClick = tracked("review_intro_toggle_listen_once") { viewModel.toggleListenOnce(work) },
+            modifier = Modifier.fillMaxWidth(),
+            variant = QhButtonVariant.Tonal,
+            size = QhButtonSize.M,
+            icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
+            haptic = HapticKind.Tick,
+        )
+        QhButton(
+            text = copy.startRecall,
+            onClick = tracked("review_intro_next") { viewModel.next(work) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    }
 }

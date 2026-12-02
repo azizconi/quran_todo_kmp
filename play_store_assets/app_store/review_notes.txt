@@ -1,0 +1,34 @@
+VERSION 2.1 - NOTES FOR APP REVIEW
+
+1. NO LOGIN NEEDED
+The app has no account, registration or login, and no user-generated content, so no demo account is required. A screen recording made on a physical iPhone is attached (App Review Information > Attachment). It shows: onboarding, the Today tab with the daily lesson, the Quran tab with recitation audio, the Hifz+ purchase screen and a voice check.
+
+2. PURPOSE AND AUDIENCE
+Quran Hifz helps Muslims memorize the Quran by heart (hifz) and keep what they have memorized. Each day the app prepares one lesson in the traditional order used by Quran teachers: New (sabaq), Recent (sabqi, repeated after 1, 3, 7, 14 and 30 days) and Review (manzil, in a circle). The lesson runs in parts of 2-3 ayahs: listen, read, recall from memory, then mark "I remember" or "With mistakes". The audience is students memorizing the Quran (children with parents, adults, students of a teacher), people memorizing Juz Amma, and anyone returning to the Quran. The app is rated 4+ and is not in the Kids category.
+
+3. WHERE THINGS ARE
+The app has three tabs: Today, Quran, Settings.
+- Today: the daily lesson card, plan, review, khatm and the Ramadan screen (during Ramadan), report for a teacher.
+- Quran: pick any surah to read it as text or as mushaf pages, listen to a reciter (the current word is highlighted), swipe mode (one ayah at a time with its translation), ayah sheet with translation and tafsir.
+- Settings: reminder time, ayah notifications, reciter, translation, downloads, iCloud sync, Hifz+, privacy, sources.
+
+4. HIFZ+ (AUTO-RENEWABLE SUBSCRIPTION AND LIFETIME PURCHASE)
+Products: hifz_plus_annual ($59.99/year, 7-day free trial for new subscribers), hifz_plus_monthly ($9.99/month), annual_ramadan (annual, introductory price during Ramadan only), hifz_plus_lifetime ($149.99, non-consumable, Family Sharing on). Regional prices apply.
+What is paid (Hifz+): voice checking of recitation beyond the free daily limit, the voice version of the "Recall" step in the lesson, the mistake history and smart review (ayahs with mistakes come back more often).
+What is NOT locked, ever: the Quran text, translation, tafsir, listening, mushaf, the daily lesson and review cycle, the plan, khatm, Ramadan (the whole Ramadan screen and "Tarawih with me"), the report for a teacher, the widget, notifications, "Follow my reading" (highlighting words as you read) and one voice check per day. Cancelling or ending a subscription returns the user to the free version; progress is not lost. Nothing that was free in 2.0 was moved behind the paywall.
+How to reach the purchase screen: finish the first lesson (the purchase screen is offered after the first completed lesson, it can always be closed and never appears during a lesson), or open Settings > Hifz+.
+RESTORE PURCHASES: Settings > Hifz+ > "Restore purchases"; also the "Restore" button on the purchase screen. Manage subscription: Settings > Hifz+ > Manage (opens Apple subscriptions). Terms of Use (Apple standard EULA) and the Privacy Policy are linked on the purchase screen, in Settings and in the app description.
+Purchases are handled by StoreKit and RevenueCat (an anonymous app user ID is used; no name or e-mail).
+
+5. VOICE CHECK AND MICROPHONE
+The microphone is requested only when the user starts a voice check (permission text in Info.plist). The speech is recognized fully ON THE DEVICE by an open speech model; audio is not sent to any server and is not saved. The recognition model (open license) is downloaded once from huggingface.co the first time a voice check is started; the user sees the download and can cancel it. The microphone stops when the app leaves the foreground. The app says in its text that recognition can make mistakes and does not check vowel marks or tajweed and does not replace a teacher.
+To test: use the voice button in the Quran reader (reading with hidden text or "Follow my reading") or the lesson's Recall step, allow the microphone, wait for the one-time model download, then read the ayah aloud (or stay silent: the missed words are marked). The attached recording shows this.
+
+6. EXTERNAL SERVICES
+The app has no server of its own and no login. It downloads public Quran content on demand from api.alquran.cloud and cdn.islamic.network (tajweed markup, audio), quranenc.com (translations of the meanings, Rowwad Translation Center), api.quran.com and verses.quran.com (mushaf page layout, audio, fonts) and the Quran Foundation API (word timings and word meanings, when enabled), quranicaudio.com (audio), huggingface.co (the recognition model, once). The Arabic Quran text (Tanzil) and fonts are bundled and work offline. iCloud (Drive and key-value storage) is used only if the user turns on sync, to keep progress between their own devices. RevenueCat handles purchases. No ads, no advertising identifier, no tracking. The full list of sources with links and licenses is in the app under Settings > Sources.
+
+7. REGIONAL DIFFERENCES
+None in features. The interface is available in English, Russian, Turkish, Tajik and Uzbek. Subscription prices follow the local App Store price points.
+
+8. THIRD-PARTY MATERIAL
+The Quran text, translations, tafsir and recitations are published by their sources for public use and are credited in Settings > Sources. Translations of the meanings are only from QuranEnc (Rowwad Translation Center); the app does not edit them. The app does not operate in a regulated industry.

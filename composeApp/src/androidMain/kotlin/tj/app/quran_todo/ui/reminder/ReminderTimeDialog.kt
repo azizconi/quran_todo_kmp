@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.reminder
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +55,7 @@ internal fun ReminderTimeDialog(
         is24Hour = is24Hour,
     )
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = trackedDismiss("reminder_time_dialog", onDismiss),
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Column(
@@ -97,14 +99,14 @@ internal fun ReminderTimeDialog(
             )
             QhButton(
                 text = copy.done,
-                onClick = { onConfirm(state.hour * 60 + state.minute) },
+                onClick = tracked("reminder_time_dialog_confirm") { onConfirm(state.hour * 60 + state.minute) },
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Primary,
                 size = QhButtonSize.M,
             )
             QhButton(
                 text = copy.cancel,
-                onClick = onDismiss,
+                onClick = tracked("reminder_time_dialog_dismiss", onDismiss),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

@@ -1,0 +1,17 @@
+[
+  "REVIEW BY A NATIVE RUSSIAN SPEAKER BEFORE A FULL RUN. Entries are [regex, replacement] pairs applied in order, only to the text sent to TTS (never to the displayed text). U+0301 is the combining acute accent that marks stress; test every rule on a pilot first, ElevenLabs may ignore or mis-read it.",
+  ["\\bАллах", "Алла́х"],
+  ["\\bаят", "ая́т"],
+  ["\\bАят", "Ая́т"],
+  ["\\bсур(а|ы|е|у|ой)\\b", "су́р\\1"],
+  ["\\bМус(а|ы|е|у|ой)\\b", "Му́с\\1"],
+  ["\\bНух(а|у|е|ом)?\\b", "Ну́х\\1"],
+  ["\\bИбрахим", "Ибрахи́м"],
+  ["\\bИсраил", "Исраи́л"],
+  ["\\bМарьям\\b", "Марья́м"],
+  ["\\bИблис", "Ибли́с"],
+  ["\\bшайтан", "шайта́н"],
+  ["\\bзакят", "закя́т"],
+  ["\\bКоран", "Кора́н"],
+  ["\\bМухаммад", "Муха́ммад"]
+]

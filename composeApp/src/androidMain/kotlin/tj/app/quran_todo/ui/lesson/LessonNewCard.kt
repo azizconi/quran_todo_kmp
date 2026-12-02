@@ -1,5 +1,22 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.debug.DemoScreenshot
+import tj.app.quran_todo.ui.hifz.RecallAudioState
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.IntSize
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -10,9 +27,26 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import tj.app.quran_todo.common.settings.ReadingSizes
+import tj.app.quran_todo.ui.components.QhChip
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.i18n.LessonListenCopy
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +72,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,23 +98,21 @@ import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.hifz.model.ReviewGrade
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
 import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSwitchRow
 import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.Skeleton
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTourEffect
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTours
 import tj.app.quran_todo.ui.hifz.AyahMark
-import tj.app.quran_todo.ui.hifz.RecallGradeSheet
-import tj.app.quran_todo.ui.hifz.RecallHost
-import tj.app.quran_todo.ui.hifz.RecallPassage
-import tj.app.quran_todo.ui.hifz.VoiceProtoHook
 import tj.app.quran_todo.ui.i18n.HifzCopy
 import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
+import tj.app.quran_todo.ui.reader.components.TranslationMissingNote
+import tj.app.quran_todo.ui.translation.FootnoteText
 import tj.app.quran_todo.ui.listen.EchoRing
 import tj.app.quran_todo.ui.listen.YourTurnLine
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -88,17 +121,12 @@ import tj.app.quran_todo.ui.playback.FollowedArabicText
 import tj.app.quran_todo.ui.playback.PrepareWordTimings
 import tj.app.quran_todo.ui.playback.WordFollow
 import tj.app.quran_todo.ui.reader.AyahWords
-import tj.app.quran_todo.ui.recording.PassageKey
-import tj.app.quran_todo.ui.recording.VoiceEntryRow
-import tj.app.quran_todo.ui.recording.VoiceSheetHost
-import tj.app.quran_todo.ui.recording.rememberVoiceSheetState
 import tj.app.quran_todo.ui.reader.displayWords
 import tj.app.quran_todo.ui.reader.splitBismillah
 import tj.app.quran_todo.ui.similar.SimilarLessonHint
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.state.LESSON_AYAH_REPEATS_RANGE
-import tj.app.quran_todo.ui.state.LESSON_PASSAGE_REPEATS_RANGE
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.tajweed.TajweedArabicText
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -108,27 +136,138 @@ import tj.app.quran_todo.ui.theme.QhTheme
 private val PlayButtonSize = 64.dp
 
 /**
- * The new passage: "Listen", "Read", "Recall". The phase chips at the top move between them; "Next" goes on. The
- * result is written when the passage is graded at the end of "Recall".
+ * The new passage: "Listen", "Read", "Recall" (UX26-K). The steps are visible at the top of the scroll as one row "Listen › Read › Recall"
+ * (each is a button that jumps to it); the surah, the plain hint and the ayahs scroll with it, and ONE bottom bar holds the controls.
+ * The result is written when the passage is graded at the end of "Recall".
  */
 @Composable
 internal fun NewPassageCard(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val progress = work.progress
-    Column(Modifier.fillMaxSize()) {
-        PassageHeader(viewModel = viewModel, copy = copy, work = work, overline = copy.stepNew)
-        PhaseSwitch(copy = copy, phase = progress.phase, onSelect = { viewModel.goTo(work, it) })
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            when {
-                work.ayahs.isEmpty() -> PassageLoading()
-                progress.phase == CardPhase.Listen -> ListenPhase(viewModel, copy, work)
-                progress.phase == CardPhase.Read -> ReadPhase(viewModel, copy, work)
-                progress.phase == CardPhase.Recall -> RecallStage(viewModel, copy, work)
+    Box(Modifier.fillMaxSize()) {
+        when {
+            work.ayahs.isEmpty() -> PassageLoading()
+            progress.phase == CardPhase.Listen -> ListenPhase(viewModel, copy, work)
+            progress.phase == CardPhase.Read -> ReadPhase(viewModel, copy, work)
+            progress.phase == CardPhase.Recall || progress.phase == CardPhase.Whole -> RecallStage(viewModel, copy, work)
+        }
+    }
+}
+
+/**
+ * The steps of a new passage as one bar (phase 6): "Listen · Read · Recall" and, for a passage of several parts, "Whole" after them;
+ * "Part 2 of 3" under it. The step now is bold, the ones before it are green, and a moving indicator shows where the person is
+ * (motion 22: the indicator slides and the bar grows with its content; with reduced motion it jumps). The step names that are not "Whole"
+ * are buttons that jump to the step in the part. At large font scales only the name of the step now is shown, so no name is cut.
+ */
+@Composable
+internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
+    val colors = QhTheme.colors
+    val listenCopy = rememberLessonListenCopy()
+    val reduced = LocalReducedMotion.current
+    val haptics = LocalHaptics.current
+    val onWholeNow = work.progress.phase == CardPhase.Whole
+    val steps = buildList {
+        add(CardPhase.Listen to listenCopy.stepListen)
+        add(CardPhase.Read to listenCopy.stepRead)
+        add(CardPhase.Recall to listenCopy.stepRecall)
+        // "All together" is in the row of the last part and of "Whole" only (before that it looks like the next step of the part).
+        if (work.hasWhole && (onWholeNow || work.chunkIndex >= work.chunks.size - 1)) add(CardPhase.Whole to listenCopy.stepWhole)
+    }
+    val current = steps.indexOfFirst { it.first == work.progress.phase }.coerceAtLeast(0)
+    val onWhole = work.progress.phase == CardPhase.Whole
+    val large = LocalDensity.current.fontScale >= if (steps.size > 3) 1.15f else BarWrapFontScale
+    val stepsLabel = copy.stepsLabel
+    var shown by remember { mutableIntStateOf(current) }
+    LaunchedEffect(current) {
+        if (shown != current) haptics.perform(HapticKind.Tick)
+        shown = current
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = QhSpacing.screen)
+            .padding(top = QhSpacing.x2)
+            .animateContentSize(QhMotion.gentle<IntSize>().orSnap())
+            .semantics { contentDescription = stepsLabel },
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x1),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(4.dp)) {
+            val cell = maxWidth / steps.size
+            val offset by animateDpAsState(
+                targetValue = cell * current,
+                animationSpec = if (reduced) snap() else tween(QhMotion.Medium, easing = QhMotion.EmphasizedDecelerate),
+                label = "step-indicator",
+            )
+            Row(Modifier.fillMaxSize()) {
+                steps.forEachIndexed { index, _ ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(horizontal = 2.dp)
+                            .clip(QhTheme.shapes.full)
+                            .background(if (index < current) colors.learned else colors.hairline),
+                    )
+                }
+            }
+            Box(
+                Modifier
+                    .offset(x = offset)
+                    .width(cell)
+                    .fillMaxHeight()
+                    .padding(horizontal = 2.dp)
+                    .clip(QhTheme.shapes.full)
+                    .background(colors.primary),
+            )
+        }
+        if (large) {
+            Text(
+                text = steps[current].second,
+                style = QhTheme.type.title2,
+                color = colors.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                steps.forEachIndexed { index, (phase, name) ->
+                    val isCurrent = index == current
+                    val jumps = phase != CardPhase.Whole && !onWhole
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = QhSpacing.minTouch)
+                            .clip(QhTheme.shapes.sm)
+                            .semantics { selected = isCurrent }
+                            .then(
+                                if (jumps) {
+                                    Modifier.pressable(
+                                        onClick = tracked("step_bar_go_to") { viewModel.goTo(work, phase) },
+                                        haptic = HapticKind.Segment,
+                                        shape = QhTheme.shapes.sm,
+                                        role = Role.Button,
+                                        onClickLabel = name,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = name,
+                            style = QhTheme.type.label,
+                            color = if (isCurrent) colors.primary else colors.inkSecondary,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-/** The surah and the range of the card: the name, the Arabic name on the other side, "Ayahs 1–5 · 5 ayahs". */
+/** The surah and the range of the card: the name, the Arabic name on the other side, "Ayahs 1–5 · 5 ayahs". It scrolls with the ayahs. */
 @Composable
 internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working, overline: String?) {
     val colors = QhTheme.colors
@@ -144,29 +283,34 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
         Modifier
             .fillMaxWidth()
             .padding(horizontal = QhSpacing.screen)
-            .padding(top = QhSpacing.x2, bottom = QhSpacing.x3),
+            .padding(top = QhSpacing.x2, bottom = QhSpacing.x2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             if (overline != null) {
-                Text(text = overline.uppercase(), style = type.overline, color = colors.gold)
+                // Sentence case and the secondary ink (the gold on the mint card is under 4.5:1).
+                Text(text = overline, style = type.label, color = colors.inkSecondary)
             }
             Text(
                 text = title,
                 style = type.title1,
                 color = colors.ink,
-                maxLines = 2,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                text = "${copy.range(range.startAyah, range.endAyah)} · ${copy.ayahCount(range.ayahCount)}",
-                style = type.callout,
-                color = colors.inkSecondary,
-            )
+            // "Ayahs 1–3" is not said (the rings show the numbers); a passage of several parts still names the part.
+            if (work.chunks.size > 1 && work.progress.phase != CardPhase.Whole) {
+                Text(
+                    text = LessonDays.rangeLine(
+                        copy, rememberLessonListenCopy(), range, work.chunks, work.chunkIndex, false,
+                    ),
+                    style = type.callout,
+                    color = colors.inkSecondary,
+                )
+            }
         }
         if (arabic.isNotEmpty()) {
             Text(
-                text = arabic,
+                text = displayQuranText(arabic),
                 style = arabicStyle,
                 color = colors.primary,
                 modifier = Modifier.padding(start = QhSpacing.x3),
@@ -175,22 +319,26 @@ internal fun PassageHeader(viewModel: LessonViewModel, copy: LessonCopy, work: L
     }
 }
 
+/**
+ * The one line of what to do in this step, in plain words. It is drawn only in the person's first lesson ([visible]); the translation
+ * switch lives in the "⋯" menu of the lesson.
+ */
 @Composable
-private fun PhaseSwitch(copy: LessonCopy, phase: CardPhase, onSelect: (CardPhase) -> Unit) {
-    val phases = listOf(CardPhase.Listen, CardPhase.Read, CardPhase.Recall)
-    QhSegmentedControl(
-        options = listOf(copy.phaseListen, copy.phaseRead, copy.phaseRecall),
-        selectedIndex = phases.indexOf(phase).coerceAtLeast(0),
-        onSelect = { onSelect(phases[it]) },
+internal fun PhaseHint(text: String, visible: Boolean = true) {
+    if (!visible) return
+    Text(
+        text = text,
+        style = QhTheme.type.callout,
+        color = QhTheme.colors.inkSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = QhSpacing.screen)
-            .padding(bottom = QhSpacing.x2),
+            .padding(bottom = QhSpacing.x1),
     )
 }
 
 @Composable
-private fun PassageLoading() {
+internal fun PassageLoading() {
     Column(
         Modifier.padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x4),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
@@ -202,13 +350,13 @@ private fun PassageLoading() {
 
 // -- Text ---------------------------------------------------------------------------------------------------
 
-/** The Arabic text of the passage, a little larger than in the reader. */
+/** The Arabic text of the passage at the reading size of the person (the same as the reader's "Aa"). */
 @Composable
 internal fun rememberLessonArabicStyle(): TextStyle {
     val settings = LocalAppSettings.current
     val family = getQuranFontFamily()
     val type = QhTheme.type
-    val size = (settings.readingFontSize + 2).coerceAtMost(40)
+    val size = ReadingSizes.clampArabic(settings.readingFontSize)
     return remember(type, family, size) {
         type.quranBody(family, size.sp).copy(
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
@@ -216,84 +364,166 @@ internal fun rememberLessonArabicStyle(): TextStyle {
     }
 }
 
+/** The translation under an ayah at the translation size of the person (sp, so it follows the font scale of the system). */
+@Composable
+internal fun rememberLessonTranslationStyle(): TextStyle {
+    val uiPrefs = koinInject<UiPrefs>()
+    val size by uiPrefs.translationTextSize.collectAsState()
+    val base = QhTheme.type.body
+    return remember(base, size) { base.copy(fontSize = size.sp, lineHeight = (size * 1.5f).sp) }
+}
+
 // -- Listen -------------------------------------------------------------------------------------------------
 
 @Composable
 private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
-    val colors = QhTheme.colors
     val uiPrefs = koinInject<UiPrefs>()
-    val audio by viewModel.audioState.collectAsState()
+    val liveAudio by viewModel.audioState.collectAsState()
     val ayahRepeats by uiPrefs.lessonAyahRepeats.collectAsState()
-    val passageRepeats by uiPrefs.lessonPassageRepeats.collectAsState()
-    val echo by uiPrefs.lessonEcho.collectAsState()
     val listenCopy = rememberListenCopy()
-    var settingsOpen by remember { mutableStateOf(false) }
+    val lessonListenCopy = rememberLessonListenCopy()
+    val progress by viewModel.listenProgress.collectAsState()
+    // The line of what to do is for the first lesson only (no lesson completed yet).
+    val firstLesson = viewModel.isFirstLesson.collectAsState().value
+    // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
+    val showSimilar by viewModel.showSimilarCompare.collectAsState()
+    val translation = rememberPassageTranslation(viewModel, work)
+    val shown = rememberChunkAyahs(work)
+    // DEBUG screenshots: `qhDemoState=echo` freezes the listening in "your turn" on the second ayah (ring 4 of 6 seconds), no sound.
+    val audio = if (DemoScreenshot.mode == "echo") {
+        RecallAudioState(ayah = (shown.getOrNull(1) ?: shown.firstOrNull())?.numberInSurah, playing = true, silenceSeconds = 4, silenceTotalSeconds = 6)
+    } else {
+        liveAudio
+    }
+    // The whole sequence has played to its end by itself: on to "Read" (leaving the phase, pausing or restarting never gets here).
+    val finished = progress?.done == true
+    LaunchedEffect(finished) {
+        if (finished) viewModel.onListenFinished(work)
+    }
+    val running = progress?.takeIf { !it.done }
+    // "Next" turns into the main button once this part was played (the play button used, or the sound ran through).
+    var played by rememberSaveable(work.card.key, work.chunkIndex) { mutableStateOf(false) }
+    // Also when the sound failed (no network, not downloaded): "Next" is the main button, the part is read by the text.
+    LaunchedEffect(audio.playing, finished, audio.hasError) {
+        if (audio.playing || finished || audio.hasError) played = true
+    }
+    // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
+    val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, shown.size, 1, ayahRepeats)
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            text = copy.listenHint(ayahRepeats, passageRepeats),
-            style = QhTheme.type.callout,
-            color = colors.inkSecondary,
-            modifier = Modifier.padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1),
-        )
         PassageList(
-            ayahs = work.ayahs,
+            ayahs = shown,
             current = audio.ayah.takeIf { audio.active },
             arabicStyle = rememberLessonArabicStyle(),
             onTap = null,
             modifier = Modifier.weight(1f),
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
-            similarHints = true,
+            similarHints = showSimilar,
+            translation = translation,
+            linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
+            linkTitle = copy.linkTitle,
+            header = {
+                Column {
+                    StepBar(viewModel, copy, work)
+                    PassageHeader(viewModel, copy, work, overline = null)
+                    PhaseHint(text = copy.listenStepHint, visible = firstLesson)
+                }
+            },
         )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = QhSpacing.screen)
-                .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
-                .navigationBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-        ) {
-            // The echo ("I repeat after the reciter"): while the reciter is silent it is the person's turn, with a thin ring.
-            YourTurnLine(
+        LessonBottomBar {
+            ListenStatusLine(
+                place = place,
                 yourTurn = listenCopy.yourTurn,
                 secondsShort = listenCopy.secondsShort,
                 remaining = audio.silenceSeconds,
                 active = audio.yourTurn,
             )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(QhSpacing.x6),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RoundAction(Icons.Rounded.Tune, copy.listenSettings, onClick = { settingsOpen = true })
-                Box(Modifier.size(PlayButtonSize + 12.dp), contentAlignment = Alignment.Center) {
-                    EchoRing(remaining = audio.silenceSeconds, total = audio.silenceTotalSeconds, active = audio.yourTurn)
-                    PlayButton(
-                        playing = audio.playing,
-                        label = if (audio.playing) copy.listenPause else copy.listenPlay,
-                        onClick = { viewModel.toggleListen(work) },
-                    )
-                }
-                RoundAction(Icons.Rounded.Replay, copy.listenReplay, onClick = { viewModel.replayListen(work) })
-            }
-            QhButton(
-                text = copy.next,
-                onClick = { viewModel.next(work) },
-                modifier = Modifier.fillMaxWidth(),
+            ListenControls(
+                copy = copy,
+                playing = audio.playing,
+                silenceRemaining = audio.silenceSeconds,
+                silenceTotal = audio.silenceTotalSeconds,
+                yourTurn = audio.yourTurn,
+                played = played,
+                onReplay = { viewModel.replayListen(work) },
+                onPlay = { viewModel.toggleListen(work) },
+                onNext = { viewModel.next(work) },
             )
         }
     }
-    if (settingsOpen) {
-        ListenSettingsSheet(
-            copy = copy,
-            ayahRepeats = ayahRepeats,
-            passageRepeats = passageRepeats,
-            echo = echo,
-            onAyahRepeats = uiPrefs::setLessonAyahRepeats,
-            onPassageRepeats = uiPrefs::setLessonPassageRepeats,
-            onEcho = uiPrefs::setLessonEcho,
-            onDismiss = { settingsOpen = false },
+}
+
+/** "Ayah 2 of 6 · repeat 1 of 3" always, and "Your turn · 3 s" beside it while the echo silence runs (under it at large font scales). */
+@Composable
+private fun ListenStatusLine(place: String, yourTurn: String, secondsShort: String, remaining: Int, active: Boolean) {
+    val colors = QhTheme.colors
+    val turn = active && remaining > 0
+    val stacked = LocalDensity.current.fontScale >= BarWrapFontScale
+    if (stacked) {
+        Column(Modifier.fillMaxWidth()) {
+            Text(text = place, style = QhTheme.type.callout, color = colors.inkSecondary)
+            if (turn) Text(text = "$yourTurn · $remaining $secondsShort", style = QhTheme.type.callout, color = colors.primary)
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = place, style = QhTheme.type.callout, color = colors.inkSecondary, modifier = Modifier.weight(1f))
+            if (turn) Text(text = "$yourTurn · $remaining $secondsShort", style = QhTheme.type.callout, color = colors.primary)
+        }
+    }
+}
+
+/**
+ * Play with the echo ring, "Restart" (icon and text in one row, a standard button) and "Next". "Next" is quiet (tonal) until the part was
+ * played once, then it becomes the main button; the play button is always the filled one. Two stacked rows at large font scales.
+ */
+@Composable
+private fun ListenControls(
+    copy: LessonCopy,
+    playing: Boolean,
+    silenceRemaining: Int,
+    silenceTotal: Int,
+    yourTurn: Boolean,
+    played: Boolean,
+    onReplay: () -> Unit,
+    onPlay: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
+    val play: @Composable () -> Unit = {
+        Box(Modifier.size(PlayButtonSize + 12.dp), contentAlignment = Alignment.Center) {
+            EchoRing(remaining = silenceRemaining, total = silenceTotal, active = yourTurn)
+            PlayButton(playing = playing, label = if (playing) copy.listenPause else copy.listenPlay, onClick = tracked("listen_controls_play", onPlay))
+        }
+    }
+    val restart: @Composable (Modifier) -> Unit = { modifier ->
+        QhButton(
+            text = copy.listenReplay,
+            onClick = tracked("listen_controls_replay", onReplay),
+            modifier = modifier,
+            variant = QhButtonVariant.Tonal,
+            icon = Icons.Rounded.Replay,
+            haptic = HapticKind.Segment,
+            maxLines = 2,
         )
+    }
+    val next: @Composable (Modifier) -> Unit = { modifier ->
+        QhButton(
+            text = copy.next,
+            onClick = tracked("listen_controls_next", onNext),
+            modifier = modifier,
+            variant = QhButtonVariant.Primary,
+            maxLines = 2,
+        )
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { play() }
+    if (wrapped) {
+        next(Modifier.fillMaxWidth())
+        restart(Modifier.fillMaxWidth())
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
+            restart(Modifier.weight(1f))
+            next(Modifier.weight(1f))
+        }
     }
 }
 
@@ -303,45 +533,23 @@ private fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(PlayButtonSize)
-            .pressable(onClick = onClick, shape = CircleShape, onClickLabel = label)
+            .pressable(onClick = onClick, haptic = HapticKind.Tick, shape = CircleShape, onClickLabel = label)
             .clip(CircleShape)
             .background(colors.primary),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = label,
-            tint = colors.onPrimary,
-            modifier = Modifier.size(32.dp),
-        )
+        AnimatedPlayPauseIcon(playing = playing, tint = colors.onPrimary, contentDescription = label, modifier = Modifier.size(32.dp))
     }
 }
 
-@Composable
-private fun RoundAction(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val colors = QhTheme.colors
-    Box(
-        Modifier
-            .size(QhSpacing.minTouch)
-            .pressable(onClick = onClick, shape = CircleShape, onClickLabel = label)
-            .clip(CircleShape)
-            .background(colors.surfaceMuted),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = label, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
-    }
-}
-
-/** The small sheet of the lesson: how many times every ayah and the whole passage sound in "Listen". */
+/** The small sheet of the lesson: how many times every ayah sounds in "Listen" (there is no pass over the whole passage) and the echo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListenSettingsSheet(
     copy: LessonCopy,
     ayahRepeats: Int,
-    passageRepeats: Int,
     echo: Boolean,
     onAyahRepeats: (Int) -> Unit,
-    onPassageRepeats: (Int) -> Unit,
     onEcho: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -364,19 +572,7 @@ private fun ListenSettingsSheet(
                 onSelect = { onAyahRepeats(ayahOptions[it]) },
             )
             Text(
-                text = copy.passageRepeatsLabel,
-                style = QhTheme.type.title2,
-                color = colors.ink,
-                modifier = Modifier.padding(top = QhSpacing.x2),
-            )
-            val passageOptions = LESSON_PASSAGE_REPEATS_RANGE.toList()
-            QhSegmentedControl(
-                options = passageOptions.map { it.toString() },
-                selectedIndex = passageOptions.indexOf(passageRepeats).coerceAtLeast(0),
-                onSelect = { onPassageRepeats(passageOptions[it]) },
-            )
-            Text(
-                text = copy.listenHint(ayahRepeats, passageRepeats),
+                text = copy.listenHint(ayahRepeats),
                 style = QhTheme.type.callout,
                 color = colors.inkSecondary,
                 modifier = Modifier.padding(top = QhSpacing.x1),
@@ -386,7 +582,7 @@ private fun ListenSettingsSheet(
                 QhSwitchRow(
                     title = listenCopy.echoSwitch,
                     checked = echo,
-                    onCheckedChange = onEcho,
+                    onCheckedChange = trackedValue("listen_settings_sheet_echo", onEcho),
                     description = listenCopy.echoSwitchHint,
                 )
             }
@@ -394,42 +590,95 @@ private fun ListenSettingsSheet(
     }
 }
 
+/** "Listening settings" of the "⋯" menu: the sheet with the repeats and the echo, reading and writing the prefs itself. */
+@Composable
+internal fun ListenSettingsHost(copy: LessonCopy, onDismiss: () -> Unit) {
+    val uiPrefs = koinInject<UiPrefs>()
+    val ayahRepeats by uiPrefs.lessonAyahRepeats.collectAsState()
+    val echo by uiPrefs.lessonEcho.collectAsState()
+    ListenSettingsSheet(
+        copy = copy,
+        ayahRepeats = ayahRepeats,
+        echo = echo,
+        onAyahRepeats = uiPrefs::setLessonAyahRepeats,
+        onEcho = uiPrefs::setLessonEcho,
+        onDismiss = onDismiss,
+    )
+}
+
 // -- Read ---------------------------------------------------------------------------------------------------
+
+/** The ayahs of the part the person is on (all of them for a passage of one part). */
+@Composable
+internal fun rememberChunkAyahs(work: LessonUi.Working): List<AyahEntity> =
+    remember(work.ayahs, work.chunk) {
+        val chunk = work.chunk
+        if (chunk == null) work.ayahs else work.ayahs.filter { it.numberInSurah in chunk.ayahs }
+    }
 
 @Composable
 private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
-    val colors = QhTheme.colors
     val audio by viewModel.audioState.collectAsState()
+    // The line of what to do is for the first lesson only (no lesson completed yet).
+    val firstLesson = viewModel.isFirstLesson.collectAsState().value
+    // The «Similar to … — compare» link is for people who have memorized something by now, not for the first lessons.
+    val showSimilar by viewModel.showSimilarCompare.collectAsState()
+    val translation = rememberPassageTranslation(viewModel, work)
+    val listenCopy = rememberLessonListenCopy()
+    val shown = rememberChunkAyahs(work)
+    val wrapped = LocalDensity.current.fontScale >= BarWrapFontScale
+    val repeats = work.readRepeats
+    val repeat = work.progress.repeat.coerceIn(1, repeats)
+    val last = repeat >= repeats
+    // One counter: "Ayah 1 of 3 · 2 more times" (the place in the part, then the repeats that are left).
+    val ayahIndex = (shown.indexOfFirst { it.numberInSurah == audio.ayah }.takeIf { audio.active && it >= 0 } ?: 0) + 1
     Column(Modifier.fillMaxSize()) {
-        Text(
-            text = copy.readHint,
-            style = QhTheme.type.callout,
-            color = colors.inkSecondary,
-            modifier = Modifier.padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x1),
-        )
         PassageList(
-            ayahs = work.ayahs,
+            ayahs = shown,
             current = audio.ayah.takeIf { audio.active },
             arabicStyle = rememberLessonArabicStyle(),
             onTap = { viewModel.toggleListenAyah(work, it) },
             modifier = Modifier.weight(1f),
             follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
-            similarHints = true,
+            similarHints = showSimilar,
+            translation = translation,
+            linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
+            linkTitle = copy.linkTitle,
+            header = {
+                Column {
+                    StepBar(viewModel, copy, work)
+                    PassageHeader(viewModel, copy, work, overline = null)
+                    PhaseHint(text = copy.readHint, visible = firstLesson)
+                }
+            },
         )
-        QhButton(
-            text = copy.next,
-            onClick = { viewModel.next(work) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = QhSpacing.screen)
-                .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
-                .navigationBarsPadding(),
-        )
+        LessonBottomBar {
+            ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat))
+            val pause: @Composable (Modifier) -> Unit = { modifier ->
+                BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = tracked("read_phase_stop_audio", viewModel::stopAudio), modifier = modifier)
+            }
+            val label = if (last) copy.startRecall else copy.next
+            if (wrapped) {
+                QhButton(text = label, onClick = tracked("read_phase_next") { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
+                if (audio.active) pause(Modifier.fillMaxWidth())
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
+                    if (audio.active) pause(Modifier.width(88.dp))
+                    QhButton(text = label, onClick = tracked("read_phase_next_2") { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
+                }
+            }
+        }
     }
 }
 
+/** "Ayah 1 of 3 · 2 more times": the one counter of the Read step (no second indicator beside it). */
+@Composable
+private fun ReadRepeatLine(text: String) {
+    Text(text = text, style = QhTheme.type.title2, color = QhTheme.colors.ink, modifier = Modifier.fillMaxWidth())
+}
+
 /**
- * The passage as the reader shows it: a rosette with the number, the Arabic text. [current] is the ayah being heard
+ * The passage as the reader shows it: a number ring with the number, the Arabic text. [current] is the ayah being heard
  * (a wash and a gold bar, and the list scrolls it into the middle); a tap on an ayah calls [onTap] when it is given.
  */
 @Composable
@@ -443,7 +692,17 @@ internal fun PassageList(
     follow: WordFollow? = null,
     /** F6: under an ayah that looks like one that is already memorized, the line "Similar to Al-A'raf 19 - compare" (Listen and Read only). */
     similarHints: Boolean = false,
+    /** U8: the translation under every ayah while the chip is on (null: none). */
+    translation: PassageTranslation? = null,
+    /** UX26-K: the last ayahs of the previous passage, dimmed, under [linkTitle] ("Link with the last lesson"); not graded. */
+    linkAyahs: List<AyahEntity> = emptyList(),
+    linkTitle: String = "",
+    /** Scrolls with the ayahs, above the first one (the step row, the surah and the hint). */
+    header: (@Composable () -> Unit)? = null,
 ) {
+    val headerCount = if (header != null) 1 else 0
+    val linkCount = if (linkAyahs.isNotEmpty()) linkAyahs.size + 2 else 0
+    val translationStyle = rememberLessonTranslationStyle()
     // The ayahs of this passage are being learned: they are not "already memorized" for the hints.
     val passage = remember(ayahs) { ayahs.mapTo(HashSet()) { AyahKey(it.surahNumber, it.numberInSurah) } }
     // The timings of the surah are read now, so that they are there when the first ayah sounds.
@@ -453,22 +712,61 @@ internal fun PassageList(
     val latestReduced by rememberUpdatedState(reduced)
     LaunchedEffect(current) {
         val index = ayahs.indexOfFirst { it.numberInSurah == current }
-        if (index >= 0) listState.centerItem(index, animate = !latestReduced)
+        if (index >= 0) listState.centerItem(index + headerCount + linkCount, animate = !latestReduced)
     }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(bottom = QhSpacing.x4),
         modifier = modifier.fillMaxWidth(),
     ) {
+        if (header != null) item(key = "header") { header() }
+        if (linkAyahs.isNotEmpty()) {
+            item(key = "link-title") {
+                Text(
+                    text = linkTitle,
+                    style = QhTheme.type.label,
+                    color = QhTheme.colors.inkSecondary,
+                    modifier = Modifier
+                        .padding(horizontal = QhSpacing.screen)
+                        .padding(top = QhSpacing.x2)
+                        .semantics { heading() },
+                )
+            }
+            items(linkAyahs, key = { "link-${it.number}" }) { ayah ->
+                PassageRow(
+                    ayah = ayah,
+                    marked = false,
+                    arabicStyle = arabicStyle,
+                    onTap = null,
+                    translation = translation?.byAyah?.get(ayah.number),
+                    footnotes = translation?.footnotes?.get(ayah.number),
+                    translationStyle = translationStyle,
+                    dimmed = true,
+                )
+            }
+            item(key = "link-divider") {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = QhSpacing.screen)
+                        .height(1.dp)
+                        .background(QhTheme.colors.hairline),
+                )
+            }
+        }
         items(ayahs, key = { it.number }) { ayah ->
             val marked = ayah.numberInSurah == current
             PassageRow(
                 ayah = ayah,
                 marked = marked,
                 arabicStyle = arabicStyle,
+                translationStyle = translationStyle,
                 onTap = onTap,
                 follow = if (marked) follow else null,
                 similarHint = if (similarHints) passage else null,
+                translation = translation?.byAyah?.get(ayah.number),
+                footnotes = translation?.footnotes?.get(ayah.number),
+                translationMissing = translation?.takeIf { it.missing && ayah === ayahs.first() },
             )
         }
     }
@@ -482,6 +780,11 @@ private fun PassageRow(
     onTap: ((Int) -> Unit)?,
     follow: WordFollow? = null,
     similarHint: Set<AyahKey>? = null,
+    translation: String? = null,
+    footnotes: String? = null,
+    translationMissing: PassageTranslation? = null,
+    translationStyle: TextStyle = QhTheme.type.callout,
+    dimmed: Boolean = false,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -491,12 +794,13 @@ private fun PassageRow(
         label = "passage-highlight",
     )
     val number = ayah.numberInSurah
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
+            .alpha(if (dimmed) 0.6f else 1f)
             .then(
                 if (onTap != null) {
-                    Modifier.pressable(onClick = { onTap(number) }, scale = 0.995f)
+                    Modifier.pressable(onClick = tracked("passage_row_tap") { onTap(number) }, scale = 0.995f)
                 } else {
                     Modifier
                 },
@@ -515,35 +819,43 @@ private fun PassageRow(
                     )
                 }
             }
-            .padding(horizontal = QhSpacing.screen)
-            .padding(top = QhSpacing.x3, bottom = QhSpacing.x4),
-        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+            .heightIn(min = QhSpacing.minTouch)
+            .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x2),
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
     ) {
-        AyahRosette(number = number)
-        if (follow != null) {
-            FollowedArabicText(
-                surah = ayah.surahNumber,
-                ayahInSurah = number,
-                words = remember(ayah) { displayWords(ayah.surahNumber, number, ayah.text) },
-                follow = follow,
-                style = arabicStyle,
-                color = colors.ink,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            // Tajweed (F3b): the colours of the rules over this very text when the setting is on.
-            TajweedArabicText(
-                surah = ayah.surahNumber,
-                ayahInSurah = number,
-                text = remember(ayah) { splitBismillah(ayah.surahNumber, number, ayah.text) },
-                style = arabicStyle,
-                color = colors.ink,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
-            )
+        // U9: the number sits in the line of the text (at the start side), so a short ayah takes a short row.
+        AyahNumberRing(number = number, size = 30.dp, modifier = Modifier.padding(top = QhSpacing.x2))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
+            if (follow != null) {
+                FollowedArabicText(
+                    surah = ayah.surahNumber,
+                    ayahInSurah = number,
+                    words = remember(ayah) { displayWords(ayah.surahNumber, number, ayah.text) },
+                    follow = follow,
+                    style = arabicStyle,
+                    color = colors.ink,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                // Tajweed (F3b): the colours of the rules over this very text when the setting is on.
+                TajweedArabicText(
+                    surah = ayah.surahNumber,
+                    ayahInSurah = number,
+                    text = remember(ayah) { splitBismillah(ayah.surahNumber, number, ayah.text) },
+                    style = arabicStyle,
+                    color = colors.ink,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (!translation.isNullOrBlank()) {
+                FootnoteText(text = translation, footnotes = footnotes, style = translationStyle, color = colors.inkSecondary)
+            } else if (translationMissing != null) {
+                TranslationMissingNote(copy = translationMissing.copy, onRetry = translationMissing.onRetry)
+            }
+            if (similarHint != null) SimilarLessonHint(surah = ayah.surahNumber, ayah = number, passage = similarHint)
         }
-        if (similarHint != null) SimilarLessonHint(surah = ayah.surahNumber, ayah = number, passage = similarHint)
     }
 }
 
@@ -558,144 +870,4 @@ private suspend fun LazyListState.centerItem(index: Int, animate: Boolean) {
     val delta = item.offset + item.size / 2f - middle
     if (abs(delta) < 8f) return
     if (animate) animateScrollBy(delta) else scrollBy(delta)
-}
-
-// -- Recall -------------------------------------------------------------------------------------------------
-
-/** What the controls under the ayahs of the lesson talk to. */
-@Stable
-internal class LessonRecallHost(
-    private val viewModel: LessonViewModel,
-    private val key: String,
-    private val work: State<LessonUi.Working>,
-    private val hint: State<HifzHintMode>,
-    override val copy: HifzCopy,
-) : RecallHost {
-    override val session get() = work.value.progress.recall
-
-    override val listening get() = viewModel.listeningCurrent
-
-    override fun reveal() = viewModel.reveal(key)
-
-    override fun mark(mark: AyahMark, position: Int) = viewModel.mark(key, mark, position)
-
-    override fun toggleListen() {
-        val current = session?.current ?: return
-        viewModel.toggleListenAyah(work.value, current.inSurah)
-    }
-
-    override val hintMode: HifzHintMode get() = hint.value
-
-    override fun setHintMode(mode: HifzHintMode) = viewModel.setHintMode(mode)
-
-    private val wordsCache = HashMap<Int, AyahWords?>()
-
-    override fun words(inSurah: Int): AyahWords? = wordsCache.getOrPut(inSurah) {
-        work.value.ayahs.firstOrNull { it.numberInSurah == inSurah }?.let { displayWords(it.surahNumber, it.numberInSurah, it.text) }
-    }
-
-    override fun markEarly(mark: AyahMark, position: Int) = viewModel.markEarly(key, mark, position)
-
-    override fun hideMore(position: Int) {
-        val inSurah = session?.items?.getOrNull(position)?.inSurah ?: return
-        viewModel.hideMore(key, position, words(inSurah)?.wordCount ?: return)
-    }
-
-    override fun peekWord(position: Int, word: Int) = viewModel.peekWord(key, position, word)
-
-    override fun peekAyah(position: Int) = viewModel.peekAyah(key, position)
-}
-
-/**
- * "Recall" of a card, new or repeated: the hidden passage, ayah by ayah, then the grade sheet. The sheet opens by
- * itself after the last ayah; closed without a result, the button under the list opens it again.
- */
-@Composable
-internal fun RecallStage(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
-    val hifzCopy = rememberHifzCopy()
-    val workState = rememberUpdatedState(work)
-    val hintState = viewModel.hintMode.collectAsState()
-    val hint by hintState
-    val host = remember(viewModel, work.card.key, hifzCopy) { LessonRecallHost(viewModel, work.card.key, workState, hintState, hifzCopy) }
-    val saving by viewModel.isSaving.collectAsState()
-    val session = work.progress.recall
-    if (session == null) {
-        PassageLoading()
-        return
-    }
-    val reduced = LocalReducedMotion.current
-    val finished = session.finished
-    // The tips of "Recall" (C2): "Peek" at the first hidden ayah, "An honest rating" when the two answers appear.
-    SpotlightTourEffect(SpotlightTours.LessonPeek, ready = !finished && !session.revealed && session.index == 0)
-    SpotlightTourEffect(SpotlightTours.LessonGrade, ready = !finished && session.revealed)
-    var gradeOpen by remember(work.card.key) { mutableStateOf(false) }
-    val voice = rememberVoiceSheetState()
-    val voiceRange = work.card.range
-    val voiceKey = remember(voiceRange) { PassageKey(voiceRange.surah, voiceRange.startAyah, voiceRange.endAyah) }
-    val language = LocalAppLanguage.current
-    val names by viewModel.chapterNames.collectAsState()
-    val passageTitle = "${viewModel.surahTitle(voiceRange.surah, language, names)} · ${copy.range(voiceRange.startAyah, voiceRange.endAyah)}"
-    LaunchedEffect(finished) {
-        if (finished) {
-            if (!reduced) delay(480L)
-            gradeOpen = true
-        } else {
-            gradeOpen = false
-        }
-    }
-
-    val hard = (work.card as? LessonCard.Review)?.item?.hardAyahs.orEmpty()
-    Column(Modifier.fillMaxSize()) {
-        // "Record my reading" / "My reading · 3": the person's own voice for this passage (it stays on the phone).
-        VoiceEntryRow(
-            key = voiceKey,
-            state = voice,
-            modifier = Modifier.padding(horizontal = QhSpacing.screen),
-        )
-        // Debug builds only (F7 prototype): "Check by voice"; null, so nothing, in a release build.
-        VoiceProtoHook.passageEntry?.invoke(work.ayahs)
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            RecallPassage(
-                session = session,
-                ayahs = work.ayahs,
-                host = host,
-                hintMode = hint,
-                arabicStyle = rememberLessonArabicStyle(),
-                hard = hard,
-                contentPadding = PaddingValues(bottom = QhSpacing.x8),
-            )
-        }
-        if (finished) {
-            QhButton(
-                text = copy.rateAction,
-                onClick = { gradeOpen = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = QhSpacing.screen)
-                    .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
-                    .navigationBarsPadding(),
-                loading = saving,
-                enabled = !saving,
-            )
-        }
-    }
-    VoiceSheetHost(
-        state = voice,
-        key = voiceKey,
-        title = passageTitle,
-        onListenReciter = { viewModel.toggleListenOnce(work) },
-    )
-    if (gradeOpen && finished) {
-        RecallGradeSheet(
-            session = session,
-            title = passageTitle,
-            copy = hifzCopy,
-            busy = saving,
-            onConfirm = { grade: ReviewGrade, hardAyahs: Set<Int> ->
-                gradeOpen = false
-                viewModel.submit(work.card, grade, hardAyahs)
-            },
-            onDismiss = { gradeOpen = false },
-        )
-    }
 }

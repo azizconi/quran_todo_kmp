@@ -8,8 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -97,6 +95,7 @@ class Toaster {
 
     fun show(message: String, kind: ToastKind = ToastKind.Info, durationMillis: Long = DefaultDurationMillis) {
         current = ToastData(++nextId, message, kind, durationMillis)
+        if (kind == ToastKind.Error) onError?.invoke()
     }
 
     /** Hides whatever is on screen. */
@@ -110,6 +109,10 @@ class Toaster {
 
     companion object {
         const val DefaultDurationMillis = 3_000L
+
+        /** Called on every error toast; the app uses it to keep the Play review card away after a failure. */
+        @Volatile
+        var onError: (() -> Unit)? = null
     }
 }
 
@@ -191,9 +194,7 @@ fun QhToast(
                     }
                 },
             )
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.hairline, shape)
+            .qhGlass(shape)
             .padding(start = QhSpacing.x3, end = QhSpacing.x5, top = QhSpacing.x3, bottom = QhSpacing.x3)
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),

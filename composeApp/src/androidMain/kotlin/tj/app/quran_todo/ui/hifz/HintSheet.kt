@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,22 +42,16 @@ import tj.app.quran_todo.ui.reader.AyahWords
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.theme.QhTheme
 
-/** The five levels in the order the sheet lists them: from the hardest to the gentlest, then the one that goes by steps. */
-internal val HintLevels = listOf(
-    HifzHintMode.NONE,
-    HifzHintMode.FIRST_WORD,
-    HifzHintMode.FIRST_LETTERS,
-    HifzHintMode.EVERY_OTHER,
-    HifzHintMode.PROGRESSIVE,
-)
+/** The three levels in the order the sheet lists them: from the hardest to the gentlest. */
+internal val HintLevels = HifzHintMode.Offered
 
-/** The ayah the examples of the sheet are drawn on when there is none being recalled (the settings open the sheet too): 112:1. */
+/** The ayah the examples of the sheet are drawn on when there is none being recalled: 112:1. */
 private val SampleWords = listOf("قُلْ", "هُوَ", "ٱللَّهُ", "أَحَدٌ")
 
 /**
- * The small sheet of the hint levels (task F2a): the five levels, each with a line that says what it leaves and an example on the
- * ayah being recalled ([ayah], its words; Al-Ikhlas 1 when there is none, as in the settings). [current] is the level in force;
- * [onPick] gets the choice, which works at once (the screens keep it in the settings of the app).
+ * The small sheet of the hint levels (task F2a): the three levels, each with a line that says what it leaves and an example on the
+ * ayah being recalled ([ayah], its words; Al-Ikhlas 1 when there is none). [current] is the level in force;
+ * [onPick] gets the choice, which works at once (the screens keep it in the settings of the app, and it is the only place to choose a level).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +66,7 @@ internal fun HintSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val words = remember(ayah) { ayah?.let { shown -> shown.ranges.map { shown.text.substring(it) } } ?: SampleWords }
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_RECALL_HINT) {
         Column(Modifier.heightIn(max = 640.dp)) {
             Text(
                 text = copy.hintTitle,
@@ -95,7 +92,7 @@ internal fun HintSheet(
                         selected = mode == current,
                         copy = copy,
                         example = RecallHints.preview(mode, words),
-                        onClick = {
+                        onClick = tracked("hint_sheet_pick") {
                             onPick(mode)
                             scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
                         },
@@ -142,7 +139,7 @@ private fun HintRow(mode: HifzHintMode, selected: Boolean, copy: HifzCopy, examp
         )
         if (example.isNotEmpty()) {
             Text(
-                text = example,
+                text = displayQuranText(example),
                 style = exampleStyle,
                 color = if (selected) colors.onPrimaryContainer else colors.ink,
                 textAlign = TextAlign.Start,

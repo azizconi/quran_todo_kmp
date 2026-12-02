@@ -74,6 +74,10 @@ interface HifzDao {
     @Query("SELECT * FROM review_log WHERE epochDay BETWEEN :fromDay AND :toDay AND kind = 'LISTEN' ORDER BY id")
     suspend fun getListenLog(fromDay: Int, toDay: Int): List<ReviewLogEntity>
 
+    /** The records of [day] that name one of [from] name [to] instead (the passages were merged into [to]). */
+    @Query("UPDATE review_log SET passageId = :to WHERE passageId IN (:from) AND epochDay = :day")
+    suspend fun rewriteLogPassage(from: List<Long>, to: Long, day: Int)
+
     @Query("SELECT * FROM review_log WHERE kind = 'NEW' AND epochDay >= :sinceDay ORDER BY id")
     suspend fun getNewLogSince(sinceDay: Int): List<ReviewLogEntity>
 

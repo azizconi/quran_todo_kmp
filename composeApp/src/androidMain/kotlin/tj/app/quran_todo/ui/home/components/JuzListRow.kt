@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +31,8 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * A row of the "Juz" tab, in the manner of [SurahListRow]: the numbered medallion (the same petal medallion as the
- * surahs: the ring carries the memorized share, a solid medallion means the whole juz), "Juz 30" with its Arabic name
+ * A row of the "Juz" tab, in the manner of [SurahListRow]: the numbered round badge (the same badge as the
+ * surahs: the ring carries the memorized share, a solid round badge means the whole juz), "Juz 30" with its Arabic name
  * (the opening words) on the right, "An-Naba 1 — An-Nas 6 · 564 ayahs" and, once something is memorized, "Memorized 120 of 564
  * ayahs". A tap opens the reader at the start of the juz. No shared element: the keys of the reader's header belong to
  * a surah, a juz has none, so the screen changes the ordinary way.
@@ -56,7 +57,7 @@ internal fun JuzListRow(
             Modifier
                 .fillMaxWidth()
                 .pressable(
-                    onClick = { onOpen(row) },
+                    onClick = tracked("juz_list_row_open") { onOpen(row) },
                     scale = RowPressScale,
                     enabled = row.canOpen,
                     onClickLabel = copy.open,

@@ -32,7 +32,7 @@ class KhatmCopyTest {
     @Test
     fun theFiveLanguagesDoNotShareTheirTexts() {
         val byLanguage = AppLanguage.entries.associateWith { strings(khatmCopy(it)) }
-        listOf("screenTitle", "cardPendingPattern", "deleteTitle", "monthPlan", "listenJuz", "markReadButton", "newPlanTitle").forEach { key ->
+        listOf("cardPendingPattern", "deleteTitle", "monthPlan", "listenJuz", "markReadButton", "newPlanTitle").forEach { key ->
             val values = byLanguage.values.map { it.getValue(key) }
             assertEquals(values.size, values.toSet().size, "$key is the same in two languages: $values")
         }
@@ -64,13 +64,13 @@ class KhatmCopyTest {
         assertEquals(titles.size, titles.toSet().size, "overdueTitle is the same in two languages")
         val buttons = AppLanguage.entries.map { khatmCopy(it).newTarget }
         assertEquals(buttons.size, buttons.toSet().size, "newTarget is the same in two languages")
-        assertEquals("Срок плана прошёл", khatmCopy(AppLanguage.RU).overdueTitle)
+        assertEquals("Срок хатма прошёл", khatmCopy(AppLanguage.RU).overdueTitle)
     }
 
     @Test
     fun theHeadlineOfTheCardReadsAsItShould() {
-        assertEquals("Хатм: сегодня стр. 121–140 · ~25 мин", khatmCopy(AppLanguage.RU).cardPending(121, 140, 25))
-        assertEquals("Khatm: today pages 121–140 · ~25 min", khatmCopy(AppLanguage.EN).cardPending(121, 140, 25))
+        assertEquals("Хатм: сегодня стр. 121–140 · ≈25 мин", khatmCopy(AppLanguage.RU).cardPending(121, 140, 25))
+        assertEquals("Khatm: today pages 121–140 · ≈25 min", khatmCopy(AppLanguage.EN).cardPending(121, 140, 25))
         assertEquals("Хатм: сегодня прочитано · завтра стр. 141–160", khatmCopy(AppLanguage.RU).cardDone(141, 160))
         assertEquals("Ночь 3 · осталось 27 дней", khatmCopy(AppLanguage.RU).ramadanNight(3, 27))
         assertEquals("Рамадан начнётся через 1 день", khatmCopy(AppLanguage.RU).ramadanUpcoming(1))

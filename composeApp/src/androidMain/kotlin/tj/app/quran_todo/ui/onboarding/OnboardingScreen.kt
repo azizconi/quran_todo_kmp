@@ -1,10 +1,7 @@
 package tj.app.quran_todo.ui.onboarding
 
-import android.Manifest
-import android.text.format.DateFormat
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -25,6 +22,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,8 +56,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -68,16 +71,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.i18n.LocalAppLanguageSetter
-import tj.app.quran_todo.common.settings.LocalAppSettings
-import tj.app.quran_todo.common.settings.LocalAppSettingsSetter
-import tj.app.quran_todo.common.theme.LocalReadingFontStyle
-import tj.app.quran_todo.common.theme.LocalReadingFontStyleSetter
-import tj.app.quran_todo.common.theme.LocalThemeMode
-import tj.app.quran_todo.common.theme.LocalThemePalette
-import tj.app.quran_todo.common.theme.LocalThemePaletteSetter
-import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.ui.components.DotSpinner
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhButton
@@ -86,71 +82,56 @@ import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.softShadow
-import tj.app.quran_todo.ui.i18n.passageRangeLabel
 import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.i18n.rememberOnboardingCopy
-import tj.app.quran_todo.ui.i18n.rememberReminderCopy
+import tj.app.quran_todo.ui.today.Goal
 import tj.app.quran_todo.ui.i18n.rememberSettingsCopy
+import tj.app.quran_todo.ui.i18n.rememberTabsCopy
+import tj.app.quran_todo.ui.i18n.rememberTodayCopy
 import tj.app.quran_todo.ui.i18n.rememberTrustCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.motion.pressable
-import tj.app.quran_todo.ui.motion.rememberThemeSwitcher
-import tj.app.quran_todo.ui.reminder.ReminderPermission
-import tj.app.quran_todo.ui.reminder.formatReminderTime
-import tj.app.quran_todo.ui.settings.MaxReadingFontSize
-import tj.app.quran_todo.ui.settings.MinReadingFontSize
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The onboarding v2 (docs/redesign/tasks/PC1-onboarding-v2.md): one screen, one question at a time, in a shared-axis transition.
- * "Back" (the arrow and the system gesture) returns to the previous step, on the first step the system gesture leaves the app. The
- * language, the font, the size, the theme and the palette apply at once through the root's setters; the reminder is turned on at
- * its step; the memorization progress is written only by the button of the last screen (see [OnboardingViewModel.finish]).
+ * The first run (onboarding v2): five screens - the language, the text size on a live ayah, what to learn, how much, the plan - one
+ * question at a time, in a shared-axis transition. The pages also move with a horizontal swipe: the page follows the finger, the
+ * progress bar fills with the drag, and a release past [SwipeThreshold] of the width (or a fling) moves on; forward only when the main
+ * button is enabled. Every page change gives a step haptic. No tour, no feature slides, no permission requests: the first lesson is the tutorial. "Back" (the arrow and the system gesture) returns to the previous step, on the
+ * first step the system gesture leaves the app. The language applies at once through the root's setter; the memorization progress
+ * is written only by the button of the last screen or by the "just read and listen" link (see [OnboardingViewModel.finish]).
+ * The font, the size and the theme keep their defaults (they live in the reader's text sheet and the settings); the reminder is
+ * not asked here.
  */
 @Composable
 internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     val viewModel: OnboardingViewModel = viewModel(factory = OnboardingViewModelFactory)
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val toaster = LocalToaster.current
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
 
     val language = LocalAppLanguage.current
     val setLanguage = LocalAppLanguageSetter.current
-    val fontStyle = LocalReadingFontStyle.current
-    val setFontStyle = LocalReadingFontStyleSetter.current
-    val settings = LocalAppSettings.current
-    val setSettings = LocalAppSettingsSetter.current
-    val themeMode = LocalThemeMode.current
-    val palette = LocalThemePalette.current
-    val setPalette = LocalThemePaletteSetter.current
-    // Theme and palette changes ripple out from the finger (circular reveal), as in the settings.
-    val themeSwitcher = rememberThemeSwitcher()
-    val followsSystem by viewModel.themeFollowsSystem.collectAsStateWithLifecycle()
-    val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
 
     val copy = rememberOnboardingCopy(language)
     val settingsCopy = rememberSettingsCopy(language)
-    val trustCopy = rememberTrustCopy(language)
-    val reminderCopy = rememberReminderCopy(language)
     val planCopy = remember(language) { planCopy(language) }
+    val todayCopy = rememberTodayCopy()
+    val tabsCopy = rememberTabsCopy()
     LaunchedEffect(language) { viewModel.setLanguage(language) }
 
     val position = ui.position
     val step = position.step
-    val memorize = ui.goal != GoalChoice.Read
-    val fontSize = settings.readingFontSize.coerceIn(MinReadingFontSize, MaxReadingFontSize)
-    val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
-    BackHandler(enabled = position != FlowPosition.First) { viewModel.back() }
 
-    // "Remind me" asks for the notification permission here, at the step where the reminder is explained.
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.applyReminder(allowed = granted && !ReminderPermission.isBlocked(context))
+    val haptics = LocalHaptics.current
+    val seenFirstStep = remember { booleanArrayOf(false) }
+    LaunchedEffect(step) {
+        if (seenFirstStep[0]) haptics.perform(HapticKind.Step) else seenFirstStep[0] = true
     }
 
     LaunchedEffect(viewModel) {
@@ -166,20 +147,64 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     fun leave() {
         when (step) {
             OnboardingStep.Language -> setLanguage(language)
-            OnboardingStep.Comfort -> {
-                setFontStyle(fontStyle)
-                setSettings(settings.copy(readingFontSize = fontSize))
-                viewModel.setThemeFollowsSystem(followsSystem)
-                setPalette(palette)
-            }
             else -> Unit
         }
     }
 
+    // Where the page that leaves stands when the move starts: after a swipe, where the finger left it (so it slides on from there
+    // instead of jumping back); after a button, in place.
+    var exitOffset by remember { mutableStateOf(0f) }
+
     fun next() {
+        exitOffset = 0f
         leave()
         viewModel.next()
     }
+
+    fun back() {
+        exitOffset = 0f
+        viewModel.back()
+    }
+
+    BackHandler(enabled = position != FlowPosition.First) { back() }
+
+    // The footer: the main button is always at the bottom, whatever the font size. One call for every step, so
+    // the label crossfades, the colours animate and the second button / the note grow and shrink instead of popping.
+    val footer = when (step) {
+        OnboardingStep.Language -> FooterSpec(copy.start, onPrimary = ::next)
+
+        OnboardingStep.TextSize -> FooterSpec(copy.next, onPrimary = ::next)
+
+        OnboardingStep.Goals -> FooterSpec(primary = copy.next, enabled = ui.goals.isNotEmpty(), onPrimary = ::next)
+
+        // Memorize needs a list with something in it ("Choose surahs" stays off until a surah is added).
+        OnboardingStep.Measures -> FooterSpec(
+            primary = copy.next,
+            enabled = !(Goal.MEMORIZE in ui.goals && ui.selection.queue.isEmpty()),
+            onPrimary = ::next,
+        )
+
+        OnboardingStep.Known -> FooterSpec(primary = copy.next, onPrimary = ::next)
+
+        OnboardingStep.Ready -> FooterSpec(
+            primary = firstActionLabel(copy, ui),
+            showArrow = false,
+            loading = ui.finishing,
+            onPrimary = viewModel::finish,
+        )
+    }
+
+    // The swipe: the drag in pixels (negative = toward the next page) and the width it is measured against.
+    val scope = rememberCoroutineScope()
+    val drag = remember { Animatable(0f) }
+    var dragging by remember { mutableStateOf(false) }
+    var pageWidth by remember { mutableStateOf(1f) }
+    val canForward = footer.enabled && !footer.loading && OnboardingFlow.next(position, ui.goals) != null
+    val canBack = position != FlowPosition.First
+    val latestCanForward by rememberUpdatedState(canForward)
+    val latestCanBack by rememberUpdatedState(canBack)
+    val latestNext by rememberUpdatedState<() -> Unit>(::next)
+    val dragFraction = (drag.value / pageWidth).coerceIn(-1f, 1f)
 
     Box(
         Modifier
@@ -195,16 +220,62 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 showBack = position != FlowPosition.First,
                 segmentCount = ui.segmentCount,
                 segmentIndex = ui.segmentIndex,
-                currentFill = if (step == OnboardingStep.Story) (position.storyPage + 1f) / StoryPageCount else 1f,
+                progress = ui.segmentIndex - dragFraction,
+                dragging = dragging,
                 progressLabel = copy.stepLabel(ui.segmentIndex + 1, ui.segmentCount),
                 backLabel = settingsCopy.native.back,
-                onBack = { viewModel.back() },
+                onBack = { back() },
             )
             AnimatedContent(
                 targetState = step,
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .pointerInput(Unit) {
+                        var velocity = 0f
+                        var lastTime = 0L
+                        detectHorizontalDragGestures(
+                            onDragStart = {
+                                pageWidth = size.width.toFloat().coerceAtLeast(1f)
+                                dragging = true
+                                velocity = 0f
+                                lastTime = 0L
+                            },
+                            onDragEnd = {
+                                dragging = false
+                                val width = pageWidth
+                                val value = drag.value
+                                val flung = abs(velocity) > FlingVelocity
+                                when {
+                                    (value < -width * SwipeThreshold || (flung && velocity < 0 && value < 0)) && latestCanForward -> {
+                                        latestNext()
+                                        exitOffset = value * DragFollow
+                                        scope.launch { drag.snapTo(0f) }
+                                    }
+                                    (value > width * SwipeThreshold || (flung && velocity > 0 && value > 0)) && latestCanBack -> {
+                                        back()
+                                        exitOffset = value * DragFollow
+                                        scope.launch { drag.snapTo(0f) }
+                                    }
+                                    else -> scope.launch { drag.animateTo(0f, QhMotion.bouncy()) }
+                                }
+                            },
+                            onDragCancel = {
+                                dragging = false
+                                scope.launch { drag.animateTo(0f, QhMotion.bouncy()) }
+                            },
+                        ) { change, dx ->
+                            change.consume()
+                            val dt = (change.uptimeMillis - lastTime).coerceAtLeast(1L)
+                            if (lastTime != 0L) velocity = dx / dt * 1000f
+                            lastTime = change.uptimeMillis
+                            // A page that cannot be left this way follows the finger with resistance, so the swipe still feels alive.
+                            val raw = drag.value + dx
+                            val blocked = (raw < 0 && !latestCanForward) || (raw > 0 && !latestCanBack)
+                            val next = if (blocked) drag.value + dx * BlockedResistance else raw
+                            scope.launch { drag.snapTo(next.coerceIn(-pageWidth, pageWidth)) }
+                        }
+                    },
                 transitionSpec = {
                     if (reduced) {
                         fadeIn(tween(ReducedStepMillis)) togetherWith fadeOut(tween(ReducedStepMillis))
@@ -226,149 +297,51 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                 },
                 label = "onboarding-step",
             ) { shown ->
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            if (!reduced) {
+                                if (shown == step) {
+                                    translationX = drag.value * DragFollow
+                                    alpha = 1f - abs(drag.value / pageWidth).coerceIn(0f, 1f) * 0.35f
+                                } else {
+                                    translationX = exitOffset
+                                }
+                            }
+                        },
+                ) {
                 when (shown) {
                     OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
 
-                    OnboardingStep.Story -> StoryStep(
-                        copy = copy,
-                        page = position.storyPage,
-                        fatiha = ui.fatiha,
-                        fatihaName = ui.surahName(1) ?: copy.fatihaName,
-                        fontStyle = fontStyle,
-                        onPage = viewModel::showStoryPage,
-                    )
+                    OnboardingStep.TextSize -> TextSizeStep(copy = copy, language = language, surahName = ui.surahName(1))
 
-                    OnboardingStep.Goal -> GoalStep(copy = copy, goal = ui.goal, onChoose = viewModel::chooseGoal)
+                    OnboardingStep.Goals -> GoalsStep(copy = copy, goals = ui.goals, onToggle = viewModel::toggleGoal)
 
-                    OnboardingStep.Known -> KnownStep(
+                    OnboardingStep.Measures -> MeasuresStep(
                         copy = copy,
                         planCopy = planCopy,
+                        todayCopy = todayCopy,
                         ui = ui,
-                        onToggle = viewModel::toggleKnown,
-                        onAdd = viewModel::addKnown,
+                        onStep = viewModel::stepMeasure,
+                        onToggleKnown = viewModel::toggleKnown,
+                        onAddKnown = viewModel::addKnown,
                     )
 
-                    OnboardingStep.Preset -> PresetStep(
-                        copy = copy,
-                        planCopy = planCopy,
-                        ui = ui,
-                        onChoose = viewModel::choosePreset,
-                        onAddCustom = viewModel::addCustom,
-                        onRemoveCustom = viewModel::removeCustom,
-                    )
-
-                    OnboardingStep.Pace -> PaceStep(
-                        copy = copy,
-                        planCopy = planCopy,
-                        ui = ui,
-                        onPerDay = viewModel::setPerDay,
-                        onMode = viewModel::setMode,
-                        onTarget = viewModel::setTarget,
-                    )
-
-                    OnboardingStep.Reminder -> ReminderStep(
-                        copy = copy,
-                        reminderCopy = reminderCopy,
-                        lessonRange = ui.firstLesson?.let { range ->
-                            passageRangeLabel(ui.surahName(range.surah) ?: range.surah.toString(), range.startAyah, range.endAyah)
-                        },
-                        lessonMinutes = ui.lessonMinutes,
-                        minuteOfDay = ui.reminderMinute,
-                        denied = ui.reminder == ReminderChoice.Denied,
-                        onMinute = viewModel::setReminderMinute,
-                    )
-
-                    OnboardingStep.Comfort -> ComfortStep(
-                        copy = copy,
-                        settingsCopy = settingsCopy,
-                        ayahs = ui.rahman,
-                        fontStyle = fontStyle,
-                        fontSize = fontSize,
-                        onSelectFont = setFontStyle,
-                        onFontSizeChange = { size -> setSettings(settings.copy(readingFontSize = size)) },
-                        themeIndex = themeSegment(followsSystem, themeMode),
-                        onSelectTheme = { index ->
-                            when (index) {
-                                0 -> themeSwitcher.switch(ThemeMode.LIGHT)
-                                1 -> themeSwitcher.switch(ThemeMode.DARK)
-                                else -> themeSwitcher.reveal { viewModel.setThemeFollowsSystem(true) }
-                            }
-                        },
-                        palette = palette,
-                        onSelectPalette = themeSwitcher::switchPalette,
-                    )
+                    // Not a step any more: "What do you already know?" is a row of the measures step.
+                    OnboardingStep.Known -> Unit
 
                     OnboardingStep.Ready -> ReadyStep(
                         copy = copy,
-                        planCopy = planCopy,
-                        trustCopy = trustCopy,
+                        todayCopy = todayCopy,
+                        tabsCopy = tabsCopy,
                         ui = ui,
-                        memorize = memorize,
-                        reminderTime = if (ui.reminder == ReminderChoice.On) formatReminderTime(ui.reminderMinute, is24Hour) else null,
-                        fontStyle = fontStyle,
-                        fontSize = fontSize,
-                        analyticsEnabled = analyticsEnabled,
-                        onAnalytics = viewModel::setAnalyticsEnabled,
+                        onTodayVisible = viewModel::setTodayVisible,
                     )
+                }
                 }
             }
 
-            // The footer: the main button is always at the bottom, whatever the font size. One call for every step, so
-            // the label crossfades, the colours animate and the second button / the note grow and shrink instead of popping.
-            val known = ui.selection.known
-            val footer = when (step) {
-                // "Skip" on a slide leads to the goal; it sits under the main button, where the thumb is and where a long word fits.
-                OnboardingStep.Story -> FooterSpec(
-                    primary = copy.next,
-                    onPrimary = ::next,
-                    secondary = copy.skip,
-                    onSecondary = viewModel::skipStory,
-                )
-
-                OnboardingStep.Goal -> FooterSpec(copy.next, onPrimary = ::next, enabled = ui.goal != null)
-
-                OnboardingStep.Known -> FooterSpec(
-                    primary = if (known.isEmpty()) copy.knownNone else copy.next,
-                    note = if (known.isEmpty()) null else copy.knownCount(known.size),
-                    onPrimary = ::next,
-                )
-
-                OnboardingStep.Preset -> FooterSpec(
-                    primary = copy.next,
-                    enabled = ui.selection.preset != null && OnboardingPlanMath.canLearn(ui.selection),
-                    onPrimary = ::next,
-                )
-
-                OnboardingStep.Reminder -> if (ui.reminder == ReminderChoice.Denied) {
-                    FooterSpec(copy.next, onPrimary = ::next)
-                } else {
-                    FooterSpec(
-                        primary = copy.reminderOn,
-                        showArrow = false,
-                        onPrimary = {
-                            if (ReminderPermission.needsRequest(context)) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                viewModel.applyReminder(allowed = !ReminderPermission.isBlocked(context))
-                            }
-                        },
-                        secondary = copy.reminderNotNow,
-                        onSecondary = viewModel::skipReminder,
-                    )
-                }
-
-                OnboardingStep.Ready -> FooterSpec(
-                    primary = if (memorize) copy.readyStart else copy.readyReadOpen,
-                    showArrow = false,
-                    loading = ui.finishing,
-                    onPrimary = { viewModel.finish(if (memorize) OnboardingExit.Lesson else OnboardingExit.Reader) },
-                    secondary = copy.later,
-                    secondaryEnabled = !ui.finishing,
-                    onSecondary = { viewModel.finish(OnboardingExit.Later) },
-                )
-
-                else -> FooterSpec(copy.next, onPrimary = ::next)
-            }
             OnboardingFooter(footer)
         }
     }
@@ -377,6 +350,15 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
 private const val StepMoveMillis = 380
 private const val StepSlideFraction = 0.12f
 private const val ReducedStepMillis = 150
+
+/** The share of the page width a drag must pass to move to the next / previous page. */
+private const val SwipeThreshold = 0.28f
+/** A release faster than this (px/s) moves even below the threshold. */
+private const val FlingVelocity = 900f
+/** How much of the finger's travel the page follows. */
+private const val DragFollow = 0.6f
+/** A blocked direction (no back on page 1, forward with a disabled button) follows with this resistance. */
+private const val BlockedResistance = 0.18f
 
 // -- Top row -----------------------------------------------------------------------------------------
 
@@ -389,7 +371,8 @@ private fun OnboardingTopRow(
     showBack: Boolean,
     segmentCount: Int,
     segmentIndex: Int,
-    currentFill: Float,
+    progress: Float,
+    dragging: Boolean,
     progressLabel: String,
     backLabel: String,
     onBack: () -> Unit,
@@ -410,15 +393,15 @@ private fun OnboardingTopRow(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
-                    onClick = onBack,
+                    onClick = tracked("onboarding_top_row_back", onBack),
                     filled = false,
                 )
             }
         }
         SegmentBar(
             count = segmentCount,
-            index = segmentIndex,
-            currentFill = currentFill,
+            progress = progress,
+            dragging = dragging,
             label = progressLabel,
             modifier = Modifier.weight(1f),
         )
@@ -439,9 +422,12 @@ private fun TopRowSlot(
     AnimatedVisibility(visible = visible, enter = enter, exit = exit) { content() }
 }
 
-/** A thin bar cut into [count] segments; the ones passed are full, the current one fills to [currentFill]. Announced as "Step n of m". */
+/**
+ * A thin bar cut into [count] segments, filled up to [progress] (the index of the current page, minus the swipe in pages: a drag toward
+ * the next page fills its segment with the finger, a drag back empties the current one). Announced as "Step n of m".
+ */
 @Composable
-private fun SegmentBar(count: Int, index: Int, currentFill: Float, label: String, modifier: Modifier = Modifier) {
+private fun SegmentBar(count: Int, progress: Float, dragging: Boolean, label: String, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
     Row(
         modifier
@@ -450,14 +436,10 @@ private fun SegmentBar(count: Int, index: Int, currentFill: Float, label: String
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         repeat(count) { segment ->
-            val target = when {
-                segment < index -> 1f
-                segment == index -> currentFill
-                else -> 0f
-            }
+            val target = (progress + 1f - segment).coerceIn(0f, 1f)
             val fill by animateFloatAsState(
                 targetValue = target,
-                animationSpec = QhMotion.gentle<Float>().orSnap(),
+                animationSpec = if (dragging) snap() else QhMotion.gentle<Float>().orSnap(),
                 label = "segment-fill",
             )
             Box(
@@ -487,7 +469,7 @@ private class FooterSpec(
     val onPrimary: () -> Unit,
     val enabled: Boolean = true,
     val loading: Boolean = false,
-    val showArrow: Boolean = true,
+    val showArrow: Boolean = false,
     val note: String? = null,
     val secondary: String? = null,
     val secondaryEnabled: Boolean = true,
@@ -541,12 +523,12 @@ private fun OnboardingFooter(spec: FooterSpec) {
             showArrow = spec.showArrow,
             enabled = spec.enabled,
             loading = spec.loading,
-            onClick = spec.onPrimary,
+            onClick = tracked("onboarding_footer_primary", spec.onPrimary),
         )
         AnimatedVisibility(visible = spec.secondary != null, enter = expand, exit = shrink) {
             QhButton(
                 text = lastSecondary,
-                onClick = { latestOnSecondary() },
+                onClick = tracked("onboarding_footer_latest_on_secondary") { latestOnSecondary() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = QhSpacing.x2),
@@ -592,9 +574,9 @@ private fun OnboardingCta(
         modifier
             .fillMaxWidth()
             .then(if (enabled) Modifier.softShadow(shape) else Modifier)
-            .heightIn(min = 56.dp)
+            .heightIn(min = 52.dp)
             .pressable(
-                onClick = {
+                onClick = tracked("onboarding_cta_animate_to") {
                     if (!reduced) {
                         scope.launch {
                             nudge.animateTo(ArrowNudge, QhMotion.press())

@@ -1,5 +1,9 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -60,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
@@ -79,6 +84,12 @@ import tj.app.quran_todo.ui.components.QhSectionHeader
 import tj.app.quran_todo.ui.components.QhSegmentedControl
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.components.Skeleton
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoBar
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.rememberUndoHandle
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.i18n.PlanCopy
@@ -141,6 +152,19 @@ fun PlanScreen(onBack: () -> Unit) {
     }
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    // A surah taken off the queue goes at once; "Undo" puts it back in the same place (movement no. 29).
+    val undo = rememberUndoHandle<PlanRemoval>(
+        UndoKind.PLAN_SURAH,
+        onRestore = { removal ->
+            viewModel.add(removal.surah)
+            viewModel.move(viewModel.ui.value.draft.queue.lastIndex, removal.index)
+        },
+    )
+    val removeSurah: (Int) -> Unit = { surah ->
+        val index = ui.draft.queue.indexOf(surah)
+        viewModel.remove(surah)
+        if (index >= 0) undo.offer(PlanRemoval(surah, index, ui.catalog.firstOrNull { it.number == surah }?.name ?: "$surah"))
+    }
     var askDelete by rememberSaveable { mutableStateOf(false) }
     var askUnsaved by rememberSaveable { mutableStateOf(false) }
     var pickDate by rememberSaveable { mutableStateOf(false) }
@@ -150,8 +174,25 @@ fun PlanScreen(onBack: () -> Unit) {
     var pauseSheet by rememberSaveable { mutableStateOf(false) }
     var askResume by rememberSaveable { mutableStateOf(false) }
 
-    // Back with unsaved changes asks first.
-    BackHandler(enabled = ui.edited) { askUnsaved = true }
+    // A plan that exists is saved at once, a moment after the last change (no grey «Save»); a new plan is made with «Create».
+    val autoSave = ui.loaded && ui.hasSavedPlan
+    LaunchedEffect(autoSave, ui.draft) {
+        if (autoSave && ui.dirty && ui.canSave) {
+            delay(AutoSaveMillis)
+            viewModel.save(silent = true)
+        }
+    }
+    // Leaving with an invalid draft (or a new plan that was not created) asks first; a valid change of a saved plan is saved on the way out.
+    val asksBeforeLeaving = ui.edited && (!ui.hasSavedPlan || (ui.dirty && !ui.canSave))
+    val leave = {
+        if (asksBeforeLeaving) {
+            askUnsaved = true
+        } else {
+            if (autoSave && ui.dirty && ui.canSave) viewModel.save(silent = true)
+            onBack()
+        }
+    }
+    BackHandler(enabled = ui.edited) { leave() }
 
     val density = LocalDensity.current
     val scrollState = rememberScrollState()
@@ -165,7 +206,9 @@ fun PlanScreen(onBack: () -> Unit) {
     val listTopPadding = with(density) { expandedBarPx.toDp() } + QhSpacing.x2
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Box(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
+    // The save bar is its own row under the content (not laid over it): the content ends where the bar begins at any font size.
+    Column(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
+    Box(Modifier.weight(1f).fillMaxWidth()) {
         if (ui.loaded) {
             PlanContent(
                 ui = ui,
@@ -173,10 +216,11 @@ fun PlanScreen(onBack: () -> Unit) {
                 viewModel = viewModel,
                 scrollState = scrollState,
                 topPadding = listTopPadding,
-                bottomPadding = navigationBottom + SaveBarHeight + QhSpacing.x6,
+                bottomPadding = QhSpacing.x6,
                 stagger = stagger,
                 onPickDate = { pickDate = true },
                 onAddSurah = { addSurah = true },
+                onRemoveSurah = removeSurah,
                 onDelete = { askDelete = true },
                 pause = pause,
                 pauseCopy = pauseCopy,
@@ -184,6 +228,13 @@ fun PlanScreen(onBack: () -> Unit) {
                 onResume = { askResume = true },
             )
         }
+        UndoBar(
+            handle = undo,
+            kind = UndoKind.PLAN_SURAH,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { it.name },
+            bottom = QhSpacing.x2,
+        )
         QhLargeTopBar(
             title = copy.title,
             state = topBarState,
@@ -195,18 +246,18 @@ fun PlanScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = { if (ui.edited) askUnsaved = true else onBack() },
+                    onClick = tracked("plan_screen_leave") { leave() },
                     filled = false,
                 )
             },
         )
-        SaveBar(
+    }
+        if (!ui.hasSavedPlan) SaveBar(
             copy = copy,
             enabled = ui.loaded && ui.canSave && ui.dirty,
             creating = !ui.hasSavedPlan,
             onSave = viewModel::save,
             navigationBottom = navigationBottom,
-            modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 
@@ -242,53 +293,53 @@ fun PlanScreen(onBack: () -> Unit) {
     }
     if (askResume) {
         AlertDialog(
-            onDismissRequest = { askResume = false },
+            onDismissRequest = trackedDismiss("plan_resume_dialog", { askResume = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(pauseCopy.resumeTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(pauseCopy.resumeBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = pauseCopy.resumeConfirm, color = QhTheme.colors.primary, onClick = {
+                QhDialogButton(text = pauseCopy.resumeConfirm, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_resume") {
                     askResume = false
                     viewModel.resumePlan()
                 })
             },
             dismissButton = {
-                QhDialogButton(text = pauseCopy.cancel, color = QhTheme.colors.inkSecondary, onClick = { askResume = false })
+                QhDialogButton(text = pauseCopy.cancel, color = QhTheme.colors.inkSecondary, onClick = tracked("plan_screen_ask_resume_2") { askResume = false })
             },
         )
     }
     if (askDelete) {
         AlertDialog(
-            onDismissRequest = { askDelete = false },
+            onDismissRequest = trackedDismiss("plan_delete_dialog", { askDelete = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(copy.deleteTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.deleteBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.deleteConfirm, color = QhTheme.colors.danger, onClick = {
+                QhDialogButton(text = copy.deleteConfirm, color = QhTheme.colors.danger, onClick = tracked("plan_screen_ask_delete") {
                         askDelete = false
                         viewModel.clear()
                     })
             },
             dismissButton = {
-                QhDialogButton(text = copy.cancel, color = QhTheme.colors.primary, onClick = { askDelete = false })
+                QhDialogButton(text = copy.cancel, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_delete_2") { askDelete = false })
             },
         )
     }
     if (askUnsaved) {
         // "Save" and "Don't save" are the two buttons; tapping outside or back keeps editing.
         AlertDialog(
-            onDismissRequest = { askUnsaved = false },
+            onDismissRequest = trackedDismiss("plan_unsaved_dialog", { askUnsaved = false }),
             containerColor = QhTheme.colors.surface,
             title = { Text(copy.unsavedTitle, style = QhTheme.type.title1, color = QhTheme.colors.ink) },
             text = { Text(copy.unsavedBody, style = QhTheme.type.body, color = QhTheme.colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.save, color = QhTheme.colors.primary, onClick = {
+                QhDialogButton(text = copy.save, color = QhTheme.colors.primary, onClick = tracked("plan_screen_ask_unsaved") {
                         askUnsaved = false
                         if (ui.canSave) viewModel.save()
                     }, enabled = ui.canSave)
             },
             dismissButton = {
-                QhDialogButton(text = copy.discard, color = QhTheme.colors.danger, onClick = {
+                QhDialogButton(text = copy.discard, color = QhTheme.colors.danger, onClick = tracked("plan_screen_ask_unsaved_2") {
                         askUnsaved = false
                         onBack()
                     })
@@ -296,8 +347,6 @@ fun PlanScreen(onBack: () -> Unit) {
         )
     }
 }
-
-private val SaveBarHeight = 56.dp + QhSpacing.x3 * 2
 
 @Composable
 private fun PlanContent(
@@ -310,6 +359,7 @@ private fun PlanContent(
     stagger: tj.app.quran_todo.ui.motion.StaggerState,
     onPickDate: () -> Unit,
     onAddSurah: () -> Unit,
+    onRemoveSurah: (Int) -> Unit,
     onDelete: () -> Unit,
     pause: tj.app.quran_todo.hifz.model.PlanPause?,
     pauseCopy: tj.app.quran_todo.ui.i18n.PauseCopy,
@@ -325,7 +375,7 @@ private fun PlanContent(
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
         PlanSection(copy.sectionWhat, Modifier.staggeredEnter(0, stagger)) {
-            WhatSection(ui, copy, viewModel, onAddSurah)
+            WhatSection(ui, copy, viewModel, onAddSurah, onRemoveSurah)
         }
         PlanSection(copy.sectionPace, Modifier.staggeredEnter(1, stagger)) {
             PaceSection(ui, copy, viewModel, onPickDate)
@@ -333,7 +383,10 @@ private fun PlanContent(
         PlanSection(copy.sectionOld, Modifier.staggeredEnter(2, stagger)) {
             OldSection(ui, copy, viewModel)
         }
-        PlanSection(copy.sectionForecast, Modifier.staggeredEnter(3, stagger)) {
+        PlanSection(copy.repeatsPerPart, Modifier.staggeredEnter(3, stagger)) {
+            RepeatsSection()
+        }
+        PlanSection(copy.sectionForecast, Modifier.staggeredEnter(4, stagger)) {
             ForecastSection(ui, copy)
         }
         // "Pause" (task F2b): a row of its own, outside "Save": setting or ending a pause is an action, not a draft edit.
@@ -349,13 +402,13 @@ private fun PlanContent(
             )
         }
         if (ui.hasSavedPlan) {
-            QhButton(
-                text = copy.delete,
-                onClick = onDelete,
-                modifier = Modifier.fillMaxWidth().staggeredEnter(5, stagger),
-                variant = QhButtonVariant.Danger,
-                size = QhButtonSize.M,
-            )
+            TextButton(
+                onClick = tracked("plan_content_delete", onDelete),
+                modifier = Modifier.align(Alignment.CenterHorizontally).staggeredEnter(5, stagger),
+                colors = ButtonDefaults.textButtonColors(contentColor = QhTheme.colors.danger),
+            ) {
+                Text(copy.delete, style = QhTheme.type.title2)
+            }
         }
     }
 }
@@ -364,7 +417,7 @@ private fun PlanContent(
 @Composable
 private fun PlanSection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        QhSectionHeader(title, Modifier.padding(horizontal = QhSpacing.x1))
+        QhSectionHeader(title)
         Spacer(Modifier.height(QhSpacing.x2))
         QhCard(contentPadding = PaddingValues(QhSpacing.card)) {
             Column(
@@ -379,7 +432,7 @@ private fun PlanSection(title: String, modifier: Modifier = Modifier, content: @
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, onAddSurah: () -> Unit) {
+private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, onAddSurah: () -> Unit, onRemoveSurah: (Int) -> Unit) {
     val colors = QhTheme.colors
     val draft = ui.draft
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -394,7 +447,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             HifzScope.FROM_START to copy.scopeFromStart,
             HifzScope.CUSTOM to copy.scopeCustom,
         ).forEach { (scope, label) ->
-            QhChip(label = label, selected = draft.scope == scope, onClick = { viewModel.selectScope(scope) })
+            QhChip(label = label, selected = draft.scope == scope, onClick = tracked("what_section_select_scope") { viewModel.selectScope(scope) })
         }
     }
     val description = when (draft.scope) {
@@ -414,7 +467,8 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
         }
     }
     if (ui.queue.isEmpty()) {
-        Text(copy.queueEmpty, style = QhTheme.type.body, color = colors.inkSecondary)
+        // The state "Plan, empty": the drawing of the rehal and "Make a plan" (it opens the list of surahs).
+        StateView(StateScreen.PLAN, StateKind.EMPTY) { onAddSurah() }
     } else {
         SurahQueue(
             rows = ui.queue,
@@ -422,14 +476,14 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             copy = copy,
             expanded = expanded,
             onMove = viewModel::move,
-            onRemove = viewModel::remove,
+            onRemove = onRemoveSurah,
         )
         if (!draft.isCustom && ui.queue.size > FoldLimit) {
             // A preset is long (up to 114 rows): fold it, one tap shows all of it.
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = { expanded = !expanded })
+                    .pressable(onClick = tracked("what_section_expanded") { expanded = !expanded })
                     .padding(vertical = QhSpacing.x2),
                 horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
@@ -451,7 +505,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
     if (draft.isCustom) {
         QhButton(
             text = copy.addSurah,
-            onClick = onAddSurah,
+            onClick = tracked("what_section_add_surah", onAddSurah),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -460,7 +514,7 @@ private fun WhatSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
     } else {
         QhButton(
             text = copy.editOrder,
-            onClick = viewModel::editOrder,
+            onClick = tracked("what_section_edit_order", viewModel::editOrder),
             modifier = Modifier.fillMaxWidth(),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
@@ -499,7 +553,7 @@ private fun PaceSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel, on
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .pressable(onClick = onPickDate, shape = QhTheme.shapes.md)
+                    .pressable(onClick = tracked("pace_section_pick_date", onPickDate), shape = QhTheme.shapes.md)
                     .background(colors.surfaceMuted, QhTheme.shapes.md)
                     .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3)
                     .semantics(mergeDescendants = true) {
@@ -565,15 +619,18 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
         valueRange = HifzConstants.MANZIL_DAYS_MIN.toFloat()..HifzConstants.MANZIL_DAYS_MAX.toFloat(),
         steps = HifzConstants.MANZIL_DAYS_MAX - HifzConstants.MANZIL_DAYS_MIN - 1,
         modifier = Modifier.semantics { contentDescription = copy.oldTitle(days) },
+        element = "manzil_days_slider",
     )
     val pages = ui.oldPagesPerDay
     val minutes = ui.oldMinutesPerDay
     // "≈ 1,5 pages a day · ≈ 12 minutes a day": the size of the portion and what it costs.
     Text(
+        // Minutes, not a fraction of a page: «≈ 1 min a day», never «0.1 pages».
         text = when {
             pages == null -> copy.oldNone
-            minutes == null -> copy.oldPages(pages)
-            else -> "${copy.oldPages(pages)} · ${copy.minutesPerDay(minutes)}"
+            minutes != null -> copy.minutesPerDay(minutes.coerceAtLeast(1))
+            pages >= 1f -> copy.oldPages(pages)
+            else -> copy.minutesPerDay(1)
         },
         style = QhTheme.type.callout.tabular(),
         color = QhTheme.colors.inkSecondary,
@@ -597,13 +654,28 @@ private fun OldSection(ui: PlanUi, copy: PlanCopy, viewModel: PlanViewModel) {
             }
             QhButton(
                 text = copy.daysLabel(hint.suggestedDays),
-                onClick = viewModel::applySuggestedManzilDays,
+                onClick = tracked("old_section_apply_suggested_manzil_days", viewModel::applySuggestedManzilDays),
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
                 modifier = Modifier.semantics { contentDescription = copy.oldSetDays(hint.suggestedDays) },
             )
         }
     }
+}
+
+// -- Repeats per part -----------------------------------------------------------------------------
+
+/** «Repeats per part: 3 / 5 / 10» — the lesson's own setting, written at once (it is not part of the plan draft). */
+@Composable
+private fun RepeatsSection() {
+    val prefs = org.koin.compose.koinInject<tj.app.quran_todo.ui.state.UiPrefs>()
+    val value by prefs.lessonReadRepeats.collectAsStateWithLifecycle()
+    val options = tj.app.quran_todo.ui.lesson.NewSteps.READ_REPEAT_OPTIONS
+    QhSegmentedControl(
+        options = options.map { it.toString() },
+        selectedIndex = options.indexOf(value).coerceAtLeast(0),
+        onSelect = { prefs.setLessonReadRepeats(options[it]) },
+    )
 }
 
 // -- Forecast -------------------------------------------------------------------------------------
@@ -670,27 +742,24 @@ private fun SaveBar(
     navigationBottom: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val bg = QhTheme.colors.bg
+    val colors = QhTheme.colors
     Box(
         modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(bg.copy(alpha = 0f), bg.copy(alpha = 0.96f), bg),
-                        startY = 0f,
-                        endY = size.height,
-                    ),
-                    topLeft = Offset.Zero,
-                )
-            }
-            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x6, bottom = navigationBottom + QhSpacing.x3),
+            .background(colors.bg)
+            .drawBehind { drawRect(colors.hairline, topLeft = Offset.Zero, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
+            .padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x3, bottom = navigationBottom + QhSpacing.x3),
     ) {
         QhButton(
             text = if (creating) copy.create else copy.save,
-            onClick = onSave,
+            onClick = tracked("save_bar_save", onSave),
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
         )
     }
 }
+
+private const val AutoSaveMillis = 700L
+
+/** A surah taken off the queue of the plan and where it stood. */
+private data class PlanRemoval(val surah: Int, val index: Int, val name: String)

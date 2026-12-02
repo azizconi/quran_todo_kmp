@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.skie)
 }
 
 kotlin {
@@ -38,6 +39,10 @@ kotlin {
             linkerOpts.add("Speech")
             linkerOpts.add("-framework")
             linkerOpts.add("UserNotifications")
+            for (framework in listOf("BackgroundTasks", "CoreText", "StoreKit", "AVFAudio", "AVFoundation", "MediaPlayer")) {
+                linkerOpts.add("-framework")
+                linkerOpts.add(framework)
+            }
         }
     }
     
@@ -55,12 +60,15 @@ kotlin {
             // The "Lesson of the day" home screen widget (task F5b).
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)
+            // On-device voice recognition (the phoneme model runs on ONNX Runtime CPU).
+            implementation(libs.onnxruntime.android)
 
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
 
             implementation(libs.ktor.client.okhttp)
             implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
+            implementation(libs.androidx.lifecycle.process)
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             // Google Play: the in-app review card after a lesson and the in-app update of a new version.
@@ -79,6 +87,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.adhan2)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
             api(libs.calf.ui)
@@ -153,6 +162,10 @@ val hasReleaseSigning = releaseStoreFile != null &&
     releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
+    // The bundled translations (files/translations/*.tsvgz) are gzip already: stored as they are, read as they are.
+    androidResources {
+        noCompress += "tsvgz"
+    }
     // The code and manifest entries of the voice check (src/voiceproto) belong to the debug build only when the module is included.
     if (findProject(":voiceproto") != null) {
         sourceSets.getByName("debug") {
@@ -167,8 +180,8 @@ android {
         applicationId = "tj.app.quran_todo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 8
-        versionName = "2.0.0"
+        versionCode = 9
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     testOptions {
@@ -213,7 +226,7 @@ android {
         }
     }
     compileOptions {
-        // java.time (kotlinx-datetime, the reminder) is missing below API 26; minSdk is 24.
+        // minSdk is 26, which has java.time; desugaring stays for the java.time/stream APIs of newer releases that the code may use.
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

@@ -4,47 +4,22 @@
     {
       "word": "Ders",
       "sub1": "Her gün hazır:",
-      "sub2": "yeni, yakın ve eski.",
-      "pill": "ÜCRETSİZ · REKLAMSIZ"
+      "sub2": "yeni, yakın ve eski."
     },
     {
       "word": "Dinle",
       "sub1": "12 kâri,",
-      "sub2": "her kelime vurgulanır.",
-      "override": {
-        "pop": [
-          0,
-          773,
-          1080,
-          1488
-        ]
-      }
+      "sub2": "her kelime vurgulanır."
     },
     {
       "word": "Mushaf",
       "sub1": "Sayfalar tıpkı",
-      "sub2": "basılı Kur’an gibi.",
-      "override": {
-        "pop": [
-          0,
-          893,
-          1080,
-          1290
-        ]
-      }
+      "sub2": "basılı Kur’an gibi."
     },
     {
       "word": "Tecvid",
       "sub1": "Okuma kuralları",
-      "sub2": "metinde renkle.",
-      "override": {
-        "pop": [
-          0,
-          942,
-          1080,
-          1670
-        ]
-      }
+      "sub2": "metinde renkle."
     },
     {
       "word": "Tefsir",
@@ -58,21 +33,41 @@
     },
     {
       "word": "İlerleme",
-      "sub1": "Neyin sağlam olduğu,",
-      "sub2": "neyin tekrar gerektiği."
+      "sub1": "Plana uyuyor musunuz,",
+      "sub2": "neler zor geliyor."
     },
     {
-      "word": "Sınav",
-      "sub1": "Testler ve benzer ayetler,",
-      "sub2": "karıştırmamak için.",
-      "override": {
-        "pop": [
-          52,
-          732,
-          1028,
-          952
-        ]
-      }
+      "word": "Test",
+      "sub1": "Sorular ve benzer ayetler,",
+      "sub2": "karıştırmamak için."
     }
-  ]
+  ],
+  "benefit_screens": [
+    {
+      "word": "Günde 5 dakika",
+      "sub1": "Kısa bir ders —",
+      "sub2": "ezberlediğiniz kalır."
+    },
+    {
+      "word": "Namaz sureleri unutulmaz",
+      "sub1": "Tekrar tam",
+      "sub2": "zamanında gelir."
+    },
+    {
+      "word": "Dinleyin ve tekrarlayın",
+      "sub1": "Kâri okur,",
+      "sub2": "sonra sıra sizde."
+    },
+    {
+      "word": "30 gecede hatim",
+      "sub1": "Ramazan: ay için plan,",
+      "sub2": "«Benimle teravih»."
+    },
+    {
+      "word": "Hocanıza rapor",
+      "sub1": "Bir hafta ya da ay —",
+      "sub2": "resim, PDF veya metin."
+    }
+  ],
+  "_note": "NEEDS NATIVE-SPEAKER REVIEW (benefit_screens)"
 }

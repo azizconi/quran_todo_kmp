@@ -1,0 +1,116 @@
+{
+  "_doc": "Wave A of docs/redesign/MORE_LANGUAGES_PLAN.md. Read by scripts/translations/build_mirror.py. Every edition stays hidden in the app (approved: false) until its row in docs/redesign/TRANSLATION_QUALITY.md is filled, the check is clean and a native reader signed off (AGENTS.md). Set approved to true only then. role: main = the default of the language, alt = also offered. kind: tafsir is shown as an explanation, not as a translation.",
+  "languages": [
+    {
+      "code": "prs",
+      "nativeName": "دری",
+      "direction": "rtl",
+      "script": "arabic",
+      "editions": [
+        {
+          "key": "dari_badkhashani",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Anwar Badakhshani",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "ms",
+      "nativeName": "Bahasa Melayu",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "malay_basumayyah",
+          "kind": "translation",
+          "role": "main",
+          "name": "Abdullah Basmeih",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "sw",
+      "nativeName": "Kiswahili",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "swahili_barawani",
+          "kind": "translation",
+          "role": "main",
+          "name": "Ali Muhsin Al-Barwani",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "fr",
+      "nativeName": "Français",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "french_hameedullah",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Hamidullah",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "bs",
+      "nativeName": "Bosanski",
+      "direction": "ltr",
+      "script": "latin",
+      "editions": [
+        {
+          "key": "bosnian_korkut",
+          "kind": "translation",
+          "role": "main",
+          "name": "Besim Korkut",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "am",
+      "nativeName": "አማርኛ",
+      "direction": "ltr",
+      "script": "ethiopic",
+      "editions": [
+        {
+          "key": "amharic_sadiq",
+          "kind": "translation",
+          "role": "main",
+          "name": "Muhammad Sadiq",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "code": "ta",
+      "nativeName": "தமிழ்",
+      "direction": "ltr",
+      "script": "tamil",
+      "editions": [
+        {
+          "key": "tamil_omar",
+          "kind": "translation",
+          "role": "main",
+          "name": "Omar Sharif",
+          "approved": true
+        }
+      ]
+    }
+  ],
+  "_dropped": {
+    "indonesian_sabiq": "the ayah number is written into the text of every ayah (the app shows it too; we may not edit the text)",
+    "french_montada": "the ayah number is written into the text of every ayah",
+    "tamil_baqavi": "the ayah number is written into the text of every ayah; 34 ayahs repeat the previous one",
+    "kurmanji_ismail": "the ayah number is written into the text of every ayah; the only Badini Kurmanji edition, so the language waits"
+  }
+}

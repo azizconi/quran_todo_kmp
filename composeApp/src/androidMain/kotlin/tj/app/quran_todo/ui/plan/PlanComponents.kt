@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -55,7 +57,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhSearchField
 import tj.app.quran_todo.ui.components.QhSheet
@@ -92,6 +97,7 @@ internal fun SurahQueue(
     onRemove: (surah: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val trackScreen = tj.app.quran_todo.common.analytics.LocalTrackScreen.current
     // The dropped row stays where it was dropped until the new order comes back from the plan (a frame or two).
     var dropped by remember { mutableStateOf<List<QueueRowUi>?>(null) }
     LaunchedEffect(rows) { dropped = null }
@@ -151,6 +157,9 @@ internal fun SurahQueue(
                     dragModifier = Modifier.pointerInput(row.surah) {
                         detectDragGestures(
                             onDragStart = {
+                                tj.app.quran_todo.common.analytics.UiTelemetry.gesture(
+                                    trackScreen, tj.app.quran_todo.common.analytics.UiTelemetry.Gestures.DRAG, "plan_queue_reorder",
+                                )
                                 dragging = currentIndexOfRow
                                 dragOffset = 0f
                                 lastSlot = currentIndexOfRow
@@ -171,7 +180,6 @@ internal fun SurahQueue(
                                 dragging = -1
                                 dragOffset = 0f
                                 if (from >= 0 && to != from) {
-                                    haptics.perform(HapticKind.Tick)
                                     dropped = latestList.toMutableList().apply { add(to, removeAt(from)) }
                                     latestOnMove(from, to)
                                 }
@@ -302,7 +310,7 @@ private fun QueueRow(
             QhIconButton(
                 icon = Icons.Rounded.Close,
                 contentDescription = "${copy.remove}: ${row.name}",
-                onClick = onRemove,
+                onClick = tracked("queue_row_remove", onRemove),
                 filled = false,
                 tint = colors.inkSecondary,
                 iconSize = 20.dp,
@@ -332,7 +340,7 @@ internal fun AddSurahSheet(
     val byNumber = remember(catalog) { catalog.associateBy { it.number } }
     val results = remember(index, byNumber, query) { index.search(query).mapNotNull { byNumber[it] } }
 
-    QhSheet(onDismiss = onDismiss) {
+    QhSheet(onDismiss = onDismiss, analyticsName = AnalyticsValues.SHEET_ADD_SURAH) {
         Column(Modifier.imePadding()) {
             Text(copy.addTitle, style = type.title1, color = colors.ink)
             Spacer(Modifier.height(QhSpacing.x3))
@@ -344,7 +352,12 @@ internal fun AddSurahSheet(
             )
             Spacer(Modifier.height(QhSpacing.x2))
             if (results.isEmpty()) {
-                EmptyState(title = copy.noResults, modifier = Modifier.height(SheetListHeight))
+                StateView(
+                    StateScreen.SEARCH,
+                    StateKind.EMPTY,
+                    modifier = Modifier.height(SheetListHeight),
+                    title = rememberStateCopy().searchEmpty(query),
+                ) { query = "" }
             } else {
                 LazyColumn(Modifier.height(SheetListHeight)) {
                     items(results, key = { it.number }) { row ->
@@ -353,7 +366,7 @@ internal fun AddSurahSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .height(RowHeight)
-                                .pressable(onClick = { if (!added) onAdd(row.number) }, enabled = !added)
+                                .pressable(onClick = tracked("add_surah_sheet_add") { if (!added) onAdd(row.number) }, enabled = !added)
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = if (added) "${row.name}, ${copy.added}" else row.name
                                 },
@@ -409,13 +422,13 @@ internal fun TargetDateDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            QhDialogButton(text = copy.ok, color = colors.primary, onClick = {
+            QhDialogButton(text = copy.ok, color = colors.primary, onClick = tracked("is_selectable_date_pick") {
                     state.selectedDateMillis?.let { onPick(Math.floorDiv(it, DayMillis).toInt()) }
                     onDismiss()
                 }, enabled = state.selectedDateMillis != null)
         },
         dismissButton = {
-            QhDialogButton(text = copy.cancel, color = colors.primary, onClick = onDismiss)
+            QhDialogButton(text = copy.cancel, color = colors.primary, onClick = tracked("is_selectable_date_dismiss", onDismiss))
         },
         colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = colors.surface),
     ) {

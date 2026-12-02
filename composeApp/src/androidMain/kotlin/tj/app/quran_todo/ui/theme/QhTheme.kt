@@ -11,6 +11,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import tj.app.quran_todo.ui.state.combinedFontScale
 import tj.app.quran_todo.common.theme.AppTheme
 import tj.app.quran_todo.common.theme.LocalThemeMode
 import tj.app.quran_todo.common.theme.LocalThemePalette
@@ -29,6 +32,8 @@ import tj.app.quran_todo.ui.motion.rememberSystemReducedMotion
  * @param reducedMotion the in-app "fewer animations" toggle. The system animator scale is observed
  * here too, so callers do not need to combine the two.
  * @param hapticsEnabled the in-app haptics toggle.
+ * @param textStep the "Text of the app" step of the settings (`UiPrefs.uiTextStep`, 0 = as in the system): the font scale of the system is
+ * multiplied by `UI_TEXT_SCALES[step]` for the whole app, capped by `combinedFontScale` (UX26).
  */
 @Composable
 fun QhTheme(
@@ -36,6 +41,7 @@ fun QhTheme(
     palette: ThemePalette,
     reducedMotion: Boolean = false,
     hapticsEnabled: Boolean = true,
+    textStep: Int = 0,
     content: @Composable () -> Unit,
 ) {
     val colors = remember(mode, palette) { qhColors(mode, palette) }
@@ -43,8 +49,13 @@ fun QhTheme(
     val shapes = remember { QhShapes() }
     val systemReducedMotion = rememberSystemReducedMotion()
     val haptics = rememberHaptics(hapticsEnabled)
+    val density = LocalDensity.current
+    val scaledDensity = remember(density, textStep) {
+        Density(density.density, combinedFontScale(density.fontScale, textStep))
+    }
 
     CompositionLocalProvider(
+        LocalDensity provides scaledDensity,
         LocalQhColors provides colors,
         LocalQhTypography provides typography,
         LocalQhShapes provides shapes,

@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -19,7 +20,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,6 +51,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhSearchField
 import tj.app.quran_todo.ui.components.QhSegmentedControl
@@ -54,17 +73,13 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The search field and the three segments. Lives in a sticky list header: [stuck] is true while it is
- * pinned under the top bar (it then gets a hairline). The segments fold away ([showFilters] = false)
- * while the person searches, because a search looks through everything.
+ * The search field, directly under the title (mockup Quran). Lives in a sticky list header: [stuck] is true while it is
+ * pinned under the top bar (it then gets a hairline). There are no status filters any more (OWNER_FEEDBACK item 4).
  */
 @Composable
 internal fun SearchHeader(
     query: String,
     onQueryChange: (String) -> Unit,
-    filter: SurahFilter,
-    onFilterChange: (SurahFilter) -> Unit,
-    showFilters: Boolean,
     copy: HomeCopy,
     focusRequester: FocusRequester,
     onFocusChange: (Boolean) -> Unit,
@@ -73,8 +88,8 @@ internal fun SearchHeader(
     /** The hint of the field; null is the surah hint (the "Juz" tab says "Juz number or name"). */
     placeholder: String? = null,
     /**
-     * While the person searches the tabs above the list have folded away, and the filters ([showFilters]) have no meaning:
-     * the "Surahs / Juz" switch takes their place under the field ([showTabs]), so a query can be tried on both lists.
+     * While the person searches the tabs above the list have folded away: the "Surahs / Juz" switch takes their place under the field
+     * ([showTabs]), so a query can be tried on both lists.
      */
     showTabs: Boolean = false,
     tabs: @Composable () -> Unit = {},
@@ -82,7 +97,6 @@ internal fun SearchHeader(
     val colors = QhTheme.colors
     val keyboard = LocalSoftwareKeyboardController.current
     val reduced = LocalReducedMotion.current
-    val labels = listOf(copy.filterAll, copy.filterLearning, copy.filterLearned)
     Column(
         modifier
             .fillMaxWidth()
@@ -108,28 +122,6 @@ internal fun SearchHeader(
             onFocusChange = onFocusChange,
             onSearch = { keyboard?.hide() },
         )
-        AnimatedVisibility(
-            visible = showFilters,
-            enter = if (reduced) {
-                EnterTransition.None
-            } else {
-                expandVertically(QhMotion.gentle<IntSize>()) + fadeIn(QhMotion.snappy())
-            },
-            exit = if (reduced) {
-                ExitTransition.None
-            } else {
-                shrinkVertically(QhMotion.gentle<IntSize>()) + fadeOut(QhMotion.snappy())
-            },
-        ) {
-            Column {
-                Spacer(Modifier.height(QhSpacing.x3))
-                QhSegmentedControl(
-                    options = labels,
-                    selectedIndex = filter.ordinal,
-                    onSelect = { onFilterChange(SurahFilter.entries[it]) },
-                )
-            }
-        }
         AnimatedVisibility(
             visible = showTabs,
             enter = if (reduced) {
@@ -177,7 +169,7 @@ internal fun SmartResultCard(
                     Modifier
                 },
             ),
-        onClick = onOpen,
+        onClick = tracked("smart_result_card_open", onOpen),
         contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
@@ -214,10 +206,24 @@ internal fun ListEmptyState(
     modifier: Modifier = Modifier,
     /** Replaces the hint of an empty search (the "Juz" tab hints at juz numbers, not at surah names). */
     searchBody: String? = null,
+    /** What was typed: the title of the empty search names it. */
+    query: String = "",
+    /** The button "Clear search" of the empty search. */
+    onClearSearch: () -> Unit = {},
 ) {
-    val (title, body) = when {
-        isSearching -> copy.noResultsTitle to (searchBody ?: copy.noResultsBody)
-        filter == SurahFilter.Learning -> copy.emptyLearningTitle to copy.emptyLearningBody
+    if (isSearching) {
+        // The state "Search, empty": a symbol (never a drawing), the query in the title, one button.
+        StateView(
+            StateScreen.SEARCH,
+            StateKind.EMPTY,
+            modifier = modifier.padding(top = QhSpacing.x8),
+            title = rememberStateCopy().searchEmpty(query.trim()),
+            message = searchBody ?: copy.noResultsBody,
+        ) { onClearSearch() }
+        return
+    }
+    val (title, body) = when (filter) {
+        SurahFilter.Learning -> copy.emptyLearningTitle to copy.emptyLearningBody
         else -> copy.emptyLearnedTitle to copy.emptyLearnedBody
     }
     EmptyState(title = title, message = body, modifier = modifier.padding(top = QhSpacing.x8))

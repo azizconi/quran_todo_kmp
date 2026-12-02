@@ -1,0 +1,14 @@
+# Copy to wrangler.toml and edit. Never put the API key here.
+name = "quran-translation-audio"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "quran-translation-audio"
+
+[vars]
+ALLOW_GENERATE = "0"          # set to "1" only while you want first-request generation
+RATE_LIMIT_PER_MIN = "20"     # generations per IP per minute (best effort, per isolate)
+
+# Secret (not in this file):  npx wrangler secret put ELEVENLABS_API_KEY

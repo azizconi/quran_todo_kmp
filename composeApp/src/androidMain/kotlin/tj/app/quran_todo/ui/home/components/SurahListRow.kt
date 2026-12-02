@@ -2,6 +2,8 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,14 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.SurahNumberBadge
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.home.SurahRowUi
 import tj.app.quran_todo.ui.i18n.HomeCopy
 import tj.app.quran_todo.ui.i18n.ayahCountLabel
@@ -62,6 +71,8 @@ internal class RowTexts(
     val learningPercentPattern: String,
     val pinned: String,
     val inPlan: String,
+    /** The spoken label of the visible "..." button that opens the surah sheet (the twin of the long press). */
+    val actions: String,
 ) {
     /**
      * What a screen reader says about the status of a row: "Not started", "Memorizing, 40% memorized"
@@ -86,6 +97,7 @@ internal class RowTexts(
             learningPercentPattern = copy.learningPercentPattern,
             pinned = copy.pinned,
             inPlan = copy.inPlan,
+            actions = copy.surahActions,
         )
     }
 }
@@ -94,10 +106,15 @@ internal class RowTexts(
 internal const val LargeFontScale = 1.15f
 
 /** One line with an ellipsis at the usual size, two lines for large text ("Opening · 7 ayahs" must stay readable). */
-internal fun subtitleMaxLines(fontScale: Float): Int = if (fontScale > LargeFontScale) 2 else 1
+internal fun subtitleMaxLines(fontScale: Float): Int = when {
+    // From 1.3 nothing is cut: at 200% the line wraps as far as it needs.
+    fontScale >= 1.3f -> Int.MAX_VALUE
+    fontScale > LargeFontScale -> 2
+    else -> 1
+}
 
 /**
- * A surah row: the numbered medallion (its shape and fill carry the status, its arc the progress), the
+ * A surah row: the numbered round badge (its shape and fill carry the status, its arc the progress), the
  * name, "meaning · N ayahs" and the Arabic name. No status pill: long press opens the surah sheet.
  * [origin] is `Origin.LIST` or `Origin.SEARCH` and feeds the shared element keys, so the reader's
  * header can grow out of this row. [celebration] != 0 plays a burst over the badge.
@@ -112,7 +129,14 @@ internal fun SurahListRow(
     onOpen: (surah: Int) -> Unit,
     onLongPress: (surah: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** The visible twin of the long press: opens the surah sheet (status, pin, listen). */
+    onMore: (surah: Int) -> Unit = onLongPress,
+    /** The quick actions (swipe and the long-press menu); null keeps the long press going straight to [onLongPress]. */
+    quick: SurahQuickActions? = null,
+    copy: HomeCopy? = null,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptics = LocalHaptics.current
     val colors = QhTheme.colors
     val type = QhTheme.type
     val subtitle = remember(row.translatedName, row.ayahCount, texts.language) {
@@ -123,19 +147,31 @@ internal fun SurahListRow(
     val statusLabel = texts.stateOf(row.status, row.learnedFraction)
     val subtitleLines = subtitleMaxLines(LocalDensity.current.fontScale)
     Column(modifier.fillMaxWidth()) {
+      SurahSwipeRow(row, if (copy != null) quick else null) {
+      Box {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .sharedBoundsKey(SharedKeys.surahContainer(origin, row.number), SharedResize.Remeasure)
                 .pressable(
-                    onClick = { onOpen(row.number) },
-                    onLongClick = { onLongPress(row.number) },
+                    onClick = tracked("surah_list_row_open") { onOpen(row.number) },
+                    onLongClick = trackedLongPress("surah_list_row_menu_open") {
+                        if (quick != null && copy != null) {
+                            haptics.perform(HapticKind.LongPress)
+                            menuOpen = true
+                        } else {
+                            onLongPress(row.number)
+                        }
+                    },
                     scale = RowPressScale,
                     enabled = row.canOpen,
                     onClickLabel = texts.open,
                 )
-                .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3)
+                .padding(start = QhSpacing.screen, top = QhSpacing.x3, bottom = QhSpacing.x3)
                 .semantics(mergeDescendants = true) {
+                    // The «⋯» button is gone from the row: TalkBack reaches the same actions by a custom action.
+                    customActions = listOf(CustomAccessibilityAction("${texts.actions}: ${row.name}") { onMore(row.number); true })
                     contentDescription = buildString {
                         append(row.name)
                         if (subtitle.isNotEmpty()) append(", ").append(subtitle)
@@ -163,12 +199,13 @@ internal fun SurahListRow(
                         text = row.name,
                         style = type.title2,
                         color = colors.ink,
-                        maxLines = 2,
+                        maxLines = if (LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .sharedBoundsKey(SharedKeys.surahTitle(origin, row.number), SharedResize.Scale),
                     )
+                    StatusMark(row.status, texts)
                     if (row.isPinned) {
                         Icon(Icons.Rounded.PushPin, contentDescription = null, tint = colors.gold, modifier = Modifier.size(14.dp))
                     }
@@ -195,6 +232,13 @@ internal fun SurahListRow(
                 )
             }
         }
+        Spacer(Modifier.width(QhSpacing.screen))
+      }
+      if (quick != null && copy != null) {
+          SurahQuickMenu(expanded = menuOpen, row = row, copy = copy, actions = quick, onDismiss = { menuOpen = false })
+      }
+      }
+      }
         // The hairline starts under the name, not under the badge.
         Box(
             Modifier
@@ -204,6 +248,18 @@ internal fun SurahListRow(
                 .background(colors.hairline),
         )
     }
+}
+
+/** The text mark after the name (mockup Quran): «✓ выучено» in green, «• учу» in amber; nothing for a surah not started. */
+@Composable
+private fun StatusMark(status: SurahTodoStatus?, texts: RowTexts) {
+    val colors = QhTheme.colors
+    val (text, color) = when (status) {
+        SurahTodoStatus.LEARNED -> "\u2713 ${texts.learned.lowercase()}" to colors.learned
+        SurahTodoStatus.LEARNING -> "\u2022 ${texts.learning.lowercase()}" to colors.learning
+        null -> return
+    }
+    Text(text = text, style = QhTheme.type.label, color = color)
 }
 
 /** A small gold label for the surah the plan is learning now. */

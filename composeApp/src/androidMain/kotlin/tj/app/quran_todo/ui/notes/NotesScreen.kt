@@ -1,10 +1,6 @@
 package tj.app.quran_todo.ui.notes
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +18,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
@@ -31,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,29 +44,36 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.hifz.EpochDays
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.LoadingGateBox
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.QhSearchField
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
-import tj.app.quran_todo.ui.i18n.AnalyticsCopy
 import tj.app.quran_todo.ui.i18n.analyticsCopy
 import tj.app.quran_todo.ui.i18n.planCopy
 import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
-
-/** How long the "Note deleted - Undo" bar stays. */
-private const val UndoMillis = 5_000L
+import androidx.compose.foundation.layout.Column
+import tj.app.quran_todo.ui.features.FeatureId
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoBar
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.rememberUndoHandle
+import tj.app.quran_todo.ui.undo.undoRowMotion
+import tj.app.quran_todo.ui.season.FeatureLead
 
 /**
  * "My notes" (`Dest.Notes`, task F5a): every note of an ayah, newest first, with a search over the text. A tap opens the reader at the
@@ -89,7 +90,7 @@ fun NotesScreen(
     val copy = remember(language) { analyticsCopy(language) }
     LaunchedEffect(viewModel, language) { viewModel.setLanguage(language) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    var undo by remember { mutableStateOf<NoteItem?>(null) }
+    val undo = rememberUndoHandle<NoteItem>(UndoKind.NOTE, onRestore = { viewModel.restore(it) })
     val today = remember { EpochDays.now() }
     val plan = remember(language) { planCopy(language) }
 
@@ -104,13 +105,26 @@ fun NotesScreen(
 
     Box(Modifier.fillMaxSize().background(QhTheme.colors.bg)) {
         when {
-            !ui.ready -> Skeleton(
-                Modifier.fillMaxWidth().padding(top = topPadding).padding(horizontal = QhSpacing.screen).height(96.dp),
-                QhTheme.shapes.lg,
-            )
+            // The rule of waiting: nothing for 300 ms, then the placeholder, and after 5 s the line "Loading...".
+            !ui.ready -> LoadingGateBox(
+                loading = true,
+                modifier = Modifier.padding(top = topPadding),
+                skeleton = {
+                    Skeleton(
+                        Modifier.fillMaxWidth().padding(horizontal = QhSpacing.screen).height(96.dp),
+                        QhTheme.shapes.lg,
+                    )
+                },
+            ) {}
 
-            ui.total == 0 -> Box(Modifier.fillMaxSize().padding(top = topPadding), contentAlignment = Alignment.Center) {
-                EmptyState(title = copy.notesEmptyTitle, message = copy.notesEmptyBody)
+            // Nothing yet: the lead line says what notes are, the empty state teaches the first one and goes to where it is made.
+            ui.total == 0 -> Column(Modifier.fillMaxSize().padding(top = topPadding).padding(horizontal = QhSpacing.screen)) {
+                FeatureLead(FeatureId.NOTES)
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    StateView(StateScreen.NOTES, StateKind.EMPTY) {
+                        onOpenReader(Dest.Reader(surah = 1, ayah = 1, origin = "notes"))
+                    }
+                }
             }
 
             else -> LazyColumn(
@@ -124,6 +138,7 @@ fun NotesScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {
+                item(key = "lead") { FeatureLead(FeatureId.NOTES) }
                 item(key = "search") {
                     QhSearchField(
                         value = ui.query,
@@ -134,18 +149,25 @@ fun NotesScreen(
                 }
                 if (ui.items.isEmpty()) {
                     item(key = "no-match") {
-                        EmptyState(title = copy.notesNoMatchTitle, message = copy.notesNoMatchBody)
+                        StateView(
+                            StateScreen.SEARCH,
+                            StateKind.EMPTY,
+                            title = copy.notesNoMatchTitle,
+                            message = copy.notesNoMatchBody,
+                        ) { viewModel.setQuery("") }
                     }
                 }
                 items(ui.items, key = { it.key }) { note ->
                     NoteRow(
+                        modifier = undoRowMotion(),
                         note = note,
                         title = copy.notesAyah(ui.nameOf(note.surah), note.ayah),
                         date = plan.dateLabel(EpochDays.ofMillis(note.updatedAtMillis, TimeZone.currentSystemDefault()), today),
+                        deleteDescription = copy.notesDeleteDescription,
                         onOpen = { onOpenReader(Dest.Reader(surah = note.surah, ayah = note.ayah, origin = Origin.SEARCH)) },
                         onDelete = {
                             viewModel.delete(note)
-                            undo = note
+                            undo.offer(note)
                         },
                     )
                 }
@@ -161,20 +183,16 @@ fun NotesScreen(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("notes_screen_back", onBack),
                     filled = false,
                 )
             },
         )
         UndoBar(
-            note = undo,
-            copy = copy,
-            onUndo = {
-                undo?.let(viewModel::restore)
-                undo = null
-            },
-            onTimeout = { undo = null },
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = navigationBottom + QhSpacing.x4, start = QhSpacing.screen, end = QhSpacing.screen),
+            handle = undo,
+            kind = UndoKind.NOTE,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            itemName = { "${it.surah}:${it.ayah}" },
         )
     }
 }
@@ -182,17 +200,21 @@ fun NotesScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NoteRow(
+    modifier: Modifier = Modifier,
     note: NoteItem,
     title: String,
     date: String,
+    deleteDescription: String,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.lg
+    val haptics = LocalHaptics.current
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
+                haptics.perform(HapticKind.Tick)
                 onDelete()
                 true
             } else {
@@ -201,17 +223,20 @@ private fun NoteRow(
         },
     )
     SwipeToDismissBox(
+        modifier = modifier,
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
+            // The red shows only while the row is being swiped, never at rest (the card has rounded corners).
+            val swiping = state.dismissDirection == SwipeToDismissBoxValue.EndToStart && state.progress > 0.01f
             Box(
                 Modifier
                     .fillMaxSize()
                     .clip(shape)
-                    .background(colors.danger),
+                    .then(if (swiping) Modifier.background(colors.danger) else Modifier),
                 contentAlignment = Alignment.CenterEnd,
             ) {
-                Icon(
+                if (swiping) Icon(
                     imageVector = Icons.Rounded.Delete,
                     contentDescription = null,
                     tint = colors.onDanger,
@@ -220,73 +245,45 @@ private fun NoteRow(
             }
         },
     ) {
-        QhCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "$title. ${note.text}. $date"
-                },
-            onClick = onOpen,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            QhCard(
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "$title. ${note.text}. $date"
+                    },
+                onClick = tracked("note_row_open", onOpen),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = title,
+                        style = QhTheme.type.title2,
+                        color = colors.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(text = date, style = QhTheme.type.label, color = colors.inkSecondary, modifier = Modifier.padding(start = QhSpacing.x2))
+                }
+                Spacer(Modifier.height(QhSpacing.x1))
                 Text(
-                    text = title,
-                    style = QhTheme.type.title2,
-                    color = colors.ink,
-                    maxLines = 1,
+                    text = note.text,
+                    style = QhTheme.type.body,
+                    color = colors.inkSecondary,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
                 )
-                Text(text = date, style = QhTheme.type.label, color = colors.inkSecondary, modifier = Modifier.padding(start = QhSpacing.x2))
             }
-            Spacer(Modifier.height(QhSpacing.x1))
-            Text(
-                text = note.text,
-                style = QhTheme.type.body,
-                color = colors.inkSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+            QhIconButton(
+                icon = Icons.Rounded.Delete,
+                contentDescription = deleteDescription,
+                onClick = tracked("note_row_delete") {
+                    haptics.perform(HapticKind.Tick)
+                    onDelete()
+                },
+                filled = false,
+                tint = colors.inkSecondary,
             )
-        }
-    }
-}
-
-@Composable
-private fun UndoBar(
-    note: NoteItem?,
-    copy: AnalyticsCopy,
-    onUndo: () -> Unit,
-    onTimeout: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = QhTheme.colors
-    LaunchedEffect(note) {
-        if (note != null) {
-            delay(UndoMillis)
-            onTimeout()
-        }
-    }
-    AnimatedVisibility(
-        visible = note != null,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
-        modifier = modifier,
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(QhSpacing.x4))
-                .background(colors.ink)
-                .padding(start = QhSpacing.x4, end = QhSpacing.x2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = copy.notesDeleted,
-                style = QhTheme.type.callout,
-                color = colors.bg,
-                modifier = Modifier.weight(1f).padding(vertical = QhSpacing.x3),
-            )
-            TextButton(onClick = onUndo) { Text(text = copy.notesUndo, style = QhTheme.type.label, color = colors.gold) }
         }
     }
 }

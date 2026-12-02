@@ -1,0 +1,59 @@
+{
+  "editions": [
+    {
+      "key": "qc:84",
+      "language": "en",
+      "file": "qc_84.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 304847,
+      "sha256": "bafd6750c061ba3fe7a95ce8ea312a8dec17e2bd3d750e08327e5defee75c743",
+      "fetchedAt": "2026-12-01T02:24:31Z",
+      "source": "https://api.quran.com/api/v4/quran/translations/84"
+    },
+    {
+      "key": "ru.muntahab",
+      "language": "ru",
+      "file": "ru.muntahab.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 761219,
+      "sha256": "3a6143c190405b1b44731efe2a0f4f60109c10ffa0f666ecf0ff964a2fb826d4",
+      "fetchedAt": "2026-12-01T02:24:35Z",
+      "source": "https://api.alquran.cloud/v1/quran/ru.muntahab"
+    },
+    {
+      "key": "qe:turkish_shahin",
+      "language": "tr",
+      "file": "qe_turkish_shahin.tsvgz",
+      "version": "1.0.0",
+      "ayahs": 6236,
+      "bytes": 331172,
+      "sha256": "4f3dce07d91be2473100e42a08f4d776fdc804b8fa58e90c81aea77229639869",
+      "fetchedAt": "2026-11-30T14:37:45Z",
+      "source": "https://quranenc.com/en/browse/turkish_shahin"
+    },
+    {
+      "key": "qe:tajik_arifi",
+      "language": "tg",
+      "file": "qe_tajik_arifi.tsvgz",
+      "version": "1.0.2",
+      "ayahs": 6236,
+      "bytes": 421229,
+      "sha256": "34f80cc0852ff5d8acb7644ac4716910c358e9934bd7fd51a76296c3f484f5fd",
+      "fetchedAt": "2026-11-23T11:37:52Z",
+      "source": "https://quranenc.com/en/browse/tajik_arifi"
+    },
+    {
+      "key": "qe:uzbek_sadiq",
+      "language": "uz",
+      "file": "qe_uzbek_sadiq.tsvgz",
+      "version": null,
+      "ayahs": 6236,
+      "bytes": 583188,
+      "sha256": "fd0ca0409d82fdbad353837f7814f70e87611eb8d0e2c6bc8692121129ab091c",
+      "fetchedAt": "2026-11-23T11:38:24Z",
+      "source": "https://quranenc.com/en/browse/uzbek_sadiq"
+    }
+  ]
+}

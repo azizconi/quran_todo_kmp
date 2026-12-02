@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -135,7 +136,7 @@ internal fun FontCarousel(
                 selected = font == selected,
                 descriptions = descriptions,
                 height = cardHeight,
-                onClick = {
+                onClick = tracked("font_carousel_select") {
                     onSelect(font)
                     scope.launch { listState.bringIntoView(index, animate = !reduced) }
                 },

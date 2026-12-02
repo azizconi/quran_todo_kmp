@@ -8,7 +8,7 @@ import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.LessonPlan
 import tj.app.quran_todo.hifz.schedule.LessonTomorrow
-import tj.app.quran_todo.presentation.home.QuranLoadState
+import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.OnboardingGoal
 import kotlin.test.Test
@@ -51,6 +51,7 @@ class HomeStateBuilderTest {
         index = index,
         statuses = statuses,
         coveredAyahs = covered,
+        learnedAyahs = covered,
         planQueue = planQueue,
         lesson = lesson,
         chapterNames = names,
@@ -273,6 +274,19 @@ class HomeStateBuilderTest {
         assertEquals(listOf(2, 3, 1), recent.map { it.surah })
         assertEquals(listOf(true, true, false), recent.map { it.pinned })
         assertEquals("Al-Baqarah", recent[0].name)
+    }
+
+    @Test
+    fun youReadNeverRepeatsTheSurahOfContinue() {
+        val base = HomeStateBuilder.buildBase(sources(lastRead = LastReadPosition(2, 5, null), recent = listOf(2, 1, 3)))
+        assertEquals(2, base.continueItem!!.surah)
+        assertEquals(listOf(1, 3), base.recent.map { it.surah })
+    }
+
+    @Test
+    fun continueKnowsTheMushafPageOfItsPlace() {
+        val item = HomeStateBuilder.buildBase(sources(lastRead = LastReadPosition(2, 255, null))).continueItem!!
+        assertTrue(item.page in 1..604)
     }
 
     @Test

@@ -24,7 +24,7 @@ import tj.app.quran_todo.R
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
-import tj.app.quran_todo.presentation.home.HomeViewModel
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.ui.state.UiPrefs
 

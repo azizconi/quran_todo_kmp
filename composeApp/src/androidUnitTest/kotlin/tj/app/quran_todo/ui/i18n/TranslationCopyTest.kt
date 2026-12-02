@@ -66,11 +66,29 @@ class TranslationCopyTest {
     }
 
     @Test
+    fun theOnDeviceLabelIsThereInAllLanguages() {
+        assertEquals("На устройстве", translationCopy(AppLanguage.RU).onDevice)
+        assertEquals("On this device", translationCopy(AppLanguage.EN).onDevice)
+        assertEquals("Дар дастгоҳ", translationCopy(AppLanguage.TG).onDevice)
+        assertEquals("Qurilmada", translationCopy(AppLanguage.UZ).onDevice)
+        assertEquals("Cihazda", translationCopy(AppLanguage.TR).onDevice)
+    }
+
+    @Test
     fun noStarSignIsUsed() {
         AppLanguage.entries.forEach { language ->
             translationCopy(language).strings().values.forEach { value ->
                 assertTrue(value.none { it in "★☆✦✧✩✪✫✬✭✮✯⭐✡" }, "$language: $value")
             }
+        }
+    }
+
+    @Test
+    fun quranEncLineWithoutVersionNamesOnlyTheSource() {
+        AppLanguage.entries.forEach { language ->
+            val copy = translationCopy(language)
+            assertEquals("QuranEnc.com", copy.quranEnc(null), "$language")
+            assertTrue(copy.quranEnc("1.0.4").contains("1.0.4"), "$language")
         }
     }
 }

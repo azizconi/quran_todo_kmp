@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.catalog
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -71,12 +74,15 @@ import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.components.AnimatedCheckmark
 import tj.app.quran_todo.ui.components.ArabesqueLattice
-import tj.app.quran_todo.ui.components.AyahRosette
+import tj.app.quran_todo.ui.components.AyahNumberRing
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.InkIllustration
+import tj.app.quran_todo.ui.ink.InkId
 import tj.app.quran_todo.ui.components.AyahWheel
 import tj.app.quran_todo.ui.components.Calligraphy
 import tj.app.quran_todo.ui.components.CalligraphyText
 import tj.app.quran_todo.ui.components.EmptyState
-import tj.app.quran_todo.ui.components.Medallion
+import tj.app.quran_todo.ui.components.RoundMark
 import tj.app.quran_todo.ui.components.MihrabCalligraphy
 import tj.app.quran_todo.ui.components.OrnamentDivider
 import tj.app.quran_todo.ui.components.ProgressRing
@@ -109,7 +115,11 @@ import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
 import tj.app.quran_todo.ui.components.rememberToaster
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.motion.AnimatedPlayPauseIcon
+import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.motion.CelebrationBurst
 import tj.app.quran_todo.ui.motion.rememberStaggerState
 import tj.app.quran_todo.ui.motion.staggeredEnter
@@ -196,7 +206,7 @@ private fun CatalogList(
                             QhChip(
                                 label = entry.name.lowercase().replaceFirstChar { it.uppercase() },
                                 selected = entry == palette,
-                                onClick = { onPalette(entry) },
+                                onClick = tracked("catalog_list_palette") { onPalette(entry) },
                             )
                         }
                     }
@@ -205,7 +215,7 @@ private fun CatalogList(
                             title = "Reduce motion",
                             description = "Springs snap, no particles, no stagger",
                             checked = reduceMotion,
-                            onCheckedChange = onReduceMotion,
+                            onCheckedChange = trackedValue("catalog_list_reduce_motion", onReduceMotion),
                             icon = Icons.Rounded.Speed,
                         )
                     }
@@ -219,7 +229,7 @@ private fun CatalogList(
             item("status") { Section("Status pill") { StatusDemo() } }
             item("badges") { Section("Surah number badge") { BadgesDemo() } }
             item("ornaments") { Section("Ornaments") { OrnamentsDemo() } }
-            item("rosettes") { Section("Ayah rosette") { RosettesDemo() } }
+            item("number-rings") { Section("Ayah number ring") { NumberRingsDemo() } }
             item("progress") { Section("Progress ring and bar") { ProgressDemo() } }
             item("counter") { Section("Animated counter") { CounterDemo() } }
             item("wheel") { Section("Ayah wheel") { WheelDemo() } }
@@ -227,9 +237,11 @@ private fun CatalogList(
             item("slider") { Section("Slider") { SliderDemo() } }
             item("skeleton") { Section("Skeleton") { SkeletonDemo() } }
             item("empty") { Section("Empty state") { EmptyDemo() } }
+            item("ink") { Section("Иллюстрации (9)") { InkDemo() } }
             item("toast") { Section("Toast") { ToastDemo() } }
             item("sheet") { Section("Sheet") { SheetDemo() } }
             item("celebration") { Section("Celebration") { CelebrationDemo() } }
+            item("motion") { Section("Движение и отклик") { MotionDemo() } }
         }
         QhLargeTopBar(
             title = "Catalog",
@@ -239,7 +251,7 @@ private fun CatalogList(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    onClick = onBack,
+                    onClick = tracked("catalog_list_back", onBack),
                     filled = false,
                 )
             },
@@ -384,7 +396,7 @@ private fun LoadingButton() {
     var loading by remember { mutableStateOf(true) }
     QhButton(
         text = if (loading) "Loading" else "Tap to load",
-        onClick = { loading = true },
+        onClick = tracked("loading_button_loading") { loading = true },
         size = QhButtonSize.M,
         loading = loading,
     )
@@ -436,7 +448,7 @@ private fun ChipsDemo() {
                 QhChip(
                     label = label,
                     selected = label in selected,
-                    onClick = { selected = if (label in selected) selected - label else selected + label },
+                    onClick = tracked("chips_demo_selected") { selected = if (label in selected) selected - label else selected + label },
                 )
             }
             QhChip(label = "Disabled", selected = false, onClick = {}, enabled = false)
@@ -478,7 +490,7 @@ private fun StatusDemo() {
             QhStatus.entries.forEach { StatusPill(it, labels.getValue(it)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3), verticalAlignment = Alignment.CenterVertically) {
-            StatusPill(status, labels.getValue(status), onClick = {
+            StatusPill(status, labels.getValue(status), onClick = tracked("status_demo_status") {
                 status = QhStatus.entries[(status.ordinal + 1) % QhStatus.entries.size]
             })
             Text("tap to cycle (morphs)", style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
@@ -514,7 +526,7 @@ private fun BadgesDemo() {
             }
             QhButton(
                 text = if (learned) "Reset" else "Learned",
-                onClick = {
+                onClick = tracked("badges_demo_learned") {
                     learned = !learned
                     if (learned) burst++
                 },
@@ -533,9 +545,9 @@ private fun OrnamentsDemo() {
     var replay by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
         Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
-            Medallion(size = 24.dp)
-            Medallion(size = 48.dp)
-            Medallion(size = 72.dp, strokeWidth = 2.dp, fill = QhTheme.colors.goldContainer)
+            RoundMark(size = 24.dp)
+            RoundMark(size = 48.dp)
+            RoundMark(size = 72.dp, strokeWidth = 2.dp, fill = QhTheme.colors.goldContainer)
             key(replay) { AnimatedCheckmark(size = 48.dp) }
             QhButton("Replay", { replay++ }, variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
         }
@@ -589,17 +601,17 @@ private fun OrnamentsDemo() {
     }
 }
 
-// -- Rosettes --------------------------------------------------------------------------------------
+// -- Number rings --------------------------------------------------------------------------------------
 
 @Composable
-private fun RosettesDemo() {
+private fun NumberRingsDemo() {
     Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
-        AyahRosette(1)
-        AyahRosette(12, status = AyahTodoStatus.LEARNING)
-        AyahRosette(55, status = AyahTodoStatus.LEARNED)
-        AyahRosette(7, weak = true)
-        AyahRosette(286, status = AyahTodoStatus.LEARNED, weak = true)
-        AyahRosette(255, size = 56.dp, status = AyahTodoStatus.LEARNING)
+        AyahNumberRing(1)
+        AyahNumberRing(12, status = AyahTodoStatus.LEARNING)
+        AyahNumberRing(55, status = AyahTodoStatus.LEARNED)
+        AyahNumberRing(7, weak = true)
+        AyahNumberRing(286, status = AyahTodoStatus.LEARNED, weak = true)
+        AyahNumberRing(255, size = 56.dp, status = AyahTodoStatus.LEARNING)
     }
 }
 
@@ -616,7 +628,7 @@ private fun ProgressDemo() {
             }
             QhButton(
                 text = "Animate",
-                onClick = { progress = if (progress >= 0.95f) 0f else (progress + 0.3f).coerceAtMost(1f) },
+                onClick = tracked("progress_demo_progress") { progress = if (progress >= 0.95f) 0f else (progress + 0.3f).coerceAtMost(1f) },
                 variant = QhButtonVariant.Tonal,
                 size = QhButtonSize.S,
             )
@@ -684,7 +696,7 @@ private fun RowsDemo() {
             title = "Haptic feedback",
             description = "A light tick on every tap",
             checked = haptics,
-            onCheckedChange = { haptics = it },
+            onCheckedChange = trackedValue("rows_demo_tap") { haptics = it },
             icon = Icons.Rounded.Vibration,
             iconTint = colors.primary,
         )
@@ -692,7 +704,7 @@ private fun RowsDemo() {
         QhSwitchRow(
             title = "Autoplay",
             checked = autoplay,
-            onCheckedChange = { autoplay = it },
+            onCheckedChange = trackedValue("rows_demo_autoplay") { autoplay = it },
             icon = Icons.Rounded.PlayArrow,
             iconTint = colors.gold,
         )
@@ -760,6 +772,7 @@ private fun SkeletonDemo() {
         SkeletonRow()
         SkeletonRow()
         Skeleton(Modifier.fillMaxWidth().height(96.dp), QhTheme.shapes.lg)
+        AyahSkeleton(Modifier.padding(top = QhSpacing.x3))
     }
 }
 
@@ -772,6 +785,26 @@ private fun EmptyDemo() {
             actionLabel = "Clear search",
             onAction = {},
         )
+    }
+}
+
+/** All nine drawings of the app (phase 5): "Replay" draws them again; the size follows the font scale of the system. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun InkDemo() {
+    var round by remember { mutableStateOf(0) }
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+        QhButton("Replay", { round++ }, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+            for (id in InkId.entries) {
+                androidx.compose.runtime.key(id, round) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        InkIllustration(id)
+                        Text(id.catalogCode, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -799,7 +832,7 @@ private fun SheetDemo() {
         QhSheet(onDismiss = { show = false }, sheetState = sheetState) {
             Text("Surah status", style = QhTheme.type.title1, color = QhTheme.colors.ink)
             Spacer(Modifier.height(QhSpacing.x3))
-            StatusPill(QhStatus.Learning, "Memorizing", onClick = { expanded = !expanded })
+            StatusPill(QhStatus.Learning, "Memorizing", onClick = tracked("sheet_demo_expanded") { expanded = !expanded })
             if (expanded) {
                 Spacer(Modifier.height(QhSpacing.x3))
                 Text(
@@ -811,7 +844,7 @@ private fun SheetDemo() {
             Spacer(Modifier.height(QhSpacing.x5))
             QhButton(
                 text = "Done",
-                onClick = { scope.launch { sheetState.hide() }.invokeOnCompletion { show = false } },
+                onClick = tracked("sheet_demo_hide") { scope.launch { sheetState.hide() }.invokeOnCompletion { show = false } },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -824,5 +857,61 @@ private fun CelebrationDemo() {
     Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
         QhButton("Celebrate", { burst++ })
         CelebrationBurst(trigger = burst)
+    }
+}
+
+// -- Motion and haptics (phase 0 of plan 3) ----------------------------------------------------------
+
+/** One button per haptic kind of the grammar, a pressable card, a rolling number and a play/pause glyph. */
+@Composable
+private fun MotionDemo() {
+    val haptics = LocalHaptics.current
+    val colors = QhTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+        FlowChips {
+            listOf(
+                "Выбор — сегмент" to HapticKind.Segment,
+                "Выбор — шаг" to HapticKind.Step,
+                "Лёгкий" to HapticKind.Tick,
+                "Средний" to HapticKind.LongPress,
+                "Успех" to HapticKind.Success,
+                "Тишина — ошибки" to HapticKind.Reject,
+            ).forEach { (label, kind) ->
+                QhButton(label, { haptics.perform(kind) }, variant = QhButtonVariant.Tonal, size = QhButtonSize.S)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .pressable(onClick = {}, shape = QhTheme.shapes.lg)
+                .clip(QhTheme.shapes.lg)
+                .background(colors.surface)
+                .border(1.dp, colors.hairline, QhTheme.shapes.lg)
+                .padding(QhSpacing.x4),
+        ) {
+            Text("Карточка с нажатием: сжатие 0,97 и пружина, без отклика", style = QhTheme.type.callout, color = colors.ink)
+        }
+        var count by remember { mutableIntStateOf(8) }
+        Row(horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4), verticalAlignment = Alignment.CenterVertically) {
+            QhIconButton(Icons.Rounded.Remove, "Меньше", { count = (count - 1).coerceAtLeast(0) })
+            AnimatedCounter(count, style = QhTheme.type.display)
+            QhIconButton(Icons.Rounded.Add, "Больше", { count++ })
+        }
+        var playing by remember { mutableStateOf(false) }
+        Box(
+            Modifier
+                .size(QhSpacing.minTouch + 8.dp)
+                .pressable(onClick = tracked("motion_demo_playing") { playing = !playing }, haptic = HapticKind.Tick, shape = CircleShape, highlight = false)
+                .clip(CircleShape)
+                .background(colors.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedPlayPauseIcon(
+                playing = playing,
+                tint = colors.onPrimary,
+                contentDescription = if (playing) "Пауза" else "Играть",
+                modifier = Modifier.size(28.dp),
+            )
+        }
     }
 }

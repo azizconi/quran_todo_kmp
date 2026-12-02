@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.progress.components
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.i18n.rememberDrillCopy
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +65,7 @@ private const val MaxChips = 12
 internal fun HardSpotUi.readerAt(ayah: Int): Dest.Reader = Dest.Reader(surah = surah, ayah = ayah, origin = Origin.MAP)
 
 /**
- * "Hard spots": the surahs with difficult ayahs (the marks inside the passages, from `HifzRepository.hardAyahs()`), the most
+ * "Hard spots" (with a "Train" button that opens the drill): the surahs with difficult ayahs (the marks inside the passages, from `HifzRepository.hardAyahs()`), the most
  * affected first. Each row names the surah and has a chip for every hard ayah; a chip opens the reader at that ayah. Without
  * hard ayahs a calm card says so.
  */
@@ -72,12 +74,14 @@ internal fun HardSpotsSection(
     spots: List<HardSpotUi>,
     copy: ProgressCopy,
     onOpenAyah: (Dest.Reader) -> Unit,
+    onTrain: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val reduced = LocalReducedMotion.current
     Column(modifier.fillMaxWidth()) {
         QhSectionHeader(title = copy.hardTitle)
+        Text(text = copy.hardBody, style = QhTheme.type.callout, color = QhTheme.colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
         if (spots.isEmpty()) {
             NoHardSpots(copy)
@@ -97,7 +101,7 @@ internal fun HardSpotsSection(
                 Box(Modifier.fillMaxWidth().padding(vertical = QhSpacing.x1), contentAlignment = Alignment.Center) {
                     QhButton(
                         text = if (expanded) copy.hardLess else copy.hardMore(spots.size - CollapsedRows),
-                        onClick = { expanded = !expanded },
+                        onClick = tracked("hard_spots_section_expanded") { expanded = !expanded },
                         variant = QhButtonVariant.Ghost,
                         size = QhButtonSize.S,
                         icon = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
@@ -105,6 +109,14 @@ internal fun HardSpotsSection(
                 }
             }
         }
+        // The drill of the hard ayahs (`Dest.HardDrill`): the way from "these are hard" to doing something about it.
+        Spacer(Modifier.height(QhSpacing.x3))
+        QhButton(
+            text = rememberDrillCopy().tileTrain,
+            onClick = tracked("hard_spots_section_train", onTrain),
+            modifier = Modifier.fillMaxWidth(),
+            size = QhButtonSize.L,
+        )
     }
 }
 
@@ -146,7 +158,7 @@ private fun HardSpotRow(
                 QhChip(
                     label = "$ayah",
                     selected = false,
-                    onClick = open,
+                    onClick = tracked("hard_spot_row_open", open),
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = description
                         role = Role.Button

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.reader.components
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,8 +69,8 @@ fun NextSurahCard(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = copy.nextSurah.uppercase(),
-                        style = QhTheme.type.overline,
+                        text = copy.nextSurah,
+                        style = QhTheme.type.label,
                         color = colors.inkSecondary,
                     )
                     Text(
@@ -137,7 +138,7 @@ fun QuranFinishedCard(
         Spacer(Modifier.size(QhSpacing.x4))
         QhButton(
             text = copy.startOver,
-            onClick = onStartOver,
+            onClick = tracked("quran_finished_card_start_over", onStartOver),
             variant = QhButtonVariant.Tonal,
             size = QhButtonSize.M,
         )

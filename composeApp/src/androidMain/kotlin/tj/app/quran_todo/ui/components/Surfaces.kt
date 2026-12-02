@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
@@ -61,12 +62,29 @@ fun Modifier.softShadow(
     }
 }
 
+/**
+ * A glass surface for things that float over content (toast, chrome, pills): the theme `surface` at 92% so a hint of what is
+ * behind shows through, a hairline border and a soft neutral shadow (iOS: radius 10, y 3, black 8% in light and 30% in dark).
+ * Compose cannot blur what is behind an overlay, so the translucency stands in for the blur. Same look as the feed's `scrollGlass`,
+ * plus the shadow.
+ */
+@Composable
+fun Modifier.qhGlass(shape: Shape): Modifier {
+    val colors = QhTheme.colors
+    val shadow = Color.Black.copy(alpha = if (colors.isDark) 0.3f else 0.08f)
+    return this
+        .shadow(elevation = 8.dp, shape = shape, clip = false, ambientColor = shadow, spotColor = shadow)
+        .clip(shape)
+        .background(colors.surface.copy(alpha = 0.92f))
+        .border(1.dp, colors.hairline, shape)
+}
+
 /** Card looks. */
 enum class QhCardStyle {
-    /** `surface` with a hairline outline; flat. */
+    /** `surface`, flat, no outline. */
     Standard,
 
-    /** Gradient `primaryContainer -> surface`, an ogee lattice, a gold hairline and the soft shadow. */
+    /** Same flat look as [Standard] (mockups: one card style); kept so callers still compile. */
     Hero,
 }
 
@@ -96,30 +114,20 @@ fun QhCard(
     } else {
         Modifier
     }
+    // The mockups have one card look: flat white, radius 26, no border, no pattern, no shadow. Hero keeps only the quiet press
+    // (no highlight); the one solid-green card draws its own colour.
     Box(
         modifier
-            .then(if (hero) Modifier.softShadow(shape) else Modifier)
             .then(interaction)
             .clip(shape)
-            .then(
-                if (hero) {
-                    Modifier
-                        .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surface)))
-                        .border(1.dp, colors.gold.copy(alpha = 0.3f), shape)
-                } else {
-                    Modifier
-                        .background(colors.surface)
-                        .border(1.dp, colors.hairline, shape)
-                },
-            ),
+            .background(colors.surface),
     ) {
-        if (hero) ArabesqueLattice(Modifier.matchParentSize())
         Column(Modifier.padding(contentPadding), content = content)
     }
 }
 
 /**
- * A section heading: an uppercase `overline` with an optional [trailing] slot (a count, a link).
+ * A section heading: a quiet `label` (sentence case, never capitals) with an optional [trailing] slot (a count, a link).
  * Announced as a heading by accessibility services.
  */
 @Composable
@@ -130,8 +138,8 @@ fun QhSectionHeader(
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = title.uppercase(),
-            style = QhTheme.type.overline,
+            text = title,
+            style = QhTheme.type.label,
             color = QhTheme.colors.inkSecondary,
             modifier = Modifier
                 .weight(1f)

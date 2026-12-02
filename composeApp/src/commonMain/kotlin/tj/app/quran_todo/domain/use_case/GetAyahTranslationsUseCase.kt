@@ -10,4 +10,8 @@ class GetAyahTranslationsUseCase(private val repository: QuranReferenceRepositor
         expectedCount: Int,
         force: Boolean = false,
     ) = repository.getAyahTranslations(surahNumber, language, expectedCount, force)
+
+    /** The footnotes (task F4b) of the same surah and edition, by global ayah number; call it after [invoke]. */
+    suspend fun footnotes(surahNumber: Int, language: AppLanguage, expectedCount: Int): Map<Int, String> =
+        repository.getAyahFootnotes(surahNumber, language, expectedCount)
 }

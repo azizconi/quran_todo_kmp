@@ -1,0 +1,58 @@
+{
+ "lang": "uz",
+ "screens": {
+  "01_today": {
+   "word": "Dars",
+   "sub1": "Har kuni tayyor:",
+   "sub2": "yangi, yaqinda, takror."
+  },
+  "02_memory": {
+   "word": "Yoddan",
+   "sub1": "Ovoz chiqarib o‘qing —",
+   "sub2": "so‘zlar ovozda ochiladi."
+  },
+  "03_review": {
+   "word": "Reja",
+   "sub1": "Sizning sur’atingiz —",
+   "sub2": "va tugatish sanasi."
+  },
+  "04_follow": {
+   "word": "Ovoz",
+   "sub1": "O‘zingiz o‘qing —",
+   "sub2": "ilova sizni kuzatadi."
+  },
+  "05_listen": {
+   "word": "Qorilar",
+   "sub1": {
+    "play": "12 ta ovoz —",
+    "appstore": "9 ta ovoz —"
+   },
+   "sub2": "va takrorlash navbati sizda."
+  },
+  "09_report": {
+   "word": "Hisobot",
+   "sub1": "Ustoz uchun —",
+   "sub2": "hafta yoki oy uchun."
+  },
+  "10_daily": {
+   "word": "Fon rasmi",
+   "sub1": "Ekranda oyat —",
+   "sub2": "har kuni."
+  },
+  "12_quiz": {
+   "word": "Test",
+   "sub1": "Savollar va o‘xshash oyatlar —",
+   "sub2": "adashmaslik uchun."
+  },
+  "13_feed": {
+   "word": "Varaqlash",
+   "sub1": "Qur’onni varaqlang —",
+   "sub2": "oyatma-oyat, tarjima bilan."
+  }
+ },
+ "banner": {
+  "title": "Hifz",
+  "tag": "Qur’onni varaqlang —",
+  "sub": "va yod oling."
+ }
+}

@@ -20,13 +20,13 @@ class FinalQaFixesTest {
     @Test
     fun aRowSpeaksItsStatusAndTheMemorizedShare() {
         val ru = texts(AppLanguage.RU)
-        assertEquals("Не начал", ru.stateOf(null, 0f))
-        assertEquals("Заучиваю, выучено 40%", ru.stateOf(SurahTodoStatus.LEARNING, 0.4f))
+        assertEquals("Не начато", ru.stateOf(null, 0f))
+        assertEquals("Учу, выучено 40%", ru.stateOf(SurahTodoStatus.LEARNING, 0.4f))
         assertEquals("Выучено", ru.stateOf(SurahTodoStatus.LEARNED, 1f))
 
         val en = texts(AppLanguage.EN)
         assertEquals("Not started", en.stateOf(null, 0f))
-        assertEquals("Memorizing, 40% memorized", en.stateOf(SurahTodoStatus.LEARNING, 0.4f))
+        assertEquals("Learning, 40% memorized", en.stateOf(SurahTodoStatus.LEARNING, 0.4f))
         assertEquals("Memorized", en.stateOf(SurahTodoStatus.LEARNED, 1f))
     }
 
@@ -76,7 +76,7 @@ class FinalQaFixesTest {
         assertEquals(1, subtitleMaxLines(1f))
         assertEquals(1, subtitleMaxLines(1.15f))
         assertEquals(2, subtitleMaxLines(1.16f))
-        assertEquals(2, subtitleMaxLines(1.3f))
-        assertEquals(2, subtitleMaxLines(2f))
+        assertEquals(Int.MAX_VALUE, subtitleMaxLines(1.3f))
+        assertEquals(Int.MAX_VALUE, subtitleMaxLines(2f))
     }
 }

@@ -31,3 +31,12 @@ internal fun HomeSkeletonRow(modifier: Modifier = Modifier) {
 }
 
 private val HeroSkeletonHeight = 196.dp
+
+/** The whole placeholder of the Quran tab; it is shown through the rule of waiting (nothing for 300 ms, a line after 5 s). */
+@Composable
+internal fun HomeSkeleton(rows: Int, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        HomeSkeletonTop()
+        repeat(rows) { HomeSkeletonRow() }
+    }
+}

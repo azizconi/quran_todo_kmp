@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -52,11 +53,12 @@ import kotlinx.coroutines.flow.StateFlow
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
-import tj.app.quran_todo.ui.components.spotlight.SpotlightShape
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTargets
-import tj.app.quran_todo.ui.components.spotlight.spotlightTarget
+import tj.app.quran_todo.ui.components.hints.Hints
+import tj.app.quran_todo.ui.components.hints.InlineHint
+import tj.app.quran_todo.ui.components.hints.LocalHints
 import tj.app.quran_todo.ui.haptics.HapticKind
 import tj.app.quran_todo.ui.i18n.HifzCopy
+import tj.app.quran_todo.ui.i18n.rememberHintsCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.pressable
@@ -94,9 +96,6 @@ interface RecallHost {
 
     /** Answers the ayah at [position] without the reveal first: the progressive hint offers the answers while the ayah is still partly shown. */
     fun markEarly(mark: AyahMark, position: Int)
-
-    /** "Hide more" of the progressive hint: the next quarter of the words of the ayah at [position]. */
-    fun hideMore(position: Int)
 
     /** A tap on the hidden word [word] of the ayah at [position]: it opens and counts as one peek. */
     fun peekWord(position: Int, word: Int)
@@ -189,10 +188,6 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
     val item = session.current
     val mode = host.hintMode
     val words = item?.let { host.words(it.inSurah) }
-    // The progressive hint: "Hide more" takes the place of "Reveal" until the ayah is hidden entirely, and the answers are on offer
-    // from the first hidden quarter on.
-    val step = item?.hideStep ?: 0
-    val hidesMore = mode == HifzHintMode.PROGRESSIVE && words != null && RecallHints.canHideMore(words.wordCount, step)
     var hintOpen by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -203,13 +198,7 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
                 maxWidth >= WideRevealMinWidth -> RevealLayout.Wide
                 else -> RevealLayout.Narrow
             }
-            val action: @Composable (Modifier) -> Unit = { modifier ->
-                if (hidesMore) {
-                    HideMoreButton(copy, host, session.index, modifier)
-                } else {
-                    RevealButton(copy, host, modifier)
-                }
-            }
+            val action: @Composable (Modifier) -> Unit = { modifier -> RevealButton(copy, host, modifier) }
             when (layout) {
                 RevealLayout.Stacked -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     action(Modifier.fillMaxWidth())
@@ -233,23 +222,12 @@ private fun RevealControls(host: RecallHost, session: HifzSession, firstAyah: Bo
                 }
             }
         }
-        if (hidesMore && step > 0) {
-            AnswerPills(host = host, item = item, position = session.index, early = true)
-        }
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            HintChip(label = copy.hintChip(mode), onClick = { hintOpen = true }, modifier = Modifier.align(Alignment.CenterVertically))
-            if (mode == HifzHintMode.PROGRESSIVE && step > 0) {
-                Text(
-                    text = copy.hiddenShare(RecallHints.percentAt(step)),
-                    style = QhTheme.type.label,
-                    color = colors.inkSecondary,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-            }
+            HintChip(label = copy.hintChip(mode), onClick = tracked("reveal_controls_hint_open") { hintOpen = true }, modifier = Modifier.align(Alignment.CenterVertically))
         }
         if (firstAyah) {
             Text(text = copy.peekHint, style = QhTheme.type.label, color = colors.inkSecondary)
@@ -270,27 +248,16 @@ private val WideRevealMinWidth = 360.dp
 private fun RevealButton(copy: HifzCopy, host: RecallHost, modifier: Modifier = Modifier) {
     QhButton(
         text = copy.reveal,
-        onClick = host::reveal,
+        onClick = tracked("reveal_button_reveal", host::reveal),
         modifier = modifier,
         size = QhButtonSize.L,
         icon = Icons.Rounded.Visibility,
     )
 }
 
+/** "Hint: First word": the level that is in force; a tap opens the sheet of the three levels. */
 @Composable
-private fun HideMoreButton(copy: HifzCopy, host: RecallHost, position: Int, modifier: Modifier = Modifier) {
-    QhButton(
-        text = copy.hideMore,
-        onClick = { host.hideMore(position) },
-        modifier = modifier,
-        size = QhButtonSize.L,
-        icon = Icons.Rounded.VisibilityOff,
-    )
-}
-
-/** "Hint: First word": the level that is in force; a tap opens the sheet of the five levels. */
-@Composable
-private fun HintChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HintChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.full
     Row(
@@ -320,7 +287,7 @@ private fun HintChip(label: String, onClick: () -> Unit, modifier: Modifier = Mo
 private fun ListenButton(copy: HifzCopy, listening: Boolean, host: RecallHost, modifier: Modifier = Modifier) {
     QhButton(
         text = if (listening) copy.listenPause else copy.listen,
-        onClick = host::toggleListen,
+        onClick = tracked("listen_button_toggle_listen", host::toggleListen),
         modifier = modifier,
         variant = QhButtonVariant.Tonal,
         size = QhButtonSize.M,
@@ -337,7 +304,7 @@ private fun ListenIconButton(copy: HifzCopy, listening: Boolean, host: RecallHos
         modifier
             .size(QhSpacing.minTouch)
             .pressable(
-                onClick = host::toggleListen,
+                onClick = tracked("listen_icon_button_toggle_listen", host::toggleListen),
                 shape = CircleShape,
                 onClickLabel = label,
             )
@@ -366,12 +333,10 @@ private fun MarkControls(host: RecallHost, session: HifzSession) {
     val copy = host.copy
     val colors = QhTheme.colors
     val item = session.current
-    // The tip "An honest rating" (lesson tour) points at the two answers.
-    val answers = Modifier.spotlightTarget(SpotlightTargets.LessonGrade, SpotlightShape.Rounded(28.dp))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text = copy.markTitle, style = QhTheme.type.callout, color = colors.inkSecondary)
         if (item != null) {
-            AnswerPills(host = host, item = item, position = session.index, early = false, modifier = answers)
+            AnswerPills(host = host, item = item, position = session.index, early = false)
             if (item.suggestsHard) {
                 Text(text = copy.peeked(item.peeks), style = QhTheme.type.label, color = colors.inkSecondary)
             }
@@ -381,20 +346,25 @@ private fun MarkControls(host: RecallHost, session: HifzSession) {
 
 /** The two answers; [early] is before the reveal (the progressive hint, from the first hidden quarter on). */
 @Composable
-private fun AnswerPills(host: RecallHost, item: HifzItem, position: Int, early: Boolean, modifier: Modifier = Modifier) {
+internal fun AnswerPills(host: RecallHost, item: HifzItem, position: Int, early: Boolean, modifier: Modifier = Modifier) {
     val copy = host.copy
     val fontScale = LocalDensity.current.fontScale
-    val onMark: (AyahMark) -> Unit = { mark -> if (early) host.markEarly(mark, position) else host.mark(mark, position) }
+    val hints = LocalHints.current
+    val onMark: (AyahMark) -> Unit = { mark ->
+        hints.markUsed(Hints.LessonGrade)
+        if (early) host.markEarly(mark, position) else host.mark(mark, position)
+    }
     val hardFirst = item.suggestsHard
     if (fontScale > LargeFontScale) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            RememberedPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
+            // The lesson's order: "With a mistake" first (left), "I remember" last (right).
             HardPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
+            RememberedPill(copy, hardFirst, onMark, Modifier.fillMaxWidth())
         }
     } else {
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RememberedPill(copy, hardFirst, onMark, Modifier.weight(1f))
             HardPill(copy, hardFirst, onMark, Modifier.weight(1f))
+            RememberedPill(copy, hardFirst, onMark, Modifier.weight(1f))
         }
     }
 }
@@ -407,8 +377,8 @@ private fun RememberedPill(copy: HifzCopy, quiet: Boolean, onMark: (AyahMark) ->
         container = if (quiet) colors.primaryContainer else colors.primary,
         content = if (quiet) colors.onPrimaryContainer else colors.onPrimary,
         dot = null,
-        haptic = HapticKind.Tick,
-        onClick = { onMark(AyahMark.REMEMBERED) },
+        haptic = HapticKind.Success,
+        onClick = tracked("remembered_pill_mark") { onMark(AyahMark.REMEMBERED) },
         modifier = modifier,
     )
 }
@@ -422,7 +392,7 @@ private fun HardPill(copy: HifzCopy, main: Boolean, onMark: (AyahMark) -> Unit, 
         content = if (main) colors.onDanger else colors.ink,
         dot = if (main) null else colors.due,
         haptic = HapticKind.Segment,
-        onClick = { onMark(AyahMark.HARD) },
+        onClick = tracked("hard_pill_mark") { onMark(AyahMark.HARD) },
         modifier = modifier,
     )
 }
@@ -441,7 +411,7 @@ private fun MarkPill(
     val shape = QhTheme.shapes.full
     Row(
         modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = 56.dp)
             .pressable(onClick = onClick, haptic = haptic, shape = shape, scale = 0.95f, onClickLabel = label)
             .clip(shape)
             .background(container)

@@ -44,4 +44,13 @@ class OnboardingGateTest {
         assertEquals(OnboardingGate.Show, decide(language = true, started = true))
         assertEquals(OnboardingGate.Show, decide(started = true))
     }
+
+    @Test
+    fun theOnboardingIsOverInTheSessionThatFinishesIt() {
+        // The decision of the launch is a snapshot ("show"); once the flag "passed" is written a link or a reminder must open at once.
+        assertEquals(true, OnboardingGate.stillNeeded(OnboardingGate.Show, completedNow = false))
+        assertEquals(false, OnboardingGate.stillNeeded(OnboardingGate.Show, completedNow = true))
+        assertEquals(false, OnboardingGate.stillNeeded(OnboardingGate.Passed, completedNow = false))
+        assertEquals(false, OnboardingGate.stillNeeded(OnboardingGate.ExistingUser, completedNow = true))
+    }
 }

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.hifz
 
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,8 +32,6 @@ import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.ToastKind
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.reader.components.KeepScreenOnEffect
-import tj.app.quran_todo.ui.recording.PassageKey
-import tj.app.quran_todo.ui.recording.VoiceSheetHost
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** The grade sheet comes up this long after the last answer, once the last ayah has folded. */
@@ -51,7 +50,6 @@ fun HifzOverlays(mode: HifzMode) {
     val viewModel = mode.viewModel
     val session = mode.session
     val askingToLeave by viewModel.exitPrompt.collectAsState()
-    val saving by viewModel.saving.collectAsState()
 
     BackHandler(enabled = session != null) { viewModel.requestExit() }
     // Reciting from memory takes time; the screen must not go dark in the middle of it.
@@ -67,44 +65,16 @@ fun HifzOverlays(mode: HifzMode) {
         LeaveSheet(mode = mode, session = session)
     }
 
-    if (session != null) {
-        val range = if (session.firstAyah == session.lastAyah) {
-            "${copy.ayah} ${session.firstAyah}"
-        } else {
-            "${copy.ayah} ${session.firstAyah}–${session.lastAyah}"
-        }
-        VoiceSheetHost(
-            state = mode.voice,
-            key = PassageKey(session.surah, session.firstAyah, session.lastAyah),
-            title = "${mode.surahName} · $range",
-            onListenReciter = mode::listenPassage,
-        )
-    }
-
+    // The grade follows from the answers by the rule of the lesson (RecallGrading): no sheet, the result is written a moment after
+    // the last answer, once the last ayah has folded.
     val finished = session?.finished == true
-    var gradeReady by remember { mutableStateOf(false) }
     LaunchedEffect(finished) {
         if (finished) {
             if (!reduced) delay(GradeDelayMillis)
-            gradeReady = true
-        } else {
-            gradeReady = false
+            val done = viewModel.session.value
+            val result = done?.let { RecallGrading.resultOf(it) }
+            if (result != null) viewModel.finish(result.grade, result.hard)
         }
-    }
-    if (session != null && finished && gradeReady) {
-        val range = if (session.firstAyah == session.lastAyah) {
-            "${copy.ayah} ${session.firstAyah}"
-        } else {
-            "${copy.ayah} ${session.firstAyah}–${session.lastAyah}"
-        }
-        RecallGradeSheet(
-            session = session,
-            title = "${mode.surahName} · $range",
-            copy = copy,
-            busy = saving,
-            onConfirm = viewModel::finish,
-            onDismiss = viewModel::exit,
-        )
     }
 }
 
@@ -145,12 +115,12 @@ private fun LeaveSheet(mode: HifzMode, session: HifzSession) {
             ) {
                 QhButton(
                     text = copy.keepGoing,
-                    onClick = { hideThen(viewModel::dismissExitPrompt) },
+                    onClick = tracked("leave_sheet_hide_then") { hideThen(viewModel::dismissExitPrompt) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 QhButton(
                     text = copy.leave,
-                    onClick = { hideThen(viewModel::exit) },
+                    onClick = tracked("leave_sheet_hide_then_2") { hideThen(viewModel::exit) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,

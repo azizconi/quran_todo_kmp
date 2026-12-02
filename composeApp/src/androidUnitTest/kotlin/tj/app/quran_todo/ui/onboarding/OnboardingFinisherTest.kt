@@ -85,6 +85,9 @@ class OnboardingFinisherTest {
         override fun forecast(plan: HifzPlan, today: Int): Flow<PlanForecast> = error("unused")
         override fun streak(today: Int): Flow<Int> = error("unused")
         override fun streak(today: Flow<Int>): Flow<Int> = error("unused")
+        override fun returnInfo(today: Flow<Int>): Flow<tj.app.quran_todo.hifz.schedule.ReturnInfo> = error("unused")
+        override fun lighterUntil(): Flow<Int?> = error("unused")
+        override suspend fun setLighterWeek(today: Int?) = error("unused")
         override fun pause(today: Int): Flow<PlanPause?> = error("unused")
         override fun pause(today: Flow<Int>): Flow<PlanPause?> = error("unused")
         override fun khatm(): Flow<KhatmState?> = error("unused")
@@ -95,11 +98,15 @@ class OnboardingFinisherTest {
         override fun surahStatuses(): Flow<Map<Int, SurahHifzStatus>> = error("unused")
         override fun coveredCounts(): Flow<Map<Int, Int>> = error("unused")
         override fun coveredAyahs(): Flow<Map<Int, Set<Int>>> = error("unused")
+        override fun learnedAyahs(): Flow<Map<Int, Set<Int>>> = error("unused")
+        override fun coverageStatuses(): Flow<Map<Int, SurahHifzStatus>> = error("unused")
         override fun hardAyahs(): Flow<Map<Int, Set<Int>>> = error("unused")
         override fun surahCoverage(surah: Int): Flow<SurahCoverage> = error("unused")
         override fun reviewLog(fromDay: Int, toDay: Int): Flow<List<ReviewLogEntry>> = error("unused")
         override fun listenLog(fromDay: Int, toDay: Int): Flow<List<ReviewLogEntry>> = error("unused")
         override suspend fun logListened(passageIds: List<Long>, today: Int): Unit = error("unused")
+        override fun hardFirst(): Flow<List<Long>> = error("unused")
+        override suspend fun markHardFirst(passageId: Long): Unit = error("unused")
         override fun oldWeight(): Flow<Int> = flow {
             if (failOldWeight) error("boom: oldWeight")
             emit(known.size * weightOfSurah)
@@ -282,5 +289,58 @@ class OnboardingFinisherTest {
         assertEquals(FinishResult.Done, finisher.finish(commit, today))
         assertEquals(1, passed)
         assertEquals(20, repo.plan?.manzilDays)
+    }
+
+    // ---- phase 4: the screen settings ----
+
+    private val screen = ScreenCommit(
+        goals = setOf(tj.app.quran_todo.ui.today.Goal.MEMORIZE, tj.app.quran_todo.ui.today.Goal.READ),
+        pages = 3,
+        ayahs = 5,
+        minutes = 8,
+        todayVisible = false,
+    )
+
+    @Test
+    fun theScreenIsWrittenAfterThePlanAndBeforeTheFlag() = runTest {
+        val repo = FakeHifz()
+        val order = mutableListOf<String>()
+        val finisher = OnboardingFinisher(repo, writeScreen = { order += "screen(${repo.calls.size})" }) { order += "flag" }
+        val result = finisher.finish(OnboardingCommit(known = listOf(114), plan = plan, screen = screen), today)
+        assertEquals(FinishResult.Done, result)
+        // Two repository writes (markKnown, setPlan) are done when the screen is written; the flag comes after it.
+        assertEquals(listOf("screen(2)", "flag"), order)
+    }
+
+    @Test
+    fun aFailureBetweenThePlanAndTheScreenLeavesThePassedFlagUnsetAndARepeatIsSafe() = runTest {
+        val repo = FakeHifz()
+        var failScreen = true
+        val written = mutableListOf<ScreenCommit>()
+        var passed = 0
+        val finisher = OnboardingFinisher(
+            repo,
+            writeScreen = {
+                written += it
+                if (failScreen) {
+                    failScreen = false
+                    error("disk full")
+                }
+            },
+        ) { passed++ }
+        val commit = OnboardingCommit(known = listOf(114), plan = plan, screen = screen)
+        assertIs<FinishResult.Failed>(finisher.finish(commit, today))
+        assertEquals(0, passed, "not marked as passed")
+        assertEquals(FinishResult.Done, finisher.finish(commit, today))
+        assertEquals(1, passed)
+        assertEquals(listOf(screen, screen), written, "the same values were written twice: a repeat only sets them again")
+        assertEquals(setOf(114), repo.known)
+    }
+
+    @Test
+    fun aCommitWithoutScreenSettingsWritesNoScreen() = runTest {
+        var screens = 0
+        OnboardingFinisher(FakeHifz(), writeScreen = { screens++ }) { }.finish(OnboardingCommit(known = emptyList(), plan = null), today)
+        assertEquals(0, screens)
     }
 }

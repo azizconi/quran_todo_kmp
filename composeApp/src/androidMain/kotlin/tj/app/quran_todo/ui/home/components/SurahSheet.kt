@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -100,7 +103,9 @@ internal fun SurahSheet(
         SurahTodoStatus.LEARNED -> SurahHifzStatus.LEARNED
     }
     val shownTarget = picked?.target ?: SurahStatusChange.targetOf(currentStatus)
-    val coveredCount = coverage?.coveredAyahs?.size ?: Math.round(row.learnedFraction * row.ayahCount)
+    val learnedCount = coverage?.learnedAyahs?.size ?: Math.round(row.learnedFraction * row.ayahCount)
+    // What leaves the repetitions is everything covered, learned or not.
+    val coveredCount = coverage?.coveredAyahs?.size ?: learnedCount
 
     /**
      * Slides the sheet away, then runs [action]: the row behind it changes (the badge pops, the burst
@@ -129,7 +134,7 @@ internal fun SurahSheet(
         if (lost > 0) confirm = Confirm(target, lost) else commit(target)
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4),
@@ -159,7 +164,7 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.NotStarted,
                 accent = colors.inkSecondary,
                 container = colors.surfaceMuted,
-                onClick = { choose(SurahTarget.NotStarted) },
+                onClick = tracked("choose_choose") { choose(SurahTarget.NotStarted) },
                 modifier = Modifier.weight(1f),
             )
             StatusCard(
@@ -168,7 +173,7 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.Learning,
                 accent = colors.learning,
                 container = colors.learningContainer,
-                onClick = { choose(SurahTarget.Learning) },
+                onClick = tracked("choose_choose_2") { choose(SurahTarget.Learning) },
                 modifier = Modifier.weight(1f),
             )
             StatusCard(
@@ -177,14 +182,14 @@ internal fun SurahSheet(
                 selected = shownTarget == SurahTarget.Known,
                 accent = colors.learned,
                 container = colors.learnedContainer,
-                onClick = { choose(SurahTarget.Known) },
+                onClick = tracked("choose_choose_3") { choose(SurahTarget.Known) },
                 modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(QhSpacing.x3))
         // Where the surah stands now: memorized ayahs of all, and the ones marked difficult.
         Text(
-            text = copy.coverageLine(coveredCount, row.ayahCount, coverage?.hardAyahs?.size ?: 0),
+            text = copy.coverageLine(coveredCount, row.ayahCount, coverage?.hardAyahs?.size ?: 0, learned = learnedCount),
             style = type.callout,
             color = colors.inkSecondary,
             modifier = Modifier.padding(horizontal = QhSpacing.x1),
@@ -194,31 +199,31 @@ internal fun SurahSheet(
             icon = Icons.Rounded.PushPin,
             title = if (row.isPinned) copy.unpin else copy.pin,
             tint = colors.gold,
-            onClick = { closeThen(onTogglePin) },
+            onClick = tracked("choose_close_then") { closeThen(onTogglePin) },
         )
         SheetAction(
             icon = Icons.Rounded.Headphones,
             title = copy.listenSurah,
             tint = colors.primary,
             enabled = row.canOpen,
-            onClick = { closeThen(onListen) },
+            onClick = tracked("choose_close_then_2") { closeThen(onListen) },
         )
     }
 
     confirm?.let { pending ->
         AlertDialog(
-            onDismissRequest = { confirm = null },
+            onDismissRequest = trackedDismiss("surah_forget_dialog", { confirm = null }),
             containerColor = colors.surface,
             title = { Text(copy.forgetTitle(pending.lostAyahs), style = type.title1, color = colors.ink) },
             text = { Text(copy.forgetBody, style = type.body, color = colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = copy.forgetConfirm, color = colors.danger, onClick = {
+                QhDialogButton(text = copy.forgetConfirm, color = colors.danger, onClick = tracked("choose_confirm") {
                         confirm = null
                         commit(pending.target)
                     })
             },
             dismissButton = {
-                QhDialogButton(text = copy.cancel, color = colors.primary, onClick = { confirm = null })
+                QhDialogButton(text = copy.cancel, color = colors.primary, onClick = tracked("choose_confirm_2") { confirm = null })
             },
         )
     }

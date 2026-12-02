@@ -2,6 +2,7 @@ package tj.app.quran_todo.hifz.schedule
 
 import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.hifz.model.HifzPlan
+import tj.app.quran_todo.ui.lesson.NewChunks
 import tj.app.quran_todo.hifz.model.Passage
 import tj.app.quran_todo.hifz.model.PassageStage
 import tj.app.quran_todo.hifz.model.PlanPause
@@ -27,6 +28,13 @@ data class LessonItem(
     val overdueDays: Int,
     /** Seconds of one calm recitation of the passage (the audio of "Listen to the old", task F1b); display only. */
     val listenSeconds: Int = 0,
+    /** The mushaf pages the passage covers (the page of its first ayah and of its last); null when a page is not known. */
+    val firstPage: Int? = null,
+    val lastPage: Int? = null,
+    /** The passage was learned yesterday (the ladder step R1): the card says "Yesterday's". */
+    val yesterday: Boolean = false,
+    /** Marked "Hard" ([HardFirst]): it comes first in its block until it is repeated and remembered. */
+    val hardFirst: Boolean = false,
 )
 
 enum class LessonNewState {
@@ -97,6 +105,12 @@ data class LessonPlan(
     val isEmpty: Boolean,
     val tomorrow: LessonTomorrow,
     val paused: PlanPause? = null,
+    /**
+     * The mushaf pages the Old block of today covers (sorted; empty when the block is made by characters or is empty) and the length of
+     * the circle in days: "Old · p. 562-563" and "All the learned text in 7 days".
+     */
+    val oldPages: List<Int> = emptyList(),
+    val oldCycleDays: Int = 0,
 )
 
 class LessonInput(
@@ -108,7 +122,45 @@ class LessonInput(
     val metrics: TextMetrics,
     /** The pause of the plan that [today] is inside of, if any (`PlanPauses.covering`): the lesson of such a day is empty. */
     val pause: PlanPause? = null,
+    /** The last day of "a lighter week" (task U17, [LighterWeek]): until then the new passage is planned at half the pace. */
+    val lighterUntil: Int? = null,
+    /** The passages marked "Hard" ([HardFirst]); they come first in Recent and Old. */
+    val hardFirst: List<Long> = emptyList(),
+    /** The review log of the day before [today] ([NewAmount.afterBadRepetition]); empty when it is not known. */
+    val yesterdayLog: List<ReviewLogEntry> = emptyList(),
+    /** The very first lesson: nothing was ever studied (no record in the log, no passage). Its new passage is one part only. */
+    val firstEver: Boolean = false,
 )
+
+/** How much new there is today, when the days before ask for less. Pure. */
+object NewAmount {
+    /**
+     * Yesterday's R1 was recalled with mistakes in half of the ayahs or more: a repetition done the day after the passage was learned
+     * ([Passage.learnedEpochDay] = the day before the repetition) that got [ReviewGrade.FORGOT] (the grade the answers give from half of
+     * the ayahs on, [tj.app.quran_todo.ui.hifz.RecallGrading.suggest]). The teacher's rule: no new text on top of what was not clean yesterday.
+     */
+    fun afterBadRepetition(yesterdayLog: List<ReviewLogEntry>, passages: List<Passage>, today: Int): Boolean {
+        if (yesterdayLog.isEmpty()) return false
+        val byId = passages.associateBy { it.id }
+        val last = LinkedHashMap<Long, ReviewLogEntry>()
+        for (entry in yesterdayLog) {
+            if (entry.epochDay != today - 1 || entry.kind != ReviewKind.RECENT || entry.passageId == null) continue
+            last.remove(entry.passageId)
+            last[entry.passageId] = entry
+        }
+        return last.values.any { entry ->
+            entry.grade == ReviewGrade.FORGOT && byId[entry.passageId]?.learnedEpochDay == entry.epochDay - 1
+        }
+    }
+
+    /** [plan] as the planner of the new passage should see it: half the pace after a bad R1, unless the pace is halved already. */
+    fun applied(plan: HifzPlan, lighterUntil: Int?, today: Int, badRepetition: Boolean): HifzPlan {
+        val lighter = LighterWeek.applied(plan, lighterUntil, today)
+        if (!badRepetition || lighter !== plan) return lighter
+        val half = LighterWeek.halfPace(plan.dailyNewAyahs)
+        return if (half == plan.dailyNewAyahs) plan else plan.copy(dailyNewAyahs = half)
+    }
+}
 
 /**
  * Builds the lesson from the state: pure, the same input gives the same lesson.
@@ -119,7 +171,7 @@ class LessonInput(
  * never throws one out. The first repetition always fits. The budget does not depend on the Old block or on the new
  * passage, so the Recent block is the same before and after they are done.
  *
- * The **manzil portion** ([Manzil.portion]) goes into the lesson whole, done and not done: it is the promise that nothing
+ * The **manzil portion** ([Manzil.portionByPages], whole mushaf pages) goes into the lesson whole, done and not done: it is the promise that nothing
  * learned is forgotten, and the length of the circle (`manzilDays`) is what keeps it small, not the budget.
  *
  * The new passage is moved to the next day **only when a recent repetition was cut** (a real backlog: the person has to catch
@@ -150,7 +202,8 @@ object LessonBuilder {
         // Without a plan nobody chose the circle length: it is suggested from the weight of the old passages, as onboarding does.
         val manzilDays = plan?.manzilDays
             ?: Manzil.suggestedDays(input.passages.filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) })
-        val portion = Manzil.portion(input.passages, todayLog, manzilDays, metrics, today)
+        val hardMarks = input.hardFirst.toSet()
+        val portion = Manzil.portionByPages(input.passages, todayLog, manzilDays, metrics, today, hardMarks)
         val portionIds = portion.items.map { it.passage.id }.toSet()
 
         // --- Recent: done today + due ---
@@ -160,11 +213,15 @@ object LessonBuilder {
         val doneIds = lastReviewEntry.keys
         val recentPending = input.passages
             .filter { p -> p.stage != PassageStage.OLD && p.id !in doneIds && (p.nextDueEpochDay ?: Int.MAX_VALUE) <= today }
-            .sortedWith(compareBy({ it.nextDueEpochDay }, { it.surah }, { it.startAyah }))
+            .sortedWith(compareBy({ it.id !in hardMarks }, { it.nextDueEpochDay }, { it.surah }, { it.startAyah }))
 
         // --- New ---
         val newToday = todayLog.lastOrNull { it.kind == ReviewKind.NEW }
-        val next = plan?.let { NewPassagePlanner.next(it, coverage, metrics) }
+        // A lighter week (task U17) halves the daily amount here, the one place the lesson reads it; the stored plan keeps its pace.
+        val badR1 = NewAmount.afterBadRepetition(input.yesterdayLog, input.passages, today)
+        val plannedNext = plan?.let { NewPassagePlanner.next(NewAmount.applied(it, input.lighterUntil, today, badR1), coverage, metrics) }
+        // The first lesson ever is short: one part of the passage, then the summary (the rest comes tomorrow).
+        val next = if (input.firstEver && newToday == null) plannedNext?.let { firstPartOf(it, metrics) } else plannedNext
         val planFinished = plan != null && HifzStatuses.currentSurah(plan, coverage) == null
 
         // --- Budget: caps the Recent block only; Old goes in whole, New is deferred only behind a cut repetition ---
@@ -244,11 +301,17 @@ object LessonBuilder {
             estimateSeconds = reviewEstimate(p),
             overdueDays = if (done) 0 else maxOf(0, today - (p.nextDueEpochDay ?: today)),
             listenSeconds = HifzConstants.listenSeconds(metrics.weight(p)),
+            firstPage = metrics.pageOrNull(p.surah, p.startAyah),
+            lastPage = metrics.pageOrNull(p.surah, p.endAyah),
+            yesterday = p.learnedEpochDay == today - 1,
+            hardFirst = p.id in hardMarks,
         )
 
         val recentItems = recentDone.map { (p, grade) -> item(p, done = true, grade = grade) } +
             recentAccepted.map { item(it, done = false, grade = null) }
+        // The marked passages that are still to do go first; the rest keeps the order of the mushaf (what is done keeps its place).
         val oldItems = portion.items.map { item(it.passage, it.done, it.grade) }
+            .let { all -> all.filter { it.hardFirst && !it.done } + all.filterNot { it.hardFirst && !it.done } }
 
         val pendingNew = newBlock?.state == LessonNewState.PENDING
         val isEmpty = recentItems.isEmpty() && oldItems.isEmpty() &&
@@ -256,7 +319,7 @@ object LessonBuilder {
         val isComplete = !isEmpty && recentItems.all { it.done } && oldItems.all { it.done } && !pendingNew
 
         val tomorrowLadder = input.passages.count { it.stage != PassageStage.OLD && (it.nextDueEpochDay ?: Int.MAX_VALUE) <= today + 1 }
-        val tomorrowOld = Manzil.portion(input.passages, emptyList(), manzilDays, metrics, today + 1).items.size
+        val tomorrowOld = Manzil.portionByPages(input.passages, emptyList(), manzilDays, metrics, today + 1).items.size
         val tomorrowDue = tomorrowLadder + tomorrowOld
 
         return LessonPlan(
@@ -273,7 +336,16 @@ object LessonBuilder {
             isComplete = isComplete,
             isEmpty = isEmpty,
             tomorrow = LessonTomorrow(newPassage = next, dueCount = tomorrowDue),
+            oldPages = portion.pages,
+            oldCycleDays = if (portion.items.isEmpty()) 0 else manzilDays,
         )
+    }
+
+    /** The first part of [range] ([NewChunks]), the one passage of the first lesson. */
+    private fun firstPartOf(range: AyahRange, metrics: TextMetrics): AyahRange {
+        val parts = NewChunks.of((range.startAyah..range.endAyah).toList()) { ayah -> metrics.chars(range.surah, ayah, ayah) }
+        val first = parts.firstOrNull() ?: return range
+        return AyahRange(range.surah, first.startAyah, first.endAyah)
     }
 
     /**
@@ -289,7 +361,7 @@ object LessonBuilder {
             ?: Manzil.suggestedDays(input.passages.filter { it.stage == PassageStage.OLD }.sumOf { metrics.weight(it) })
         val back = pause.resumeEpochDay
         val dueLadder = input.passages.count { it.stage != PassageStage.OLD && (it.nextDueEpochDay ?: Int.MAX_VALUE) <= back }
-        val dueOld = Manzil.portion(input.passages, emptyList(), manzilDays, metrics, back).items.size
+        val dueOld = Manzil.portionByPages(input.passages, emptyList(), manzilDays, metrics, back).items.size
         return LessonPlan(
             today = input.today,
             hasPlan = plan != null,

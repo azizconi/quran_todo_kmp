@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.playback
 
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
+import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -36,6 +38,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import org.koin.compose.koinInject
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.ReadingTelemetry
 import tj.app.quran_todo.common.audio.timing.WordSpan
 import tj.app.quran_todo.common.audio.timing.WordTimings
 import tj.app.quran_todo.common.audio.timing.WordTimingsStore
@@ -129,7 +133,11 @@ fun FollowedArabicText(
      * instead of seeking to it, and the word gets the wash and the popup with its meaning. Null: nothing of it, as it always was.
      */
     meaning: WordMeaningSelection? = null,
+    /** Drawn right after the last word, in the same paragraph (the ayah-end sign of the reader); the word ranges are not touched. */
+    suffix: AnnotatedString? = null,
 ) {
+    val face = LocalReadingFontStyle.current
+    val words = remember(words, face) { displayQuranText(words.text, face).let { if (it === words.text) words else AyahWords(it, words.ranges) } }
     val spans = if (follow != null) rememberAyahSpans(surah, ayahInSurah, words.wordCount) else emptyList()
     // The tajweed colours (F3b) go over the very same text: the wash of the word and the colours of the rules are drawn together.
     val tajweed = rememberTajweedText(surah, ayahInSurah, words.text)
@@ -143,9 +151,10 @@ fun FollowedArabicText(
             textAlign = textAlign,
             maxLines = maxLines,
             overflow = overflow,
+            suffix = suffix,
         )
     } else {
-        FollowedText(words, spans, follow, style, color, modifier, textAlign, maxLines, overflow, tajweed, meaning)
+        FollowedText(words, spans, follow, style, color, modifier, textAlign, maxLines, overflow, tajweed, meaning, suffix)
     }
 }
 
@@ -203,6 +212,7 @@ private fun FollowedText(
     overflow: TextOverflow,
     tajweed: AnnotatedString?,
     meaning: WordMeaningSelection?,
+    suffix: AnnotatedString?,
 ) {
     val colors = QhTheme.colors
     val reduced = LocalReducedMotion.current
@@ -283,6 +293,8 @@ private fun FollowedText(
                         if (meaning != null) {
                             up.consume()
                             meaning.word = word
+                            // A tap, not a scroll or a frame: the meaning of a word was asked for (feature_used).
+                            ReadingTelemetry.logFeature(AnalyticsValues.FEATURE_WORD_MEANING)
                             return@awaitEachGesture
                         }
                         val start = startOfWord(spans, word) ?: return@awaitEachGesture
@@ -303,6 +315,7 @@ private fun FollowedText(
             overflow = overflow,
             onTextLayout = { wordLayout.layout = it },
             modifier = textModifier,
+            suffix = suffix,
         )
     } else {
         // The popup is a child of this box: it is placed from the box, and the word's rectangle is in the coordinates of the text,
@@ -318,6 +331,7 @@ private fun FollowedText(
                 overflow = overflow,
                 onTextLayout = { wordLayout.layout = it },
                 modifier = textModifier.fillMaxWidth(),
+                suffix = suffix,
             )
             meaning.word?.let { picked ->
                 wordLayout.rect(picked)?.let { rect -> WordMeaningPopup(meaning, words.wordCount, rect) }

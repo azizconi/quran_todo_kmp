@@ -17,6 +17,8 @@ import tj.app.quran_todo.common.theme.ThemePalette
 data class QhColors(
     /** Screen background (paper by day, ink by night). */
     val bg: Color,
+    /** Background of Settings, its pages, Goals and Memorize (a warmer paper by day; equal to [bg] at night). */
+    val bgGrouped: Color,
     /** Cards, sheets, the player. */
     val surface: Color,
     /** Search field, inactive chips, progress track. */
@@ -42,7 +44,7 @@ data class QhColors(
     val goldContainer: Color,
     /** Status "memorized". */
     val learned: Color,
-    /** Content on [learned] (a filled medallion). Palette-independent, like [learned] itself. */
+    /** Content on [learned] (a filled round badge). Palette-independent, like [learned] itself. */
     val onLearned: Color,
     val learnedContainer: Color,
     /** Status "memorizing". */
@@ -73,13 +75,14 @@ fun qhColors(mode: ThemeMode, palette: ThemePalette): QhColors {
     val primary = if (dark) brand.primaryDark else brand.primaryLight
     return QhColors(
         bg = if (dark) brand.bgDark else brand.bgLight,
-        surface = if (dark) Color(0xFF141C19) else Color(0xFFFFFDF9),
-        surfaceMuted = if (dark) Color(0xFF1A2420) else Color(0xFFEFEADF),
-        surfaceStrong = if (dark) Color(0xFF212C27) else Color(0xFFE6E0D2),
-        hairline = if (dark) Color(0xFF27322D) else Color(0xFFE2DBCB),
+        bgGrouped = if (dark) brand.bgDark else brand.bgGroupedLight,
+        surface = if (dark) Color(0xFF141C19) else Color(0xFFFFFFFF),
+        surfaceMuted = if (dark) Color(0xFF1A2420) else Color(0xFFECE7DD),
+        surfaceStrong = if (dark) Color(0xFF212C27) else Color(0xFFECE5D8),
+        hairline = if (dark) Color(0xFF27322D) else Color(0xFFE6E0D4),
         ink = if (dark) Color(0xFFECF2EE) else Color(0xFF16201C),
-        inkSecondary = if (dark) Color(0xFFA7B3AC) else Color(0xFF5D6862),
-        inkTertiary = if (dark) Color(0xFF76837C) else Color(0xFF8B938E),
+        inkSecondary = if (dark) Color(0xFFA7B3AC) else Color(0xFF4E5A55),
+        inkTertiary = if (dark) Color(0xFF76837C) else Color(0xFF69736E),
         primary = primary,
         onPrimary = if (dark) brand.onPrimaryDark else Color.White,
         primaryContainer = if (dark) brand.primaryContainerDark else brand.primaryContainerLight,
@@ -96,7 +99,7 @@ fun qhColors(mode: ThemeMode, palette: ThemePalette): QhColors {
         danger = if (dark) Color(0xFFF08A7A) else Color(0xFFB3412F),
         onDanger = if (dark) Color(0xFF3A140D) else Color.White,
         readerBg = if (dark) brand.readerBgDark else brand.readerBgLight,
-        readerSurface = if (dark) Color(0xFF191815) else Color(0xFFFFFDF9),
+        readerSurface = if (dark) Color(0xFF141C19) else Color(0xFFFFFFFF),
         readerHighlight = primary.copy(alpha = if (dark) 0.12f else 0.07f),
         scrim = Color.Black.copy(alpha = if (dark) 0.56f else 0.36f),
         isDark = dark,
@@ -111,6 +114,7 @@ private class BrandTokens(
     val primaryContainerLight: Color,
     val primaryContainerDark: Color,
     val bgLight: Color,
+    val bgGroupedLight: Color,
     val bgDark: Color,
     val readerBgLight: Color,
     val readerBgDark: Color,
@@ -121,12 +125,13 @@ private fun brandTokens(palette: ThemePalette): BrandTokens = when (palette) {
         primaryLight = Color(0xFF0E6B52),
         primaryDark = Color(0xFF58CDA2),
         onPrimaryDark = Color(0xFF003324),
-        primaryContainerLight = Color(0xFFD5EBDF),
+        primaryContainerLight = Color(0xFFE6F1EC),
         primaryContainerDark = Color(0xFF10392C),
-        bgLight = Color(0xFFF6F3EC),
+        bgLight = Color(0xFFFAF7F1),
+        bgGroupedLight = Color(0xFFF3EFE7),
         bgDark = Color(0xFF0D1311),
-        readerBgLight = Color(0xFFFBF8F2),
-        readerBgDark = Color(0xFF11100E),
+        readerBgLight = Color(0xFFFAF7F1),
+        readerBgDark = Color(0xFF0D1311),
     )
     ThemePalette.SAND -> BrandTokens(
         primaryLight = Color(0xFF8C6A1E),
@@ -134,10 +139,11 @@ private fun brandTokens(palette: ThemePalette): BrandTokens = when (palette) {
         onPrimaryDark = Color(0xFF3A2A06),
         primaryContainerLight = Color(0xFFF2E5C2),
         primaryContainerDark = Color(0xFF3B3019),
-        bgLight = Color(0xFFF7F2E6),
+        bgLight = Color(0xFFF9F5EA),
+        bgGroupedLight = Color(0xFFF2EDE0),
         bgDark = Color(0xFF13110C),
-        readerBgLight = Color(0xFFFBF6EA),
-        readerBgDark = Color(0xFF12100B),
+        readerBgLight = Color(0xFFF9F5EA),
+        readerBgDark = Color(0xFF13110C),
     )
     ThemePalette.OCEAN -> BrandTokens(
         primaryLight = Color(0xFF1A6579),
@@ -145,10 +151,11 @@ private fun brandTokens(palette: ThemePalette): BrandTokens = when (palette) {
         onPrimaryDark = Color(0xFF00303B),
         primaryContainerLight = Color(0xFFD3E9EF),
         primaryContainerDark = Color(0xFF12333D),
-        bgLight = Color(0xFFF2F5F5),
+        bgLight = Color(0xFFF5F8F8),
+        bgGroupedLight = Color(0xFFEEF2F2),
         bgDark = Color(0xFF0C1214),
-        readerBgLight = Color(0xFFF8FAFA),
-        readerBgDark = Color(0xFF0F1213),
+        readerBgLight = Color(0xFFF5F8F8),
+        readerBgDark = Color(0xFF0C1214),
     )
 }
 

@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.ui.motion.AnimatedGlyph
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -30,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
@@ -54,16 +58,18 @@ enum class QhButtonVariant {
     Danger,
 }
 
-/** Heights of [QhButton]. The touch target is always at least 48dp. */
+private const val LargeFontScale = 1.5f
+
+/** Heights of [QhButton] (M3: 40 dp standard, 48 dp for the main action). The touch target is always at least 48dp. */
 enum class QhButtonSize(internal val height: Dp, internal val horizontalPadding: Dp) {
-    L(56.dp, 28.dp),
-    M(48.dp, 22.dp),
-    S(36.dp, 16.dp),
+    L(52.dp, 24.dp),
+    M(44.dp, 20.dp),
+    S(32.dp, 14.dp),
 }
 
 /**
  * A pill button. [icon] goes on the left; [loading] swaps the content for a three-dot spinner (the
- * button keeps its width and ignores presses). `Primary` + `L` carries the soft colored shadow.
+ * button keeps its width and ignores presses). [haptic] is silent unless the action is meaningful (`HapticKind.Tick`). `Primary` + `L` carries the soft colored shadow.
  */
 @Composable
 fun QhButton(
@@ -75,10 +81,15 @@ fun QhButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
+    haptic: HapticKind? = null,
+    /** The label wraps up to this many lines; one by default (a short action). */
+    maxLines: Int = 1,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val shape = QhTheme.shapes.full
+    // At a large font the visible button is the touch target too (48 dp), not a 36 dp pill inside it.
+    val minHeight = if (LocalDensity.current.fontScale >= LargeFontScale) maxOf(size.height, QhSpacing.minTouch) else size.height
     val targetContainer = when {
         !enabled -> if (variant == QhButtonVariant.Ghost) Color.Transparent else colors.surfaceMuted
         variant == QhButtonVariant.Primary -> colors.primary
@@ -106,9 +117,10 @@ fun QhButton(
         modifier
             .minimumInteractiveComponentSize()
             .then(if (withShadow) Modifier.softShadow(shape) else Modifier)
-            .heightIn(min = size.height)
+            .heightIn(min = minHeight)
             .pressable(
                 onClick = onClick,
+                haptic = haptic,
                 enabled = enabled && !loading,
                 shape = shape,
                 highlight = variant == QhButtonVariant.Ghost,
@@ -124,9 +136,9 @@ fun QhButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(QhSpacing.iconInline))
+                AnimatedGlyph(icon, tint = content, modifier = Modifier.size(QhSpacing.iconInline))
             }
-            Text(text, style = textStyle, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = textStyle, color = content, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         if (loading) DotSpinner(content)
     }

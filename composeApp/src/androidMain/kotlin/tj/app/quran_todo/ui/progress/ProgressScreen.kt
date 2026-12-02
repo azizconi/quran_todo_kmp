@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.progress
 
+import tj.app.quran_todo.debug.DemoScreenshot
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,13 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +53,13 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.common.theme.ThemePalette
-import tj.app.quran_todo.ui.components.EmptyState
+import androidx.compose.material3.Text
+import tj.app.quran_todo.season.RamadanPhase
+import tj.app.quran_todo.season.RamadanViewModel
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
@@ -69,17 +77,14 @@ import tj.app.quran_todo.ui.navigation.Dest
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.progress.components.ActivitySection
 import tj.app.quran_todo.ui.progress.components.BigRing
-import tj.app.quran_todo.ui.progress.components.DetailsEntries
 import tj.app.quran_todo.ui.progress.components.HardSpotsSection
-import tj.app.quran_todo.ui.progress.components.JuzSection
 import tj.app.quran_todo.ui.progress.components.PlanSection
-import tj.app.quran_todo.ui.progress.components.QuranMapSection
+import tj.app.quran_todo.ui.progress.components.QuranMapBlock
 import tj.app.quran_todo.ui.progress.components.ReportSection
 import tj.app.quran_todo.ui.progress.components.ReportFormat
 import tj.app.quran_todo.ui.progress.components.ReportRequest
 import tj.app.quran_todo.ui.progress.components.ReportSheet
 import tj.app.quran_todo.ui.progress.components.RingHero
-import tj.app.quran_todo.ui.progress.components.StatTiles
 import tj.app.quran_todo.ui.progress.report.ReportCardStyle
 import tj.app.quran_todo.ui.progress.report.ReportImage
 import tj.app.quran_todo.ui.progress.report.ReportShare
@@ -90,9 +95,9 @@ import tj.app.quran_todo.ui.theme.qhColors
 
 /**
  * The progress screen, on the review log and the coverage of `HifzRepository` (docs/redesign/PRODUCT_PLAN.md, 2.4): the big
- * ring that the home screen's small ring flies into, the tiles (streak, today's lesson, retention, hard ayahs), the plan,
- * 30 days of activity, the Quran map, the juz, the hard spots and the report for the teacher. With nothing learned yet it
- * invites to make a plan instead.
+ * ring (by the plan) that the home screen's small ring flies into and four blocks (UX task U25): the plan and the streak, the week
+ * of sessions, the hard places with a "Train" button and the Quran map with the juz (collapsed); the report for the teacher is
+ * a row under them. With nothing learned yet it invites to make a plan instead.
  */
 @OptIn(KoinExperimentalAPI::class)
 @Composable
@@ -101,8 +106,10 @@ fun ProgressScreen(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    onOpenDetails: () -> Unit = {},
-    onOpenNotes: () -> Unit = {},
+    /** The empty state of a person with a plan opens today's lesson (without a plan its button makes one). */
+    onOpenLesson: () -> Unit = onOpenPlan,
+    /** UX26-H: «Итоги Рамадана» (a row after Ramadan). */
+    onOpenRamadanSummary: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<ProgressViewModel>()
     val language = LocalAppLanguage.current
@@ -114,6 +121,7 @@ fun ProgressScreen(
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
+    // DEBUG screenshots: `qhDemoState=report` opens the report sheet at once.
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val share = rememberReportSharing(viewModel, copy)
 
@@ -124,10 +132,11 @@ fun ProgressScreen(
         onOpenReader = onOpenReader,
         onOpenPlan = onOpenPlan,
         onOpenDrill = onOpenDrill,
-        onOpenDetails = onOpenDetails,
-        onOpenNotes = onOpenNotes,
+        onOpenLesson = onOpenLesson,
+        onOpenRamadanSummary = onOpenRamadanSummary,
         onShareReport = { sheetOpen = true },
     )
+    if (DemoScreenshot.mode == "report") DebugReportPreview(viewModel) // DEBUG screenshots
     if (sheetOpen) {
         ReportSheet(
             copy = copy,
@@ -135,6 +144,43 @@ fun ProgressScreen(
             today = ui.today,
             onShare = share,
             onDismiss = { sheetOpen = false },
+        )
+    }
+}
+
+/**
+ * DEBUG screenshots: `qhDemoState=report` draws the picture of the month report (the card that "Picture" sharing renders) full screen
+ * on the app background, instead of the sheet. Never reached in a release build ([DemoScreenshot.mode] stays null).
+ */
+@Composable
+private fun DebugReportPreview(viewModel: ProgressViewModel) {
+    val measurer = rememberTextMeasurer()
+    val calligraphy = Font(Res.font.amiri_quran, weight = FontWeight.Normal, style = FontStyle.Normal)
+    val style = remember(calligraphy) {
+        ReportCardStyle(
+            colors = qhColors(ThemeMode.LIGHT, ThemePalette.FOREST),
+            uiFont = QhFontFamily,
+            calligraphyFont = FontFamily(calligraphy),
+        )
+    }
+    var bitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(viewModel) {
+        repeat(40) {
+            val prepared = viewModel.prepareReport(tj.app.quran_todo.ui.progress.report.ReportPeriod.Month)
+            if (prepared != null) {
+                bitmap = ReportImage.render(prepared.doc, style, measurer)
+                return@LaunchedEffect
+            }
+            kotlinx.coroutines.delay(250)
+        }
+    }
+    val image = bitmap ?: return
+    Box(Modifier.fillMaxSize().background(QhTheme.colors.bg).windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
+        androidx.compose.foundation.Image(
+            bitmap = image,
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
         )
     }
 }
@@ -205,8 +251,8 @@ private fun ProgressContent(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    onOpenDetails: () -> Unit,
-    onOpenNotes: () -> Unit,
+    onOpenLesson: () -> Unit,
+    onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -231,15 +277,14 @@ private fun ProgressContent(
     ) {
         when (ui.phase) {
             ProgressPhase.Loading -> LoadingBody(scrollState, topPadding, navigationBottom)
-            ProgressPhase.Empty -> EmptyBody(ui, copy, onOpenPlan, scrollState, topPadding, navigationBottom)
+            ProgressPhase.Empty -> EmptyBody(ui, copy, onOpenPlan, onOpenLesson, scrollState, topPadding, navigationBottom)
             ProgressPhase.Content -> Body(
                 ui = ui,
                 copy = copy,
                 onOpenReader = onOpenReader,
                 onOpenPlan = onOpenPlan,
                 onOpenDrill = onOpenDrill,
-                onOpenDetails = onOpenDetails,
-                onOpenNotes = onOpenNotes,
+                onOpenRamadanSummary = onOpenRamadanSummary,
                 onShareReport = onShareReport,
                 scrollState = scrollState,
                 stagger = stagger,
@@ -258,19 +303,9 @@ private fun ProgressContent(
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("progress_content_back", onBack),
                     filled = false,
                 )
-            },
-            actions = {
-                if (ui.phase == ProgressPhase.Content) {
-                    QhIconButton(
-                        icon = Icons.Rounded.Share,
-                        contentDescription = copy.reportAction,
-                        onClick = onShareReport,
-                        filled = false,
-                    )
-                }
             },
         )
     }
@@ -283,8 +318,7 @@ private fun Body(
     onOpenReader: (Dest.Reader) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenDrill: () -> Unit,
-    onOpenDetails: () -> Unit,
-    onOpenNotes: () -> Unit,
+    onOpenRamadanSummary: () -> Unit,
     onShareReport: () -> Unit,
     scrollState: ScrollState,
     stagger: StaggerState,
@@ -299,48 +333,66 @@ private fun Body(
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
-        // The ring is what the home screen's ring flies to: it is there at once, the rest follows.
+        // The ring is what the home screen's ring flies to: it is there at once, the rest follows. Four blocks (U25).
         RingHero(hero = ui.hero, copy = copy)
-        StatTiles(tiles = ui.tiles, copy = copy, onOpenDrill = onOpenDrill, modifier = Modifier.staggeredEnter(1, stagger))
-        PlanSection(
-            line = ui.plan,
-            today = ui.today,
-            copy = copy,
-            onOpenPlan = onOpenPlan,
-            modifier = Modifier.staggeredEnter(2, stagger),
-        )
-        ActivitySection(activity = ui.activity, copy = copy, modifier = Modifier.staggeredEnter(3, stagger))
-        DetailsEntries(
-            copy = analyticsCopy(copy.language),
-            onOpenDetails = onOpenDetails,
-            onOpenNotes = onOpenNotes,
-            modifier = Modifier.staggeredEnter(3, stagger),
-        )
-        QuranMapSection(
-            cells = ui.cells,
-            copy = copy,
-            scrollState = scrollState,
-            onOpen = { surah -> onOpenReader(Dest.Reader(surah = surah, origin = Origin.MAP)) },
-            modifier = Modifier.staggeredEnter(4, stagger),
-        )
-        JuzSection(
-            juz = ui.juz,
-            copy = copy,
-            onOpen = { juz ->
-                // The reader opens at the first ayah of the juz (no highlight needed when it is the first ayah of the surah).
-                onOpenReader(
-                    Dest.Reader(surah = juz.startSurah, ayah = juz.startAyah.takeIf { it > 1 }, origin = Origin.MAP),
+        ProgressBuilder.blocks(ui).forEachIndexed { index, block ->
+            val modifier = Modifier.staggeredEnter(index + 1, stagger)
+            when (block) {
+                // 1. The plan and the streak (the ring above is the plan's).
+                ProgressBlock.PlanAndStreak -> PlanSection(
+                    line = ui.plan,
+                    streakDays = 0,
+                    today = ui.today,
+                    copy = copy,
+                    onOpenPlan = onOpenPlan,
+                    modifier = modifier,
                 )
-            },
+                // 2. This week of sessions.
+                ProgressBlock.Week -> ActivitySection(activity = ProgressBuilder.week(ui.activity), copy = copy, modifier = modifier, streakDays = ui.tiles.streakDays)
+                // 3. The hard places, with the way to train them.
+                ProgressBlock.HardPlaces -> HardSpotsSection(
+                    spots = ui.hard,
+                    copy = copy,
+                    onOpenAyah = onOpenReader,
+                    onTrain = onOpenDrill,
+                    modifier = modifier,
+                )
+                // 4. The Quran map with the juz inside it, collapsed.
+                ProgressBlock.QuranMap -> QuranMapBlock(
+                    cells = ui.cells,
+                    juz = ui.juz,
+                    copy = copy,
+                    scrollState = scrollState,
+                    onOpenSurah = { surah -> onOpenReader(Dest.Reader(surah = surah, origin = Origin.MAP)) },
+                    onOpenJuz = { juz ->
+                        // The reader opens at the first ayah of the juz (no highlight needed when it is the first ayah of the surah).
+                        onOpenReader(Dest.Reader(surah = juz.startSurah, ayah = juz.startAyah.takeIf { it > 1 }, origin = Origin.MAP))
+                    },
+                    modifier = modifier,
+                )
+            }
+        }
+        // After Ramadan: the summary row, in the same card as the report.
+        val ramadan = koinViewModel<RamadanViewModel>()
+        val ramadanUi by ramadan.ui.collectAsStateWithLifecycle()
+        val showRamadan = ramadanUi.phase == RamadanPhase.AFTER && ramadanUi.summaryReady
+        // The report for the teacher: a row under the blocks.
+        val language = LocalAppLanguage.current
+        ReportSection(
+            copy = copy,
+            analytics = remember(language) { analyticsCopy(language) },
+            onShare = onShareReport,
+            ramadanSummary = if (showRamadan) onOpenRamadanSummary else null,
             modifier = Modifier.staggeredEnter(5, stagger),
         )
-        HardSpotsSection(
-            spots = ui.hard,
-            copy = copy,
-            onOpenAyah = onOpenReader,
-            modifier = Modifier.staggeredEnter(6, stagger),
-        )
-        ReportSection(copy = copy, onShare = onShareReport, modifier = Modifier.staggeredEnter(7, stagger))
+        // The weakest surah by retention, one line, when there is data (after the report, as on iOS).
+        ui.weakest?.let { weak ->
+            Text(
+                text = copy.weakest(weak.name, weak.percent),
+                style = QhTheme.type.callout,
+                color = QhTheme.colors.inkSecondary,
+            )
+        }
     }
 }
 
@@ -350,12 +402,12 @@ private fun EmptyBody(
     ui: ProgressUi,
     copy: ProgressCopy,
     onOpenPlan: () -> Unit,
+    onOpenLesson: () -> Unit,
     scrollState: ScrollState,
     topPadding: Dp,
     navigationBottom: Dp,
 ) {
     val language = LocalAppLanguage.current
-    val action = if (ui.plan.status == PlanStatus.NoPlan) copy.emptyAction else planCopy(language).title
     Box(
         Modifier
             .fillMaxSize()
@@ -363,18 +415,25 @@ private fun EmptyBody(
             .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8),
         contentAlignment = Alignment.Center,
     ) {
-        EmptyState(
-            title = copy.emptyTitle,
-            message = copy.emptyBody,
-            actionLabel = action,
-            onAction = onOpenPlan,
-            illustration = { BigRing(hero = ui.hero, copy = copy) },
-        )
+        // Without a plan the button makes one; with a plan it opens today's lesson (the label of the catalogue).
+        val noPlan = ui.plan.status == PlanStatus.NoPlan
+        StateView(
+            StateScreen.PROGRESS,
+            StateKind.EMPTY,
+            actionLabel = if (noPlan) copy.emptyAction else null,
+        ) { if (noPlan) onOpenPlan() else onOpenLesson() }
     }
 }
 
 @Composable
 private fun LoadingBody(scrollState: ScrollState, topPadding: Dp, navigationBottom: Dp) {
+    val shape = QhTheme.shapes.lg
+    // The rule of waiting: nothing for 300 ms, then the placeholder, after 5 s the line "Loading...".
+    LoadingGateBox(loading = true, modifier = Modifier.fillMaxSize(), skeleton = { LoadingSkeleton(scrollState, topPadding, navigationBottom) }) {}
+}
+
+@Composable
+private fun LoadingSkeleton(scrollState: ScrollState, topPadding: Dp, navigationBottom: Dp) {
     val shape = QhTheme.shapes.lg
     Column(
         Modifier

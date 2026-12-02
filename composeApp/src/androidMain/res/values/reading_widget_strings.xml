@@ -1,0 +1,13 @@
+<resources>
+    <string name="widget_continue_label">Continue reading</string>
+    <string name="widget_continue_description">Where you stopped reading: the surah, the ayah and the progress; a tap opens the reader there.</string>
+    <string name="widget_continue_preview_label">Continue reading</string>
+    <string name="widget_continue_preview_title">An-Naba</string>
+    <string name="widget_continue_preview_place">ayah 12 / 40</string>
+    <string name="widget_ayah_label">Ayah of the day</string>
+    <string name="widget_ayah_description">A new ayah every day, in Arabic with your translation; a tap opens it.</string>
+    <string name="widget_ayah_preview_label">Ayah of the day</string>
+    <string name="widget_ayah_preview_reference">Ash-Sharh 94:5</string>
+    <!-- Quran 94:5, as the app shows it; not translated. -->
+    <string name="widget_ayah_preview_arabic" translatable="false">فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</string>
+</resources>

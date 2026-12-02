@@ -1,10 +1,24 @@
 package tj.app.quran_todo.ui.mushaf
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.quran.displayQuranText
+import tj.app.quran_todo.ui.i18n.readerVoiceCopy
+import androidx.compose.ui.geometry.Offset
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.Manifest
+import tj.app.quran_todo.voice.VoiceEngineHost
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -27,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -38,6 +53,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -55,8 +71,11 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -66,9 +85,11 @@ import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
+import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.common.theme.LocalReadingFontStyle
@@ -83,6 +104,7 @@ import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.CheckSaved
 import tj.app.quran_todo.ui.hifz.HifzPhase
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
+import tj.app.quran_todo.ui.player.PlayerViewModel
 import tj.app.quran_todo.ui.home.components.MiniPlayerMargin
 import tj.app.quran_todo.ui.home.components.miniPlayerHeight
 import tj.app.quran_todo.ui.i18n.hifzCopy
@@ -91,23 +113,40 @@ import tj.app.quran_todo.ui.i18n.mushafCopy
 import tj.app.quran_todo.ui.i18n.pagesCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.mushaf.data.LoadedPage
+import tj.app.quran_todo.ui.mushaf.data.font
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
+import tj.app.quran_todo.ui.motion.orSnap
+import androidx.compose.ui.unit.IntOffset
+import tj.app.quran_todo.ui.i18n.goToCopy
 import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.reader.components.GoToSheet
+import tj.app.quran_todo.ui.reader.components.GoToSurah
 import tj.app.quran_todo.ui.navigation.ReaderRouting
+import tj.app.quran_todo.ui.i18n.MushafCopy
 import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.reader.ayahShareText
-import tj.app.quran_todo.ui.reader.components.AyahSheet
+import tj.app.quran_todo.ui.ayah.AyahSheet
+import tj.app.quran_todo.ui.ayah.AyahSheetActions
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
+import tj.app.quran_todo.ui.similar.SimilarStore
+import tj.app.quran_todo.ui.reader.ReaderView
 import tj.app.quran_todo.ui.reader.components.KeepScreenOnEffect
 import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.tabular
+import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** The page follows the sound only when the person has not turned a page for this long. */
 private const val FollowIdleMillis = 5_000L
 
 /** How long the ayah that "continue", a search result or the mini player pointed at stays marked. */
 private const val FlashMillis = 1_500L
+private const val FocusHintMillis = 2_600L
 
 /**
  * The mushaf as pages (task F3a): the 604 pages of the Madani mushaf in the layout of quran.com, drawn with the fonts of the pages, in
@@ -119,12 +158,16 @@ private const val FlashMillis = 1_500L
  * [onOpenText] opens the text reader (the switch of the top bar, "Open as text" of a page that is not on the phone); the navigation
  * replaces this screen with it.
  */
-@OptIn(KoinExperimentalAPI::class)
+@OptIn(KoinExperimentalAPI::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MushafScreen(
     route: Dest.Mushaf,
     onBack: () -> Unit,
     onOpenText: (Dest.Reader) -> Unit,
+    /** UX26-J: «Смыслы с этого аята» in the sheet of an ayah opens `Dest.Feed(surah, ayah)`. */
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** Stage 3: «Шрифт и оформление» of «Aa» opens `Dest.TextSize` (the host wires it; the default does nothing). */
+    onOpenTextSize: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<MushafViewModel>(parameters = { parametersOf(route) })
     val uiPrefs = koinInject<UiPrefs>()
@@ -137,41 +180,142 @@ fun MushafScreen(
     val scope = rememberCoroutineScope()
 
     val pages = remember(language) { pagesCopy(language) }
+    val voice = remember(language) { readerVoiceCopy(language) }
     val reader = remember(language) { readerCopy(language) }
     val hifzText = remember(language) { hifzCopy(language) }
     val mushafText = remember(language) { mushafCopy(language) }
+    val goToText = remember(language) { goToCopy(language) }
     val homeText = remember(language) { homeCopy(language) }
 
     LaunchedEffect(language) { viewModel.onLanguage(language) }
     DisposableEffect(viewModel) { onDispose { viewModel.flushReadingPosition() } }
+    // The time on screen (reader_closed) counts only while the screen is resumed: not under another screen, not in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onScreenResumed() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onScreenPaused() }
 
     val loads by viewModel.loads.collectAsState()
     val names by viewModel.names.collectAsState()
     val arabicNames by viewModel.arabicNames.collectAsState()
     val playing by viewModel.playing.collectAsState()
-    val miniPlayer by viewModel.miniPlayer.collectAsState()
-    val progress = viewModel.playbackProgress.collectAsState()
+    val playerViewModel = koinViewModel<PlayerViewModel>()
+    val miniPlayer by playerViewModel.mini.collectAsState()
+    val progress = playerViewModel.progress.collectAsState()
     val anythingPlaying by viewModel.anythingPlaying.collectAsState()
     val check by viewModel.check.collectAsState()
+    // «По памяти»: one listening over the hidden page (MemoryRecital); it ends with the screen.
+    val memory = remember { MemoryRecital(scope) }
+    val voiceState by memory.session.state.collectAsState()
+    val voiceLevel by memory.session.level.collectAsState()
+    val modelProgress by VoiceEngineHost.shared.downloadProgress.collectAsState()
+    val memoryPass = memory.view(voiceState)
+    val memoryState = memory.stateOf(voiceState)
+    val memoryOn = memory.isOn
+    DisposableEffect(memory) { onDispose { memory.stop() } }
+    // The microphone is let go when the screen is left for another app (it is never kept in the background).
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (memory.isOn) memory.stop() }
+    var memoryRequest by remember { mutableStateOf<Pair<Int, AyahKey?>?>(null) }
+    fun micGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    fun beginMemory(pageNumber: Int, from: AyahKey?) {
+        val page = (viewModel.loads.value[pageNumber] as? PageLoad.Ready)?.loaded?.page ?: return
+        playerViewModel.stop()
+        memory.start(pageNumber, from, viewModel.wordTexts(page), micGranted())
+    }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        memoryRequest?.let { (pageNumber, from) -> beginMemory(pageNumber, from) }
+        memoryRequest = null
+    }
+    fun requestMemory(pageNumber: Int, from: AyahKey?) {
+        if (micGranted()) {
+            beginMemory(pageNumber, from)
+        } else {
+            memoryRequest = pageNumber to from
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+    // An ayah opened: a light tick, or the reject haptic when it has a mistake; the end of the page says how it went.
+    val lastOpened = memoryPass?.lastRevealed
+    LaunchedEffect(lastOpened) {
+        val pass = memoryPass ?: return@LaunchedEffect
+        if (lastOpened != null && memoryState == MemoryRecital.State.Listening) {
+            haptics.perform(if (pass.mistakes(lastOpened).isEmpty()) HapticKind.Tick else HapticKind.Reject)
+        }
+    }
+    LaunchedEffect(memoryState) {
+        if (memoryState == MemoryRecital.State.PageDone) {
+            haptics.perform(if ((memoryPass?.mistakeCount ?: 0) == 0) HapticKind.Success else HapticKind.Reject)
+        }
+    }
+    // DEBUG screenshots: `qhDemoState=memory` opens «По памяти» on this page as a frozen picture (60 % of the words open, one wrong).
+    val memoryPage = (loads[route.page] as? PageLoad.Ready)?.loaded?.page
+    LaunchedEffect(memoryPage) {
+        if (DemoScreenshot.mode == "memory" && memoryPage != null && !memory.isOn) {
+            memory.startFrozen(route.page, viewModel.wordTexts(memoryPage))
+        }
+    }
     val askingToLeave by viewModel.exitPrompt.collectAsState()
-    val saving by viewModel.saving.collectAsState()
     val sheetAyah by viewModel.sheetAyah.collectAsState()
-    val sheetModel by viewModel.sheet.collectAsState()
+    var viewSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val reading = rememberReadingCopy()
+    val bookmarkStore = koinInject<BookmarkStore>()
+    val similarStore = koinInject<SimilarStore>()
+    val openTafsir = LocalTafsirOpener.current
     val keepScreenOnPref by uiPrefs.keepScreenOn.collectAsState()
-    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null)
+    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null || memoryOn)
 
     // -- The pager -----------------------------------------------------------------------------------------------
     val pagerState = rememberPagerState(initialPage = viewModel.initialPage - 1) { MushafPages.COUNT }
     val currentPage = pagerState.currentPage + 1
+    // UX26-J: the zoom of the page on screen (1-4x, by pinch, double tap or the buttons). A page is never re-flowed: it is drawn as it is and
+    // scaled; a new page starts at 1x.
+    var zoom by remember { mutableStateOf(MushafZoom()) }
+    // The zoom is a switch of the view sheet, off by default: off means no control, no pinch, no double tap.
+    val zoomOn by uiPrefs.mushafZoomOn.collectAsState()
+    LaunchedEffect(zoomOn) { if (!zoomOn) zoom = MushafZoom() }
+    LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
         snapshotFlow { pagerState.settledPage }.collect { viewModel.onPageSettled(it + 1) }
     }
+    // A page turned by the finger (not by a jump from the menu or the player): `ui_gesture` swipe. The pager is reversed (RTL book), so
+    // a later page comes in from the left: the finger moves to the right.
+    val trackScreen = LocalTrackScreen.current
+    LaunchedEffect(pagerState) {
+        var dragged = false
+        launch {
+            pagerState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true }
+        }
+        var previous = pagerState.settledPage
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            if (dragged && page != previous) {
+                UiTelemetry.gesture(
+                    trackScreen,
+                    if (page > previous) UiTelemetry.Gestures.SWIPE_RIGHT else UiTelemetry.Gestures.SWIPE_LEFT,
+                    "page",
+                )
+            }
+            dragged = false
+            previous = page
+        }
+    }
 
     // The tap on the page hides and shows the margins; a tap on an ayah marks it, another tap on the same ayah lets it go.
-    var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var chromeVisible by rememberSaveable { mutableStateOf(!uiPrefs.mushafFocus.value) }
+    // Focus is the choice to keep the margins hidden: it is remembered, so the page opens as it was left.
+    fun showChrome(visible: Boolean) {
+        chromeVisible = visible
+        uiPrefs.setMushafFocus(!visible)
+    }
+    var hintTick by remember { mutableIntStateOf(0) }
+    var hintShown by remember { mutableStateOf(false) }
+    LaunchedEffect(hintTick) {
+        if (hintTick == 0) return@LaunchedEffect
+        hintShown = true
+        delay(FocusHintMillis)
+        hintShown = false
+    }
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = AyahKey.parse(selectedText)
     var flash by remember { mutableStateOf(viewModel.initialFlash) }
+    var goToOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (flash != null) {
             delay(FlashMillis)
@@ -196,6 +340,7 @@ fun MushafScreen(
     }
 
     BackHandler(enabled = check != null) { viewModel.requestExit() }
+    BackHandler(enabled = memoryOn) { memory.stop() }
     LaunchedEffect(viewModel) {
         viewModel.saved.collect { saved ->
             toaster.show(if (saved == CheckSaved.Review) hifzText.savedReview else hifzText.savedCheck, ToastKind.Success)
@@ -213,13 +358,19 @@ fun MushafScreen(
     }
 
     // -- Layout ---------------------------------------------------------------------------------------------------
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // The check and «По памяти» both hold the page: no paging, no taps, their own panel at the foot.
+    val checkShown = check != null || memoryOn
+    // Focus: the margins are away and the page takes their room; a check keeps its own panel whatever the focus is.
+    val focused = !chromeVisible && !checkShown
+    SystemBarsFocusEffect(hidden = focused)
+    val statusInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
+    val topInset = statusInset
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val playerShown = miniPlayer != null
-    val checkShown = check != null
+    val playerShown = miniPlayer != null && !focused
     val fontScale = density.fontScale
     // The body of a page ends above the margin, the mini player and the check panel; it gives way to them with a spring, not a jump.
     val reserved = when {
+        memoryOn -> MemoryPanelReserve
         checkShown -> CheckPanelReserve
         playerShown -> miniPlayerHeight(fontScale) + MiniPlayerGap
         else -> 0.dp
@@ -228,9 +379,9 @@ fun MushafScreen(
     val fonts = remember { PageFonts() }
     val layouts = remember { PageLayouts() }
     val hafs = getQuranFontFamily(ReadingFontStyle.MADINAH_MUSHAF)
-    // The reading font of the settings: the Madinah one is the design of the page fonts, so its pages keep their glyphs.
+    // The reading font of the settings, the Madinah one too: the page is drawn in the very font of the list reader.
     val readingStyle = LocalReadingFontStyle.current
-    val textFont = if (readingStyle == ReadingFontStyle.MADINAH_MUSHAF) null else getQuranFontFamily(readingStyle)
+    val textFont = getQuranFontFamily(readingStyle)
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors
@@ -242,18 +393,22 @@ fun MushafScreen(
         val widthPx = with(density) { maxWidth.toPx() }
         val blockWidth = PageGeometry.blockWidth(widthPx, density.density)
         val glyphSize = PageGeometry.glyphSize(blockWidth)
-        val bodyTop = topInset + MushafBarRowHeight
-        val bodyBottom = navInset + MushafFootHeight + bottomReserve
+        val bodyTop = if (focused) statusInset + FocusTopGap else topInset + mushafBarRowHeight(fontScale)
+        val footHeight = if (focused) MushafFocusFootHeight else MushafBottomBarHeight
+        val bodyBottom = navInset + footHeight + bottomReserve
         val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
         val slotState = rememberUpdatedState(slot)
+        // A turned phone is another page width: the zoom goes back to 1x with it.
+        LaunchedEffect(widthPx) { zoom = MushafZoom() }
 
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
             // A printed mushaf is turned from the left: the next page comes in from the left.
             reverseLayout = true,
-            userScrollEnabled = !checkShown,
+            // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
+            userScrollEnabled = !checkShown && (!zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
             beyondViewportPageCount = 1,
             key = { it },
         ) { index ->
@@ -266,7 +421,11 @@ fun MushafScreen(
                     .padding(top = bodyTop, bottom = bodyBottom),
             ) {
                 when (load) {
-                    is PageLoad.Ready -> ReadyPage(
+                    is PageLoad.Ready -> ZoomLayer(
+                        zoom = if (index == pagerState.settledPage) zoom else MushafZoom(),
+                        onZoom = { if (index == pagerState.settledPage) zoom = it },
+                        enabled = zoomOn,
+                    ) { onDoubleTap -> ReadyPage(
                         loaded = load.loaded,
                         fonts = fonts,
                         layouts = layouts,
@@ -280,21 +439,17 @@ fun MushafScreen(
                         glyphSize = glyphSize,
                         slot = slotState,
                         bodyHeightPx = bodyHeightPx,
-                        marks = remember(selected, flash, playing, check, load.loaded.page) {
-                            marksFor(load.loaded.page, selected ?: flash, playing, check)
+                        marks = remember(selected, flash, playing, check, memoryPass, load.loaded.page) {
+                            memoryPass?.takeIf { it.page == number }?.let { memoryMarksFor(load.loaded.page, it, playing) }
+                                ?: marksFor(load.loaded.page, selected ?: flash, playing, check)
                         },
                         interactive = !checkShown,
                         copy = pages,
                         onTapAyah = { key ->
-                            if (selected == key) {
-                                // The picked ayah once more: it lets go and the margins come and go, as a tap on the page does.
-                                selectedText = null
-                                chromeVisible = !chromeVisible
-                            } else {
-                                // Another ayah: it is picked, and the margins are there for what can be done with it.
-                                selectedText = key.text
-                                chromeVisible = true
-                            }
+                            // A tap on an ayah marks it and opens the one sheet of the ayah (stage 3); the margins come with it.
+                            selectedText = key.text
+                            showChrome(true)
+                            viewModel.openSheet(key)
                         },
                         onLongPressAyah = { key ->
                             selectedText = key.text
@@ -302,9 +457,10 @@ fun MushafScreen(
                         },
                         onTapBlank = {
                             selectedText = null
-                            chromeVisible = !chromeVisible
+                            showChrome(!chromeVisible)
                         },
-                    )
+                        onDoubleTap = onDoubleTap,
+                    ) }
                     PageLoad.Missing -> PageMissing(
                         copy = pages,
                         onRetry = { viewModel.retry(number) },
@@ -315,27 +471,33 @@ fun MushafScreen(
             }
         }
 
+        // The margins come and go with the gentle spring (snap with reduced motion).
+        val chromeFade = QhMotion.gentle<Float>().orSnap()
+        val chromeSlide = QhMotion.gentle<IntOffset>().orSnap()
         // -- The margins ------------------------------------------------------------------------------------------
         val firstAyah = MushafPages.firstAyahOf(currentPage)
         AnimatedVisibility(
-            visible = chromeVisible,
+            visible = chromeVisible || checkShown,
             modifier = Modifier.align(Alignment.TopCenter),
-            enter = fadeIn() + slideInVertically { -it / 3 },
-            exit = fadeOut() + slideOutVertically { -it / 3 },
+            enter = fadeIn(chromeFade) + slideInVertically(chromeSlide) { -it / 3 },
+            exit = fadeOut(chromeFade) + slideOutVertically(chromeSlide) { -it / 3 },
         ) {
             val playingNow = playing != null && miniPlayer?.isPlaying == true
             MushafTopBar(
                 surahName = names[firstAyah.surah].orEmpty(),
-                place = mushafText.placeText(
-                    MushafPlace(MushafPages.juzOf(currentPage), MushafPages.hizbOf(currentPage), currentPage),
-                ),
+                // No page here: the one quiet page number is in the foot.
+                place = mushafText.juzLabel(MushafPages.juzOf(currentPage)) + MushafCopy.Separator +
+                    mushafText.hizbPattern.replace("{n}", MushafPages.hizbOf(currentPage).toString()),
                 playing = playingNow,
                 checking = checkShown,
                 backLabel = reader.back,
                 listenLabel = hifzText.listen,
                 pauseLabel = hifzText.listenPause,
                 checkLabel = hifzText.eyeAction,
-                textLabel = pages.openAsText,
+                textLabel = reader.textSettings,
+                moreLabel = reader.more,
+                goTo = goToText,
+                onGoTo = { goToOpen = true },
                 onBack = onBack,
                 onPlay = { viewModel.playPage((loads[currentPage] as? PageLoad.Ready)?.loaded?.page, selected) },
                 onCheck = {
@@ -344,43 +506,85 @@ fun MushafScreen(
                         viewModel.startCheck(page, selected)
                     }
                 },
-                onText = {
-                    uiPrefs.setReaderLayout(ReaderLayout.LIST)
-                    onOpenText(ReaderRouting.textFor(currentPage))
+                onText = { viewSheetOpen = true },
+                zoomLabel = voice.mushafZoomSwitch,
+                zoomOn = zoomOn,
+                onZoomToggle = { uiPrefs.setMushafZoomOn(!zoomOn) },
+                memoryLabel = voice.memoryMode,
+                onMemory = {
+                    selectedText = null
+                    requestMemory(currentPage, selected)
                 },
             )
         }
         AnimatedVisibility(
-            visible = chromeVisible,
+            visible = chromeVisible || !checkShown,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
         ) {
-            // The foot sits at the very bottom, under the player and the check panel.
-            MushafFoot(page = currentPage)
+            // The foot sits at the very bottom, under the player and the check panel; in focus it is the page number alone, smaller.
+            MushafFoot(page = currentPage, height = footHeight, solid = !focused)
         }
+        AnimatedVisibility(
+            visible = chromeVisible && !checkShown,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = navInset + 8.dp, end = 4.dp),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
+        ) {
+            MushafFocusButton(
+                label = mushafText.focusAction,
+                onClick = tracked("show_chrome_selected_text") {
+                    selectedText = null
+                    showChrome(false)
+                    hintTick++
+                },
+            )
+        }
+        // UX26-J: «−» / «+» zoom the page (the twin of the pinch and the double tap); with the margins, as the focus button.
+        AnimatedVisibility(
+            visible = chromeVisible && !checkShown && zoomOn,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(bottom = navInset + 4.dp, start = 4.dp),
+            enter = fadeIn(chromeFade),
+            exit = fadeOut(chromeFade),
+        ) {
+            ZoomControl(
+                zoom = zoom,
+                zoomOutLabel = voice.zoomOut,
+                zoomInLabel = voice.zoomIn,
+                resetLabel = voice.zoomReset,
+                onZoomOut = { zoom = zoom.stepDown(widthPx, bodyHeightPx) },
+                onZoomIn = { zoom = zoom.stepUp(widthPx, bodyHeightPx) },
+                onReset = { zoom = MushafZoom() },
+            )
+        }
+        FocusHint(visible = hintShown && focused, text = mushafText.focusHint, top = statusInset + 8.dp, modifier = Modifier.align(Alignment.TopCenter))
 
         // The mini player of the app, as on the home screen; a tap on it brings the page of the sound.
         MiniPlayerHost(
-            player = if (checkShown) null else miniPlayer,
+            player = if (checkShown || focused) null else miniPlayer,
             progress = progress,
             copy = homeText,
             onOpen = {
                 val target = playingPage ?: return@MiniPlayerHost
                 scope.launch { if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1) }
             },
-            onToggle = viewModel::togglePlayback,
-            onStop = viewModel::stopPlayback,
+            onToggle = playerViewModel::toggle,
+            onStop = playerViewModel::stop,
             // The pill stands on the page number strip, not over it.
-            bottomInset = navInset + MushafFootHeight - MiniPlayerMargin,
+            bottomInset = navInset + footHeight - MiniPlayerMargin,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
 
         // -- "Check yourself" on the page -------------------------------------------------------------------------
         AnimatedVisibility(
-            visible = check != null && check?.finished == false,
+            visible = check != null && check?.finished == false && !memoryOn,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 8.dp),
@@ -398,45 +602,117 @@ fun MushafScreen(
                 )
             }
         }
+
+        // -- «По памяти» on the page -------------------------------------------------------------------------------
+        AnimatedVisibility(
+            visible = memoryOn,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = navInset + 8.dp),
+            enter = fadeIn() + slideInVertically { it },
+            exit = fadeOut() + slideOutVertically { it },
+        ) {
+            val page = memoryPass?.page ?: currentPage
+            MemoryPanel(
+                state = memoryState,
+                pass = memoryPass,
+                level = voiceLevel,
+                downloadProgress = modelProgress,
+                copy = voice,
+                reduced = reduced,
+                onStop = memory::stop,
+                onAgain = { memory.again(micGranted()) },
+                onOpenSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                onNextPage = if (page < MushafPages.COUNT) {
+                    {
+                        memory.stop()
+                        scope.launch {
+                            if (reduced) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page)
+                            viewModel.ensure(page + 1)
+                            // The page may still be loading: wait for it a moment before listening.
+                            repeat(30) {
+                                if (viewModel.loads.value[page + 1] is PageLoad.Ready) return@repeat
+                                delay(100)
+                            }
+                            requestMemory(page + 1, null)
+                        }
+                    }
+                } else {
+                    null
+                },
+            )
+        }
     }
 
     // -- Sheets ----------------------------------------------------------------------------------------------------
-    val key = sheetAyah
-    val model = sheetModel
-    if (key != null && model != null) {
-        val quranFamily = getQuranFontFamily()
-        val type = QhTheme.type
-        val shareText = ayahShareText(
-            cutBismillah(key.surah, key.ayah, model.ayah.text),
-            null,
-            reader.quranRef,
-            key.surah,
-            key.ayah,
-            surahName = model.surahName,
-        )
-        AyahSheet(
-            model = model,
-            arabicStyle = remember(type, quranFamily) { type.quranBody(quranFamily, 24.sp) },
-            copy = reader,
-            onListenFromHere = { viewModel.listenFrom(key) },
-            onRepeat = { viewModel.repeatAyah(key) },
-            onCheckFromHere = {
-                (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
-                    selectedText = null
-                    viewModel.startCheck(page, key)
+    // "Go to" from the surah name: the pager turns to the page that holds the ayah and the ayah is marked for a moment.
+    if (goToOpen) {
+        GoToSheet(
+            surahs = remember(names, arabicNames) {
+                (1..114).map { GoToSurah(number = it, name = names[it].orEmpty().ifBlank { "№ $it" }, arabic = arabicNames[it].orEmpty()) }
+            },
+            currentSurah = MushafPages.firstAyahOf(currentPage).surah,
+            copy = goToText,
+            onGoTo = { target ->
+                viewModel.logGoTo(target, currentPage)
+                val page = MushafPages.pageOf(target.surah, target.ayah)
+                val mark = AyahKey(target.surah, target.ayah)
+                selectedText = null
+                flash = mark
+                scope.launch {
+                    if (reduced) pagerState.scrollToPage(page - 1) else pagerState.animateScrollToPage(page - 1)
+                    delay(FlashMillis)
+                    if (flash == mark) flash = null
                 }
             },
-            onMarkKnown = { viewModel.markAyahKnown(key) },
-            onForget = { viewModel.forgetAyah(key) },
-            onSaveNote = { text ->
-                viewModel.saveNote(key, text)
-                toaster.show(if (text.isBlank()) reader.noteRemoved else reader.noteSaved, ToastKind.Success)
+            onDismiss = { goToOpen = false },
+        )
+    }
+    if (viewSheetOpen) {
+        MushafViewSheet(
+            copy = reading,
+            zoomLabel = voice.mushafZoomSwitch,
+            zoomOn = zoomOn,
+            onZoomChange = uiPrefs::setMushafZoomOn,
+            onPick = { picked ->
+                viewSheetOpen = false
+                if (picked != ReaderView.PAGES) {
+                    // A text view: the text reader replaces the pages on the first ayah of this page.
+                    uiPrefs.setReaderView(picked, AnalyticsValues.SOURCE_MUSHAF_SWITCH)
+                    onOpenText(ReaderRouting.textFor(currentPage))
+                }
             },
-            onCopy = {
-                context.copyToClipboard(shareText)
-                toaster.show(reader.copied, ToastKind.Success)
+            onOneByOne = {
+                viewSheetOpen = false
+                val first = MushafPages.firstAyahOf(currentPage)
+                onOpenFeed(first.surah, first.ayah)
             },
-            onShare = { context.shareText(shareText) },
+            onOpenTextSize = onOpenTextSize,
+            onDismiss = { viewSheetOpen = false },
+        )
+    }
+    val key = sheetAyah
+    if (key != null) {
+        AyahSheet(
+            surah = key.surah,
+            ayah = key.ayah,
+            actions = AyahSheetActions(
+                onListenFrom = { s, a -> viewModel.listenFrom(AyahKey(s, a)) },
+                onScrollFrom = { s, a -> onOpenFeed(s, a) },
+                onOpenTafsir = { s, a -> openTafsir?.invoke(s, a) },
+                onOpenSimilar = { s, a -> similarStore.openSheet(AyahKey(s, a)) },
+                onCheckFromHere = { s, a ->
+                    (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
+                        selectedText = null
+                        viewModel.startCheck(page, AyahKey(s, a))
+                    }
+                },
+            ),
             onDismiss = viewModel::closeSheet,
         )
     }
@@ -445,33 +721,47 @@ fun MushafScreen(
     if (running != null && askingToLeave && !running.finished) {
         CheckLeaveSheet(running, hifzText, onKeepGoing = viewModel::dismissExitPrompt, onLeave = viewModel::exitCheck)
     }
-    // The grade sheet comes up a moment after the last answer, once the last ayah has been shown again.
-    var gradeReady by remember { mutableStateOf(false) }
+    // The grade follows from the answers by the rule of the lesson (RecallGrading): no sheet. It is written a moment after the last
+    // answer, once the last ayah has been shown again.
     val finished = running?.finished == true
     LaunchedEffect(finished) {
         if (finished) {
             if (!reduced) delay(GradeDelayMillis)
-            gradeReady = true
-        } else {
-            gradeReady = false
+            val done = viewModel.check.value
+            if (done != null && done.finished) viewModel.finishCheck(done.suggestedGrade, done.hardAyahs)
         }
-    }
-    if (running != null && finished && gradeReady) {
-        val first = running.items.first().key
-        val title = "${names[first.surah].orEmpty()} · ${mushafText.pageLabel(running.page)}"
-        PageGradeSheet(
-            check = running,
-            title = title,
-            copy = hifzText,
-            busy = saving,
-            onConfirm = viewModel::finishCheck,
-            onDismiss = viewModel::exitCheck,
-        )
     }
 }
 
-/** The grade sheet waits this long after the last answer. */
+/** The result is written this long after the last answer. */
 private const val GradeDelayMillis = 480L
+
+/** Room the panel of «По памяти» takes at the foot of the body. */
+private val MemoryPanelReserve = 150.dp
+
+/**
+ * The marks of «По памяти» on [page]: the ayahs of the passage hidden until read (the current one with the underlay), the words
+ * already read open one by one, the wrong ones in the colour of a mistake. A mistake is placed on a word of the page only when the
+ * page has as many words for the ayah as the check knows (otherwise the panel names them and the page stays plain).
+ */
+private fun memoryMarksFor(page: MushafPage, pass: MemoryPass, playing: AyahKey?): PageMarks {
+    val looks = HashMap<AyahKey, AyahLook>()
+    for ((key, look) in pass.looks()) {
+        looks[key] = when (look) {
+            MemoryLook.Open -> AyahLook.Normal
+            MemoryLook.Current -> AyahLook.Hidden
+            MemoryLook.Waiting -> AyahLook.Waiting
+        }
+    }
+    val counts = page.wordLines.flatMap { it.words }.filterNot { it.isAyahEnd }.groupingBy { it.key }.eachCount()
+    val flagged = buildMap {
+        for ((key, wrong) in pass.flagged()) {
+            if (counts[key] == wrong.second) put(key, wrong.first.map { it + 1 }.toSet())
+        }
+    }
+    val open = pass.openWords().filterKeys { counts[it] == pass.items.firstOrNull { item -> item.key == it }?.count }
+    return PageMarks(selected = null, playing = playing, current = pass.current?.key, looks = looks, openWords = open, flagged = flagged, veil = true)
+}
 
 /** Room the check panel takes at the foot of the body. */
 private val CheckPanelReserve = 132.dp
@@ -508,7 +798,7 @@ private fun ReadyPage(
     fonts: PageFonts,
     layouts: PageLayouts,
     hafs: FontFamily,
-    textFont: FontFamily?,
+    textFont: FontFamily,
     textFontName: String,
     wordTexts: (MushafPage) -> Map<AyahKey, List<String>>,
     resolver: FontFamily.Resolver,
@@ -523,15 +813,20 @@ private fun ReadyPage(
     onTapAyah: (AyahKey) -> Unit,
     onLongPressAyah: (AyahKey) -> Unit,
     onTapBlank: () -> Unit,
+    onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
+    // The digits of the ayah-end circle are those of the number ring of the list.
+    val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
     val family = remember(loaded.page.number, loaded.font) { fonts.familyFor(loaded.page.number, loaded.font) }
     // A page that comes back (the pager lets go of the pages away from the one on screen) finds its measured layout again.
-    // The words of the bundled text, for a page in the reading font (empty for the Madinah font, or while the text is loading).
-    val texts = remember(loaded.page, textFont, arabicNames) { if (textFont == null) emptyMap() else wordTexts(loaded.page) }
+    // The words of the bundled text, for a page in the reading font (empty while the text is loading: the page then shows the skeleton).
+    val texts = remember(loaded.page, textFont, arabicNames) { wordTexts(loaded.page) }
+    // The Madinah face draws the round zero (U+06DF) as a dotted circle: it takes the sukun in its place, as the iOS page does.
+    val madinah = textFontName == ReadingFontStyle.MADINAH_MUSHAF.storageValue
     val layoutKey = PageLayouts.Key(
         loaded.page.number, blockWidth, glyphSize, System.identityHashCode(arabicNames), loaded.font.path,
-        textFont = if (textFont == null || texts.isEmpty()) null else textFontName,
+        textFont = textFontName,
     )
     val layout by produceState<PageLayout?>(layouts.get(layoutKey), layoutKey, family) {
         val known = layouts.get(layoutKey)
@@ -546,8 +841,9 @@ private fun ReadyPage(
             withContext(Dispatchers.Default) {
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
-                    textFont = textFont.takeIf { texts.isNotEmpty() },
-                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1) },
+                    textFont = textFont,
+                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) displayQuranText(it, ReadingFontStyle.MADINAH_MUSHAF) else it } },
+                    markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }
         } catch (cancelled: CancellationException) {
@@ -559,7 +855,8 @@ private fun ReadyPage(
         }
     }
     val ready = layout
-    if (ready == null) {
+    // Until the bundled text is there the page would be drawn in the glyphs of its own font: wait (the skeleton) instead.
+    if (ready == null || arabicNames.isEmpty()) {
         PageSkeleton()
         return
     }
@@ -585,6 +882,7 @@ private fun ReadyPage(
             onTapAyah = onTapAyah,
             onLongPressAyah = onLongPressAyah,
             onTapBlank = onTapBlank,
+            onDoubleTap = onDoubleTap,
         )
     }
 }
@@ -630,25 +928,4 @@ internal class PageLayouts(private val limit: Int = 5) {
         map[key] = layout
         while (map.size > limit) map.remove(map.keys.first())
     }
-}
-
-private fun Context.copyToClipboard(text: String) {
-    val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    manager.setPrimaryClip(ClipData.newPlainText("ayah", text))
-}
-
-private fun Context.shareText(text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    val chooser = Intent.createChooser(send, null)
-    if (findActivity() == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    startActivity(chooser)
-}
-
-private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
-    is ComponentActivity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

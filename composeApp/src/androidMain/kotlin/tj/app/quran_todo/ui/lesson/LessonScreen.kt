@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -23,11 +26,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.heightIn
+import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +52,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -65,16 +73,12 @@ import tj.app.quran_todo.ui.components.QhLinearProgress
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.components.ToastKind
-import tj.app.quran_todo.ui.components.spotlight.SpotlightShape
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTargets
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTourEffect
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTours
-import tj.app.quran_todo.ui.components.spotlight.spotlightTarget
 import tj.app.quran_todo.ui.i18n.HifzCopy
 import tj.app.quran_todo.ui.i18n.LessonCopy
 import tj.app.quran_todo.ui.i18n.hifzCopy
 import tj.app.quran_todo.ui.i18n.lessonCopy
 import tj.app.quran_todo.ui.i18n.rememberPauseCopy
+import tj.app.quran_todo.ui.i18n.welcomeBackCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.SharedKeys
@@ -103,6 +107,7 @@ fun LessonScreen(
     onOpenQuiz: () -> Unit,
     onHome: () -> Unit,
     onOpenDrill: () -> Unit,
+    onReadMeaning: (MeaningTarget) -> Unit = {},
 ) {
     val viewModel = koinViewModel<LessonViewModel>()
     val ticker = koinInject<EpochDayTicker>()
@@ -126,33 +131,55 @@ fun LessonScreen(
     LaunchedEffect(language, viewModel) { viewModel.onLanguage(language) }
     // The timer that switches the day at midnight may have been late while the device slept.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ticker.refresh() }
+    // The real time of the lesson: counted only while the screen is in the foreground (task U3).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.onForeground()
+                Lifecycle.Event.ON_PAUSE -> viewModel.onBackground()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            viewModel.onBackground()
+        }
+    }
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
             when (event) {
                 LessonEvent.SaveFailed -> toaster.show(copy.saveFailed, ToastKind.Error)
+                LessonEvent.AudioUnavailable -> toaster.show(copy.audioUnavailable, ToastKind.Info)
             }
         }
     }
 
-    val working = ui as? LessonUi.Working
+    val welcome by viewModel.welcomeBack.collectAsState()
+    val working = (ui as? LessonUi.Working)?.takeIf { welcome == null }
     KeepScreenOnEffect(enabled = working != null)
 
     // A finished lesson is the happy moment for the Google Play review card (InAppReview decides whether it is due). The short wait
     // lets the summary and its celebration play first.
     val context = LocalContext.current
-    val finished = ui is LessonUi.Summary
+    // Only the visit that finished the lesson counts (not an open of an already finished day).
+    val finished = (ui as? LessonUi.Summary)?.closedNow == true
     LaunchedEffect(finished) {
         if (!finished) return@LaunchedEffect
         delay(ReviewPromptDelayMillis)
         InAppReview.onLessonFinished(context)
+        // A week in a row is its own happy moment (the rules still let the card show once in a while only).
+        if (viewModel.streak.value == 7) InAppReview.onMoment(context, tj.app.quran_todo.ui.store.ReviewMoment.STREAK_7)
     }
 
     var showExit by rememberSaveable { mutableStateOf(false) }
-    val opened = working?.progress?.let { progress ->
-        progress.phase == CardPhase.Recall && progress.recall?.let { it.index > 0 || it.revealed } == true
-    } == true
-    BackHandler(enabled = opened) { showExit = true }
-    val onBackPressed = { if (opened) showExit = true else onBack() }
+    var introOpen by rememberSaveable { mutableStateOf(false) }
+    // Phase 6: once the person has acted (listened, taken a hint, answered) the cross and the back button ask first.
+    val acted by viewModel.needsExitConfirm.collectAsState()
+    val asksExit = acted && ui is LessonUi.Working && welcome == null
+    BackHandler(enabled = asksExit) { showExit = true }
+    val onBackPressed = { if (asksExit) showExit = true else onBack() }
 
     Box(
         Modifier
@@ -170,6 +197,17 @@ fun LessonScreen(
                 actionLabel = copy.toHome,
                 onAction = onHome,
             )
+        } else if (welcome != null) {
+            // "Welcome back" (task U17): before the first card; back leaves the lesson without answering.
+            welcome?.let { info ->
+                WelcomeBackScreen(
+                    ui = info,
+                    lessonCopy = copy,
+                    onCatchUp = viewModel::chooseCatchUp,
+                    onLighter = viewModel::chooseLighter,
+                    onBack = onBack,
+                )
+            }
         } else when (val state = ui) {
             LessonUi.Loading -> LessonLoading(copy = copy, onBack = onBack)
             LessonUi.NoPlan -> LessonEmpty(
@@ -192,56 +230,71 @@ fun LessonScreen(
                 copy = copy,
                 ui = state,
                 onBack = onBackPressed,
+                onHowItWorks = { introOpen = true },
             )
             is LessonUi.Summary -> LessonBody(
                 viewModel = viewModel,
                 copy = copy,
                 ui = state,
                 onBack = onBackPressed,
+                onHowItWorks = { introOpen = true },
                 onHome = onHome,
                 onOpenDrill = onOpenDrill,
                 onOpenQuiz = onOpenQuiz,
+                onReadMeaning = onReadMeaning,
             )
         }
 
+        if (introOpen) LessonIntroSheet(onDismiss = { introOpen = false })
         if (showExit) {
-            ExitSheet(copy = copy, onStay = { showExit = false }, onLeave = {
+            ExitDialog(copy = copy, onStay = { showExit = false }, onLeave = {
                 showExit = false
+                viewModel.onLeaveConfirmed()
                 onBack()
             })
         }
     }
 }
 
-/** The header (top bar, steps, "catching up") and the card or summary under it, sliding from one card to the next. */
+/** The bar and the card or summary under it, sliding from one card to the next. */
 @Composable
 private fun LessonBody(
     viewModel: LessonViewModel,
     copy: LessonCopy,
     ui: LessonUi,
     onBack: () -> Unit,
+    onHowItWorks: () -> Unit,
     onHome: () -> Unit = {},
     onOpenDrill: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
+    onReadMeaning: (MeaningTarget) -> Unit = {},
 ) {
-    val plan = when (ui) {
-        is LessonUi.Working -> ui.plan
-        is LessonUi.Summary -> ui.plan
-        else -> return
-    }
-    val steps = remember(plan) { LessonCards.steps(plan) }
-    val current = (ui as? LessonUi.Working)?.card?.block
+    val work = ui as? LessonUi.Working
     val reduced = LocalReducedMotion.current
-    // The tip "Lesson steps" (C2): the first time a lesson is worked on.
-    SpotlightTourEffect(SpotlightTours.LessonHeader, ready = ui is LessonUi.Working && steps.isNotEmpty())
+    val translationOn by viewModel.translationOn.collectAsState()
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         LessonTopBar(
             copy = copy,
-            subtitle = if (ui is LessonUi.Working && plan.remainingMinutes > 0) copy.minutesLeft(plan.remainingMinutes) else null,
+            title = work?.let { blockName(it.card.block, copy) },
+            subtitle = null,
             onBack = onBack,
+            titleMenu = work?.let { current -> { dismiss -> LessonTitleMenu(viewModel, copy, current, dismiss) } },
+            actions = {
+                if (work != null) {
+                    LessonMoreMenu(
+                        copy = copy,
+                        translationOn = translationOn,
+                        onTranslation = viewModel::setTranslationOn,
+                        showListenSettings = work.card is LessonCard.New,
+                        onListenSettings = { settingsOpen = true },
+                        onHowItWorks = onHowItWorks,
+                    )
+                } else if (ui is LessonUi.Summary) {
+                    SummaryMoreMenu(viewModel = viewModel, onOpenDrill = onOpenDrill, onOpenQuiz = onOpenQuiz)
+                }
+            },
         )
-        LessonSteps(steps = steps, current = current, copy = copy)
-        if (plan.catchingUp) CatchingUpNote(copy)
         AnimatedContent(
             targetState = ui,
             modifier = Modifier
@@ -279,127 +332,13 @@ private fun LessonBody(
                     copy = copy,
                     summary = state,
                     onHome = onHome,
-                    onOpenDrill = onOpenDrill,
-                    onOpenQuiz = onOpenQuiz,
+                    onReadMeaning = onReadMeaning,
                 )
                 else -> Unit
             }
         }
     }
-}
-
-@Composable
-private fun LessonTopBar(copy: LessonCopy, subtitle: String?, onBack: () -> Unit) {
-    val colors = QhTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .height(56.dp)
-            .padding(start = 4.dp, end = QhSpacing.screen),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QhIconButton(
-            icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = copy.back,
-            onClick = onBack,
-            filled = false,
-        )
-        Column(Modifier.weight(1f).padding(start = QhSpacing.x1)) {
-            Text(
-                text = copy.title,
-                style = QhTheme.type.title1,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
-        if (subtitle != null) {
-            Text(text = subtitle, style = QhTheme.type.callout, color = colors.inkSecondary)
-        }
-    }
-}
-
-/** Three steps with their progress: a check once a step is done, "2 of 5" before. */
-@Composable
-private fun LessonSteps(steps: List<LessonStep>, current: LessonBlock?, copy: LessonCopy) {
-    if (steps.isEmpty()) return
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen)
-            .padding(top = QhSpacing.x1, bottom = QhSpacing.x3)
-            .spotlightTarget(SpotlightTargets.LessonSteps, SpotlightShape.Rounded(14.dp), inset = (-4).dp),
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-    ) {
-        steps.forEach { step ->
-            StepProgress(step = step, selected = step.block == current, copy = copy, modifier = Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun StepProgress(step: LessonStep, selected: Boolean, copy: LessonCopy, modifier: Modifier = Modifier) {
-    val colors = QhTheme.colors
-    val name = when (step.block) {
-        LessonBlock.New -> copy.stepNew
-        LessonBlock.Recent -> copy.stepRecent
-        LessonBlock.Old -> copy.stepOld
-    }
-    val description = copy.stepDescription(name, step.done, step.total)
-    Column(
-        modifier.semantics(mergeDescendants = true) { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        // The name and, under it, the count (a check once done): three columns stay readable at large text sizes.
-        Text(
-            text = name,
-            style = QhTheme.type.label,
-            color = if (selected || step.complete) colors.ink else colors.inkSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (step.complete) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = colors.learned,
-                modifier = Modifier.height(16.dp),
-            )
-        } else {
-            Text(
-                text = copy.stepProgress(step.done, step.total),
-                style = QhTheme.type.label,
-                color = colors.inkTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        QhLinearProgress(
-            progress = if (step.total == 0) 0f else step.done.toFloat() / step.total,
-            modifier = Modifier.padding(top = 4.dp),
-            height = 4.dp,
-            color = if (step.complete) colors.learned else if (selected) colors.primary else colors.inkTertiary,
-            trackColor = colors.surfaceMuted,
-        )
-    }
-}
-
-/** The quiet note under the steps while repetitions are moved to later days. */
-@Composable
-private fun CatchingUpNote(copy: LessonCopy) {
-    val colors = QhTheme.colors
-    Text(
-        text = copy.catchingUp,
-        style = QhTheme.type.callout,
-        color = colors.inkSecondary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = QhSpacing.screen)
-            .padding(bottom = QhSpacing.x2)
-            .clip(QhTheme.shapes.sm)
-            .background(colors.surfaceMuted)
-            .padding(horizontal = QhSpacing.x3, vertical = QhSpacing.x2),
-    )
+    if (settingsOpen) ListenSettingsHost(copy = copy, onDismiss = { settingsOpen = false })
 }
 
 @Composable
@@ -434,37 +373,27 @@ private fun LessonEmpty(
     }
 }
 
-/** "Leave the lesson? What you did is saved." */
-@OptIn(ExperimentalMaterial3Api::class)
+/** "Leave the lesson? Your progress is saved." A system dialog with "Leave" and "Stay" (phase 6). */
 @Composable
-private fun ExitSheet(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit) {
+private fun ExitDialog(copy: LessonCopy, onStay: () -> Unit, onLeave: () -> Unit) {
     val colors = QhTheme.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    fun hideThen(after: () -> Unit) {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { after() }
-    }
-    QhSheet(onDismiss = onStay, sheetState = sheetState) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = copy.exitTitle,
-                style = QhTheme.type.title1,
-                color = colors.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(text = copy.exitBody, style = QhTheme.type.body, color = colors.inkSecondary)
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                QhButton(text = copy.stay, onClick = { hideThen(onStay) }, modifier = Modifier.fillMaxWidth())
-                QhButton(
-                    text = copy.leave,
-                    onClick = { hideThen(onLeave) },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = QhButtonVariant.Tonal,
-                    size = QhButtonSize.M,
-                )
+    val listenCopy = rememberLessonListenCopy()
+    AlertDialog(
+        onDismissRequest = trackedDismiss("lesson_exit_dialog", onStay),
+        containerColor = colors.surface,
+        title = { Text(text = copy.exitTitle, style = QhTheme.type.title1, color = colors.ink) },
+        text = { Text(text = listenCopy.exitProgressSaved, style = QhTheme.type.body, color = colors.inkSecondary) },
+        confirmButton = {
+            TextButton(onClick = tracked("exit_dialog_leave", onLeave), modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+                Text(text = copy.leave, style = QhTheme.type.label, color = colors.primary)
             }
-        }
-    }
+        },
+        dismissButton = {
+            TextButton(onClick = tracked("exit_dialog_stay", onStay), modifier = Modifier.heightIn(min = QhSpacing.minTouch)) {
+                Text(text = copy.stay, style = QhTheme.type.label, color = colors.primary)
+            }
+        },
+    )
 }
 
 /** The recall copy is shared with the reader; the lesson only picks it by language. */

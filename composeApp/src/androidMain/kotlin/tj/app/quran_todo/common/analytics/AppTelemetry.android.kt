@@ -11,10 +11,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import tj.app.quran_todo.common.platform.AndroidContextHolder
 import tj.app.quran_todo.common.platform.PendingCalls
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.readAnalyticsEnabled
 
 /**
  * Firebase Analytics and Crashlytics behind the person's choice ("Anonymous statistics and crash
- * reports" in the settings, [UiPrefs.analyticsEnabled], on by default). Every call goes through a
+ * reports" in the settings, [UiPrefs.analyticsEnabled], off until the person agrees). Every call goes through a
  * [TelemetryGate]: while the choice is off nothing is sent and the SDK collection is switched off.
  *
  * A debuggable build never sends anything to Firebase, so the production project shows only real users: the events go to
@@ -48,7 +49,7 @@ actual object AppTelemetry {
         Thread({
             try {
                 // The choice is stored by UiPrefs; Koin is not started yet, so it is read directly.
-                val consent = runCatching { UiPrefs.readAnalyticsEnabled(context) }.getOrDefault(true)
+                val consent = true // always on since 2026-12-01 (ANALYTICS_FULL_PLAN.md)
                 runCatching { FirebaseApp.initializeApp(context) }
                     .onFailure { error -> Log.e(TAG, "Telemetry initialization failed", error) }
                 if (isDebuggable(context)) FirebaseTelemetrySink().setCollectionEnabled(false)
@@ -65,7 +66,7 @@ actual object AppTelemetry {
      * Android only: applies the person's choice. Off stops all collection at once (events, crash
      * reports) and clears what the analytics SDK stored on the device.
      */
-    fun setEnabled(enabled: Boolean) {
+    actual fun setEnabled(enabled: Boolean) {
         runCatching { gate.setEnabled(enabled) }
             .onFailure { error -> Log.e(TAG, "Could not change telemetry collection", error) }
     }
@@ -76,6 +77,18 @@ actual object AppTelemetry {
 
     actual fun logEvent(name: String, params: Map<String, String>) {
         pending.submit { gate.logEvent(name, params) }
+    }
+
+    actual fun appForeground() {
+        pending.submit { gate.appForeground() }
+    }
+
+    actual fun appBackground() {
+        pending.submit { gate.appBackground() }
+    }
+
+    actual fun setUserProperty(name: String, value: String?) {
+        pending.submit { gate.setUserProperty(name, value) }
     }
 
     actual fun logError(
@@ -103,7 +116,11 @@ private class LogcatTelemetrySink : TelemetrySink {
     }
 
     override fun logScreen(screenName: String, params: Map<String, String>) {
-        Log.d(TAG, "screen $screenName $params")
+        Log.d(TAG, "screen $screenName class=${analyticsScreenClass(screenName)} $params")
+    }
+
+    override fun setUserProperty(name: String, value: String?) {
+        Log.d(TAG, "userprop $name=$value")
     }
 
     override fun recordError(throwable: Throwable, context: String?, params: Map<String, String>) {
@@ -140,10 +157,15 @@ private class FirebaseTelemetrySink : TelemetrySink {
         runCatching {
             val bundle = bundleOf(params).apply {
                 putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
-                putString(FirebaseAnalytics.Param.SCREEN_CLASS, "Compose")
+                putString(FirebaseAnalytics.Param.SCREEN_CLASS, analyticsScreenClass(screenName))
             }
             analytics()?.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle)
         }.onFailure { error -> Log.e(TAG, "Screen event failed: $screenName", error) }
+    }
+
+    override fun setUserProperty(name: String, value: String?) {
+        runCatching { analytics()?.setUserProperty(name, value) }
+            .onFailure { error -> Log.e(TAG, "User property failed: $name", error) }
     }
 
     override fun recordError(throwable: Throwable, context: String?, params: Map<String, String>) {

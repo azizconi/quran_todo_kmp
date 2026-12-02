@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,6 +74,7 @@ fun QhSearchField(
     onFocusChange: (Boolean) -> Unit = {},
     onSearch: (String) -> Unit = {},
 ) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val shape = QhTheme.shapes.full
     val keyboard = LocalSoftwareKeyboardController.current
@@ -89,13 +94,14 @@ fun QhSearchField(
     Row(
         modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(shape)
             .background(colors.surfaceMuted)
             .border(1.5.dp, outline, shape)
             .pointerInput(Unit) {
                 // Tapping anywhere on the pill (icon, padding) focuses the field.
                 detectTapGestures {
+                    UiTelemetry.tap(screen, "search_field_focus")
                     focusRequester.requestFocus()
                     keyboard?.show()
                 }
@@ -140,8 +146,7 @@ fun QhSearchField(
                 Modifier
                     .size(QhSpacing.minTouch)
                     .pressable(
-                        onClick = { onValueChange("") },
-                        haptic = HapticKind.Tick,
+                        onClick = tracked("qh_search_field_value_change") { onValueChange("") },
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,

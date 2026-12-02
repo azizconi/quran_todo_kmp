@@ -171,13 +171,15 @@ data class BackupSettings(
     /** `ReaderLayout` by name: LIST or MUSHAF. */
     val readerLayout: String? = null,
     val keepScreenOn: Boolean? = null,
+    /** The size of the translation text (13..26); an older copy has none and keeps the phone's size. */
+    val translationTextSize: Int? = null,
     /** `Reciter.id`. */
     val reciter: String? = null,
     /** How many times each ayah sounds in the "Listen" step of the lesson. */
     val lessonAyahRepeats: Int? = null,
     /** How many times the whole passage sounds in the "Listen" step of the lesson. */
     val lessonPassageRepeats: Int? = null,
-    /** `HifzHintMode` by name: NONE, FIRST_WORD, FIRST_LETTERS, EVERY_OTHER or PROGRESSIVE; an unknown name is dropped on import. */
+    /** `HifzHintMode` by name: NONE, FIRST_WORD or FIRST_LETTERS (the retired EVERY_OTHER and PROGRESSIVE of older copies still read, as FIRST_LETTERS via `HifzHintMode.fromStoredName`); an unknown name is dropped on import. */
     val hifzHint: String? = null,
     val hapticsEnabled: Boolean? = null,
     val reduceMotion: Boolean? = null,
@@ -199,7 +201,16 @@ data class BackupSettings(
      * app does not know is dropped on import. The text of the translation is not in the file.
      */
     val translationChoice: Map<String, String>? = null,
+    /**
+     * The ayahs marked with the ribbon (stage 3, `BookmarkStore`): optional, an older copy has none and the phone keeps its own. An
+     * imported list is merged with the phone's (the same place stays once); a place that does not exist is dropped on import.
+     */
+    val bookmarks: List<BackupBookmark> = emptyList(),
 )
+
+/** One bookmark of the backup: [surah]:[ayah] and when it was saved (epoch milliseconds). */
+@Serializable
+data class BackupBookmark(val surah: Int, val ayah: Int, val savedAtMs: Long = 0L)
 
 /** The database part of a backup: what `HifzRepository` reads and writes. */
 data class BackupData(

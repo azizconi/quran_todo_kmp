@@ -6,6 +6,7 @@ import tj.app.quran_todo.common.audio.Reciters
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.common.theme.ReadingFontStyle
+import tj.app.quran_todo.hifz.backup.sanitized
 import tj.app.quran_todo.common.theme.ThemeMode
 import tj.app.quran_todo.common.theme.ThemePalette
 import tj.app.quran_todo.hifz.backup.BackupError
@@ -16,6 +17,7 @@ import tj.app.quran_todo.hifz.model.HifzScope
 import tj.app.quran_todo.ui.i18n.transferCopy
 import tj.app.quran_todo.ui.state.HifzHintMode
 import tj.app.quran_todo.ui.state.ReaderLayout
+import tj.app.quran_todo.common.settings.ReadingSizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -156,7 +158,10 @@ class TransferLogicTest {
     @Test
     fun namesInTheFileRulesMatchTheEnumsOfTheApp() {
         assertEquals(ReaderLayout.entries.map { it.name }.toSet(), BackupSettingsRules.READER_LAYOUTS)
+        // The file knows every level of the enum, and the two retired names an old copy may carry.
         assertEquals(HifzHintMode.entries.map { it.name }.toSet(), BackupSettingsRules.HINT_MODES)
+        assertEquals(setOf("EVERY_OTHER", "PROGRESSIVE"), HifzHintMode.entries.map { it.name }.toSet() - HifzHintMode.Offered.map { it.name }.toSet())
+        assertTrue(HifzHintMode.Offered.all { it.name in BackupSettingsRules.HINT_MODES })
         // The speeds and repeats of the reader are the ones the settings screen offers.
         assertEquals(setOf(0.75f, 1f, 1.25f, 1.5f, 2f), BackupSettingsRules.PLAYBACK_SPEEDS)
         assertEquals(setOf(1, 3, 5, SurahReaderPreferences.RepeatForever), BackupSettingsRules.REPEAT_COUNTS)
@@ -185,6 +190,7 @@ class TransferLogicTest {
         }
         override fun setReaderLayout(layout: ReaderLayout) { calls += "layout=$layout" }
         override fun setKeepScreenOn(value: Boolean) { calls += "keepOn=$value" }
+        override fun setTranslationTextSize(value: Int) { calls += "translationSize=$value" }
         override fun setReciter(reciter: Reciter) { calls += "reciter=${reciter.id}" }
         override fun setHifzHintMode(mode: HifzHintMode) { calls += "hint=$mode" }
         override fun setLessonAyahRepeats(value: Int) { calls += "lessonAyah=$value" }
@@ -234,14 +240,14 @@ class TransferLogicTest {
             language = "tg", themeMode = "DARK", themeFollowsSystem = false, palette = "OCEAN", readingFont = "amiri_quran",
             readingFontSize = 34, dailyGoal = 9, showTranslation = true, highlightPlayingAyah = false, autoplayOnOpen = true,
             autoAdvanceAyahs = false, playbackSpeed = 1.5f, repeatCount = 3, readerLayout = "MUSHAF", keepScreenOn = false,
-            reciter = "husary", lessonAyahRepeats = 4, lessonPassageRepeats = 3, hifzHint = "FIRST_WORD",
+            translationTextSize = 20, reciter = "husary", lessonAyahRepeats = 4, lessonPassageRepeats = 3, hifzHint = "FIRST_WORD",
             hapticsEnabled = false, reduceMotion = true, tajweed = true, wordMeanings = true, similarMarks = false, tafsir = "ibn_kathir_en",
             reminderEnabled = true, reminderMinuteOfDay = 1230,
         ).applyTo(target)
         assertEquals(
             listOf(
                 "language=TG", "mode=DARK", "follows=false", "palette=OCEAN", "font=AMIRI_QURAN", "app=9/34", "reader",
-                "layout=MUSHAF", "keepOn=false", "reciter=husary", "hint=FIRST_WORD", "lessonAyah=4", "lessonPassage=3", "haptics=false",
+                "layout=MUSHAF", "keepOn=false", "translationSize=20", "reciter=husary", "hint=FIRST_WORD", "lessonAyah=4", "lessonPassage=3", "haptics=false",
                 "reduce=true", "tajweed=true", "wordMeanings=true", "similarMarks=false", "tafsir=ibn_kathir_en", "reminderAt=1230", "reminder=true",
             ),
             target.calls,
@@ -253,6 +259,23 @@ class TransferLogicTest {
             ),
             target.reader,
         )
+    }
+
+    @Test
+    fun aRetiredHintLevelOfAnOldCopyIsRestoredAsFirstLetters() {
+        listOf("EVERY_OTHER", "PROGRESSIVE").forEach { retired ->
+            val target = Recorder()
+            BackupSettings(hifzHint = retired).applyTo(target)
+            assertEquals(listOf("hint=FIRST_LETTERS"), target.calls, retired)
+        }
+        listOf("NONE", "FIRST_WORD", "FIRST_LETTERS").forEach { level ->
+            val target = Recorder()
+            BackupSettings(hifzHint = level).applyTo(target)
+            assertEquals(listOf("hint=$level"), target.calls, level)
+        }
+        val unknown = Recorder()
+        BackupSettings(hifzHint = "SECOND_HALF").applyTo(unknown)
+        assertEquals(emptyList(), unknown.calls, "an unknown name changes nothing")
     }
 
     @Test
@@ -297,6 +320,17 @@ class TransferLogicTest {
         BackupSettings(playbackSpeed = 0.75f).applyTo(target)
         assertEquals(listOf("reader"), target.calls)
         assertEquals(SurahReaderPreferences(playbackSpeed = 0.75f), target.reader)
+    }
+
+    @Test
+    fun theTranslationSizeOutsideItsRangeIsDroppedAndAnOldFileHasNone() {
+        assertEquals(null, BackupSettings(translationTextSize = ReadingSizes.TRANSLATION_MAX + 1).sanitized().translationTextSize)
+        assertEquals(null, BackupSettings(translationTextSize = 12).sanitized().translationTextSize)
+        assertEquals(13, BackupSettings(translationTextSize = 13).sanitized().translationTextSize)
+        assertEquals(ReadingSizes.TRANSLATION_MAX, BackupSettings(translationTextSize = ReadingSizes.TRANSLATION_MAX).sanitized().translationTextSize)
+        val target = Recorder()
+        BackupSettings(language = "ru").applyTo(target)
+        assertTrue(target.calls.none { it.startsWith("translationSize") })
     }
 
     @Test

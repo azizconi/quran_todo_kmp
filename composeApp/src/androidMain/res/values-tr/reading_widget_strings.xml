@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_continue_label">Okumaya devam et</string>
+    <string name="widget_continue_description">Kaldığınız yer: sure, ayet ve ilerleme; dokununca okuyucu o yerde açılır.</string>
+    <string name="widget_continue_preview_label">Okumaya devam et</string>
+    <string name="widget_continue_preview_title">En-Nebe</string>
+    <string name="widget_continue_preview_place">ayet 12 / 40</string>
+    <string name="widget_ayah_label">Günün ayeti</string>
+    <string name="widget_ayah_description">Her gün yeni bir ayet: Arapça metin ve seçtiğiniz meal; dokununca ayet açılır.</string>
+    <string name="widget_ayah_preview_label">Günün ayeti</string>
+    <string name="widget_ayah_preview_reference">Şerh 94:5</string>
+</resources>

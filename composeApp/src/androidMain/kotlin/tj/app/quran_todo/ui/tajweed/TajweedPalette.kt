@@ -16,7 +16,7 @@ import tj.app.quran_todo.common.tajweed.TajweedRule
  * - **blue**: iqlab; **light blue**: qalqalah;
  * - **violet**: the merging of two letters without ghunna (idgham without ghunna, mutajanisayn, mutaqaribayn, shafawi).
  *
- * Every colour keeps at least 3:1 against every background of the reader and the lesson in both themes and all three palettes, and 2.2:1
+ * Every colour keeps at least 4.5:1 against every background of the reader and the lesson in both themes and all three palettes, and 2.2:1
  * against the same background under the wash of the word that is being recited (`TajweedPaletteTest`). The values were chosen for that, and
  * so that the neighbours of a group (the four reds, the four greens) stay apart.
  */
@@ -29,23 +29,23 @@ object TajweedPalette {
         color(TajweedRule.entries.first { it.group == group }, dark)
 
     private val lightColors: Map<TajweedRule, Color> = mapOf(
-        TajweedRule.HamzatWasl to Color(0xFF7F848D),
-        TajweedRule.LamShamsiyah to Color(0xFF7F848D),
-        TajweedRule.SilentLetter to Color(0xFF7F848D),
+        TajweedRule.HamzatWasl to Color(0xFF676C73),
+        TajweedRule.LamShamsiyah to Color(0xFF676C73),
+        TajweedRule.SilentLetter to Color(0xFF676C73),
 
-        TajweedRule.MaddNormal to Color(0xFFD4573F),
+        TajweedRule.MaddNormal to Color(0xFFB84A35),
         TajweedRule.MaddPermissible to Color(0xFFBF3733),
         TajweedRule.MaddObligatory to Color(0xFF9C2330),
         TajweedRule.MaddNecessary to Color(0xFF6A0F22),
 
-        TajweedRule.Ghunna to Color(0xFF12803F),
-        TajweedRule.IdghamWithGhunna to Color(0xFF3F8A24),
-        TajweedRule.Ikhfa to Color(0xFF2A8C74),
-        TajweedRule.IkhfaShafawi to Color(0xFF6A8A1C),
+        TajweedRule.Ghunna to Color(0xFF107C3C),
+        TajweedRule.IdghamWithGhunna to Color(0xFF367B1F),
+        TajweedRule.Ikhfa to Color(0xFF237A65),
+        TajweedRule.IkhfaShafawi to Color(0xFF5A7616),
 
         TajweedRule.Iqlab to Color(0xFF2F5DD0),
 
-        TajweedRule.Qalqalah to Color(0xFF0A87AD),
+        TajweedRule.Qalqalah to Color(0xFF087597),
 
         TajweedRule.IdghamWithoutGhunna to Color(0xFF7A4FB8),
         TajweedRule.IdghamMutajanisayn to Color(0xFF7A4FB8),

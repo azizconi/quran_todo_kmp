@@ -15,10 +15,10 @@
     <!-- "Downloads and storage": the WorkManager work that downloads audio runs as a foreground service of type dataSync. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- "My reading" (Recall): the microphone is used only while the person presses the record button; the recordings stay on the phone.
-         Phones without a microphone can still install the app. -->
+    <!-- The screen "Wallpaper": set the picture of an ayah as the home or lock screen wallpaper. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- The microphone for "Recite aloud" and the live follow mode: the sound is heard on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:name=".QuranTodoApplication"
@@ -29,6 +29,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:enableOnBackInvokedCallback="true"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.QuranHifz">
         <!-- Debug builds never send analytics or crash reports to the production Firebase project (build.gradle.kts). -->
@@ -43,6 +44,11 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${crashlyticsEnabled}" />
+        <!-- The only screen_view events are the ones AppNavigation sends (with a real screen_class); Firebase's own
+             "MainActivity" screens would be extra rows in the reports. -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
         <!-- Firebase never reads or collects the advertising ID, and never personalizes ads. -->
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
@@ -60,6 +66,15 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- quranhifz://... : the same links as on iOS (DeepLink.kt parses them; an invalid one is ignored and the app just opens). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="quranhifz" />
             </intent-filter>
         </activity>
         <service
@@ -92,11 +107,32 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/transfer_file_paths" />
         </provider>
+        <!-- The swipe away of any notification of the app (analytics: notification_dismissed). -->
+        <receiver
+            android:name=".common.analytics.NotificationDismissReceiver"
+            android:exported="false" />
         <!-- Daily lesson reminder (B4). The alarm and the "In an hour" button reach this receiver only through our own PendingIntents. -->
         <receiver
             android:name=".common.reminder.ReminderReceiver"
             android:enabled="true"
             android:exported="false" />
+        <!-- Ayah notifications (docs/redesign/AYAH_NOTIFICATIONS_PLAN.md): the alarm of the next one reaches this receiver only through our
+             own PendingIntent; the invisible activity counts a tap and opens the ayah (quranhifz://reader/S/A) or the share sheet. -->
+        <receiver
+            android:name=".ayahnotif.AyahNotifReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".ayahnotif.AyahNotifOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Seasonal notifications (package J): the alarm of the next one reaches this receiver only through our own PendingIntent. -->
+        <receiver
+            android:name=".common.reminder.SeasonReceiver"
+            android:exported="false" />
+
         <!-- Plans the reminder again after a restart, an app update, a clock or time zone change, and renames its channel when the
              language of the phone changes. These are protected system broadcasts: the system delivers them to a receiver that is
              not exported, and no other app can send them. -->
@@ -122,6 +158,29 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lesson_widget_info" />
+        </receiver>
+        <!-- The reading widgets (parity P7.3): "Continue reading" and "Ayah of the day". -->
+        <receiver
+            android:name=".ui.widget.ContinueReadingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_continue_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reading_continue_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".ui.widget.AyahOfDayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_ayah_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reading_ayah_widget_info" />
         </receiver>
         <!-- Redraws the widget after a reboot, an app update, a clock, time zone or language change, and just after midnight (its own
              alarm). Protected system broadcasts: the system delivers them to a receiver that is not exported. -->

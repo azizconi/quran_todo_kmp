@@ -1,5 +1,14 @@
 package tj.app.quran_todo.ui.components
 
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.UiTelemetry
+import tj.app.quran_todo.common.analytics.tracked
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,6 +94,8 @@ fun QhSwitchRow(
     icon: ImageVector? = null,
     iconTint: Color = QhTheme.colors.primary,
     enabled: Boolean = true,
+    /** The feedback of a flip: "selection" by default; a switch that hides a tab says [HapticKind.Tick] (the grammar of phase 0). */
+    haptic: HapticKind = HapticKind.Segment,
 ) {
     val colors = QhTheme.colors
     SettingsRow(
@@ -95,8 +106,8 @@ fun QhSwitchRow(
         enabled = enabled,
         modifier = modifier
             .pressable(
-                onClick = { onCheckedChange(!checked) },
-                haptic = HapticKind.Segment,
+                onClick = tracked("qh_switch_row_checked_change") { onCheckedChange(!checked) },
+                haptic = haptic,
                 enabled = enabled,
                 scale = 0.99f,
                 role = Role.Switch,
@@ -112,9 +123,10 @@ fun QhSwitchRow(
                     checkedThumbColor = colors.onPrimary,
                     checkedTrackColor = colors.primary,
                     checkedBorderColor = colors.primary,
-                    uncheckedThumbColor = colors.surface,
+                    // An off switch keeps an outline (M3 "outline"), so on a card in the dark theme it does not melt into it.
+                    uncheckedThumbColor = colors.inkTertiary,
                     uncheckedTrackColor = colors.surfaceStrong,
-                    uncheckedBorderColor = colors.surfaceStrong,
+                    uncheckedBorderColor = colors.inkTertiary,
                     disabledCheckedThumbColor = colors.surface,
                     disabledCheckedTrackColor = colors.primary.copy(alpha = 0.4f),
                     disabledCheckedBorderColor = Color.Transparent,
@@ -161,6 +173,7 @@ fun QhValueRow(
     iconTint: Color = QhTheme.colors.primary,
     enabled: Boolean = true,
 ) {
+    val stacked = LocalDensity.current.fontScale >= StackedFontScale
     SettingsRow(
         title = title,
         description = description,
@@ -172,15 +185,33 @@ fun QhValueRow(
         } else {
             modifier
         },
+        // The value yields to the title: next to it up to 40% of the row (it may take two lines), under the title at a large font.
+        below = if (stacked) {
+            {
+                Text(
+                    text = value,
+                    style = QhTheme.type.callout,
+                    color = QhTheme.colors.inkSecondary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        } else {
+            null
+        },
         trailing = {
-            Text(
-                text = value,
-                style = QhTheme.type.callout,
-                color = QhTheme.colors.inkSecondary,
-                maxLines = 1,
-            )
+            if (!stacked) {
+                Text(
+                    text = value,
+                    style = QhTheme.type.callout,
+                    color = QhTheme.colors.inkSecondary,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
             if (onClick != null) {
-                Spacer(Modifier.width(QhSpacing.x1))
+                if (!stacked) Spacer(Modifier.width(QhSpacing.x1))
                 Chevron()
             }
         },
@@ -205,11 +236,14 @@ private fun SettingsRow(
     iconTint: Color,
     enabled: Boolean,
     modifier: Modifier,
-    trailing: @Composable () -> Unit,
+    below: (@Composable () -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit,
 ) {
     val colors = QhTheme.colors
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    val trailingMax = maxWidth * 0.4f
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
@@ -226,10 +260,15 @@ private fun SettingsRow(
             if (description != null) {
                 Text(text = description, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
+            below?.invoke()
         }
-        Row(verticalAlignment = Alignment.CenterVertically) { trailing() }
+        Row(Modifier.widthIn(max = trailingMax), verticalAlignment = Alignment.CenterVertically) { trailing() }
+    }
     }
 }
+
+/** From this font scale the value of a settings row goes under its title. */
+private const val StackedFontScale = 1.5f
 
 /**
  * A Material 3 slider in our colors that plays the step haptic whenever the value crosses a step.
@@ -245,9 +284,12 @@ fun QhSlider(
     steps: Int = 0,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
+    /** The id of the slider in `ui_tap` (sent when the finger lifts, not on every frame). */
+    element: String = "slider",
 ) {
     val colors = QhTheme.colors
     val haptics = LocalHaptics.current
+    val trackScreen = LocalTrackScreen.current
     val divisions = if (steps > 0) steps + 1 else 20
 
     fun stepOf(v: Float): Int {
@@ -270,7 +312,10 @@ fun QhSlider(
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
+        onValueChangeFinished = {
+            UiTelemetry.tap(trackScreen, element)
+            onValueChangeFinished?.invoke()
+        },
         colors = SliderDefaults.colors(
             thumbColor = colors.primary,
             activeTrackColor = colors.primary,

@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.reader
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.i18n.rememberAudioCopy
+import tj.app.quran_todo.ui.playback.BackgroundSoundCard
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,12 +11,22 @@ import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +50,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -67,16 +81,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
+import tj.app.quran_todo.common.analytics.AppTelemetry
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.common.settings.LocalAppSettings
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
@@ -84,18 +101,16 @@ import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoStatus
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoStatus
 import tj.app.quran_todo.ui.common.SurahNames
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.AyahSkeleton
+import tj.app.quran_todo.ui.components.LoadingGateBox
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.Skeleton
 import tj.app.quran_todo.ui.components.ToastKind
-import tj.app.quran_todo.ui.components.spotlight.SpotlightShape
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTargets
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTourEffect
-import tj.app.quran_todo.ui.components.spotlight.SpotlightTours
-import tj.app.quran_todo.ui.components.spotlight.spotlightTarget
 import tj.app.quran_todo.ui.haptics.HapticKind
-import tj.app.quran_todo.ui.hifz.HifzEyeButton
 import tj.app.quran_todo.ui.hifz.HifzMode
 import tj.app.quran_todo.ui.hifz.HifzOverlays
 import tj.app.quran_todo.ui.hifz.HifzTopBar
@@ -106,21 +121,46 @@ import tj.app.quran_todo.ui.i18n.ReaderCopy
 import tj.app.quran_todo.ui.i18n.mushafCopy
 import tj.app.quran_todo.ui.i18n.pagesCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
+import tj.app.quran_todo.ui.i18n.rememberAyahActionsCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
+import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.navigation.Dest
+import tj.app.quran_todo.ui.navigation.ReaderRouting
 import tj.app.quran_todo.ui.navigation.Origin
 import tj.app.quran_todo.ui.reader.components.AppearanceSheet
+import tj.app.quran_todo.ui.i18n.rememberReaderVoiceCopy
+import tj.app.quran_todo.ui.reader.components.GoToSheet
+import tj.app.quran_todo.ui.reader.components.GoToSurah
+import tj.app.quran_todo.ui.i18n.rememberGoToCopy
 import tj.app.quran_todo.ui.playback.WordFollow
 import tj.app.quran_todo.ui.reader.components.AyahRow
+import tj.app.quran_todo.ui.reader.components.TranslationOfferLine
+import tj.app.quran_todo.ui.components.hints.InlineHint
+import tj.app.quran_todo.ui.i18n.rememberTajweedCopy
 import tj.app.quran_todo.ui.reader.components.AyahRowModel
-import tj.app.quran_todo.ui.reader.components.AyahSheet
-import tj.app.quran_todo.ui.reader.components.AyahSheetModel
-import tj.app.quran_todo.ui.reader.components.DockHeaderHeight
+import tj.app.quran_todo.ui.ayah.AyahSheet
+import tj.app.quran_todo.ui.feed.QuranCardKeys
+import tj.app.quran_todo.ui.motion.SharedResize
+import tj.app.quran_todo.ui.motion.sharedBoundsKey
+import tj.app.quran_todo.ui.ayah.AyahSheetActions
+import tj.app.quran_todo.ui.player.ListenDock
+import tj.app.quran_todo.ui.bookmarks.BookmarkStore
+import tj.app.quran_todo.ui.i18n.rememberReadingCopy
+import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
+import tj.app.quran_todo.ui.similar.SimilarStore
+import tj.app.quran_todo.common.mushaf.AyahKey
+import tj.app.quran_todo.ui.reader.components.BackToPageChip
+import tj.app.quran_todo.ui.reader.components.ReaderMenu
+import tj.app.quran_todo.ui.reader.components.SurahScrubberBar
+import tj.app.quran_todo.ui.reader.components.rememberTouchExploration
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.mutableFloatStateOf
 import tj.app.quran_todo.ui.reader.components.JumpToCurrentPill
 import tj.app.quran_todo.ui.reader.components.KeepScreenOnEffect
 import tj.app.quran_todo.ui.reader.components.NextSurahCard
-import tj.app.quran_todo.ui.reader.components.PlayerDock
-import tj.app.quran_todo.ui.reader.components.PlayerDockState
 import tj.app.quran_todo.ui.reader.components.PlayingElsewhereChip
 import tj.app.quran_todo.ui.reader.components.QuranFinishedCard
 import tj.app.quran_todo.ui.reader.components.ReaderEnterState
@@ -133,15 +173,18 @@ import tj.app.quran_todo.ui.reader.components.SurahSheetPage
 import tj.app.quran_todo.ui.reader.components.label
 import tj.app.quran_todo.ui.reader.components.rangePositionOf
 import tj.app.quran_todo.ui.reader.components.readerEnter
-import tj.app.quran_todo.ui.reader.components.rememberPlayerDockState
 import tj.app.quran_todo.ui.reader.components.rememberReaderEnter
 import tj.app.quran_todo.ui.state.ReaderLayout
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
+import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** Items before the first ayah in the list: the header. */
 private const val HeaderItems = 1
+
+/** The room at the foot of the list for «Слушать с аята N» (or the mini player in its place). */
+private val ListenReserve = 72.dp
 
 /** The playing ayah is kept at this fraction of the visible list height. */
 private const val FollowFraction = 0.3f
@@ -157,8 +200,14 @@ fun ReaderScreen(
     route: Dest.Reader,
     onBack: () -> Unit,
     onOpenReader: (Dest.Reader) -> Unit,
+    /** "Go to" another surah: the reader of that surah replaces this one (no new back-stack entry). */
+    onReplaceReader: (Dest.Reader) -> Unit = onOpenReader,
     /** The switch "Text / Pages" (F3a): opens the page of the ayah on top (surah, ayah) in place of the reader. */
     onOpenPages: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** UX26-J: «Текст и шрифт…» in the «Aa» sheet opens `Dest.TextSize`. */
+    onOpenTextSize: () -> Unit = {},
+    /** UX26-J: «Смыслы с этого места / аята» opens `Dest.Feed(surah, ayah)`. */
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
 ) {
     val viewModel = koinViewModel<ReaderViewModel>(parameters = { parametersOf(route) })
     val language = LocalAppLanguage.current
@@ -170,9 +219,12 @@ fun ReaderScreen(
     // Settings may have changed the player preferences, and another reader may have replaced the shared
     // translations while this one was behind it.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onScreenResumed()
         viewModel.reloadPrefs()
         viewModel.ensureTranslations()
     }
+    // The time on screen (reader_closed) counts only while the screen is resumed: not under another screen, not in the background.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.onScreenPaused() }
     DisposableEffect(viewModel) {
         onDispose { viewModel.flushReadingPosition() }
     }
@@ -193,11 +245,11 @@ fun ReaderScreen(
             copy = copy,
             onBack = onBack,
             onOpenReader = onOpenReader,
-            onOpenPages = { surah, ayah ->
-                // The choice is remembered: the entrances of the app open the pages from now on.
-                uiPrefs.setReaderLayout(ReaderLayout.MUSHAF)
-                onOpenPages(surah, ayah)
-            },
+            onReplaceReader = onReplaceReader,
+            onOpenTextSize = onOpenTextSize,
+            onOpenFeed = onOpenFeed,
+            // The choice «Страницы» of «Aa» is remembered by the view (`setView`), so the entrances of the app open the pages from now on.
+            onOpenPages = onOpenPages,
         )
     }
 }
@@ -207,6 +259,7 @@ private sealed interface ReaderSheet {
     data class Surah(val page: SurahSheetPage) : ReaderSheet
     data class Ayah(val index: Int) : ReaderSheet
     data object Appearance : ReaderSheet
+    data object GoTo : ReaderSheet
 }
 
 @Composable
@@ -220,35 +273,27 @@ private fun ReaderLoading(copy: ReaderCopy, failed: Boolean, onRetry: () -> Unit
         QhIconButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = copy.back,
-            onClick = onBack,
+            onClick = tracked("reader_loading_back", onBack),
             filled = false,
             modifier = Modifier.padding(start = 4.dp),
         )
         if (failed) {
-            EmptyState(
-                title = copy.notLoaded,
+            // A reading error gets a symbol, never a drawing.
+            StateView(
+                StateScreen.GENERAL,
+                StateKind.ERROR,
                 modifier = Modifier.padding(top = QhSpacing.x12),
-                actionLabel = copy.retry,
-                onAction = onRetry,
-            )
+                title = copy.notLoaded,
+            ) { onRetry() }
         } else {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x6),
-                verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
-            ) {
-                Skeleton(Modifier.fillMaxWidth().height(80.dp), QhTheme.shapes.lg)
-                Skeleton(Modifier.fillMaxWidth(0.5f).height(20.dp))
-                Skeleton(Modifier.fillMaxWidth().height(60.dp))
-                Skeleton(Modifier.fillMaxWidth().height(60.dp))
-                Skeleton(Modifier.fillMaxWidth(0.8f).height(60.dp))
-            }
+            // Ayahs on paper after 300 ms, "Loading..." after 5 s; still under reduced motion.
+            LoadingGateBox(loading = true, modifier = Modifier.padding(top = QhSpacing.x6), skeleton = { AyahSkeleton(lines = 5) }) {}
         }
     }
 }
 
 @Composable
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 private fun ReaderContent(
     viewModel: ReaderViewModel,
     surah: SurahWithAyahs,
@@ -256,16 +301,28 @@ private fun ReaderContent(
     copy: ReaderCopy,
     onBack: () -> Unit,
     onOpenReader: (Dest.Reader) -> Unit,
+    onReplaceReader: (Dest.Reader) -> Unit,
     onOpenPages: (surah: Int, ayah: Int) -> Unit,
+    onOpenTextSize: () -> Unit,
+    onOpenFeed: (surah: Int, ayah: Int) -> Unit,
 ) {
+    val uiPrefs = koinInject<UiPrefs>()
+    val voice = rememberReaderVoiceCopy()
     val colors = QhTheme.colors
     val density = LocalDensity.current
     val settings = LocalAppSettings.current
     val toaster = LocalToaster.current
     val haptics = LocalHaptics.current
     val reduced = LocalReducedMotion.current
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val reading = rememberReadingCopy()
+    val view by viewModel.view.collectAsState()
+    val revealed by viewModel.revealedArabic.collectAsState()
+    val bookmarkStore = koinInject<BookmarkStore>()
+    val similarStore = koinInject<SimilarStore>()
+    val openTafsir = LocalTafsirOpener.current
+    val bookmarks by bookmarkStore.bookmarks.collectAsState()
+    val touchExploration = rememberTouchExploration()
 
     val ayahs = surah.ayahs
     val total = ayahs.size
@@ -283,20 +340,46 @@ private fun ReaderContent(
     val weak by viewModel.weakAyahs.collectAsState()
     val coverage by viewModel.coverage.collectAsState()
     val translations by viewModel.translations.collectAsState()
+    val footnotes by viewModel.footnotes.collectAsState()
     val translationMissing by viewModel.translationMissing.collectAsState()
 
     // -- Text ------------------------------------------------------------------------------------------
     val quranFamily = getQuranFontFamily()
     val fontSize = settings.readingFontSize
     val type = QhTheme.type
-    val arabicStyle = remember(type, quranFamily, fontSize) {
+    val readingFace = LocalReadingFontStyle.current
+    val arabicStyle = remember(type, quranFamily, fontSize, readingFace) {
+        // UX26-J: the line height is the one measured for this face (1.9 to 2.6 times the size), the same numbers as iOS.
         type.quranBody(quranFamily, fontSize.sp).copy(
+            lineHeight = (fontSize * ReadingLineHeights.factor(readingFace)).sp,
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
         )
     }
     val headerStyle = remember(type, quranFamily) { type.quranHeader(quranFamily, 34.sp) }
     val nextNameStyle = remember(type, quranFamily) { type.quranInline(quranFamily, 22.sp) }
-    val translationStyle = type.body
+    // The size of the translation (13..26 sp, 16 is the old fixed body style); the line height keeps the 24/16 ratio of that style.
+    val translationSize by uiPrefs.translationTextSize.collectAsState()
+    val translationStyle = remember(type, translationSize) {
+        type.body.copy(fontSize = translationSize.sp, lineHeight = (translationSize * 1.5f).sp)
+    }
+
+    val goToText = rememberGoToCopy()
+    val goToSurahs = remember(chapterNames, russianNames, language) {
+        (1..114).map { number ->
+            val chapter = chapterNames[number]
+            GoToSurah(
+                number = number,
+                name = SurahNames.displayName(
+                    language = language,
+                    russianName = russianNames[number],
+                    transliteration = chapter?.transliteration,
+                    fallback = "№ $number",
+                ),
+                alternatives = listOfNotNull(chapter?.transliteration, chapter?.translated).filter { it.isNotBlank() },
+                arabic = chapter?.arabic.orEmpty(),
+            )
+        }
+    }
 
     val names = chapterNames[surahNumber]
     val title = SurahNames.displayName(
@@ -310,14 +393,11 @@ private fun ReaderContent(
     // Audio already playing here: the list follows the ayah at once and carries the header away, so the
     // header must not be a shared-element target (the origin card would chase it off the screen).
     val headerShares = remember { !(player.active && (player.isPlaying || player.isPreparing)) }
-    val headerData = remember(surahNumber, route.origin, arabicName, title, meaning, copy, total) {
+    val headerData = remember(surahNumber, route.origin, arabicName, total) {
         ReaderHeaderData(
             surahNumber = surahNumber,
             origin = route.origin,
             arabicName = arabicName,
-            title = title,
-            meaning = meaning,
-            meta = "${copy.revelationPlace(surah.surah.revelationType)} · ${copy.ayahCount(total)}",
             showBismillah = hasBismillahLine(surahNumber),
             sharesElements = headerShares,
         )
@@ -329,47 +409,28 @@ private fun ReaderContent(
         initialFirstVisibleItemIndex = if (initialIndex > 0) initialIndex + HeaderItems else 0,
     )
     val enter = rememberReaderEnter()
-    val dockState = rememberPlayerDockState()
 
-    val collapsedStart = with(density) { 72.dp.toPx() }
-    val collapsedEnd = with(density) { 132.dp.toPx() }
-    val collapsed = remember(listState) {
-        derivedStateOf {
-            if (listState.firstVisibleItemIndex > 0) {
-                1f
-            } else {
-                ((listState.firstVisibleItemScrollOffset - collapsedStart) / (collapsedEnd - collapsedStart)).coerceIn(0f, 1f)
-            }
-        }
-    }
-    // The index of the first ayah on screen; see ReaderViewModel.NotMeasured and HeaderOnTop for the other values.
+    // The ayah "Go to" has just brought up counts as the one being read until the person drags the list (a short ayah may end above the
+    // reading line, and then the next one would be counted).
+    var goToPinned by remember { mutableStateOf<Int?>(null) }
+    // The index of the ayah being read (ReadingLine.kt); see ReaderViewModel.NotMeasured and HeaderOnTop for the other values.
     val firstVisibleAyah = remember(listState, total) {
         derivedStateOf {
-            val first = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.offset + it.size > 0 }
-            when {
-                first == null -> ReaderViewModel.NotMeasured
-                first.index == 0 -> ReaderViewModel.HeaderOnTop
-                first.index <= total -> first.index - 1
-                else -> total - 1
-            }
+            goToPinned?.let { return@derivedStateOf it }
+            val info = listState.layoutInfo
+            ayahOnReadingLine(
+                items = info.visibleItemsInfo.map { ListItemSpan(it.index, it.offset, it.size) },
+                visibleHeight = info.viewportSize.height - info.beforeContentPadding - info.afterContentPadding,
+                atEnd = !listState.canScrollForward && listState.canScrollBackward,
+                total = total,
+            )
         }
     }
     val ayahNumber = remember(firstVisibleAyah) { derivedStateOf { firstVisibleAyah.value.coerceAtLeast(0) + 1 } }
-    // The mushaf marks (D1) were worked out once when the surah arrived. The place in the top bar ("Juz 2 · Hizb 3 · p. 22") is
-    // derived from the ayah on top: it only changes when the juz, hizb or page really changes (a data class compares equal).
+    // The mushaf marks (D1) were worked out once when the surah arrived..
     val mushaf = remember(language) { mushafCopy(language) }
     val pagesText = remember(language) { pagesCopy(language) }
     val marks = viewModel.marks
-    val places = viewModel.places
-    val place = remember(firstVisibleAyah, places) {
-        derivedStateOf { places.getOrNull(firstVisibleAyah.value.coerceAtLeast(0)) }
-    }
-    val readingProgress = remember(firstVisibleAyah, total) {
-        derivedStateOf {
-            val index = firstVisibleAyah.value
-            if (index < 0) 0f else (index + 1f) / total
-        }
-    }
     LaunchedEffect(listState, viewModel) {
         snapshotFlow { firstVisibleAyah.value }
             .distinctUntilChanged()
@@ -381,13 +442,18 @@ private fun ReaderContent(
     var following by remember { mutableStateOf(true) }
     LaunchedEffect(listState) {
         listState.interactionSource.interactions.collect { interaction ->
-            if (interaction is DragInteraction.Start) following = false
+            if (interaction is DragInteraction.Start) {
+                following = false
+                goToPinned = null
+            }
         }
     }
+    LaunchedEffect(following) { if (following) goToPinned = null }
     val playingHere = player.active && (player.isPlaying || player.isPreparing)
     val followTarget = if (following && playingHere) player.index else null
     LaunchedEffect(followTarget) {
         val target = followTarget ?: return@LaunchedEffect
+        goToPinned = null
         listState.bringAyahTo(target + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
     }
     // Previous/next while nothing plays moves the picked ayah: make sure it can be seen.
@@ -417,7 +483,6 @@ private fun ReaderContent(
     }
 
     // -- Sheets, events ------------------------------------------------------------------------------------
-    var sheet by remember { mutableStateOf<ReaderSheet?>(null) }
     var celebration by remember { mutableIntStateOf(0) }
     val latestTitle by rememberUpdatedState(title)
     LaunchedEffect(viewModel) {
@@ -441,14 +506,23 @@ private fun ReaderContent(
     // -- Layout ----------------------------------------------------------------------------------------------
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val screenHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val dockVisibleHeight = maxOf(DockHeaderHeight + navInset, with(density) { dockState.collapsedHeightPx.toDp() })
+    // The room the button «Слушать с аята N» (or the mini player in its place) takes at the foot.
+    val dockVisibleHeight = ListenReserve + navInset
     val learnedFraction = remember(statuses, total) {
         statuses.values.count { it == AyahTodoStatus.LEARNED }.toFloat() / total.coerceAtLeast(1)
     }
 
+    var goToJob by remember { mutableStateOf<Job?>(null) }
     fun scrollToAyah(index: Int) {
-        scope.launch { listState.bringAyahTo(index + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false) }
+        goToPinned = index
+        goToJob?.cancel()
+        // Above the reading line (ReadingLine.kt), so the ayah that was asked for is the one that is counted and saved.
+        // The pin is released by the first scroll after the go-to animation ends (drag, TalkBack, keyboard, following).
+        goToJob = scope.launch {
+            listState.bringAyahTo(index + HeaderItems, fraction = GoToFraction, animate = !reduced, onlyIfHidden = false)
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.drop(1).first()
+            goToPinned = null
+        }
     }
 
     // The memorize mode (ui/hifz) owns all of its logic; the reader hands it the list and gives it its hooks.
@@ -459,33 +533,59 @@ private fun ReaderContent(
         listState = listState,
         headerItems = HeaderItems,
         bringToFocus = { ayahIndex ->
+            goToPinned = null
             listState.bringAyahTo(ayahIndex + HeaderItems, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
         },
         startIndex = { player.highlightIndex(prefs.highlightPlayingAyah) ?: firstVisibleAyah.value.coerceAtLeast(0) },
         rangeEndIndex = { if (practice.rangeEnabled) practice.endAyah - 1 else null },
     )
 
-    // The tips of the reader (C2). Both ayah steps point at one row: the first ayah that is fully on screen once the entrance is over.
-    var tourAyah by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(enter.finished, hifz.active) {
-        if (!enter.finished || hifz.active || tourAyah >= 0) return@LaunchedEffect
-        // A very tall first ayah never fits: after a moment the first ayah that starts on screen is taken instead.
-        tourAyah = withTimeoutOrNull(1_500) { snapshotFlow { listState.firstFullyVisibleAyah(HeaderItems, total) }.first { it != null } }
-            ?: snapshotFlow { listState.firstStartingAyah(HeaderItems, total) }.first { it != null }
-            ?: -1
+    // The header goes away while the person reads down and comes back when they read up, at the start of the surah, on a tap on the
+    // text and always under TalkBack, reduced motion, a sheet or the recall mode (the rules are `HeaderAutoHide`).
+    var headerVisible by remember { mutableStateOf(true) }
+    var sheet by remember { mutableStateOf<ReaderSheet?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val headerLocked by rememberUpdatedState(touchExploration || reduced || sheet != null || hifz.active)
+    val densityValue by rememberUpdatedState(density.density)
+    val headerScroll = remember(listState) {
+        object : NestedScrollConnection {
+            private var accumulated = 0f
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val dy = -available.y
+                if (dy != 0f) {
+                    if ((dy > 0f) != (accumulated > 0f)) accumulated = 0f
+                    accumulated += dy
+                    val next = HeaderAutoHide.next(
+                        visible = headerVisible,
+                        accumulatedDy = accumulated / densityValue,
+                        atTop = listState.firstVisibleItemIndex == 0,
+                        locked = headerLocked,
+                    )
+                    if (next != headerVisible) headerVisible = next
+                }
+                return Offset.Zero
+            }
+        }
     }
-    SpotlightTourEffect(
-        SpotlightTours.Reader,
-        ready = enter.finished && !hifz.active && sheet == null && tourAyah >= 0,
-    )
-    // The player tips come the first time the dock is pulled up (read through a derived state: the dock moves with the finger).
-    val dockOpen by remember(dockState) { derivedStateOf { dockState.progress > 0.98f } }
-    SpotlightTourEffect(SpotlightTours.Player, ready = dockOpen && !hifz.active && sheet == null)
+    LaunchedEffect(headerLocked) { if (headerLocked) headerVisible = true }
+
+    // The jump of the scrubber (or «Перейти») leaves a chip that takes the person back; it goes by itself.
+    var jumpBack by remember { mutableStateOf<JumpBack?>(null) }
+    var scrubJob by remember { mutableStateOf<Job?>(null) }
+
+    // U22: the question about the translation, once; with the translation already on there is nothing to ask.
+    val offerAnswered by uiPrefs.translationOfferAnswered.collectAsState()
+    LaunchedEffect(prefs.showTranslation, offerAnswered) {
+        if (prefs.showTranslation && !offerAnswered) uiPrefs.setTranslationOfferAnswered(true)
+    }
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(colors.readerBg),
+            // The card «Читать» of the Quran tab zooms into the reader (no-op under reduced motion).
+            .sharedBoundsKey(QuranCardKeys.Read, SharedResize.Remeasure)
+            .background(colors.readerBg)
+            .nestedScroll(headerScroll),
     ) {
         ReaderList(
             listState = listState,
@@ -495,10 +595,9 @@ private fun ReaderContent(
                 bottom = dockVisibleHeight + QhSpacing.x8,
             ),
             headerData = headerData,
-            status = status,
-            statusLabel = status.label(copy),
-            learnedFraction = learnedFraction,
             celebration = celebration,
+            status = status,
+            learnedFraction = learnedFraction,
             headerStyle = headerStyle,
             arabicStyle = arabicStyle,
             translationStyle = translationStyle,
@@ -508,20 +607,35 @@ private fun ReaderContent(
             statuses = statuses,
             notes = notes.keys,
             weak = weak,
-            translations = if (prefs.showTranslation) translations else emptyMap(),
+            translations = if (view.showsTranslation) translations else emptyMap(),
+            footnotes = footnotes,
             translationMissing = translationMissing,
             onRetryTranslation = viewModel::retryTranslation,
             markedIndex = if (hifz.active) hifz.currentIndex else player.highlightIndex(prefs.highlightPlayingAyah),
             hifz = hifz,
             flashIndex = flashIndex,
-            tourAyah = tourAyah,
             marks = marks,
             mushaf = mushaf,
             passage = if (practice.rangeEnabled) (practice.startAyah - 1)..(practice.endAyah - 1) else null,
             nextSurah = if (surahNumber < 114) viewModel.nextSurahDisplay(surahNumber + 1, language, chapterNames, russianNames) else null,
+            // A tap on an ayah opens the one sheet of the ayah; a tap on the text also brings the header back.
             onSelect = { index ->
                 following = true
-                viewModel.selectAyah(index)
+                headerVisible = true
+                sheet = ReaderSheet.Ayah(index)
+            },
+            view = view,
+            revealedArabic = revealed,
+            tapToShowArabic = reading.tapToShowArabic,
+            onToggleArabic = { index ->
+                headerVisible = true
+                viewModel.toggleArabic(index)
+            },
+            offerTranslation = !prefs.showTranslation && !offerAnswered,
+            onOfferAnswer = { yes ->
+                AppTelemetry.logEvent("translation_offer_answer", mapOf("answer" to if (yes) "yes" else "no"))
+                uiPrefs.setTranslationOfferAnswered(true)
+                if (yes) viewModel.setShowTranslation(true)
             },
             followIndex = if (hifz.active) null else player.followIndex,
             followPlaying = player.active && player.isPlaying,
@@ -530,50 +644,103 @@ private fun ReaderContent(
                 viewModel.onWordTap(index, startMs)
             },
             onMore = { index -> sheet = ReaderSheet.Ayah(index) },
-            onOpenStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Status) },
             onOpenNext = { onOpenReader(Dest.Reader(surah = surahNumber + 1, origin = Origin.NEXT)) },
             onStartOver = { onOpenReader(Dest.Reader(surah = 1, origin = Origin.NEXT)) },
         )
 
-        ReaderTopBar(
-            surahName = title,
-            totalAyahs = total,
-            collapsed = collapsed,
-            ayahNumber = ayahNumber,
-            place = place,
-            progress = readingProgress,
-            copy = copy,
-            mushaf = mushaf,
-            onBack = onBack,
-            onTextSettings = { sheet = ReaderSheet.Appearance },
-            onMore = { sheet = ReaderSheet.Surah(SurahSheetPage.Menu) },
+        AnimatedVisibility(
+            visible = headerVisible,
             modifier = Modifier.align(Alignment.TopCenter),
-            extraAction = {
-                // The switch "Text / Pages" (F3a), then the eye of "Check yourself".
-                QhIconButton(
-                    icon = Icons.Rounded.MenuBook,
-                    contentDescription = pagesText.openAsPages,
-                    onClick = { onOpenPages(surahNumber, ayahNumber.value) },
-                    filled = false,
-                )
-                HifzEyeButton(hifz, Modifier.spotlightTarget(SpotlightTargets.ReaderCheck, SpotlightShape.Circle))
-            },
-            textSettingsModifier = Modifier.spotlightTarget(SpotlightTargets.ReaderText, SpotlightShape.Circle),
-        )
+            enter = if (reduced) fadeIn(tween(150)) else fadeIn(tween(160)) + slideInVertically(tween(220)) { -it },
+            exit = if (reduced) fadeOut(tween(150)) else fadeOut(tween(140)) + slideOutVertically(tween(200)) { -it },
+        ) {
+            ReaderTopBar(
+                surahName = title,
+                copy = copy,
+                goTo = goToText,
+                onBack = onBack,
+                onTextSettings = { sheet = ReaderSheet.Appearance },
+                onMore = { menuOpen = true },
+                onGoTo = { sheet = ReaderSheet.GoTo },
+                moreMenu = {
+                    ReaderMenu(
+                        expanded = menuOpen,
+                        copy = reading,
+                        bookmarked = bookmarks.any { it.surah == surahNumber && it.ayah == ayahNumber.value },
+                        onDismiss = { menuOpen = false },
+                        onGoTo = { sheet = ReaderSheet.GoTo },
+                        onCheck = hifz::start,
+                        onSurahTafsir = { openTafsir?.invoke(surahNumber, ayahNumber.value) },
+                        onBookmark = {
+                            // «Успех» only when the ribbon is set; taking it off is silent.
+                            if (bookmarkStore.toggle(surahNumber, ayahNumber.value)) haptics.perform(HapticKind.Success)
+                        },
+                        surahStatusLabel = copy.surahStatusTitle,
+                        onSurahStatus = { sheet = ReaderSheet.Surah(SurahSheetPage.Menu) },
+                    )
+                },
+            )
+        }
         HifzTopBar(hifz, Modifier.align(Alignment.TopCenter))
 
-        // Chips above the dock; they fade as the dock is pulled up.
+        // The scrubber along the surah (the text views only, not while the recall is open).
+        if (!hifz.active) {
+            SurahScrubberBar(
+                surah = surahNumber,
+                ayahCount = total,
+                currentAyah = { ayahNumber.value },
+                copy = reading,
+                onSeek = { ayah ->
+                    following = false
+                    val index = (ayah - 1).coerceIn(0, total - 1)
+                    goToPinned = index
+                    scrubJob?.cancel()
+                    scrubJob = scope.launch {
+                        listState.bringAyahTo(index + HeaderItems, fraction = GoToFraction, animate = false, onlyIfHidden = false)
+                    }
+                },
+                onJumped = { from, to -> jumpBack = SurahScrubber.jumpBack(surahNumber, from, to) },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxSize()
+                    .padding(top = topInset + ReaderTopBarRowHeight + QhSpacing.x4, bottom = dockVisibleHeight + QhSpacing.x4),
+            )
+        }
+
+        // A soft edge: the text fades out into the page colour under the listen dock / mini player instead of being cut by it.
+        if (!hifz.active) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(dockVisibleHeight + 24.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, QhTheme.colors.bg))),
+            )
+        }
+
+        // Chips above the button «Слушать с аята N».
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = dockVisibleHeight + QhSpacing.x3)
-                .graphicsLayer { alpha = 1f - (dockState.progress * 3f).coerceIn(0f, 1f) },
+                .padding(bottom = dockVisibleHeight + QhSpacing.x3),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
+            // UX26-J: after the system killed the sound, once, on the next open: how to let the app work in the background.
+            if (!hifz.active) BackgroundSoundCard(copy = rememberAudioCopy())
+            BackToPageChip(
+                jump = jumpBack,
+                label = reading::backToPage,
+                onBack = { back ->
+                    jumpBack = null
+                    scrollToAyah((back.ayah - 1).coerceIn(0, total - 1))
+                },
+                onExpire = { jumpBack = null },
+            )
             AnimatedVisibility(
                 visible = player.elsewhereSurah != null,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+                enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 val elsewhere = player.elsewhereSurah
@@ -581,19 +748,20 @@ private fun ReaderContent(
                     val name = viewModel.surahDisplayName(elsewhere, language, chapterNames, russianNames)
                     PlayingElsewhereChip(
                         label = copy.playingElsewhere(name),
-                        onClick = { viewModel.routeToPlayingSurah()?.let(onOpenReader) },
+                        onClick = tracked("pre_scroll_route_to_playing_surah") { viewModel.routeToPlayingSurah()?.let(onOpenReader) },
                     )
                 }
             }
             AnimatedVisibility(
                 visible = showJumpPill,
-                enter = fadeIn(tween(160)) + slideInVertically(tween(220)) { it / 2 },
+                // A snappy spring (the app's chip motion), not a stiff tween; under reduced motion it only fades.
+                enter = fadeIn(QhMotion.snappy()) + slideInVertically(QhMotion.snappy()) { if (reduced) 0 else it / 2 },
                 exit = fadeOut(tween(120)) + slideOutVertically(tween(160)) { it / 2 },
             ) {
                 JumpToCurrentPill(
                     pointsUp = pillPointsUp,
                     label = copy.jumpToCurrent,
-                    onClick = {
+                    onClick = tracked("pre_scroll_following") {
                         following = true
                         scope.launch {
                             listState.bringAyahTo(currentItem, fraction = FollowFraction, animate = !reduced, onlyIfHidden = false)
@@ -603,98 +771,70 @@ private fun ReaderContent(
             }
         }
 
-        DockScrim(dockState = dockState, onClick = { scope.launch { dockState.collapse() } })
-
-        PlayerDock(
-            state = dockState,
-            viewModel = viewModel,
-            ui = player,
-            prefs = prefs,
-            practice = practice,
-            surah = surah,
-            showTranslation = prefs.showTranslation,
-            copy = copy,
-            origin = route.origin,
-            screenHeight = screenHeight,
-            onPlay = {
-                following = true
-                viewModel.togglePlayback()
-            },
-            modifier = Modifier.align(Alignment.BottomCenter),
-            expandable = !hifz.active,
-        )
+        // «Слушать с аята N»; while the sound is on, the mini player of the app in its place.
+        if (!hifz.active) {
+            ListenDock(
+                surah = surahNumber,
+                currentAyah = { ayahNumber.value },
+                onOpenReader = onOpenReader,
+                barVisible = headerVisible,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                bottomInset = navInset + QhSpacing.x2,
+            )
+        }
 
         when (val open = sheet) {
             null -> Unit
             is ReaderSheet.Surah -> SurahSheet(
                 initialPage = open.page,
                 surahName = title,
+                meaning = meaning,
+                meta = "${copy.revelationPlace(surah.surah.revelationType)} · ${copy.ayahCount(total)}",
                 status = status,
                 learnedAyahs = coverage?.coveredAyahs?.size ?: 0,
-                totalAyahs = total,
-                currentAyah = (firstVisibleAyah.value.coerceAtLeast(0)) + 1,
                 copy = copy,
                 onChoice = viewModel::chooseSurah,
-                onGoTo = { number ->
-                    val index = (number - 1).coerceIn(0, total - 1)
-                    flashIndex = index
-                    scrollToAyah(index)
-                    scope.launch {
-                        delay(1_500)
-                        if (flashIndex == index) flashIndex = null
+                onGoTo = { sheet = ReaderSheet.GoTo },
+                onDismiss = { sheet = null },
+            )
+            ReaderSheet.GoTo -> GoToSheet(
+                surahs = goToSurahs,
+                currentSurah = surahNumber,
+                copy = goToText,
+                onGoTo = { target ->
+                    viewModel.logGoTo(target)
+                    if (target.surah == surahNumber) {
+                        val index = (target.ayah - 1).coerceIn(0, total - 1)
+                        jumpBack = SurahScrubber.jumpBack(surahNumber, ayahNumber.value, index + 1)
+                        flashIndex = index
+                        scrollToAyah(index)
+                        scope.launch {
+                            delay(1_500)
+                            if (flashIndex == index) flashIndex = null
+                        }
+                    } else {
+                        // Another surah: the normal open-at-ayah request, replacing this reader.
+                        onReplaceReader(ReaderRouting.goTo(target.surah, target.ayah))
                     }
                 },
                 onDismiss = { sheet = null },
             )
             is ReaderSheet.Ayah -> {
-                val ayah = ayahs.getOrNull(open.index)
-                if (ayah != null) {
-                    val arabic = splitBismillah(surahNumber, ayah.numberInSurah, ayah.text)
-                    val translation = translations[ayah.number]
-                    val sheetModel = AyahSheetModel(
-                        ayah = ayah,
-                        index = open.index,
-                        surahName = title,
-                        arabic = arabic,
-                        translation = translation,
-                        learned = ayah.number in statuses,
-                        hard = ayah.number in weak,
-                        schedule = viewModel.scheduleOf(ayah.numberInSurah),
-                        note = notes[ayah.number]?.note.orEmpty(),
-                    )
-                    // Copy and share carry the text of the database (the rub el hizb sign stays), the sheet draws the cleaned one.
-                    val shareText = ayahShareText(
-                        cutBismillah(surahNumber, ayah.numberInSurah, ayah.text),
-                        translation,
-                        copy.quranRef,
-                        surahNumber,
-                        ayah.numberInSurah,
-                        surahName = title,
-                    )
+                val number = ayahs.getOrNull(open.index)?.numberInSurah
+                if (number != null) {
                     AyahSheet(
-                        model = sheetModel,
-                        arabicStyle = remember(type, quranFamily) { type.quranBody(quranFamily, 24.sp) },
-                        copy = copy,
-                        onListenFromHere = {
-                            following = true
-                            viewModel.listenFrom(open.index)
-                        },
-                        onRepeat = {
-                            following = true
-                            viewModel.repeatAyah(open.index)
-                        },
-                        onCheckFromHere = { hifz.startAt(open.index) },
-                        onMarkKnown = { viewModel.markAyahKnown(ayah) },
-                        onForget = { viewModel.forgetAyah(ayah) },
-                        onSaveNote = { text ->
-                            viewModel.saveNote(ayah, text)
-                            toaster.show(if (text.isBlank()) copy.noteRemoved else copy.noteSaved, ToastKind.Success)
-                        },
-                        onCopy = {
-                            context.copyToClipboard(shareText)
-                            toaster.show(copy.copied, ToastKind.Success)
-                        },
-                        onShare = { context.shareText(shareText) },
+                        surah = surahNumber,
+                        ayah = number,
+                        actions = AyahSheetActions(
+                            onListenFrom = { _, a ->
+                                following = true
+                                viewModel.listenFrom(a - 1)
+                            },
+                            onScrollFrom = { s, a -> onOpenFeed(s, a) },
+                            onOpenTafsir = { s, a -> openTafsir?.invoke(s, a) },
+                            onOpenSimilar = { s, a -> similarStore.openSheet(AyahKey(s, a)) },
+                            onCheckFromHere = { _, a -> hifz.startAt(a - 1) },
+                        ),
                         onDismiss = { sheet = null },
                     )
                 } else {
@@ -707,40 +847,30 @@ private fun ReaderContent(
                     ?: ayahs.firstOrNull()?.text?.let(::hideRubSign).orEmpty(),
                 prefs = prefs,
                 copy = copy,
-                onTranslation = viewModel::setShowTranslation,
+                view = view,
+                onView = { picked ->
+                    viewModel.setView(picked)
+                    if (picked == ReaderView.PAGES) {
+                        // The pages replace this reader on the same ayah.
+                        sheet = null
+                        onOpenPages(surahNumber, ayahNumber.value)
+                    }
+                },
+                onOneByOne = {
+                    sheet = null
+                    onOpenFeed(surahNumber, ayahNumber.value)
+                },
                 onDismiss = { sheet = null },
+                previewTranslation = ayahs.firstOrNull { it.numberInSurah == (firstVisibleAyah.value.coerceAtLeast(0) + 1) }
+                    ?.let { translations[it.number] },
+                onOpenTextSize = onOpenTextSize,
+                previewSurah = surahNumber,
+                previewAyah = firstVisibleAyah.value.coerceAtLeast(0) + 1,
             )
         }
 
         HifzOverlays(hifz)
     }
-}
-
-/** The dimmed layer behind the expanded dock; a tap folds the dock back down. */
-@Composable
-private fun DockScrim(
-    dockState: PlayerDockState,
-    onClick: () -> Unit,
-) {
-    val scrim = QhTheme.colors.scrim
-    val active by remember { derivedStateOf { dockState.progress > 0.02f } }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer { alpha = dockState.progress }
-            .background(scrim)
-            .then(
-                if (active) {
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onClick,
-                    )
-                } else {
-                    Modifier
-                },
-            ),
-    )
 }
 
 @Composable
@@ -749,10 +879,9 @@ private fun ReaderList(
     surah: SurahWithAyahs,
     contentPadding: PaddingValues,
     headerData: ReaderHeaderData,
-    status: SurahTodoStatus?,
-    statusLabel: String,
-    learnedFraction: Float,
     celebration: Int,
+    status: SurahTodoStatus?,
+    learnedFraction: Float,
     headerStyle: TextStyle,
     arabicStyle: TextStyle,
     translationStyle: TextStyle,
@@ -763,81 +892,141 @@ private fun ReaderList(
     notes: Set<Int>,
     weak: Set<Int>,
     translations: Map<Int, String>,
+    footnotes: Map<Int, String>,
     translationMissing: Boolean,
     onRetryTranslation: () -> Unit,
     markedIndex: Int?,
     hifz: HifzMode,
     flashIndex: Int?,
-    tourAyah: Int,
     marks: List<AyahMarks>,
     mushaf: MushafCopy,
     passage: IntRange?,
     nextSurah: NextSurahDisplay?,
     onSelect: (Int) -> Unit,
+    view: ReaderView,
+    revealedArabic: Set<Int>,
+    tapToShowArabic: String,
+    onToggleArabic: (Int) -> Unit,
+    offerTranslation: Boolean,
+    onOfferAnswer: (yes: Boolean) -> Unit,
     followIndex: Int?,
     followPlaying: Boolean,
     onWordTap: (index: Int, startMs: Int) -> Unit,
     onMore: (Int) -> Unit,
-    onOpenStatus: () -> Unit,
     onOpenNext: () -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ayahs = surah.ayahs
     val surahNumber = surah.surah.number
+    // The settings of the rows are read once here, not by every visible row.
+    val rowPrefs = tj.app.quran_todo.ui.reader.components.rememberAyahRowPrefs()
+    // «Следующая сура» as a continuing list (as on iOS): the end of the surah rides up (0.55 s) until the card is at the top, where the
+    // next header will stand, the card dissolves (0.18 s), and only then the next reader opens, so the step reads as one scroll.
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHaptics.current
+    val reducedMotion = LocalReducedMotion.current
+    var leaving by remember { mutableStateOf(false) }
+    var dissolve by remember { mutableStateOf(false) }
+    val cardAlpha by animateFloatAsState(if (dissolve) 0f else 1f, tween(180), label = "next-card")
+    val goNext = {
+        if (!leaving) {
+            haptics.perform(HapticKind.Step)
+            if (reducedMotion) {
+                onOpenNext()
+            } else {
+                leaving = true
+                scope.launch {
+                    launch {
+                        delay(450)
+                        dissolve = true
+                    }
+                    val end = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "end" }
+                    if (end != null && end.offset > 0) listState.animateScrollBy(end.offset.toFloat(), tween(550, easing = FastOutSlowInEasing))
+                    delay(110)
+                    onOpenNext()
+                }
+            }
+        }
+    }
     LazyColumn(
         state = listState,
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize(),
     ) {
         item(key = "header", contentType = "header") {
-            ReaderHeader(
-                data = headerData,
-                status = status,
-                statusLabel = statusLabel,
-                learnedFraction = learnedFraction,
-                celebration = celebration,
-                headerStyle = headerStyle,
-                bismillahStyle = arabicStyle,
-                enter = enter,
-                onStatusClick = onOpenStatus,
-            )
+            // The question about the translation sits inside the header item: the list indexes of the ayahs count one header item.
+            Column {
+                ReaderHeader(
+                    data = headerData,
+                    status = status,
+                    learnedFraction = learnedFraction,
+                    headerStyle = headerStyle,
+                    bismillahStyle = arabicStyle,
+                    enter = enter,
+                    celebration = celebration,
+                )
+                if (rowPrefs.tajweed.enabled) {
+                    InlineHint(
+                        id = "tajweed_colours_first",
+                        text = rememberTajweedCopy().firstHint,
+                        modifier = Modifier.padding(horizontal = QhSpacing.screen),
+                    )
+                }
+                TranslationOfferLine(
+                    visible = offerTranslation,
+                    copy = rememberAyahActionsCopy(),
+                    onAnswer = onOfferAnswer,
+                )
+            }
         }
         itemsIndexed(ayahs, key = { _, ayah -> ayah.number }, contentType = { _, _ -> "ayah" }) { index, ayah ->
             val hifzRow = hifz.rowState(index)
-            val model = AyahRowModel(
-                ayah = ayah,
-                index = index,
-                arabic = remember(ayah) { splitBismillah(surahNumber, ayah.numberInSurah, ayah.text) },
-                translation = translations[ayah.number],
-                status = statuses[ayah.number],
-                weak = ayah.number in weak,
-                hasNote = ayah.number in notes,
-                current = markedIndex == index,
-                flash = flashIndex == index,
-                range = rangePositionOf(index, passage),
-                marks = marks.getOrElse(index) { AyahMarks.None },
-            )
+            val arabic = remember(ayah) { splitBismillah(surahNumber, ayah.numberInSurah, ayah.text) }
+            val translation = translations[ayah.number]
+            val footnote = footnotes[ayah.number]
+            val status = statuses[ayah.number]
+            val isWeak = ayah.number in weak
+            val hasNote = ayah.number in notes
+            val isCurrent = markedIndex == index
+            val isFlash = flashIndex == index
+            val range = rangePositionOf(index, passage)
+            val rowMarks = marks.getOrElse(index) { AyahMarks.None }
+            // The model is built again only when something it holds changes (not on every change of the maps).
+            val model = remember(ayah, index, arabic, translation, footnote, status, isWeak, hasNote, isCurrent, isFlash, range, rowMarks) {
+                AyahRowModel(
+                    ayah = ayah,
+                    index = index,
+                    arabic = arabic,
+                    translation = translation,
+                    footnotes = footnote,
+                    status = status,
+                    weak = isWeak,
+                    hasNote = hasNote,
+                    current = isCurrent,
+                    flash = isFlash,
+                    range = range,
+                    marks = rowMarks,
+                )
+            }
             AyahRow(
                 model = model,
-                modifier = if (index == tourAyah) {
-                    Modifier.spotlightTarget(SpotlightTargets.ReaderAyah, SpotlightShape.Rounded(14.dp), inset = 6.dp)
-                } else {
-                    Modifier
-                },
                 arabicStyle = arabicStyle,
                 translationStyle = translationStyle,
                 copy = copy,
                 mushaf = mushaf,
-                // The line of a juz / hizb / page mark above the next ayah is its own separator: no second hairline before it.
-                showDivider = index != ayahs.lastIndex && marks.getOrNull(index + 1)?.hasLine != true,
                 enter = enter,
                 onSelect = onSelect,
                 onMore = onMore,
+                arabicHidden = !view.showsArabic && hifzRow == null && index !in revealedArabic && !translations[ayah.number].isNullOrBlank(),
+                tapReveals = !view.showsArabic,
+                tapToShowArabic = tapToShowArabic,
+                onToggleArabic = onToggleArabic,
                 hifz = hifzRow,
                 hifzControls = if (hifzRow != null) hifz.controlsFor(index) else null,
                 translationMissing = translationMissing && index == 0,
                 onRetryTranslation = onRetryTranslation,
+                rowPrefs = rowPrefs,
                 follow = if (index == followIndex) {
                     remember(index, followPlaying, onWordTap) { WordFollow(followPlaying) { startMs -> onWordTap(index, startMs) } }
                 } else {
@@ -854,7 +1043,8 @@ private fun ReaderList(
                     arabicStyle = nextNameStyle,
                     copy = copy,
                     enter = enter,
-                    onClick = onOpenNext,
+                    onClick = tracked("reader_list_go_next", goNext),
+                    modifier = Modifier.graphicsLayer { alpha = cardAlpha },
                 )
             } else {
                 QuranFinishedCard(copy = copy, enter = enter, onStartOver = onStartOver)
@@ -862,28 +1052,6 @@ private fun ReaderList(
             Spacer(Modifier.height(QhSpacing.x4))
         }
     }
-}
-
-/** The index of the first ayah (not the header, not the end card) that is fully inside the free part of the list, or null. */
-private fun LazyListState.firstFullyVisibleAyah(headerItems: Int, total: Int): Int? {
-    val info = layoutInfo
-    val top = info.viewportStartOffset + info.beforeContentPadding
-    val bottom = info.viewportEndOffset - info.afterContentPadding
-    val item = info.visibleItemsInfo.firstOrNull {
-        it.index >= headerItems && it.index - headerItems < total && it.offset >= top && it.offset + it.size <= bottom
-    }
-    return item?.let { it.index - headerItems }
-}
-
-/** The first ayah whose top edge is inside the free part of the list (it may run past the bottom), or null. */
-private fun LazyListState.firstStartingAyah(headerItems: Int, total: Int): Int? {
-    val info = layoutInfo
-    val top = info.viewportStartOffset + info.beforeContentPadding
-    val bottom = info.viewportEndOffset - info.afterContentPadding
-    val item = info.visibleItemsInfo.firstOrNull {
-        it.index >= headerItems && it.index - headerItems < total && it.offset >= top && it.offset < bottom
-    }
-    return item?.let { it.index - headerItems }
 }
 
 /**
@@ -916,25 +1084,4 @@ private suspend fun LazyListState.bringAyahTo(
         // A scroll offset the list does not accept: bring the item to the top instead.
         if (animate) animateScrollToItem(itemIndex) else scrollToItem(itemIndex)
     }
-}
-
-private fun Context.copyToClipboard(text: String) {
-    val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    manager.setPrimaryClip(ClipData.newPlainText("ayah", text))
-}
-
-private fun Context.shareText(text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    val chooser = Intent.createChooser(send, null)
-    if (findActivity() == null) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    startActivity(chooser)
-}
-
-private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
-    is ComponentActivity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

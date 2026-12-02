@@ -3,7 +3,6 @@ package tj.app.quran_todo.common.reminder
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.os.Build
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.ui.i18n.reminderCopy
@@ -21,9 +20,8 @@ internal object ReminderChannel {
     /** The language of the app: the saved choice, otherwise the language of the phone. */
     fun currentLanguage(): AppLanguage = LanguageStorage.getSavedLanguage() ?: LanguageStorage.getDeviceLanguage()
 
-    /** Creates the channel (or renames it to [language]) and removes the old one. Nothing before Android 8. */
+    /** Creates the channel (or renames it to [language]) and removes the old one. */
     fun ensure(context: Context, language: AppLanguage = currentLanguage()) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         manager.deleteNotificationChannel(LEGACY_ID)
         val copy = reminderCopy(language)
@@ -37,7 +35,6 @@ internal object ReminderChannel {
 
     /** Gives the existing channel the name of [language]; does nothing while the person never turned the reminder on. */
     fun renameIfExists(context: Context, language: AppLanguage = currentLanguage()) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         if (manager.getNotificationChannel(ID) == null) return
         ensure(context, language)
@@ -45,7 +42,6 @@ internal object ReminderChannel {
 
     /** The person turned this channel off in the system settings. */
     fun isBlocked(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
         return manager.getNotificationChannel(ID)?.importance == NotificationManager.IMPORTANCE_NONE
     }

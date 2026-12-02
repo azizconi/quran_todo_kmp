@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.downloads
 
+import tj.app.quran_todo.common.analytics.tracked
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -42,7 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.utils.getQuranFontFamily
-import tj.app.quran_todo.ui.components.EmptyState
+import tj.app.quran_todo.ui.components.QhUndoHost
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
@@ -55,20 +56,34 @@ import tj.app.quran_todo.ui.i18n.rememberDownloadsCopy
 import tj.app.quran_todo.ui.i18n.TranslationCopy
 import tj.app.quran_todo.ui.i18n.rememberPagesCopy
 import tj.app.quran_todo.ui.i18n.rememberTranslationCopy
+import tj.app.quran_todo.ui.haptics.HapticKind
+import tj.app.quran_todo.ui.haptics.LocalHaptics
+import tj.app.quran_todo.ui.i18n.rememberStateCopy
+import tj.app.quran_todo.ui.states.StateAction
+import tj.app.quran_todo.ui.states.StateKind
+import tj.app.quran_todo.ui.states.StateScreen
+import tj.app.quran_todo.ui.states.StateView
+import tj.app.quran_todo.ui.undo.UndoKind
+import tj.app.quran_todo.ui.undo.undoRemoved
+import tj.app.quran_todo.ui.undo.rememberScreenReaderOn
+import tj.app.quran_todo.ui.undo.undoRowMotion
+import tj.app.quran_todo.common.analytics.AnalyticsEvents
+import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsValues
+import tj.app.quran_todo.common.analytics.AppTelemetry
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** What a confirmation dialog of the screen is about. */
 private sealed interface Ask {
-    data class DeleteRow(val row: RowUi) : Ask
-
     data object DeleteAll : Ask
 
     data class DeleteTranslation(val row: TranslationRowUi) : Ask
 
     data object ClearCache : Ask
-
-    data object DeleteRecordings : Ask
 
     data object CancelAll : Ask
 }
@@ -101,12 +116,27 @@ fun DownloadsScreen(onBack: () -> Unit) {
                 DownloadsEvent.NotEnoughSpace -> toaster.show(text.notEnoughSpace, ToastKind.Error)
                 DownloadsEvent.Deleted -> toaster.show(text.deletedToast, ToastKind.Success)
                 DownloadsEvent.CacheCleared -> toaster.show(text.cacheClearedToast, ToastKind.Success)
-                DownloadsEvent.RecordingsDeleted -> toaster.show(text.recordingsDeletedToast, ToastKind.Success)
             }
         }
     }
 
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val stateCopy = rememberStateCopy(language)
+    val haptics = LocalHaptics.current
+    val deleteUndo by viewModel.deleteUndo.collectAsStateWithLifecycle()
+
+    // With TalkBack the bar of "Undo" stays until the next action instead of 10 seconds.
+    val screenReaderOn = rememberScreenReaderOn()
+    LaunchedEffect(viewModel, screenReaderOn) { viewModel.setScreenReaderOn(screenReaderOn) }
+
+    // Movement no. 30: "Success" is felt once, when the view model says a download has just finished (not for what was done before).
+    LaunchedEffect(viewModel) {
+        viewModel.completed.collect { id ->
+            haptics.perform(HapticKind.Success)
+            val kind = id.substringBefore('-')
+            AppTelemetry.logEvent(AnalyticsEvents.DOWNLOAD_COMPLETED, mapOf(AnalyticsParams.KIND to kind))
+        }
+    }
     var ask by remember { mutableStateOf<Ask?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
 
@@ -121,12 +151,19 @@ fun DownloadsScreen(onBack: () -> Unit) {
                 ) {
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
+                viewModel.commitDelete()
                 viewModel.download(row.id)
             },
             pause = viewModel::pauseAll,
             resume = viewModel::resume,
             cancel = { row -> viewModel.cancel(row.id) },
-            delete = { row -> ask = Ask.DeleteRow(row) },
+            delete = { row ->
+                AppTelemetry.logEvent(
+                    AnalyticsEvents.ITEM_DELETED,
+                    mapOf(AnalyticsParams.KIND to UndoKind.DOWNLOAD.analyticsName, AnalyticsParams.SOURCE to AnalyticsValues.SOURCE_EDIT),
+                )
+                viewModel.deleteWithUndo(row.id)
+            },
         )
     }
 
@@ -163,7 +200,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(QhTheme.colors.bg),
+            .background(QhTheme.colors.bgGrouped),
     ) {
         DownloadsList(
             ui = ui,
@@ -174,11 +211,13 @@ fun DownloadsScreen(onBack: () -> Unit) {
             translationActions = translationActions,
             translationText = translationText,
             viewModel = viewModel,
+            stateCopy = stateCopy,
             onAsk = { ask = it },
             listState = listState,
             contentPadding = PaddingValues(top = listTopPadding, bottom = navigationBottom + QhSpacing.x8),
         )
         QhLargeTopBar(
+            backdrop = QhTheme.colors.bgGrouped,
             title = copy.title,
             state = topBarState,
             modifier = Modifier.onSizeChanged { size ->
@@ -189,26 +228,28 @@ fun DownloadsScreen(onBack: () -> Unit) {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = copy.back,
-                    onClick = onBack,
+                    onClick = tracked("downloads_screen_back", onBack),
                     filled = false,
                 )
             },
+        )
+        QhUndoHost(
+            state = deleteUndo,
+            message = { job -> stateCopy.undoRemoved(UndoKind.DOWNLOAD, job.name) },
+            undoLabel = stateCopy.undo,
+            onUndo = {
+                viewModel.undoDelete()
+                AppTelemetry.logEvent(
+                    AnalyticsEvents.ITEM_RESTORED,
+                    mapOf(AnalyticsParams.KIND to UndoKind.DOWNLOAD.analyticsName, AnalyticsParams.SOURCE to AnalyticsValues.SOURCE_UNDO),
+                )
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = navigationBottom + QhSpacing.x4),
         )
     }
 
     when (val current = ask) {
         null -> Unit
-        is Ask.DeleteRow -> ConfirmDialog(
-            title = copy.deleteTitle,
-            message = copy.deleteBodyLabel(rowTitle(current.row, copy), (current.row.state.bytes())),
-            confirm = copy.deleteConfirm,
-            cancel = copy.cancel,
-            onConfirm = {
-                ask = null
-                viewModel.delete(current.row.id)
-            },
-            onDismiss = { ask = null },
-        )
         is Ask.DeleteTranslation -> ConfirmDialog(
             title = copy.deleteTitle,
             message = translationText.deleteBody(current.row.name),
@@ -228,17 +269,6 @@ fun DownloadsScreen(onBack: () -> Unit) {
             onConfirm = {
                 ask = null
                 viewModel.deleteAll()
-            },
-            onDismiss = { ask = null },
-        )
-        Ask.DeleteRecordings -> ConfirmDialog(
-            title = copy.recordingsDeleteTitle,
-            message = copy.recordingsDeleteBodyLabel(ui.storage.recordingsBytes),
-            confirm = copy.recordingsDeleteConfirm,
-            cancel = copy.cancel,
-            onConfirm = {
-                ask = null
-                viewModel.deleteRecordings()
             },
             onDismiss = { ask = null },
         )
@@ -267,12 +297,6 @@ fun DownloadsScreen(onBack: () -> Unit) {
     }
 }
 
-private fun RowState.bytes(): Long = when (this) {
-    is RowState.Complete -> bytes
-    is RowState.Partial -> bytes
-    RowState.NotDownloaded -> 0L
-}
-
 @Composable
 private fun DownloadsList(
     ui: DownloadsUi,
@@ -283,6 +307,7 @@ private fun DownloadsList(
     translationActions: TranslationActions,
     translationText: TranslationCopy,
     viewModel: DownloadsViewModel,
+    stateCopy: tj.app.quran_todo.ui.i18n.StateCopy,
     onAsk: (Ask) -> Unit,
     listState: androidx.compose.foundation.lazy.LazyListState,
     contentPadding: PaddingValues,
@@ -291,6 +316,7 @@ private fun DownloadsList(
     val pagesText = rememberPagesCopy(language)
     val type = QhTheme.type
     val arabicStyle = type.quranInline(getQuranFontFamily())
+    val scope = rememberCoroutineScope()
     val shownSurahs = remember(ui.surahs, ui.searchIndex, query) {
         val index = ui.searchIndex
         if (query.isBlank() || index == null) {
@@ -301,11 +327,38 @@ private fun DownloadsList(
         }
     }
 
+    val showsEmpty = ui.loaded && ui.storage.downloadsBytes == 0L && ui.queue == null
+    // The position of the header "Surahs" in the list (the items above it are counted), for the button of the empty state.
+    val surahsHeaderIndex = 1 + (if (ui.queue != null) 1 else 0) + 1 + (if (showsEmpty) 1 else 0) + 2 + ui.translations.size +
+        (if (ui.loaded) {
+            (if (ui.planAll != null) 2 + ui.planRows.size else 0) + 1 + ui.juz.size + 2 + (if (ui.pagesAll != null) 1 else 0) + ui.pagesJuz.size
+        } else {
+            0
+        })
+
+    // The queue waits for the network (Wi-Fi only on mobile data): its rows say so and show no progress.
+    val queueNow = ui.queue
+    val waitingLine = if (queueNow != null && queueNow.hasActive && !queueNow.paused && queueNow.phase == WorkPhase.WAITING) {
+        if (ui.wifiOnly) copy.queueWaitingWifi else copy.queueWaitingNetwork
+    } else {
+        null
+    }
+
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
+        // First, so it is seen without scrolling: nothing on the phone and nothing asked for. The button goes to the list of surahs.
+        if (showsEmpty) {
+            item(key = "downloads-empty") {
+                StateView(StateScreen.DOWNLOADS, StateKind.EMPTY) { action ->
+                    if (action == StateAction.PICK_SURAHS) {
+                        scope.launch { listState.animateScrollToItem(surahsHeaderIndex) }
+                    }
+                }
+            }
+        }
         item(key = "options") {
             OptionsCard(
                 ui = ui,
@@ -336,7 +389,6 @@ private fun DownloadsList(
                 copy = copy,
                 onDeleteAll = { onAsk(Ask.DeleteAll) },
                 onClearCache = { onAsk(Ask.ClearCache) },
-                onDeleteRecordings = { onAsk(Ask.DeleteRecordings) },
                 modifier = Modifier.padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x4),
             )
         }
@@ -362,14 +414,14 @@ private fun DownloadsList(
 
         ui.planAll?.let { planAll ->
             item(key = "plan-header") { SectionHeader(copy.sectionPlan) }
-            item(key = planAll.id) { DownloadRow(planAll, copy, language, arabicStyle, actions) }
+            item(key = planAll.id) { DownloadRow(planAll, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
             items(ui.planRows, key = { "plan-" + it.id }) { row ->
-                DownloadRow(row, copy, language, arabicStyle, actions)
+                DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine)
             }
         }
 
         item(key = "juz-header") { SectionHeader(copy.sectionJuz) }
-        items(ui.juz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+        items(ui.juz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
 
         // "Mushaf pages" (task F3a): the layout and the fonts of the mode "Pages", all of them or the pages of one juz.
         item(key = "pages-header") { SectionHeader(pagesText.downloadsSection) }
@@ -381,8 +433,8 @@ private fun DownloadsList(
                 modifier = Modifier.padding(start = QhSpacing.screen, end = QhSpacing.screen, bottom = QhSpacing.x2),
             )
         }
-        ui.pagesAll?.let { row -> item(key = row.id) { DownloadRow(row, copy, language, arabicStyle, actions) } }
-        items(ui.pagesJuz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+        ui.pagesAll?.let { row -> item(key = row.id) { DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) } }
+        items(ui.pagesJuz, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
 
         item(key = "surahs-header") { SectionHeader(copy.sectionSurahs) }
         item(key = "search") {
@@ -395,9 +447,11 @@ private fun DownloadsList(
             )
         }
         if (shownSurahs.isEmpty()) {
-            item(key = "search-empty") { EmptyState(title = copy.searchEmpty) }
+            item(key = "search-empty") {
+                StateView(StateScreen.SEARCH, StateKind.EMPTY, title = stateCopy.searchEmpty(query)) { onQueryChange("") }
+            }
         } else {
-            items(shownSurahs, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions) }
+            items(shownSurahs, key = { it.id }) { row -> DownloadRow(row, copy, language, arabicStyle, actions, waitingLine = waitingLine) }
         }
     }
 }

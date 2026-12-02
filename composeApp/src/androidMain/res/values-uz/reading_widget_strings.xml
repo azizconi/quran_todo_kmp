@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_continue_label">O‘qishni davom ettirish</string>
+    <string name="widget_continue_description">Qayerda to‘xtagansiz: sura, oyat va jarayon; bosilsa o‘qish shu joydan ochiladi.</string>
+    <string name="widget_continue_preview_label">O‘qishni davom ettirish</string>
+    <string name="widget_continue_preview_title">An-Naba</string>
+    <string name="widget_continue_preview_place">oyat 12 / 40</string>
+    <string name="widget_ayah_label">Kun oyati</string>
+    <string name="widget_ayah_description">Har kuni yangi oyat: arabcha matn va tanlagan tarjimangiz; bosilsa oyat ochiladi.</string>
+    <string name="widget_ayah_preview_label">Kun oyati</string>
+    <string name="widget_ayah_preview_reference">Ash-Sharh 94:5</string>
+</resources>

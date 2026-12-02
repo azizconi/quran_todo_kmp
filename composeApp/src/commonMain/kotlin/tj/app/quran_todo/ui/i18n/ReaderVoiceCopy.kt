@@ -1,0 +1,288 @@
+package tj.app.quran_todo.ui.i18n
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import tj.app.quran_todo.common.i18n.AppLanguage
+import tj.app.quran_todo.common.i18n.LocalAppLanguage
+
+/**
+ * UX26-F: the labelled actions of the reader, the mushaf zoom, the repeat state of the player, and the two voice features of the
+ * reader ("Follow my reading" and "Check yourself by voice"). Shared with Android (package J). The texts with a value use `{n}` and
+ * `{total}`.
+ *
+ * Voice is processed on the phone and never recorded or sent; the info line is the honest one of IOS_PRO_PLAN 6.6. The Tajik, Uzbek and
+ * Turkish wording should be checked by a native speaker; Turkish says "döngü" for the audio loop ("tekrar" is the hifz review).
+ */
+@Immutable
+data class ReaderVoiceCopy(
+    // The labelled strip under the surah header and the same entries in the "..." menu
+    val listenAction: String,
+    val follow: String,
+    /** The short label of the mushaf toolbar. */
+    val followShort: String,
+    val checkYourself: String,
+    val textAction: String,
+    /** With the ellipsis: it opens a sheet. */
+    val goToAyahMenu: String,
+    // "Aa"
+    val textAndFont: String,
+    val smaller: String,
+    val larger: String,
+    // Player
+    val repeatPattern: String,
+    // Follow my reading
+    val followIntro: String,
+    val listeningPattern: String,
+    val stop: String,
+    val louder: String,
+    /** The floating listening control over the mushaf: fold the open panel back into the round button. */
+    val collapse: String,
+    val surahDone: String,
+    val nextSurahAction: String,
+    val followInfo: String,
+    val followInfoLabel: String,
+    /** The button of the panel after a call or a change of headphones took the microphone. */
+    val resumeAction: String,
+    // Check yourself by voice
+    val markCorrect: String,
+    /** Under the summary of a check with red words. */
+    val redWordHint: String,
+    /** "One check today, no subscription": said while the free check of the day is still there. */
+    val freePerDay: String,
+    // The Hifz+ block next to the voice check (iOS only; the Android app has no Hifz+): a title, three benefit lines, two buttons
+    val plusTitle: String,
+    val plusBenefit1Title: String,
+    val plusBenefit1Body: String,
+    val plusBenefit2Title: String,
+    val plusBenefit2Body: String,
+    val plusBenefit3Title: String,
+    val plusBenefit3Body: String,
+    val plusCheckNow: String,
+    val plusLearnMore: String,
+    // The sheet in the app that explains the limit before the paywall
+    val limitTitle: String,
+    val limitBody: String,
+    val limitNotNow: String,
+    // Mushaf zoom
+    val zoomIn: String,
+    val zoomOut: String,
+    val zoomReset: String,
+    val mushafZoomSwitch: String,
+    /** The «×» of the zoom control: turns the zoom option off (VoiceOver/TalkBack label). */
+    val zoomOff: String,
+    // «По памяти» on the pages: the ayahs are hidden, the person reads aloud, an ayah opens when it is read, mistakes are named
+    val memoryMode: String,
+    val memoryIntro: String,
+    val memoryListeningPattern: String,
+    val memoryCleanPattern: String,
+    val memoryMistakesPattern: String,
+    val memoryMissed: String,
+    val memoryNotExact: String,
+    val memoryChecking: String,
+    val pageDone: String,
+    val pageClean: String,
+    val pageMistakesPattern: String,
+    val nextPageAction: String,
+    val againAction: String,
+    // The voice states of «По памяти» on Android (iOS has them in VoiceCopy.swift); `{pct}` is the share of the model download.
+    val voicePreparing: String,
+    val voiceDownloadingPattern: String,
+    val voiceInterrupted: String,
+    val voiceFailed: String,
+    val micDeniedTitle: String,
+    val micDeniedBody: String,
+    val openSettings: String,
+    val doneAction: String,
+) {
+    /** "Downloading the recognition model, 40%". */
+    fun voiceDownloading(percent: Int): String = voiceDownloadingPattern.replace("{pct}", percent.toString())
+
+    /** "From memory · ayah 5". */
+    fun memoryListening(ayah: Int): String = memoryListeningPattern.replace("{n}", ayah.toString())
+
+    /** "Ayah 5 — no mistakes". */
+    fun memoryClean(ayah: Int): String = memoryCleanPattern.replace("{n}", ayah.toString())
+
+    /** "Ayah 5: mistakes" (when the words cannot be named). */
+    fun memoryMistakes(ayah: Int): String = memoryMistakesPattern.replace("{n}", ayah.toString())
+
+    /** "Mistakes: 3". */
+    fun pageMistakes(count: Int): String = pageMistakesPattern.replace("{n}", count.toString())
+
+    /** "Repeat 3 of 10". */
+    fun repeatState(n: Int, total: Int): String = repeatPattern.replace("{n}", n.toString()).replace("{total}", total.toString())
+
+    /** "Listening · ayah 255". */
+    fun listening(ayah: Int): String = listeningPattern.replace("{n}", ayah.toString())
+}
+
+@Composable
+fun rememberReaderVoiceCopy(language: AppLanguage = LocalAppLanguage.current): ReaderVoiceCopy =
+    remember(language) { readerVoiceCopy(language) }
+
+fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
+    AppLanguage.RU -> ReaderVoiceCopy(
+        listenAction = "Слушать", follow = "Следить за чтением", followShort = "Следить", checkYourself = "Проверьте себя",
+        textAction = "Текст",
+        goToAyahMenu = "Перейти к аяту…",
+        textAndFont = "Текст и шрифт…", smaller = "Меньше", larger = "Больше",
+        repeatPattern = "Повтор {n} из {total}",
+        followIntro = "Вы читаете вслух, а подсветка идёт за вашим голосом.",
+        listeningPattern = "Слушаю · аят {n}", stop = "Стоп", collapse = "Свернуть", louder = "Не слышно? Читайте громче и ближе к телефону",
+        surahDone = "Сура прочитана", nextSurahAction = "Следующая сура",
+        followInfo = "Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.", followInfoLabel = "Как это работает",
+        resumeAction = "Продолжить",
+        redWordHint = "Слово красное, но вы прочитали его верно? Нажмите на него.",
+        markCorrect = "Прочитано верно", freePerDay = "Сегодня одна проверка — без подписки",
+        plusTitle = "Проверка чтения голосом",
+        plusBenefit1Title = "Читайте вслух", plusBenefit1Body = "Приложение слушает и сверяет с текстом",
+        plusBenefit2Title = "Видно, где сбились", plusBenefit2Body = "Ошибки отмечаются спокойно, без оценок",
+        plusBenefit3Title = "Повторите сразу", plusBenefit3Body = "Трудное место можно прочитать ещё раз",
+        plusCheckNow = "Проверить сейчас", plusLearnMore = "Подробнее о Hifz+",
+        limitTitle = "Проверка на сегодня использована", limitBody = "Завтра будет ещё одна проверка без подписки. С Hifz+ можно проверять голосом сколько угодно.", limitNotNow = "Не сейчас",
+        zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб", mushafZoomSwitch = "Масштаб", zoomOff = "Убрать масштаб",
+        memoryMode = "По памяти", memoryIntro = "Аяты скрыты. Читайте вслух по памяти: аят откроется, когда вы его прочитаете, а ошибки будут отмечены.",
+        memoryListeningPattern = "По памяти · аят {n}", memoryCleanPattern = "Аят {n} — без ошибок", memoryMistakesPattern = "Аят {n}: есть ошибки",
+        memoryMissed = "пропущено", memoryNotExact = "неточно", memoryChecking = "Проверяю…",
+        pageDone = "Страница прочитана", pageClean = "Без ошибок", pageMistakesPattern = "Ошибок: {n}",
+        nextPageAction = "Следующая страница", againAction = "Ещё раз",
+        voicePreparing = "Готовлю распознавание…", voiceDownloadingPattern = "Загружаю модель распознавания, {pct} %",
+        voiceInterrupted = "Слушание прервано (звонок или другое приложение взяло микрофон).",
+        voiceFailed = "Не удалось запустить распознавание. Для первой загрузки модели нужен интернет.",
+        micDeniedTitle = "Нет доступа к микрофону",
+        micDeniedBody = "Разрешите микрофон для Quran Hifz в настройках телефона, чтобы приложение слушало ваше чтение.",
+        openSettings = "Открыть настройки", doneAction = "Готово",
+    )
+    AppLanguage.EN -> ReaderVoiceCopy(
+        listenAction = "Listen", follow = "Follow my reading", followShort = "Follow", checkYourself = "Check yourself",
+        textAction = "Text",
+        goToAyahMenu = "Go to ayah…",
+        textAndFont = "Text and font…", smaller = "Smaller", larger = "Larger",
+        repeatPattern = "Repeat {n} of {total}",
+        followIntro = "You read aloud and the highlight follows your voice.",
+        listeningPattern = "Listening · ayah {n}", stop = "Stop", collapse = "Collapse", louder = "Can't hear you? Read louder and closer to the phone",
+        surahDone = "Surah finished", nextSurahAction = "Next surah",
+        followInfo = "It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.", followInfoLabel = "How it works",
+        resumeAction = "Continue",
+        redWordHint = "A word is red but you read it right? Tap it.",
+        markCorrect = "I read it right", freePerDay = "One check today — no subscription",
+        plusTitle = "Check your recitation by voice",
+        plusBenefit1Title = "Read aloud", plusBenefit1Body = "The app listens and matches the text",
+        plusBenefit2Title = "See where you slipped", plusBenefit2Body = "Mistakes are marked calmly, with no scores",
+        plusBenefit3Title = "Repeat at once", plusBenefit3Body = "Read a hard place again right away",
+        plusCheckNow = "Check now", plusLearnMore = "Learn more about Hifz+",
+        limitTitle = "Today’s check is used", limitBody = "There will be another check without a subscription tomorrow. With Hifz+ you can check by voice as often as you like.", limitNotNow = "Not now",
+        zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom", mushafZoomSwitch = "Zoom", zoomOff = "Turn off zoom",
+        memoryMode = "From memory", memoryIntro = "The ayahs are hidden. Read aloud from memory: an ayah opens once you have read it, and mistakes are marked.",
+        memoryListeningPattern = "From memory · ayah {n}", memoryCleanPattern = "Ayah {n} — no mistakes", memoryMistakesPattern = "Ayah {n}: mistakes",
+        memoryMissed = "missed", memoryNotExact = "not exact", memoryChecking = "Checking…",
+        pageDone = "Page finished", pageClean = "No mistakes", pageMistakesPattern = "Mistakes: {n}",
+        nextPageAction = "Next page", againAction = "Again",
+        voicePreparing = "Getting recognition ready…", voiceDownloadingPattern = "Downloading the recognition model, {pct}%",
+        voiceInterrupted = "Listening was interrupted (a call, or another app took the microphone).",
+        voiceFailed = "Recognition could not start. The first download of the model needs the internet.",
+        micDeniedTitle = "No access to the microphone",
+        micDeniedBody = "Allow the microphone for Quran Hifz in the phone settings so that the app can listen to your recitation.",
+        openSettings = "Open settings", doneAction = "Done",
+    )
+    AppLanguage.TG -> ReaderVoiceCopy(
+        listenAction = "Шунидан", follow = "Пайравӣ аз хондан", followShort = "Пайравӣ", checkYourself = "Худро санҷед",
+        textAction = "Матн",
+        goToAyahMenu = "Гузариш ба оят…",
+        textAndFont = "Матн ва ҳарфҳо…", smaller = "Хурдтар", larger = "Калонтар",
+        repeatPattern = "Такрор {n} аз {total}",
+        followIntro = "Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад.",
+        listeningPattern = "Гӯш мекунам · оят {n}", stop = "Қатъ", collapse = "Печондан", louder = "Садо намеояд? Баландтар ва наздиктар ба телефон хонед",
+        surahDone = "Сура хонда шуд", nextSurahAction = "Сураи навбатӣ",
+        followInfo = "Калимаҳоро муқоиса мекунад, на таҷвидро. Дар ҳуҷраи ором беҳтар аст. Муаллимро иваз намекунад.",
+        followInfoLabel = "Чӣ тавр кор мекунад",
+        resumeAction = "Давом додан",
+        redWordHint = "Калима сурх аст, аммо шумо онро дуруст хондед? Онро пахш кунед.",
+        markCorrect = "Ман дуруст хондам", freePerDay = "Имрӯз як санҷиш — бе обуна",
+        plusTitle = "Санҷиши хониш бо овоз",
+        plusBenefit1Title = "Бо овози баланд хонед", plusBenefit1Body = "Барнома гӯш мекунад ва бо матн муқоиса мекунад",
+        plusBenefit2Title = "Мебинед, ки дар куҷо хато шуд", plusBenefit2Body = "Хатоҳо оромона қайд мешаванд, бе баҳо",
+        plusBenefit3Title = "Фавран такрор кунед", plusBenefit3Body = "Ҷойи душворро дубора хондан мумкин аст",
+        plusCheckNow = "Ҳозир санҷед", plusLearnMore = "Дар бораи Hifz+ бештар",
+        limitTitle = "Санҷиши имрӯза истифода шуд", limitBody = "Фардо боз як санҷиш бе обуна ҳаст. Бо Hifz+ бо овоз ҳар қадар хоҳед санҷида метавонед.", limitNotNow = "Не ҳозир",
+        zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза", mushafZoomSwitch = "Калон кардан", zoomOff = "Хомӯш кардани калонкунӣ",
+        memoryMode = "Аз ёд", memoryIntro = "Оятҳо пинҳонанд. Аз ёд бо овоз хонед: оят баъди хондан кушода мешавад ва хатоҳо нишон дода мешаванд.",
+        memoryListeningPattern = "Аз ёд · ояти {n}", memoryCleanPattern = "Ояти {n} — бе хато", memoryMistakesPattern = "Ояти {n}: хато ҳаст",
+        memoryMissed = "партофта шуд", memoryNotExact = "ноаниқ", memoryChecking = "Санҷида истодаам…",
+        pageDone = "Саҳифа хонда шуд", pageClean = "Бе хато", pageMistakesPattern = "Хатоҳо: {n}",
+        nextPageAction = "Саҳифаи навбатӣ", againAction = "Боз як бор",
+        voicePreparing = "Шинохтан омода мешавад…", voiceDownloadingPattern = "Модели шинохтан боргирӣ мешавад, {pct} %",
+        voiceInterrupted = "Гӯш кардан қатъ шуд (занг ё барномаи дигар микрофонро гирифт).",
+        voiceFailed = "Шинохтан оғоз нашуд. Барои боргирии аввали модел интернет лозим аст.",
+        micDeniedTitle = "Дастрасӣ ба микрофон нест",
+        micDeniedBody = "Дар танзимоти телефон микрофонро барои Quran Hifz иҷозат диҳед, то барнома хондани шуморо гӯш кунад.",
+        openSettings = "Кушодани танзимот", doneAction = "Анҷом",
+    )
+    AppLanguage.UZ -> ReaderVoiceCopy(
+        listenAction = "Tinglash", follow = "O‘qishni kuzatish", followShort = "Kuzatish", checkYourself = "O‘zingizni tekshiring",
+        textAction = "Matn",
+        goToAyahMenu = "Oyatga o‘tish…",
+        textAndFont = "Matn va shrift…", smaller = "Kichikroq", larger = "Kattaroq",
+        repeatPattern = "Takror {n} / {total}",
+        followIntro = "Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi.",
+        listeningPattern = "Tinglayapman · {n}-oyat", stop = "To‘xtatish", collapse = "Yig‘ish", louder = "Eshitilmayaptimi? Balandroq va telefonga yaqinroq o‘qing",
+        surahDone = "Sura o‘qib bo‘lindi", nextSurahAction = "Keyingi sura",
+        followInfo = "So‘zlarni solishtiradi, tajvidni emas. Sokin xonada yaxshiroq. Ustozning o‘rnini bosmaydi.",
+        followInfoLabel = "Qanday ishlaydi",
+        resumeAction = "Davom etish",
+        redWordHint = "So‘z qizil, lekin to‘g‘ri o‘qidingizmi? Uni bosing.",
+        markCorrect = "To‘g‘ri o‘qidim", freePerDay = "Bugun bitta tekshiruv — obunasiz",
+        plusTitle = "Ovoz bilan o‘qishni tekshirish",
+        plusBenefit1Title = "Ovoz chiqarib o‘qing", plusBenefit1Body = "Ilova tinglaydi va matn bilan solishtiradi",
+        plusBenefit2Title = "Qayerda adashganingiz ko‘rinadi", plusBenefit2Body = "Xatolar xotirjam belgilanadi, baholarsiz",
+        plusBenefit3Title = "Darrov takrorlang", plusBenefit3Body = "Qiyin joyni yana o‘qish mumkin",
+        plusCheckNow = "Hozir tekshirish", plusLearnMore = "Hifz+ haqida batafsil",
+        limitTitle = "Bugungi tekshiruv ishlatildi", limitBody = "Ertaga obunasiz yana bitta tekshiruv bo‘ladi. Hifz+ bilan ovoz orqali istalgancha tekshirish mumkin.", limitNotNow = "Hozir emas",
+        zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish", mushafZoomSwitch = "Kattalashtirish", zoomOff = "Kattalashtirishni o‘chirish",
+        memoryMode = "Yoddan", memoryIntro = "Oyatlar yashirilgan. Yoddan ovoz chiqarib o‘qing: oyat o‘qilgach ochiladi, xatolar belgilanadi.",
+        memoryListeningPattern = "Yoddan · {n}-oyat", memoryCleanPattern = "{n}-oyat — xatosiz", memoryMistakesPattern = "{n}-oyat: xato bor",
+        memoryMissed = "tushib qoldi", memoryNotExact = "noaniq", memoryChecking = "Tekshirilmoqda…",
+        pageDone = "Sahifa o‘qib bo‘lindi", pageClean = "Xatosiz", pageMistakesPattern = "Xatolar: {n}",
+        nextPageAction = "Keyingi sahifa", againAction = "Yana bir bor",
+        voicePreparing = "Aniqlash tayyorlanmoqda…", voiceDownloadingPattern = "Aniqlash modeli yuklanmoqda, {pct} %",
+        voiceInterrupted = "Tinglash to‘xtadi (qo‘ng‘iroq yoki boshqa ilova mikrofonni oldi).",
+        voiceFailed = "Aniqlashni ishga tushirib bo‘lmadi. Modelni birinchi marta yuklash uchun internet kerak.",
+        micDeniedTitle = "Mikrofonga ruxsat yo‘q",
+        micDeniedBody = "Ilova o‘qishingizni tinglashi uchun telefon sozlamalarida Quran Hifz uchun mikrofonga ruxsat bering.",
+        openSettings = "Sozlamalarni ochish", doneAction = "Tayyor",
+    )
+    AppLanguage.TR -> ReaderVoiceCopy(
+        listenAction = "Dinle", follow = "Okumayı izle", followShort = "İzle", checkYourself = "Kendinizi sınayın",
+        textAction = "Metin",
+        goToAyahMenu = "Ayete git…",
+        textAndFont = "Metin ve yazı tipi…", smaller = "Daha küçük", larger = "Daha büyük",
+        repeatPattern = "Döngü {n} / {total}",
+        followIntro = "Siz sesli okursunuz, vurgu sesinizi izler.",
+        listeningPattern = "Dinliyorum · ayet {n}", stop = "Durdur", collapse = "Küçült", louder = "Sesiniz duyulmuyor mu? Daha yüksek sesle ve telefona yakın okuyun",
+        surahDone = "Sure okundu", nextSurahAction = "Sonraki sure",
+        followInfo = "Kelimeleri karşılaştırır, tecvidi değil. Sessiz odada daha iyi. Hocanın yerini tutmaz.",
+        followInfoLabel = "Nasıl çalışır",
+        resumeAction = "Devam et",
+        redWordHint = "Kelime kırmızı ama doğru okudunuz mu? Dokunun.",
+        markCorrect = "Doğru okudum", freePerDay = "Bugün bir kontrol — abonelik olmadan",
+        plusTitle = "Okumayı sesle kontrol",
+        plusBenefit1Title = "Sesli okuyun", plusBenefit1Body = "Uygulama dinler ve metinle karşılaştırır",
+        plusBenefit2Title = "Nerede takıldığınız görünür", plusBenefit2Body = "Hatalar sakince işaretlenir, not verilmez",
+        plusBenefit3Title = "Hemen tekrarlayın", plusBenefit3Body = "Zor yer hemen yeniden okunabilir",
+        plusCheckNow = "Şimdi kontrol et", plusLearnMore = "Hifz+ hakkında daha fazla",
+        limitTitle = "Bugünkü kontrol kullanıldı", limitBody = "Yarın abonelik olmadan bir kontrol daha var. Hifz+ ile istediğiniz kadar sesle kontrol edebilirsiniz.", limitNotNow = "Şimdi değil",
+        zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla", mushafZoomSwitch = "Yakınlaştırma", zoomOff = "Yakınlaştırmayı kapat",
+        memoryMode = "Ezberden", memoryIntro = "Ayetler gizli. Ezberden sesli okuyun: ayet okununca açılır, hatalar işaretlenir.",
+        memoryListeningPattern = "Ezberden · {n}. ayet", memoryCleanPattern = "{n}. ayet — hatasız", memoryMistakesPattern = "{n}. ayet: hata var",
+        memoryMissed = "atlandı", memoryNotExact = "tam değil", memoryChecking = "Kontrol ediliyor…",
+        pageDone = "Sayfa okundu", pageClean = "Hatasız", pageMistakesPattern = "Hatalar: {n}",
+        nextPageAction = "Sonraki sayfa", againAction = "Tekrar",
+        voicePreparing = "Tanıma hazırlanıyor…", voiceDownloadingPattern = "Tanıma modeli indiriliyor, %{pct}",
+        voiceInterrupted = "Dinleme kesildi (bir arama ya da başka bir uygulama mikrofonu aldı).",
+        voiceFailed = "Tanıma başlatılamadı. Modelin ilk indirilmesi için internet gerekir.",
+        micDeniedTitle = "Mikrofona erişim yok",
+        micDeniedBody = "Uygulamanın okumanızı dinleyebilmesi için telefon ayarlarında Quran Hifz için mikrofona izin verin.",
+        openSettings = "Ayarları aç", doneAction = "Bitti",
+    )
+}

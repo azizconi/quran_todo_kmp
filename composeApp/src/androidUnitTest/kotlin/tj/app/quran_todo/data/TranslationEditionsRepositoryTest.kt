@@ -22,6 +22,7 @@ import tj.app.quran_todo.data.translation.TranslationChoiceStore
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.domain.repository.WholeDownloadResult
 import java.io.IOException
+import tj.app.quran_todo.data.translation.BundledTranslations
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -53,6 +54,7 @@ class TranslationEditionsRepositoryTest {
         failureThrottle = FailureThrottle(windowMs = 30_000, clock = { 0L }),
         selection = choice,
         versions = versions,
+        bundled = BundledTranslations(readBytes = { error("no bundled files in this test") }),
     )
 
     private fun edition(key: String) = TranslationCatalog.byKey(key)!!
@@ -88,91 +90,89 @@ class TranslationEditionsRepositoryTest {
     // -- The cache key of an edition -------------------------------------------------------------------------------------
 
     @Test
-    fun theDefaultEditionKeepsTheOldCacheKeySoTheOldCacheIsStillGood() = runBlocking {
-        // What the app stored before the choice existed: Kuliev under "ru".
-        dao.rows += (1..4).map { AyahTranslationEntity(6221 + it, 112, "ru", "Старый кэш $it") }
+    fun theDefaultEditionIsServedFromItsOwnCache() = runBlocking {
+        dao.rows += (1..4).map { AyahTranslationEntity(6221 + it, 112, "ru.muntahab", "Кэш $it") }
 
         val result = repository.getAyahTranslations(112, AppLanguage.RU, expectedCount = 4)
 
-        assertEquals("Старый кэш 1", result[6222])
-        assertTrue(requests.isEmpty(), "the old cache is served without the network")
+        assertEquals("Кэш 1", result[6222])
+        assertTrue(requests.isEmpty(), "the cache is served without the network")
     }
 
     @Test
-    fun theDefaultEditionIsStoredUnderTheCodeOfTheLanguage() = runBlocking {
-        respondWith = { json(alquranSurah112("Кулиев")) }
+    fun theCacheOfARetiredEditionIsNotShown() = runBlocking {
+        // Kuliev (key "ru") was retired on 2026-12-01: its old rows stay in Room but are never shown.
+        dao.rows += (1..4).map { AyahTranslationEntity(6221 + it, 112, "ru", "Старый кэш $it") }
+        respondWith = { json(alquranSurah112("Мунтахаб")) }
+
+        val result = repository.getAyahTranslations(112, AppLanguage.RU, expectedCount = 4)
+
+        assertEquals("Мунтахаб 1", result[6222])
+    }
+
+    @Test
+    fun theDefaultEditionIsStoredUnderItsOwnKey() = runBlocking {
+        respondWith = { json(alquranSurah112("Мунтахаб")) }
         repository.getAyahTranslations(112, AppLanguage.RU, 4)
-        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/ru.kuliev"), requests)
-        assertTrue(dao.rows.all { it.languageCode == "ru" })
-    }
-
-    @Test
-    fun anotherEditionIsFetchedAndStoredUnderItsOwnKey() = runBlocking {
-        choice.select(AppLanguage.RU, edition("ru.abuadel"))
-        respondWith = { json(alquranSurah112("Абу Адель")) }
-
-        val result = repository.getAyahTranslations(112, AppLanguage.RU, 4)
-
-        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/ru.abuadel"), requests)
-        assertEquals("Абу Адель 1", result[6222])
-        assertTrue(dao.rows.all { it.languageCode == "ru.abuadel" })
+        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/ru.muntahab"), requests)
+        assertTrue(dao.rows.all { it.languageCode == "ru.muntahab" })
     }
 
     @Test
     fun theCachesOfTwoEditionsOfOneLanguageAreNotMixedAndSwitchingBackNeedsNoNewDownload() = runBlocking {
-        respondWith = { json(alquranSurah112("Кулиев")) }
+        respondWith = { json(alquranSurah112("Мунтахаб")) }
         repository.getAyahTranslations(112, AppLanguage.RU, 4)
 
-        choice.select(AppLanguage.RU, edition("ru.abuadel"))
-        respondWith = { json(alquranSurah112("Абу Адель")) }
-        val abuAdel = repository.getAyahTranslations(112, AppLanguage.RU, 4)
-        assertEquals("Абу Адель 1", abuAdel[6222])
+        choice.select(AppLanguage.RU, edition("qc:84"))
+        respondWith = { json(quranComChapter("Usmani")) }
+        val usmani = repository.getAyahTranslations(112, AppLanguage.RU, 4)
+        assertEquals("Usmani 1", usmani[6222])
         assertEquals(2, requests.size)
 
-        choice.select(AppLanguage.RU, edition("ru"))
-        val kuliev = repository.getAyahTranslations(112, AppLanguage.RU, 4)
-        assertEquals("Кулиев 1", kuliev[6222])
-        assertEquals(2, requests.size, "back to Kuliev: the cache answers, nothing is downloaded again")
+        choice.select(AppLanguage.RU, edition("ru.muntahab"))
+        val muntahab = repository.getAyahTranslations(112, AppLanguage.RU, 4)
+        assertEquals("Мунтахаб 1", muntahab[6222])
+        assertEquals(2, requests.size, "back to Al-Muntakhab: the cache answers, nothing is downloaded again")
 
-        choice.select(AppLanguage.RU, edition("ru.abuadel"))
-        assertEquals("Абу Адель 1", repository.getAyahTranslations(112, AppLanguage.RU, 4)[6222])
+        choice.select(AppLanguage.RU, edition("qc:84"))
+        assertEquals("Usmani 1", repository.getAyahTranslations(112, AppLanguage.RU, 4)[6222])
         assertEquals(2, requests.size)
-        assertEquals(setOf("ru", "ru.abuadel"), dao.rows.map { it.languageCode }.toSet())
-        assertEquals(4, dao.rows.count { it.languageCode == "ru" })
+        assertEquals(setOf("ru.muntahab", "qc:84"), dao.rows.map { it.languageCode }.toSet())
+        assertEquals(4, dao.rows.count { it.languageCode == "ru.muntahab" })
     }
 
     @Test
     fun aQuranComEditionIsFetchedByChapterAndStoredUnderItsKey() = runBlocking {
-        choice.select(AppLanguage.TG, edition("qc:139"))
-        respondWith = { json(quranComChapter("Мироф")) }
+        choice.select(AppLanguage.EN, edition("qc:84"))
+        respondWith = { json(quranComChapter("Usmani")) }
 
-        val result = repository.getAyahTranslations(112, AppLanguage.TG, 4)
+        val result = repository.getAyahTranslations(112, AppLanguage.EN, 4)
 
-        assertEquals(listOf("https://api.quran.com/api/v4/quran/translations/139?chapter_number=112"), requests)
+        assertEquals(listOf("https://api.quran.com/api/v4/quran/translations/84?chapter_number=112"), requests)
         assertEquals(setOf(6222, 6223, 6224, 6225), result.keys)
-        assertTrue(dao.rows.all { it.languageCode == "qc:139" })
+        assertTrue(dao.rows.all { it.languageCode == "qc:84" })
     }
 
     @Test
     fun aTranslationInAnotherLanguageIsShownUnderTheInterfaceOfThisOne() = runBlocking {
-        choice.select(AppLanguage.RU, edition("en"))
-        respondWith = { json(alquranSurah112("Saheeh")) }
+        choice.select(AppLanguage.RU, edition("qc:84"))
+        respondWith = { json(quranComChapter("Usmani")) }
 
         val result = repository.getAyahTranslations(112, AppLanguage.RU, 4)
 
-        assertEquals(listOf("https://api.alquran.cloud/v1/surah/112/en.sahih"), requests)
-        assertEquals("Saheeh 1", result[6222])
-        assertTrue(dao.rows.all { it.languageCode == "en" })
+        assertEquals(listOf("https://api.quran.com/api/v4/quran/translations/84?chapter_number=112"), requests)
+        assertEquals("Usmani 1", result[6222])
+        assertTrue(dao.rows.all { it.languageCode == "qc:84" })
     }
 
     @Test
     fun aFailureOfOneEditionDoesNotBlockTheOther() = runBlocking {
-        choice.select(AppLanguage.RU, edition("ru.abuadel"))
+        choice.select(AppLanguage.RU, edition("qc:84"))
         respondWith = { json("{}", HttpStatusCode.InternalServerError) }
         assertEquals(emptyMap(), repository.getAyahTranslations(112, AppLanguage.RU, 4))
 
-        choice.select(AppLanguage.RU, edition("ru"))
-        respondWith = { json(alquranSurah112("Кулиев")) }
+        choice.select(AppLanguage.RU, edition("ru.muntahab"))
+        respondWith = { json(alquranSurah112("Мунтахаб")) }
         assertEquals(4, repository.getAyahTranslations(112, AppLanguage.RU, 4).size)
     }
 
@@ -182,40 +182,40 @@ class TranslationEditionsRepositoryTest {
     fun aWholeAlquranCloudEditionIsOneRequestAndIsStored() = runBlocking {
         respondWith = { json(alquranWhole("AA")) }
 
-        val result = repository.downloadWholeTranslation(edition("ru.abuadel"))
+        val result = repository.downloadWholeTranslation(edition("ru.muntahab"))
 
         assertEquals(WholeDownloadResult.DONE, result)
-        assertEquals(listOf("https://api.alquran.cloud/v1/quran/ru.abuadel"), requests)
+        assertEquals(listOf("https://api.alquran.cloud/v1/quran/ru.muntahab"), requests)
         assertEquals(QuranFacts.AYAH_COUNT, dao.rows.size)
-        assertTrue(dao.rows.all { it.languageCode == "ru.abuadel" })
-        assertEquals(setOf("ru.abuadel"), repository.downloadedTranslations())
+        assertTrue(dao.rows.all { it.languageCode == "ru.muntahab" })
+        assertEquals(setOf("ru.muntahab"), repository.downloadedTranslations())
     }
 
     @Test
     fun aWholeQuranComEditionIsOneRequestWithoutAChapter() = runBlocking {
         respondWith = { json(quranComWhole("QC")) }
 
-        assertEquals(WholeDownloadResult.DONE, repository.downloadWholeTranslation(edition("qc:139")))
+        assertEquals(WholeDownloadResult.DONE, repository.downloadWholeTranslation(edition("qc:84")))
 
-        assertEquals(listOf("https://api.quran.com/api/v4/quran/translations/139"), requests)
+        assertEquals(listOf("https://api.quran.com/api/v4/quran/translations/84"), requests)
         assertEquals(QuranFacts.AYAH_COUNT, dao.rows.size)
         assertTrue(dao.rows.none { "<" in it.text }, "footnotes are cleaned")
-        assertEquals(setOf("qc:139"), repository.downloadedTranslations())
+        assertEquals(setOf("qc:84"), repository.downloadedTranslations())
     }
 
     @Test
     fun aTranslationDownloadedWholeIsReadAndSearchedWithoutTheNetwork() = runBlocking {
         respondWith = { json(alquranWhole("AA")) }
-        repository.downloadWholeTranslation(edition("ru.abuadel"))
+        repository.downloadWholeTranslation(edition("ru.muntahab"))
         requests.clear()
-        choice.select(AppLanguage.RU, edition("ru.abuadel"))
+        choice.select(AppLanguage.RU, edition("ru.muntahab"))
 
         // Any surah, from the cache.
         val fatiha = repository.getAyahTranslations(1, AppLanguage.RU, 7)
         assertEquals("AA 1:1", fatiha[1])
         assertEquals(286, repository.getAyahTranslations(2, AppLanguage.RU, 286).size)
         // The whole text for the search, in the order of the Quran.
-        val stored = repository.getStoredTranslation(edition("ru.abuadel"))
+        val stored = repository.getStoredTranslation(edition("ru.muntahab"))
         assertEquals(QuranFacts.AYAH_COUNT, stored.size)
         assertEquals((1..QuranFacts.AYAH_COUNT).toList(), stored.keys.toList())
         assertTrue(requests.isEmpty(), "nothing was requested: $requests")
@@ -225,20 +225,20 @@ class TranslationEditionsRepositoryTest {
     fun noAnswerFromTheNetworkIsNoNetworkAndStoresNothing() = runBlocking {
         respondWith = { throw IOException("no route to host") }
 
-        assertEquals(WholeDownloadResult.NO_NETWORK, repository.downloadWholeTranslation(edition("ru.abuadel")))
+        assertEquals(WholeDownloadResult.NO_NETWORK, repository.downloadWholeTranslation(edition("ru.muntahab")))
         assertTrue(dao.rows.isEmpty())
     }
 
     @Test
     fun aServerErrorAShortAnswerAndABrokenAnswerFailWithoutStoringAnything() = runBlocking {
         respondWith = { json("{}", HttpStatusCode.ServiceUnavailable) }
-        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("ru.abuadel")))
+        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("ru.muntahab")))
 
         respondWith = { json(quranComWhole("QC", count = 6000)) }
-        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("qc:139")))
+        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("qc:84")))
 
         respondWith = { json("this is not json") }
-        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("ru.abuadel")))
+        assertEquals(WholeDownloadResult.FAILED, repository.downloadWholeTranslation(edition("ru.muntahab")))
 
         assertTrue(dao.rows.isEmpty())
         assertTrue(repository.downloadedTranslations().isEmpty())
@@ -253,9 +253,9 @@ class TranslationEditionsRepositoryTest {
 
     @Test
     fun aWholeDownloadReplacesWhatWasStoredOfTheEdition() = runBlocking {
-        dao.rows += AyahTranslationEntity(1, 1, "ru.abuadel", "old")
+        dao.rows += AyahTranslationEntity(1, 1, "ru.muntahab", "old")
         respondWith = { json(alquranWhole("AA")) }
-        repository.downloadWholeTranslation(edition("ru.abuadel"))
+        repository.downloadWholeTranslation(edition("ru.muntahab"))
         assertEquals(QuranFacts.AYAH_COUNT, dao.rows.size)
         assertEquals("AA 1:1", dao.rows.first { it.ayahNumber == 1 }.text)
     }
@@ -263,14 +263,14 @@ class TranslationEditionsRepositoryTest {
     @Test
     fun deletingAnEditionRemovesOnlyItsRowsAndTellsTheScreens() = runBlocking {
         respondWith = { json(alquranWhole("AA")) }
-        repository.downloadWholeTranslation(edition("ru.abuadel"))
-        dao.rows += (1..4).map { AyahTranslationEntity(6221 + it, 112, "ru", "Кулиев $it") }
+        repository.downloadWholeTranslation(edition("ru.muntahab"))
+        dao.rows += (1..4).map { AyahTranslationEntity(6221 + it, 112, "qc:84", "Usmani $it") }
         val before = repository.translationChanges.value
 
-        repository.deleteTranslation(edition("ru.abuadel"))
+        repository.deleteTranslation(edition("ru.muntahab"))
 
-        assertTrue(dao.rows.none { it.languageCode == "ru.abuadel" })
-        assertEquals(4, dao.rows.count { it.languageCode == "ru" }, "the other edition stays")
+        assertTrue(dao.rows.none { it.languageCode == "ru.muntahab" })
+        assertEquals(4, dao.rows.count { it.languageCode == "qc:84" }, "the other edition stays")
         assertTrue(repository.downloadedTranslations().isEmpty())
         assertEquals(before + 1, repository.translationChanges.value)
     }
@@ -279,7 +279,7 @@ class TranslationEditionsRepositoryTest {
     fun theDownloadAnnouncesItself() = runBlocking {
         val before = repository.translationChanges.value
         respondWith = { json(alquranWhole("AA")) }
-        repository.downloadWholeTranslation(edition("ru.abuadel"))
+        repository.downloadWholeTranslation(edition("ru.muntahab"))
         assertEquals(before + 1, repository.translationChanges.value)
     }
 

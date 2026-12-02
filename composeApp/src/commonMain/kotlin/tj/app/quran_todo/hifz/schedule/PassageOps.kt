@@ -42,6 +42,8 @@ object PassageOps {
         val before: Passage,
         /** RECENT for a passage of the ladder, OLD for a passage of the manzil circle. */
         val kind: ReviewKind,
+        /** The ids of the passages that were merged into the reviewed one (they are gone from [passages]); empty when nothing was merged. */
+        val absorbed: List<Long> = emptyList(),
     )
 
     fun overlaps(passages: List<Passage>, surah: Int, startAyah: Int, endAyah: Int): Boolean =
@@ -96,10 +98,18 @@ object PassageOps {
         if (after.stage == PassageStage.OLD && before.stage != PassageStage.OLD) {
             list = mergeOld(list, id, metrics)
         }
+        val kept = list.mapTo(HashSet()) { it.id }
+        val absorbed = passages.map { it.id }.filter { it != id && it !in kept }
+        if (absorbed.isNotEmpty()) {
+            // The merge takes the smaller "last reviewed" day of the parts (a never reviewed neighbour makes it null), so the merged
+            // passage would look not repeated today and the lesson would ask for it again. This repetition just happened: it is today.
+            list = list.map { if (it.id == id) it.copy(lastReviewedEpochDay = today) else it }
+        }
         return ReviewOutcome(
             passages = list,
             before = before,
             kind = if (before.stage == PassageStage.OLD) ReviewKind.OLD else ReviewKind.RECENT,
+            absorbed = absorbed,
         )
     }
 

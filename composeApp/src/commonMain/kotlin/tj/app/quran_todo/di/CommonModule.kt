@@ -2,6 +2,7 @@ package tj.app.quran_todo.di
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import tj.app.quran_todo.common.utils.Constants
 import tj.app.quran_todo.data.database.QuranTodoDatabase
 import tj.app.quran_todo.data.remote.DataDebug
 import tj.app.quran_todo.data.repository.AyahTodoRepositoryImpl
@@ -21,6 +22,7 @@ import tj.app.quran_todo.domain.use_case.AyahTodoGetAllUseCase
 import tj.app.quran_todo.domain.use_case.AyahTodoGetBySurahUseCase
 import tj.app.quran_todo.domain.use_case.AyahTodoGetBySurahOnceUseCase
 import tj.app.quran_todo.domain.use_case.AyahTodoUpsertUseCase
+import tj.app.quran_todo.data.translation.BundledTranslations
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationVersions
 import tj.app.quran_todo.domain.use_case.GetAyahTranslationsUseCase
@@ -44,6 +46,9 @@ val commonModule = module {
     single { get<QuranTodoDatabase>().getProgressRestoreDao() }
     single { get<QuranTodoDatabase>().getHifzDao() }
 
+    // The translations that ship inside the app (files/translations): one manifest and one cache of decoded editions per process.
+    single<BundledTranslations> { BundledTranslations.shared }
+
     // Repositories
     single<QuranTodoRepository> { QuranTodoRepositoryImpl(get()) }
     // The Quran text is bundled with the app: no HTTP client needed.
@@ -57,7 +62,9 @@ val commonModule = module {
             ayahTranslationDao = get(),
             selection = TranslationChoice.selection,
             versions = TranslationVersions.shared,
+            bundled = get(),
             debug = getOrNull<DataDebug>() ?: DataDebug.Off,
+            mirrorBaseUrl = Constants.TRANSLATION_MIRROR_BASE_URL,
         )
     }
 

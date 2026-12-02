@@ -87,24 +87,24 @@ class ReminderNoticesTest {
         val notice = build(AppLanguage.RU, newAndThree)!!
         assertEquals(ReminderKind.LESSON, notice.kind)
         assertEquals("Урок дня", notice.title)
-        assertEquals("Сегодня: Ан-Наба 1–5 и 3 повторения · ~12 мин", notice.body)
+        assertEquals("Сегодня: Ан-Наба 1–5 и 3 повторения · ≈12 мин", notice.body)
         assertEquals(ReminderTarget.Lesson, notice.target)
     }
 
     @Test
     fun onlyRepetitionsInRussianReadLikeTheBrief() {
-        assertEquals("Сегодня 3 повторения · ~6 мин", build(AppLanguage.RU, onlyThree)!!.body)
+        assertEquals("Сегодня 3 повторения · ≈6 мин", build(AppLanguage.RU, onlyThree)!!.body)
     }
 
     @Test
     fun onlyTheNewPassageInRussianReadsLikeTheBrief() {
-        assertEquals("Сегодня: Ан-Наба 1–5 · ~5 мин", build(AppLanguage.RU, onlyNew)!!.body)
+        assertEquals("Сегодня: Ан-Наба 1–5 · ≈5 мин", build(AppLanguage.RU, onlyNew)!!.body)
     }
 
     @Test
     fun aLessonPartlyDoneSaysWhatIsLeft() {
         val notice = build(AppLanguage.RU, twoLeft)!!
-        assertEquals("Осталось: 2 повторения · ~4 мин", notice.body)
+        assertEquals("Осталось: 2 повторения · ≈4 мин", notice.body)
         assertEquals(ReminderKind.LESSON, notice.kind)
     }
 
@@ -112,38 +112,38 @@ class ReminderNoticesTest {
     fun everyKindInEveryLanguage() {
         val expected = mapOf(
             AppLanguage.RU to listOf(
-                "Сегодня: Ан-Наба 1–5 и 3 повторения · ~12 мин",
-                "Сегодня 3 повторения · ~6 мин",
-                "Сегодня: Ан-Наба 1–5 · ~5 мин",
-                "Осталось: 2 повторения · ~4 мин",
+                "Сегодня: Ан-Наба 1–5 и 3 повторения · ≈12 мин",
+                "Сегодня 3 повторения · ≈6 мин",
+                "Сегодня: Ан-Наба 1–5 · ≈5 мин",
+                "Осталось: 2 повторения · ≈4 мин",
                 "Продолжить чтение: Аль-Кахф, аят 12",
             ),
             AppLanguage.EN to listOf(
-                "Today: An-Naba 1–5 and 3 repetitions · ~12 min",
-                "Today: 3 repetitions · ~6 min",
-                "Today: An-Naba 1–5 · ~5 min",
-                "Left: 2 repetitions · ~4 min",
+                "Today: An-Naba 1–5 and 3 reviews · ≈12 min",
+                "Today: 3 reviews · ≈6 min",
+                "Today: An-Naba 1–5 · ≈5 min",
+                "Left: 2 reviews · ≈4 min",
                 "Continue reading: Al-Kahf, ayah 12",
             ),
             AppLanguage.TG to listOf(
-                "Имрӯз: An-Naba 1–5 ва 3 такрор · ~12 дақ.",
-                "Имрӯз: 3 такрор · ~6 дақ.",
-                "Имрӯз: An-Naba 1–5 · ~5 дақ.",
-                "Боқӣ мондааст: 2 такрор · ~4 дақ.",
-                "Хонишро идома диҳед: Al-Kahf, оят 12",
+                "Имрӯз: An-Naba 1–5 ва 3 такрор · ≈12 дақ.",
+                "Имрӯз: 3 такрор · ≈6 дақ.",
+                "Имрӯз: An-Naba 1–5 · ≈5 дақ.",
+                "Боқӣ мондааст: 2 такрор · ≈4 дақ.",
+                "Хонишро давом диҳед: Al-Kahf, оят 12",
             ),
             AppLanguage.UZ to listOf(
-                "Bugun: An-Naba 1–5 va 3 ta takror · ~12 daq",
-                "Bugun: 3 ta takror · ~6 daq",
-                "Bugun: An-Naba 1–5 · ~5 daq",
-                "Qoldi: 2 ta takror · ~4 daq",
+                "Bugun: An-Naba 1–5 va 3 ta takror · ≈12 daq",
+                "Bugun: 3 ta takror · ≈6 daq",
+                "Bugun: An-Naba 1–5 · ≈5 daq",
+                "Qoldi: 2 ta takror · ≈4 daq",
                 "O'qishni davom ettiring: Al-Kahf, 12-oyat",
             ),
             AppLanguage.TR to listOf(
-                "Bugün: An-Naba 1–5 ve 3 tekrar · ~12 dk",
-                "Bugün: 3 tekrar · ~6 dk",
-                "Bugün: An-Naba 1–5 · ~5 dk",
-                "Kalan: 2 tekrar · ~4 dk",
+                "Bugün: An-Naba 1–5 ve 3 tekrar · ≈12 dk",
+                "Bugün: 3 tekrar · ≈6 dk",
+                "Bugün: An-Naba 1–5 · ≈5 dk",
+                "Kalan: 2 tekrar · ≈4 dk",
                 "Okumaya devam et: Al-Kahf, ayet 12",
             ),
         )
@@ -183,18 +183,18 @@ class ReminderNoticesTest {
         )
         forms.forEach { (count, text) ->
             val body = reminderCopy(AppLanguage.RU).lessonBody(newRange = null, repetitions = count, minutes = 9, partlyDone = false)
-            assertEquals("Сегодня $text · ~9 мин", body, "count $count")
+            assertEquals("Сегодня $text · ≈9 мин", body, "count $count")
         }
     }
 
     @Test
     fun englishAndTheOtherLanguagesDoNotBreakOnOne() {
         assertEquals(
-            "Today: 1 repetition · ~2 min",
+            "Today: 1 review · ≈2 min",
             reminderCopy(AppLanguage.EN).lessonBody(null, 1, 2, partlyDone = false),
         )
         assertEquals(
-            "Bugun: 1 ta takror · ~2 daq",
+            "Bugun: 1 ta takror · ≈2 daq",
             reminderCopy(AppLanguage.UZ).lessonBody(null, 1, 2, partlyDone = false),
         )
     }
@@ -202,7 +202,7 @@ class ReminderNoticesTest {
     @Test
     fun minutesAreNeverLessThanOne() {
         val body = reminderCopy(AppLanguage.EN).lessonBody("An-Naba 1–5", 0, 0, partlyDone = false)
-        assertEquals("Today: An-Naba 1–5 · ~1 min", body)
+        assertEquals("Today: An-Naba 1–5 · ≈1 min", body)
     }
 
     // ---- When nothing is sent ----
@@ -233,7 +233,7 @@ class ReminderNoticesTest {
             recent = listOf(item(1, done = false)),
             remainingMinutes = 3,
         )
-        assertEquals("Today: 1 repetition · ~3 min", build(AppLanguage.EN, deferredOnly)!!.body)
+        assertEquals("Today: 1 review · ≈3 min", build(AppLanguage.EN, deferredOnly)!!.body)
     }
 
     @Test
@@ -243,7 +243,7 @@ class ReminderNoticesTest {
             recent = listOf(item(1, done = false)),
             remainingMinutes = 2,
         )
-        assertEquals("Left: 1 repetition · ~2 min", build(AppLanguage.EN, learnedAndOneLeft)!!.body)
+        assertEquals("Left: 1 review · ≈2 min", build(AppLanguage.EN, learnedAndOneLeft)!!.body)
     }
 
     // ---- With the lessons the real scheduler makes ----
@@ -269,7 +269,7 @@ class ReminderNoticesTest {
         val lesson = built(passages = listOf(passage(1, 113, 1, 3)))
         val notice = ReminderNotices.build(AppLanguage.EN, lesson, null) { "S$it" }!!
         assertEquals(ReminderKind.LESSON, notice.kind)
-        assertTrue(notice.body.startsWith("Today: S114 1–3 and 1 repetition"), notice.body)
+        assertTrue(notice.body.startsWith("Today: S114 1–3 and 1 review"), notice.body)
     }
 
     @Test

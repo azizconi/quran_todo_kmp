@@ -32,6 +32,8 @@ import tj.app.quran_todo.ui.components.QhRowDivider
 import tj.app.quran_todo.ui.i18n.DownloadsCopy
 import tj.app.quran_todo.ui.i18n.TranslationCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
+import tj.app.quran_todo.ui.translation.TranslationOffer
+import tj.app.quran_todo.ui.translation.TranslationRowState
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 
@@ -104,12 +106,11 @@ internal fun TranslationDownloadRow(
 private class TranslationLine(val text: String, val done: Boolean = false, val failed: Boolean = false)
 
 private fun translationLine(row: TranslationRowUi, copy: DownloadsCopy, text: TranslationCopy): TranslationLine {
-    val onDevice = if (row.complete && row.updateAvailable) {
-        TranslationLine(text.updateAvailable)
-    } else if (row.complete) {
-        TranslationLine(text.downloadsComplete, done = true)
-    } else {
-        TranslationLine(text.offer(copy.sizeLabel(row.wireBytes)))
+    val onDevice = when (TranslationRowState.offer(row.bundled, row.complete, row.updateAvailable)) {
+        TranslationOffer.UPDATE_AVAILABLE -> TranslationLine(text.updateAvailable)
+        TranslationOffer.ON_DEVICE -> TranslationLine(text.onDevice, done = true)
+        TranslationOffer.DOWNLOADED -> TranslationLine(text.downloadsComplete, done = true)
+        TranslationOffer.DOWNLOADABLE -> TranslationLine(text.offer(copy.sizeLabel(row.wireBytes)))
     }
     return when (row.queue) {
         RowQueue.None -> onDevice
@@ -135,14 +136,17 @@ private fun TranslationButtons(row: TranslationRowUi, copy: DownloadsCopy, actio
         }
         RowQueue.Waiting -> button(Icons.Rounded.Close, copy.actionCancel, colors.inkSecondary) { actions.cancel(row) }
         RowQueue.Failed -> button(Icons.Rounded.Download, copy.actionDownload, colors.danger) { actions.download(row) }
-        RowQueue.None ->
-            if (row.complete && row.updateAvailable) {
+        RowQueue.None -> when (TranslationRowState.offer(row.bundled, row.complete, row.updateAvailable)) {
+            // A bundled edition is never deleted; an update of it can be downloaded.
+            TranslationOffer.ON_DEVICE -> Unit
+            TranslationOffer.UPDATE_AVAILABLE -> {
                 button(Icons.Rounded.Download, copy.actionDownload, colors.primary) { actions.download(row) }
-                button(Icons.Rounded.Delete, copy.actionDelete, colors.inkSecondary) { actions.delete(row) }
-            } else if (row.complete) {
-                button(Icons.Rounded.Delete, copy.actionDelete, colors.inkSecondary) { actions.delete(row) }
-            } else {
-                button(Icons.Rounded.Download, copy.actionDownload, colors.primary) { actions.download(row) }
+                if (TranslationRowState.canDelete(row.bundled, row.complete)) {
+                    button(Icons.Rounded.Delete, copy.actionDelete, colors.inkSecondary) { actions.delete(row) }
+                }
             }
+            TranslationOffer.DOWNLOADED -> button(Icons.Rounded.Delete, copy.actionDelete, colors.inkSecondary) { actions.delete(row) }
+            TranslationOffer.DOWNLOADABLE -> button(Icons.Rounded.Download, copy.actionDownload, colors.primary) { actions.download(row) }
+        }
     }
 }

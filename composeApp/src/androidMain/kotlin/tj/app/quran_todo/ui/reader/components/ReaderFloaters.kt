@@ -25,7 +25,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 
 /** A floating pill above the dock: flat, hairline outline, pressable. */
 @Composable
-private fun FloatingPill(
+internal fun FloatingPill(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

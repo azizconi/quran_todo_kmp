@@ -2,6 +2,9 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.haptics.HapticKind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
@@ -14,24 +17,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,8 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
@@ -54,19 +52,23 @@ import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.ui.components.QhDialogButton
-import tj.app.quran_todo.ui.components.QhIconButton
-import tj.app.quran_todo.ui.components.QhIconTile
 import tj.app.quran_todo.ui.home.LessonCardState
 import tj.app.quran_todo.ui.home.LessonCardUi
 import tj.app.quran_todo.ui.home.LessonLineKind
 import tj.app.quran_todo.ui.home.LessonLineUi
-import tj.app.quran_todo.ui.home.LessonTomorrowUi
 import tj.app.quran_todo.ui.home.ListeningUi
 import tj.app.quran_todo.ui.home.OldListenUi
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.i18n.HomeCopy
-import tj.app.quran_todo.ui.i18n.rememberKhatmCopy
+import tj.app.quran_todo.ui.i18n.LessonCardCopy
+import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.ui.i18n.lessonCopy
+import tj.app.quran_todo.ui.lesson.LessonBlock
+import tj.app.quran_todo.ui.lesson.blockName
+import tj.app.quran_todo.ui.lesson.LessonDayBlock
+import tj.app.quran_todo.ui.i18n.rememberLessonCardCopy
 import tj.app.quran_todo.ui.i18n.rememberPauseCopy
+import tj.app.quran_todo.ui.i18n.welcomeBackCopy
 import tj.app.quran_todo.ui.lesson.formatDay
 import tj.app.quran_todo.ui.i18n.ListenCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
@@ -80,12 +82,12 @@ import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * "Today's lesson" (docs/redesign/PRODUCT_PLAN.md, 3.4): up to three lines with checkmarks (New, Recent,
- * Old), the time estimate and one button that starts, continues or (when everything is done) only reports
- * the lesson; with no plan it invites to make one, with a finished plan it offers a new one.
+ * The lesson of the day on the Lesson tab (UX26-K, mirrors the iOS `LessonCardView`): the three blocks of today each with a concrete range
+ * and minutes ("New · Al-Mulk 1-5 · ≈6 min"), a finished block keeps its check, ONE main button named by the action ("Start the
+ * lesson", then "Continue: Recent"), and under it "Short on time? Short lesson". When the day is done the button goes and the card says
+ * "That's all for today" with one line about tomorrow. With no plan it invites to make one, with a finished plan it offers a new one.
  *
- * Opening the lesson grows the lesson screen out of the card (`SharedKeys.LessonCard`). A long press or the
- * "..." button leads to "My plan".
+ * Opening the lesson grows the lesson screen out of the card (`SharedKeys.LessonCard`). No long press: "My plan" is a row of the tab.
  */
 @Composable
 internal fun LessonCard(
@@ -99,20 +101,40 @@ internal fun LessonCard(
     listening: ListeningUi? = null,
     /** "Continue now" of a paused plan (asked to confirm first). */
     onResumePlan: () -> Unit = {},
-    /** "Reading plan" (khatm, task F5b): the way to make one, in the menu of the card. */
-    onOpenKhatm: () -> Unit = {},
+    /** "Short on time? Short lesson" (UX26-D): turns it on for today; the caller then opens the lesson. */
+    onShortLesson: () -> Unit = {},
+    /** "Bring back Recent": turns the short lesson off. */
+    onFullLesson: () -> Unit = {},
+    /**
+     * The shared element key of the card's body (the lesson screen grows out of it). The card of the Today tab keeps the default;
+     * the "Memorize" screen, which can sit over Today, passes null so that two cards never share one key.
+     */
+    sharedKey: String? = SharedKeys.LessonCard,
 ) {
     when (card.state) {
         LessonCardState.Paused -> PausedCard(card = card, onResume = onResumePlan, onOpenPlan = onOpenPlan, modifier = modifier)
 
-        LessonCardState.NoPlan -> PlanInvitation(
-            icon = Icons.Rounded.School,
-            title = copy.lessonInviteTitle,
-            body = copy.lessonInviteBody,
-            action = copy.lessonMakePlan,
-            onAction = onOpenPlan,
-            modifier = modifier,
-        )
+        // The goal "read and listen": one calm line and a secondary button, not a call to action.
+        LessonCardState.NoPlan -> if (card.quietInvite) {
+            PlanInvitation(
+                icon = Icons.Rounded.School,
+                title = null,
+                body = rememberLessonCardCopy().quietInvite,
+                action = copy.lessonMakePlan,
+                onAction = onOpenPlan,
+                modifier = modifier,
+                primary = false,
+            )
+        } else {
+            PlanInvitation(
+                icon = Icons.Rounded.School,
+                title = copy.lessonInviteTitle,
+                body = copy.lessonInviteBody,
+                action = copy.lessonMakePlan,
+                onAction = onOpenPlan,
+                modifier = modifier,
+            )
+        }
 
         LessonCardState.PlanFinished -> PlanInvitation(
             icon = Icons.Rounded.Eco,
@@ -123,8 +145,8 @@ internal fun LessonCard(
             modifier = modifier,
         )
 
-        LessonCardState.Start, LessonCardState.Continue, LessonCardState.Done ->
-            LessonBody(card, copy, onOpenLesson, onOpenPlan, modifier, onListenOld, listening, onOpenKhatm)
+        LessonCardState.Start, LessonCardState.Continue, LessonCardState.Done, LessonCardState.Returning ->
+            LessonBody(card, copy, onOpenLesson, onShortLesson, onFullLesson, modifier, onListenOld, listening, sharedKey)
     }
 }
 
@@ -147,22 +169,22 @@ private fun PausedCard(card: LessonCardUi, onResume: () -> Unit, onOpenPlan: () 
         onAction = { confirm = true },
         modifier = modifier,
         // A tap on the card leads to "My plan", where the pause can be extended.
-        onClick = onOpenPlan,
+        onClick = tracked("paused_card_open_plan", onOpenPlan),
     )
     if (confirm) {
         AlertDialog(
-            onDismissRequest = { confirm = false },
+            onDismissRequest = trackedDismiss("lesson_resume_dialog", { confirm = false }),
             containerColor = colors.surface,
             title = { Text(pause.resumeTitle, style = QhTheme.type.title1, color = colors.ink) },
             text = { Text(pause.resumeBody, style = QhTheme.type.body, color = colors.inkSecondary) },
             confirmButton = {
-                QhDialogButton(text = pause.resumeConfirm, color = colors.primary, onClick = {
+                QhDialogButton(text = pause.resumeConfirm, color = colors.primary, onClick = tracked("paused_card_confirm") {
                     confirm = false
                     onResume()
                 })
             },
             dismissButton = {
-                QhDialogButton(text = pause.cancel, color = colors.inkSecondary, onClick = { confirm = false })
+                QhDialogButton(text = pause.cancel, color = colors.inkSecondary, onClick = tracked("paused_card_confirm_2") { confirm = false })
             },
         )
     }
@@ -173,81 +195,152 @@ private fun LessonBody(
     card: LessonCardUi,
     copy: HomeCopy,
     onOpenLesson: () -> Unit,
-    onOpenPlan: () -> Unit,
+    onShortLesson: () -> Unit,
+    onFullLesson: () -> Unit,
     modifier: Modifier,
     onListenOld: () -> Unit,
     listening: ListeningUi?,
-    onOpenKhatm: () -> Unit,
+    sharedKey: String?,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val listen = rememberListenCopy()
+    val cc = rememberLessonCardCopy()
+    val language = LocalAppLanguage.current
+    val lc = remember(language) { lessonCopy(language) }
+    val welcome = remember(language) { welcomeBackCopy(language) }
     val done = card.state == LessonCardState.Done
+    val day = card.day ?: return
+    // UX26-D: the day is a short finite list. The three blocks with ranges and minutes, ONE main button named by the action, a quiet text
+    // button for the short lesson. No long press, no scheduler counts. The card itself is not a button: the button is.
     QhCard(
         modifier = modifier
             .fillMaxWidth()
-            .sharedBoundsKey(SharedKeys.LessonCard, SharedResize.Remeasure),
-        onClick = onOpenLesson,
-        onLongClick = onOpenPlan,
+            .then(if (sharedKey != null) Modifier.sharedBoundsKey(sharedKey, SharedResize.Remeasure) else Modifier),
         style = QhCardStyle.Hero,
-        contentPadding = PaddingValues(start = QhSpacing.cardLarge, top = QhSpacing.cardLarge, end = QhSpacing.x2, bottom = QhSpacing.cardLarge),
+        contentPadding = PaddingValues(QhSpacing.cardLarge),
+        // Done: the whole card opens the summary (no separate summary button, no repeat of the checked blocks).
+        onClick = if (done) tracked("lesson_card_summary", onOpenLesson) else null,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (done) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) { contentDescription = lc.allDone },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+            ) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.learned, modifier = Modifier.size(24.dp))
+                Text(lc.allDone, style = type.title1, color = colors.ink, modifier = Modifier.semantics { heading() })
+            }
+            card.tomorrow?.let { tomorrow ->
+                Spacer(Modifier.height(QhSpacing.x1))
+                val range = if (tomorrow.hasNew) passageRangeLabel(tomorrow.surahName, tomorrow.startAyah, tomorrow.endAyah) else null
+                Text(lc.tomorrow(range, tomorrow.dueCount), style = type.body, color = colors.inkSecondary)
+            }
+        } else {
             Text(
-                text = copy.lessonTitle.uppercase(),
-                style = type.overline,
-                color = colors.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                text = cc.header(day.blocks.size, day.totalMinutes),
+                style = type.title2,
+                color = colors.ink,
+                modifier = Modifier.semantics { heading() },
             )
-            if (!done && card.minutes > 0) {
+            if (day.reviewFirst && !day.started && day.blocks.any { it.block != LessonBlock.New }) {
+                // After a break (or while review is behind) the day starts with review; one calm line says so.
                 Text(
-                    text = if (card.state == LessonCardState.Continue) copy.lessonMinutesLeft(card.minutes) else copy.lessonMinutes(card.minutes),
+                    text = if (card.state == LessonCardState.Returning) welcome.returnLine else cc.reviewFirstLine,
                     style = type.callout,
                     color = colors.inkSecondary,
-                    maxLines = 1,
+                    modifier = Modifier.padding(top = QhSpacing.x1),
                 )
             }
-            PlanMenu(copy, onOpenPlan, onOpenKhatm)
         }
-        Column(Modifier.padding(end = QhSpacing.x3)) {
-            Spacer(Modifier.height(QhSpacing.x1))
-            card.lines.forEach { line -> LessonLine(line, copy, listen) }
-            if (card.catchingUp) {
-                Spacer(Modifier.height(QhSpacing.x2))
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
-                    Icon(Icons.Rounded.History, contentDescription = null, tint = colors.due, modifier = Modifier.size(16.dp).padding(top = 2.dp))
-                    Text(copy.lessonCatchingUp, style = type.callout, color = colors.inkSecondary)
-                }
+        if (!done) {
+            Spacer(Modifier.height(QhSpacing.x2))
+            day.blocks.forEach { block ->
+                BlockRow(block = block, isNext = block.block == day.next, lc = lc, cc = cc)
             }
-            Spacer(Modifier.height(QhSpacing.x4))
-            if (done) {
+        }
+        if (card.catchingUp) {
+            Text(lc.catchingUp, style = type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x2))
+        }
+        card.lighterUntilEpochDay?.let { until ->
+            Text(
+                text = welcome.lighterLine(formatDay(until, language)),
+                style = type.callout,
+                color = colors.inkSecondary,
+                modifier = Modifier.padding(top = QhSpacing.x2),
+            )
+        }
+        if (day.shortActive && !done) {
+            Text(cc.shortLessonOn, style = type.callout, color = colors.inkSecondary, modifier = Modifier.padding(top = QhSpacing.x2))
+            QhButton(
+                text = cc.fullLesson,
+                onClick = tracked("lesson_body_full_lesson", onFullLesson),
+                modifier = Modifier.fillMaxWidth(),
+                variant = QhButtonVariant.Ghost,
+                size = QhButtonSize.M,
+            )
+        }
+        if (!done) {
+            Spacer(Modifier.height(QhSpacing.x3))
+            QhButton(
+                text = day.next?.takeIf { day.started }?.let { cc.continueBlock(blockName(it, lc)) } ?: cc.startLesson,
+                onClick = tracked("lesson_body_open_lesson", onOpenLesson),
+                modifier = Modifier.fillMaxWidth(),
+                variant = if (tj.app.quran_todo.ui.today.LocalFirstCard.current) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+                size = QhButtonSize.L,
+                icon = Icons.Rounded.PlayArrow,
+                haptic = HapticKind.Tick,
+            )
+            if (day.shortAvailable && !day.started) {
                 QhButton(
-                    text = copy.lessonDone,
-                    onClick = onOpenLesson,
+                    text = cc.shortLesson(day.shortBlocks.map { blockName(it, lc) }),
+                    onClick = tracked("lesson_body_short_lesson", onShortLesson),
                     modifier = Modifier.fillMaxWidth(),
-                    variant = QhButtonVariant.Tonal,
-                    icon = Icons.Rounded.Check,
-                )
-                card.tomorrow?.let { tomorrow ->
-                    Spacer(Modifier.height(QhSpacing.x2))
-                    Text(
-                        text = tomorrowText(tomorrow, copy),
-                        style = type.callout,
-                        color = colors.inkSecondary,
-                        modifier = Modifier.padding(horizontal = QhSpacing.x1),
-                    )
-                }
-            } else {
-                QhButton(
-                    text = if (card.state == LessonCardState.Continue) copy.lessonContinue else copy.lessonStart,
-                    onClick = onOpenLesson,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.PlayArrow,
+                    variant = QhButtonVariant.Ghost,
+                    size = QhButtonSize.M,
                 )
             }
-            card.oldListen?.let { old -> ListenOldButton(old, listening, listen, onListenOld) }
+        }
+        card.oldListen?.let { old -> ListenOldButton(old, listening, listen, tracked("lesson_card_listen_old", onListenOld)) }
+    }
+}
+
+/** "Al-Mulk 1-5 · ≈6 min"; for Old only the name of the surah (the portion is not one range). */
+internal fun blockDetail(block: LessonDayBlock, minutes: String): String {
+    val range = if (block.block == LessonBlock.Old) block.surahName else passageRangeLabel(block.surahName, block.startAyah, block.endAyah)
+    val more = if (block.moreSurahs > 0) " +${block.moreSurahs}" else ""
+    return "$range$more · $minutes"
+}
+
+/** "New" and under it "Al-Mulk 1-5 · ≈6 min", with a check dot; the next block is a little stronger. Reads as one sentence to TalkBack. */
+@Composable
+private fun BlockRow(block: LessonDayBlock, isNext: Boolean, lc: LessonCopy, cc: LessonCardCopy) {
+    val colors = QhTheme.colors
+    val name = blockName(block.block, lc)
+    val detail = blockDetail(block, cc.minutes(block.minutes))
+    val description = "$name · $detail" + if (block.done) " · ${lc.done}" else ""
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = QhSpacing.minTouch)
+            .padding(vertical = QhSpacing.x1)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                if (isNext) selected = true
+            },
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
+    ) {
+        Box(Modifier.padding(top = 2.dp)) { CheckDot(done = block.done) }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = QhTheme.type.title2,
+                color = if (block.done) colors.inkSecondary else colors.ink,
+            )
+            Text(text = detail, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
     }
 }
@@ -269,68 +362,6 @@ private fun ListenOldButton(old: OldListenUi, listening: ListeningUi?, listen: L
     )
 }
 
-/** The "..." button of the card and its menu with one entry, "My plan". */
-@Composable
-private fun PlanMenu(copy: HomeCopy, onOpenPlan: () -> Unit, onOpenKhatm: () -> Unit) {
-    val khatm = rememberKhatmCopy()
-    val colors = QhTheme.colors
-    var open by remember { mutableStateOf(false) }
-    Box {
-        QhIconButton(
-            icon = Icons.Rounded.MoreHoriz,
-            contentDescription = copy.lessonMore,
-            onClick = { open = true },
-            filled = false,
-            tint = colors.inkSecondary,
-        )
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            containerColor = colors.surface,
-        ) {
-            DropdownMenuItem(
-                text = { Text(copy.myPlan, style = QhTheme.type.title2, color = colors.ink) },
-                leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null, tint = colors.primary) },
-                onClick = {
-                    open = false
-                    onOpenPlan()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(khatm.screenTitle, style = QhTheme.type.title2, color = colors.ink) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = colors.primary) },
-                onClick = {
-                    open = false
-                    onOpenKhatm()
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun LessonLine(line: LessonLineUi, copy: HomeCopy, listen: ListenCopy) {
-    val colors = QhTheme.colors
-    // "Old: Al-Mulk 1-15 +2 - Listened": listening is shown, it does not make the line done.
-    val text = lineText(line, copy).let { if (line.kind == LessonLineKind.Old && line.listened) "$it · ${listen.listenedBadge}" else it }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = QhSpacing.x1)
-            .semantics(mergeDescendants = true) { contentDescription = text },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3),
-    ) {
-        CheckDot(done = line.done)
-        Text(
-            text = text,
-            style = QhTheme.type.body,
-            color = if (line.done) colors.inkSecondary else colors.ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
 
 /** A 22dp circle: empty until the line is done, then solid with a checkmark (shape and fill, not only color). */
 @Composable
@@ -362,12 +393,14 @@ private fun CheckDot(done: Boolean) {
 @Composable
 private fun PlanInvitation(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
+    title: String?,
     body: String,
     action: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    /** False: the button is secondary (tonal), for an invitation that must stay calm. */
+    primary: Boolean = true,
 ) {
     val colors = QhTheme.colors
     QhCard(
@@ -387,65 +420,24 @@ private fun PlanInvitation(
                 Icon(icon, contentDescription = null, tint = colors.gold, modifier = Modifier.size(26.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = QhTheme.type.title1, color = colors.ink)
-                Spacer(Modifier.height(QhSpacing.x1))
+                if (title != null) {
+                    Text(title, style = QhTheme.type.title1, color = colors.ink)
+                    Spacer(Modifier.height(QhSpacing.x1))
+                }
                 Text(body, style = QhTheme.type.callout, color = colors.inkSecondary)
             }
         }
         Spacer(Modifier.height(QhSpacing.x4))
-        QhButton(text = action, onClick = onAction, modifier = Modifier.fillMaxWidth())
+        QhButton(
+            text = action,
+            onClick = tracked("plan_invitation_action", onAction),
+            modifier = Modifier.fillMaxWidth(),
+            variant = if (primary) QhButtonVariant.Primary else QhButtonVariant.Tonal,
+        )
     }
 }
 
-/**
- * The same lesson as one calm line, for people whose goal is reading and listening: an icon tile, "Today's
- * lesson", what it is right now, and a chevron. Opens the lesson (or the plan when there is none).
- */
-@Composable
-internal fun LessonInviteRow(
-    card: LessonCardUi,
-    copy: HomeCopy,
-    onOpenLesson: () -> Unit,
-    onOpenPlan: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = QhTheme.colors
-    val language = LocalAppLanguage.current
-    val opensLesson = card.state == LessonCardState.Start || card.state == LessonCardState.Continue || card.state == LessonCardState.Done
-    val subtitle = when (card.state) {
-        LessonCardState.Paused -> rememberPauseCopy().rowActive(formatDay(card.pausedUntilEpochDay, language))
-        LessonCardState.Start -> copy.lessonMinutes(card.minutes)
-        LessonCardState.Continue -> "${copy.lessonContinue} · ${copy.lessonMinutesLeft(card.minutes)}"
-        LessonCardState.Done -> copy.lessonDone
-        LessonCardState.NoPlan -> copy.lessonInviteTitle
-        LessonCardState.PlanFinished -> copy.lessonPlanFinished
-    }
-    QhCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (opensLesson) Modifier.sharedBoundsKey(SharedKeys.LessonCard, SharedResize.Remeasure) else Modifier)
-            .semantics(mergeDescendants = true) { contentDescription = "${copy.lessonTitle}. $subtitle" },
-        onClick = if (opensLesson) onOpenLesson else onOpenPlan,
-        onLongClick = onOpenPlan,
-        contentPadding = PaddingValues(horizontal = QhSpacing.card, vertical = QhSpacing.x3),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-            QhIconTile(Icons.Rounded.School, tint = colors.gold)
-            Column(Modifier.weight(1f)) {
-                Text(copy.lessonTitle, style = QhTheme.type.title2, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.inkTertiary,
-                modifier = Modifier.size(QhSpacing.iconBar),
-            )
-        }
-    }
-}
-
-/** "New: An-Naba 1–5", "Recent: 3 passages", "Old: Al-Mulk 1–15 +2". */
+/** "New: An-Naba 1–5", "Recent: 3 passages", "Old: Al-Mulk 1–15 +2": the one-line form of a line of the card model. */
 internal fun lineText(line: LessonLineUi, copy: HomeCopy): String {
     val range = passageRangeLabel(line.surahName, line.startAyah, line.endAyah)
     return when (line.kind) {
@@ -454,9 +446,3 @@ internal fun lineText(line: LessonLineUi, copy: HomeCopy): String {
         LessonLineKind.Old -> copy.lessonOld(if (line.count > 1) "$range +${line.count - 1}" else range)
     }
 }
-
-/** "Tomorrow: An-Naba 6–10 · 2 to review". */
-internal fun tomorrowText(tomorrow: LessonTomorrowUi, copy: HomeCopy): String = copy.lessonTomorrow(
-    newRange = if (tomorrow.hasNew) passageRangeLabel(tomorrow.surahName, tomorrow.startAyah, tomorrow.endAyah) else null,
-    dueCount = tomorrow.dueCount,
-)

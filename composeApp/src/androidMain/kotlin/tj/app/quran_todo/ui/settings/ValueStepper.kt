@@ -1,10 +1,18 @@
 package tj.app.quran_todo.ui.settings
 
 import androidx.compose.animation.animateColorAsState
+import tj.app.quran_todo.common.analytics.LocalTrackScreen
+import tj.app.quran_todo.common.analytics.UiTelemetry
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,15 +72,24 @@ internal fun ValueStepper(
     decreaseLabel: String,
     increaseLabel: String,
     modifier: Modifier = Modifier,
+    /** The unit under the number ("min"): a bare number next to "ayahs" reads as ayahs. */
+    unit: String? = null,
+    /** The id of the control in `ui_tap` (`<element>_minus` / `<element>_plus`). */
+    element: String = "stepper",
 ) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        StepButton(Icons.Rounded.Remove, decreaseLabel, canDecrease, onDecrease)
-        Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) {
+    // At a large font the visible circle is the whole touch target (48 dp), not a 40 dp disc inside it.
+    val disc = if (LocalDensity.current.fontScale >= LargeFontScale) QhSpacing.minTouch else 40.dp
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        StepButton(Icons.Rounded.Remove, decreaseLabel, canDecrease, onDecrease, disc, "${element}_minus")
+        Column(Modifier.widthIn(min = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AnimatedCounter(value, style = QhTheme.type.title1, color = QhTheme.colors.ink)
+            if (unit != null) Text(unit, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary, maxLines = 1)
         }
-        StepButton(Icons.Rounded.Add, increaseLabel, canIncrease, onIncrease)
+        StepButton(Icons.Rounded.Add, increaseLabel, canIncrease, onIncrease, disc, "${element}_plus")
     }
 }
+
+private const val LargeFontScale = 1.5f
 
 @Composable
 private fun StepButton(
@@ -80,7 +97,10 @@ private fun StepButton(
     label: String,
     enabled: Boolean,
     onStep: () -> Unit,
+    disc: Dp,
+    element: String,
 ) {
+    val screen = LocalTrackScreen.current
     val colors = QhTheme.colors
     val currentHaptics by rememberUpdatedState(LocalHaptics.current)
     val reduced = LocalReducedMotion.current
@@ -102,6 +122,7 @@ private fun StepButton(
     )
 
     fun step() {
+        UiTelemetry.tap(screen, element)
         currentHaptics.perform(HapticKind.Step)
         currentStep()
     }
@@ -143,6 +164,7 @@ private fun StepButton(
                 if (!enabled) disabled()
                 onClick(label = label) {
                     if (currentEnabled) {
+                        UiTelemetry.tap(screen, element)
                         currentStep()
                         true
                     } else {
@@ -154,7 +176,7 @@ private fun StepButton(
     ) {
         Box(
             Modifier
-                .size(40.dp)
+                .size(disc)
                 .clip(CircleShape)
                 .background(colors.surfaceMuted),
             contentAlignment = Alignment.Center,

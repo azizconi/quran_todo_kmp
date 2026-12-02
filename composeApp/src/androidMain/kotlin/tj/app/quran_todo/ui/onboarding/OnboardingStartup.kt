@@ -4,6 +4,7 @@ import tj.app.quran_todo.common.platform.AndroidContextHolder
 import tj.app.quran_todo.common.platform.OnceResolved
 import tj.app.quran_todo.ui.state.OnboardingFlags
 import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.state.readOnboarding
 
 /** What the start of the app knows about the onboarding: the decision and the stored flags, read together. */
 internal class OnboardingStartState(val gate: OnboardingGate, val flags: OnboardingFlags)
@@ -29,4 +30,15 @@ internal object OnboardingStartup {
     suspend fun await(): OnboardingStartState = resolved.await()
 
     fun current(): OnboardingStartState = resolved.get()
+
+    /**
+     * Whether the onboarding is still ahead: the snapshot of the launch ([current]) says "show" **and** the flag "passed" was not
+     * written since ([OnboardingGate.stillNeeded]). The flag is read again every time (an in-memory read of the SharedPreferences), so
+     * a link or a reminder tap right after the first run, in the same process, opens at once.
+     */
+    fun stillNeeded(): Boolean {
+        val decided = current().gate
+        if (!decided.showsOnboarding) return false
+        return OnboardingGate.stillNeeded(decided, UiPrefs.readOnboarding(AndroidContextHolder.context).completed)
+    }
 }

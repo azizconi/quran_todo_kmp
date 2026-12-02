@@ -14,6 +14,8 @@ import tj.app.quran_todo.hifz.model.ReviewLogEntry
 import tj.app.quran_todo.hifz.model.SurahCoverage
 import tj.app.quran_todo.hifz.model.SurahHifzStatus
 import tj.app.quran_todo.hifz.schedule.LessonPlan
+import tj.app.quran_todo.hifz.schedule.LighterWeek
+import tj.app.quran_todo.hifz.schedule.ReturnInfo
 import tj.app.quran_todo.hifz.schedule.PlanForecast
 import tj.app.quran_todo.khatm.KhatmPlan
 import tj.app.quran_todo.khatm.KhatmState
@@ -87,6 +89,15 @@ interface HifzRepository {
 
     fun streak(today: Flow<Int>): Flow<Int>
 
+    /** "Welcome back" (task U17): the missed days, the last day of study and the best streak of the whole log. */
+    fun returnInfo(today: Flow<Int>): Flow<ReturnInfo>
+
+    /** The last day of "a lighter week" (task U17), or null when none was chosen; it may be in the past. Kept in `hifz_meta`. */
+    fun lighterUntil(): Flow<Int?>
+
+    /** Starts a lighter week from [today] (halves the new amount for 7 days, [LighterWeek]); null clears it. The lesson recomputes. */
+    suspend fun setLighterWeek(today: Int?)
+
     /**
      * The pause of the plan (task F2b) that is on or still ahead of [today]; null when there is none (a pause that is over is null
      * too). `lesson(today).paused` says whether [today] itself is inside the pause.
@@ -116,8 +127,17 @@ interface HifzRepository {
     /** Deletes the reading plan and its progress. */
     suspend fun clearKhatm()
 
-    /** The derived statuses of the surahs that have one (a surah that is not in the map is not started). */
+    /**
+     * The displayed statuses of the surahs that have one (a surah that is not in the map is not started): learned when every ayah
+     * is learned (its passage is past the 7-day repetition), learning when some are covered.
+     */
     fun surahStatuses(): Flow<Map<Int, SurahHifzStatus>>
+
+    /** The statuses by coverage ("gone through"): what the plan and the downloads follow. */
+    fun coverageStatuses(): Flow<Map<Int, SurahHifzStatus>>
+
+    /** The learned ayahs of each surah (numbers in the surah), a subset of [coveredAyahs]: only the surahs with any are in the map. */
+    fun learnedAyahs(): Flow<Map<Int, Set<Int>>>
 
     /**
      * How many ayahs of each surah are covered by passages: only the surahs with at least one covered ayah are in the map.
@@ -164,6 +184,10 @@ interface HifzRepository {
      */
     suspend fun estimateMinutes(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int
 
+    /** The same estimate in seconds, not rounded up to a minute (the pace of `MemorizePace` compares seconds so its scale is monotone). */
+    suspend fun estimateSeconds(surah: Int, startAyah: Int, endAyah: Int, isNew: Boolean): Int =
+        estimateMinutes(surah, startAyah, endAyah, isNew) * 60
+
     // ---- Actions ----
 
     /**
@@ -189,6 +213,15 @@ interface HifzRepository {
         hardAyahs: Set<Int> = emptySet(),
         today: Int = EpochDays.now(),
     ): ReviewResult?
+
+    /**
+     * The passages marked "Hard" with one tap on the card of the result ([HardFirst], key `hard_first` of `hifz_meta`), oldest mark
+     * first. The lesson puts them first in Recent and Old; [review] and [completeNew] take the mark off after a remembered (GOOD) grade.
+     */
+    fun hardFirst(): Flow<List<Long>>
+
+    /** Marks the passage [passageId] "Hard" (comes first next time). For a new passage, call it after [completeNew] with its id. */
+    suspend fun markHardFirst(passageId: Long)
 
     /**
      * "Check yourself" (the reader): only a CHECK record and the difficult ayahs of the passages that cover the marked ayahs.

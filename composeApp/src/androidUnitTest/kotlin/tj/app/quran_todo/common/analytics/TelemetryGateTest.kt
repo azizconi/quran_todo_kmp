@@ -12,8 +12,9 @@ class TelemetryGateTest {
         val events = mutableListOf<Pair<String, Map<String, String>>>()
         val screens = mutableListOf<Pair<String, Map<String, String>>>()
         val errors = mutableListOf<Triple<Throwable, String?, Map<String, String>>>()
+        val userProps = mutableListOf<Pair<String, String?>>()
 
-        val sentAnything get() = events.isNotEmpty() || screens.isNotEmpty() || errors.isNotEmpty()
+        val sentAnything get() = events.isNotEmpty() || screens.isNotEmpty() || errors.isNotEmpty() || userProps.isNotEmpty()
 
         override fun setCollectionEnabled(enabled: Boolean) {
             collection += enabled
@@ -29,6 +30,10 @@ class TelemetryGateTest {
 
         override fun logScreen(screenName: String, params: Map<String, String>) {
             screens += screenName to params
+        }
+
+        override fun setUserProperty(name: String, value: String?) {
+            userProps += name to value
         }
 
         override fun recordError(throwable: Throwable, context: String?, params: Map<String, String>) {
@@ -157,5 +162,80 @@ class TelemetryGateTest {
         assertEquals("event", normalizeTelemetryName("   ", fallback = "event"))
         assertEquals("param", normalizeTelemetryName("!!!", fallback = "param"))
         assertEquals(MaxTelemetryNameLength, normalizeTelemetryName("a".repeat(100), fallback = "x").length)
+    }
+
+    @Test
+    fun theSameScreenTwiceInARowIsReportedOnce() {
+        val sink = FakeSink()
+        val gate = TelemetryGate(sink)
+
+        gate.logScreen("reader")
+        gate.logScreen("reader")
+        gate.logScreen("settings")
+        gate.logScreen("reader")
+
+        assertEquals(listOf("reader", "settings", "reader"), sink.screens.map { it.first })
+    }
+
+    @Test
+    fun userPropertiesFollowTheChoiceLikeEvents() {
+        val sink = FakeSink()
+        val gate = TelemetryGate(sink, initiallyEnabled = false)
+
+        // Off: nothing reaches the SDK, but the wish is remembered in memory.
+        gate.setUserProperty("reader_mode", "book")
+        assertFalse(sink.sentAnything)
+
+        gate.setEnabled(true)
+        assertEquals(listOf<Pair<String, String?>>("reader_mode" to "book"), sink.userProps)
+
+        // The same value again is not sent twice; a new value is.
+        gate.setUserProperty("reader_mode", "book")
+        gate.setUserProperty("reader_mode", "scroll")
+        assertEquals(listOf<Pair<String, String?>>("reader_mode" to "book", "reader_mode" to "scroll"), sink.userProps)
+
+        // Off clears the SDK's stored data (user properties included), so on again sends the current state anew.
+        gate.setEnabled(false)
+        gate.setUserProperty("app_lang", "ru")
+        assertEquals(2, sink.userProps.size)
+        gate.setEnabled(true)
+        assertEquals(setOf<Pair<String, String?>>("reader_mode" to "scroll", "app_lang" to "ru"), sink.userProps.drop(2).toSet())
+    }
+
+    @Test
+    fun userPropertyNamesAndValuesAreCleanedAndLimited() {
+        val sink = FakeSink()
+        val gate = TelemetryGate(sink)
+
+        gate.setUserProperty("  Reader Mode ", "x".repeat(100))
+        gate.setUserProperty("n".repeat(60), "v")
+        gate.setUserProperty("reminder", null)
+
+        assertEquals("reader_mode", sink.userProps[0].first)
+        assertEquals(MaxUserPropertyValueLength, sink.userProps[0].second?.length)
+        assertEquals(MaxUserPropertyNameLength, sink.userProps[1].first.length)
+        assertEquals<Pair<String, String?>>("reminder" to null, sink.userProps[2])
+    }
+
+    @Test
+    fun eachScreenLeftSendsItsTimeAndTheBackgroundDoesNotCount() {
+        val sink = FakeSink()
+        var ms = 0L
+        val gate = TelemetryGate(sink, now = { ms })
+        gate.logScreen("today")
+        ms = 12_400
+        gate.logScreen("reader")
+        ms += 30_000
+        gate.appBackground()
+        ms += 3_600_000 // an hour away
+        gate.appForeground()
+        gate.logScreen("reader") // the same screen again is not a new screen_view and does not restart its clock
+        ms += 5_000
+        gate.logScreen("settings")
+        ms += 500 // under a second: a pass-through
+        gate.logScreen("today")
+        val times = sink.events.filter { it.first == "screen_time" }.map { it.second["screen_name"] to it.second["duration_sec"] }
+        assertEquals(listOf("today" to "12", "reader" to "30", "reader" to "5"), times)
+        assertEquals(listOf("today", "reader", "settings", "today"), sink.screens.map { it.first })
     }
 }

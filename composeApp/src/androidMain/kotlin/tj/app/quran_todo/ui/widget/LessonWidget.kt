@@ -141,7 +141,7 @@ class LessonWidget : GlanceAppWidget() {
                 .appWidgetBackground()
                 .background(colors.surface)
                 .cornerRadius(22.dp)
-                .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+                .clickable(actionStartActivity(ReminderLink.widgetOpenAppIntent(context))),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
@@ -156,7 +156,7 @@ class LessonWidget : GlanceAppWidget() {
         if (model.opensLesson) {
             actionStartActivity(ReminderLink.intentFor(context, ReminderTarget.Lesson, source = ReminderLink.SOURCE_WIDGET))
         } else {
-            actionStartActivity(Intent(context, MainActivity::class.java))
+            actionStartActivity(ReminderLink.widgetOpenAppIntent(context))
         }
 
     private companion object {
@@ -177,7 +177,8 @@ class LessonWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        LessonWidgetUpdater.cancelMidnight(context)
+        // The reading widgets share the midnight alarm.
+        if (!ReadingWidgetUpdater.anyInstalled(context)) LessonWidgetUpdater.cancelMidnight(context)
     }
 }
 

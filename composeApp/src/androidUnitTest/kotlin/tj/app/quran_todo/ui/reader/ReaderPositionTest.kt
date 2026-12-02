@@ -8,6 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ReaderPositionTest {
+    private val sigTail = "\n— Quran Hifz\n${ShareLinks.APP_URL}"
+
     /** A surah of 10 ayahs whose first ayah has the global number 100. */
     private val ayahs = (1..10).map { inSurah ->
         AyahEntity(
@@ -74,27 +76,35 @@ class ReaderPositionTest {
     @Test
     fun theShareTextHasArabicTranslationAndReference() {
         assertEquals(
-            "الٓمٓ\n\nAlif, Lam, Meem.\n\n— Quran 2:1",
+            "الٓمٓ\n\nAlif, Lam, Meem.\n\n— Quran 2:1\n— Quran Hifz\n${ShareLinks.APP_URL}",
             ayahShareText("الٓمٓ", "Alif, Lam, Meem.", "Quran", 2, 1),
         )
         assertEquals(
-            "الٓمٓ\n\n— Quran 2:1",
+            "الٓمٓ\n\n— Quran 2:1\n— Quran Hifz\n${ShareLinks.APP_URL}",
             ayahShareText(" الٓمٓ ", null, "Quran", 2, 1),
         )
         assertEquals(
-            "الٓمٓ\n\n— Quran 2:1",
+            "الٓمٓ\n\n— Quran 2:1\n— Quran Hifz\n${ShareLinks.APP_URL}",
             ayahShareText("الٓمٓ", "  ", "Quran", 2, 1),
+        )
+    }
+
+    @Test
+    fun theShareTextEndsWithTheSourceThenTheSignatureAndLink() {
+        assertEquals(
+            "x\n\n— Quran 2:1\nSource: A$sigTail",
+            ayahShareText("x", null, "Quran", 2, 1, sourceLine = " Source: A "),
         )
     }
 
     @Test
     fun theShareTextNamesTheSurah() {
         assertEquals(
-            "الٓمٓ\n\n— Al-Baqarah, Quran 2:1",
+            "الٓمٓ\n\n— Al-Baqarah, Quran 2:1\n— Quran Hifz\n${ShareLinks.APP_URL}",
             ayahShareText("الٓمٓ", null, "Quran", 2, 1, surahName = "Al-Baqarah"),
         )
         assertEquals(
-            "الٓمٓ\n\n— Quran 2:1",
+            "الٓمٓ\n\n— Quran 2:1\n— Quran Hifz\n${ShareLinks.APP_URL}",
             ayahShareText("الٓمٓ", null, "Quran", 2, 1, surahName = " "),
         )
     }

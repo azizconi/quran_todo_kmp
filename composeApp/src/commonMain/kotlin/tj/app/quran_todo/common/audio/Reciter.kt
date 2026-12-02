@@ -2,6 +2,8 @@ package tj.app.quran_todo.common.audio
 
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.bundled.QuranFacts
+import tj.app.quran_todo.sources.AudioOrigin
+import tj.app.quran_todo.sources.DataSources
 
 /**
  * Where the verse-by-verse files of a [Reciter] come from. The one place that knows how a file address is built.
@@ -57,6 +59,10 @@ enum class ReciterGroup {
  * @property recitationId the recitation of quran.com ([recitation list](https://api.quran.com/api/v4/resources/recitations)) whose
  *   word timings belong to this voice (the highlight follows the recitation word by word).
  * @property group the kind of recitation the list groups it under.
+ * @property qfAudioPath the path of the recording on `verses.quran.com` (the host of the Quran Foundation), `{sss}` and `{aaa}` for
+ *   surah and ayah; null when the Quran Foundation lists this recitation on another host (quranicaudio.com mirrors: their terms forbid
+ *   commercial use), so the licensed sources do not offer it. Checked against `api.quran.com/api/v4/recitations/{recitationId}/by_chapter/112`
+ *   on 2026-11-26. Where the licensed sources are used, this is the only place the audio comes from ([SourceProfile.audioOrigin]).
  */
 class Reciter(
     val id: String,
@@ -65,14 +71,12 @@ class Reciter(
     val group: ReciterGroup,
     private val fullNames: Map<AppLanguage, String>,
     private val shortNames: Map<AppLanguage, String>,
+    val qfAudioPath: String? = null,
 ) {
     /** Audio file of the ayah with the global number [globalAyah] (1..6236). */
-    fun audioUrl(globalAyah: Int): String = when (val source = source) {
-        is ReciterSource.IslamicNetwork -> islamicNetworkUrl(source, globalAyah)
-        is ReciterSource.QuranCom -> {
-            val (surah, ayah) = surahAndAyah(globalAyah)
-            source.url(surah, ayah)
-        }
+    fun audioUrl(globalAyah: Int): String {
+        val (surah, ayah) = surahAndAyah(globalAyah)
+        return audioUrl(surah, ayah, globalAyah)
     }
 
     /** Audio file of ayah [ayahInSurah] of [surah]. */
@@ -83,7 +87,22 @@ class Reciter(
      * Audio file of an ayah when both its place and its global number are known (the playlist of the player carries both): the
      * CDN is asked by the global number, quran.com by the place.
      */
-    fun audioUrl(surah: Int, ayahInSurah: Int, globalAyah: Int): String = when (val source = source) {
+    fun audioUrl(surah: Int, ayahInSurah: Int, globalAyah: Int): String =
+        if (DataSources.profile.audioOrigin(this) == AudioOrigin.QuranFoundation) {
+            quranFoundationUrl(surah, ayahInSurah)
+        } else {
+            legacyUrl(surah, ayahInSurah, globalAyah)
+        }
+
+    /**
+     * The file of `verses.quran.com` that the Quran Foundation serves for this reciter ([qfAudioPath]); throws for a reciter that
+     * it does not host (the Open sources have it).
+     */
+    fun quranFoundationUrl(surah: Int, ayahInSurah: Int): String =
+        ReciterSource.QuranCom(requireNotNull(qfAudioPath) { "$id is not hosted by verses.quran.com" }).url(surah, ayahInSurah)
+
+    /** The file at the source the app used before the licensed sources: the CDN is asked by the global number, quran.com by the place. */
+    fun legacyUrl(surah: Int, ayahInSurah: Int, globalAyah: Int): String = when (val source = source) {
         is ReciterSource.IslamicNetwork -> islamicNetworkUrl(source, globalAyah)
         is ReciterSource.QuranCom -> source.url(surah, ayahInSurah)
     }
@@ -131,6 +150,7 @@ object Reciters {
         id = "alafasy",
         source = ReciterSource.IslamicNetwork(edition = "ar.alafasy", bitrate = 128),
         recitationId = 7,
+        qfAudioPath = "Alafasy/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Mishary Alafasy",
@@ -175,6 +195,7 @@ object Reciters {
         id = "minshawi",
         source = ReciterSource.IslamicNetwork(edition = "ar.minshawi", bitrate = 128),
         recitationId = 9,
+        qfAudioPath = "Minshawi/Murattal/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Muhammad Siddiq Al-Minshawi",
@@ -197,6 +218,7 @@ object Reciters {
         id = "abdulbasit",
         source = ReciterSource.IslamicNetwork(edition = "ar.abdulbasitmurattal", bitrate = 192),
         recitationId = 2,
+        qfAudioPath = "AbdulBaset/Murattal/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Abdul Basit Abdus-Samad",
@@ -219,6 +241,7 @@ object Reciters {
         id = "sudais",
         source = ReciterSource.QuranCom("Sudais/mp3/{sss}{aaa}.mp3"),
         recitationId = 3,
+        qfAudioPath = "Sudais/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Abdur-Rahman As-Sudais",
@@ -241,6 +264,7 @@ object Reciters {
         id = "shatri",
         source = ReciterSource.QuranCom("Shatri/mp3/{sss}{aaa}.mp3"),
         recitationId = 4,
+        qfAudioPath = "Shatri/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Abu Bakr Ash-Shatri",
@@ -263,6 +287,7 @@ object Reciters {
         id = "rifai",
         source = ReciterSource.QuranCom("Rifai/mp3/{sss}{aaa}.mp3"),
         recitationId = 5,
+        qfAudioPath = "Rifai/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Hani Ar-Rifai",
@@ -285,6 +310,7 @@ object Reciters {
         id = "shuraym",
         source = ReciterSource.QuranCom("Shuraym/mp3/{sss}{aaa}.mp3"),
         recitationId = 10,
+        qfAudioPath = "Shuraym/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Murattal,
         fullNames = mapOf(
             AppLanguage.EN to "Saud Ash-Shuraim",
@@ -351,6 +377,7 @@ object Reciters {
         id = "abdulbasit_mujawwad",
         source = ReciterSource.QuranCom("AbdulBaset/Mujawwad/mp3/{sss}{aaa}.mp3"),
         recitationId = 1,
+        qfAudioPath = "AbdulBaset/Mujawwad/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Mujawwad,
         fullNames = mapOf(
             AppLanguage.EN to "Abdul Basit Abdus-Samad · mujawwad",
@@ -373,6 +400,7 @@ object Reciters {
         id = "minshawi_mujawwad",
         source = ReciterSource.QuranCom("Minshawi/Mujawwad/mp3/{sss}{aaa}.mp3"),
         recitationId = 8,
+        qfAudioPath = "Minshawi/Mujawwad/mp3/{sss}{aaa}.mp3",
         group = ReciterGroup.Mujawwad,
         fullNames = mapOf(
             AppLanguage.EN to "Muhammad Siddiq Al-Minshawi · mujawwad",
@@ -394,7 +422,11 @@ object Reciters {
     val default: Reciter get() = Alafasy
 
     /** In the order they are offered: the group of the teaching reciter, then murattal, then mujawwad. */
-    val all: List<Reciter> = listOf(
+    val all: List<Reciter>
+        get() = catalog.filter(DataSources.profile::reciterAvailable)
+
+    /** Every reciter the app knows, whatever the platform offers: the licensed sources hide those they have no right to. */
+    val catalog: List<Reciter> = listOf(
         HusaryMuallim,
         Alafasy, Husary, Minshawi, AbdulBasit, Sudais, Shatri, Rifai, Shuraym, Tablawi,
         AbdulBasitMujawwad, MinshawiMujawwad,

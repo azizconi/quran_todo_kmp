@@ -49,12 +49,19 @@ class TranslationChoiceStore(
         json.decodeFromString(serializer, read() ?: "{}")
     }.getOrDefault(emptyMap()).also { cached = it }
 
+    /** A choice of a retired edition ([TranslationCatalog.retiredKeys]: confirmed errors) shows the default instead. */
     override fun editionFor(language: AppLanguage): TranslationEdition =
-        TranslationCatalog.byKey(stored()[language.code]) ?: TranslationCatalog.defaultFor(language)
+        TranslationCatalog.byKey(stored()[language.code])?.takeUnless(TranslationCatalog::isRetired)
+            ?: TranslationCatalog.defaultFor(language)
 
     /** The person chose [edition] for the interface in [language]. */
     fun select(language: AppLanguage, edition: TranslationEdition) {
         save(stored() + (language.code to edition.key))
+    }
+
+    /** Takes back the choice of the interface in [language]: it shows its default again, as if nothing had been chosen. */
+    fun clear(language: AppLanguage) {
+        if (language.code in stored()) save(stored() - language.code)
     }
 
     /** What is chosen, by code of the language of the interface: only real choices, not the defaults that nobody picked. */
@@ -62,9 +69,29 @@ class TranslationChoiceStore(
         AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null
     }
 
-    /** Takes the choices of a backup; a language that the file does not mention keeps its choice. */
+    /**
+     * Moves every stored choice of a retired edition to the bundled default of that edition's language and returns what was moved
+     * (code of the interface language to the retired key). Safe to repeat: the second call finds nothing.
+     */
+    fun moveRetiredChoices(): Map<String, String> {
+        val moved = stored().filter { (code, key) ->
+            AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key)?.let(TranslationCatalog::isRetired) == true
+        }
+        if (moved.isEmpty()) return emptyMap()
+        val replaced = moved.mapValues { (code, key) ->
+            // The default of the edition's own language; an edition in a language the interface does not have gets the interface's.
+            val language = TranslationCatalog.byKey(key)!!.appLanguage ?: AppLanguage.entries.first { it.code == code }
+            TranslationCatalog.defaultFor(language).key
+        }
+        save(stored() + replaced)
+        return moved
+    }
+
+    /** Takes the choices of a backup; a language that the file does not mention keeps its choice. A retired edition is not taken back. */
     fun restore(choices: Map<String, String>) {
-        val valid = choices.filter { (code, key) -> AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key) != null }
+        val valid = choices.filter { (code, key) ->
+            AppLanguage.entries.any { it.code == code } && TranslationCatalog.byKey(key)?.let(TranslationCatalog::isRetired) == false
+        }
         if (valid.isNotEmpty()) save(stored() + valid)
     }
 
@@ -92,16 +119,23 @@ object TranslationChoice {
 class TranslationVersions(
     private val read: () -> String?,
     private val write: (String) -> Unit,
+    /** The version of a bundled edition (from the manifest of the app), null for one that is not bundled or has none. */
+    private val bundledVersion: (String) -> String? = { null },
 ) {
     private val serializer = MapSerializer(String.serializer(), String.serializer())
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun all(): Map<String, String> = runCatching { json.decodeFromString(serializer, read() ?: "{}") }.getOrDefault(emptyMap())
 
-    fun installed(key: String): String? = all()[key]
+    /** The version on this phone: the downloaded one (it overrides the bundled file), else the one of the bundled file. */
+    fun installed(key: String): String? = all()[key] ?: bundledVersion(key)
 
-    fun record(edition: TranslationEdition) {
-        val version = latest(edition) ?: return
+    /** The version of the copy in Room (a download), not counting the bundled file; null when nothing was recorded. */
+    fun downloaded(key: String): String? = all()[key]
+
+    /** Keeps [version] as the one on this phone: by default the newest known (a download from QuranEnc is always the newest). */
+    fun record(edition: TranslationEdition, version: String? = latest(edition)) {
+        version ?: return
         write(json.encodeToString(serializer, all() + (edition.key to version)))
     }
 
@@ -158,6 +192,7 @@ class TranslationVersions(
         val shared = TranslationVersions(
             read = { UserSettingsStorage.getTranslationVersionsJson() },
             write = { UserSettingsStorage.saveTranslationVersionsJson(it) },
+            bundledVersion = { BundledTranslations.shared.version(it) },
         )
     }
 }

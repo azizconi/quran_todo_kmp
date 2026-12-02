@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.settings
 
+import tj.app.quran_todo.common.analytics.trackedDismiss
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.AnalyticsValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,7 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
@@ -29,96 +35,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.theme.ReadingFontStyle
+import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhIconTile
+import tj.app.quran_todo.ui.components.QhNavRow
 import tj.app.quran_todo.ui.components.QhSheet
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.i18n.SettingsCopy
 import tj.app.quran_todo.ui.motion.AnimatedCounter
+import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /** Range of the ayah font size, section 2.2 of the redesign spec. */
-internal const val MinReadingFontSize = 22
-internal const val MaxReadingFontSize = 40
-
-/**
- * The typography sheet: a live preview of Al-Fatiha 1:2 on the reader paper, the size slider (22-40,
- * a step haptic per size) and the carousel of fonts. Every control writes straight through, so the
- * whole app already looks the new way behind the sheet.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun TypographySheet(
-    copy: SettingsCopy,
-    fontStyle: ReadingFontStyle,
-    fontSize: Int,
-    onFontSelect: (ReadingFontStyle) -> Unit,
-    onFontSizeChange: (Int) -> Unit,
-    onDismiss: () -> Unit,
-    sheetState: SheetState,
-) {
-    val colors = QhTheme.colors
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
-        ) {
-            Text(text = copy.arabicFont, style = QhTheme.type.title1, color = colors.ink)
-            ReaderPreviewCard(
-                caption = "Al-Fātiḥah · 1:2",
-                ayahs = listOf(FatihaSecondAyah),
-                fontStyle = fontStyle,
-                fontSize = fontSize,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = copy.native.textSize,
-                        style = QhTheme.type.title2,
-                        color = colors.ink,
-                        modifier = Modifier.weight(1f),
-                    )
-                    AnimatedCounter(fontSize, style = QhTheme.type.title2, color = colors.primary)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "A",
-                        style = QhTheme.type.callout,
-                        color = colors.inkSecondary,
-                    )
-                    QhSlider(
-                        value = fontSize.toFloat(),
-                        onValueChange = { onFontSizeChange(it.toInt().coerceIn(MinReadingFontSize, MaxReadingFontSize)) },
-                        valueRange = MinReadingFontSize.toFloat()..MaxReadingFontSize.toFloat(),
-                        steps = MaxReadingFontSize - MinReadingFontSize - 1,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = QhSpacing.x2),
-                    )
-                    Text(
-                        text = "A",
-                        style = QhTheme.type.title1,
-                        color = colors.inkSecondary,
-                    )
-                }
-            }
-            Text(text = copy.native.font, style = QhTheme.type.title2, color = colors.ink)
-            FontCarousel(
-                selected = fontStyle,
-                onSelect = onFontSelect,
-                descriptions = copy.native,
-                modifier = Modifier.bleed(QhSpacing.screen),
-                contentPadding = PaddingValues(horizontal = QhSpacing.screen),
-            )
-        }
-    }
-}
+internal const val MinReadingFontSize = ReadingSizes.MIN
+internal const val MaxReadingFontSize = ReadingSizes.MAX
 
 /** The five languages as cards in a sheet; the choice applies at once (the UI crossfades behind). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,7 +63,7 @@ internal fun LanguageSheet(
     onDismiss: () -> Unit,
     sheetState: SheetState,
 ) {
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_LANGUAGE) {
         Column(
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
@@ -141,7 +74,7 @@ internal fun LanguageSheet(
                 LanguageCard(
                     language = language,
                     selected = language == selected,
-                    onClick = { onSelect(language) },
+                    onClick = tracked("language_sheet_select") { onSelect(language) },
                 )
             }
         }
@@ -163,7 +96,7 @@ internal fun ImportDialog(
     val shape = QhTheme.shapes.xl
     val locked = prompt.replacing
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = trackedDismiss("settings_dialog", onDismiss),
         properties = DialogProperties(dismissOnBackPress = !locked, dismissOnClickOutside = !locked),
     ) {
         Column(
@@ -192,7 +125,7 @@ internal fun ImportDialog(
             Spacer(Modifier.height(QhSpacing.x1))
             QhButton(
                 text = copy.transfer.replace,
-                onClick = onConfirm,
+                onClick = tracked("import_dialog_confirm", onConfirm),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Danger,
                 size = QhButtonSize.M,
@@ -200,7 +133,7 @@ internal fun ImportDialog(
             )
             QhButton(
                 text = copy.transfer.cancel,
-                onClick = onDismiss,
+                onClick = tracked("import_dialog_dismiss", onDismiss),
                 modifier = Modifier.fillMaxWidth(),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,
@@ -217,5 +150,54 @@ internal fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, con
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
     layout(constraints.maxWidth, placeable.height) {
         placeable.place(-horizontal.roundToPx(), 0)
+    }
+}
+
+/**
+ * The three actions on a backup copy behind the single "Backup" row: save to a file, share, restore. The sheet closes first, then
+ * the system picker or the share chooser opens; the backup format and the transfer logic are untouched.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BackupSheet(
+    copy: SettingsCopy,
+    onSave: () -> Unit,
+    onShare: () -> Unit,
+    onRestore: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val transfer = copy.transfer
+    val colors = QhTheme.colors
+    QhSheet(onDismiss = onDismiss, analyticsName = AnalyticsValues.SHEET_BACKUP) {
+        Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
+            Text(text = transfer.backupTitle, style = QhTheme.type.title1, color = colors.ink)
+            Spacer(Modifier.height(QhSpacing.x2))
+            QhNavRow(
+                title = transfer.saveTitle,
+                onClick = tracked("backup_sheet_dismiss") { onDismiss(); onSave() },
+                icon = Icons.Rounded.SaveAlt,
+                iconTint = colors.primary,
+            )
+            QhNavRow(
+                title = transfer.shareTitle,
+                onClick = tracked("backup_sheet_dismiss_2") { onDismiss(); onShare() },
+                icon = Icons.Rounded.Share,
+                iconTint = colors.gold,
+            )
+            QhNavRow(
+                title = transfer.restoreTitle,
+                description = transfer.restoreDescription,
+                onClick = tracked("backup_sheet_dismiss_3") { onDismiss(); onRestore() },
+                icon = Icons.Rounded.FileOpen,
+                iconTint = colors.danger,
+            )
+            // The one place of this line (it is no longer repeated on the Data page).
+            Text(
+                text = transfer.footnote,
+                style = QhTheme.type.callout,
+                color = colors.inkSecondary,
+                modifier = Modifier.padding(horizontal = QhSpacing.card, vertical = QhSpacing.x2),
+            )
+        }
     }
 }

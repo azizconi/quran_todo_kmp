@@ -12,6 +12,8 @@
 # cannot turn every navigate() call into a crash that only a release build shows.
 -keep class tj.app.quran_todo.ui.navigation.Dest { *; }
 -keep class tj.app.quran_todo.ui.navigation.Dest$* { *; }
+# An enum argument of a route (Dest.Settings(page)) is looked up by its full name too.
+-keep class tj.app.quran_todo.ui.navigation.SettingsPageId { *; }
 
 # Exception class names go into the anonymous "non_fatal_error" analytics event (AppTelemetry): keep them readable.
 -keepnames class * extends java.lang.Throwable
@@ -35,3 +37,10 @@
 # "An internet connection is needed once" for ever in a release build only.
 -keep @kotlinx.serialization.Serializable class tj.app.quran_todo.common.tajweed.** { *; }
 -keep class tj.app.quran_todo.common.tajweed.**$$serializer { *; }
+
+# Play review-ktx refers to a build-time annotation of play-services-basement that is not shipped (R8 "Missing class").
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
+
+# ONNX Runtime (voice recognition of «По памяти»): the native library finds its Java classes and fields by name over JNI, and the
+# AAR ships no consumer rules, so nothing of it may be renamed or removed.
+-keep class ai.onnxruntime.** { *; }

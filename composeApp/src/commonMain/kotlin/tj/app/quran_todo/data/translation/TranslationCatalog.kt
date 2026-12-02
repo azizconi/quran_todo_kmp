@@ -2,6 +2,8 @@ package tj.app.quran_todo.data.translation
 
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.code
+import tj.app.quran_todo.sources.DataSources
+import tj.app.quran_todo.sources.SourceProfile
 
 /** Where the text of an edition comes from. The source stays behind this enum: the rest of the app asks the repository. */
 enum class TranslationOrigin {
@@ -17,6 +19,9 @@ enum class TranslationOrigin {
      */
     QURAN_ENC,
 }
+
+/** A translation of the meanings of the Quran, or a tafsir (an explanation of the ayah). */
+enum class EditionKind { TRANSLATION, TAFSIR }
 
 /** The script of an edition: the interface of Uzbek and Turkish is Latin, so a Cyrillic edition of them is marked in the sheet. */
 enum class TranslationScript { LATIN, CYRILLIC }
@@ -38,9 +43,9 @@ class LocalizedText(val en: String, val ru: String, val tg: String, val uz: Stri
  * One translation of the Quran that can be shown under the ayah.
  *
  * @property key the value of the column `languageCode` of the table `ayah_translation`: the code of the language for the edition
- *   that has always been used for it (`ru`, `en`, `uz`...: the cache of the people who have the app already stays valid), the
- *   identifier of the source for the others (`ru.abuadel`, `qc:139`).
- * @property language the language of the text.
+ *   that has always been used for it (`ru`, `en`, `uz`...: the cache of the people who have the app already stays valid; see
+ *   [isLegacyDefault]), the identifier of the source for the others (`ru.abuadel`, `qc:139`, `qe:russian_rwwad`).
+ * @property language the language of the text: one of the five of the interface, or another ([TextLanguage]).
  * @property remoteId the identifier at the [origin]: an edition of alquran.cloud (`ru.abuadel`) or a resource of quran.com (`139`).
  * @property wireKb how much is downloaded for the whole edition (kilobytes on the wire, measured 2026-10-31 with gzip).
  * @property version the version of the edition at its source (QuranEnc numbers them: `1.0.2`); null where the source has none. It is
@@ -48,7 +53,7 @@ class LocalizedText(val en: String, val ru: String, val tg: String, val uz: Stri
  */
 class TranslationEdition(
     val key: String,
-    val language: AppLanguage,
+    val language: TextLanguage,
     val origin: TranslationOrigin,
     val remoteId: String,
     val name: LocalizedText,
@@ -56,15 +61,34 @@ class TranslationEdition(
     val script: TranslationScript,
     val wireKb: Int,
     val version: String? = null,
+    /** A translation of the meanings, or a short tafsir (an explanation: shown with its own mark, never passed off as a translation). */
+    val kind: EditionKind = EditionKind.TRANSLATION,
+    /**
+     * False for an edition that waits for its check and its native reader (AGENTS.md, docs/redesign/TRANSLATION_QUALITY.md): it is
+     * known, so a stored key still resolves, but it is never offered.
+     */
+    val approved: Boolean = true,
 ) {
-    /** The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. */
+    /**
+     * The text is in a script other than the one of the interface language: the sheet says "Cyrillic" next to it. Only for an
+     * interface language written in Latin (Uzbek, Turkish, English); Kazakh or Kyrgyz are Cyrillic by nature and get no mark.
+     */
     val scriptDiffersFromInterface: Boolean
-        get() = script == TranslationScript.CYRILLIC && language != AppLanguage.RU && language != AppLanguage.TG
+        get() = script == TranslationScript.CYRILLIC && appLanguage != null && language != TextLanguage.RU && language != TextLanguage.TG
     /** Roughly how many bytes the download of the whole edition is. */
     val wireBytes: Long get() = wireKb * 1024L
 
-    /** The edition the language has had so far; its key is the code of the language. */
-    val isDefault: Boolean get() = key == language.code
+    /**
+     * The edition the language had before the editions were bundled (Kuliev, Elmalili, Ayati, Saheeh of Tanzil, Sodiq of quran.com).
+     * Its key is the code of the language: the cache rows and the saved choices under that key keep meaning this edition.
+     */
+    val isLegacyDefault: Boolean get() = key == language.code
+
+    /** The edition a new install shows for its language: the one that ships inside the app ([TranslationCatalog.defaultFor]). */
+    val isDefault: Boolean get() = language.appLanguage?.let { key == TranslationCatalog.defaultFor(it).key } ?: false
+
+    /** The language of the interface this edition belongs to, null for a text language the interface does not have. */
+    val appLanguage: AppLanguage? get() = language.appLanguage
 }
 
 /**
@@ -73,6 +97,11 @@ class TranslationEdition(
  * quran.com have is taken from QuranEnc. Uzbek: the Latin translation of Muhammad Sodiq is the default; the other Uzbek editions
  * (quran.com 101, 127; QuranEnc `uzbek_rwwad`, `uzbek_mansour`) are Cyrillic: the two of QuranEnc are offered with the mark
  * "Cyrillic", the two of quran.com are not (they are the same texts as `uzbek_mansour` and a copy of Sodiq).
+ *
+ * Two kinds of "default": the legacy default of a language is the edition the app used before translations were bundled (its key is
+ * the code of the language, see [TranslationEdition.isLegacyDefault]); [defaultFor] is the edition a new install shows, one that
+ * ships inside the app (`qc:84` Taqi Usmani, `ru.muntahab` Al-Muntakhab, QuranEnc `turkish_shahin`, `tajik_arifi`, `uzbek_sadiq`).
+ * Since 2026-12-01 these five are also the ONLY editions the five interface languages offer (see [TranslationCatalog.retiredKeys]).
  */
 object TranslationCatalog {
     private fun l(en: String, ru: String = en, tg: String = ru, uz: String = en, tr: String = en) = LocalizedText(en, ru, tg, uz, tr)
@@ -83,9 +112,9 @@ object TranslationCatalog {
         name: LocalizedText,
         author: LocalizedText,
         kb: Int,
-        version: String,
+        version: String?,
         script: TranslationScript = scriptOf(language),
-    ) = TranslationEdition("qe:$id", language, TranslationOrigin.QURAN_ENC, id, name, author, script, kb, version)
+    ) = TranslationEdition("qe:$id", TextLanguage.of(language), TranslationOrigin.QURAN_ENC, id, name, author, script, kb, version)
 
     private fun scriptOf(language: AppLanguage) =
         if (language == AppLanguage.RU || language == AppLanguage.TG) TranslationScript.CYRILLIC else TranslationScript.LATIN
@@ -97,7 +126,7 @@ object TranslationCatalog {
         author: LocalizedText,
         kb: Int,
         default: Boolean = false,
-    ) = TranslationEdition(if (default) language.code else id, language, TranslationOrigin.ALQURAN_CLOUD, id, name, author, scriptOf(language), kb)
+    ) = TranslationEdition(if (default) language.code else id, TextLanguage.of(language), TranslationOrigin.ALQURAN_CLOUD, id, name, author, scriptOf(language), kb)
 
     private fun qc(
         id: Int,
@@ -106,9 +135,14 @@ object TranslationCatalog {
         author: LocalizedText,
         kb: Int,
         default: Boolean = false,
-    ) = TranslationEdition(if (default) language.code else "qc:$id", language, TranslationOrigin.QURAN_COM, id.toString(), name, author, scriptOf(language), kb)
+    ) = TranslationEdition(if (default) language.code else "qc:$id", TextLanguage.of(language), TranslationOrigin.QURAN_COM, id.toString(), name, author, scriptOf(language), kb)
 
     private val russian = listOf(
+        qe(
+            "russian_rwwad", AppLanguage.RU, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            1088, null,
+        ),
         aq(
             "ru.kuliev", AppLanguage.RU, l("Kuliev", "Кулиев", "Қулиев", "Quliyev", "Kuliyev"),
             l("Elmir Kuliev", "Эльмир Кулиев", "Элмир Қулиев", "Elmir Quliyev", "Elmir Kuliyev"), 440, default = true,
@@ -140,6 +174,15 @@ object TranslationCatalog {
     )
 
     private val turkish = listOf(
+        qe(
+            "turkish_shahin", AppLanguage.TR, l("Ali Özek and others", "Али Озек и другие", "Алӣ Озек ва дигарон", "Ali Özek va boshqalar", "Ali Özek ve arkadaşları"),
+            l("Dr. Ali Özek and others", "Д-р Али Озек и другие", "Доктор Алӣ Озек ва дигарон", "Dr. Ali Özek va boshqalar", "Dr. Ali Özek ve arkadaşları"), 977, "1.0.0",
+        ),
+        qe(
+            "turkish_rwwad", AppLanguage.TR, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            951, "1.0.4",
+        ),
         aq(
             "tr.diyanet", AppLanguage.TR, l("Diyanet", "Диянет", "Диёнат", "Diyanet", "Diyanet İşleri"),
             l(
@@ -190,21 +233,18 @@ object TranslationCatalog {
             l("Muslim Shahin", "Муслим Шахин", "Муслим Шоҳин", "Muslim Shahin", "Müslim Şahin"), 316,
         ),
         qe(
-            "turkish_rwwad", AppLanguage.TR, l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
-            951, "1.0.4",
-        ),
-        qe(
             "turkish_shaban", AppLanguage.TR, l("Shaban Britch", "Шабан Бритч", "Шабон Бритч", "Shaban Britch", "Şaban Britch"),
             l("Shaaban British", "Шабан Бритч", "Шабон Бритч", "Shaban Britch", "Şaban Britch"), 926, "1.1.0",
-        ),
-        qe(
-            "turkish_shahin", AppLanguage.TR, l("Ali Özek and others", "Али Озек и другие", "Алӣ Озек ва дигарон", "Ali Özek va boshqalar", "Ali Özek ve arkadaşları"),
-            l("Dr. Ali Özek and others", "Д-р Али Озек и другие", "Доктор Алӣ Озек ва дигарон", "Dr. Ali Özek va boshqalar", "Dr. Ali Özek ve arkadaşları"), 977, "1.0.0",
         ),
     )
 
     private val tajik = listOf(
+        qe(
+            "tajik_arifi", AppLanguage.TG,
+            l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            1197, "1.0.2",
+        ),
         aq(
             "tg.ayati", AppLanguage.TG, l("Ayati", "Аяти", "Оятӣ", "Ayotiy", "Âyetî"),
             l("Abdolmohammad Ayati", "Абдолмухаммад Аяти", "Абдулмуҳаммад Оятӣ", "Abdolmuhammad Ayotiy", "Abdolmuhammed Âyetî"), 419,
@@ -216,15 +256,17 @@ object TranslationCatalog {
             l("Khawaja Mirof & Khawaja Mir", "Хаджа Мироф и Хаджа Мир", "Хоҷа Мироф ва Хоҷа Мир", "Xoja Mirof va Xoja Mir", "Hâce Mirof ve Hâce Mir"),
             514,
         ),
-        qe(
-            "tajik_arifi", AppLanguage.TG,
-            l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
-            1197, "1.0.2",
-        ),
     )
 
     private val uzbek = listOf(
+        qe(
+            "uzbek_sadiq", AppLanguage.UZ, l("Muhammad Sodiq", "Мухаммад Содик", "Муҳаммад Содиқ", "Muhammad Sodiq", "Muhammed Sadık"),
+            l(
+                "Muhammad Sodiq Muhammad Yusuf", "Мухаммад Содик Мухаммад Юсуф", "Муҳаммад Содиқ Муҳаммад Юсуф",
+                "Muhammad Sodiq Muhammad Yusuf", "Muhammed Sadık Muhammed Yusuf",
+            ),
+            1421, null, script = TranslationScript.CYRILLIC,
+        ),
         qc(
             55, AppLanguage.UZ, l("Muhammad Sodiq", "Мухаммад Содик", "Муҳаммад Содиқ", "Muhammad Sodiq", "Muhammed Sadık"),
             l(
@@ -234,8 +276,8 @@ object TranslationCatalog {
             272, default = true,
         ),
         qe(
-            "uzbek_rwwad", AppLanguage.UZ, l("Rowwad Center", "Центр «Руввод»", "Маркази «Руввод»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
-            l("Rowwad Translation Center", "Центр перевода «Руввод»", "Маркази тарҷумаи «Руввод»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
+            "uzbek_rwwad", AppLanguage.UZ, l("Rowwad Center", "Центр «Рувад»", "Маркази «Рувад»", "«Rowwad» markazi", "Rowwad Çeviri Merkezi"),
+            l("Rowwad Translation Center", "Центр перевода «Рувад»", "Маркази тарҷумаи «Рувад»", "«Rowwad» tarjima markazi", "Rowwad Çeviri Merkezi"),
             1046, "1.0.4", script = TranslationScript.CYRILLIC,
         ),
         qe(
@@ -246,6 +288,16 @@ object TranslationCatalog {
     )
 
     private val english = listOf(
+        qe(
+            "english_saheeh", AppLanguage.EN,
+            l("Saheeh International", "Сахих Интернешнл", "Саҳеҳ Интернешнл", "Saheeh International", "Saheeh International"),
+            l(
+                "Saheeh International, Noor International Center edition", "Сахих Интернешнл, редакция Noor International Center",
+                "Саҳеҳ Интернешнл, таҳрири Noor International Center", "Saheeh International, Noor International Center tahriri",
+                "Saheeh International, Noor International Center baskısı",
+            ),
+            979, "1.1.2",
+        ),
         aq(
             "en.sahih", AppLanguage.EN, l("Saheeh International", "Сахих Интернешнл", "Саҳеҳ Интернешнл", "Saheeh International", "Saheeh International"),
             l("Saheeh International", "Сахих Интернешнл", "Саҳеҳ Интернешнл", "Saheeh International", "Saheeh International"), 360,
@@ -287,18 +339,88 @@ object TranslationCatalog {
     )
 
     /** Every edition, by language of the text in the order of the pickers. */
-    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english
+    val all: List<TranslationEdition> = russian + turkish + tajik + uzbek + english + GeneratedEditions.all
 
     private val byKey: Map<String, TranslationEdition> = all.associateBy { it.key }
 
     fun byKey(key: String?): TranslationEdition? = key?.let(byKey::get)
 
     /** The editions of one language of the text, the popular ones first. */
-    fun editionsOf(language: AppLanguage): List<TranslationEdition> = all.filter { it.language == language }
+    fun editionsOf(language: AppLanguage): List<TranslationEdition> = editionsIn(TextLanguage.of(language))
 
-    /** The edition the language of the interface had before there was a choice. */
-    fun defaultFor(language: AppLanguage): TranslationEdition = all.first { it.language == language && it.isDefault }
+    /** The editions written in [language], the popular ones first. */
+    fun editionsIn(language: TextLanguage): List<TranslationEdition> = offered().filter { it.language == language }
+
+    /** The text languages that have at least one edition on offer: the five of the interface first, then the others. */
+    fun textLanguages(): List<TextLanguage> {
+        val present = offered().map { it.language }.toSet()
+        return TextLanguage.all.filter { it in present }
+    }
+
+    /** The editions that ship inside the app, by language: the default of a new install (before a choice is made). */
+    private val bundledDefaults: Map<AppLanguage, String> = mapOf(
+        AppLanguage.EN to "qc:84",
+        AppLanguage.RU to "ru.muntahab",
+        AppLanguage.TR to "qe:turkish_shahin",
+        AppLanguage.TG to "qe:tajik_arifi",
+        AppLanguage.UZ to "qe:uzbek_sadiq",
+    )
+
+    /** Every edition that ships inside the app (the keys of the manifest `files/translations/index.json`). */
+    val bundledKeys: Set<String> = bundledDefaults.values.toSet()
+
+    /** The edition a language of the interface shows until a choice is made (a new install): the one bundled with the app. */
+    fun defaultFor(language: AppLanguage): TranslationEdition = byKey.getValue(bundledDefaults.getValue(language))
+
+    /** The edition the language had before translations were bundled; its key is the code of the language (the old cache key). */
+    fun legacyDefaultFor(language: AppLanguage): TranslationEdition = all.first { it.appLanguage == language && it.isLegacyDefault }
 
     /** The picker, below "Other languages": every edition that is not in the language of the interface. */
-    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = all.filter { it.language != language }
+    fun otherLanguages(language: AppLanguage): List<TranslationEdition> = offered().filter { it.appLanguage != language }
+
+    /**
+     * Editions with confirmed errors in the text (docs/redesign/TRANSLATION_QUALITY.md): never offered and never shown, even when a
+     * saved choice or a backup names them ([TranslationChoiceStore.editionFor] falls back to the default). They stay in [all] so
+     * that the old key still resolves for the migration and the welcome ("your translation was replaced").
+     *
+     * `tg` = Ayati (Tanzil): 2:127 says Isroil instead of Ismoil, 10:40 has an OCR artifact.
+     * `tr.diyanet` = Diyanet (Tanzil): 19:58 error confirmed in the review of 2026-11-29. `tr.ozturk` = Yasar Nuri Ozturk and
+     * `ru.porokhova` = Porokhova: not of an authoritative body (AGENTS.md rule), withdrawn with the others. People on them are moved to
+     * the bundled QuranEnc edition of the language ([StoredTranslationUpgrade] says so once).
+     * `ru.krachkovsky` = Krachkovsky (academic orientalist) and `ru.sablukov` = Sablukov (missionary translation): neither is
+     * published or reviewed by a recognized Islamic body nor accepted by Sunni scholars (AGENTS.md rule), withdrawn on 2026-11-29.
+     * `qe:turkish_rwwad` and `qe:uzbek_rwwad` = Rowwad: Salafi literal reading of the attributes, owner decision 2026-11-30
+     * (docs/redesign/TRANSLATION_DEFAULTS_2026-11-30.md). Turkish users are moved to `turkish_shahin`, Uzbek ones to `uzbek_sadiq`.
+     *
+     * 2026-12-01 (owner): one edition per interface language, none with a Salafi reading of the attributes of Allah. Every other
+     * edition of ru/en/tr/tg/uz is retired; the legacy keys `ru`, `en`, `tr`, `uz` (Kuliev, Saheeh of Tanzil, Elmalili, Sodiq of
+     * quran.com) are among them. The kept ones: `ru.muntahab`, `qc:84`, `qe:turkish_shahin`, `qe:tajik_arifi`, `qe:uzbek_sadiq`.
+     */
+    val retiredKeys: Set<String> = setOf(
+        "tg", "tr.diyanet", "tr.ozturk", "ru.porokhova", "ru.krachkovsky", "ru.sablukov",
+        "qe:turkish_rwwad", "qe:uzbek_rwwad",
+        // Russian
+        "qe:russian_rwwad", "ru", "ru.abuadel", "ru.osmanov",
+        // English
+        "qe:english_saheeh", "en", "en.hilali", "qc:85", "en.yusufali", "en.pickthall", "en.itani", "en.asad",
+        // Turkish
+        "tr", "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel", "qc:210", "qc:124", "qe:turkish_shaban",
+        // Tajik
+        "qc:139",
+        // Uzbek
+        "uz", "qe:uzbek_mansour",
+    )
+
+    fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
+
+    /** The editions the picker offers: the same on both platforms (owner decision 2026-12-01), never a [retired][retiredKeys] one. [all] stays whole so a saved choice still resolves. */
+    fun offered(profile: SourceProfile = DataSources.profile): List<TranslationEdition> =
+        all.filter { (it.approved || reviewMode) && profile.translationAllowed(it) && !isRetired(it) }
+
+    /**
+     * Debug builds only, and only when asked for at launch (Android: the extra `qhTranslationReview`, iOS: `-qhTranslationReview
+     * YES`): the editions still waiting for approval are offered too, marked, so that a native reader can read them on a phone
+     * (AGENTS.md: the human check). A release build never sets it.
+     */
+    var reviewMode: Boolean = false
 }

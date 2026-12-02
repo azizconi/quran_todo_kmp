@@ -1,0 +1,1981 @@
+﻿key,ru,en,tg
+A11yCopy:a11yCopy.sheetHandle,Ручка панели,Sheet handle,Дастаки лавҳа
+A11yCopy:a11yCopy.sheetClose,Закрыть панель,Close sheet,Пӯшидани лавҳа
+A11yCopy:a11yCopy.wheelMore,Больше,More,Бештар
+A11yCopy:a11yCopy.wheelLess,Меньше,Less,Камтар
+A11yCopy:a11yCopy.heatPreviousDay,Предыдущий день,Previous day,Рӯзи гузашта
+A11yCopy:a11yCopy.heatNextDay,Следующий день,Next day,Рӯзи оянда
+A11yCopy:a11yCopy.heatPreviousWeek,Предыдущая неделя,Previous week,Ҳафтаи гузашта
+A11yCopy:a11yCopy.heatNextWeek,Следующая неделя,Next week,Ҳафтаи оянда
+AnalyticsCopy:analyticsCopy.detailsTitle,Подробно,In detail,Муфассал
+AnalyticsCopy:analyticsCopy.detailsBody,"Вспомнили с первого раза: по сурам и джузам, календарь года, прогноз по сурам и самые трудные места.","Recalled first time, by surah and juz, a calendar of the year, a forecast by surah and the hardest places.","Бори аввал ба ёд омад: аз рӯи сура ва ҷузъ, тақвими сол, пешгӯии сураҳо ва душвортарин ҷойҳо."
+AnalyticsCopy:analyticsCopy.detailsOpen,Открыть подробности,Open the details,Кушодани муфассал
+AnalyticsCopy:analyticsCopy.notesRowTitle,Мои заметки,My notes,Ёддоштҳои ман
+AnalyticsCopy:analyticsCopy.notesRowBody,Все ваши заметки к аятам в одном месте.,All your notes on ayahs in one place.,Ҳамаи ёддоштҳои шумо ба оятҳо дар як ҷо.
+AnalyticsCopy:analyticsCopy.screenTitle,Подробно,In detail,Муфассал
+AnalyticsCopy:analyticsCopy.back,Назад,Back,Бозгашт
+AnalyticsCopy:analyticsCopy.retentionTitle,Вспомнили с первого раза,Recalled first time,Бори аввал ба ёд омад
+AnalyticsCopy:analyticsCopy.retentionHint,"Доля повторений без «Забыл» за 90 дней. Только там, где было хотя бы 3 повторения; слабые сверху.","The share of reviews without ""Forgot"" over 90 days. Only where there were at least 3 reviews; the weakest on top.","Ҳиссаи такрорҳо бе «Фаромӯш кардам» дар 90 рӯз. Танҳо дар ҷое, ки ақаллан 3 такрор буд; заифҳо дар боло."
+AnalyticsCopy:analyticsCopy.toggleSurahs,Суры,Surahs,Сураҳо
+AnalyticsCopy:analyticsCopy.toggleJuz,Джузы,Juz,Ҷузъҳо
+AnalyticsCopy:analyticsCopy.retentionEmpty,Пока мало повторений: нужно хотя бы 3 в одной суре.,Not enough reviews yet: at least 3 in one surah.,Ҳоло такрор кам аст: дар як сура ақаллан 3 такрор лозим.
+AnalyticsCopy:analyticsCopy.heatTitle,Календарь года,Year calendar,Тақвими сол
+AnalyticsCopy:analyticsCopy.heatHint,"Каждая клетка — день. Чем темнее, тем больше было занятий.","Each cell is a day. The darker, the more you studied.","Ҳар катак як рӯз аст. Ҳар қадар тиратар, ҳамон қадар машғулият зиёдтар."
+AnalyticsCopy:analyticsCopy.legendLess,Меньше,Less,Камтар
+AnalyticsCopy:analyticsCopy.legendMore,Больше,More,Бештар
+AnalyticsCopy:analyticsCopy.legendPause,Пауза плана,Plan pause,Танаффуси нақша
+AnalyticsCopy:analyticsCopy.activeDaysFmt,Дней с занятиями: {n},Days with studying: {n},Рӯзҳои машғулият: {n}
+AnalyticsCopy:analyticsCopy.previousYear,Предыдущий год,Previous year,Соли гузашта
+AnalyticsCopy:analyticsCopy.nextYear,Следующий год,Next year,Соли оянда
+AnalyticsCopy:analyticsCopy.dayNewFmt,новое {n},new {n},нав {n}
+AnalyticsCopy:analyticsCopy.dayReviewedFmt,повторено {n},reviewed {n},такрор {n}
+AnalyticsCopy:analyticsCopy.dayListenedFmt,прослушано {n},listened {n},шунида шуд {n}
+AnalyticsCopy:analyticsCopy.dayNothing,занятий не было,no studying,машғулият набуд
+AnalyticsCopy:analyticsCopy.dayPause,пауза плана,plan pause,танаффуси нақша
+AnalyticsCopy:analyticsCopy.forecastTitle,Прогноз по сурам,Forecast by surah,Пешгӯии сураҳо
+AnalyticsCopy:analyticsCopy.forecastHint,Когда вы закончите каждую суру плана в нынешнем темпе.,When you will finish each surah of the plan at the current pace.,Бо суръати ҳозира ҳар сураи нақшаро кай ба охир мерасонед.
+AnalyticsCopy:analyticsCopy.forecastLearned,пройдена,covered,гузашт
+AnalyticsCopy:analyticsCopy.forecastCurrent,сейчас,now,ҳозир
+AnalyticsCopy:analyticsCopy.forecastLeftFmt,осталось {n},{n} left,монд: {n}
+AnalyticsCopy:analyticsCopy.forecastEmpty,"Составьте план, и здесь появится прогноз по сурам.",Make a plan and the forecast by surah will appear here.,"Нақша созед, ва пешгӯии сураҳо дар ин ҷо пайдо мешавад."
+AnalyticsCopy:analyticsCopy.hardPlacesTitle,Самые трудные места,Hardest places,Душвортарин ҷойҳо
+AnalyticsCopy:analyticsCopy.hardPlacesHint,"Аяты, на которых за 90 дней чаще всего ставили «Трудно» или «Забыл», и аяты с отметкой сейчас.","Ayahs graded ""Hard"" or ""Forgot"" most often in 90 days, and ayahs marked now.","Оятҳое, ки дар 90 рӯз бештар «Душвор» ё «Фаромӯш кардам» гирифтанд, ва оятҳои ҳозир қайдшуда."
+AnalyticsCopy:analyticsCopy.hardPlacesTrain,Тренировать,Practice,Машқ
+AnalyticsCopy:analyticsCopy.hardPlacesEmpty,Трудных мест нет. Так держать.,No hard places. Keep it up.,Ҷойҳои душвор нест. Идома диҳед.
+AnalyticsCopy:analyticsCopy.hardPlaceFmt,{name} · аят {n},{name} · ayah {n},{name} · оят {n}
+AnalyticsCopy:analyticsCopy.hardMissesFmt,{n} раз,{n} times,{n} маротиба
+AnalyticsCopy:analyticsCopy.hardMarked,отмечен,marked,қайд шудааст
+AnalyticsCopy:analyticsCopy.periodCustom,Свой период,Custom period,Давраи дилхоҳ
+AnalyticsCopy:analyticsCopy.formatImage,Картинка,Image,Акс
+AnalyticsCopy:analyticsCopy.formatText,Текст,Text,Матн
+AnalyticsCopy:analyticsCopy.formatTitle,Формат,Format,Шакл
+AnalyticsCopy:analyticsCopy.pickRangeTitle,Выберите даты отчёта,Choose the dates of the report,Санаҳои ҳисоботро интихоб кунед
+AnalyticsCopy:analyticsCopy.pickRangeConfirm,Готово,Done,Тайёр
+AnalyticsCopy:analyticsCopy.pickRangeCancel,Отмена,Cancel,Бекор
+AnalyticsCopy:analyticsCopy.reportStripLabel,Дни периода,Days of the period,Рӯзҳои давра
+AnalyticsCopy:analyticsCopy.notesTitle,Мои заметки,My notes,Ёддоштҳои ман
+AnalyticsCopy:analyticsCopy.notesSearch,Поиск по заметкам,Search notes,Ҷустуҷӯ дар ёддоштҳо
+AnalyticsCopy:analyticsCopy.notesSearchClear,Очистить поиск,Clear search,Пок кардани ҷустуҷӯ
+AnalyticsCopy:analyticsCopy.notesEmptyTitle,Заметок пока нет,No notes yet,Ҳоло ёддошт нест
+AnalyticsCopy:analyticsCopy.notesEmptyBody,"Откройте аят в Коране, нажмите «Заметка» в листе аята и запишите мысль. Она появится здесь.","Open an ayah in the reader, tap ""Note"" in the ayah sheet and write a thought. It will appear here.","Оятро дар хонанда кушоед, дар варақаи оят «Ёддошт»-ро пахш кунед ва фикри худро нависед. Он дар ин ҷо пайдо мешавад."
+AnalyticsCopy:analyticsCopy.notesNoMatchTitle,Ничего не найдено,Nothing found,Чизе ёфт нашуд
+AnalyticsCopy:analyticsCopy.notesNoMatchBody,Попробуйте другое слово.,Try another word.,Калимаи дигарро санҷед.
+AnalyticsCopy:analyticsCopy.notesDeleted,Заметка удалена,Note deleted,Ёддошт нест карда шуд
+AnalyticsCopy:analyticsCopy.notesUndo,Отменить,Undo,Бекор кардан
+AnalyticsCopy:analyticsCopy.notesAyahFmt,{name} · аят {n},{name} · ayah {n},{name} · оят {n}
+AnalyticsCopy:analyticsCopy.notesDeleteDescription,Удалить заметку,Delete the note,Нест кардани ёддошт
+AudioCopy:audioCopy.reciterSheetTitle,Чтец,Reciter,Қорӣ
+AudioCopy:audioCopy.reciterSheetHint,"Голос, которым читаются аяты. Нажмите ▶, чтобы послушать образец.",The voice that reads the ayahs. Tap ▶ to hear a sample.,"Овозе, ки оятҳоро мехонад. Барои шунидани намуна ▶-ро пахш кунед."
+AudioCopy:audioCopy.playSample,Послушать образец,Play sample,Шунидани намуна
+AudioCopy:audioCopy.stopSample,Остановить образец,Stop sample,Қатъи намуна
+AudioCopy:audioCopy.sampleFailed,Нет связи,No connection,Пайваст нест
+AudioCopy:audioCopy.groupTeaching,Для заучивания,For memorizing,Барои азбар кардан
+AudioCopy:audioCopy.groupMurattal,Чтение (муратталь),Reading (murattal),Қироат (муратталь)
+AudioCopy:audioCopy.groupMujawwad,Распевное чтение (муджаввад),Melodic reading (mujawwad),Қироати оҳангин (муҷаввад)
+AudioCopy:audioCopy.groupTeachingHint,"Медленно, с паузами для повтора","Slow, with pauses to repeat","Суст, бо таваққуф барои такрор"
+AudioCopy:audioCopy.backgroundTitle,Звук при выключенном экране,Sound with the screen off,Садо ҳангоми хомӯш будани экран
+AudioCopy:audioCopy.backgroundAllowed,Разрешено,Allowed,Иҷозат дода шудааст
+AudioCopy:audioCopy.backgroundRestricted,Ограничено системой,Limited by the system,Аз ҷониби система маҳдуд
+AudioCopy:audioCopy.backgroundOpenSettings,Открыть настройки,Open settings,Кушодани танзимот
+AudioCopy:audioCopy.backgroundCard,"Звук остановился, когда погас экран? Разрешите приложению работать в фоне.",Did the sound stop when the screen went off? Let the app run in the background.,"Вақте ки экран хомӯш шуд, садо қатъ шуд? Ба барнома иҷозат диҳед, ки дар замина кор кунад."
+AudioCopy:audioCopy.backgroundNotNow,Не сейчас,Not now,Ҳозир не
+AudioCopy:audioCopy.backgroundVendorHint,"На Xiaomi, Huawei и других: Настройки → Батарея → приложение → Без ограничений","On Xiaomi, Huawei and others: Settings → Battery → the app → No restrictions","Дар Xiaomi, Huawei ва дигарон: Танзимот → Батарея → барнома → Бе маҳдудият"
+AudioCopy:audioCopy.styles,"Учитель: медленная фраза, затем пауза, чтобы повторить за ним","The teacher: a slow phrase, then a pause for you to repeat it","Муаллим: ибораи суст, сипас таваққуф барои такрор кардан"
+AudioCopy:audioCopy.#1,"Средний темп, мягкий голос","Medium tempo, soft voice","Суръати миёна, овози мулоим"
+AudioCopy:audioCopy.#2,"Медленно и очень чётко, удобно для заучивания","Slow and very clear, good for memorizing","Суст ва хеле равшан, барои азбар кардан қулай"
+AudioCopy:audioCopy.#3,Спокойно и неторопливо,Calm and unhurried,Ором ва оҳиста
+AudioCopy:audioCopy.#4,"Классический голос, живой темп","Classic voice, lively tempo","Овози классикӣ, суръати зинда"
+AudioCopy:audioCopy.#5,"Имам Запретной мечети, чётко и плавно","Imam of the Sacred Mosque, clear and flowing","Имоми Масҷидулҳаром, равшан ва равон"
+AudioCopy:audioCopy.#6,"Тихий, мягкий голос",Soft and quiet voice,Овози нарм ва ором
+AudioCopy:audioCopy.#7,Нежно и неторопливо,Tender and unhurried,Мулоим ва оҳиста
+AudioCopy:audioCopy.#8,"Имам Запретной мечети, быстро и сильно","Imam of the Sacred Mosque, fast and strong","Имоми Масҷидулҳаром, тез ва пурқувват"
+AudioCopy:audioCopy.#9,"Спокойно, египетская школа","Calm, in the Egyptian school","Ором, мактаби мисрӣ"
+AudioCopy:audioCopy.#10,"Распевно, с долгими протяжными дыханиями","Melodic, with long drawn-out breaths","Оҳангин, бо нафаскашии дароз"
+AudioCopy:audioCopy.#11,"Распевно, медленно и протяжно","Melodic, slow and drawn-out","Оҳангин, суст ва кашол"
+AyahActionsCopy:ayahActionsCopy.listen,Слушать,Listen,Шунидан
+AyahActionsCopy:ayahActionsCopy.repeat,Повтор,Repeat,Такрор
+AyahActionsCopy:ayahActionsCopy.more,Ещё,More,Бештар
+AyahActionsCopy:ayahActionsCopy.offerQuestion,Показать перевод под аятами?,Show the translation under the ayahs?,Тарҷумаро дар зери оятҳо нишон диҳем?
+AyahActionsCopy:ayahActionsCopy.yes,Да,Yes,Ҳа
+AyahActionsCopy:ayahActionsCopy.no,Нет,No,Не
+ConsentCopy:consentCopy.toggle,Помочь улучшить приложение,Help improve the app,Кӯмак ба беҳтар шудани барнома
+ConsentCopy:consentCopy.body,"Помогите понять, чем пользуются в приложении. Анонимно: без заметок, текста и вашего имени. Выключить — в Настройках.","Help us understand what is used in the app. Anonymous: no notes, no text, no name. You can turn it off in Settings.","Ба мо кӯмак кунед, то бифаҳмем, ки аз барнома чӣ истифода мешавад. Беном: бе ёддошт, матн ва номи шумо. Дар Танзимот хомӯш кардан мумкин аст."
+DownloadsCopy:downloadsCopy.title,Загрузки и хранилище,Downloads and storage,Боргириҳо ва захира
+DownloadsCopy:downloadsCopy.back,Назад,Back,Бозгашт
+DownloadsCopy:downloadsCopy.reciter,Чтец,Reciter,Қорӣ
+DownloadsCopy:downloadsCopy.reciterHint,Меняется в настройках звука.,Change it in the sound settings.,Дар танзимоти садо иваз карда мешавад.
+DownloadsCopy:downloadsCopy.wifiOnly,Только по Wi-Fi,Wi-Fi only,Танҳо тавассути Wi-Fi
+DownloadsCopy:downloadsCopy.wifiOnlyHint,Мобильный интернет не используется.,Mobile data is not used.,Интернети мобилӣ истифода намешавад.
+DownloadsCopy:downloadsCopy.withTranslation,С переводом: {language},With translation: {language},Бо тарҷума: {language}
+DownloadsCopy:downloadsCopy.withTranslationHint,"Перевод небольшой, он скачивается раньше аудио.",The translation is small and comes before the audio.,Тарҷума хурд аст ва пеш аз аудио бор карда мешавад.
+DownloadsCopy:downloadsCopy.queueTitle,Загрузка: {title} · {done} из {total},Downloading: {title} · {done} of {total},Боргирӣ: {title} · {done} аз {total}
+DownloadsCopy:downloadsCopy.queueWaiting,Ещё в очереди: {n},{n} more in the queue,Дар навбат боз: {n}
+DownloadsCopy:downloadsCopy.queueRemaining,Осталось {size},{size} left,Боқӣ: {size}
+DownloadsCopy:downloadsCopy.queuePaused,На паузе,Paused,Таваққуф шуд
+DownloadsCopy:downloadsCopy.queueWaitingWifi,Ждём Wi-Fi,Waiting for Wi-Fi,Интизори Wi-Fi
+DownloadsCopy:downloadsCopy.queueWaitingNetwork,Ждём сеть,Waiting for a connection,Интизори пайвастшавӣ
+DownloadsCopy:downloadsCopy.pauseAll,Пауза всего,Pause all,Ҳамаро таваққуф кардан
+DownloadsCopy:downloadsCopy.resume,Продолжить,Resume,Идома додан
+DownloadsCopy:downloadsCopy.cancelAll,Отменить,Cancel,Бекор кардан
+DownloadsCopy:downloadsCopy.retry,Ещё раз,Retry,Бори дигар
+DownloadsCopy:downloadsCopy.failedAyahsOne,{n} не скачался,{n} did not download,{n} боргирӣ нашуд
+DownloadsCopy:downloadsCopy.failedAyahsMany,{n} не скачались,{n} did not download,{n} боргирӣ нашуд
+DownloadsCopy:downloadsCopy.failedTranslation,Перевод не скачался,Translation did not download,Тарҷума боргирӣ нашуд
+DownloadsCopy:downloadsCopy.notEnoughSpace,На телефоне не хватает места,Not enough space on the phone,Дар телефон ҷой намерасад
+DownloadsCopy:downloadsCopy.nothingToDownload,Пока нечего скачивать,Nothing to download yet,Ҳоло чизе барои боргирӣ нест
+DownloadsCopy:downloadsCopy.sectionPlan,Мой план,My plan,Нақшаи ман
+DownloadsCopy:downloadsCopy.sectionJuz,Джузы,Juz,Ҷузъҳо
+DownloadsCopy:downloadsCopy.sectionSurahs,Суры,Surahs,Сураҳо
+DownloadsCopy:downloadsCopy.sectionStorage,Хранилище,Storage,Захира
+DownloadsCopy:downloadsCopy.planAll,Всё из моего плана,Everything in my plan,Ҳамаи нақшаи ман
+DownloadsCopy:downloadsCopy.searchPlaceholder,Поиск суры,Search surahs,Ҷустуҷӯи сура
+DownloadsCopy:downloadsCopy.searchClear,Очистить,Clear,Тоза кардан
+DownloadsCopy:downloadsCopy.searchEmpty,Сура не найдена,No surah found,Сура ёфт нашуд
+DownloadsCopy:downloadsCopy.juzTitle,Джуз {n},Juz {n},Ҷузъи {n}
+DownloadsCopy:downloadsCopy.juzAmma,Джуз Амма,Juz Amma,Ҷузъи Амма
+DownloadsCopy:downloadsCopy.juzTabarak,Джуз Табарак,Juz Tabarak,Ҷузъи Табораку
+DownloadsCopy:downloadsCopy.juzSurahs,Суры {a}–{b},Surahs {a}–{b},Сураҳои {a}–{b}
+DownloadsCopy:downloadsCopy.juzSurahsOne,Сура {a},Surah {a},Сураи {a}
+DownloadsCopy:downloadsCopy.rowPartial,Скачано {done} из {total} · {size},Downloaded {done} of {total} · {size},Боргирӣ шуд: {done} аз {total} · {size}
+DownloadsCopy:downloadsCopy.rowComplete,Скачано · {size},Downloaded · {size},Боргирӣ шуд · {size}
+DownloadsCopy:downloadsCopy.rowQueued,В очереди,In the queue,Дар навбат
+DownloadsCopy:downloadsCopy.rowDownloading,Скачиваем {done} из {total},Downloading {done} of {total},Боргирӣ: {done} аз {total}
+DownloadsCopy:downloadsCopy.actionDownload,Скачать,Download,Боргирӣ
+DownloadsCopy:downloadsCopy.actionPause,Пауза,Pause,Таваққуф
+DownloadsCopy:downloadsCopy.actionResume,Продолжить,Resume,Идома додан
+DownloadsCopy:downloadsCopy.actionCancel,Убрать из очереди,Remove from the queue,Аз навбат баровардан
+DownloadsCopy:downloadsCopy.actionDelete,Удалить,Delete,Нест кардан
+DownloadsCopy:downloadsCopy.cancel,Отмена,Cancel,Бекор кардан
+DownloadsCopy:downloadsCopy.deleteTitle,Удалить загрузку?,Delete this download?,Боргирӣ нест карда шавад?
+DownloadsCopy:downloadsCopy.deleteBody,Аудио «{title}» ({size}) будет удалено с телефона. Скачать его можно снова в любой момент.,The audio of {title} ({size}) will be removed from this phone. You can download it again at any time.,Аудиои «{title}» ({size}) аз телефон нест карда мешавад. Онро ҳар вақт дубора боргирӣ кардан мумкин аст.
+DownloadsCopy:downloadsCopy.deleteConfirm,Удалить,Delete,Нест кардан
+DownloadsCopy:downloadsCopy.deleteAllTitle,Удалить все загрузки?,Delete all downloads?,Ҳамаи боргириҳо нест карда шаванд?
+DownloadsCopy:downloadsCopy.deleteAllBody,"Всё скачанное аудио ({size}) будет удалено с телефона. Без сети оно не будет играть, пока вы не скачаете его снова.",All downloaded audio ({size}) will be removed from this phone. Without a connection it will not play until you download it again.,Тамоми аудиои боргиришуда ({size}) аз телефон нест карда мешавад. Бе интернет он то дубора боргирӣ шуданаш садо намедиҳад.
+DownloadsCopy:downloadsCopy.deleteAllConfirm,Удалить всё,Delete all,Ҳамаро нест кардан
+DownloadsCopy:downloadsCopy.deletedToast,Загрузки удалены,Downloads deleted,Боргириҳо нест карда шуданд
+DownloadsCopy:downloadsCopy.cacheClearTitle,Очистить кэш прослушивания?,Clear the listening cache?,Кэши шунавоӣ тоза карда шавад?
+DownloadsCopy:downloadsCopy.cacheClearBody,"Прослушанные аяты скачаются снова, когда вы их включите. Загрузки останутся.",Ayahs you listened to are fetched again when you play them. Downloads stay.,Оятҳои шунидашуда ҳангоми пахш кардан аз нав бор карда мешаванд. Боргириҳо мемонанд.
+DownloadsCopy:downloadsCopy.cacheClearConfirm,Очистить,Clear,Тоза кардан
+DownloadsCopy:downloadsCopy.cacheClearedToast,Кэш очищен,Cache cleared,Кэш тоза карда шуд
+DownloadsCopy:downloadsCopy.cancelAllTitle,Отменить все загрузки?,Cancel all downloads?,Ҳамаи боргириҳо бекор карда шаванд?
+DownloadsCopy:downloadsCopy.cancelAllBody,Уже скачанное останется на телефоне. Остальное уйдёт из очереди.,What has been downloaded stays on the phone. The rest is removed from the queue.,"Он чи боргирӣ шудааст, дар телефон мемонад. Боқӣ аз навбат бароварда мешавад."
+DownloadsCopy:downloadsCopy.cancelAllConfirm,Отменить загрузки,Cancel downloads,Бекор кардани боргириҳо
+DownloadsCopy:downloadsCopy.storageDownloads,Загрузки,Downloads,Боргириҳо
+DownloadsCopy:downloadsCopy.storageDownloadsHint,"Хранятся, пока вы их не удалите.",Kept until you delete them.,То нест кардани шумо нигоҳ дошта мешаванд.
+DownloadsCopy:downloadsCopy.storageDeleteAll,Удалить все загрузки,Delete all downloads,Нест кардани ҳамаи боргириҳо
+DownloadsCopy:downloadsCopy.storageCache,Кэш прослушивания,Listening cache,Кэши шунавоӣ
+DownloadsCopy:downloadsCopy.storageCacheHint,До 1 ГБ; старые файлы удаляются первыми.,Up to 1 GB; the oldest files go first.,То 1 ГБ; файлҳои кӯҳна аввал нест мешаванд.
+DownloadsCopy:downloadsCopy.storageClear,Очистить,Clear,Тоза кардан
+DownloadsCopy:downloadsCopy.storageFree,Свободно на телефоне,Free on the phone,Дар телефон озод
+DownloadsCopy:downloadsCopy.channelName,Загрузки,Downloads,Боргириҳо
+DownloadsCopy:downloadsCopy.channelDescription,Ход загрузки аудио.,Progress of audio downloads.,Ҷараёни боргирии аудио.
+DownloadsCopy:downloadsCopy.notificationQueued,Ещё в очереди: {n},{n} more in the queue,Дар навбат боз: {n}
+DownloadsCopy:downloadsCopy.notificationCancel,Отменить,Cancel,Бекор кардан
+DownloadsCopy:downloadsCopy.unitKb,КБ,KB,КБ
+DownloadsCopy:downloadsCopy.unitMb,МБ,MB,МБ
+DownloadsCopy:downloadsCopy.unitGb,ГБ,GB,ГБ
+DrillCopy:leaveTitle.#1,Закончить тренировку?,End the practice?,Машқро тамом кунем?
+DrillCopy:leaveBody.#1,"Ответы, которые вы уже дали, сохранятся.",The answers you have already given will be saved.,Ҷавобҳои додашуда нигоҳ дошта мешаванд.
+DrillCopy:leaveStay.#1,Продолжить,Keep going,Идома додан
+DrillCopy:leaveConfirm.#1,Закончить,End,Тамом кардан
+DrillCopy:drillCopy.title,Трудные места,Hard places,Ҷойҳои душвор
+DrillCopy:drillCopy.progressFmt,{a} из {b},{a} of {b},{a} аз {b}
+DrillCopy:drillCopy.previousAyah,Предыдущий аят,Previous ayah,Ояти пешина
+DrillCopy:drillCopy.question,"Вспомните аят, который идёт следом",Recall the ayah that follows,"Оятеро, ки баъд аз он меояд, ба ёд оред"
+DrillCopy:drillCopy.ayahFmt,Аят {n},Ayah {n},Оят {n}
+DrillCopy:drillCopy.exit,Закрыть тренировку,Close the practice,Баромадан аз машқ
+DrillCopy:drillCopy.saveFailed,Не удалось сохранить результат,Could not save the result,Натиҷа сабт нашуд
+DrillCopy:drillCopy.doneTitle,Тренировка завершена,Practice finished,Машқ анҷом ёфт
+DrillCopy:drillCopy.summaryFmt,Помню: {a} · Ещё трудные: {b},I remember: {a} · Still hard: {b},Дар ёд дорам: {a} · Ҳанӯз душвор: {b}
+DrillCopy:drillCopy.moreFmt,Ещё {n} в следующий раз,{n} more next time,Боз {n} дар навбати оянда
+DrillCopy:drillCopy.done,Готово,Done,Тайёр
+DrillCopy:drillCopy.emptyTitle,Пока нет трудных мест,No hard places yet,Ҳоло ҷойҳои душвор нест
+DrillCopy:drillCopy.emptyBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,Онҳо баъд аз санҷишҳои аввал дар дарс пайдо мешаванд.
+DrillCopy:drillCopy.trainFmt,Тренировать трудные места · {n},Practice hard places · {n},Машқи ҷойҳои душвор · {n}
+DrillCopy:drillCopy.tileTrain,Тренировать,Practice,Машқ кардан
+FeatureFinderCopy:featureFinderCopy.textOneLine,"Размер арабского текста, перевода и самого приложения, и сразу образец.","The size of the Arabic text, the translation and the app itself, with a sample.","Андозаи матни арабӣ, тарҷума ва худи барнома, бо намуна."
+FeatureFinderCopy:featureFinderCopy.textSteps,Откройте «Настройки» и нажмите «Текст и шрифт».,Open «Settings» and tap «Text and font».,«Танзимот»-ро кушоед ва «Матн ва хат»-ро пахш кунед.
+FeatureFinderCopy:featureFinderCopy.#1,"Нажмите «Обычный», «Крупный» или «Очень крупный».","Tap «Normal», «Large» or «Extra large».","«Муқаррарӣ», «Калон» ё «Хеле калон»-ро пахш кунед."
+FeatureFinderCopy:featureFinderCopy.#2,Или подберите размеры ползунками: образец сверху меняется сразу.,Or set the sizes with the sliders: the sample at the top changes at once.,Ё андозаҳоро бо лағжонак танзим кунед: намунаи боло фавран тағйир меёбад.
+FeatureFinderCopy:featureFinderCopy.textWhere,«Настройки» → «Текст и шрифт»; на экране суры — кнопка «Aa».,"«Settings» → «Text and font»; on the surah screen, the «Aa» button.",«Танзимот» → «Матн ва хат»; дар экрани сура — тугмаи «Aa».
+FeatureFinderCopy:featureFinderCopy.textSynonyms,размер шрифт буквы крупнее крупный мелкий мелко не вижу плохо вижу очки зрение арабский перевод масштаб,size font letters bigger larger smaller small can't see eyesight glasses arabic translation zoom,андоза хат ҳарф калон хурд намебинам чашм айнак арабӣ тарҷума
+FeaturesCopy:featuresCopy.catalogTitle,Возможности,Features,Имкониятҳо
+FeaturesCopy:featuresCopy.catalogSubtitle,"Всё, что умеет приложение, и как этим пользоваться","Everything the app can do, and how to use it",Ҳар он чи барнома карда метавонад ва тарзи истифодаи он
+FeaturesCopy:featuresCopy.howItWorks,Как это работает,How it works,Чӣ тавр кор мекунад
+FeaturesCopy:featuresCopy.start,Начать,Start,Оғоз
+FeaturesCopy:featuresCopy.open,Открыть,Open,Кушодан
+FeaturesCopy:featuresCopy.showTipsAgain,Показать подсказки снова,Show tips again,Маслиҳатҳоро аз нав нишон диҳед
+FeaturesCopy:featuresCopy.tipsReset,Подсказки появятся снова,The tips will show again,Маслиҳатҳо дубора нишон дода мешаванд
+FeaturesCopy:featuresCopy.gotIt,Понятно,Got it,Фаҳмидам
+FeaturesCopy:featuresCopy.textAndFont,Текст и шрифт,Text and font,Матн ва хат
+FeaturesCopy:featuresCopy.iosOnly,Только на iPhone,iPhone only,Танҳо дар iPhone
+FeaturesCopy:featuresCopy.sections,Учёба,Learning,Омӯзиш
+FeaturesCopy:featuresCopy.#1,Чтение,Reading,Хондан
+FeaturesCopy:featuresCopy.#2,Хатм и сезоны,Khatm and seasons,Хатм ва мавсимҳо
+FeaturesCopy:featuresCopy.#3,Звук,Sound,Садо
+FeaturesCopy:featuresCopy.#4,Данные,Data,Маълумот
+FeedCopy:feedCopy.title,Листать,Scroll,Варақ задан
+FeedCopy:feedCopy.short,Листать,Scroll,Варақ задан
+FeedCopy:feedCopy.entry,Листать,Scroll,Варақ задан
+FeedCopy:feedCopy.summary,"Один аят на экране: перевод крупно, арабский над ним.","One ayah on the screen: the translation large, the Arabic above it.","Як оят дар экран: тарҷума калон, арабӣ болояш."
+FeedCopy:feedCopy.continuePattern,"Продолжить · {name}, {ref}","Continue · {name}, {ref}","Давом додан · {name}, {ref}"
+FeedCopy:feedCopy.fromStartPattern,С начала · {name},From the start · {name},Аз аввал · {name}
+FeedCopy:feedCopy.beginPattern,Начать · {name},Start · {name},Оғоз кардан · {name}
+FeedCopy:feedCopy.pickSurah,Выбрать суру,Choose a surah,Сураро интихоб кунед
+FeedCopy:feedCopy.placePattern,{ref} · джуз {juz} · {percent} %,{ref} · juz {juz} · {percent}%,{ref} · ҷузъ {juz} · {percent} %
+FeedCopy:feedCopy.choosePlace,Выбрать суру и аят,Choose a surah and an ayah,Сура ва оятро интихоб кунед
+FeedCopy:feedCopy.menu,Меню,Menu,Меню
+FeedCopy:feedCopy.howItWorks,Как это работает,How it works,Чӣ тавр кор мекунад
+FeedCopy:feedCopy.close,Закрыть,Close,Бастан
+FeedCopy:feedCopy.arabicText,Арабский текст,Arabic text,Матни арабӣ
+FeedCopy:feedCopy.previousAyah,Предыдущий аят,Previous ayah,Ояти қаблӣ
+FeedCopy:feedCopy.nextAyah,Следующий аят,Next ayah,Ояти навбатӣ
+FeedCopy:feedCopy.juzPattern,Джуз {juz} · {percent} %,Juz {juz} · {percent}%,Ҷузъ {juz} · {percent} %
+FeedCopy:feedCopy.planPattern,План хатма · {percent} %,Khatm plan · {percent}%,Нақшаи хатм · {percent} %
+FeedCopy:feedCopy.markKhatmPattern,Отметить хатм до страницы {page},Mark khatm up to page {page},Хатмро то саҳ. {page} қайд кунед
+FeedCopy:feedCopy.khatmMarked,Хатм отмечен,Khatm marked,Хатм қайд шуд
+FeedCopy:feedCopy.khatmFailed,Не удалось сохранить,Could not save,Захира нашуд
+FeedCopy:feedCopy.listen,Слушать,Listen,Шунидан
+FeedCopy:feedCopy.listenTranslation,Перевод вслух,Translation aloud,Тарҷума бо овоз
+FeedCopy:feedCopy.stopTranslation,Остановить,Stop,Қатъ кардан
+FeedCopy:feedCopy.share,Поделиться,Share,Мубодила
+FeedCopy:feedCopy.wallpaper,Обои,Wallpaper,Тасвири замина
+FeedCopy:feedCopy.openInReader,В тексте,In the text,Дар матн
+FeedCopy:feedCopy.back,Назад,Back,Бозгашт
+FeedCopy:feedCopy.ayahPattern,Аят {ref},Ayah {ref},Оят {ref}
+FeedCopy:feedCopy.loadFailed,Не удалось загрузить текст,Could not load the text,Матн бор нашуд
+FeedCopy:feedCopy.noTranslation,Перевода этого аята нет на телефоне,This ayah has no translation on the phone,Тарҷумаи ин оят дар телефон нест
+FeedCopy:feedCopy.retry,Повторить,Try again,Бори дигар
+FeedCopy:feedCopy.voiceMissing,На телефоне нет голоса для этого языка,No voice for this language on the phone,Дар телефон барои ин забон овоз нест
+FeedCopy:feedCopy.locked,Входит в Hifz+,Part of Hifz+,Дар Hifz+ ҳаст
+FootnoteCopy:footnoteCopy.markPattern,Сноска {n},Footnote {n},Ҳошия {n}
+FootnoteCopy:footnoteCopy.sheetTitlePattern,Сноска {n},Footnote {n},Ҳошия {n}
+FootnoteCopy:footnoteCopy.close,Закрыть,Close,Пӯшидан
+GoToCopy:goToCopy.title,Перейти,Go to,Гузаштан
+GoToCopy:goToCopy.surah,Сура,Surah,Сура
+GoToCopy:goToCopy.ayah,Аят,Ayah,Оят
+GoToCopy:goToCopy.rangePattern,от 1 до {n},1 to {n},аз 1 то {n}
+GoToCopy:goToCopy.go,Перейти,Go,Гузаштан
+GoToCopy:goToCopy.chooseSurah,Выбрать суру,Choose a surah,Интихоби сура
+GoToCopy:goToCopy.searchHint,Название или номер суры,Surah name or number,Номи сура ё рақам
+GoToCopy:goToCopy.clearSearch,Очистить,Clear,Тоза кардан
+GoToCopy:goToCopy.nothingFound,Ничего не найдено,Nothing found,Ҳеҷ чиз ёфт нашуд
+GoToCopy:goToCopy.labelView,Вид,Text,Намуд
+GoToCopy:goToCopy.labelPages,Страницы,Pages,Саҳифаҳо
+GoToCopy:goToCopy.labelByHeart,Наизусть,By heart,Аз ёд
+GoToCopy:goToCopy.labelMore,Ещё,More,Бештар
+GoToCopy:goToCopy.labelPlay,Слушать,Play,Гӯш
+GoToCopy:goToCopy.labelPause,Пауза,Pause,Таваққуф
+GoToCopy:goToCopy.labelText,Текстом,As text,Матн
+GoToCopy:goToCopy.tabText,Текст,Text,Матн
+GoToCopy:goToCopy.tabAdvanced,Дополнительно,More,Иловагӣ
+GoToCopy:goToCopy.legendTitle,Значки у аята,Ayah marks,Аломатҳои оят
+GoToCopy:goToCopy.legendHard,трудный аят,hard ayah,ояти душвор
+GoToCopy:goToCopy.legendSimilar,есть похожие аяты,has similar ayahs,оятҳои монанд ҳастанд
+GoToCopy:goToCopy.legendNote,есть заметка,has a note,ёддошт ҳаст
+HifzCopy:wordCountLabel.#1,"$n ${russianPlural(n, ""слово"", ""слова"", ""слов"")}","$n ${if (n == 1) ""word"" else ""words""}",$n калима
+HifzCopy:hifzCopy.modeName,Проверьте себя,Check yourself,Худро санҷед
+HifzCopy:hifzCopy.eyeAction,Проверьте себя,Check yourself,Худро санҷед
+HifzCopy:hifzCopy.exit,Выйти из проверки,Leave the check,Баромадан аз санҷиш
+HifzCopy:hifzCopy.ayah,Аят,Ayah,Оят
+HifzCopy:hifzCopy.hiddenText,Текст аята скрыт,Ayah text is hidden,Матни оят пинҳон аст
+HifzCopy:hifzCopy.peekHint,"Нажмите на аят, чтобы открыть его; удерживайте, чтобы подсмотреть",Tap the ayah to open it; hold it to peek,Барои кушодани оят зер кунед; барои дидан нигоҳ доред
+HifzCopy:hifzCopy.reciteFromMemory,Прочитайте по памяти,Recite from memory,Аз ёд хонед
+HifzCopy:hifzCopy.listen,Послушать,Listen,Гӯш кардан
+HifzCopy:hifzCopy.listenPause,Пауза,Pause,Таваққуф
+HifzCopy:hifzCopy.reveal,Показать,Reveal,Нишон додан
+HifzCopy:hifzCopy.markTitle,Как получилось с этим аятом?,How did this ayah go?,Ин оят чӣ тавр гузашт?
+HifzCopy:hifzCopy.remembered,Помню,I remember,Дар ёд дорам
+HifzCopy:hifzCopy.hardMark,Ошибся,I slipped,Хато кардам
+HifzCopy:hifzCopy.answeredFmt,Ответ: {mark},Answer: {mark},Ҷавоб: {mark}
+HifzCopy:hifzCopy.forgot,Забыл,Forgot,Фаромӯш
+HifzCopy:hifzCopy.hard,Трудно,Hard,Душвор
+HifzCopy:hifzCopy.good,Хорошо,Good,Хуб
+HifzCopy:hifzCopy.easy,Легко,Easy,Осон
+HifzCopy:hifzCopy.exitTitle,Выйти из проверки?,Leave the check?,Аз санҷиш мебароед?
+HifzCopy:hifzCopy.exitBodyFmt,"Отвечено {done} из {total}. Результат запишется, только когда вы дойдёте до конца.",Answered {done} of {total}. The result is written only when you reach the end.,"Ҷавоб дода шуд: {done} аз {total}. Натиҷа танҳо вақте сабт мешавад, ки то охир расед."
+HifzCopy:hifzCopy.keepGoing,Продолжить,Keep going,Идома додан
+HifzCopy:hifzCopy.leave,Выйти,Leave,Баромадан
+HifzCopy:hifzCopy.gradeTitle,Оцените отрывок,Grade the passage,Порчаро баҳо диҳед
+HifzCopy:hifzCopy.gradeSuggested,Предложено по вашим ответам,Suggested from your answers,Аз рӯи ҷавобҳои шумо пешниҳод шуд
+HifzCopy:hifzCopy.gradeChosen,Вы выбрали сами,Your own choice,Интихоби худи шумо
+HifzCopy:hifzCopy.hardAyahsTitle,Трудные аяты,Hard ayahs,Оятҳои душвор
+HifzCopy:hifzCopy.hardAyahsHint,"Нажмите на аят, чтобы поставить или снять отметку",Tap an ayah to mark or unmark it,Барои гузоштан ё бардоштани аломат ба оят зер кунед
+HifzCopy:hifzCopy.done,Готово,Done,Тайёр
+HifzCopy:hifzCopy.savedReview,Повторение отрывка засчитано,Passage review counted,Такрори порча ҳисоб шуд
+HifzCopy:hifzCopy.savedCheck,Проверка записана,Check recorded,Санҷиш сабт шуд
+HifzCopy:hifzCopy.hintChipFmt,Подсказка: {level},Hint: {level},Ишора: {level}
+HifzCopy:hifzCopy.hintTitle,Подсказка,Hint,Ишора
+HifzCopy:hifzCopy.hintSubtitle,"Сколько аята остаётся на экране, пока вы вспоминаете",How much of the ayah stays on screen while you recall,Ҳангоми ба ёд овардан аз оят чӣ қадар дар экран мемонад
+HifzCopy:hifzCopy.hintNone,Нет,None,Нест
+HifzCopy:hifzCopy.hintFirstWord,Первое слово,First word,Калимаи аввал
+HifzCopy:hifzCopy.hintFirstLetters,Первые буквы,First letters,Ҳарфҳои аввал
+HifzCopy:hifzCopy.hintEveryOther,Каждое второе слово,Every other word,Ҳар калимаи дуюм
+HifzCopy:hifzCopy.hintProgressive,Постепенно скрывать,Hide gradually,Тадриҷан пинҳон кардан
+HifzCopy:hifzCopy.hintNoneInfo,Аят скрыт целиком,The whole ayah is hidden,Оят пурра пинҳон аст
+HifzCopy:hifzCopy.hintFirstWordInfo,Видно первое слово,The first word stays visible,Калимаи аввал намоён аст
+HifzCopy:hifzCopy.hintFirstLettersInfo,На месте каждого слова — его первая буква,Each word shows only its first letter,Ба ҷои ҳар калима ҳарфи аввали он меистад
+HifzCopy:hifzCopy.hintEveryOtherInfo,"Видны 1-е, 3-е, 5-е слова, остальные скрыты","Words 1, 3, 5... stay visible, the rest is hidden","Калимаҳои 1, 3, 5 намоёнанд, боқӣ пинҳон"
+HifzCopy:hifzCopy.hintProgressiveInfo,"Аят виден целиком, вы скрываете его по четвертям",The ayah starts whole and you hide it a quarter at a time,"Оят аввал пурра аст, шумо онро қисм-қисм пинҳон мекунед"
+HifzCopy:hifzCopy.hideMore,Скрыть ещё,Hide more,Боз пинҳон кардан
+HifzCopy:hifzCopy.hiddenShareFmt,Скрыто {n} %,{n}% hidden,{n}% пинҳон аст
+HifzCopy:hifzCopy.peekedFmt,Подсмотрено: {n},Peeked: {n},Нигоҳ карда шуд: {n}
+HifzCopy:hifzCopy.resultFmt,Отрывок: {grade},Passage: {grade},Порча: {grade}
+HifzCopy:hifzCopy.change,Изменить,Change,Тағйир додан
+HifzCopy:hifzCopy.returnsTomorrow,вернётся завтра,back tomorrow,фардо бармегардад
+HifzCopy:hifzCopy.returnsInDaysFmt,вернётся через {n} дн.,back in {n} days,пас аз {n} рӯз бармегардад
+HintsCopy:hintsCopy.dismiss,Скрыть подсказку,Hide this tip,Пинҳон кардани маслиҳат
+HintsCopy:hintsCopy.lessonGrade,"От ответа зависит, когда отрывок вернётся",Your answer decides when the passage comes back,"Аз ҷавоби шумо вобаста аст, ки порча кай бармегардад"
+HomeCopy:main.#1,Выучено $covered из $total аятов,Memorized $covered of $total ayahs,$covered аз $total оят аз бар шудааст
+HomeCopy:main[1].#1,Пройдено $covered из $total аятов · выучено $learned,Covered $covered of $total ayahs · memorized $learned,Гузашта: $covered аз $total оят · аз бар шуда: $learned
+HomeCopy:hardText.#1,"$hard ${if (hard % 10 == 1 && hard % 100 != 11) ""трудный"" else ""трудных""}",$hard hard,$hard душвор
+HomeCopy:forgetTitle.#1,"Убрать $n ${russianPlural(n, ""выученный аят"", ""выученных аята"", ""выученных аятов"")} из повторений?","Remove $n memorized ${if (n == 1) ""ayah"" else ""ayahs""} from your reviews?",$n оят аз такрорҳо хориҷ карда шавад?
+HomeCopy:ayahCountLabel.#1,"$n ${russianPlural(n, ""аят"", ""аята"", ""аятов"")}","$n ${if (n == 1) ""ayah"" else ""ayahs""}",$n оят
+HomeCopy:ayahShareLabel.#1,"$covered из $total ${if (total % 10 == 1 && total % 100 != 11) ""аята"" else ""аятов""}","$covered of $total ${if (total == 1) ""ayah"" else ""ayahs""}",$covered аз $total оят
+HomeCopy:stepCountLabel.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n қадам
+HomeCopy:surahCountLabel.#1,"$n ${russianPlural(n, ""сура"", ""суры"", ""сур"")}","$n ${if (n == 1) ""surah"" else ""surahs""}",$n сура
+HomeCopy:passageCountLabel.#1,"$n ${russianPlural(n, ""отрывок"", ""отрывка"", ""отрывков"")}","$n ${if (n == 1) ""passage"" else ""passages""}",$n қисм
+HomeCopy:single.#1,Аят $start,Ayah $start,Оят $start
+HomeCopy:single.#2,Аяты $start–$end,Ayahs $start–$end,Оятҳои $start–$end
+HomeCopy:homeCopy.continuePlacePattern,Продолжить · {place},Continue · {place},Идома · {place}
+HomeCopy:homeCopy.mushafPagePattern,Страница {n},Page {n},Саҳифаи {n}
+HomeCopy:homeCopy.lessonStripStepsPattern,Урок дня · {steps} · ≈{n} мин,Today’s lesson · {steps} · ≈{n} min,Дарси рӯз · {steps} · ≈{n} дақ.
+HomeCopy:homeCopy.lessonStripContinuePattern,Урок дня · Продолжить: {block},Today’s lesson · Continue: {block},Дарси рӯз · Идома: {block}
+HomeCopy:homeCopy.lessonStripAllDone,На сегодня всё,All done for today,Барои имрӯз ҳама тамом
+HomeCopy:homeCopy.lessonBlockNew,Новое,New,Нав
+HomeCopy:homeCopy.lessonBlockRecent,Недавнее,Recent,Навакак
+HomeCopy:homeCopy.lessonBlockOld,Старое,Old,Кӯҳна
+HomeCopy:homeCopy.filterMenuPattern,Фильтр: {value},Filter: {value},Филтр: {value}
+HomeCopy:homeCopy.surahActions,Действия с сурой,Surah actions,Амалҳо бо сура
+HomeCopy:homeCopy.greeting,Ассаляму алейкум,Assalamu alaikum,Ассалому алайкум
+HomeCopy:homeCopy.title,Коран,Quran,Қуръон
+HomeCopy:homeCopy.settings,Настройки,Settings,Танзимот
+HomeCopy:homeCopy.progress,Прогресс,Progress,Пешрафт
+HomeCopy:homeCopy.progressPattern,Прогресс: {n}%,Progress: {n}%,Пешрафт: {n}%
+HomeCopy:homeCopy.continueLabel,Продолжить,Continue,Идома
+HomeCopy:homeCopy.startWithFatiha,Начните с Аль-Фатихи,Start with Al-Fatihah,Аз сураи Фотиҳа оғоз кунед
+HomeCopy:homeCopy.read,Читать,Read,Хондан
+HomeCopy:homeCopy.listen,Слушать,Listen,Гӯш кардан
+HomeCopy:homeCopy.pause,Пауза,Pause,Таваққуф
+HomeCopy:homeCopy.ayahOfPattern,Аят {a} из {b},Ayah {a} of {b},Оят {a} аз {b}
+HomeCopy:homeCopy.lessonTitle,Урок дня,Today’s lesson,Дарси рӯз
+HomeCopy:homeCopy.lessonNewPattern,Новое: {range},New: {range},Нав: {range}
+HomeCopy:homeCopy.lessonRecentPattern,Недавнее: {passages},Recent: {passages},Навакак: {passages}
+HomeCopy:homeCopy.lessonRecentProgressPattern,Недавнее: {a} из {b},Recent: {a} of {b},Навакак: {a} аз {b}
+HomeCopy:homeCopy.lessonOldPattern,Старое: {range},Old: {range},Кӯҳна: {range}
+HomeCopy:homeCopy.lessonMinutesPattern,≈{n} мин,≈{n} min,≈{n} дақ.
+HomeCopy:homeCopy.lessonMinutesLeftPattern,ещё ≈{n} мин,≈{n} min left,боз ≈{n} дақ.
+HomeCopy:homeCopy.lessonStart,Начать урок,Start lesson,Оғози дарс
+HomeCopy:homeCopy.lessonContinue,Продолжить урок,Continue lesson,Идомаи дарс
+HomeCopy:homeCopy.lessonDone,Урок выполнен,Lesson done,Дарс иҷро шуд
+HomeCopy:homeCopy.lessonTomorrowPattern,Завтра: {what},Tomorrow: {what},Фардо: {what}
+HomeCopy:homeCopy.lessonTomorrowDuePattern,повторить: {n},{n} to review,такрор: {n}
+HomeCopy:homeCopy.lessonTomorrowNothing,Завтра: повторений нет,Tomorrow: nothing to review,Фардо: такрор нест
+HomeCopy:homeCopy.lessonCatchingUp,Догоняем: часть урока перенесена на следующие дни,Catching up: part of the lesson moved to the coming days,Ҷуброн мекунем: як қисми дарс ба рӯзҳои оянда гузашт
+HomeCopy:homeCopy.lessonInviteTitle,Составьте план,Make a plan,Нақша созед
+HomeCopy:homeCopy.lessonInviteBody,"Каждый день будет готовый урок: новое, недавнее и старое.","Every day you get a ready lesson: new, recent and old.","Ҳар рӯз дарси тайёр хоҳад буд: нав, навакак ва кӯҳна."
+HomeCopy:homeCopy.lessonMakePlan,Составить план,Create a plan,Сохтани нақша
+HomeCopy:homeCopy.lessonPlanFinished,План выполнен,Plan complete,Нақша иҷро шуд
+HomeCopy:homeCopy.lessonPlanFinishedBody,Все суры плана пройдены. Составьте следующий.,You have been through all the surahs of the plan. Make the next one.,Ҳамаи сураҳои нақша гузашта шуданд. Нақшаи навбатиро созед.
+HomeCopy:homeCopy.lessonNewPlan,Новый план,New plan,Нақшаи нав
+HomeCopy:homeCopy.myPlan,Мой план,My plan,Нақшаи ман
+HomeCopy:homeCopy.lessonMore,Ещё,More,Бештар
+HomeCopy:homeCopy.recent,Вы читали,You read,Шумо хондед
+HomeCopy:homeCopy.pinned,Закреплено,Pinned,Пин шудааст
+HomeCopy:homeCopy.searchPlaceholder,"Сура, аят или слово","Surah, ayah or word","Сура, оят ё калима"
+HomeCopy:homeCopy.clearSearch,Очистить,Clear,Пок кардан
+HomeCopy:homeCopy.filterAll,Все,All,Ҳама
+HomeCopy:homeCopy.filterLearning,Учу,Learning,Аз бар мекунам
+HomeCopy:homeCopy.filterLearned,Выучено,Memorized,Аз бар шуд
+HomeCopy:homeCopy.smartOpen,Открыть,Open,Кушодан
+HomeCopy:homeCopy.smartTitlePattern,{name} · аят {n},{name} · ayah {n},{name} · оят {n}
+HomeCopy:homeCopy.noResultsTitle,Ничего не найдено,Nothing found,Чизе ёфт нашуд
+HomeCopy:homeCopy.noResultsBody,Попробуйте номер суры или «2:255».,Try a surah number or “2:255”.,Рақами сура ё «2:255»-ро санҷед.
+HomeCopy:homeCopy.emptyLearningTitle,Пока ничего не заучивается,Nothing memorizing yet,Ҳоло чизе аз бар намешавад
+HomeCopy:homeCopy.emptyLearningBody,"Нажмите и удерживайте суру, чтобы отметить её как «Учу».",Press and hold a surah to mark it as “Learning”.,"Сураро дароз пахш кунед, то «Аз бар мекунам» ишора шавад."
+HomeCopy:homeCopy.emptyLearnedTitle,Выученных сур пока нет,No memorized surahs yet,Ҳоло сураи аз бар шуда нест
+HomeCopy:homeCopy.emptyLearnedBody,"Когда выучите суру, отметьте её — она появится здесь.",Mark a surah as “Memorized” once you know it by heart.,"Вақте сураро аз бар кардед, онро ишора кунед — дар ин ҷо пайдо мешавад."
+HomeCopy:homeCopy.open,Открыть,Open,Кушодан
+HomeCopy:homeCopy.loadErrorTitle,Не удалось загрузить Коран,Can’t load the Quran,Қуръон бор нашуд
+HomeCopy:homeCopy.loadErrorBody,"Проверьте интернет. При первом запуске он нужен, чтобы скачать текст.",Check your connection. The first launch needs it to download the text.,Пайвастро санҷед. Дар оғоз барои боргирии матн интернет лозим аст.
+HomeCopy:homeCopy.retry,Ещё раз,Try again,Бори дигар
+HomeCopy:homeCopy.sheetStatus,Статус суры,Surah status,Ҳолати сура
+HomeCopy:homeCopy.statusNotStarted,Не начато,Not started,Оғоз нашудааст
+HomeCopy:homeCopy.statusLearning,Учу,Learning,Аз бар мекунам
+HomeCopy:homeCopy.statusLearned,Выучено,Memorized,Аз бар шуд
+HomeCopy:homeCopy.sheetLearning,Учу,Learning,Аз бар мекунам
+HomeCopy:homeCopy.sheetKnown,Выучено,Memorized,Аз бар шуд
+HomeCopy:homeCopy.learningPercentPattern,"Учу, выучено {n}%","Learning, {n}% memorized","Аз бар мекунам, {n}% аз бар шуд"
+HomeCopy:homeCopy.pin,Закрепить,Pin,Пин кардан
+HomeCopy:homeCopy.unpin,Открепить,Unpin,Пинро бардоштан
+HomeCopy:homeCopy.listenSurah,Слушать суру,Listen to surah,Гӯш кардани сура
+HomeCopy:homeCopy.inPlan,в плане,in plan,дар нақша
+HomeCopy:homeCopy.forgetBody,Расписание повторений этих аятов будет удалено.,The review schedule of these ayahs will be deleted.,Ҷадвали такрори ин оятҳо нест карда мешавад.
+HomeCopy:homeCopy.forgetConfirm,Убрать,Remove,Хориҷ кардан
+HomeCopy:homeCopy.cancel,Отмена,Cancel,Бекор
+HomeCopy:homeCopy.play,Играть,Play,Пахш
+HomeCopy:homeCopy.stop,Остановить,Stop,Қатъ
+HomeCopy:homeCopy.openPlayer,Открыть плеер,Open player,Кушодани плеер
+HomeCopy:homeCopy.audioError,Нет связи · Ещё раз,No connection · Retry,Пайваст нест · Бори дигар
+HomeCopy:homeCopy.playerSubPattern,Аят {a} · {s},Ayah {a} · {s},Оят {a} · {s}
+HomeCopy:homeCopy.learnedToastPattern,{name} — выучено,{name} — memorized,{name} — аз бар шуд
+HomeCopy:homeCopy.learningToastPattern,{name} — в плане,{name} — in your plan,{name} — дар нақша
+HomeCopy:homeCopy.statusUpdateFailed,Не удалось изменить статус суры,Couldn’t change the surah status,Ҳолати сура тағйир наёфт
+KhatmCopy:khatmCopy.title,Хатм,Khatm,Хатм
+KhatmCopy:khatmCopy.cardPendingPattern,Хатм: сегодня {pages} · {minutes},Khatm: today {pages} · {minutes},Хатм: имрӯз {pages} · {minutes}
+KhatmCopy:khatmCopy.cardDonePattern,Хатм: сегодня прочитано · завтра {pages},Khatm: read today · tomorrow {pages},Хатм: имрӯз хонда шуд · пагоҳ {pages}
+KhatmCopy:khatmCopy.cardCompleteTitle,Хатм завершён,Khatm complete,Хатм анҷом ёфт
+KhatmCopy:khatmCopy.cardCompleteBody,Все страницы плана прочитаны.,Every page of the plan is read.,Ҳамаи саҳифаҳои нақша хонда шуданд.
+KhatmCopy:khatmCopy.progressPattern,Прочитано {read} из {total} стр.,{read} of {total} pages read,{read} аз {total} саҳ. хонда шуд
+KhatmCopy:khatmCopy.behindPattern,Отстаёте на {pages},{pages} behind,{pages} қафо
+KhatmCopy:khatmCopy.aheadPattern,Опережаете на {pages},{pages} ahead,{pages} пеш
+KhatmCopy:khatmCopy.readButton,Читать,Read,Хондан
+KhatmCopy:khatmCopy.markReadButton,Прочитано,Mark as read,Хонда шуд
+KhatmCopy:khatmCopy.reachedPrompt,Вы дочитали сегодняшнюю норму. Отметить прочитанной?,You reached the end of today’s portion. Mark it as read?,Шумо қисми имрӯзаро хондед. Хондашуда қайд шавад?
+KhatmCopy:khatmCopy.reachedConfirm,Отметить,Mark,Қайд кардан
+KhatmCopy:khatmCopy.minutesPattern,≈{n} мин,≈{n} min,≈{n} дақ.
+KhatmCopy:khatmCopy.pagesRangePattern,стр. {a}–{b},pages {a}–{b},саҳ. {a}–{b}
+KhatmCopy:khatmCopy.pageOnePattern,стр. {a},page {a},саҳ. {a}
+KhatmCopy:khatmCopy.markedToast,Норма отмечена,Portion marked as read,Қисм қайд шуд
+KhatmCopy:khatmCopy.failed,Не удалось сохранить,Couldn’t save,Сабт кардан нашуд
+KhatmCopy:khatmCopy.screenTitle,Хатм,Khatm,Хатм
+KhatmCopy:khatmCopy.newPlanTitle,Выберите срок,Choose a time,Мӯҳлатро интихоб кунед
+KhatmCopy:khatmCopy.newPlanBody,"Хатм — прочитать Коран целиком. Выберите срок, и приложение разделит его на дни. На уроки хифза он не влияет.",A khatm is reading the whole Quran. Choose a time and the app splits it into days. It does not affect your memorization lessons.,"Хатм — хондани тамоми Қуръон. Мӯҳлатро интихоб кунед, барнома онро ба рӯзҳо тақсим мекунад. Ба дарсҳои ҳифз таъсир намекунад."
+KhatmCopy:khatmCopy.presetPattern,Начать хатм за {days},Start a khatm in {days},Оғози хатм дар {days}
+KhatmCopy:khatmCopy.toDate,Выбрать дату окончания,Choose an end date,Интихоби санаи анҷом
+KhatmCopy:khatmCopy.startTitle,С какой страницы начать,Where to start,Аз кадом саҳифа оғоз кунем
+KhatmCopy:khatmCopy.fromFirstPage,С первой страницы,From the first page,Аз саҳифаи аввал
+KhatmCopy:khatmCopy.fromCurrentPattern,С текущей страницы {page},From my current page {page},Аз саҳифаи ҷорӣ {page}
+KhatmCopy:khatmCopy.summaryPattern,{pages} · до {date},{pages} · until {date},{pages} · то {date}
+KhatmCopy:khatmCopy.dailyPattern,В день: {pages},A day: {pages},Дар як рӯз: {pages}
+KhatmCopy:khatmCopy.daysLeftPattern,Осталось {days},{days} left,Монд: {days}
+KhatmCopy:khatmCopy.lastDay,Последний день хатма,The last day of the khatm,Рӯзи охирини хатм
+KhatmCopy:khatmCopy.overdueTitle,Срок хатма прошёл,The khatm’s end date has passed,Мӯҳлати хатм гузашт
+KhatmCopy:khatmCopy.newTarget,Новый срок,New end date,Мӯҳлати нав
+KhatmCopy:khatmCopy.changeTarget,Изменить срок,Change the end date,Тағйир додани мӯҳлат
+KhatmCopy:khatmCopy.deletePlan,Удалить хатм,Delete the khatm,Нест кардани хатм
+KhatmCopy:khatmCopy.deleteTitle,Удалить хатм?,Delete the khatm?,Хатм нест карда шавад?
+KhatmCopy:khatmCopy.deleteBody,Отметки о прочитанном исчезнут. Уроки хифза не затрагиваются.,The marks of what you read will be gone. Your memorization lessons are not touched.,Қайдҳои хондашуда нест мешаванд. Дарсҳои ҳифз тағйир намеёбанд.
+KhatmCopy:khatmCopy.delete,Удалить,Delete,Нест кардан
+KhatmCopy:khatmCopy.cancel,Отмена,Cancel,Бекор кардан
+KhatmCopy:khatmCopy.markUpToTitle,Отметить до страницы,Mark up to a page,Қайд то саҳифа
+KhatmCopy:khatmCopy.markUpToHint,"Если читали сами, укажите последнюю прочитанную страницу.","If you read on your own, enter the last page you read.","Агар худатон хонда бошед, саҳифаи охирини хондаатонро нависед."
+KhatmCopy:khatmCopy.markUpToAction,Отметить,Mark,Қайд кардан
+KhatmCopy:khatmCopy.pageLabel,Страница,Page,Саҳифа
+KhatmCopy:khatmCopy.calendarTitle,Дни хатма,Days of the khatm,Рӯзҳои хатм
+KhatmCopy:khatmCopy.legendRead,Прочитано,Read,Хонда шуд
+KhatmCopy:khatmCopy.legendMissed,Пропущено,Missed,Гузашт
+KhatmCopy:khatmCopy.legendToday,Сегодня,Today,Имрӯз
+KhatmCopy:khatmCopy.completeBanner,Хатм завершён,Khatm complete,Хатм анҷом ёфт
+KhatmCopy:khatmCopy.startNew,Начать новый хатм,Start a new khatm,Оғози хатми нав
+KhatmCopy:khatmCopy.back,Назад,Back,Бозгашт
+KhatmCopy:khatmCopy.createdToast,Хатм начат,Khatm started,Хатм оғоз шуд
+KhatmCopy:khatmCopy.deletedToast,Хатм удалён,Khatm deleted,Хатм нест шуд
+KhatmCopy:khatmCopy.ramadanTitle,Рамадан,Ramadan,Рамазон
+KhatmCopy:khatmCopy.ramadanUpcomingPattern,Рамадан начнётся через {days},Ramadan begins in {days},Рамазон баъди {days} оғоз мешавад
+KhatmCopy:khatmCopy.ramadanNightPattern,Ночь {n} · осталось {days},Night {n} · {days} left,Шаби {n} · монд: {days}
+KhatmCopy:khatmCopy.monthPlan,Хатм на месяц Рамадана,Khatm for the month of Ramadan,Хатм барои моҳи Рамазон
+KhatmCopy:khatmCopy.monthPlanHint,604 страницы до конца Рамадана,604 pages until the end of Ramadan,604 саҳифа то охири Рамазон
+KhatmCopy:khatmCopy.monthPlanCreatedToast,Хатм на месяц создан,Khatm for the month created,Хатм барои моҳ сохта шуд
+KhatmCopy:khatmCopy.juzTitlePattern,Джуз ночи: {n},Juz of the night: {n},Ҷузъи шаб: {n}
+KhatmCopy:khatmCopy.listenJuz,Слушать,Listen,Шунидан
+KhatmCopy:khatmCopy.readJuz,Читать,Read,Хондан
+KhatmCopy:khatmCopy.juzUnavailable,Не удалось запустить аудио,Couldn’t start the audio,Аудиоро оғоз кардан нашуд
+LessonCardCopy:stepsWord.#1,"$n ${russianPlural(n, ""шаг"", ""шага"", ""шагов"")}","$n ${if (n == 1) ""step"" else ""steps""}",$n қадам
+LessonCardCopy:lessonCardCopy.continueMemorizing,Продолжить заучивание,Continue memorizing,Идомаи ҳифз
+LessonCardCopy:lessonCardCopy.lessonSummary,Итоги урока,Lesson summary,Хулосаи дарс
+LessonCardCopy:lessonCardCopy.quietInvite,Хотите заучивать? Составьте план — урок появится здесь,Want to memorize? Make a plan — the lesson will appear here,Мехоҳед ҳифз кунед? Нақша созед — дарс дар ин ҷо пайдо мешавад
+LessonCardCopy:lessonCardCopy.recentHint,"Недавнее — то, что вы выучили за последние дни",Recent — what you learned in the last few days,Навакак — он чӣ дар рӯзҳои охир аз бар кардед
+LessonCardCopy:lessonCardCopy.oldHint,"Старое — давно выученное, чтобы не забылось","Old — learned long ago, reviewed so it is not forgotten","Кӯҳна — аз бар кардаи қаблӣ, то фаромӯш нашавад"
+LessonCardCopy:lessonCardCopy.startLesson,Начать урок,Start the lesson,Оғози дарс
+LessonCardCopy:lessonCardCopy.continueBlockFmt,Продолжить: {block},Continue: {block},Идома додан: {block}
+LessonCardCopy:lessonCardCopy.minutesFmt,≈{n} мин,≈{n} min,≈{n} дақ
+LessonCardCopy:lessonCardCopy.stepsHeaderFmt,{steps} · ≈{n} мин,{steps} · ≈{n} min,{steps} · ≈{n} дақ
+LessonCardCopy:lessonCardCopy.shortLessonFmt,Мало времени? Короткий урок: {blocks},Short on time? Short lesson: {blocks},Вақт кам аст? Дарси кӯтоҳ: {blocks}
+LessonCardCopy:lessonCardCopy.shortJoin,и,and,ва
+LessonCardCopy:lessonCardCopy.shortLessonOn,Сегодня короткий урок. Недавнее повторите завтра.,A short lesson today. Review Recent tomorrow.,Имрӯз дарси кӯтоҳ. «Навакак»-ро фардо такрор кунед.
+LessonCardCopy:lessonCardCopy.fullLesson,Вернуть Недавнее,Bring back Recent,Бозгардонидани «Навакак»
+LessonCardCopy:lessonCardCopy.reviewFirstLine,Сегодня начнём с повторения,Today we start with review,Имрӯз аз такрор оғоз мекунем
+LessonCardCopy:lessonCardCopy.howItWorks,Как устроен урок,How the lesson works,Дарс чӣ тавр кор мекунад
+LessonCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n рӯз
+LessonCopy:lessonCopy.title,Урок дня,Today's lesson,Дарси рӯз
+LessonCopy:lessonCopy.back,Назад,Back,Бозгашт
+LessonCopy:lessonCopy.stepNew,Новое,New,Нав
+LessonCopy:lessonCopy.stepRecent,Недавнее,Recent,Навакак
+LessonCopy:lessonCopy.stepOld,Старое,Old,Кӯҳна
+LessonCopy:lessonCopy.minutesLeftFmt,Осталось ≈ {n} мин,≈ {n} min left,Боқӣ ≈ {n} дақ
+LessonCopy:lessonCopy.catchingUp,Догоняем: часть повторений перенесена на следующие дни,Catching up: some reviews were moved to the next days,Ҷуброн мекунем: як қисми такрорҳо ба рӯзҳои оянда гузошта шуд
+LessonCopy:lessonCopy.stepProgressFmt,{a} из {b},{a} of {b},{a} аз {b}
+LessonCopy:lessonCopy.stepDoneFmt,{name}: {a} из {b},{name}: {a} of {b},{name}: {a} аз {b}
+LessonCopy:lessonCopy.phaseListen,Слушать,Listen,Гӯш кунед
+LessonCopy:lessonCopy.phaseRead,Читать,Read,Бихонед
+LessonCopy:lessonCopy.phaseRecall,Вспомнить,Recall,Ба ёд оред
+LessonCopy:lessonCopy.listenPlay,Слушать,Listen,Гӯш кардан
+LessonCopy:lessonCopy.listenPause,Пауза,Pause,Таваққуф
+LessonCopy:lessonCopy.listenReplay,Сначала,Restart,Аз аввал
+LessonCopy:lessonCopy.listenHintFmt,"Каждый аят ×{n}, затем весь отрывок ×{m}","Every ayah ×{n}, then the whole passage ×{m}","Ҳар оят ×{n}, сипас тамоми порча ×{m}"
+LessonCopy:lessonCopy.listenHintOnlyAyahsFmt,Каждый аят ×{n},Every ayah ×{n},Ҳар оят ×{n}
+LessonCopy:lessonCopy.readHint,"Нажмите на аят, чтобы послушать его",Tap an ayah to hear it,Барои шунидан ба оят зер кунед
+LessonCopy:lessonCopy.next,Дальше,Next,Минбаъд
+LessonCopy:lessonCopy.listenSettings,Настройки прослушивания,Listening settings,Танзимоти гӯш кардан
+LessonCopy:lessonCopy.settingsTitle,Настройки урока,Lesson settings,Танзимоти дарс
+LessonCopy:lessonCopy.ayahRepeatsLabel,Повторов каждого аята,Repeats of every ayah,Такрори ҳар оят
+LessonCopy:lessonCopy.passageRepeatsLabel,Повторов всего отрывка,Repeats of the whole passage,Такрори тамоми порча
+LessonCopy:lessonCopy.rangeOneFmt,Аят {a},Ayah {a},Оят {a}
+LessonCopy:lessonCopy.rangeManyFmt,Аяты {a}–{b},Ayahs {a}–{b},Оятҳои {a}–{b}
+LessonCopy:lessonCopy.overdueFmt,Просрочено на {n} дн.,{n} d overdue,{n} рӯз дер шудааст
+LessonCopy:lessonCopy.hardCountFmt,Трудных аятов: {n},Hard ayahs: {n},Оятҳои душвор: {n}
+LessonCopy:lessonCopy.listenFirst,Послушать сначала,Listen first,Аввал гӯш кардан
+LessonCopy:lessonCopy.startRecall,Вспомнить,Recall,Ба ёд овардан
+LessonCopy:lessonCopy.exitTitle,Выйти из урока?,Leave the lesson?,Аз дарс мебароед?
+LessonCopy:lessonCopy.exitBody,Сделанное сохранено. Урок продолжится с первого невыполненного отрывка.,What you did is saved. The lesson goes on from the first passage that is not done.,"Ҳар чи анҷом ёфт, захира шуд. Дарс аз аввалин порчаи анҷомнаёфта идома меёбад."
+LessonCopy:lessonCopy.stay,Остаться,Stay,Мондан
+LessonCopy:lessonCopy.leave,Выйти,Leave,Баромадан
+LessonCopy:lessonCopy.noPlanTitle,"Составьте план, и здесь появится урок",Make a plan and your lesson will appear here,"Нақша созед, ва дарс дар ин ҷо пайдо мешавад"
+LessonCopy:lessonCopy.noPlanAction,Составить план,Make a plan,Сохтани нақша
+LessonCopy:lessonCopy.nothingTitle,На сегодня заданий нет,Nothing to do today,Имрӯз вазифа нест
+LessonCopy:lessonCopy.nothingBody,Загляните завтра — урок появится сам.,Come back tomorrow — the lesson will be here.,Фардо боз оед — дарс худаш пайдо мешавад.
+LessonCopy:lessonCopy.planDoneTitle,План выполнен,Plan complete,Нақша иҷро шуд
+LessonCopy:lessonCopy.planDoneBody,Все суры плана пройдены. Повторения вернутся по расписанию.,Every surah of the plan is covered. Reviews will come back on schedule.,Ҳамаи сураҳои нақша гузашта шуданд. Такрорҳо аз рӯи ҷадвал бармегарданд.
+LessonCopy:lessonCopy.toHome,На главную,To home,Ба саҳифаи асосӣ
+LessonCopy:lessonCopy.saveFailed,Не удалось сохранить результат,Couldn't save the result,Натиҷаро захира кардан муяссар нашуд
+LessonCopy:lessonCopy.summaryTitle,Урок выполнен,Lesson complete,Дарс анҷом ёфт
+LessonCopy:lessonCopy.summaryCaption,На сегодня всё. Хорошая работа!,That's all for today. Well done!,Барои имрӯз ҳамин қадар. Офарин!
+LessonCopy:lessonCopy.streakFmt,{n} подряд,{n} in a row,{n} пай дар пай
+LessonCopy:lessonCopy.forecastFinishFmt,План закончите ≈ {date},You will finish the plan ≈ {date},Нақшаро тақрибан {date} анҷом медиҳед
+LessonCopy:lessonCopy.forecastBehindFmt,Отстаёте от срока: {ayahs},Behind schedule: {ayahs},Аз мӯҳлат қафо мондаед: {ayahs}
+LessonCopy:lessonCopy.planFinished,План выполнен,Plan complete,Нақша иҷро шуд
+LessonCopy:lessonCopy.tomorrowFmt,Завтра: {what},Tomorrow: {what},Фардо: {what}
+LessonCopy:lessonCopy.tomorrowNothing,До завтра,See you tomorrow,То фардо
+LessonCopy:lessonCopy.tomorrowAnd,и,and,ва
+LessonCopy:lessonCopy.tomorrowNewFmt,Новое · {name},New · {name},Нав · {name}
+LessonCopy:lessonCopy.repetitionOne,{n} повторение,{n} review,{n} такрор
+LessonCopy:lessonCopy.repetitionFew,{n} повторения,{n} reviews,{n} такрор
+LessonCopy:lessonCopy.repetitionMany,{n} повторений,{n} reviews,{n} такрор
+LessonCopy:lessonCopy.stepOfFmt,Шаг {a} из {b} · ≈{n} мин,Step {a} of {b} · ≈{n} min,Қадами {a} аз {b} · ≈{n} дақ
+LessonCopy:lessonCopy.listenStepHint,Слушайте аят и повторяйте за чтецом,Listen to the ayah and repeat after the reciter,Оятро гӯш кунед ва аз паси қорӣ такрор кунед
+LessonCopy:lessonCopy.recallStepHint,"Прочитайте по памяти, текст скрыт","Recite from memory, the text is hidden","Аз ёд хонед, матн пинҳон аст"
+LessonCopy:lessonCopy.linkTitle,Связка с прошлым уроком,Link with the last lesson,Пайвастшавӣ бо дарси гузашта
+LessonCopy:lessonCopy.menuTranslation,Перевод,Translation,Тарҷума
+LessonCopy:lessonCopy.menuHowItWorks,Как устроен урок,How the lesson works,Дарс чӣ тавр кор мекунад
+LessonCopy:lessonCopy.menuLabel,Меню урока,Lesson menu,Менюи дарс
+LessonCopy:lessonCopy.close,Закрыть,Close,Пӯшидан
+LessonCopy:lessonCopy.done,Готово,Done,Тайёр
+LessonCopy:lessonCopy.allDone,На сегодня всё,That's all for today,Барои имрӯз ҳамин қадар
+LessonCopy:lessonCopy.voiceFreePerDay,1 бесплатная проверка в день,1 free check a day,Дар як рӯз 1 санҷиши ройгон
+LessonCopy:lessonCopy.voiceUsedUp,Бесплатная проверка на сегодня использована,Today's free check is used,Санҷиши ройгони имрӯз истифода шуд
+LessonCopy:lessonCopy.stepsLabel,"Шаги нового: слушать, читать, вспомнить","Steps of the new passage: listen, read, recall","Қадамҳои порчаи нав: гӯш кардан, хондан, ба ёд овардан"
+LessonCopy:lessonCopy.tomorrowReview,повторение,review,такрор
+LessonListenCopy:lessonListenCopy.ayahProgressPattern,Аят {a} из {n} · повтор {r} из {m},Ayah {a} of {n} · repeat {r} of {m},Оят {a} аз {n} · такрор {r} аз {m}
+LessonListenCopy:lessonListenCopy.passageProgressPattern,Весь отрывок · {p} из {m},Whole passage · {p} of {m},Тамоми порча · {p} аз {m}
+LessonListenCopy:lessonListenCopy.translationChip,Перевод,Translation,Тарҷума
+ListenCopy:reader.echoChip,Эхо,Echo,Акси садо
+ListenCopy:reader.echoTitle,Эхо,Echo,Акси садо
+ListenCopy:reader.echoHint,"Чтец читает аят, затем идёт тишина чуть длиннее аята: повторите вслух. Цифра — сколько раз на каждый аят.","The reciter reads an ayah, then comes a silence a little longer than the ayah: repeat it aloud. The number is how many times per ayah.","Қорӣ оятро мехонад, баъд сукути аз оят каме дарозтар меояд: бо овоз такрор кунед. Рақам — чанд маротиба барои ҳар оят."
+ListenCopy:reader.echoSwitch,Повторяю за чтецом,I repeat after the reciter,Аз паси қорӣ такрор мекунам
+ListenCopy:reader.echoSwitchHint,После каждого чтения — тишина: повторите вслух.,After every reading there is a silence: repeat it aloud.,Пас аз ҳар хондан сукут меояд: бо овоз такрор кунед.
+ListenCopy:reader.oldButtonPattern,Слушать старое · ≈{n} мин,Listen to the old · ≈{n} min,Шунидани кӯҳна · ≈{n} дақ.
+ListenCopy:reader.oldPlayingPattern,Слушаю старое · {a} из {b},Listening to the old · {a} of {b},Кӯҳнаро мешунавам · {a} аз {b}
+ListenCopy:reader.oldTitle,Слушать старое,Listen to the old,Шунидани кӯҳна
+ListenCopy:reader.oldSubtitlePattern,Круг на сегодня: {passages} · ≈{n} мин,Today's circle: {passages} · ≈{n} min,Давраи имрӯза: {passages} · ≈{n} дақ.
+ListenCopy:reader.modeOnce,Один раз,Once,Як бор
+ListenCopy:reader.modeEcho,С эхом,With echo,Бо акси садо
+ListenCopy:reader.passageOfPattern,Отрывок {a} из {b},Passage {a} of {b},Қисми {a} аз {b}
+ListenCopy:reader.previousPassage,Предыдущий отрывок,Previous passage,Қисми пешина
+ListenCopy:reader.nextPassage,Следующий отрывок,Next passage,Қисми оянда
+ListenCopy:reader.done,Готово,Done,Тайёр
+ListenCopy:reader.markHeard,Отметить: повторил на слух,Mark: I repeated it by ear,Қайд кунед: бо гӯш такрор кардам
+ListenCopy:reader.heardCountPattern,Дослушано до конца: {passages},Heard to the end: {passages},То охир шунида шуд: {passages}
+ListenCopy:reader.markedPattern,Отмечено: прослушано {passages},Marked: listened to {passages},Қайд шуд: шунида шуд {passages}
+ListenCopy:reader.listenedBadge,Прослушано ✓,Listened ✓,Шунида шуд ✓
+ListenCopy:reader.recalledBadge,Вспомнено ✓,Recalled ✓,Ба ёд оварда шуд ✓
+ListenCopy:reader.startAgain,Слушать снова,Listen again,Боз шунавед
+ListenCopy:reader.notRecallNote,"Это помощь, а не проверка: оценку «Помню / Ошибся» даёт только «Вспомнить», круг не сдвигается.","This is a help, not a check: only ""Recall"" gives ""I remember / I slipped"", and the circle does not move.","Ин кӯмак аст, на санҷиш: баҳои «Дар ёд дорам / Хато кардам»-ро танҳо «Ба ёд оред» медиҳад, давра ҷойгузин намешавад."
+ListenCopy:reader.dockQueuePattern,Старое {a}/{b},Old {a}/{b},Кӯҳна {a}/{b}
+ListenCopy:reader.sheetEmpty,В круге на сегодня нет отрывков.,There are no passages in today's circle.,Дар давраи имрӯза қисм нест.
+ListenCopy:reader.nowPlayingLabel,Играет сейчас,Playing now,Ҳозир садо медиҳад
+ListenCopy:reader.progressListenedPattern,Прослушано: {passages},Listened: {passages},Шунида шуд: {passages}
+ListenCopy:reader.progressListenedMonthPattern,Прослушано за 30 дней: {passages},Listened in 30 days: {passages},Дар 30 рӯз шунида шуд: {passages}
+MushafCopy:mushafCopy.tabSurahs,Суры,Surahs,Сураҳо
+MushafCopy:mushafCopy.tabJuz,Джузы,Juz,Ҷузъҳо
+MushafCopy:mushafCopy.juzSearchPlaceholder,Номер или название джуза,Juz number or name,Рақам ё номи ҷузъ
+MushafCopy:mushafCopy.juzNoResultsBody,"Попробуйте номер джуза, «джуз 30» или аят в виде 2:255.","Try a juz number, ""juz 30"", or an ayah like 2:255.","Рақами ҷузъ, «ҷузъи 30» ё оятро чун 2:255 нависед."
+MushafCopy:mushafCopy.juzPattern,Джуз {n},Juz {n},Ҷузъи {n}
+MushafCopy:mushafCopy.hizbPattern,Хизб {n},Hizb {n},Ҳизби {n}
+MushafCopy:mushafCopy.hizbQuarterPattern,¼ хизба {n},¼ Hizb {n},¼ ҳизби {n}
+MushafCopy:mushafCopy.hizbHalfPattern,½ хизба {n},½ Hizb {n},½ ҳизби {n}
+MushafCopy:mushafCopy.hizbThreeQuartersPattern,¾ хизба {n},¾ Hizb {n},¾ ҳизби {n}
+MushafCopy:mushafCopy.pagePattern,стр. {n},p. {n},саҳ. {n}
+MushafCopy:mushafCopy.sajda,Саджда,Sajdah,Саҷда
+MushafCopy:mushafCopy.sajdaObligatory,обязательная,obligatory,ҳатмӣ
+MushafCopy:mushafCopy.sajdaRecommended,желательная,recommended,тавсияшуда
+MushafCopy:mushafCopy.sajdaExplain,В этом месте совершают земной поклон (саджда тилава),A prostration (sajdah of recitation) is made at this place,Дар ин ҷо саҷдаи тиловат мекунанд
+MushafCopy:mushafCopy.sajdaWhat,Что это значит,What this means,Ин чӣ маъно дорад
+MushafCopy:mushafCopy.focusAction,Больше места,More room,Ҷойи бештар
+MushafCopy:mushafCopy.focusHint,"Коснитесь страницы, чтобы вернуть панель",Tap the page to bring the bar back,Барои баргардонидани панел саҳифаро ламс кунед
+NotesCopy:notesCopy.emptyTitle,Заметок пока нет,No notes yet,Ҳоло ёддошт нест
+NotesCopy:notesCopy.emptyBody,Нажмите на номер аята и выберите «Заметка». Ваша мысль появится здесь.,Tap an ayah number and choose “Note”. Your thought will appear here.,Рақами оятро пахш кунед ва «Ёддошт»-ро интихоб кунед. Фикри шумо дар ин ҷо пайдо мешавад.
+NotesCopy:notesCopy.emptyAction,Открыть Коран,Open the Quran,Кушодани Қуръон
+OnboardingCopy:measureRead.#1,$pages стр.,"$pages ${if (pages == 1) ""page"" else ""pages""}",$pages саҳ.
+OnboardingCopy:measureMemorize.#1,$minutes мин,$minutes min,$minutes дақ.
+OnboardingCopy:perDayHint.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ $perDay оятҳои нав дар як рӯз
+OnboardingCopy:perDayHint.#2,новый аят,,
+OnboardingCopy:perDayHint.#3,новых аята,,
+OnboardingCopy:perDayHint.#4,новых аятов,,
+OnboardingCopy:perDayHint.#5, в день,,
+OnboardingCopy:n.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n рӯз
+OnboardingCopy:n.#2,"$n ${russianPlural(n, ""неделя"", ""недели"", ""недель"")}","$n ${if (n == 1) ""week"" else ""weeks""}",$n ҳафта
+OnboardingCopy:n.#3,"$n ${russianPlural(n, ""месяц"", ""месяца"", ""месяцев"")}","$n ${if (n == 1) ""month"" else ""months""}",$n моҳ
+OnboardingCopy:n.#4,"$n ${russianPlural(n, ""год"", ""года"", ""лет"")}","$n ${if (n == 1) ""year"" else ""years""}",$n сол
+OnboardingCopy:unit.#1,минуту,minutes,дақиқа
+OnboardingCopy:unit.#2,минуты,,
+OnboardingCopy:unit.#3,минут,,
+OnboardingCopy:onboardingCopy.goalsTitle,Что вы хотите делать с Кораном?,What do you want to do with the Quran?,Бо Қуръон чӣ кор кардан мехоҳед?
+OnboardingCopy:onboardingCopy.goalsSubtitle,Выберите одну или несколько. Это можно изменить в любой момент.,Choose one or more. You can change this at any time.,Яке ё якчандро интихоб кунед. Инро ҳар вақт тағйир додан мумкин аст.
+OnboardingCopy:onboardingCopy.goalReadTitle,Читать,Read,Хондан
+OnboardingCopy:onboardingCopy.goalReadHint,"Читать Коран по страницам, понемногу каждый день","Read the Quran by pages, a little every day","Қуръонро саҳифа ба саҳифа, ҳар рӯз андаке хондан"
+OnboardingCopy:onboardingCopy.goalMeaningTitle,Понимать,Understand,Фаҳмидан
+OnboardingCopy:onboardingCopy.goalMeaningHint,Читать смысл аятов понемногу каждый день,Read the meaning of the ayahs a little each day,Маънои оятҳоро ҳар рӯз андаке хондан
+OnboardingCopy:onboardingCopy.goalMemorizeTitle,Учить,Memorize,Ёд гирифтан
+OnboardingCopy:onboardingCopy.goalMemorizeHint,Учить суры наизусть и не забывать их,Learn surahs by heart and keep them,Сураҳоро аз ёд кардан ва фаромӯш накардан
+OnboardingCopy:onboardingCopy.goalsNeedOne,Выберите хотя бы одну цель,Choose at least one goal,Ақаллан як мақсадро интихоб кунед
+OnboardingCopy:onboardingCopy.measuresTitle,Сколько в день?,How much a day?,Дар як рӯз чӣ қадар?
+OnboardingCopy:onboardingCopy.measuresSubtitle,"Небольшая мера, которую можно выдержать. Её можно изменить в любой момент.",A small measure you can keep. You can change it at any time.,"Андозаи хурде, ки онро нигоҳ доштан мумкин аст. Онро ҳар вақт тағйир додан мумкин аст."
+OnboardingCopy:onboardingCopy.measureReadLabel,Читать,Read,Хондан
+OnboardingCopy:onboardingCopy.measureMeaningLabel,Понимать,Understand,Фаҳмидан
+OnboardingCopy:onboardingCopy.measureMemorizeLabel,Учить,Memorize,Ёд гирифтан
+OnboardingCopy:onboardingCopy.measureLess,Меньше,Less,Камтар
+OnboardingCopy:onboardingCopy.measureMore,Больше,More,Бештар
+OnboardingCopy:onboardingCopy.whatToLearnTitle,Что учить,What to learn,Чиро омӯхтан
+OnboardingCopy:onboardingCopy.screenTitle,Ваш экран готов,Your screen is ready,Экрани шумо тайёр аст
+OnboardingCopy:onboardingCopy.screenSubtitle,Так будет выглядеть «Сегодня».,This is how Today will look.,«Имрӯз» чунин менамояд.
+OnboardingCopy:onboardingCopy.screenSubtitleQuran,Так будет выглядеть «Коран».,This is how the Quran tab will look.,«Қуръон» чунин менамояд.
+OnboardingCopy:onboardingCopy.screenSubtitleNoPreview,Так будет выглядеть панель.,This is how the bar will look.,Панел чунин менамояд.
+OnboardingCopy:onboardingCopy.screenTodayToggle,Показывать вкладку «Сегодня»,Show the “Today” tab,Нишон додани ҷадвали «Имрӯз»
+OnboardingCopy:onboardingCopy.screenFooter,Карточки и вкладки можно менять в любой момент.,Cards and tabs can be changed at any time.,Кортҳо ва ҷадвалҳоро ҳар вақт тағйир додан мумкин аст.
+OnboardingCopy:onboardingCopy.startReadFromStart,Начать с Аль-Фатихи,Start with Al-Fatihah,Аз сураи Фотиҳа сар кардан
+OnboardingCopy:onboardingCopy.continueReadingFmt,Продолжить с {place},Continue from {place},Идома аз {place}
+OnboardingCopy:onboardingCopy.startScroll,Листать с Аль-Фатихи,Scroll from Al-Fatihah,Варақ задан аз сураи Фотиҳа
+OnboardingCopy:onboardingCopy.next,Далее,Next,Идома
+OnboardingCopy:onboardingCopy.later,Позже,Later,Баъдтар
+OnboardingCopy:onboardingCopy.start,Начать,Start,Оғоз кардан
+OnboardingCopy:onboardingCopy.stepOf,Шаг {n} из {total},Step {n} of {total},Қадами {n} аз {total}
+OnboardingCopy:onboardingCopy.welcomeSubtitle,Заучивайте Коран каждый день — понемногу и без забывания,"Memorize the Quran every day — a little at a time, and never forget it",Қуръонро ҳар рӯз аз бар кунед — андак-андак ва бе фаромӯшӣ
+OnboardingCopy:onboardingCopy.chooseLanguage,Выберите язык,Choose your language,Забонро интихоб кунед
+OnboardingCopy:onboardingCopy.chooseLanguageHint,Позже его можно изменить в настройках.,You can change it later in Settings.,Баъдтар онро дар танзимот иваз кардан мумкин аст.
+OnboardingCopy:onboardingCopy.textTitle,Размер текста,Text size,Андозаи матн
+OnboardingCopy:onboardingCopy.textHint,"Нажмите на размер, который удобно читать: аят выше меняется сразу. Позже его можно изменить в настройках.",Tap the size that is easy to read. The ayah above changes at once. You can change it later in Settings.,"Андозаеро пахш кунед, ки хондан осон аст: ояти боло дарҳол иваз мешавад. Баъдтар онро дар танзимот иваз кардан мумкин аст."
+OnboardingCopy:onboardingCopy.knownTitle,Что уже знаете?,What do you already know?,Аллакай чиро медонед?
+OnboardingCopy:onboardingCopy.knownSubtitle,"Отметьте суры, которые знаете наизусть. Мы будем их повторять, а не учить заново.",Mark the surahs you know by heart. We will review them instead of teaching them again.,"Сураҳоеро, ки аз бар медонед, қайд кунед. Мо онҳоро такрор мекунем, на аз нав меомӯзем."
+OnboardingCopy:onboardingCopy.knownOther,Другие суры,Other surahs,Сураҳои дигар
+OnboardingCopy:onboardingCopy.knownNone,Пока ничего,Nothing yet,Ҳоло ҳеҷ чиз
+OnboardingCopy:onboardingCopy.knownCountFmt,Отмечено: {count},Marked: {count},Қайд шуд: {count}
+OnboardingCopy:onboardingCopy.removeFmt,Убрать: {name},Remove: {name},Дур кардан: {name}
+OnboardingCopy:onboardingCopy.presetTitle,Что будем учить?,What shall we learn?,Чиро меомӯзем?
+OnboardingCopy:onboardingCopy.presetSubtitle,Начнём с посильного. Список можно изменить в «Моём плане».,Let’s start with something doable. You can change the list in My plan.,Аз осонтар оғоз мекунем. Рӯйхатро дар «Нақшаи ман» иваз кардан мумкин аст.
+OnboardingCopy:onboardingCopy.presetJuzAmma,Джуз Амма (с конца),Juz Amma (from the end),Ҷузъи Амма (аз охир)
+OnboardingCopy:onboardingCopy.presetJuzTabarak,Джуз Табарак,Juz Tabarak,Ҷузъи Табораку
+OnboardingCopy:onboardingCopy.presetFromStart,С начала Корана,From the start of the Quran,Аз аввали Қуръон
+OnboardingCopy:onboardingCopy.presetChoose,Выбрать суры,Choose surahs,Интихоби сураҳо
+OnboardingCopy:onboardingCopy.presetStartFmt,Начнём с {name} · {ayahs},We start with {name} · {ayahs},Аз {name} оғоз мекунем · {ayahs}
+OnboardingCopy:onboardingCopy.allKnownJuzAmma,Вы уже знаете весь Джуз Амма,You already know all of Juz Amma,Шумо тамоми Ҷузъи Аммаро аллакай медонед
+OnboardingCopy:onboardingCopy.allKnownJuzTabarak,Вы уже знаете весь Джуз Табарак,You already know all of Juz Tabarak,Шумо тамоми Ҷузъи Табораку аллакай медонед
+OnboardingCopy:onboardingCopy.allKnownFromStart,Вы уже знаете весь Коран,You already know the whole Quran,Шумо тамоми Қуръонро аллакай медонед
+OnboardingCopy:onboardingCopy.allKnownCustom,Вы уже знаете все выбранные суры,You already know all the chosen surahs,Шумо ҳамаи сураҳои интихобшударо аллакай медонед
+OnboardingCopy:onboardingCopy.customEmpty,"Выберите суры в том порядке, в каком будете их учить",Choose surahs in the order you will learn them,"Сураҳоро ба тартибе интихоб кунед, ки онҳоро меомӯзед"
+OnboardingCopy:onboardingCopy.customOrderHint,Порядок — как вы выбрали,In the order you chose them,Тартиб — чунон ки интихоб кардед
+OnboardingCopy:onboardingCopy.presetReadOnly,Пока только читать и слушать,Just read and listen for now,Ҳоло танҳо хондан ва гӯш кардан
+OnboardingCopy:onboardingCopy.readyTitle,План готов,Your plan is ready,Нақша тайёр аст
+OnboardingCopy:onboardingCopy.readySubtitle,Вот с чего мы начнём.,Here is where we start.,Мо аз ин ҷо оғоз мекунем.
+OnboardingCopy:onboardingCopy.readyLessonFmt,Урок 1: {range} · {min},Lesson 1: {range} · {min},Дарси 1: {range} · {min}
+OnboardingCopy:onboardingCopy.readyKnownFmt,Знаете: {count} — будем повторять,You know: {count} — we will review them,Медонед: {count} — такрор мекунем
+OnboardingCopy:onboardingCopy.readyForecastFmt,{name}: закончите ≈ {date},{name}: you will finish ≈ {date},{name}: анҷом медиҳед ≈ {date}
+OnboardingCopy:onboardingCopy.readyStart,Начать первый урок,Start the first lesson,Оғози дарси якум
+OnboardingCopy:onboardingCopy.readyPerDay,Аятов в день,Ayahs a day,Оят дар як рӯз
+OnboardingCopy:onboardingCopy.readyFewer,Меньше аятов в день,Fewer ayahs a day,Оятҳои камтар дар як рӯз
+OnboardingCopy:onboardingCopy.readyMore,Больше аятов в день,More ayahs a day,Оятҳои бештар дар як рӯз
+OnboardingCopy:onboardingCopy.readyMinutesFmt,{min}–{max} {unit} в день,{min}–{max} {unit} a day,{min}–{max} {unit} дар як рӯз
+OnboardingCopy:onboardingCopy.finishFailed,Не получилось сохранить. Попробуйте ещё раз.,Couldn’t save. Please try again.,Сабт нашуд. Боз кӯшиш кунед.
+PagesCopy:pagesCopy.openAsText,Открыть текстом,Open as text,Бо матн кушодан
+PagesCopy:pagesCopy.openAsPages,Открыть страницами,Open as pages,Бо саҳифаҳо кушодан
+PagesCopy:pagesCopy.notLoaded,Страница не загружена. Нужен интернет один раз,Page not loaded. The internet is needed once,Саҳифа бор нашудааст. Як бор интернет лозим аст
+PagesCopy:pagesCopy.retry,Ещё раз,Retry,Бори дигар
+PagesCopy:pagesCopy.pageOfPattern,Страница {n} из 604,Page {n} of 604,Саҳифаи {n} аз 604
+PagesCopy:pagesCopy.downloadsSection,Страницы мусхафа,Mushaf pages,Саҳифаҳои мусҳаф
+PagesCopy:pagesCopy.downloadsHint,Раскладка и шрифты режима «Страницы»: с ними страницы открываются без интернета.,"The layout and fonts of the ""Pages"" mode: with them the pages open without the internet.",Тарҳбандӣ ва шрифтҳои ҳолати «Саҳифаҳо»: бо онҳо саҳифаҳо бе интернет кушода мешаванд.
+PagesCopy:pagesCopy.downloadsJuzTitle,Страницы джуза {n},Pages of juz {n},Саҳифаҳои ҷузъи {n}
+PagesCopy:pagesCopy.downloadsAllTitle,Все 604 страницы,All 604 pages,Ҳамаи 604 саҳифа
+PagesCopy:pagesCopy.downloadsPagesCount,{n} стр.,{n} pages,{n} саҳ.
+PagesCopy:pagesCopy.downloadsFailedPages,Не скачано страниц: {n},{n} pages did not download,{n} саҳифа боргирӣ нашуд
+PauseCopy:pauseCopy.rowTitle,Пауза,Pause,Таваққуф
+PauseCopy:pauseCopy.rowSubtitle,Остановить уроки на несколько дней,Stop the lessons for a few days,Дарсҳоро барои чанд рӯз қатъ кардан
+PauseCopy:pauseCopy.rowActivePattern,На паузе до {date},On pause until {date},Таваққуф то {date}
+PauseCopy:pauseCopy.extend,Продлить,Extend,Дароз кардан
+PauseCopy:pauseCopy.resumeNow,Продолжить сейчас,Continue now,Ҳозир идома додан
+PauseCopy:pauseCopy.sheetTitle,Пауза плана,Pause the plan,Таваққуфи нақша
+PauseCopy:pauseCopy.extendTitle,Продлить паузу,Extend the pause,Дароз кардани таваққуф
+PauseCopy:pauseCopy.daysQuestion,На сколько дней,For how many days,Барои чанд рӯз
+PauseCopy:pauseCopy.less,Меньше дней,Fewer days,Камтар рӯз
+PauseCopy:pauseCopy.more,Больше дней,More days,Бештар рӯз
+PauseCopy:pauseCopy.infoPattern,"Уроки вернутся {date}. Повторения сдвинутся на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days}; your days in a row are kept.,"Дарсҳо {date} бармегарданд. Такрорҳо {days} ба таъхир меафтанд, рӯзҳои пай дар пай нигоҳ дошта мешаванд."
+PauseCopy:pauseCopy.extendInfoPattern,"Уроки вернутся {date}. Повторения сдвинутся ещё на {days}, дни подряд сохранятся.",Lessons return on {date}. Reviews will move by {days} more; your days in a row are kept.,"Дарсҳо {date} бармегарданд. Такрорҳо боз {days} ба таъхир меафтанд, рӯзҳои пай дар пай нигоҳ дошта мешаванд."
+PauseCopy:pauseCopy.confirmPause,Поставить на паузу,Pause the plan,Таваққуф гузоштан
+PauseCopy:pauseCopy.confirmExtend,Продлить паузу,Extend the pause,Таваққуфро дароз кардан
+PauseCopy:pauseCopy.resumeTitle,Продолжить сейчас?,Continue now?,Ҳозир идома дода шавад?
+PauseCopy:pauseCopy.resumeBody,"Уроки вернутся сегодня, повторения встанут на прежние места. Дни подряд сохранятся.",Lessons come back today and reviews return to their places. Your days in a row are kept.,"Дарсҳо имрӯз бармегарданд, такрорҳо ба ҷои пештараашон меистанд. Рӯзҳои пай дар пай нигоҳ дошта мешаванд."
+PauseCopy:pauseCopy.resumeConfirm,Продолжить,Continue,Идома додан
+PauseCopy:pauseCopy.cancel,Отмена,Cancel,Бекор кардан
+PauseCopy:pauseCopy.cardTitlePattern,План на паузе до {date},Plan paused until {date},Нақша то {date} дар таваққуф аст
+PauseCopy:pauseCopy.cardBodyPattern,Уроки вернутся {date}. Дни подряд сохранены.,Lessons return on {date}. Your days in a row are kept.,Дарсҳо {date} бармегарданд. Рӯзҳои пай дар пай нигоҳ дошта шудаанд.
+PauseCopy:pauseCopy.lessonBodyPattern,Уроки вернутся {date}.,Lessons return on {date}.,Дарсҳо {date} бармегарданд.
+PauseCopy:pauseCopy.pausedToastPattern,План на паузе до {date},Plan paused until {date},Нақша то {date} дар таваққуф аст
+PauseCopy:pauseCopy.resumedToast,Уроки возобновлены,Lessons are back,Дарсҳо аз нав оғоз шуданд
+PauseCopy:pauseCopy.failed,Не удалось сохранить,Couldn’t save,Сабт кардан нашуд
+PlanCopy:aboutMinutesLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""минуты"" else ""минут""}",,
+PlanCopy:remaining.#1,Осталось $remaining из $total аятов,$remaining of $total ayahs left,Монд: $remaining аз $total оят
+PlanCopy:dayAndMonth.#1,,"$dayAndMonth, ${date.year}",
+PlanCopy:minutesLabel.#1,"$n ${russianPlural(n, ""минуту"", ""минуты"", ""минут"")}","$n ${if (n == 1) ""minute"" else ""minutes""}",$n дақиқа
+PlanCopy:daysLabel.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n рӯз
+PlanCopy:sign.#1,"$whole ${russianPlural(whole, ""страницу"", ""страницы"", ""страниц"")}","$whole ${if (whole == 1) ""page"" else ""pages""}",$whole саҳифа
+PlanCopy:number.#1,$number страницы,$number pages,$number саҳифа
+PlanCopy:planCopy.title,Мой план,My plan,Нақшаи ман
+PlanCopy:planCopy.back,Назад,Back,Бозгашт
+PlanCopy:planCopy.sectionWhat,Что учу,What I learn,Чиро аз бар мекунам
+PlanCopy:planCopy.scopeJuz30,Джуз Амма,Juz Amma,Ҷузъи Амма
+PlanCopy:planCopy.scopeJuz29,Джуз Табарак,Juz Tabarak,Ҷузъи Табораку
+PlanCopy:planCopy.scopeFromStart,С начала,From the start,Аз аввал
+PlanCopy:planCopy.scopeCustom,Свои суры,My surahs,Сураҳои худам
+PlanCopy:planCopy.describeJuz30,С конца: от коротких сур к длинным (114 → 78),From the end: short surahs first (114 → 78),Аз охир: аз сураҳои кӯтоҳ ба дароз (114 → 78)
+PlanCopy:planCopy.describeJuz29,От коротких сур к длинным (77 → 67),Short surahs first (77 → 67),Аз сураҳои кӯтоҳ ба дароз (77 → 67)
+PlanCopy:planCopy.describeFromStart,По порядку мусхафа (1 → 114),In the order of the mushaf (1 → 114),Бо тартиби мусҳаф (1 → 114)
+PlanCopy:planCopy.describeCustom,Ваш список и порядок,Your list and your order,Рӯйхат ва тартиби шумо
+PlanCopy:planCopy.editOrder,Изменить порядок,Change the order,Тағйири тартиб
+PlanCopy:planCopy.addSurah,Добавить суру,Add a surah,Илова кардани сура
+PlanCopy:planCopy.remove,Убрать,Remove,Хориҷ кардан
+PlanCopy:planCopy.dragHandle,Перетащить,Drag,Кашидан
+PlanCopy:planCopy.moveUp,Выше,Move up,Боло
+PlanCopy:planCopy.moveDown,Ниже,Move down,Поён
+PlanCopy:planCopy.showAllPattern,Показать все ({n}),Show all ({n}),Ҳамаро нишон додан ({n})
+PlanCopy:planCopy.showLess,Свернуть,Show less,Пинҳон кардан
+PlanCopy:planCopy.queueEmpty,Добавьте хотя бы одну суру,Add at least one surah,Ақалан як сура илова кунед
+PlanCopy:planCopy.learnedMark,пройдена,covered,гузашта шуд
+PlanCopy:planCopy.currentMark,сейчас,now,ҳозир
+PlanCopy:planCopy.sectionPace,Темп,Pace,Суръат
+PlanCopy:planCopy.modePerDay,Аятов в день,Ayahs a day,Оят дар як рӯз
+PlanCopy:planCopy.modeByDate,Закончить к дате,Finish by a date,То сана
+PlanCopy:planCopy.perDayLabel,аятов в день,ayahs a day,оят дар як рӯз
+PlanCopy:planCopy.finishBy,Закончить к,Finish by,Анҷом то
+PlanCopy:planCopy.needPerDayPattern,нужно {ayahs} в день,you need {ayahs} a day,лозим аст: {ayahs} дар як рӯз
+PlanCopy:planCopy.minutesPerDayPattern,≈ {n} в день,≈ {n} a day,≈ {n} дар як рӯз
+PlanCopy:planCopy.longLessonPattern,Это около {n} минут в день — урок будет длинным,That is about {n} minutes a day — the lesson will be long,Ин тақрибан {n} дақиқа дар як рӯз аст — дарс дароз мешавад
+PlanCopy:planCopy.tooFastPattern,"Слишком быстро: нужно {ayahs} в день, а в плане не больше 20.","Too fast: that needs {ayahs} a day, and a plan allows at most 20.","Хеле тез: {ayahs} дар як рӯз лозим аст, дар нақша на бештар аз 20 мешавад."
+PlanCopy:planCopy.sectionOld,Круг старого,Review circle,Давраи кӯҳна
+PlanCopy:planCopy.oldTitlePattern,Повторять всё выученное за {n},Review everything memorized over {n},Ҳамаи аз бар шударо дар {n} такрор кардан
+PlanCopy:planCopy.oldPagesPattern,≈ {pages} в день,≈ {pages} a day,≈ {pages} дар як рӯз
+PlanCopy:planCopy.oldNone,"Когда появится выученное, здесь будет видно, сколько страниц в день вы повторяете.","Once something is memorized, this shows how many pages a day you review.","Вақте чизе аз бар шавад, дар ин ҷо менамояд, ки чанд саҳифа дар як рӯз такрор мекунед."
+PlanCopy:planCopy.oldHintPattern,Это около {minutes} в день. Круг в {days} — около {target}.,That is about {minutes} a day. A circle of {days} is about {target}.,Ин тақрибан {minutes} дар як рӯз аст. Давра дар {days} — тақрибан {target}.
+PlanCopy:planCopy.oldSetDaysPattern,Поставить круг в {days},Set the circle to {days},Давраро ба {days} танзим кунед
+PlanCopy:planCopy.sectionForecast,Прогноз,Forecast,Пешгӯӣ
+PlanCopy:planCopy.finishOnPattern,Закончите ≈ {date},You will finish ≈ {date},Анҷом медиҳед ≈ {date}
+PlanCopy:planCopy.finished,Все суры плана пройдены,All the surahs of the plan are covered,Ҳамаи сураҳои нақша гузашта шуданд
+PlanCopy:planCopy.forecastEmpty,"Добавьте суры, чтобы увидеть прогноз",Add surahs to see the forecast,Барои пешгӯӣ сураҳо илова кунед
+PlanCopy:planCopy.behindPattern,отстаёте на {ayahs},you are {ayahs} behind,{ayahs} ақиб мондаед
+PlanCopy:planCopy.save,Сохранить,Save,Сабт кардан
+PlanCopy:planCopy.create,Создать план,Create plan,Сохтани нақша
+PlanCopy:planCopy.savedToast,План сохранён,Plan saved,Нақша сабт шуд
+PlanCopy:planCopy.saveFailed,Не удалось сохранить план,Couldn’t save the plan,Нақшаро сабт кардан нашуд
+PlanCopy:planCopy.delete,Удалить план,Delete plan,Нест кардани нақша
+PlanCopy:planCopy.deleteTitle,Удалить план?,Delete the plan?,Нақша нест карда шавад?
+PlanCopy:planCopy.deleteBody,Выученное останется: пропадут только очередь и темп.,What you memorized stays: only the queue and the pace go.,Аз бар шуда мемонад: танҳо навбат ва суръат нест мешаванд.
+PlanCopy:planCopy.deleteConfirm,Удалить,Delete,Нест кардан
+PlanCopy:planCopy.deletedToast,План удалён,Plan deleted,Нақша нест шуд
+PlanCopy:planCopy.cancel,Отмена,Cancel,Бекор
+PlanCopy:planCopy.unsavedTitle,Сохранить изменения?,Save the changes?,Тағйиротро сабт кунем?
+PlanCopy:planCopy.unsavedBody,Изменения плана ещё не сохранены.,The changes to the plan are not saved yet.,Тағйироти нақша ҳоло сабт нашудааст.
+PlanCopy:planCopy.discard,Не сохранять,Don’t save,Сабт накардан
+PlanCopy:planCopy.keepEditing,Продолжить,Keep editing,Идома додан
+PlanCopy:planCopy.addTitle,Добавить суру,Add a surah,Илова кардани сура
+PlanCopy:planCopy.searchPlaceholder,Сура или номер,Surah or number,Сура ё рақам
+PlanCopy:planCopy.clearSearch,Очистить,Clear,Пок кардан
+PlanCopy:planCopy.added,Добавлена,Added,Илова шуд
+PlanCopy:planCopy.noResults,Ничего не нашлось,Nothing found,Чизе ёфт нашуд
+PlanCopy:planCopy.done,Готово,Done,Тайёр
+PlanCopy:planCopy.pickDate,Выберите дату,Choose a date,Санаро интихоб кунед
+PlanCopy:planCopy.ok,Готово,Done,Тайёр
+PlanCopy:planCopy.months,января,January,январ
+PlanCopy:planCopy.#1,февраля,February,феврал
+PlanCopy:planCopy.#2,марта,March,март
+PlanCopy:planCopy.#3,апреля,April,апрел
+PlanCopy:planCopy.#4,мая,May,май
+PlanCopy:planCopy.#5,июня,June,июн
+PlanCopy:planCopy.#6,июля,July,июл
+PlanCopy:planCopy.#7,августа,August,август
+PlanCopy:planCopy.#8,сентября,September,сентябр
+PlanCopy:planCopy.#9,октября,October,октябр
+PlanCopy:planCopy.#10,ноября,November,ноябр
+PlanCopy:planCopy.#11,декабря,December,декабр
+PlayerRepeatCopy:playerRepeatCopy.reciterRow,Чтец,Reciter,Қорӣ
+PlayerRepeatCopy:playerRepeatCopy.repeatTitle,Повтор,Repeat,Такрор
+PlayerRepeatCopy:playerRepeatCopy.modeNone,Нет,Off,Не
+PlayerRepeatCopy:playerRepeatCopy.modeAyah,Аят,Ayah,Оят
+PlayerRepeatCopy:playerRepeatCopy.modePassage,Отрывок,Passage,Порча
+PlayerRepeatCopy:playerRepeatCopy.ayahHint,"Каждый аят звучит столько раз, сколько выбрано.",Every ayah plays as many times as chosen.,"Ҳар оят ҳамон қадар бор садо медиҳад, ки интихоб шудааст."
+PlayerRepeatCopy:playerRepeatCopy.passageHint,"Звучит выбранный отрывок, снова и снова.",The chosen passage plays again and again.,Порчаи интихобшуда бори дигар ва дигар садо медиҳад.
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceTitle,Следующий аят автоматически,Next ayah automatically,Ояти баъдӣ худкор
+PlayerRepeatCopy:playerRepeatCopy.autoAdvanceHint,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Пас аз такрорҳо садо худаш идома меёбад.
+PlayerRepeatCopy:playerRepeatCopy.statusWord,Повтор,Repeat,Такрор
+PlayerRepeatCopy:playerRepeatCopy.statusAyah,аят,ayah,оят
+PlayerRepeatCopy:playerRepeatCopy.statusPassage,отрывок,passage,порча
+ProgressCopy:heroAyahs.#1,"Пройдено: ${ayahCountLabel(covered, language)} · выучено: $learned","Covered: ${ayahCountLabel(covered, language)} · memorized: $learned","Гузашта: ${ayahCountLabel(covered, language)} · аз бар шуда: $learned"
+ProgressCopy:hardCountLabel.#1,"$n ${if (n % 10 == 1 && n % 100 != 11) ""трудный"" else ""трудных""}",$n hard,$n душвор
+ProgressCopy:streakWordsLabel.last,дней подряд,,
+ProgressCopy:streakWordsLabel.#1,день подряд,day in a row,рӯзи пайваста
+ProgressCopy:streakWordsLabel.#2,дня подряд,days in a row,
+ProgressCopy:streakWordsLabel.#3,дней подряд,,
+ProgressCopy:progressCopy.heroWholePattern,Весь Коран: {s},Whole Quran: {s},Тамоми Қуръон: {s}
+ProgressCopy:progressCopy.heroMemorizedPattern,Наизусть: {n},By heart: {n},Аз ёд: {n}
+ProgressCopy:progressCopy.hardBody,"Аяты, где вы чаще ошибались",Ayahs where you slipped most often,"Оятҳое, ки бештар хато кардед"
+ProgressCopy:progressCopy.weakestPattern,"Слабее всего: {name}, {p}","Weakest: {name}, {p}","Заифтарин: {name}, {p}"
+ProgressCopy:progressCopy.ramadanSummary,Итоги Рамадана,Ramadan in review,Хулосаи Рамазон
+ProgressCopy:progressCopy.ramadanSummaryBody,Что вы прочитали и выучили за месяц,What you read and learned over the month,Он чӣ дар моҳ хондед ва аз бар кардед
+ProgressCopy:progressCopy.reportWeekImage,Картинка за неделю,Picture for the week,Тасвир барои ҳафта
+ProgressCopy:progressCopy.reportOtherOptions,Другие варианты,Other options,Дигар имкониятҳо
+ProgressCopy:progressCopy.title,Прогресс,Progress,Пешрафт
+ProgressCopy:progressCopy.back,Назад,Back,Бозгашт
+ProgressCopy:progressCopy.ringDescriptionPattern,"{p}%: пройдено {a} из {b} аятов, выучено {l}","{p}%: {a} of {b} ayahs covered, {l} memorized","{p}%: {a} аз {b} оят гузашт, {l} аз бар шуд"
+ProgressCopy:progressCopy.knownPattern,Выучено: {n},Memorized: {n},Аз бар шуд: {n}
+ProgressCopy:progressCopy.learningPattern,Учу: {n},Learning: {n},Аз бар мекунам: {n}
+ProgressCopy:progressCopy.planTitle,План,Plan,Нақша
+ProgressCopy:progressCopy.planNoneTitle,Плана пока нет,No plan yet,Нақша ҳоло нест
+ProgressCopy:progressCopy.planNoneBody,Составьте план — здесь появится прогноз окончания,Make a plan and the finish forecast will show up here,Нақша тартиб диҳед — ин ҷо пешбинии анҷом пайдо мешавад
+ProgressCopy:progressCopy.planCreate,Составить план,Make a plan,Тартиб додани нақша
+ProgressCopy:progressCopy.planFinishPattern,{scope}: закончите ≈ {date},{scope}: you will finish ≈ {date},{scope}: анҷом медиҳед ≈ {date}
+ProgressCopy:progressCopy.planFinishedPattern,{scope}: все суры пройдены,{scope}: all surahs covered,{scope}: ҳамаи сураҳо гузашта шуданд
+ProgressCopy:progressCopy.planBehindPattern,Отстаёте на {ayahs},You are {ayahs} behind,{ayahs} ақиб мондаед
+ProgressCopy:progressCopy.planAhead,Идёте с опережением,You are ahead of schedule,Аз ҷадвал пеш мераведед
+ProgressCopy:progressCopy.planOnTrack,Идёте по графику,You are on schedule,Мувофиқи ҷадвал пеш мераведед
+ProgressCopy:progressCopy.planNeedPacePattern,"Чтобы успеть к сроку, нужно {ayahs} в день",To make the date you need {ayahs} a day,Барои ба мӯҳлат расидан дар як рӯз {ayahs} лозим аст
+ProgressCopy:progressCopy.planRingPattern,{scope}: {a} из {b} · {p} %,{scope}: {a} of {b} · {p}%,{scope}: {a} аз {b} · {p}%
+ProgressCopy:progressCopy.wholeQuranPattern,Весь Коран: {a} из {b} · выучено {l},Whole Quran: {a} of {b} · memorized {l},Тамоми Қуръон: {a} аз {b} · аз бар шуд {l}
+ProgressCopy:progressCopy.tileStreak,Дней подряд,Days in a row,Рӯзи пайваста
+ProgressCopy:progressCopy.tileToday,Сегодня,Today,Имрӯз
+ProgressCopy:progressCopy.lessonDone,Урок выполнен,Lesson done,Дарс иҷро шуд
+ProgressCopy:progressCopy.lessonLeftPattern,Осталось {a} из {b},{a} of {b} left,Монд: {a} аз {b}
+ProgressCopy:progressCopy.lessonNone,Урока нет,No lesson,Дарс нест
+ProgressCopy:progressCopy.tileRetention,"Вспомнили с первого раза, 30 дней","Recalled first time, 30 days","Бори аввал ба ёд омад, 30 рӯз"
+ProgressCopy:progressCopy.tileHard,Трудных аятов сейчас,Hard ayahs now,Оятҳои душвор ҳоло
+ProgressCopy:progressCopy.activityTitle,Неделя занятий,This week,Ҳафтаи машғулият
+ProgressCopy:progressCopy.activityEmpty,Выучите отрывок или повторите — здесь вырастут столбики.,Learn a passage or review one and the bars will grow here.,Порчаеро аз бар кунед ё такрор намоед — ин ҷо сутунҳо меафзоянд.
+ProgressCopy:progressCopy.activityNew,Новое,New,Нав
+ProgressCopy:progressCopy.activityReviewed,Повторено,Reviewed,Такрор шуд
+ProgressCopy:progressCopy.activityNone,без занятий,no activity,бе машғулият
+ProgressCopy:progressCopy.today,Сегодня,Today,Имрӯз
+ProgressCopy:progressCopy.months,янв,Jan,янв
+ProgressCopy:progressCopy.#1,фев,Feb,фев
+ProgressCopy:progressCopy.#2,мар,Mar,мар
+ProgressCopy:progressCopy.#3,апр,Apr,апр
+ProgressCopy:progressCopy.#4,мая,May,май
+ProgressCopy:progressCopy.#5,июн,Jun,июн
+ProgressCopy:progressCopy.#6,июл,Jul,июл
+ProgressCopy:progressCopy.#7,авг,Aug,авг
+ProgressCopy:progressCopy.#8,сен,Sep,сен
+ProgressCopy:progressCopy.#9,окт,Oct,окт
+ProgressCopy:progressCopy.#10,ноя,Nov,ноя
+ProgressCopy:progressCopy.#11,дек,Dec,дек
+ProgressCopy:progressCopy.datePattern,{d} {m},{m} {d},{d} {m}
+ProgressCopy:progressCopy.mapTitle,Карта Корана,Quran map,Харитаи Қуръон
+ProgressCopy:progressCopy.mapExpand,Показать карту,Show the map,Нишон додани харита
+ProgressCopy:progressCopy.mapCollapse,Скрыть карту,Hide the map,Пинҳон кардани харита
+ProgressCopy:progressCopy.mapHint,"Нажмите на ячейку, чтобы увидеть суру",Tap a cell to see the surah,"Ба ҳуҷайра зер кунед, то сура намоён шавад"
+ProgressCopy:progressCopy.statusNotStarted,Не начато,Not started,Оғоз нашудааст
+ProgressCopy:progressCopy.statusLearning,Учу,Learning,Аз бар мекунам
+ProgressCopy:progressCopy.statusLearned,Выучено,Memorized,Аз бар шуд
+ProgressCopy:progressCopy.ayahsOfPattern,{a} из {b} аятов,{a} of {b} ayahs,{a} аз {b} оят
+ProgressCopy:progressCopy.open,Открыть,Open,Кушодан
+ProgressCopy:progressCopy.juzTitle,Джузы,Juz,Ҷузъҳо
+ProgressCopy:progressCopy.juzHint,Нажмите на джуз — Коран откроется на его начале,Tap a juz to open the reader at its start,Ба ҷузъ зер кунед — хонанда аз аввали он кушода мешавад
+ProgressCopy:progressCopy.juzPattern,Джуз {n},Juz {n},Ҷузъи {n}
+ProgressCopy:progressCopy.hardTitle,Трудные места,Hard spots,Ҷойҳои душвор
+ProgressCopy:progressCopy.hardNoneTitle,Пока нет трудных мест,No hard places yet,Ҳоло ҷойҳои душвор нест
+ProgressCopy:progressCopy.hardNoneBody,Они появятся после первых проверок в уроке.,They appear after the first checks in a lesson.,Онҳо баъд аз санҷишҳои аввал дар дарс пайдо мешаванд.
+ProgressCopy:progressCopy.hardMorePattern,Ещё {n},{n} more,Боз {n}
+ProgressCopy:progressCopy.hardLess,Свернуть,Show less,Ҷамъ кардан
+ProgressCopy:progressCopy.hardAyahDescriptionPattern,"{name}, аят {n}","{name}, ayah {n}","{name}, оят {n}"
+ProgressCopy:progressCopy.reportAction,Отчёт для устаза,Report for your teacher,Ҳисобот барои устод
+ProgressCopy:progressCopy.reportCardBody,"Что выучено и повторено за неделю или месяц, трудные аяты и дни подряд — картинкой и текстом для Telegram или WhatsApp.","What you learned and reviewed over a week or a month, hard ayahs and your days in a row: a picture and a text for Telegram or WhatsApp.","Чӣ аз бар шуд ва такрор шуд дар як ҳафта ё як моҳ, оятҳои душвор ва силсила — ҳамчун тасвир ва матн барои Telegram ё WhatsApp."
+ProgressCopy:progressCopy.reportRowBody,"За неделю или месяц: картинкой, PDF или текстом","A week or a month, as a picture, PDF or text","Як ҳафта ё як моҳ: тасвир, PDF ё матн"
+ProgressCopy:progressCopy.reportShare,Поделиться отчётом,Share the report,Фиристодани ҳисобот
+ProgressCopy:progressCopy.sheetBody,За какой период?,Which period?,Барои кадом давра?
+ProgressCopy:progressCopy.periodWeek,За неделю,Past week,Барои ҳафта
+ProgressCopy:progressCopy.periodMonth,За месяц,Past month,Барои моҳ
+ProgressCopy:progressCopy.withImage,С картинкой,With a picture,Бо тасвир
+ProgressCopy:progressCopy.withImageHint,Картинка-карточка и текст вместе,A card image together with the text,Тасвири корт бо матн якҷоя
+ProgressCopy:progressCopy.shareFailed,Не удалось подготовить отчёт,Couldn’t prepare the report,Ҳисоботро тайёр кардан нашуд
+ProgressCopy:progressCopy.chooserTitle,Отправить отчёт,Send the report,Фиристодани ҳисобот
+ProgressCopy:progressCopy.emptyTitle,Здесь появится ваш прогресс,Your progress will appear here,Пешрафти шумо дар ин ҷо пайдо мешавад
+ProgressCopy:progressCopy.emptyBody,Выучите первый отрывок в уроке или отметьте суру «Выучено» — и карта Корана оживёт.,"Learn your first passage in the lesson, or mark a surah as “Memorized”, and the Quran map will come to life.",Нахустин порчаро дар дарс аз бар кунед ё сураро «Аз бар шуд» ишора намоед — ва харитаи Қуръон зинда мешавад.
+ProgressCopy:progressCopy.emptyAction,Составить план,Make a plan,Тартиб додани нақша
+ProgressCopy:reportCopy.title,Отчёт по хифзу,Hifz report,Ҳисобот оид ба ҳифз
+ProgressCopy:reportCopy.totalPattern,Пройдено: {a} из {b} аятов · выучено: {l},Covered: {a} of {b} ayahs · memorized: {l},Гузашта: {a} аз {b} оят · аз бар шуда: {l}
+ProgressCopy:reportCopy.newLabel,Пройдено новое,Newly covered,Нав гузашта
+ProgressCopy:reportCopy.none,нет,none,нест
+ProgressCopy:reportCopy.reviewedLabel,Повторено,Reviewed,Такрор шуд
+ProgressCopy:reportCopy.surahsPattern,Суры: {list},Surahs: {list},Сураҳо: {list}
+ProgressCopy:reportCopy.moreSurahsPattern,и ещё {n},and {n} more,ва боз {n}
+ProgressCopy:reportCopy.retentionLabel,Вспомнено без ошибок,Recalled first time,Бори аввал ба ёд омад
+ProgressCopy:reportCopy.hardLabel,Трудные аяты,Hard ayahs,Оятҳои душвор
+ProgressCopy:reportCopy.activeDaysLabel,Дней с занятиями,Days with practice,Рӯзҳои машғулият
+ProgressCopy:reportCopy.streakLabel,Дней подряд,Days in a row,Рӯзи пайваста
+ProgressCopy:reportCopy.planLabel,План,Plan,Нақша
+ProgressCopy:reportCopy.finishPattern,Прогноз окончания: ≈ {date},Expected finish: ≈ {date},Пешбинии анҷом: ≈ {date}
+ProgressCopy:reportCopy.finishedText,все суры плана пройдены,all surahs of the plan are covered,ҳамаи сураҳои нақша гузашта шуданд
+ProgressCopy:reportCopy.behindPattern,Отставание от срока: {ayahs},Behind schedule: {ayahs},Аз мӯҳлат ақиб: {ayahs}
+ProgressCopy:reportCopy.aheadText,Опережает срок,Ahead of schedule,Аз мӯҳлат пеш
+ProgressCopy:reportCopy.onTrackText,Идёт по графику,On schedule,Мувофиқи ҷадвал
+ProgressCopy:reportCopy.needPacePattern,Для срока нужно {ayahs} в день,Needs {ayahs} a day to meet the date,Барои мӯҳлат дар як рӯз {ayahs} лозим
+QuizCopy:leaveTitle.#1,Закончить тест?,End the test?,Тестро тамом кунем?
+QuizCopy:leaveBody.#1,Ответы этого теста не сохранятся.,Your answers in this test will not be saved.,Ҷавобҳои ин тест нигоҳ дошта намешаванд.
+QuizCopy:leaveStay.#1,Продолжить,Keep going,Идома додан
+QuizCopy:leaveConfirm.#1,Закончить,End,Тамом кардан
+QuizCopy:questionCountLabel.#1,"$n ${russianPlural(n, ""вопрос"", ""вопроса"", ""вопросов"")}","$n ${if (n == 1) ""question"" else ""questions""}",$n савол
+QuizCopy:quizCopy.title,Тест,Test,Тест
+QuizCopy:quizCopy.back,Назад,Back,Бозгашт
+QuizCopy:quizCopy.loadingMessage,Готовим вопросы,Preparing the questions,Саволҳо омода мешаванд
+QuizCopy:quizCopy.entrySubtitlePattern,{questions} по пройденному,{questions} on what you know,{questions} аз рӯи гузаштаҳо
+QuizCopy:quizCopy.lessonButtonPattern,Тест · {questions},Test · {questions},Тест · {questions}
+QuizCopy:quizCopy.progressPattern,{a} из {b},{a} of {b},{a} аз {b}
+QuizCopy:quizCopy.continueTitle,Продолжите аят,Continue the ayah,Оятро идома диҳед
+QuizCopy:quizCopy.continueHint,"Вспомните, как он продолжается.",Recall how it continues.,"Ба ёд оред, ки он чӣ тавр идома меёбад."
+QuizCopy:quizCopy.nextTitle,Какой аят дальше?,Which ayah comes next?,Ояти минбаъда кадом аст?
+QuizCopy:quizCopy.nextHint,Вспомните следующий аят.,Recall the next ayah.,Ояти навбатиро ба ёд оред.
+QuizCopy:quizCopy.whatNext,Что дальше?,What comes next?,Минбаъд чӣ?
+QuizCopy:quizCopy.startTitle,С чего начинается сура,How the surah begins,Сура аз чӣ оғоз мешавад
+QuizCopy:quizCopy.startHint,Вспомните первый аят этой суры.,Recall the first ayah of this surah.,Ояти аввали ин сураро ба ёд оред.
+QuizCopy:quizCopy.orderTitle,Расставьте по порядку,Put them in order,Бо тартиб гузоред
+QuizCopy:quizCopy.orderHint,"Нажимайте на аяты по порядку, как они идут в суре.",Tap the ayahs in the order they come in the surah.,"Оятҳоро ба тартибе пахш кунед, ки дар сура омадаанд."
+QuizCopy:quizCopy.whereTitle,Где этот аят?,Where is this ayah?,Ин оят аз кадом сура аст?
+QuizCopy:quizCopy.whereHint,"Выберите суру, из которой этот аят.",Choose the surah this ayah is from.,"Сураеро интихоб кунед, ки ин оят аз он аст."
+QuizCopy:quizCopy.tellApartTitle,Сравните похожие аяты,Compare similar ayahs,Оятҳои шабеҳро муқоиса кунед
+QuizCopy:quizCopy.tellApartHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",Ҳар ду оятро аз оғози умумӣ ба ёд оред. Сипас муқоиса кунед.
+QuizCopy:quizCopy.hiddenText,Текст скрыт,Text is hidden,Матн пинҳон аст
+QuizCopy:quizCopy.show,Показать,Show,Нишон диҳед
+QuizCopy:quizCopy.knew,Знал,Knew it,Медонистам
+QuizCopy:quizCopy.didNotKnow,Не знал,Didn’t know,Намедонистам
+QuizCopy:quizCopy.check,Проверить,Check,Санҷидан
+QuizCopy:quizCopy.clearOrder,Сначала,Start over,Аз нав
+QuizCopy:quizCopy.next,Дальше,Next,Минбаъд
+QuizCopy:quizCopy.seeResult,Итог,Result,Натиҷа
+QuizCopy:quizCopy.right,Верно,Correct,Дуруст
+QuizCopy:quizCopy.wrong,Не совсем,Not quite,Комилан не
+QuizCopy:quizCopy.correctOrder,Правильный порядок,The right order,Тартиби дуруст
+QuizCopy:quizCopy.itIsSurahPattern,Это сура {name},It is {name},Ин сураи {name} аст
+QuizCopy:quizCopy.orderPlacePattern,Место {a},Place {a},Ҷои {a}
+QuizCopy:quizCopy.ayahPattern,Аят {a},Ayah {a},Оят {a}
+QuizCopy:quizCopy.resultPattern,Знал {a} из {b},Knew {a} of {b},Аз {b} то {a}-ро медонистам
+QuizCopy:quizCopy.allRight,Все ответы верные.,Every answer was right.,Ҳамаи ҷавобҳо дуруст буданд.
+QuizCopy:quizCopy.missedHeader,К чему стоит вернуться,Worth going back to,Ба чӣ бояд баргашт
+QuizCopy:quizCopy.markedNote,"Аяты, в которых ошибся в тексте, отмечены как трудные.",Ayahs you got wrong in the text are marked as difficult.,"Оятҳое, ки матнашон хато шуд, ҳамчун душвор қайд шуданд."
+QuizCopy:quizCopy.openInReader,Открыть в Коране,Open in the reader,Дар хонанда кушодан
+QuizCopy:quizCopy.moreQuestionsPattern,Ещё {questions},Another {questions},{questions} дигар
+QuizCopy:quizCopy.done,Готово,Done,Тайёр
+QuizCopy:quizCopy.emptyTitle,Пока рано для теста,Too early for a test,Барои тест ҳоло барвақт аст
+QuizCopy:quizCopy.emptyBody,"Тест появится, когда пройдено хотя бы 5 аятов.",The test appears once at least 5 ayahs are covered.,Тест пас аз гузаштани ақаллан 5 оят пайдо мешавад.
+ReaderCopy:readerCopy.back,Назад,Back,Бозгашт
+ReaderCopy:readerCopy.textSettings,Вид текста,Text appearance,Намуди матн
+ReaderCopy:readerCopy.more,Ещё,More,Бештар
+ReaderCopy:readerCopy.readingProgress,Прогресс чтения,Reading progress,Пешрафти хониш
+ReaderCopy:readerCopy.ayah,Аят,Ayah,Оят
+ReaderCopy:readerCopy.meccan,Мекканская,Meccan,Маккӣ
+ReaderCopy:readerCopy.medinan,Мединская,Medinan,Маданӣ
+ReaderCopy:readerCopy.ofWord,из,of,аз
+ReaderCopy:readerCopy.ayahWord,аят,ayah,оят
+ReaderCopy:readerCopy.ayahWordFew,аята,ayahs,оят
+ReaderCopy:readerCopy.ayahWordMany,аятов,ayahs,оят
+ReaderCopy:readerCopy.goToAyah,Перейти к аяту…,Go to ayah…,Гузаштан ба оят…
+ReaderCopy:readerCopy.goToTitle,Перейти к аяту,Go to ayah,Гузаштан ба оят
+ReaderCopy:readerCopy.goTo,Перейти,Go,Гузаштан
+ReaderCopy:readerCopy.surahStatusTitle,Статус суры,Surah status,Ҳолати сура
+ReaderCopy:readerCopy.surahStatusHint,"«Выучено» добавит суру в повторения, «Учу» — в ваш план.","""Memorized"" adds the surah to your reviews, ""Learning"" adds it to your plan.","«Аз бар шуд» сураро ба такрорҳо, «Аз бар мекунам» — ба нақшаи шумо илова мекунад."
+ReaderCopy:readerCopy.notStarted,Не начато,Not started,Оғоз нашудааст
+ReaderCopy:readerCopy.learning,Учу,Learning,Аз бар мекунам
+ReaderCopy:readerCopy.learned,Выучено,Memorized,Аз бар шуд
+ReaderCopy:readerCopy.learnedToastFmt,{name} — выучено,{name} — memorized,{name} — аз бар шуд
+ReaderCopy:readerCopy.statusError,Не удалось обновить статус,Couldn't update the status,Навсозии ҳолат муяссар нашуд
+ReaderCopy:readerCopy.choiceLearning,Учу,Learning,Аз бар мекунам
+ReaderCopy:readerCopy.choiceKnown,Выучено,Memorized,Аз бар шуд
+ReaderCopy:readerCopy.removeLearnedOne,Убрать {n} выученный аят из повторений?,Remove {n} memorized ayah from your reviews?,{n} ояти аз баршударо аз такрорҳо мебароред?
+ReaderCopy:readerCopy.removeLearnedFew,Убрать {n} выученных аята из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ояти аз баршударо аз такрорҳо мебароред?
+ReaderCopy:readerCopy.removeLearnedMany,Убрать {n} выученных аятов из повторений?,Remove {n} memorized ayahs from your reviews?,{n} ояти аз баршударо аз такрорҳо мебароред?
+ReaderCopy:readerCopy.removeLearnedHint,Прогресс повторений этих аятов будет потерян.,The review progress of these ayahs will be lost.,Пешрафти такрори ин оятҳо гум мешавад.
+ReaderCopy:readerCopy.removeAction,Убрать,Remove,Баровардан
+ReaderCopy:readerCopy.cancelAction,Отмена,Cancel,Бекор кардан
+ReaderCopy:readerCopy.nextSurah,Следующая сура,Next surah,Сураи навбатӣ
+ReaderCopy:readerCopy.quranFinished,Вы дочитали Коран до конца,You have reached the end of the Quran,Шумо Қуръонро то охир хондед
+ReaderCopy:readerCopy.startOver,Начать сначала,Start over,Аз сари нав оғоз кардан
+ReaderCopy:readerCopy.notLoaded,Не удалось загрузить суру,Couldn't load the surah,Сура бор нашуд
+ReaderCopy:readerCopy.retry,Ещё раз,Retry,Бори дигар
+ReaderCopy:readerCopy.translationNotLoaded,Перевод не загружен,Translation not loaded,Тарҷума бор нашуд
+ReaderCopy:readerCopy.jumpToCurrent,К текущему аяту,Back to current ayah,Ба ояти ҷорӣ
+ReaderCopy:readerCopy.playingElsewhereFmt,Играет: {name},Playing: {name},Садо медиҳад: {name}
+ReaderCopy:readerCopy.reciter,Аль-Афаси,Al-Afasy,Ал-Афасӣ
+ReaderCopy:readerCopy.play,Воспроизвести,Play,Навохтан
+ReaderCopy:readerCopy.pause,Пауза,Pause,Таваққуф
+ReaderCopy:readerCopy.previous,Предыдущий аят,Previous ayah,Ояти пешина
+ReaderCopy:readerCopy.next,Следующий аят,Next ayah,Ояти баъдӣ
+ReaderCopy:readerCopy.expandPlayer,Развернуть плеер,Expand player,Кушодани плеер
+ReaderCopy:readerCopy.collapsePlayer,Свернуть плеер,Collapse player,Пӯшидани плеер
+ReaderCopy:readerCopy.noConnectionRetry,Нет связи · Ещё раз,No connection · Retry,Пайваст нест · Бори дигар
+ReaderCopy:readerCopy.yourTurn,Ваша очередь,Your turn,Навбати шумо
+ReaderCopy:readerCopy.secondsShort,сек,s,с
+ReaderCopy:readerCopy.repeatPassage,Повтор отрывка,Repeat a passage,Такрори порча
+ReaderCopy:readerCopy.fromAyah,С аята,From ayah,Аз оят
+ReaderCopy:readerCopy.toAyah,По аят,To ayah,То оят
+ReaderCopy:readerCopy.startRepeat,Повторять,Repeat,Такрор кардан
+ReaderCopy:readerCopy.stopRepeat,Остановить повтор,Stop repeating,Қатъи такрор
+ReaderCopy:readerCopy.pauseBetween,Пауза между аятами,Pause between ayahs,Таваққуф миёни оятҳо
+ReaderCopy:readerCopy.pauseHint,"Время, чтобы повторить за чтецом.",Time to recite after the reciter.,Вақт барои такрор пас аз қорӣ.
+ReaderCopy:readerCopy.none,Нет,None,Не
+ReaderCopy:readerCopy.speed,Скорость,Speed,Суръат
+ReaderCopy:readerCopy.sleepTimer,Таймер сна,Sleep timer,Таймери хоб
+ReaderCopy:readerCopy.sleepOff,Выкл,Off,Хомӯш
+ReaderCopy:readerCopy.sleepEndOfSurah,Конец суры,End of surah,Охири сура
+ReaderCopy:readerCopy.sleepMinutesFmt,{m} мин,{m} min,{m} дақ
+ReaderCopy:readerCopy.sleepLeftFmt,Осталось {time},{time} left,Боқӣ: {time}
+ReaderCopy:readerCopy.audioPosition,Позиция в аяте,Position in the ayah,Мавқеъ дар оят
+ReaderCopy:readerCopy.selectAyahFmt,Выбрать аят {n},Select ayah {n},Интихоби оят {n}
+ReaderCopy:readerCopy.ayahActions,Действия с аятом,Ayah actions,Амалҳо бо оят
+ReaderCopy:readerCopy.listenFromHere,Слушать отсюда,Listen from here,Гӯш кардан аз ин ҷо
+ReaderCopy:readerCopy.repeatThisAyah,Повторять этот аят,Repeat this ayah,Ин оятро такрор кардан
+ReaderCopy:readerCopy.ayahStatus,Статус аята,Ayah status,Ҳолати оят
+ReaderCopy:readerCopy.note,Заметка,Note,Ёддошт
+ReaderCopy:readerCopy.noteHint,Добавьте заметку к этому аяту,Add a note to this ayah,Ба ин оят ёддошт илова кунед
+ReaderCopy:readerCopy.saveNote,Сохранить,Save,Захира кардан
+ReaderCopy:readerCopy.noteSaved,Заметка сохранена,Note saved,Ёддошт захира шуд
+ReaderCopy:readerCopy.noteRemoved,Заметка удалена,Note removed,Ёддошт нест карда шуд
+ReaderCopy:readerCopy.hasNote,Есть заметка,Has a note,Ёддошт дорад
+ReaderCopy:readerCopy.weakAyah,Трудный аят,Hard ayah,Ояти душвор
+ReaderCopy:readerCopy.reviewDue,Пора повторить,Due for review,Вақти такрор расид
+ReaderCopy:readerCopy.reviewInFmt,Повторение через {n} дн.,Review in {n} d,Такрор баъд аз {n} рӯз
+ReaderCopy:readerCopy.inOldCircle,В круге старого,In the review circle,Дар доираи такрор
+ReaderCopy:readerCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Аз ин ҷо худро санҷед
+ReaderCopy:readerCopy.knowThisAyah,Знаю этот аят,I know this ayah,Ин оятро медонам
+ReaderCopy:readerCopy.removeFromLearned,Убрать из выученных,Remove from memorized,Аз оятҳои аз баршуда баровардан
+ReaderCopy:readerCopy.copyAction,Копировать,Copy,Нусха бардоштан
+ReaderCopy:readerCopy.copied,Скопировано,Copied,Нусха бардошта шуд
+ReaderCopy:readerCopy.share,Поделиться,Share,Мубодила кардан
+ReaderCopy:readerCopy.quranRef,Коран,Quran,Қуръон
+ReaderCopy:readerCopy.textSize,Размер текста,Text size,Андозаи матн
+ReaderCopy:readerCopy.translationSize,Размер перевода,Translation size,Андозаи тарҷума
+ReaderCopy:readerCopy.fontStyle,Шрифт,Font,Ҳуруф
+ReaderCopy:readerCopy.translation,Перевод,Translation,Тарҷума
+ReaderCopy:readerCopy.theme,Тема,Theme,Мавзӯъ
+ReaderCopy:readerCopy.highlightWords,Подсветка слов при слушании,Highlight words while listening,Равшан кардани калима ҳангоми шунидан
+ReaderCopy:readerCopy.keepScreenOn,Не гасить экран,Keep screen on,Экранро хомӯш накардан
+ReaderVoiceCopy:readerVoiceCopy.listenAction,Слушать,Listen,Шунидан
+ReaderVoiceCopy:readerVoiceCopy.follow,Следить за чтением,Follow my reading,Пайравӣ аз хондан
+ReaderVoiceCopy:readerVoiceCopy.followShort,Следить,Follow,Пайравӣ
+ReaderVoiceCopy:readerVoiceCopy.checkYourself,Проверьте себя,Check yourself,Худро санҷед
+ReaderVoiceCopy:readerVoiceCopy.pagesAction,Страницы,Pages,Саҳифаҳо
+ReaderVoiceCopy:readerVoiceCopy.textAction,Текст,Text,Матн
+ReaderVoiceCopy:readerVoiceCopy.feedFromPlace,Смыслы с этого места,Meanings from here,Маъноҳо аз ин ҷо
+ReaderVoiceCopy:readerVoiceCopy.feedFromAyah,Смыслы с этого аята,Meanings from this ayah,Маъноҳо аз ин оят
+ReaderVoiceCopy:readerVoiceCopy.goToAyahMenu,Перейти к аяту…,Go to ayah…,Гузариш ба оят…
+ReaderVoiceCopy:readerVoiceCopy.textAndFont,Текст и шрифт…,Text and font…,Матн ва ҳарфҳо…
+ReaderVoiceCopy:readerVoiceCopy.arabicText,Арабский текст,Arabic text,Матни арабӣ
+ReaderVoiceCopy:readerVoiceCopy.smaller,Меньше,Smaller,Хурдтар
+ReaderVoiceCopy:readerVoiceCopy.larger,Больше,Larger,Калонтар
+ReaderVoiceCopy:readerVoiceCopy.repeatPattern,Повтор {n} из {total},Repeat {n} of {total},Такрор {n} аз {total}
+ReaderVoiceCopy:readerVoiceCopy.followIntro,"Вы читаете вслух, а подсветка идёт за вашим голосом.",You read aloud and the highlight follows your voice.,Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад.
+ReaderVoiceCopy:readerVoiceCopy.listeningPattern,Слушаю · аят {n},Listening · ayah {n},Гӯш мекунам · оят {n}
+ReaderVoiceCopy:readerVoiceCopy.stop,Стоп,Stop,Қатъ
+ReaderVoiceCopy:readerVoiceCopy.louder,Не слышно? Читайте громче и ближе к телефону,Can't hear you? Read louder and closer to the phone,Садо намеояд? Баландтар ва наздиктар ба телефон хонед
+ReaderVoiceCopy:readerVoiceCopy.surahDone,Сура прочитана,Surah finished,Сура хонда шуд
+ReaderVoiceCopy:readerVoiceCopy.nextSurahAction,Следующая сура,Next surah,Сураи навбатӣ
+ReaderVoiceCopy:readerVoiceCopy.followInfo,"Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.","It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.","Калимаҳоро муқоиса мекунад, на таҷвидро. Дар ҳуҷраи ором беҳтар аст. Муаллимро иваз намекунад."
+ReaderVoiceCopy:readerVoiceCopy.followInfoLabel,Как это работает,How it works,Чӣ тавр кор мекунад
+ReaderVoiceCopy:readerVoiceCopy.resumeAction,Продолжить,Continue,Идома додан
+ReaderVoiceCopy:readerVoiceCopy.redWordHint,"Слово красное, но вы прочитали его верно? Нажмите на него.",A word is red but you read it right? Tap it.,"Калима сурх аст, аммо шумо онро дуруст хондед? Онро пахш кунед."
+ReaderVoiceCopy:readerVoiceCopy.markCorrect,Я прочитал верно,I read it right,Ман дуруст хондам
+ReaderVoiceCopy:readerVoiceCopy.freePerDay,1 раз в день бесплатно,1 a day is free,Рӯзе 1 бор ройгон
+ReaderVoiceCopy:readerVoiceCopy.paywallReason,Проверьте себя голосом — 1 раз в день бесплатно,Check yourself by voice — 1 a day is free,Худро бо овоз санҷед — рӯзе 1 бор ройгон
+ReaderVoiceCopy:readerVoiceCopy.zoomIn,Увеличить,Zoom in,Калон кардан
+ReaderVoiceCopy:readerVoiceCopy.zoomOut,Уменьшить,Zoom out,Хурд кардан
+ReaderVoiceCopy:readerVoiceCopy.zoomReset,Вернуть масштаб,Reset zoom,Баргардонидани андоза
+ReadingCopy:readingCopy.viewTitle,Вид чтения,Reading view,Намуди хониш
+ReadingCopy:readingCopy.viewArabicTranslation,Арабский и перевод,Arabic and translation,Арабӣ ва тарҷума
+ReadingCopy:readingCopy.viewTranslation,Только перевод,Translation only,Танҳо тарҷума
+ReadingCopy:readingCopy.viewArabic,Только арабский,Arabic only,Танҳо арабӣ
+ReadingCopy:readingCopy.viewPages,Страницы,Pages,Саҳифаҳо
+ReadingCopy:readingCopy.viewOneByOne,По одному аяту,One ayah at a time,Оят ба оят
+ReadingCopy:readingCopy.arabicSize,Размер арабского,Arabic size,Андозаи арабӣ
+ReadingCopy:readingCopy.translationSize,Размер перевода,Translation size,Андозаи тарҷума
+ReadingCopy:readingCopy.fontLink,Шрифт и оформление,Font and style,Ҳарф ва тарҳ
+ReadingCopy:readingCopy.tapToShowArabic,"Нажмите, чтобы показать арабский",Tap to show the Arabic,Барои нишон додани арабӣ ламс кунед
+ReadingCopy:readingCopy.scrubBubblePattern,Аят {a} · стр. {p} · джуз {j},Ayah {a} · p. {p} · juz {j},Оят {a} · саҳ. {p} · ҷуз {j}
+ReadingCopy:readingCopy.backToPagePattern,Назад к стр. {n},Back to p. {n},Бозгашт ба саҳ. {n}
+ReadingCopy:readingCopy.listenFromPattern,Слушать с аята {n},Listen from ayah {n},Шунидан аз ояти {n}
+ReadingCopy:readingCopy.playerSpeed,Скорость,Speed,Суръат
+ReadingCopy:readingCopy.playerRepeat,Повтор,Repeat,Такрор
+ReadingCopy:readingCopy.repeatAyah,Аят,Ayah,Оят
+ReadingCopy:readingCopy.repeatPassage,Отрывок,Passage,Порча
+ReadingCopy:readingCopy.sleepTimer,Таймер сна,Sleep timer,Таймери хоб
+ReadingCopy:readingCopy.reciter,Чтец,Reciter,Қорӣ
+ReadingCopy:readingCopy.readTranslationAfter,После аята читать перевод,Read the translation after each ayah,Пас аз ҳар оят тарҷумаро хондан
+ReadingCopy:readingCopy.voiceMissing,Нет голоса для языка,No voice for this language,Барои ин забон овоз нест
+ReadingCopy:readingCopy.openInReader,Открыть в чтении,Open in the reader,Дар хониш кушодан
+ReadingCopy:readingCopy.menuGoTo,Перейти,Go to,Гузаштан
+ReadingCopy:readingCopy.menuCheck,Проверьте себя,Check yourself,Худро санҷед
+ReadingCopy:readingCopy.menuReadAlong,Читать за чтецом,Read along,Хондан бо қорӣ
+ReadingCopy:readingCopy.menuSurahTafsir,Тафсир суры,Tafsir of the surah,Тафсири сура
+ReadingCopy:readingCopy.menuBookmark,Закладка,Bookmark,Нишонак
+ReadingCopy:readingCopy.listenHere,Слушать отсюда,Listen from here,Шунидан аз ин ҷо
+ReadingCopy:readingCopy.bookmark,Закладка,Bookmark,Нишонак
+ReadingCopy:readingCopy.bookmarked,В закладках,Bookmarked,Дар нишонакҳо
+ReadingCopy:readingCopy.share,Поделиться,Share,Мубодила
+ReadingCopy:readingCopy.shareImage,Картинка,Image,Расм
+ReadingCopy:readingCopy.shareText,Текст,Text,Матн
+ReadingCopy:readingCopy.shareLink,Ссылка,Link,Истинод
+ReadingCopy:readingCopy.meaningTafsir,Смысл и тафсир,Meaning and tafsir,Маъно ва тафсир
+ReadingCopy:readingCopy.learnThis,Учить этот аят,Learn this ayah,Омӯхтани ин оят
+ReadingCopy:readingCopy.learnFromSurah,Учить с этой суры,Learn from this surah,Омӯхтан аз ин сура
+ReadingCopy:readingCopy.alreadyKnow,Я уже знаю этот аят,I already know this ayah,Ман ин оятро аллакай медонам
+ReadingCopy:readingCopy.checkFromHere,Проверьте себя отсюда,Check yourself from here,Аз ин ҷо худро санҷед
+ReadingCopy:readingCopy.removeLearned,Убрать из выученных,Remove from learned,Аз омӯхташудаҳо тоза кардан
+ReadingCopy:readingCopy.note,Заметка,Note,Ёддошт
+ReadingCopy:readingCopy.similarPattern,Похожие аяты · {n},Similar ayahs · {n},Оятҳои монанд · {n}
+ReadingCopy:readingCopy.scrollFrom,Листать отсюда,Scroll from here,Аз ин ҷо варақ задан
+ReadingCopy:readingCopy.scrollTitle,Листать,Scroll,Варақ задан
+ReadingCopy:readingCopy.scrollHint,Листайте вверх,Swipe up,Ба боло варақ занед
+ReadingCopy:readingCopy.scrollListen,Слушать,Listen,Шунидан
+ReadingCopy:readingCopy.scrollShare,Поделиться,Share,Мубодила
+ReadingCopy:readingCopy.scrollArabic,Арабский текст,Arabic text,Матни арабӣ
+ReadingCopy:readingCopy.scrollTextSize,Размер текста,Text size,Андозаи матн
+ReadingCopy:readingCopy.surahEndPattern,Следующая: {name},Next: {name},Навбатӣ: {name}
+ReadingCopy:readingCopy.surahEndTitle,Конец суры,End of surah,Охири сура
+ReadingCopy:readingCopy.ayahOfPattern,Аят {a} из {total} · джуз {j},Ayah {a} of {total} · juz {j},Оят {a} аз {total} · ҷуз {j}
+ReadingCopy:readingCopy.bookmarksTitle,Закладки,Bookmarks,Нишонакҳо
+ReadingCopy:readingCopy.bookmarksEmpty,Закладок пока нет. Дважды коснитесь аята в «Листать» или нажмите ленту в листе аята.,"No bookmarks yet. Double-tap an ayah in Scroll, or tap the ribbon in the ayah sheet.",Ҳоло нишонак нест. Дар «Варақ задан» ба оят ду бор ламс кунед ё ба лента дар варақаи оят зер кунед.
+ReadingCopy:readingCopy.bookmarkRemoved,Закладка удалена,Bookmark removed,Нишонак нест шуд
+ReadingCopy:readingCopy.deleteBookmark,Удалить закладку,Delete bookmark,Нишонакро нест кардан
+ReadingCopy:readingCopy.undo,Отменить,Undo,Бекор кардан
+ReadingCopy:readingCopy.quranRead,Читать,Read,Хондан
+ReadingCopy:readingCopy.quranScroll,Листать,Scroll,Варақ задан
+ReadingCopy:readingCopy.ayahContinues,Аят продолжается,The ayah continues,Оят идома дорад
+ReadingCopy:readingCopy.quranContinuePrefix,Продолжим с:,Continue from:,Идома аз:
+ReminderCopy:daysTitle.#1,Дни,Days,Рӯзҳо
+ReminderCopy:weekdays.#1,Пн,Mon,Дш
+ReminderCopy:weekdays.#2,Вт,Tue,Сш
+ReminderCopy:weekdays.#3,Ср,Wed,Чш
+ReminderCopy:weekdays.#4,Чт,Thu,Пш
+ReminderCopy:weekdays.#5,Пт,Fri,Ҷм
+ReminderCopy:weekdays.#6,Сб,Sat,Шн
+ReminderCopy:weekdays.#7,Вс,Sun,Яш
+ReminderCopy:reminderCopy.sectionTitle,Напоминание,Reminder,Ёдраскунӣ
+ReminderCopy:reminderCopy.toggleTitle,Напоминать об уроке,Remind me about the lesson,Дар бораи дарс ёдрас кардан
+ReminderCopy:reminderCopy.footnote,"Не приходит, если урок уже сделан",Not sent if today’s lesson is already done,"Агар дарс аллакай анҷом шуда бошад, намеояд"
+ReminderCopy:reminderCopy.timeTitle,Время,Time,Вақт
+ReminderCopy:reminderCopy.timeDialogTitle,Время напоминания,Reminder time,Вақти ёдраскунӣ
+ReminderCopy:reminderCopy.done,Готово,Done,Тайёр
+ReminderCopy:reminderCopy.cancel,Отмена,Cancel,Бекор
+ReminderCopy:reminderCopy.blockedTitle,Уведомления выключены,Notifications are off,Огоҳиномаҳо хомӯшанд
+ReminderCopy:reminderCopy.blockedBody,"Включите их для Quran Hifz в настройках телефона, иначе напоминание не придёт.","Turn them on for Quran Hifz in the phone settings, otherwise the reminder will not arrive.","Онҳоро барои Quran Hifz дар танзимоти телефон фаъол кунед, вагарна ёдраскунӣ намеояд."
+ReminderCopy:reminderCopy.openSettings,Открыть настройки,Open settings,Кушодани танзимот
+ReminderCopy:reminderCopy.deniedToast,Без разрешения напоминание не придёт,Without permission the reminder will not arrive,Бе иҷозат ёдраскунӣ намеояд
+ReminderCopy:reminderCopy.channelName,Урок дня,Today’s lesson,Дарси рӯз
+ReminderCopy:reminderCopy.channelDescription,Ежедневное напоминание об уроке заучивания,A daily reminder about the memorization lesson,Ёдраскунии ҳаррӯза дар бораи дарси ҳифз
+ReminderCopy:reminderCopy.snoozeAction,Через час,In an hour,Баъд аз як соат
+ReminderCopy:reminderCopy.lessonTitle,Урок дня,Today’s lesson,Дарси рӯз
+ReminderCopy:reminderCopy.todayFmt,Сегодня: {what} · {min},Today: {what} · {min},Имрӯз: {what} · {min}
+ReminderCopy:reminderCopy.todayRepetitionsOnlyFmt,Сегодня {what} · {min},Today: {what} · {min},Имрӯз: {what} · {min}
+ReminderCopy:reminderCopy.leftFmt,Осталось: {what} · {min},Left: {what} · {min},Боқӣ мондааст: {what} · {min}
+ReminderCopy:reminderCopy.readingFmt,"Продолжить чтение: {name}, аят {a}","Continue reading: {name}, ayah {a}","Хонишро идома диҳед: {name}, оят {a}"
+ReminderCopy:reminderCopy.readingNoAyahFmt,Продолжить чтение: {name},Continue reading: {name},Хонишро идома диҳед: {name}
+ReminderCopy:reminderCopy.gentleFmt,"Вернуться легко: урок ждёт, {min}","Coming back is easy: your lesson is waiting, {min}","Баргаштан осон аст: дарс интизор аст, {min}"
+SeasonCopy:seasonCopy.hijriOffsetTitle,Поправка хиджры,Hijri date correction,Ислоҳи санаи ҳиҷрӣ
+SeasonCopy:seasonCopy.hijriOffsetDescription,"Если Рамадан или праздник у вас начинается в другой день, сдвиньте дату на 1–2 дня","If Ramadan or a feast starts on a different day where you live, move the date by 1–2 days","Агар Рамазон ё ид дар ҷойи шумо дар рӯзи дигар оғоз шавад, санаро 1–2 рӯз ҷобаҷо кунед"
+SeasonCopy:seasonCopy.hijriOffsetEarlier,Сдвинуть дату на день назад,Move the date one day back,Санаро як рӯз ба қафо ҷобаҷо кунед
+SeasonCopy:seasonCopy.hijriOffsetLater,Сдвинуть дату на день вперёд,Move the date one day forward,Санаро як рӯз ба пеш ҷобаҷо кунед
+SeasonCopy:seasonCopy.hijriOffsetValueFmt,Поправка хиджры: {d},Hijri date correction: {d},Ислоҳи санаи ҳиҷрӣ: {d}
+SettingsCopy:form.sectionAppearance,Внешний вид,Appearance,Намуди зоҳирӣ
+SettingsCopy:form.sectionReading,Чтение,Reading,Хондан
+SettingsCopy:form.sectionSound,Звук,Sound,Садо
+SettingsCopy:form.sectionMemorization,Заучивание,Memorization,Ҳифз
+SettingsCopy:form.sectionLanguage,Язык,Language,Забон
+SettingsCopy:form.sectionData,Данные,Data,Маълумот
+SettingsCopy:form.sectionAbout,О приложении,About,Дар бораи барнома
+SettingsCopy:form.theme,Тема,Theme,Мавзӯъ
+SettingsCopy:form.themeLight,Светлая,Light,Равшан
+SettingsCopy:form.themeDark,Тёмная,Dark,Торик
+SettingsCopy:form.themeSystem,Система,System,Система
+SettingsCopy:form.palette,Палитра,Palette,Палитра
+SettingsCopy:form.paletteForest,Лес,Forest,Ҷангал
+SettingsCopy:form.paletteSand,Песок,Sand,Рег
+SettingsCopy:form.paletteOcean,Океан,Ocean,Уқёнус
+SettingsCopy:form.arabicFont,Арабский шрифт,Arabic font,Шрифти арабӣ
+SettingsCopy:form.translation,Показывать перевод,Show translation,Намоиши тарҷума
+SettingsCopy:form.translationDescription,Под арабским текстом каждого аята.,Under the Arabic text of every ayah.,Дар зери матни арабии ҳар оят.
+SettingsCopy:form.highlightAyah,Подсвечивать играющий аят,Highlight the playing ayah,Ояти ҷорӣ равшан шавад
+SettingsCopy:form.highlightAyahDescription,Мягкая подсветка текущего аята во время звука.,A soft highlight on the current ayah while audio plays.,Ҳангоми садо ояти ҷорӣ мулоимона ҷудо мешавад.
+SettingsCopy:form.keepScreenOn,Не гасить экран,Keep the screen on,Экран хомӯш нашавад
+SettingsCopy:form.keepScreenOnDescription,Пока вы читаете или слушаете.,While you read or listen.,Ҳангоми хондан ё гӯш кардан.
+SettingsCopy:form.autoplay,Включать звук при открытии суры,Play audio when a surah opens,Ҳангоми кушодан худкор оғоз шавад
+SettingsCopy:form.autoplayDescription,"Звук начинается, как только открывается сура.",Audio starts as soon as a surah opens.,"Садо ҳамин ки сура кушода мешавад, оғоз мегардад."
+SettingsCopy:form.autoAdvance,Следующий аят автоматически,Next ayah automatically,Ояти баъдӣ худкор
+SettingsCopy:form.autoAdvanceDescription,После повторов звук идёт дальше сам.,"After the repeats, audio moves on by itself.",Пас аз такрорҳо садо худаш идома меёбад.
+SettingsCopy:form.speed,Скорость,Speed,Суръат
+SettingsCopy:form.repeatAyah,Повтор аята,Ayah repeat,Такрори оят
+SettingsCopy:form.reciter,Чтец,Reciter,Қорӣ
+SettingsCopy:form.reciterName,Мишари Аль-Афаси,Mishary Alafasy,Мишорӣ Алафосӣ
+SettingsCopy:form.myPlanDescription,"Что учите, сколько аятов в день и круг повторения.","What you learn, ayahs per day and the review circle.","Чӣ меомӯзед, чанд оят дар як рӯз ва даври такрор."
+SettingsCopy:form.decrease,Уменьшить,Decrease,Кам кардан
+SettingsCopy:form.increase,Увеличить,Increase,Зиёд кардан
+SettingsCopy:form.language,Язык,Language,Забон
+SettingsCopy:form.languageSheetTitle,Язык приложения,App language,Забони барнома
+SettingsCopy:form.haptics,Тактильный отклик,Haptic feedback,Вокуниши ламсӣ
+SettingsCopy:form.hapticsDescription,Лёгкая вибрация при нажатиях.,A light vibration on taps.,Ларзиши сабук ҳангоми зер кардан.
+SettingsCopy:form.reduceMotion,Меньше анимаций,Reduce motion,Анимацияи камтар
+SettingsCopy:form.reduceMotionDescription,"Без пружин, частиц и параллакса.","No springs, particles or parallax.","Бе пружина, зарраҳо ва параллакс."
+SettingsCopy:form.showTipsAgain,Показать подсказки снова,Show tips again,Намоиши дубораи маслиҳатҳо
+SettingsCopy:form.showTipsAgainDescription,Короткие подсказки на экранах появятся снова.,The short hints on the screens will appear again.,Маслиҳатҳои кӯтоҳ дар экранҳо дубора пайдо мешаванд.
+SettingsCopy:form.tipsWillShowAgain,Подсказки покажутся снова,Tips will show again,Маслиҳатҳо дубора нишон дода мешаванд
+SettingsCopy:form.version,Версия,Version,Версия
+SettingsCopy:form.privacyPolicy,Политика конфиденциальности,Privacy policy,Сиёсати махфият
+SettingsCopy:form.rateApp,Оценить приложение,Rate the app,Баҳо додан ба барнома
+SettingsCopy:form.rateAppDescription,Ваш отзыв помогает другим найти приложение.,Your review helps others find the app.,"Фикри шумо ба дигарон кӯмак мекунад, ки барномаро ёбанд."
+SettingsCopy:form.storeUnavailable,Не удалось открыть магазин приложений,Could not open the app store,Мағозаи барнома кушода нашуд
+SettingsCopy:form.linkUnavailable,Не удалось открыть ссылку,Could not open the link,Истинод кушода нашуд
+SettingsFormCopy:finder.textAndFont,Текст и шрифт,Text and font,Матн ва хат
+SettingsFormCopy:finder.translationEdition,Перевод смыслов,Translation of the meanings,Тарҷумаи маъноҳо
+SettingsFormCopy:finder.sectionReadingSound,Чтение и звук,Reading and sound,Хондан ва садо
+SettingsFormCopy:finder.sectionReminders,Напоминания,Reminders,Ёдраскуниҳо
+SettingsFormCopy:finder.sectionLook,Оформление,Look,Намуди зоҳирӣ
+SettingsFormCopy:finder.sectionHelp,Помощь,Help,Кумак
+SettingsFormCopy:finder.sectionPrivacySources,Конфиденциальность и источники,Privacy and sources,Махфият ва манбаъҳо
+SettingsFormCopy:finder.calendar,Календарь,Calendar,Тақвим
+SettingsFormCopy:finder.featuresRow,Возможности,Features,Имкониятҳо
+SettingsFormCopy:finder.featuresRowSubtitle,Все функции и где их найти,All the functions and where to find them,Ҳамаи имкониятҳо ва ҷойи онҳо
+SettingsFormCopy:finder.lessonHowRow,Как устроен урок,How the lesson works,Дарс чӣ тавр сохта шудааст
+SettingsFormCopy:finder.previewUiSample,Так выглядит текст приложения,This is how the text of the app looks,Матни барнома чунин менамояд
+SettingsFormCopy:finder.presetsTitle,Быстрый выбор,Quick choice,Интихоби зуд
+SettingsFormCopy:finder.presetNames,Обычный,Normal,Муқаррарӣ
+SettingsFormCopy:finder.#1,Крупный,Large,Калон
+SettingsFormCopy:finder.#2,Очень крупный,Extra large,Хеле калон
+SettingsFormCopy:finder.appTextTitle,Текст приложения,App text,Матни барнома
+SettingsFormCopy:finder.stepSystem,Как в системе,As in the system,Мисли система
+SettingsFormCopy:finder.stepLargerTemplate,Крупнее {n},Larger {n},Калонтар {n}
+SettingsFormCopy:finder.systemFootnoteIos,Также можно изменить размер текста в Настройках iPhone → Экран и яркость → Размер текста.,You can also change the text size in iPhone Settings → Display & Brightness → Text Size.,Андозаи матнро дар Танзимоти iPhone → Экран ва равшанӣ → Андозаи матн низ тағйир додан мумкин аст.
+SettingsFormCopy:finder.systemFootnoteAndroid,Размер текста можно изменить и в настройках телефона: Экран → Размер шрифта.,You can also change the text size in the phone's settings: Display → Font size.,Андозаи матнро дар танзимоти телефон низ тағйир додан мумкин аст: Экран → Андозаи ҳарф.
+SettingsFormCopy:finder.arabicTitle,Арабский,Arabic,Арабӣ
+SettingsFormCopy:finder.translationTitle,Перевод,Translation,Тарҷума
+SettingsFormCopy:finder.fontTitle,Шрифт,Font,Хат
+SettingsFormCopy:finder.reset,Сбросить,Reset,Аз нав
+SettingsFormCopy:finder.smaller,Меньше,Smaller,Хурдтар
+SettingsFormCopy:finder.larger,Больше,Larger,Калонтар
+SettingsFormCopy:finder.textWord,Текст,Text,Матн
+SettingsFormCopy:finder.searchPrompt,"Например: размер текста, хатм","For example: text size, khatm","Масалан: андозаи матн, хатм"
+SettingsFormCopy:finder.dailyFreeBadge,1 раз в день бесплатно,1 a day free,Дар як рӯз 1 маротиба ройгон
+SettingsFormCopy:finder.whereToFind,Где найти,Where to find it,Дар куҷо ёфтан
+SettingsFormCopy:finder.noResults,Ничего не найдено,Nothing found,Чизе ёфт нашуд
+SettingsFormCopy:finder.noResultsHint,"Попробуйте другое слово, например «хатм» или «звук».","Try another word, for example «khatm» or «sound».","Калимаи дигарро санҷед, масалан «хатм» ё «садо»."
+ShareCardCopy:shareCardCopy.title,Карточка аята,Ayah card,Корти оят
+ShareCardCopy:shareCardCopy.share,Поделиться,Share,Мубодила
+ShareCardCopy:shareCardCopy.chooserTitle,Поделиться аятом,Share the ayah,Мубодилаи оят
+ShareCardCopy:shareCardCopy.failed,Не удалось подготовить карточку,The card could not be made,Корт омода нашуд
+ShareCardCopy:shareCardCopy.cardDescriptionFormat,Карточка с аятом {reference},Card with the ayah {reference},Корт бо ояти {reference}
+ShareCardCopy:shareCardCopy.sourceFormat,Перевод: {name},Translation: {name},Тарҷума: {name}
+ShareCardCopy:shareCardCopy.templateNames,Ночь,Night,Шаб
+ShareCardCopy:shareCardCopy.#1,Бумага,Paper,Коғаз
+ShareCardCopy:shareCardCopy.#2,Изумруд,Emerald,Зумуррад
+ShareCardCopy:shareCardCopy.#3,Только арабский,Arabic only,Танҳо арабӣ
+ShareCardCopy:shareCardCopy.#4,Размытие,Blur,Норавшан
+ShareCardCopy:shareCardCopy.#5,Минимализм,Minimal,Содда
+SimilarCopy:timesLabel.#1,"$n ${russianPlural(n, ""раз"", ""раза"", ""раз"")}",once,$n маротиба
+SimilarCopy:timesLabel.#2,,$n times,
+SimilarCopy:pairCountLabel.#1,"$n ${russianPlural(n, ""пара"", ""пары"", ""пар"")}","$n ${if (n == 1) ""pair"" else ""pairs""}",$n ҷуфт
+SimilarCopy:similarCopy.markDescription,Есть похожие аяты,Has similar verses,Оятҳои монанд дорад
+SimilarCopy:similarCopy.sheetRowPattern,Похожие ({n}),Similar ({n}),Монандҳо ({n})
+SimilarCopy:similarCopy.switchTitle,Метки похожих аятов,Similar verse marks,Нишонаи оятҳои шабеҳ
+SimilarCopy:similarCopy.switchHint,"Значок у аята и строка в уроке, если он похож на уже выученный.","A mark by the verse, and a line in the lesson when it looks like one you know.","Нишона дар оят ва сатр дар дарс, агар он ба оятҳои ёдгирифташуда монанд бошад."
+SimilarCopy:similarCopy.title,Похожие аяты,Similar ayahs,Оятҳои шабеҳ
+SimilarCopy:similarCopy.legend,"Места, где слова почти совпадают (муташабихат). Отличия выделены цветом.",Places where the words almost match (mutashabihat). The differences are highlighted.,"Ҷойҳое, ки калимаҳояшон қариб баробаранд (муташобиҳот). Фарқҳо бо ранг нишон дода шудаанд."
+SimilarCopy:similarCopy.thisAyah,Этот аят,This verse,Ин оят
+SimilarCopy:similarCopy.learned,выучен,learned,ёд гирифта шудааст
+SimilarCopy:similarCopy.repeatsPattern,Повторяется {times},Repeated {times},{times} такрор мешавад
+SimilarCopy:similarCopy.repeatsInSurahPattern,Повторяется {times} в суре {surah},Repeated {times} in {surah},Дар сураи {surah} {times} такрор мешавад
+SimilarCopy:similarCopy.places,Все места,All places,Ҳамаи ҷойҳо
+SimilarCopy:similarCopy.tellApart,Сравнить,Compare,Муқоиса кардан
+SimilarCopy:similarCopy.tellApartNeedsTwo,"Чтобы различать, выучите хотя бы два места.",Memorize at least two of the places to tell them apart.,Барои фарқ кардан ақаллан ду ҷойро ёд гиред.
+SimilarCopy:similarCopy.openInReader,Открыть в Коране,Open in the reader,Дар хонанда кушодан
+SimilarCopy:similarCopy.lessonHintPattern,Похож на {place} — сравнить,Similar to {place} — compare,Ба {place} монанд аст — муқоиса кунед
+SimilarCopy:similarCopy.drillTitle,Сравните похожие аяты,Compare similar ayahs,Оятҳои шабеҳро муқоиса кунед
+SimilarCopy:similarCopy.drillHint,Вспомните оба аята по общему началу. Потом сравните.,"Recall both verses from their common start, then compare.",Ҳар ду оятро аз оғози умумӣ ба ёд оред. Сипас муқоиса кунед.
+SimilarCopy:similarCopy.placePattern,Место {a},Place {a},Ҷои {a}
+SimilarCopy:similarCopy.knewApart,Различил,Told apart,Фарқ кардам
+SimilarCopy:similarCopy.mixedUp,Перепутал,Mixed up,Омехта кардам
+SimilarCopy:similarCopy.differencesNote,Отличия выделены цветом.,The differences are highlighted.,Фарқҳо бо ранг нишон дода шудаанд.
+SimilarCopy:similarCopy.entryPattern,Сравнить похожие · {pairs},Compare similar ayahs · {pairs},Муқоисаи оятҳои шабеҳ · {pairs}
+SimilarCopy:similarCopy.emptyTitle,Пока нечего сравнивать,Nothing to compare yet,Ҳоло чизе барои муқоиса нест
+SimilarCopy:similarCopy.emptyBody,"Когда выучены оба места похожих аятов, они появятся здесь. Нажмите «Сравнить», чтобы вспомнить оба.","Once both places of similar verses are memorized, they appear here.","Вақте ҳар ду ҷойи оятҳои монанд ёд гирифта шаванд, дар ин ҷо пайдо мешаванд."
+StateCopy:kinds.offline,"Тафсир откроется, когда появится сеть. Текст Корана, перевод и скачанные суры работают без интернета.","The tafsir opens when you are online. The Quran text, translation and downloaded surahs work without internet.","Тафсир вақте кушода мешавад, ки шабака пайдо шавад. Матни Қуръон, тарҷума ва сураҳои боргиришуда бе интернет кор мекунанд."
+StateCopy:kinds.loadingSlow,Загружаем…,Loading…,Бор мешавад…
+StateCopy:kinds.undo,Отменить,Undo,Бекор кардан
+StateCopy:kinds.removed,Закладка удалена,Bookmark deleted,Хатбар нест шуд
+StateCopy:kinds.#1,Заметка удалена,Note deleted,Ёддошт нест шуд
+StateCopy:kinds.#2,Карточка убрана,Card removed,Корт тоза шуд
+StateCopy:kinds.#3,Сура убрана из плана,Surah removed from the plan,Сура аз нақша тоза шуд
+StateCopy:kinds.#4,Загрузка удалена,Download deleted,Боргирӣ нест шуд
+StateCopy:kinds.#5,Ночь таравиха удалена,Tarawih night deleted,Шаби тарвеҳ нест шуд
+StateCopy:kinds.searchEmpty,Ничего не нашли по «{query}»,Nothing found for “{query}”,Бо «{query}» чизе ёфт нашуд
+StateCopy:kinds.tafsirEmpty,К этому аяту в «{name}» нет комментария,No commentary for this ayah in “{name}”,Дар «{name}» ба ин оят тафсир нест
+StateCopy:kinds.downloadDone,Скачано: {name},Downloaded: {name},Боргирӣ шуд: {name}
+StateCopy:kinds.tomorrow,Завтра — {next},Tomorrow — {next},Фардо — {next}
+StateCopy:kinds.#6,Ваш экран готов. Начнём с Аль-Фатихи,Your screen is ready. Let’s begin with Al-Fatihah,Экрани шумо тайёр аст. Аз сураи Фотиҳа оғоз мекунем
+StateCopy:kinds.action,Читать,Read,Хондан
+StateCopy:kinds.#7,"Здесь только чтение. Добавьте то, что нужно вам",Only reading is here. Add what you need,"Дар ин ҷо танҳо хондан аст. Он чизеро, ки лозим аст, илова кунед"
+StateCopy:kinds.action~2,Изменить экран,Edit screen,Тағйир додани экран
+StateCopy:kinds.#8,На сегодня всё,That’s all for today,Барои имрӯз ҳамин қадар
+StateCopy:kinds.action~3,Читать,Read,Хондан
+StateCopy:kinds.#9,Нет сети. Скачанные суры и уроки работают,No connection. Downloaded surahs and lessons work,Шабака нест. Сураҳои боргиришуда ва дарсҳо кор мекунанд
+StateCopy:kinds.action~4,Скачанные суры,Downloaded surahs,Сураҳои боргиришуда
+StateCopy:kinds.#10,С возвращением. Начнём с повторения,Welcome back. Let’s start with a review,Хуш омадед. Бо такрор оғоз мекунем
+StateCopy:kinds.action~5,Повторить 5 мин,Review for 5 min,"Такрор, 5 дақиқа"
+StateCopy:kinds.#11,Список работает без сети,The list works offline,Феҳрист бе шабака кор мекунад
+StateCopy:kinds.#12,Звук — только у скачанных сур,Audio only for downloaded surahs,Садо танҳо барои сураҳои боргиришуда
+StateCopy:kinds.#13,Закладок пока нет,No bookmarks yet,Ҳоло ҳеҷ хатбаре нест
+StateCopy:kinds.#14,"Нажмите на номер аята, чтобы добавить",Tap an ayah number to add one,Барои илова кардан ба рақами оят пахш кунед
+StateCopy:kinds.#15,Открыть Аль-Фатиху,Open Al-Fatihah,Кушодани Фотиҳа
+StateCopy:kinds.#16,Заметок пока нет,No notes yet,Ҳоло ҳеҷ ёддоште нест
+StateCopy:kinds.#17,Откройте аят и выберите «Заметка»,Open an ayah and choose “Note”,Оятро кушоед ва «Ёддошт»-ро интихоб кунед
+StateCopy:kinds.#18,Открыть Коран,Open the Quran,Кушодани Қуръон
+StateCopy:kinds.#19,Ничего не нашли,Nothing found,Чизе ёфт нашуд
+StateCopy:kinds.#20,Попробуйте номер суры или «2:255»,Try a surah number or “2:255”,Рақами сура ё «2:255»-ро санҷед
+StateCopy:kinds.#21,Очистить,Clear,Тоза кардан
+StateCopy:kinds.#22,Страницы не загрузились,The pages did not load,Саҳифаҳо бор нашуданд
+StateCopy:kinds.#23,Текст аятов доступен,The text of the ayahs is available,Матни оятҳо дастрас аст
+StateCopy:kinds.#24,Повторить,Try again,Бори дигар
+StateCopy:kinds.#25,Читать текстом,Read as text,Хондан бо матн
+StateCopy:kinds.#26,Эта сура не скачана,This surah is not downloaded,Ин сура боргирӣ нашудааст
+StateCopy:kinds.#27,"Скачать, когда будет сеть?",Download when you are online?,"Вақте шабака пайдо шуд, боргирӣ кунем?"
+StateCopy:kinds.#28,Скачать позже,Download later,Баъдтар боргирӣ кардан
+StateCopy:kinds.#29,Вы дошли до конца,You have reached the end,Ба охир расидед
+StateCopy:kinds.#30,Начните сначала или откройте другую суру,Start again or open another surah,Аз аввал оғоз кунед ё сураи дигарро кушоед
+StateCopy:kinds.#31,К этому аяту нет комментария,No commentary for this ayah,Ба ин оят тафсир нест
+StateCopy:kinds.action~6,Другой тафсир,Another tafsir,Тафсири дигар
+StateCopy:kinds.#32,"Тафсир откроется, когда появится сеть.",The tafsir opens when you are online.,"Тафсир вақте кушода мешавад, ки шабака пайдо шавад."
+StateCopy:kinds.#33,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Матни Қуръон, тарҷума ва сураҳои боргиришуда бе интернет кор мекунанд."
+StateCopy:kinds.#34,Скачать для чтения без сети,Download for offline reading,Боргирӣ барои хондан бе шабака
+StateCopy:kinds.#35,Хотите учить наизусть?,Want to memorize?,Мехоҳед аз ёд кунед?
+StateCopy:kinds.action~7,Составить план,Make a plan,Сохтани нақша
+StateCopy:kinds.#36,На сегодня всё,That’s all for today,Барои имрӯз ҳамин қадар
+StateCopy:kinds.action~8,Повторить ещё,Review more,Боз такрор кардан
+StateCopy:kinds.#37,Начнём с повторения,Let’s start with a review,Бо такрор оғоз мекунем
+StateCopy:kinds.action~9,Начать,Start,Оғоз
+StateCopy:kinds.#38,Пока ни одной выученной суры,No memorized surahs yet,Ҳоло ягон сураи аз ёдкардашуда нест
+StateCopy:kinds.#39,Первая — после урока,The first one comes after a lesson,Аввалинаш — баъд аз дарс
+StateCopy:kinds.#40,Начать урок,Start a lesson,Оғози дарс
+StateCopy:kinds.#41,Плана ещё нет,No plan yet,Нақша ҳоло нест
+StateCopy:kinds.#42,Две минуты — и он готов,Two minutes and it is ready,Ду дақиқа — ва тайёр аст
+StateCopy:kinds.#43,Составить план,Make a plan,Сохтани нақша
+StateCopy:kinds.#44,План выполнен,Plan completed,Нақша иҷро шуд
+StateCopy:kinds.action~10,Новый план,New plan,Нақшаи нав
+StateCopy:kinds.#45,Здесь появится ваш путь,Your path will appear here,Роҳи шумо дар ин ҷо пайдо мешавад
+StateCopy:kinds.#46,После первого урока,After the first lesson,Баъд аз дарси аввал
+StateCopy:kinds.#47,Начать урок,Start a lesson,Оғози дарс
+StateCopy:kinds.#48,Ничего не скачано,Nothing downloaded,Чизе боргирӣ нашудааст
+StateCopy:kinds.#49,Скачайте суры для чтения без сети,Download surahs to read offline,Барои хондан бе шабака сураҳоро боргирӣ кунед
+StateCopy:kinds.#50,Выбрать суры,Choose surahs,Интихоби сураҳо
+StateCopy:kinds.#51,Не удалось скачать,The download did not finish,Боргирӣ анҷом наёфт
+StateCopy:kinds.#52,Уже скачанное сохранено,What is already downloaded is kept,"Он чи боргирӣ шуда буд, нигоҳ дошта шуд"
+StateCopy:kinds.#53,Повторить,Try again,Бори дигар
+StateCopy:kinds.#54,Нет сети,No connection,Шабака нест
+StateCopy:kinds.#55,"Текст Корана, перевод и скачанные суры работают без интернета.","The Quran text, translation and downloaded surahs work without internet.","Матни Қуръон, тарҷума ва сураҳои боргиришуда бе интернет кор мекунанд."
+StateCopy:kinds.#56,Повторить,Try again,Бори дигар
+StateCopy:kinds.#57,Что-то пошло не так,Something went wrong,Чизе хато шуд
+StateCopy:kinds.#58,Ваши данные сохранены,Your data is safe,Маълумоти шумо нигоҳ дошта шудааст
+StateCopy:kinds.#59,Повторить,Try again,Бори дигар
+SummaryExtrasCopy:minuteWord.#1,минуты,minute,дақиқа
+SummaryExtrasCopy:minuteWord.#2,минут,minutes,
+SummaryExtrasCopy:summaryExtrasCopy.askTitle,Напомнить завтра об уроке?,Remind you about tomorrow's lesson?,Оид ба дарси фардо ёдрас кунем?
+SummaryExtrasCopy:summaryExtrasCopy.askOtherTime,Другое…,Other…,Вақти дигар…
+SummaryExtrasCopy:summaryExtrasCopy.askYes,Напоминать,Remind me,Ёдрас кунед
+SummaryExtrasCopy:summaryExtrasCopy.askNo,Не сейчас,Not now,Ҳозир не
+SummaryExtrasCopy:summaryExtrasCopy.takesAboutFmt,Ваш урок занимает около {min},Your lesson takes about {min},Дарси шумо тақрибан {min} давом мекунад
+SummaryExtrasCopy:summaryExtrasCopy.surahCompleteFmt,Сура {name} пройдена полностью,Surah {name} is complete,Сураи {name} пурра гузашта шуд
+SyncCopy:syncCopy.syncTitle,Синхронизация через iCloud,Sync with iCloud,Ҳамоҳангсозӣ тавассути iCloud
+SyncCopy:syncCopy.syncDescription,"Прогресс, хатм и настройки на всех ваших устройствах","Progress, khatm and settings on all your devices","Пешрафт, хатм ва танзимот дар ҳамаи дастгоҳҳои шумо"
+SyncCopy:syncCopy.statusOff,Выключено,Off,Хомӯш
+SyncCopy:syncCopy.statusNever,Ещё не синхронизировано,Not synced yet,Ҳанӯз ҳамоҳанг нашудааст
+SyncCopy:syncCopy.statusSyncing,Синхронизация…,Syncing…,Ҳамоҳангсозӣ…
+SyncCopy:syncCopy.statusLast,Синхронизировано: {date},Synced {date},Ҳамоҳанг шуд: {date}
+SyncCopy:syncCopy.needsPlus,Доступно в Hifz+,Included in Hifz+,Дар Hifz+ дастрас аст
+SyncCopy:syncCopy.signedOut,"Войдите в iCloud в настройках iPhone, чтобы включить синхронизацию. Пока всё остаётся на этом устройстве.",Sign in to iCloud in the iPhone Settings to turn sync on. Meanwhile everything stays on this device.,Барои фаъол кардани ҳамоҳангсозӣ дар танзимоти iPhone ба iCloud дароед. То он вақт ҳама чиз дар ин дастгоҳ мемонад.
+SyncCopy:syncCopy.unavailable,"iCloud сейчас недоступен. Ничего не изменилось, всё хранится на этом устройстве.","iCloud is not available right now. Nothing changed, everything stays on this device.","iCloud ҳоло дастрас нест. Ҳеҷ чиз тағйир наёфт, ҳама чиз дар ин дастгоҳ мемонад."
+SyncCopy:syncCopy.newerFormat,Данные в iCloud записала более новая версия приложения. Обновите приложение.,The data in iCloud was written by a newer version of the app. Please update the app.,Маълумоти iCloud бо варианти навтари барнома навишта шудааст. Барномаро нав кунед.
+SyncCopy:syncCopy.tooLarge,Данных слишком много для синхронизации. Сделайте копию в iCloud Drive.,There is too much data to sync. Make a copy in iCloud Drive instead.,Маълумот барои ҳамоҳангсозӣ хеле зиёд аст. Нусхаро дар iCloud Drive захира кунед.
+SyncCopy:syncCopy.syncNow,Синхронизировать сейчас,Sync now,Ҳозир ҳамоҳанг кардан
+SyncCopy:syncCopy.received,Данные из iCloud получены,Data from iCloud received,Маълумот аз iCloud гирифта шуд
+SyncCopy:syncCopy.driveTitle,Копия в iCloud Drive,Copy in iCloud Drive,Нусха дар iCloud Drive
+SyncCopy:syncCopy.driveDescription,"Один файл со всем прогрессом, заметками и настройками","One file with all progress, notes and settings","Як файл бо тамоми пешрафт, ёддоштҳо ва танзимот"
+SyncCopy:syncCopy.driveLast,Последняя копия: {date},Last copy: {date},Нусхаи охирин: {date}
+SyncCopy:syncCopy.driveSaved,Копия сохранена в iCloud Drive,Copy saved to iCloud Drive,Нусха дар iCloud Drive захира шуд
+SyncCopy:syncCopy.driveFailed,Не удалось сохранить копию в iCloud Drive,Could not save the copy to iCloud Drive,Нусха дар iCloud Drive захира нашуд
+SyncCopy:syncCopy.restoreTitle,Восстановить из iCloud,Restore from iCloud,Барқарор кардан аз iCloud
+SyncCopy:syncCopy.restoreDescription,Выбрать копию из iCloud Drive,Choose a copy from iCloud Drive,Нусхаро аз iCloud Drive интихоб кунед
+SyncCopy:syncCopy.restoreSheetTitle,Копии в iCloud Drive,Copies in iCloud Drive,Нусхаҳо дар iCloud Drive
+SyncCopy:syncCopy.restoreEmpty,В iCloud Drive пока нет копий,There are no copies in iCloud Drive yet,Дар iCloud Drive ҳанӯз нусха нест
+SyncCopy:syncCopy.restoreFailed,Не удалось открыть копию из iCloud Drive,Could not open the copy from iCloud Drive,Нусха аз iCloud Drive кушода нашуд
+SyncCopy:syncCopy.footnote,"Данные хранятся в вашем личном iCloud. У нас нет сервера, мы их не видим. Файл копии и перенос вручную остаются у всех.",Your data lives in your own iCloud. We have no server and cannot see it. The backup file and manual transfer stay available to everyone.,Маълумоти шумо дар iCloud-и шахсии шумо нигоҳ дошта мешавад. Мо сервер надорем ва онро намебинем. Файли нусха ва интиқоли дастӣ барои ҳама боқӣ мемонад.
+SyncCopy:syncCopy.cancel,Отмена,Cancel,Бекор кардан
+TabsCopy:tabsCopy.tabLesson,Урок,Lesson,Дарс
+TabsCopy:tabsCopy.tabToday,Сегодня,Today,Имрӯз
+TabsCopy:tabsCopy.tabQuran,Коран,Quran,Қуръон
+TabsCopy:tabsCopy.tabProgress,Прогресс,Progress,Пешрафт
+TabsCopy:tabsCopy.tabSettings,Настройки,Settings,Танзимот
+TabsCopy:tabsCopy.barDescription,Разделы,Sections,Бахшҳо
+TabsCopy:tabsCopy.planChange,Изменить,Change,Тағйир додан
+TabsCopy:tabsCopy.planRowPattern,{name} · пройдено {share},{name} · {share} covered,{name} · гузашта {share}
+TabsCopy:tabsCopy.planFinishPattern,закончите ≈ {date},finish ≈ {date},анҷом ≈ {date}
+TafsirCopy:tafsirCopy.sheetRow,Тафсир,Tafsir,Тафсир
+TafsirCopy:tafsirCopy.title,Тафсир,Tafsir,Тафсир
+TafsirCopy:tafsirCopy.ayahWord,аят,ayah,оят
+TafsirCopy:tafsirCopy.previousAyah,Предыдущий аят,Previous ayah,Ояти қаблӣ
+TafsirCopy:tafsirCopy.nextAyah,Следующий аят,Next ayah,Ояти оянда
+TafsirCopy:tafsirCopy.loading,Загружаю толкование…,Loading the commentary…,Тафсир бор карда мешавад…
+TafsirCopy:tafsirCopy.needInternet,"Нужен интернет, чтобы загрузить толкование",An internet connection is needed to load the commentary,Барои боркунии тафсир интернет лозим аст
+TafsirCopy:tafsirCopy.retry,Ещё раз,Retry,Бори дигар
+TafsirCopy:tafsirCopy.sourceLabel,Источник толкования,Commentary source,Сарчашмаи тафсир
+TafsirCopy:tafsirCopy.noCommentary,В этом источнике нет толкования этого аята,This source has no commentary on this ayah,Дар ин сарчашма тафсири ин оят нест
+TafsirCopy:tafsirCopy.chipSaadi,ас-Саади · рус.,As-Sa'di · Russian,Саъдӣ · рус.
+TafsirCopy:tafsirCopy.chipIbnKathir,Ибн Касир · англ.,Ibn Kathir · English,Ибни Касир · англ.
+TafsirCopy:tafsirCopy.chipMuyassar,Муяссар · араб.,Al-Muyassar · Arabic,Муяссар · араб.
+TafsirCopy:tafsirCopy.chipMokhtasarRu,Мухтасар · рус.,Al-Mukhtasar · Russian,Мухтасар · рус.
+TafsirCopy:tafsirCopy.chipMokhtasarEn,Мухтасар · англ.,Al-Mukhtasar · English,Мухтасар · англ.
+TafsirCopy:tafsirCopy.chipMokhtasarTr,Мухтасар · тур.,Al-Mukhtasar · Turkish,Мухтасар · тур.
+TafsirCopy:tafsirCopy.chipMokhtasarUz,Мухтасар · узб.,Al-Mukhtasar · Uzbek,Мухтасар · ӯзб.
+TafsirCopy:tafsirCopy.inRussian,Толкование на русском,Commentary in Russian,Тафсир ба забони русӣ
+TafsirCopy:tafsirCopy.inEnglish,Толкование на английском,Commentary in English,Тафсир ба забони англисӣ
+TafsirCopy:tafsirCopy.inArabic,Толкование на арабском,Commentary in Arabic,Тафсир ба забони арабӣ
+TafsirCopy:tafsirCopy.inTurkish,Толкование на турецком,Commentary in Turkish,Тафсир ба забони туркӣ
+TafsirCopy:tafsirCopy.inUzbek,Толкование на узбекском,Commentary in Uzbek,Тафсир ба забони ӯзбекӣ
+TafsirCopy:tafsirCopy.cyrillicNote,кириллица,Cyrillic script,бо алифбои кириллӣ
+TafsirCopy:tafsirCopy.credit,Аль-Мухтасар фи тафсир аль-Куран · QuranEnc.com,Al-Mukhtasar fi Tafsir al-Quran · QuranEnc.com,Ал-Мухтасар фи тафсир ал-Қуръон · QuranEnc.com
+TafsirCopy:tafsirCopy.versionWord,версия,version,нусха
+TafsirCopy:tafsirCopy.groupNote,Толкование аятов %s,Commentary on ayahs %s,Тафсири оятҳои %s
+TafsirCopy:tafsirCopy.wordsSwitchTitle,Значения слов (англ.),Word meanings (English),Маънои калимаҳо (англисӣ)
+TafsirCopy:tafsirCopy.wordsSwitchHint,Нажмите на слово в тексте,Tap a word in the text,Ба калимаи матн зер кунед
+TafsirCopy:tafsirCopy.wordNumber,Слово {n} из {total} · по-английски,Word {n} of {total} · in English,Калимаи {n} аз {total} · бо забони англисӣ
+TafsirCopy:tafsirCopy.wordsLoading,Загружаю значения…,Loading the meanings…,Маъноҳо бор карда мешаванд…
+TafsirCopy:tafsirCopy.wordsNeedInternet,Нужен интернет один раз для этой суры,An internet connection is needed once for this surah,Барои ин сура як бор интернет лозим аст
+TafsirCopy:tafsirCopy.wordsUnavailable,Для этого аята значения слов недоступны,Word meanings are not available for this ayah,Барои ин оят маънои калимаҳо дастнорас аст
+TajweedCopy:tajweedCopy.switchTitle,Таджвид,Tajweed,Таҷвид
+TajweedCopy:tajweedCopy.switchHint,Правила чтения — цветом,"Rules of recitation, in colour",Қоидаҳои қироат бо ранг
+TajweedCopy:tajweedCopy.legendRow,Что значат цвета,What the colours mean,Рангҳо чӣ маъно доранд
+TajweedCopy:tajweedCopy.downloading,"Загружаю разметку таджвида · 2,5 МБ",Downloading tajweed markup · 2.5 MB,"Нишонагузории таҷвид зеркашӣ мешавад · 2,5 МБ"
+TajweedCopy:tajweedCopy.needInternet,Нужен интернет один раз,An internet connection is needed once,Як бор интернет лозим аст
+TajweedCopy:tajweedCopy.retry,Ещё раз,Retry,Бори дигар
+TajweedCopy:tajweedCopy.legendTitle,Что значат цвета,What the colours mean,Рангҳо чӣ маъно доранд
+TajweedCopy:tajweedCopy.legendIntro,Цвет буквы показывает правило чтения. Сам текст не меняется.,The colour of a letter shows its rule of recitation. The text itself does not change.,Ранги ҳарф қоидаи қироатро нишон медиҳад. Худи матн тағйир намеёбад.
+TajweedCopy:tajweedCopy.silent,Не читается,Not pronounced,Хонда намешавад
+TajweedCopy:tajweedCopy.madd,Мадд — протяжение,Madd: prolongation,Мадд — кашидан
+TajweedCopy:tajweedCopy.nasal,Гунна и ихфа,Ghunna and ikhfa,Ғунна ва ихфо
+TajweedCopy:tajweedCopy.iqlab,Икляб,Iqlab,Иқлоб
+TajweedCopy:tajweedCopy.qalqalah,Калькаля,Qalqalah,Қалқала
+TajweedCopy:tajweedCopy.merge,Идгам — слияние,Idgham: merging,Идғом — пайваст шудан
+TajweedCopy:tajweedCopy.rules,Хамзат аль-васль,Hamzat al-wasl,Ҳамзаи васл
+TajweedCopy:tajweedCopy.#1,"Не произносится, если читать слитно с предыдущим словом.",Not pronounced when it is joined to the word before.,Ҳангоми бо калимаи пешина пайваста хондан талаффуз намешавад.
+TajweedCopy:tajweedCopy.#2,Лям шамсия,Lam shamsiyah,Ломи шамсӣ
+TajweedCopy:tajweedCopy.#3,"«Ль» не произносится, следующая буква читается удвоенной.",The lam is silent and the next letter is doubled.,"«Л» хонда намешавад, ҳарфи баъдӣ дукарата талаффуз мешавад."
+TajweedCopy:tajweedCopy.#4,Непроизносимая буква,Silent letter,Ҳарфи хонданашаванда
+TajweedCopy:tajweedCopy.#5,"Буква написана, но при чтении пропускается.","Written, but skipped in reading.","Ҳарф навишта шудааст, вале хонда намешавад."
+TajweedCopy:tajweedCopy.#6,Мадд табии,Madd tabii,Мадди табиӣ
+TajweedCopy:tajweedCopy.#7,Гласный тянется 2 счёта.,The vowel is stretched for 2 counts.,Садонок 2 ҳарака кашида мешавад.
+TajweedCopy:tajweedCopy.#8,Мадд джаиз,Madd jaiz,Мадди ҷоиз
+TajweedCopy:tajweedCopy.#9,"Допустимое протяжение: 2, 4 или 6 счётов.","Permissible madd: 2, 4 or 6 counts.","Кашиши ҷоиз: 2, 4 ё 6 ҳарака."
+TajweedCopy:tajweedCopy.#10,Мадд ваджиб,Madd wajib,Мадди воҷиб
+TajweedCopy:tajweedCopy.#11,Обязательное протяжение: 4–5 счётов.,Obligatory madd: 4–5 counts.,Кашиши воҷиб: 4–5 ҳарака.
+TajweedCopy:tajweedCopy.#12,Мадд лязим,Madd lazim,Мадди лозим
+TajweedCopy:tajweedCopy.#13,Необходимое протяжение: 6 счётов.,Necessary madd: 6 counts.,Кашиши лозим: 6 ҳарака.
+TajweedCopy:tajweedCopy.#14,Гунна,Ghunna,Ғунна
+TajweedCopy:tajweedCopy.#15,"Носовой звук на нуне и миме с шаддой, 2 счёта.","A nasal sound on noon and meem with shaddah, 2 counts.","Овози бинӣ дар нун ва мими ташдиддор, 2 ҳарака."
+TajweedCopy:tajweedCopy.#16,Идгам с гунной,Idgham with ghunna,Идғом бо ғунна
+TajweedCopy:tajweedCopy.#17,Нун сакина или танвин сливается с буквами ي ن م و с носовым звуком.,Noon sakinah or tanween merges into ي ن م و with a nasal sound.,Нуни соқин ё танвин ба ҳарфҳои ي ن م و бо овози бинӣ пайваст мешавад.
+TajweedCopy:tajweedCopy.#18,Ихфа,Ikhfa,Ихфо
+TajweedCopy:tajweedCopy.#19,"Нун сакина или танвин скрывается перед 15 буквами, с носовым звуком.","Noon sakinah or tanween is hidden before 15 letters, with a nasal sound.",Нуни соқин ё танвин пеш аз 15 ҳарф бо овози бинӣ пинҳон хонда мешавад.
+TajweedCopy:tajweedCopy.#20,Ихфа шафави,Ikhfa shafawi,Ихфои шафавӣ
+TajweedCopy:tajweedCopy.#21,"Мим сакина перед «ба» произносится скрыто, губы едва размыкаются.",Meem sakinah before ba is hidden; the lips barely open.,"Мими соқин пеш аз «бо» пинҳон хонда мешавад, лабҳо базӯр кушода мешаванд."
+TajweedCopy:tajweedCopy.#22,Икляб,Iqlab,Иқлоб
+TajweedCopy:tajweedCopy.#23,"Нун сакина или танвин перед «ба» становится «мим», с носовым звуком.","Noon sakinah or tanween before ba turns into meem, with a nasal sound.","Нуни соқин ё танвин пеш аз «бо» ба «мим» табдил меёбад, бо овози бинӣ."
+TajweedCopy:tajweedCopy.#24,Калькаля,Qalqalah,Қалқала
+TajweedCopy:tajweedCopy.#25,Лёгкий отскок звука на буквах ق ط ب ج د с сукуном.,A light echo on ق ط ب ج د with a sukun.,Акси садои сабук дар ҳарфҳои ق ط ب ج د бо сукун.
+TajweedCopy:tajweedCopy.#26,Идгам без гунны,Idgham without ghunna,Идғом бе ғунна
+TajweedCopy:tajweedCopy.#27,Нун сакина или танвин сливается с «ль» или «ра» без носового звука.,Noon sakinah or tanween merges into lam or ra without a nasal sound.,Нуни соқин ё танвин ба «лом» ё «ро» бе овози бинӣ пайваст мешавад.
+TajweedCopy:tajweedCopy.#28,Идгам мутаджанисайн,Idgham mutajanisayn,Идғоми мутаҷонисайн
+TajweedCopy:tajweedCopy.#29,Две буквы с одним местом произнесения сливаются в одну.,Two letters from the same place of articulation merge.,Ду ҳарфи ҳаммахраҷ ба ҳам пайваст мешаванд.
+TajweedCopy:tajweedCopy.#30,Идгам мутакарибайн,Idgham mutaqaribayn,Идғоми мутақорибайн
+TajweedCopy:tajweedCopy.#31,Две буквы с близким местом произнесения сливаются в одну.,Two letters from close places of articulation merge.,Ду ҳарфи наздикмахраҷ ба ҳам пайваст мешаванд.
+TajweedCopy:tajweedCopy.#32,Идгам шафави,Idgham shafawi,Идғоми шафавӣ
+TajweedCopy:tajweedCopy.#33,Мим сакина сливается со следующим «мим».,Meem sakinah merges into the meem after it.,Мими соқин ба мими баъдӣ пайваст мешавад.
+TodayCopy:names.#1,Понедельник,Monday,Душанбе
+TodayCopy:names.#2,Вторник,Tuesday,Сешанбе
+TodayCopy:names.#3,Среда,Wednesday,Чоршанбе
+TodayCopy:names.#4,Четверг,Thursday,Панҷшанбе
+TodayCopy:names.#5,Пятница,Friday,Ҷумъа
+TodayCopy:names.#6,Суббота,Saturday,Шанбе
+TodayCopy:names.#7,Воскресенье,Sunday,Якшанбе
+TodayCopy:names[1].#1,мухаррама,Muharram,Муҳаррам
+TodayCopy:names[1].#2,сафара,Safar,Сафар
+TodayCopy:names[1].#3,раби-уль-авваля,Rabi al-Awwal,Рабеъ-ул-аввал
+TodayCopy:names[1].#4,раби-уль-ахира,Rabi al-Thani,Рабеъ-ус-сонӣ
+TodayCopy:names[1].#5,джумада-уль-уля,Jumada al-Ula,Ҷумоди-ул-аввал
+TodayCopy:names[1].#6,джумада-ль-ахира,Jumada al-Akhirah,Ҷумоди-ус-сонӣ
+TodayCopy:names[1].#7,раджаба,Rajab,Раҷаб
+TodayCopy:names[1].#8,шаабана,Shaban,Шабон
+TodayCopy:names[1].#9,рамадана,Ramadan,Рамазон
+TodayCopy:names[1].#10,шаввала,Shawwal,Шаввол
+TodayCopy:names[1].#11,зуль-каада,Dhul Qadah,Зулқаъда
+TodayCopy:names[1].#12,зуль-хиджжи,Dhul Hijjah,Зулҳиҷҷа
+TodayCopy:meaningToday.#1,$count ,1 ayah for today,$count оят барои имрӯз
+TodayCopy:meaningToday.#2,аят,$count ayahs for today,
+TodayCopy:meaningToday.#3,аята,,
+TodayCopy:meaningToday.#4,аятов,,
+TodayCopy:meaningToday.#5, на сегодня,,
+TodayCopy:newPerDay.#1,≈ $perDay ,"≈ $perDay new ${if (perDay == 1) ""ayah"" else ""ayahs""} a day",≈ $perDay оятҳои нав дар як рӯз
+TodayCopy:newPerDay.#2,новый аят,,
+TodayCopy:newPerDay.#3,новых аята,,
+TodayCopy:newPerDay.#4,новых аятов,,
+TodayCopy:newPerDay.#5, в день,,
+TodayCopy:byDatePerDay.#1,"По дате: ${ayahCountLabel(perDay, language)} в день","By date: ${ayahCountLabel(perDay, language)} a day","Аз рӯи сана: ${ayahCountLabel(perDay, language)} дар як рӯз"
+TodayCopy:reviewSummary.#1,$passages ,"$passages ${if (passages == 1) ""passage"" else ""passages""} ≈ ${minutesShort(minutes)}",$passages порча ≈ ${minutesShort(minutes)}
+TodayCopy:reviewSummary.#2,отрывок,,
+TodayCopy:reviewSummary.#3,отрывка,,
+TodayCopy:reviewSummary.#4,отрывков,,
+TodayCopy:reviewSummary.#5, ≈ ${minutesShort(minutes)},,
+TodayCopy:ayahsProgress.#1,$seen из $target ,$seen of $target ayahs,$seen аз $target оят
+TodayCopy:ayahsProgress.#2,аята,,
+TodayCopy:ayahsProgress.#3,аятов,,
+TodayCopy:ayahsProgress.#4,аятов,,
+TodayCopy:meaningProgress.#1, сегодня, today, имрӯз
+TodayCopy:pagesPerDay.#1,$count ,1 page a day,$count саҳифа дар як рӯз
+TodayCopy:pagesPerDay.#2,страница,$count pages a day,
+TodayCopy:pagesPerDay.#3,страницы,,
+TodayCopy:pagesPerDay.#4,страниц,,
+TodayCopy:pagesPerDay.#5, в день,,
+TodayCopy:ayahsPerDay.#1,$count ,1 ayah with meaning a day,$count оят бо маъно дар як рӯз
+TodayCopy:ayahsPerDay.#2,аят,$count ayahs with meaning a day,
+TodayCopy:ayahsPerDay.#3,аята,,
+TodayCopy:ayahsPerDay.#4,аятов,,
+TodayCopy:ayahsPerDay.#5, со смыслом в день,,
+TransferCopy:transferCopy.sectionTitle,Перенос и копия,Transfer and backup,Интиқол ва нусха
+TransferCopy:transferCopy.backupTitle,Резервная копия,Backup,Нусхаи захиравӣ
+TransferCopy:transferCopy.backupDescription,"Сохранить, отправить или восстановить копию данных","Save, share or restore a copy of your data","Нусха гирифтан, фиристодан ё барқарор кардан"
+TransferCopy:transferCopy.saveTitle,Сохранить копию в файл,Save a copy to a file,Нусхаро дар файл захира кардан
+TransferCopy:transferCopy.saveDescription,"Прогресс, заметки и настройки — одним файлом","Progress, notes and settings in one file","Пешрафт, ёддоштҳо ва танзимот дар як файл"
+TransferCopy:transferCopy.shareTitle,Отправить копию,Send a copy,Фиристодани нусха
+TransferCopy:transferCopy.shareDescription,"Например, себе в Telegram или в Google Диск",For example to yourself in Telegram or Google Drive,"Масалан, ба худатон дар Telegram ё Google Drive"
+TransferCopy:transferCopy.restoreTitle,Восстановить из файла,Restore from a file,Барқарор кардан аз файл
+TransferCopy:transferCopy.restoreDescription,Заменит данные на этом телефоне,Replaces the data on this phone,Маълумоти ин телефонро иваз мекунад
+TransferCopy:transferCopy.lastBackup,Последняя копия: {date},Last copy: {date},Нусхаи охирин: {date}
+TransferCopy:transferCopy.footnote,"Прогресс хранится на этом телефоне. Android также сохраняет его в вашем аккаунте Google, если резервное копирование включено.",Your progress is stored on this phone. Android also keeps it in your Google account if backup is turned on.,"Пешрафт дар ҳамин телефон нигоҳ дошта мешавад. Android онро дар ҳисоби Google-и шумо низ нигоҳ медорад, агар нусхабардории захиравӣ фаъол бошад."
+TransferCopy:transferCopy.shareChooserTitle,Отправить копию,Send a copy,Фиристодани нусха
+TransferCopy:transferCopy.importDialogTitle,Восстановить из файла?,Restore from a file?,Аз файл барқарор мекунед?
+TransferCopy:transferCopy.previewCopyOf,Копия от {date},Copy of {date},Нусха аз {date}
+TransferCopy:transferCopy.previewPlan,план «{plan}»,plan “{plan}”,нақшаи «{plan}»
+TransferCopy:transferCopy.previewEmpty,данных заучивания в ней нет,it holds no memorization data,дар он маълумоти ҳифз нест
+TransferCopy:transferCopy.previewReplace,Текущие данные на этом телефоне будут заменены.,The current data on this phone will be replaced.,Маълумоти ҷории ин телефон иваз карда мешавад.
+TransferCopy:transferCopy.replace,Заменить,Replace,Иваз кардан
+TransferCopy:transferCopy.cancel,Отмена,Cancel,Бекор кардан
+TransferCopy:transferCopy.exportSaved,Копия сохранена,Copy saved,Нусха захира шуд
+TransferCopy:transferCopy.exportFailed,Не удалось сохранить копию,Could not save the copy,Нусха захира нашуд
+TransferCopy:transferCopy.importDone,Данные восстановлены,Data restored,Маълумот барқарор шуд
+TransferCopy:transferCopy.importNotBackup,Это не файл копии Quran Hifz,This is not a Quran Hifz backup file,Ин файли нусхаи Quran Hifz нест
+TransferCopy:transferCopy.importNewer,Копия сделана более новой версией приложения. Обновите приложение,This copy was made by a newer version of the app. Please update the app,Ин нусха бо варианти навтари барнома сохта шудааст. Барномаро нав кунед
+TransferCopy:transferCopy.importCorrupt,Файл копии повреждён,The backup file is damaged,Файли нусха вайрон шудааст
+TransferCopy:transferCopy.importOutOfRange,"В файле неверные данные, восстановление отменено","The file holds invalid data, restore cancelled","Дар файл маълумоти нодуруст ҳаст, барқарорсозӣ бекор шуд"
+TransferCopy:transferCopy.importUnreadable,Не удалось прочитать файл,Could not read the file,Файл хонда нашуд
+TransferCopy:transferCopy.importFailed,Не удалось восстановить. Ваши данные не изменены,Could not restore. Your data is unchanged,Барқарор карда нашуд. Маълумоти шумо тағйир наёфт
+TransferCopy:transferCopy.planJuz30,Джуз Амма,Juz Amma,Ҷузъи Амма
+TransferCopy:transferCopy.planJuz29,Джуз Табарак,Juz Tabarak,Ҷузъи Табораку
+TransferCopy:transferCopy.planFromStart,С начала Корана,From the start of the Quran,Аз аввали Қуръон
+TransferCopy:transferCopy.planCustom,Свой список сур,My own list of surahs,Рӯйхати сураҳои худам
+TransferCopy:transferCopy.months,января,January,январ
+TransferCopy:transferCopy.#1,февраля,February,феврал
+TransferCopy:transferCopy.#2,марта,March,март
+TransferCopy:transferCopy.#3,апреля,April,апрел
+TransferCopy:transferCopy.#4,мая,May,май
+TransferCopy:transferCopy.#5,июня,June,июн
+TransferCopy:transferCopy.#6,июля,July,июл
+TransferCopy:transferCopy.#7,августа,August,август
+TransferCopy:transferCopy.#8,сентября,September,сентябр
+TransferCopy:transferCopy.#9,октября,October,октябр
+TransferCopy:transferCopy.#10,ноября,November,ноябр
+TransferCopy:transferCopy.#11,декабря,December,декабр
+TransferCopy:transferCopy.passages,отрывок,passage,порча
+TransferCopy:transferCopy.#12,отрывка,passages,порча
+TransferCopy:transferCopy.#13,отрывков,passages,порча
+TransferCopy:transferCopy.hardAyahs,трудный аят,hard ayah,ояти душвор
+TransferCopy:transferCopy.#14,трудных аята,hard ayahs,ояти душвор
+TransferCopy:transferCopy.#15,трудных аятов,hard ayahs,ояти душвор
+TransferCopy:transferCopy.notes,заметка,note,ёддошт
+TransferCopy:transferCopy.#16,заметки,notes,ёддошт
+TransferCopy:transferCopy.#17,заметок,notes,ёддошт
+TranslationCopy:translationCopy.rowPattern,Перевод: {name},Translation: {name},Тарҷума: {name}
+TranslationCopy:translationCopy.sheetTitle,Перевод,Translation,Тарҷума
+TranslationCopy:translationCopy.sheetHint,Какой перевод показывать под аятом. Текст Корана не меняется.,Which translation is shown under the ayah. The text of the Quran does not change.,Кадом тарҷума дар зери оят нишон дода мешавад. Матни Қуръон тағйир намеёбад.
+TranslationCopy:translationCopy.otherLanguages,Другие языки,Other languages,Забонҳои дигар
+TranslationCopy:translationCopy.downloadedBadge,Скачан целиком,Downloaded,Пурра боргирӣ шудааст
+TranslationCopy:translationCopy.onDevice,На устройстве,On this device,Дар дастгоҳ
+TranslationCopy:translationCopy.selected,Выбрано,Selected,Интихоб шуд
+TranslationCopy:translationCopy.cyrillicMark,кириллица,Cyrillic,хатти кириллӣ
+TranslationCopy:translationCopy.quranEncLine,QuranEnc.com · версия {version},QuranEnc.com · version {version},QuranEnc.com · нусхаи {version}
+TranslationCopy:translationCopy.updateAvailable,Есть обновление,Update available,Навсозӣ мавҷуд аст
+TranslationCopy:translationCopy.downloadsSection,Переводы,Translations,Тарҷумаҳо
+TranslationCopy:translationCopy.downloadsHint,"Перевод, скачанный целиком, читается и ищется без интернета.",A translation that is downloaded whole can be read and searched without the internet.,Тарҷумаи пурра боргиришуда бе интернет хонда ва ҷустуҷӯ мешавад.
+TranslationCopy:translationCopy.downloadsOffer,Скачать целиком · ≈ {size},Download whole · ≈ {size},Пурра боргирӣ · ≈ {size}
+TranslationCopy:translationCopy.downloadsComplete,Скачан целиком,Downloaded,Пурра боргирӣ шудааст
+TranslationCopy:translationCopy.downloadsRunning,Скачивается…,Downloading…,Боргирӣ мешавад…
+TranslationCopy:translationCopy.downloadsDeleteBody,Перевод «{name}» будет удалён с телефона. Его можно скачать снова.,"The translation ""{name}"" will be removed from the phone. You can download it again.",Тарҷумаи «{name}» аз телефон тоза карда мешавад. Онро дубора боргирӣ кардан мумкин аст.
+TranslationCopy:translationCopy.downloadsFailed,Перевод не скачался,The translation did not download,Тарҷума боргирӣ нашуд
+TranslationCopy:translationCopy.searchTab,В переводе,In translation,Дар тарҷума
+TranslationCopy:translationCopy.searchPlaceholder,Слово из перевода,A word from the translation,Калима аз тарҷума
+TranslationCopy:translationCopy.searchTooShort,Введите хотя бы две буквы,Type at least two letters,Ақаллан ду ҳарф нависед
+TranslationCopy:translationCopy.searchingIn,Ищем в переводе: {name},Searching in: {name},Дар тарҷума ҷустуҷӯ: {name}
+TranslationCopy:translationCopy.needDownload,"Чтобы искать по переводу, скачайте его целиком · ≈ {size}","To search the translation, download it whole · ≈ {size}","Барои ҷустуҷӯ дар тарҷума, онро пурра боргирӣ кунед · ≈ {size}"
+TranslationCopy:translationCopy.download,Скачать,Download,Боргирӣ
+TranslationCopy:translationCopy.downloading,Скачивается…,Downloading…,Боргирӣ мешавад…
+TranslationCopy:translationCopy.downloadFailed,Не получилось скачать. Проверьте интернет,Could not download. Check the internet,Боргирӣ нашуд. Интернетро санҷед
+TranslationCopy:translationCopy.retry,Ещё раз,Retry,Бори дигар
+TranslationCopy:translationCopy.loading,Открываем перевод…,Opening the translation…,Тарҷума кушода мешавад…
+TranslationCopy:translationCopy.noResultsTitle,Ничего не нашлось,Nothing found,Чизе ёфт нашуд
+TranslationCopy:translationCopy.noResultsBody,Попробуйте другое слово или другой перевод.,Try another word or another translation.,Калимаи дигар ё тарҷумаи дигарро кӯшиш кунед.
+TranslationCopy:translationCopy.truncated,Показаны первые {n},Showing the first {n},{n}-и аввал нишон дода шуд
+TrustCopy:trustCopy.sectionPrivacy,Конфиденциальность,Privacy,Махфият
+TrustCopy:trustCopy.analyticsTitle,Помочь улучшать приложение,Help improve the app,Ба беҳтар шудани барнома кумак кунед
+TrustCopy:trustCopy.analyticsDescription,Отправлять анонимную статистику использования и отчёты о сбоях. Без личных данных.,Send anonymous usage statistics and crash reports. No personal data.,Омори беномии истифода ва ҳисоботи хатоҳо фиристода шавад. Бе маълумоти шахсӣ.
+TrustCopy:trustCopy.privacyRowDescription,Что хранится и что отправляется,What is stored and what is sent,Чӣ нигоҳ дошта ва чӣ фиристода мешавад
+TrustCopy:trustCopy.sourcesRowTitle,Источники,Sources,Сарчашмаҳо
+TrustCopy:trustCopy.sourcesRowDescription,"Текст Корана, переводы, аудио, шрифты","Quran text, translations, audio, fonts","Матни Қуръон, тарҷумаҳо, аудио, шрифтҳо"
+TrustCopy:trustCopy.privacyTitle,Конфиденциальность,Privacy,Махфият
+TrustCopy:trustCopy.privacyIntro,Коротко о главном. Полный текст — в политике конфиденциальности.,The short version. The full text is in the privacy policy.,Муҳимтаринҳо мухтасар. Матни пурра — дар сиёсати махфият.
+TrustCopy:trustCopy.privacyPoints,Без аккаунтов,No accounts,Бе ҳисоб
+TrustCopy:trustCopy.#1,"Входить никуда не нужно, ничто не привязано к имени или почте. У приложения нет собственного сервера.",You don't sign in and nothing is tied to a name or an e-mail. The app has no server of its own.,Ба ҷое даромадан лозим нест ва чизе ба ном ё почта вобаста нест. Барнома сервери худро надорад.
+TrustCopy:trustCopy.#2,Данные на вашем телефоне,Stays on your phone,Маълумот дар телефони шумо
+TrustCopy:trustCopy.#3,"Прогресс, заметки и настройки хранятся на устройстве. Если на телефоне включено резервное копирование Android, копия может храниться в вашем аккаунте Google.","Progress, notes and settings live on this device. If Android backup is on, Google can keep a copy in your Google account.","Пешрафт, ёддоштҳо ва танзимот дар дастгоҳ нигоҳ дошта мешаванд. Агар нусхабардории Android фаъол бошад, нусха метавонад дар ҳисоби Google-и шумо нигоҳ дошта шавад."
+TrustCopy:trustCopy.#4,Обращения к интернету,Internet use,Истифодаи интернет
+TrustCopy:trustCopy.#5,"Текст Корана встроен в приложение. Чтобы загрузить переводы и аудио, приложение обращается к api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com и mirrors.quranicaudio.com. Они видят ваш IP-адрес. Прогресс и заметки не отправляются.","The Quran text comes with the app. To load translations and audio it contacts api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com and mirrors.quranicaudio.com. They can see your IP address. Your progress and notes are never sent.","Матни Қуръон дар худи барнома ҳаст. Барои боркунии тарҷумаҳо ва аудио барнома ба api.alquran.cloud, api.quran.com, cdn.islamic.network, verses.quran.com ва mirrors.quranicaudio.com муроҷиат мекунад. Онҳо суроғаи IP-и шуморо мебинанд. Пешрафт ва ёддоштҳо фиристода намешаванд."
+TrustCopy:trustCopy.#6,Анонимная статистика,Anonymous statistics,Омори беном
+TrustCopy:trustCopy.#7,"Firebase собирает события использования, модель устройства, версию Android и отчёты о сбоях — без рекламного идентификатора. Выключить можно в настройках.","Firebase collects usage events, the device model, the Android version and crash reports, without an advertising ID. You can turn this off in Settings.","Firebase рӯйдодҳои истифода, модели дастгоҳ, версияи Android ва ҳисоботи садамаҳоро ҷамъ мекунад — бе шиносаи таблиғотӣ. Онро дар танзимот хомӯш кардан мумкин аст."
+TrustCopy:trustCopy.#8,Минимум разрешений,Few permissions,Иҷозатҳои ками зарурӣ
+TrustCopy:trustCopy.#9,"Доступ в интернет, уведомления — только если вы включили напоминания. Контакты, местоположение и файлы приложению не нужны.","Internet access, notifications only if you turn on reminders. The app does not access your contacts, location or files.","Дастрасӣ ба интернет, огоҳиномаҳо — танҳо агар шумо ёдраскуниро фаъол кунед. Барнома ба тамосҳо, ҷойгиршавӣ ва файлҳо ниёз надорад."
+TrustCopy:trustCopy.#10,Без рекламы,No ads,Бе реклама
+TrustCopy:trustCopy.#11,"В приложении нет рекламы, а ваши данные не продаются и не передаются для рекламы.","There are no ads, and your data is never sold or shared for advertising.",Дар барнома реклама нест ва маълумоти шумо барои реклама фурӯхта ё дода намешавад.
+TrustCopy:trustCopy.#12,Удаление данных,Deleting data,Нест кардани маълумот
+TrustCopy:trustCopy.#13,"Удалите приложение или очистите его данные в настройках Android — и всё, что хранится на устройстве, исчезнет.","Delete the app or clear its data in Android settings, and everything stored on the device is gone.","Барномаро нест кунед ё маълумоти онро дар танзимоти Android пок кунед — ва ҳар чӣ дар дастгоҳ нигоҳ дошта мешавад, нест мешавад."
+TrustCopy:trustCopy.privacyFullText,Полный текст,Full text,Матни пурра
+TrustCopy:trustCopy.privacyContact,Связаться с разработчиком,Contact the developer,Бо таҳиягар тамос гирифтан
+TrustCopy:trustCopy.sourcesTitle,Источники,Sources,Сарчашмаҳо
+TrustCopy:trustCopy.sourcesIntro,"Откуда взяты текст Корана, переводы, аудио и шрифты и на каких условиях они используются.","Where the Quran text, translations, audio and fonts come from, and on what terms.","Матни Қуръон, тарҷумаҳо, аудио ва шрифтҳо аз куҷо гирифта шудаанд ва бо кадом шартҳо истифода мешаванд."
+TrustCopy:trustCopy.groupQuranText,Текст Корана,Quran text,Матни Қуръон
+TrustCopy:trustCopy.groupTranslations,Переводы,Translations,Тарҷумаҳо
+TrustCopy:trustCopy.groupSurahNames,Названия сур,Surah names,Номҳои сураҳо
+TrustCopy:trustCopy.groupAudio,Аудио,Audio,Аудио
+TrustCopy:trustCopy.groupFonts,Шрифты,Fonts,Шрифтҳо
+TrustCopy:trustCopy.groupLibraries,Библиотеки с открытым кодом,Open-source libraries,Китобхонаҳои кодашон кушода
+TrustCopy:trustCopy.licenseLabel,Лицензия,License,Литсензия
+TrustCopy:trustCopy.noteTanzilTerms,"Условие Tanzil: текст не изменяется, источник указывается со ссылкой.",Tanzil's condition: the text is not changed and the source is credited with a link.,"Шарти Tanzil: матн тағйир дода намешавад, сарчашма бо истинод нишон дода мешавад."
+TrustCopy:trustCopy.noteTranslatorRights,Права на перевод принадлежат переводчику и издателю.,Rights to the translation belong to the translator and the publisher.,Ҳуқуқи тарҷума ба тарҷумон ва нашриёт тааллуқ дорад.
+TrustCopy:trustCopy.noteAppTeamNames,Составлено командой приложения.,Compiled by the app team.,Аз ҷониби дастаи барнома таҳия шудааст.
+TrustCopy:trustCopy.noteReciterRights,Запись принадлежит чтецу.,The recitation belongs to the reciter.,Сабт ба қорӣ тааллуқ дорад.
+TrustCopy:trustCopy.openLink,Открыть ссылку,Open link,Кушодани истинод
+TrustCopy:trustCopy.sourcesFooter,"Имена авторов, названия изданий и сервисов даны так, как их публикуют источники, и не переводятся.","Names of authors, editions and services are given as the sources publish them and are not translated.","Номи муаллифон, нашрҳо ва хизматрасонӣ ҳамон тавр дода шудааст, ки сарчашмаҳо нашр мекунанд, ва тарҷума намешавад."
+TrustCopyIos:base.#1,"Прогресс, заметки и настройки хранятся на устройстве. Если включена копия iCloud, она может храниться в вашем аккаунте Apple.",,"Пешрафт, ёддоштҳо ва танзимот дар дастгоҳ нигоҳ дошта мешаванд. Агар нусхабардории iCloud фаъол бошад, нусха метавонад дар ҳисоби Apple-и шумо нигоҳ дошта шавад."
+TrustCopyIos:base.#2,Ничего не собираем,,Чизе ҷамъ намекунем
+TrustCopyIos:base.#3,"Приложение не собирает статистику и отчёты о сбоях. Никакие данные не покидают устройство, кроме загрузок аудио Корана, переводов и таджвида из открытых источников.",,"Барнома омор ва ҳисоботи садамаҳоро ҷамъ намекунад. Ҳеҷ маълумот аз дастгоҳ берун намеравад, ғайр аз боргирии аудиои Қуръон, тарҷумаҳо ва таҷвид аз сарчашмаҳои кушод."
+TrustCopyIos:base.#4,"Удалите приложение — и всё, что хранится на устройстве, исчезнет.",,"Барномаро нест кунед — ва ҳар чӣ дар дастгоҳ нигоҳ дошта мешавад, нест мешавад."
+UpdateWelcomeCopy:updateWelcomeCopy.changesTitle,Что изменилось,What’s changed,Чӣ тағйир ёфт
+UpdateWelcomeCopy:updateWelcomeCopy.changesLines,Три вкладки,Three tabs,Се варақ
+UpdateWelcomeCopy:updateWelcomeCopy.#1,"Сегодня, Коран и Настройки: всё нужное под рукой","Today, the Quran and Settings: everything within reach","Имрӯз, Қуръон ва Танзимот: ҳама чиз дар дасти шумо"
+UpdateWelcomeCopy:updateWelcomeCopy.#2,«Сегодня» — ваш экран,“Today” is your screen,«Имрӯз» — экрани шумо
+UpdateWelcomeCopy:updateWelcomeCopy.#3,"Карточки, которые вы выбираете сами",Cards that you choose yourself,"Кортҳое, ки худатон интихоб мекунед"
+UpdateWelcomeCopy:updateWelcomeCopy.#4,«Листать»,“Scroll”,«Варақ задан»
+UpdateWelcomeCopy:updateWelcomeCopy.#5,"Аяты с переводом подряд, одним движением","Ayahs with translation, one after another",Оятҳо бо тарҷума пай дар пай
+UpdateWelcomeCopy:updateWelcomeCopy.goalsTitle,Что вы делаете с Кораном?,What do you do with the Quran?,Бо Қуръон чӣ кор мекунед?
+UpdateWelcomeCopy:updateWelcomeCopy.goalsHint,"Мы заполнили это по тому, как вы пользовались приложением. Измените, если нужно.",We filled this in from the way you used the app. Change it if you like.,"Мо инро аз рӯи тарзи истифодаи шумо пур кардем. Агар лозим бошад, тағйир диҳед."
+UpdateWelcomeCopy:updateWelcomeCopy.keepPlanNote,"Если снять «Учить», карточки заучивания уйдут, а ваш план останется.","If you turn off “Memorize”, its cards go away and your plan stays.","Агар «Аз ёд кардан»-ро хомӯш кунед, кортҳои он нест мешаванд, аммо нақшаи шумо мемонад."
+UpdateWelcomeCopy:updateWelcomeCopy.screenTitle,Ваш экран,Your screen,Экрани шумо
+UpdateWelcomeCopy:updateWelcomeCopy.mainTabLabel,Главная вкладка,Main tab,Варақи асосӣ
+UpdateWelcomeCopy:updateWelcomeCopy.tabToday,Сегодня,Today,Имрӯз
+UpdateWelcomeCopy:updateWelcomeCopy.tabQuran,Коран,Quran,Қуръон
+UpdateWelcomeCopy:updateWelcomeCopy.showToday,Показывать «Сегодня»,Show “Today”,Нишон додани «Имрӯз»
+UpdateWelcomeCopy:updateWelcomeCopy.readyTitle,Всё готово,All set,Ҳама тайёр аст
+UpdateWelcomeCopy:updateWelcomeCopy.readyHint,Вот как будет выглядеть ваш экран.,This is how your screen will look.,Экрани шумо чунин мешавад.
+UpdateWelcomeCopy:updateWelcomeCopy.translationNowFormat,Перевод теперь: «{name}»,The translation is now “{name}”,Акнун тарҷума: «{name}»
+UpdateWelcomeCopy:updateWelcomeCopy.keepPreviousFormat,Оставить «{name}»,Keep “{name}”,Нигоҳ доштани «{name}»
+UpdateWelcomeCopy:updateWelcomeCopy.next,Дальше,Next,Давом
+UpdateWelcomeCopy:updateWelcomeCopy.done,Готово,Done,Тайёр
+UpdateWelcomeCopy:updateWelcomeCopy.keepAsIs,Оставить как есть,Keep as it is,Монданаш ҳамин тавр
+UpdateWelcomeCopy:updateWelcomeCopy.stepOfFormat,Шаг {n} из {total},Step {n} of {total},Қадами {n} аз {total}
+WelcomeBackCopy:shortDaysWord.#1,$n дн.,,
+WelcomeBackCopy:daysWord.#1,"$n ${russianPlural(n, ""день"", ""дня"", ""дней"")}","$n ${if (n == 1) ""day"" else ""days""}",$n рӯз
+WelcomeBackCopy:repetitionsWord.#1,"$n ${russianPlural(n, ""повторение"", ""повторения"", ""повторений"")}","$n ${if (n == 1) ""review"" else ""reviews""}",$n такрор
+WelcomeBackCopy:welcomeBackCopy.title,С возвращением,Welcome back,Хуш омадед
+WelcomeBackCopy:welcomeBackCopy.missedPattern,Пропущено {n},Missed {n},Нагузашт: {n}
+WelcomeBackCopy:welcomeBackCopy.todayPattern,Сегодня: {k} · ≈{m} мин,Today: {k} · ≈{m} min,Имрӯз: {k} · ≈{m} дақ
+WelcomeBackCopy:welcomeBackCopy.newSuffix, · и новое, · plus a new passage, · ва порчаи нав
+WelcomeBackCopy:welcomeBackCopy.bestPattern,Лучший результат: {n} подряд,Best result: {n} in a row,Беҳтарин натиҷа: {n} пай дар пай
+WelcomeBackCopy:welcomeBackCopy.catchUp,Догнать за несколько дней,Catch up over a few days,Дар чанд рӯз ҷуброн кардан
+WelcomeBackCopy:welcomeBackCopy.lighter,Облегчить неделю,A lighter week,Ҳафтаи сабуктар
+WelcomeBackCopy:welcomeBackCopy.lighterNote,"7 дней — вдвое меньше нового, повторения как обычно","7 days: half as much new, reviews as usual","7 рӯз — нав ду баробар камтар, такрорҳо мисли ҳамеша"
+WelcomeBackCopy:welcomeBackCopy.lighterLinePattern,Лёгкая неделя: до {date},Lighter week: until {date},Ҳафтаи сабук: то {date}
+WelcomeBackCopy:welcomeBackCopy.returnLine,С возвращением. Сегодня начнём с повторения.,Welcome back. Today we start with review.,Хуш омадед. Имрӯз аз такрор оғоз мекунем.
+WelcomeBackCopy:welcomeBackCopy.returnLineNoReview,"С возвращением. Продолжим с того места, где остановились.",Welcome back. We go on where you stopped.,"Хуш омадед. Аз ҷое, ки истодаед, идома медиҳем."
+WidgetCopy:streak.#1,"$days ${russianPlural(days, ""день"", ""дня"", ""дней"")} подряд","$days ${if (days == 1) ""day"" else ""days""} in a row",$days рӯз пай дар пай
+WidgetCopy:repetitions.#1,"$count ${russianPlural(count, ""повторение"", ""повторения"", ""повторений"")}","$count ${if (count == 1) ""review"" else ""reviews""}",$count такрор
+WidgetCopy:widgetCopy.allDone,Сегодня всё,All done today,Имрӯз ҳама анҷом ёфт
+WidgetCopy:widgetCopy.choosePlan,Выбрать план,Choose a plan,Интихоби нақша
+WidgetCopy:widgetCopy.contentDescription,Урок дня,Today’s lesson,Дарси рӯз
+AppStrings:code.#1,ru,en,tg
+AppStrings:stringsFor.homeTitle,Прогресс,Home,Пешрафт
+AppStrings:stringsFor.homeSubtitle,Небольшие шаги каждый день,Daily plan • SRS • Recitation,Қадамҳои хурд ҳар рӯз
+AppStrings:stringsFor.statsTitle,Статистика,Stats,Омор
+AppStrings:stringsFor.settingsTitle,Настройки,Settings,Танзимот
+AppStrings:stringsFor.languageLabel,Язык,Language,Забон
+AppStrings:stringsFor.onboardingLanguageTitle,Выберите язык приложения,Choose app language,Забони барномаро интихоб кунед
+AppStrings:stringsFor.onboardingLanguageSubtitle,Этот язык будет использован во всех экранах. Позже можно изменить в настройках.,Select your language now. You can change it later in Settings.,Quran Hifz бо ҳамин забон кор мекунад. Баъд дар танзимот иваз кардан мумкин аст.
+AppStrings:stringsFor.onboardingContinueLabel,Продолжить,Continue,Идома
+AppStrings:stringsFor.themeLabel,Тема,Theme,Мавзӯъ
+AppStrings:stringsFor.themeLight,Светлая,Light,Рӯшан
+AppStrings:stringsFor.themeDark,Темная,Dark,Торик
+AppStrings:stringsFor.themeStyleLabel,Стиль,Style,Сабк
+AppStrings:stringsFor.themeSand,Песок,Sand,Қум
+AppStrings:stringsFor.themeOcean,Океан,Ocean,Уқёнус
+AppStrings:stringsFor.themeForest,Лес,Forest,Ҷангал
+AppStrings:stringsFor.dailyGoalLabel,Цель на день,Daily goal,Ҳадафи рӯзона
+AppStrings:stringsFor.focusMinutesLabel,"Фокус, минут",Focus minutes,"Фокус, дақиқа"
+AppStrings:stringsFor.remindersLabel,Мягкие напоминания,Gentle reminders,Ёдрасҳои нарм
+AppStrings:stringsFor.statsSurahs,Суры,Surahs,Сураҳо
+AppStrings:stringsFor.statsAyahs,Аяты,Ayahs,Оятҳо
+AppStrings:stringsFor.totalLabel,Всего,Total,Ҳамагӣ
+AppStrings:stringsFor.learnedLabel,Выучено,Learned,Ёд карда
+AppStrings:stringsFor.learningLabel,Учу,Learning,Ёд мекунам
+AppStrings:stringsFor.noStateLabel,Без статуса,No status,Бе ҳолат
+AppStrings:stringsFor.planTitle,Ваш план,Your plan,Нақша
+AppStrings:stringsFor.planSubtitle,Цель на сегодня и темп,Today’s goal and momentum,Ҳадафи имрӯз ва суръат
+AppStrings:stringsFor.todayProgressLabel,Сегодня,Today,Имрӯз
+AppStrings:stringsFor.reviewDueTitle,Повторы,Reviews due,Такрорҳо
+AppStrings:stringsFor.reviewNowLabel,Повторить,Review now,Такрор кардан
+AppStrings:stringsFor.reviewEmptyLabel,Нет повторов,No reviews due,Такрор нест
+AppStrings:stringsFor.reminderTitle,Скучаем по вам,We missed you,Мо шуморо пазмон шудем
+AppStrings:stringsFor.reminderBody,Пара дней без прогресса. Продолжим?,It’s been a couple days. Want to continue?,Чанд рӯз пешрафт набуд. Давом медиҳем?
+AppStrings:stringsFor.streakLabel,Серия,Streak,Раҳпаймоӣ
+AppStrings:stringsFor.bestDayLabel,Лучший день,Best day,Беҳтарин рӯз
+AppStrings:stringsFor.avgPerDayLabel,Среднее / день,Avg / day,Миёна / рӯз
+AppStrings:stringsFor.focusMinutesStatsLabel,Минуты фокуса,Focus minutes,Дақиқаҳои фокус
+AppStrings:stringsFor.focusSessionTitle,Фокус-сессия,Focus session,Сессияи фокус
+AppStrings:stringsFor.focusSessionSubtitle,Спокойная концентрация на повторении,Stay present and review calmly,Бо оромӣ ва диққат такрор кунед
+AppStrings:stringsFor.focusStartLabel,Начать,Start,Оғоз
+AppStrings:stringsFor.focusStopLabel,Пауза,Pause,Таваққуф
+AppStrings:stringsFor.focusDoneLabel,Завершить,Finish,Анҷом
+AppStrings:stringsFor.enabledLabel,Вкл,On,Фаъол
+AppStrings:stringsFor.disabledLabel,Выкл,Off,Хомӯш
+AppStrings:stringsFor.noteTitle,Заметка,Note,Ёддошт
+AppStrings:stringsFor.notePlaceholder,Добавьте заметку,Add a note,Ёддошт илова кунед
+AppStrings:stringsFor.saveLabel,Сохранить,Save,Нигоҳ доштан
+AppStrings:stringsFor.filterAll,Все,All,Ҳама
+AppStrings:stringsFor.filterLearned,Выучено,Learned,Ёд карда
+AppStrings:stringsFor.filterLearning,Учу,Learning,Ёд мекунам
+AppStrings:stringsFor.selectionLabel,Выбрано,Selected,Интихоб
+AppStrings:stringsFor.actionsLabel,Действия,Actions,Амалҳо
+AppStrings:stringsFor.resetSelection,Сбросить выбранные,Clear selection,Тоза кардан
+AppStrings:stringsFor.focusTitle,Фокус-сессия,Focus session,Сессияи фокус
+AppStrings:stringsFor.focusSubtitle,Продолжить с места остановки,Continue where you left off,Аз ҷойи пешина идома диҳед
+AppStrings:stringsFor.startFocus,Начать,Start session,Оғоз
+AppStrings:stringsFor.noLearningYet,Пока нет сур в изучении,No learning surahs yet,Ҳоло сураи дар омӯзиш нест
+AppStrings:stringsFor.statusLabel,Статус,Status,Ҳолат
+AppStrings:stringsFor.clearLabel,Сбросить,Clear,Тоза кардан
+AppStrings:stringsFor.surahLabel,Сура,Surah,Сура
+AppStrings:stringsFor.ayahsLabel,Аятов,Ayahs,Оятҳо
+AppStrings:stringsFor.revelationOrderLabel,Ниспослано,Revelation order,Нузул
+AppStrings:stringsFor.meccaLabel,Мекка,Mecca,Макка
+AppStrings:stringsFor.medinaLabel,Медина,Medina,Мадина
+AppStrings:stringsFor.insightsTitle,Инсайты,Insights,Назарҳо
+AppStrings:stringsFor.goalTitle,Дневная цель,Daily goal,Ҳадафи рӯзона
+AppStrings:stringsFor.goalSubtitle,Рекомендуемое число аятов,Suggested ayahs per day,Оятҳои тавсияшуда дар рӯз
+AppStrings:stringsFor.progressTitle,Общий прогресс,Overall progress,Пешрафти умумӣ
+AppStrings:stringsFor.progressSubtitle,По выученным аятам,Based on learned ayahs,Аз рӯи оятҳои ёдшуда
+AppStrings:stringsFor.playbackModeSurah,Сура,Surah,Сура
+AppStrings:stringsFor.playbackModeAyah,Аят,Ayah,Оят
+AppStrings:stringsFor.loopSetStartLabel,Уст. A,Set A,A гузоштан
+AppStrings:stringsFor.loopSetEndLabel,Уст. B,Set B,B гузоштан
+AppStrings:stringsFor.loopRangeEmptyLabel,Цикл не задан,Loop not set,A-B интихоб нашудааст
+AppStrings:stringsFor.translationModeOnLabel,Пауза перевода: вкл,Translation pause: on,Таваққуфи тарҷума: фаъол
+AppStrings:stringsFor.translationModeOffLabel,Пауза перевода: выкл,Translation pause: off,Таваққуфи тарҷума: хомӯш
+AppStrings:stringsFor.translationDelayLabel,Пауза,Delay,Таваққуф
+AppStrings:stringsFor.nowReadingLabel,Читается,Now reading,Ҳозир хонда мешавад
+AppStrings:stringsFor.translationPauseLabel,Пауза перевода,Translation pause,Таваққуфи тарҷума
+AppStrings:stringsFor.mistakesFilterLabel,Ошибки,Mistakes,Хатоҳо
+AppStrings:stringsFor.targetAyahsLabel,Цель аятов,Target ayahs,Ҳадафи оятҳо
+AppStrings:stringsFor.deadlineDaysLabel,Срок (дней),Deadline (days),Муҳлат (рӯз)
+AppStrings:stringsFor.examModeDefaultLabel,Экзамен по умолчанию,Exam mode default,Режими имтиҳон (пешфарз)
+AppStrings:stringsFor.targetPaceLabel,Целевой темп,Target pace,Суръати ҳадаф
+AppStrings:stringsFor.leftLabel,осталось,left,монд
+AppStrings:stringsFor.daysLabel,дней,days,рӯз
+AppStrings:stringsFor.perDayShortLabel,день,day,рӯз
+AppStrings:stringsFor.offlinePackageTitle,Оффлайн пакет,Offline package,Пакети офлайн
+AppStrings:stringsFor.offlinePackageSubtitle,Скачать аудио и кэш переводов для изучаемых сур,Download audio + translation cache for learning surahs,Боргирии аудио ва кэши тарҷума барои сураҳои омӯзишӣ
+AppStrings:stringsFor.offlinePackageDownloadLabel,Скачать пакет,Download package,Боргирии пакет
+AppStrings:stringsFor.offlinePackageDownloadingLabel,Загрузка...,Downloading...,Боргирӣ...
+AppStrings:stringsFor.offlinePackageReadyLabel,Оффлайн пакет готов,Offline package is ready,Пакети офлайн омода аст
+AppStrings:stringsFor.weakAyahBankTitle,Банк слабых аятов,Weak ayah bank,Бонки оятҳои заиф
+AppStrings:stringsFor.last14DaysTitle,Последние 14 дней,Last 14 days,14 рӯзи охир
+AppStrings:stringsFor.projectionTitle,Прогноз,Projection,Пешбинӣ
+AppStrings:stringsFor.finishEstimateLabel,Оценка завершения,Finish estimate,Баҳодиҳии анҷом
+AppStrings:stringsFor.targetWindowLabel,Окно цели,Target window,Равзанаи ҳадаф
+AppStrings:stringsFor.onTrackLabel,По плану,On track,Аз рӯи нақша
+AppStrings:stringsFor.behindPaceLabel,Отставание,Behind pace,Ақиб монда
+AppStrings:stringsFor.ayahsLeftLabel,аятов осталось,ayahs left,оят монд
+AppStrings:stringsFor.recitationCoachTitle,Тренер чтения,Recitation coach,Мураббии қироат
+AppStrings:stringsFor.startMicLabel,Старт микрофона,Start mic,Оғози микрофон
+AppStrings:stringsFor.stopMicLabel,Стоп микрофона,Stop mic,Қатъи микрофон
+AppStrings:stringsFor.recitationListeningLabel,Слушаю...,Listening...,Гӯш мекунад...
+AppStrings:stringsFor.recitationStoppedLabel,Чтение остановлено,Recitation stopped,Қироат қатъ шуд
+AppStrings:stringsFor.recitationUnavailableLabel,Распознавание речи недоступно,Speech recognition is unavailable,Шинохти овоз дастрас нест
+AppStrings:stringsFor.recitationMicPermissionLabel,Нужен доступ к микрофону,Microphone permission is required,Иҷозати микрофон лозим аст
+AppStrings:stringsFor.recitationSpeechPermissionLabel,Нужен доступ к распознаванию речи,Speech recognition permission is required,Иҷозати шинохти овоз лозим аст
+AppStrings:stringsFor.recitationGenericErrorLabel,Не удалось запустить живое распознавание,Could not start live recitation,Қироати зинда оғоз нашуд
+AppStrings:stringsFor.recitationNoMatchLabel,Не удалось уверенно определить аят. Попробуйте еще раз.,Could not confidently match ayah. Try again.,Оят бо боварии кофӣ ёфт нашуд. Боз кӯшиш кунед.
+AppStrings:stringsFor.recitationAyahMatchedLabel,совпадение,matched,мувофиқ
+AppStrings:stringsFor.recitationAyahIssueLabel,ошибка,issue,хато
+AppStrings:stringsFor.noWeakAyahsLabel,Пока нет слабых аятов,No weak ayahs yet,Ҳоло ояти заиф нест
+AppStrings:stringsFor.examModeOnLabel,Экзамен: вкл,Exam mode: on,Имтиҳон: фаъол
+AppStrings:stringsFor.examModeOffLabel,Экзамен: выкл,Exam mode: off,Имтиҳон: хомӯш
+AppStrings:stringsFor.weakOnlyOnLabel,Только слабые: вкл,Weak only: on,Танҳо заифҳо: фаъол
+AppStrings:stringsFor.weakOnlyOffLabel,Только слабые: выкл,Weak only: off,Танҳо заифҳо: хомӯш
+AppStrings:stringsFor.weakLabel,Слабый,Weak,Заиф
+AppStrings:stringsFor.hideLabel,Скрыть,Hide,Пинҳон
+AppStrings:stringsFor.revealLabel,Показать,Reveal,Намоиш
+AppStrings:stringsFor.voiceLabel,Голос,Voice,Овоз
+AppStrings:stringsFor.playbackModeImam,Имам,Imam,Имом
+AppStrings:stringsFor.hardLabel,Сложно,Hard,Душвор
+AppStrings:stringsFor.goodLabel,Норм,Good,Хуб
+AppStrings:stringsFor.easyLabel,Легко,Easy,Осон
+AppStrings:stringsFor.readingFontLabel,Шрифт чтения,Reading font,Шрифти қироат
+AppStrings:stringsFor.onboardingFontTitle,Выберите шрифт чтения,Choose reading font,Шрифти қироатро интихоб кунед
+AppStrings:stringsFor.onboardingFontSubtitle,"Подберите шрифт, с которым удобнее читать и запоминать.",Pick the font style that feels best for memorization.,"Услуби шрифтро интихоб кунед, ки барои ёдкунӣ қулай бошад."
+AppStrings:stringsFor.fontMushafModernLabel,Мушаф современный,Mushaf modern,Mushaf modern
+AppStrings:stringsFor.fontMushafClassicLabel,Мушаф классический,Mushaf classic,Mushaf classic
+AppStrings:stringsFor.cardStyleLabel,Стиль карточек аятов,Ayah card style,Услуби корти оят
+AppStrings:stringsFor.onboardingCardStyleTitle,Выберите стиль карточек,Choose ayah card style,Услуби кортҳоро интихоб кунед
+AppStrings:stringsFor.onboardingCardStyleSubtitle,"Определите, как будут выглядеть карточки аятов при чтении и повторении.",Pick how ayah cards should look while you read and review.,Намуди кортҳои оятро барои қироат ва такрор интихоб кунед.
+AppStrings:stringsFor.cardStyleClassicLabel,Классический,Classic,Классикӣ
+AppStrings:stringsFor.cardStyleCompactLabel,Компактный,Compact,Фишурда
+AppStrings:stringsFor.cardStyleFocusLabel,Фокус,Focus,Фокус
+AppStrings:stringsFor.onboardingFeaturesTitle,Короткий гид по функциям,Quick feature guide,Роҳнамои кӯтоҳи функсияҳо
+AppStrings:stringsFor.onboardingFeaturesSubtitle,Что умеет приложение для ежедневного заучивания.,Here is what the app can do for your memorization routine.,Барнома барои ёдгирии ҳаррӯза чӣ медиҳад.
+AppStrings:stringsFor.onboardingStartLabel,Начать обучение,Start learning,Оғози омӯзиш
+AppStrings:stringsFor.featureGuideTitle,Гид по функциям,Feature guide,Роҳнамои функсияҳо
+AppStrings:stringsFor.featureGuideSubtitle,Мини-инструкции по ключевым возможностям.,Mini instructions for each core feature.,Мини-дастур барои функсияҳои асосӣ.
+AppStrings:stringsFor.featureGuideRecitationBody,Живой микрофон определяет текущий аят и сразу показывает обратную связь.,Use live microphone mode to detect the current ayah and see instant feedback.,Микрофони зинда ояти хондашавандаро меёбад ва фавран бозхурд медиҳад.
+AppStrings:stringsFor.featureGuideExamBody,Режим экзамена скрывает текст аята. Нажмите «Показать» или прочитайте голосом.,Exam mode hides ayah text. Tap Reveal or read by voice to open it.,Режими имтиҳон матни оятро пинҳон мекунад. «Намоиш»-ро пахш кунед ё бо овоз кушоед.
+AppStrings:stringsFor.featureGuideWeakBody,Банк слабых аятов собирает сложные места для быстрых повторений.,Weak ayah bank stores difficult ayahs so you can review them faster.,Бонки оятҳои заиф ҷойҳои душворро барои такрори зуд ҷамъ мекунад.
+AppStrings:stringsFor.featureGuideVoiceBody,Проверка голосом с оценкой Сложно/Норм/Легко обновляет интервалы повторений.,Voice check gives Hard/Good/Easy rating and updates your review schedule.,Voice check бо баҳогузории Душвор/Хуб/Осон фосилаи такрорро нав мекунад.
+AppStrings:stringsFor.featureGuideAbBody,A/B сравнение проигрывает один и тот же аят на двух скоростях.,A/B compare plays the same ayah at two speeds for precision practice.,A/B compare як оятро дар ду суръат мехонад.
+AppStrings:stringsFor.featureGuideOfflineBody,Оффлайн пакет заранее загружает аудио и переводы для выбранных сур.,Offline package preloads audio and translations for selected surahs.,Пакети офлайн аудио ва тарҷумаи сураҳои интихобшударо пешакӣ мегирад.
+AppStrings:stringsFor.featureGuideProjectionBody,"Прогноз показывает, хватает ли текущего темпа для вашей даты цели.",Projection shows if your daily pace is enough to hit your target date.,"Пешбинӣ нишон медиҳад, ки суръати шумо ба санаи ҳадаф мерасад ё не."
+AppStrings:stringsFor.featureGuideRecitationReportBody,"Отчёт чтения считает точность, плавность, ошибки и самые практикуемые суры.","Recitation report tracks accuracy, fluency, errors, and top practiced surahs.","Ҳисоботи қироат дақиқӣ, равонӣ, хатоҳоро ва сураҳои бештар машқшударо нишон медиҳад."
+AppStrings:stringsFor.recitationReportTitle,Отчёт чтения,Recitation report,Ҳисоботи қироат
+AppStrings:stringsFor.recitationScoreLabel,Общая оценка,Overall score,Баҳои умумӣ
+AppStrings:stringsFor.recitationSessionsLabel,Сессии,Sessions,Сессияҳо
+AppStrings:stringsFor.recitationAttemptsLabel,Попытки,Attempts,Кӯшишҳо
+AppStrings:stringsFor.recitationMatchedLabel,Совпало,Matched,Мувофиқ
+AppStrings:stringsFor.recitationAccuracyLabel,Точность,Accuracy,Дақиқӣ
+AppStrings:stringsFor.recitationFluencyLabel,Плавность,Fluency,Равонӣ
+AppStrings:stringsFor.recitationIssueRateLabel,Ошибки / аят,Errors / ayah,Хато / оят
+AppStrings:stringsFor.recitationBestStreakLabel,Лучший стрик,Best streak,Беҳтарин серия
+AppStrings:stringsFor.recitationTopSurahsTitle,Топ практикуемых сур,Top practiced surahs,Сураҳои бештар машқшуда
+AppStrings:stringsFor.recitationNoDataLabel,"Пока нет данных чтения. Запустите микрофон, чтобы начать сбор отчёта.",No recitation data yet. Start microphone recitation to build this report.,Ҳоло маълумоти қироат нест. Барои оғоз микрофонро фаъол кунед.
+NativeSettingsCopy:nativeSettingsCopy.settingsTitle,Настройки,Settings,Танзимот
+NativeSettingsCopy:nativeSettingsCopy.back,Назад,Back,Бозгашт
+NativeSettingsCopy:nativeSettingsCopy.applicationSection,Приложение,App,Барнома
+NativeSettingsCopy:nativeSettingsCopy.language,Язык,Language,Забон
+NativeSettingsCopy:nativeSettingsCopy.languageDescription,"Язык используется во всей библиотеке, на экране суры и в подсказках.","Language is used across the library, reader, and guidance.","Забон дар китобхона, экрани сура ва роҳнамо истифода мешавад."
+NativeSettingsCopy:nativeSettingsCopy.readingAudioSection,Чтение и аудио,Reading & audio,Хондан ва аудио
+NativeSettingsCopy:nativeSettingsCopy.readerDescription,Эти параметры применяются ко всем сурам.,These settings apply to every surah.,Ин танзимот ба ҳамаи сураҳо татбиқ мешаванд.
+NativeSettingsCopy:nativeSettingsCopy.showTranslation,Показывать перевод,Show translation,Намоиши тарҷума
+NativeSettingsCopy:nativeSettingsCopy.showTranslationDescription,Показывать перевод сразу под арабским текстом.,Show it below the Arabic text.,Тарҷумаро зери матни арабӣ нишон диҳед.
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpen,Автозапуск при открытии,Autoplay on open,Ҳангоми кушодан худкор оғоз кардан
+NativeSettingsCopy:nativeSettingsCopy.autoplayOnOpenDescription,Начинать воспроизведение после открытия суры.,Start audio when a surah opens.,Ҳангоми кушодани сура аудиоро оғоз кунед.
+NativeSettingsCopy:nativeSettingsCopy.autoAdvance,Переходить к следующему аяту,Advance to next ayah,Гузаштан ба ояти баъдӣ
+NativeSettingsCopy:nativeSettingsCopy.autoAdvanceDescription,После повтора продолжать со следующим аятом.,Continue after the selected repeats.,Пас аз такрор ба ояти баъдӣ гузаред.
+NativeSettingsCopy:nativeSettingsCopy.highlightAyah,Подсвечивать проигрываемый аят,Highlight playing ayah,Равшан кардани ояти навохташаванда
+NativeSettingsCopy:nativeSettingsCopy.highlightAyahDescription,Мягко выделять текущую строку во время аудио.,Gently highlight the current ayah during playback.,Ҳангоми аудио ояти ҷориро нарм ҷудо кунед.
+NativeSettingsCopy:nativeSettingsCopy.speed,Скорость,Speed,Суръат
+NativeSettingsCopy:nativeSettingsCopy.repeatAyah,Повтор аята,Ayah repeat,Такрори оят
+NativeSettingsCopy:nativeSettingsCopy.repeatForever,Бесконечно,Forever,Беохир
+NativeSettingsCopy:nativeSettingsCopy.appearanceSection,Внешний вид,Appearance,Намуди зоҳирӣ
+NativeSettingsCopy:nativeSettingsCopy.appearanceDescription,Выбранный шрифт и размер сразу используются на экране суры.,The selected font and size apply immediately in the reader.,Шрифт ва андозаи интихобшуда фавран дар экрани сура истифода мешаванд.
+NativeSettingsCopy:nativeSettingsCopy.theme,Тема,Theme,Мавзӯъ
+NativeSettingsCopy:nativeSettingsCopy.lightTheme,Светлая,Light,Равшан
+NativeSettingsCopy:nativeSettingsCopy.darkTheme,Тёмная,Dark,Торик
+NativeSettingsCopy:nativeSettingsCopy.quranText,Текст Корана,Quran text,Матни Қуръон
+NativeSettingsCopy:nativeSettingsCopy.dataSection,Данные и офлайн,Data & offline,Маълумот ва офлайн
+NativeSettingsCopy:nativeSettingsCopy.dataDescription,Скачивание сохраняет аудио для активных сур.,Download saves audio for active surahs.,Боргирӣ аудиои сураҳои фаъолро нигоҳ медорад.
+NativeSettingsCopy:nativeSettingsCopy.downloadOffline,Скачать для офлайн,Download for offline,Барои офлайн боргирӣ кардан
+NativeSettingsCopy:nativeSettingsCopy.downloadDescription,Сохранить аудио для чтения без сети.,Save audio for reading without a connection.,Аудиоро барои хондани бе интернет нигоҳ доред.
+NativeSettingsCopy:nativeSettingsCopy.downloading,Скачиваем {done}/{total},Downloading {done}/{total},Боргирӣ {done}/{total}
+NativeSettingsCopy:nativeSettingsCopy.restore,Восстановить,Restore,Барқарор кардан
+NativeSettingsCopy:nativeSettingsCopy.cancel,Отмена,Cancel,Бекор кардан
+NativeSettingsCopy:nativeSettingsCopy.done,Готово,Done,Омода
+NativeSettingsCopy:nativeSettingsCopy.downloadStarted,Загрузка началась. Вы можете продолжать чтение.,Download started. You can continue reading.,Боргирӣ оғоз шуд. Шумо метавонед хонданро идома диҳед.
+NativeSettingsCopy:nativeSettingsCopy.preview,Предпросмотр,Preview,Пешнамоиш
+NativeSettingsCopy:nativeSettingsCopy.previewDescription,Этот аят обновляется сразу. Такой же шрифт и размер используются на экране суры.,This ayah updates right away. The same font and size are used in the reader.,Ин оят фавран нав мешавад. Ҳамин шрифт ва андоза дар экрани сура истифода мешавад.
+NativeSettingsCopy:nativeSettingsCopy.size,Размер,Size,Андоза
+NativeSettingsCopy:nativeSettingsCopy.smaller,Меньше,Smaller,Хурдтар
+NativeSettingsCopy:nativeSettingsCopy.larger,Больше,Larger,Калонтар
+NativeSettingsCopy:nativeSettingsCopy.textSize,Размер текста,Text size,Андозаи матн
+NativeSettingsCopy:nativeSettingsCopy.font,Шрифт,Font,Шрифт
+NativeSettingsCopy:nativeSettingsCopy.fontsDescription,Все семь вариантов встроены в приложение и доступны без сети.,All seven options are built into the app and available offline.,Ҳамаи ҳафт вариант ба барнома дохиланд ва бе интернет дастрасанд.
+NativeSettingsCopy:nativeSettingsCopy.ayahPreview,Предпросмотр аята,Ayah preview,Пешнамоиши оят
+NativeSettingsCopy:nativeSettingsCopy.selected,Выбран,Selected,Интихоб шудааст
+NativeSettingsCopy:nativeSettingsCopy.fontMadinahDescription,Классический мединский мусхаф · Hafs,Classic Madinah mushaf · Hafs,Мусҳафи классикии Мадина · Ҳафс
+NativeSettingsCopy:nativeSettingsCopy.fontAmiriDescription,Коранная наборная гарнитура Amiri,Amiri Quran typeface,Гарнитураи қуръонии Amiri
+NativeSettingsCopy:nativeSettingsCopy.fontScheherazadeDescription,Традиционный открытый naskh,Traditional open naskh,Насхи анъанавӣ
+NativeSettingsCopy:nativeSettingsCopy.fontNotoNaskhDescription,Чистый naskh с высокой читаемостью,"Clear, highly readable naskh",Насхи равшан ва хонданбоб
+NativeSettingsCopy:nativeSettingsCopy.fontLateefDescription,Мягкий каллиграфический арабский,Soft calligraphic Arabic,Арабии мулоими хаттотӣ
+NativeSettingsCopy:nativeSettingsCopy.fontNastaliqDescription,Насталик для привычного урду-стиля,Nastaliq for a familiar Urdu style,Насталиқ барои услуби урду
+NativeSettingsCopy:nativeSettingsCopy.fontRuqaaDescription,Выразительный рукаа для крупного текста,Expressive ruqaa for large text,Руқааи ифоданок барои матни калон
+PlayerFeatureCopy:playerFeatureCopy.repeatAction,Повтор,,Такрор
+PlayerFeatureCopy:playerFeatureCopy.pauseAction,Пауза,,Таваққуф
+PlayerFeatureCopy:playerFeatureCopy.chooseAyahs,Какие аяты повторять?,,Кадом оятҳоро такрор мекунед?
+PlayerFeatureCopy:playerFeatureCopy.startRepeat,Начать повтор,,Оғози такрор
+PlayerFeatureCopy:playerFeatureCopy.stopRepeat,Выключить повтор,,Қатъи такрор
+PlayerFeatureCopy:playerFeatureCopy.onLoop,По кругу,,Пайваста
+PlayerFeatureCopy:playerFeatureCopy.noPause,Без паузы,,Бе таваққуф
+PlayerFeatureCopy:playerFeatureCopy.pauseHint,"Время, чтобы повторить за чтецом.",,Вақт барои такрор пас аз қорӣ.
+PlayerFeatureCopy:playerFeatureCopy.ayahsLabel,Аяты,,Оятҳо
+PlayerFeatureCopy:playerFeatureCopy.timesLabel,раз,,бор
+PlayerFeatureCopy:playerFeatureCopy.timesFew,раза,,
+PlayerFeatureCopy:playerFeatureCopy.rangeTitle,Повторяйте отрывок,,Порчаро такрор кунед
+PlayerFeatureCopy:playerFeatureCopy.rangeBody,Выберите аяты и слушайте их по кругу.,,Оятҳоро интихоб кунед ва пайваста гӯш кунед.
+PlayerFeatureCopy:playerFeatureCopy.pauseTitle,Повторяйте за чтецом,,Пас аз қорӣ бихонед
+PlayerFeatureCopy:playerFeatureCopy.pauseBody,"Добавьте паузу после аята, чтобы повторить его вслух.",,"Пас аз ҳар оят таваққуф кунед, то худатон такрор кунед."
+PlayerFeatureCopy:playerFeatureCopy.controlsTitle,Всё под рукой,,Ҳама чиз дар даст
+PlayerFeatureCopy:playerFeatureCopy.controlsBody,"Меняйте скорость, повторы и паузу прямо в плеере.",,"Суръат, такрор ва таваққуфро дар плеер танзим кунед."
+PlayerFeatureCopy:playerFeatureCopy.settings,Плеер,,Плеер
+PlayerFeatureCopy:playerFeatureCopy.range,Отрывок аятов,,Порчаи оятҳо
+PlayerFeatureCopy:playerFeatureCopy.from,С аята,,Аз оят
+PlayerFeatureCopy:playerFeatureCopy.to,По аят,,То оят
+PlayerFeatureCopy:playerFeatureCopy.repeatAyah,Повтор аята,,Такрори оят
+PlayerFeatureCopy:playerFeatureCopy.repeatRange,Повтор отрывка,,Такрори порча
+PlayerFeatureCopy:playerFeatureCopy.pause,Пауза после аята,,Таваққуф пас аз оят
+PlayerFeatureCopy:playerFeatureCopy.speed,Скорость,,Суръат
+PlayerFeatureCopy:playerFeatureCopy.off,Нет,,Не
+PlayerFeatureCopy:playerFeatureCopy.seconds,сек,,с
+PlayerFeatureCopy:playerFeatureCopy.next,Далее,,Баъдӣ
+PlayerFeatureCopy:playerFeatureCopy.tryIt,Попробовать,,Санҷидан
+PlayerFeatureCopy:playerFeatureCopy.done,Готово,,Тайёр
+PlayerFeatureCopy:playerFeatureCopy.close,Закрыть,,Пӯшидан
+PlayerFeatureCopy:playerFeatureCopy.help,Как это работает,,Чӣ тавр кор мекунад
+PlayerFeatureCopy:playerFeatureCopy.invalidRange,"Укажите аяты по порядку, в пределах этой суры.",,Рақами оятҳоро бо тартиб дар доираи ин сура ворид кунед.
+PlayerFeatureCopy:playerFeatureCopy.waiting,Ваша очередь,,Навбати шумо
+PlayerFeatureCopy:playerFeatureCopy.audioError,Аудио недоступно. Проверьте соединение и попробуйте снова.,,Аудио дастрас нест. Пайвастро санҷед ва боз кӯшиш кунед.
+PlayerFeatureCopy:playerFeatureCopy.rangeHint,Повторяется весь отрывок — от первого до последнего аята.,,Тамоми порча аз ояти аввал то охирин такрор мешавад.

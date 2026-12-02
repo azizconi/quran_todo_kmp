@@ -31,6 +31,13 @@ interface QuranReferenceRepository {
         force: Boolean = false,
     ): Map<Int, String>
 
+    /**
+     * The footnotes of one surah by global ayah number, for the edition chosen for [language]: the string of QuranEnc as it is
+     * (`[2] ...\n[3] ...`, parsed by `TranslationFootnotes.parse`), only for the ayahs that have notes. Empty for editions without
+     * notes. Reads what [getAyahTranslations] stored or the bundled file; never asks the network.
+     */
+    suspend fun getAyahFootnotes(surahNumber: Int, language: AppLanguage, expectedCount: Int): Map<Int, String>
+
     /** Changes whenever a whole translation was downloaded or deleted (the screens that list them read again). */
     val translationChanges: StateFlow<Int>
 

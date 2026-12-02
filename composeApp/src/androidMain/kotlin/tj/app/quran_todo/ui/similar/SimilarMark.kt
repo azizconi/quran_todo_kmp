@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.similar
 
+import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -37,20 +39,32 @@ import tj.app.quran_todo.ui.theme.QhTheme
 fun SimilarMark(surah: Int, ayah: Int, modifier: Modifier = Modifier) {
     val marksOn by koinInject<UiPrefs>().similarMarks.collectAsState()
     if (!marksOn) return
-    val store = koinInject<SimilarStore>()
-    val index by store.index.collectAsState()
+    val index by koinInject<SimilarStore>().index.collectAsState()
+    SimilarMark(surah, ayah, index, modifier)
+}
+
+/** The same with the index given: a long list reads the setting and the index once and hands them to every row. Null: off or not read yet. */
+@Composable
+fun SimilarMark(surah: Int, ayah: Int, current: tj.app.quran_todo.common.similar.SimilarIndex?, modifier: Modifier = Modifier) {
     val key = remember(surah, ayah) { AyahKey(surah, ayah) }
-    if (index?.has(key) != true) return
+    if (current?.has(key) != true) return
+    val store = koinInject<SimilarStore>()
     val copy = rememberSimilarCopy()
     val description = copy.markDescription
-    Box(
+    val count = current.count(key)
+    // A labelled chip, not a bare icon: «Похожие · 2» says what it is and what a tap opens.
+    val label = if (count > 0) "${copy.chipWord} · $count" else copy.chipWord
+    Row(
         modifier
-            .size(QhSpacing.minTouch)
-            .pressable(onClick = { store.openSheet(key) }, shape = QhTheme.shapes.full, role = Role.Button, onClickLabel = description)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
+            .heightIn(min = QhSpacing.minTouch)
+            .pressable(onClick = tracked("similar_mark_open_sheet") { store.openSheet(key) }, shape = QhTheme.shapes.full, role = Role.Button, onClickLabel = description)
+            .semantics { contentDescription = "$description: $count" }
+            .padding(horizontal = QhSpacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x1),
     ) {
-        Icon(imageVector = SimilarIcon, contentDescription = null, tint = QhTheme.colors.inkSecondary, modifier = Modifier.size(22.dp))
+        Icon(imageVector = SimilarIcon, contentDescription = null, tint = QhTheme.colors.inkSecondary, modifier = Modifier.size(18.dp))
+        Text(text = label, style = QhTheme.type.label, color = QhTheme.colors.inkSecondary, maxLines = 1)
     }
 }
 
@@ -74,7 +88,7 @@ fun SimilarLessonHint(surah: Int, ayah: Int, passage: Set<AyahKey>, modifier: Mo
         modifier
             .fillMaxWidth()
             .heightIn(min = QhSpacing.minTouch)
-            .pressable(onClick = { store.openSheet(key) }, shape = QhTheme.shapes.md, role = Role.Button),
+            .pressable(onClick = tracked("similar_lesson_hint_open_sheet") { store.openSheet(key) }, shape = QhTheme.shapes.md, role = Role.Button),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
     ) {
@@ -92,7 +106,7 @@ fun SimilarMarksSwitchRow() {
     QhSwitchRow(
         title = copy.switchTitle,
         checked = enabled,
-        onCheckedChange = prefs::setSimilarMarks,
+        onCheckedChange = trackedValue("similar_marks_switch_row_set_similar_marks", prefs::setSimilarMarks),
         description = copy.switchHint,
     )
 }
