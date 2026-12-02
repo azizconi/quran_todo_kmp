@@ -506,7 +506,7 @@ def load_raw(fmt, lang, sid, placeholders):
                 bj = json.loads((d / "boxes.json").read_text()) if (d / "boxes.json").exists() else {}
                 # iOS: the boxes of the iOS capture; Android: the storyboard boxes (checked by eye) win over the driver's
                 if plat == "ios":
-                    box = bj.get(name) or bj.get(sid) or SB["boxes"].get(sid)
+                    box = SB.get("boxes_ios", {}).get(sid) or bj.get(name) or bj.get(sid) or SB["boxes"].get(sid)
                 else:
                     box = SB["boxes"].get(sid) or bj.get(name) or bj.get(sid)
                 return Image.open(p).convert("RGB"), box, False
@@ -680,7 +680,7 @@ def out_path(base, fmt, lang, pos, sid):
         w, h = FORMATS[fmt]["size"]
         return base / "localized" / loc / fmt / f"{pos:02d}-{short}-{w}x{h}.png"
     label = "6.9" if fmt == "appstore69" else "6.5"
-    return base / "app_store_screenshots" / lang / label / f"{int(sid[:2]):02d}-{short}.png"
+    return base / "app_store_screenshots" / lang / label / f"{pos:02d}-{short}.png"
 
 
 def banner_path(base, lang):
@@ -688,7 +688,7 @@ def banner_path(base, lang):
 
 
 def play_ids(last):
-    return SB["play"] + [last]
+    return list(SB["play_order"])
 
 
 def run(st, formats, langs, base, placeholders, last, only=None):
@@ -752,6 +752,13 @@ def check(base, langs, formats):
                 if got != exp:
                     bad += 1
                     print("BAD", rel, got, "expected", exp)
+    for d in sorted(base.rglob("*")):
+        if d.is_dir() and d.name in ("phone", "tablet7", "tablet10", "6.9", "6.5"):
+            want = len(SB["play_order"]) if d.name in ("phone", "tablet7", "tablet10") else len(SB["appstore_order"])
+            have = len(list(d.glob("*.png")))
+            if have != want:
+                print(f"COUNT {d.relative_to(base)}: {have} files, expected {want}")
+                bad += 1
     print(f"checked {n} files, {bad} wrong")
     return bad == 0
 
@@ -839,13 +846,16 @@ def v3_text(c, key, store):
     return v.get(store, v.get("play")) if isinstance(v, dict) else v
 
 
-def v3_render(mode, lang, sid, accent, copy, placeholders):
-    fmt = "phone" if mode == "play" else "appstore69"
+def v3_render(mode, lang, sid, accent, copy, placeholders, fmt=None):
+    fmt = fmt or ("phone" if mode == "play" else "appstore69")
     raw = load_raw(fmt, lang, sid, placeholders)
     if raw is None:
         return None
     shot, box, _ = raw
     v3_mode(mode)
+    canvas = FORMATS[fmt]["size"] if fmt in ("tablet7", "tablet10") else None
+    if canvas:    # the v3 composition on a design canvas 1080 wide with the tablet aspect, scaled up at the end (no upscale blur: 2x canvas)
+        B3.H = round(1080 * canvas[1] / canvas[0])
     S3 = B3.S
     c = copy["screens"][sid]
     img = B3.background(accent)
@@ -863,25 +873,31 @@ def v3_render(mode, lang, sid, accent, copy, placeholders):
         cy2 = max(min(cy, hi), lo) if lo <= hi else lo
         B3.pop_card(img, shot, px, SB["screens"][sid]["tilt"], (sx, int(sy + (cy2 - cy))), scale)
         B3.POP_W = _PLAY["POP_W"] if mode == "play" else _IOS["POP_W"]
-    return img.resize((B3.W, B3.H), Image.Resampling.LANCZOS).convert("RGB")
+    return img.resize(canvas or (B3.W, B3.H), Image.Resampling.LANCZOS).convert("RGB")
 
 
 def v3_banner(lang, placeholders):
     """The current feature graphic composition (build_brand.banner_lesson) with the new Today capture."""
-    raw = load_raw("phone", lang, "01_today", placeholders)
+    sid = "13_feed" if (RAW4 / "android" / "phone" / lang / "13_feed.png").exists() else "01_today"   # until the feed capture exists
+    raw = load_raw("phone", lang, sid, placeholders)
     if raw is None:
         return None
     shot, box, _ = raw
+    bn = load_copy(lang).get("banner", {})
+    if bn.get("title"):
+        BR.WORD[lang] = bn["title"]
+        BR.SUB[lang] = (bn["tag"], bn["sub"])
     img = BR.banner_bg("emerald")
     BR.banner_title(img, lang, "emerald")
     BR.place_device(img, shot, 800, 46, 290)
-    box = SB.get("banner_box", box)
+    box = SB.get("banner_box_feed", box) if sid == "13_feed" else SB.get("banner_box", box)
     px = (round(box[0] * shot.width), round(box[1] * shot.height), round(box[2] * shot.width), round(box[3] * shot.height))
     BR.place_card(img, shot, px, 790, 248, 360, -2.0)
     return img.resize((1024, 500), Image.Resampling.LANCZOS).convert("RGB")
 
 
 def run_v3(formats, langs, base, placeholders, last, only=None):
+    written = {}
     for lang in langs:
         copy = load_copy(lang)
         for fmt in formats:
@@ -891,22 +907,27 @@ def run_v3(formats, langs, base, placeholders, last, only=None):
                     p = banner_path(base, lang)
                     p.parent.mkdir(parents=True, exist_ok=True)
                     im.save(p, optimize=True)
+                    written.setdefault(p.parent, set()).add(p.name)
                     print("wrote", p)
                 continue
-            if fmt not in ("phone", "appstore69", "appstore65"):
+            if fmt not in ("phone", "tablet7", "tablet10", "appstore69", "appstore65"):
                 print("style v3 has no", fmt)
                 continue
-            play = fmt == "phone"
-            ids = play_ids(last) if play else SB["order"]
+            play = fmt in ("phone", "tablet7", "tablet10")
+            ids = play_ids(last) if play else SB["appstore_order"]
             if play:
                 ids = [x for x in ids if SB["screens"][x]["android"]]
             full = list(ids)
             if only:
                 ids = [x for x in ids if x in only]
             for sid in ids:
+                if sid not in copy["screens"]:
+                    print(f"copy/{lang}.json has no {sid}, skipped")
+                    continue
                 pos = full.index(sid) + 1
-                accent = V3_ACCENTS[(pos - 1) % 8] if play else V3_ACCENTS[SB["order"].index(sid) % 8]
-                im = v3_render("play" if play else "ios", lang, sid, accent, copy, placeholders)
+                accent = V3_ACCENTS[(pos - 1) % 8]
+                src = "appstore69" if fmt == "appstore65" else fmt
+                im = v3_render("play" if play else "ios", lang, sid, accent, copy, placeholders, src)
                 if im is None:
                     continue
                 if fmt == "appstore65":
@@ -914,26 +935,44 @@ def run_v3(formats, langs, base, placeholders, last, only=None):
                 p = out_path(base, fmt, lang, pos, sid)
                 p.parent.mkdir(parents=True, exist_ok=True)
                 im.save(p, optimize=True)
+                written.setdefault(p.parent, set()).add(p.name)
                 print("wrote", p)
+    if base == ROOT and not only:     # published: a folder holds exactly the new set (older v3 files are removed)
+        for d, names in written.items():
+            for old in d.glob("*.png"):
+                if old.name not in names:
+                    old.unlink()
+                    print("removed", old.relative_to(ROOT))
 
 
 def v3_sheet(placeholders):
-    """Contact sheet of the whole ru set: Play 8, App Store 10 and the banner."""
+    """Contact sheet of the whole ru set: Play 8, tablet7 and tablet10 thumbnails, App Store 10 and the banner."""
     tmp = HERE / "out" / "v3"
-    run_v3(["phone", "appstore69", "banner"], ["ru"], tmp, placeholders, SB["play_last_default"])
-    play = sorted((tmp / "localized" / "ru-RU" / "phone").glob("*.png"))
+    run_v3(["phone", "tablet7", "tablet10", "appstore69", "banner"], ["ru"], tmp, placeholders, None)
+    L = tmp / "localized" / "ru-RU"
+    play = sorted((L / "phone").glob("*.png"))
+    t7 = sorted((L / "tablet7").glob("*.png"))
+    t10 = sorted((L / "tablet10").glob("*.png"))
     store = sorted((tmp / "app_store_screenshots" / "ru" / "6.9").glob("*.png"))
     ban = Image.open(banner_path(tmp, "ru"))
-    pw, sw = 405, 330
-    ph, sh = 720, round(2868 * 330 / 1320)
-    W = max(4 * pw, 5 * sw, 1024)
-    sheet = Image.new("RGB", (W, 2 * ph + 2 * sh + 500 + 60), (30, 32, 32))
-    for i, f in enumerate(play):
-        sheet.paste(Image.open(f).resize((pw, ph), Image.Resampling.LANCZOS), ((i % 4) * pw, (i // 4) * ph))
+    pw, sw, tw_ = 405, 330, 300
+    ph, sh, th = 720, round(2868 * 330 / 1320), round(1920 * 300 / 1200)
+    W = max(4 * pw, 5 * sw, 1024, 8 * tw_)
+    H = 2 * ph + 2 * sh + 2 * th + 500 + 90
+    sheet = Image.new("RGB", (W, H), (30, 32, 32))
+
+    def put(files, w, h, per_row, y0):
+        for i, f in enumerate(files):
+            sheet.paste(Image.open(f).resize((w, h), Image.Resampling.LANCZOS), ((i % per_row) * w, y0 + (i // per_row) * h))
+    put(play, pw, ph, 4, 0)
     y = 2 * ph + 10
-    for i, f in enumerate(store):
-        sheet.paste(Image.open(f).resize((sw, sh), Image.Resampling.LANCZOS), ((i % 5) * sw, y + (i // 5) * sh))
-    sheet.paste(ban, (0, y + 2 * sh + 20))
+    put(store, sw, sh, 5, y)
+    y += 2 * sh + 10
+    put(t7, tw_, th, 8, y)
+    y += th + 6
+    put(t10, tw_, th, 8, y)
+    y += th + 14
+    sheet.paste(ban, (0, y))
     out = HERE / "concepts" / "v3-sheet-ru.png"
     sheet.save(out, optimize=True)
     print("wrote", out, sheet.size)
@@ -950,7 +989,7 @@ def main():
     ap.add_argument("--concept", action="store_true", help="v3: contact sheet concepts/v3-sheet-ru.png")
     ap.add_argument("--concept-ab", action="store_true", help="the old A/B concept sheet")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--play-last", default=SB["play_last_default"], choices=SB["play_last_options"])
+    ap.add_argument("--play-last", default=None, help="unused: the Play order is storyboard.json play_order")
     a = ap.parse_args()
     if a.concept:
         v3_sheet(a.placeholders)

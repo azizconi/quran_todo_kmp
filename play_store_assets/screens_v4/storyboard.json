@@ -1,5 +1,6 @@
 {
  "order": [
+  "13_feed",
   "01_today",
   "02_memory",
   "03_review",
@@ -11,20 +12,6 @@
   "09_report",
   "10_daily"
  ],
- "play": [
-  "01_today",
-  "02_memory",
-  "03_review",
-  "05_listen",
-  "06_mushaf",
-  "07_meaning",
-  "08_ramadan"
- ],
- "play_last_options": [
-  "09_report",
-  "10_daily"
- ],
- "play_last_default": "10_daily",
  "panorama": [
   "01_today",
   "02_memory"
@@ -90,6 +77,18 @@
    "tilt": -1.5,
    "ios": true,
    "android": true
+  },
+  "12_quiz": {
+   "accent": "amber",
+   "tilt": -2.5,
+   "ios": true,
+   "android": true
+  },
+  "13_feed": {
+   "accent": "emerald",
+   "tilt": -2.0,
+   "ios": true,
+   "android": true
   }
  },
  "boxes": {
@@ -143,15 +142,27 @@
   ],
   "09_report": [
    0.0,
-   0.74,
+   0.455,
    1.0,
-   0.99
+   0.975
   ],
   "10_daily": [
+   0.25,
+   0.09,
+   0.75,
+   0.545
+  ],
+  "12_quiz": [
+   0.02,
+   0.17,
+   0.98,
+   0.625
+  ],
+  "13_feed": [
    0.0,
-   0.1,
+   0.09,
    1.0,
-   0.66
+   0.49
   ]
  },
  "placeholders": {
@@ -244,6 +255,24 @@
     0.9491,
     0.5229
    ]
+  },
+  "12_quiz": {
+   "src": "capture/raw/ru/08_quiz.png",
+   "box": [
+    0.048,
+    0.1125,
+    0.952,
+    0.531
+   ]
+  },
+  "13_feed": {
+   "src": "capture/raw/ru/01_home.png",
+   "box": [
+    0.0509,
+    0.1604,
+    0.9491,
+    0.5229
+   ]
   }
  },
  "banner_box": [
@@ -251,5 +280,39 @@
   0.31,
   0.97,
   0.585
+ ],
+ "play_order": [
+  "13_feed",
+  "01_today",
+  "02_memory",
+  "05_listen",
+  "12_quiz",
+  "03_review",
+  "10_daily",
+  "09_report"
+ ],
+ "appstore_order": [
+  "13_feed",
+  "01_today",
+  "02_memory",
+  "04_follow",
+  "05_listen",
+  "03_review",
+  "09_report",
+  "10_daily"
+ ],
+ "boxes_ios": {
+  "01_today": [
+   0.03,
+   0.165,
+   0.97,
+   0.53
+  ]
+ },
+ "banner_box_feed": [
+  0.0,
+  0.09,
+  1.0,
+  0.33
  ]
 }
