@@ -69,7 +69,11 @@ struct ReportSheet: View {
         #if DEBUG
         .task {
             guard DemoState.isOn(.report) else { return }
-            demoDoc = try? await model.vm.prepareReport(period: .month, fromDay: nil, toDay: nil)?.doc
+            // The progress may still be loading: ask again until the report is there.
+            for _ in 0..<20 where demoDoc == nil {
+                demoDoc = try? await model.vm.prepareReport(period: .month, fromDay: nil, toDay: nil)?.doc
+                if demoDoc == nil { try? await Task.sleep(for: .milliseconds(500)) }
+            }
         }
         #endif
         .sheet(isPresented: $picking) {

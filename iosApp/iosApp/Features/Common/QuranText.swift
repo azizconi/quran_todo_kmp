@@ -102,7 +102,7 @@ struct QuranText: View, Equatable {
     }
 
     static func == (a: QuranText, b: QuranText) -> Bool {
-        a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.face == b.face && a.readingSize == b.readingSize
+        a.ayah.id == b.ayah.id && a.ayah.text == b.ayah.text && a.ayah.tajweed.count == b.ayah.tajweed.count && a.face == b.face && a.readingSize == b.readingSize
             && a.showTajweed == b.showTajweed && a.currentWord == b.currentWord && a.accentWords == b.accentWords && a.flaggedWords == b.flaggedWords
             && a.anchoredWord == b.anchoredWord && a.veil == b.veil && a.endMarker == b.endMarker && a.endSign == b.endSign && a.color == b.color
             && (a.onWordTap == nil) == (b.onWordTap == nil) && a.single == b.single
