@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +24,7 @@ import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.QuranHifzApp
+import tj.app.quran_todo.ui.SystemBars
 import tj.app.quran_todo.ui.navigation.DeepLink
 import tj.app.quran_todo.ui.navigation.DeepLinkRequests
 import tj.app.quran_todo.ui.needsOnboarding
@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
     private fun startContent(splashScreen: SplashScreen, savedInstanceState: Bundle?) {
         configureSplashScreen(splashScreen)
         // The app root re-applies the bar icon style whenever the theme changes.
-        enableEdgeToEdge()
+        SystemBars.enable(window)
         // A recreated activity (state restored) keeps the screens the person had: its intent must not open the link again.
         handleReminderLink(intent, restored = savedInstanceState != null)
         handleDeepLink(intent, restored = savedInstanceState != null)

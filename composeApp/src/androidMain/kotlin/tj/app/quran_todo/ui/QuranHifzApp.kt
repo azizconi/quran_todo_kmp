@@ -6,12 +6,8 @@ import tj.app.quran_todo.common.analytics.SurahOpenLog
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ApplicationInfo
-import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
-import android.os.Build
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -407,16 +403,7 @@ private fun SystemBarsEffect(reveal: ThemeReveal, isDark: Boolean, background: C
     val statusDark by remember(reveal) { derivedStateOf { reveal.barIsDark(latestDark, top = true) } }
     val navigationDark by remember(reveal) { derivedStateOf { reveal.barIsDark(latestDark, top = false) } }
     DisposableEffect(activity, statusDark, navigationDark) {
-        fun styleFor(dark: Boolean) = if (dark) {
-            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-        } else {
-            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-        }
-        activity.enableEdgeToEdge(statusBarStyle = styleFor(statusDark), navigationBarStyle = styleFor(navigationDark))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Otherwise 3-button navigation gets a grey contrast scrim outside the app palette.
-            activity.window.isNavigationBarContrastEnforced = false
-        }
+        SystemBars.setIcons(activity.window, statusDark = statusDark, navigationDark = navigationDark)
         onDispose { }
     }
     SideEffect {
