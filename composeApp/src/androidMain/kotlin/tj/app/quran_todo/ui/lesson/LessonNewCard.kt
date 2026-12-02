@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.debug.DemoScreenshot
+import tj.app.quran_todo.ui.hifz.RecallAudioState
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import tj.app.quran_todo.ui.quran.displayQuranText
@@ -376,7 +378,7 @@ internal fun rememberLessonTranslationStyle(): TextStyle {
 @Composable
 private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
     val uiPrefs = koinInject<UiPrefs>()
-    val audio by viewModel.audioState.collectAsState()
+    val liveAudio by viewModel.audioState.collectAsState()
     val ayahRepeats by uiPrefs.lessonAyahRepeats.collectAsState()
     val listenCopy = rememberListenCopy()
     val lessonListenCopy = rememberLessonListenCopy()
@@ -387,6 +389,12 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     val showSimilar by viewModel.showSimilarCompare.collectAsState()
     val translation = rememberPassageTranslation(viewModel, work)
     val shown = rememberChunkAyahs(work)
+    // DEBUG screenshots: `qhDemoState=echo` freezes the listening in "your turn" on the second ayah (ring 4 of 6 seconds), no sound.
+    val audio = if (DemoScreenshot.mode == "echo") {
+        RecallAudioState(ayah = (shown.getOrNull(1) ?: shown.firstOrNull())?.numberInSurah, playing = true, silenceSeconds = 4, silenceTotalSeconds = 6)
+    } else {
+        liveAudio
+    }
     // The whole sequence has played to its end by itself: on to "Read" (leaving the phase, pausing or restarting never gets here).
     val finished = progress?.done == true
     LaunchedEffect(finished) {
