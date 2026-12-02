@@ -46,7 +46,10 @@ internal object DeepLinkRoutes {
             return listOf(SurahOpenLog.route(Dest.Reader(surah = surah, ayah = target.ayah, origin = ReaderOrigin), layout, lastRead))
         }
         val stack: List<Dest> = when (target.kind) {
-            DeepLinkKind.QURAN, DeepLinkKind.SETTINGS, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
+            // DEBUG screenshots: `qhDemoState=translations` opens "Reading and translation" (its translation sheet opens by itself)
+            DeepLinkKind.SETTINGS -> if (tj.app.quran_todo.debug.DemoScreenshot.mode == "translations") listOf(Dest.SettingsPage(SettingsPageId.Reading)) else emptyList()
+
+            DeepLinkKind.QURAN, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // the catalog of the features is gone: its old links open the settings
             DeepLinkKind.FEATURES,
             -> emptyList()

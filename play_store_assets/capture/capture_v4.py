@@ -41,12 +41,16 @@ SCREENS = [
          box=dict(y=(0.08, 0.85), min_w=0.8, pick="largest", clickable=True)),
     # the lesson opens on the listening of the new passage; `echo` freezes it in "your turn" (ring + ayah highlight, no sound)
     dict(id="05_listen", link="quranhifz://lesson", extras=["--es", "qhDemoState", "echo"], wait=8, group="main"),
-    dict(id="05_listen_b", link="quranhifz://listen/2/255", extras=[], wait=7, group="main"),
-    dict(id="06_mushaf", link="quranhifz://reader/2/255", extras=["--ez", "qhMushaf", "true", "--ez", "qhTajweed", "true"], wait=9, group="main"),
-    dict(id="07_meaning", link="quranhifz://tafsir/2/255", extras=[], wait=7, group="main"),
-    # second shot: many translation languages. There is no link to the picker sheet (TranslationPicker); "Downloads and storage" lists the
-    # editions per language and is the closest screen. If the orchestrator wants the picker sheet, a debug route is needed.
-    dict(id="07_meaning_b", link="quranhifz://downloads", extras=[], wait=6, group="main", optional=True),
+    dict(id="05_listen_b", link="quranhifz://listen/2/255", extras=[], wait=14, group="main"),
+    # Android has no tajweed colours on the mushaf pages (MushafScreen has none): 06 is the list reader with tajweed (the markup is
+    # fetched the first time, so a long wait), 06_mushaf_b is the mushaf page without colours.
+    dict(id="06_mushaf", link="quranhifz://reader/2/255", extras=["--ez", "qhMushaf", "false", "--ez", "qhTajweed", "true"], wait=16, group="main"),
+    dict(id="06_mushaf_b", link="quranhifz://mushaf/42", extras=["--ez", "qhMushaf", "true"], wait=9, group="main"),
+    # a short ayah, so the source chips (tafsir selector) under its card are inside the frame
+    dict(id="07_meaning", link="quranhifz://tafsir/2/152", extras=[], wait=9, group="main"),
+    # second shot: the translation language picker (sheet of editions, "Other languages" open), then scrolled down to show many languages
+    dict(id="07_meaning_b", link="quranhifz://settings", extras=["--es", "qhDemoState", "translations"], wait=8, group="main",
+         swipe=(0.5, 0.8, 0.5, 0.35)),
     dict(id="09_report", link="quranhifz://progress", extras=["--es", "qhDemoState", "report"], wait=8, group="main"),
     dict(id="10_daily", link="quranhifz://wallpaper/2/286", extras=[], wait=7, group="main"),
     dict(id="08_ramadan", link="quranhifz://tarawih", extras=["--ez", "qhRamadan", "true"], wait=7, group="ramadan",
@@ -213,6 +217,15 @@ def run_lang(lang, args, out_root, disp):
                 launch(s["link"], s["extras"], lang, sid)
                 sleep(s["wait"], lang, sid)
                 path = os.path.join(out_dir, sid + ".png")
+                if s.get("swipe"):
+                    # scroll the sheet: the first frame is the top, this one is after one swipe
+                    wh = sh("wm size", lang, sid + "/size")
+                    m = re.search(r"(\d+)x(\d+)", wh)
+                    if m:
+                        w0, h0 = int(m.group(1)), int(m.group(2))
+                        x1, y1, x2, y2 = s["swipe"]
+                        sh(f"input swipe {int(x1*w0)} {int(y1*h0)} {int(x2*w0)} {int(y2*h0)} 400", lang, sid + "/swipe")
+                        sleep(2, lang, sid)
                 size = screenshot(path, lang, sid + "/shot", disp)
                 nodes = dump_nodes(lang, sid + "/dump")
                 foreground_ok(nodes, lang, sid)

@@ -133,7 +133,7 @@ fun TranslationSheet(onDismiss: () -> Unit) {
         TranslationPickerModel.sections(language, chosen, device.first, device.second, query)
     }
     val searchable = remember { TranslationCatalog.textLanguages().size >= TranslationPickerModel.SEARCH_FROM }
-    var othersOpen by remember { mutableStateOf(false) }
+    var othersOpen by remember { mutableStateOf(tj.app.quran_todo.debug.DemoScreenshot.mode == "translations") } // DEBUG screenshots
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val haptics = LocalHaptics.current
     val pick: (TranslationEdition) -> Unit = { edition ->
