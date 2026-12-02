@@ -205,7 +205,7 @@ extension Route {
     /// The routes that hide the tab bar (the full-attention screens); every other pushed screen keeps it.
     var hidesTabBar: Bool {
         switch self {
-        case .reader, .mushaf, .quiz, .tellApart, .hardDrill, .tafsir: return true
+        case .reader, .mushaf, .quiz, .tellApart, .hardDrill, .tafsir, .textSize: return true
         default: return false
         }
     }
