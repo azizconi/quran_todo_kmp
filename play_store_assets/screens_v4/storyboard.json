@@ -283,9 +283,9 @@
  ],
  "play_order": [
   "13_feed",
-  "01_today",
   "02_memory",
   "05_listen",
+  "01_today",
   "12_quiz",
   "03_review",
   "10_daily",
@@ -293,13 +293,13 @@
  ],
  "appstore_order": [
   "13_feed",
-  "01_today",
   "02_memory",
   "04_follow",
   "05_listen",
+  "01_today",
   "03_review",
-  "09_report",
-  "10_daily"
+  "10_daily",
+  "09_report"
  ],
  "boxes_ios": {
   "01_today": [
