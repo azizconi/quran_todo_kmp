@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,8 @@ import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhCardStyle
 import tj.app.quran_todo.hifz.schedule.HifzConstants
 import tj.app.quran_todo.ui.i18n.LessonCopy
+import tj.app.quran_todo.hifz.model.AyahRange
+import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import tj.app.quran_todo.ui.i18n.rememberLessonCardCopy
 import tj.app.quran_todo.ui.i18n.rememberListenCopy
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -48,13 +51,13 @@ import tj.app.quran_todo.ui.theme.rememberArabicSize
  * "Recall". Grading it writes the repetition and the lesson moves to the next card.
  */
 @Composable
-internal fun ReviewCard(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working) {
+internal fun ReviewCard(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working, onOpenMemory: ((AyahRange) -> Unit)? = null) {
     val card = work.card as LessonCard.Review
     if (work.progress.phase == CardPhase.Recall) {
         // The surah, its range and "Recent · 2 of 5" scroll with the ayahs (RecallStage draws them).
         RecallStage(viewModel, copy, work)
     } else {
-        ReviewIntro(viewModel = viewModel, copy = copy, work = work, card = card)
+        ReviewIntro(viewModel = viewModel, copy = copy, work = work, card = card, onOpenMemory = onOpenMemory)
     }
 }
 
@@ -87,7 +90,9 @@ internal fun rememberReviewTitle(viewModel: LessonViewModel, copy: LessonCopy, c
 }
 
 @Composable
-private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working, card: LessonCard.Review) {
+private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: LessonUi.Working, card: LessonCard.Review, onOpenMemory: ((AyahRange) -> Unit)?) {
+    val appLanguage = LocalAppLanguage.current
+    val voiceCopy = remember(appLanguage) { readerVoiceCopy(appLanguage) }
     val colors = QhTheme.colors
     val type = QhTheme.type
     val language = LocalAppLanguage.current
@@ -197,6 +202,17 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             icon = if (audio.playing) Icons.Rounded.Pause else Icons.Rounded.Headphones,
             haptic = HapticKind.Tick,
         )
+        // «По памяти»: the mushaf opens on the passage and the voice session starts on exactly its ayahs.
+        if (onOpenMemory != null) {
+            QhButton(
+                text = voiceCopy.memoryMode,
+                onClick = tracked("lesson_memory_start") { onOpenMemory(range) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = QhButtonVariant.Tonal,
+                size = QhButtonSize.M,
+                icon = Icons.Rounded.Mic,
+            )
+        }
         QhButton(
             text = copy.startRecall,
             onClick = tracked("review_intro_next") { viewModel.next(work) },

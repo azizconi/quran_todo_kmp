@@ -304,6 +304,8 @@ fun AyahSheet(
                                     close()
                                 }
                             },
+                            checkFromHereLabel = actions.checkFromHereLabel,
+                            checkFromHereEvent = actions.checkFromHereEvent,
                         )
                     } else {
                         androidx.compose.runtime.key(ui.loaded) { NoteEditor(

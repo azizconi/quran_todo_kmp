@@ -32,6 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -125,13 +127,15 @@ internal fun QuranMapSection(
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
+    val language = LocalAppLanguage.current
+    val hardLabel = remember(language) { readerVoiceCopy(language).memoryHardOnMap }
     Column(modifier.fillMaxWidth()) {
         Text(text = copy.mapHint, style = QhTheme.type.callout, color = colors.inkSecondary)
         Spacer(Modifier.height(QhSpacing.x3))
         QhCard(contentPadding = PaddingValues(QhSpacing.card)) {
-            QuranMapGrid(cells = cells, copy = copy, scrollState = scrollState, onOpen = onOpen)
+            QuranMapGrid(cells = cells, copy = copy, hardLabel = hardLabel, scrollState = scrollState, onOpen = onOpen)
             Spacer(Modifier.height(QhSpacing.x4))
-            Legend(copy)
+            Legend(copy, hardLabel = hardLabel.takeIf { cells.any { it.hasHard } })
         }
     }
 }
@@ -140,6 +144,7 @@ internal fun QuranMapSection(
 private fun QuranMapGrid(
     cells: List<MapCellUi>,
     copy: ProgressCopy,
+    hardLabel: String,
     scrollState: ScrollState,
     onOpen: (surah: Int) -> Unit,
 ) {
@@ -211,6 +216,7 @@ private fun QuranMapGrid(
                                 index = index,
                                 palette = palette,
                                 copy = copy,
+                                hardLabel = hardLabel,
                                 isSelected = selected == cell.number,
                                 waveTime = waveTime,
                                 onClick = tracked("quran_map_grid_selected") { selected = if (selected == cell.number) null else cell.number },
@@ -269,6 +275,8 @@ private class CellPalette(
     val selection: Color,
     val bubble: Color,
     val onBubble: Color,
+    val hard: Color,
+    val hardEdge: Color,
 ) {
     companion object {
         fun of(c: QhColors) = CellPalette(
@@ -282,6 +290,8 @@ private class CellPalette(
             selection = c.ink,
             bubble = c.ink,
             onBubble = c.bg,
+            hard = c.due,
+            hardEdge = c.surface,
         )
     }
 }
@@ -292,6 +302,7 @@ private fun MapCell(
     index: Int,
     palette: CellPalette,
     copy: ProgressCopy,
+    hardLabel: String,
     isSelected: Boolean,
     waveTime: () -> Float,
     onClick: () -> Unit,
@@ -300,7 +311,7 @@ private fun MapCell(
     val shape = QhTheme.shapes.xs
     val status = copy.statusOf(cell.state)
     val description = "${cell.number}, ${cell.name}"
-    val state = "$status, ${copy.ayahsOf(cell.learnedAyahs, cell.ayahCount)}"
+    val state = "$status, ${copy.ayahsOf(cell.learnedAyahs, cell.ayahCount)}" + if (cell.hasHard) ", $hardLabel" else ""
     Box(
         modifier
             .aspectRatio(1f)
@@ -362,6 +373,13 @@ private fun Modifier.cellDrawing(
                     if (glint > 0f) drawRoundRect(palette.glint, cornerRadius = corner, alpha = 0.92f * glint)
                 }
             }
+        }
+        if (cell.hasHard) {
+            // A small dot in the corner (a mark of the difficult places, not a star): a ring in the card colour keeps it clear of any fill.
+            val radius = size.minDimension * 0.17f
+            val at = Offset(size.width - radius * 1.3f, radius * 1.3f)
+            drawCircle(palette.hardEdge, radius = radius * 1.35f, center = at)
+            drawCircle(palette.hard, radius = radius, center = at)
         }
         if (isSelected) {
             val inset = 1.dp.toPx()
@@ -515,7 +533,7 @@ private fun BubbleBody(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(copy: ProgressCopy) {
+private fun Legend(copy: ProgressCopy, hardLabel: String?) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4),
@@ -524,11 +542,12 @@ private fun Legend(copy: ProgressCopy) {
         LegendItem(MapState.NotStarted, copy.statusNotStarted)
         LegendItem(MapState.Learning, copy.statusLearning)
         LegendItem(MapState.Learned, copy.statusLearned)
+        if (hardLabel != null) LegendItem(MapState.Learned, hardLabel, hard = true)
     }
 }
 
 @Composable
-private fun LegendItem(state: MapState, label: String) {
+private fun LegendItem(state: MapState, label: String, hard: Boolean = false) {
     val colors = QhTheme.colors
     Row(
         Modifier.clearAndSetSemantics { contentDescription = label },
@@ -540,7 +559,7 @@ private fun LegendItem(state: MapState, label: String) {
             Modifier
                 .size(16.dp)
                 .cellDrawing(
-                    cell = MapCellUi(0, "", 2, if (state == MapState.Learning) 1 else if (state == MapState.Learned) 2 else 0, state),
+                    cell = MapCellUi(0, "", 2, if (state == MapState.Learning) 1 else if (state == MapState.Learned) 2 else 0, state, hasHard = hard),
                     index = 0,
                     palette = palette,
                     isSelected = false,

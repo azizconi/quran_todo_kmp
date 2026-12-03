@@ -137,6 +137,8 @@ internal fun MushafTopBar(
     memoryLabel: String? = null,
     memoryEnds: List<Pair<MemoryEnd, String>> = emptyList(),
     onMemory: (MemoryEnd) -> Unit = {},
+    /** «Без голоса» under the ends: starts the tap check ([onCheck]); null hides it. */
+    noVoiceLabel: String? = null,
     /** The tap on the surah name: opens the sheet "Go to". */
     onGoTo: () -> Unit,
     modifier: Modifier = Modifier,
@@ -243,11 +245,6 @@ internal fun MushafTopBar(
                             onClick = tracked("mushaf_top_bar_menu_open_2") { menuOpen = false; onPlay() },
                         )
                         DropdownMenuItem(
-                            text = { Text(goTo.labelByHeart, style = QhTheme.type.body, color = colors.ink) },
-                            leadingIcon = { Icon(Icons.Rounded.Visibility, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp)) },
-                            onClick = tracked("mushaf_top_bar_menu_open_3") { menuOpen = false; onCheck() },
-                        )
-                        DropdownMenuItem(
                             text = { Text(zoomLabel, style = QhTheme.type.body, color = colors.ink) },
                             leadingIcon = {
                                 Icon(
@@ -286,6 +283,14 @@ internal fun MushafTopBar(
                                             MemoryEnd.Juz -> "mushaf_start_memory_juz"
                                         },
                                     ) { menuOpen = false; onMemory(end) },
+                                )
+                            }
+                            // The tap check, without the microphone: the same mode, only the answers are given by touch.
+                            if (noVoiceLabel != null) {
+                                DropdownMenuItem(
+                                    text = { Text(noVoiceLabel, style = QhTheme.type.body, color = colors.ink) },
+                                    modifier = Modifier.padding(start = 32.dp),
+                                    onClick = tracked("mushaf_memory_no_voice") { menuOpen = false; onCheck() },
                                 )
                             }
                         }

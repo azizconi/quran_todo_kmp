@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.components.QhButton
+import tj.app.quran_todo.ui.hifz.CheckSaved
 import tj.app.quran_todo.ui.components.QhButtonSize
 import tj.app.quran_todo.ui.components.QhButtonVariant
 import tj.app.quran_todo.ui.components.QhChip
@@ -89,6 +90,8 @@ internal fun MemoryPanel(
     onListen: (AyahKey) -> Unit,
     /** «Повторить трудные»: a new session over the ayahs with a mistake or a hint. */
     onRepeatHard: () -> Unit,
+    /** What the finished session was written as (a quiet line in the end panel); null: nothing to say. */
+    saved: CheckSaved? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
@@ -184,7 +187,7 @@ internal fun MemoryPanel(
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.primary)
                         Text(copy.memoryChecking, style = QhTheme.type.callout, color = colors.inkSecondary)
                     }
-                    MemoryRecital.State.Done -> Done(pass, copy, veil, onVeil, onAgain, onStop, onContinue, onListen, onRepeatHard)
+                    MemoryRecital.State.Done -> Done(pass, copy, veil, onVeil, onAgain, onStop, onContinue, onListen, onRepeatHard, saved)
                 }
             }
         }
@@ -202,6 +205,7 @@ private fun Done(
     onContinue: (() -> Unit)?,
     onListen: (AyahKey) -> Unit,
     onRepeatHard: () -> Unit,
+    saved: CheckSaved?,
 ) {
     val colors = QhTheme.colors
     val count = pass?.mistakeCount ?: 0
@@ -245,6 +249,14 @@ private fun Done(
             Box(Modifier.weight(1f)) { ResultLine(pass, item.key, copy) }
             Text(copy.memoryListen, style = QhTheme.type.label, color = colors.primary)
         }
+    }
+    if (saved != null) {
+        Text(
+            text = if (saved == CheckSaved.Review) copy.memorySavedLesson else copy.memorySaved,
+            style = QhTheme.type.label,
+            color = colors.inkSecondary,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
     VeilChooser(veil, copy, onVeil)
     if (hard.isNotEmpty()) {

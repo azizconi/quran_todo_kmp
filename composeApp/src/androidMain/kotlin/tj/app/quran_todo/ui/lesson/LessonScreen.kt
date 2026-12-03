@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.heightIn
+import tj.app.quran_todo.hifz.model.AyahRange
 import tj.app.quran_todo.ui.i18n.rememberLessonListenCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -108,6 +109,8 @@ fun LessonScreen(
     onHome: () -> Unit,
     onOpenDrill: () -> Unit,
     onReadMeaning: (MeaningTarget) -> Unit = {},
+    /** «По памяти» on a repetition card: the mushaf opens on the passage and starts the voice session (null hides the button). */
+    onOpenMemory: ((AyahRange) -> Unit)? = null,
 ) {
     val viewModel = koinViewModel<LessonViewModel>()
     val ticker = koinInject<EpochDayTicker>()
@@ -231,6 +234,7 @@ fun LessonScreen(
                 ui = state,
                 onBack = onBackPressed,
                 onHowItWorks = { introOpen = true },
+                onOpenMemory = onOpenMemory,
             )
             is LessonUi.Summary -> LessonBody(
                 viewModel = viewModel,
@@ -268,6 +272,7 @@ private fun LessonBody(
     onOpenDrill: () -> Unit = {},
     onOpenQuiz: () -> Unit = {},
     onReadMeaning: (MeaningTarget) -> Unit = {},
+    onOpenMemory: ((AyahRange) -> Unit)? = null,
 ) {
     val work = ui as? LessonUi.Working
     val reduced = LocalReducedMotion.current
@@ -325,7 +330,7 @@ private fun LessonBody(
             when (state) {
                 is LessonUi.Working -> when (state.card) {
                     is LessonCard.New -> NewPassageCard(viewModel = viewModel, copy = copy, work = state)
-                    is LessonCard.Review -> ReviewCard(viewModel = viewModel, copy = copy, work = state)
+                    is LessonCard.Review -> ReviewCard(viewModel = viewModel, copy = copy, work = state, onOpenMemory = onOpenMemory)
                 }
                 is LessonUi.Summary -> LessonSummary(
                     viewModel = viewModel,

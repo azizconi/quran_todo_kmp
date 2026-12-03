@@ -606,12 +606,6 @@ fun MushafScreen(
                     requestMemory(currentPage, from, end)
                 },
                 noVoiceLabel = voice.memoryNoVoice,
-                onNoVoice = {
-                    (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
-                        selectedText = null
-                        viewModel.startCheck(page, selected)
-                    }
-                },
             )
         }
         AnimatedVisibility(

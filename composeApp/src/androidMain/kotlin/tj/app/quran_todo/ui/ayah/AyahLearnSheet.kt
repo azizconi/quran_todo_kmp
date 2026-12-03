@@ -29,6 +29,8 @@ internal fun AyahLearnPage(
     onMarkKnown: () -> Unit,
     onForget: () -> Unit,
     onCheckFromHere: (() -> Unit)?,
+    checkFromHereLabel: String? = null,
+    checkFromHereEvent: String? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QhSpacing.x1)) {
         when (ui.learn) {
@@ -44,7 +46,7 @@ internal fun AyahLearnPage(
                         color = if (ui.stateDue) QhTheme.colors.due else QhTheme.colors.inkSecondary,
                     )
                 }
-                if (onCheckFromHere != null) SheetRow(Icons.Rounded.Visibility, copy.checkFromHere, onClick = tracked("ayah_learn_page_check_from_here", onCheckFromHere))
+                if (onCheckFromHere != null) SheetRow(Icons.Rounded.Visibility, checkFromHereLabel ?: copy.checkFromHere, onClick = tracked(checkFromHereEvent ?: "ayah_learn_page_check_from_here", onCheckFromHere))
                 SheetRow(Icons.Rounded.Delete, copy.removeLearned, onClick = tracked("ayah_learn_page_forget", onForget))
             }
         }

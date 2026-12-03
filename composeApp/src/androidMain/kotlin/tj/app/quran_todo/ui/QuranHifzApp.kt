@@ -119,6 +119,7 @@ import tj.app.quran_todo.ui.wallpaper.WallpaperScreen
 import tj.app.quran_todo.ui.season.RamadanNightsScreen
 import tj.app.quran_todo.ui.season.RamadanSummaryScreen
 import tj.app.quran_todo.ui.lesson.LessonScreen
+import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.ui.motion.LocalNavAnimatedVisibilityScope
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.motion.LocalSharedTransitionScope
@@ -722,6 +723,16 @@ private fun AppNavigation() {
                                 navController.goHome()
                             },
                             onOpenDrill = { navController.navigateOnce(Dest.HardDrill) },
+                            onOpenMemory = { range ->
+                                // «По памяти» on a passage: the pages open on its first ayah and start the voice session on exactly its range.
+                                navController.navigateOnce(
+                                    Dest.Mushaf(
+                                        page = MushafPages.pageOf(range.surah, range.startAyah),
+                                        ayahKey = "${range.surah}:${range.startAyah}",
+                                        memory = "${range.surah}:${range.startAyah}-${range.surah}:${range.endAyah}",
+                                    ),
+                                )
+                            },
                             onReadMeaning = { target ->
                                 // "Read the meaning": the translation feed on the first new ayah; the finished lesson is left behind.
                                 navController.navigateOnce(Dest.Feed(surah = target.surah, ayah = target.ayah)) {
