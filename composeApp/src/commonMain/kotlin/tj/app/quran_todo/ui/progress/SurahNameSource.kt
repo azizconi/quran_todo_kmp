@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.bundled.QuranFacts
-import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.domain.model.SurahModel
 import tj.app.quran_todo.ui.state.HomeViewModel
@@ -21,28 +21,28 @@ object SurahNameSource {
     private class NameData(
         val surahList: List<SurahModel>,
         val chapterNames: Map<Int, ChapterNameModel>,
-        val completeQuran: List<SurahWithAyahs>,
+        val surahRows: List<SurahEntity>,
     )
 
     /** The 114 names; index 0 is surah 1. A flow per caller, each with its own cache of the English names. */
     fun names(home: HomeViewModel, language: Flow<AppLanguage>): Flow<List<String>> {
-        var cache: Pair<List<SurahWithAyahs>, Map<Int, String>>? = null
-        fun english(completeQuran: List<SurahWithAyahs>): Map<Int, String> {
-            cache?.takeIf { it.first === completeQuran }?.let { return it.second }
-            val names = completeQuran.associate { it.surah.number to it.surah.englishName }
-            cache = completeQuran to names
+        var cache: Pair<List<SurahEntity>, Map<Int, String>>? = null
+        fun english(surahRows: List<SurahEntity>): Map<Int, String> {
+            cache?.takeIf { it.first === surahRows }?.let { return it.second }
+            val names = surahRows.associate { it.number to it.englishName }
+            cache = surahRows to names
             return names
         }
         return combine(
             home.uiState
-                .map { NameData(it.surahList, it.chapterNames, it.completeQuran) }
+                .map { NameData(it.surahList, it.chapterNames, it.surahRows) }
                 .distinctUntilChanged { a, b ->
-                    a.surahList === b.surahList && a.chapterNames === b.chapterNames && a.completeQuran === b.completeQuran
+                    a.surahList === b.surahList && a.chapterNames === b.chapterNames && a.surahRows === b.surahRows
                 },
             language,
         ) { data, lang ->
             val russian = data.surahList.associateBy { it.surahNumber }
-            val english = english(data.completeQuran)
+            val english = english(data.surahRows)
             List(QuranFacts.SURAH_COUNT) { index ->
                 val number = index + 1
                 val ru = russian[number]

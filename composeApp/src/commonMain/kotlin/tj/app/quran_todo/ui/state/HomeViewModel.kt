@@ -9,12 +9,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.common.startup.StartupTiming
 import tj.app.quran_todo.common.utils.Resource
 import tj.app.quran_todo.common.utils.currentLocalDate
 import tj.app.quran_todo.common.utils.parseSurahList
 import tj.app.quran_todo.data.database.dao.AyahReviewDao
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.SurahTodoEntity
 import tj.app.quran_todo.data.database.entity.todo.AyahTodoEntity
@@ -40,6 +43,8 @@ data class HomeUiState(
     val todoSurahs: List<SurahTodoEntity> = emptyList(),
     val ayahTodos: List<AyahTodoEntity> = emptyList(),
     val completeQuran: List<SurahWithAyahs> = emptyList(),
+    /** The 114 surah rows (names only), read by one small query at start; the home list is built from them without the whole Quran. */
+    val surahRows: List<SurahEntity> = emptyList(),
     val chapterNames: Map<Int, ChapterNameModel> = emptyMap(),
     val dueReviews: List<AyahReviewEntity> = emptyList(),
     val lastActivityAt: Long? = null,
@@ -60,6 +65,7 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    @kotlin.concurrent.Volatile
     private var completeQuranJob: Job? = null
     private var chapterNamesJob: Job? = null
     private var lastChapterLanguage: AppLanguage? = null
@@ -100,8 +106,41 @@ class HomeViewModel(
             }
         }
 
+        // The home list needs only the names of the surahs: one small query, not the whole Quran (that one loads in the background).
+        viewModelScope.launch(Dispatchers.IO) {
+            val rows = try {
+                StartupTiming.measure("surah rows") { quranText.surahs() }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                emptyList()
+            }
+            // Without the 114 rows the list waits for the whole Quran, as before.
+            if (rows.size == SURAH_ROWS) _uiState.update { it.copy(surahRows = rows) }
+        }
+    }
+
+    /**
+     * Starts loading the whole Quran into [HomeUiState.completeQuran] unless it was started already (the background queue does it after
+     * the first screen; a screen that needs the text sooner calls it too). A second call never loads again; "Retry" is [refreshQuran].
+     */
+    fun ensureFullQuran() {
+        if (completeQuranJob != null) return
         refreshQuran(withLocalAction = true)
     }
+
+    /** [ensureFullQuran], then waits until the Quran is in [HomeUiState.completeQuran] or the load has failed. */
+    suspend fun awaitFullQuran() {
+        ensureFullQuran()
+        _uiState.first { it.completeQuran.isNotEmpty() || it.quranLoadState is QuranLoadState.Error }
+    }
+
+    /** One ayah by its place: from the whole Quran when it is loaded, otherwise one short query. Null when there is none. */
+    suspend fun ayah(surah: Int, ayah: Int): tj.app.quran_todo.data.database.entity.quran.AyahEntity? = quranText.ayah(surah, ayah)
+
+    /** One surah with its ayahs: from the whole Quran when it is loaded, otherwise one short query. Null for a number out of range. */
+    suspend fun surahWithAyahs(number: Int): SurahWithAyahs? =
+        _uiState.value.completeQuran.firstOrNull { it.surah.number == number } ?: quranText.surah(number)
 
     fun loadChapterNames(language: AppLanguage) {
         if (lastChapterLanguage == language && _uiState.value.chapterNames.isNotEmpty()) return
@@ -127,6 +166,7 @@ class HomeViewModel(
 
     fun refreshQuran(withLocalAction: Boolean = true) {
         completeQuranJob?.cancel()
+        val startedAt = getTimeMillis()
         completeQuranJob = viewModelScope.launch {
             getCompleteQuranUseCase(withLocalAction).collect { result ->
                 when (result) {
@@ -139,6 +179,7 @@ class HomeViewModel(
                     }
                     is Resource.Success -> {
                         quranText.offerFull(result.data)
+                        StartupTiming.mark { "whole Quran loaded in ${getTimeMillis() - startedAt} ms (${result.data.size} surahs)" }
                         _uiState.update {
                             it.copy(
                                 completeQuran = result.data,
@@ -159,5 +200,9 @@ class HomeViewModel(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val SURAH_ROWS = 114
     }
 }

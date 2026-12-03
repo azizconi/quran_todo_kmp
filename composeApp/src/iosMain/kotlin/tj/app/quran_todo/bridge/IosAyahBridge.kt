@@ -25,6 +25,7 @@ object IosAyahBridge {
     private suspend fun quran(): List<SurahWithAyahs> {
         val home = koin.get<HomeViewModel>()
         home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }?.let { return it }
+        home.ensureFullQuran()
         return withTimeoutOrNull(8_000L) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } } ?: emptyList()
     }
 

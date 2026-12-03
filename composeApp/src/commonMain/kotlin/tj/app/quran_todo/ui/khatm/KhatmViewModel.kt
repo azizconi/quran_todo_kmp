@@ -134,6 +134,7 @@ class KhatmViewModel(
     /** "Listen to the juz": the juz of the night as a queue by surah; the notification shows the surah and the ayah. */
     fun listenJuz(juz: Int) {
         val quran = home.uiState.value.completeQuran
+        if (quran.isEmpty()) home.ensureFullQuran()
         val items = JuzPassages.of(juz).map { range ->
             ListenItem(passageId = -juz.toLong(), surah = range.surah, startAyah = range.startAyah, endAyah = range.endAyah)
         }

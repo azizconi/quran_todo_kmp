@@ -97,6 +97,8 @@ struct QuranHifzApp: App {
                 }
             }
             .task {
+                // The first screen is up: the background queue (the chosen translation, then the whole Quran) starts a second later.
+                IosStartup.shared.startBackgroundWarmup()
                 if scenePhase == .active {
                     AppSessionTelemetry.shared.foreground()
                     NotificationAnalytics.countDelivered()

@@ -37,6 +37,11 @@ class SharedLessonText(
     private val home: HomeViewModel,
     private val surahViewModel: SurahViewModel,
 ) : LessonText {
+    init {
+        // The lesson reads its passages from the whole Quran: start loading it now if the background queue has not yet.
+        home.ensureFullQuran()
+    }
+
     override val completeQuran: Flow<List<SurahWithAyahs>> =
         home.uiState.map { it.completeQuran }.distinctUntilChanged { old, new -> old === new }
 

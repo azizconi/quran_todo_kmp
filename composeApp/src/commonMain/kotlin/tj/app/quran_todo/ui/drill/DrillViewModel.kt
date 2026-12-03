@@ -95,6 +95,11 @@ class DrillViewModel(
     private val state = MutableStateFlow<DrillState?>(null)
     private val session = MutableStateFlow<HifzSession?>(null)
 
+    // The text comes from the whole Quran: start loading it now if the background queue has not yet.
+    init {
+        home.ensureFullQuran()
+    }
+
     private val quran: StateFlow<List<SurahWithAyahs>> = home.uiState
         .map { it.completeQuran }
         .distinctUntilChanged { old, new -> old === new }
