@@ -31,6 +31,8 @@ sealed interface Dest {
     data class Mushaf(
         val page: Int,
         val ayahKey: String? = null,
+        /** «По памяти» on exactly this range, started on opening: `"surah:ayah-surah:ayah"` (a passage of the lesson), or null. */
+        val memory: String? = null,
     ) : Dest
 
     /** Today's lesson: new, recent and old passages, then the summary (task B2). */

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.common.voice.live.LiveMark
+import tj.app.quran_todo.ui.hifz.CheckSaved
 import tj.app.quran_todo.common.mushaf.MushafPages
 import tj.app.quran_todo.ui.home.QuranMeta
 import tj.app.quran_todo.voice.VoiceSession
@@ -43,12 +44,42 @@ class MemoryRecital(scope: CoroutineScope) {
         this.end = end
         resumeAfter = null
         isRepeat = false
+        fixedRange = null
         begin(MemoryPass.start(page, from, end, texts), texts, micGranted)
+    }
+
+    /** Starts on exactly the ayahs [from]..[last] (a passage of the lesson); «Ещё раз» repeats that range. */
+    fun startRange(from: AyahKey, last: AyahKey, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
+        end = MemoryEnd.Page
+        resumeAfter = null
+        isRepeat = false
+        fixedRange = from to last
+        begin(MemoryPass.range(from, last, texts), texts, micGranted)
+    }
+
+    /** The range of [startRange] while it is the session's passage. */
+    private var fixedRange: Pair<AyahKey, AyahKey>? = null
+
+    private var sessionNo = 0
+    private var savedNo = -1
+
+    /** What the result of this session was written as (null until written, or when nothing was judged). */
+    var savedAs by mutableStateOf<CheckSaved?>(null)
+        private set
+
+    /** Writes the session's result into the progress, once per session (a new session saves on its own). */
+    fun saveOnce(pass: MemoryPass?, viewModel: MushafViewModel) {
+        if (pass == null || frozen != null || savedNo == sessionNo) return
+        savedNo = sessionNo
+        val no = sessionNo
+        viewModel.saveMemory(pass) { saved -> if (no == sessionNo) savedAs = saved }
     }
 
     /** Starts the listening over [pass] (the hints are cleared). */
     private fun begin(pass: MemoryPass, texts: Map<AyahKey, List<String>>, micGranted: Boolean) {
         session.cancel()
+        sessionNo++
+        savedAs = null
         extraTexts = texts
         hinted = emptySet()
         frozen = null
@@ -91,8 +122,11 @@ class MemoryRecital(scope: CoroutineScope) {
     fun again(micGranted: Boolean) {
         val pass = base ?: return
         val first = pass.items.firstOrNull()?.key ?: return
+        val fixed = fixedRange
         if (isRepeat) {
             begin(MemoryPass.of(pass.items.map { it.key }, extraTexts), extraTexts, micGranted)
+        } else if (fixed != null) {
+            startRange(fixed.first, fixed.second, extraTexts, micGranted)
         } else {
             start(pass.page, first, end, extraTexts, micGranted)
         }
@@ -130,6 +164,9 @@ class MemoryRecital(scope: CoroutineScope) {
     /** Ends the mode (the page opens again). */
     fun stop() {
         session.cancel()
+        sessionNo++
+        savedAs = null
+        fixedRange = null
         base = null
         laidOut = null
         frozen = null

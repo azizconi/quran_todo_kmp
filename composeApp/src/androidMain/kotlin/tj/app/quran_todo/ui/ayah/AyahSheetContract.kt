@@ -20,6 +20,10 @@ data class AyahSheetActions(
     val onOpenSimilar: (Int, Int) -> Unit,
     /** «Проверить себя отсюда»; null where the host has no recall (the pages, «Листать»). */
     val onCheckFromHere: ((Int, Int) -> Unit)? = null,
+    /** The pages: «По памяти отсюда» replaces the text of [onCheckFromHere] (null: the reader's own «Проверьте себя отсюда»). */
+    val checkFromHereLabel: String? = null,
+    /** The tap event of that row (null: the learn page's own). */
+    val checkFromHereEvent: String? = null,
     /** «Учить этот аят» when the ayah is in the plan: opens today's lesson. */
     val onOpenLesson: () -> Unit = {},
 )

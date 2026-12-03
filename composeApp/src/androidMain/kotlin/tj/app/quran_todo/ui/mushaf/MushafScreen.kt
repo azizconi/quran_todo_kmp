@@ -217,7 +217,13 @@ fun MushafScreen(
     val memoryOn = memory.isOn
     DisposableEffect(memory) { onDispose { memory.stop() } }
     // The microphone is let go when the screen is left for another app (it is never kept in the background).
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (memory.isOn) memory.stop() }
+    // Leaving the mode (or the app) with at least one ayah judged writes what was done; a finished session was written already.
+    fun stopMemory() {
+        if (memory.isOn) memory.saveOnce(memory.view(memory.session.state.value), viewModel)
+        memory.stop()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { stopMemory() }
+    var memoryRangeRequest by remember { mutableStateOf<Pair<AyahKey, AyahKey>?>(null) }
     var memoryRequest by remember { mutableStateOf<Triple<Int, AyahKey?, MemoryEnd>?>(null) }
     fun micGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     fun againMemory() {
@@ -229,6 +235,11 @@ fun MushafScreen(
         playerViewModel.stop()
         memory.start(pageNumber, from, end, viewModel.wordTexts(page), micGranted())
     }
+    fun beginRange(from: AyahKey, last: AyahKey) {
+        val page = (viewModel.loads.value[MushafPages.pageOf(from.surah, from.ayah)] as? PageLoad.Ready)?.loaded?.page ?: return
+        playerViewModel.stop()
+        memory.startRange(from, last, viewModel.wordTexts(page), micGranted())
+    }
     // An ayah with a mistake, played once with the current reciter (only when the listening is over: the mic is off).
     fun listenOne(key: AyahKey) {
         if (memoryState != MemoryRecital.State.Done) return
@@ -237,6 +248,28 @@ fun MushafScreen(
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
         memoryRequest?.let { (pageNumber, from, end) -> beginMemory(pageNumber, from, end) }
         memoryRequest = null
+        memoryRangeRequest?.let { (from, last) -> beginRange(from, last) }
+        memoryRangeRequest = null
+    }
+    fun requestRange(from: AyahKey, last: AyahKey) {
+        if (micGranted()) {
+            beginRange(from, last)
+        } else {
+            memoryRangeRequest = from to last
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+    // A passage of the lesson: «По памяти» starts on exactly its range as soon as its first page and words are ready.
+    var rangeStarted by rememberSaveable { mutableStateOf(false) }
+    val lessonRange = remember(route.memory) { parseMemoryRange(route.memory) }
+    val rangeFirstPage = lessonRange?.let { MushafPages.pageOf(it.first.surah, it.first.ayah) }
+    LaunchedEffect(lessonRange, rangeFirstPage?.let { it in textPages }, (loads[rangeFirstPage] as? PageLoad.Ready) != null) {
+        if (lessonRange != null && !rangeStarted && rangeFirstPage != null && rangeFirstPage in textPages &&
+            (loads[rangeFirstPage] as? PageLoad.Ready) != null && !memory.isOn
+        ) {
+            rangeStarted = true
+            requestRange(lessonRange.first, lessonRange.second)
+        }
     }
     fun requestMemory(pageNumber: Int, from: AyahKey?, end: MemoryEnd) {
         if (micGranted()) {
@@ -261,6 +294,7 @@ fun MushafScreen(
     }
     LaunchedEffect(memoryState) {
         if (memoryState == MemoryRecital.State.Done) {
+            memory.saveOnce(memoryPass, viewModel)
             haptics.perform(if ((memoryPass?.mistakeCount ?: 0) == 0) HapticKind.Success else HapticKind.Reject)
         }
     }
@@ -382,7 +416,7 @@ fun MushafScreen(
     }
 
     BackHandler(enabled = check != null) { viewModel.requestExit() }
-    BackHandler(enabled = memoryOn) { memory.stop() }
+    BackHandler(enabled = memoryOn) { stopMemory() }
     LaunchedEffect(viewModel) {
         viewModel.saved.collect { saved ->
             toaster.show(if (saved == CheckSaved.Review) hifzText.savedReview else hifzText.savedCheck, ToastKind.Success)
@@ -571,6 +605,13 @@ fun MushafScreen(
                     selectedText = null
                     requestMemory(currentPage, from, end)
                 },
+                noVoiceLabel = voice.memoryNoVoice,
+                onNoVoice = {
+                    (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
+                        selectedText = null
+                        viewModel.startCheck(page, selected)
+                    }
+                },
             )
         }
         AnimatedVisibility(
@@ -675,7 +716,8 @@ fun MushafScreen(
                 downloadProgress = modelProgress,
                 copy = voice,
                 reduced = reduced,
-                onStop = memory::stop,
+                onStop = ::stopMemory,
+                saved = memory.savedAs,
                 onAgain = ::againMemory,
                 onOpenSettings = {
                     context.startActivity(
@@ -757,11 +799,12 @@ fun MushafScreen(
                 onOpenTafsir = { s, a -> openTafsir?.invoke(s, a) },
                 onOpenSimilar = { s, a -> similarStore.openSheet(AyahKey(s, a)) },
                 onCheckFromHere = { s, a ->
-                    (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
-                        selectedText = null
-                        viewModel.startCheck(page, AyahKey(s, a))
-                    }
+                    // Voice «По памяти» from this ayah to the end of the surah (the pages have the voice on Android).
+                    selectedText = null
+                    requestMemory(MushafPages.pageOf(s, a), AyahKey(s, a), MemoryEnd.Surah)
                 },
+                checkFromHereLabel = voice.memoryFromHere,
+                checkFromHereEvent = "ayah_memory_from_here",
             ),
             onDismiss = viewModel::closeSheet,
         )
@@ -781,6 +824,15 @@ fun MushafScreen(
             if (done != null && done.finished) viewModel.finishCheck(done.suggestedGrade, done.hardAyahs)
         }
     }
+}
+
+/** `"2:3-2:9"` to its two ayahs; null when [text] is absent or not of that form. */
+private fun parseMemoryRange(text: String?): Pair<AyahKey, AyahKey>? {
+    val parts = text?.split('-') ?: return null
+    if (parts.size != 2) return null
+    val from = AyahKey.parse(parts[0]) ?: return null
+    val last = AyahKey.parse(parts[1]) ?: return null
+    return from to last
 }
 
 /** The result is written this long after the last answer. */
