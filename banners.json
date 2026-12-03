@@ -3,42 +3,507 @@
   "killSwitch": false,
   "banners": [
     {
-      "id": "test_ramadan_2026_12b",
+      "id": "ramadan_2026_12",
       "priority": 100,
-      "end": "2026-12-07",
-      "platforms": ["ios"],
-      "audience": { "minDaysSinceInstall": 0 },
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/ramadan_tr.jpg"
+      },
       "link": "quranhifz://tarawih",
       "text": {
-        "ru": { "alt": "Рамадан близко. Подготовьтесь к Рамадану" },
-        "en": { "alt": "Ramadan is near. Get ready for Ramadan" },
-        "tg": { "alt": "Рамазон наздик. Ба Рамазон омода шавед" }
+        "ru": {
+          "alt": "Рамадан близко. Подготовьтесь к Рамадану"
+        },
+        "en": {
+          "alt": "Ramadan is near. Get ready for Ramadan"
+        },
+        "tg": {
+          "alt": "Рамазон наздик. Ба Рамазон омода шавед"
+        },
+        "uz": {
+          "alt": "Ramazon yaqin. Ramazonga tayyorlaning"
+        },
+        "tr": {
+          "alt": "Ramazan yaklaşıyor. Ramazan’a hazırlanın"
+        }
       },
-      "variants": [
-        { "id": "lantern", "weight": 1, "imageByLanguage": {
-          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_tg.jpg" } },
-        { "id": "glass", "weight": 1, "imageByLanguage": {
-          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_tg.jpg" } }
-      ]
+      "intro": "tarawih"
     },
     {
-      "id": "test_memory_mode_2026_12b",
-      "priority": 90,
-      "end": "2026-12-07",
-      "platforms": ["ios"],
-      "audience": { "minDaysSinceInstall": 0 },
-      "link": "quranhifz://memorize",
-      "text": {
-        "ru": { "alt": "По памяти. Читайте — приложение слушает" },
-        "en": { "alt": "From memory. Recite — the app listens" },
-        "tr": { "alt": "Ezberden. Okuyun — uygulama dinler" }
+      "id": "hifz_plus_2026_12",
+      "priority": 95,
+      "end": "2026-12-14",
+      "platforms": [
+        "ios"
+      ],
+      "audience": {
+        "plus": "without",
+        "minDaysSinceInstall": 0
       },
-      "variants": [
-        { "id": "lantern", "weight": 1, "imageByLanguage": {
-          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_en.jpg", "tr": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_tr.jpg" } },
-        { "id": "glass", "weight": 1, "imageByLanguage": {
-          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_en.jpg", "tr": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_tr.jpg" } }
-      ]
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/hifz_plus_tr.jpg"
+      },
+      "link": "quranhifz://paywall",
+      "text": {
+        "ru": {
+          "alt": "Hifz+. Читайте наизусть — урок голосом и история ошибок."
+        },
+        "en": {
+          "alt": "Hifz+. Recite from memory — voice lessons and a history of mistakes."
+        },
+        "tg": {
+          "alt": "Hifz+. Аз ёд хонед — дарси овозӣ ва таърихи хатогиҳо."
+        },
+        "uz": {
+          "alt": "Hifz+. Yoddan o‘qing — ovozli dars va xatolar tarixi."
+        },
+        "tr": {
+          "alt": "Hifz+. Ezberden okuyun — sesli ders ve hata geçmişi."
+        }
+      }
+    },
+    {
+      "id": "memory_mode_2026_12",
+      "priority": 90,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/memory_mode_tr.jpg"
+      },
+      "link": "quranhifz://mushaf",
+      "text": {
+        "ru": {
+          "alt": "По памяти. Читайте вслух — слова открываются голосом."
+        },
+        "en": {
+          "alt": "From memory. Read aloud — words open with your voice."
+        },
+        "tg": {
+          "alt": "Аз ёд. Бо овоз хонед — калимаҳо кушода мешаванд."
+        },
+        "uz": {
+          "alt": "Yoddan. Ovoz chiqarib o‘qing — so‘zlar ovozda ochiladi."
+        },
+        "tr": {
+          "alt": "Ezberden. Sesli okuyun — kelimeler sesinizle açılır."
+        }
+      },
+      "feature": "memory_mode",
+      "intro": "memory_mode"
+    },
+    {
+      "id": "lesson_2026_12",
+      "priority": 85,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/lesson_tr.jpg"
+      },
+      "link": "quranhifz://lesson",
+      "text": {
+        "ru": {
+          "alt": "Урок. Готов каждый день: новое, недавнее, повторение."
+        },
+        "en": {
+          "alt": "Lesson. Ready every day: new, recent, review."
+        },
+        "tg": {
+          "alt": "Дарс. Ҳар рӯз тайёр аст: нав, нав ёдгирифта, такрор."
+        },
+        "uz": {
+          "alt": "Dars. Har kuni tayyor: yangi, yaqinda, takror."
+        },
+        "tr": {
+          "alt": "Ders. Her gün hazır: yeni, yakın zamanda, tekrar."
+        }
+      },
+      "feature": "lesson",
+      "intro": "lesson"
+    },
+    {
+      "id": "plan_2026_12",
+      "priority": 80,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/plan_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/plan_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/plan_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/plan_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/plan_tr.jpg"
+      },
+      "link": "quranhifz://plan",
+      "text": {
+        "ru": {
+          "alt": "План. Ваш темп — и дата, когда закончите."
+        },
+        "en": {
+          "alt": "Plan. Your pace — and the day you finish."
+        },
+        "tg": {
+          "alt": "Нақша. Суръати шумо — ва санаи хатм."
+        },
+        "uz": {
+          "alt": "Reja. Sizning sur’atingiz — va tugatish sanasi."
+        },
+        "tr": {
+          "alt": "Plan. Sizin hızınız — ve bitirme tarihiniz."
+        }
+      },
+      "feature": "plan",
+      "intro": "plan"
+    },
+    {
+      "id": "follow_2026_12",
+      "priority": 75,
+      "end": "2026-12-14",
+      "platforms": [
+        "ios"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/follow_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/follow_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/follow_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/follow_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/follow_tr.jpg"
+      },
+      "link": "quranhifz://follow/67",
+      "text": {
+        "ru": {
+          "alt": "Вслух. Читайте сами — приложение следит за вами."
+        },
+        "en": {
+          "alt": "Aloud. Read it yourself — the app follows you."
+        },
+        "tg": {
+          "alt": "Овоз. Худатон хонед — барнома шуморо пайгирӣ мекунад."
+        },
+        "uz": {
+          "alt": "Ovoz. O‘zingiz o‘qing — ilova sizni kuzatadi."
+        },
+        "tr": {
+          "alt": "Sesli. Kendiniz okuyun — uygulama sizi izler."
+        }
+      },
+      "intro": "follow"
+    },
+    {
+      "id": "listen_2026_12",
+      "priority": 70,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/listen_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/listen_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/listen_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/listen_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/listen_tr.jpg"
+      },
+      "link": "quranhifz://listen/67",
+      "text": {
+        "ru": {
+          "alt": "Чтецы. 9 голосов — и ваша очередь повторить."
+        },
+        "en": {
+          "alt": "Reciters. 9 voices — and your turn to repeat."
+        },
+        "tg": {
+          "alt": "Қориён. 9 овоз — ва навбати шумо барои такрор."
+        },
+        "uz": {
+          "alt": "Qorilar. 9 ta ovoz — va takrorlash navbati sizda."
+        },
+        "tr": {
+          "alt": "Kâriler. 9 ses — ve tekrar sırası sizde."
+        }
+      },
+      "feature": "listen",
+      "intro": "reciters"
+    },
+    {
+      "id": "tajweed_2026_12",
+      "priority": 65,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/tajweed_tr.jpg"
+      },
+      "link": "quranhifz://mushaf",
+      "text": {
+        "ru": {
+          "alt": "Таджвид. Правила чтения — цветом прямо в тексте."
+        },
+        "en": {
+          "alt": "Tajweed. Reading rules — in colour, right in the text."
+        },
+        "tg": {
+          "alt": "Таҷвид. Қоидаҳои қироат — бо ранг дар худи матн."
+        },
+        "uz": {
+          "alt": "Tajvid. O‘qish qoidalari — matnning o‘zida rang bilan."
+        },
+        "tr": {
+          "alt": "Tecvid. Okuma kuralları — metnin içinde renkle."
+        }
+      },
+      "feature": "tajweed",
+      "intro": "tajweed"
+    },
+    {
+      "id": "meaning_2026_12",
+      "priority": 60,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/meaning_tr.jpg"
+      },
+      "link": "quranhifz://tafsir/2/255",
+      "text": {
+        "ru": {
+          "alt": "Тафсир. Перевод и тафсир — на 24 языках."
+        },
+        "en": {
+          "alt": "Tafsir. Translation and tafsir — in 24 languages."
+        },
+        "tg": {
+          "alt": "Тафсир. Тарҷума ва тафсир — бо 24 забон."
+        },
+        "uz": {
+          "alt": "Tafsir. Tarjima va tafsir — 24 tilda."
+        },
+        "tr": {
+          "alt": "Tefsir. Meal ve tefsir — 24 dilde."
+        }
+      },
+      "feature": "tafsir",
+      "intro": "tafsir"
+    },
+    {
+      "id": "report_2026_12",
+      "priority": 55,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/report_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/report_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/report_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/report_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/report_tr.jpg"
+      },
+      "link": "quranhifz://progress",
+      "text": {
+        "ru": {
+          "alt": "Отчёт. Для устаза — за неделю или месяц."
+        },
+        "en": {
+          "alt": "Report. For your ustaz — for a week or a month."
+        },
+        "tg": {
+          "alt": "Ҳисобот. Барои устод — барои ҳафта ё моҳ."
+        },
+        "uz": {
+          "alt": "Hisobot. Ustoz uchun — hafta yoki oy uchun."
+        },
+        "tr": {
+          "alt": "Rapor. Hocanız için — hafta veya ay için."
+        }
+      },
+      "feature": "report",
+      "intro": "report"
+    },
+    {
+      "id": "wallpaper_2026_12",
+      "priority": 50,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/wallpaper_tr.jpg"
+      },
+      "link": "quranhifz://wallpaper/2/255",
+      "text": {
+        "ru": {
+          "alt": "Обои. Аят на экране — каждый день."
+        },
+        "en": {
+          "alt": "Wallpaper. An ayah on screen — every day."
+        },
+        "tg": {
+          "alt": "Замина. Оят дар экран — ҳар рӯз."
+        },
+        "uz": {
+          "alt": "Fon rasmi. Ekranda oyat — har kuni."
+        },
+        "tr": {
+          "alt": "Duvar kağıdı. Ekranda ayet — her gün."
+        }
+      },
+      "feature": "wallpaper",
+      "intro": "wallpaper"
+    },
+    {
+      "id": "feed_2026_12",
+      "priority": 45,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/feed_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/feed_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/feed_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/feed_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/feed_tr.jpg"
+      },
+      "link": "quranhifz://feed",
+      "text": {
+        "ru": {
+          "alt": "Листать. Листайте Коран — аят за аятом, с переводом."
+        },
+        "en": {
+          "alt": "Scroll. Scroll the Quran — ayah by ayah, with meaning."
+        },
+        "tg": {
+          "alt": "Варақ задан. Қуръонро варақ занед — оят ба оят, бо тарҷума."
+        },
+        "uz": {
+          "alt": "Varaqlash. Qur’onni varaqlang — oyatma-oyat, tarjima bilan."
+        },
+        "tr": {
+          "alt": "Kaydır. Kur’an’ı kaydırın — ayet ayet, mealiyle."
+        }
+      },
+      "feature": "feed",
+      "intro": "meanings"
+    },
+    {
+      "id": "quiz_2026_12",
+      "priority": 40,
+      "end": "2026-12-14",
+      "platforms": [
+        "all"
+      ],
+      "audience": {
+        "plus": "any",
+        "minDaysSinceInstall": 0
+      },
+      "imageByLanguage": {
+        "ru": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_ru.jpg",
+        "en": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_en.jpg",
+        "tg": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_tg.jpg",
+        "uz": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_uz.jpg",
+        "tr": "https://azizconi.github.io/quran_todo_kmp/banners/quiz_tr.jpg"
+      },
+      "link": "quranhifz://quiz",
+      "text": {
+        "ru": {
+          "alt": "Тест. Вопросы и похожие аяты — чтобы не путать."
+        },
+        "en": {
+          "alt": "Test. Questions and similar ayahs — so you never mix them up."
+        },
+        "tg": {
+          "alt": "Тест. Саволҳо ва оятҳои шабеҳ — то омехта нашавад."
+        },
+        "uz": {
+          "alt": "Test. Savollar va o‘xshash oyatlar — adashmaslik uchun."
+        },
+        "tr": {
+          "alt": "Test. Sorular ve benzer ayetler — karıştırmamak için."
+        }
+      },
+      "feature": "quiz",
+      "intro": "quiz"
     }
   ]
 }
