@@ -81,6 +81,7 @@ struct QuranHifzApp: App {
                 rootView
             }
             .qhTracksTouch()
+            .qhSplash()
             .qhToastHost(env.toaster)
             .environment(env)
             .environment(env.copy)
