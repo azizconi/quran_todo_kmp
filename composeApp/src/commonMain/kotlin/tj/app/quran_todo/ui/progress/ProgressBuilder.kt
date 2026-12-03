@@ -174,6 +174,7 @@ object ProgressBuilder {
                 SurahHifzStatus.LEARNING -> MapState.Learning
                 null -> MapState.NotStarted
             },
+            hasHard = !s.hard[number].isNullOrEmpty(),
         )
     }
 

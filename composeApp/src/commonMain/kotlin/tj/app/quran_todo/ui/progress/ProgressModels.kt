@@ -46,6 +46,8 @@ data class MapCellUi(
     /** Learned ayahs; every ayah for a memorized surah. */
     val learnedAyahs: Int,
     val state: MapState,
+    /** The surah has difficult ayahs (voice mistakes, "Hard" answers): a small mark on the cell (MEMORY_MODE_PLAN stage 3). */
+    val hasHard: Boolean = false,
 ) {
     /** Share of learned ayahs, 0..1: how far the cell is filled from the bottom. */
     val fraction: Float
