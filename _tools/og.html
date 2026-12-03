@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Link preview card (1200x630) per language: _tools/og.html?lang=xx, captured by _tools/og.mjs into assets/og/<lang>.jpg -->
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#050505;color:#fff;font-family:Onest,sans-serif;-webkit-font-smoothing:antialiased}
+[dir=rtl] body{font-family:Vazirmatn,Onest,sans-serif}
+.ph{position:absolute;inset:0 0 0 30%;background:url(../assets/photo/hero.webp) 62% 40%/cover;filter:brightness(1.3)}
+[dir=rtl] .ph{inset:0 30% 0 0;background-position:38% 40%}
+.sh{position:absolute;inset:0;background:linear-gradient(90deg,#050505 34%,rgba(5,5,5,.6) 52%,rgba(5,5,5,.15) 80%)}
+[dir=rtl] .sh{background:linear-gradient(270deg,#050505 34%,rgba(5,5,5,.6) 52%,rgba(5,5,5,.15) 80%)}
+.txt{position:absolute;inset-inline-start:72px;top:70px;width:600px}
+.brand{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600;margin-bottom:64px}
+.brand img{width:52px;height:52px;border-radius:12px}
+h1{font-weight:400;font-size:76px;line-height:1.02;letter-spacing:-.03em}
+[dir=rtl] h1{letter-spacing:0;line-height:1.25}
+h1 em{display:block;font-style:normal;color:rgba(255,255,255,.62)}
+:lang(ja) h1,:lang(zh) h1{word-break:keep-all}
+.pan{position:absolute;inset-inline-end:72px;top:70px;width:330px;height:560px;border-radius:30px;overflow:hidden;container-type:inline-size;
+  background:linear-gradient(180deg,#0a5843,#0e6b52 50%,#2d8a6b)}
+.pan::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 4%,rgba(243,231,202,.24),rgba(243,231,202,0) 60%)}
+.sp{--pw:80;position:absolute;left:10cqw;top:34px;width:80cqw;height:200cqw;background:#08080a;padding:calc(80cqw*8/346) calc(80cqw*8/346) 0;
+  border-radius:calc(80cqw*58/346) calc(80cqw*58/346) 0 0;box-shadow:inset 0 0 0 calc(80cqw*2.2/346) #34363c,0 24px 60px rgba(0,0,0,.35)}
+.scr{height:100%;border-radius:calc(80cqw*50/346) calc(80cqw*50/346) 0 0;overflow:hidden;background:#f6f4ec}
+.scr img{width:100%;display:block}
+</style></head><body>
+<div class="ph"></div><div class="sh"></div>
+<div class="txt"><div class="brand"><img src="../assets/icon.png" alt="">Quran Hifz</div><h1 id="h"></h1></div>
+<div class="pan"><div class="sp"><div class="scr"><img id="s" alt=""></div></div></div>
+<script src="../assets/i18n.js"></script>
+<script>
+var l = new URLSearchParams(location.search).get("lang") || "en", L = window.QH_LANGS.filter(function (x) { return x.code === l; })[0];
+document.documentElement.lang = l; document.documentElement.dir = L && L.rtl ? "rtl" : "ltr";
+var h = window.QH_H1[l], g = (l === "zh" || l === "ja") ? "<wbr>" : " ";
+document.getElementById("h").innerHTML = h.slice(0, -1).join(g) + g + h[h.length - 1].replace(" class='s'", "");
+var shots = ["en", "ru", "tr", "tg", "uz"];
+document.getElementById("s").src = "../assets/" + (l === "ru" ? "ru/06_mushaf" : (shots.indexOf(l) >= 0 ? l : "en") + "/02_memory") + ".webp";
+</script></body></html>

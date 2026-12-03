@@ -11,28 +11,14 @@
 
   /* English is the markup itself */
   T.en = { dl_on: "Download on the", get_on: "Get it on" };
-  document.querySelectorAll("[data-i]").forEach(function (el) { T.en[el.dataset.i] = el.textContent; });
+  if (!window.QH_FIXED) document.querySelectorAll("[data-i]").forEach(function (el) { T.en[el.dataset.i] = el.textContent; });
 
-  /* language: ?lang= > manual choice > device language > English */
-  function fromDevice() {
-    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
-    for (var i = 0; i < list.length; i++) {
-      var p = String(list[i]).toLowerCase().split("-")[0];
-      if (p === "az") return "tr";
-      if (p === "prs") return "fa";
-      if (p === "id") return "ms";
-      if (/^(be|kk|ky)$/.test(p)) return "ru";
-      if (CODES.indexOf(p) >= 0) return p;
-    }
-    return "en";
-  }
-  var lang;
-  try {
-    var q = new URLSearchParams(location.search).get("lang"), saved = localStorage.getItem("qh_lang");
-    lang = CODES.indexOf(q) >= 0 ? q : (CODES.indexOf(saved) >= 0 ? saved : fromDevice());
-  } catch (e) { lang = fromDevice(); }
+  /* language: each language has its own page (/ar/, /tr/...; English is the root). The root's <head> sends a visitor to the page
+     of their language (?lang= > saved choice > device language); a language page sets QH_FIXED and QH_BASE ("../"). */
+  var FIXED = window.QH_FIXED || null, BASE = FIXED ? "../" : "";
+  var lang = FIXED || "en";
 
-  function shot(n) { var l = SHOTS.indexOf(lang) >= 0 ? lang : "en"; if (ONLY[n] && ONLY[n].indexOf(l) < 0) n = INSTEAD[n]; return "assets/" + l + "/" + n + ".webp"; }
+  function shot(n) { var l = SHOTS.indexOf(lang) >= 0 ? lang : "en"; if (ONLY[n] && ONLY[n].indexOf(l) < 0) n = INSTEAD[n]; return BASE + "assets/" + l + "/" + n + ".webp"; }
   function tr(k) { var v = T[lang] && T[lang][k]; return v != null ? v : T.en[k]; }
 
   /* the phones: one screen each */
@@ -59,7 +45,7 @@
           if (!v) {
             v = document.createElement("video");
             v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
-            v.src = "assets/video/" + el.dataset.video + ".mp4";
+            v.src = BASE + "assets/video/" + el.dataset.video + ".mp4";
             v.addEventListener("playing", function () { v.classList.add("on"); });
             el.querySelector(".scr").appendChild(v);
           }
@@ -87,7 +73,10 @@
   lbtn.onclick = function (e) { e.stopPropagation(); var o = lroot.classList.toggle("open"); lbtn.setAttribute("aria-expanded", o); };
   document.addEventListener("click", function () { lroot.classList.remove("open"); lbtn.setAttribute("aria-expanded", "false"); });
   lmenu.querySelectorAll("button").forEach(function (b) {
-    b.onclick = function () { try { localStorage.setItem("qh_lang", b.dataset.l); } catch (e) {} apply(b.dataset.l); };
+    b.onclick = function () {
+      try { localStorage.setItem("qh_lang", b.dataset.l); } catch (e) {}
+      if (b.dataset.l !== lang) location.href = BASE + (b.dataset.l === "en" ? "" : b.dataset.l + "/") + location.hash;
+    };
   });
 
   function apply(l) {
@@ -97,16 +86,16 @@
     document.documentElement.dir = rtl ? "rtl" : "ltr";
     lcur.textContent = l.toUpperCase();
     lmenu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.l === l); });
-    document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = tr(el.dataset.i); });
+    if (!FIXED) document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = tr(el.dataset.i); });
     document.querySelectorAll("img[data-shot]").forEach(function (im) { im.src = shot(im.dataset.shot); });
     cardVideos();
     var h = H1[l], last = h.length - 1;
     var gap = (l === "zh" || l === "ja") ? "<wbr>" : " ";
     document.getElementById("h1").innerHTML = h.slice(0, last).join(gap) + gap + h[last].replace(" class='s'", "");
     var ruDocs = (l === "ru" || l === "tg" || l === "uz");
-    document.getElementById("privacyLink").href = ruDocs ? "privacy/ru.html" : "privacy/";
-    document.getElementById("supportLink").href = ruDocs ? "support/ru.html" : "support/";
-    document.title = "Quran Hifz — " + h.map(function (w) { return w.replace(/<[^>]+>/g, ""); }).join(" ");
+    document.getElementById("privacyLink").href = BASE + (ruDocs ? "privacy/ru.html" : "privacy/");
+    document.getElementById("supportLink").href = BASE + (ruDocs ? "support/ru.html" : "support/");
+    if (!FIXED) document.title = "Quran Hifz — " + h.map(function (w) { return w.replace(/<[^>]+>/g, ""); }).join(" ");
     stores();
     if (typeof track !== "undefined" && track) { track.scrollLeft = 0; arrows(); }
   }
