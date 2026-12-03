@@ -71,7 +71,15 @@ final class MemoryRecital {
         let texts: [AyahRef: [String]]
         /// Only these ayahs (in order) instead of `from` to `end`: «Повторить трудные».
         var only: [AyahRef]?
+        /// The last ayah of an exact passage (the lesson's): `from` to `last` instead of `from` to `end`.
+        var last: AyahRef?
     }
+    /// Writes the result of a session to the progress (`MushafViewModel.saveMemory`); set by the screen.
+    @ObservationIgnored var saver: ((MemoryPass, @escaping (CheckSaved?) -> Void) -> Void)?
+    /// What the finished session was written as (nil: nothing written, nothing is said).
+    private(set) var savedAs: CheckSaved?
+    /// The session was written (or has nothing to write): it is never written twice.
+    @ObservationIgnored private var written = true
     @ObservationIgnored private var counted = false
 
     private var plus: Bool { HifzPlusStore.shared.isPlus }
@@ -124,6 +132,7 @@ final class MemoryRecital {
     }
 
     private func begin(_ request: Request) {
+        endSession()
         session.cancel()
         IosUi.shared.playback.stop()
         generation += 1
@@ -135,8 +144,15 @@ final class MemoryRecital {
         hinted = []
         stopHintClock()
         let start = request.from ?? AyahRef(MushafPages.shared.firstAyahOf(page: Int32(request.page)))
-        let refs = request.only ?? MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
+        let refs: [AyahRef]
+        if let only = request.only { refs = only } else if let last = request.last {
+            refs = MemoryPass.companion.ayahsBetween(from: start.kotlin, last: last.kotlin).map { AyahRef($0) }
+        } else {
+            refs = MemoryPass.companion.ayahsFrom(from: start.kotlin, end: request.end).map { AyahRef($0) }
+        }
         if request.only == nil { passageLast = refs.last }
+        written = false
+        savedAs = nil
         items = refs.map { Item(ref: $0, start: 0, count: 0, texts: [], page: Self.page(of: $0)) }
         active = true
         counted = false
@@ -213,6 +229,7 @@ final class MemoryRecital {
         session.debugFreeze(words: Array(repeating: "x", count: total), shown: shown, marks: marks)
         active = true
         counted = true
+        written = true
     }
     #endif
 
@@ -325,8 +342,25 @@ final class MemoryRecital {
     /// More than one surah in the passage: the labels read "S:A".
     var spansSurahs: Bool { Set(items.map(\.ref.surah)).count > 1 }
 
+    /// The shared pass of what was read so far: the ayahs that opened are judged (the rules of «parts» are shared with Android).
+    private func sharedPass() -> MemoryPass {
+        let built = items.map { MemoryItem(key: $0.ref.kotlin, start: Int32($0.start), count: Int32($0.count), texts: $0.texts, page: Int32($0.page)) }
+        return MemoryPass(page: Int32(page), items: built, shown: Int32(session.shown), marks: session.marks, finished: session.phase == .finished,
+                          following: false, hinted: Set(hinted.map { KotlinInt(int: Int32($0)) }))
+    }
+
+    /// Writes the session to the progress, once: when it is done, or when it is stopped with at least one ayah judged.
+    private func endSession() {
+        guard active, !written else { return }
+        written = true
+        let pass = sharedPass()
+        guard !pass.parts().isEmpty, let saver else { return }
+        saver(pass) { [weak self] saved in self?.savedAs = saved }
+    }
+
     /// Ends the mode (the page opens again).
     func stop() {
+        endSession()
         session.cancel()
         active = false
         items = []
@@ -348,7 +382,7 @@ final class MemoryRecital {
             if !plus { allowance.use(today: VoiceDay.today) }
         }
         if phase == .listening { heard() } else { stopHintClock() }
-        if phase == .finished { IdleLock.set(false, owner: self); QhHaptics.shared.perform(mistakeCount == 0 ? .success : .reject) }
+        if phase == .finished { endSession(); IdleLock.set(false, owner: self); QhHaptics.shared.perform(mistakeCount == 0 ? .success : .reject) }
     }
 
     /// An ayah opened: a light tick, a firmer one when it was the last of its page (the page is fully open), or the reject haptic when it

@@ -74,6 +74,7 @@ struct AyahSheet: View {
         .onDisappear { saveNote() }
         .sheet(isPresented: $learnOpen) {
             AyahLearnSheet(ui: ui, checkFromHere: actions.checkFromHere.map { check in { later { check(surah, ayah) } } },
+                           checkIsMemory: actions.checkFromHereIsMemory,
                            learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
         }
         .qhSheetStyle([.fraction(0.75), .large])

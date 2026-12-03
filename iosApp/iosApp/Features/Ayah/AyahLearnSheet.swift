@@ -8,6 +8,7 @@ struct AyahLearnSheet: View {
     @Environment(Copy.self) private var copy
     let ui: AyahSheetUi
     let checkFromHere: (() -> Void)?
+    var checkIsMemory = false
     let learnFromSurah: () -> Void
     let markKnown: () -> Void
     let forget: () -> Void
@@ -25,7 +26,9 @@ struct AyahLearnSheet: View {
                     .qhText({ $0.body }, color: { ui.stateDue ? $0.due : $0.ink })
                     .padding(.top, QhSpacing.x1)
                 if let checkFromHere {
-                    QhButton(r.checkFromHere, size: .m, fullWidth: true) { Track.tap("ayah_check_from_here"); dismiss(); checkFromHere() }.padding(.top, QhSpacing.x2)
+                    QhButton(checkIsMemory ? copy.readerVoice.memoryFromHere : r.checkFromHere, size: .m, fullWidth: true) {
+                        Track.tap(checkIsMemory ? "ayah_memory_from_here" : "ayah_check_from_here"); dismiss(); checkFromHere()
+                    }.padding(.top, QhSpacing.x2)
                 }
                 QhButton(r.removeLearned, variant: .tonal, size: .m, fullWidth: true) { Track.tap("ayah_remove_learned"); forget(); dismiss() }
             }

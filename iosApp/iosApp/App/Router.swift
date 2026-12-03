@@ -234,6 +234,12 @@ struct ReadAlongRequest: Hashable {
     let ayah: Int
 }
 
+/// The passage of «По памяти» from the lesson: `from`...`last` in mushaf order.
+struct MemoryLaunch: Hashable {
+    let from: AyahRef
+    let last: AyahRef
+}
+
 /// A request to start a surah from an ayah on the mini player (`HomeModel.listen`).
 struct ListenRequest: Equatable {
     let id = UUID()
@@ -265,6 +271,8 @@ final class Router {
     var feed: FeedRequest?
     /// "Read along" of the reader (UX26-F consumes it).
     var pendingReadAlong: ReadAlongRequest?
+    /// «По памяти» of the lesson card: the pages open on the passage and start the voice session on exactly its range.
+    var pendingMemory: MemoryLaunch?
     /// A link (reminder, widget) was opened in this launch: the "What's new" sheet waits for the next launch.
     var deepLinkedThisLaunch = false
     /// The screen "Wallpaper" over the app (the ayah sheet, `quranhifz://wallpaper/94/5`).

@@ -15,6 +15,8 @@ struct AyahSheetActions {
     var openSimilar: (Int, Int) -> Void
     /// «Проверить себя отсюда»; nil where the host has no recall (the pages, «Листать»).
     var checkFromHere: ((Int, Int) -> Void)?
+    /// The pages start «По памяти» (voice) from here instead of the tap check: the button reads «По памяти отсюда».
+    var checkFromHereIsMemory = false
     /// «Учить этот аят» when the ayah is in the plan: opens today's lesson.
     var openLesson: () -> Void
     /// «Читать голосом отсюда»: starts reading along from exactly this ayah on the host's own `ReadAlong`; nil where the host has none
@@ -27,6 +29,7 @@ struct AyahSheetActions {
         openTafsir: @escaping (Int, Int) -> Void,
         openSimilar: @escaping (Int, Int) -> Void,
         checkFromHere: ((Int, Int) -> Void)? = nil,
+        checkFromHereIsMemory: Bool = false,
         openLesson: @escaping () -> Void = {},
         readAloudFrom: ((Int, Int) -> Void)? = nil
     ) {
@@ -35,6 +38,7 @@ struct AyahSheetActions {
         self.openTafsir = openTafsir
         self.openSimilar = openSimilar
         self.checkFromHere = checkFromHere
+        self.checkFromHereIsMemory = checkFromHereIsMemory
         self.openLesson = openLesson
         self.readAloudFrom = readAloudFrom
     }

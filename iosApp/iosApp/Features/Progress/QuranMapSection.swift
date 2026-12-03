@@ -35,7 +35,7 @@ struct QuranMapRows: View {
             if mode == 0 {
                 Text(p.mapHint).qhText({ $0.callout }, color: { $0.inkSecondary })
                 QuranMapGrid(cells: cells, onOpen: onOpenSurah)
-                MapLegend()
+                MapLegend(showHard: cells.contains { $0.hasHard })
             } else {
                 JuzSection(juz: juz, onOpen: onOpenJuz)
             }
@@ -158,6 +158,7 @@ private struct MapCell: View {
                 gc.stroke(check, with: .color(c.onLearned.opacity(0.72)), style: StrokeStyle(lineWidth: s * 0.11, lineCap: .round, lineJoin: .round))
                 if glint > 0 { gc.fill(shape, with: .color(c.gold.opacity(0.92 * glint))) }
             }
+            if cell.hasHard { drawHardDot(&gc, size: size, colors: c) }
             if selected {
                 gc.stroke(Path(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: 6), with: .color(c.ink), lineWidth: 2)
             }
@@ -166,7 +167,8 @@ private struct MapCell: View {
         .pressable(scale: 0.84, shape: RoundedRectangle(cornerRadius: 6, style: .continuous), highlight: false, action: action)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(cell.number), \(cell.name)")
-        .accessibilityValue("\(status(p)), \(p.ayahsOf(learned: cell.learnedAyahs, total: cell.ayahCount))")
+        .accessibilityValue("\(status(p)), \(p.ayahsOf(learned: cell.learnedAyahs, total: cell.ayahCount))"
+                            + (cell.hasHard ? ", \(copy.readerVoice.memoryHardOnMap)" : ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -249,9 +251,20 @@ private struct ArrowShape: Shape {
     }
 }
 
+/// The small round mark of a surah with hard ayahs, in the top corner of its cell (a dot, never a star): the warning colour with a
+/// thin ring of the card colour so it reads on the emerald and gold fills as well.
+private func drawHardDot(_ gc: inout GraphicsContext, size: CGSize, colors c: QhColors) {
+    let d = min(size.width, size.height) * 0.36
+    let dot = CGRect(x: size.width - d - 1, y: 1, width: d, height: d)
+    gc.fill(Path(ellipseIn: dot.insetBy(dx: -1, dy: -1)), with: .color(c.surface))
+    gc.fill(Path(ellipseIn: dot), with: .color(c.due))
+}
+
 private struct MapLegend: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    /// A row for the dot: only when some surah has hard ayahs.
+    var showHard = false
 
     var body: some View {
         let p = copy.progress
@@ -259,6 +272,18 @@ private struct MapLegend: View {
             item(.notStarted, p.statusNotStarted)
             item(.learning, p.statusLearning)
             item(.learned, p.statusLearned)
+            if showHard {
+                HStack(spacing: QhSpacing.x2) {
+                    Canvas { gc, size in
+                        gc.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 4), with: .color(qh.colors.surfaceMuted))
+                        drawHardDot(&gc, size: size, colors: qh.colors)
+                    }
+                    .frame(width: 16, height: 16)
+                    Text(copy.readerVoice.memoryHardOnMap).qhText({ $0.callout }, color: { $0.inkSecondary })
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(copy.readerVoice.memoryHardOnMap)
+            }
         }
     }
 
