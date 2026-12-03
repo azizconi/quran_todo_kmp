@@ -105,7 +105,7 @@ enum Route: Hashable {
         case let .reader(surah, ayah, origin, hifz, start, end):
             return DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: origin, hifz: hifz,
                                rangeStart: start.map { KotlinInt(int: Int32($0)) }, rangeEnd: end.map { KotlinInt(int: Int32($0)) })
-        case let .mushaf(page, key): return DestMushaf(page: Int32(page), ayahKey: key)
+        case let .mushaf(page, key): return DestMushaf(page: Int32(page), ayahKey: key, memory: nil)
         case .lesson: return DestLesson.shared
         case .memorize: return DestMemorize.shared
         case .progress: return DestProgress.shared
