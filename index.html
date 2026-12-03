@@ -1,1 +1,652 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=privacy/"><title>Quran Hifz</title><a href="privacy/">Privacy Policy</a>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quran Hifz — memorize the Quran, one lesson a day</title>
+<meta name="description" content="Quran Hifz helps you memorize the Quran step by step: a lesson every day, review on the right day, recite from memory by voice. For iPhone and Android.">
+<meta name="theme-color" content="#050E0C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quran Hifz">
+<meta property="og:description" content="Memorize the Quran step by step. One lesson a day.">
+<meta property="og:image" content="https://azizconi.github.io/quran_todo_kmp/assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050E0C; --bg2:#08171a; --ink:#F4F7F5; --muted:#9FB2AA; --line:rgba(244,247,245,.09);
+  --emerald:#3DDC97; --gold:#F2C14E; --cyan:#4CC8DE; --violet:#AC94FF; --sky:#60A0FF; --amber:#FFAA50;
+  --ivory:#FAF7F1; --ivory2:#F3EFE7; --green:#0F3D2E; --green2:#10785A; --goldd:#B07822;
+  --accent:var(--emerald);
+  --r:28px;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  --ar:"Amiri Quran","Amiri",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+
+/* ---------- background lattice (ogee / rhombus, no stars) ---------- */
+.lattice{position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 0 C40 16 48 16 64 32 C48 48 40 48 32 64 C24 48 16 48 0 32 C16 16 24 16 32 0Z' fill='none' stroke='%23F4F7F5' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 20%,transparent 75%)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,backdrop-filter .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(5,14,12,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:9px}
+nav .sp{flex:1}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px}
+.lang button{background:none;border:0;color:var(--muted);font:600 13px var(--sans);padding:6px 11px;border-radius:99px;cursor:pointer}
+.lang button.on{background:rgba(244,247,245,.1);color:var(--ink)}
+.navcta{background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:9px 16px;border-radius:99px;transition:transform .2s}
+.navcta:hover{transform:translateY(-1px)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:104px 0 64px;overflow:hidden;isolation:isolate}
+.aurora{position:absolute;inset:-20%;z-index:-2;filter:blur(70px);opacity:.85}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:48%;top:6%;background:radial-gradient(circle,#10785A 0%,transparent 65%)}
+.aurora i:nth-child(2){width:38vw;height:38vw;left:62%;top:40%;background:radial-gradient(circle,#1E46A0 0%,transparent 65%);animation-duration:28s;animation-delay:-6s}
+.aurora i:nth-child(3){width:30vw;height:30vw;left:30%;top:52%;background:radial-gradient(circle,rgba(150,96,20,.9) 0%,transparent 65%);animation-duration:25s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-6vw,4vh) scale(1.15)}100%{transform:translate(4vw,-5vh) scale(.95)}}
+.spot{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(600px circle at var(--mx,70%) var(--my,30%),rgba(61,220,151,.10),transparent 60%)}
+.calli{position:absolute;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(242,193,78,.5),rgba(61,220,151,.25));
+  -webkit-mask:url(assets/cal-thuluth.png) center/contain no-repeat;mask:url(assets/cal-thuluth.png) center/contain no-repeat}
+.hero .calli{width:min(780px,90vw);aspect-ratio:786/555;right:-6%;top:8%;opacity:.16;animation:float 14s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-18px) rotate(-1.5deg)}}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--emerald);
+  border:1px solid rgba(61,220,151,.28);background:rgba(61,220,151,.06);padding:6px 12px;border-radius:99px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 12px var(--emerald);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font-size:clamp(42px,6.4vw,84px);line-height:.98;letter-spacing:-.045em;font-weight:900;margin:22px 0 22px}
+h1 .ac{display:block;background:linear-gradient(90deg,var(--emerald),#9BF0C9 40%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:200% 100%;animation:sheen 8s ease-in-out infinite}
+@keyframes sheen{50%{background-position:100% 0}}
+h1 .dotc{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:30em}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.store{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:16px;background:var(--ink);color:#050E0C;min-width:196px;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 10px 30px -10px rgba(61,220,151,.45)}
+.store:hover{transform:translateY(-3px);box-shadow:0 18px 40px -12px rgba(61,220,151,.6)}
+.store.ghost{background:rgba(244,247,245,.06);color:var(--ink);border:1px solid rgba(244,247,245,.16);box-shadow:none;backdrop-filter:blur(8px)}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;font-size:11px;font-weight:500;opacity:.7;line-height:1.1}
+.store b{display:block;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:14px}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust svg{width:16px;height:16px;color:var(--emerald)}
+
+/* ---------- phone ---------- */
+.stage{position:relative;perspective:1400px;display:flex;justify-content:center}
+.phone{position:relative;width:min(320px,74vw);aspect-ratio:600/1304;border-radius:52px;padding:11px;
+  background:linear-gradient(145deg,#2a3a36,#0c1513 40%,#1b2825);box-shadow:0 0 0 1.5px rgba(255,255,255,.08) inset,0 50px 100px -30px rgba(0,0,0,.8),0 0 120px -20px color-mix(in srgb,var(--accent) 45%,transparent);
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .8s}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#FAF7F1}
+.phone .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.phone .scr img.out{opacity:0;transform:scale(1.04)}
+.phone::after{content:"";position:absolute;inset:11px;border-radius:42px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 35%)}
+.pop{position:absolute;z-index:3;background:rgba(250,247,241,.94);color:#0F3D2E;border-radius:20px;padding:14px 16px;box-shadow:0 24px 50px -16px rgba(0,0,0,.6);
+  backdrop-filter:blur(10px);font-size:13px;font-weight:600;animation:bob 6s ease-in-out infinite}
+.pop small{display:block;color:#5d7a6f;font-weight:500;font-size:11.5px}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.pop.p1{left:-14%;top:20%;animation-delay:-1s}
+.pop.p2{right:-12%;top:55%;animation-delay:-3s}
+.pop.p3{left:-6%;bottom:6%;animation-delay:-4.5s}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px}
+.c-new{background:#E3F4EC;color:#10785A}.c-rec{background:#FBEFD6;color:#B07822}.c-rev{background:#E6EEF9;color:#2D5BA8}
+.ring{width:44px;height:44px;flex:none}
+.ring circle{fill:none;stroke-width:5}
+.p2 .row{display:flex;align-items:center;gap:12px}
+.ok{display:inline-flex;align-items:center;gap:6px;background:#10785A;color:#fff;border-radius:99px;padding:6px 12px;font-size:12px}
+
+/* ---------- sections ---------- */
+section{position:relative}
+.sec{padding:clamp(80px,12vw,150px) 0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h2{font-size:clamp(34px,5vw,62px);line-height:1.02;letter-spacing:-.04em;font-weight:900;margin:14px 0 18px}
+h2 .ac{color:var(--accent)}
+.sub{color:var(--muted);font-size:clamp(16px,1.4vw,19px);max-width:34em}
+.center{text-align:center}.center .sub{margin-inline:auto}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(36px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* ---------- three blocks ---------- */
+.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.block{position:relative;border-radius:var(--r);padding:30px;background:linear-gradient(180deg,rgba(244,247,245,.05),rgba(244,247,245,.015));border:1px solid var(--line);overflow:hidden;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.block:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.block::before{content:"";position:absolute;width:260px;height:260px;right:-80px;top:-110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%)}
+.block .n{font-family:var(--ar);font-size:40px;line-height:1;color:var(--c);opacity:.9}
+.block h3{font-size:24px;letter-spacing:-.02em;margin:22px 0 8px}
+.block p{color:var(--muted)}
+.block .tag{display:inline-block;margin-top:18px;font-size:12px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:99px;padding:4px 10px}
+
+/* ---------- memory demo ---------- */
+.mem{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.mushaf{position:relative;border-radius:34px;padding:34px 28px 26px;background:var(--ivory);color:#1b2a24;box-shadow:0 40px 100px -40px rgba(61,220,151,.45),0 0 0 1px rgba(176,120,34,.25) inset}
+.mushaf .frame{border:1.5px solid rgba(176,120,34,.55);border-radius:18px;text-align:center;font-family:var(--ar);font-size:22px;color:#6b4a12;padding:4px;position:relative;background:linear-gradient(#fff8ea,#f7ecd4)}
+.mushaf .frame::before,.mushaf .frame::after{content:"";position:absolute;top:50%;width:8px;height:8px;background:#B07822;transform:translateY(-50%) rotate(45deg)}
+.mushaf .frame::before{left:14px}.mushaf .frame::after{right:14px}
+.mushaf .bas{text-align:center;font-family:var(--ar);font-size:22px;margin:16px 0 4px;color:#2a3a33}
+.ayat{direction:rtl;text-align:center;font-family:var(--ar);font-size:clamp(25px,2.6vw,33px);line-height:2.35;word-spacing:.08em}
+.w{display:inline-block;position:relative;padding:0 .08em;border-radius:10px;transition:color .5s,background .5s,filter .6s}
+.w.h{color:transparent;filter:blur(0)}
+.w.h::after{content:"";position:absolute;left:4%;right:4%;top:38%;bottom:22%;border-radius:8px;background:#E8E1D2}
+.w.lit{animation:lit .9s ease}
+@keyframes lit{0%{background:rgba(61,220,151,.45)}100%{background:transparent}}
+.w.bad{color:#C2402E;background:rgba(194,64,46,.1)}
+.am{display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;margin:0 .15em;font-size:.6em;color:#B07822;border:1.5px solid #B07822;border-radius:50%;vertical-align:.25em;font-family:var(--sans);font-weight:700}
+.listen{margin-top:20px;display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 10px 30px -18px rgba(15,61,46,.5)}
+.mic{position:relative;width:42px;height:42px;border-radius:50%;background:#10785A;display:grid;place-items:center;flex:none}
+.mic svg{width:20px;height:20px;color:#fff}
+.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #10785A;animation:ripple 2s infinite}
+.mic::after{animation-delay:1s}
+@keyframes ripple{to{transform:scale(1.9);opacity:0}}
+.listen b{display:block;font-size:14.5px;color:#0F3D2E}
+.listen span{font-size:13px;color:#C2402E;min-height:1.3em;display:block;transition:opacity .3s}
+.listen .bars{margin-left:auto;display:flex;gap:3px;align-items:center;height:24px}
+.listen .bars i{width:3px;border-radius:2px;background:#10785A;animation:eq 1s ease-in-out infinite}
+.listen .bars i:nth-child(2){animation-delay:-.2s}.listen .bars i:nth-child(3){animation-delay:-.5s}.listen .bars i:nth-child(4){animation-delay:-.7s}.listen .bars i:nth-child(5){animation-delay:-.35s}
+@keyframes eq{0%,100%{height:5px}50%{height:22px}}
+.points{list-style:none;margin-top:28px;display:grid;gap:14px}
+.points li{display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
+.points li b{color:var(--ink);font-weight:600}
+.points .ic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.points .ic svg{width:18px;height:18px}
+.note{margin-top:22px;font-size:13px;color:#7d8f88}
+
+/* ---------- scrollytelling ---------- */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.story .sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
+.story .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 38%,transparent),transparent 68%);filter:blur(30px);transition:background 1s}
+.story .calli{width:560px;aspect-ratio:786/555;opacity:.08;background:var(--accent);transition:background 1s}
+.steps{padding:30vh 0}
+.step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .6s}
+.step.on{opacity:1}
+.step .num{font-family:var(--ar);font-size:30px;color:var(--accent);width:56px;height:56px;border-radius:18px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.step h3{font-size:clamp(30px,3.6vw,46px);line-height:1.05;letter-spacing:-.035em;font-weight:850;margin:22px 0 14px}
+.step h3 em{font-style:normal;color:var(--accent)}
+.step p{color:var(--muted);font-size:18px;max-width:28em}
+.step .mphone{display:none}
+
+/* ---------- spaced review timeline ---------- */
+.tl{position:relative;margin:70px auto 0;max-width:980px;height:140px}
+.tl .bar{position:absolute;left:0;right:0;top:50px;height:2px;background:var(--line)}
+.tl .fill{position:absolute;left:0;top:50px;height:2px;width:0;background:linear-gradient(90deg,var(--emerald),var(--gold));transition:width 2.6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 18px var(--emerald)}
+.tl.in .fill{width:100%}
+.tl .pt{position:absolute;top:30px;transform:translateX(-50%);text-align:center;width:110px}
+.tl .pt i{display:block;margin:0 auto;width:42px;height:42px;border-radius:50%;background:var(--bg);border:2px solid var(--line);transition:all .5s;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:var(--muted)}
+.tl.in .pt i{border-color:var(--emerald);color:var(--ink);background:#0b2a22;box-shadow:0 0 0 6px rgba(61,220,151,.08)}
+.tl .pt span{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
+.tl .pt:last-child i{width:50px;height:50px;margin-top:-4px}
+.tl.in .pt:last-child i{border-color:var(--gold);background:#2b2410}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-top:70px}
+.stat{background:var(--bg);padding:34px 26px}
+.stat b{display:block;font-size:clamp(40px,4.6vw,60px);font-weight:900;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,var(--ink),#9FB2AA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:10px;color:var(--muted);font-size:15px}
+
+/* ---------- light grid ---------- */
+.light{background:var(--ivory);color:#13241e;border-radius:44px 44px 0 0;margin-top:-1px}
+.light .kicker{color:var(--green2)}
+.light .sub{color:#5b6f67}
+.light h2 .ac{color:var(--green2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.card{position:relative;background:#fff;border-radius:26px;padding:26px;border:1px solid #EAE3D5;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;overflow:hidden}
+.card:hover{transform:translateY(-5px);box-shadow:0 30px 60px -30px rgba(15,61,46,.35)}
+.card .ci{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#E3F4EC;color:#10785A;margin-bottom:18px}
+.card .ci svg{width:22px;height:22px}
+.card h3{font-size:19px;letter-spacing:-.015em;margin-bottom:6px}
+.card p{color:#5b6f67;font-size:15px}
+.card.big{grid-column:span 2;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:linear-gradient(135deg,#0F3D2E,#10785A);color:#fff;border:0}
+.card.big p{color:rgba(255,255,255,.75)}
+.card.big .ci{background:rgba(255,255,255,.12);color:#F2C14E}
+.card.big .arab{font-family:var(--ar);font-size:44px;color:#F2C14E;line-height:1.6;text-align:center;direction:rtl}
+.card.gold .ci{background:#FBEFD6;color:#B07822}
+.card.blue .ci{background:#E6EEF9;color:#2D5BA8}
+.tj{font-family:var(--ar);direction:rtl;font-size:26px;margin-top:12px;line-height:1.9}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.langs span{font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--ivory2);color:#3e5249}
+
+/* ---------- final ---------- */
+.final{background:var(--ivory);padding-bottom:40px}
+.cta{position:relative;overflow:hidden;isolation:isolate;border-radius:44px;background:#050E0C;color:var(--ink);padding:clamp(56px,8vw,96px) clamp(24px,6vw,80px);display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center}
+.cta .aurora{filter:blur(60px);opacity:.9}
+.cta .calli{width:520px;aspect-ratio:786/555;left:-60px;bottom:-120px;opacity:.12}
+.cta h2{margin-top:0}
+.qr{justify-self:end;background:#fff;border-radius:28px;padding:18px;width:220px;text-align:center;color:#0F3D2E;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.qr img{width:100%;aspect-ratio:1}
+.qr span{display:block;margin-top:8px;font-size:13px;font-weight:600}
+footer{background:var(--ivory);color:#5b6f67;font-size:14px;padding:30px 0 50px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
+footer a:hover{color:#0F3D2E}
+footer .sp{flex:1}
+
+/* ---------- progress bar ---------- */
+.prog{position:fixed;top:0;left:0;height:2px;z-index:60;background:linear-gradient(90deg,var(--emerald),var(--gold));width:0}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .hero-grid,.mem,.cta{grid-template-columns:1fr}
+  .hero{padding-top:96px}
+  .stage{margin-top:20px}
+  .pop.p1{left:-4%}.pop.p2{right:-4%}
+  .blocks,.grid{grid-template-columns:1fr}
+  .card.big{grid-column:auto;grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .story{grid-template-columns:1fr}
+  .story .sticky{display:none}
+  .steps{padding:0}
+  .step{min-height:auto;opacity:1;padding:46px 0}
+  .step .mphone{display:block;margin-top:30px}
+  .step .mphone .phone{margin:0 auto;width:min(280px,72vw)}
+  .qr{display:none}
+  .tl .pt{width:70px}.tl .pt span{font-size:11.5px}
+}
+@media (max-width:560px){
+  .lang button{padding:6px 8px}
+  .navcta{display:none}
+  .store{flex:1;min-width:0;padding:11px 12px;gap:9px}
+  .store b{font-size:16px;white-space:nowrap}
+  .store small{white-space:nowrap}
+  .store svg{width:22px;height:22px}
+  .pop{transform:scale(.86)}
+  .pop.p3{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:24px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
+    <div class="sp"></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-l="en">EN</button><button data-l="ru">RU</button>
+    </div>
+    <a class="navcta" href="#get" data-i="nav_cta">Get the app</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="lattice"></div>
+  <div class="spot" id="spot"></div>
+  <div class="calli"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rv"><span class="dot"></span><span data-i="eyebrow">Hifz, the way it is taught</span></span>
+      <h1 class="rv d1"><span data-i="h1a">The Quran by heart</span><span class="dotc">.</span><span class="ac" data-i="h1b">One lesson a day.</span></h1>
+      <p class="lead rv d2" data-i="lead">A short lesson is ready every morning: new, recent and review. Recite from memory, and what you learn stays with you.</p>
+      <div class="stores rv d3">
+        <a class="store" href="https://apps.apple.com/app/id6797550498" data-ev="appstore">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.2z"/></svg>
+          <span><small data-i="dl_on">Download on the</small><b>App Store</b></span>
+        </a>
+        <a class="store ghost" href="https://play.google.com/store/apps/details?id=tj.app.quran_todo&amp;referrer=utm_source%3Dlanding%26utm_medium%3Dweb" data-ev="play">
+          <svg viewBox="0 0 24 24"><path fill="#3DDC97" d="M3.6 2.2 13.4 12l-9.8 9.8c-.36-.2-.6-.6-.6-1.07V3.27c0-.47.24-.87.6-1.07z"/><path fill="#60A0FF" d="m16.8 8.6-3.4 3.4-9.8-9.8c.3-.17.69-.19 1.03 0z"/><path fill="#F2C14E" d="m20.4 10.7-3.6-2.1-3.4 3.4 3.4 3.4 3.6-2.1c.75-.43.75-1.17 0-1.6z"/><path fill="#FF7A6B" d="m16.8 15.4-3.4-3.4-9.8 9.8c.34.19.73.17 1.03 0z"/></svg>
+          <span><small data-i="get_on">Get it on</small><b>Google Play</b></span>
+        </a>
+      </div>
+      <div class="trust rv d3">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i="t1">iPhone and Android</span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i="t2">Works offline</span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i="t3">No account needed</span></span>
+      </div>
+    </div>
+    <div class="stage rv d2">
+      <div class="phone" id="heroPhone"><div class="scr"><img data-shot="01_today" alt="Today screen"></div></div>
+      <div class="pop p1">
+        <span data-i="pop1">Today's lesson</span><small data-i="pop1s">≈15 min</small>
+        <div class="chips"><span class="chip c-new" data-i="b_new">New</span><span class="chip c-rec" data-i="b_rec">Recent</span><span class="chip c-rev" data-i="b_rev">Review</span></div>
+      </div>
+      <div class="pop p2"><div class="row">
+        <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="#E8E1D2"/><circle id="heroRing" cx="22" cy="22" r="18" stroke="#10785A" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 22 22)" style="transition:stroke-dashoffset 2.4s cubic-bezier(.2,.8,.2,1) .6s"/></svg>
+        <div><span data-i="pop2">Al-Ikhlas</span><small data-i="pop2s">4 ayahs · from memory</small></div>
+      </div></div>
+      <div class="pop p3"><span class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i="remember">I remember</span></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= THREE BLOCKS ================= -->
+<section class="sec" style="--accent:var(--emerald)">
+  <div class="wrap center">
+    <div class="kicker rv" data-i="k_blocks">Sabaq · Sabqi · Manzil</div>
+    <h2 class="rv d1"><span data-i="h_blocks1">Three parts.</span> <span class="ac" data-i="h_blocks2">Nothing forgotten.</span></h2>
+    <p class="sub rv d2" data-i="s_blocks">The lesson follows the way hifz has always been taught: something new, the last weeks again, and the old in a circle.</p>
+    <div class="blocks">
+      <div class="block rv" style="--c:var(--emerald)"><div class="n">١</div><h3 data-i="b1h">New</h3><p data-i="b1p">A short passage for today. Listen, read, then recall it in parts of 2–3 ayahs.</p><span class="tag" data-i="b1t">Sabaq</span></div>
+      <div class="block rv d1" style="--c:var(--gold)"><div class="n">٢</div><h3 data-i="b2h">Recent</h3><p data-i="b2p">Passages from the last weeks come back after 1, 3, 7, 14 and 30 days.</p><span class="tag" data-i="b2t">Sabqi</span></div>
+      <div class="block rv d2" style="--c:var(--sky)"><div class="n">٣</div><h3 data-i="b3h">Review</h3><p data-i="b3p">What you know well goes round in a circle by mushaf pages, so nothing is lost.</p><span class="tag" data-i="b3t">Manzil</span></div>
+    </div>
+    <div class="tl rv" id="tl">
+      <div class="bar"></div><div class="fill"></div>
+      <div class="pt" style="left:4%"><i>1</i><span data-i="d1">day</span></div>
+      <div class="pt" style="left:26%"><i>3</i><span data-i="d3">days</span></div>
+      <div class="pt" style="left:50%"><i>7</i><span data-i="d3">days</span></div>
+      <div class="pt" style="left:74%"><i>14</i><span data-i="d3">days</span></div>
+      <div class="pt" style="left:96%"><i>30</i><span data-i="d30">days · review</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MEMORY DEMO ================= -->
+<section class="sec" style="--accent:var(--emerald);padding-top:20px">
+  <div class="lattice" style="opacity:.05"></div>
+  <div class="wrap mem">
+    <div class="rv">
+      <div class="mushaf" id="mushaf">
+        <div class="frame">سُورَةُ ٱلْإِخْلَاصِ</div>
+        <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+        <div class="ayat" id="ayat"></div>
+        <div class="listen">
+          <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
+          <div><b id="lsTitle" data-i="ls_title">From memory · ayah 1</b><span id="lsMsg"></span></div>
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="kicker rv" data-i="k_mem">From memory</div>
+      <h2 class="rv d1"><span data-i="h_mem1">Recite aloud.</span> <span class="ac" data-i="h_mem2">Words open with your voice.</span></h2>
+      <p class="sub rv d2" data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p>
+      <ul class="points">
+        <li class="rv d2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b data-i="pm1b">Follow my reading.</b> <span data-i="pm1">Read from the text: the highlight and the pages follow your voice.</span></span></li>
+        <li class="rv d3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span><b data-i="pm2b">Check yourself.</b> <span data-i="pm2">Skipped, replaced and extra words are marked.</span></span></li>
+        <li class="rv d3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b data-i="pm3b">On your phone.</b> <span data-i="pm3">Your voice is processed on the device and is not saved.</span></span></li>
+      </ul>
+      <p class="note rv" data-i="mem_note">The app compares words, not tajweed or vowel marks. It does not replace a teacher.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORY ================= -->
+<section id="story" style="--accent:var(--emerald)">
+  <div class="wrap story">
+    <div class="sticky">
+      <div class="glow"></div>
+      <div class="calli"></div>
+      <div class="phone" id="storyPhone"><div class="scr"><img data-shot="01_today" alt=""><img class="out" alt=""></div></div>
+    </div>
+    <div class="steps" id="steps">
+      <div class="step" data-shot="01_today" data-c="emerald">
+        <div class="num">١</div>
+        <h3><span data-i="s1a">Open the app.</span> <em data-i="s1b">Your lesson is ready.</em></h3>
+        <p data-i="s1p">Today shows one card: what to learn, what to repeat and how long it takes. A reminder comes at your time and stays silent when the lesson is done.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="01_today" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="03_review" data-c="gold">
+        <div class="num">٢</div>
+        <h3><span data-i="s2a">A plan that fits you.</span> <em data-i="s2b">With a finish date.</em></h3>
+        <p data-i="s2p">Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a date, and see when you will finish. Surahs you know go straight into review.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="03_review" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="05_listen" data-c="cyan">
+        <div class="num">٣</div>
+        <h3><span data-i="s3a">Listen to the reciter.</span> <em data-i="s3b">Then repeat after him.</em></h3>
+        <p data-i="s3p">Each word lights up as it is recited. Echo mode: the reciter reads, then it is your turn. Repeat a passage as many times as you need.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="05_listen" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="04_follow" data-c="violet">
+        <div class="num">٤</div>
+        <h3><span data-i="s4a">Like the printed Quran.</span> <em data-i="s4b">Pages turn as you read.</em></h3>
+        <p data-i="s4p">604 mushaf pages in printed fonts, tajweed in colour, or clear large text. Read aloud and the highlight follows your voice.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="04_follow" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="13_feed" data-c="sky">
+        <div class="num">٥</div>
+        <h3><span data-i="s5a">The meaning of every ayah.</span> <em data-i="s5b">In your language.</em></h3>
+        <p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="13_feed" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="09_report" data-c="amber">
+        <div class="num">٦</div>
+        <h3><span data-i="s6a">A report for your teacher.</span> <em data-i="s6b">In one tap.</em></h3>
+        <p data-i="s6p">What you learned, what you reviewed and where it is hard. Send it as an image, PDF or text.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="09_report" alt="" loading="lazy"></div></div></div>
+      </div>
+      <div class="step" data-shot="10_daily" data-c="emerald">
+        <div class="num">٧</div>
+        <h3><span data-i="s7a">An ayah every day.</span> <em data-i="s7b">On your screen.</em></h3>
+        <p data-i="s7p">A wallpaper, a widget or a quiet notification with an ayah, so the Quran stays in front of you all day.</p>
+        <div class="mphone"><div class="phone"><div class="scr"><img data-shot="10_daily" alt="" loading="lazy"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat rv"><b data-count="604">604</b><span data-i="st1">mushaf pages</span></div>
+      <div class="stat rv d1"><b data-count="6236">6236</b><span data-i="st2">ayahs, the Arabic text inside</span></div>
+      <div class="stat rv d2"><b data-count="24">24</b><span data-i="st3">languages of translation</span></div>
+      <div class="stat rv d3"><b data-count="5">5</b><span data-i="st4">languages of the app</span></div>
+    </div>
+  </div>
+  <div style="height:clamp(80px,12vw,150px)"></div>
+</section>
+
+<!-- ================= MORE (light) ================= -->
+<section class="sec light">
+  <div class="wrap">
+    <div class="kicker rv" data-i="k_more">And more</div>
+    <h2 class="rv d1"><span data-i="h_more1">Everything for hifz.</span> <span class="ac" data-i="h_more2">In one quiet app.</span></h2>
+    <div class="grid">
+      <div class="card big rv">
+        <div><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+        <h3 data-i="c1h">Ramadan: tarawih and khatm</h3><p data-i="c1p">A 30-night khatm in one tap, a juz for each night and a log of your tarawih.</p></div>
+        <div class="arab">رَمَضَان</div>
+      </div>
+      <div class="card gold rv d1"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></div>
+        <h3 data-i="c2h">Quizzes</h3><p data-i="c2p">Continue the ayah, name the next one, put ayahs in order, tell similar ayahs apart.</p></div>
+      <div class="card rv"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+        <h3 data-i="c3h">Progress</h3><p data-i="c3p">Days in a row, a map of the whole Quran, progress by juz and how well you remember each surah.</p></div>
+      <div class="card blue rv d1"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+        <h3 data-i="c4h">Tajweed in colour</h3><p data-i="c4p">Rules shown in colour on the page, with a legend.</p>
+        <div class="tj"><span style="color:#10785A">ٱللَّهُ</span> <span style="color:#B07822">ٱلصَّمَدُ</span></div></div>
+      <div class="card rv d2"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/><path d="M2 2l20 20"/></svg></div>
+        <h3 data-i="c5h">Works offline</h3><p data-i="c5p">The Arabic text is inside. Audio and translations can be downloaded ahead.</p></div>
+      <div class="card gold rv"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
+        <h3 data-i="c6h">Widgets</h3><p data-i="c6p">Today's lesson and your days in a row on the home screen.</p></div>
+      <div class="card rv d1"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <h3 data-i="c7h">In your language</h3><p data-i="c7p">The app speaks five languages.</p>
+        <div class="langs"><span>English</span><span>Русский</span><span>Türkçe</span><span>Тоҷикӣ</span><span>Oʻzbekcha</span></div></div>
+      <div class="card blue rv d2"><div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+        <h3 data-i="c8h">Famous reciters</h3><p data-i="c8p">Mishary Alafasy, Sudais, Shuraym, Abdul Basit, Minshawi and more. Audio plays with the screen off.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<section class="final" id="get">
+  <div class="wrap">
+    <div class="cta rv">
+      <div class="aurora"><i></i><i></i><i></i></div>
+      <div class="lattice"></div>
+      <div class="calli"></div>
+      <div>
+        <div class="kicker" style="color:var(--gold)" data-i="k_get">Start today</div>
+        <h2><span data-i="h_get1">Your first lesson</span> <span class="ac" style="color:var(--emerald)" data-i="h_get2">is one tap away.</span></h2>
+        <p class="sub" data-i="s_get">Choose what to learn, and the app keeps the schedule.</p>
+        <div class="stores">
+          <a class="store" href="https://apps.apple.com/app/id6797550498" data-ev="appstore">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.2z"/></svg>
+            <span><small data-i="dl_on">Download on the</small><b>App Store</b></span>
+          </a>
+          <a class="store ghost" href="https://play.google.com/store/apps/details?id=tj.app.quran_todo&amp;referrer=utm_source%3Dlanding%26utm_medium%3Dweb" data-ev="play">
+            <svg viewBox="0 0 24 24"><path fill="#3DDC97" d="M3.6 2.2 13.4 12l-9.8 9.8c-.36-.2-.6-.6-.6-1.07V3.27c0-.47.24-.87.6-1.07z"/><path fill="#60A0FF" d="m16.8 8.6-3.4 3.4-9.8-9.8c.3-.17.69-.19 1.03 0z"/><path fill="#F2C14E" d="m20.4 10.7-3.6-2.1-3.4 3.4 3.4 3.4 3.6-2.1c.75-.43.75-1.17 0-1.6z"/><path fill="#FF7A6B" d="m16.8 15.4-3.4-3.4-9.8 9.8c.34.19.73.17 1.03 0z"/></svg>
+            <span><small data-i="get_on">Get it on</small><b>Google Play</b></span>
+          </a>
+        </div>
+      </div>
+      <div class="qr"><img src="assets/qr.svg" alt="QR code"><span data-i="qr">Scan with your phone</span></div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" style="color:#0F3D2E"><img src="assets/icon.png" alt="">Quran Hifz</a>
+    <div class="sp"></div>
+    <a href="https://www.instagram.com/quran_hifz.app/">Instagram</a>
+    <a href="support/" data-i="f_support">Support</a>
+    <a href="privacy/" id="privacyLink" data-i="f_privacy">Privacy</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+var T={
+ en:{},
+ ru:{
+  nav_cta:"Скачать",eyebrow:"Хифз, как его учат",h1a:"Коран наизусть",h1b:"По уроку в день.",
+  lead:"Каждое утро готов короткий урок: новое, недавнее и повторение. Читайте по памяти — и выученное останется с вами.",
+  dl_on:"Загрузите в",get_on:"Доступно в",t1:"iPhone и Android",t2:"Работает без интернета",t3:"Без регистрации",
+  pop1:"Урок на сегодня",pop1s:"≈15 мин",b_new:"Новое",b_rec:"Недавнее",b_rev:"Повторение",pop2:"Аль-Ихлас",pop2s:"4 аята · по памяти",remember:"Помню",
+  k_blocks:"Сабак · Сабки · Манзиль",h_blocks1:"Три части.",h_blocks2:"Ничего не забудется.",
+  s_blocks:"Урок устроен так, как хифз учили всегда: немного нового, последние недели ещё раз и старое по кругу.",
+  b1h:"Новое",b1p:"Короткий отрывок на сегодня. Слушайте, читайте и вспоминайте частями по 2–3 аята.",b1t:"Сабак",
+  b2h:"Недавнее",b2p:"Отрывки последних недель возвращаются через 1, 3, 7, 14 и 30 дней.",b2t:"Сабки",
+  b3h:"Повторение",b3p:"То, что вы знаете хорошо, идёт по кругу по страницам мусхафа — ничего не теряется.",b3t:"Манзиль",
+  d1:"день",d3:"дней",d30:"дней · по кругу",
+  ls_title:"По памяти · аят 1",k_mem:"По памяти",h_mem1:"Читайте вслух.",h_mem2:"Слова открываются голосом.",
+  s_mem:"Страница мусхафа со скрытыми аятами. Читайте по памяти: верное слово открывается, ошибка отмечается и ждёт вас.",
+  pm1b:"Следить за чтением.",pm1:"Читайте по тексту — подсветка и страницы идут за вашим голосом.",
+  pm2b:"Проверка голосом.",pm2:"Пропущенные, заменённые и лишние слова отмечаются.",
+  pm3b:"Прямо на телефоне.",pm3:"Голос обрабатывается на устройстве и не сохраняется.",
+  mem_note:"Приложение сравнивает слова, а не таджвид и огласовки. Оно не заменяет учителя.",
+  s1a:"Откройте приложение.",s1b:"Урок уже готов.",s1p:"На экране «Сегодня» одна карточка: что учить, что повторить и сколько это займёт. Напоминание приходит в ваше время и молчит, если урок сделан.",
+  s2a:"План под вас.",s2b:"С датой завершения.",s2p:"Джуз Амма, Джуз Табарак, весь Коран или свои суры. Задайте темп в аятах в день или дату — и увидите, когда закончите. Знакомые суры сразу идут в повторение.",
+  s3a:"Слушайте чтеца.",s3b:"И повторяйте за ним.",s3p:"Каждое слово подсвечивается, пока его читают. Режим эха: чтец читает, затем ваша очередь. Повторяйте отрывок сколько нужно.",
+  s4a:"Как в печатном Коране.",s4b:"Страницы листаются сами.",s4p:"604 страницы мусхафа печатными шрифтами, таджвид в цвете или крупный текст. Читайте вслух — подсветка идёт за голосом.",
+  s5a:"Смысл каждого аята.",s5b:"На вашем языке.",s5p:"Переводы смыслов на 24 языка из проверенных источников и тафсир: ас-Саади, Ибн Касир (сокращённый), аль-Мухтасар, аль-Муяссар.",
+  s6a:"Отчёт устазу.",s6b:"Одним касанием.",s6p:"Что выучено, что повторено и где трудно. Отправьте картинкой, PDF или текстом.",
+  s7a:"Аят каждый день.",s7b:"На вашем экране.",s7p:"Обои, виджет или тихое уведомление с аятом — Коран перед глазами весь день.",
+  st1:"страницы мусхафа",st2:"аятов, арабский текст внутри",st3:"языка переводов",st4:"языков приложения",
+  k_more:"И ещё",h_more1:"Всё для хифза.",h_more2:"В одном спокойном приложении.",
+  c1h:"Рамадан: таравих и хатм",c1p:"Хатм за 30 ночей одним касанием, джуз на каждую ночь и журнал таравиха.",
+  c2h:"Викторины",c2p:"Продолжите аят, назовите следующий, расставьте по порядку, различайте похожие аяты.",
+  c3h:"Прогресс",c3p:"Дней подряд, карта всего Корана, прогресс по джузам и как хорошо вы помните каждую суру.",
+  c4h:"Таджвид в цвете",c4p:"Правила видны цветом прямо на странице, с легендой.",
+  c5h:"Без интернета",c5p:"Арабский текст уже внутри. Аудио и переводы можно скачать заранее.",
+  c6h:"Виджеты",c6p:"Урок на сегодня и дни подряд на главном экране.",
+  c7h:"На вашем языке",c7p:"Приложение говорит на пяти языках.",
+  c8h:"Известные чтецы",c8p:"Мишари Алафаси, Судайс, Шурайм, Абдульбасит, Миншави и другие. Аудио играет с выключенным экраном.",
+  k_get:"Начните сегодня",h_get1:"Первый урок —",h_get2:"в одном касании.",s_get:"Выберите, что учить, а расписание возьмёт на себя приложение.",
+  qr:"Наведите камеру телефона",f_support:"Поддержка",f_privacy:"Конфиденциальность"
+ }
+};
+// capture English defaults from the markup
+document.querySelectorAll("[data-i]").forEach(function(el){T.en[el.dataset.i]=el.textContent});
+
+var RU=/^(ru|tg|uz|kk|ky|be|uk|az)/i;
+var lang="en";
+try{var q=new URLSearchParams(location.search).get("lang");lang=(q==="ru"||q==="en")?q:(localStorage.getItem("qh_lang")||(RU.test(navigator.language||"")?"ru":"en"))}catch(e){lang=RU.test(navigator.language||"")?"ru":"en"}
+
+function shot(n){return "assets/"+lang+"/"+n+".webp"}
+function apply(l){
+  lang=l;document.documentElement.lang=l;
+  try{localStorage.setItem("qh_lang",l)}catch(e){}
+  document.querySelectorAll("[data-i]").forEach(function(el){var v=T[l][el.dataset.i];el.textContent=v!=null?v:T.en[el.dataset.i]});
+  document.querySelectorAll("img[data-shot]").forEach(function(im){im.src=shot(im.dataset.shot)});
+  document.querySelectorAll(".lang button").forEach(function(b){b.classList.toggle("on",b.dataset.l===l)});
+  document.getElementById("privacyLink").href=l==="ru"?"privacy/ru.html":"privacy/";
+  document.title=l==="ru"?"Quran Hifz — Коран наизусть, по уроку в день":"Quran Hifz — memorize the Quran, one lesson a day";
+  var cur=document.querySelector(".step.on");if(cur)setStory(cur,true);
+  mem.reset();
+}
+document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){apply(b.dataset.l)}});
+
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// nav + progress
+var nav=document.getElementById("nav"),prog=document.getElementById("prog");
+function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;nav.classList.toggle("solid",y>20);prog.style.width=(h>0?y/h*100:0)+"%"}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+// reveal
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);if(e.target.id==="tl"){} }})},{threshold:.18,rootMargin:"0px 0px -6% 0px"});
+document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+
+// hero: spotlight + tilt + ring
+var hero=document.getElementById("top"),hp=document.getElementById("heroPhone"),spot=document.getElementById("spot");
+if(!reduce&&matchMedia("(pointer:fine)").matches){
+  hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    spot.style.setProperty("--mx",x*100+"%");spot.style.setProperty("--my",y*100+"%");
+    hp.style.transform="rotateY("+((x-.5)*-16)+"deg) rotateX("+((y-.5)*10)+"deg)"});
+  hero.addEventListener("pointerleave",function(){hp.style.transform=""});
+}
+setTimeout(function(){document.getElementById("heroRing").style.strokeDashoffset="34"},200);
+
+// counters
+var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;cio.unobserve(e.target);var el=e.target,to=+el.dataset.count,t0=null;
+  if(reduce){el.textContent=to;return}
+  function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1600),v=Math.round(to*(1-Math.pow(1-p,4)));el.textContent=v;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)})},{threshold:.6});
+document.querySelectorAll("[data-count]").forEach(function(el){cio.observe(el)});
+
+// story: sticky phone
+var sp=document.getElementById("storyPhone"),imgs=sp.querySelectorAll("img"),front=0,story=document.getElementById("story");
+var COLORS={emerald:"var(--emerald)",gold:"var(--gold)",cyan:"var(--cyan)",violet:"var(--violet)",sky:"var(--sky)",amber:"var(--amber)"};
+function setStory(step,force){
+  document.querySelectorAll(".step").forEach(function(s){s.classList.toggle("on",s===step)});
+  story.style.setProperty("--accent",COLORS[step.dataset.c]);
+  var src=shot(step.dataset.shot);
+  if(!force&&imgs[front].getAttribute("src")===src)return;
+  var back=1-front;imgs[back].src=src;imgs[back].classList.remove("out");imgs[front].classList.add("out");front=back;
+}
+var sio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setStory(e.target)})},{rootMargin:"-45% 0px -45% 0px"});
+document.querySelectorAll(".step").forEach(function(s){sio.observe(s)});
+
+// memory demo (Al-Ikhlas, Uthmani text from the app)
+var AY=[["قُلْ","هُوَ","ٱللَّهُ","أَحَدٌ"],["ٱللَّهُ","ٱلصَّمَدُ"],["لَمْ","يَلِدْ","وَلَمْ","يُولَدْ"],["وَلَمْ","يَكُن","لَّهُۥ","كُفُوًا","أَحَدٌۢ"]];
+var AN=["١","٢","٣","٤"];
+var box=document.getElementById("ayat"),lsT=document.getElementById("lsTitle"),lsM=document.getElementById("lsMsg");
+var words=[];
+AY.forEach(function(a,i){a.forEach(function(w){var s=document.createElement("span");s.className="w h";s.textContent=w;s.dataset.a=i;box.appendChild(s);box.appendChild(document.createTextNode(" "));words.push(s)});
+  var m=document.createElement("span");m.className="am";m.textContent=AN[i];box.appendChild(m);box.appendChild(document.createTextNode(" "))});
+var BAD=9; // "يَلِدْ"? index: 0-3 a1, 4-5 a2, 6-9 a3 -> 9 = يُولَدْ
+var mem={timer:null,i:0,running:false,
+  label:function(a){lsT.textContent=(lang==="ru"?"По памяти · аят ":"From memory · ayah ")+(a+1)},
+  reset:function(){clearTimeout(this.timer);this.i=0;words.forEach(function(w){w.className="w h"});lsM.textContent="";this.label(0);if(this.running)this.tick()},
+  tick:function(){var self=this;
+    if(this.i>=words.length){this.timer=setTimeout(function(){self.reset()},3200);return}
+    var w=words[this.i];this.label(+w.dataset.a);
+    if(this.i===BAD&&!w.dataset.tried){w.dataset.tried=1;w.className="w bad";
+      lsM.textContent=(lang==="ru"?"Аят 3: неточно «":"Ayah 3: not exact «")+w.textContent+"»";
+      this.timer=setTimeout(function(){w.className="w lit";lsM.textContent="";self.i++;self.timer=setTimeout(function(){self.tick()},650)},1700);return}
+    w.className="w lit";this.i++;this.timer=setTimeout(function(){self.tick()},this.i===BAD?900:560)}
+};
+words[BAD].removeAttribute("data-tried");
+var origReset=mem.reset;mem.reset=function(){words.forEach(function(w){delete w.dataset.tried});origReset.call(mem)};
+if(reduce){words.forEach(function(w){w.className="w"})}
+else{new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!mem.running){mem.running=true;mem.reset()}else if(!e.isIntersecting&&mem.running){mem.running=false;clearTimeout(mem.timer)}})},{threshold:.4}).observe(document.getElementById("mushaf"))}
+
+// timeline
+new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");o.disconnect()}})},{threshold:.6}).observe(document.getElementById("tl"));
+
+apply(lang);
+})();
+</script>
+</body>
+</html>
