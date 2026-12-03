@@ -6,6 +6,8 @@
   var PLAY = "https://play.google.com/store/apps/details?id=tj.app.quran_todo&referrer=utm_source%3Dlanding%26utm_medium%3Dweb";
     /* screens we only have in some languages, and what to show instead */
   var ONLY = { "06_mushaf": ["ru"] }, INSTEAD = { "06_mushaf": "04_follow" };
+  /* the languages we have app screenshots in; the others show the English ones */
+  var SHOTS = ["en", "ru", "tr", "tg", "uz"];
 
   /* English is the markup itself */
   T.en = { dl_on: "Download on the", get_on: "Get it on" };
@@ -16,11 +18,11 @@
     var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
     for (var i = 0; i < list.length; i++) {
       var p = String(list[i]).toLowerCase().split("-")[0];
-      if (p === "tr" || p === "az") return "tr";
-      if (p === "tg") return "tg";
-      if (p === "uz") return "uz";
-      if (/^(ru|be|uk|kk|ky)$/.test(p)) return "ru";
-      if (p === "en") return "en";
+      if (p === "az") return "tr";
+      if (p === "prs") return "fa";
+      if (p === "id") return "ms";
+      if (/^(be|kk|ky)$/.test(p)) return "ru";
+      if (CODES.indexOf(p) >= 0) return p;
     }
     return "en";
   }
@@ -30,7 +32,7 @@
     lang = CODES.indexOf(q) >= 0 ? q : (CODES.indexOf(saved) >= 0 ? saved : fromDevice());
   } catch (e) { lang = fromDevice(); }
 
-  function shot(n) { if (ONLY[n] && ONLY[n].indexOf(lang) < 0) n = INSTEAD[n]; return "assets/" + lang + "/" + n + ".webp"; }
+  function shot(n) { var l = SHOTS.indexOf(lang) >= 0 ? lang : "en"; if (ONLY[n] && ONLY[n].indexOf(l) < 0) n = INSTEAD[n]; return "assets/" + l + "/" + n + ".webp"; }
   function tr(k) { var v = T[lang] && T[lang][k]; return v != null ? v : T.en[k]; }
 
   /* the phones: one screen each */
@@ -81,7 +83,7 @@
 
   /* language menu */
   var lroot = document.getElementById("lang"), lbtn = document.getElementById("lbtn"), lmenu = document.getElementById("lmenu"), lcur = document.getElementById("lcur");
-  lmenu.innerHTML = LANGS.map(function (l) { return '<button role="option" data-l="' + l.code + '">' + l.name + '<small>' + l.code.toUpperCase() + '</small></button>'; }).join("");
+  lmenu.innerHTML = LANGS.map(function (l) { return '<button role="option" data-l="' + l.code + '"><span dir="auto">' + l.name + '</span><small>' + l.code.toUpperCase() + '</small></button>'; }).join("");
   lbtn.onclick = function (e) { e.stopPropagation(); var o = lroot.classList.toggle("open"); lbtn.setAttribute("aria-expanded", o); };
   document.addEventListener("click", function () { lroot.classList.remove("open"); lbtn.setAttribute("aria-expanded", "false"); });
   lmenu.querySelectorAll("button").forEach(function (b) {
@@ -91,19 +93,23 @@
   function apply(l) {
     lang = l;
     document.documentElement.lang = l;
+    var rtl = LANGS.some(function (x) { return x.code === l && x.rtl; });
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
     lcur.textContent = l.toUpperCase();
     lmenu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.l === l); });
     document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = tr(el.dataset.i); });
     document.querySelectorAll("img[data-shot]").forEach(function (im) { im.src = shot(im.dataset.shot); });
     cardVideos();
     var h = H1[l], last = h.length - 1;
-    document.getElementById("h1").innerHTML = h.slice(0, last).join(" ") + " " + h[last].replace(" class='s'", "");
+    var gap = (l === "zh" || l === "ja") ? "<wbr>" : " ";
+    document.getElementById("h1").innerHTML = h.slice(0, last).join(gap) + gap + h[last].replace(" class='s'", "");
     var ruDocs = (l === "ru" || l === "tg" || l === "uz");
     document.getElementById("privacyLink").href = ruDocs ? "privacy/ru.html" : "privacy/";
     document.getElementById("supportLink").href = ruDocs ? "support/ru.html" : "support/";
     document.title = "Quran Hifz — " + h.map(function (w) { return w.replace(/<[^>]+>/g, ""); }).join(" ");
     stores();
     mem.reset();
+    if (typeof track !== "undefined" && track) { track.scrollLeft = 0; arrows(); }
   }
 
   /* reveal, only on a few blocks */
@@ -149,9 +155,11 @@
   /* card carousel arrows */
   var track = document.getElementById("track"), prev = document.getElementById("prev"), next = document.getElementById("next");
   function step() { var c = track.querySelector(".card"); return c ? c.offsetWidth + 16 : 300; }
-  function arrows() { prev.disabled = track.scrollLeft < 8; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8; }
-  prev.onclick = function () { track.scrollBy({ left: -step(), behavior: "smooth" }); };
-  next.onclick = function () { track.scrollBy({ left: step(), behavior: "smooth" }); };
+  /* in Arabic and Persian the track runs right to left: scrollLeft goes from 0 down */
+  function sign() { return document.documentElement.dir === "rtl" ? -1 : 1; }
+  function arrows() { var x = Math.abs(track.scrollLeft); prev.disabled = x < 8; next.disabled = x + track.clientWidth > track.scrollWidth - 8; }
+  prev.onclick = function () { track.scrollBy({ left: -step() * sign(), behavior: "smooth" }); };
+  next.onclick = function () { track.scrollBy({ left: step() * sign(), behavior: "smooth" }); };
   track.addEventListener("scroll", arrows, { passive: true }); addEventListener("resize", arrows);
 
   /* "download" buttons: straight to the store on a phone, to the store block on a computer */
