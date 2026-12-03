@@ -3,7 +3,7 @@
     <!-- Launch theme: shown by the system splash screen until MainActivity switches to Theme.QuranHifz. -->
     <style name="Theme.QuranHifz.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/qh_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_empty</item>
         <item name="postSplashScreenTheme">@style/Theme.QuranHifz</item>
     </style>
 
