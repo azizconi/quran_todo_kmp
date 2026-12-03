@@ -1,5 +1,5 @@
 /* Landing texts. English lives in index.html (read at start-up); the other app languages are here.
-   Terms follow docs/redesign/GLOSSARY.md. Every language except ru and en is a working version and needs a native read (2026-12-03).
+   Terms follow docs/redesign/GLOSSARY.md. Every language except ru and en is a working version and needs a native read (2026-12-03). */
 window.QH_LANGS = [
   { code: "en", name: "English" },
   { code: "ru", name: "Русский", cyr: true },
