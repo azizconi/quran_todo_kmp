@@ -66,20 +66,25 @@ h1 em{display:block;font-style:normal;color:rgba(255,255,255,.62)}
 .card p{color:var(--ink2);font-size:15px;margin-top:6px;min-height:46px}
 .card .pic{margin:18px -22px 0;height:310px;position:relative;overflow:hidden;container-type:inline-size}
 /* the onboarding's gradients (ShowcasePalette: forest, ocean, gold, clay) with the warm light from the top left */
-.card .pic::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 4%,rgba(243,231,202,.24),rgba(243,231,202,0) 60%)}
-.t1 .pic{background:linear-gradient(180deg,#0a5843,#0e6b52 50%,#2d8a6b)}
-.t2 .pic{background:linear-gradient(180deg,#124f60,#1a6579 50%,#2c8196)}
-.t3 .pic{background:linear-gradient(180deg,#7e5b1d,#9a7128 50%,#b58a3e)}
-.t4 .pic{background:linear-gradient(180deg,#8e3f27,#b4573a 50%,#c9714f)}
+.card .pic::before,.media.show::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 4%,rgba(243,231,202,.24),rgba(243,231,202,0) 60%)}
+.t1 .pic,.media.show.t1{background:linear-gradient(180deg,#0a5843,#0e6b52 50%,#2d8a6b)}
+.t2 .pic,.media.show.t2{background:linear-gradient(180deg,#124f60,#1a6579 50%,#2c8196)}
+.t3 .pic,.media.show.t3{background:linear-gradient(180deg,#7e5b1d,#9a7128 50%,#b58a3e)}
+.t4 .pic,.media.show.t4{background:linear-gradient(180deg,#8e3f27,#b4573a 50%,#c9714f)}
 /* ShowcasePhone: 346 pt wide = 78cqw here; bezel 8, rim 2.2, outer radius 58, screen radius 50; no bottom */
-.sp{position:absolute;left:11cqw;top:30px;width:78cqw;height:calc(78cqw * 2.3);background:#08080a;padding:1.8cqw 1.8cqw 0;
-  border-radius:13.1cqw 13.1cqw 0 0;box-shadow:inset 0 0 0 .5cqw #34363c,0 24px 60px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.2);
+.sp{--pw:78;position:absolute;left:calc((100 - var(--pw)) / 2 * 1cqw);top:30px;width:calc(var(--pw) * 1cqw);height:calc(var(--pw) * 2.3cqw);
+  background:#08080a;padding:calc(var(--pw) * 1cqw * 8 / 346) calc(var(--pw) * 1cqw * 8 / 346) 0;border-radius:calc(var(--pw) * 1cqw * 58 / 346) calc(var(--pw) * 1cqw * 58 / 346) 0 0;
+  box-shadow:inset 0 0 0 calc(var(--pw) * 1cqw * 2.2 / 346) #34363c,0 24px 60px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.2);
   transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.sp .scr{position:relative;height:100%;border-radius:11.3cqw 11.3cqw 0 0;overflow:hidden;background:#f6f4ec}
+.sp .scr{position:relative;height:100%;border-radius:calc(var(--pw) * 1cqw * 50 / 346) calc(var(--pw) * 1cqw * 50 / 346) 0 0;overflow:hidden;background:#f6f4ec}
 .sp img,.sp video{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
 .sp video{opacity:0;transition:opacity .4s}
 .sp video.on{opacity:1}
 .card:hover .sp{transform:translateY(-8px)}
+/* the big panels of the mushaf and meaning sections: the same gradient and phone, larger */
+.media.show{container-type:inline-size;background-color:#0e6b52}
+.media.show .sp{--pw:54;top:9cqw}
+.media.show:hover .sp{transform:translateY(-10px)}
 .arrows{grid-column:2;display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
 .arrows button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:none;display:grid;place-items:center;cursor:pointer}
 .arrows button:disabled{opacity:.25;cursor:default}
@@ -178,6 +183,7 @@ footer{background:var(--gray);color:var(--ink2);font-size:15px}
 .rv.in{opacity:1;transform:none}
 
 @media (max-width:899px){
+  .media.show .sp{--pw:66;top:10cqw}
   .links{display:none}
   .lang{margin-left:auto}
   .navcta{display:none}
