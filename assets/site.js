@@ -4,7 +4,9 @@
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var APPSTORE = "https://apps.apple.com/app/id6797550498";
   var PLAY = "https://play.google.com/store/apps/details?id=tj.app.quran_todo&referrer=utm_source%3Dlanding%26utm_medium%3Dweb";
-  var SHOTS = ["01_today", "03_review", "05_listen", "04_follow", "13_feed", "09_report", "10_daily"];
+  var SHOTS = ["06_mushaf", "02_memory", "13_feed", "01_today", "03_review", "05_listen", "09_report", "10_daily"];
+  /* screens we only have in some languages, and what to show instead */
+  var ONLY = { "06_mushaf": ["ru"] }, INSTEAD = { "06_mushaf": "04_follow" };
 
   /* English is the markup itself */
   T.en = { dl_on: "Download on the", get_on: "Get it on" };
@@ -29,7 +31,7 @@
     lang = CODES.indexOf(q) >= 0 ? q : (CODES.indexOf(saved) >= 0 ? saved : fromDevice());
   } catch (e) { lang = fromDevice(); }
 
-  function shot(n) { return "assets/" + lang + "/" + n + ".webp"; }
+  function shot(n) { if (ONLY[n] && ONLY[n].indexOf(lang) < 0) n = INSTEAD[n]; return "assets/" + lang + "/" + n + ".webp"; }
   function tr(k) { var v = T[lang] && T[lang][k]; return v != null ? v : T.en[k]; }
 
   /* the phones: one stacked phone on the rail (all screens, one shown), single-screen phones inline on mobile */
