@@ -27,7 +27,6 @@ import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.data.bundled.QuranFacts
-import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
 import tj.app.quran_todo.hifz.model.AyahRange
@@ -331,13 +330,14 @@ class TodayViewModel(
     private fun dayAyahText(): Flow<DayAyahText?> = combine(
         languageState.combine(TranslationChoice.store.revision) { language, _ -> language },
         today.map { DayAyah.pick(it) }.distinctUntilChanged(),
-        home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
-    ) { language, ref, quran -> Triple(language, ref, quran) }
-        .mapLatest { (language, ref, quran) -> loadDayText(language, ref, quran) }
+        ::Pair,
+    )
+        .mapLatest { (language, ref) -> loadDayText(language, ref) }
         .flowOn(Dispatchers.Default)
 
-    private suspend fun loadDayText(language: AppLanguage, ref: DayAyah.Ref, quran: List<SurahWithAyahs>): DayAyahText? {
-        val entity = quran.firstOrNull { it.surah.number == ref.surah }?.ayahs?.firstOrNull { it.numberInSurah == ref.ayah } ?: return null
+    private suspend fun loadDayText(language: AppLanguage, ref: DayAyah.Ref): DayAyahText? {
+        // One ayah, one short query: the card does not wait for the whole Quran.
+        val entity = home.ayah(ref.surah, ref.ayah) ?: return null
         val arabic = cutBismillah(ref.surah, ref.ayah, entity.text).trim().takeIf { it.isNotEmpty() } ?: return null
         val translation = try {
             reference?.getAyahTranslations(ref.surah, language, QuranFacts.ayahCount(ref.surah))?.get(entity.number)?.takeIf { it.isNotBlank() }
@@ -354,13 +354,13 @@ class TodayViewModel(
     private fun feedAyahText(): Flow<FeedAyahUi?> = combine(
         languageState.combine(TranslationChoice.store.revision) { language, _ -> language },
         uiPrefs.readingPlace,
-        home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
-    ) { language, place, quran -> Triple(language, place, quran) }
-        .mapLatest { (language, place, quran) ->
+        ::Pair,
+    )
+        .mapLatest { (language, place) ->
             // Without a saved place (a fresh install) the card shows the meaning of 1:1.
             val surahNumber = place?.surah ?: 1
             val ayahNumber = place?.ayah ?: 1
-            val entity = quran.firstOrNull { it.surah.number == surahNumber }?.ayahs?.firstOrNull { it.numberInSurah == ayahNumber } ?: return@mapLatest null
+            val entity = home.ayah(surahNumber, ayahNumber) ?: return@mapLatest null
             val text = try {
                 reference?.getAyahTranslations(surahNumber, language, QuranFacts.ayahCount(surahNumber))?.get(entity.number)?.takeIf { it.isNotBlank() }
             } catch (cancelled: CancellationException) {
@@ -372,18 +372,15 @@ class TodayViewModel(
         }
         .flowOn(Dispatchers.Default)
 
-    /** The Arabic text of the last-read ayah, from the loaded Quran; off the main thread. */
-    private fun continueArabic(): Flow<String?> = combine(
-        uiPrefs.lastReadPosition,
-        home.uiState.map { it.completeQuran }.distinctUntilChanged { a, b -> a === b },
-    ) { position, quran -> arabicOf(position, quran) }
+    /** The Arabic text of the last-read ayah: one ayah, one short query; off the main thread. */
+    private fun continueArabic(): Flow<String?> = uiPrefs.lastReadPosition
+        .mapLatest { position -> arabicOf(position) }
         .flowOn(Dispatchers.Default)
 
-    private fun arabicOf(position: LastReadPosition?, quran: List<SurahWithAyahs>): String? {
+    private suspend fun arabicOf(position: LastReadPosition?): String? {
         val surah = position?.surah?.takeIf { it in 1..114 } ?: 1
         val ayah = position?.ayahInSurah ?: 1
-        val ayahs = quran.firstOrNull { it.surah.number == surah }?.ayahs ?: return null
-        val entity = ayahs.firstOrNull { it.numberInSurah == ayah } ?: return null
+        val entity = home.ayah(surah, ayah) ?: return null
         return cutBismillah(surah, ayah, entity.text).trim().takeIf { it.isNotEmpty() }
     }
 

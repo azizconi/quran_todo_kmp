@@ -84,6 +84,7 @@ class QuranFeedSource(
         }
 
     override suspend fun load(surah: Int, language: AppLanguage): FeedSurah? {
+        home.ensureFullQuran()
         val quran = home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }
             ?: withTimeoutOrNull(LOAD_TIMEOUT_MS) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } }
             ?: return null

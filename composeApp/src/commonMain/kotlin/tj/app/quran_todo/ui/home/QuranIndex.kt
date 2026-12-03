@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.home
 
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 
 /** What the home screen needs to know about one surah of the loaded Quran. */
@@ -62,6 +63,22 @@ class QuranIndex private constructor(
                 )
             }
             return QuranIndex(metas, local)
+        }
+
+        /**
+         * The names of the 114 [rows] (one small query, no ayah text) with the standard numbering of [QuranMeta]: the same index the
+         * whole Quran gives, so the home list does not wait for it. Empty for anything but the 114 rows.
+         */
+        fun fromSurahRows(rows: List<SurahEntity>): QuranIndex {
+            if (rows.size != QuranMeta.SurahCount) return Empty
+            val byNumber = rows.associateBy { it.number }
+            val base = standard()
+            val metas = HashMap<Int, SurahMeta>(base.metas.size * 2)
+            for ((number, meta) in base.metas) {
+                val row = byNumber[number] ?: return Empty
+                metas[number] = SurahMeta(number, row.name, row.englishName, row.englishNameTranslation, meta.ayahCount, meta.globalAyahs)
+            }
+            return QuranIndex(metas, base.localByGlobal)
         }
 
         /** The standard numbering built from [QuranMeta]. */

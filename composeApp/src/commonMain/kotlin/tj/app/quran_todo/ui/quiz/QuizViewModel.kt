@@ -86,6 +86,11 @@ class QuizViewModel(
     private val surahViewModel: SurahViewModel,
     private val similar: SimilarStore,
 ) : ViewModel() {
+    // The questions come from the whole Quran: start loading it now if the background queue has not yet.
+    init {
+        home.ensureFullQuran()
+    }
+
     private val quran: StateFlow<List<SurahWithAyahs>> = home.uiState
         .map { it.completeQuran }
         .distinctUntilChanged { old, new -> old === new }

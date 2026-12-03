@@ -1,6 +1,10 @@
 package tj.app.quran_todo.bridge
 
+import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.common.i18n.LanguageStorage
+import tj.app.quran_todo.common.startup.BackgroundWarmup
+import tj.app.quran_todo.common.startup.StartupTiming
+import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.common.theme.ThemeStorage
 import tj.app.quran_todo.ui.onboarding.OnboardingGate
 import tj.app.quran_todo.ui.platform.iosPrefs
@@ -15,6 +19,15 @@ import tj.app.quran_todo.ui.update.UpdateWelcomeGate
  */
 object IosStartup {
     private val prefs get() = iosPrefs(UiPrefs.PREFS_NAME)
+
+    /**
+     * Call once when the first screen has appeared (the `.task` of the app root): after a second the background queue loads the chosen
+     * translation and then the whole Quran, one after another (see [BackgroundWarmup]). Later calls do nothing.
+     */
+    fun startBackgroundWarmup() {
+        StartupTiming.mark { "first screen appeared" }
+        BackgroundWarmup.start(KoinPlatform.getKoin().get<HomeViewModel>())
+    }
 
     fun flags(): OnboardingFlags = OnboardingFlags(
         completed = prefs.getBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, false),

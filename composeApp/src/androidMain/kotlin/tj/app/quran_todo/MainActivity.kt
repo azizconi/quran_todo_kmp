@@ -4,24 +4,26 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
+import android.os.Process
+import android.os.SystemClock
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.android.ext.android.inject
 import tj.app.quran_todo.common.analytics.AppTelemetry
+import tj.app.quran_todo.common.startup.BackgroundWarmup
+import tj.app.quran_todo.common.startup.StartupTiming
 import tj.app.quran_todo.common.i18n.AppLocale
 import tj.app.quran_todo.common.platform.AndroidContextHolder
 import tj.app.quran_todo.common.settings.SettingsChangeNotifier
 import tj.app.quran_todo.debug.LaunchHooks
 import tj.app.quran_todo.ui.state.HomeViewModel
-import tj.app.quran_todo.ui.state.QuranLoadState
 import tj.app.quran_todo.ui.QuranHifzApp
 import tj.app.quran_todo.ui.SystemBars
 import tj.app.quran_todo.ui.navigation.DeepLink
@@ -89,13 +91,33 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startContent(splashScreen: SplashScreen, savedInstanceState: Bundle?) {
-        configureSplashScreen(splashScreen)
+        // The splash ends with the first frame: the screens do not wait for the Quran (the home list needs only the 114 surah rows).
+        splashScreen.setKeepOnScreenCondition { false }
         // The app root re-applies the bar icon style whenever the theme changes.
         SystemBars.enable(window)
         // A recreated activity (state restored) keeps the screens the person had: its intent must not open the link again.
         handleReminderLink(intent, restored = savedInstanceState != null)
         handleDeepLink(intent, restored = savedInstanceState != null)
         setContent { QuranHifzApp() }
+        startWarmupAfterFirstFrame()
+    }
+
+    /**
+     * The first frame of the content is drawn: the debug timing says when, and the background queue (the chosen translation, then the
+     * whole Quran) starts a second later. Only once per process: a recreated activity does not start it again.
+     */
+    private fun startWarmupAfterFirstFrame() {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                StartupTiming.mark {
+                    "first frame ${SystemClock.uptimeMillis() - Process.getStartUptimeMillis()} ms after the process started"
+                }
+                BackgroundWarmup.start(homeViewModel)
+                return true
+            }
+        })
     }
 
     /** The app is already open and the person taps the reminder: the link arrives here (`launchMode="singleTop"`). */
@@ -149,32 +171,6 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Keeps the splash until the Quran is read from the database (at most [SPLASH_MAX_MILLIS]); the
-     * system then plays its own exit. A custom exit animation (`setOnExitAnimationListener`) left the
-     * starting window stuck in its reveal on API 35 until the first touch, so it is not used.
-     *
-     * The keep condition is only re-checked when the content view is about to draw. A static first
-     * screen requests no new frame, so the splash would stay until the first touch: when the wait
-     * ends, the content view is invalidated to get that frame.
-     */
-    private fun configureSplashScreen(splashScreen: SplashScreen) {
-        // Onboarding does not need the data, so there is nothing to wait for.
-        var keepSplash = !needsOnboarding()
-        splashScreen.setKeepOnScreenCondition { keepSplash }
-        if (keepSplash) {
-            lifecycleScope.launch {
-                withTimeoutOrNull(SPLASH_MAX_MILLIS) {
-                    homeViewModel.uiState.first { state ->
-                        state.quranLoadState !is QuranLoadState.Loading || state.completeQuran.isNotEmpty()
-                    }
-                }
-                keepSplash = false
-                findViewById<View>(android.R.id.content)?.invalidate()
-            }
-        }
-    }
-
-    /**
      * The activity handles locale changes itself (`configChanges`), so a language picked in the system settings while the app runs
      * arrives here: it is saved as the app's choice and the app root re-reads it.
      */
@@ -205,7 +201,6 @@ class MainActivity : ComponentActivity() {
     private companion object {
         /** The wait after the reading screen closed: the pop animation is over and a swap to the other reading screen has shown itself. */
         const val READING_REVIEW_DELAY_MS = 400L
-        const val SPLASH_MAX_MILLIS = 900L
         const val ONBOARDING_WAIT_MILLIS = 5_000L
     }
 }

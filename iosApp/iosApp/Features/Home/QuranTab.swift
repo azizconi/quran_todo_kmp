@@ -151,7 +151,11 @@ private struct QuranList: View {
         List {
             switch ui.phase {
             case .loading:
-                ForEach(0..<8, id: \.self) { _ in SkeletonRow().plainRow() }
+                // The rows wait 300 ms before they show (`QhLoadingGate`): a list that arrives at once never flashes a skeleton.
+                QhLoadingGate(loading: true, skeleton: {
+                    VStack(spacing: 0) { ForEach(0..<8, id: \.self) { _ in SkeletonRow() } }
+                }) { EmptyView() }
+                .plainRow()
             case .error:
                 QhStateView(screen: .general, kind: .error, onAction: { Track.tap("home_retry"); home.retry() })
                     .plainRow()

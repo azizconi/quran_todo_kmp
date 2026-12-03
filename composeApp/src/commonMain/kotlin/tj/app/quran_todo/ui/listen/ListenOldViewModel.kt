@@ -104,6 +104,11 @@ class ListenOldViewModel(
     private val uiPrefs: UiPrefs,
     private val playback: PlaybackController,
 ) : ViewModel() {
+    init {
+        // The queue plays from the whole Quran: start loading it now if the background queue has not yet.
+        home.ensureFullQuran()
+    }
+
     private val lesson: Flow<LessonPlan?> = hifz.lesson(ticker.day)
         .map<LessonPlan, LessonPlan?> { it }
         .catch { error ->
@@ -181,7 +186,7 @@ class ListenOldViewModel(
     /** The name of a surah by the one rule of the Android UI ([SurahNames]). */
     fun surahTitle(number: Int, language: AppLanguage, names: Map<Int, ChapterNameModel>): String {
         val state = home.uiState.value
-        val info = state.completeQuran.firstOrNull { it.surah.number == number }?.surah
+        val info = state.surahRows.firstOrNull { it.number == number }
         return SurahNames.displayName(
             language = language,
             russianName = state.surahList.firstOrNull { it.surahNumber == number }?.name,

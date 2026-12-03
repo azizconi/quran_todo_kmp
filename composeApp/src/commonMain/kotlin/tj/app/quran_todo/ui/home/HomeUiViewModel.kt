@@ -31,6 +31,7 @@ import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.common.settings.UserSettingsStorage
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.domain.model.ChapterNameModel
 import tj.app.quran_todo.domain.model.SurahModel
@@ -80,6 +81,9 @@ class HomeUiViewModel internal constructor(
 
     @kotlin.concurrent.Volatile
     private var cachedIndex: Pair<List<SurahWithAyahs>, QuranIndex>? = null
+
+    @kotlin.concurrent.Volatile
+    private var cachedRowsIndex: Pair<List<SurahEntity>, QuranIndex>? = null
 
     @kotlin.concurrent.Volatile
     private var cachedSearch: Pair<List<SurahRowUi>, SurahSearch.Index>? = null
@@ -343,7 +347,14 @@ class HomeUiViewModel internal constructor(
             playback.toggle()
             return
         }
-        val complete = home.uiState.value.completeQuran.firstOrNull { it.surah.number == surah } ?: return
+        viewModelScope.launch {
+            // From the whole Quran when it is there, otherwise one short query: the button works before the background load is done.
+            val complete = home.surahWithAyahs(surah) ?: return@launch
+            startListening(surah, readAyah, complete)
+        }
+    }
+
+    private fun startListening(surah: Int, readAyah: Int, complete: SurahWithAyahs) {
         val ayahs = complete.ayahs.sortedBy { it.numberInSurah }
         if (ayahs.isEmpty()) return
         val audioIndex = UserSettingsStorage.getLastPlaybackSurah()
@@ -395,7 +406,7 @@ class HomeUiViewModel internal constructor(
     private fun sourcesOf(data: HomeData, language: AppLanguage, snapshot: HifzSnapshot, prefs: PrefsSnapshot) = HomeSources(
         language = language,
         surahList = data.surahList,
-        index = indexFor(data.completeQuran),
+        index = indexFor(data.completeQuran, data.surahRows),
         statuses = snapshot.statuses,
         coveredAyahs = snapshot.covered,
         coveredAyahSets = snapshot.coveredSets,
@@ -423,7 +434,12 @@ class HomeUiViewModel internal constructor(
         onboardingGoals = prefs.goals,
     )
 
-    private fun indexFor(completeQuran: List<SurahWithAyahs>): QuranIndex {
+    /** The index of the whole Quran when it is loaded, before that the one of the 114 surah rows (names and counts, no text). */
+    private fun indexFor(completeQuran: List<SurahWithAyahs>, surahRows: List<SurahEntity>): QuranIndex {
+        if (completeQuran.isEmpty()) {
+            cachedRowsIndex?.takeIf { it.first === surahRows }?.let { return it.second }
+            return QuranIndex.fromSurahRows(surahRows).also { cachedRowsIndex = surahRows to it }
+        }
         cachedIndex?.takeIf { it.first === completeQuran }?.let { return it.second }
         return QuranIndex.from(completeQuran).also { cachedIndex = completeQuran to it }
     }
@@ -480,6 +496,7 @@ class HifzSnapshot(
 private class HomeData(
     val surahList: List<SurahModel>,
     val completeQuran: List<SurahWithAyahs>,
+    val surahRows: List<SurahEntity>,
     val chapterNames: Map<Int, ChapterNameModel>,
     val loadState: QuranLoadState,
 )
@@ -487,6 +504,7 @@ private class HomeData(
 private fun HomeUiState.toData() = HomeData(
     surahList = surahList,
     completeQuran = completeQuran,
+    surahRows = surahRows,
     chapterNames = chapterNames,
     loadState = quranLoadState,
 )
@@ -494,6 +512,7 @@ private fun HomeUiState.toData() = HomeData(
 private fun sameData(a: HomeData, b: HomeData): Boolean =
     a.surahList === b.surahList &&
         a.completeQuran === b.completeQuran &&
+        a.surahRows === b.surahRows &&
         a.chapterNames === b.chapterNames &&
         a.loadState == b.loadState
 

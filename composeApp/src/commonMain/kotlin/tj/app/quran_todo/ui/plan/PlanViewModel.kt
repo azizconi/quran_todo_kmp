@@ -33,7 +33,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
-import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.HifzPlan
@@ -106,17 +106,18 @@ class PlanViewModel(
     )
 
     @kotlin.concurrent.Volatile
-    private var cachedIndex: Pair<List<SurahWithAyahs>, QuranIndex>? = null
+    private var cachedIndex: Pair<List<SurahEntity>, QuranIndex>? = null
 
-    private fun indexFor(complete: List<SurahWithAyahs>): QuranIndex {
-        cachedIndex?.takeIf { it.first === complete }?.let { return it.second }
-        return QuranIndex.from(complete).also { cachedIndex = complete to it }
+    /** Only the names and the ayah counts are needed: the 114 surah rows, not the whole Quran. */
+    private fun indexFor(rows: List<SurahEntity>): QuranIndex {
+        cachedIndex?.takeIf { it.first === rows }?.let { return it.second }
+        return QuranIndex.fromSurahRows(rows).also { cachedIndex = rows to it }
     }
 
     /** The 114 rows with the names in the language of the app; the queue and the search of "add a surah" read them. */
     private val catalog: Flow<List<SurahRowUi>> = combine(
         home.uiState
-            .map { Triple(it.surahList, it.chapterNames, it.completeQuran) }
+            .map { Triple(it.surahList, it.chapterNames, it.surahRows) }
             .distinctUntilChanged { a, b -> a.first === b.first && a.second === b.second && a.third === b.third },
         language,
     ) { (surahList, chapterNames, complete), language ->

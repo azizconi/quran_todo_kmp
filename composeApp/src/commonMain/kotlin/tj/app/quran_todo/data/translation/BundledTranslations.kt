@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import qurantodo.composeapp.generated.resources.Res
+import tj.app.quran_todo.common.startup.StartupTiming
 import tj.app.quran_todo.data.bundled.QuranFacts
 
 /** One entry of the manifest `files/translations/index.json` (written by `scripts/translations/build_bundled.py`). */
@@ -117,7 +118,9 @@ class BundledTranslations(
                 return@withLock hit
             }
             val loaded = withContext(Dispatchers.Default) {
-                runCatching { decode(unzip(readBytes(PATH_PREFIX + entry.file)).decodeToString()) }.getOrNull()
+                StartupTiming.measure("bundled translation decode ($key)") {
+                    runCatching { decode(unzip(readBytes(PATH_PREFIX + entry.file)).decodeToString()) }.getOrNull()
+                }
             } ?: return@withLock null
             decoded[key] = loaded
             while (decoded.size > CACHED_EDITIONS) decoded.remove(decoded.keys.first())

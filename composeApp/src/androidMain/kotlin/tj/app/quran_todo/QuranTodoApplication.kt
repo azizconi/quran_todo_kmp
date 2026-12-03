@@ -32,6 +32,13 @@ class QuranTodoApplication: Application() {
     override fun onCreate() {
         super.onCreate()
         AndroidContextHolder.context = this
+        // Debug builds only: timings of the start in logcat (`adb logcat -s QuranHifzStartup`).
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            tj.app.quran_todo.common.startup.StartupTiming.sink = { message -> android.util.Log.d("QuranHifzStartup", message) }
+            tj.app.quran_todo.common.startup.StartupTiming.mark {
+                "application created ${android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()} ms after the process started"
+            }
+        }
         warmUpPreferences()
         // An error toast keeps the Play review card away for a while.
         tj.app.quran_todo.ui.components.Toaster.onError = { tj.app.quran_todo.ui.store.InAppReview.noteError(this) }

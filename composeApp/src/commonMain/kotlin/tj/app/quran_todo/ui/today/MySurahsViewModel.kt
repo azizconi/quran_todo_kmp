@@ -74,13 +74,14 @@ class MySurahsViewModel(
     @kotlin.concurrent.Volatile
     private var cachedIndex: Pair<Any, QuranIndex>? = null
 
-    private fun indexFor(complete: List<tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs>): QuranIndex {
-        cachedIndex?.takeIf { it.first === complete }?.let { return it.second }
-        return QuranIndex.from(complete).also { cachedIndex = complete to it }
+    /** Only the names and the ayah counts are needed: the 114 surah rows, not the whole Quran. */
+    private fun indexFor(rows: List<tj.app.quran_todo.data.database.entity.quran.SurahEntity>): QuranIndex {
+        cachedIndex?.takeIf { it.first === rows }?.let { return it.second }
+        return QuranIndex.fromSurahRows(rows).also { cachedIndex = rows to it }
     }
 
     private val quran = home.uiState
-        .map { Triple(it.surahList, it.chapterNames, it.completeQuran) }
+        .map { Triple(it.surahList, it.chapterNames, it.surahRows) }
         .distinctUntilChanged { a, b -> a.first === b.first && a.second === b.second && a.third === b.third }
 
     private val statuses: Flow<Map<Int, SurahHifzStatus>> = hifz.surahStatuses().catch { emit(emptyMap()) }
