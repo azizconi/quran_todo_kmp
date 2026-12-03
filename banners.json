@@ -3,12 +3,11 @@
   "killSwitch": false,
   "banners": [
     {
-      "id": "test_ramadan_style_2026_12",
+      "id": "test_ramadan_2026_12b",
       "priority": 100,
       "end": "2026-12-07",
       "platforms": ["ios"],
       "audience": { "minDaysSinceInstall": 0 },
-      "imageRatio": 2.0,
       "link": "quranhifz://tarawih",
       "text": {
         "ru": { "alt": "Рамадан близко. Подготовьтесь к Рамадану" },
@@ -20,6 +19,25 @@
           "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_tg.jpg" } },
         { "id": "glass", "weight": 1, "imageByLanguage": {
           "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_tg.jpg" } }
+      ]
+    },
+    {
+      "id": "test_memory_mode_2026_12b",
+      "priority": 90,
+      "end": "2026-12-07",
+      "platforms": ["ios"],
+      "audience": { "minDaysSinceInstall": 0 },
+      "link": "quranhifz://memorize",
+      "text": {
+        "ru": { "alt": "По памяти. Читайте — приложение слушает" },
+        "en": { "alt": "From memory. Recite — the app listens" },
+        "tr": { "alt": "Ezberden. Okuyun — uygulama dinler" }
+      },
+      "variants": [
+        { "id": "lantern", "weight": 1, "imageByLanguage": {
+          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_en.jpg", "tr": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_lantern_tr.jpg" } },
+        { "id": "glass", "weight": 1, "imageByLanguage": {
+          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_en.jpg", "tr": "https://azizconi.github.io/quran_todo_kmp/banners/test_memory_glass_tr.jpg" } }
       ]
     }
   ]
