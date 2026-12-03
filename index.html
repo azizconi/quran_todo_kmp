@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quran Hifz — memorize the Quran, one lesson a day</title>
-<meta name="description" content="Quran Hifz helps you memorize the Quran step by step: a lesson every day, review on the right day, recite from memory by voice. For iPhone and Android.">
-<meta name="theme-color" content="#060f0b">
+<meta name="description" content="Quran Hifz: turn the pages of the mushaf, recite from memory by voice, and understand the meaning of every ayah. For iPhone and Android.">
+<meta name="theme-color" content="#0b0b0c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quran Hifz">
 <meta property="og:description" content="Memorize the Quran step by step. One lesson a day.">
-<meta property="og:image" content="https://azizconi.github.io/quran_todo_kmp/assets/icon.png">
+<meta property="og:image" content="https://azizconi.github.io/quran_todo_kmp/assets/photo/hero_m.webp">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -22,120 +22,114 @@
 <nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
-    <div class="sp"></div>
+    <div class="links">
+      <a href="#mushaf" data-i="s4k">Mushaf</a>
+      <a href="#memory" data-i="k_mem">From memory</a>
+      <a href="#meaning" data-i="s5k">Meaning</a>
+      <a href="#faq" data-i="faq">Questions</a>
+    </div>
     <div class="lang" id="lang">
       <button class="lbtn" id="lbtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="lcur">EN</span></button>
       <div class="lmenu" id="lmenu" role="listbox"></div>
     </div>
-    <a class="navcta" href="#get" data-i="nav_cta">Get the app</a>
+    <a class="navcta" href="#get" data-get data-i="nav_cta">Get the app</a>
   </div>
 </nav>
 
-<!-- HERO + STORY: one phone stays on the right while the chapters scroll past -->
-<div class="stage" id="top">
-  <div class="wrap cols">
-    <div class="flow">
-      <header class="hero ch" data-shot="06_mushaf" data-glow="#d8b46c">
-        <p class="ayah" lang="ar">وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍۢ</p>
-        <p class="ayah-ref" id="ayahRef">Al-Qamar 54:17</p>
-        <h1 id="h1"></h1>
-        <p class="lead" data-i="lead">New, recent and review — the way hifz has always been taught. Recite from memory by voice, and what you learn stays with you.</p>
-        <div class="stores" data-stores></div>
-        <div class="iphone ph" data-phone="06_mushaf"></div>
-      </header>
+<!-- HERO: a dark photograph, one big line, one button -->
+<header class="hero" id="top">
+  <picture>
+    <source media="(max-width: 699px)" srcset="assets/photo/hero_m.webp">
+    <img src="assets/photo/hero.webp" alt="" fetchpriority="high">
+  </picture>
+  <div class="shade"></div>
+  <div class="wrap">
+    <h1 id="h1"></h1>
+    <p class="lead" data-i="lead2">Turn the pages of the mushaf, recite from memory by voice, and understand the meaning of every ayah.</p>
+    <a class="pill" href="#get" data-get><span data-i="dl_btn">Download Quran Hifz</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</header>
+<a class="strip" href="#cards"><span class="wrap"><span data-i="strip">What Quran Hifz can do</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 
-      <section class="ch" data-shot="06_mushaf" data-glow="#d8b46c">
-        <div class="txt"><p class="n">01</p>
-          <h2><span data-i="s4a">Like the printed Quran.</span> <span class="g" data-i="s4b">Pages turn as you read.</span></h2>
-          <p data-i="s4p">604 mushaf pages in printed fonts, tajweed in colour, or clear large text. Read aloud and the highlight follows your voice.</p>
-        </div>
-      </section>
-
-      <section class="ch" data-shot="02_memory" data-glow="#3fb488">
-        <div class="txt"><p class="n">02</p>
-          <h2><span data-i="h_m1">Recite aloud.</span> <span class="g" data-i="h_m2">Words open with your voice.</span></h2>
-          <p data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p>
-          <div class="mushaf" id="mushaf">
-      <div class="frame">سُورَةُ ٱلْإِخْلَاصِ</div>
-      <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-      <div class="ayat" id="ayat"></div>
-      <div class="listen">
-        <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
-        <div><b id="lsTitle">From memory · ayah 1</b><span id="lsMsg"></span></div>
-      </div>
+<!-- CARDS: every part of the app, in the owner's order -->
+<section class="cards" id="cards">
+  <div class="wrap cgrid">
+    <div class="intro">
+      <h2><span data-i="h_mo1">Everything for hifz.</span> <u data-i="h_mo2">In one quiet app.</u></h2>
+      <a class="dark-btn" href="#get" data-get data-i="nav_cta">Get the app</a>
     </div>
-          <p class="fine"><span data-i="pm3b">On your phone.</span> <span data-i="pm3">Your voice is processed on the device and is not saved.</span> <span data-i="mem_note">The app compares words, not tajweed or vowel marks. It does not replace a teacher.</span></p>
-        </div>
-        <div class="iphone ph" data-phone="02_memory"></div>
-      </section>
-
-      <section class="ch" data-shot="13_feed" data-glow="#6b93e0">
-        <div class="txt"><p class="n">03</p>
-          <h2><span data-i="s5a">The meaning of every ayah.</span> <span class="g" data-i="s5b">In your language.</span></h2>
-          <p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p>
-        </div>
-        <div class="iphone ph" data-phone="13_feed"></div>
-      </section>
-
-      <section class="ch" data-shot="01_today" data-glow="#3fb488">
-        <div class="txt"><p class="n">04</p>
-          <h2><span data-i="h_b1">Three parts.</span> <span class="g" data-i="h_b2">Nothing forgotten.</span></h2>
-          <div class="parts">
-            <div><i style="background:#3fb488"></i><b data-i="b1h">New</b><span data-i="b1p">A short passage for today. Listen, read, then recall it in parts of 2–3 ayahs.</span></div>
-            <div><i style="background:#d8a144"></i><b data-i="b2h">Recent</b><span data-i="b2p">Passages from the last weeks come back after 1, 3, 7, 14 and 30 days.</span></div>
-            <div><i style="background:#6b93e0"></i><b data-i="b3h">Review</b><span data-i="b3p">What you know well goes round in a circle by mushaf pages, so nothing is lost.</span></div>
-          </div>
-        </div>
-        <div class="iphone ph" data-phone="01_today"></div>
-      </section>
-
-      <section class="ch" data-shot="03_review" data-glow="#d8b46c">
-        <div class="txt"><p class="n">05</p>
-          <h2><span data-i="s2a">A plan that fits you.</span> <span class="g" data-i="s2b">With a finish date.</span></h2>
-          <p data-i="s2p">Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a date, and see when you will finish.</p>
-        </div>
-        <div class="iphone ph" data-phone="03_review"></div>
-      </section>
-
-      <section class="ch" data-shot="05_listen" data-glow="#3fb488">
-        <div class="txt"><p class="n">06</p>
-          <h2><span data-i="s3a">Listen to the reciter.</span> <span class="g" data-i="s3b">Then it is your turn.</span></h2>
-          <p data-i="s3p">Each word lights up as it is recited. Echo mode: the reciter reads, then you. Repeat a passage as many times as you need.</p>
-        </div>
-        <div class="iphone ph" data-phone="05_listen"></div>
-      </section>
-
-      <section class="ch" data-shot="09_report" data-glow="#d8b46c">
-        <div class="txt"><p class="n">07</p>
-          <h2><span data-i="s6a">A report for your teacher.</span> <span class="g" data-i="s6b">In one tap.</span></h2>
-          <p data-i="s6p">What you learned, what you reviewed and where it is hard. Send it as an image, PDF or text.</p>
-        </div>
-        <div class="iphone ph" data-phone="09_report"></div>
-      </section>
-
-      <section class="ch" data-shot="10_daily" data-glow="#6b93e0">
-        <div class="txt"><p class="n">08</p>
-          <h2><span data-i="s7a">An ayah every day.</span> <span class="g" data-i="s7b">On your screen.</span></h2>
-          <p data-i="s7p">A wallpaper, a widget or a quiet notification with an ayah, so the Quran stays in front of you all day.</p>
-        </div>
-        <div class="iphone ph" data-phone="10_daily"></div>
-      </section>
-
+    <div class="track" id="track">
+      <article class="card t1"><h3 data-i="s4k">Mushaf</h3><p data-i="s4a">Like the printed Quran.</p><div class="pic"><div class="iphone" data-phone="06_mushaf"></div></div></article>
+      <article class="card t2"><h3 data-i="k_mem">From memory</h3><p data-i="h_m2">Words open with your voice.</p><div class="pic"><div class="iphone" data-phone="02_memory"></div></div></article>
+      <article class="card t3"><h3 data-i="s5k">Meaning</h3><p data-i="s5b">In your language.</p><div class="pic"><div class="iphone" data-phone="13_feed"></div></div></article>
+      <article class="card t4"><h3 data-i="s1k">Today</h3><p data-i="h_b2">Nothing forgotten.</p><div class="pic"><div class="iphone" data-phone="01_today"></div></div></article>
+      <article class="card t1"><h3 data-i="s2k">Plan</h3><p data-i="s2b">With a finish date.</p><div class="pic"><div class="iphone" data-phone="03_review"></div></div></article>
+      <article class="card t2"><h3 data-i="s3k">Listen</h3><p data-i="s3b">Then it is your turn.</p><div class="pic"><div class="iphone" data-phone="05_listen"></div></div></article>
+      <article class="card t3"><h3 data-i="s6k">Report</h3><p data-i="s6b">In one tap.</p><div class="pic"><div class="iphone" data-phone="09_report"></div></div></article>
+      <article class="card t4"><h3 data-i="s7k">Every day</h3><p data-i="s7b">On your screen.</p><div class="pic"><div class="iphone" data-phone="10_daily"></div></div></article>
     </div>
+    <div class="arrows"><button id="prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  </div>
+</section>
 
-    <div class="rail" aria-hidden="true">
-      <div class="glow" id="glow"></div>
-      <div class="iphone" id="phone" data-phone="06_mushaf" data-stack></div>
-      <div class="shadow"></div>
+<!-- 1. MUSHAF -->
+<section class="feat" id="mushaf">
+  <div class="wrap two">
+    <div class="copy">
+      <p class="k" data-i="s4k">Mushaf</p>
+      <h2><b data-i="s4a">Like the printed Quran.</b> <span data-i="s4b">Pages turn as you read.</span></h2>
+      <p data-i="s4p">604 mushaf pages in printed fonts, tajweed in colour, or clear large text. Read aloud and the highlight follows your voice.</p>
+    </div>
+    <div class="media photo">
+      <img src="assets/photo/mushaf.webp" alt="" loading="lazy">
+      <div class="iphone" data-phone="06_mushaf"></div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- 2. FROM MEMORY -->
+<section class="feat" id="memory">
+  <div class="wrap two rev">
+    <div class="copy">
+      <p class="k" data-i="k_mem">From memory</p>
+      <h2><b data-i="h_m1">Recite aloud.</b> <span data-i="h_m2">Words open with your voice.</span></h2>
+      <p data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p>
+      <p class="fine" data-i="mem_note">The app compares words, not tajweed or vowel marks. It does not replace a teacher.</p>
+    </div>
+    <div class="media photo tall">
+      <img src="assets/photo/hands.webp" alt="" loading="lazy">
+      <div class="mushaf" id="mushafDemo">
+        <div class="frame">سُورَةُ ٱلْإِخْلَاصِ</div>
+        <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+        <div class="ayat" id="ayat"></div>
+        <div class="listen">
+          <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
+          <div><b id="lsTitle">From memory · ayah 1</b><span id="lsMsg"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MEANING -->
+<section class="feat" id="meaning">
+  <div class="wrap two">
+    <div class="copy">
+      <p class="k" data-i="s5k">Meaning</p>
+      <h2><b data-i="s5a">The meaning of every ayah.</b> <span data-i="s5b">In your language.</span></h2>
+      <p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p>
+    </div>
+    <div class="media tone">
+      <div class="iphone" data-phone="13_feed"></div>
+    </div>
+  </div>
+</section>
 
 <!-- MORE -->
 <section class="more">
   <div class="wrap">
-    <h2 class="rv"><span data-i="h_mo1">Everything for hifz.</span> <span class="g" data-i="h_mo2">In one quiet app.</span></h2>
-    <div class="list">
+    <h2 data-i="k_more">And more</h2>
+    <div class="mgrid">
       <div><h4 data-i="c1h">Ramadan: taraweeh and khatm</h4><p data-i="c1p">A 30-night khatm in one tap, a juz for each night and a log of your taraweeh.</p></div>
       <div><h4 data-i="c8h">Famous reciters</h4><p data-i="c8p">Alafasy, Sudais, Shuraym, Abdul Basit, Minshawi and more.</p></div>
       <div><h4 data-i="c2h">Tests</h4><p data-i="c2p">Continue the ayah, name the next one, put ayahs in order, tell similar ayahs apart.</p></div>
@@ -146,25 +140,39 @@
   </div>
 </section>
 
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap fgrid">
+    <h2 data-i="faq">Questions</h2>
+    <div class="qs">
+      <details><summary data-i="q1">How does “From memory” work?</summary><p data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p></details>
+      <details><summary data-i="q2">Is my voice recorded?</summary><p data-i="pm3">Your voice is processed on the device and is not saved.</p></details>
+      <details><summary data-i="q3">Where do the translations come from?</summary><p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p></details>
+      <details><summary data-i="q4">Does it work without the internet?</summary><p data-i="c7p">The app speaks five languages. The Arabic text is inside; audio and translations can be downloaded ahead.</p></details>
+    </div>
+  </div>
+</section>
+
 <!-- FINAL -->
 <section class="final" id="get">
+  <img src="assets/photo/hands.webp" alt="" loading="lazy">
+  <div class="shade"></div>
   <div class="wrap">
-    <img class="appicon rv" src="assets/icon.png" alt="Quran Hifz">
-    <h2 class="rv"><span data-i="h_get1">Your first lesson is</span> <span class="g" data-i="h_get2">one tap away.</span></h2>
-    <p class="sub" data-i="s_get">Choose what to learn, and the app keeps the schedule.</p>
+    <h2><span data-i="h_get1">Your first lesson is</span> <span data-i="h_get2">one tap away.</span></h2>
+    <p data-i="s_get">Choose what to learn, and the app keeps the schedule.</p>
     <div class="stores" data-stores></div>
     <div class="qr"><img src="assets/qr.svg" alt="QR"><div><b data-i="qr1">On a computer?</b><span data-i="qr2">Scan with your phone camera.</span></div></div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">
-    <span>© Quran Hifz</span>
-    <div class="sp"></div>
-    <a href="https://www.instagram.com/quran_hifz.app/">Instagram</a>
-    <a href="support/" id="supportLink" data-i="f_support">Support</a>
-    <a href="privacy/" id="privacyLink" data-i="f_privacy">Privacy</a>
+  <div class="wrap ftop">
+    <div class="fb"><a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
+      <a class="ig" href="https://www.instagram.com/quran_hifz.app/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a></div>
+    <div class="fc"><a href="#mushaf" data-i="s4k">Mushaf</a><a href="#memory" data-i="k_mem">From memory</a><a href="#meaning" data-i="s5k">Meaning</a></div>
+    <div class="fc"><a href="support/" id="supportLink" data-i="f_support">Support</a><a href="privacy/" id="privacyLink" data-i="f_privacy">Privacy</a><a href="https://www.instagram.com/quran_hifz.app/">Instagram</a></div>
   </div>
+  <div class="fbot"><div class="wrap"><span>© Quran Hifz</span><span class="credit"><span data-i="photo">Photos</span>: Unsplash — <a href="https://unsplash.com/@masjidmpd">Masjid Pogung Dalangan</a>, <a href="https://unsplash.com/@sserhattug">sserhattug</a>, <a href="https://unsplash.com/@anonymousflower">anonymousflower</a></span></div></div>
 </footer>
 
 <script src="assets/i18n.js"></script>

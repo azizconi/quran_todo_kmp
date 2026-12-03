@@ -178,3 +178,29 @@ window.QH_T = {
   qr1:"Kompyuterdamisiz?",qr2:"Telefon kamerasi bilan skanerlang.",f_support:"Yordam",f_privacy:"Maxfiylik"
  }
 };
+
+/* v5 (Tarteel-like page): new keys. tr / tg / uz: working version, needs a native read. */
+Object.assign(window.QH_T.ru, {
+  lead2: "Листайте мусхаф, читайте по памяти голосом и понимайте смысл каждого аята.",
+  dl_btn: "Скачать Quran Hifz", strip: "Что умеет Quran Hifz", faq: "Частые вопросы",
+  q1: "Как работает «По памяти»?", q2: "Мой голос записывается?", q3: "Откуда переводы смыслов?", q4: "Работает без интернета?",
+  photo: "Фото"
+});
+Object.assign(window.QH_T.tr, {
+  lead2: "Mushafın sayfalarını çevirin, ezberden sesli okuyun ve her ayetin mealini anlayın.",
+  dl_btn: "Quran Hifz’ı indirin", strip: "Quran Hifz neler yapar", faq: "Sık sorulan sorular",
+  q1: "“Ezberden” nasıl çalışır?", q2: "Sesim kaydediliyor mu?", q3: "Mealler nereden geliyor?", q4: "İnternetsiz çalışır mı?",
+  photo: "Fotoğraflar"
+});
+Object.assign(window.QH_T.tg, {
+  lead2: "Мусҳафро варақ занед, аз ёд бо овоз хонед ва маънои ҳар оятро фаҳмед.",
+  dl_btn: "Quran Hifz-ро боргирӣ кунед", strip: "Quran Hifz чӣ кор карда метавонад", faq: "Саволҳои маъмул",
+  q1: "«Аз ёд» чӣ тавр кор мекунад?", q2: "Овози ман сабт мешавад?", q3: "Тарҷумаи маъноҳо аз куҷоянд?", q4: "Бе интернет кор мекунад?",
+  photo: "Аксҳо"
+});
+Object.assign(window.QH_T.uz, {
+  lead2: "Mus’haf sahifalarini varaqlang, yoddan ovoz chiqarib o‘qing va har bir oyatning ma’nosini tushuning.",
+  dl_btn: "Quran Hifz’ni yuklab oling", strip: "Quran Hifz nimalar qila oladi", faq: "Ko‘p beriladigan savollar",
+  q1: "“Yoddan” qanday ishlaydi?", q2: "Ovozim yozib olinadimi?", q3: "Ma’nolar tarjimalari qayerdan olingan?", q4: "Internetsiz ishlaydimi?",
+  photo: "Suratlar"
+});
