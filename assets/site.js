@@ -108,44 +108,12 @@
     document.getElementById("supportLink").href = ruDocs ? "support/ru.html" : "support/";
     document.title = "Quran Hifz — " + h.map(function (w) { return w.replace(/<[^>]+>/g, ""); }).join(" ");
     stores();
-    mem.reset();
     if (typeof track !== "undefined" && track) { track.scrollLeft = 0; arrows(); }
   }
 
   /* reveal, only on a few blocks */
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .15 });
   document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
-
-  /* "From memory" demo: Al-Ikhlas, Uthmani text as in the app */
-  var AY = [["قُلْ","هُوَ","ٱللَّهُ","أَحَدٌ"],["ٱللَّهُ","ٱلصَّمَدُ"],["لَمْ","يَلِدْ","وَلَمْ","يُولَدْ"],["وَلَمْ","يَكُن","لَّهُۥ","كُفُوًا","أَحَدٌۢ"]], AN = ["١","٢","٣","٤"];
-  var box = document.getElementById("ayat"), lsT = document.getElementById("lsTitle"), lsM = document.getElementById("lsMsg"), words = [];
-  AY.forEach(function (a, i) {
-    a.forEach(function (w) { var s = document.createElement("span"); s.className = "wd h"; s.textContent = w; s.dataset.a = i; box.appendChild(s); box.appendChild(document.createTextNode(" ")); words.push(s); });
-    var m = document.createElement("span"); m.className = "am"; m.textContent = AN[i]; box.appendChild(m); box.appendChild(document.createTextNode(" "));
-  });
-  var BAD = 9;
-  var mem = {
-    timer: null, i: 0, running: false, tried: false,
-    label: function (a) { lsT.textContent = LS[lang].t + (a + 1); },
-    reset: function () { clearTimeout(this.timer); this.i = 0; this.tried = false; words.forEach(function (w) { w.className = reduce ? "wd" : "wd h"; }); lsM.textContent = ""; this.label(0); if (this.running) this.tick(); },
-    tick: function () {
-      var self = this;
-      if (this.i >= words.length) { this.timer = setTimeout(function () { self.reset(); }, 3200); return; }
-      var w = words[this.i]; this.label(+w.dataset.a);
-      if (this.i === BAD && !this.tried) {
-        this.tried = true; w.className = "wd bad"; lsM.textContent = LS[lang].bad + w.textContent + "»";
-        this.timer = setTimeout(function () { w.className = "wd lit"; lsM.textContent = ""; self.i++; self.timer = setTimeout(function () { self.tick(); }, 650); }, 1700);
-        return;
-      }
-      w.className = "wd lit"; this.i++; this.timer = setTimeout(function () { self.tick(); }, 600);
-    }
-  };
-  if (!reduce) new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (e.isIntersecting && !mem.running) { mem.running = true; mem.reset(); }
-      else if (!e.isIntersecting && mem.running) { mem.running = false; clearTimeout(mem.timer); }
-    });
-  }, { threshold: .4 }).observe(document.getElementById("mushafDemo"));
 
   /* nav turns white after the photo */
   var nav = document.getElementById("nav"), hero = document.getElementById("top"), ticking = false;
