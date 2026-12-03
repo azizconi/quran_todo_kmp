@@ -623,6 +623,9 @@ extension Router {
             }
         }
         a.openMyGoals = { [self] in push(.myGoals) }
+        a.openLink = { [self] url in
+            if url.scheme == "quranhifz" { open(url: url, source: "banner") } else { UIApplication.shared.open(url) }
+        }
         a.openMySurahs = { [self] in push(.mySurahs) }
         a.openHardDrill = { [self] in push(.hardDrill) }
         a.todayTabVisibleChanged = { [self] visible in if !visible { todayTabHidden() } }

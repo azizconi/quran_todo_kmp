@@ -1,4 +1,5 @@
 import ComposeApp
+import Foundation
 
 /// Everything the Today screen and "My goals" ask the shell to do (phase 2, package K, FROZEN: names and types do not change). It mirrors
 /// `TodayActions.kt` of the Android app. The screens (I1) call only these closures, the Kotlin view models and the existing views; they
@@ -29,6 +30,8 @@ struct TodayActions {
     var openNotes: () -> Void = {}
     /// The action of the season card (Ramadan hub, nights, lesson, reader, summary); the shell maps it.
     var openSeason: (_ card: SeasonCard) -> Void = { _ in }
+    /// The button of a banner: a `quranhifz://` link (the router) or an `https://` page (the browser).
+    var openLink: (_ url: URL) -> Void = { _ in }
     /// "My surahs" (`Route.mySurahs`): the card "Learning N · Learned M".
     var openMySurahs: () -> Void = {}
     /// "Listen to the old" (the sheet of the old passages): the review card after the lesson.

@@ -5,6 +5,9 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import tj.app.quran_todo.ui.platform.KeyValueStore
@@ -25,17 +28,12 @@ class BannerRepository(
     private val nowMillis: () -> Long,
     private val url: String = BANNERS_FILE_URL,
 ) {
-    private var cachedFile: BannerFile? = null
-    private var cachedLoaded = false
+    private val _file = MutableStateFlow(store.getString(KEY_FILE, null)?.let(::decode))
 
-    /** The last good file, or null. */
-    fun file(): BannerFile? {
-        if (!cachedLoaded) {
-            cachedLoaded = true
-            cachedFile = store.getString(KEY_FILE, null)?.let(::decode)
-        }
-        return cachedFile
-    }
+    /** The last good file, or null; a new one arrives here after [refresh]. */
+    val files: StateFlow<BannerFile?> = _file.asStateFlow()
+
+    fun file(): BannerFile? = _file.value
 
     fun isDue(): Boolean {
         val last = store.getLong(KEY_FETCHED_AT, 0L)
@@ -54,8 +52,7 @@ class BannerRepository(
             val file = decode(text) ?: return false
             store.putString(KEY_FILE, text)
             store.putLong(KEY_FETCHED_AT, nowMillis())
-            cachedFile = file
-            cachedLoaded = true
+            _file.value = file
             true
         } catch (e: CancellationException) {
             throw e
@@ -84,19 +81,31 @@ class BannerState(private val store: KeyValueStore) {
         val shownDays: Map<String, Int> = emptyMap(),
         val lastShownId: String? = null,
         val lastShownDay: Int? = null,
+        val firstDay: Int? = null,
     )
 
     private var cache: Saved? = null
+    private val _memory = MutableStateFlow(toMemory(saved()))
 
-    fun memory(): BannerMemory = saved().let { BannerMemory(it.dismissed.toSet(), it.shownDays, it.lastShownId, it.lastShownDay) }
+    /** [memory] as a flow: a dismissal or a new day on screen arrives here. */
+    val memories: StateFlow<BannerMemory> = _memory.asStateFlow()
 
-    /** Call when [id] is on screen on [epochDay]; a day is counted once. */
-    fun markShown(id: String, epochDay: Int) {
+    fun memory(): BannerMemory = _memory.value
+
+    /** Call when [id] is on screen on [epochDay]; a day is counted once. True when this is a new day of it. */
+    fun markShown(id: String, epochDay: Int): Boolean {
         val s = saved()
-        if (s.lastShownId == id && s.lastShownDay == epochDay) return
+        if (s.lastShownId == id && s.lastShownDay == epochDay) return false
         val days = (s.shownDays[id] ?: 0) + 1
         save(s.copy(shownDays = s.shownDays + (id to days), lastShownId = id, lastShownDay = epochDay))
+        return true
     }
+
+    /**
+     * The first day the banners ran on this device, written on the first call: the "install day" of `minDaysSinceInstall`.
+     * Someone who updates from a version without banners also waits these days first.
+     */
+    fun firstDay(today: Int): Int = saved().firstDay ?: today.also { save(saved().copy(firstDay = it)) }
 
     /** Closed with the cross, or its button was tapped: it never comes back. */
     fun dismiss(id: String) {
@@ -109,8 +118,11 @@ class BannerState(private val store: KeyValueStore) {
         store.getString(KEY, null)?.let { runCatching { bannerJson.decodeFromString<Saved>(it) }.getOrNull() } ?: Saved()
         ).also { cache = it }
 
+    private fun toMemory(s: Saved) = BannerMemory(s.dismissed.toSet(), s.shownDays, s.lastShownId, s.lastShownDay)
+
     private fun save(value: Saved) {
         cache = value
+        _memory.value = toMemory(value)
         store.putString(KEY, bannerJson.encodeToString(Saved.serializer(), value))
     }
 

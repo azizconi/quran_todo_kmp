@@ -1,5 +1,8 @@
 package tj.app.quran_todo.banners
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import tj.app.quran_todo.ui.platform.KeyValueStore
 
 /** The features a banner can promote, and the keys `audience.notUsed` of `banners.json` names them by. */
@@ -20,15 +23,17 @@ object FeatureKeys {
  * device, never sent anywhere: only [BannerRules] reads it, so that nobody is told about a feature they already use.
  */
 class FeaturesSeen(private val store: KeyValueStore) {
-    private var cache: Set<String>? = null
+    private val _seen = MutableStateFlow(read())
 
-    fun all(): Set<String> = cache ?: read().also { cache = it }
+    val seen: StateFlow<Set<String>> = _seen.asStateFlow()
+
+    fun all(): Set<String> = _seen.value
 
     fun mark(key: String) {
         val now = all()
         if (key.isBlank() || key in now) return
         val next = now + key
-        cache = next
+        _seen.value = next
         store.putString(KEY, next.sorted().joinToString(","))
     }
 
@@ -37,5 +42,45 @@ class FeaturesSeen(private val store: KeyValueStore) {
 
     companion object {
         const val KEY = "features_seen_v1"
+    }
+}
+
+/**
+ * Marks [FeaturesSeen] from the analytics the app already sends: a screen of a feature, or the event that means it was used. Both
+ * platforms call it from `AppTelemetry.logScreen` / `logEvent`, so no screen needs its own call. Until [attach] (app start) it does nothing.
+ */
+object FeatureMarks {
+    private var seen: FeaturesSeen? = null
+
+    fun attach(features: FeaturesSeen) {
+        seen = features
+    }
+
+    private val screens = mapOf(
+        "tarawih" to FeatureKeys.TARAWIH,
+        "wallpaper" to FeatureKeys.WALLPAPER,
+        "khatm" to FeatureKeys.KHATM,
+        "khatm_by_prayers" to FeatureKeys.KHATM,
+        "hard_drill" to FeatureKeys.DRILL,
+        "quiz" to FeatureKeys.QUIZ,
+        "tafsir" to FeatureKeys.TAFSIR,
+        "ramadan" to FeatureKeys.RAMADAN,
+        "ramadan_nights" to FeatureKeys.RAMADAN,
+        "ramadan_summary" to FeatureKeys.RAMADAN,
+    )
+
+    private val events = mapOf(
+        "memory_saved" to FeatureKeys.MEMORY_MODE,
+        "audio_play_started" to FeatureKeys.LISTEN,
+    )
+
+    fun screen(name: String) {
+        val features = seen ?: return
+        screens[name]?.let(features::mark)
+    }
+
+    fun event(name: String) {
+        val features = seen ?: return
+        events[name]?.let(features::mark)
     }
 }

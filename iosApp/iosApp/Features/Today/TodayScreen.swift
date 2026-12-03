@@ -14,6 +14,7 @@ struct TodayScreen: View {
     /// The one `HomeModel` of the app (created by `MainTabs`).
     @Environment(HomeModel.self) private var home
     @LazyModel private var season = SeasonCardModel()
+    @LazyModel private var banner = BannerModel()
     @State private var goalsOpen = false
     @State private var addOpen = false
     @State private var listenOpen = false
@@ -31,6 +32,7 @@ struct TodayScreen: View {
         let ui = model.ui.value
         list(ui)
         .qhListBackground()
+        .task(id: BannerModel.bindKey(copy.language)) { banner.bind(copy.language) }
         // The mockup draws its own header: the date row with "Edit" (and "+" in the edit mode), then the large title.
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $goalsOpen) { GoalsSheet(model: model, actions: actions) { goalsOpen = false } }
@@ -124,6 +126,7 @@ struct TodayScreen: View {
                             .transition(.opacity)
                     }
                     seasonCard.row(bottom: QhSpacing.x3)
+                    BannerCard(model: banner, onOpen: actions.openLink).row(bottom: QhSpacing.x3)
                 } else {
                     editRows(ui)
                 }

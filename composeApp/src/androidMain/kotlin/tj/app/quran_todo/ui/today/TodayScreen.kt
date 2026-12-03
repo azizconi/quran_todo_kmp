@@ -309,6 +309,7 @@ fun TodayScreen(
                     item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
                 }
                 item(key = "season") { TodaySeasonCard(actions) }
+                item(key = "banner") { tj.app.quran_todo.ui.banners.TodayBannerCard() }
             }
         }
 

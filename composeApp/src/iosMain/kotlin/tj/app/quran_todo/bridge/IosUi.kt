@@ -105,6 +105,7 @@ object IosUi {
     fun bookmarks(): BookmarksViewModel = create(BookmarksViewModel::class) { koin.get() }
     fun khatm(): KhatmViewModel = create(KhatmViewModel::class) { koin.get() }
     fun seasonCard(): SeasonCardViewModel = create(SeasonCardViewModel::class) { koin.get() }
+    fun banner(): tj.app.quran_todo.banners.BannerViewModel = create(tj.app.quran_todo.banners.BannerViewModel::class) { koin.get() }
     fun ramadan(): RamadanViewModel = create(RamadanViewModel::class) { koin.get() }
     fun progress(): ProgressViewModel = create(ProgressViewModel::class) { koin.get() }
     fun analytics(): AnalyticsViewModel = create(AnalyticsViewModel::class) { koin.get() }

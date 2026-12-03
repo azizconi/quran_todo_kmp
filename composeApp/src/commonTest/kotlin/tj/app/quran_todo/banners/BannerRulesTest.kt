@@ -187,6 +187,24 @@ class BannerRulesTest {
     }
 
     @Test
+    fun featureMarksComeFromScreensAndEvents() {
+        val seen = FeaturesSeen(MemoryKeyValueStore())
+        FeatureMarks.attach(seen)
+        FeatureMarks.screen("tarawih")
+        FeatureMarks.screen("ramadan_nights")
+        FeatureMarks.event("memory_saved")
+        FeatureMarks.screen("settings")
+        assertEquals(setOf(FeatureKeys.TARAWIH, FeatureKeys.RAMADAN, FeatureKeys.MEMORY_MODE), seen.all())
+    }
+
+    @Test
+    fun firstDayIsWrittenOnce() {
+        val store = MemoryKeyValueStore()
+        assertEquals(today, BannerState(store).firstDay(today))
+        assertEquals(today, BannerState(store).firstDay(today + 5))
+    }
+
+    @Test
     fun repositoryKeepsTheLastGoodFile() = runTest {
         val good = """{"version":1,"banners":[{"id":"a","link":"quranhifz://memorize","text":{"en":{"title":"T","button":"B"}},"futureField":1}]}"""
         var body = good

@@ -98,9 +98,16 @@ actual object AppTelemetry {
         gate.setEnabled(enabled)
     }
 
-    actual fun logScreen(screenName: String, params: Map<String, String>) = gate.logScreen(screenName, params)
+    actual fun logScreen(screenName: String, params: Map<String, String>) {
+        // The banners: a screen of a feature marks it as used (FeaturesSeen).
+        runCatching { tj.app.quran_todo.banners.FeatureMarks.screen(screenName) }
+        gate.logScreen(screenName, params)
+    }
 
-    actual fun logEvent(name: String, params: Map<String, String>) = gate.logEvent(name, params)
+    actual fun logEvent(name: String, params: Map<String, String>) {
+        runCatching { tj.app.quran_todo.banners.FeatureMarks.event(name) }
+        gate.logEvent(name, params)
+    }
 
     actual fun appForeground() = gate.appForeground()
 

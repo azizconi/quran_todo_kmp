@@ -10,6 +10,10 @@ import tj.app.quran_todo.season.SeasonStoreQualifier
 import tj.app.quran_todo.season.SeasonNotifyController
 import tj.app.quran_todo.season.SeasonPrefs
 import tj.app.quran_todo.season.seasonModule
+import tj.app.quran_todo.banners.BannerAppInfo
+import tj.app.quran_todo.banners.BannerPlatform
+import tj.app.quran_todo.banners.BannerStoreQualifier
+import tj.app.quran_todo.banners.bannerModule
 import tj.app.quran_todo.season.seasonScreensModule
 import tj.app.quran_todo.khatm.HijriConverter
 import tj.app.quran_todo.bridge.IosTranslationVoice
@@ -55,4 +59,11 @@ val iosUiPlatformModule = module {
     single { SeasonNotifyController(prefs = get(), planner = get()) }
     single { RegionProvider { NSLocale.currentLocale.countryCode?.takeIf { it.isNotBlank() } } }
     single(SeasonStoreQualifier) { iosPrefs(UiPrefs.PREFS_NAME) }
+    // The banners of Today (PROMO_BANNERS_PLAN): their file and memory in the same file as UiPrefs.
+    includes(bannerModule)
+    single(BannerStoreQualifier) { iosPrefs(UiPrefs.PREFS_NAME) }
+    single {
+        val version = platform.Foundation.NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
+        BannerAppInfo(BannerPlatform.IOS, version.orEmpty())
+    }
 }

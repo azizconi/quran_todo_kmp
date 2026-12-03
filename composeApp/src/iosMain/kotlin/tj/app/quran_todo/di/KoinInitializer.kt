@@ -12,6 +12,9 @@ import platform.Foundation.NSUserDefaults
 import tj.app.quran_todo.season.CalendarRepository
 import tj.app.quran_todo.season.DebugDay
 import tj.app.quran_todo.season.refreshAtStart
+import tj.app.quran_todo.banners.BannerRepository
+import tj.app.quran_todo.banners.FeaturesSeen
+import tj.app.quran_todo.banners.startBanners
 import tj.app.quran_todo.ui.platform.iosPrefs
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.UiPrefs
@@ -43,5 +46,9 @@ fun InitKoinIos() {
     // The season calendar file (task S): a plain GET when due, in the background, failures ignored.
     CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
         runCatching { KoinPlatform.getKoin().get<CalendarRepository>().refreshAtStart() }
+    }
+    // The banners of Today: the feature marks start, and banners.json is fetched once a day (a plain GET), failures ignored.
+    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        runCatching { KoinPlatform.getKoin().let { startBanners(it.get<BannerRepository>(), it.get<FeaturesSeen>()) } }
     }
 }

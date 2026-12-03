@@ -72,10 +72,12 @@ actual object AppTelemetry {
     }
 
     actual fun logScreen(screenName: String, params: Map<String, String>) {
+        runCatching { tj.app.quran_todo.banners.FeatureMarks.screen(screenName) }
         pending.submit { gate.logScreen(screenName, params) }
     }
 
     actual fun logEvent(name: String, params: Map<String, String>) {
+        runCatching { tj.app.quran_todo.banners.FeatureMarks.event(name) }
         pending.submit { gate.logEvent(name, params) }
     }
 

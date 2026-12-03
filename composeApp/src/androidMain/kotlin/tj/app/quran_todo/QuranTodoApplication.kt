@@ -65,6 +65,16 @@ class QuranTodoApplication: Application() {
         Thread({
             runCatching { kotlinx.coroutines.runBlocking { KoinPlatform.getKoin().get<CalendarRepository>().refreshAtStart() } }
         }, "season-calendar").start()
+        // The banners of Today: the feature marks start, and banners.json is fetched once a day (a plain GET), failures ignored.
+        Thread({
+            runCatching {
+                kotlinx.coroutines.runBlocking {
+                    KoinPlatform.getKoin().let {
+                        tj.app.quran_todo.banners.startBanners(it.get(), it.get())
+                    }
+                }
+            }
+        }, "banners").start()
 
         HifzStartup.importLegacyInBackground { KoinPlatform.getKoin().get<HifzRepository>() }
 
