@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quran Hifz — memorize the Quran, one lesson a day</title>
 <meta name="description" content="Quran Hifz helps you memorize the Quran step by step: a lesson every day, review on the right day, recite from memory by voice. For iPhone and Android.">
-<meta name="theme-color" content="#040B0A">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quran Hifz">
 <meta property="og:description" content="Memorize the Quran step by step. One lesson a day.">
@@ -14,270 +14,142 @@
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div class="prog" id="prog"></div>
 
 <nav id="nav">
-  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
-  <div class="links">
-    <a href="#method" data-i="n1">Method</a><a href="#memory" data-i="n2">From memory</a><a href="#story" data-i="n3">Features</a><a href="#gallery" data-i="n4">Screens</a>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
+    <div class="sp"></div>
+    <div class="lang" id="lang">
+      <button class="lbtn" id="lbtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="lcur">EN</span></button>
+      <div class="lmenu" id="lmenu" role="listbox"></div>
+    </div>
+    <a class="navcta" href="#get" data-i="nav_cta">Get the app</a>
   </div>
-  <div class="sp"></div>
-  <div class="lang" id="lang">
-    <button class="lbtn" id="lbtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="lcur">EN</span></button>
-    <div class="lmenu" id="lmenu" role="listbox"></div>
-  </div>
-  <a class="btn" href="#get" data-i="nav_cta">Get the app</a>
 </nav>
 
-<!-- ================= HERO ================= -->
+<!-- HERO -->
 <header class="hero" id="top">
-  <div class="mesh"></div>
-  <div class="rays"></div>
-  <svg class="medal" id="medal" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-  <div class="spot" id="spot"></div>
   <div class="wrap">
-    <span class="pill"><b>Hifz</b><span data-i="pill">A lesson ready every morning</span></span>
+    <p class="eyebrow">Quran Hifz</p>
     <h1 id="h1"></h1>
     <p class="lead" data-i="lead">New, recent and review — the way hifz has always been taught. Recite from memory by voice, and what you learn stays with you.</p>
     <div class="stores" data-stores></div>
   </div>
-  <div class="stage" id="stage">
-    <svg class="arch" viewBox="0 0 560 800" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9BE62"/><stop offset=".6" stop-color="#3DDC97" stop-opacity=".6"/><stop offset="1" stop-color="#3DDC97" stop-opacity="0"/></linearGradient>
-        <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DDC97" stop-opacity=".10"/><stop offset="1" stop-color="#3DDC97" stop-opacity="0"/></linearGradient>
-      </defs>
-      <path class="fill" d="M20 800 V330 C20 190 150 110 280 10 C410 110 540 190 540 330 V800 Z"/>
-      <path d="M20 800 V330 C20 190 150 110 280 10 C410 110 540 190 540 330 V800"/>
-      <path class="i2" d="M52 800 V340 C52 216 166 140 280 54 C394 140 508 216 508 340 V800"/>
-    </svg>
-    <div class="ph l"><div class="scr"><img data-shot="02_memory" alt=""></div></div>
-    <div class="ph r"><div class="scr"><img data-shot="05_listen" alt=""></div></div>
-    <div class="ph c" id="heroPhone"><div class="scr"><img data-shot="01_today" alt="Quran Hifz"></div></div>
-    <div class="float f1"><div class="in"><span data-i="pop1">Today's lesson</span><small data-i="pop1s">≈15 min</small>
-      <div class="chips"><span class="chip c-new" data-i="b_new">New</span><span class="chip c-rec" data-i="b_rec">Recent</span><span class="chip c-rev" data-i="b_rev">Review</span></div></div></div>
-    <div class="float f2"><div class="in"><div class="row">
-      <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="#E8E1D2"/><circle id="heroRing" cx="22" cy="22" r="18" stroke="#10785A" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 22 22)" style="transition:stroke-dashoffset 2.4s cubic-bezier(.16,1,.3,1) 1.6s"/></svg>
-      <div><span data-i="pop2">Al-Ikhlas</span><small data-i="pop2s">4 ayahs · from memory</small></div></div></div></div>
-    <div class="float f3"><div class="in"><span class="ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i="remember">I remember</span></span></div></div>
-    <div class="heroFade"></div>
+  <div class="hero-phone" id="heroWrap">
+    <div class="phone" id="heroPhone"><img data-shot="01_today" alt="Quran Hifz — Today"></div>
   </div>
 </header>
 
-<!-- ================= MARQUEE ================= -->
-<div class="marq" aria-hidden="true"><div class="row" id="mq1"></div><div class="row b" id="mq2"></div></div>
-
-<!-- ================= METHOD ================= -->
-<section class="sec" id="method" style="--accent:var(--em)">
-  <div class="wrap center">
-    <div class="kicker rv" data-i="k_blocks">Sabaq · Sabqi · Manzil</div>
-    <h2 class="rv d1"><span data-i="h_b1">Three parts.</span><br><em class="s" data-i="h_b2">Nothing forgotten.</em></h2>
-    <p class="sub rv d2" data-i="s_blocks">The lesson follows the way hifz has always been taught: something new, the last weeks again, and what you learned before in a circle.</p>
-    <div class="bento">
-      <div class="gc rv" style="--c:var(--em)">
-        <div class="viz"><div class="v1" id="v1"></div></div>
-        <span class="tag" data-i="b1t">Sabaq</span>
-        <h3 data-i="b1h">New</h3>
-        <p data-i="b1p">A short passage for today. Listen, read, then recall it in parts of 2–3 ayahs.</p>
-      </div>
-      <div class="gc rv d1" style="--c:var(--gold)">
-        <div class="viz"><div class="v2"><div class="track">
-          <div class="ln"><i></i></div>
-          <div class="p" style="left:6%"><b>1</b><span data-i="dd">day</span></div>
-          <div class="p" style="left:28%"><b>3</b></div>
-          <div class="p" style="left:50%"><b>7</b></div>
-          <div class="p" style="left:72%"><b>14</b></div>
-          <div class="p" style="left:94%"><b>30</b><span data-i="ds">days</span></div>
-        </div></div></div>
-        <span class="tag" data-i="b2t">Sabqi</span>
-        <h3 data-i="b2h">Recent</h3>
-        <p data-i="b2p">Passages from the last weeks come back after 1, 3, 7, 14 and 30 days.</p>
-      </div>
-      <div class="gc rv d2" style="--c:var(--sky)">
-        <div class="viz"><div class="v3"><svg viewBox="0 0 200 200" id="v3"></svg><div class="ctr"><div><b>30</b><span data-i="juz">juz in a circle</span></div></div></div></div>
-        <span class="tag" data-i="b3t">Manzil</span>
-        <h3 data-i="b3h">Review</h3>
-        <p data-i="b3p">What you know well goes round in a circle by mushaf pages, so nothing is lost.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= MEMORY ================= -->
-<section class="sec" id="memory" style="--accent:var(--em);padding-top:0">
-  <div class="wrap mem">
-    <div class="rv">
-      <div class="mushaf" id="mushaf">
-        <div class="frame">سُورَةُ ٱلْإِخْلَاصِ</div>
-        <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-        <div class="ayat" id="ayat"></div>
-        <div class="listen">
-          <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
-          <div><b id="lsTitle">From memory · ayah 1</b><span id="lsMsg"></span></div>
-          <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-    </div>
-    <div>
-      <div class="kicker rv" data-i="k_mem">From memory</div>
-      <h2 class="rv d1"><span data-i="h_m1">Recite aloud.</span><br><em class="s" data-i="h_m2">Words open with your voice.</em></h2>
-      <p class="sub rv d2" data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p>
-      <ul class="points">
-        <li class="rv d2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b data-i="pm1b">Follow my reading.</b> <span data-i="pm1">Read from the text: the highlight and the pages follow your voice.</span></span></li>
-        <li class="rv d3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span><b data-i="pm2b">Check yourself by voice.</b> <span data-i="pm2">Skipped, replaced and extra words are marked.</span></span></li>
-        <li class="rv d4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b data-i="pm3b">On your phone.</b> <span data-i="pm3">Your voice is processed on the device and is not saved.</span></span></li>
-      </ul>
-      <p class="note rv" data-i="mem_note">The app compares words, not tajweed or vowel marks. It does not replace a teacher.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= STORY ================= -->
-<section id="story">
-  <div class="wrap story">
-    <div class="sticky">
-      <div class="halo"></div>
-      <div class="bignum" id="bignum">١</div>
-      <svg class="sarch" viewBox="0 0 440 760" preserveAspectRatio="none" aria-hidden="true"><path d="M10 760 V300 C10 170 120 100 220 10 C320 100 430 170 430 300 V760"/></svg>
-      <div class="ph" id="storyPhone"><div class="scr"><img data-shot="01_today" alt=""><img class="out" alt=""></div></div>
-      <div class="rail" id="rail"></div>
-    </div>
-    <div class="steps" id="steps">
-      <div class="step" data-shot="01_today" data-c="em" data-n="١">
-        <div class="k" data-i="s1k">Today</div>
-        <h3><span data-i="s1a">Open the app.</span><br><em class="s" data-i="s1b">Your lesson is ready.</em></h3>
-        <p data-i="s1p">One card shows what to learn, what to repeat and how long it takes. A reminder comes at your time and stays silent when the lesson is done.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="01_today" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="03_review" data-c="gold" data-n="٢">
-        <div class="k" data-i="s2k">Plan</div>
-        <h3><span data-i="s2a">A plan that fits you.</span><br><em class="s" data-i="s2b">With a finish date.</em></h3>
-        <p data-i="s2p">Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a date, and see when you will finish.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="03_review" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="05_listen" data-c="cyan" data-n="٣">
-        <div class="k" data-i="s3k">Listen</div>
-        <h3><span data-i="s3a">Listen to the reciter.</span><br><em class="s" data-i="s3b">Then it is your turn.</em></h3>
-        <p data-i="s3p">Each word lights up as it is recited. Echo mode: the reciter reads, then you. Repeat a passage as many times as you need.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="05_listen" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="04_follow" data-c="violet" data-n="٤">
-        <div class="k" data-i="s4k">Mushaf</div>
-        <h3><span data-i="s4a">Like the printed Quran.</span><br><em class="s" data-i="s4b">Pages turn as you read.</em></h3>
-        <p data-i="s4p">604 mushaf pages in printed fonts, tajweed in colour, or clear large text. Read aloud and the highlight follows your voice.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="04_follow" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="13_feed" data-c="sky" data-n="٥">
-        <div class="k" data-i="s5k">Meaning</div>
-        <h3><span data-i="s5a">The meaning of every ayah.</span><br><em class="s" data-i="s5b">In your language.</em></h3>
-        <p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="13_feed" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="09_report" data-c="amber" data-n="٦">
-        <div class="k" data-i="s6k">Report</div>
-        <h3><span data-i="s6a">A report for your teacher.</span><br><em class="s" data-i="s6b">In one tap.</em></h3>
-        <p data-i="s6p">What you learned, what you reviewed and where it is hard. Send it as an image, PDF or text.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="09_report" alt="" loading="lazy"></div></div></div>
-      </div>
-      <div class="step" data-shot="10_daily" data-c="em" data-n="٧">
-        <div class="k" data-i="s7k">Every day</div>
-        <h3><span data-i="s7a">An ayah every day.</span><br><em class="s" data-i="s7b">On your screen.</em></h3>
-        <p data-i="s7p">A wallpaper, a widget or a quiet notification with an ayah, so the Quran stays in front of you all day.</p>
-        <div class="mph"><div class="ph"><div class="scr"><img data-shot="10_daily" alt="" loading="lazy"></div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= STATS ================= -->
-<section class="sec" style="padding-top:40px">
-  <div class="wrap stats">
-    <div class="gc stat rv" style="--c:var(--em)"><b data-count="604">604</b><span data-i="st1">mushaf pages</span></div>
-    <div class="gc stat rv d1" style="--c:var(--gold)"><b data-count="6236">6236</b><span data-i="st2">ayahs, the Arabic text inside</span></div>
-    <div class="gc stat rv d2" style="--c:var(--sky)"><b data-count="24">24</b><span data-i="st3">languages of translation</span></div>
-    <div class="gc stat rv d3" style="--c:var(--violet)"><b data-count="5">5</b><span data-i="st4">languages of the app</span></div>
-  </div>
-</section>
-
-<!-- ================= GALLERY ================= -->
-<section class="gal" id="gallery">
-  <div class="pin">
-    <div class="wrap head">
-      <div class="kicker rv" style="--accent:var(--gold)" data-i="k_gal">Inside the app</div>
-      <h2 class="rv d1" style="margin-bottom:0"><span data-i="h_g1">Calm screens.</span> <em class="s" style="color:var(--gold)" data-i="h_g2">Nothing extra.</em></h2>
-    </div>
-    <div class="track" id="track"></div>
-    <div class="bar"><i id="galbar"></i></div>
-  </div>
-</section>
-
-<!-- ================= MORE ================= -->
-<section class="sec" id="more" style="--accent:var(--em)">
+<!-- THREE PARTS -->
+<section class="sec gray" id="method">
   <div class="wrap">
-    <div class="kicker rv" data-i="k_more">And more</div>
-    <h2 class="rv d1"><span data-i="h_mo1">Everything for hifz.</span><br><em class="s" data-i="h_mo2">In one quiet app.</em></h2>
-    <div class="more">
-      <div class="gc ram w2 h2 rv" style="--c:var(--gold)">
-        <div class="crescent"></div>
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
-        <div class="nights" id="nights"></div>
-        <h3 data-i="c1h">Ramadan: taraweeh and khatm</h3>
-        <p data-i="c1p">A 30-night khatm in one tap, a juz for each night and a log of your taraweeh.</p>
-      </div>
-      <div class="gc rv d1" style="--c:var(--cyan)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
-        <div class="wave" id="wave"></div>
-        <h3 data-i="c8h">Famous reciters</h3><p data-i="c8p">Alafasy, Sudais, Shuraym, Abdul Basit, Minshawi and more.</p>
-      </div>
-      <div class="gc rv d2" style="--c:var(--violet)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></div>
-        <h3 data-i="c2h">Tests</h3><p data-i="c2p">Continue the ayah, name the next one, put ayahs in order, tell similar ayahs apart.</p>
-      </div>
-      <div class="gc rv" style="--c:var(--em)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
-        <div class="map" id="map"></div>
-        <h3 data-i="c3h">Progress</h3><p data-i="c3p">Days in a row, a map of the whole Quran and progress by juz.</p>
-      </div>
-      <div class="gc rv d1" style="--c:var(--gold)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
-        <div class="tj"><span style="color:#3DDC97">ٱللَّهُ</span> <span style="color:#E9BE62">ٱلصَّمَدُ</span></div>
-        <h3 data-i="c4h">Tajweed in colour</h3><p data-i="c4p">Rules shown in colour on the page, with a legend.</p>
-      </div>
-      <div class="gc w2 rv d2" style="--c:var(--sky)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-        <div class="langs"><span>English</span><span>Русский</span><span>Türkçe</span><span>Тоҷикӣ</span><span>Oʻzbekcha</span></div>
-        <h3 data-i="c7h">In your language, and offline</h3><p data-i="c7p">The app speaks five languages. The Arabic text is inside; audio and translations can be downloaded ahead.</p>
-      </div>
-      <div class="gc w2 rv" style="--c:var(--amber)">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
-        <h3 data-i="c6h">Widgets and reminders</h3><p data-i="c6p">Today's lesson and your days in a row on the home screen. A reminder at your time, silent when the lesson is done.</p>
-      </div>
+    <div class="head rv">
+      <p class="kicker" data-i="k_blocks">Sabaq · Sabqi · Manzil</p>
+      <h2><span data-i="h_b1">Three parts.</span> <span class="g" data-i="h_b2">Nothing forgotten.</span></h2>
+      <p class="sub" data-i="s_blocks">The lesson follows the way hifz has always been taught: something new, the last weeks again, and what you learned before in a circle.</p>
+    </div>
+    <div class="three">
+      <div class="part rv"><span class="dot" style="background:#10785A"></span><h3 data-i="b1h">New</h3><p data-i="b1p">A short passage for today. Listen, read, then recall it in parts of 2–3 ayahs.</p></div>
+      <div class="part rv d1"><span class="dot" style="background:#B07822"></span><h3 data-i="b2h">Recent</h3><p data-i="b2p">Passages from the last weeks come back after 1, 3, 7, 14 and 30 days.</p></div>
+      <div class="part rv d2"><span class="dot" style="background:#2D5BA8"></span><h3 data-i="b3h">Review</h3><p data-i="b3p">What you know well goes round in a circle by mushaf pages, so nothing is lost.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ================= FINAL ================= -->
-<section class="final" id="get">
-  <div class="mesh"></div>
-  <div class="kufi"></div>
+<!-- FROM MEMORY (dark) -->
+<section class="sec dark" id="memory">
   <div class="wrap">
-    <div class="kicker rv" style="--accent:var(--gold)" data-i="k_get">Start today</div>
-    <h2 class="rv d1"><span data-i="h_get1">Your first lesson is</span> <em class="s" data-i="h_get2">one tap away.</em></h2>
-    <p class="sub rv d2" style="margin-inline:auto" data-i="s_get">Choose what to learn, and the app keeps the schedule.</p>
-    <div class="stores rv d3" data-stores></div>
-    <div class="qr rv d4"><img src="assets/qr.svg" alt="QR"><div><b data-i="qr1">On a computer?</b><span data-i="qr2">Scan with your phone camera.</span></div></div>
+    <div class="head rv">
+      <p class="kicker" data-i="k_mem">From memory</p>
+      <h2><span data-i="h_m1">Recite aloud.</span><br><span class="g" data-i="h_m2">Words open with your voice.</span></h2>
+      <p class="sub" data-i="s_mem">A mushaf page with the ayahs hidden. Read from memory: a correct word opens, a mistake is marked and waits for you.</p>
+    </div>
+    <div class="mushaf rv" id="mushaf">
+      <div class="frame">سُورَةُ ٱلْإِخْلَاصِ</div>
+      <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div class="ayat" id="ayat"></div>
+      <div class="listen">
+        <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></div>
+        <div><b id="lsTitle">From memory · ayah 1</b><span id="lsMsg"></span></div>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="rv"><h4 data-i="pm1b">Follow my reading.</h4><p data-i="pm1">Read from the text: the highlight and the pages follow your voice.</p></div>
+      <div class="rv d1"><h4 data-i="pm2b">Check yourself by voice.</h4><p data-i="pm2">Skipped, replaced and extra words are marked.</p></div>
+      <div class="rv d2"><h4 data-i="pm3b">On your phone.</h4><p data-i="pm3">Your voice is processed on the device and is not saved.</p></div>
+    </div>
+    <p class="note rv" data-i="mem_note">The app compares words, not tajweed or vowel marks. It does not replace a teacher.</p>
   </div>
 </section>
+
+<!-- FEATURE TILES -->
+<section class="sec" id="features">
+  <div class="wrap tiles">
+    <article class="tile rv">
+      <div class="tt"><p class="kicker" data-i="s2k">Plan</p><h3><span data-i="s2a">A plan that fits you.</span> <span class="g" data-i="s2b">With a finish date.</span></h3><p data-i="s2p">Juz Amma, Juz Tabarak, the whole Quran or your own surahs. Set a pace in ayahs a day or a date, and see when you will finish.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="03_review" alt="" loading="lazy"></div></div>
+    </article>
+    <article class="tile rv d1">
+      <div class="tt"><p class="kicker" data-i="s3k">Listen</p><h3><span data-i="s3a">Listen to the reciter.</span> <span class="g" data-i="s3b">Then it is your turn.</span></h3><p data-i="s3p">Each word lights up as it is recited. Echo mode: the reciter reads, then you. Repeat a passage as many times as you need.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="05_listen" alt="" loading="lazy"></div></div>
+    </article>
+    <article class="tile rv">
+      <div class="tt"><p class="kicker" data-i="s4k">Mushaf</p><h3><span data-i="s4a">Like the printed Quran.</span> <span class="g" data-i="s4b">Pages turn as you read.</span></h3><p data-i="s4p">604 mushaf pages in printed fonts, tajweed in colour, or clear large text. Read aloud and the highlight follows your voice.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="04_follow" alt="" loading="lazy"></div></div>
+    </article>
+    <article class="tile rv d1">
+      <div class="tt"><p class="kicker" data-i="s5k">Meaning</p><h3><span data-i="s5a">The meaning of every ayah.</span> <span class="g" data-i="s5b">In your language.</span></h3><p data-i="s5p">Translations of the meanings in 24 languages from reviewed sources, and tafsir: as-Sa'di, Ibn Kathir (abridged), al-Mukhtasar, al-Muyassar.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="13_feed" alt="" loading="lazy"></div></div>
+    </article>
+    <article class="tile rv">
+      <div class="tt"><p class="kicker" data-i="s6k">Report</p><h3><span data-i="s6a">A report for your teacher.</span> <span class="g" data-i="s6b">In one tap.</span></h3><p data-i="s6p">What you learned, what you reviewed and where it is hard. Send it as an image, PDF or text.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="09_report" alt="" loading="lazy"></div></div>
+    </article>
+    <article class="tile rv d1">
+      <div class="tt"><p class="kicker" data-i="s7k">Every day</p><h3><span data-i="s7a">An ayah every day.</span> <span class="g" data-i="s7b">On your screen.</span></h3><p data-i="s7p">A wallpaper, a widget or a quiet notification with an ayah, so the Quran stays in front of you all day.</p></div>
+      <div class="crop"><div class="phone sm"><img data-shot="10_daily" alt="" loading="lazy"></div></div>
+    </article>
+  </div>
+</section>
+
+<!-- MORE -->
+<section class="sec gray">
+  <div class="wrap">
+    <div class="head rv">
+      <h2><span data-i="h_mo1">Everything for hifz.</span> <span class="g" data-i="h_mo2">In one quiet app.</span></h2>
+    </div>
+    <div class="grid">
+      <div class="it rv"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><h4 data-i="c1h">Ramadan: taraweeh and khatm</h4><p data-i="c1p">A 30-night khatm in one tap, a juz for each night and a log of your taraweeh.</p></div>
+      <div class="it rv d1"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><h4 data-i="c8h">Famous reciters</h4><p data-i="c8p">Alafasy, Sudais, Shuraym, Abdul Basit, Minshawi and more.</p></div>
+      <div class="it rv d2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg><h4 data-i="c2h">Tests</h4><p data-i="c2p">Continue the ayah, name the next one, put ayahs in order, tell similar ayahs apart.</p></div>
+      <div class="it rv"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg><h4 data-i="c3h">Progress</h4><p data-i="c3p">Days in a row, a map of the whole Quran and progress by juz.</p></div>
+      <div class="it rv d1"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><h4 data-i="c4h">Tajweed in colour</h4><p data-i="c4p">Rules shown in colour on the page, with a legend.</p></div>
+      <div class="it rv d2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><h4 data-i="c7h">In your language, and offline</h4><p data-i="c7p">The app speaks five languages. The Arabic text is inside; audio and translations can be downloaded ahead.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="sec final" id="get">
+  <div class="wrap">
+    <img class="appicon rv" src="assets/icon.png" alt="Quran Hifz">
+    <h2 class="rv d1"><span data-i="h_get1">Your first lesson is</span> <span class="g" data-i="h_get2">one tap away.</span></h2>
+    <p class="sub rv d2" data-i="s_get">Choose what to learn, and the app keeps the schedule.</p>
+    <div class="stores rv d2" data-stores></div>
+    <div class="qr rv d3"><img src="assets/qr.svg" alt="QR"><div><b data-i="qr1">On a computer?</b><span data-i="qr2">Scan with your phone camera.</span></div></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon.png" alt="">Quran Hifz</a>
+    <span>© Quran Hifz</span>
     <div class="sp"></div>
     <a href="https://www.instagram.com/quran_hifz.app/">Instagram</a>
-    <a href="support/" data-i="f_support">Support</a>
+    <a href="support/" id="supportLink" data-i="f_support">Support</a>
     <a href="privacy/" id="privacyLink" data-i="f_privacy">Privacy</a>
   </div>
 </footer>
