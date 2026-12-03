@@ -5,13 +5,17 @@
 <meta property="og:description" content="Memorize the Quran step by step.">
 <meta property="og:image" content="https://azizconi.github.io/quran_todo_kmp/assets/icon.png">
 <style>html,body{margin:0;height:100%;background:#050E0C}</style>
+<script src="../assets/analytics.js"></script>
 <script>
 (function(){
   var ua=navigator.userAgent||"", ipad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
   var to = (/iPhone|iPad|iPod/.test(ua)||ipad) ? "https://apps.apple.com/app/id6797550498"
          : /Android/.test(ua) ? "https://play.google.com/store/apps/details?id=tj.app.quran_todo&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio"
          : "../";
-  location.replace(to);
+  var gone = false, go = function () { if (!gone) { gone = true; location.replace(to); } };
+  /* counted in GA as store_redirect (where the bio link sent the visitor), then off to the store */
+  if (window.qhGA && window.qhTrack) { window.qhTrack("store_redirect", { to: /apple/.test(to) ? "app_store" : /google/.test(to) ? "google_play" : "landing" }, go); setTimeout(go, 900); }
+  else go();
 })();
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
