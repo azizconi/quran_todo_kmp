@@ -34,7 +34,11 @@ val BannerStoreQualifier = named("banner_store")
  * `HttpClient`; the season module gives the calendar and [SeasonPrefs]. Android declares the view model again with its debug day.
  */
 val bannerModule = module {
-    single { BannerRepository(client = get(), store = get(BannerStoreQualifier), nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
+    single {
+        BannerRepository(
+            client = get(), store = get(BannerStoreQualifier), nowMillis = { Clock.System.now().toEpochMilliseconds() }, images = get(),
+        )
+    }
     single { BannerState(get(BannerStoreQualifier)) }
     single { FeaturesSeen(get(BannerStoreQualifier)).also(FeatureMarks::attach) }
     factory {
@@ -45,10 +49,11 @@ val bannerModule = module {
     }
 }
 
-/** App start (background): [FeatureMarks] starts listening, and the file is fetched when due. Never throws. */
+/** App start (background): [FeatureMarks] starts listening, the file is fetched when due, and its photos are downloaded. Never throws. */
 suspend fun startBanners(repository: BannerRepository, features: FeaturesSeen) {
     FeatureMarks.attach(features)
     repository.refreshIfDue()
+    repository.ensureImages()
 }
 
 /** The banner of the home screen; [choice] null shows nothing. */
@@ -88,7 +93,11 @@ class BannerViewModel(
         Day(day, BannerSeasons.keys(seasons), SeasonCards.pick(seasons, minuteOfDay(), khatm, closed) != null)
     }
 
-    val ui: StateFlow<BannerUi> = combine(days, repository.files, state.memories, features.seen, person) { day, file, memory, seen, who ->
+    private data class Inputs(val file: BannerFile?, val images: Map<String, String>)
+
+    private val inputs: Flow<Inputs> = combine(repository.files, repository.imagesReady, ::Inputs)
+
+    val ui: StateFlow<BannerUi> = combine(days, inputs, state.memories, features.seen, person) { day, input, memory, seen, who ->
         if (who == null) return@combine BannerUi(day.day)
         val context = BannerContext(
             epochDay = day.day,
@@ -101,7 +110,7 @@ class BannerViewModel(
             seasons = day.seasons,
             hasSeasonCard = day.hasSeasonCard,
         )
-        BannerUi(day.day, BannerRules.pick(file, context, memory))
+        BannerUi(day.day, BannerRules.pick(input.file, context, memory, input.images))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BannerUi(ticker.day.value))
 
     /** The interface language code (`ru`) and whether the person has Hifz+ (always false on Android). */

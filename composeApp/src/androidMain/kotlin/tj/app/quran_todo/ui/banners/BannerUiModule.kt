@@ -17,6 +17,7 @@ import tj.app.quran_todo.ui.state.UiPrefs
 val bannerUiModule = module {
     includes(bannerModule)
     single<KeyValueStore>(BannerStoreQualifier) { SharedPreferencesStore(androidContext(), UiPrefs.PREFS_NAME) }
+    single<tj.app.quran_todo.banners.BannerImageStore> { AndroidBannerImageStore(androidContext()) }
     single {
         val context = androidContext()
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()

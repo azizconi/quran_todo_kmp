@@ -3,7 +3,19 @@ package tj.app.quran_todo.ui.banners
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +85,10 @@ internal fun TodayBannerCard(modifier: Modifier = Modifier) {
     val open: () -> Unit = {
         viewModel.tapped()?.let { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
     }
+    if (choice.hasPhoto) {
+        BannerPhotoCard(choice, showText = true, onOpen = tracked("banner_open", open), onDismiss = tracked("banner_dismiss", viewModel::dismiss), modifier = modifier)
+        return
+    }
     QhCard(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = QhSpacing.card, top = QhSpacing.card, end = QhSpacing.x1, bottom = QhSpacing.card),
@@ -119,6 +135,11 @@ internal fun QuranBannerStrip(modifier: Modifier = Modifier) {
     val open: () -> Unit = {
         viewModel.tapped()?.let { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
     }
+    if (choice.hasPhoto) {
+        // A photo banner keeps its photo here too, without the words under it.
+        BannerPhotoCard(choice, showText = false, onOpen = tracked("quran_banner_open", open), onDismiss = tracked("quran_banner_dismiss", viewModel::dismiss), modifier = modifier)
+        return
+    }
     QhCard(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = QhSpacing.x3, top = QhSpacing.x1, end = QhSpacing.x1, bottom = QhSpacing.x1),
@@ -142,6 +163,48 @@ internal fun QuranBannerStrip(modifier: Modifier = Modifier) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = choice.text.button, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             IconButton(onClick = tracked("quran_banner_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/**
+ * A photo banner: the photo (its own width / height, so nothing jumps), the cross on it, and under it the title, a line and the button
+ * when the file has them. The photo itself opens the link too. The photo is a file on the device (downloaded before the banner shows).
+ */
+@Composable
+private fun BannerPhotoCard(choice: BannerChoice, showText: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = QhTheme.colors
+    val language = LocalAppLanguage.current
+    val path = choice.imagePath ?: return
+    val bitmap = remember(path) { runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() } ?: return
+    val text = choice.text
+    val shape = RoundedCornerShape(26.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(colors.surface)) {
+        Box {
+            Image(
+                bitmap = bitmap,
+                contentDescription = choice.label.ifBlank { null },
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(choice.banner.imageRatio.coerceAtLeast(0.5f))
+                    .clickable(role = Role.Button, onClick = onOpen),
+            )
+            IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(QhSpacing.x1).size(QhSpacing.minTouch)) {
+                Box(Modifier.size(30.dp).background(Color.Black.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        if (showText && text.title.isNotBlank()) {
+            Column(Modifier.padding(QhSpacing.card)) {
+                Text(text.title, style = QhTheme.type.title2, color = colors.ink)
+                if (text.body.isNotBlank()) Text(text.body, style = QhTheme.type.callout, color = colors.inkSecondary)
+                if (text.button.isNotBlank()) {
+                    Spacer(Modifier.height(QhSpacing.x3))
+                    QhButton(text = text.button, onClick = onOpen, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+                }
             }
         }
     }

@@ -62,6 +62,7 @@ val iosUiPlatformModule = module {
     // The banners of Today (PROMO_BANNERS_PLAN): their file and memory in the same file as UiPrefs.
     includes(bannerModule)
     single(BannerStoreQualifier) { iosPrefs(UiPrefs.PREFS_NAME) }
+    single<tj.app.quran_todo.banners.BannerImageStore> { tj.app.quran_todo.banners.IosBannerImageStore }
     single {
         val version = platform.Foundation.NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
         BannerAppInfo(BannerPlatform.IOS, version.orEmpty())

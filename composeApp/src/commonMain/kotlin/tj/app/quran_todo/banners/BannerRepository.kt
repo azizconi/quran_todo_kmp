@@ -1,6 +1,8 @@
 package tj.app.quran_todo.banners
 
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.http.contentType
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
@@ -26,12 +28,47 @@ class BannerRepository(
     private val client: HttpClient,
     private val store: KeyValueStore,
     private val nowMillis: () -> Long,
+    private val images: BannerImageStore = MemoryBannerImageStore(),
     private val url: String = BANNERS_FILE_URL,
 ) {
     private val _file = MutableStateFlow(store.getString(KEY_FILE, null)?.let(::decode))
 
     /** The last good file, or null; a new one arrives here after [refresh]. */
     val files: StateFlow<BannerFile?> = _file.asStateFlow()
+
+    private val _images = MutableStateFlow(readyImages(_file.value))
+
+    /** Photo url → its file on this device: only the photos already downloaded ([BannerRules.pick] skips the others). */
+    val imagesReady: StateFlow<Map<String, String>> = _images.asStateFlow()
+
+    private fun readyImages(file: BannerFile?): Map<String, String> =
+        file?.let(BannerRules::imageUrls).orEmpty().mapNotNull { url -> images.pathOf(BannerImageNames.of(url))?.let { url to it } }.toMap()
+
+    /**
+     * Downloads the photos of the current file that are not on the device yet (a plain GET each, an image of at most
+     * [BannerRules.MAX_IMAGE_BYTES]), and deletes the photos of banners that left the file. Never throws.
+     */
+    suspend fun ensureImages() {
+        val file = _file.value ?: return
+        val urls = BannerRules.imageUrls(file)
+        for (imageUrl in urls) {
+            val name = BannerImageNames.of(imageUrl)
+            if (images.pathOf(name) != null) continue
+            try {
+                val response = client.get(imageUrl)
+                if (!response.status.isSuccess()) continue
+                if (response.contentType()?.contentType?.equals("image", ignoreCase = true) == false) continue
+                val bytes = response.body<ByteArray>()
+                if (bytes.isEmpty() || bytes.size > BannerRules.MAX_IMAGE_BYTES) continue
+                images.save(name, bytes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+            }
+        }
+        runCatching { images.retainOnly(urls.map(BannerImageNames::of).toSet()) }
+        _images.value = readyImages(file)
+    }
 
     fun file(): BannerFile? = _file.value
 

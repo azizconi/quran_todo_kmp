@@ -41,7 +41,13 @@ data class BannerChoice(
     val link: String,
     /** The parsed `quranhifz://` link; null for an `https://` page. */
     val target: DeepLinkTarget?,
-)
+    /** The downloaded photo on this device (a file path); null for a banner without a photo. */
+    val imagePath: String? = null,
+    /** What a screen reader says for the photo. */
+    val label: String = text.alt.ifBlank { text.title },
+) {
+    val hasPhoto: Boolean get() = imagePath != null
+}
 
 /** Season keys of `banners.json`. */
 object BannerSeasons {
@@ -91,14 +97,23 @@ object BannerRules {
     /** The key of `minApp` / `maxApp` / `appVersions` that holds for every platform without its own key. */
     const val ALL_PLATFORMS = "all"
 
+    /** Photos come only from our own site (next to `banners.json`). */
+    val ALLOWED_IMAGE_HOSTS = setOf("azizconi.github.io")
+
+    const val DEFAULT_IMAGE_RATIO = 2f
+
+    /** A photo bigger than this is not downloaded (and its banner never shows). */
+    const val MAX_IMAGE_BYTES = 1_500_000
+
     /** The only web hosts a banner may open; anything else is dropped. */
     val ALLOWED_WEB_HOSTS = setOf("quranenc.com", "azizconi.github.io")
 
-    fun pick(file: BannerFile?, context: BannerContext, memory: BannerMemory): BannerChoice? {
+    /** [images]: photo url → its downloaded file ([BannerRepository.images]); a banner whose photo is not there yet is skipped. */
+    fun pick(file: BannerFile?, context: BannerContext, memory: BannerMemory, images: Map<String, String> = emptyMap()): BannerChoice? {
         if (file == null || file.version != SUPPORTED_VERSION || file.killSwitch) return null
         val eligible = file.banners
             .filter { it.id.isNotBlank() && it.id !in memory.dismissed && it.id !in seenEnough(memory, context.epochDay) }
-            .mapNotNull { choiceOf(it, context) }
+            .mapNotNull { choiceOf(it, context, images) }
             .filter { it.banner.priority >= URGENT_PRIORITY || !context.hasSeasonCard }
         if (eligible.isEmpty()) return null
         // The banner already on screen stays (no flicker between two of the same priority); otherwise the most important.
@@ -117,13 +132,18 @@ object BannerRules {
         }.keys
 
     /** [banner] as it would show in [context], or null when it is not for this person today. */
-    internal fun choiceOf(banner: Banner, context: BannerContext): BannerChoice? {
+    internal fun choiceOf(banner: Banner, context: BannerContext, images: Map<String, String> = emptyMap()): BannerChoice? {
         if (context.platform.key !in banner.platforms && ALL_PLATFORMS !in banner.platforms) return null
         if (!inDates(banner, context.epochDay)) return null
         if (banner.season != null && banner.season !in context.seasons) return null
         if (!inVersions(banner, context)) return null
         if (!forAudience(banner.audience, context)) return null
-        val text = textFor(banner, context.language) ?: return null
+        val imageUrl = imageUrlFor(banner, context.language)
+        val imagePath = if (imageUrl == null) null else {
+            if (!isAllowedImage(imageUrl)) return null
+            images[imageUrl] ?: return null
+        }
+        val text = textFor(banner, context.language, photo = imagePath != null) ?: return null
         val link = banner.link.trim()
         val target = if (link.startsWith("https://", ignoreCase = true)) {
             if (!isAllowedWeb(link)) return null
@@ -132,7 +152,22 @@ object BannerRules {
             DeepLink.parse(link) ?: return null
         }
         if (target?.kind == DeepLinkKind.PAYWALL && (context.platform != BannerPlatform.IOS || context.hasPlus)) return null
-        return BannerChoice(banner, text, link, target)
+        return BannerChoice(banner, text, link, target, imagePath)
+    }
+
+    /** The photo of [banner] for [language] (its own, then `en`, then the one for all), or null. */
+    fun imageUrlFor(banner: Banner, language: String): String? =
+        (banner.imageByLanguage?.get(language.lowercase()) ?: banner.imageByLanguage?.get("en") ?: banner.image)?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Every photo [file] may show, in any language: what the app downloads and keeps. */
+    fun imageUrls(file: BannerFile): Set<String> = file.banners.flatMap { banner ->
+        listOfNotNull(banner.image) + banner.imageByLanguage?.values.orEmpty()
+    }.map { it.trim() }.filter { it.isNotEmpty() && isAllowedImage(it) }.toSet()
+
+    fun isAllowedImage(url: String): Boolean {
+        if (!url.startsWith("https://", ignoreCase = true)) return false
+        val host = hostOf(url) ?: return false
+        return ALLOWED_IMAGE_HOSTS.any { host == it }
     }
 
     private fun inDates(banner: Banner, day: Int): Boolean {
@@ -203,14 +238,19 @@ object BannerRules {
         return true
     }
 
-    private fun textFor(banner: Banner, language: String): BannerText? {
-        val text = banner.text[language.lowercase()] ?: banner.text["en"] ?: return null
-        return text.takeIf { it.title.isNotBlank() && it.button.isNotBlank() }
+    /** A banner without a photo needs a title and a button; a photo banner may have no words (the text is in the picture). */
+    private fun textFor(banner: Banner, language: String, photo: Boolean): BannerText? {
+        val text = banner.text[language.lowercase()] ?: banner.text["en"] ?: return if (photo) BannerText() else null
+        return if (photo || (text.title.isNotBlank() && text.button.isNotBlank())) text else null
+    }
+
+    private fun hostOf(url: String): String? {
+        val host = url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').lowercase()
+        return host.takeIf { it.isNotEmpty() && '@' !in it && ':' !in it }
     }
 
     private fun isAllowedWeb(link: String): Boolean {
-        val host = link.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').lowercase()
-        if ('@' in host || ':' in host) return false
+        val host = hostOf(link) ?: return false
         return ALLOWED_WEB_HOSTS.any { host == it || host.endsWith(".$it") }
     }
 }

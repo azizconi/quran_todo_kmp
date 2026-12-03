@@ -41,7 +41,8 @@ class BannerRulesTest {
 
     private fun file(vararg banners: Banner, killSwitch: Boolean = false) = BannerFile(version = 1, killSwitch = killSwitch, banners = banners.toList())
 
-    private fun pick(file: BannerFile?, context: BannerContext = context(), memory: BannerMemory = BannerMemory()) = BannerRules.pick(file, context, memory)
+    private fun pick(file: BannerFile?, context: BannerContext = context(), memory: BannerMemory = BannerMemory(), images: Map<String, String> = emptyMap()) =
+        BannerRules.pick(file, context, memory, images)
 
     @Test
     fun picksTheBannerWithTextAndTarget() {
@@ -223,6 +224,51 @@ class BannerRulesTest {
         val store = MemoryKeyValueStore()
         assertEquals(today, BannerState(store).firstDay(today))
         assertEquals(today, BannerState(store).firstDay(today + 5))
+    }
+
+    @Test
+    fun photoBannersShowOnlyOnceThePhotoIsHere() {
+        val url = "https://azizconi.github.io/quran_todo_kmp/banners/ramadan.jpg"
+        val photo = file(banner(text = emptyMap()) { copy(image = url) })
+        // not downloaded yet: hidden
+        assertNull(pick(photo))
+        val choice = assertNotNull(pick(photo, images = mapOf(url to "/files/a.jpg")))
+        assertEquals("/files/a.jpg", choice.imagePath)
+        assertTrue(choice.hasPhoto)
+        // a photo from another host never shows
+        assertNull(pick(file(banner { copy(image = "https://evil.example/a.jpg") }), images = mapOf("https://evil.example/a.jpg" to "/x")))
+        // the photo of the language wins, then en, then the one for all
+        val byLanguage = banner { copy(image = url, imageByLanguage = mapOf("ru" to "$url?ru", "en" to "$url?en")) }
+        assertEquals("$url?ru", BannerRules.imageUrlFor(byLanguage, "ru"))
+        assertEquals("$url?en", BannerRules.imageUrlFor(byLanguage, "tg"))
+        assertEquals(setOf(url, "$url?ru", "$url?en"), BannerRules.imageUrls(file(byLanguage)))
+        // alt is what a screen reader says
+        val alt = assertNotNull(pick(file(banner(text = mapOf("ru" to BannerText(alt = "Рамадан"))) { copy(image = url) }), images = mapOf(url to "/f")))
+        assertEquals("Рамадан", alt.label)
+    }
+
+    @Test
+    fun repositoryDownloadsPhotosAndDropsOldOnes() = runTest {
+        val url = "https://azizconi.github.io/quran_todo_kmp/banners/a.jpg"
+        val json = """{"version":1,"banners":[{"id":"a","image":"$url","link":"quranhifz://memorize"}]}"""
+        val images = MemoryBannerImageStore().apply { save("old.jpg", byteArrayOf(1)) }
+        var requests = 0
+        val client = HttpClient(MockEngine { request ->
+            if (request.url.toString() == url) {
+                requests++
+                respond(byteArrayOf(1, 2, 3), HttpStatusCode.OK, io.ktor.http.headersOf("Content-Type", "image/jpeg"))
+            } else {
+                respond(json, HttpStatusCode.OK)
+            }
+        })
+        val repo = BannerRepository(client, MemoryKeyValueStore(), nowMillis = { 1_000_000_000L }, images = images)
+        assertTrue(repo.refresh())
+        assertTrue(repo.imagesReady.value.isEmpty())
+        repo.ensureImages()
+        assertEquals(setOf(url), repo.imagesReady.value.keys)
+        assertEquals(setOf(BannerImageNames.of(url)), images.files.keys)
+        repo.ensureImages()
+        assertEquals(1, requests)
     }
 
     @Test
