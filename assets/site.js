@@ -8,6 +8,8 @@
   var ONLY = { "06_mushaf": ["ru"] }, INSTEAD = { "06_mushaf": "04_follow" };
   /* the languages we have app screenshots in; the others show the English ones */
   var SHOTS = ["en", "ru", "tr", "tg", "uz"];
+  var NOVOICE = ["today", "plan", "listen", "report", "wallpaper", "meanings"];
+  var VIDEOS = { ru: NOVOICE.concat(["memory", "follow"]), en: NOVOICE, tr: NOVOICE, tg: NOVOICE, uz: NOVOICE };
 
   /* English is the markup itself */
   T.en = { dl_on: "Download on the", get_on: "Get it on" };
@@ -37,7 +39,9 @@
   function cardVideos() {
     if (cardIO) { cardIO.disconnect(); cardIO = null; }
     document.querySelectorAll("[data-sp] video").forEach(function (v) { v.remove(); });
-    if (lang !== "ru") return;
+    /* the real app recordings: Russian has all of them; en, tr, tg, uz have the ones that need no voice; a language without its own
+       app screens takes the English ones (as for the screenshots) */
+    var vl = SHOTS.indexOf(lang) >= 0 ? lang : "en", have = VIDEOS[vl] || [];
     var io = cardIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var el = e.target, v = el.querySelector("video");
@@ -45,7 +49,7 @@
           if (!v) {
             v = document.createElement("video");
             v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
-            v.src = BASE + "assets/video/" + el.dataset.video + ".mp4";
+            v.src = BASE + "assets/video/" + vl + "/" + el.dataset.video + ".mp4";
             v.addEventListener("playing", function () { v.classList.add("on"); });
             el.querySelector(".scr").appendChild(v);
           }
@@ -53,7 +57,7 @@
         } else if (v) v.pause();
       });
     }, { threshold: 0.35 });
-    document.querySelectorAll("[data-video]").forEach(function (el) { io.observe(el); });
+    document.querySelectorAll("[data-video]").forEach(function (el) { if (have.indexOf(el.dataset.video) >= 0) io.observe(el); });
   }
 
   /* store buttons: the visitor's own store first */
