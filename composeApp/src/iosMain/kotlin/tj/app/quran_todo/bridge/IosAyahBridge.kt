@@ -1,14 +1,12 @@
 package tj.app.quran_todo.bridge
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
-import tj.app.quran_todo.ui.state.HomeViewModel
+import tj.app.quran_todo.data.quran.QuranText
 import tj.app.quran_todo.ui.reader.cutBismillah
 import tj.app.quran_todo.ui.reminder.ReminderSurahNames
 
@@ -22,16 +20,12 @@ class IosAyahText(val surah: Int, val ayah: Int, val arabic: String, val transla
 object IosAyahBridge {
     private val koin get() = KoinPlatform.getKoin()
 
-    private suspend fun quran(): List<SurahWithAyahs> {
-        val home = koin.get<HomeViewModel>()
-        home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }?.let { return it }
-        home.ensureFullQuran()
-        return withTimeoutOrNull(8_000L) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } } ?: emptyList()
-    }
+    /** One surah with one short read (the widget writer runs at launch: it must not load the whole Quran). */
+    private suspend fun surahText(surah: Int): SurahWithAyahs? = withTimeoutOrNull(8_000L) { koin.get<QuranText>().surah(surah) }
 
     /** Ayahs [from]..[to] of [surah] (clamped to the surah), in order; an empty list when the Quran is not loaded. */
     suspend fun texts(surah: Int, from: Int, to: Int, language: AppLanguage): List<IosAyahText> = try {
-        val complete = quran().firstOrNull { it.surah.number == surah }
+        val complete = surahText(surah)
         if (complete == null) {
             emptyList()
         } else {
