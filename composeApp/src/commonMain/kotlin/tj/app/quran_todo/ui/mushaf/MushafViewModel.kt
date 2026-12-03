@@ -51,6 +51,7 @@ import tj.app.quran_todo.ui.hifz.AyahMark
 import tj.app.quran_todo.ui.hifz.CheckAction
 import tj.app.quran_todo.ui.hifz.CheckRouting
 import tj.app.quran_todo.ui.hifz.CheckSaved
+import tj.app.quran_todo.ui.hifz.RecallGrading
 import tj.app.quran_todo.ui.mushaf.data.LoadedPage
 import tj.app.quran_todo.ui.mushaf.data.MushafPageProvider
 import tj.app.quran_todo.ui.navigation.Dest
@@ -567,20 +568,8 @@ class MushafViewModel(
         if (!check.finished || _saving.value) return
         _saving.value = true
         viewModelScope.launch {
-            val today = ticker.day.value
             try {
-                val lesson = runCatching { hifz.lesson(today).first() }.getOrNull()
-                var asReview = false
-                for (part in check.parts(hard)) {
-                    val range = AyahRange(part.surah, part.first, part.last)
-                    when (val action = CheckRouting.choose(lesson, range)) {
-                        is CheckAction.Review -> {
-                            hifz.review(action.passageId, grade, part.hard, today)
-                            asReview = true
-                        }
-                        CheckAction.LogCheck -> hifz.logCheck(range.surah, range.startAyah, range.endAyah, grade, part.hard, today)
-                    }
-                }
+                val asReview = writeParts(check.parts(hard)) { grade }
                 savedChannel.trySend(if (asReview) CheckSaved.Review else CheckSaved.Check)
                 AppTelemetry.logEvent("check_completed", mapOf("grade" to grade.name.lowercase()))
                 exitCheck()
@@ -593,6 +582,60 @@ class MushafViewModel(
                 _saving.value = false
             }
         }
+    }
+
+    /**
+     * Writes the result of a «По памяти» session (MEMORY_MODE_PLAN stage 3), once, when it ends: every part of [MemoryPass.parts] with
+     * the grade of the recall rule ([RecallGrading.suggest]: clean - GOOD, some hard - HARD, half or more - FORGOT), its hard ayahs (a
+     * mistake or a hint) into the difficult places. Through the same [CheckRouting] as "Check yourself": a part that is exactly a passage
+     * of today's lesson counts as its repetition, anything else is a CHECK record. [onDone] gets what was written (null when nothing was
+     * judged or the write failed: the session still ends, the result is only not kept).
+     */
+    fun saveMemory(pass: MemoryPass, onDone: (CheckSaved?) -> Unit = {}) {
+        val parts = pass.parts()
+        if (parts.isEmpty()) {
+            onDone(null)
+            return
+        }
+        viewModelScope.launch {
+            val saved = try {
+                val asReview = writeParts(parts) { RecallGrading.suggest(it.last - it.first + 1, it.hard.size) }
+                AppTelemetry.logEvent(
+                    "memory_saved",
+                    mapOf(
+                        "ayahs" to parts.sumOf { it.last - it.first + 1 }.toString(),
+                        "hard" to parts.sumOf { it.hard.size }.toString(),
+                        "as_review" to asReview.toString(),
+                    ),
+                )
+                if (asReview) CheckSaved.Review else CheckSaved.Check
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppTelemetry.logError(e, context = "mushaf_memory_save_failed")
+                null
+            }
+            onDone(saved)
+        }
+    }
+
+    /** Writes [parts] (one surah each): a lesson repetition when the range is exactly a passage due today, else a check. True when one counted for the lesson. */
+    private suspend fun writeParts(parts: List<PageCheckPart>, gradeOf: (PageCheckPart) -> ReviewGrade): Boolean {
+        val today = ticker.day.value
+        val lesson = runCatching { hifz.lesson(today).first() }.getOrNull()
+        var asReview = false
+        for (part in parts) {
+            val range = AyahRange(part.surah, part.first, part.last)
+            val grade = gradeOf(part)
+            when (val action = CheckRouting.choose(lesson, range)) {
+                is CheckAction.Review -> {
+                    hifz.review(action.passageId, grade, part.hard, today)
+                    asReview = true
+                }
+                CheckAction.LogCheck -> hifz.logCheck(range.surah, range.startAyah, range.endAyah, grade, part.hard, today)
+            }
+        }
+        return asReview
     }
 
     override fun onCleared() {

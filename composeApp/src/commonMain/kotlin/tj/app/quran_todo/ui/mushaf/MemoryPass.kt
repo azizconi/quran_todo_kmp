@@ -205,6 +205,31 @@ data class MemoryPass(
         }
     }
 
+    /**
+     * What the session writes to the progress (MEMORY_MODE_PLAN stage 3): the ayahs judged so far (open, with words; an ayah with no
+     * phonetic script is not judged), cut into runs of one surah with no gap, each with its hard ayahs ([hardAyahs]: a mistake or a
+     * hint). Empty when nothing was judged. The platform writes it once, when the session ends ([MushafViewModel.saveMemory]).
+     */
+    fun parts(): List<PageCheckPart> {
+        val judged = items.filter { it.count > 0 && isRevealed(it) }
+        val hard = hardAyahs.toSet()
+        val result = ArrayList<PageCheckPart>()
+        var start = 0
+        while (start < judged.size) {
+            var end = start
+            while (end + 1 < judged.size && judged[end + 1].key.surah == judged[end].key.surah &&
+                judged[end + 1].key.ayah == judged[end].key.ayah + 1
+            ) end++
+            val run = judged.subList(start, end + 1)
+            result += PageCheckPart(
+                run.first().key.surah, run.first().key.ayah, run.last().key.ayah,
+                run.filter { it.key in hard }.mapTo(LinkedHashSet()) { it.key.ayah },
+            )
+            start = end + 1
+        }
+        return result
+    }
+
     /** The same pass with the words of the listening laid out: [scripts] are the phonetic words of each ayah. */
     fun withWords(scripts: (AyahKey) -> List<String>?): Pair<MemoryPass, List<String>> {
         val words = ArrayList<String>()
@@ -238,6 +263,30 @@ data class MemoryPass(
             return MemoryPass(page, ayahsFrom(first, end).map { MemoryItem(it, 0, 0, texts[it].orEmpty()) })
         }
 
+        /**
+         * A pass over the ayahs [from]..[last] in mushaf order (a passage of the lesson, MEMORY_MODE_PLAN stage 3); [texts] are the
+         * Arabic words known so far. Empty when [last] comes before [from].
+         */
+        fun range(from: AyahKey, last: AyahKey, texts: Map<AyahKey, List<String>>): MemoryPass {
+            val keys = ayahsBetween(from, last)
+            return MemoryPass(MushafPages.pageOf(from.surah, from.ayah), keys.map { MemoryItem(it, 0, 0, texts[it].orEmpty()) })
+        }
+
+        /** The ayahs [from]..[last] in mushaf order (empty when [last] comes before [from]). */
+        fun ayahsBetween(from: AyahKey, last: AyahKey): List<AyahKey> {
+            if (last.surah < from.surah || (last.surah == from.surah && last.ayah < from.ayah)) return emptyList()
+            val refs = ArrayList<AyahKey>()
+            var surah = from.surah
+            var ayah = from.ayah
+            while (surah <= 114) {
+                val key = AyahKey(surah, ayah)
+                refs += key
+                if (key == last) break
+                if (ayah < QuranMeta.ayahCount(surah)) ayah++ else { surah++; ayah = 1 }
+            }
+            return refs
+        }
+
         /** A pass over just [keys] (in this order), e.g. the hard ayahs of the last session; [texts] are their Arabic words. */
         fun of(keys: List<AyahKey>, texts: Map<AyahKey, List<String>>): MemoryPass {
             val items = keys.map { MemoryItem(it, 0, 0, texts[it].orEmpty()) }
@@ -254,16 +303,7 @@ data class MemoryPass(
                 MemoryEnd.Surah -> AyahKey(from.surah, QuranMeta.ayahCount(from.surah))
                 MemoryEnd.Juz -> JuzIndex.range(JuzIndex.juzOf(from.surah, from.ayah)).let { AyahKey(it.endSurah, it.endAyah) }
             }
-            val refs = ArrayList<AyahKey>()
-            var surah = from.surah
-            var ayah = from.ayah
-            while (surah <= 114) {
-                val key = AyahKey(surah, ayah)
-                refs += key
-                if (key == last) break
-                if (ayah < QuranMeta.ayahCount(surah)) ayah++ else { surah++; ayah = 1 }
-            }
-            return refs
+            return ayahsBetween(from, last)
         }
 
         /** The ayahs that start on [page], from [from] on (the whole page when [from] is not on it). */

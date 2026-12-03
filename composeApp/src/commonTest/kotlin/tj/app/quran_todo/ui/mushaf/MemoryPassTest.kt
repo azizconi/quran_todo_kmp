@@ -145,4 +145,33 @@ class MemoryPassTest {
         prefs.veil = MemoryVeil.FirstLetters
         assertEquals(MemoryVeil.FirstLetters, prefs.veil)
     }
+
+    @Test
+    fun partsAreTheJudgedAyahsWithTheirHardOnes() {
+        assertEquals(emptyList(), pass(shown = 2).parts())
+        // a read clean, b with a mistake, c not reached yet.
+        val marks = listOf(LiveMark.Correct, LiveMark.Correct, LiveMark.Correct, LiveMark.Missed, LiveMark.Correct)
+        assertEquals(listOf(PageCheckPart(112, 1, 2, setOf(2))), pass(shown = 5, marks = marks).parts())
+        // Finished: all three, the hinted word of c makes it hard too.
+        val done = pass(shown = 8, marks = marks + List(3) { LiveMark.Correct }, finished = true).copy(hinted = setOf(6))
+        assertEquals(listOf(PageCheckPart(112, 1, 3, setOf(2, 3))), done.parts())
+    }
+
+    @Test
+    fun partsBreakAtAGapAndAtANewSurah() {
+        val keys = listOf(AyahKey(2, 5), AyahKey(2, 7), AyahKey(2, 8), AyahKey(3, 1))
+        val (laid, _) = MemoryPass.of(keys, emptyMap()).withWords { listOf("w") }
+        val parts = laid.copy(shown = 4, finished = true).parts()
+        assertEquals(
+            listOf(PageCheckPart(2, 5, 5, emptySet()), PageCheckPart(2, 7, 8, emptySet()), PageCheckPart(3, 1, 1, emptySet())),
+            parts,
+        )
+    }
+
+    @Test
+    fun aRangeRunsAcrossSurahsAndIsEmptyBackwards() {
+        assertEquals(listOf(AyahKey(113, 5), AyahKey(114, 1), AyahKey(114, 2)), MemoryPass.ayahsBetween(AyahKey(113, 5), AyahKey(114, 2)))
+        assertEquals(emptyList(), MemoryPass.ayahsBetween(AyahKey(2, 10), AyahKey(2, 9)))
+        assertEquals(3, MemoryPass.range(AyahKey(2, 1), AyahKey(2, 3), emptyMap()).items.size)
+    }
 }
