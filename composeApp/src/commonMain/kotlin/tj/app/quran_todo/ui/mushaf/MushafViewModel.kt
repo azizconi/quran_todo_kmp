@@ -123,11 +123,16 @@ class MushafViewModel(
     fun ensure(page: Int) {
         if (page !in 1..MushafPages.COUNT) return
         val current = _loads.value[page]
+        ensureText(page)
+        if (current is PageLoad.Ready || current == PageLoad.Loading) return
+        load(page, force = false)
+    }
+
+    /** Reads the words of the text of [page] and its neighbours (for a screen that loads its pages by itself, like the iOS one). */
+    fun ensureText(page: Int) {
         loadText(page)
         loadText(page + 1)
         loadText(page - 1)
-        if (current is PageLoad.Ready || current == PageLoad.Loading) return
-        load(page, force = false)
     }
 
     /** "Retry" of the placeholder: past the memory of a failed request. */

@@ -9,6 +9,8 @@ final class MushafModel {
     let route: DestMushaf
     let names: FlowState<[KotlinInt: String]>
     let arabicNames: FlowState<[KotlinInt: String]>
+    /// The pages whose text is read: a page is drawn in the reading face once it is in.
+    let textPages: FlowState<Set<KotlinInt>>
     let playing: FlowState<AyahKey?>
     /// The one player of the app: the pill over the pages reads and drives it.
     let player = PlayerStateModel()
@@ -26,6 +28,7 @@ final class MushafModel {
         let vm = holder.vm
         names = FlowState(vm.names)
         arabicNames = FlowState(vm.arabicNames)
+        textPages = FlowState(vm.textPages)
         playing = FlowState(vm.playing)
         anything = FlowState(vm.anythingPlaying)
         check = FlowState(vm.check)

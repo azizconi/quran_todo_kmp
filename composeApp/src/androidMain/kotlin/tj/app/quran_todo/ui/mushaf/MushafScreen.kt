@@ -879,7 +879,8 @@ private fun ReadyPage(
 ) {
     // Until the text of the page is read it would be drawn in the glyphs of its own font: wait (the skeleton) instead.
     if (!textReady) {
-        PageSkeleton()
+        // Nothing for the first 300 ms (the rule of waiting), then the skeleton.
+        tj.app.quran_todo.ui.components.LoadingGateBox(loading = true, modifier = Modifier.fillMaxSize(), skeleton = { PageSkeleton() }) {}
         return
     }
     val density = LocalDensity.current

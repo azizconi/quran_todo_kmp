@@ -72,6 +72,7 @@ struct MushafPageView: View {
         .accessibilityLabel(copy.pages.pageOf(page: Int32(page)))
         .task(id: "\(page)-\(attempt)-\(active)") {
             guard active else { return }
+            model.vm.ensureText(page: Int32(page))
             if case .ready = state { return }
             if let data = await MushafPageService.shared.load(page, force: attempt > 0) { state = .ready(data) } else { state = .missing }
         }
@@ -82,7 +83,7 @@ struct MushafPageView: View {
         let glyph = MushafLayout.glyphSize(block: block)
         let prefs = ReadingPrefs.shared
         // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
-        let textReady = !model.arabicNames.value.isEmpty
+        let textReady = !model.arabicNames.value.isEmpty && model.textPages.value.contains(KotlinInt(int: Int32(page)))
         let sharp = zoom >= 1.5 && looks.isEmpty
         // The looks of the ayahs are not in the key: hiding, opening and colouring a word are SwiftUI changes of its image.
         let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(sharp)"
