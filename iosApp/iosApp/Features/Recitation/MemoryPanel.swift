@@ -121,6 +121,12 @@ struct MemoryPanel: View {
                 }
             }
         }
+        // Where the result went (nothing when it was not written).
+        if let saved = recital.savedAs {
+            Label(saved == .review ? rv.memorySavedLesson : rv.memorySaved, systemImage: "checkmark")
+                .qhText({ $0.label }, color: { $0.inkSecondary })
+                .accessibilityElement(children: .combine)
+        }
         let hardRefs = recital.hardAyahs
         let canContinue = onContinue != nil && recital.next != nil
         let hasHard = !hardRefs.isEmpty && onRepeat != nil

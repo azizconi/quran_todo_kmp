@@ -43,6 +43,7 @@ private struct ReviewIntro: View {
     let work: LessonUiWorking
     let card: LessonCardReview
     @Environment(Copy.self) private var copy
+    @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
 
     var body: some View {
@@ -94,9 +95,23 @@ private struct ReviewIntro: View {
                 VStack(spacing: QhSpacing.x2) {
                     QhButton(audio.playing ? c.listenPause : c.listenFirst, variant: .tonal, size: .m,
                              icon: audio.playing ? "pause.fill" : "headphones", fullWidth: true) { Track.tap("lesson_toggle_listen_once"); model.vm.toggleListenOnce(work: work) }
+                    // Voice from memory on exactly this passage (where the voice is offered); the result counts as this repetition.
+                    if HifzPlusStore.shared.isAvailable {
+                        QhButton(copy.readerVoice.memoryMode, variant: .tonal, size: .m, icon: "eye.slash", fullWidth: true) {
+                            Track.tap("lesson_memory_start"); startMemory(range)
+                        }
+                    }
                     QhButton(c.startRecall, fullWidth: true) { Track.tap("lesson_start_recall"); model.vm.next(work: work) }
                 }
             }
         }
+    }
+
+    /// Opens the pages on the passage's first ayah; the session on its exact range starts there (the free-per-day gate is that of the menu).
+    private func startMemory(_ range: AyahRange) {
+        let from = AyahRef(Int(range.surah), Int(range.startAyah))
+        let last = AyahRef(Int(range.surah), Int(range.endAyah))
+        router.pendingMemory = MemoryLaunch(from: from, last: last)
+        router.push(.mushaf(page: MemoryRecital.page(of: from), ayahKey: nil))
     }
 }

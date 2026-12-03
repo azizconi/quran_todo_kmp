@@ -45,6 +45,9 @@ extension MushafContent {
             .onDisappear { IdleLock.set(false, owner: model); readAlong.stop(); memory.stop() }
             .readAlongHost(readAlong)
             .memoryRecitalHost(memory)
+            .task {
+                memory.saver = { pass, done in model.vm.saveMemory(pass: pass, onDone: { done($0) }) }
+            }
             .task(id: flash) {
                 guard flash != nil else { return }
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -56,6 +59,11 @@ extension MushafContent {
                 // DEBUG screenshots: `-qhDemoState memory` starts «По памяти» (a frozen picture, see `MemoryRecital`) on the opened page.
                 if DemoState.isOn(.memory) { try? await Task.sleep(for: .milliseconds(800)); startMemory(page: initial, from: nil, end: .page) }
                 #endif
+                // «По памяти» of the lesson card: the passage's range starts at once (the limit sheet comes first, as from the menu).
+                if let launch = router.pendingMemory {
+                    router.pendingMemory = nil
+                    startMemory(from: launch.from, last: launch.last)
+                }
                 // The link `quranhifz://follow/S/A` opened the pages: the voice starts from that ayah.
                 if let request = router.pendingReadAlong {
                     router.pendingReadAlong = nil
@@ -239,7 +247,11 @@ extension MushafContent {
             scrollFrom: { surah, ayah in router.openScroll(surah: Int(surah), ayah: Int(ayah)) },
             openTafsir: { surah, ayah in router.push(.tafsir(surah: surah, ayah: ayah, tafsirId: nil)) },
             openSimilar: { surah, ayah in SimilarService.shared.open(surah: surah, ayah: ayah) },
-            checkFromHere: { _, _ in startCheck(from: ref) },
+            checkFromHere: { _, _ in
+                // One mode: with the voice offered, «отсюда» is «По памяти» to the end of the surah; else the tap check.
+                if memory.isOffered { startMemory(page: MemoryRecital.page(of: ref), from: ref, end: .surah) } else { startCheck(from: ref) }
+            },
+            checkFromHereIsMemory: memory.isOffered,
             readAloudFrom: { surah, ayah in readAlong.request(surah: surah, ayah: ayah) })
     }
 
@@ -305,6 +317,16 @@ extension MushafContent {
         Task {
             let texts = await memoryWords(page: page)
             memory.request(.init(page: page, from: start, end: end, texts: texts))
+        }
+    }
+
+    /// «По памяти» on an exact passage `from`...`last` (the lesson's): the pager is on the page of `from`.
+    func startMemory(from: AyahRef, last: AyahRef) {
+        let page = MemoryRecital.page(of: from)
+        memory.loader = { p in await memoryWords(page: p) }
+        Task {
+            let texts = await memoryWords(page: page)
+            memory.request(.init(page: page, from: from, end: .page, texts: texts, last: last))
         }
     }
 

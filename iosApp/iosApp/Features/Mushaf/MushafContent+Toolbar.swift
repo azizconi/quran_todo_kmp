@@ -51,7 +51,10 @@ extension MushafContent {
                     Button { Track.tap("mushaf_start_follow_2"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
                     if memory.isOffered { memoryMenu(page: page, rv, suffix: "_2") }
                 }
-                Button { Track.tap("mushaf_start_check"); startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
+                // One mode: where the voice is offered, the tap check is «Без голоса» in the «По памяти» menu.
+                if !memory.isOffered {
+                    Button { Track.tap("mushaf_start_check"); startCheck(from: nil) } label: { Label(rv.checkYourself, systemImage: "eye") }
+                }
                 if typeSize.isAccessibilitySize {
                     Button { Track.tap("mushaf_open_text"); openText(page: page) } label: { Label(rv.textAction, systemImage: "text.alignright") }
                 }
@@ -102,6 +105,7 @@ extension MushafContent {
             Button { Track.tap("mushaf_start_memory_page" + suffix); startMemory(page: page, from: selected, end: .page) } label: { Text(rv.memoryEndPage) }
             Button { Track.tap("mushaf_start_memory_surah" + suffix); startMemory(page: page, from: selected, end: .surah) } label: { Text(rv.memoryEndSurah) }
             Button { Track.tap("mushaf_start_memory_juz" + suffix); startMemory(page: page, from: selected, end: .juz) } label: { Text(rv.memoryEndJuz) }
+            Button { Track.tap("mushaf_memory_no_voice" + suffix); startCheck(from: selected) } label: { Label(rv.memoryNoVoice, systemImage: "hand.tap") }
         } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
     }
 
