@@ -279,6 +279,8 @@ final class Router {
     var wallpaper: WallpaperRequest?
     /// "Taraweeh with me" over the app (`quranhifz://tarawih`, the Ramadan hub, the khatm screen).
     var showTarawih = false
+    /// `quranhifz://paywall` (a banner): the Hifz+ paywall as a cover (MainTabs).
+    var showPaywall = false
     /// "Listen" of a widget (`quranhifz://listen/94/5`): the Quran tab starts the surah on the mini player when it sees this.
     var pendingListen: ListenRequest?
 
@@ -289,7 +291,7 @@ final class Router {
     var tabConfig: TabConfig { IosUi.shared.todayPrefs.settings.value.tabs }
     /// The first tab of the bar: where the app opens and where "home" links land.
     var homeTab: AppTab { AppTab(tabConfig.launchTab()) }
-    private var coverIsUp: Bool { showLesson || feed != nil || showTarawih || wallpaper != nil }
+    private var coverIsUp: Bool { showLesson || feed != nil || showTarawih || showPaywall || wallpaper != nil }
 
     /// Swallows a second push in the same instant (`navigateOnce`: a double tap).
     @ObservationIgnored private var lastPush = Date.distantPast
@@ -505,7 +507,7 @@ final class Router {
     private func resetNavigation() {
         todayPath = []; quranPath = []; settingsPath = []
         showLesson = false; lessonSessionPath = []; lessonZoomSource = nil
-        feed = nil; showTarawih = false; wallpaper = nil
+        feed = nil; showTarawih = false; showPaywall = false; wallpaper = nil
         lastPush = .distantPast
     }
 
@@ -573,6 +575,8 @@ final class Router {
         case .ramadanPrayers: openStack([.ramadan, .khatmByPrayers], in: home)
         case .ramadanSummary: openStack([.ramadan, .ramadanSummary], in: home)
         case .tarawih: showTarawih = true
+        // Someone who already has Hifz+ (or a build without the store) just lands on the home tab.
+        case .paywall: if HifzPlusStore.shared.isAvailable && !HifzPlusStore.shared.isPlus { showPaywall = true }
         case .drill: openStack([.progress, .hardDrill], in: home)
         case .analytics: openStack([.progress], in: home)
         case .feed: openScroll(surah: surah, ayah: ayah)

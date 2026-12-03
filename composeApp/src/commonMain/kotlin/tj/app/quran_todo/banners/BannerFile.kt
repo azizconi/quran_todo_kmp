@@ -1,0 +1,70 @@
+package tj.app.quran_todo.banners
+
+import kotlinx.serialization.Serializable
+
+/**
+ * `banners.json` on gh-pages (docs/redesign/PROMO_BANNERS_PLAN.md): the banners of features, offers and news on the home screen.
+ * Every field the app does not know is ignored, every field it needs has a safe default, so an older app reads a newer file.
+ */
+@Serializable
+data class BannerFile(
+    val version: Int = 0,
+    /** True switches every banner off at once. */
+    val killSwitch: Boolean = false,
+    val banners: List<Banner> = emptyList(),
+)
+
+@Serializable
+data class Banner(
+    /** Unique for good: "closed", the days shown and the analytics go by it. */
+    val id: String = "",
+    /** Higher goes first; [BannerRules.URGENT_PRIORITY] and up also shows on a day with a season card. */
+    val priority: Int = 0,
+    /** First and last local day (`2026-12-15`), both included; null is open. */
+    val start: String? = null,
+    val end: String? = null,
+    /** A season key ([BannerSeasons]); when set, the banner shows only inside that season. */
+    val season: String? = null,
+    /** `ios`, `android`. */
+    val platforms: List<String> = listOf(BannerPlatform.IOS.key, BannerPlatform.ANDROID.key),
+    /** The lowest and highest app version per platform (`{"ios": "2.0.3"}`); a platform not listed has no bound. */
+    val minApp: Map<String, String>? = null,
+    val maxApp: Map<String, String>? = null,
+    val audience: BannerAudience = BannerAudience(),
+    /** Key of an illustration built into the app; the UI falls back to its default for a key it does not know. */
+    val art: String? = null,
+    /** `quranhifz://…`, or `https://` on a host of [BannerRules.ALLOWED_WEB_HOSTS]. */
+    val link: String = "",
+    /** By interface language; `en` is the fallback. */
+    val text: Map<String, BannerText> = emptyMap(),
+)
+
+@Serializable
+data class BannerAudience(
+    /** `any`, `without` (no Hifz+), `with`. */
+    val plus: String = PLUS_ANY,
+    /** No banners in the first days after install. */
+    val minDaysSinceInstall: Int = BannerRules.DEFAULT_MIN_DAYS_SINCE_INSTALL,
+    /** Feature keys ([FeatureKeys]): someone who opened any of them does not see the banner. */
+    val notUsed: List<String> = emptyList(),
+    /** Interface languages; null is every language. */
+    val languages: List<String>? = null,
+) {
+    companion object {
+        const val PLUS_ANY = "any"
+        const val PLUS_WITHOUT = "without"
+        const val PLUS_WITH = "with"
+    }
+}
+
+@Serializable
+data class BannerText(
+    val title: String = "",
+    val body: String = "",
+    val button: String = "",
+)
+
+enum class BannerPlatform(val key: String) {
+    IOS("ios"),
+    ANDROID("android"),
+}

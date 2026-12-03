@@ -1,0 +1,120 @@
+package tj.app.quran_todo.banners
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import tj.app.quran_todo.ui.platform.KeyValueStore
+
+/** Where `banners.json` lives (next to `calendar.json`). After the repo is renamed, change it here and keep a copy at the old address. */
+const val BANNERS_FILE_URL = "https://azizconi.github.io/quran_todo_kmp/banners.json"
+
+private val bannerJson = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
+
+/**
+ * Keeps the last good `banners.json` (in [store]) and fetches a new one once a day, like `CalendarRepository`. The request is a
+ * plain GET without parameters or headers of the person: who sees which banner is decided on the phone ([BannerRules]). No file
+ * (never fetched, or never a good one) means no banners; nothing is bundled.
+ */
+class BannerRepository(
+    private val client: HttpClient,
+    private val store: KeyValueStore,
+    private val nowMillis: () -> Long,
+    private val url: String = BANNERS_FILE_URL,
+) {
+    private var cachedFile: BannerFile? = null
+    private var cachedLoaded = false
+
+    /** The last good file, or null. */
+    fun file(): BannerFile? {
+        if (!cachedLoaded) {
+            cachedLoaded = true
+            cachedFile = store.getString(KEY_FILE, null)?.let(::decode)
+        }
+        return cachedFile
+    }
+
+    fun isDue(): Boolean {
+        val last = store.getLong(KEY_FETCHED_AT, 0L)
+        val now = nowMillis()
+        return last <= 0L || last > now || now - last >= DAY_MS
+    }
+
+    /** Fetches the file when it is due. Never throws; false when nothing new was stored. */
+    suspend fun refreshIfDue(): Boolean = if (isDue()) refresh() else false
+
+    suspend fun refresh(): Boolean {
+        return try {
+            val response = client.get(url)
+            if (!response.status.isSuccess()) return false
+            val text = response.bodyAsText()
+            val file = decode(text) ?: return false
+            store.putString(KEY_FILE, text)
+            store.putLong(KEY_FETCHED_AT, nowMillis())
+            cachedFile = file
+            cachedLoaded = true
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    companion object {
+        const val KEY_FILE = "banners_file"
+        const val KEY_FETCHED_AT = "banners_fetched_at"
+        private const val DAY_MS = 86_400_000L
+
+        /** A file of a version this app reads, or null (broken JSON, another version). A kill switch is a good file too. */
+        fun decode(text: String): BannerFile? =
+            runCatching { bannerJson.decodeFromString<BannerFile>(text) }.getOrNull()
+                ?.takeIf { it.version == BannerRules.SUPPORTED_VERSION }
+    }
+}
+
+/** [BannerMemory] kept on the device: what was closed, how many days each banner was shown, which one was on screen last. */
+class BannerState(private val store: KeyValueStore) {
+    @Serializable
+    private data class Saved(
+        val dismissed: List<String> = emptyList(),
+        val shownDays: Map<String, Int> = emptyMap(),
+        val lastShownId: String? = null,
+        val lastShownDay: Int? = null,
+    )
+
+    private var cache: Saved? = null
+
+    fun memory(): BannerMemory = saved().let { BannerMemory(it.dismissed.toSet(), it.shownDays, it.lastShownId, it.lastShownDay) }
+
+    /** Call when [id] is on screen on [epochDay]; a day is counted once. */
+    fun markShown(id: String, epochDay: Int) {
+        val s = saved()
+        if (s.lastShownId == id && s.lastShownDay == epochDay) return
+        val days = (s.shownDays[id] ?: 0) + 1
+        save(s.copy(shownDays = s.shownDays + (id to days), lastShownId = id, lastShownDay = epochDay))
+    }
+
+    /** Closed with the cross, or its button was tapped: it never comes back. */
+    fun dismiss(id: String) {
+        val s = saved()
+        if (id in s.dismissed) return
+        save(s.copy(dismissed = s.dismissed + id))
+    }
+
+    private fun saved(): Saved = cache ?: (
+        store.getString(KEY, null)?.let { runCatching { bannerJson.decodeFromString<Saved>(it) }.getOrNull() } ?: Saved()
+        ).also { cache = it }
+
+    private fun save(value: Saved) {
+        cache = value
+        store.putString(KEY, bannerJson.encodeToString(Saved.serializer(), value))
+    }
+
+    companion object {
+        const val KEY = "banners_state_v1"
+    }
+}

@@ -74,6 +74,7 @@ struct MainTabs: View {
             }
             .trackCover(AnalyticsScreens.shared.TARAWIH)
         }
+        .fullScreenCover(isPresented: $router.showPaywall) { PaywallView() }
         .onChange(of: router.showLesson) { _, _ in log(currentScreen) }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {

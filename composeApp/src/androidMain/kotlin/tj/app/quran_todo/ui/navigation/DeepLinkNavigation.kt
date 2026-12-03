@@ -52,6 +52,8 @@ internal object DeepLinkRoutes {
             DeepLinkKind.QURAN, DeepLinkKind.SEASON, DeepLinkKind.TODAY,
             // the catalog of the features is gone: its old links open the settings
             DeepLinkKind.FEATURES,
+            // no subscription on Android: a paywall link (banners filter it out) just opens the home tab
+            DeepLinkKind.PAYWALL,
             -> emptyList()
 
             // a wallpaper link without a surah has nothing to show: the tab root

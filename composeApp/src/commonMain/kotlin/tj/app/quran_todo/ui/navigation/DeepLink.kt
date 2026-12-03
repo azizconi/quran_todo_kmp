@@ -25,6 +25,12 @@ enum class DeepLinkKind {
 
     /** Phase 4: "My surahs", the lists "Learning" / "Learned" (`memorize/surahs`). */
     MY_SURAHS,
+
+    /**
+     * Banners (PROMO_BANNERS_PLAN): the Hifz+ paywall (`paywall`, iOS only; Android has no subscription and opens the home tab).
+     * `paywall?offer=ramadan` is read as the same link: the paywall itself shows the Ramadan offer while its window is open.
+     */
+    PAYWALL,
 }
 
 /**
@@ -58,7 +64,7 @@ data class DeepLinkTarget(
             DeepLinkKind.TODAY, DeepLinkKind.LESSON, DeepLinkKind.MEMORIZE, DeepLinkKind.PLAN, DeepLinkKind.KHATM, DeepLinkKind.RAMADAN,
             DeepLinkKind.RAMADAN_NIGHTS, DeepLinkKind.RAMADAN_PRAYERS, DeepLinkKind.RAMADAN_SUMMARY, DeepLinkKind.SEASON,
             DeepLinkKind.TARAWIH, DeepLinkKind.QUIZ, DeepLinkKind.PROGRESS, DeepLinkKind.DRILL, DeepLinkKind.ANALYTICS,
-            DeepLinkKind.MY_SURAHS,
+            DeepLinkKind.MY_SURAHS, DeepLinkKind.PAYWALL,
             -> TabId.TODAY
         }
 }
@@ -159,6 +165,7 @@ object DeepLink {
             "listen" -> place(DeepLinkKind.LISTEN, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "tafsir" -> place(DeepLinkKind.TAFSIR, args.mapNotNull { it.toIntOrNull() }, ayahRequired = true)
             "bookmarks" -> DeepLinkTarget(DeepLinkKind.BOOKMARKS)
+            "paywall" -> DeepLinkTarget(DeepLinkKind.PAYWALL)
             "scroll", "feed" -> if (args.isEmpty()) DeepLinkTarget(DeepLinkKind.FEED) else place(DeepLinkKind.FEED, args.mapNotNull { it.toIntOrNull() }, ayahRequired = false)
             "mushaf" -> args.firstOrNull()?.toIntOrNull()?.takeIf { it in 1..MushafPages.COUNT }
                 ?.let { DeepLinkTarget(DeepLinkKind.MUSHAF, page = it) }
@@ -198,6 +205,7 @@ object DeepLink {
             DeepLinkKind.FOLLOW -> withPlace("follow", target)
             DeepLinkKind.FEED -> withPlace("scroll", target)
             DeepLinkKind.BOOKMARKS -> "bookmarks"
+            DeepLinkKind.PAYWALL -> "paywall"
             DeepLinkKind.WALLPAPER -> withPlace("wallpaper", target)
             DeepLinkKind.LISTEN -> withPlace("listen", target)
             DeepLinkKind.TAFSIR -> withPlace("tafsir", target)
