@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.data.quran.QuranText
 import kotlinx.coroutines.withContext
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.i18n.LanguageStorage
@@ -61,6 +62,7 @@ class TafsirViewModel(
     val route: Dest.Tafsir,
     private val homeViewModel: HomeViewModel,
     private val surahViewModel: SurahViewModel,
+    private val quranText: QuranText,
     private val reference: QuranReferenceRepository,
     private val uiPrefs: UiPrefs,
     private val store: TafsirChapters,
@@ -165,8 +167,8 @@ class TafsirViewModel(
 
     // -- The ayah ------------------------------------------------------------------------------------------------
 
-    private val quranSurah = homeViewModel.uiState.map { state -> state.completeQuran.firstOrNull { it.surah.number == surah } }
-        .distinctUntilChanged()
+    // One short read of this surah, not the whole Quran.
+    private val quranSurah = flow { emit(quranText.surah(surah)) }
 
     private val _translations = MutableStateFlow<Map<Int, String>>(emptyMap())
 

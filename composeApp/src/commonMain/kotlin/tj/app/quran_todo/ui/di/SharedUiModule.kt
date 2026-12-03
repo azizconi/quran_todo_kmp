@@ -92,6 +92,7 @@ val sharedUiModule = module {
             ayah = params.get<Int>(1),
             home = get(),
             surahViewModel = get(),
+            quranText = get(),
             hifz = get(),
             ticker = get(),
             notes = get(),
@@ -100,7 +101,7 @@ val sharedUiModule = module {
             uiPrefs = get(),
         )
     }
-    factory { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get(), ledger = get()) }
+    factory { PlayerViewModel(playback = get(), home = get(), quranText = get(), uiPrefs = get(), voice = get(), ledger = get()) }
     factory { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
     factory { TranslationSearchViewModel(repository = get(), downloads = get()) }
     factory { params ->
@@ -108,6 +109,7 @@ val sharedUiModule = module {
             route = params.get<Dest.Tafsir>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             reference = get(),
             uiPrefs = get(),
             store = get(),
@@ -120,6 +122,7 @@ val sharedUiModule = module {
             route = params.get<Dest.Reader>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             ayahNoteDao = get(),
             uiPrefs = get(),
             playback = get(),
@@ -134,6 +137,7 @@ val sharedUiModule = module {
             route = params.get<Dest.Mushaf>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             ayahNoteDao = get(),
             uiPrefs = get(),
             playback = get(),

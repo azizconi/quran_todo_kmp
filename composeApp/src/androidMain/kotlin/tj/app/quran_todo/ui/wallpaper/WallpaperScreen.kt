@@ -158,7 +158,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
         val chapterNames = koin.get<tj.app.quran_todo.domain.use_case.GetChapterNamesUseCase>()
         val chapterNameDao = koin.get<tj.app.quran_todo.data.database.dao.ChapterNameDao>()
         QuranFeedSource(
-            home = koin.get(),
+            quranText = koin.get(),
             reference = koin.get(),
             names = ReminderSurahNames(chapterNames, chapterNameDao),
             chapterNames = chapterNames,

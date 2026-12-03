@@ -65,22 +65,22 @@ class FakeQuranDao : QuranDao {
             .sortedBy { it.number }
             .map { surah -> SurahWithAyahs(surah, ayahs.filter { it.surahNumber == surah.number }.sortedBy { it.number }) }
 
-    override suspend fun getEditionIds(): List<String> = editions.map { it.identifier }
-
-    override suspend fun getAyah(surah: Int, ayah: Int): AyahEntity? =
-        ayahs.firstOrNull { it.surahNumber == surah && it.numberInSurah == ayah }
-
     override suspend fun getSurahs(editionId: String): List<SurahEntity> =
         surahs.filter { it.editionId == editionId }.sortedBy { it.number }
 
     override suspend fun getSurahWithAyahs(editionId: String, number: Int): SurahWithAyahs? =
-        getSurahsWithAyahs(editionId).firstOrNull { it.surah.number == number }
+        surahs.firstOrNull { it.editionId == editionId && it.number == number }
+            ?.let { surah -> SurahWithAyahs(surah, ayahs.filter { it.surahNumber == number }.sortedBy { it.number }) }
 
-    override suspend fun getAyahsOfPage(page: Int): List<AyahEntity> =
-        ayahs.filter { it.page == page }.sortedBy { it.number }
+    override suspend fun getAyahsOfPage(page: Int): List<AyahEntity> = ayahs.filter { it.page == page }.sortedBy { it.number }
 
     override suspend fun getLastAyahOfSurah(surah: Int): AyahEntity? =
         ayahs.filter { it.surahNumber == surah }.maxByOrNull { it.numberInSurah }
+
+    override suspend fun getEditionIds(): List<String> = editions.map { it.identifier }
+
+    override suspend fun getAyah(surah: Int, ayah: Int): AyahEntity? =
+        ayahs.firstOrNull { it.surahNumber == surah && it.numberInSurah == ayah }
 
     override suspend fun clearAyahs() {
         ayahs = emptyList()

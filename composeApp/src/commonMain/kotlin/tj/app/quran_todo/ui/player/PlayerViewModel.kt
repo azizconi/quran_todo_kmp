@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.quran.QuranText
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
@@ -75,6 +77,7 @@ data class PlayerSheetUi(
 class PlayerViewModel(
     private val playback: PlaybackController,
     private val home: HomeViewModel,
+    private val quranText: QuranText,
     private val uiPrefs: UiPrefs,
     private val voice: TranslationVoice,
     /** The on-device counters of what the app is used for: the seconds of audio that sounded. */
@@ -201,7 +204,12 @@ class PlayerViewModel(
      * about), also when the surah already sounds; it goes on to the end of the surah.
      */
     fun listenFrom(surah: Int, ayah: Int) {
-        val complete = home.uiState.value.completeQuran.firstOrNull { it.surah.number == surah } ?: return
+        quranText.surahNow(surah)?.let { startFrom(it, ayah); return }
+        viewModelScope.launch { quranText.surah(surah)?.let { startFrom(it, ayah) } }
+    }
+
+    private fun startFrom(complete: SurahWithAyahs, ayah: Int) {
+        val surah = complete.surah.number
         val index = complete.ayahs.sortedBy { it.numberInSurah }.indexOfFirst { it.numberInSurah == ayah }
         if (index < 0) return
         if (!playback.isSoundOn(surah)) ReadingTelemetry.logAudioPlayStarted(AnalyticsValues.PLACE_READER)

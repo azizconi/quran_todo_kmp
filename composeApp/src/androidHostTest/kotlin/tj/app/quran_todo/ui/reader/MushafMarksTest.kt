@@ -5,7 +5,6 @@ import tj.app.quran_todo.data.BundledFiles
 import tj.app.quran_todo.data.bundled.QuranTsvParser
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.quran.Sajda
-import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.ui.i18n.MarkLine
 import tj.app.quran_todo.ui.i18n.mushafCopy
 import kotlin.test.Test
@@ -20,12 +19,11 @@ class MushafMarksTest {
     private val quran = QuranTsvParser.parse(BundledFiles.quranTsv())
     private val bySurah: Map<Int, List<AyahEntity>> =
         quran.ayahs.groupBy { it.surahNumber }.mapValues { (_, ayahs) -> ayahs.sortedBy { it.numberInSurah } }
-    private val complete: List<SurahWithAyahs> = quran.surahs.map { SurahWithAyahs(it, bySurah.getValue(it.number)) }
 
     private val en = mushafCopy(AppLanguage.EN)
     private val ru = mushafCopy(AppLanguage.RU)
 
-    private fun marksOf(surah: Int): List<AyahMarks> = MushafMarks.marksOfSurah(surah, bySurah.getValue(surah), complete)
+    private fun marksOf(surah: Int): List<AyahMarks> = MushafMarks.marksOfSurah(surah, bySurah.getValue(surah), bySurah[surah - 1]?.last())
 
     private fun marks(surah: Int, ayah: Int): AyahMarks = marksOf(surah)[ayah - 1]
 
@@ -116,11 +114,11 @@ class MushafMarksTest {
 
     @Test
     fun withoutThePreviousSurahTheFirstAyahCarriesOnWithoutMarks() {
-        assertEquals(AyahMarks.None, MushafMarks.marksOfSurah(3, bySurah.getValue(3), emptyList()).first())
+        assertEquals(AyahMarks.None, MushafMarks.marksOfSurah(3, bySurah.getValue(3), null).first())
         // Surah 1 needs no previous one: it is the start of the Quran.
         assertEquals(
             AyahMarks(juz = 1, hizbQuarter = 1, page = 1),
-            MushafMarks.marksOfSurah(1, bySurah.getValue(1), emptyList()).first(),
+            MushafMarks.marksOfSurah(1, bySurah.getValue(1), null).first(),
         )
     }
 

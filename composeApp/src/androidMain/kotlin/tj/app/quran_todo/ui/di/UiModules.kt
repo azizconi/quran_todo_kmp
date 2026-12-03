@@ -86,6 +86,7 @@ val homeUiModule = module {
             route = params.get<Dest.Tafsir>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             reference = get(),
             uiPrefs = get(),
             store = TafsirStore.shared,
@@ -106,6 +107,7 @@ val readerUiModule = module {
             route = params.get<Dest.Reader>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             ayahNoteDao = get(),
             uiPrefs = get(),
             playback = get(),
@@ -125,6 +127,7 @@ val mushafUiModule = module {
             route = params.get<Dest.Mushaf>(),
             homeViewModel = get(),
             surahViewModel = get(),
+            quranText = get(),
             ayahNoteDao = get(),
             uiPrefs = get(),
             playback = get(),
@@ -232,6 +235,7 @@ val readingUiModule = module {
             ayah = params.get<Int>(1),
             home = get(),
             surahViewModel = get(),
+            quranText = get(),
             hifz = get(),
             ticker = get(),
             notes = get(),
@@ -240,7 +244,7 @@ val readingUiModule = module {
             uiPrefs = get(),
         )
     }
-    viewModel { PlayerViewModel(playback = get(), home = get(), uiPrefs = get(), voice = get(), ledger = get()) }
+    viewModel { PlayerViewModel(playback = get(), home = get(), quranText = get(), uiPrefs = get(), voice = get(), ledger = get()) }
     viewModel { BookmarksViewModel(store = get(), home = get(), uiPrefs = get(), reference = get()) }
 }
 

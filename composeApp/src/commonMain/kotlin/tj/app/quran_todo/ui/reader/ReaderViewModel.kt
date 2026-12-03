@@ -28,7 +28,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.concurrent.Volatile
 import tj.app.quran_todo.ui.words.WordTimingsLoader
 import tj.app.quran_todo.common.i18n.AppLanguage
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
@@ -37,6 +39,7 @@ import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.data.database.dao.AyahNoteDao
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahEntity
+import tj.app.quran_todo.data.quran.QuranText
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 import tj.app.quran_todo.data.database.entity.todo.AyahNoteEntity
@@ -150,6 +153,7 @@ class ReaderViewModel(
     val route: Dest.Reader,
     private val homeViewModel: HomeViewModel,
     private val surahViewModel: SurahViewModel,
+    private val quranText: QuranText,
     ayahNoteDao: AyahNoteDao,
     private val uiPrefs: UiPrefs,
     private val playback: PlaybackController,
@@ -244,7 +248,32 @@ class ReaderViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    fun retryLoading() = homeViewModel.refreshQuran()
+    fun retryLoading() {
+        homeViewModel.refreshQuran()
+        loadSurah()
+    }
+
+    private var surahLoad: Job? = null
+
+    /** The 114 surah rows, once read (declared before `init`, which fills it). */
+    @Volatile
+    private var surahRows: Map<Int, SurahEntity> = emptyMap()
+
+    /** Reads this surah (and the last ayah before it, for the marks) with short queries, never the whole Quran. */
+    private fun loadSurah() {
+        if (_surah.value != null || surahLoad?.isActive == true) return
+        surahLoad = viewModelScope.launch {
+            try {
+                val loaded = quranText.surah(surahNumber) ?: return@launch
+                val previous = if (surahNumber > 1) quranText.lastAyahOf(surahNumber - 1) else null
+                onSurahAvailable(loaded, previous)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The collector of the whole Quran below is the fallback; "Retry" reads again.
+            }
+        }
+    }
 
     private val _translations = MutableStateFlow<Map<Int, String>>(emptyMap())
 
@@ -468,14 +497,28 @@ class ReaderViewModel(
     init {
         uiPrefs.recordRecentSurah(surahNumber)
 
-        homeViewModel.uiState.value.completeQuran.findSurah()?.let(::onSurahAvailable)
+        val cached = quranText.surahNow(surahNumber)
+        val cachedPrevious = if (surahNumber > 1) quranText.surahNow(surahNumber - 1)?.ayahs?.lastOrNull() else null
+        if (cached != null && (surahNumber <= 1 || cachedPrevious != null)) {
+            // Already in memory: the text is there in the first frame.
+            onSurahAvailable(cached, cachedPrevious)
+        } else {
+            loadSurah()
+        }
         viewModelScope.launch {
+            // Fallback: the whole Quran, should it arrive before the short read is done.
             homeViewModel.uiState
                 .map { it.completeQuran }
                 .distinctUntilChanged { old, new -> old === new }
                 .collect { quran ->
-                    if (_surah.value == null) quran.findSurah()?.let(::onSurahAvailable)
+                    if (_surah.value == null) {
+                        quran.findSurah()?.let { onSurahAvailable(it, quran.findSurah(surahNumber - 1)?.ayahs?.maxByOrNull { a -> a.numberInSurah }) }
+                    }
                 }
+        }
+        viewModelScope.launch {
+            // The 114 surah rows for "next surah" and the "playing" chip names, without the ayahs.
+            surahRows = quranText.surahs().associateBy { it.number }
         }
         viewModelScope.launch {
             surahViewModel.ayahTranslations.collect { map ->
@@ -522,9 +565,9 @@ class ReaderViewModel(
         }
     }
 
-    private fun List<SurahWithAyahs>.findSurah(): SurahWithAyahs? = firstOrNull { it.surah.number == surahNumber }
+    private fun List<SurahWithAyahs>.findSurah(number: Int = surahNumber): SurahWithAyahs? = firstOrNull { it.surah.number == number }
 
-    private fun onSurahAvailable(raw: SurahWithAyahs) {
+    private fun onSurahAvailable(raw: SurahWithAyahs, previousAyah: AyahEntity?) {
         if (_surah.value != null) return
         val sorted = raw.copy(ayahs = raw.ayahs.sortedBy { it.numberInSurah })
         val ayahs = sorted.ayahs
@@ -538,7 +581,7 @@ class ReaderViewModel(
         initialFlashIndex = if (route.ayah != null) initialAyahIndex else null
         readyIndex.value = initialAyahIndex
         _currentAyah.value = initialAyahIndex + 1
-        marks = MushafMarks.marksOfSurah(surahNumber, ayahs, homeViewModel.uiState.value.completeQuran)
+        marks = MushafMarks.marksOfSurah(surahNumber, ayahs, previousAyah)
         places = ayahs.map(MushafMarks::placeOf)
         _practice.value = ReaderPracticeSettings.load(surahNumber, ayahs.size)
         _surah.value = sorted
@@ -928,7 +971,7 @@ class ReaderViewModel(
 
     /** Basic data of any surah (for the "next surah" card and the "playing" chip), or null while loading. */
     fun surahInfo(number: Int): SurahEntity? =
-        homeViewModel.uiState.value.completeQuran.firstOrNull { it.surah.number == number }?.surah
+        surahRows[number] ?: homeViewModel.uiState.value.completeQuran.firstOrNull { it.surah.number == number }?.surah
 
     /** Bundled Russian surah names by number (`SurahModel.name`), the source of the RU surah title. */
     val russianNames: StateFlow<Map<Int, String>> = homeViewModel.uiState

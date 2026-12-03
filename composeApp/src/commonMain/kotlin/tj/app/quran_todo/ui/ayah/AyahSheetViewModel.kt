@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,6 +24,7 @@ import tj.app.quran_todo.common.i18n.LanguageStorage
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.data.bundled.QuranFacts
 import tj.app.quran_todo.data.database.dao.AyahNoteDao
+import tj.app.quran_todo.data.quran.QuranText
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.data.translation.TranslationOrigin
 import tj.app.quran_todo.data.translation.TranslationReport
@@ -138,13 +140,14 @@ class AyahSheetViewModel internal constructor(
         ayah: Int,
         home: HomeViewModel,
         surahViewModel: SurahViewModel,
+        quranText: QuranText,
         hifz: HifzRepository,
         ticker: EpochDayTicker,
         notes: AyahNoteDao,
         bookmarks: BookmarkStore,
         similar: SimilarStore,
         @Suppress("UNUSED_PARAMETER") uiPrefs: UiPrefs,
-    ) : this(surah, ayah, AppAyahSheetSource(surah, ayah, home, surahViewModel, hifz, ticker, notes, similar), bookmarks)
+    ) : this(surah, ayah, AppAyahSheetSource(surah, ayah, home, surahViewModel, quranText, hifz, ticker, notes, similar), bookmarks)
 
     private val language: AppLanguage get() = source.language()
     private val rawArabic = MutableStateFlow<String?>(null)
@@ -284,6 +287,7 @@ internal class AppAyahSheetSource(
     private val ayah: Int,
     private val home: HomeViewModel,
     private val surahViewModel: SurahViewModel,
+    private val quranText: QuranText,
     private val hifz: HifzRepository,
     private val ticker: EpochDayTicker,
     private val notes: AyahNoteDao,
@@ -298,10 +302,8 @@ internal class AppAyahSheetSource(
         surahViewModel.loadTranslations(surah, language(), QuranFacts.ayahCount(surah))
     }
 
-    override val arabic: Flow<String?> = home.uiState
-        .map { state ->
-            state.completeQuran.firstOrNull { it.surah.number == surah }?.ayahs?.firstOrNull { it.numberInSurah == ayah }?.text
-        }
+    // One short read of this ayah, not the whole Quran.
+    override val arabic: Flow<String?> = flow { emit(quranText.ayah(surah, ayah)?.text) }
         .distinctUntilChanged()
 
     override val translation: Flow<SheetTranslation?> = surahViewModel.ayahTranslations
