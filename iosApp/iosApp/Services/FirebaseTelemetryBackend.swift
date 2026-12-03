@@ -7,6 +7,8 @@ import Foundation
 /// - collection is on (`Info.plist` `FIREBASE_ANALYTICS_COLLECTION_ENABLED = YES`, and `init` enables it again);
 /// - no IDFA: only the `FirebaseAnalytics` product is linked (NOT `FirebaseAnalyticsIdentitySupport`, which brings AdSupport), and
 ///   `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`, `GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED = NO` in `Info.plist`;
+/// - no automatic `screen_view` (`FirebaseAutomaticScreenReportingEnabled = NO` in `Info.plist`): the only screens are the ones the
+///   app logs itself (`AnalyticsScreens`), not view controller classes such as the Compose host (Android does the same in its manifest);
 /// - names and values arrive already cleaned by the shared gate (no free text), so they are passed on as they are.
 ///
 /// The code is inside `#if canImport(FirebaseAnalytics)` so the file still compiles if the package is ever unlinked.
