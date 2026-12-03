@@ -134,11 +134,18 @@ class KhatmViewModel(
     /** "Listen to the juz": the juz of the night as a queue by surah; the notification shows the surah and the ayah. */
     fun listenJuz(juz: Int) {
         val quran = home.uiState.value.completeQuran
-        if (quran.isEmpty()) home.ensureFullQuran()
+        if (quran.isEmpty()) {
+            // The whole Quran is still loading in the background: wait for it, then start (one tap is enough).
+            viewModelScope.launch {
+                home.awaitFullQuran()
+                if (home.uiState.value.completeQuran.isEmpty()) events.trySend(KhatmEvent.ListenFailed) else listenJuz(juz)
+            }
+            return
+        }
         val items = JuzPassages.of(juz).map { range ->
             ListenItem(passageId = -juz.toLong(), surah = range.surah, startAyah = range.startAyah, endAyah = range.endAyah)
         }
-        if (quran.isEmpty() || items.isEmpty()) {
+        if (items.isEmpty()) {
             events.trySend(KhatmEvent.ListenFailed)
             return
         }
