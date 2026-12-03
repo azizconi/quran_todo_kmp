@@ -25,6 +25,23 @@ interface QuranDao {
     @Query("SELECT * FROM surahs WHERE editionId = :editionId")
     suspend fun getSurahsWithAyahs(editionId: String): List<SurahWithAyahs>
 
+    /** The 114 surah rows without their ayahs: names and order for lists that do not need the text (STARTUP_LOADING_PLAN). */
+    @Query("SELECT * FROM surahs WHERE editionId = :editionId ORDER BY number")
+    suspend fun getSurahs(editionId: String): List<SurahEntity>
+
+    /** One surah with its ayahs: a reader opens without loading the other 113. */
+    @Transaction
+    @Query("SELECT * FROM surahs WHERE editionId = :editionId AND number = :number LIMIT 1")
+    suspend fun getSurahWithAyahs(editionId: String, number: Int): SurahWithAyahs?
+
+    /** The ayahs printed on one mushaf page, in reading order. */
+    @Query("SELECT * FROM ayahs WHERE page = :page ORDER BY number")
+    suspend fun getAyahsOfPage(page: Int): List<AyahEntity>
+
+    /** The last ayah of [surah] (the reader marks need the one before a surah's first ayah). */
+    @Query("SELECT * FROM ayahs WHERE surahNumber = :surah ORDER BY numberInSurah DESC LIMIT 1")
+    suspend fun getLastAyahOfSurah(surah: Int): AyahEntity?
+
     /** One ayah by its place (the home screen widgets read a single ayah and not the whole Quran). */
     @Query("SELECT * FROM ayahs WHERE surahNumber = :surah AND numberInSurah = :ayah LIMIT 1")
     suspend fun getAyah(surah: Int, ayah: Int): AyahEntity?

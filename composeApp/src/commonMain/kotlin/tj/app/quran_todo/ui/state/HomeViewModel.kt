@@ -54,6 +54,7 @@ class HomeViewModel(
     private val getCompleteQuranUseCase: GetCompleteQuranUseCase,
     private val getChapterNamesUseCase: GetChapterNamesUseCase,
     ayahTodoGetAllUseCase: AyahTodoGetAllUseCase,
+    private val quranText: tj.app.quran_todo.data.quran.QuranText,
 ): ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -137,6 +138,7 @@ class HomeViewModel(
                         }
                     }
                     is Resource.Success -> {
+                        quranText.offerFull(result.data)
                         _uiState.update {
                             it.copy(
                                 completeQuran = result.data,

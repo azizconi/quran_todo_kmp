@@ -29,6 +29,10 @@ class QuranRemoteRepositoryImpl(
 ) : QuranRemoteRepository {
     private val installMutex = Mutex()
 
+    /** Set once the database is known to hold the complete text: later checks skip the four count queries. */
+    @kotlin.concurrent.Volatile
+    private var installed = false
+
     /**
      * [withLocalAction] true: use what is in the database when it is complete. false: the person asked to
      * reload (the "Retry" buttons), so the bundled text is written again.
@@ -52,14 +56,20 @@ class QuranRemoteRepositoryImpl(
         }
 
     override suspend fun ensureQuranInstalled(force: Boolean) {
+        if (installed && !force) return
         installMutex.withLock {
             // Checked under the lock: a second collector waits here and then finds the text already written.
+            if (installed && !force) return
             val reason = if (force) "forced" else missingReason()
-            if (reason == null) return
+            if (reason == null) {
+                installed = true
+                return
+            }
             val started = getTimeMillis()
             val (quran, timing) = source.loadTimed()
             val parsed = getTimeMillis()
             dao.replaceQuran(quran.edition, quran.surahs, quran.ayahs)
+            installed = true
             val finished = getTimeMillis()
             debug.log {
                 "Quran text written to the database ($reason): read ${timing.readMs} ms, parse ${timing.parseMs} ms " +

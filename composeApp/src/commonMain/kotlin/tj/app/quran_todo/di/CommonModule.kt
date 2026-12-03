@@ -46,6 +46,8 @@ val commonModule = module {
     // The Quran text is bundled with the app: no HTTP client needed.
     single<QuranRemoteRepository> { QuranRemoteRepositoryImpl(dao = get(), debug = getOrNull<DataDebug>() ?: DataDebug.Off) }
     single<AyahTodoRepository> { AyahTodoRepositoryImpl(get()) }
+    // The text by the piece a screen needs (one surah, ayah, page), never waiting for the whole Quran (STARTUP_LOADING_PLAN).
+    single { tj.app.quran_todo.data.quran.QuranText(dao = get(), repository = get()) }
     single<QuranReferenceRepository> {
         QuranReferenceRepositoryImpl(
             client = get(),
