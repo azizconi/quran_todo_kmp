@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quran Hifz</title>
+<meta name="description" content="Memorize the Quran step by step. Quran Hifz for iPhone and Android.">
+<meta property="og:title" content="Quran Hifz">
+<meta property="og:description" content="Memorize the Quran step by step. Daily hifz lesson, recite from memory by voice.">
+<meta property="og:image" content="https://azizconi.github.io/quran_todo_kmp/app/icon.png">
+<link rel="icon" href="icon.png">
+<script>
+(function () {
+  var IOS = "https://apps.apple.com/app/id6797550498";
+  var ANDROID = "https://play.google.com/store/apps/details?id=tj.app.quran_todo&referrer=utm_source%3Dinstagram%26utm_medium%3Dbio";
+  var ua = navigator.userAgent || "";
+  var iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  if (/iPhone|iPad|iPod/.test(ua) || iPadOS) { location.replace(IOS); }
+  else if (/Android/.test(ua)) { location.replace(ANDROID); }
+})();
+</script>
+<style>
+  :root { --bg: #0f1f1a; --fg: #f3efe4; --muted: #b9c2bb; --btn: #f3efe4; --btn-fg: #0f1f1a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: var(--fg); font: 16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; padding: 24px 16px; }
+  main { text-align: center; max-width: 360px; width: 100%; }
+  img { width: 112px; height: 112px; border-radius: 26px; }
+  h1 { font-size: 28px; margin: 20px 0 6px; }
+  p { color: var(--muted); margin: 0 0 28px; }
+  a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--btn); color: var(--btn-fg);
+          text-decoration: none; font-weight: 600; font-size: 17px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="Quran Hifz icon">
+  <h1>Quran Hifz</h1>
+  <p>Memorize the Quran step by step</p>
+  <a class="btn" href="https://apps.apple.com/app/id6797550498">App Store</a>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=tj.app.quran_todo&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio">Google Play</a>
+</main>
+</body>
+</html>
