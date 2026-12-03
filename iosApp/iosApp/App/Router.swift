@@ -595,6 +595,13 @@ final class Router {
 // MARK: - What the Today screen asks of the shell
 
 extension Router {
+    /// The button of a banner (Today or the Quran tab): a `quranhifz://` link through the router, an `https://` page in the browser.
+    func openBannerLink(_ url: URL) {
+        if url.scheme == "quranhifz" { open(url: url, source: "banner") } else { UIApplication.shared.open(url) }
+    }
+}
+
+extension Router {
     /// Everything the Today screen and «Мои цели» can ask for, mapped to routes, covers and tabs (phase 2, `TodayActions`).
     func todayActions() -> TodayActions {
         var a = TodayActions()
@@ -623,9 +630,7 @@ extension Router {
             }
         }
         a.openMyGoals = { [self] in push(.myGoals) }
-        a.openLink = { [self] url in
-            if url.scheme == "quranhifz" { open(url: url, source: "banner") } else { UIApplication.shared.open(url) }
-        }
+        a.openLink = { [self] url in openBannerLink(url) }
         a.openMySurahs = { [self] in push(.mySurahs) }
         a.openHardDrill = { [self] in push(.hardDrill) }
         a.todayTabVisibleChanged = { [self] visible in if !visible { todayTabHidden() } }

@@ -25,11 +25,16 @@ data class Banner(
     val end: String? = null,
     /** A season key ([BannerSeasons]); when set, the banner shows only inside that season. */
     val season: String? = null,
-    /** `ios`, `android`. */
+    /** `ios`, `android`, or `all`. */
     val platforms: List<String> = listOf(BannerPlatform.IOS.key, BannerPlatform.ANDROID.key),
-    /** The lowest and highest app version per platform (`{"ios": "2.0.3"}`); a platform not listed has no bound. */
+    /**
+     * The lowest and highest app version (both included), by platform (`{"ios": "2.0.3"}`) or for all of them (`{"all": "2.0.3"}`);
+     * a platform's own key wins over `all`. No key for a platform = no bound.
+     */
     val minApp: Map<String, String>? = null,
     val maxApp: Map<String, String>? = null,
+    /** Only these versions, by platform or `all`: exact (`2.0.3`) or a mask (`2.0.*`). Combined with the range when both are set. */
+    val appVersions: Map<String, List<String>>? = null,
     val audience: BannerAudience = BannerAudience(),
     /** Key of an illustration built into the app; the UI falls back to its default for a key it does not know. */
     val art: String? = null,

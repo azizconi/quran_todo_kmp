@@ -48,6 +48,10 @@ private final class QuranStripModel {
 struct QuranStripSection: View {
     let ui: HomeUi
     @LazyModel private var model = QuranStripModel()
+    /// The banner moves here from Today while Today is hidden (PROMO_BANNERS_PLAN).
+    @LazyModel private var banner = BannerModel()
+    @Environment(Router.self) private var router
+    @Environment(Copy.self) private var copy
 
     var body: some View {
         let hidden = !model.prefs.value.todayVisible
@@ -64,8 +68,13 @@ struct QuranStripSection: View {
                     }
                 }
             }
+            if hidden {
+                BannerStrip(model: banner, onOpen: router.openBannerLink)
+                    .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
+            }
         }
         .task(id: hidden) { if hidden { model.ensureToday() } }
+        .task(id: BannerModel.bindKey(copy.language)) { banner.bind(copy.language) }
     }
 }
 

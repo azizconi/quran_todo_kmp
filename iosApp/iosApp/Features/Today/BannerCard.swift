@@ -89,3 +89,52 @@ struct BannerCard: View {
         }
     }
 }
+
+/// The banner as one thin row over the surah list, while the Today tab is hidden: the icon, the title, a chevron, the cross. The whole
+/// row is the button. The same banner, rules and memory as `BannerCard`.
+struct BannerStrip: View {
+    let model: BannerModel
+    let onOpen: (URL) -> Void
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    var body: some View {
+        if let choice = model.ui.value.choice {
+            QhCard {
+                HStack(spacing: QhSpacing.x2) {
+                    Button { Track.tap("quran_banner_open"); open() } label: {
+                        HStack(spacing: QhSpacing.x3) {
+                            Image(systemName: BannerCard.symbol(choice.banner.art))
+                                .qhIcon(16, weight: .semibold, relativeTo: .callout)
+                                .foregroundStyle(qh.colors.primary)
+                                .frame(width: 32, height: 32)
+                                .background(qh.colors.primary.opacity(0.12), in: Circle())
+                                .accessibilityHidden(true)
+                            Text(choice.text.title).qhText({ $0.callout }).fontWeight(.semibold)
+                                .lineLimit(2).multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                                .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                        }
+                        .frame(minHeight: QhSpacing.minTouch)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(choice.text.title). \(choice.text.button)")
+                    Button { Track.tap("quran_banner_dismiss"); model.vm.dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(BannerCopy.shared.hide(language: copy.language))
+                }
+            }
+            .task(id: choice.banner.id) { model.vm.shown() }
+        }
+    }
+
+    private func open() {
+        guard let choice = model.vm.tapped(), let url = URL(string: choice.link) else { return }
+        onOpen(url)
+    }
+}

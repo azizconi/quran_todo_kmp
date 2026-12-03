@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
@@ -92,6 +96,51 @@ internal fun TodayBannerCard(modifier: Modifier = Modifier) {
                 )
             }
             IconButton(onClick = tracked("banner_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
+                Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The banner as one thin row over the surah list, while the Today tab is hidden: the icon, the title, a chevron, the cross. The whole
+ * row is the button. The same banner, rules and memory as [TodayBannerCard].
+ */
+@Composable
+internal fun QuranBannerStrip(modifier: Modifier = Modifier) {
+    val viewModel = koinViewModel<BannerViewModel>()
+    val language = LocalAppLanguage.current
+    LaunchedEffect(language) { viewModel.bind(BannerCopy.code(language), hasPlus = false) }
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val choice = ui.choice ?: return
+    LaunchedEffect(choice.banner.id) { viewModel.shown() }
+    val context = LocalContext.current
+    val colors = QhTheme.colors
+    val open: () -> Unit = {
+        viewModel.tapped()?.let { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
+    }
+    QhCard(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(start = QhSpacing.x3, top = QhSpacing.x1, end = QhSpacing.x1, bottom = QhSpacing.x1),
+        onClick = tracked("quran_banner_open", open),
+    ) {
+        Row(Modifier.heightIn(min = QhSpacing.minTouch), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(32.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(iconOf(choice.banner.art), contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(QhSpacing.x3))
+            Text(
+                choice.text.title,
+                style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.ink,
+                maxLines = 2,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = choice.text.button, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
+            IconButton(onClick = tracked("quran_banner_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
                 Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
             }
         }

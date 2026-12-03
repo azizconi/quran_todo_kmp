@@ -78,6 +78,7 @@ class BannerRulesTest {
         assertNull(pick(file(banner { copy(season = BannerSeasons.RAMADAN) })))
         assertNotNull(pick(file(banner { copy(season = BannerSeasons.RAMADAN) }), context(seasons = setOf(BannerSeasons.RAMADAN))))
         assertNull(pick(file(banner { copy(platforms = listOf("android")) })))
+        assertNotNull(pick(file(banner { copy(platforms = listOf("all")) }), context(platform = BannerPlatform.ANDROID)))
         assertNull(pick(file(banner { copy(minApp = mapOf("ios" to "2.0.4")) })))
         assertNotNull(pick(file(banner { copy(minApp = mapOf("ios" to "2.0.3"), maxApp = mapOf("ios" to "2.1")) })))
         assertNull(pick(file(banner { copy(maxApp = mapOf("ios" to "2.0.2")) })))
@@ -85,6 +86,26 @@ class BannerRulesTest {
         assertNotNull(pick(file(banner { copy(minApp = mapOf("android" to "9.0")) })))
         assertEquals(listOf(2, 0, 3), BannerRules.parseVersion("2.0.3-debug"))
         assertNull(BannerRules.parseVersion("abc"))
+    }
+
+    @Test
+    fun versionListsMasksAndAllPlatforms() {
+        fun shows(appVersion: String, platform: BannerPlatform = BannerPlatform.IOS, block: Banner.() -> Banner) =
+            pick(file(banner(block = block)), context(appVersion = appVersion, platform = platform)) != null
+        // exact versions and masks
+        assertTrue(shows("2.0.3") { copy(appVersions = mapOf("ios" to listOf("2.0.1", "2.0.3"))) })
+        assertFalse(shows("2.0.2") { copy(appVersions = mapOf("ios" to listOf("2.0.1", "2.0.3"))) })
+        assertTrue(shows("2.0.7") { copy(appVersions = mapOf("ios" to listOf("2.0.*"))) })
+        assertFalse(shows("2.1.0") { copy(appVersions = mapOf("ios" to listOf("2.0.*"))) })
+        assertTrue(shows("2.0") { copy(appVersions = mapOf("ios" to listOf("2.0.0"))) })
+        // "all" holds for every platform; a platform's own key wins
+        assertFalse(shows("2.0.1", BannerPlatform.ANDROID) { copy(minApp = mapOf("all" to "2.0.2")) })
+        assertTrue(shows("2.0.1", BannerPlatform.ANDROID) { copy(minApp = mapOf("all" to "2.0.2", "android" to "2.0.0")) })
+        // a range and a list together
+        assertFalse(shows("2.0.9") { copy(minApp = mapOf("all" to "2.0.0"), maxApp = mapOf("all" to "2.0.5"), appVersions = mapOf("all" to listOf("2.0.*"))) })
+        // an unreadable app version: only banners without a bound
+        assertTrue(shows("dev") { this })
+        assertFalse(shows("dev") { copy(minApp = mapOf("all" to "1.0")) })
     }
 
     @Test

@@ -88,6 +88,9 @@ object BannerRules {
     const val GAP_DAYS = 2
     const val URGENT_PRIORITY = 100
 
+    /** The key of `minApp` / `maxApp` / `appVersions` that holds for every platform without its own key. */
+    const val ALL_PLATFORMS = "all"
+
     /** The only web hosts a banner may open; anything else is dropped. */
     val ALLOWED_WEB_HOSTS = setOf("quranenc.com", "azizconi.github.io")
 
@@ -115,7 +118,7 @@ object BannerRules {
 
     /** [banner] as it would show in [context], or null when it is not for this person today. */
     internal fun choiceOf(banner: Banner, context: BannerContext): BannerChoice? {
-        if (context.platform.key !in banner.platforms) return null
+        if (context.platform.key !in banner.platforms && ALL_PLATFORMS !in banner.platforms) return null
         if (!inDates(banner, context.epochDay)) return null
         if (banner.season != null && banner.season !in context.seasons) return null
         if (!inVersions(banner, context)) return null
@@ -140,11 +143,34 @@ object BannerRules {
 
     private fun epochDayOf(text: String): Int? = runCatching { LocalDate.parse(text.trim()).toEpochDays() }.getOrNull()
 
+    /**
+     * The versions of [banner] for this platform: its own key, else `all`. No bound = every version. `minApp` / `maxApp` are a range
+     * (both included); `appVersions` is a list of exact versions or masks (`2.0.*`). An app whose version cannot be read shows only
+     * banners without any version bound.
+     */
     private fun inVersions(banner: Banner, context: BannerContext): Boolean {
-        val app = parseVersion(context.appVersion) ?: return true
-        banner.minApp?.get(context.platform.key)?.let { min -> val v = parseVersion(min) ?: return false; if (compare(app, v) < 0) return false }
-        banner.maxApp?.get(context.platform.key)?.let { max -> val v = parseVersion(max) ?: return false; if (compare(app, v) > 0) return false }
+        fun <T> forPlatform(map: Map<String, T>?): T? = map?.get(context.platform.key) ?: map?.get(ALL_PLATFORMS)
+        val min = forPlatform(banner.minApp)
+        val max = forPlatform(banner.maxApp)
+        val list = forPlatform(banner.appVersions)
+        if (min == null && max == null && list == null) return true
+        val app = parseVersion(context.appVersion) ?: return false
+        if (min != null) { val v = parseVersion(min) ?: return false; if (compare(app, v) < 0) return false }
+        if (max != null) { val v = parseVersion(max) ?: return false; if (compare(app, v) > 0) return false }
+        if (list != null && list.none { versionMatches(app, it) }) return false
         return true
+    }
+
+    /** `2.0.3` matches `2.0.3` (and `2.0.3.0`); `2.0.*` matches every `2.0.x`; `*` matches everything. */
+    internal fun versionMatches(app: List<Int>, pattern: String): Boolean {
+        val text = pattern.trim()
+        if (text == "*") return true
+        if (text.endsWith(".*")) {
+            val prefix = parseVersion(text.removeSuffix(".*")) ?: return false
+            return app.size >= prefix.size && app.take(prefix.size) == prefix
+        }
+        val exact = parseVersion(text) ?: return false
+        return compare(app, exact) == 0
     }
 
     /** `2.0.3` → [2, 0, 3]; a suffix after the numbers (`2.0.3-debug`) is ignored. */
