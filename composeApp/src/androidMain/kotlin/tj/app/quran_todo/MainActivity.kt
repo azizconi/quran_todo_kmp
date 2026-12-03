@@ -60,6 +60,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
+        // The animated splash (ui/splash): decided before the intent's links are consumed; the system one only shows the plain background.
+        tj.app.quran_todo.ui.splash.SplashPlan.decide(this, intent, savedInstanceState == null)
+        splashScreen.setOnExitAnimationListener { it.remove() }
         super.onCreate(savedInstanceState)
         // Android 13+: a language picked in the system settings becomes the app's choice (before the first screen reads it).
         AppLocale.syncFromSystem(this)
