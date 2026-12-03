@@ -11,9 +11,6 @@ struct QuranHifzApp: App {
     private let updateWelcomePending: Bool
 
     init() {
-        // Between the launch screen and the first frame of the app the window shows its own background: the paper of the app, not
-        // white (the same color asset as the launch screen, light and dark).
-        UIWindow.appearance().backgroundColor = UIColor(named: "LaunchBackground")
         // The source profile first: audio, word timings and meanings, tajweed and translations all ask it (task G).
         #if DEBUG
         let debugBuild = true

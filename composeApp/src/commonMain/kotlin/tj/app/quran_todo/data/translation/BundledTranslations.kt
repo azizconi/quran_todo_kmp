@@ -44,8 +44,12 @@ data class BundledAyah(
  * `surah TAB ayah TAB text TAB footnotes` with `\`, newline, tab and carriage return escaped (see [TsvText]).
  *
  * The manifest has to be read once ([ensureLoaded]) before [has] and [version] answer; [surah], [all] and [footnotes] do that
- * themselves. A decoded edition (1-3 MB) is kept in memory; at most [CACHED_EDITIONS] of them, the least recently used goes first.
- * Unpacking and parsing happen on [Dispatchers.Default], never on the main thread.
+ * themselves. An unpacked edition (1-3 MB of text) is kept in memory; at most [CACHED_EDITIONS] of them, the least recently used goes
+ * first. Unpacking happens on [Dispatchers.Default], never on the main thread.
+ *
+ * Only the lines that are asked for are parsed (docs/redesign/STARTUP_LOADING_PLAN.md): unpacking a file takes milliseconds, parsing
+ * all 6236 lines took ~300 ms, so a surah parses its own lines and nothing else. The file is checked as a whole when it is unpacked
+ * (exactly 6236 lines) and each line when it is parsed (its place, a non-empty text); a damaged surah gives an empty list.
  *
  * [readBytes] and [unzip] are parameters so that the loading can be tested without the resources machinery.
  */
@@ -86,28 +90,59 @@ class BundledTranslations(
         val count = QuranFacts.ayahCount(number)
         if (count == 0) return emptyList()
         val first = QuranFacts.firstAyahNumber(number)
-        return (0 until count).map { index ->
-            BundledAyah(number, index + 1, first + index, edition.texts[first + index], edition.footnotes[first + index])
-        }
+        return runCatching {
+            (0 until count).map { index ->
+                val row = edition.row(first + index)
+                BundledAyah(number, index + 1, first + index, row.text, row.footnotes)
+            }
+        }.getOrDefault(emptyList())
     }
 
     /** The whole text of [key] by number of the ayah in the Quran; empty when [key] is not bundled or its file cannot be read. */
     suspend fun all(key: String): Map<Int, String> {
         val edition = edition(key) ?: return emptyMap()
-        val map = LinkedHashMap<Int, String>(QuranFacts.AYAH_COUNT)
-        for (number in 1..QuranFacts.AYAH_COUNT) map[number] = edition.texts[number]
-        return map
+        return runCatching {
+            val map = LinkedHashMap<Int, String>(QuranFacts.AYAH_COUNT)
+            for (number in 1..QuranFacts.AYAH_COUNT) map[number] = edition.row(number).text
+            map
+        }.getOrDefault(emptyMap())
     }
 
     /** The footnotes of [key] by number of the ayah in the Quran; only the ayahs that have some. Not shown yet (stage 3b). */
     suspend fun footnotes(key: String): Map<Int, String> {
         val edition = edition(key) ?: return emptyMap()
-        val map = LinkedHashMap<Int, String>()
-        for (number in 1..QuranFacts.AYAH_COUNT) if (edition.footnotes[number].isNotEmpty()) map[number] = edition.footnotes[number]
-        return map
+        return runCatching {
+            val map = LinkedHashMap<Int, String>()
+            for (number in 1..QuranFacts.AYAH_COUNT) edition.row(number).footnotes.takeIf { it.isNotEmpty() }?.let { map[number] = it }
+            map
+        }.getOrDefault(emptyMap())
     }
 
-    internal class Edition(val texts: Array<String>, val footnotes: Array<String>)
+    internal class Row(val text: String, val footnotes: String)
+
+    /**
+     * An unpacked file: its text and where each of the 6236 lines starts and ends. [row] parses a line the first time it is asked
+     * for and keeps it (two threads parsing the same line write the same value).
+     */
+    internal class Edition(private val text: String, private val starts: IntArray, private val ends: IntArray) {
+        private val rows = arrayOfNulls<Row>(QuranFacts.AYAH_COUNT + 1)
+
+        /** Ayah [number] (1..6236 in the Quran); throws when its line is damaged. */
+        fun row(number: Int): Row = rows[number] ?: parse(number).also { rows[number] = it }
+
+        private fun parse(number: Int): Row {
+            val parts = text.substring(starts[number], ends[number]).split('\t')
+            if (parts.size != 4) throw IllegalStateException("line $number: ${parts.size} fields")
+            val surah = parts[0].toIntOrNull() ?: throw IllegalStateException("line $number: surah")
+            val ayah = parts[1].toIntOrNull() ?: throw IllegalStateException("line $number: ayah")
+            if (ayah > QuranFacts.ayahCount(surah) || QuranFacts.firstAyahNumber(surah) + ayah - 1 != number) {
+                throw IllegalStateException("line $number: $surah:$ayah out of order")
+            }
+            val body = TsvText.unescape(parts[2])
+            if (body.isBlank()) throw IllegalStateException("$surah:$ayah: empty text")
+            return Row(body, TsvText.unescape(parts[3]))
+        }
+    }
 
     private suspend fun edition(key: String): Edition? {
         ensureLoaded()
@@ -118,8 +153,8 @@ class BundledTranslations(
                 return@withLock hit
             }
             val loaded = withContext(Dispatchers.Default) {
-                StartupTiming.measure("bundled translation decode ($key)") {
-                    runCatching { decode(unzip(readBytes(PATH_PREFIX + entry.file)).decodeToString()) }.getOrNull()
+                StartupTiming.measure("bundled translation unpack ($key)") {
+                    runCatching { index(unzip(readBytes(PATH_PREFIX + entry.file)).decodeToString()) }.getOrNull()
                 }
             } ?: return@withLock null
             decoded[key] = loaded
@@ -143,33 +178,33 @@ class BundledTranslations(
             json.decodeFromString(BundledManifest.serializer(), text).editions.associateBy { it.key }
 
         /**
-         * Parses the text of a file: exactly the 6236 ayahs of the Quran in order, each with a non-empty text; anything else is
-         * rejected (a damaged file is never shown).
+         * Finds the lines of a file: exactly 6236 non-empty lines (the ayahs of the Quran in order), otherwise it is rejected (a damaged
+         * file is never shown). The lines themselves are parsed when they are asked for.
          */
-        internal fun decode(text: String): Edition = decodeRows(text).let { Edition(it.first, it.second) }
-
-        private fun decodeRows(text: String): Pair<Array<String>, Array<String>> {
-            val texts = Array(QuranFacts.AYAH_COUNT + 1) { "" }
-            val notes = Array(QuranFacts.AYAH_COUNT + 1) { "" }
-            var expected = 1
-            text.lineSequence().forEach { line ->
-                if (line.isEmpty()) return@forEach
-                val parts = line.split('\t')
-                if (parts.size != 4) throw IllegalStateException("line $expected: ${parts.size} fields")
-                val surah = parts[0].toIntOrNull() ?: throw IllegalStateException("line $expected: surah")
-                val ayah = parts[1].toIntOrNull() ?: throw IllegalStateException("line $expected: ayah")
-                if (expected > QuranFacts.AYAH_COUNT) throw IllegalStateException("more than ${QuranFacts.AYAH_COUNT} ayahs")
-                if (QuranFacts.firstAyahNumber(surah) + ayah - 1 != expected || ayah > QuranFacts.ayahCount(surah)) {
-                    throw IllegalStateException("line $expected: $surah:$ayah out of order")
+        internal fun index(text: String): Edition {
+            val starts = IntArray(QuranFacts.AYAH_COUNT + 2)
+            val ends = IntArray(QuranFacts.AYAH_COUNT + 2)
+            var count = 0
+            var from = 0
+            while (from < text.length) {
+                val newline = text.indexOf('\n', from).let { if (it < 0) text.length else it }
+                var end = newline
+                if (end > from && text[end - 1] == '\r') end--
+                if (end > from) {
+                    count++
+                    if (count > QuranFacts.AYAH_COUNT) throw IllegalStateException("more than ${QuranFacts.AYAH_COUNT} ayahs")
+                    starts[count] = from
+                    ends[count] = end
                 }
-                val body = TsvText.unescape(parts[2])
-                if (body.isBlank()) throw IllegalStateException("$surah:$ayah: empty text")
-                texts[expected] = body
-                notes[expected] = TsvText.unescape(parts[3])
-                expected++
+                from = newline + 1
             }
-            if (expected != QuranFacts.AYAH_COUNT + 1) throw IllegalStateException("${expected - 1} ayahs, expected ${QuranFacts.AYAH_COUNT}")
-            return texts to notes
+            if (count != QuranFacts.AYAH_COUNT) throw IllegalStateException("$count ayahs, expected ${QuranFacts.AYAH_COUNT}")
+            return Edition(text, starts, ends)
+        }
+
+        /** [index] and every line parsed: the whole file checked at once (tests, the build checks). */
+        internal fun decode(text: String): Edition = index(text).also { edition ->
+            for (number in 1..QuranFacts.AYAH_COUNT) edition.row(number)
         }
 
         /** The one instance of this phone (the repository and the update check ask the same manifest). */

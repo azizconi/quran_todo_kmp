@@ -62,8 +62,9 @@ object TranslationMirror {
             val first = QuranFacts.firstAyahNumber(surah)
             for (index in 0 until QuranFacts.ayahCount(surah)) {
                 val number = first + index
-                rows += AyahTranslationEntity(ayahNumber = number, surahNumber = surah, languageCode = key, text = edition.texts[number])
-                val note = edition.footnotes[number]
+                val row = edition.row(number)
+                rows += AyahTranslationEntity(ayahNumber = number, surahNumber = surah, languageCode = key, text = row.text)
+                val note = row.footnotes
                 if (note.isNotBlank()) notes += AyahTranslationNoteEntity(editionKey = key, surahNumber = surah, ayahNumber = number, text = note)
             }
         }

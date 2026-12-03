@@ -183,6 +183,27 @@ class BundledTranslationsTest {
         assertFails("out of order") { BundledTranslations.decode(good.replaceFirst("1\t2\t", "1\t3\t")) }
     }
 
+    @Test
+    fun aDamagedLineEmptiesOnlyItsOwnSurah() = runBlocking {
+        val good = (1..QuranFacts.AYAH_COUNT).joinToString("\n") { n ->
+            val (surah, aya) = WholeTranslationLocate.of(n)
+            "$surah\t$aya\ttext $n\t"
+        } + "\n"
+        // 2:5 is ayah 12 of the Quran: its text is emptied.
+        val damaged = good.replace("text 12\t", "\t")
+        val lazy = BundledTranslations(
+            readBytes = { path ->
+                if (path.endsWith("index.json")) File(dir, "index.json").readBytes() else damaged.encodeToByteArray()
+            },
+            unzip = { it },
+        )
+        assertEquals(7, lazy.surah("qe:tajik_arifi", 1).size)
+        assertEquals("text 1", lazy.surah("qe:tajik_arifi", 1).first().text)
+        assertTrue(lazy.surah("qe:tajik_arifi", 2).isEmpty(), "the surah with the damaged line is not shown")
+        assertEquals(200, lazy.surah("qe:tajik_arifi", 3).size)
+        assertTrue(lazy.all("qe:tajik_arifi").isEmpty(), "the whole text is not given out with a damaged line")
+    }
+
     private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }
 
