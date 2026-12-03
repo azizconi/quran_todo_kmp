@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "killSwitch": false,
+  "banners": [
+    {
+      "id": "test_ramadan_style_2026_12",
+      "priority": 100,
+      "end": "2026-12-07",
+      "platforms": ["ios"],
+      "audience": { "minDaysSinceInstall": 0 },
+      "imageRatio": 2.0,
+      "link": "quranhifz://tarawih",
+      "text": {
+        "ru": { "alt": "Рамадан близко. Подготовьтесь к Рамадану" },
+        "en": { "alt": "Ramadan is near. Get ready for Ramadan" },
+        "tg": { "alt": "Рамазон наздик. Ба Рамазон омода шавед" }
+      },
+      "variants": [
+        { "id": "lantern", "weight": 1, "imageByLanguage": {
+          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_lantern_tg.jpg" } },
+        { "id": "glass", "weight": 1, "imageByLanguage": {
+          "ru": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_ru.jpg", "en": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_en.jpg", "tg": "https://azizconi.github.io/quran_todo_kmp/banners/test_ramadan_glass_tg.jpg" } }
+      ]
+    }
+  ]
+}
