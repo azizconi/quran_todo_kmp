@@ -35,7 +35,10 @@ import tj.app.quran_todo.ui.reader.displayWords
 import tj.app.quran_todo.common.settings.ReaderPracticeSettings
 import tj.app.quran_todo.common.settings.SurahReaderPreferences
 import tj.app.quran_todo.data.database.dao.AyahNoteDao
+import tj.app.quran_todo.data.bundled.QuranFacts
+import tj.app.quran_todo.data.database.entity.quran.SurahEntity
 import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.quran.QuranText
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.hifz.model.AyahRange
@@ -89,6 +92,7 @@ class MushafViewModel(
     val route: Dest.Mushaf,
     private val homeViewModel: HomeViewModel,
     private val surahViewModel: SurahViewModel,
+    private val quranText: QuranText,
     private val ayahNoteDao: AyahNoteDao,
     private val uiPrefs: UiPrefs,
     private val playback: PlaybackController,
@@ -119,6 +123,9 @@ class MushafViewModel(
     fun ensure(page: Int) {
         if (page !in 1..MushafPages.COUNT) return
         val current = _loads.value[page]
+        loadText(page)
+        loadText(page + 1)
+        loadText(page - 1)
         if (current is PageLoad.Ready || current == PageLoad.Loading) return
         load(page, force = false)
     }
@@ -133,6 +140,40 @@ class MushafViewModel(
             _loads.update { it + (page to (if (loaded != null) PageLoad.Ready(loaded) else PageLoad.Missing)) }
         }
     }
+
+    // -- The words of the text under the pages (read page by page, never the whole Quran) -----------------------------------
+
+    private val _texts = MutableStateFlow<Map<Int, Map<AyahKey, String>>>(emptyMap())
+    private val _textPages = MutableStateFlow<Set<Int>>(emptySet())
+    private val textJobs = HashSet<Int>()
+
+    /** The pages whose text is read: the screen asks [wordTexts] again when this changes (until then a page keeps the glyphs of its font). */
+    val textPages: StateFlow<Set<Int>> = _textPages
+
+    /**
+     * Reads the ayahs printed on [page] (one short query). An ayah that goes over from the page before is on the page where it starts,
+     * so that page is read with it: [_texts] of a page holds both.
+     */
+    private fun loadText(page: Int) {
+        if (page !in 1..MushafPages.COUNT || page in _textPages.value || !textJobs.add(page)) return
+        viewModelScope.launch {
+            try {
+                val own = textsOf(page)
+                val before = if (page > 1) textsOf(page - 1) else emptyMap()
+                _texts.update { it + (page to (before + own)) }
+                _textPages.update { it + page }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Without the text the page keeps the glyphs of its font; the next ask reads again.
+            } finally {
+                textJobs.remove(page)
+            }
+        }
+    }
+
+    private suspend fun textsOf(page: Int): Map<AyahKey, String> =
+        quranText.page(page).associate { AyahKey(it.surahNumber, it.numberInSurah) to it.text }
 
     private val settled = MutableStateFlow(initialPage)
     private var prefetchJob: Job? = null
@@ -161,6 +202,7 @@ class MushafViewModel(
         // The place the screen opened on is already the reading position (Home's "Continue" must not wait for a page turn).
         commitPage(initialPage)
         markPageShown(initialPage)
+        loadText(initialPage)
         viewModelScope.launch { settled.debounce(READING_POSITION_DELAY_MS).collect { commitPage(it) } }
         viewModelScope.launch {
             // Audio sounded during the visit (the page follows it): `played_audio`.
@@ -176,6 +218,8 @@ class MushafViewModel(
         settled.value = page
         markPageShown(page)
         _loads.update { map -> map.filterKeys { kotlin.math.abs(it - page) <= KEEP_PAGES } }
+        _texts.update { map -> map.filterKeys { kotlin.math.abs(it - page) <= KEEP_PAGES } }
+        _textPages.update { set -> set.filter { kotlin.math.abs(it - page) <= KEEP_PAGES }.toSet() }
         prefetchJob?.cancel()
         prefetchJob = viewModelScope.launch { store.prefetch(listOf(page + 1, page - 1, page + 2, page - 2)) }
     }
@@ -209,47 +253,72 @@ class MushafViewModel(
 
     private val chapterNames = surahViewModel.chapterNames
 
+    /** The 114 surah rows (names), read once without the ayahs. */
+    private val surahRows = MutableStateFlow<Map<Int, SurahEntity>>(emptyMap())
+
+    init {
+        viewModelScope.launch {
+            try {
+                surahRows.value = quranText.surahs().associateBy { it.number }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The names fall back to "№ n" and the pages to their own headers.
+            }
+        }
+    }
+
     private val russianNames: Flow<Map<Int, String>> = homeViewModel.uiState
         .map { it.surahList }
         .distinctUntilChanged()
         .map { list -> list.associate { it.surahNumber to it.name } }
 
     /** The names of the 114 surahs in the language of the app (the rule of [SurahNames], the same as the home screen). */
-    val names: StateFlow<Map<Int, String>> = combine(language, chapterNames, russianNames) { language, chapters, russian ->
+    val names: StateFlow<Map<Int, String>> = combine(language, chapterNames, russianNames, surahRows) { language, chapters, russian, rows ->
         (1..114).associateWith { number ->
             SurahNames.displayName(
                 language = language,
                 russianName = russian[number],
                 transliteration = chapters[number]?.transliteration,
-                fallback = surahOf(number)?.surah?.englishName?.takeIf { it.isNotBlank() } ?: "№ $number",
+                fallback = rows[number]?.englishName?.takeIf { it.isNotBlank() } ?: "№ $number",
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** The names written in the headers of the pages: the Arabic names of the bundled text ("سُورَةُ البَقَرَةِ"). */
-    val arabicNames: StateFlow<Map<Int, String>> = homeViewModel.uiState
-        .map { state -> state.completeQuran.associate { it.surah.number to it.surah.name } }
+    val arabicNames: StateFlow<Map<Int, String>> = surahRows
+        .map { rows -> rows.mapValues { (_, row) -> row.name } }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    private fun surahOf(number: Int): SurahWithAyahs? =
-        homeViewModel.uiState.value.completeQuran.firstOrNull { it.surah.number == number }
+    /** A surah with all its ayahs: from memory at once, else after one short read (for the actions of the sheet). */
+    private fun withSurah(number: Int, block: (SurahWithAyahs) -> Unit) {
+        quranText.surahNow(number)?.let(block) ?: viewModelScope.launch {
+            val loaded = try {
+                quranText.surah(number)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            loaded?.let(block)
+        }
+    }
 
     /**
      * The words of the bundled text of every ayah on [page], in reading order ([displayWords]: the Bismillah of a first ayah cut off,
      * the rub el hizb sign hidden), for a page drawn in the reading font of the settings. The layout and the text agree on the words of
      * 6235 ayahs (checked on all 604 pages, 2026-11-30); in 37:130 the text writes "إِلْ يَاسِينَ" as two words and the layout as one, so
      * the two are placed together ([LayoutJoins]). An ayah that still does not match is left out: its words keep the glyphs of the page
-     * font. Empty while the text is not loaded yet.
+     * font. Empty while the text of the page is not read yet ([textPages] tells when it is).
      */
     fun wordTexts(page: MushafPage): Map<AyahKey, List<String>> {
-        val quran = homeViewModel.uiState.value.completeQuran
-        if (quran.isEmpty()) return emptyMap()
+        val texts = _texts.value[page.number] ?: return emptyMap()
         val counts = page.wordLines.flatMap { it.words }.filterNot { it.isAyahEnd }.groupingBy { it.key }.eachCount()
         return buildMap {
             for ((key, count) in counts) {
-                val ayah = quran.firstOrNull { it.surah.number == key.surah }?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: continue
-                val words = displayWords(key.surah, key.ayah, ayah.text)
+                val text = texts[key] ?: continue
+                val words = displayWords(key.surah, key.ayah, text)
                 val texts = wordsWithMarks(words.text, words.ranges).let { if (it.size == count + 1) joinedForLayout(key, it) else it }
                 if (texts.size != count) continue
                 put(key, texts)
@@ -323,7 +392,10 @@ class MushafViewModel(
 
     /** "Repeat this ayah": a passage of that one ayah, repeated with the repeat count the person chose (3 when it was 1), the way the reader does. */
     fun repeatAyah(key: AyahKey) {
-        val surah = surahOf(key.surah) ?: return
+        withSurah(key.surah) { surah -> repeatAyah(surah, key) }
+    }
+
+    private fun repeatAyah(surah: SurahWithAyahs, key: AyahKey) {
         logAyahAction(AnalyticsValues.AYAH_REPEAT)
         val count = surah.ayahs.size
         val chosen = ReaderPracticeSettings.load(key.surah, count).rangeRepeatCount.takeIf { it != 1 } ?: 3
@@ -339,16 +411,18 @@ class MushafViewModel(
 
     /** Plays one ayah once with the current reciter (an ayah with a mistake in «По памяти»); nothing is saved. */
     fun listenOnce(key: AyahKey) {
-        val surah = surahOf(key.surah) ?: return
-        val practice = ReaderPracticeSettings.load(key.surah, surah.ayahs.size)
-            .copy(rangeEnabled = true, startAyah = key.ayah, endAyah = key.ayah, rangeRepeatCount = 1)
-            .normalized(surah.ayahs.size)
-        start(surah, SurahReaderPreferences.load().copy(repeatCount = 1), practice, key)
+        withSurah(key.surah) { surah ->
+            val practice = ReaderPracticeSettings.load(key.surah, surah.ayahs.size)
+                .copy(rangeEnabled = true, startAyah = key.ayah, endAyah = key.ayah, rangeRepeatCount = 1)
+                .normalized(surah.ayahs.size)
+            start(surah, SurahReaderPreferences.load().copy(repeatCount = 1), practice, key)
+        }
     }
 
     private fun startAt(key: AyahKey) {
-        val surah = surahOf(key.surah) ?: return
-        start(surah, SurahReaderPreferences.load(), ReaderPracticeSettings.load(key.surah, surah.ayahs.size), key)
+        withSurah(key.surah) { surah ->
+            start(surah, SurahReaderPreferences.load(), ReaderPracticeSettings.load(key.surah, surah.ayahs.size), key)
+        }
     }
 
     private fun start(
@@ -415,8 +489,8 @@ class MushafViewModel(
     fun saveNote(key: AyahKey, note: String) {
         // Removing a note (a blank text) is not "note saved"; the text itself never goes to the telemetry.
         if (note.isNotBlank()) logAyahAction(AnalyticsValues.AYAH_NOTE_SAVED)
-        val ayah = surahOf(key.surah)?.ayahs?.firstOrNull { it.numberInSurah == key.ayah } ?: return
-        surahViewModel.upsertNote(ayah.number, key.surah, note)
+        // The number of the ayah in the whole Quran, no text needed.
+        surahViewModel.upsertNote(QuranFacts.firstAyahNumber(key.surah) + key.ayah - 1, key.surah, note)
     }
 
     // -- Telemetry of the ayah sheet and the sheet "Go to" -------------------------------------------------------

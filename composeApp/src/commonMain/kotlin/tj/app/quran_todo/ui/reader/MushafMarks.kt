@@ -3,7 +3,6 @@ package tj.app.quran_todo.ui.reader
 import androidx.compose.runtime.Immutable
 import tj.app.quran_todo.data.database.entity.quran.AyahEntity
 import tj.app.quran_todo.data.database.entity.quran.Sajda
-import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
 
 /** Where an ayah sits in the mushaf: its juz (1..30), hizb (1..60) and page (1..604). */
 @Immutable
@@ -44,15 +43,14 @@ object MushafMarks {
     fun placeOf(ayah: AyahEntity): MushafPlace = MushafPlace(ayah.juz, hizbOf(ayah.hizbQuarter), ayah.page)
 
     /**
-     * The marks of surah [surahNumber] whose ayahs are [ayahs], with the previous surah looked up in [quran] (the whole Quran
-     * as the home screen holds it). Should the previous surah be missing, the first ayah is taken to continue it: nothing is
-     * marked there rather than a juz that does not start.
+     * The marks of surah [surahNumber] whose ayahs are [ayahs], with [previousAyah] the last ayah of the previous surah (null while
+     * it is not known). Should it be missing, the first ayah is taken to continue it: nothing is marked there rather than a juz
+     * that does not start.
      */
-    fun marksOfSurah(surahNumber: Int, ayahs: List<AyahEntity>, quran: List<SurahWithAyahs>): List<AyahMarks> {
+    fun marksOfSurah(surahNumber: Int, ayahs: List<AyahEntity>, previousAyah: AyahEntity?): List<AyahMarks> {
         val previous = when {
             surahNumber <= 1 -> null
-            else -> quran.firstOrNull { it.surah.number == surahNumber - 1 }?.ayahs?.maxByOrNull { it.numberInSurah }
-                ?: ayahs.firstOrNull()
+            else -> previousAyah ?: ayahs.firstOrNull()
         }
         return build(ayahs, previous)
     }

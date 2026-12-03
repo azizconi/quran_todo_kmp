@@ -27,6 +27,9 @@ import tj.app.quran_todo.domain.use_case.GetChapterNamesUseCase
 import tj.app.quran_todo.ui.common.SurahNames
 import tj.app.quran_todo.data.translation.TranslationChoice
 import tj.app.quran_todo.domain.repository.QuranReferenceRepository
+import tj.app.quran_todo.data.database.entity.quran.SurahWithAyahs
+import tj.app.quran_todo.data.quran.QuranText
+import kotlinx.coroutines.launch
 import tj.app.quran_todo.hifz.EpochDayTicker
 import tj.app.quran_todo.hifz.HifzRepository
 import tj.app.quran_todo.ui.playback.PlaybackController
@@ -37,7 +40,7 @@ import tj.app.quran_todo.ui.state.UiPrefs
 
 /** The text of the feed from the loaded Quran ([HomeViewModel.uiState]) and the translation edition the person chose for the language. */
 class QuranFeedSource(
-    private val home: HomeViewModel,
+    private val quranText: QuranText,
     private val reference: QuranReferenceRepository,
     private val names: ReminderSurahNames,
     private val chapterNames: GetChapterNamesUseCase,
@@ -84,10 +87,8 @@ class QuranFeedSource(
         }
 
     override suspend fun load(surah: Int, language: AppLanguage): FeedSurah? {
-        val quran = home.uiState.value.completeQuran.takeIf { it.isNotEmpty() }
-            ?: withTimeoutOrNull(LOAD_TIMEOUT_MS) { home.uiState.map { it.completeQuran }.first { it.isNotEmpty() } }
-            ?: return null
-        val complete = quran.firstOrNull { it.surah.number == surah } ?: return null
+        // One short read of this surah, not the whole Quran.
+        val complete = attempt { withTimeoutOrNull(LOAD_TIMEOUT_MS) { quranText.surah(surah) } } ?: return null
         val ayahs = complete.ayahs.sortedBy { it.numberInSurah }
         val translations = try {
             reference.getAyahTranslations(surah, language, ayahs.size)
@@ -134,13 +135,19 @@ class QuranFeedSource(
  * goes on to the end of the surah by itself, with the reciter, speed and pause of the person.
  */
 class PlaybackFeedAudio(
-    private val home: HomeViewModel,
+    private val quranText: QuranText,
     private val playback: PlaybackController,
 ) : FeedAudio {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    override fun listen(surah: Int, ayah: Int) {
-        val complete = home.uiState.value.completeQuran.firstOrNull { it.surah.number == surah } ?: return
+    /** The surah from memory at once, else after one short read. */
+    private fun withSurah(surah: Int, block: (SurahWithAyahs) -> Unit) {
+        quranText.surahNow(surah)?.let(block) ?: scope.launch(Dispatchers.Main) { quranText.surah(surah)?.let(block) }
+    }
+
+    override fun listen(surah: Int, ayah: Int) = withSurah(surah) { complete -> listenIn(complete, surah, ayah) }
+
+    private fun listenIn(complete: SurahWithAyahs, surah: Int, ayah: Int) {
         val index = complete.ayahs.sortedBy { it.numberInSurah }.indexOfFirst { it.numberInSurah == ayah }
         if (index < 0) return
         val state = playback.state.value
@@ -152,8 +159,9 @@ class PlaybackFeedAudio(
         playback.playSequence(surah = complete, ayahIndices = listOf(index), prefs = SurahReaderPreferences.load())
     }
 
-    override fun listenFrom(surah: Int, ayah: Int) {
-        val complete = home.uiState.value.completeQuran.firstOrNull { it.surah.number == surah } ?: return
+    override fun listenFrom(surah: Int, ayah: Int) = withSurah(surah) { complete -> listenFromIn(complete, surah, ayah) }
+
+    private fun listenFromIn(complete: SurahWithAyahs, surah: Int, ayah: Int) {
         val index = complete.ayahs.sortedBy { it.numberInSurah }.indexOfFirst { it.numberInSurah == ayah }
         if (index < 0) return
         // The rest of the surah, ayah after ayah: the saved repeat and pause of the reader count, a saved passage does not.
@@ -203,8 +211,8 @@ fun Scope.feedViewModel(): FeedViewModel {
     val hifz = get<HifzRepository>()
     val ticker = get<EpochDayTicker>()
     return FeedViewModel(
-        source = QuranFeedSource(home = get(), reference = get(), names = ReminderSurahNames(get(), get()), chapterNames = get(), chapterNameDao = get()),
-        audio = PlaybackFeedAudio(home = get(), playback = get()),
+        source = QuranFeedSource(quranText = get(), reference = get(), names = ReminderSurahNames(get(), get()), chapterNames = get(), chapterNameDao = get()),
+        audio = PlaybackFeedAudio(quranText = get(), playback = get()),
         prefs = UiFeedPrefs(get()),
         khatm = hifz.khatm(),
         markKhatmUpTo = { page -> hifz.markKhatmUpTo(page, ticker.day.value) },

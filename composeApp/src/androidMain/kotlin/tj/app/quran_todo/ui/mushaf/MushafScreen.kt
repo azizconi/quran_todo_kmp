@@ -197,6 +197,7 @@ fun MushafScreen(
     val loads by viewModel.loads.collectAsState()
     val names by viewModel.names.collectAsState()
     val arabicNames by viewModel.arabicNames.collectAsState()
+    val textPages by viewModel.textPages.collectAsState()
     val playing by viewModel.playing.collectAsState()
     val playerViewModel = koinViewModel<PlayerViewModel>()
     val miniPlayer by playerViewModel.mini.collectAsState()
@@ -265,7 +266,7 @@ fun MushafScreen(
     }
     // The Arabic words of the pages of the passage, as they load, name the mistakes; the pages ahead are loaded in good time.
     val wordsPass = memoryPass
-    LaunchedEffect(wordsPass?.currentPage, loads) {
+    LaunchedEffect(wordsPass?.currentPage, loads, textPages) {
         val pass = wordsPass ?: return@LaunchedEffect
         val at = pass.currentPage ?: pass.firstPage
         for (n in at..minOf(at + 2, MushafPages.COUNT)) if (pass.covers(n)) viewModel.ensure(n)
@@ -277,7 +278,7 @@ fun MushafScreen(
     }
     // DEBUG screenshots: `qhDemoState=memory` opens «По памяти» on this page as a frozen picture (60 % of the words open, one wrong).
     val memoryPage = (loads[route.page] as? PageLoad.Ready)?.loaded?.page
-    LaunchedEffect(memoryPage) {
+    LaunchedEffect(memoryPage, memoryPage?.number in textPages) {
         if (DemoScreenshot.mode == "memory" && memoryPage != null && !memory.isOn) {
             memory.startFrozen(route.page, viewModel.wordTexts(memoryPage))
         } else if (DemoScreenshot.mode == "memory_done" && memoryPage != null && !memory.isOn) {
@@ -476,6 +477,7 @@ fun MushafScreen(
                         wordTexts = viewModel::wordTexts,
                         resolver = resolver,
                         arabicNames = arabicNames,
+                        textReady = load.loaded.page.number in textPages,
                         blockWidth = blockWidth,
                         glyphSize = glyphSize,
                         slot = slotState,
@@ -861,6 +863,8 @@ private fun ReadyPage(
     wordTexts: (MushafPage) -> Map<AyahKey, List<String>>,
     resolver: FontFamily.Resolver,
     arabicNames: Map<Int, String>,
+    /** The words of the bundled text of this page are read ([MushafViewModel.textPages]). */
+    textReady: Boolean,
     blockWidth: Float,
     glyphSize: Float,
     slot: State<Float>,
@@ -873,6 +877,11 @@ private fun ReadyPage(
     onTapBlank: () -> Unit,
     onDoubleTap: ((Offset) -> Unit)? = null,
 ) {
+    // Until the text of the page is read it would be drawn in the glyphs of its own font: wait (the skeleton) instead.
+    if (!textReady) {
+        PageSkeleton()
+        return
+    }
     val density = LocalDensity.current
     // The digits of the ayah-end circle are those of the number ring of the list.
     val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
