@@ -40,6 +40,34 @@
     '<div class="glass"></div><div class="screen"><img data-shot="{S}" alt="" loading="lazy"></div><div class="glare"></div>';
   document.querySelectorAll("[data-phone]").forEach(function (el) { el.innerHTML = SHELL.replace("{S}", el.dataset.phone); });
 
+  /* the cards: the phone of the app's onboarding (black bezel, cut by the card's bottom), the real screen in it; on the Russian page
+     the real screen recordings of the app play while the card is in view */
+  document.querySelectorAll("[data-sp]").forEach(function (el) {
+    el.innerHTML = '<div class="scr"><img data-shot="' + el.dataset.sp + '" alt="" loading="lazy"></div>';
+  });
+  var cardIO = null;
+  function cardVideos() {
+    if (cardIO) { cardIO.disconnect(); cardIO = null; }
+    document.querySelectorAll("[data-sp] video").forEach(function (v) { v.remove(); });
+    if (lang !== "ru") return;
+    var io = cardIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var el = e.target, v = el.querySelector("video");
+        if (e.isIntersecting) {
+          if (!v) {
+            v = document.createElement("video");
+            v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+            v.src = "assets/video/" + el.dataset.video + ".mp4";
+            v.addEventListener("playing", function () { v.classList.add("on"); });
+            el.querySelector(".scr").appendChild(v);
+          }
+          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        } else if (v) v.pause();
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll("[data-video]").forEach(function (el) { io.observe(el); });
+  }
+
   /* store buttons: the visitor's own store first */
   var APPLE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.650-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.3-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.2z"/></svg>';
   var GP = '<svg viewBox="0 0 24 24"><path fill="#34A853" d="M3.6 2.2 13.4 12l-9.8 9.8c-.36-.2-.6-.6-.6-1.07V3.27c0-.47.24-.87.6-1.07z"/><path fill="#4285F4" d="m16.8 8.6-3.4 3.4-9.8-9.8c.3-.17.69-.19 1.03 0z"/><path fill="#FBBC04" d="m20.4 10.7-3.6-2.1-3.4 3.4 3.4 3.4 3.6-2.1c.75-.43.75-1.17 0-1.6z"/><path fill="#EA4335" d="m16.8 15.4-3.4-3.4-9.8 9.8c.34.19.73.17 1.03 0z"/></svg>';
@@ -67,6 +95,7 @@
     lmenu.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.l === l); });
     document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = tr(el.dataset.i); });
     document.querySelectorAll("img[data-shot]").forEach(function (im) { im.src = shot(im.dataset.shot); });
+    cardVideos();
     var h = H1[l], last = h.length - 1;
     document.getElementById("h1").innerHTML = h.slice(0, last).join(" ") + " " + h[last].replace(" class='s'", "");
     var ruDocs = (l === "ru" || l === "tg" || l === "uz");
