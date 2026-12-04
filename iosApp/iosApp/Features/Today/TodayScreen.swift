@@ -16,6 +16,8 @@ struct TodayScreen: View {
     @Environment(HomeModel.self) private var home
     @LazyModel private var season = SeasonCardModel()
     @LazyModel private var banner = BannerModel()
+    /// The surah names in the app language, for the lines of the plan.
+    @State private var names: [String] = []
     @State private var goalsOpen = false
     @State private var addOpen = false
     @State private var listenOpen = false
@@ -41,6 +43,9 @@ struct TodayScreen: View {
             }
         }
         .task(id: BannerModel.bindKey(copy.language)) { banner.bind(copy.language) }
+        .task(id: copy.language) {
+            if let list = try? await IosUi.shared.seasonNames.list(language: copy.language) { names = list }
+        }
         // The mockup draws its own header: the date row with "Edit" (and "+" in the edit mode), then the large title.
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $goalsOpen) { GoalsSheet(model: model, actions: actions) { goalsOpen = false } }
@@ -72,38 +77,28 @@ struct TodayScreen: View {
 
     // MARK: List
 
+    /// The cards the plan, the hero and the fixed place of the ayah replace outside the edit mode.
+    private static let replacedCards: Set<TodayCardId> = [.lesson, .continue, .review, .dayAyah]
+
+    private var stepText: DayStepText { DayStepText(copy: copy, names: names) }
+
     private func list(_ ui: TodayUi_) -> some View {
         let cards = Array(ui.cards)
         let editing = ui.editing
+        let others = cards.filter { !Self.replacedCards.contains($0) }
         return List {
             if !ui.loaded {
                 Skeleton(shape: qh.shapes.lgShape).frame(height: 120).row()
             } else {
                 header(ui).row(top: QhSpacing.x2, bottom: QhSpacing.x2)
-                // The banners at the very top (owner 2026-12-03); not while editing the cards.
-                if !editing {
-                    BannerCarousel(model: banner, place: "today", onOpen: actions.openLink).row(bottom: QhSpacing.x3)
-                }
-                if !ui.strip.rings.isEmpty && editing {
-                    EditCollapsedRow(title: copy.today.stripRowTitle, subtitle: copy.today.stripRowHint, icon: "circle.dashed", tile: .soft)
-                        .padding(.leading, 6).padding(.top, 6)
-                        .row(bottom: QhSpacing.x3)
-                        .moveDisabled(true)
-                } else if !ui.strip.rings.isEmpty {
-                    GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
-                                  onCelebrated: { Track.tap("today_celebrated"); model.vm.markAllDoneCelebrated() }, onTap: { Track.tap("today_open_goals"); openGoals() },
-                                  onLessonSummary: { Track.tap("today_lesson_summary"); actions.openLesson(nil) })
-                        .disabled(editing)
-                        .row(bottom: QhSpacing.x3)
-                } else {
-                    Button { Track.tap("today_open_goals_2"); openGoals() } label: {
-                        Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
-                            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-                    }
-                    .buttonStyle(.plain).row()
-                }
-                if ui.empty { emptyState.row(bottom: QhSpacing.x3) }
                 if editing {
+                    if !ui.strip.rings.isEmpty {
+                        EditCollapsedRow(title: copy.today.stripRowTitle, subtitle: copy.today.stripRowHint, icon: "circle.dashed", tile: .soft)
+                            .padding(.leading, 6).padding(.top, 6)
+                            .row(bottom: QhSpacing.x3)
+                            .moveDisabled(true)
+                    }
+                    if ui.empty { emptyState.row(bottom: QhSpacing.x3) }
                     ForEach(Array(cards.enumerated()), id: \.element) { index, card in
                         cardRow(card, index: index, ui: ui)
                             .padding(.leading, 6).padding(.top, 6)
@@ -111,9 +106,16 @@ struct TodayScreen: View {
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                     .onMove { source, destination in Track.gesture("drag", "today_reorder"); move(source, destination) }
+                    editRows(ui)
                 } else {
+                    heroBlock(ui).row(bottom: QhSpacing.x4)
+                    if ui.plan.allDone, cards.contains(.dayAyah) { ayahBlock(ui, cards).row(bottom: QhSpacing.x3) }
+                    planBlock(ui).row(bottom: QhSpacing.x3)
+                    weekBlock(ui).row(bottom: QhSpacing.x3)
+                    if !ui.plan.allDone, cards.contains(.dayAyah) { ayahBlock(ui, cards).row(bottom: QhSpacing.x3) }
+                    if ui.empty { emptyState.row(bottom: QhSpacing.x3) }
                     // «Khatm» and «My plan» side by side stand as a pair of half-width cards (the mockup).
-                    ForEach(pairedGroups(cards), id: \.[0]) { group in
+                    ForEach(pairedGroups(others), id: \.[0]) { group in
                         Group {
                             if group.count == 2 {
                                 HStack(alignment: .top, spacing: QhSpacing.x3) {
@@ -130,16 +132,12 @@ struct TodayScreen: View {
                         .moveDisabled(true)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
-                }
-                if !editing {
                     if ayahNotifOffer {
                         QhCard { AyahNotifOfferCard { withQhAnimation(QhMotion.snappy) { ayahNotifOffer = false } } }
                             .row(bottom: QhSpacing.x3)
                             .transition(.opacity)
                     }
-                    seasonCard.row(bottom: QhSpacing.x3)
-                } else {
-                    editRows(ui)
+                    BannerCarousel(model: banner, place: "today", onOpen: actions.openLink, height: Self.bannerHeight).row(bottom: QhSpacing.x3)
                 }
             }
         }
@@ -148,6 +146,46 @@ struct TodayScreen: View {
         .environment(\.editMode, .constant(editing ? .active : .inactive))
         .qhAnimation(QhMotion.snappy, value: cards)
         .qhAnimation(QhMotion.snappy, value: editing)
+        .qhAnimation(QhMotion.snappy, value: ui.plan.allDone)
+    }
+
+    private static let bannerHeight: CGFloat = 116
+
+    // MARK: The day
+
+    private func heroBlock(_ ui: TodayUi_) -> some View {
+        TodayHero(plan: ui.plan, text: stepText, continueItem: home.ui.value.continueItem, onStep: openStep, onContinue: continueReading)
+    }
+
+    @ViewBuilder private func planBlock(_ ui: TodayUi_) -> some View {
+        let hasSeason = season.ui.value.card != nil
+        if !ui.plan.steps.isEmpty || hasSeason {
+            DayPlanCard(plan: ui.plan, text: stepText, hasSeason: hasSeason, onStep: openStep, onGoals: { openGoals() }) {
+                seasonCard(asRow: true)
+            }
+        }
+    }
+
+    @ViewBuilder private func weekBlock(_ ui: TodayUi_) -> some View {
+        if !ui.plan.week.days.isEmpty { WeekCard(week: ui.plan.week) }
+    }
+
+    @ViewBuilder private func ayahBlock(_ ui: TodayUi_, _ cards: [TodayCardId]) -> some View {
+        cardRow(.dayAyah, index: cards.firstIndex(of: .dayAyah) ?? 0, ui: ui)
+    }
+
+    /// The action of a step: the lesson, the reader at the last place, the meanings, or the plan to make.
+    private func openStep(_ step: DayStepUi) {
+        switch step.kind {
+        case .theNew, .review: actions.openLesson(reduced ? nil : QhZoomID.lesson)
+        case .read: continueReading()
+        case .meaning: actions.openFeed(0, 0)
+        case .makePlan: actions.openPlan()
+        }
+    }
+
+    private func continueReading() {
+        if let item = home.ui.value.continueItem { actions.openReader(item, reduced ? nil : QhZoomID.continueReading) }
     }
 
     // MARK: Wide windows
@@ -155,28 +193,30 @@ struct TodayScreen: View {
     /// The small cards that stand two by two on a wide window.
     private static let smallCards: Set<TodayCardId> = [.khatm, .plan, .progress, .notes, .mySurahs]
 
-    /// Landscape: the big lesson card on the left; the rings, where the person stopped and the other cards on the right. Portrait: one
-    /// 640 pt column. In both, the small cards go in pairs.
+    /// Landscape: the day (header, «Сейчас», the plan) on the left; the week, the ayah, the other cards and the banners on the right.
+    /// Portrait: one column at the adaptive width. In both, the small cards go in pairs.
     private func wideBody(_ ui: TodayUi_) -> some View {
         let cards = Array(ui.cards)
         let landscape = layout == .landscape
-        let lessons = cards.filter { $0 == .lesson }
+        let others = cards.filter { !Self.replacedCards.contains($0) }
+        let showAyah = cards.contains(.dayAyah)
+        let ayahFirst = ui.plan.allDone && showAyah
         return ScrollView {
             Group {
                 if landscape {
                     HStack(alignment: .top, spacing: QhSpacing.x6) {
-                        // Left: the day (date, lesson, banners, the rings when there is no lesson); right: the rings and the other cards.
                         VStack(spacing: QhSpacing.x3) {
                             header(ui)
-                            wideGroups(lessons, all: cards, ui: ui)
-                            BannerCarousel(model: banner, place: "today", onOpen: actions.openLink)
-                            if lessons.isEmpty { wideRings(ui) }
+                            heroBlock(ui)
+                            if ayahFirst { ayahBlock(ui, cards) }
+                            planBlock(ui)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         VStack(spacing: QhSpacing.x3) {
-                            if !lessons.isEmpty { wideRings(ui) }
-                            wideGroups(cards.filter { $0 != .lesson }, all: cards, ui: ui)
+                            weekBlock(ui)
+                            if showAyah && !ayahFirst { ayahBlock(ui, cards) }
+                            wideGroups(others, all: cards, ui: ui)
                             wideBottom
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -186,8 +226,12 @@ struct TodayScreen: View {
                 } else {
                     VStack(spacing: QhSpacing.x3) {
                         header(ui)
-                        wideTop(ui)
-                        wideGroups(cards, all: cards, ui: ui)
+                        heroBlock(ui)
+                        if ayahFirst { ayahBlock(ui, cards) }
+                        planBlock(ui)
+                        weekBlock(ui)
+                        if showAyah && !ayahFirst { ayahBlock(ui, cards) }
+                        wideGroups(others, all: cards, ui: ui)
                         wideBottom
                     }
                     .frame(maxWidth: QhAdaptive.content)
@@ -209,32 +253,11 @@ struct TodayScreen: View {
         }
     }
 
-    /// The banners and the rings (or the link to the goals).
-    @ViewBuilder private func wideTop(_ ui: TodayUi_) -> some View {
-        BannerCarousel(model: banner, place: "today", onOpen: actions.openLink)
-        wideRings(ui)
-    }
-
-    /// The rings, or the link to the goals when no goal is set.
-    @ViewBuilder private func wideRings(_ ui: TodayUi_) -> some View {
-        if !ui.strip.rings.isEmpty {
-            GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
-                          onCelebrated: { Track.tap("today_celebrated_wide"); model.vm.markAllDoneCelebrated() }, onTap: { Track.tap("today_open_goals_wide"); openGoals() },
-                          onLessonSummary: { Track.tap("today_lesson_summary_wide"); actions.openLesson(nil) })
-        } else {
-            Button { Track.tap("today_open_goals_wide_2"); openGoals() } label: {
-                Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
-                    .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     @ViewBuilder private var wideBottom: some View {
         if ayahNotifOffer {
             QhCard { AyahNotifOfferCard { withQhAnimation(QhMotion.snappy) { ayahNotifOffer = false } } }
         }
-        seasonCard
+        BannerCarousel(model: banner, place: "today", onOpen: actions.openLink, height: Self.bannerHeight)
     }
 
     @ViewBuilder private func wideGroups(_ cards: [TodayCardId], all: [TodayCardId], ui: TodayUi_) -> some View {
@@ -269,7 +292,7 @@ struct TodayScreen: View {
     }
 
     private func header(_ ui: TodayUi_) -> some View {
-        // From AX1 the date and «Edit» stand one under the other so neither is cut: the date wraps, the button keeps its word.
+        // From AX1 the date and the menu stand one under the other so neither is cut: the date wraps.
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: QhSpacing.x1))
@@ -295,23 +318,46 @@ struct TodayScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !stacked { Spacer(minLength: QhSpacing.x2) }
-                if ui.loaded && !ui.empty {
+                if ui.editing {
                     Button { Track.tap("today_toggle_editing"); toggleEditing(ui) } label: {
-                        Text(ui.editing ? copy.today.done : copy.today.edit)
-                            .font(.system(size: 17, weight: ui.editing ? .bold : .semibold))
+                        Text(copy.today.done)
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(qh.colors.primary)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                } else if ui.loaded {
+                    moreMenu(ui)
                 }
             }
             .frame(minHeight: 44)
-            Text(copy.today.title).qhText({ $0.display })
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .center, spacing: QhSpacing.x2) {
+                Text(copy.today.title).qhText({ $0.display })
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if !typeSize.isAccessibilitySize { HorizonArch(phase: ui.horizon) }
+            }
         }
+    }
+
+    /// The round «⋯» of the header: «Изменить экран» and «Мои цели».
+    private func moreMenu(_ ui: TodayUi_) -> some View {
+        Menu {
+            if !ui.empty {
+                Button { Track.tap("today_more_edit"); startEditing() } label: { Label(copy.today.moreEdit, systemImage: "pencil") }
+            }
+            Button { Track.tap("today_more_goals"); openGoals() } label: { Label(copy.today.moreGoals, systemImage: "target") }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(qh.colors.ink)
+                .frame(width: 40, height: 40)
+                .background(qh.colors.surface, in: Circle())
+                .overlay(Circle().strokeBorder(qh.colors.hairline, lineWidth: 1))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(copy.today.moreDescription)
     }
 
     /// Adjacent «Khatm» and «My plan» stand together as one pair; every other card is a group of one.
@@ -378,11 +424,12 @@ struct TodayScreen: View {
         model.ui.value.strip.rings.contains { $0.satisfied && $0.current > 0 }
     }
 
-    @ViewBuilder private var seasonCard: some View {
+    /// The card of the season; `asRow`: the last row of the plan of the day.
+    @ViewBuilder private func seasonCard(asRow: Bool) -> some View {
         let open: () -> Void = {
             if let card = season.ui.value.card { actions.openSeason(card) }
         }
-        SeasonHomeCard(onOpenRamadan: { Track.tap("today_open_ramadan"); open() }, onOpenNights: { Track.tap("today_open_nights"); open() }, onOpenSummary: { Track.tap("today_open_summary"); open() }, onOpenLesson: { Track.tap("today_open_lesson"); open() }, onOpenReader: { _, _ in Track.tap("today_open_reader"); open() })
+        SeasonHomeCard(onOpenRamadan: { Track.tap("today_open_ramadan"); open() }, onOpenNights: { Track.tap("today_open_nights"); open() }, onOpenSummary: { Track.tap("today_open_summary"); open() }, onOpenLesson: { Track.tap("today_open_lesson"); open() }, onOpenReader: { _, _ in Track.tap("today_open_reader"); open() }, asPlanRow: asRow)
     }
 
     // MARK: Edit mode
