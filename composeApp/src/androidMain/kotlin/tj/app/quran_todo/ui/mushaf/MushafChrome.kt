@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -143,6 +144,11 @@ internal fun MushafTopBar(
     noVoiceLabel: String? = null,
     /** The tap on the surah name: opens the sheet "Go to". */
     onGoTo: () -> Unit,
+    /** «Вид» (wide windows only): the modes offered with their labels, the one on screen and what a pick does; null label hides the menu. */
+    viewLabel: String? = null,
+    viewModes: List<Pair<MushafViewMode, String>> = emptyList(),
+    viewMode: MushafViewMode? = null,
+    onViewMode: (MushafViewMode) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
@@ -216,6 +222,33 @@ internal fun MushafTopBar(
             },
             actions = {
                 // As on iOS: «Aa» (the view of the reading) and «⋯»; listen and «by heart» are in the menu.
+                if (viewLabel != null && viewModes.isNotEmpty()) {
+                    var viewOpen by remember { mutableStateOf(false) }
+                    Box {
+                        QhIconButton(
+                            icon = Icons.Rounded.ViewColumn,
+                            contentDescription = viewLabel,
+                            onClick = tracked("mushaf_top_bar_view_open") { viewOpen = true },
+                            filled = false,
+                            enabled = !checking,
+                        )
+                        DropdownMenu(expanded = viewOpen, onDismissRequest = { viewOpen = false }) {
+                            for ((mode, label) in viewModes) {
+                                val chosen = mode == viewMode
+                                DropdownMenuItem(
+                                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
+                                    trailingIcon = if (chosen) {
+                                        { Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp)) }
+                                    } else {
+                                        null
+                                    },
+                                    modifier = Modifier.semantics { selected = chosen },
+                                    onClick = tracked("mushaf_view_mode_" + mode.name.lowercase()) { viewOpen = false; onViewMode(mode) },
+                                )
+                            }
+                        }
+                    }
+                }
                 Box(
                     Modifier
                         .size(QhSpacing.minTouch)

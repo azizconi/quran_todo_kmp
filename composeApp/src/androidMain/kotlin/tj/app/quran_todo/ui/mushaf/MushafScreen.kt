@@ -6,6 +6,16 @@ import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.i18n.readerVoiceCopy
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key as keyOf
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import tj.app.quran_todo.ui.i18n.mushafViewCopy
+import tj.app.quran_todo.ui.theme.QhSpacing
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -31,6 +41,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -339,13 +350,27 @@ fun MushafScreen(
     // Adaptive layout: on a wide landscape window (a tablet, an unfolded fold) the pager turns spreads of two printed pages: spread k
     // (0-based) has page 2k+1 on the right and 2k+2 on the left. [focusPage] is the page to keep on screen when the mode changes.
     val windowLayout = LocalWindowLayout.current
-    val spread = windowLayout.twoPane && windowLayout.width > windowLayout.height
+    val landscape = windowLayout.width > windowLayout.height
+    // Stage 2: on a wide window the mushaf has view modes («Вид»), one choice per orientation; a phone has none and behaves as before.
+    val viewCopy = remember(language) { mushafViewCopy(language) }
+    val storedLandscape by uiPrefs.mushafModeLandscape.collectAsState()
+    val storedPortrait by uiPrefs.mushafModePortrait.collectAsState()
+    val spreadFits = windowLayout.twoPane && landscape
+    val viewMode: MushafViewMode? =
+        if (windowLayout.wide) MushafViewMode.effective(if (landscape) storedLandscape else storedPortrait, spreadFits) else null
+    val spread = viewMode == MushafViewMode.SPREAD
     var focusPage by rememberSaveable { mutableStateOf(viewModel.initialPage) }
     fun pagerIndexOf(page: Int) = if (spread) (page - 1) / 2 else page - 1
     val pagerCount = if (spread) (MushafPages.COUNT + 1) / 2 else MushafPages.COUNT
     val pagerState = key(spread) { rememberPagerState(initialPage = pagerIndexOf(focusPage)) { pagerCount } }
     // The right page of the spread on screen (the page itself in the single mode).
     val rightPage = if (spread) pagerState.currentPage * 2 + 1 else pagerState.currentPage + 1
+    // The arrow keys and the buttons of a tabletop turn the page: +1 is the later page (it comes in from the left, as in a printed book).
+    fun turnPage(delta: Int) {
+        val target = (pagerState.settledPage + delta).coerceIn(0, pagerCount - 1)
+        if (target == pagerState.settledPage) return
+        scope.launch { if (reduced) pagerState.scrollToPage(target) else pagerState.animateScrollToPage(target) }
+    }
     // UX26-J: the zoom of the page on screen (1-4x, by pinch, double tap or the buttons). A page is never re-flowed: it is drawn as it is and
     // scaled; a new page starts at 1x.
     var zoom by remember { mutableStateOf(MushafZoom()) }
@@ -477,9 +502,11 @@ fun MushafScreen(
     val playerShown = miniPlayer != null && !focused
     val fontScale = density.fontScale
     // The body of a page ends above the margin, the mini player and the check panel; it gives way to them with a spring, not a jump.
+    // In «Заучивание» the panels of the check and «По памяти» live in the pane, so the page does not give them room at the foot.
+    val memorizePane = viewMode == MushafViewMode.MEMORIZE
     val reserved = when {
-        memoryOn -> MemoryPanelReserve
-        checkShown -> CheckPanelReserve
+        memoryOn -> if (memorizePane) 0.dp else MemoryPanelReserve
+        checkShown -> if (memorizePane) 0.dp else CheckPanelReserve
         playerShown -> miniPlayerHeight(fontScale) + MiniPlayerGap
         else -> 0.dp
     }
@@ -491,18 +518,92 @@ fun MushafScreen(
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors
+    // Keyboard (a tablet with a keyboard, wide windows only): ← later page, → earlier page, space plays and pauses.
+    val keyFocus = remember { FocusRequester() }
+    LaunchedEffect(viewMode != null, sheetAyah == null, goToOpen, viewSheetOpen) {
+        if (viewMode != null && sheetAyah == null && !goToOpen && !viewSheetOpen) runCatching { keyFocus.requestFocus() }
+    }
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(colors.readerBg),
+            .background(colors.readerBg)
+            .then(
+                if (viewMode == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .onPreviewKeyEvent { event ->
+                            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            when (event.keyOf) {
+                                Key.DirectionLeft -> { turnPage(1); true }
+                                Key.DirectionRight -> { turnPage(-1); true }
+                                Key.Spacebar -> {
+                                    if (!checkShown) viewModel.playPage((loads[currentPage] as? PageLoad.Ready)?.loaded?.page, selected)
+                                    true
+                                }
+                                else -> false
+                            }
+                        }
+                        .focusRequester(keyFocus)
+                        .focusable()
+                },
+            ),
     ) {
-        val widthPx = with(density) { maxWidth.toPx() }
-        val blockWidth = PageGeometry.blockWidth(widthPx, density.density)
-        val glyphSize = PageGeometry.glyphSize(blockWidth)
         val bodyTop = if (focused) statusInset + FocusTopGap else topInset + mushafBarRowHeight(fontScale)
         val footHeight = if (focused) MushafFocusFootHeight else MushafBottomBarHeight
         val bodyBottom = navInset + footHeight + bottomReserve
-        val bodyHeightPx = with(density) { (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp).toPx() }
+        val bodyAvailable = (maxHeight - bodyTop - bodyBottom).coerceAtLeast(0.dp)
+
+        // -- Where the page and the pane stand (wide windows only) -----------------------------------------------------
+        // A vertical hinge splits the window left and right (nothing under it); a tabletop fold has the page on the top half and the
+        // buttons (and the pane) on the lower half; otherwise a pane sits on the right in landscape and at the bottom in portrait.
+        val sideHinge = windowLayout.hinge?.takeIf { it.vertical }
+        val tableHinge = windowLayout.hinge?.takeIf { viewMode != null && windowLayout.tabletop }
+        val hingeLeft = sideHinge?.let { with(density) { it.bounds.left.toDp() }.coerceIn(0.dp, maxWidth) }
+        val hingeRight = sideHinge?.let { with(density) { it.bounds.right.toDp() }.coerceIn(0.dp, maxWidth) }
+        val tableTop = tableHinge?.let { with(density) { it.bounds.top.toDp() }.coerceIn(0.dp, maxHeight) }
+        val tableBottom = tableHinge?.let { with(density) { it.bounds.bottom.toDp() }.coerceIn(0.dp, maxHeight) }
+        val hasPane = viewMode?.hasPane == true
+        val sidePane = hasPane && tableHinge == null && landscape
+        val bottomPane = hasPane && tableHinge == null && !landscape
+        // The page area: the whole window, the left of a side pane, or one side of the hinge.
+        var pageLeftInset = 0.dp
+        var pageRightInset = 0.dp
+        var paneWidth = 0.dp
+        if (!spread && viewMode != null && tableHinge == null) {
+            if (sidePane) {
+                if (hingeLeft != null && hingeRight != null) {
+                    pageRightInset = maxWidth - hingeLeft
+                    paneWidth = maxWidth - hingeRight
+                } else {
+                    paneWidth = maxWidth * SidePaneShare
+                    pageRightInset = paneWidth
+                }
+            } else if (hingeRight != null) {
+                // One page beside a hinge: it takes the right side (the side of the first printed page).
+                pageLeftInset = hingeRight
+            }
+        }
+        val pageAreaWidth = maxWidth - pageLeftInset - pageRightInset
+        var paneShare by rememberSaveable { mutableStateOf(0.45f) }
+        val clampedShare = paneShare.coerceIn(PaneShareMin, PaneShareMax)
+        val bottomPaneHeight = if (bottomPane) bodyAvailable * clampedShare else 0.dp
+        // The page stops above the bottom pane, or above the hinge of a tabletop.
+        val pageBottom = when {
+            tableTop != null -> maxOf(bodyBottom, maxHeight - tableTop)
+            else -> bodyBottom + bottomPaneHeight
+        }
+        val widthPx = with(density) { (if (spread) maxWidth else pageAreaWidth).toPx() }
+        val bodyHeightPx = with(density) { (maxHeight - bodyTop - pageBottom).coerceAtLeast(0.dp).toPx() }
+        // A page of a wide window also fits the height (15 lines at the tightest slot); «Крупно» takes the width and scrolls.
+        val fitBlock = bodyHeightPx / (tj.app.quran_todo.common.mushaf.MushafLayoutRules.FULL_LINES * PageGeometry.MIN_SLOT) * PageGeometry.MAX_LINE_EM * PageGeometry.FIT_MARGIN
+        val blockWidth = when {
+            viewMode == MushafViewMode.LARGE ->
+                (widthPx - 2 * PageGeometry.SIDE_MARGIN_DP * density.density).coerceAtMost(LargeMaxBlockDp * density.density).coerceAtLeast(1f)
+            viewMode != null && !spread -> minOf(PageGeometry.blockWidth(widthPx, density.density), fitBlock)
+            else -> PageGeometry.blockWidth(widthPx, density.density)
+        }
+        val glyphSize = PageGeometry.glyphSize(blockWidth)
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
         val slotState = rememberUpdatedState(slot)
         // A turned phone is another page width: the zoom goes back to 1x with it.
@@ -516,7 +617,7 @@ fun MushafScreen(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .padding(top = bodyTop, bottom = bodyBottom),
+                    .padding(top = bodyTop, bottom = pageBottom),
             ) {
                 when (load) {
                     is PageLoad.Ready -> ZoomLayer(
@@ -551,7 +652,8 @@ fun MushafScreen(
                             // A tap on an ayah marks it and opens the one sheet of the ayah (stage 3); the margins come with it.
                             selectedText = key.text
                             showChrome(true)
-                            viewModel.openSheet(key)
+                            // «Страница и смыслы»: the tap marks the ayah on the page and in the pane; the sheet is the long press.
+                            if (viewMode != MushafViewMode.MEANINGS) viewModel.openSheet(key)
                         },
                         onLongPressAyah = { key ->
                             if (memoryOn) return@ReadyPage
@@ -575,14 +677,48 @@ fun MushafScreen(
             }
         }
 
+        // The panel of «По памяти»: at the foot of the page, or in the pane of «Заучивание».
+        @Composable
+        fun MemoryPanelHere(modifier: Modifier) {
+            MemoryPanel(
+                state = memoryState,
+                pass = memoryPass,
+                level = voiceLevel,
+                downloadProgress = modelProgress,
+                copy = voice,
+                reduced = reduced,
+                onStop = ::stopMemory,
+                saved = memory.savedAs,
+                onAgain = ::againMemory,
+                onOpenSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                onContinue = if (memory.nextAfter != null) ({ playerViewModel.stop(); memory.continueOn(micGranted()) }) else null,
+                veil = memoryVeil,
+                onVeil = { level ->
+                    memoryVeil = level
+                    memoryPrefs.veil = level
+                },
+                onHint = { memory.hint(voiceState) },
+                onListen = ::listenOne,
+                onRepeatHard = {
+                    playerViewModel.stop()
+                    memory.repeatHard(voiceState, micGranted())
+                },
+                modifier = modifier,
+            )
+        }
+
         // A spread: the half width of a page, and where the hinge is (the pages stand either side of it, never under it).
         val hinge = windowLayout.hinge?.takeIf { it.vertical }
         val hingeGap = hinge?.widthDp() ?: 0.dp
         val leftSide = if (hinge != null) with(density) { hinge.bounds.left.toDp() }.coerceIn(0.dp, maxWidth) else (maxWidth - hingeGap) / 2
         val rightSide = (maxWidth - leftSide - hingeGap).coerceAtLeast(0.dp)
         val halfWidth = if (spread) minOf(leftSide, rightSide) else maxWidth
-        // A landscape half is wide but short: the block is also capped so that the 15 lines fit the height at the tightest slot.
-        val fitBlock = bodyHeightPx / (tj.app.quran_todo.common.mushaf.MushafLayoutRules.FULL_LINES * PageGeometry.MIN_SLOT) * PageGeometry.MAX_LINE_EM * PageGeometry.FIT_MARGIN
+        // A landscape half is wide but short: the block is also capped so that the 15 lines fit the height at the tightest slot (fitBlock).
         val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density).let { if (spread) minOf(it, fitBlock) else it }
         val halfGlyph = PageGeometry.glyphSize(halfBlock)
         val halfSlot = rememberUpdatedState(PageGeometry.slotHeight(bodyHeightPx, halfGlyph))
@@ -590,7 +726,7 @@ fun MushafScreen(
 
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().absolutePadding(left = pageLeftInset, right = pageRightInset),
             // A printed mushaf is turned from the left: the next page comes in from the left.
             reverseLayout = true,
             // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
@@ -675,6 +811,12 @@ fun MushafScreen(
                     requestMemory(currentPage, from, end)
                 },
                 noVoiceLabel = voice.memoryNoVoice,
+                viewLabel = if (viewMode != null) viewCopy.menuTitle else null,
+                viewModes = remember(viewCopy, spreadFits) {
+                    MushafViewMode.entries.filter { it != MushafViewMode.SPREAD || spreadFits }.map { it to viewCopy.label(it) }
+                },
+                viewMode = viewMode,
+                onViewMode = { picked -> uiPrefs.setMushafMode(landscape, picked) },
             )
         }
         AnimatedVisibility(
@@ -744,7 +886,7 @@ fun MushafScreen(
 
         // -- "Check yourself" on the page -------------------------------------------------------------------------
         AnimatedVisibility(
-            visible = check != null && check?.finished == false && !memoryOn,
+            visible = check != null && check?.finished == false && !memoryOn && !memorizePane,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 8.dp),
@@ -765,42 +907,119 @@ fun MushafScreen(
 
         // -- «По памяти» on the page -------------------------------------------------------------------------------
         AnimatedVisibility(
-            visible = memoryOn,
+            visible = memoryOn && !memorizePane,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 8.dp),
             enter = fadeIn() + slideInVertically { it },
             exit = fadeOut() + slideOutVertically { it },
         ) {
-            MemoryPanel(
-                state = memoryState,
-                pass = memoryPass,
-                level = voiceLevel,
-                downloadProgress = modelProgress,
-                copy = voice,
-                reduced = reduced,
-                onStop = ::stopMemory,
-                saved = memory.savedAs,
-                onAgain = ::againMemory,
-                onOpenSettings = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                },
-                onContinue = if (memory.nextAfter != null) ({ playerViewModel.stop(); memory.continueOn(micGranted()) }) else null,
-                veil = memoryVeil,
-                onVeil = { level ->
-                    memoryVeil = level
-                    memoryPrefs.veil = level
-                },
-                onHint = { memory.hint(voiceState) },
-                onListen = ::listenOne,
-                onRepeatHard = {
-                    playerViewModel.stop()
-                    memory.repeatHard(voiceState, micGranted())
-                },
-            )
+            MemoryPanelHere(Modifier)
+        }
+
+        // -- The pane of the view modes (wide windows) ---------------------------------------------------------------
+        val paneTopSpace = bodyTop
+        val currentLoaded = (loads[currentPage] as? PageLoad.Ready)?.loaded?.page
+        val paneAyahs = currentLoaded?.ayahs.orEmpty()
+        val paneWords = remember(currentLoaded, currentLoaded?.number in textPages, arabicNames) {
+            currentLoaded?.let { viewModel.wordTexts(it) }.orEmpty()
+        }
+        @Composable
+        fun PaneContent(modifier: Modifier) {
+            when (viewMode) {
+                MushafViewMode.MEANINGS -> MeaningsPane(
+                    ayahs = paneAyahs,
+                    marked = selected ?: playing,
+                    onSelect = { key -> selectedText = key.text },
+                    wordTexts = paneWords,
+                    hafs = hafs,
+                    copy = viewCopy,
+                    modifier = modifier,
+                )
+                MushafViewMode.MEMORIZE -> Box(modifier.background(colors.readerBg)) {
+                    val running = check
+                    when {
+                        running != null && !running.finished && !memoryOn -> CheckPanel(
+                            check = running,
+                            copy = hifzText,
+                            onReveal = viewModel::reveal,
+                            onMark = viewModel::mark,
+                            onClose = viewModel::requestExit,
+                            modifier = Modifier.padding(vertical = QhSpacing.x3),
+                        )
+                        memoryOn -> Box(Modifier.verticalScroll(rememberScrollState()).padding(vertical = QhSpacing.x3)) { MemoryPanelHere(Modifier) }
+                        else -> MemorizeStart(
+                            voice = voice,
+                            onStart = { end ->
+                                val from = selected?.takeIf { MushafPages.pageOf(it.surah, it.ayah) == currentPage }
+                                selectedText = null
+                                requestMemory(currentPage, from, end)
+                            },
+                            onNoVoice = {
+                                (loads[currentPage] as? PageLoad.Ready)?.loaded?.page?.let { page ->
+                                    selectedText = null
+                                    viewModel.startCheck(page, selected)
+                                }
+                            },
+                        )
+                    }
+                }
+                else -> Unit
+            }
+        }
+        if (sidePane && paneWidth > 0.dp) {
+            Box(
+                Modifier
+                    .align(Alignment.Absolute.TopRight)
+                    .padding(top = paneTopSpace, bottom = bodyBottom)
+                    .width(paneWidth)
+                    .fillMaxHeight(),
+            ) {
+                Box(Modifier.fillMaxHeight().width(1.dp).background(colors.hairline))
+                PaneContent(Modifier.fillMaxSize().padding(start = 1.dp))
+            }
+        }
+        if (bottomPane) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = bodyBottom)
+                    .fillMaxWidth()
+                    .height(bottomPaneHeight)
+                    .background(colors.readerBg),
+            ) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+                PaneDivider(
+                    label = viewCopy.paneSize,
+                    onDrag = { delta ->
+                        val shareChange = with(density) { delta.toDp() } / bodyAvailable.coerceAtLeast(1.dp)
+                        paneShare = (clampedShare - shareChange).coerceIn(PaneShareMin, PaneShareMax)
+                    },
+                )
+                PaneContent(Modifier.weight(1f).fillMaxWidth())
+            }
+        }
+        if (tableBottom != null) {
+            // Tabletop: the page is on the top half; the lower half has the audio and page buttons, and the pane when the mode has one.
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(top = tableBottom, bottom = bodyBottom)
+                    .fillMaxWidth()
+                    .height((maxHeight - tableBottom - bodyBottom).coerceAtLeast(0.dp))
+                    .background(colors.readerBg),
+            ) {
+                TabletopBar(
+                    playing = playing != null && miniPlayer?.isPlaying == true,
+                    playLabel = hifzText.listen,
+                    previousLabel = viewCopy.previousPage,
+                    nextLabel = viewCopy.nextPage,
+                    onPlay = { viewModel.playPage((loads[currentPage] as? PageLoad.Ready)?.loaded?.page, selected) },
+                    onPrevious = { turnPage(-1) },
+                    onNext = { turnPage(1) },
+                )
+                if (hasPane) PaneContent(Modifier.weight(1f).fillMaxWidth())
+            }
         }
     }
 
@@ -899,6 +1118,14 @@ private fun parseMemoryRange(text: String?): Pair<AyahKey, AyahKey>? {
     val last = AyahKey.parse(parts[1]) ?: return null
     return from to last
 }
+
+/** Landscape: the pane takes this share of the width; portrait: the share of the body is draggable between these two. */
+private const val SidePaneShare = 0.4f
+private const val PaneShareMin = 0.25f
+private const val PaneShareMax = 0.7f
+
+/** «Крупно»: the page is as wide as the window, but never wider than this (dp). */
+private const val LargeMaxBlockDp = 900f
 
 /** The result is written this long after the last answer. */
 private const val GradeDelayMillis = 480L

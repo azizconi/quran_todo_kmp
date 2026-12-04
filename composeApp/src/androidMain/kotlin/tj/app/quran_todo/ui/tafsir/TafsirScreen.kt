@@ -258,7 +258,7 @@ fun TafsirScreen(route: Dest.Tafsir, onBack: () -> Unit) {
 
 /** "Commentary in Russian" when it is not in the language of the app, and "Commentary on ayahs 2:1–5" when the text holds a group. */
 @Composable
-private fun PassageNotes(
+internal fun PassageNotes(
     copy: TafsirCopy,
     source: TafsirSource,
     surah: Int,
@@ -278,7 +278,7 @@ private fun PassageNotes(
 
 /** The blocks of the commentary, each laid out on its own (a long text is not one piece). */
 @Composable
-private fun PassageText(
+internal fun PassageText(
     passage: TafsirPassage,
     source: TafsirSource,
     bodyStyle: TextStyle,
