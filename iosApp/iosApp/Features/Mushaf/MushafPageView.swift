@@ -26,6 +26,8 @@ struct MushafPageView: View {
     var memoryVeil: MemoryVeil = .outline
     let top: CGFloat
     let bottom: CGFloat
+    /// The widest block of the page (an iPad lets one page grow with its room).
+    var maxBlock: CGFloat = MushafLayout.maxBlock
     /// The page number under the last line steps aside for the listening pill.
     var showsNumber = true
     /// Reports where the sounding / read ayah is on this page (its lines, in page points = screen points), or nil.
@@ -87,7 +89,7 @@ struct MushafPageView: View {
     }
 
     @ViewBuilder private func pageBody(size: CGSize, bodyHeight: CGFloat, data: MushafPageData) -> some View {
-        let block = MushafLayout.blockWidth(screen: size.width)
+        let block = MushafLayout.blockWidth(screen: size.width, maxBlock: maxBlock)
         let glyph = MushafLayout.glyphSize(block: block)
         let prefs = ReadingPrefs.shared
         // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.

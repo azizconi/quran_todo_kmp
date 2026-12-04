@@ -61,7 +61,7 @@ final class MushafLayout {
     static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.5, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
 
     static func glyphSize(block: CGFloat) -> CGFloat { block / (maxLineEm * fitMargin) }
-    static func blockWidth(screen: CGFloat) -> CGFloat { min(max(screen - 2 * sideMargin, 1), maxBlock) }
+    static func blockWidth(screen: CGFloat, maxBlock limit: CGFloat = maxBlock) -> CGFloat { min(max(screen - 2 * sideMargin, 1), limit) }
     static func slotHeight(body: CGFloat, glyph: CGFloat, lineCount: Int = 15) -> CGFloat {
         min(max(body / CGFloat(lineCount), minSlot * glyph), maxSlot * glyph)
     }

@@ -4,7 +4,7 @@ import SwiftUI
 extension MushafContent {
     /// The bar of the pages (UX26-F): the title opens "Go to" (with its chevron), «Следить» and «Текст» are icon + word, the rest is in
     /// «⋯» with words. At accessibility text sizes the two words fold into the menu too.
-    @ToolbarContentBuilder func toolbar(page: Int) -> some ToolbarContent {
+    @ToolbarContentBuilder func toolbar(page: Int, arr: MushafArrangement) -> some ToolbarContent {
         ToolbarItem(placement: .principal) {
             let first = MushafPages.shared.firstAyahOf(page: Int32(page))
             Button { Track.tap("mushaf_goto_sheet"); gotoSheet = true } label: {
@@ -26,6 +26,7 @@ extension MushafContent {
         ToolbarItem(placement: .topBarTrailing) {
           HStack(spacing: 0) {
             let rv = copy.readerVoice
+            if arr.mode != nil { modeMenu(arr) }
             if !typeSize.isAccessibilitySize {
                 // The voice: «Следить за чтением» (the text stays) or «По памяти» (the ayahs are hidden and open as they are read).
                 Menu {

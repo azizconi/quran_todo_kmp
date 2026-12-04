@@ -42,6 +42,17 @@ struct MushafContent: View {
     @Environment(Router.self) var router
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.scenePhase) var scenePhase
+    /// A regular-width window (iPad): the menu «Вид» and the modes with a pane.
+    @Environment(\.qhWide) var wide
+
+    /// The mode of each orientation (raw names SPREAD, SINGLE, MEANINGS, LARGE, MEMORIZE).
+    @AppStorage(MushafViewModePrefs.landscapeKey) var landscapeRaw = MushafViewModePrefs.landscapeDefault
+    @AppStorage(MushafViewModePrefs.portraitKey) var portraitRaw = MushafViewModePrefs.portraitDefault
+    /// The share of the height the pane takes in portrait (25 to 70 %), moved by the divider.
+    @State var splitFraction: CGFloat = 0.45
+    @State var splitDragStart: CGFloat?
+    /// The mode in view (kept for the actions, which are not given the window).
+    @State var viewMode: MushafViewMode?
 
     @State var current: Int?
     @State var selected: AyahRef?
@@ -109,26 +120,36 @@ struct MushafContent: View {
 
     var body: some View {
         GeometryReader { outer in
-            // Two pages side by side on a wide window held landscape (iPad; Split View halves are narrower than the minimum).
-            let spread = outer.size.width >= QhAdaptive.spreadMinWidth && outer.size.width > outer.size.height
+            // Two pages side by side on a wide window held landscape (iPad; Split View halves are narrower than the minimum); on an iPad
+            // the menu «Вид» chooses (the spread only where it fits).
+            let arr = arrangement(outer)
+            let spread = arr.spread
             let page = pageInView(spread: spread)
             let playing = playingRef
-            reacted(base(page: page, playing: playing, spread: spread), page: page, playing: playing, spread: spread)
+            reacted(base(page: page, playing: playing, spread: spread, arr: arr), page: page, playing: playing, spread: spread)
+                .onChange(of: arr.mode, initial: true) { _, now in
+                    viewMode = now
+                    if zoom != 1 { zoom = 1 }
+                }
+                .background { if wide { keyboardPaging(page: page, spread: spread) } }
         }
     }
 
-    @ViewBuilder func base(page: Int, playing: AyahRef?, spread: Bool) -> some View {
+    @ViewBuilder func base(page: Int, playing: AyahRef?, spread: Bool, arr: MushafArrangement) -> some View {
         let mini = model.player.mini.value
         let check = model.check.value
         ZStack(alignment: .bottom) {
-            pager(page: page, playing: playing, spread: spread)
+            modeContent(arr, page: page, playing: playing)
             VStack(spacing: QhSpacing.x2) {
-                if check == nil, zoomOn, !spread, chrome {
+                if check == nil, zoomOn, !spread, arr.mode != .large, !arr.pane, chrome {
                     MushafZoomControl(zoom: zoom, onOut: { Track.tap("mushaf_out"); stepZoom(-1) }, onIn: { Track.tap("mushaf_in"); stepZoom(1) }, onReset: { Track.tap("mushaf_reset"); setZoom(1, animated: true) },
                                       onClose: { Track.tap("mushaf_close"); withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
                         .transition(.opacity)
                 }
-                if memory.isOn, check == nil {
+                if memory.isOn, check == nil, arr.mode == .memorize {
+                    // «Заучивание»: the panel lives in the pane.
+                    EmptyView()
+                } else if memory.isOn, check == nil {
                     MemoryPanel(recital: memory, onContinue: { continueMemory() }, onListen: { listenMistake($0) }, onRepeat: { repeatHard($0) })
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if readAlong.state != .idle, check == nil, !pillListening {
@@ -171,7 +192,7 @@ struct MushafContent: View {
                     .transition(.opacity)
             }
         }
-        .toolbar { toolbar(page: page) }
+        .toolbar { toolbar(page: page, arr: arr) }
         .toolbar(chrome && check == nil ? .visible : .hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(check != nil)
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)

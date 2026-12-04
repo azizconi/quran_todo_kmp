@@ -93,21 +93,22 @@ extension MushafContent {
     }
 
     /// One printed page of the pager (the zoom host around it when zoom is on and a single page is shown).
-    @ViewBuilder func pageCell(_ n: Int, page: Int, playing: AyahRef?, topInset: CGFloat, reserve: CGFloat, open: Bool, spread: Bool) -> some View {
+    @ViewBuilder func pageCell(_ n: Int, page: Int, playing: AyahRef?, topInset: CGFloat, reserve: CGFloat, open: Bool, spread: Bool,
+                  maxBlock: CGFloat = MushafLayout.maxBlock, zoomable: Bool = true) -> some View {
         let pageView = MushafPageView(
             page: n, model: model, selected: selected, playing: playing, flash: flash,
             looks: memory.looks(page: n) ?? model.looks(page: n),
             memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
             memoryFlagged: memory.flagged(page: n),
             memoryHinted: memory.hinted(page: n), memoryHintedOpen: n == memory.currentPage ? memory.hintedOpen : 0, memoryVeil: memory.veil,
-            top: topInset, bottom: reserve, showsNumber: !open,
+            top: topInset, bottom: reserve, maxBlock: maxBlock, showsNumber: !open,
             onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
             active: spread ? abs((n - 1) / 2 - (page - 1) / 2) <= 1 : abs(n - page) <= 1,
             zoom: n == page && !spread ? zoom : 1,
             onTap: { ref in Track.tap("mushaf_tap_ayah"); tapAyah(ref) },
-            zoomEnabled: zoomOn && !spread,
+            zoomEnabled: zoomOn && !spread && zoomable,
             onDouble: { point in Track.tap("mushaf_double"); zoomBridge.toggle(at: point) },
-            onLong: { ref in Track.tap("mushaf_long"); tapAyah(ref) },
+            onLong: { ref in Track.tap("mushaf_long"); tapAyah(ref, sheet: true) },
             onBlank: { Track.tap("mushaf_blank"); setChrome(!chrome) },
             onOpenText: { Track.tap("mushaf_open_text");
                 let first = MushafPages.shared.firstAyahOf(page: Int32(n))
@@ -115,7 +116,7 @@ extension MushafContent {
             }
         )
         Group {
-            if zoomOn && !spread {
+            if zoomOn && !spread && zoomable {
                 // Hosted outside this tree: it gets the values of the environment it reads by hand.
                 MushafZoomHost(content: pageView.environment(\.qh, qh).environment(copy).environment(\.dynamicTypeSize, typeSize),
                                isCurrent: n == page, bridge: zoomBridge, onZoom: { scale in
@@ -129,7 +130,9 @@ extension MushafContent {
         .zIndex(n == page ? 1 : 0)
     }
 
-    func pager(page: Int, playing: AyahRef?, spread: Bool) -> some View {
+    /// `mode` is the iPad view mode (nil: the pages as on a phone). A page that is not a spread is fitted to the room it has: one page and
+    /// «Страница и смыслы» to the height, «Крупно» to the width (it scrolls). `panelBelow`: the bottom panel is not over this pager.
+    func pager(page: Int, playing: AyahRef?, spread: Bool, mode: MushafViewMode? = nil, panelBelow: Bool = false) -> some View {
         GeometryReader { proxy in
             // In focus the bars, the status bar and the mini player are gone, and the page takes the freed room.
             let focused = !chrome && model.check.value == nil
@@ -140,7 +143,15 @@ extension MushafContent {
             let open = pill && listenExpanded
             let base: CGFloat = open ? max(focused ? max(proxy.safeAreaInsets.bottom, 12) + 22 : 64, FloatingListening.panelTop + 6)
                 : focused ? max(proxy.safeAreaInsets.bottom, 12) + 22 : 64
-            let reserve: CGFloat = panelHeight > 8 && !pill ? max(base, panelHeight + proxy.safeAreaInsets.bottom + 30) : base
+            let reserve: CGFloat = panelHeight > 8 && !pill && !panelBelow ? max(base, panelHeight + proxy.safeAreaInsets.bottom + 30) : base
+            let fullHeight = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+            let large = mode == .large
+            let fitted = mode != nil && mode != .spread && !large
+            // One page on an iPad grows with the height: a page is about 1.75 block widths tall (15 lines at 1.9 glyphs).
+            let maxBlock: CGFloat = fitted ? max(MushafLayout.maxBlock, (fullHeight - topInset - reserve) / 1.75) : MushafLayout.maxBlock
+            // «Крупно»: the page as wide as the window (at most 1100), as tall as that makes it.
+            let largeBlock = min(max(proxy.size.width - 2 * MushafLayout.sideMargin, 1), 1100)
+            let largeHeight = topInset + 15 * 2 * MushafLayout.glyphSize(block: largeBlock) + reserve
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     if spread {
@@ -157,9 +168,19 @@ extension MushafContent {
                             .containerRelativeFrame(.horizontal)
                             .id(k)
                         }
+                    } else if large {
+                        ForEach(1...total, id: \.self) { n in
+                            ScrollView(.vertical, showsIndicators: false) {
+                                pageCell(n, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: false,
+                                         maxBlock: 1100, zoomable: false)
+                                    .frame(height: max(largeHeight, fullHeight))
+                            }
+                            .containerRelativeFrame(.horizontal)
+                            .id(n)
+                        }
                     } else {
                         ForEach(1...total, id: \.self) { n in
-                            pageCell(n, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: false)
+                            pageCell(n, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: false, maxBlock: maxBlock)
                                 .containerRelativeFrame(.horizontal)
                                 .id(n)
                         }
@@ -179,7 +200,7 @@ extension MushafContent {
             .mask(alignment: .top) {
                 // The zoom control sits under the page; a zoomed page ends above it. The pager ignores the safe area, so the mask is the
                 // whole screen tall (the reader's own height would cut the last lines of every page).
-                let full = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+                let full = fullHeight
                 Rectangle().frame(height: max(full - (zoomOn && chrome && zoom > 1.01 && model.check.value == nil ? reserve - 6 : 0), 1))
             }
             .overlay(alignment: .bottomTrailing) {
@@ -215,12 +236,13 @@ extension MushafContent {
         IosUi.shared.uiPrefs.setMushafFocus(value: !on)
     }
 
-    func tapAyah(_ ref: AyahRef) {
+    /// A tap picks the ayah. With a pane beside the page the pane shows its meaning, so the sheet opens only on a long press (`sheet`).
+    func tapAyah(_ ref: AyahRef, sheet openSheet: Bool = false) {
         // The result of «По памяти»: an ayah with a mistake is played (never while the microphone listens).
         if memory.isOn, memory.state == .done, !memory.mistakes(ref).isEmpty { listenMistake(ref); return }
         QhHaptics.shared.perform(.step)
         selected = ref
-        sheet = ref
+        if viewMode?.hasPane != true || openSheet { sheet = ref }
     }
 
     /// The page follows the sound; not within five seconds of a manual turn.
