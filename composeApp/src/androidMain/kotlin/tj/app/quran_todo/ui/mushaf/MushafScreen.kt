@@ -581,7 +581,9 @@ fun MushafScreen(
         val leftSide = if (hinge != null) with(density) { hinge.bounds.left.toDp() }.coerceIn(0.dp, maxWidth) else (maxWidth - hingeGap) / 2
         val rightSide = (maxWidth - leftSide - hingeGap).coerceAtLeast(0.dp)
         val halfWidth = if (spread) minOf(leftSide, rightSide) else maxWidth
-        val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density)
+        // A landscape half is wide but short: the block is also capped so that the 15 lines fit the height at the tightest slot.
+        val fitBlock = bodyHeightPx / (tj.app.quran_todo.common.mushaf.MushafLayoutRules.FULL_LINES * PageGeometry.MIN_SLOT) * PageGeometry.MAX_LINE_EM * PageGeometry.FIT_MARGIN
+        val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density).let { if (spread) minOf(it, fitBlock) else it }
         val halfGlyph = PageGeometry.glyphSize(halfBlock)
         val halfSlot = rememberUpdatedState(PageGeometry.slotHeight(bodyHeightPx, halfGlyph))
         val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
