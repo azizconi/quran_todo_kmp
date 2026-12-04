@@ -27,6 +27,8 @@ data class TodaySettings(
     val todayFirstStored: Boolean = false,
     /** The epoch day the "all done" line was celebrated on (0: never). */
     val allDoneDay: Int = 0,
+    /** The days (epoch, ascending, the newest [DayPlan.KEEP_DONE_DAYS]) the day plan was all done: the week and the streak. */
+    val doneDays: List<Int> = emptyList(),
 ) {
     val tabs: TabConfig get() = TabConfig(todayVisible, todayFirst)
 }
@@ -51,6 +53,7 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         todayFirst = prefs.getBoolean(KEY_TODAY_FIRST, true),
         todayFirstStored = prefs.contains(KEY_TODAY_FIRST),
         allDoneDay = prefs.getInt(KEY_ALL_DONE_DAY, 0),
+        doneDays = DayPlan.decodeDays(prefs.getString(KEY_DONE_DAYS, null)),
     )
 
     // -- goals ------------------------------------------------------------------------------------------------------
@@ -124,6 +127,15 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         _settings.update { it.copy(allDoneDay = today) }
     }
 
+    /** Remembers that the plan of [day] was all done (idempotent; keeps the newest 120 days). */
+    fun markPlanDone(day: Int) {
+        val current = _settings.value.doneDays
+        if (day in current) return
+        val next = DayPlan.withDay(current, day)
+        prefs.putString(KEY_DONE_DAYS, DayPlan.encodeDays(next))
+        _settings.update { it.copy(doneDays = next) }
+    }
+
     // -- what was done today (written by [DailyActivity]) -----------------------------------------------------------
 
     internal fun readActivity(): DayActivityState = DayActivityState(
@@ -164,5 +176,6 @@ class TodayPrefs(private val prefs: KeyValueStore) {
         const val KEY_MEANING_TODAY = "day_meaning"
         const val KEY_MEANING_SEEN = "meaning_seen"
         const val KEY_ALL_DONE_DAY = "goals_all_done_day"
+        const val KEY_DONE_DAYS = "today_done_days"
     }
 }

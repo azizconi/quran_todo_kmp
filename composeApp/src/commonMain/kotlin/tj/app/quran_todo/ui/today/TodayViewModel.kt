@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
@@ -43,6 +46,7 @@ import tj.app.quran_todo.khatm.KhatmState
 import tj.app.quran_todo.season.IslamicCalendar
 import tj.app.quran_todo.season.currentMinuteOfDay
 import tj.app.quran_todo.ui.reader.cutBismillah
+import tj.app.quran_todo.ui.reading.ReadingPlace
 import tj.app.quran_todo.ui.state.HomeViewModel
 import tj.app.quran_todo.ui.state.LastReadPosition
 import tj.app.quran_todo.ui.state.UiPrefs
@@ -144,6 +148,8 @@ data class TodayUi(
     val dayAyahText: DayAyahText? = null,
     /** The ayah of the shared reading place with its translation (the card "Browse the meanings"); null while unknown. */
     val feedAyah: FeedAyahUi? = null,
+    /** The plan of the day, its hero and the week (Today v2). */
+    val plan: DayPlanUi = DayPlanUi(),
 )
 
 /**
@@ -218,13 +224,34 @@ class TodayViewModel(
             ::HifzInputs,
         ),
         combine(activity.state, continueArabic()) { done, arabic -> done to arabic },
-        extras,
-    ) { basics, hifzInputs, (done, arabic), extras -> Inputs(basics, hifzInputs, done, arabic, extras) }
+        combine(extras, uiPrefs.readingPlace, ::Pair),
+    ) { basics, hifzInputs, (done, arabic), (extras, readingPlace) -> Inputs(basics, hifzInputs, done, arabic, extras, readingPlace) }
 
-    val ui: StateFlow<TodayUi> = inputs
+    private val base: SharedFlow<TodayUi> = inputs
         .map { build(it) }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, TodayUi(today = today.value, tabs = todayPrefs.settings.value.tabs))
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+
+    /** The Arabic line of the hero: one ayah, one short query, off the main thread; paired with the place it belongs to. */
+    private val heroArabic: Flow<Pair<HeroPlace?, String?>> = base
+        .map { DayPlan.heroPlace(it.plan.hero) }
+        .distinctUntilChanged()
+        .mapLatest { place -> place to place?.let { arabicOf(it.surah, it.ayah) } }
+        .flowOn(Dispatchers.Default)
+
+    val ui: StateFlow<TodayUi> = combine(base, heroArabic.onStart { emit(null to null) }) { ui, (place, arabic) ->
+        val hero = ui.plan.hero
+        if (arabic == null || place != DayPlan.heroPlace(hero)) ui else ui.copy(plan = ui.plan.copy(hero = hero.copy(arabic = arabic)))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, TodayUi(today = today.value, tabs = todayPrefs.settings.value.tabs))
+
+    init {
+        // The day the plan was all done is kept for the week and the streak (a collector, not part of build).
+        viewModelScope.launch {
+            ui.map { it.plan.allDone to it.today }
+                .distinctUntilChanged()
+                .collect { (allDone, day) -> if (allDone && day > 0) todayPrefs.markPlanDone(day) }
+        }
+    }
 
     private class Basics(
         val settings: TodaySettings,
@@ -249,7 +276,7 @@ class TodayViewModel(
         val feed: FeedAyahUi?,
     )
 
-    private class Inputs(val basics: Basics, val hifz: HifzInputs, val done: DayActivityState, val arabic: String?, val extras: Extras)
+    private class Inputs(val basics: Basics, val hifz: HifzInputs, val done: DayActivityState, val arabic: String?, val extras: Extras, val readingPlace: ReadingPlace?)
 
     private fun build(inputs: Inputs): TodayUi {
         val basics = inputs.basics
@@ -263,13 +290,14 @@ class TodayViewModel(
         val extras = inputs.extras
         latestLesson = inputs.hifz.lesson
         val memorize = memorizeMeasure(settings, goals, inputs.hifz.lesson, extras.plan, extras.forecast)
+        val strip = GoalRings.of(goals, inputs.done, inputs.hifz.lesson, inputs.hifz.khatm, day, inputs.hifz.returnInfo, memorizeMinutes = memorize.minutes)
         return TodayUi(
             loaded = true,
             today = day,
             date = TodayDate(day, weekdayOf(day), calendar.hijriDate(day)),
             horizon = HorizonPhase.of(basics.minuteOfDay),
             goals = goals,
-            strip = GoalRings.of(goals, inputs.done, inputs.hifz.lesson, inputs.hifz.khatm, day, inputs.hifz.returnInfo, memorizeMinutes = memorize.minutes),
+            strip = strip,
             cards = shownCards,
             addable = TodayLayout.addable(cards, goals.enabled),
             editing = basics.editing,
@@ -288,6 +316,15 @@ class TodayViewModel(
             listenPlace = listenPlaceOf(extras.position),
             dayAyahText = extras.dayText,
             feedAyah = extras.feed,
+            plan = DayPlan.build(
+                goals = goals,
+                strip = strip,
+                lesson = inputs.hifz.lesson,
+                lastRead = extras.position,
+                readingPlace = inputs.readingPlace,
+                today = day,
+                doneDays = settings.doneDays,
+            ),
         )
     }
 
@@ -379,7 +416,10 @@ class TodayViewModel(
 
     private suspend fun arabicOf(position: LastReadPosition?): String? {
         val surah = position?.surah?.takeIf { it in 1..114 } ?: 1
-        val ayah = position?.ayahInSurah ?: 1
+        return arabicOf(surah, position?.ayahInSurah ?: 1)
+    }
+
+    private suspend fun arabicOf(surah: Int, ayah: Int): String? {
         val entity = home.ayah(surah, ayah) ?: return null
         return cutBismillah(surah, ayah, entity.text).trim().takeIf { it.isNotEmpty() }
     }
