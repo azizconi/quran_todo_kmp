@@ -46,11 +46,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.koin.compose.koinInject
 import tj.app.quran_todo.common.analytics.SurahOpenLog
 import tj.app.quran_todo.ui.adaptive.KeyedViewModelOwner
 import tj.app.quran_todo.ui.adaptive.ListPaneWidth
 import tj.app.quran_todo.ui.adaptive.LocalPaneListButton
+import tj.app.quran_todo.ui.adaptive.LocalSearchRequests
 import tj.app.quran_todo.ui.adaptive.LocalSelectedSurah
 import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
 import tj.app.quran_todo.ui.adaptive.PaneScope
@@ -147,11 +150,28 @@ fun QuranPanes(
         listOpen = false
     }
 
+    // Ctrl+F: upright, the list slides in first; the search field of the list takes the focus once it is there.
+    val globalSearch = LocalSearchRequests.current
+    val listSearch = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
+    val isLandscape by rememberUpdatedState(layout.landscape)
+    LaunchedEffect(globalSearch) {
+        globalSearch?.collect {
+            if (!isLandscape) {
+                listOpen = true
+                delay(350)
+            }
+            listSearch.tryEmit(Unit)
+        }
+    }
+
     // The list and the detail keep their state when the window turns or folds: they move between the two arrangements.
     val list = remember {
         movableContentOf<Dp> { width ->
             PaneScope(width) {
-                CompositionLocalProvider(LocalSelectedSurah provides (target?.takeIf { !it.mushaf }?.surah ?: 0)) {
+                CompositionLocalProvider(
+                    LocalSelectedSurah provides (target?.takeIf { !it.mushaf }?.surah ?: 0),
+                    LocalSearchRequests provides listSearch,
+                ) {
                     QuranTab(
                         onOpenReader = select,
                         onOpenFeed = { feed(it) },

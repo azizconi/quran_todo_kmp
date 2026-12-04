@@ -507,7 +507,11 @@ private fun ReaderContent(
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // The room the button «Слушать с аята N» (or the mini player in its place) takes at the foot.
-    val dockVisibleHeight = ListenReserve + navInset
+    // Tabletop (the fold bent with the hinge across): the text ends at the hinge, the dock and the player have the bottom half.
+    val windowLayout = tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current
+    val tabletopHinge = windowLayout.hinge?.takeIf { windowLayout.tabletop }
+    val bottomHalf = tabletopHinge?.let { windowLayout.height - with(LocalDensity.current) { it.bounds.top.toDp() } }
+    val dockVisibleHeight = bottomHalf ?: (ListenReserve + navInset)
     val learnedFraction = remember(statuses, total) {
         statuses.values.count { it == AyahTodoStatus.LEARNED }.toFloat() / total.coerceAtLeast(1)
     }
@@ -713,8 +717,8 @@ private fun ReaderContent(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .height(dockVisibleHeight + 24.dp)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, QhTheme.colors.bg))),
+                    .height(if (bottomHalf != null) bottomHalf else dockVisibleHeight + 24.dp)
+                    .background(if (bottomHalf != null) Brush.verticalGradient(listOf(QhTheme.colors.bg, QhTheme.colors.bg)) else Brush.verticalGradient(listOf(Color.Transparent, QhTheme.colors.bg))),
             )
         }
 

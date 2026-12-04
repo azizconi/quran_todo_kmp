@@ -395,6 +395,16 @@ private fun HomeContent(
             wasVisible = visible
         }
     }
+    // Ctrl+F (keyboard of the shell): the field takes the focus.
+    val searchRequests = tj.app.quran_todo.ui.adaptive.LocalSearchRequests.current
+    LaunchedEffect(searchRequests) {
+        searchRequests?.collect {
+            if (ui.phase == HomePhase.Content) {
+                listState.animateScrollToItem(searchHeaderIndex)
+                runCatching { focusRequester.requestFocus() }
+            }
+        }
+    }
     val clearSearch: () -> Unit = {
         query = ""
         actions.setQuery("")

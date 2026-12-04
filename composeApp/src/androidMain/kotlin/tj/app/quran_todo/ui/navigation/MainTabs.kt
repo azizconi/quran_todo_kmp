@@ -16,12 +16,16 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.widthIn
 import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
+import tj.app.quran_todo.ui.adaptive.LocalSearchRequests
 import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
+import tj.app.quran_todo.ui.adaptive.ShellKeys
+import tj.app.quran_todo.ui.adaptive.shellKeyboard
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -118,9 +122,25 @@ class MainTabActions(
  * The bar is hidden while the keyboard is up. System back on a tab other than the launch tab goes to it; on the launch tab it is not
  * taken here, so the app is left. The floating mini player sits above the bar on all tabs.
  */
-@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainTabs(
+    selected: TabId,
+    config: TabConfig,
+    onSelect: (TabId) -> Unit,
+    actions: MainTabActions,
+) {
+    // Keyboard (tablet, fold, Chromebook): Ctrl+F asks the tab for its search, Esc and Ctrl+[ go back.
+    val keys = remember { ShellKeys() }
+    CompositionLocalProvider(LocalSearchRequests provides keys.searchRequests) {
+        Box(Modifier.fillMaxSize().shellKeyboard(keys)) {
+            MainTabsBody(selected, config, onSelect, actions)
+        }
+    }
+}
+
+@OptIn(KoinExperimentalAPI::class)
+@Composable
+private fun MainTabsBody(
     selected: TabId,
     config: TabConfig,
     onSelect: (TabId) -> Unit,
