@@ -11,6 +11,12 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
+import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -138,6 +144,67 @@ fun MainTabs(
     val chrome = LocalBottomChrome.current
     DisposableEffect(chrome) { onDispose { chrome.height = 0.dp } }
     LaunchedEffect(barVisible) { if (!barVisible) chrome.height = 0.dp }
+
+    val wide = LocalWindowLayout.current.wide
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    if (wide) {
+        // Wide windows: the tabs are a rail on the start side, the bottom chrome stays 0.
+        Row(
+            Modifier
+                .fillMaxSize()
+                .background(colors.bg),
+        ) {
+            MainTabRail(selected = selected, config = config, onSelect = onSelect, copy = copy)
+            Box(Modifier.weight(1f)) {
+                holder.SaveableStateProvider(selected.key) {
+                    when (selected) {
+                        TabId.TODAY -> TodayScreen(
+                            actions = actions.today,
+                            contentPadding = PaddingValues(
+                                bottom = listBottomPadding(navBottom, playerVisible = player != null, fontScale = density.fontScale),
+                            ),
+                        )
+
+                        TabId.QURAN -> QuranTab(
+                            onOpenReader = actions.openReader,
+                            onOpenFeed = actions.openFeed,
+                            onOpenCatalog = actions.openCatalog,
+                            onOpenLesson = actions.openLesson,
+                            onOpenMemorize = actions.openMemorize,
+                            onOpenBookmarks = actions.openBookmarks,
+                            onOpenNotes = actions.openNotes,
+                            onOpenDownloads = actions.openDownloads,
+                        )
+
+                        TabId.SETTINGS -> SettingsScreen(
+                            onOpenMyGoals = actions.openMyGoals,
+                            onOpenPage = actions.openSettingsPage,
+                            tabBottomSpace = listBottomPadding(navBottom, playerVisible = player != null, fontScale = density.fontScale),
+                        )
+                    }
+                }
+
+                MiniPlayerHost(
+                    player = player,
+                    progress = playbackProgress,
+                    copy = homeCopy,
+                    onOpen = { current ->
+                        actions.openReader(Dest.Reader(surah = current.surah, ayah = current.ayah, origin = Origin.PLAYER))
+                    },
+                    onToggle = viewModel::toggle,
+                    onStop = viewModel::stop,
+                    // No bar below on wide windows (the rail is at the side): the player owns the navigation-bar inset.
+                    bottomInset = navBottom,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = AdaptiveWidths.sheet)
+                        .imePadding(),
+                )
+            }
+
+        }
+        return
+    }
 
     Column(
         Modifier

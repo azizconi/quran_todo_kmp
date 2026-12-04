@@ -193,14 +193,16 @@ fun TodayScreen(
     // Nothing left to add: the sheet closes by itself.
     LaunchedEffect(ui.addable.isEmpty(), addOpen) { if (addOpen && ui.addable.isEmpty() && ui.cards.isNotEmpty()) addOpen = false }
 
+    // Wide windows: the list scrolls over the whole tab, the cards sit in a centred readable column.
+    val side = maxOf(QhSpacing.screen, tj.app.quran_todo.ui.navigation.tabColumnSidePadding())
     Box(modifier.fillMaxSize().background(colors.bg)) {
         LazyColumn(
             state = listState,
             userScrollEnabled = !dragging,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = QhSpacing.screen,
-                end = QhSpacing.screen,
+                start = side,
+                end = side,
                 top = topPadding,
                 bottom = contentPadding.calculateBottomPadding() + QhSpacing.x6,
             ),
