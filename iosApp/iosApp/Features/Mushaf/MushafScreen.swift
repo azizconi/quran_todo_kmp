@@ -61,6 +61,8 @@ struct MushafContent: View {
     /// Zoom of the page in view (1...4), as its scroll view last settled it; `zoomBridge` reaches that scroll view.
     @State var zoom: CGFloat = 1
     @State var zoomBridge = MushafZoomBridge()
+    /// The pager shows two pages at a time (kept for the actions, which are not given the window size).
+    @State var spreadOn = false
     /// The option «Масштаб» of the «...» menu: the control, the pinch and the double tap exist only with it on.
     @State var zoomOn = IosUi.shared.uiPrefs.mushafZoomOn.value.boolValue
     /// "Follow my reading" over the pages: the ayah being read is highlighted the way the sounding ayah is, the page follows it.
@@ -83,20 +85,45 @@ struct MushafContent: View {
         _flash = State(initialValue: model.vm.initialFlash.map { AyahRef($0) })
     }
 
-    var body: some View {
-        let page = current ?? initial
+    /// The sounding ayah, or the one being read aloud.
+    var playingRef: AyahRef? {
         let reading: AyahRef? = readAlong.state == .listening ? AyahRef(readAlong.surah, readAlong.ayah) : nil
-        let playing = model.playing.value.map { AyahRef($0) } ?? reading
-        return reacted(base(page: page, playing: playing), page: page, playing: playing)
+        return model.playing.value.map { AyahRef($0) } ?? reading
     }
 
-    @ViewBuilder func base(page: Int, playing: AyahRef?) -> some View {
+    /// The page the bar, the progress, the bookmarks and the audio talk about. One page: the page in view. A spread: the right page, unless the
+    /// picked or sounding ayah (or the one «По памяти» reads) is on the left one.
+    func pageInView(spread: Bool) -> Int {
+        let page = current ?? initial
+        guard spread else { return page }
+        let right = ((page - 1) / 2) * 2 + 1
+        let left = right + 1
+        func onLeft(_ ref: AyahRef?) -> Bool {
+            guard let ref else { return false }
+            return Int(MushafPages.shared.pageOf(surah: Int32(ref.surah), ayah: Int32(ref.ayah))) == left
+        }
+        if onLeft(selected) || onLeft(playingRef) { return left }
+        if memory.isOn, memory.currentPage == left { return left }
+        return right
+    }
+
+    var body: some View {
+        GeometryReader { outer in
+            // Two pages side by side on a wide window held landscape (iPad; Split View halves are narrower than the minimum).
+            let spread = outer.size.width >= QhAdaptive.spreadMinWidth && outer.size.width > outer.size.height
+            let page = pageInView(spread: spread)
+            let playing = playingRef
+            reacted(base(page: page, playing: playing, spread: spread), page: page, playing: playing, spread: spread)
+        }
+    }
+
+    @ViewBuilder func base(page: Int, playing: AyahRef?, spread: Bool) -> some View {
         let mini = model.player.mini.value
         let check = model.check.value
         ZStack(alignment: .bottom) {
-            pager(page: page, playing: playing)
+            pager(page: page, playing: playing, spread: spread)
             VStack(spacing: QhSpacing.x2) {
-                if check == nil, zoomOn, chrome {
+                if check == nil, zoomOn, !spread, chrome {
                     MushafZoomControl(zoom: zoom, onOut: { Track.tap("mushaf_out"); stepZoom(-1) }, onIn: { Track.tap("mushaf_in"); stepZoom(1) }, onReset: { Track.tap("mushaf_reset"); setZoom(1, animated: true) },
                                       onClose: { Track.tap("mushaf_close"); withQhAnimation(QhMotion.gentle) { setZoomOn(false) } })
                         .transition(.opacity)

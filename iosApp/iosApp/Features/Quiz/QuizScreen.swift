@@ -189,6 +189,7 @@ struct QuestionFrame<Body: View, Bottom: View>: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
         }
+        .qhListColumn()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: QhSpacing.x2, content: bottom)
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
@@ -600,6 +601,7 @@ private struct QuizResultPage: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
         }
+        .qhListColumn()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: QhSpacing.x2) {
                 QhButton(c.moreQuestions(questions: 5), fullWidth: true) { Track.tap("quiz_again"); model.vm.again() }

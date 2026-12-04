@@ -89,6 +89,7 @@ private struct ReviewIntro: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x4).padding(.bottom, QhSpacing.x3)
         }
+        .qhListColumn()
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             QhBottomBar {

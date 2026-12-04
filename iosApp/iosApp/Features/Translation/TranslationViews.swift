@@ -117,6 +117,7 @@ struct TranslationEditionSheet: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn(QhAdaptive.reading)
         .scrollDismissesKeyboard(.interactively)
         .qhSheetStyle([.large])
         .task {

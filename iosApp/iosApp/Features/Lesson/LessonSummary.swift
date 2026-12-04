@@ -72,6 +72,7 @@ struct LessonSummaryView: View {
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x6).padding(.bottom, QhSpacing.x3)
             }
+            .qhListColumn()
             .scrollBounceBehavior(.basedOnSize)
             QhBottomBarLike {
                 let doneFirst = ui?.doneIsPrimary ?? true

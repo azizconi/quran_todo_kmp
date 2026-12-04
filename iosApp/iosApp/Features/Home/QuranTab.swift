@@ -165,6 +165,7 @@ private struct QuranList: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .qhListColumn()
         .scrollDismissesKeyboard(.immediately)
         .background(qh.colors.bg)
         .environment(\.defaultMinListRowHeight, 1)

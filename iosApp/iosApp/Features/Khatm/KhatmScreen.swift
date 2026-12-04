@@ -54,6 +54,7 @@ struct KhatmScreen: View {
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.screenTitle)
         .navigationBarTitleDisplayMode(.large)

@@ -60,6 +60,7 @@ struct ScrollSurahEndPage: View {
             }
             .padding(.horizontal, ScrollLayout.sideInset)
             .padding(.top, topInset).padding(.bottom, bottomInset)
+            .frame(maxWidth: QhAdaptive.reading, maxHeight: .infinity)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityElement(children: .contain)

@@ -103,7 +103,9 @@ struct OnboardingView: View {
             .background { GeometryReader { geo in Color.clear.onAppear { pageWidth = max(geo.size.width, 1) } } }
             .simultaneousGesture(swipe(ui: ui, step: step))
             }
+            .qhReadableWidth()
             footer(ui: ui, step: step, c: c)
+                .qhReadableWidth()
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 }
         }
         .environment(\.onboardingBottomInset, footerHeight)

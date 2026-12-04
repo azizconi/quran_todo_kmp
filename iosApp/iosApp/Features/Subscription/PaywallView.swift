@@ -23,6 +23,7 @@ struct PaywallView: View {
                     column(t, shown, pending: pending)
                         .frame(minHeight: geo.size.height)
                 }
+                .qhListColumn()
                 .scrollBounceBehavior(.basedOnSize)
             }
         }

@@ -3,15 +3,20 @@ import SwiftUI
 
 extension MushafContent {
     /// Reactions to state: page settled, sound, check, sheets.
-    func reacted<V: View>(_ view: V, page: Int, playing: AyahRef?) -> some View {
+    func reacted<V: View>(_ view: V, page: Int, playing: AyahRef?, spread: Bool) -> some View {
         let check = model.check.value
         return view
-            .onChange(of: current) { _, now in
-                guard let now else { return }
+            .onChange(of: page) { _, now in
                 model.vm.onPageSettled(page: Int32(now))
                 // The new page opens at 1x (the one left behind is put back to 1x by its scroll view).
                 if zoom != 1 { zoom = 1 }
-                Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2]) }
+                Task { await MushafPageService.shared.prefetch([now + 1, now - 1, now + 2, now - 2] + (spread ? [now + 3, now - 3] : [])) }
+            }
+            .onChange(of: spread, initial: true) { old, now in
+                // Turning back to one page keeps the page that was in view.
+                if old, !now { current = pageInView(spread: true) }
+                spreadOn = now
+                if zoom != 1 { zoom = 1 }
             }
             .onChange(of: playing) { _, now in
                 followSound(now)
@@ -87,7 +92,44 @@ extension MushafContent {
             }
     }
 
-    func pager(page: Int, playing: AyahRef?) -> some View {
+    /// One printed page of the pager (the zoom host around it when zoom is on and a single page is shown).
+    @ViewBuilder func pageCell(_ n: Int, page: Int, playing: AyahRef?, topInset: CGFloat, reserve: CGFloat, open: Bool, spread: Bool) -> some View {
+        let pageView = MushafPageView(
+            page: n, model: model, selected: selected, playing: playing, flash: flash,
+            looks: memory.looks(page: n) ?? model.looks(page: n),
+            memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
+            memoryFlagged: memory.flagged(page: n),
+            memoryHinted: memory.hinted(page: n), memoryHintedOpen: n == memory.currentPage ? memory.hintedOpen : 0, memoryVeil: memory.veil,
+            top: topInset, bottom: reserve, showsNumber: !open,
+            onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
+            active: spread ? abs((n - 1) / 2 - (page - 1) / 2) <= 1 : abs(n - page) <= 1,
+            zoom: n == page && !spread ? zoom : 1,
+            onTap: { ref in Track.tap("mushaf_tap_ayah"); tapAyah(ref) },
+            zoomEnabled: zoomOn && !spread,
+            onDouble: { point in Track.tap("mushaf_double"); zoomBridge.toggle(at: point) },
+            onLong: { ref in Track.tap("mushaf_long"); tapAyah(ref) },
+            onBlank: { Track.tap("mushaf_blank"); setChrome(!chrome) },
+            onOpenText: { Track.tap("mushaf_open_text");
+                let first = MushafPages.shared.firstAyahOf(page: Int32(n))
+                router.replaceTop(with: .reader(Int(first.surah), ayah: Int(first.ayah), origin: "pages"))
+            }
+        )
+        Group {
+            if zoomOn && !spread {
+                // Hosted outside this tree: it gets the values of the environment it reads by hand.
+                MushafZoomHost(content: pageView.environment(\.qh, qh).environment(copy).environment(\.dynamicTypeSize, typeSize),
+                               isCurrent: n == page, bridge: zoomBridge, onZoom: { scale in
+                                   if abs(scale - zoom) > 0.05 { Track.gesture(scale > zoom ? "pinch_out" : "pinch_in", "mushaf_page") }
+                                   zoom = scale
+                               })
+            } else {
+                pageView
+            }
+        }
+        .zIndex(n == page ? 1 : 0)
+    }
+
+    func pager(page: Int, playing: AyahRef?, spread: Bool) -> some View {
         GeometryReader { proxy in
             // In focus the bars, the status bar and the mini player are gone, and the page takes the freed room.
             let focused = !chrome && model.check.value == nil
@@ -101,47 +143,32 @@ extension MushafContent {
             let reserve: CGFloat = panelHeight > 8 && !pill ? max(base, panelHeight + proxy.safeAreaInsets.bottom + 30) : base
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
-                    ForEach(1...total, id: \.self) { n in
-                        let pageView = MushafPageView(
-                            page: n, model: model, selected: selected, playing: playing, flash: flash,
-                            looks: memory.looks(page: n) ?? model.looks(page: n),
-                            memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
-                            memoryFlagged: memory.flagged(page: n),
-                            memoryHinted: memory.hinted(page: n), memoryHintedOpen: n == memory.currentPage ? memory.hintedOpen : 0, memoryVeil: memory.veil,
-                            top: topInset, bottom: reserve, showsNumber: !open,
-                            onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
-                            active: abs(n - page) <= 1, zoom: n == page ? zoom : 1,
-                            onTap: { ref in Track.tap("mushaf_tap_ayah"); tapAyah(ref) },
-                            zoomEnabled: zoomOn,
-                            onDouble: { point in Track.tap("mushaf_double"); zoomBridge.toggle(at: point) },
-                            onLong: { ref in Track.tap("mushaf_long"); tapAyah(ref) },
-                            onBlank: { Track.tap("mushaf_blank"); setChrome(!chrome) },
-                            onOpenText: { Track.tap("mushaf_open_text");
-                                let first = MushafPages.shared.firstAyahOf(page: Int32(n))
-                                router.replaceTop(with: .reader(Int(first.surah), ayah: Int(first.ayah), origin: "pages"))
+                    if spread {
+                        // Spread k: printed page 2k+1 on the right, 2k+2 on the left; the next spread comes from the left, as in the book.
+                        ForEach(0..<(total / 2), id: \.self) { k in
+                            HStack(spacing: 0) {
+                                pageCell(2 * k + 2, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: true)
+                                    .containerRelativeFrame(.horizontal, count: 2, spacing: 0)
+                                pageCell(2 * k + 1, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: true)
+                                    .containerRelativeFrame(.horizontal, count: 2, spacing: 0)
                             }
-                        )
-                        Group {
-                            if zoomOn {
-                                // Hosted outside this tree: it gets the values of the environment it reads by hand.
-                                MushafZoomHost(content: pageView.environment(\.qh, qh).environment(copy).environment(\.dynamicTypeSize, typeSize),
-                                               isCurrent: n == page, bridge: zoomBridge, onZoom: { scale in
-                                                   if abs(scale - zoom) > 0.05 { Track.gesture(scale > zoom ? "pinch_out" : "pinch_in", "mushaf_page") }
-                                                   zoom = scale
-                                               })
-                            } else {
-                                pageView
-                            }
+                            .environment(\.layoutDirection, .leftToRight)
+                            .overlay { Rectangle().fill(qh.colors.hairline).frame(width: 0.5).padding(.vertical, topInset).allowsHitTesting(false) }
+                            .containerRelativeFrame(.horizontal)
+                            .id(k)
                         }
-                        .containerRelativeFrame(.horizontal)
-                        .zIndex(n == page ? 1 : 0)
-                        .id(n)
+                    } else {
+                        ForEach(1...total, id: \.self) { n in
+                            pageCell(n, page: page, playing: playing, topInset: topInset, reserve: reserve, open: open, spread: false)
+                                .containerRelativeFrame(.horizontal)
+                                .id(n)
+                        }
                     }
                 }
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $current, anchor: .center)
+            .scrollPosition(id: spread ? spreadPosition : $current, anchor: .center)
             .environment(\.layoutDirection, .rightToLeft)
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualTurn = Date() }.onEnded { v in
                 if abs(v.translation.width) > 60, abs(v.translation.width) > abs(v.translation.height) * 1.5 {
@@ -169,6 +196,16 @@ extension MushafContent {
             }
             .ignoresSafeArea()
         }
+    }
+
+    /// The pager of spreads reads and writes the page in view as the index of its spread (a swipe lands on the right page of the new one).
+    var spreadPosition: Binding<Int?> {
+        Binding(
+            get: { ((current ?? initial) - 1) / 2 },
+            set: { k in
+                guard let k, ((current ?? initial) - 1) / 2 != k else { return }
+                current = 2 * k + 1
+            })
     }
 
     /// Shows or hides the bars; hiding them is focus, remembered for the next visit.
@@ -225,7 +262,7 @@ extension MushafContent {
     }
 
     func startCheck(from ref: AyahRef?) {
-        let page = current ?? initial
+        let page = pageInView(spread: spreadOn)
         Task {
             guard let data = await MushafPageService.shared.load(page) else { return }
             sheet = nil
@@ -257,7 +294,7 @@ extension MushafContent {
 
     /// A pick in «Aa»: a text view goes to the text reader on the ayah in view; «Страницы» is the view that is already open.
     func chooseView(_ value: ReaderView) {
-        let page = current ?? initial
+        let page = pageInView(spread: spreadOn)
         let first = MushafPages.shared.firstAyahOf(page: Int32(page))
         let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
         IosUi.shared.uiPrefs.setReaderView(value: value, source: AnalyticsValues.shared.SOURCE_READER)
@@ -268,7 +305,7 @@ extension MushafContent {
 
     /// «По одному аяту»: «Листать» opens on the ayah that is selected or the first one of the page.
     func openOneByOne() {
-        let page = current ?? initial
+        let page = pageInView(spread: spreadOn)
         let first = MushafPages.shared.firstAyahOf(page: Int32(page))
         let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
         appearanceSheet = false

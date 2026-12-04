@@ -56,6 +56,7 @@ struct TabsScreen: View {
             .padding(.horizontal, QhSpacing.screen)
             .padding(.bottom, QhSpacing.x6)
         }
+        .qhListColumn()
         .qhListBackground()
         .navigationTitle(copy.today.tabsSection)
         .navigationBarTitleDisplayMode(.inline)

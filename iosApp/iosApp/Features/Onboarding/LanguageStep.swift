@@ -75,6 +75,7 @@ struct LanguageStep: View {
                     .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x3)
             }
         }
+        .qhListColumn()
         .scrollIndicators(.hidden)
         .contentMargins(.bottom, inset, for: .scrollContent)
         .qhAnimation(.easeInOut(duration: QhMotion.medium), value: language)

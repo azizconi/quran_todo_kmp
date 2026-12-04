@@ -90,6 +90,7 @@ struct TafsirScreen: View {
             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
             .qhAnimation(QhMotion.gentle, value: ayah)
         }
+        .qhListColumn(QhAdaptive.reading)
         .background(qh.colors.bg)
         .navigationTitle(t.title)
         .navigationBarTitleDisplayMode(.inline)

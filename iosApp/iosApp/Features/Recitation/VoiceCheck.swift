@@ -153,6 +153,7 @@ struct VoiceIntroSheet: View {
           .padding(.bottom, QhSpacing.x4)
           .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .qhListColumn()
         .background(qh.colors.bg.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .trackDismiss()

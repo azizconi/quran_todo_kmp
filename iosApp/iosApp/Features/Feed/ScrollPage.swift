@@ -63,6 +63,7 @@ struct ScrollAyahPage: View {
             }
         }
         .padding(.horizontal, ScrollLayout.sideInset)
+        .frame(maxWidth: QhAdaptive.reading, maxHeight: .infinity)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottom) {
             // While a long ayah goes on below, a small arrow stands at the foot.

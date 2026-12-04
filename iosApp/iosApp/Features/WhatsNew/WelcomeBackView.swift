@@ -36,6 +36,7 @@ struct WelcomeBackView: View {
             .padding(.horizontal, QhSpacing.screen)
             .padding(.vertical, QhSpacing.x4)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
     }
 }

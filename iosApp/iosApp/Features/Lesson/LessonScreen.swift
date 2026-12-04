@@ -42,6 +42,7 @@ struct LessonScreen: View {
         ZStack {
             QhPaperBackground()
             content(ui: ui, welcome: welcome)
+                .qhReadableWidth(QhAdaptive.reading)
         }
         .qhReadingSurface()
         .navigationBarTitleDisplayMode(.inline)
