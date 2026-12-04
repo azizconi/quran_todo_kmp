@@ -21,6 +21,7 @@ struct LessonScreen: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.qhLayout) private var layout
     @SceneStorage("lesson.cardProgress") private var savedProgress = ""
     @State private var pause: PlanPause?
     @State private var showExit = false
@@ -41,8 +42,9 @@ struct LessonScreen: View {
         let isSummary: Bool = { if case .summary = onEnum(of: ui) { return true } else { return false } }()
         ZStack {
             QhPaperBackground()
+            // The listening and reading of a new passage use the whole wide window (ayah | steps and passage); the rest stays a column.
             content(ui: ui, welcome: welcome)
-                .qhReadableWidth(QhAdaptive.reading)
+                .qhReadableWidth(layout.isWide && passagePhase(working) ? .infinity : QhAdaptive.reading)
         }
         .qhReadingSurface()
         .navigationBarTitleDisplayMode(.inline)
@@ -116,6 +118,11 @@ struct LessonScreen: View {
             try? await IosLessonBridge.shared.onLessonFinished()
             if case let .summary(done) = onEnum(of: ui), let days = done.summary?.streakDays, days == 7 { ReviewHook.moment(.streak7, after: 0) }
         }
+    }
+
+    private func passagePhase(_ work: LessonUiWorking?) -> Bool {
+        guard let work, work.card is LessonCardNew else { return false }
+        return work.progress.phase == .listen || work.progress.phase == .read
     }
 
     private func leave() { router.closeLesson() }

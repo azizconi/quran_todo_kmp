@@ -459,6 +459,7 @@ struct PassageScroll<Header: View>: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.qh) private var qh
+    @Environment(\.qhLayout) private var layout
 
     var body: some View {
         let on = model.translationOn.value.boolValue
@@ -467,7 +468,7 @@ struct PassageScroll<Header: View>: View {
         let missing = on && Int(truncating: model.translationFailedSurah.value ?? -1) == surah && map.isEmpty
         let ayahs = work.shownAyahs
         let links = work.linkAyahs
-        ScrollViewReader { proxy in
+        let list = ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     header()
@@ -499,10 +500,39 @@ struct PassageScroll<Header: View>: View {
                 if reduced { proxy.scrollTo(ayah, anchor: .center) } else { withAnimation(QhMotion.gentle) { proxy.scrollTo(ayah, anchor: .center) } }
             }
         }
+        return Group {
+            if layout.isWide {
+                wide(list: list, big: ayahs.first { Int($0.numberInSurah) == current } ?? ayahs.first, playing: playing, map: map, on: on)
+            } else {
+                list
+            }
+        }
         // The translation is loaded when the chip is on, the card changes or the language does (the reader's rule: once per surah).
         .task(id: surah) { if ReadingPrefs.shared.tajweed { TajweedService.shared.prepare(surah: surah) } }
         .task(id: TranslationKey(on: on, surah: surah, count: ayahs.count, language: copy.language.name)) {
             if on { model.vm.ensureTranslations(work: work, language: copy.language, force: false) }
+        }
+    }
+
+    /// Wide windows: the ayah that is heard (or the first of the part) big, and the passage list with the steps beside it (landscape) or in
+    /// a rounded panel under it (portrait). The same views in both, so a rotation keeps their state.
+    @ViewBuilder
+    private func wide(list: some View, big: AyahEntity?, playing: Bool, map: [KotlinInt: String], on: Bool) -> some View {
+        let landscape = layout == .landscape
+        let shell = landscape ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+        shell {
+            Group {
+                if let big {
+                    LessonBigAyah(ayah: big, playing: playing, translation: on ? map[KotlinInt(int: big.number)] : nil)
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            list
+                .frame(maxWidth: landscape ? 460 : .infinity, maxHeight: .infinity)
+                .background(landscape ? qh.colors.bg : qh.colors.surface, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+                .padding(.top, landscape ? 0 : QhSpacing.x2)
         }
     }
 

@@ -6,6 +6,7 @@ import SwiftUI
 struct ReaderGlassBar<More: View>: View {
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.qhReaderPane) private var pane
 
     /// The height of the row of buttons plus a little air; the list starts below it.
     static var rowHeight: CGFloat { QhSpacing.minTouch + 8 }
@@ -28,9 +29,16 @@ struct ReaderGlassBar<More: View>: View {
 
     var body: some View {
         HStack(spacing: QhSpacing.x2) {
-            Button(action: onBack) { glass { Image(systemName: "chevron.backward").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.ink) } }
+            // In the detail pane of the Quran tab «back» is the surah list: a button that slides it in (portrait), or nothing (the list is beside).
+            if pane == .landscape {
+                Color.clear.frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch).accessibilityHidden(true)
+            } else {
+                Button(action: onBack) {
+                    glass { Image(systemName: pane == .portrait ? "sidebar.leading" : "chevron.backward").qhIcon(17, weight: .semibold).foregroundStyle(qh.colors.ink) }
+                }
                 .buttonStyle(.plain)
                 .accessibilityLabel(backLabel)
+            }
             Button(action: onGoTo) {
                 VStack(spacing: 0) {
                     Text(title).qhText({ $0.title2 }).multilineTextAlignment(.center)

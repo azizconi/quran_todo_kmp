@@ -12,6 +12,7 @@ struct SettingsScreen: View {
     @Environment(Router.self) private var router
     @State private var model = SettingsModel()
     @State private var todayModel = TodayModel()
+    @Environment(\.qhLayout) private var layout
     private var env: AppEnvironment { AppEnvironment.shared }
 
     var body: some View {
@@ -22,28 +23,39 @@ struct SettingsScreen: View {
                 QhValueRow(title: copy.today.myGoalsScreenTitle, value: goalsValue(words), icon: "target", iconTint: SettingsTiles.goals) { Track.tap("settings_my_goals_screen_title");
                     router.push(.myGoals, in: .settings)
                 }
+                .listRowBackground(rowBackground(.myGoals))
                 QhValueRow(title: words.reading, value: SettingsHubCopyKt.shortEditionName(name: TranslationChoiceModel.shared.edition(for: copy.language).name.of(language: copy.language)),
                            icon: "character.book.closed", iconTint: SettingsTiles.reading) { Track.tap("settings_reading");
                     router.push(.settingsPage(.reading))
                 }
+                .listRowBackground(rowBackground(.settingsPage(.reading)))
                 QhValueRow(title: words.textLook, value: "", icon: "textformat.size", iconTint: SettingsTiles.look) { Track.tap("settings_text_look");
                     router.push(.settingsPage(.look))
                 }
+                .listRowBackground(rowBackground(.settingsPage(.look)))
                 QhValueRow(title: words.reminders, value: reminderValue(words), icon: "bell", iconTint: SettingsTiles.reminders) { Track.tap("settings_reminders");
                     router.push(.settingsPage(.reminders))
                 }
+                .listRowBackground(rowBackground(.settingsPage(.reminders)))
                 QhValueRow(title: words.data, value: "", icon: "externaldrive", iconTint: SettingsTiles.data) { Track.tap("settings_data");
                     router.push(.settingsPage(.data))
                 }
+                .listRowBackground(rowBackground(.settingsPage(.data)))
                 QhValueRow(title: words.about, value: "", icon: "info.circle", iconTint: SettingsTiles.about) { Track.tap("settings_about");
                     router.push(.settingsPage(.about))
                 }
+                .listRowBackground(rowBackground(.settingsPage(.about)))
             }
         }
         .qhSettingsForm()
         .navigationTitle(copy.s7Settings.native.settingsTitle)
         .navigationBarTitleDisplayMode(.large)
         .onAppear { QhHaptics.shared.prepare() }
+    }
+
+    /// The row of the page that is open beside the list (landscape) is tinted.
+    private func rowBackground(_ route: Route) -> Color {
+        layout == .landscape && router.settingsDetail == route ? qh.colors.primaryContainer.opacity(0.55) : qh.colors.surface
     }
 
     /// The goals that are on, in the order of the Today tab: «Memorize, Read».

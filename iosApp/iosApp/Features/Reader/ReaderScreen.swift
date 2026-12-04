@@ -20,6 +20,7 @@ struct ReaderScreen: View {
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.qhReaderPane) private var pane
 
     private var model: ReaderModel {
         if let made = box.value, box.key == AnyHashable(route) { return made }
@@ -42,7 +43,8 @@ struct ReaderScreen: View {
         }
         .qhReadingSurface()
         .background(qh.colors.readerBg.ignoresSafeArea())
-        .toolbar(.hidden, for: .tabBar)
+        // In the detail pane of a wide window the tab bar stays (it is the way to the other tabs).
+        .toolbar(pane == .none ? .hidden : .automatic, for: .tabBar)
         .ownsMiniPlayer()
         .toolbarBackground(qh.colors.readerBg, for: .navigationBar)
         .toolbarColorScheme(qh.isDark ? .dark : .light, for: .navigationBar)
@@ -107,6 +109,7 @@ private struct ReaderContent: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.qhReaderPane) private var pane
 
     @State private var sheet: ReaderSheet?
     @State private var following = true
@@ -647,8 +650,8 @@ private struct ReaderContent: View {
         ReaderGlassBar(
             title: model.title(copy: copy),
             place: nil,
-            backLabel: copy.reader.back, appearanceLabel: copy.reader.textSettings, goToHint: copy.goTo.title,
-            onBack: { Track.tap("reader_back"); router.pop() }, onGoTo: { Track.tap("reader_go_to"); sheet = .goTo }, onAppearance: { Track.tap("reader_appearance"); sheet = .appearance },
+            backLabel: pane == .portrait ? copy.mushaf.tabSurahs : copy.reader.back, appearanceLabel: copy.reader.textSettings, goToHint: copy.goTo.title,
+            onBack: { Track.tap("reader_back"); if pane == .none { router.pop() } else { withQhAnimation(QhMotion.snappy) { router.showSurahList = true } } }, onGoTo: { Track.tap("reader_go_to"); sheet = .goTo }, onAppearance: { Track.tap("reader_appearance"); sheet = .appearance },
             more: { moreMenu }
         )
         .offset(y: headerHidden ? -90 : 0)

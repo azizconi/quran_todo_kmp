@@ -210,6 +210,31 @@ extension Route {
         }
     }
 
+    /// A reader or mushaf page: in a wide window the Quran tab shows it in its detail pane.
+    var isSurahScreen: Bool {
+        switch self {
+        case .reader, .mushaf: return true
+        default: return false
+        }
+    }
+
+    /// The pages the settings list opens: in a landscape window they show beside the list.
+    var isSettingsDetail: Bool {
+        switch self {
+        case .settingsPage, .myGoals: return true
+        default: return false
+        }
+    }
+
+    /// The surah a reader / mushaf route is on (nil for the mushaf without an ayah), to mark its row in the list.
+    var surahNumber: Int? {
+        switch self {
+        case let .reader(surah, _, _, _, _, _): return surah
+        case let .mushaf(_, key): return key.flatMap { $0.split(separator: ":").first.flatMap { Int($0) } }
+        default: return nil
+        }
+    }
+
     /// The routes that live on the Settings tab's stack.
     var isSettingsRoute: Bool {
         switch self {
@@ -283,6 +308,19 @@ final class Router {
     var showPaywall = false
     /// "Listen" of a widget (`quranhifz://listen/94/5`): the Quran tab starts the surah on the mini player when it sees this.
     var pendingListen: ListenRequest?
+
+    // -- Wide windows (iPad): list-detail ----------------------------------------------------------------------------
+    /// The surah shown in the detail pane of the Quran tab (reader or mushaf route). Kept here, not in a view, so a rotation or a
+    /// Split View resize never loses it.
+    var quranDetail: Route?
+    /// Portrait wide: the surah list is slid in over the detail.
+    var showSurahList = false
+    /// The page shown beside the settings list (landscape).
+    var settingsDetail: Route?
+    /// Set by the shell from the window: the Quran tab / the Settings tab show a list-detail, so a surah or a settings page is
+    /// put in the detail pane instead of being pushed.
+    @ObservationIgnored var splitQuran = false
+    @ObservationIgnored var splitSettings = false
 
     /// The stack the person is on: the lesson's own while the cover is up, else the one of the selected tab.
     private var activePath: [Route] { showLesson ? lessonSessionPath : path(of: selectedTab) }
@@ -388,6 +426,8 @@ final class Router {
             return
         }
         let target = tab ?? (route.isSettingsRoute ? .settings : selectedTab)
+        if target == .quran, splitQuran, route.isSurahScreen { selectedTab = .quran; setQuranDetail(route, report: true); return }
+        if target == .settings, splitSettings, route.isSettingsDetail { selectedTab = .settings; settingsDetail = route; return }
         selectedTab = target
         setPath(path(of: target) + [route], of: target)
     }
@@ -413,6 +453,22 @@ final class Router {
             }
         }
         push(route, in: tab)
+    }
+
+    /// Puts a surah in the detail pane of the Quran tab (no push). [report] counts it as an opened surah.
+    func setQuranDetail(_ route: Route, report: Bool) {
+        if report { reportSurahOpened(old: quranDetail.map { [$0] } ?? [], new: [route]) }
+        quranDetail = route
+        showSurahList = false
+    }
+
+    /// The first surah of the detail pane: the reading place, or Al-Fatiha. Not counted as an opened surah.
+    func selectQuranDetail(_ surah: Int, ayah: Int?) {
+        let request = DestReader(surah: Int32(surah), ayah: ayah.map { KotlinInt(int: Int32($0)) }, origin: "list", hifz: false,
+                                  rangeStart: nil, rangeEnd: nil)
+        let routed = ReaderRouting.shared.route(dest: request, layout: IosUi.shared.uiPrefs.readerLayout.value,
+                                                lastRead: IosUi.shared.uiPrefs.lastReadPosition.value)
+        setQuranDetail(Route(dest: routed) ?? .reader(surah, ayah: ayah, origin: "list"), report: false)
     }
 
     /// The next surah from the end of one (the card «Следующая сура»): pushed without the push animation (the screen has already played
