@@ -117,8 +117,12 @@ keys) · H iOS shell/screens (same for iPad).
   arrow; the banner carousel keeps a card width on tablets; iOS `Route.surahNumber` matches `.mushaf` by payload.
 - Android checked on the emulator (2560x1600 / 1600x2560): Today two columns, Quran list | mushaf with «Страница и смыслы»,
   portrait «Суры» slide-in, «По памяти» pane. Open: Settings panes, lesson wide, fold postures, keys, divider drag.
-- iPad: builds; only Today portrait seen (a notification prompt blocks the simulator without UI access). Open: everything else
-  on screen, rotation, Split View, iPhone 1:1.
+- iPad checked on the iPad Pro 13" simulator (a09772b8): Today two columns, Quran list | mushaf spread and «Страница и смыслы»,
+  rotation to portrait (one page, list folded, opens beside it), Settings list | page, lesson two-pane with a capped bar; iPhone
+  unchanged. Fixed on the way: Quran and Settings were stacks nested in the tab's stack (no mushaf toolbar, no list title and
+  search) → `NavigationSplitView`; Today columns squeezed to 640 by the list content margins; the mushaf ran under the floating
+  sidebar; `qhListColumn` centres in the room left by a sidebar; the lesson cover did not read the layout. Open: Split View and
+  Stage Manager widths, keyboard shortcuts, the «Вид» menu by hand (modes checked through the stored setting), portrait lesson.
 - Owner: tg/uz/tr wording of the new strings; whether the Quran tab in landscape should open the last surah instead of
   «Выберите суру» (today empty on purpose so opening the tab does not count as reading).
 - Later: iOS uses Swift `MushafModeCopy`, Android Kotlin `MushafViewCopy` — move iOS to the Kotlin copy.
