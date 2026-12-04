@@ -20,6 +20,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.remember
@@ -122,7 +123,8 @@ internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
             state = pager,
             pageSpacing = QhSpacing.x3,
             key = { banners.getOrNull(it)?.banner?.id ?: it },
-            modifier = Modifier.fillMaxWidth().aspectRatio(FRAME_RATIO),
+            // On a tablet the banner keeps a card's size (the reading column) instead of filling the screen.
+            modifier = Modifier.readableWidth(tj.app.quran_todo.ui.adaptive.AdaptiveWidths.content).aspectRatio(FRAME_RATIO),
         ) { page ->
             val choice = banners.getOrNull(page) ?: return@HorizontalPager
             val open = tracked("${place}_banner_open") {
