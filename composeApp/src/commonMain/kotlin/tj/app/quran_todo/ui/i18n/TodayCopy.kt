@@ -528,6 +528,112 @@ class TodayCopy(val language: AppLanguage) {
         else t("Урок на сегодня", "Today’s lesson", "Дарси имрӯза", "Bugungi dars", "Bugünün dersi")
 
     val quranStripLessonDone: String get() = t("Урок на сегодня · готово", "Today’s lesson · done", "Дарси имрӯза · анҷом", "Bugungi dars · tayyor", "Bugünün dersi · tamam")
+
+    // -- Today v2: the plan of the day, the hero and the week --------------------------------------------------------------
+
+    /** "Now · step 1 of 3". */
+    fun heroLabel(index: Int, count: Int): String = t(
+        "Сейчас · шаг $index из $count", "Now · step $index of $count", "Ҳозир · қадами $index аз $count", "Hozir · $index/$count-qadam", "Şimdi · adım $index/$count",
+    )
+
+    val heroLastStep: String get() = t("Остался 1 шаг", "1 step left", "1 қадам монд", "1 qadam qoldi", "1 adım kaldı")
+
+    fun heroMinutes(minutes: Int): String = "≈" + minutesShort(minutes)
+
+    val heroContinueLabel: String get() = t("Сейчас", "Now", "Ҳозир", "Hozir", "Şimdi")
+    val heroContinueTitle: String get() = t("Продолжить", "Continue", "Идома додан", "Davom etish", "Devam et")
+
+    val stepTitleNew: String get() = t("Урок", "Lesson", "Дарс", "Dars", "Ders")
+    val stepTitleReview: String get() = t("Повторить", "Repeat", "Такрор", "Takrorlash", "Tekrar")
+    val stepTitleMakePlan: String get() = t("Составить план", "Make a plan", "Нақша тартиб додан", "Reja tuzish", "Plan yap")
+
+    fun stepTitleRead(pages: Int): String = when (language) {
+        AppLanguage.RU -> "Прочитать $pages " + russianPlural(pages, "страницу", "страницы", "страниц")
+        AppLanguage.EN -> "Read $pages " + if (pages == 1) "page" else "pages"
+        AppLanguage.TG -> "$pages саҳифа хондан"
+        AppLanguage.UZ -> "$pages bet o‘qish"
+        AppLanguage.TR -> "$pages sayfa oku"
+    }
+
+    fun stepTitleMeaning(ayahs: Int): String = when (language) {
+        AppLanguage.RU -> "Понять $ayahs " + russianPlural(ayahs, "аят", "аята", "аятов")
+        AppLanguage.EN -> "Understand $ayahs " + if (ayahs == 1) "ayah" else "ayahs"
+        AppLanguage.TG -> "$ayahs оятро фаҳмидан"
+        AppLanguage.UZ -> "$ayahs oyatni anglash"
+        AppLanguage.TR -> "$ayahs ayeti anla"
+    }
+
+    /** "Al-Baqarah 2–5 · ≈4 min" (the place is the line of [lessonPlace]). */
+    fun stepSubtitleNew(place: String, minutes: Int): String = lessonLine(place, minutes)
+
+    fun stepSubtitleReview(passages: Int, minutes: Int): String {
+        val count = when (language) {
+            AppLanguage.RU -> "$passages " + russianPlural(passages, "отрывок", "отрывка", "отрывков")
+            AppLanguage.EN -> "$passages " + if (passages == 1) "passage" else "passages"
+            AppLanguage.TG -> "$passages порча"
+            AppLanguage.UZ -> "$passages parcha"
+            AppLanguage.TR -> "$passages parça"
+        }
+        return if (minutes > 0) "$count · ≈${minutesShort(minutes)}" else count
+    }
+
+    fun stepSubtitleReadFrom(surahName: String, surah: Int, ayah: Int): String =
+        t("с $surahName $surah:$ayah", "from $surahName $surah:$ayah", "аз $surahName $surah:$ayah", "$surahName $surah:$ayah dan", "$surahName $surah:$ayah’den")
+
+    fun stepProgress(current: Int, target: Int): String = t("$current из $target", "$current of $target", "$current аз $target", "$current / $target", "$current / $target")
+
+    fun stepSubtitleMeaning(current: Int, target: Int): String = t(
+        "С переводом · $current из $target", "With translation · $current of $target", "Бо тарҷума · $current аз $target", "Tarjima bilan · $current / $target", "Mealle · $current / $target",
+    )
+
+    val stepSubtitleMakePlan: String get() = t("Чтобы учить наизусть", "To learn by heart", "Барои аз ёд кардан", "Yodlash uchun", "Ezberlemek için")
+    val stepDoneWord: String get() = t("готово", "done", "анҷом", "tayyor", "tamam")
+    val stepOptional: String get() = t("По желанию", "If you like", "Ихтиёрӣ", "Xohlasangiz", "İsteğe bağlı")
+
+    val buttonStartLesson: String get() = t("Начать урок", "Start the lesson", "Оғози дарс", "Darsni boshlash", "Derse başla")
+    val buttonRepeat: String get() = t("Повторить", "Repeat", "Такрор кардан", "Takrorlash", "Tekrar et")
+    val buttonContinueReading: String get() = t("Продолжить чтение", "Continue reading", "Хондани идома", "O‘qishni davom ettirish", "Okumaya devam et")
+    val buttonRead: String get() = t("Читать", "Read", "Хондан", "O‘qish", "Oku")
+    val buttonMeaningNext: String get() = t("Понимать дальше", "Understand more", "Фаҳмидан", "Anglashda davom", "Anlamaya devam")
+    val buttonMakePlan: String get() = t("Составить план", "Make a plan", "Нақша тартиб додан", "Reja tuzish", "Plan yap")
+    val buttonReadMore: String get() = t("Читать дальше", "Read on", "Хондан", "O‘qishda davom", "Okumaya devam")
+
+    val planTitle: String get() = t("План на день", "Plan for the day", "Нақшаи рӯз", "Kun rejasi", "Günün planı")
+    fun planCount(done: Int, all: Int): String = t("$done из $all", "$done of $all", "$done аз $all", "$done / $all", "$done / $all")
+    val dayDoneTitle: String get() = t("День выполнен", "Day done", "Рӯз анҷом ёфт", "Kun bajarildi", "Gün tamam")
+
+    fun streakDays(days: Int): String = when (language) {
+        AppLanguage.RU -> "$days " + russianPlural(days, "день", "дня", "дней") + " подряд"
+        AppLanguage.EN -> "$days " + (if (days == 1) "day" else "days") + " in a row"
+        AppLanguage.TG -> "$days рӯз пай дар пай"
+        AppLanguage.UZ -> "Ketma-ket $days kun"
+        AppLanguage.TR -> "Üst üste $days gün"
+    }
+
+    val weekTitle: String get() = t("Неделя", "Week", "Ҳафта", "Hafta", "Hafta")
+
+    val moreEdit: String get() = t("Изменить экран", "Edit screen", "Тағйири экран", "Ekranni o‘zgartirish", "Ekranı düzenle")
+    val moreGoals: String get() = t("Мои цели", "My goals", "Ҳадафҳои ман", "Maqsadlarim", "Hedeflerim")
+    val moreDescription: String get() = t("Ещё", "More", "Боз", "Yana", "Daha")
+
+    /** Initials of the week circles; [weekday] is 0 for Monday up to 6 for Sunday. */
+    fun weekdayInitial(weekday: Int): String {
+        val letters = when (language) {
+            AppLanguage.RU -> listOf("П", "В", "С", "Ч", "П", "С", "В")
+            AppLanguage.EN -> listOf("M", "T", "W", "T", "F", "S", "S")
+            AppLanguage.TG -> listOf("Д", "С", "Ч", "П", "Ҷ", "Ш", "Я")
+            AppLanguage.UZ -> listOf("D", "S", "C", "P", "J", "S", "Y")
+            AppLanguage.TR -> listOf("P", "S", "Ç", "P", "C", "C", "P")
+        }
+        return letters[((weekday % 7) + 7) % 7]
+    }
+
+    val markDone: String get() = t("сделано", "done", "анҷом шуд", "bajarildi", "yapıldı")
+    val markNotDone: String get() = t("не сделано", "not done", "анҷом нашуд", "bajarilmadi", "yapılmadı")
+    fun markProgress(current: Int, target: Int): String = stepProgress(current, target)
+
+    fun weekDayDescription(weekday: Int, done: Boolean, today: Boolean): String =
+        weekdayName(weekday) + (if (today) " · " + t("сегодня", "today", "имрӯз", "bugun", "bugün") else "") + " · " + if (done) markDone else markNotDone
 }
 
 fun todayCopy(language: AppLanguage): TodayCopy = TodayCopy(language)
