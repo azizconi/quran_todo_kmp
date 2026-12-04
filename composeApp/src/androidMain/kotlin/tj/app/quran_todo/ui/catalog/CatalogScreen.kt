@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.catalog
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.foundation.background
@@ -186,8 +187,8 @@ private fun CatalogList(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = QhSpacing.screen,
-                end = QhSpacing.screen,
+                start = readableSidePadding(),
+                end = readableSidePadding(),
                 top = barHeight + QhSpacing.x2,
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + QhSpacing.x8,
             ),

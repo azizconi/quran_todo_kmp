@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -279,7 +280,8 @@ private fun RecallBody(
         Modifier
             .fillMaxSize()
             .onSizeChanged { viewportHeight = it.height }
-            .verticalScroll(scroll),
+            .verticalScroll(scroll)
+            .readableWidth(),
     ) {
         header()
         if (work.linkAyah != null && linkLabel != null) {

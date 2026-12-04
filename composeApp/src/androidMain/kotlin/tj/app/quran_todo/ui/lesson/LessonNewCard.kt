@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.ui.hifz.RecallAudioState
 import tj.app.quran_todo.common.analytics.tracked
@@ -716,7 +717,7 @@ internal fun PassageList(
     }
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(bottom = QhSpacing.x4),
+        contentPadding = PaddingValues(start = readableSidePadding(inset = 0.dp), end = readableSidePadding(inset = 0.dp), bottom = QhSpacing.x4),
         modifier = modifier.fillMaxWidth(),
     ) {
         if (header != null) item(key = "header") { header() }

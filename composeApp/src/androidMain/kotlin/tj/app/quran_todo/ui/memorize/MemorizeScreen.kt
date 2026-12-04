@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.memorize
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.player.PlayerViewModel
 import androidx.compose.foundation.background
@@ -161,7 +162,8 @@ fun MemorizeScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(top = topPadding, bottom = bottomPadding),
+                .padding(top = topPadding, bottom = bottomPadding)
+                .readableWidth(),
         ) {
             val card = ui.lesson
             when {

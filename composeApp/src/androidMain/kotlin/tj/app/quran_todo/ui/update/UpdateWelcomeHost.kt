@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.update
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -264,7 +265,7 @@ private fun UpdateWelcomeScreen(viewModel: UpdateWelcomeViewModel, ui: UpdateWel
         }
         Column(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x2, bottom = QhSpacing.x3),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
@@ -342,6 +343,7 @@ private fun DemoCarousel(copy: UpdateWelcomeCopy, pager: PagerState, visible: Bo
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .readableWidth()
                     .padding(horizontal = QhSpacing.screen)
                     .padding(top = QhSpacing.x2, bottom = QhSpacing.x4),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
@@ -403,7 +405,7 @@ private fun TopRow(
     val colors = QhTheme.colors
     Row(
         Modifier
-            .fillMaxWidth()
+            .readableWidth()
             .height(56.dp)
             .padding(horizontal = QhSpacing.x1),
         verticalAlignment = Alignment.CenterVertically,

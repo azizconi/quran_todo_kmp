@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.wallpaper
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import android.content.Context
 import androidx.compose.animation.Crossfade
@@ -323,7 +324,8 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
             .fillMaxSize()
             .background(colors.bg)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .readableWidth(),
     ) {
         // The bar: back and the title.
         Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = QhSpacing.x2), contentAlignment = Alignment.Center) {
