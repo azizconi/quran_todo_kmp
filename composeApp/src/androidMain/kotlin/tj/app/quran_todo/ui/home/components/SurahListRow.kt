@@ -2,6 +2,7 @@
 
 package tj.app.quran_todo.ui.home.components
 
+import tj.app.quran_todo.ui.adaptive.LocalSelectedSurah
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -146,7 +147,8 @@ internal fun SurahListRow(
     }
     val statusLabel = texts.stateOf(row.status, row.learnedFraction)
     val subtitleLines = subtitleMaxLines(LocalDensity.current.fontScale)
-    Column(modifier.fillMaxWidth()) {
+    val selected = LocalSelectedSurah.current == row.number
+    Column(modifier.fillMaxWidth().then(if (selected) Modifier.background(colors.primaryContainer.copy(alpha = 0.55f)) else Modifier)) {
       SurahSwipeRow(row, if (copy != null) quick else null) {
       Box {
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

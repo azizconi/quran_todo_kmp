@@ -43,6 +43,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.player.PlayerViewModel
+import tj.app.quran_todo.ui.home.QuranPanes
 import tj.app.quran_todo.ui.home.QuranTab
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
 import tj.app.quran_todo.ui.home.components.listBottomPadding
@@ -165,8 +166,8 @@ fun MainTabs(
                             ),
                         )
 
-                        TabId.QURAN -> QuranTab(
-                            onOpenReader = actions.openReader,
+                        // Wide windows: the list of surahs and the opened surah side by side (or the list sliding in over it).
+                        TabId.QURAN -> QuranPanes(
                             onOpenFeed = actions.openFeed,
                             onOpenCatalog = actions.openCatalog,
                             onOpenLesson = actions.openLesson,
@@ -174,6 +175,7 @@ fun MainTabs(
                             onOpenBookmarks = actions.openBookmarks,
                             onOpenNotes = actions.openNotes,
                             onOpenDownloads = actions.openDownloads,
+                            onOpenTextSize = actions.openTextSize,
                         )
 
                         TabId.SETTINGS -> SettingsScreen(

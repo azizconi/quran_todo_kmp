@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,7 +36,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.adaptive.LocalPaneEmbedded
+import tj.app.quran_todo.ui.adaptive.LocalPaneListButton
 import tj.app.quran_todo.ui.i18n.GoToCopy
+import tj.app.quran_todo.ui.i18n.rememberPanesCopy
 import tj.app.quran_todo.ui.i18n.ReaderCopy
 import tj.app.quran_todo.ui.motion.pressable
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -88,8 +93,15 @@ fun ReaderTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
         ) {
-            GlassButton(contentDescription = copy.back, onClick = tracked("reader_top_bar_back", onBack)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
+            val embedded = LocalPaneEmbedded.current
+            val listButton = LocalPaneListButton.current
+            when {
+                // A pane of a list-detail screen: «Суры» opens the list (tablet upright), or nothing (the list is beside it).
+                embedded && listButton != null -> SurahsButton(label = rememberPanesCopy().surahsButton, onClick = tracked("reader_top_bar_surahs", listButton))
+                embedded -> Spacer(Modifier.size(QhSpacing.x1))
+                else -> GlassButton(contentDescription = copy.back, onClick = tracked("reader_top_bar_back", onBack)) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconBar))
+                }
             }
             // The title takes the room between the buttons and grows with the font instead of being cut.
             Column(
@@ -120,6 +132,26 @@ fun ReaderTopBar(
                 moreMenu()
             }
         }
+    }
+}
+
+/** The pill that slides the list of surahs in: a list icon and the word, the same glass as the round buttons. */
+@Composable
+private fun SurahsButton(label: String, onClick: () -> Unit) {
+    val colors = QhTheme.colors
+    Row(
+        Modifier
+            .heightIn(min = QhSpacing.minTouch)
+            .clip(CircleShape)
+            .background(colors.surface.copy(alpha = 0.86f))
+            .border(1.dp, colors.hairline, CircleShape)
+            .pressable(onClick = onClick, shape = CircleShape, onClickLabel = label)
+            .padding(horizontal = QhSpacing.x4),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+    ) {
+        Icon(Icons.Rounded.Menu, contentDescription = null, tint = colors.ink, modifier = Modifier.size(QhSpacing.iconInline))
+        Text(text = label, style = QhTheme.type.title2, color = colors.ink, maxLines = 1)
     }
 }
 
