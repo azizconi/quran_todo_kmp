@@ -949,9 +949,17 @@ private fun ReaderList(
             }
         }
     }
+    // On a wide window the rows keep a reading width, centred; the list itself (scroll area) spans the window.
+    val sidePad = ((tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current.width - tj.app.quran_todo.ui.adaptive.AdaptiveWidths.reading) / 2)
+        .coerceAtLeast(0.dp)
+    val listPadding = if (sidePad > 0.dp) {
+        PaddingValues(start = sidePad, end = sidePad, top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding())
+    } else {
+        contentPadding
+    }
     LazyColumn(
         state = listState,
-        contentPadding = contentPadding,
+        contentPadding = listPadding,
         modifier = modifier.fillMaxSize(),
     ) {
         item(key = "header", contentType = "header") {

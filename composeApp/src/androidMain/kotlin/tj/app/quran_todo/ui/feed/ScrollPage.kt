@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -215,7 +216,8 @@ internal fun ScrollPage(
                 Modifier
                     .verticalScroll(scroll)
                     .heightIn(min = maxHeight)
-                    .padding(horizontal = SideInset, vertical = QhSpacing.x2)
+                    // On a wide window the text keeps a reading width and the scroll area stays the whole window.
+                    .padding(horizontal = maxOf(SideInset, (maxWidth - AdaptiveWidths.reading) / 2), vertical = QhSpacing.x2)
                     .semantics(mergeDescendants = true) {
                         // TalkBack: one ayah down or up without a swipe on the pager.
                         customActions = listOf(
