@@ -2,6 +2,7 @@ package tj.app.quran_todo.ui.state
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import tj.app.quran_todo.common.mushaf.MushafEdition
+import tj.app.quran_todo.ui.mushaf.MushafViewMode
 import tj.app.quran_todo.common.mushaf.MushafPages
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -330,6 +331,27 @@ class UiPrefs(
         MushafPages.usePrint(value)
         _mushafEdition.value = value
         if (previous != value) SettingTelemetry.log(AnalyticsValues.SETTING_KEY_MUSHAF_FONT, value.key)
+    }
+
+    /**
+     * The view mode of the mushaf on a wide window (adaptive stage 2), one per orientation, stored by [MushafViewMode] name. Landscape
+     * starts with the spread, portrait with one page. A phone (compact width) never reads these.
+     */
+    private val _mushafModeLandscape = MutableStateFlow(MushafViewMode.of(prefs.getString(KEY_MUSHAF_MODE_LANDSCAPE, null), MushafViewMode.SPREAD))
+    val mushafModeLandscape: StateFlow<MushafViewMode> = _mushafModeLandscape.asStateFlow()
+
+    private val _mushafModePortrait = MutableStateFlow(MushafViewMode.of(prefs.getString(KEY_MUSHAF_MODE_PORTRAIT, null), MushafViewMode.SINGLE))
+    val mushafModePortrait: StateFlow<MushafViewMode> = _mushafModePortrait.asStateFlow()
+
+    /** Saves [value] for the orientation that is on screen only; the other orientation keeps its own choice. */
+    fun setMushafMode(landscape: Boolean, value: MushafViewMode) {
+        if (landscape) {
+            prefs.putString(KEY_MUSHAF_MODE_LANDSCAPE, value.name)
+            _mushafModeLandscape.value = value
+        } else {
+            prefs.putString(KEY_MUSHAF_MODE_PORTRAIT, value.name)
+            _mushafModePortrait.value = value
+        }
     }
 
     fun setMushafFocus(value: Boolean) {
@@ -922,6 +944,8 @@ class UiPrefs(
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_MUSHAF_ZOOM_ON = "mushaf_zoom_on"
         const val KEY_MUSHAF_EDITION = "mushaf_edition"
+        const val KEY_MUSHAF_MODE_LANDSCAPE = "mushaf_mode_landscape"
+        const val KEY_MUSHAF_MODE_PORTRAIT = "mushaf_mode_portrait"
 
         /** The chosen [MushafEdition] in [store] (the file of these preferences): for the page store, which has no [UiPrefs]. */
         fun mushafEditionOf(store: KeyValueStore): MushafEdition = MushafEdition.of(store.getString(KEY_MUSHAF_EDITION, null))
