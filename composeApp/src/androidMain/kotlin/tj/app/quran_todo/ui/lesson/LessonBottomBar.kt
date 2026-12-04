@@ -6,6 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.platform.LocalDensity
+import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
+import tj.app.quran_todo.ui.adaptive.widthDp
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +42,32 @@ internal const val BarWrapFontScale = 1.3f
 @Composable
 internal fun LessonBottomBar(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = QhTheme.colors
+    val layout = LocalWindowLayout.current
+    val hinge = layout.hinge
+    if (layout.tabletop && hinge != null) {
+        // Tabletop: the screen is bent with the hinge across. The content stays on the top half; the controls take the bottom half
+        // (everything from the hinge down), with nothing of them on the fold itself.
+        val fromHinge = layout.height - with(LocalDensity.current) { hinge.bounds.top.toDp() }
+        Column(
+            modifier
+                .fillMaxWidth()
+                .height(fromHinge)
+                .background(colors.surface)
+                .navigationBarsPadding(),
+        ) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+            Spacer(Modifier.height(hinge.widthDp()))
+            Column(
+                Modifier
+                    .weight(1f)
+                    .readableWidth()
+                    .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x3),
+                verticalArrangement = Arrangement.spacedBy(QhSpacing.x2, Alignment.CenterVertically),
+                content = content,
+            )
+        }
+        return
+    }
     Column(
         modifier
             .fillMaxWidth()

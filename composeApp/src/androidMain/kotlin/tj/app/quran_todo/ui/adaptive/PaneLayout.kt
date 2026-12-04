@@ -68,7 +68,7 @@ fun rememberPaneSplit(available: Dp, offset: Dp = AdaptiveWidths.rail, preferred
                 if (start >= 200.dp && end >= 200.dp) PaneSplit(start, right - left) else PaneSplit(preferred, 0.dp)
             }
         } else {
-            PaneSplit(preferred.coerceAtMost(available / 2), 0.dp)
+            PaneSplit(preferred.coerceAtMost(available * 0.7f), 0.dp)
         }
     }
 }

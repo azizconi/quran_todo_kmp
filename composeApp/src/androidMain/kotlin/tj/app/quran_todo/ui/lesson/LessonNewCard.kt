@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
 import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.ui.hifz.RecallAudioState
@@ -154,6 +155,20 @@ internal fun NewPassageCard(viewModel: LessonViewModel, copy: LessonCopy, work: 
     }
 }
 
+/** The steps of a new passage in order: "Listen", "Read", "Recall" and, for a passage of several parts, "Whole" after them. */
+@Composable
+internal fun lessonSteps(work: LessonUi.Working): List<Pair<CardPhase, String>> {
+    val listenCopy = rememberLessonListenCopy()
+    val onWholeNow = work.progress.phase == CardPhase.Whole
+    return buildList {
+        add(CardPhase.Listen to listenCopy.stepListen)
+        add(CardPhase.Read to listenCopy.stepRead)
+        add(CardPhase.Recall to listenCopy.stepRecall)
+        // "All together" is in the row of the last part and of "Whole" only (before that it looks like the next step of the part).
+        if (work.hasWhole && (onWholeNow || work.chunkIndex >= work.chunks.size - 1)) add(CardPhase.Whole to listenCopy.stepWhole)
+    }
+}
+
 /**
  * The steps of a new passage as one bar (phase 6): "Listen · Read · Recall" and, for a passage of several parts, "Whole" after them;
  * "Part 2 of 3" under it. The step now is bold, the ones before it are green, and a moving indicator shows where the person is
@@ -167,13 +182,7 @@ internal fun StepBar(viewModel: LessonViewModel, copy: LessonCopy, work: LessonU
     val reduced = LocalReducedMotion.current
     val haptics = LocalHaptics.current
     val onWholeNow = work.progress.phase == CardPhase.Whole
-    val steps = buildList {
-        add(CardPhase.Listen to listenCopy.stepListen)
-        add(CardPhase.Read to listenCopy.stepRead)
-        add(CardPhase.Recall to listenCopy.stepRecall)
-        // "All together" is in the row of the last part and of "Whole" only (before that it looks like the next step of the part).
-        if (work.hasWhole && (onWholeNow || work.chunkIndex >= work.chunks.size - 1)) add(CardPhase.Whole to listenCopy.stepWhole)
-    }
+    val steps = lessonSteps(work)
     val current = steps.indexOfFirst { it.first == work.progress.phase }.coerceAtLeast(0)
     val onWhole = work.progress.phase == CardPhase.Whole
     val large = LocalDensity.current.fontScale >= if (steps.size > 3) 1.15f else BarWrapFontScale
@@ -411,6 +420,57 @@ private fun ListenPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Less
     // Where the listening is, always: "Ayah 2 of 6 · repeat 1 of 3" (before it starts, the first ayah).
     val place = running?.place?.label(lessonListenCopy) ?: lessonListenCopy.ayahProgress(1, shown.size, 1, ayahRepeats)
 
+    // A wide window: the ayah big, the steps and the passage beside it (or under it, upright); the phone keeps the one column below.
+    if (LocalWindowLayout.current.wide) {
+        val arabicStyle = rememberLessonArabicStyle()
+        val follow = remember(audio.playing) { WordFollow(playing = audio.playing) }
+        WideLessonLayout(
+            viewModel = viewModel,
+            copy = copy,
+            work = work,
+            big = shown.firstOrNull { it.numberInSurah == audio.ayah.takeIf { audio.active } } ?: shown.firstOrNull(),
+            follow = follow,
+            translation = translation,
+            hint = copy.listenStepHint.takeIf { firstLesson },
+            passage = { passageModifier, header ->
+                PassageList(
+                    ayahs = shown,
+                    current = audio.ayah.takeIf { audio.active },
+                    arabicStyle = arabicStyle,
+                    onTap = null,
+                    modifier = passageModifier,
+                    follow = follow,
+                    similarHints = showSimilar,
+                    translation = translation,
+                    linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
+                    linkTitle = copy.linkTitle,
+                    header = header,
+                )
+            },
+            controls = {
+                ListenStatusLine(
+                    place = place,
+                    yourTurn = listenCopy.yourTurn,
+                    secondsShort = listenCopy.secondsShort,
+                    remaining = audio.silenceSeconds,
+                    active = audio.yourTurn,
+                )
+                ListenControls(
+                    copy = copy,
+                    playing = audio.playing,
+                    silenceRemaining = audio.silenceSeconds,
+                    silenceTotal = audio.silenceTotalSeconds,
+                    yourTurn = audio.yourTurn,
+                    played = played,
+                    onReplay = { viewModel.replayListen(work) },
+                    onPlay = { viewModel.toggleListen(work) },
+                    onNext = { viewModel.next(work) },
+                )
+            },
+        )
+        return
+    }
+
     Column(Modifier.fillMaxSize()) {
         PassageList(
             ayahs = shown,
@@ -633,42 +693,63 @@ private fun ReadPhase(viewModel: LessonViewModel, copy: LessonCopy, work: Lesson
     val last = repeat >= repeats
     // One counter: "Ayah 1 of 3 · 2 more times" (the place in the part, then the repeats that are left).
     val ayahIndex = (shown.indexOfFirst { it.numberInSurah == audio.ayah }.takeIf { audio.active && it >= 0 } ?: 0) + 1
-    Column(Modifier.fillMaxSize()) {
+    val arabicStyle = rememberLessonArabicStyle()
+    val follow = remember(audio.playing) { WordFollow(playing = audio.playing) }
+    val passage: @Composable (Modifier, (@Composable () -> Unit)?) -> Unit = { passageModifier, header ->
         PassageList(
             ayahs = shown,
             current = audio.ayah.takeIf { audio.active },
-            arabicStyle = rememberLessonArabicStyle(),
+            arabicStyle = arabicStyle,
             onTap = { viewModel.toggleListenAyah(work, it) },
-            modifier = Modifier.weight(1f),
-            follow = remember(audio.playing) { WordFollow(playing = audio.playing) },
+            modifier = passageModifier,
+            follow = follow,
             similarHints = showSimilar,
             translation = translation,
             linkAyahs = if (work.chunkIndex == 0) work.linkAyahs else emptyList(),
             linkTitle = copy.linkTitle,
-            header = {
-                Column {
-                    StepBar(viewModel, copy, work)
-                    PassageHeader(viewModel, copy, work, overline = null)
-                    PhaseHint(text = copy.readHint, visible = firstLesson)
-                }
-            },
+            header = header,
         )
-        LessonBottomBar {
-            ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat))
-            val pause: @Composable (Modifier) -> Unit = { modifier ->
-                BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = tracked("read_phase_stop_audio", viewModel::stopAudio), modifier = modifier)
-            }
-            val label = if (last) copy.startRecall else copy.next
-            if (wrapped) {
-                QhButton(text = label, onClick = tracked("read_phase_next") { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
-                if (audio.active) pause(Modifier.fillMaxWidth())
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
-                    if (audio.active) pause(Modifier.width(88.dp))
-                    QhButton(text = label, onClick = tracked("read_phase_next_2") { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
-                }
+    }
+    val controls: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        ReadRepeatLine(text = listenCopy.ayahProgressLeft(ayahIndex, shown.size.coerceAtLeast(1), repeats - repeat))
+        val pause: @Composable (Modifier) -> Unit = { modifier ->
+            BarAction(Icons.Rounded.Pause, copy.listenPause, onClick = tracked("read_phase_stop_audio", viewModel::stopAudio), modifier = modifier)
+        }
+        val label = if (last) copy.startRecall else copy.next
+        if (wrapped) {
+            QhButton(text = label, onClick = tracked("read_phase_next") { viewModel.next(work) }, modifier = Modifier.fillMaxWidth(), maxLines = 2)
+            if (audio.active) pause(Modifier.fillMaxWidth())
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x2), verticalAlignment = Alignment.CenterVertically) {
+                if (audio.active) pause(Modifier.width(88.dp))
+                QhButton(text = label, onClick = tracked("read_phase_next_2") { viewModel.next(work) }, modifier = Modifier.weight(1f), maxLines = 2)
             }
         }
+    }
+    // A wide window: the ayah big, the steps and the passage beside it (or under it, upright); the phone keeps the one column.
+    if (LocalWindowLayout.current.wide) {
+        WideLessonLayout(
+            viewModel = viewModel,
+            copy = copy,
+            work = work,
+            big = shown.firstOrNull { it.numberInSurah == audio.ayah.takeIf { audio.active } } ?: shown.firstOrNull(),
+            follow = follow,
+            translation = translation,
+            hint = copy.readHint.takeIf { firstLesson },
+            passage = passage,
+            controls = controls,
+        )
+        return
+    }
+    Column(Modifier.fillMaxSize()) {
+        passage(Modifier.weight(1f)) {
+            Column {
+                StepBar(viewModel, copy, work)
+                PassageHeader(viewModel, copy, work, overline = null)
+                PhaseHint(text = copy.readHint, visible = firstLesson)
+            }
+        }
+        LessonBottomBar { controls() }
     }
 }
 
@@ -774,7 +855,7 @@ internal fun PassageList(
 }
 
 @Composable
-private fun PassageRow(
+internal fun PassageRow(
     ayah: AyahEntity,
     marked: Boolean,
     arabicStyle: TextStyle,
