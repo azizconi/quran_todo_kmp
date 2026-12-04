@@ -1,6 +1,8 @@
 package tj.app.quran_todo.ui.store
 
 import tj.app.quran_todo.common.analytics.tracked
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,7 +62,7 @@ fun UpdateReadyBanner(modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = ready && !dismissed,
         modifier = modifier
-            .fillMaxWidth()
+            .readableWidth(AdaptiveWidths.sheet)
             // On the three tabs the banner stands above their bar (which owns the navigation-bar inset); elsewhere it clears the inset itself.
             .then(if (barHeight > 0.dp) Modifier.padding(bottom = barHeight) else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
             .padding(start = QhSpacing.x4, end = QhSpacing.x4, bottom = QhSpacing.x4),

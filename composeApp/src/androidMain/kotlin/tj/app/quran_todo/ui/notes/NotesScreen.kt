@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.notes
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -133,8 +134,8 @@ fun NotesScreen(
                 contentPadding = PaddingValues(
                     top = topPadding,
                     bottom = navigationBottom + QhSpacing.x8 + 64.dp,
-                    start = QhSpacing.screen,
-                    end = QhSpacing.screen,
+                    start = readableSidePadding(),
+                    end = readableSidePadding(),
                 ),
                 verticalArrangement = Arrangement.spacedBy(QhSpacing.x3),
             ) {

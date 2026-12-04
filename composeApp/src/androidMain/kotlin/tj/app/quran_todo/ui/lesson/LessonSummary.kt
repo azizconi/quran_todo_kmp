@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -137,6 +138,7 @@ internal fun LessonSummary(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x8, bottom = QhSpacing.x3),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -195,7 +197,7 @@ internal fun LessonSummary(
         if (!largeFont) {
             Column(
                 Modifier
-                    .fillMaxWidth()
+                    .readableWidth()
                     .padding(horizontal = QhSpacing.screen)
                     .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
                     .navigationBarsPadding(),

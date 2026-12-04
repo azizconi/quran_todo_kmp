@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import tj.app.quran_todo.ui.haptics.HapticKind
@@ -114,6 +115,7 @@ private fun ReviewIntro(viewModel: LessonViewModel, copy: LessonCopy, work: Less
             .weight(1f)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x4, bottom = QhSpacing.x3),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),

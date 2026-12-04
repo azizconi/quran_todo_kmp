@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.compose.foundation.background
@@ -578,6 +579,7 @@ internal fun QuizResultPage(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x4, bottom = QhSpacing.x4),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -639,7 +641,7 @@ internal fun QuizResultPage(
         }
         Column(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
                 .navigationBarsPadding(),

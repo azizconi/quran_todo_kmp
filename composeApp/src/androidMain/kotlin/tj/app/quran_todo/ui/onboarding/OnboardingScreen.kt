@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.onboarding
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -311,6 +312,7 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                             }
                         },
                 ) {
+                Box(Modifier.readableWidth().fillMaxHeight()) {
                 when (shown) {
                     OnboardingStep.Language -> LanguageStep(copy = copy, language = language, onSelectLanguage = setLanguage)
 
@@ -338,6 +340,7 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
                         ui = ui,
                         onTodayVisible = viewModel::setTodayVisible,
                     )
+                }
                 }
                 }
             }
@@ -383,7 +386,7 @@ private fun OnboardingTopRow(
     // Side slots of one width keep the bar centered.
     Row(
         Modifier
-            .fillMaxWidth()
+            .readableWidth()
             .height(56.dp)
             .padding(horizontal = QhSpacing.x1),
         verticalAlignment = Alignment.CenterVertically,
@@ -502,7 +505,7 @@ private fun OnboardingFooter(spec: FooterSpec) {
     val latestOnSecondary by rememberUpdatedState(spec.onSecondary)
     Column(
         Modifier
-            .fillMaxWidth()
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x3, bottom = QhSpacing.x4),
         horizontalAlignment = Alignment.CenterHorizontally,

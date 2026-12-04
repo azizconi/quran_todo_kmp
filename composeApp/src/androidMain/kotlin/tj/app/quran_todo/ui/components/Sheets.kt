@@ -42,6 +42,7 @@ import tj.app.quran_todo.ui.motion.pressable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
 import tj.app.quran_todo.ui.motion.QhMotion
 import tj.app.quran_todo.ui.motion.orSnap
 import tj.app.quran_todo.ui.theme.QhSpacing
@@ -89,6 +90,7 @@ fun QhSheet(
         onDismissRequest = trackedDismiss(analyticsName ?: "sheet", onDismiss),
         modifier = modifier,
         sheetState = sheetState,
+        sheetMaxWidth = AdaptiveWidths.sheet,
         shape = QhTheme.shapes.xlTop,
         containerColor = colors.surface,
         contentColor = colors.ink,

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.drill
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.ui.quran.displayQuranText
 import androidx.activity.compose.BackHandler
@@ -320,6 +321,7 @@ private fun DrillCard(viewModel: DrillViewModel, host: DrillHost, copy: DrillCop
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x3, bottom = QhSpacing.x8)
             .navigationBarsPadding(),
@@ -392,6 +394,7 @@ private fun DrillDone(copy: DrillCopy, done: DrillUi.Done, saving: Boolean, onDo
     Column(
         Modifier
             .fillMaxSize()
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x6)
             .navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,

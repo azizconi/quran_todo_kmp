@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ internal fun WelcomeBackScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen, vertical = QhSpacing.x4),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
         ) {

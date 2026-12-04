@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -124,7 +125,7 @@ fun QhLargeTopBar(
     ) {
         Row(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -164,7 +165,7 @@ fun QhLargeTopBar(
         }
         Box(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
                     val height = (placeable.height * (1f - state.collapsedFraction)).roundToInt()

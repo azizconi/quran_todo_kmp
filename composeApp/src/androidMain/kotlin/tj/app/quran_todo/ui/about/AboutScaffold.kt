@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.rememberQhTopBarState
@@ -70,6 +71,7 @@ internal fun AboutScaffold(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8)
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
         ) {

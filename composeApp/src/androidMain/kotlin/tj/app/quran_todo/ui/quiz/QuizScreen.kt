@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.quiz
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -299,6 +300,7 @@ internal fun QuestionFrame(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x4, bottom = QhSpacing.x4),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x4),
@@ -311,7 +313,7 @@ internal fun QuestionFrame(
         }
         Column(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x2, bottom = QhSpacing.x3)
                 .navigationBarsPadding(),

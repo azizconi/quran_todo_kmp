@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.update
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.animation.AnimatedVisibility
@@ -100,6 +101,7 @@ private fun PageColumn(title: String, hint: String?, content: @Composable () -> 
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen)
             .padding(top = QhSpacing.x2, bottom = QhSpacing.x4),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.bookmarks
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedLongPress
 import androidx.compose.foundation.background
@@ -119,8 +120,8 @@ fun BookmarksScreen(
                 contentPadding = PaddingValues(
                     top = topPadding,
                     bottom = navigationBottom + QhSpacing.x8 + 64.dp,
-                    start = QhSpacing.screen,
-                    end = QhSpacing.screen,
+                    start = readableSidePadding(),
+                    end = readableSidePadding(),
                 ),
             ) {
                 items(ui.rows, key = { "${it.surah}:${it.ayah}" }) { row ->

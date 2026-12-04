@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.lesson
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +48,7 @@ internal fun LessonBottomBar(modifier: Modifier = Modifier, content: @Composable
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
         Column(
             Modifier
-                .fillMaxWidth()
+                .readableWidth()
                 .padding(horizontal = QhSpacing.screen)
                 .padding(top = QhSpacing.x3, bottom = QhSpacing.x3),
             verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),

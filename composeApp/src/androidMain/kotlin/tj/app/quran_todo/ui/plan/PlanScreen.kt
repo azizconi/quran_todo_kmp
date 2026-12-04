@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.plan
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.common.analytics.trackedDismiss
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.material3.ButtonDefaults
@@ -370,6 +371,7 @@ private fun PlanContent(
         Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
+            .readableWidth()
             .padding(top = topPadding, bottom = bottomPadding)
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),

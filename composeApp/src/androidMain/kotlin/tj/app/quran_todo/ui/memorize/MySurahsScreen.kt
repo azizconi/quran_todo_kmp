@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.memorize
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -87,8 +88,8 @@ fun MySurahsScreen(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                start = QhSpacing.screen,
-                end = QhSpacing.screen,
+                start = readableSidePadding(),
+                end = readableSidePadding(),
                 top = with(density) { expandedBarPx.toDp() } + QhSpacing.x2,
                 bottom = QhSpacing.x8,
             ),

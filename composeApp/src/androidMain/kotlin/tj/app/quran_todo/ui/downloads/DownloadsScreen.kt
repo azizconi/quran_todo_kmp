@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.downloads
 
+import tj.app.quran_todo.ui.components.readableSidePadding
 import tj.app.quran_todo.common.analytics.tracked
 import android.Manifest
 import android.content.pm.PackageManager
@@ -214,7 +215,12 @@ fun DownloadsScreen(onBack: () -> Unit) {
             stateCopy = stateCopy,
             onAsk = { ask = it },
             listState = listState,
-            contentPadding = PaddingValues(top = listTopPadding, bottom = navigationBottom + QhSpacing.x8),
+            contentPadding = PaddingValues(
+                start = readableSidePadding(inset = 0.dp),
+                end = readableSidePadding(inset = 0.dp),
+                top = listTopPadding,
+                bottom = navigationBottom + QhSpacing.x8,
+            ),
         )
         QhLargeTopBar(
             backdrop = QhTheme.colors.bgGrouped,

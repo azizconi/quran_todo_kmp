@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.progress
 
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.ScrollState
@@ -330,6 +331,7 @@ private fun Body(
             .fillMaxSize()
             .verticalScroll(scrollState)
             .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8)
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
@@ -440,6 +442,7 @@ private fun LoadingSkeleton(scrollState: ScrollState, topPadding: Dp, navigation
             .fillMaxSize()
             .verticalScroll(scrollState, enabled = false)
             .padding(top = topPadding, bottom = navigationBottom + QhSpacing.x8)
+            .readableWidth()
             .padding(horizontal = QhSpacing.screen),
         verticalArrangement = Arrangement.spacedBy(QhSpacing.section),
     ) {
