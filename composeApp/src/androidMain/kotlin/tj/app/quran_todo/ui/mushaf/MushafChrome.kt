@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -163,7 +165,8 @@ internal fun MushafTopBar(
         // On a narrow phone or with a large font the labels under the icons give way to the surah name (AdaptiveActionBar).
         AdaptiveActionBar(
             modifier = Modifier
-                .fillMaxWidth()
+                // The bar spans the window; on a wide one its controls stay grouped in a reading-width row.
+                .readableWidth(AdaptiveWidths.reading)
                 .height(mushafBarRowHeight(LocalDensity.current.fontScale))
                 .padding(horizontal = 4.dp),
             leading = {

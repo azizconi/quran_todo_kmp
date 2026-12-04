@@ -31,6 +31,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -140,6 +145,8 @@ import tj.app.quran_todo.ui.platform.SharedPreferencesStore
 import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.tabular
 import tj.app.quran_todo.ui.theme.rememberArabicSize
+import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
+import tj.app.quran_todo.ui.adaptive.widthDp
 
 /** The page follows the sound only when the person has not turned a page for this long. */
 private const val FollowIdleMillis = 5_000L
@@ -329,8 +336,16 @@ fun MushafScreen(
     KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null || memoryOn)
 
     // -- The pager -----------------------------------------------------------------------------------------------
-    val pagerState = rememberPagerState(initialPage = viewModel.initialPage - 1) { MushafPages.COUNT }
-    val currentPage = pagerState.currentPage + 1
+    // Adaptive layout: on a wide landscape window (a tablet, an unfolded fold) the pager turns spreads of two printed pages: spread k
+    // (0-based) has page 2k+1 on the right and 2k+2 on the left. [focusPage] is the page to keep on screen when the mode changes.
+    val windowLayout = LocalWindowLayout.current
+    val spread = windowLayout.twoPane && windowLayout.width > windowLayout.height
+    var focusPage by rememberSaveable { mutableStateOf(viewModel.initialPage) }
+    fun pagerIndexOf(page: Int) = if (spread) (page - 1) / 2 else page - 1
+    val pagerCount = if (spread) (MushafPages.COUNT + 1) / 2 else MushafPages.COUNT
+    val pagerState = key(spread) { rememberPagerState(initialPage = pagerIndexOf(focusPage)) { pagerCount } }
+    // The right page of the spread on screen (the page itself in the single mode).
+    val rightPage = if (spread) pagerState.currentPage * 2 + 1 else pagerState.currentPage + 1
     // UX26-J: the zoom of the page on screen (1-4x, by pinch, double tap or the buttons). A page is never re-flowed: it is drawn as it is and
     // scaled; a new page starts at 1x.
     var zoom by remember { mutableStateOf(MushafZoom()) }
@@ -340,7 +355,12 @@ fun MushafScreen(
     LaunchedEffect(zoomOn) { if (!zoomOn) zoom = MushafZoom() }
     LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
-        snapshotFlow { pagerState.settledPage }.collect { viewModel.onPageSettled(it + 1) }
+        snapshotFlow { pagerState.settledPage }.collect {
+            val right = if (spread) it * 2 + 1 else it + 1
+            // The page that stays on screen when the mode changes: the page itself, or the one of the spread that was looked at.
+            if (!spread || focusPage !in right..right + 1) focusPage = right
+            viewModel.onPageSettled(right)
+        }
     }
     // A page turned by the finger (not by a jump from the menu or the player): `ui_gesture` swipe. The pager is reversed (RTL book), so
     // a later page comes in from the left: the finger moves to the right.
@@ -383,6 +403,18 @@ fun MushafScreen(
     val selected = AyahKey.parse(selectedText)
     var flash by remember { mutableStateOf(viewModel.initialFlash) }
     var goToOpen by rememberSaveable { mutableStateOf(false) }
+    // The page given to the margins, progress, bookmarks, the check and the sound: the right page of a spread, unless the marked,
+    // playing, checked or recited ayah is on the left page.
+    val leftPage = rightPage + 1
+    val currentPage = if (!spread) {
+        rightPage
+    } else {
+        val anchor = selected?.let { MushafPages.pageOf(it.surah, it.ayah) }
+            ?: playing?.let { MushafPages.pageOf(it.surah, it.ayah) }
+            ?: memoryPass?.currentPage
+            ?: check?.page
+        if (anchor == leftPage && leftPage <= MushafPages.COUNT) leftPage else rightPage
+    }
     LaunchedEffect(Unit) {
         if (flash != null) {
             delay(FlashMillis)
@@ -401,18 +433,18 @@ fun MushafScreen(
     LaunchedEffect(playingPage) {
         val target = playingPage ?: return@LaunchedEffect
         val idle = SystemClock.uptimeMillis() - lastTurnAt
-        if (check != null || pagerState.settledPage == target - 1) return@LaunchedEffect
+        if (check != null || pagerState.settledPage == pagerIndexOf(target)) return@LaunchedEffect
         if (lastTurnAt != 0L && idle < FollowIdleMillis) return@LaunchedEffect
-        if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1)
+        if (reduced) pagerState.scrollToPage(pagerIndexOf(target)) else pagerState.animateScrollToPage(pagerIndexOf(target))
     }
 
     // «По памяти»: the page turns by itself to the ayah being read (not for 5 s after the person turned a page by hand).
     val readingPage = memoryPass?.currentPage
     LaunchedEffect(readingPage) {
         val target = readingPage ?: return@LaunchedEffect
-        if (pagerState.settledPage == target - 1) return@LaunchedEffect
+        if (pagerState.settledPage == pagerIndexOf(target)) return@LaunchedEffect
         if (lastTurnAt != 0L && SystemClock.uptimeMillis() - lastTurnAt < FollowIdleMillis) return@LaunchedEffect
-        if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1)
+        if (reduced) pagerState.scrollToPage(pagerIndexOf(target)) else pagerState.animateScrollToPage(pagerIndexOf(target))
     }
 
     BackHandler(enabled = check != null) { viewModel.requestExit() }
@@ -476,17 +508,9 @@ fun MushafScreen(
         // A turned phone is another page width: the zoom goes back to 1x with it.
         LaunchedEffect(widthPx) { zoom = MushafZoom() }
 
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            // A printed mushaf is turned from the left: the next page comes in from the left.
-            reverseLayout = true,
-            // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
-            userScrollEnabled = check == null && (!zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
-            beyondViewportPageCount = 1,
-            key = { it },
-        ) { index ->
-            val number = index + 1
+        // One printed page in a place of [pageBlock] px: its own load, marks and taps (the single page and each half of a spread).
+        @Composable
+        fun PageOf(number: Int, pageBlock: Float, pageGlyph: Float, pageSlot: State<Float>, settledHere: Boolean) {
             LaunchedEffect(number) { viewModel.ensure(number) }
             val load = loads[number]
             Box(
@@ -496,9 +520,9 @@ fun MushafScreen(
             ) {
                 when (load) {
                     is PageLoad.Ready -> ZoomLayer(
-                        zoom = if (index == pagerState.settledPage) zoom else MushafZoom(),
-                        onZoom = { if (index == pagerState.settledPage) zoom = it },
-                        enabled = zoomOn,
+                        zoom = if (settledHere) zoom else MushafZoom(),
+                        onZoom = { if (settledHere) zoom = it },
+                        enabled = zoomOn && !spread,
                     ) { onDoubleTap -> ReadyPage(
                         loaded = load.loaded,
                         fonts = fonts,
@@ -508,9 +532,9 @@ fun MushafScreen(
                         resolver = resolver,
                         arabicNames = arabicNames,
                         textReady = load.loaded.page.number in textPages,
-                        blockWidth = blockWidth,
-                        glyphSize = glyphSize,
-                        slot = slotState,
+                        blockWidth = pageBlock,
+                        glyphSize = pageGlyph,
+                        slot = pageSlot,
                         bodyHeightPx = bodyHeightPx,
                         marks = remember(selected, flash, playing, check, memoryPass, memoryVeil, load.loaded.page) {
                             memoryPass?.takeIf { it.covers(number) }?.let { memoryMarksFor(load.loaded.page, it, playing, memoryVeil) }
@@ -547,6 +571,53 @@ fun MushafScreen(
                         onOpenText = { onOpenText(ReaderRouting.textFor(number)) },
                     )
                     else -> PageSkeleton()
+                }
+            }
+        }
+
+        // A spread: the half width of a page, and where the hinge is (the pages stand either side of it, never under it).
+        val hinge = windowLayout.hinge?.takeIf { it.vertical }
+        val hingeGap = hinge?.widthDp() ?: 0.dp
+        val leftSide = if (hinge != null) with(density) { hinge.bounds.left.toDp() }.coerceIn(0.dp, maxWidth) else (maxWidth - hingeGap) / 2
+        val rightSide = (maxWidth - leftSide - hingeGap).coerceAtLeast(0.dp)
+        val halfWidth = if (spread) minOf(leftSide, rightSide) else maxWidth
+        val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density)
+        val halfGlyph = PageGeometry.glyphSize(halfBlock)
+        val halfSlot = rememberUpdatedState(PageGeometry.slotHeight(bodyHeightPx, halfGlyph))
+        val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            // A printed mushaf is turned from the left: the next page comes in from the left.
+            reverseLayout = true,
+            // Paging works at 1x, and at an edge of a zoomed page; elsewhere a finger moves the page (ZoomLayer).
+            userScrollEnabled = check == null && (spread || !zoom.zoomed || zoom.atHorizontalEdge(widthPx)),
+            beyondViewportPageCount = 1,
+            key = { it },
+        ) { index ->
+            if (!spread) {
+                PageOf(index + 1, blockWidth, glyphSize, slotState, index == pagerState.settledPage)
+            } else {
+                // Printed order: the odd page on the right, the even one on the left, whatever the direction of the layout.
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.width(leftSide).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(halfWidth).fillMaxHeight()) {
+                                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection) {
+                                    PageOf(index * 2 + 2, halfBlock, halfGlyph, halfSlot, false)
+                                }
+                            }
+                        }
+                        if (hingeGap > 0.dp) Spacer(Modifier.width(hingeGap))
+                        Box(Modifier.width(rightSide).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(halfWidth).fillMaxHeight()) {
+                                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection) {
+                                    PageOf(index * 2 + 1, halfBlock, halfGlyph, halfSlot, false)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -634,7 +705,7 @@ fun MushafScreen(
         }
         // UX26-J: «−» / «+» zoom the page (the twin of the pinch and the double tap); with the margins, as the focus button.
         AnimatedVisibility(
-            visible = chromeVisible && !checkShown && zoomOn,
+            visible = chromeVisible && !checkShown && zoomOn && !spread,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(bottom = navInset + 4.dp, start = 4.dp),
@@ -660,7 +731,7 @@ fun MushafScreen(
             copy = homeText,
             onOpen = {
                 val target = playingPage ?: return@MiniPlayerHost
-                scope.launch { if (reduced) pagerState.scrollToPage(target - 1) else pagerState.animateScrollToPage(target - 1) }
+                scope.launch { if (reduced) pagerState.scrollToPage(pagerIndexOf(target)) else pagerState.animateScrollToPage(pagerIndexOf(target)) }
             },
             onToggle = playerViewModel::toggle,
             onStop = playerViewModel::stop,
@@ -747,7 +818,7 @@ fun MushafScreen(
                 selectedText = null
                 flash = mark
                 scope.launch {
-                    if (reduced) pagerState.scrollToPage(page - 1) else pagerState.animateScrollToPage(page - 1)
+                    if (reduced) pagerState.scrollToPage(pagerIndexOf(page)) else pagerState.animateScrollToPage(pagerIndexOf(page))
                     delay(FlashMillis)
                     if (flash == mark) flash = null
                 }
