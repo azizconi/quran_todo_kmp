@@ -82,6 +82,8 @@ kotlin {
             implementation(libs.androidx.media3.session)
             // Downloads and storage (task D3): a worker that survives the app and resumes after a break.
             implementation(libs.androidx.work.runtime)
+            // Adaptive layout: the fold posture of foldables (docs/redesign/ADAPTIVE_PLAN.md).
+            implementation(libs.androidx.window)
             // The "Lesson of the day" home screen widget (task F5b).
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)

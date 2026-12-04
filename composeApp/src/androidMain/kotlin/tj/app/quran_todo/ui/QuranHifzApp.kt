@@ -373,15 +373,17 @@ fun QuranHifzApp() {
             // How much of the bottom the tab bar takes: the update banner stands above it.
             val bottomChrome = remember { BottomChrome() }
             CompositionLocalProvider(LocalBottomChrome provides bottomChrome) {
-                ThemeRevealHost(
-                    reveal = reveal,
-                    modifier = Modifier.fillMaxSize(),
-                    background = background,
-                ) {
-                    AppNavigation()
-                    ToastHost(Modifier.align(Alignment.TopCenter))
-                    UpdateReadyBanner(Modifier.align(Alignment.BottomCenter))
-                    tj.app.quran_todo.ui.splash.SplashOverlay(hapticsEnabled)
+                tj.app.quran_todo.ui.adaptive.ProvideWindowLayout {
+                    ThemeRevealHost(
+                        reveal = reveal,
+                        modifier = Modifier.fillMaxSize(),
+                        background = background,
+                    ) {
+                        AppNavigation()
+                        ToastHost(Modifier.align(Alignment.TopCenter))
+                        UpdateReadyBanner(Modifier.align(Alignment.BottomCenter))
+                        tj.app.quran_todo.ui.splash.SplashOverlay(hapticsEnabled)
+                    }
                 }
             }
         }

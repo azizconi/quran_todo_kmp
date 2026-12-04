@@ -1,0 +1,66 @@
+# Adaptive layout: foldables and tablets (Android)
+
+Owner request 2026-12-04: «Сделай адаптивку под фолды, планшеты». iOS is iPhone-only today (`TARGETED_DEVICE_FAMILY = 1`, iPad moved
+to 2.3), so this plan is Android. A phone must look exactly as before: every change below is gated on the window class.
+
+## Foundation (done, `ui/adaptive/WindowLayout.kt`)
+
+- `LocalWindowLayout` (provided at the root in `QuranHifzApp`): window `width`/`height`, `widthClass` (COMPACT < 600dp, MEDIUM
+  600–839, EXPANDED ≥ 840), `heightClass` (COMPACT < 480), `hinge` (from `androidx.window` `FoldingFeature`, only when separating or
+  half opened).
+- Shortcuts: `compact`, `wide` (medium or expanded), `twoPane` (expanded, or a book-posture fold), `shortHeight` (phone on its side),
+  `tabletop`.
+- `Modifier.readableWidth(max = AdaptiveWidths.content)`: centres a column and caps its width; no-op look on a phone because the cap
+  is wider than a phone. `AdaptiveWidths`: content 640dp, reading 720dp, sheet 560dp, rail 88dp.
+- The background of a screen keeps spanning the window; only the content column is capped.
+
+## Rules for every package
+
+1. Phones (compact) unchanged: no visual difference at 360–430dp widths.
+2. Wide: content columns are centred with `readableWidth`; scroll containers stay full width (so the scrollbar/fling area is the whole
+   window) and the cap goes on the content inside (`LazyColumn` items: put `readableWidth` on each item or use `contentPadding`
+   computed from the window width: `horizontal = max(QhSpacing.screen, (maxWidth - cap) / 2)`).
+3. Nothing important under a hinge: when `hinge?.vertical == true`, two panes split at the hinge; a single centred column narrower than
+   one half is fine as is.
+4. Sheets and dialogs on wide windows are at most `AdaptiveWidths.sheet` wide and centred.
+5. Landscape phone (`shortHeight`): screens must still scroll to every control; no fixed-height hero that eats the screen.
+6. No new strings unless unavoidable (then all languages of `ui/i18n`). No star motifs.
+7. RTL: the rail sits on the start side; mushaf pages keep their printed order.
+
+## Packages
+
+### A — Shell and tabs (`ui/navigation`, `ui/home`, `ui/today`, `ui/settings`)
+- `MainTabs`: on `wide`, a vertical `MainTabRail` on the start side (same look as `MainTabBar`: icon over word, chosen tab on the soft
+  pill, same haptics, analytics and Today show/hide animation, `AdaptiveWidths.rail` wide, status/nav-bar insets padded inside),
+  content to its end; `LocalBottomChrome.height` stays 0 with the rail. Compact keeps the bottom bar.
+- Mini player on wide: centred, at most `AdaptiveWidths.sheet` wide, above the bottom inset.
+- Today, Quran tab, Settings hub: content `readableWidth` (lists via item/content padding, rule 2). Quran tab grids (surah list,
+  juz) may use two columns when `widthClass == EXPANDED` if the list is a plain list of rows.
+
+### B — Reading (`ui/mushaf`, `ui/reader`, `ui/feed`, `ui/playback`, `ui/player`, `ui/ayah`, `ui/tafsir`, `ui/translation`, `ui/similar`, `ui/words`)
+- Mushaf spread: when `twoPane` and the window is landscape (width > height), the pager pages over spreads of two printed pages
+  (spread k = pages 2k−1 on the right and 2k on the left, as in the printed Madani mushaf; page 1–2 is the first spread), each half
+  laid out with the existing `PageGeometry` for half the width (minus the hinge width when there is a vertical hinge). The
+  "current page" for progress, bookmarks, the bar and audio is the right page unless the selected/playing ayah is on the left one.
+  Opening a page lands on its spread. Zoom is off in spread mode. Turning back to one page keeps the same page.
+- Reader (`LazyColumn`), Feed pages, tafsir and translation pages: text column capped at `AdaptiveWidths.reading`, centred.
+- Ayah sheet, player sheet, picker sheets: rule 4.
+- Mushaf chrome (top and bottom bars) spans the window but its controls stay grouped (no buttons stretched to 1000dp).
+
+### C — Every other screen (`ui/about`, `ui/components`, `ui/lesson`, `ui/memorize`, `ui/progress`, `ui/onboarding`, `ui/downloads`,
+`ui/plan`, `ui/quiz`, `ui/khatm`, `ui/tarawih`, `ui/season`, `ui/hifz`, `ui/listen`, `ui/wallpaper`, `ui/store`, `ui/splash`,
+`ui/update`, `ui/banners`, `ui/features`, `ui/reminder`, `ui/tajweed`)
+- `AboutScaffold` content `readableWidth` (covers settings pages, privacy, sources, khatm, Ramadan, tafsir list…), and its large title
+  aligned with the column.
+- Lesson, memorize, progress, onboarding, downloads, plan, quiz, hifz, listen, wallpaper: content `readableWidth`; big illustrations
+  and heroes keep a sane max size; full-screen steps (onboarding) centred.
+- Shared sheets/dialogs in `ui/components`: rule 4. Toast and banners already cap at 480dp.
+- Landscape phone check (rule 5) for onboarding and lesson.
+
+## Checks
+- Compile: `./gradlew :composeApp:compileAndroidMain` once per package.
+- Emulators: phone (`DoruIman_API_35`) unchanged; Pixel Tablet-like AVD (2560×1600) landscape and portrait; Pixel Fold-like AVD
+  (folded / unfolded). Screenshots of Today, Quran tab, Settings, a settings page, lesson, mushaf spread, reader, feed.
+
+## Status
+- 2026-12-04: foundation done; packages A, B, C given to agents.
