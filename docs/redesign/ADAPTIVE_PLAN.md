@@ -1,7 +1,7 @@
 # Adaptive layout: foldables and tablets (Android)
 
-Owner request 2026-12-04: «Сделай адаптивку под фолды, планшеты». iOS is iPhone-only today (`TARGETED_DEVICE_FAMILY = 1`, iPad moved
-to 2.3), so this plan is Android. A phone must look exactly as before: every change below is gated on the window class.
+Owner request 2026-12-04: «Сделай адаптивку под фолды, планшеты», then «и для iPad тоже сделай» (overrides the earlier "iPad → 2.3").
+Android packages A–C below, iPad package D at the end. A phone must look exactly as before: every change below is gated on the window class.
 
 ## Foundation (done, `ui/adaptive/WindowLayout.kt`)
 
@@ -62,5 +62,25 @@ to 2.3), so this plan is Android. A phone must look exactly as before: every cha
 - Emulators: phone (`DoruIman_API_35`) unchanged; Pixel Tablet-like AVD (2560×1600) landscape and portrait; Pixel Fold-like AVD
   (folded / unfolded). Screenshots of Today, Quran tab, Settings, a settings page, lesson, mushaf spread, reader, feed.
 
+## D — iPad (iosApp)
+
+Foundation (done): `TARGETED_DEVICE_FAMILY = "1,2"` for app, widget and tests; `UISupportedInterfaceOrientations~ipad` = all four
+(iPhone stays portrait); `DesignSystem/Adaptive.swift`: `QhAdaptive` widths (content 640, reading 720, panel 560, spread from 900pt),
+`.qhReadableWidth()`, `\.qhWide` (regular horizontal size class). Multitasking (Split View, Slide Over, Stage Manager) must work, so
+the app is not full-screen-only.
+
+- Shell: the native `TabView` already becomes the iPadOS 18 floating tab bar; check it with the mini player accessory, covers and the
+  lesson. Use `.tabViewStyle(.sidebarAdaptable)` only if it looks right.
+- Every list/settings/card screen: content `.qhReadableWidth()` inside the scroll view (scroll view stays full width). `List`/`Form`
+  screens can use `.contentMargins(.horizontal, …, for: .scrollContent)` computed from the width.
+- Reader, Feed, tafsir/translation: text column `.qhReadableWidth(QhAdaptive.reading)`.
+- Mushaf: two-page spread when the window is landscape and at least `QhAdaptive.spreadMinWidth` wide (same mapping as Android B:
+  pages 2k+1 right, 2k+2 left; current page = right unless the selected/playing ayah is on the left; zoom off in spread mode).
+- Sheets: native iPad sheets are form sheets already; fix any `presentationDetents` content that assumed phone width. Full-screen
+  covers (lesson, feed, tarawih, wallpaper, onboarding, splash) centre their content.
+- Rotation and resizing: no layout code reads `UIScreen.main.bounds` for sizes (ReaderScreen uses it once) — use GeometryReader.
+- Widgets on iPad: check the families still render.
+- App Store: iPad screenshots (13") are required on the next submission — owner item, not code.
+
 ## Status
-- 2026-12-04: foundation done; packages A, B, C given to agents.
+- 2026-12-04: foundation done; packages A, B, C given to agents. iPad foundation done; package D next.
