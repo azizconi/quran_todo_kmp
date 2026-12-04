@@ -88,3 +88,26 @@ the app is not full-screen-only.
   sizes (`wm size`): rail, columns and the mushaf spread work; the spread was capped by height so 15 lines fit. iPad (13" simulator,
   portrait): floating tab bar, centred columns, onboarding OK. Open: iPad landscape spread, Split View/Stage Manager, a real fold
   (half-opened hinge), the iPhone 1:1 look, 13" iPad store screenshots before the next iOS submission.
+
+## Stage 2 — big-screen redesign (owner OK 2026-12-04)
+
+Mockups: design canvas https://claude.ai/artifact/BwrcCsWY1fVA67vWDnypCV (rows 1–5). Rules:
+
+- **Rotation keeps state.** Reading place, audio, lesson step, open sheet survive a rotation and a fold/unfold.
+- **Landscape (wide and not tall):** panes side by side. **Portrait wide:** panes stacked, or the list slides in from the left
+  (button «Суры», edge swipe). **Width < 600:** the phone layout, unchanged.
+- **Mushaf view modes** (menu «Вид» on wide windows only; phones keep today's behaviour):
+  `SPREAD` (Разворот), `SINGLE` (Одна страница, fits height), `MEANINGS` (Страница и смыслы: page + Перевод/Тафсир/Слова pane,
+  the ayah highlighted in both), `LARGE` (Крупно: page fits width, scrolls vertically), `MEMORIZE` (Заучивание: page + «По памяти»
+  pane). Defaults: landscape → SPREAD, portrait → SINGLE. The choice is remembered separately for landscape and portrait.
+  Stored names are these enum names (Android `UiPrefs`, iOS its own store) so backups can carry them later.
+  MEANINGS: pane on the right in landscape (≈40 %), at the bottom in portrait (draggable split, default 45 %).
+- **List-detail:** Quran tab (surah list | surah), Settings (list | page) in landscape; portrait opens the detail full-screen
+  with the list as a slide-in. Today: two columns in landscape, one 640 column in portrait with small cards in pairs.
+- **Lesson:** landscape — big ayah left, steps + passage right; portrait — ayah on top, steps strip and passage at the bottom.
+- **Fold:** book posture — panes on each side of the hinge (never content under it); tabletop — page on the top half,
+  audio/controls on the bottom half. **Duo:** outer screen = phone layout, inner = wide layout, same place.
+- **Keyboard (iPad + Android with keyboard):** ←/→ pages, space play/pause, ⌘F search, ⌘[ back.
+
+Packages: E Android mushaf modes · F iOS mushaf modes · G Android shell/screens (list-detail, Today, Lesson, fold postures,
+keys) · H iOS shell/screens (same for iPad).
