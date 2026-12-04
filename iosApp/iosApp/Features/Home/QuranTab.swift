@@ -17,6 +17,7 @@ struct QuranTabView: View {
     @State private var celebration = QuranCelebration()
     @State private var pendingChange: PendingStatusChange?
     @State private var stagger = StaggerState(screen: "quranTab")
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         let ui = home.ui.value
@@ -29,8 +30,11 @@ struct QuranTabView: View {
         .navigationBarTitleDisplayMode(.large)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: listTab == 1 ? copy.mushaf.juzSearchPlaceholder : copy.home.searchPlaceholder)
+        .searchFocused($searchFocused)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
+        // ⌘F: the search field (a keyboard on an iPad).
+        .background { Button("") { Track.tap("home_search_shortcut"); searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { moreMenu }
         }
@@ -144,6 +148,12 @@ private struct QuranList: View {
     @Environment(\.qh) private var qh
     @Environment(\.isSearching) private var isSearching
     @Environment(\.qhReduceMotion) private var reduced
+    @Environment(\.qhLayout) private var layout
+
+    /// In a wide window the surah that is open in the detail pane is marked in the list.
+    private func rowBackground(_ surah: Int32) -> Color {
+        layout.isWide && router.quranDetail?.surahNumber == Int(surah) ? qh.colors.primaryContainer.opacity(0.55) : Color.clear
+    }
 
     private var searchMode: Bool { isSearching || !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -241,7 +251,7 @@ private struct QuranList: View {
             .contextMenu { SurahActionItems(row: row, actions: actions(for: row)) }
             .qhZoomSource(QhZoomID.surah(Int(row.number)))
             .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+            .listRowBackground(rowBackground(row.number))
             .listRowSeparator(.visible, edges: .bottom)
             .listRowSeparatorTint(qh.colors.hairline)
             .alignmentGuide(.listRowSeparatorLeading) { _ in QhSpacing.screen + 40 + 14 }

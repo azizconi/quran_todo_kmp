@@ -43,3 +43,58 @@ extension View {
     /// `List`/`Form` counterpart of `qhReadableWidth`.
     func qhListColumn(_ max: CGFloat = QhAdaptive.content) -> some View { modifier(QhListColumn(max: max)) }
 }
+
+// MARK: - Stage 2: list-detail and two-pane layouts (docs/redesign/ADAPTIVE_PLAN.md, package H)
+
+/// The shape of the window: an iPhone-like one (compact, or narrower than 600 pt), a wide one that is also wider than tall (panes side by
+/// side), or a wide one that is tall (panes stacked, lists slide in). It is worked out once in `MainTabs` from the window, so Split View
+/// and Stage Manager resizes follow; no state of a screen is keyed by it.
+enum QhLayout: Equatable {
+    case phone, landscape, portrait
+
+    static let minWide: CGFloat = 600
+
+    static func of(_ size: CGSize, regular: Bool) -> QhLayout {
+        guard regular, size.width >= minWide else { return .phone }
+        return size.width > size.height ? .landscape : .portrait
+    }
+
+    var isWide: Bool { self != .phone }
+}
+
+private struct QhLayoutKey: EnvironmentKey { static let defaultValue = QhLayout.phone }
+
+extension EnvironmentValues {
+    var qhLayout: QhLayout {
+        get { self[QhLayoutKey.self] }
+        set { self[QhLayoutKey.self] = newValue }
+    }
+}
+
+/// How a reader sits in the Quran tab's detail pane (`.none` everywhere else: pushed full screen).
+enum QhReaderPane { case none, landscape, portrait }
+
+private struct QhReaderPaneKey: EnvironmentKey { static let defaultValue = QhReaderPane.none }
+
+extension EnvironmentValues {
+    var qhReaderPane: QhReaderPane {
+        get { self[QhReaderPaneKey.self] }
+        set { self[QhReaderPaneKey.self] = newValue }
+    }
+}
+
+/// Puts `\.qhLayout` into the environment from the size of the view it wraps (the whole window when applied at the shell).
+private struct QhLayoutProvider: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var size = UIScreen.main.bounds.size
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { if $0 != .zero { size = $0 } }
+            .environment(\.qhLayout, QhLayout.of(size, regular: sizeClass == .regular))
+    }
+}
+
+extension View {
+    func qhLayoutProvider() -> some View { modifier(QhLayoutProvider()) }
+}

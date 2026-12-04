@@ -10,6 +10,7 @@ struct TodayScreen: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.qhLayout) private var layout
     @LazyModel private var model = TodayModel()
     /// The one `HomeModel` of the app (created by `MainTabs`).
     @Environment(HomeModel.self) private var home
@@ -30,8 +31,15 @@ struct TodayScreen: View {
 
     var body: some View {
         let ui = model.ui.value
-        list(ui)
-        .qhListBackground()
+        Group {
+            // Wide windows lay the cards out in columns; the edit mode (reorder, wiggle) stays the list.
+            if layout.isWide && ui.loaded && !ui.empty && !ui.editing { wideBody(ui).background(qh.colors.bg.ignoresSafeArea()) } else { list(ui).qhListBackground() }
+        }
+        .onChange(of: goalMetToday, initial: true) { _, met in
+            if met && !ayahNotifOffer {
+                ayahNotifOffer = IosAyahNotif.shared.shouldOffer(justFinished: true, onboardingDone: true, lessonReminderAskedToday: false)
+            }
+        }
         .task(id: BannerModel.bindKey(copy.language)) { banner.bind(copy.language) }
         // The mockup draws its own header: the date row with "Edit" (and "+" in the edit mode), then the large title.
         .toolbar(.hidden, for: .navigationBar)
@@ -137,14 +145,118 @@ struct TodayScreen: View {
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 1)
-        .onChange(of: goalMetToday, initial: true) { _, met in
-            if met && !ayahNotifOffer {
-                ayahNotifOffer = IosAyahNotif.shared.shouldOffer(justFinished: true, onboardingDone: true, lessonReminderAskedToday: false)
-            }
-        }
         .environment(\.editMode, .constant(editing ? .active : .inactive))
         .qhAnimation(QhMotion.snappy, value: cards)
         .qhAnimation(QhMotion.snappy, value: editing)
+    }
+
+    // MARK: Wide windows
+
+    /// The small cards that stand two by two on a wide window.
+    private static let smallCards: Set<TodayCardId> = [.khatm, .plan, .progress, .notes, .mySurahs]
+
+    /// Landscape: the big lesson card on the left; the rings, where the person stopped and the other cards on the right. Portrait: one
+    /// 640 pt column. In both, the small cards go in pairs.
+    private func wideBody(_ ui: TodayUi_) -> some View {
+        let cards = Array(ui.cards)
+        let landscape = layout == .landscape
+        let lessons = cards.filter { $0 == .lesson }
+        return ScrollView {
+            Group {
+                if landscape {
+                    HStack(alignment: .top, spacing: QhSpacing.x6) {
+                        VStack(spacing: QhSpacing.x3) {
+                            header(ui)
+                            if lessons.isEmpty {
+                                wideTop(ui)
+                            } else {
+                                wideGroups(lessons, all: cards, ui: ui)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        VStack(spacing: QhSpacing.x3) {
+                            if !lessons.isEmpty { wideTop(ui) }
+                            wideGroups(cards.filter { $0 != .lesson }, all: cards, ui: ui)
+                            wideBottom
+                        }
+                        .frame(width: 460)
+                    }
+                    .frame(maxWidth: 1180)
+                } else {
+                    VStack(spacing: QhSpacing.x3) {
+                        header(ui)
+                        wideTop(ui)
+                        wideGroups(cards, all: cards, ui: ui)
+                        wideBottom
+                    }
+                    .frame(maxWidth: QhAdaptive.content)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, QhSpacing.screen)
+            .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x6)
+        }
+        .scrollContentBackground(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let undo {
+                UndoBar(message: copy.today.cardRemoved(title: copy.today.cardTitle(card: undo.card)), actionTitle: copy.today.undo) { restore(undo) }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+    }
+
+    /// The banners and the rings (or the link to the goals).
+    @ViewBuilder private func wideTop(_ ui: TodayUi_) -> some View {
+        BannerCarousel(model: banner, place: "today", onOpen: actions.openLink)
+        if !ui.strip.rings.isEmpty {
+            GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
+                          onCelebrated: { Track.tap("today_celebrated_wide"); model.vm.markAllDoneCelebrated() }, onTap: { Track.tap("today_open_goals_wide"); openGoals() },
+                          onLessonSummary: { Track.tap("today_lesson_summary_wide"); actions.openLesson(nil) })
+        } else {
+            Button { Track.tap("today_open_goals_wide_2"); openGoals() } label: {
+                Text(copy.today.myGoalsTitle).qhText({ $0.title2 }, color: { $0.primary })
+                    .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder private var wideBottom: some View {
+        if ayahNotifOffer {
+            QhCard { AyahNotifOfferCard { withQhAnimation(QhMotion.snappy) { ayahNotifOffer = false } } }
+        }
+        seasonCard
+    }
+
+    @ViewBuilder private func wideGroups(_ cards: [TodayCardId], all: [TodayCardId], ui: TodayUi_) -> some View {
+        ForEach(wideGroupsOf(cards), id: \.[0]) { group in
+            if group.count == 2 {
+                HStack(alignment: .top, spacing: QhSpacing.x3) {
+                    ForEach(group, id: \.self) { card in
+                        cardRow(card, index: all.firstIndex(of: card) ?? 0, ui: ui).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                cardRow(group[0], index: all.firstIndex(of: group[0]) ?? 0, ui: ui)
+            }
+        }
+    }
+
+    /// Neighbouring small cards form pairs; the rest stand alone.
+    private func wideGroupsOf(_ cards: [TodayCardId]) -> [[TodayCardId]] {
+        var result: [[TodayCardId]] = []
+        var i = 0
+        while i < cards.count {
+            if i + 1 < cards.count, Self.smallCards.contains(cards[i]), Self.smallCards.contains(cards[i + 1]) {
+                result.append([cards[i], cards[i + 1]])
+                i += 2
+            } else {
+                result.append([cards[i]])
+                i += 1
+            }
+        }
+        return result
     }
 
     private func header(_ ui: TodayUi_) -> some View {

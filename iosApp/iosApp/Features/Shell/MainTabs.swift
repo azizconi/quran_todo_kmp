@@ -40,6 +40,8 @@ struct MainTabs: View {
             }
         }
         .environment(home)
+        .background { WideShellSync() }
+        .qhLayoutProvider()
         .tint(qh.colors.primary)
         .miniPlayerAccessory(home)
         .similarSheetHost()
@@ -148,8 +150,8 @@ struct MainTabs: View {
     @ViewBuilder private func root(of tab: AppTab) -> some View {
         switch tab {
         case .today: stack(.today) { TodayScreen(actions: router.todayActions()).qhNavigationStyle().miniPlayerInset(home) }
-        case .quran: stack(.quran) { QuranTabView(home: home) }
-        case .settings: stack(.settings) { SettingsScreen().miniPlayerInset(home) }
+        case .quran: stack(.quran) { QuranTabRoot(home: home) }
+        case .settings: stack(.settings) { SettingsTabRoot(home: home) }
         }
     }
 
@@ -188,4 +190,28 @@ struct MainTabs: View {
     }
 
     private func log(_ name: String) { Track.reportScreen(name) }
+}
+
+
+/// Tells the router whether the Quran and Settings tabs are list-detail right now (it puts a surah or a settings page in the detail pane
+/// instead of pushing it), and binds ⌘[ (back) for the pushed screens and the lesson. Lives under `qhLayoutProvider`.
+private struct WideShellSync: View {
+    @Environment(Router.self) private var router
+    @Environment(\.qhLayout) private var layout
+
+    var body: some View {
+        Button("") { goBack() }
+            .keyboardShortcut("[", modifiers: .command)
+            .opacity(0).accessibilityHidden(true).allowsHitTesting(false)
+            .disabled(router.topRoute == nil && !router.showLesson)
+            .onChange(of: layout, initial: true) { _, now in
+                router.splitQuran = now.isWide
+                router.splitSettings = now == .landscape
+            }
+    }
+
+    private func goBack() {
+        Track.tap("shell_back_shortcut")
+        router.pop()
+    }
 }
