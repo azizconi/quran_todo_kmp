@@ -176,12 +176,22 @@ internal fun MushafTopBar(
                 .height(mushafBarRowHeight(LocalDensity.current.fontScale))
                 .padding(horizontal = 4.dp),
             leading = {
-                QhIconButton(
-                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = backLabel,
-                    onClick = tracked("mushaf_top_bar_back", onBack),
-                    filled = false,
-                )
+                val embedded = tj.app.quran_todo.ui.adaptive.LocalPaneEmbedded.current
+                val listButton = tj.app.quran_todo.ui.adaptive.LocalPaneListButton.current
+                when {
+                    // A pane of the Quran tab: «Суры» slides the list in (tablet upright); beside the list there is no way back.
+                    embedded && listButton != null -> tj.app.quran_todo.ui.reader.components.SurahsButton(
+                        label = tj.app.quran_todo.ui.i18n.rememberPanesCopy().surahsButton,
+                        onClick = tracked("mushaf_top_bar_surahs", listButton),
+                    )
+                    embedded -> androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
+                    else -> QhIconButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = backLabel,
+                        onClick = tracked("mushaf_top_bar_back", onBack),
+                        filled = false,
+                    )
+                }
             },
             title = {
             Column(

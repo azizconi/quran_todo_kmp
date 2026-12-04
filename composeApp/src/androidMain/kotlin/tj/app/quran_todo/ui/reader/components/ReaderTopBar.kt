@@ -137,7 +137,7 @@ fun ReaderTopBar(
 
 /** The pill that slides the list of surahs in: a list icon and the word, the same glass as the round buttons. */
 @Composable
-private fun SurahsButton(label: String, onClick: () -> Unit) {
+internal fun SurahsButton(label: String, onClick: () -> Unit) {
     val colors = QhTheme.colors
     Row(
         Modifier
