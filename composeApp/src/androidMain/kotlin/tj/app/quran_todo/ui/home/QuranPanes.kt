@@ -138,6 +138,8 @@ fun QuranPanes(
 
     var target by rememberSaveable(stateSaver = PaneTarget.Saver) { mutableStateOf<PaneTarget?>(null) }
     var listOpen by rememberSaveable { mutableStateOf(false) }
+    /** The target the pane opened by itself (not counted as a surah the person opened). */
+    var quietKey by rememberSaveable { mutableStateOf("") }
 
     val select: (Dest.Reader) -> Unit = { dest ->
         // The same routing as a full-screen open: the text or the page, by the mode the person chose.
@@ -148,6 +150,17 @@ fun QuranPanes(
     val showText: (Dest.Reader) -> Unit = { dest ->
         PaneTarget.of(dest)?.let { target = it }
         listOpen = false
+    }
+
+    // The pane is never empty: the place of reading (or Al-Fatiha) opens by itself the first time, as on the iPad.
+    LaunchedEffect(Unit) {
+        if (target != null) return@LaunchedEffect
+        val last = uiPrefs.lastReadPosition.value
+        val dest = Dest.Reader(surah = last?.surah ?: 1, ayah = last?.ayahInSurah, origin = Origin.LIST)
+        PaneTarget.of(ReaderRouting.route(dest, uiPrefs.readerLayout.value, last))?.let {
+            quietKey = it.key
+            target = it
+        }
     }
 
     // Ctrl+F: upright, the list slides in first; the search field of the list takes the focus once it is there.
@@ -192,6 +205,7 @@ fun QuranPanes(
                 CompositionLocalProvider(LocalPaneListButton provides if (landscape) null else ({ listOpen = true })) {
                     PaneDetail(
                         target = target,
+                        quietKey = quietKey,
                         emptyText = rememberPanesCopy().chooseSurah,
                         onReader = showText,
                         onTarget = { target = it },
@@ -280,10 +294,12 @@ fun QuranPanes(
 
 private val EdgeSwipeWidth = 24.dp
 
-/** The reader or the page of the mushaf for [target], with a view model of its own per target; a quiet note while nothing is chosen. */
+/** The reader or the page of the mushaf for [target], with a view model of its own per target; a quiet note while nothing is chosen
+ * (only for a moment: the place of reading opens by itself). [quietKey] is the target opened by itself, not logged as an open. */
 @Composable
 private fun PaneDetail(
     target: PaneTarget?,
+    quietKey: String,
     emptyText: String,
     onReader: (Dest.Reader) -> Unit,
     onTarget: (PaneTarget) -> Unit,
@@ -302,6 +318,7 @@ private fun PaneDetail(
         return
     }
     LaunchedEffect(target.key) {
+        if (target.key == quietKey) return@LaunchedEffect
         if (target.mushaf) SurahOpenLog.mushaf(target.mushafRoute) else SurahOpenLog.reader(target.reader)
     }
     KeyedViewModelOwner(target.key) {

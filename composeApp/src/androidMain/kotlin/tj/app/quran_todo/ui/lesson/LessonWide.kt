@@ -1,5 +1,8 @@
 package tj.app.quran_todo.ui.lesson
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,17 +141,21 @@ private fun BigAyah(ayah: AyahEntity?, follow: WordFollow?, translation: Passage
         verticalArrangement = Arrangement.Center,
     ) {
         if (ayah != null) {
+            // Right to left, like the ayah itself: the number stands beside the start of the Arabic line, not across the wide pane
+            // from a short ayah (the translation under it keeps its own direction).
             Box(Modifier.readableWidth(AdaptiveWidths.reading)) {
-                PassageRow(
-                    ayah = ayah,
-                    marked = false,
-                    arabicStyle = style,
-                    onTap = null,
-                    follow = follow,
-                    translation = translation?.byAyah?.get(ayah.number),
-                    footnotes = translation?.footnotes?.get(ayah.number),
-                    translationStyle = translationStyle,
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    PassageRow(
+                        ayah = ayah,
+                        marked = false,
+                        arabicStyle = style,
+                        onTap = null,
+                        follow = follow,
+                        translation = translation?.byAyah?.get(ayah.number),
+                        footnotes = translation?.footnotes?.get(ayah.number),
+                        translationStyle = translationStyle,
+                    )
+                }
             }
         }
     }
