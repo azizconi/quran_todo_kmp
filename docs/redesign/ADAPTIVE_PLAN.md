@@ -123,6 +123,13 @@ keys) · H iOS shell/screens (same for iPad).
   search) → `NavigationSplitView`; Today columns squeezed to 640 by the list content margins; the mushaf ran under the floating
   sidebar; `qhListColumn` centres in the room left by a sidebar; the lesson cover did not read the layout. Open: Split View and
   Stage Manager widths, keyboard shortcuts, the «Вид» menu by hand (modes checked through the stored setting), portrait lesson.
-- Owner: tg/uz/tr wording of the new strings; whether the Quran tab in landscape should open the last surah instead of
-  «Выберите суру» (today empty on purpose so opening the tab does not count as reading).
+- Owner: tg/uz/tr wording of the new strings.
+- 2026-12-04 owner OK: the Android Quran pane opens the reading place (or Al-Fatiha) by itself, like the iPad; that open is not
+  logged as a surah opened (47197317). Android checked again: Settings list | page, lesson two-pane (the big ayah's number now
+  stands beside its line, RTL), Ctrl+F slides the list in with the focus in search, the «По памяти» divider drags. Fold postures
+  not checked (no foldable emulator).
+- iPad checked again: portrait lesson (big ayah over the passage), the «Вид» menu by hand (portrait: one page, page and meanings,
+  large, memorize; switching works), landscape list | «Страница и смыслы». Fixed: the big ayah of the lesson was against the right
+  edge under a centred number → `\.quranTextCentered` centres it (plain and word-following text). Arrow-key paging could not be
+  sent from the simulator tool; Split View / Stage Manager still unchecked.
 - Later: iOS uses Swift `MushafModeCopy`, Android Kotlin `MushafViewCopy` — move iOS to the Kotlin copy.

@@ -36,6 +36,8 @@ struct LessonBigAyah: View {
             }
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
+            // Under the number in the middle, not against the right edge of a wide pane.
+            .environment(\.quranTextCentered, true)
             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x6)
             .frame(minHeight: geo.size.height)
         }

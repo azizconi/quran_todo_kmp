@@ -60,6 +60,7 @@ struct AyahEndSignSpec: Equatable {
 /// another reason does not re-lay-out an ayah that did not change.
 struct QuranText: View, Equatable {
     @Environment(\.qh) private var qh
+    @Environment(\.quranTextCentered) private var centered
     @ScaledMetric(relativeTo: .body) private var fontSize: CGFloat = 28
 
     let ayah: QuranAyahDisplay
@@ -127,7 +128,7 @@ struct QuranText: View, Equatable {
         let lineHeight = fontSize * face.readingLineFactor
         let font = Font.custom(face.postScriptName, fixedSize: fontSize)
         let tapping = onWordTap != nil
-        WordFlowLayout(lineHeight: lineHeight, spacing: fontSize * 0.28) {
+        WordFlowLayout(lineHeight: lineHeight, spacing: fontSize * 0.28, centered: centered) {
             ForEach(ayah.words, id: \.index) { word in
                 let sharp = veil == nil || veil!.shown.contains(word.index)
                 QuranWordView(
@@ -167,6 +168,7 @@ struct QuranText: View, Equatable {
 /// last line. The attributed string is cached per ayah, face, size, tajweed and colours (`QuranRunCache`), so scrolling never builds it twice.
 private struct QuranRunText: View {
     @Environment(\.qh) private var qh
+    @Environment(\.quranTextCentered) private var centered
     let ayah: QuranAyahDisplay
     let face: QhQuranFace
     let fontSize: CGFloat
@@ -182,11 +184,11 @@ private struct QuranRunText: View {
         let extra = max(fontSize * face.readingLineFactor - built.naturalLineHeight, 0)
         Text(built.text)
             .environment(\.layoutDirection, .rightToLeft)
-            .multilineTextAlignment(.leading)
+            .multilineTextAlignment(centered ? .center : .leading)
             .lineSpacing(extra)
             .padding(.vertical, extra / 2)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .trailing)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(endSign.map { "\($0.spoken). \(ayah.text)" } ?? ayah.text))
@@ -430,4 +432,9 @@ struct AyahEndSign: View {
     static func arabicIndic(_ n: Int) -> String {
         String(String(n).unicodeScalars.map { Character(UnicodeScalar(0x0660 + ($0.value - 48))!) })
     }
+}
+
+extension EnvironmentValues {
+    /// The Arabic of `QuranText` in the middle of its width instead of at the right edge (the big ayah of the lesson on a wide window).
+    @Entry var quranTextCentered = false
 }

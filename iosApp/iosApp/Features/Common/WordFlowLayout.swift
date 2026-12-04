@@ -9,6 +9,8 @@ import SwiftUI
 struct WordFlowLayout: Layout {
     var lineHeight: CGFloat
     var spacing: CGFloat
+    /// Each line in the middle instead of at the right edge (the big ayah of the lesson).
+    var centered = false
 
     struct Cache {
         var sizes: [CGSize] = []
@@ -62,6 +64,11 @@ struct WordFlowLayout: Layout {
         let lines = breakLines(&cache, width: bounds.width)
         for (row, line) in lines.enumerated() {
             var cursor: CGFloat = 0
+            if centered {
+                var w: CGFloat = spacing * CGFloat(max(line.count - 1, 0))
+                for i in line { w += cache.sizes[i].width }
+                cursor = max(0, (bounds.width - w) / 2)
+            }
             for i in line {
                 let size = cache.sizes[i]
                 let x = bounds.maxX - cursor - size.width
