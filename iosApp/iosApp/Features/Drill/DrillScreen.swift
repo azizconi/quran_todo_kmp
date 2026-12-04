@@ -206,6 +206,7 @@ private struct CardView: View {
             .padding(.top, QhSpacing.x3)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .scrollDismissesKeyboard(.immediately)
     }
 }

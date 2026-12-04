@@ -47,6 +47,7 @@ struct PrivacyScreen: View {
             .padding(.vertical, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .navigationTitle(t.privacyTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle(grouped: true)
@@ -87,6 +88,7 @@ struct SourcesScreen: View {
             .padding(.vertical, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .navigationTitle(t.sourcesTitle)
         .navigationBarTitleDisplayMode(.large)
         .qhNavigationStyle(grouped: true)

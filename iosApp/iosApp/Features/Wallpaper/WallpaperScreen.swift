@@ -36,6 +36,7 @@ struct WallpaperScreen: View {
                 buttons(t)
             }
             .padding(.bottom, QhSpacing.x3)
+            .qhReadableWidth()
         }
         .navigationTitle(t.title)
         .navigationBarTitleDisplayMode(.inline)

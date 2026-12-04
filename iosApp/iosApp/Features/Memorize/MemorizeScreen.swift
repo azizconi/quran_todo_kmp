@@ -74,6 +74,7 @@ struct MemorizeScreen: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .qhListColumn()
         .background(qh.colors.bgGrouped.ignoresSafeArea())
         .environment(\.defaultMinListRowHeight, 1)
         .navigationTitle(copy.today.memorizeTitle)

@@ -116,6 +116,7 @@ struct TextSizeScreen: View {
         .padding(.horizontal, QhSpacing.x4)
         .padding(.top, QhSpacing.x2)
         .frame(maxHeight: .infinity)
+        .qhReadableWidth(QhAdaptive.reading)
     }
 
     /// «Сброшено · Вернуть» for 5 s after a reset; the whole capsule is the undo button.

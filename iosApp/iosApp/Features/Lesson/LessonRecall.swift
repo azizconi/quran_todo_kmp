@@ -124,6 +124,7 @@ struct LessonRecallStage: View {
                 }
                 .animation(reduced ? .easeOut(duration: QhMotion.short) : QhMotion.gentle, value: index)
             }
+            .qhListColumn()
             .scrollDismissesKeyboard(.immediately)
             .task(id: index) {
                 try? await Task.sleep(for: reduced ? .zero : .milliseconds(160))

@@ -390,6 +390,7 @@ private struct PageColumn<Content: View>: View {
             .padding(.top, 60).padding(.bottom, 210)
             .frame(maxWidth: .infinity)
         }
+        .qhListColumn()
         .scrollIndicators(.hidden)
     }
 }

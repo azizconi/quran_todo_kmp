@@ -64,6 +64,7 @@ struct TajweedLegendSheet: View {
             }
             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x5).padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .qhSheetStyle([.large])
     }
 

@@ -40,6 +40,7 @@ struct MySurahsScreen: View {
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
+                .qhListColumn()
             }
         }
         .background(qh.colors.bg.ignoresSafeArea())

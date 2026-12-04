@@ -238,6 +238,7 @@ struct PlanScreen: View {
             }
             Color.clear.frame(height: 96).plan(top: 0)
         }
+        .qhListColumn()
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)

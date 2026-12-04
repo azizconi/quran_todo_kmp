@@ -23,6 +23,7 @@ private struct QhListBackground: ViewModifier {
         content.scrollContentBackground(.hidden)
             // Room under the floating tab bar: the last row never ends beneath it.
             .contentMargins(.bottom, QhSpacing.x6, for: .scrollContent)
+            .qhListColumn()
             .background((grouped ? qh.colors.bgGrouped : qh.colors.bg).ignoresSafeArea())
     }
 }

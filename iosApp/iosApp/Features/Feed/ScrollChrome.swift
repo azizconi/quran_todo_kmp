@@ -374,6 +374,7 @@ struct ScrollShareSheet: View {
                 }
                 .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x4)
             }
+            .qhListColumn(QhAdaptive.reading)
             .navigationTitle(r.share)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { closeButton } }

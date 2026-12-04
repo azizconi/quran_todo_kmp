@@ -493,6 +493,7 @@ struct PassageScroll<Header: View>: View {
                 }
                 .padding(.bottom, QhSpacing.x4)
             }
+            .qhListColumn()
             .onChange(of: current) { _, ayah in
                 guard let ayah else { return }
                 if reduced { proxy.scrollTo(ayah, anchor: .center) } else { withAnimation(QhMotion.gentle) { proxy.scrollTo(ayah, anchor: .center) } }

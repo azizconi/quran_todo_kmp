@@ -53,6 +53,7 @@ struct StepColumn<Content: View>: View {
             .padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x4)
             .frame(maxWidth: .infinity)
         }
+        .qhListColumn()
         .scrollIndicators(.hidden)
         .contentMargins(.bottom, inset, for: .scrollContent)
     }

@@ -126,6 +126,8 @@ private struct ReaderContent: View {
     @State private var enter: CGFloat = 0
     /// The hand-over to the next surah runs: the list rides up until the card is at the top, then the card dissolves (`goNextSurah`).
     @State private var leaving = false
+    /// The height of this window (not the screen: Split View and Stage Manager windows are smaller).
+    @State private var viewportHeight: CGFloat = 0
     @State private var cardFade: CGFloat = 1
     @State private var meaning: (ayah: Int, word: Int)?
     @State private var sheetAfter: ReaderSheet?
@@ -177,12 +179,14 @@ private struct ReaderContent: View {
                         .padding(.bottom, QhSpacing.x4)
                         .id(total)
                     // Room under the card while it rides to the top (the end of a list cannot otherwise scroll past its last row).
-                    if leaving { Color.clear.frame(height: UIScreen.main.bounds.height) }
+                    if leaving { Color.clear.frame(height: viewportHeight) }
                 }
                 // The rows are measured in the coordinates of the content: they change when the layout does, not while scrolling.
                 .coordinateSpace(name: space)
             }
+            .qhListColumn(QhAdaptive.reading)
             .scrollDismissesKeyboard(.interactively)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onScrollPhaseChange { _, phase in scrollPhaseChanged(phase) }
             .onScrollGeometryChange(for: ReadingLine.Metrics.self) { g in
                 ReadingLine.Metrics(offsetY: g.contentOffset.y, contentHeight: g.contentSize.height, containerHeight: g.containerSize.height,

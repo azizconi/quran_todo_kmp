@@ -74,6 +74,7 @@ struct RamadanHubScreen: View {
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.hubTitle)
         .navigationBarTitleDisplayMode(.large)
@@ -149,6 +150,7 @@ struct RamadanNightsScreen: View {
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.nightsTitle)
         .navigationBarTitleDisplayMode(.large)
@@ -251,6 +253,7 @@ struct KhatmByPrayersScreen: View {
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.prayersTitle)
         .navigationBarTitleDisplayMode(.large)
@@ -372,6 +375,7 @@ struct RamadanSummaryScreen: View {
             .padding(.top, QhSpacing.x2)
             .padding(.bottom, QhSpacing.x8)
         }
+        .qhListColumn()
         .background(qh.colors.bg)
         .navigationTitle(c.summaryTitle)
         .navigationBarTitleDisplayMode(.large)
