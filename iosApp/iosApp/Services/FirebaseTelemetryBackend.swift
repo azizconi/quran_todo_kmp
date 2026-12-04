@@ -15,10 +15,13 @@ import Foundation
 enum FirebaseTelemetryBackend {
     /// Registers the backend with the shared layer. Call it once in `ServicesBootstrap.register()`, before the first event.
     ///
-    /// A Debug build never reaches Firebase, so the production project shows only real users (as on Android): Firebase is not even
-    /// configured (no automatic `first_open`/`session_start`, no Crashlytics), and the events are printed to the Xcode console.
+    /// A Debug build and any build in the Simulator (Release ones too: agents and screenshot runs use them) never reach Firebase, so the
+    /// production project shows only real devices (as on Android): Firebase is not even configured (no automatic
+    /// `first_open`/`session_start`, no Crashlytics), and the events are printed to the Xcode console.
+    /// TestFlight builds do reach Firebase (their crashes matter), tagged with the user property `build_channel = testflight`
+    /// (App Store installs get `app_store`), so reports can leave them out.
     static func register() {
-        #if DEBUG
+        #if DEBUG || targetEnvironment(simulator)
         IosTelemetry.shared.register(backend: ConsoleBackend())
         #elseif canImport(FirebaseAnalytics)
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
@@ -27,8 +30,8 @@ enum FirebaseTelemetryBackend {
     }
 }
 
-#if DEBUG
-/// Debug builds: the events are printed to the console and never leave the device.
+#if DEBUG || targetEnvironment(simulator)
+/// Debug and Simulator builds: the events are printed to the console and never leave the device.
 private final class ConsoleBackend: NSObject, IosTelemetryBackend {
     func setCollectionEnabled(enabled: Bool) {}
 
@@ -63,6 +66,21 @@ private final class Backend: NSObject, IosTelemetryBackend {
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(true)
         #endif
         super.init()
+        tagBuildChannel()
+    }
+
+    /// TestFlight (and ad hoc) installs have a sandbox receipt; App Store installs have the production one.
+    private static var buildChannel: String {
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "app_store"
+    }
+
+    /// Set again after `resetAnalyticsData`, which drops user properties.
+    private func tagBuildChannel() {
+        let channel = Self.buildChannel
+        Analytics.setUserProperty(channel, forName: "build_channel")
+        #if canImport(FirebaseCrashlytics)
+        Crashlytics.crashlytics().setCustomValue(channel, forKey: "build_channel")
+        #endif
     }
 
     func setCollectionEnabled(enabled: Bool) {
@@ -71,6 +89,7 @@ private final class Backend: NSObject, IosTelemetryBackend {
 
     func clearStoredData() {
         Analytics.resetAnalyticsData()
+        tagBuildChannel()
     }
 
     func logEvent(name: String, params: [String: String]) {
