@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
@@ -338,7 +339,11 @@ private fun HomeContent(
     // -- Bottom: the tab bar (which owns the navigation-bar inset) and the floating mini player of the scaffold ----------
     val imeInsets = WindowInsets.ime
     val bottomPadding by animateDpAsState(
-        targetValue = listBottomPadding(0.dp, playerVisible = player != null, fontScale = density.fontScale),
+        // With the side rail (wide windows) there is no bar below that owns the navigation inset.
+        targetValue = listBottomPadding(
+            if (tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current.wide) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp,
+            playerVisible = player != null, fontScale = density.fontScale,
+        ),
         animationSpec = QhMotion.gentle<Dp>().orSnap(),
         label = "list-bottom-padding",
     )
@@ -431,7 +436,8 @@ private fun HomeContent(
                 .fillMaxSize()
                 .padding(top = collapsedBar)
                 .nestedScroll(dismissKeyboardOnScroll),
-            contentPadding = PaddingValues(bottom = bottomPadding),
+            // Wide windows: the list scrolls over the whole tab, its rows sit in a centred readable column.
+            contentPadding = PaddingValues(start = tj.app.quran_todo.ui.navigation.tabColumnSidePadding(), end = tj.app.quran_todo.ui.navigation.tabColumnSidePadding(), bottom = bottomPadding),
         ) {
             item(key = "title-space", contentType = "space") { Spacer(Modifier.height(titleBlock)) }
 

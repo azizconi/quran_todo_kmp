@@ -20,6 +20,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.ui.unit.LayoutDirection
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -160,6 +170,68 @@ internal fun MainTabBar(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = QhSpacing.x1 / 2),
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The side rail of the tabs on wide windows (docs/redesign/ADAPTIVE_PLAN.md, package A): the same items as [MainTabBar], stacked
+ * near the top, on the start side. The status bar, the navigation bar and the display cutout are padded inside; Today comes and goes
+ * with shrinkVertically + fade.
+ */
+@Composable
+internal fun MainTabRail(
+    selected: TabId,
+    config: TabConfig,
+    onSelect: (TabId) -> Unit,
+    copy: TabsCopy,
+    modifier: Modifier = Modifier,
+) {
+    val colors = QhTheme.colors
+    val labels = remember(copy) { MainTabLabels.of(copy) }
+    val reduced = LocalReducedMotion.current
+    val haptics = LocalHaptics.current
+    val slots = if (config.todayFirst) listOf(TabId.TODAY, TabId.QURAN, TabId.SETTINGS) else listOf(TabId.QURAN, TabId.TODAY, TabId.SETTINGS)
+    var firstPass by remember { mutableStateOf(true) }
+    LaunchedEffect(config.todayVisible) {
+        if (firstPass) firstPass = false else haptics.perform(HapticKind.Tick)
+    }
+    val shown = config.order()
+    Column(
+        modifier
+            .fillMaxHeight()
+            .width(AdaptiveWidths.rail)
+            .background(colors.bg)
+            .drawBehind {
+                // A hairline on the end side, as the border of the bar.
+                val x = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width
+                drawLine(colors.hairline, Offset(x, 0f), Offset(x, size.height), strokeWidth = 0.5.dp.toPx())
+            }
+            .windowInsetsPadding(
+                WindowInsets.displayCutout.union(WindowInsets.statusBars).union(WindowInsets.navigationBars)
+                    .only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
+            )
+            .padding(horizontal = QhSpacing.x1, vertical = QhSpacing.x3)
+            .semantics { contentDescription = copy.barDescription },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(QhSpacing.x2),
+    ) {
+        slots.forEach { tab ->
+            key(tab) {
+                AnimatedVisibility(
+                    visible = tab in shown,
+                    enter = if (reduced) EnterTransition.None else expandVertically(QhMotion.snappy()) + fadeIn(QhMotion.snappy()),
+                    exit = if (reduced) ExitTransition.None else shrinkVertically(QhMotion.snappy()) + fadeOut(QhMotion.snappy()),
+                ) {
+                    TabItem(
+                        tab = tab,
+                        label = labels.of(tab),
+                        selected = tab == selected,
+                        onClick = tracked("main_tab_rail_select") { onSelect(tab) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }

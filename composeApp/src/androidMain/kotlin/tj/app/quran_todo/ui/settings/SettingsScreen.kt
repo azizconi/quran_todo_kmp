@@ -57,6 +57,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
+import tj.app.quran_todo.ui.adaptive.readableWidth
 import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.components.QhLargeTopBar
 import tj.app.quran_todo.ui.components.QhRowDivider
@@ -137,9 +138,11 @@ fun SettingsScreen(
                     top = with(density) { expandedBarPx.toDp() } + QhSpacing.x2,
                     bottom = tabBottomSpace ?: (navigationBottom + QhSpacing.x8),
                 )
-                .padding(horizontal = QhSpacing.screen),
-            verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
         ) {
+          Column(
+            Modifier.readableWidth().padding(horizontal = QhSpacing.screen),
+            verticalArrangement = Arrangement.spacedBy(QhSpacing.x5),
+          ) {
             FeaturesCard(
                 title = hub.featuresTitle,
                 subtitle = hub.featuresSubtitle,
@@ -161,6 +164,7 @@ fun SettingsScreen(
                 QhRowDivider()
                 HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, tracked("settings_hub_about") { onOpenPage(SettingsPageId.About) })
             }
+          }
         }
         QhLargeTopBar(
             backdrop = QhTheme.colors.bgGrouped,
