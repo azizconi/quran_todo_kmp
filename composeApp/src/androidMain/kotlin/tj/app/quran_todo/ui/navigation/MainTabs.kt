@@ -57,6 +57,7 @@ import tj.app.quran_todo.ui.today.TodayActions
 import tj.app.quran_todo.ui.today.TodayScreen
 import androidx.compose.foundation.layout.PaddingValues
 import tj.app.quran_todo.ui.navigation.SettingsPageId
+import tj.app.quran_todo.ui.settings.SettingsPanes
 import tj.app.quran_todo.ui.settings.SettingsScreen
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -178,9 +179,14 @@ fun MainTabs(
                             onOpenTextSize = actions.openTextSize,
                         )
 
-                        TabId.SETTINGS -> SettingsScreen(
+                        TabId.SETTINGS -> SettingsPanes(
                             onOpenMyGoals = actions.openMyGoals,
                             onOpenPage = actions.openSettingsPage,
+                            onOpenTextSize = actions.openTextSize,
+                            onOpenDownloads = actions.openDownloads,
+                            onOpenNotes = actions.openNotes,
+                            onOpenPrivacy = actions.openPrivacy,
+                            onOpenSources = actions.openSources,
                             tabBottomSpace = listBottomPadding(navBottom, playerVisible = player != null, fontScale = density.fontScale),
                         )
                     }

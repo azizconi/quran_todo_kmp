@@ -162,13 +162,8 @@ import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
 import tj.app.quran_todo.ui.reminder.rememberReminderPermissionRequest
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.reader.ReaderScreen
-import tj.app.quran_todo.ui.settings.SettingsAboutPage
-import tj.app.quran_todo.ui.settings.SettingsDataPage
-import tj.app.quran_todo.ui.settings.SettingsLookPage
-import tj.app.quran_todo.ui.settings.SettingsReadingPage
-import tj.app.quran_todo.ui.settings.SettingsRemindersPage
+import tj.app.quran_todo.ui.settings.SettingsPageHost
 import tj.app.quran_todo.ui.settings.TextSizeScreen
-import tj.app.quran_todo.ui.features.FeaturesScreen
 import tj.app.quran_todo.ui.navigation.SettingsPageId
 import tj.app.quran_todo.ui.state.UiPrefs
 import tj.app.quran_todo.ui.theme.QhTheme
@@ -858,23 +853,16 @@ private fun AppNavigation() {
                     val page = entry.toRoute<Dest.SettingsPage>().page
                     val back = { navController.popOnce() }
                     ProvideNavScope {
-                        when (page) {
-                            SettingsPageId.Reading -> SettingsReadingPage(onBack = back)
-                            SettingsPageId.Look -> SettingsLookPage(onBack = back, onOpenTextSize = { navController.navigateOnce(Dest.TextSize) })
-                            SettingsPageId.Reminders -> SettingsRemindersPage(onBack = back)
-                            SettingsPageId.Data -> SettingsDataPage(
-                                onBack = back,
-                                onOpenDownloads = { navController.navigateOnce(Dest.Downloads) },
-                                onOpenNotes = { navController.navigateOnce(Dest.Notes) },
-                            )
-                            SettingsPageId.About -> SettingsAboutPage(
-                                onBack = back,
-                                onOpenFeatures = { navController.navigateOnce(Dest.SettingsPage(SettingsPageId.Features)) },
-                                onOpenPrivacy = { navController.navigateOnce(Dest.Privacy) },
-                                onOpenSources = { navController.navigateOnce(Dest.Sources) },
-                            )
-                            SettingsPageId.Features -> FeaturesScreen(onBack = back)
-                        }
+                        SettingsPageHost(
+                            page = page,
+                            onBack = back,
+                            onOpenTextSize = { navController.navigateOnce(Dest.TextSize) },
+                            onOpenDownloads = { navController.navigateOnce(Dest.Downloads) },
+                            onOpenNotes = { navController.navigateOnce(Dest.Notes) },
+                            onOpenFeatures = { navController.navigateOnce(Dest.SettingsPage(SettingsPageId.Features)) },
+                            onOpenPrivacy = { navController.navigateOnce(Dest.Privacy) },
+                            onOpenSources = { navController.navigateOnce(Dest.Sources) },
+                        )
                     }
                 }
                 composable<Dest.TextSize> {
