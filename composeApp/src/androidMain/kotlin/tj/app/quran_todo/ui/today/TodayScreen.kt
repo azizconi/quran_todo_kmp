@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.today
 
+import tj.app.quran_todo.ui.adaptive.landscape
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.analytics.trackedValue
 import androidx.compose.ui.platform.LocalContext
@@ -194,7 +195,13 @@ fun TodayScreen(
     LaunchedEffect(ui.addable.isEmpty(), addOpen) { if (addOpen && ui.addable.isEmpty() && ui.cards.isNotEmpty()) addOpen = false }
 
     // Wide windows: the list scrolls over the whole tab, the cards sit in a centred readable column.
-    val side = maxOf(QhSpacing.screen, tj.app.quran_todo.ui.navigation.tabColumnSidePadding())
+    // Landscape: two columns in a column of at most 1100dp; portrait wide: one column of 640dp with the small cards in pairs.
+    val windowLayout = tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current
+    val twoColumns = windowLayout.landscape && !editing
+    val side = maxOf(
+        QhSpacing.screen,
+        tj.app.quran_todo.ui.navigation.tabColumnSidePadding(if (twoColumns) TodayTwoColumnsMax else tj.app.quran_todo.ui.adaptive.AdaptiveWidths.content),
+    )
     Box(modifier.fillMaxSize().background(colors.bg)) {
         LazyColumn(
             state = listState,
@@ -217,7 +224,8 @@ fun TodayScreen(
             }
             // The banners first, at the very top (owner 2026-12-03); not while editing the cards.
             if (!editing) item(key = "banner") { tj.app.quran_todo.ui.banners.BannerCarousel(place = "today") }
-            item(key = "strip") {
+            // The goal strip (the rings) and the empty state, shared by the one-column and the two-column arrangements.
+            val stripContent: @Composable () -> Unit = {
                 if (editing) {
                     EditRow(
                         title = copy.stripRowTitle,
@@ -242,8 +250,7 @@ fun TodayScreen(
                     },
                 )
             }
-            if (ui.empty) {
-                item(key = "empty") {
+            val emptyContent: @Composable () -> Unit = {
                     EmptyToday(
                         copy = copy,
                         onHide = {
@@ -253,11 +260,9 @@ fun TodayScreen(
                         },
                         onAdd = { addOpen = true },
                     )
-                }
             }
-            // Outside the edit mode "Khatm" and "My plan" side by side stand as a pair of half-width cards (the mockup).
-            val groups = if (editing) displayed.map { listOf(it) } else pairedGroups(displayed)
-            items(groups, key = { it.first().key }) { group ->
+            // One group of cards: a single card or a pair of half-width cards.
+            val groupContent: @Composable androidx.compose.foundation.lazy.LazyItemScope.(List<TodayCardId>) -> Unit = { group ->
                 if (group.size == 2) {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
                         group.forEach { id ->
@@ -275,6 +280,33 @@ fun TodayScreen(
                         actions = actions, copy = copy, viewModel = viewModel, reorder = reorder, order = displayed, onRemove = removeWithUndo,
                     )
                 }
+            }
+            if (twoColumns) {
+                // Landscape: the lesson (or the first card) big on the start side; the rings, "Continue" and the rest on the other.
+                item(key = "columns") {
+                    val big = displayed.firstOrNull { it == TodayCardId.LESSON } ?: displayed.firstOrNull()
+                    val rest = displayed.filter { it != big }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+                        Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                            if (big != null) groupContent(listOf(big)) else if (ui.empty) emptyContent()
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                            stripContent()
+                            pairedGroups(rest).forEach { group -> groupContent(group) }
+                        }
+                    }
+                }
+            } else {
+                item(key = "strip") { stripContent() }
+                if (ui.empty) item(key = "empty") { emptyContent() }
+                // Outside the edit mode "Khatm" and "My plan" side by side stand as a pair of half-width cards (the mockup); on a wide
+                // window upright every small card joins a pair.
+                val groups = when {
+                    editing -> displayed.map { listOf(it) }
+                    windowLayout.wide -> wideGroups(displayed)
+                    else -> pairedGroups(displayed)
+                }
+                items(groups, key = { it.first().key }) { group -> groupContent(group) }
             }
             if (editing) {
                 item(key = "add-card") {
@@ -582,3 +614,6 @@ private const val SourceEdit = "edit"
 private const val SourceMenu = "menu"
 private const val SourceSheet = "sheet"
 private const val SourceEmpty = "empty"
+
+/** The widest the two columns of Today in landscape grow. */
+private val TodayTwoColumnsMax = 1100.dp

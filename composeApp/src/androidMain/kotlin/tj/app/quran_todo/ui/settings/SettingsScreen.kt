@@ -87,6 +87,8 @@ fun SettingsScreen(
     onOpenPage: (SettingsPageId) -> Unit,
     /** The bottom space of the list as a tab: the mini player is the only thing over it (the bar owns the navigation inset). Null: a pushed screen. */
     tabBottomSpace: Dp? = null,
+    /** List-detail (wide windows): the page open beside the list; its row is marked. */
+    selected: SettingsPageId? = null,
 ) {
     val language = LocalAppLanguage.current
     val copy = rememberSettingsCopy(language)
@@ -147,22 +149,23 @@ fun SettingsScreen(
                 title = hub.featuresTitle,
                 subtitle = hub.featuresSubtitle,
                 onClick = tracked("settings_screen_open_page") { onOpenPage(SettingsPageId.Features) },
+                selected = selected == SettingsPageId.Features,
             )
             QhCard(contentPadding = PaddingValues(0.dp)) {
-                HubRow(hub.rowGoals, goalsValue, Icons.Rounded.TrackChanges, TileGoals, stacked, tracked("settings_hub_goals", onOpenMyGoals))
+                HubRow(hub.rowGoals, goalsValue, Icons.Rounded.TrackChanges, TileGoals, stacked, tracked("settings_hub_goals", onOpenMyGoals), false)
                 QhRowDivider()
                 HubRow(
                     hub.rowReading, hub.translationValue(edition.name.of(language)), Icons.Rounded.MenuBook, TileReading, stacked,
-                    tracked("settings_hub_reading") { onOpenPage(SettingsPageId.Reading) },
+                    tracked("settings_hub_reading") { onOpenPage(SettingsPageId.Reading) }, selected == SettingsPageId.Reading,
                 )
                 QhRowDivider()
-                HubRow(hub.rowLook, null, Icons.Rounded.TextFields, TileLook, stacked, tracked("settings_hub_look") { onOpenPage(SettingsPageId.Look) })
+                HubRow(hub.rowLook, null, Icons.Rounded.TextFields, TileLook, stacked, tracked("settings_hub_look") { onOpenPage(SettingsPageId.Look) }, selected == SettingsPageId.Look)
                 QhRowDivider()
-                HubRow(hub.rowReminders, reminderValue, Icons.Rounded.Alarm, TileReminders, stacked, tracked("settings_hub_reminders") { onOpenPage(SettingsPageId.Reminders) })
+                HubRow(hub.rowReminders, reminderValue, Icons.Rounded.Alarm, TileReminders, stacked, tracked("settings_hub_reminders") { onOpenPage(SettingsPageId.Reminders) }, selected == SettingsPageId.Reminders)
                 QhRowDivider()
-                HubRow(hub.rowData, null, Icons.Rounded.Storage, TileData, stacked, tracked("settings_hub_data") { onOpenPage(SettingsPageId.Data) })
+                HubRow(hub.rowData, null, Icons.Rounded.Storage, TileData, stacked, tracked("settings_hub_data") { onOpenPage(SettingsPageId.Data) }, selected == SettingsPageId.Data)
                 QhRowDivider()
-                HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, tracked("settings_hub_about") { onOpenPage(SettingsPageId.About) })
+                HubRow(hub.rowAbout, null, Icons.Rounded.Info, TileAbout, stacked, tracked("settings_hub_about") { onOpenPage(SettingsPageId.About) }, selected == SettingsPageId.About)
             }
           }
         }
@@ -205,13 +208,13 @@ private fun SolidTile(icon: ImageVector, color: Color, size: Dp, iconSize: Dp, r
 
 /** The big card on top: what the app can do. It opens the page of the features. */
 @Composable
-private fun FeaturesCard(title: String, subtitle: String, onClick: () -> Unit) {
+private fun FeaturesCard(title: String, subtitle: String, onClick: () -> Unit, selected: Boolean = false) {
     val colors = QhTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
             .clip(QhTheme.shapes.xl)
-            .background(colors.surface)
+            .background(if (selected) colors.primaryContainer else colors.surface)
             .pressable(onClick = onClick, shape = QhTheme.shapes.xl, role = Role.Button)
             .heightIn(min = 72.dp)
             .padding(QhSpacing.x4),
@@ -241,12 +244,14 @@ private fun HubRow(
     tile: Color,
     stacked: Boolean,
     onClick: () -> Unit,
+    selected: Boolean,
 ) {
     val colors = QhTheme.colors
     val shownValue = value?.takeIf { it.isNotBlank() }
     Row(
         Modifier
             .fillMaxWidth()
+            .background(if (selected) colors.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
             .pressable(onClick = onClick, scale = 0.99f, role = Role.Button)
             .heightIn(min = 56.dp)
             .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x3),

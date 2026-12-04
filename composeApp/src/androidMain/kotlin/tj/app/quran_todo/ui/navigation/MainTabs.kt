@@ -16,12 +16,16 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.widthIn
 import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
+import tj.app.quran_todo.ui.adaptive.LocalSearchRequests
 import tj.app.quran_todo.ui.adaptive.LocalWindowLayout
+import tj.app.quran_todo.ui.adaptive.ShellKeys
+import tj.app.quran_todo.ui.adaptive.shellKeyboard
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -43,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.ui.player.PlayerViewModel
+import tj.app.quran_todo.ui.home.QuranPanes
 import tj.app.quran_todo.ui.home.QuranTab
 import tj.app.quran_todo.ui.home.components.MiniPlayerHost
 import tj.app.quran_todo.ui.home.components.listBottomPadding
@@ -56,6 +61,7 @@ import tj.app.quran_todo.ui.today.TodayActions
 import tj.app.quran_todo.ui.today.TodayScreen
 import androidx.compose.foundation.layout.PaddingValues
 import tj.app.quran_todo.ui.navigation.SettingsPageId
+import tj.app.quran_todo.ui.settings.SettingsPanes
 import tj.app.quran_todo.ui.settings.SettingsScreen
 import tj.app.quran_todo.ui.theme.QhTheme
 
@@ -116,9 +122,25 @@ class MainTabActions(
  * The bar is hidden while the keyboard is up. System back on a tab other than the launch tab goes to it; on the launch tab it is not
  * taken here, so the app is left. The floating mini player sits above the bar on all tabs.
  */
-@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainTabs(
+    selected: TabId,
+    config: TabConfig,
+    onSelect: (TabId) -> Unit,
+    actions: MainTabActions,
+) {
+    // Keyboard (tablet, fold, Chromebook): Ctrl+F asks the tab for its search, Esc and Ctrl+[ go back.
+    val keys = remember { ShellKeys() }
+    CompositionLocalProvider(LocalSearchRequests provides keys.searchRequests) {
+        Box(Modifier.fillMaxSize().shellKeyboard(keys)) {
+            MainTabsBody(selected, config, onSelect, actions)
+        }
+    }
+}
+
+@OptIn(KoinExperimentalAPI::class)
+@Composable
+private fun MainTabsBody(
     selected: TabId,
     config: TabConfig,
     onSelect: (TabId) -> Unit,
@@ -165,8 +187,8 @@ fun MainTabs(
                             ),
                         )
 
-                        TabId.QURAN -> QuranTab(
-                            onOpenReader = actions.openReader,
+                        // Wide windows: the list of surahs and the opened surah side by side (or the list sliding in over it).
+                        TabId.QURAN -> QuranPanes(
                             onOpenFeed = actions.openFeed,
                             onOpenCatalog = actions.openCatalog,
                             onOpenLesson = actions.openLesson,
@@ -174,11 +196,17 @@ fun MainTabs(
                             onOpenBookmarks = actions.openBookmarks,
                             onOpenNotes = actions.openNotes,
                             onOpenDownloads = actions.openDownloads,
+                            onOpenTextSize = actions.openTextSize,
                         )
 
-                        TabId.SETTINGS -> SettingsScreen(
+                        TabId.SETTINGS -> SettingsPanes(
                             onOpenMyGoals = actions.openMyGoals,
                             onOpenPage = actions.openSettingsPage,
+                            onOpenTextSize = actions.openTextSize,
+                            onOpenDownloads = actions.openDownloads,
+                            onOpenNotes = actions.openNotes,
+                            onOpenPrivacy = actions.openPrivacy,
+                            onOpenSources = actions.openSources,
                             tabBottomSpace = listBottomPadding(navBottom, playerVisible = player != null, fontScale = density.fontScale),
                         )
                     }

@@ -1,5 +1,6 @@
 package tj.app.quran_todo.ui.about
 
+import tj.app.quran_todo.ui.adaptive.LocalPaneEmbedded
 import tj.app.quran_todo.common.analytics.tracked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -85,13 +86,16 @@ internal fun AboutScaffold(
                 // Only an unscrolled bar is fully expanded.
                 if (scrollState.value == 0) expandedBarPx = size.height
             },
-            navigation = {
+            // In a pane beside the list of settings there is nothing to go back to.
+            navigation = if (LocalPaneEmbedded.current) null else {
+              {
                 QhIconButton(
                     icon = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = backLabel,
                     onClick = tracked("about_scaffold_back", onBack),
                     filled = false,
                 )
+              }
             },
         )
     }

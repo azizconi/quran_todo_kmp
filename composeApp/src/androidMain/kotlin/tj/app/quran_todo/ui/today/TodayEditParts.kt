@@ -117,6 +117,28 @@ internal fun pairedGroups(cards: List<TodayCardId>): List<List<TodayCardId>> {
     return result
 }
 
+/**
+ * A wide window upright: the cards that are big stay alone ("Continue", the lesson, the ayah of the day and the meanings); every
+ * other (small) card joins the next small one in a pair of half-width cards.
+ */
+internal fun wideGroups(cards: List<TodayCardId>): List<List<TodayCardId>> {
+    val big = setOf(TodayCardId.CONTINUE, TodayCardId.LESSON, TodayCardId.DAY_AYAH, TodayCardId.MEANING_FEED)
+    val result = mutableListOf<List<TodayCardId>>()
+    var i = 0
+    while (i < cards.size) {
+        val a = cards[i]
+        val b = cards.getOrNull(i + 1)
+        if (a !in big && b != null && b !in big) {
+            result.add(listOf(a, b))
+            i += 2
+        } else {
+            result.add(listOf(a))
+            i += 1
+        }
+    }
+    return result
+}
+
 /** The caption of a collapsed row of the edit mode: the place, the lesson line or the hint of the card. */
 internal fun editCaption(id: TodayCardId, ui: TodayUi, home: tj.app.quran_todo.ui.home.HomeUi, copy: tj.app.quran_todo.ui.i18n.TodayCopy): String = when (id) {
     TodayCardId.CONTINUE -> home.continueItem?.let { if (it.isFresh) it.name else "${it.name} · ${it.surah}:${it.ayah}" } ?: copy.cardHint(id)
