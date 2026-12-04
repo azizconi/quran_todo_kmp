@@ -30,6 +30,8 @@ struct BannerCarousel: View {
     let place: String
     /// Opens the banner's link: `quranhifz://…` through the router, `https://` in the browser.
     let onOpen: (URL) -> Void
+    /// A fixed height (Today, TODAY_V2_PLAN §7) instead of the 2:1 frame; a banner without a photo is then drawn as one row.
+    var height: CGFloat? = nil
     @State private var page: String?
     /// A banner whose feature intro is open: its link opens when the intro closes with «Начать».
     @State private var intro: BannerIntro?
@@ -45,12 +47,12 @@ struct BannerCarousel: View {
             VStack(spacing: QhSpacing.x2) {
                 TabView(selection: Binding(get: { current }, set: { page = $0 })) {
                     ForEach(banners, id: \.banner.id) { choice in
-                        BannerPage(choice: choice, onOpen: { open(choice) })
+                        BannerPage(choice: choice, compact: height != nil, onOpen: { open(choice) })
                             .tag(choice.banner.id)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .aspectRatio(2, contentMode: .fit)
+                .modifier(BannerFrame(height: height))
                 if banners.count > 1 {
                     HStack(spacing: 6) {
                         ForEach(ids, id: \.self) { id in
@@ -141,8 +143,16 @@ struct BannerIntro: Identifiable {
 }
 
 /// One page of the carousel: the photo (or the card of a banner without a photo) in the 2:1 frame. The whole page is the button.
+private struct BannerFrame: ViewModifier {
+    let height: CGFloat?
+    func body(content: Content) -> some View {
+        if let height { content.frame(height: height) } else { content.aspectRatio(2, contentMode: .fit) }
+    }
+}
+
 private struct BannerPage: View {
     let choice: BannerChoice
+    var compact = false
     let onOpen: () -> Void
     @Environment(\.qh) private var qh
 
@@ -168,7 +178,37 @@ private struct BannerPage: View {
     }
 
     /// A banner without a photo: the icon on top, the title, a line and the button words at the bottom.
-    private var card: some View {
+    @ViewBuilder private var card: some View {
+        if compact { compactCard } else { fullCard }
+    }
+
+    /// The low frame of Today: the icon at the left, the title, the line and the button words at the right.
+    private var compactCard: some View {
+        HStack(alignment: .center, spacing: QhSpacing.x3) {
+            Image(systemName: BannerCarousel.symbol(choice.banner.art))
+                .qhIcon(20, weight: .semibold, relativeTo: .title3)
+                .foregroundStyle(qh.colors.primary)
+                .frame(width: 44, height: 44)
+                .background(qh.colors.primary.opacity(0.12), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(choice.text.title).qhText({ $0.title2 }).lineLimit(2)
+                if !choice.text.body.isEmpty {
+                    Text(choice.text.body).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2)
+                }
+                if !choice.text.button.isEmpty {
+                    HStack(spacing: 2) {
+                        Text(choice.text.button).qhText({ $0.callout }, color: { $0.primary }).fontWeight(.semibold)
+                        Image(systemName: "chevron.forward").qhIcon(12, weight: .semibold, relativeTo: .footnote).foregroundStyle(qh.colors.primary)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, QhSpacing.card)
+    }
+
+    private var fullCard: some View {
         VStack(alignment: .leading, spacing: QhSpacing.x1) {
             Image(systemName: BannerCarousel.symbol(choice.banner.art))
                 .qhIcon(20, weight: .semibold, relativeTo: .title3)

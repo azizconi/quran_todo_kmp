@@ -168,46 +168,14 @@ struct TodayCardContent: View {
 
     // MARK: Ayah of the day (phase 4)
 
-    /// «Аят дня»: the Arabic in the reading face, the translation (cut by lines only, never edited), its place and its source (the whole card opens the meaning).
+    /// «Аят дня» (TODAY_V2_PLAN §5): gold label, the place, the Arabic, the translation, «Слушать», «Тафсир» and the share icon.
     @ViewBuilder private var dayAyahCard: some View {
         let ref = ui.dayAyah
         let open = { actions.openDayAyah(Int(ref.surah), Int(ref.ayah)) }
         if let text = ui.dayAyahText {
-            let face = ReadingPrefs.shared.face
-            QhCard(padding: QhSpacing.card) {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Button(action: { Track.tap("today_open_3"); open() }) {
-                        VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(copy.today.cardTitle(card: .dayAyah)).qhText({ $0.title2 }, color: { $0.primary })
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityAddTraits(.isHeader)
-                                Spacer(minLength: QhSpacing.x2)
-                                Text("\(ref.surah):\(ref.ayah)").qhText({ $0.callout }, color: { $0.inkSecondary })
-                            }
-                            Text(QuranGlyphs.prepare(text.arabic, face: face))
-                                .qhArabic(qh.type.quranBody(face, size: 24), color: qh.colors.ink)
-                                // The Quran is never cut with an ellipsis. Under the right-to-left environment `.leading` is the right edge.
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .environment(\.layoutDirection, .rightToLeft)
-                            if let translation = text.translation {
-                                Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
-                                    .lineLimit(6)
-                                    .translationAlignment(translation)
-                            }
-                            if let source = text.source {
-                                Text(source).qhText({ $0.callout }, color: { $0.inkTertiary })
-                                    .multilineTextAlignment(.leading)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+            DayAyahCard(surah: Int(ref.surah), ayah: Int(ref.ayah), text: text, onOpen: { Track.tap("today_open_3"); open() },
+                        onListen: { Track.tap("today_day_ayah_listen"); home.listen(surah: Int(ref.surah), readAyah: Int(ref.ayah)) },
+                        onTafsir: { Track.tap("today_day_ayah_tafsir"); open() })
         } else {
             link(.dayAyah, subtitle: "\(ref.surah):\(ref.ayah) · \(copy.today.cardHint(card: .dayAyah))", action: open)
         }
@@ -323,5 +291,75 @@ struct TodayEditChrome<Content: View>: View {
                 withAnimation(nil) { tilt = false }
             }
         }
+    }
+}
+
+/// The ayah of the day as the mockup draws it. The Arabic is never cut with an ellipsis.
+struct DayAyahCard: View {
+    let surah: Int
+    let ayah: Int
+    let text: DayAyahText
+    let onOpen: () -> Void
+    let onListen: () -> Void
+    let onTafsir: () -> Void
+
+    @Environment(Copy.self) private var copy
+    @Environment(\.qh) private var qh
+
+    var body: some View {
+        let face = ReadingPrefs.shared.face
+        let reference = "\(surah):\(ayah)"
+        let share = [text.arabic, text.translation, reference].compactMap { $0 }.joined(separator: "\n\n")
+        MockSurface(padding: EdgeInsets(top: 16, leading: 18, bottom: 12, trailing: 18)) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(copy.today.cardTitle(card: .dayAyah)).qhText({ $0.label }, color: { $0.gold })
+                            .fontWeight(.bold).textCase(.uppercase).tracking(0.6)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: QhSpacing.x2)
+                        Text(reference).qhText({ $0.callout }, color: { $0.inkSecondary }).qhTabular()
+                    }
+                    Text(QuranGlyphs.prepare(text.arabic, face: face))
+                        .qhArabic(qh.type.quranBody(face, size: 26), color: qh.colors.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.layoutDirection, .rightToLeft)
+                    if let translation = text.translation {
+                        Text(translation).qhText({ $0.body }, color: { $0.inkSecondary })
+                            .lineLimit(3)
+                            .translationAlignment(translation)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            HStack(spacing: QhSpacing.x2) {
+                pill(copy.feed.listen, icon: "play.fill", action: onListen)
+                pill(copy.tafsir.title, icon: "text.book.closed", action: onTafsir)
+                Spacer(minLength: 0)
+                ShareLink(item: share) {
+                    Image(systemName: "square.and.arrow.up").qhIcon(17, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary)
+                        .frame(width: 44, height: 44)
+                }
+                .trackTap("today_day_ayah_share")
+                .accessibilityLabel(copy.feed.share)
+            }
+            .padding(.top, QhSpacing.x3)
+        }
+    }
+
+    private func pill(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: { QhHaptics.shared.perform(.tick); action() }) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).qhIcon(13, weight: .semibold, relativeTo: .footnote).accessibilityHidden(true)
+                Text(title).qhText({ $0.callout }, color: { $0.primary }).fontWeight(.semibold).lineLimit(1)
+            }
+            .foregroundStyle(qh.colors.primary)
+            .padding(.horizontal, 14).frame(minHeight: 40)
+            .background(qh.colors.primaryContainer, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }

@@ -15,9 +15,15 @@ struct SeasonHomeCard: View {
     var onOpenSummary: () -> Void = {}
     let onOpenLesson: () -> Void
     let onOpenReader: (Int, Int) -> Void
+    /// The last row of the plan of the day on Today (TODAY_V2_PLAN §3): a gold arch tile, the title, «По желанию», the chevron.
+    var asPlanRow = false
 
     var body: some View {
-        if let card = model.ui.value.card {
+        if let card = model.ui.value.card, asPlanRow {
+            planRow(card)
+                .task(id: card.id) { model.vm.track(event: "season_card_shown") }
+                .task { khatm.bind(toaster: env.toaster, copy: copy) }
+        } else if let card = model.ui.value.card {
             let c = copy.season
             let title = c.cardTitle(card: card)
             let body = c.cardBody(card: card)
@@ -56,6 +62,47 @@ struct SeasonHomeCard: View {
             .accessibilityElement(children: .contain)
             .task(id: card.id) { model.vm.track(event: "season_card_shown") }
             .task { khatm.bind(toaster: env.toaster, copy: copy) }
+        }
+    }
+
+    private func planRow(_ card: SeasonCard) -> some View {
+        let c = copy.season
+        let title = c.cardTitle(card: card)
+        let tappable = c.cardAction(card: card) != nil
+        return HStack(alignment: .center, spacing: 0) {
+            Button { Track.tap("today_season_row"); act(card) } label: {
+                HStack(alignment: .center, spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 9, style: .continuous).fill(qh.colors.goldContainer)
+                        ArchShape().stroke(qh.colors.gold, lineWidth: 1.6).frame(width: 13, height: 16)
+                    }
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(copy.today.stepOptional).qhText({ $0.callout }, color: { $0.inkSecondary })
+                    }
+                    .padding(.vertical, 10)
+                    Spacer(minLength: 0)
+                    if tappable {
+                        Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
+                            .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
+                    }
+                }
+                .frame(minHeight: 64)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!tappable)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title). \(copy.today.stepOptional)")
+            .accessibilityAddTraits(tappable ? .isButton : [])
+            Button { Track.tap("season_dismiss"); model.vm.dismiss() } label: {
+                Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
+                    .frame(width: 36, height: QhSpacing.minTouch)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(c.dismiss)
         }
     }
 
