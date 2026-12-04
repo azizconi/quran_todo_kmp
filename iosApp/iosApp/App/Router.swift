@@ -230,7 +230,7 @@ extension Route {
     var surahNumber: Int? {
         switch self {
         case let .reader(surah, _, _, _, _, _): return surah
-        case let .mushaf(_, key): return key.flatMap { $0.split(separator: ":").first.flatMap { Int($0) } }
+        case let .mushaf(m): return m.ayahKey.flatMap { $0.split(separator: ":").first.flatMap { Int($0) } }
         default: return nil
         }
     }
