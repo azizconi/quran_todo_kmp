@@ -27,6 +27,11 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import tj.app.quran_todo.ui.ayah.shareAyahText
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -168,45 +173,63 @@ internal fun TodayCardBody(
     }
 }
 
-/** "Ayah of the day": the Arabic in the mushaf font, the translation cut to three lines by the layout only, its source, and the link to the meaning. */
+/**
+ * "Ayah of the day" as the mockup draws it: a gold small-caps label with the reference at the end, the Arabic in the mushaf font at the
+ * right edge (the whole ayah, never cut), the translation in three lines at most, and the buttons Listen, Tafsir and Share.
+ */
 @Composable
-private fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahText, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
+internal fun DayAyahCard(surah: Int, ayah: Int, surahName: String, text: DayAyahText, copy: TodayCopy, actions: TodayActions, modifier: Modifier) {
     val colors = QhTheme.colors
     val type = QhTheme.type
     val quranFont = getQuranFontFamily()
+    val context = LocalContext.current
+    val player = koinViewModel<PlayerViewModel>()
     val title = copy.cardTitle(TodayCardId.DAY_AYAH)
-    QhCard(
-        modifier = modifier.fillMaxWidth(),
-        onClick = tracked("day_ayah_card_open_day_ayah") { actions.openDayAyah(surah, ayah) },
-    ) {
-        Text(
-            text = "$title · ${copy.dayAyahReference(surahName, surah, ayah)}",
-            style = type.label,
-            color = colors.primary,
-        )
-        Spacer(Modifier.height(QhSpacing.x2))
+    val reference = copy.dayAyahReference(surahName, surah, ayah)
+    val open = tracked("day_ayah_card_open_day_ayah") { actions.openDayAyah(surah, ayah) }
+    val listen = tracked("day_ayah_listen") { player.listenFrom(surah, ayah) }
+    val tafsir = tracked("day_ayah_tafsir") { actions.openDayAyah(surah, ayah) }
+    val share = tracked("day_ayah_share") {
+        context.shareAyahText(buildString {
+            append(text.arabic)
+            if (!text.translation.isNullOrBlank()) append("\n\n").append(text.translation)
+            append("\n\n").append(reference)
+        })
+    }
+    MockCard(modifier = modifier.fillMaxWidth(), onClick = open) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title.uppercase(),
+                style = type.label.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
+                color = colors.gold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(text = reference, style = type.label, color = colors.inkSecondary)
+        }
+        Spacer(Modifier.height(10.dp))
         Text(
             text = displayQuranText(text.arabic),
-            style = type.quranBody(quranFont, 22.sp),
+            style = type.quranBody(quranFont, 24.sp).copy(textAlign = TextAlign.Right),
             color = colors.ink,
             // Quran text is never cut with an ellipsis: the whole ayah is shown.
             modifier = Modifier.fillMaxWidth(),
         )
         if (!text.translation.isNullOrBlank()) {
-            Spacer(Modifier.height(QhSpacing.x2))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = text.translation,
                 style = type.callout,
                 color = colors.inkSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                // A right-to-left translation stands at the right edge (MORE_LANGUAGES_PLAN, stage 5).
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (!text.source.isNullOrBlank()) {
-            Spacer(Modifier.height(QhSpacing.x1))
-            Text(text = text.source, style = type.label, color = colors.inkTertiary)
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QhButton(copy.listenPlay, listen, variant = QhButtonVariant.Tonal, size = QhButtonSize.M, icon = Icons.Rounded.Headphones, modifier = Modifier.weight(1f))
+            QhButton(copy.dayAyahTafsir, tafsir, variant = QhButtonVariant.Tonal, size = QhButtonSize.M, icon = Icons.AutoMirrored.Rounded.MenuBook, modifier = Modifier.weight(1f))
+            QhIconButton(icon = Icons.Rounded.Share, contentDescription = copy.dayAyahShare, onClick = share, tint = colors.primary)
         }
     }
 }
@@ -409,4 +432,4 @@ private fun SeasonCard.isFestive(): Boolean = when (kind) {
 }
 
 /** The name of a surah in the language of the app (from the rows of the Quran tab); "№ 2" only while the rows are not loaded. */
-private fun surahNameOf(home: HomeUi, surah: Int): String = home.rows.firstOrNull { it.number == surah }?.name ?: "№ $surah"
+internal fun surahNameOf(home: HomeUi, surah: Int): String = home.rows.firstOrNull { it.number == surah }?.name ?: "№ $surah"

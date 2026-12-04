@@ -632,6 +632,10 @@ class TodayCopy(val language: AppLanguage) {
     val markNotDone: String get() = t("не сделано", "not done", "анҷом нашуд", "bajarilmadi", "yapılmadı")
     fun markProgress(current: Int, target: Int): String = stepProgress(current, target)
 
+    /** The buttons of the ayah of the day. */
+    val dayAyahTafsir: String get() = t("Тафсир", "Tafsir", "Тафсир", "Tafsir", "Tefsir")
+    val dayAyahShare: String get() = t("Поделиться", "Share", "Мубодила", "Ulashish", "Paylaş")
+
     fun weekDayDescription(weekday: Int, done: Boolean, today: Boolean): String =
         weekdayName(weekday) + (if (today) " · " + t("сегодня", "today", "имрӯз", "bugun", "bugün") else "") + " · " + if (done) markDone else markNotDone
 }

@@ -100,6 +100,8 @@ fun QhLargeTopBar(
     windowInsets: WindowInsets = WindowInsets.statusBars,
     /** The opaque backdrop once the list is under the bar: the screen's own background ([QhColors.bgGrouped] on Settings-like pages). */
     backdrop: Color = QhTheme.colors.bg,
+    /** A small picture at the end of the large title (the horizon arch of Today); null for none. */
+    titleTrailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = QhTheme.colors
     val type = QhTheme.type
@@ -177,17 +179,27 @@ fun QhLargeTopBar(
         ) {
             // At a large font scale a long word does not fit the width: the title steps down until it does, it is never cut.
             var fit by remember(title) { mutableStateOf(1f) }
-            Text(
-                text = title,
-                style = type.display.copy(fontSize = type.display.fontSize * fit, lineHeight = type.display.lineHeight * fit),
-                color = colors.ink,
-                maxLines = 2,
-                overflow = TextOverflow.Clip,
-                onTextLayout = { layout -> if (layout.hasVisualOverflow && fit > 0.4f) fit *= 0.92f },
-                modifier = Modifier
-                    .padding(start = QhSpacing.screen, end = QhSpacing.screen, bottom = QhSpacing.x2)
-                    .semantics { heading() },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = type.display.copy(fontSize = type.display.fontSize * fit, lineHeight = type.display.lineHeight * fit),
+                    color = colors.ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Clip,
+                    onTextLayout = { layout -> if (layout.hasVisualOverflow && fit > 0.4f) fit *= 0.92f },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(
+                            start = QhSpacing.screen,
+                            end = if (titleTrailing != null) QhSpacing.x2 else QhSpacing.screen,
+                            bottom = QhSpacing.x2,
+                        )
+                        .semantics { heading() },
+                )
+                if (titleTrailing != null) {
+                    Box(Modifier.padding(end = QhSpacing.screen, bottom = QhSpacing.x2)) { titleTrailing() }
+                }
+            }
         }
     }
 }

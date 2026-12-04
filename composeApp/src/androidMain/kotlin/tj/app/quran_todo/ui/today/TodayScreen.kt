@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -202,6 +203,32 @@ fun TodayScreen(
         QhSpacing.screen,
         tj.app.quran_todo.ui.navigation.tabColumnSidePadding(if (twoColumns) TodayTwoColumnsMax else tj.app.quran_todo.ui.adaptive.AdaptiveWidths.content),
     )
+    // Today v2: what the plan's rows and the hero do (the existing actions of the old cards).
+    val plan = ui.plan
+    val surahName: (Int) -> String = { surah -> surahNameOf(home, surah) }
+    val openContinue: () -> Unit = { home.continueItem?.let(actions.openReader) }
+    val onStep: (DayStepKind) -> Unit = { kind ->
+        when (kind) {
+            DayStepKind.NEW, DayStepKind.REVIEW -> {
+                haptics.perform(HapticKind.Tick)
+                homeViewModel.onLessonCardTap()
+                actions.openLesson()
+            }
+            DayStepKind.READ -> openContinue()
+            DayStepKind.MEANING -> actions.openFeed(0, 0)
+            DayStepKind.MAKE_PLAN -> {
+                homeViewModel.onLessonCardPlanTap()
+                actions.openPlan()
+            }
+        }
+    }
+    // The celebration of a finished day: the success tick, once a day.
+    LaunchedEffect(plan.allDone, ui.allDoneCelebrated) {
+        if (plan.allDone && !ui.allDoneCelebrated) {
+            haptics.perform(HapticKind.Success)
+            viewModel.markAllDoneCelebrated()
+        }
+    }
     Box(modifier.fillMaxSize().background(colors.bg)) {
         LazyColumn(
             state = listState,
@@ -222,8 +249,6 @@ fun TodayScreen(
                 }
                 return@LazyColumn
             }
-            // The banners first, at the very top (owner 2026-12-03); not while editing the cards.
-            if (!editing) item(key = "banner") { tj.app.quran_todo.ui.banners.BannerCarousel(place = "today") }
             // The goal strip (the rings) and the empty state, shared by the one-column and the two-column arrangements.
             val stripContent: @Composable () -> Unit = {
                 if (editing) {
@@ -234,21 +259,7 @@ fun TodayScreen(
                         accent = TileAccent.Soft,
                         modifier = Modifier.padding(start = 6.dp, top = 6.dp),
                     )
-                } else GoalStrip(
-                    strip = ui.strip,
-                    copy = copy,
-                    celebrated = ui.allDoneCelebrated,
-                    onCelebrated = viewModel::markAllDoneCelebrated,
-                    onClick = tracked("today_screen_goals_open") {
-                        haptics.perform(HapticKind.Tick)
-                        goalsOpen = true
-                    },
-                    enabled = !editing,
-                    onLessonSummary = {
-                        haptics.perform(HapticKind.Tick)
-                        actions.openLesson()
-                    },
-                )
+                }
             }
             val emptyContent: @Composable () -> Unit = {
                     EmptyToday(
@@ -281,32 +292,61 @@ fun TodayScreen(
                     )
                 }
             }
-            if (twoColumns) {
-                // Landscape: the lesson (or the first card) big on the start side; the rings, "Continue" and the rest on the other.
-                item(key = "columns") {
-                    val big = displayed.firstOrNull { it == TodayCardId.LESSON } ?: displayed.firstOrNull()
-                    val rest = displayed.filter { it != big }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
-                        Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                            if (big != null) groupContent(listOf(big)) else if (ui.empty) emptyContent()
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-                            stripContent()
-                            pairedGroups(rest).forEach { group -> groupContent(group) }
-                        }
-                    }
-                }
-            } else {
+            if (editing) {
+                // The edit mode is the list of every card, as before.
                 item(key = "strip") { stripContent() }
                 if (ui.empty) item(key = "empty") { emptyContent() }
-                // Outside the edit mode "Khatm" and "My plan" side by side stand as a pair of half-width cards (the mockup); on a wide
-                // window upright every small card joins a pair.
-                val groups = when {
-                    editing -> displayed.map { listOf(it) }
-                    windowLayout.wide -> wideGroups(displayed)
-                    else -> pairedGroups(displayed)
+                items(displayed.map { listOf(it) }, key = { it.first().key }) { group -> groupContent(group) }
+            } else {
+                // Today v2 (docs/redesign/TODAY_V2_PLAN.md): the hero, the plan of the day, the week, the ayah of the day, then the person's cards.
+                val showAyah = TodayCardId.DAY_AYAH in ui.cards
+                val listed = ui.cards.filter { it !in PlanReplaced }
+                val heroContent: @Composable () -> Unit = {
+                    TodayHero(
+                        plan = plan, copy = copy, surahName = surahName, continueName = home.continueItem?.name,
+                        onStep = onStep, onContinue = openContinue,
+                    )
                 }
-                items(groups, key = { it.first().key }) { group -> groupContent(group) }
+                val planContent: @Composable () -> Unit = {
+                    if (plan.steps.isNotEmpty()) {
+                        DayPlanCard(plan, copy, surahName, actions, onStep, onOpenGoals = { goalsOpen = true })
+                    } else TodaySeasonCard(actions)
+                }
+                val weekContent: @Composable () -> Unit = { WeekCard(plan.week, copy) }
+                if (twoColumns) {
+                    // Landscape: the hero and the plan on the start side; the week, the ayah, the cards and the banners on the other.
+                    item(key = "columns") {
+                        val groups = pairedGroups(listed)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
+                            Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                                heroContent()
+                                if (plan.allDone && showAyah) groupContent(listOf(TodayCardId.DAY_AYAH))
+                                planContent()
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                                weekContent()
+                                if (!plan.allDone && showAyah) groupContent(listOf(TodayCardId.DAY_AYAH))
+                                if (ui.empty) emptyContent()
+                                groups.forEach { group -> groupContent(group) }
+                                if (ayahNotifOffer) AyahNotifOfferCard(onDone = { ayahNotifOffer = false })
+                                tj.app.quran_todo.ui.banners.BannerCarousel(place = "today", frameHeight = BannerHeight)
+                            }
+                        }
+                    }
+                } else {
+                    item(key = "hero") { heroContent() }
+                    if (plan.allDone && showAyah) item(key = "ayah-slot-top") { groupContent(listOf(TodayCardId.DAY_AYAH)) }
+                    item(key = "plan") { planContent() }
+                    item(key = "week") { weekContent() }
+                    if (!plan.allDone && showAyah) item(key = "ayah-slot") { groupContent(listOf(TodayCardId.DAY_AYAH)) }
+                    if (ui.empty) item(key = "empty") { emptyContent() }
+                    val groups = if (windowLayout.wide) wideGroups(listed) else pairedGroups(listed)
+                    items(groups, key = { it.first().key }) { group -> groupContent(group) }
+                    if (ayahNotifOffer) {
+                        item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
+                    }
+                    item(key = "banner") { tj.app.quran_todo.ui.banners.BannerCarousel(place = "today", frameHeight = BannerHeight) }
+                }
             }
             if (editing) {
                 item(key = "add-card") {
@@ -340,11 +380,6 @@ fun TodayScreen(
                         modifier = Modifier.padding(horizontal = QhSpacing.x4),
                     )
                 }
-            } else {
-                if (ayahNotifOffer) {
-                    item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
-                }
-                item(key = "season") { TodaySeasonCard(actions) }
             }
         }
 
@@ -359,23 +394,55 @@ fun TodayScreen(
                 // Only an unscrolled bar is fully expanded.
                 if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) expandedBarPx = size.height
             },
+            titleTrailing = if (!editing && LocalDensity.current.fontScale < 1.5f) ({ HorizonArch(ui.horizon) }) else null,
             actions = {
-                Box(
-                    Modifier
-                        .heightIn(min = QhSpacing.minTouch)
-                        .clip(QhTheme.shapes.full)
-                        .pressable(
-                            onClick = tracked("today_screen_toggle_editing") { viewModel.toggleEditing() },
-                            shape = QhTheme.shapes.full,
-                        )
-                        .padding(horizontal = QhSpacing.x4),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (editing) copy.done else copy.edit,
-                        style = QhTheme.type.title2,
-                        color = colors.primary,
-                    )
+                if (editing) {
+                    Box(
+                        Modifier
+                            .heightIn(min = QhSpacing.minTouch)
+                            .clip(QhTheme.shapes.full)
+                            .pressable(
+                                onClick = tracked("today_screen_toggle_editing") { viewModel.toggleEditing() },
+                                shape = QhTheme.shapes.full,
+                            )
+                            .padding(horizontal = QhSpacing.x4),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = copy.done, style = QhTheme.type.title2, color = colors.primary)
+                    }
+                } else {
+                    var moreOpen by remember { mutableStateOf(false) }
+                    Box {
+                        Box(
+                            Modifier
+                                .size(QhSpacing.minTouch)
+                                .pressable(onClick = tracked("today_more_open") { moreOpen = true }, shape = CircleShape)
+                                .semantics { contentDescription = copy.moreDescription },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(40.dp).clip(CircleShape).background(colors.surfaceMuted), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = colors.ink, modifier = Modifier.size(22.dp))
+                            }
+                        }
+                        DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(copy.moreEdit) },
+                                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                                onClick = tracked("today_more_edit") {
+                                    moreOpen = false
+                                    viewModel.startEditing()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(copy.moreGoals) },
+                                leadingIcon = { Icon(Icons.Rounded.DonutLarge, contentDescription = null) },
+                                onClick = tracked("today_more_goals") {
+                                    moreOpen = false
+                                    goalsOpen = true
+                                },
+                            )
+                        }
+                    }
                 }
             },
         )
@@ -617,3 +684,9 @@ private const val SourceEmpty = "empty"
 
 /** The widest the two columns of Today in landscape grow. */
 private val TodayTwoColumnsMax = 1100.dp
+
+/** The cards the hero and the plan of the day replace (outside the edit mode); the ayah of the day has its own place. */
+private val PlanReplaced = setOf(TodayCardId.LESSON, TodayCardId.CONTINUE, TodayCardId.REVIEW, TodayCardId.DAY_AYAH)
+
+/** The banners at the foot of Today are low (112-120 dp). */
+private val BannerHeight = 116.dp

@@ -20,6 +20,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import tj.app.quran_todo.ui.adaptive.readableWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,7 +79,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * Android has no Hifz+, so `hasPlus` is false. [place] names the screen in the tap analytics (`today`, `quran`).
  */
 @Composable
-internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
+internal fun BannerCarousel(place: String, modifier: Modifier = Modifier, frameHeight: Dp? = null) {
     val viewModel = koinViewModel<BannerViewModel>()
     val language = LocalAppLanguage.current
     LaunchedEffect(language) { viewModel.bind(BannerCopy.code(language), hasPlus = false) }
@@ -124,7 +126,8 @@ internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
             pageSpacing = QhSpacing.x3,
             key = { banners.getOrNull(it)?.banner?.id ?: it },
             // On a tablet the banner keeps a card's size (the reading column) instead of filling the screen.
-            modifier = Modifier.readableWidth(tj.app.quran_todo.ui.adaptive.AdaptiveWidths.content).aspectRatio(FRAME_RATIO),
+            modifier = Modifier.readableWidth(tj.app.quran_todo.ui.adaptive.AdaptiveWidths.content)
+                .then(if (frameHeight != null) Modifier.height(frameHeight) else Modifier.aspectRatio(FRAME_RATIO)),
         ) { page ->
             val choice = banners.getOrNull(page) ?: return@HorizontalPager
             val open = tracked("${place}_banner_open") {
@@ -134,7 +137,7 @@ internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
                     if (id != null && !uiPrefs.isFeatureIntroSeen(id.key)) intro = tapped else openLink(tapped)
                 }
             }
-            BannerPage(choice, onOpen = open)
+            BannerPage(choice, compact = frameHeight != null, onOpen = open)
         }
         if (banners.size > 1) {
             Row(Modifier.padding(top = QhSpacing.x2), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -154,7 +157,7 @@ internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
 
 /** One page: the photo (or the card of a banner without a photo) in the 2:1 frame; the whole page is the button. */
 @Composable
-private fun BannerPage(choice: BannerChoice, onOpen: () -> Unit) {
+private fun BannerPage(choice: BannerChoice, compact: Boolean, onOpen: () -> Unit) {
     val colors = QhTheme.colors
     val shape = RoundedCornerShape(26.dp)
     val path = choice.imagePath
@@ -167,6 +170,21 @@ private fun BannerPage(choice: BannerChoice, onOpen: () -> Unit) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+        } else if (compact) {
+            // A low frame (Today): the icon at the start, the text beside it.
+            Row(Modifier.fillMaxSize().padding(QhSpacing.card), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
+                Box(
+                    Modifier.size(40.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(iconOf(choice.banner.art), contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(choice.text.title, style = QhTheme.type.title2, color = colors.ink, maxLines = 2)
+                    if (choice.text.body.isNotBlank()) Text(choice.text.body, style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 1)
+                }
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+            }
         } else {
             Column(Modifier.fillMaxSize().padding(QhSpacing.card)) {
                 Box(
