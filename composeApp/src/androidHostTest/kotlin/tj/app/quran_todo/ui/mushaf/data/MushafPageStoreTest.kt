@@ -32,15 +32,17 @@ class MushafPageStoreTest {
     private class FakeSource(val make: (Int) -> MushafPage, val font: ByteArray) : MushafLayoutSource {
         val layouts = mutableListOf<Int>()
         val fonts = mutableListOf<Int>()
+        val editions = mutableListOf<tj.app.quran_todo.common.mushaf.MushafEdition>()
         var offline = false
         var fontOverride: ByteArray? = null
 
-        override suspend fun layout(page: Int): MushafPage? {
+        override suspend fun layout(page: Int, edition: tj.app.quran_todo.common.mushaf.MushafEdition): MushafPage? {
             layouts += page
+            editions += edition
             return if (offline) null else make(page)
         }
 
-        override suspend fun font(page: Int, target: File): Boolean {
+        override suspend fun font(page: Int, edition: tj.app.quran_todo.common.mushaf.MushafEdition, target: File): Boolean {
             fonts += page
             if (offline) return false
             target.writeBytes(fontOverride ?: font)
@@ -56,6 +58,7 @@ class MushafPageStoreTest {
         memoryPages: Int = 10,
         cacheLimit: Long = 48L * 1024 * 1024,
         fake: FakeSource = source,
+        edition: () -> tj.app.quran_todo.common.mushaf.MushafEdition = { tj.app.quran_todo.common.mushaf.MushafEdition.V1 },
     ) = MushafPageStore(
         pinned = pinnedDir,
         cache = cacheDir,
@@ -64,6 +67,7 @@ class MushafPageStoreTest {
         memoryPages = memoryPages,
         cacheLimitBytes = cacheLimit,
         now = { now },
+        edition = edition,
     )
 
     @AfterTest
@@ -374,7 +378,7 @@ class MushafPageStoreTest {
             target.writeText(MushafFixtures.answer(3))
             true
         })
-        val page = assertNotNull(quranCom.layout(3))
+        val page = assertNotNull(quranCom.layout(3, tj.app.quran_todo.common.mushaf.MushafEdition.V1))
         assertEquals(3, page.number)
         assertEquals(1, requested.size)
         assertTrue(scratch.list().orEmpty().isEmpty(), "the raw answer is not kept")
@@ -383,9 +387,57 @@ class MushafPageStoreTest {
             target.writeText("<html>")
             true
         })
-        assertNull(broken.layout(3))
+        assertNull(broken.layout(3, tj.app.quran_todo.common.mushaf.MushafEdition.V1))
         val offline = QuranComMushafSource(scratch = scratch, fetch = { _, _ -> false })
-        assertNull(offline.layout(3))
+        assertNull(offline.layout(3, tj.app.quran_todo.common.mushaf.MushafEdition.V1))
+        // The 1421 print is asked with its glyph codes and its lines; its fonts are in their own folders.
+        assertTrue(quranCom.layoutUrl(3, tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED).contains("word_fields=code_v2,") && quranCom.layoutUrl(3, tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED).endsWith("&mushaf=1"))
+        assertEquals("https://verses.quran.com/fonts/quran/hafs/v4/colrv1/ttf/p3.ttf", quranCom.fontUrl(3, tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED))
+        assertEquals("https://verses.quran.com/fonts/quran/hafs/v1/ttf/p3.ttf", quranCom.fontUrl(3))
         assertTrue(scratch.list().orEmpty().isEmpty())
+    }
+
+    // -- The fonts of the mushaf (MushafEdition) --------------------------------------------------------------------------
+
+    @Test
+    fun eachEditionHasItsOwnFilesAndTheChoiceIsReadAtEveryLoad() = runTest {
+        var chosen = tj.app.quran_todo.common.mushaf.MushafEdition.V1
+        val store = store(edition = { chosen })
+        assertTrue(store.pin(3))
+        chosen = tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED
+        assertFalse(store.isPinned(3), "the downloads of V1 are not the pages of the tajweed font")
+        assertTrue(store.pinnedSnapshot().isEmpty())
+        val loaded = assertNotNull(store.load(3))
+        assertEquals(tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED, loaded.edition)
+        assertEquals(File(cache, "mushafv4_f3.ttf"), loaded.font)
+        assertTrue(File(cache, "mushafv2_p3.json").isFile)
+        assertEquals(tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED, source.editions.last())
+
+        // V2 shares the layout of the tajweed font: only its font is fetched.
+        chosen = tj.app.quran_todo.common.mushaf.MushafEdition.V2
+        val layoutsBefore = source.layouts.size
+        assertEquals(File(cache, "mushafv2_f3.ttf"), assertNotNull(store.load(3)).font)
+        assertEquals(layoutsBefore, source.layouts.size)
+
+        // Back to V1: its downloaded page is still there.
+        chosen = tj.app.quran_todo.common.mushaf.MushafEdition.V1
+        assertTrue(store.isPinned(3))
+        assertEquals(File(pinned, "mushaf_f3.ttf"), assertNotNull(store.load(3)).font)
+    }
+
+    @Test
+    fun deletingTheDownloadsOfOneEditionKeepsTheLayoutAnotherOneStillUses() = runTest {
+        var chosen = tj.app.quran_todo.common.mushaf.MushafEdition.V2
+        val store = store(edition = { chosen })
+        assertTrue(store.pin(3))
+        chosen = tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED
+        assertTrue(store.pin(3))
+        assertEquals(listOf("mushafv2_f3.ttf", "mushafv2_p3.json", "mushafv4_f3.ttf"), pinned.list().orEmpty().sorted())
+        store.deletePinned(listOf(3))
+        assertEquals(listOf("mushafv2_f3.ttf", "mushafv2_p3.json"), pinned.list().orEmpty().sorted())
+        chosen = tj.app.quran_todo.common.mushaf.MushafEdition.V1
+        assertTrue(store.pin(3))
+        store.deleteAllPinned()
+        assertTrue(pinned.list().orEmpty().isEmpty())
     }
 }

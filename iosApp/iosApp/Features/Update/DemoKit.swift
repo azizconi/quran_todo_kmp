@@ -88,12 +88,33 @@ let surahNames = ["الفاتحة", "البقرة", "آل عمران", "النس
 
 /// One demo as a picture: the soft stage, and the scene on it at the biggest size that fits. `label` is the one short line VoiceOver says.
 struct DemoPicture: View {
-    let demo: UpdateDemo
+    /// One loop in milliseconds and the still frame (`UpdateDemo` or `FeatureDemo`).
+    let durationMs: Int
+    let posterT: F
     let active: Bool
     let label: String
     /// The scene is a phone cut by the bottom of the stage: it sits on the bottom edge instead of floating in the middle.
     var anchorBottom = true
+    /// Only the phone's screen, filling the whole picture (no stage, no drawn phone): for a picture shown inside a real-looking
+    /// phone (`ShowcasePhone`), so there is never a phone in a phone.
+    var bare = false
     let scene: (Pen) -> Void
+
+    init(demo: UpdateDemo, active: Bool, label: String, anchorBottom: Bool = true, bare: Bool = false, scene: @escaping (Pen) -> Void) {
+        self.init(durationMs: Int(demo.durationMs), posterT: F(demo.posterT), active: active, label: label, anchorBottom: anchorBottom,
+                  bare: bare, scene: scene)
+    }
+
+    init(durationMs: Int, posterT: F, active: Bool, label: String, anchorBottom: Bool = true, bare: Bool = false,
+         scene: @escaping (Pen) -> Void) {
+        self.durationMs = durationMs
+        self.posterT = posterT
+        self.active = active
+        self.label = label
+        self.anchorBottom = anchorBottom
+        self.bare = bare
+        self.scene = scene
+    }
 
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
@@ -107,9 +128,25 @@ struct DemoPicture: View {
         let face = ReadingPrefs.shared.face
         TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !running)) { timeline in
             let t: F = running
-                ? DemoTimeline.at(elapsed: timeline.date.timeIntervalSince(startedAt), durationMs: Int(demo.durationMs))
-                : F(demo.posterT)
+                ? DemoTimeline.at(elapsed: timeline.date.timeIntervalSince(startedAt), durationMs: durationMs)
+                : posterT
             Canvas { ctx, size in
+                if bare {
+                    // the phone's screen (its top-left corner in design units) at the top-left of the picture, as wide as it
+                    var screen = ctx
+                    let k = size.width / Pen.screenW
+                    screen.fill(Path(CGRect(origin: .zero, size: size)), with: .color(colors.bg))
+                    screen.translateBy(x: -(Pen.phoneX + Pen.bezel) * k, y: -(Pen.phoneTop + Pen.bezel) * k)
+                    screen.scaleBy(x: k, y: k)
+                    let alpha = DemoTimeline.loopAlpha(t)
+                    if alpha > 0.002 {
+                        screen.drawLayer { layer in
+                            layer.opacity = Double(alpha)
+                            scene(Pen(ctx: layer, t: t, c: colors, face: face, bare: true))
+                        }
+                    }
+                    return
+                }
                 let stage = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 28, style: .continuous)
                 var base = ctx
                 base.clip(to: stage)
@@ -158,6 +195,8 @@ struct Pen {
     let t: F
     let c: QhColors
     let face: QhQuranFace
+    /// The picture is only the screen (`DemoPicture.bare`): `phone` draws its content without the body.
+    var bare = false
 
     static let phoneX: F = 75
     static let phoneTop: F = 18
@@ -186,7 +225,7 @@ struct Pen {
         if alpha >= 0.998 { block(self); return }
         ctx.drawLayer { layer in
             layer.opacity = Double(alpha)
-            block(Pen(ctx: layer, t: t, c: c, face: face))
+            block(Pen(ctx: layer, t: t, c: c, face: face, bare: bare))
         }
     }
 
@@ -194,7 +233,7 @@ struct Pen {
     func transformed(_ transform: (inout GraphicsContext) -> Void, _ block: (Pen) -> Void) {
         var copy = ctx
         transform(&copy)
-        block(Pen(ctx: copy, t: t, c: c, face: face))
+        block(Pen(ctx: copy, t: t, c: c, face: face, bare: bare))
     }
 
     func shifted(_ dx: F, _ dy: F, _ block: (Pen) -> Void) {
@@ -316,6 +355,14 @@ struct Pen {
     /// `screenH` high, the origin at the top-left corner of the screen.
     func phone(top: F = Pen.phoneTop, screen: Color? = nil, _ content: (Pen) -> Void) {
         let x = Pen.phoneX
+        if bare {
+            // only the screen, and it goes on down (the real phone around it is taller than the drawn one)
+            shifted(x + Pen.bezel, top + Pen.bezel) { inner in
+                inner.rr(0, 0, Pen.screenW, 1000, 0, screen ?? c.bg)
+                content(inner)
+            }
+            return
+        }
         let bezel: Color = c.isDark ? c.inkTertiary.opacity(0.7) : c.ink.opacity(0.92)
         for i in 1...4 {
             let f = F(i)

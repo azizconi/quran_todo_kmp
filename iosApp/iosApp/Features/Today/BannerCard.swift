@@ -1,7 +1,7 @@
 import ComposeApp
 import SwiftUI
 
-/// The Kotlin `BannerViewModel`: the one banner of Today (PROMO_BANNERS_PLAN).
+/// The Kotlin `BannerViewModel`: the banners of the carousel (PROMO_BANNERS_PLAN).
 @MainActor
 @Observable
 final class BannerModel {
@@ -19,64 +19,101 @@ final class BannerModel {
     static func bindKey(_ language: AppLanguage) -> String { "\(language.name)-\(HifzPlusStore.shared.isPlus)" }
 }
 
-/// The banner of a feature, an offer or news under the season card: an icon of the app, the title, one line, one button, the cross.
-/// The text comes from `banners.json`; the icon is always one of ours (`art`), never an image from the network.
-struct BannerCard: View {
-    /// Owned by the screen, which binds the language and Hifz+ ([BannerModel.bind]) on a view that is always there: an empty card
-    /// has no view to run a task on.
+/// The carousel of banners (PROMO_BANNERS_PLAN, owner 2026-12-03): at the very top of Today and of the Quran tab. Every page has the
+/// same 2:1 frame: a photo banner fills it, a banner without a photo is drawn as a card in it (an icon of the app, never an image from
+/// the network). A tap opens the link and the banner stays; there is no cross (owner 2026-12-03). More than one banner: dots under it
+/// and a turn to the next page while nobody touches it.
+struct BannerCarousel: View {
+    /// Owned by the screen, which binds the language and Hifz+ ([BannerModel.bind]) on a view that is always there.
     let model: BannerModel
+    /// `today` or `quran`: the screen, in the tap analytics.
+    let place: String
     /// Opens the banner's link: `quranhifz://…` through the router, `https://` in the browser.
     let onOpen: (URL) -> Void
+    @State private var page: String?
+    /// A banner whose feature intro is open: its link opens when the intro closes with «Начать».
+    @State private var intro: BannerIntro?
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.qhReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let choice = model.ui.value.choice {
-            Group {
-                if choice.hasPhoto {
-                    BannerPhotoCard(choice: choice, showText: true, onOpen: open, onDismiss: { Track.tap("banner_dismiss"); model.vm.dismiss() })
-                } else {
-                    card(choice)
-                }
-            }
-            .task(id: choice.banner.id) { model.vm.shown() }
-        }
-    }
-
-    private func card(_ choice: BannerChoice) -> some View {
-        QhCard {
-            HStack(alignment: .top, spacing: QhSpacing.x3) {
-                Image(systemName: Self.symbol(choice.banner.art))
-                    .qhIcon(20, weight: .semibold, relativeTo: .title3)
-                    .foregroundStyle(qh.colors.primary)
-                    .frame(width: 40, height: 40)
-                    .background(qh.colors.primary.opacity(0.12), in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                    Text(choice.text.title).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
-                    if !choice.text.body.isEmpty {
-                        Text(choice.text.body).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+        let banners = Array(model.ui.value.banners)
+        if !banners.isEmpty {
+            let ids = banners.map(\.banner.id)
+            let current = page.flatMap { ids.contains($0) ? $0 : nil } ?? ids[0]
+            VStack(spacing: QhSpacing.x2) {
+                TabView(selection: Binding(get: { current }, set: { page = $0 })) {
+                    ForEach(banners, id: \.banner.id) { choice in
+                        BannerPage(choice: choice, onOpen: { open(choice) })
+                            .tag(choice.banner.id)
                     }
-                    QhButton(choice.text.button, variant: .tonal, size: .m, haptic: .tick) { Track.tap("banner_open"); open() }
-                        .padding(.top, QhSpacing.x2)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Button { Track.tap("banner_dismiss"); model.vm.dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
-                        .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .aspectRatio(2, contentMode: .fit)
+                if banners.count > 1 {
+                    HStack(spacing: 6) {
+                        ForEach(ids, id: \.self) { id in
+                            Capsule()
+                                .fill(id == current ? qh.colors.primary : qh.colors.inkTertiary.opacity(0.35))
+                                .frame(width: id == current ? 16 : 6, height: 6)
+                        }
+                    }
+                    .animation(QhMotion.snappy, value: current)
+                    .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(BannerCopy.shared.hide(language: copy.language))
-                .padding(.top, -QhSpacing.x2)
-                .padding(.trailing, -QhSpacing.x2)
+            }
+            // The page on screen counts as shown (once a day per banner).
+            .task(id: current) { model.vm.shown(id: current) }
+            // The next page after a pause; any turn (a swipe too) starts the pause again.
+            .task(id: "\(current)-\(ids.count)-\(reduceMotion)") {
+                guard ids.count > 1, !reduceMotion else { return }
+                try? await Task.sleep(for: .seconds(3.5))
+                guard !Task.isCancelled, let index = ids.firstIndex(of: current) else { return }
+                withAnimation(QhMotion.snappy) { page = ids[(index + 1) % ids.count] }
+            }
+            .fullScreenCover(isPresented: Binding(get: { tour != nil }, set: { if !$0 { tour = nil } }), onDismiss: {
+                // «Получить Hifz+» in the showcase: now the paywall.
+                if tourBuy, let url = startedTour { tourBuy = false; startedTour = nil; onOpen(url) }
+            }) {
+                HifzPlusTour { tourBuy = true; startedTour = tour; tour = nil }
+            }
+            .fullScreenCover(item: $intro, onDismiss: {
+                // «Начать» closed the intro: now the feature itself.
+                if let url = startedIntro { startedIntro = nil; onOpen(url) }
+            }) { item in
+                let words = copy.featureWords
+                FeatureIntroSheet(
+                    icon: "lightbulb", title: words.title(id: item.id), oneLine: words.oneLine(id: item.id), steps: words.steps(id: item.id),
+                    startLabel: words.start, note: words.note(id: item.id), hero: item.photo,
+                    demo: FeatureDemo.Companion.shared.of(id: item.id)
+                ) {
+                    Track.tap("\(place)_banner_intro_start")
+                    QhFeatureIntroStore.prefs.markSeen(item.id.key)
+                    startedIntro = item.url
+                    intro = nil
+                }
             }
         }
-        .accessibilityElement(children: .contain)
     }
 
-    private func open() {
-        guard let choice = model.vm.tapped(), let url = URL(string: choice.link) else { return }
-        onOpen(url)
+    @State private var startedIntro: URL?
+    /// The Hifz+ showcase a paywall banner opens first; its «Получить Hifz+» opens the paywall when it has closed.
+    @State private var tour: URL?
+    @State private var tourBuy = false
+    @State private var startedTour: URL?
+
+    /// A tap: the feature intro first when the banner has one this person has not seen ([BannerChoice.intro]), then the link.
+    private func open(_ choice: BannerChoice) {
+        Track.tap("\(place)_banner_open")
+        guard let tapped = model.vm.tapped(id: choice.banner.id), let url = URL(string: tapped.link) else { return }
+        if tapped.target?.kind == .paywall, HifzPlusStore.shared.isAvailable, !HifzPlusStore.shared.isPlus {
+            tour = url
+        } else if let id = tapped.intro, !QhFeatureIntroStore.prefs.isSeen(id.key) {
+            intro = BannerIntro(id: id, url: url, photo: tapped.imagePath.flatMap { BannerPhotos.image($0) })
+        } else {
+            onOpen(url)
+        }
     }
 
     /// The icon of a banner's `art`; an unknown key gets the lamp. No star shapes (owner rule).
@@ -96,127 +133,62 @@ struct BannerCard: View {
     }
 }
 
-/// The banner as one thin row over the surah list, while the Today tab is hidden: the icon, the title, a chevron, the cross. The whole
-/// row is the button. The same banner, rules and memory as `BannerCard`.
-struct BannerStrip: View {
-    let model: BannerModel
-    let onOpen: (URL) -> Void
-    @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
-
-    var body: some View {
-        if let choice = model.ui.value.choice {
-            Group {
-                if choice.hasPhoto {
-                    // A photo banner keeps its photo here too, without the words under it.
-                    BannerPhotoCard(choice: choice, showText: false, onOpen: { Track.tap("quran_banner_open"); open() },
-                                    onDismiss: { Track.tap("quran_banner_dismiss"); model.vm.dismiss() })
-                } else {
-                    row(choice)
-                }
-            }
-            .task(id: choice.banner.id) { model.vm.shown() }
-        }
-    }
-
-    private func row(_ choice: BannerChoice) -> some View {
-            QhCard {
-                HStack(spacing: QhSpacing.x2) {
-                    Button { Track.tap("quran_banner_open"); open() } label: {
-                        HStack(spacing: QhSpacing.x3) {
-                            Image(systemName: BannerCard.symbol(choice.banner.art))
-                                .qhIcon(16, weight: .semibold, relativeTo: .callout)
-                                .foregroundStyle(qh.colors.primary)
-                                .frame(width: 32, height: 32)
-                                .background(qh.colors.primary.opacity(0.12), in: Circle())
-                                .accessibilityHidden(true)
-                            Text(choice.text.title).qhText({ $0.callout }).fontWeight(.semibold)
-                                .lineLimit(2).multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.forward").qhIcon(13, weight: .semibold, relativeTo: .footnote)
-                                .foregroundStyle(qh.colors.inkTertiary).accessibilityHidden(true)
-                        }
-                        .frame(minHeight: QhSpacing.minTouch)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(choice.text.title). \(choice.text.button)")
-                    Button { Track.tap("quran_banner_dismiss"); model.vm.dismiss() } label: {
-                        Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)
-                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(BannerCopy.shared.hide(language: copy.language))
-                }
-            }
-    }
-
-    private func open() {
-        guard let choice = model.vm.tapped(), let url = URL(string: choice.link) else { return }
-        onOpen(url)
-    }
+/// The feature intro a banner opens before its feature.
+struct BannerIntro: Identifiable {
+    let id: FeatureId
+    let url: URL
+    let photo: UIImage?
 }
 
-/// A photo banner: the photo (its own width / height, so nothing jumps), the cross on it, and under it the title, a line and the button
-/// when the file has them. The photo itself opens the link too. The photo is a file on the device (downloaded before the banner shows).
-struct BannerPhotoCard: View {
+/// One page of the carousel: the photo (or the card of a banner without a photo) in the 2:1 frame. The whole page is the button.
+private struct BannerPage: View {
     let choice: BannerChoice
-    let showText: Bool
     let onOpen: () -> Void
-    let onDismiss: () -> Void
-    @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
 
     var body: some View {
-        let text = choice.text
-        let words = showText && !text.title.isEmpty
-        VStack(alignment: .leading, spacing: 0) {
-            Button(action: onOpen) {
-                Color.clear
-                    .aspectRatio(CGFloat(max(choice.banner.imageRatio, 0.5)), contentMode: .fit)
-                    .overlay {
-                        if let path = choice.imagePath, let image = BannerPhotos.image(path) {
-                            Image(uiImage: image).resizable().scaledToFill()
-                        } else {
-                            qh.colors.surface
-                        }
-                    }
-                    .clipped()
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(choice.label)
-            .accessibilityAddTraits(.isButton)
-            if words {
-                VStack(alignment: .leading, spacing: QhSpacing.x1) {
-                    Text(text.title).qhText({ $0.title2 }).fixedSize(horizontal: false, vertical: true)
-                    if !text.body.isEmpty {
-                        Text(text.body).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !text.button.isEmpty {
-                        QhButton(text.button, variant: .tonal, size: .m, haptic: .tick) { Track.tap("banner_open"); onOpen() }
-                            .padding(.top, QhSpacing.x2)
+        let photo = choice.imagePath.flatMap { BannerPhotos.image($0) }
+        Button(action: onOpen) {
+            Color.clear
+                .overlay {
+                    if let photo {
+                        Image(uiImage: photo).resizable().scaledToFill()
+                    } else {
+                        card
                     }
                 }
-                .padding(QhSpacing.card)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+                .clipped()
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(photo != nil ? choice.label : [choice.text.title, choice.text.body, choice.text.button].filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityAddTraits(.isButton)
         .background(qh.colors.surface)
         .clipShape(MockCard.shape)
-        .overlay(alignment: .topTrailing) {
-            Button(action: onDismiss) {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
-                    .background(.black.opacity(0.45), in: Circle())
-                    .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-                    .contentShape(Rectangle())
+    }
+
+    /// A banner without a photo: the icon on top, the title, a line and the button words at the bottom.
+    private var card: some View {
+        VStack(alignment: .leading, spacing: QhSpacing.x1) {
+            Image(systemName: BannerCarousel.symbol(choice.banner.art))
+                .qhIcon(20, weight: .semibold, relativeTo: .title3)
+                .foregroundStyle(qh.colors.primary)
+                .frame(width: 40, height: 40)
+                .background(qh.colors.primary.opacity(0.12), in: Circle())
+            Spacer(minLength: 0)
+            Text(choice.text.title).qhText({ $0.title2 }).lineLimit(2)
+            if !choice.text.body.isEmpty {
+                Text(choice.text.body).qhText({ $0.callout }, color: { $0.inkSecondary }).lineLimit(2)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(BannerCopy.shared.hide(language: copy.language))
-            .padding(QhSpacing.x1)
+            if !choice.text.button.isEmpty {
+                HStack(spacing: 2) {
+                    Text(choice.text.button).qhText({ $0.callout }, color: { $0.primary }).fontWeight(.semibold)
+                    Image(systemName: "chevron.forward").qhIcon(12, weight: .semibold, relativeTo: .footnote).foregroundStyle(qh.colors.primary)
+                }
+            }
         }
-        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(QhSpacing.card)
     }
 }
 

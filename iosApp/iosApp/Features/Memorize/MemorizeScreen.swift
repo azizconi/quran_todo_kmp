@@ -86,7 +86,7 @@ struct MemorizeScreen: View {
         } message: {
             Text(copy.pause.resumeBody)
         }
-        .sheet(isPresented: $introOpen) {
+        .fullScreenCover(isPresented: $introOpen) {
             let f = copy.lessonFeaturesCopy
             FeatureIntroSheet(icon: "graduationcap", title: f.title(id: .lesson), oneLine: f.oneLine(id: .lesson), steps: f.steps(id: .lesson),
                               startLabel: f.gotIt) { introOpen = false }

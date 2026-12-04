@@ -71,6 +71,12 @@ data class ReaderVoiceCopy(
     val mushafZoomSwitch: String,
     /** The «×» of the zoom control: turns the zoom option off (VoiceOver/TalkBack label). */
     val zoomOff: String,
+    // The printed font of the mushaf pages (MushafEdition): the title of the choice, the three fonts, the note under them
+    val mushafFontTitle: String,
+    val mushafFontV1: String,
+    val mushafFontV2: String,
+    val mushafFontTajweed: String,
+    val mushafFontNote: String,
     // «По памяти» on the pages: the ayahs are hidden, the person reads aloud, an ayah opens when it is read, mistakes are named
     val memoryMode: String,
     val memoryIntro: String,
@@ -167,6 +173,8 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Повторите сразу", plusBenefit3Body = "Трудное место можно прочитать ещё раз",
         plusCheckNow = "Проверить сейчас", plusLearnMore = "Подробнее о Hifz+",
         limitTitle = "Проверка на сегодня использована", limitBody = "Завтра будет ещё одна проверка без подписки. С Hifz+ можно проверять голосом сколько угодно.", limitNotNow = "Не сейчас",
+        mushafFontTitle = "Шрифт мусхафа", mushafFontV1 = "Мадина 1405", mushafFontV2 = "Мадина 1421", mushafFontTajweed = "Мадина 1421 с таджвидом",
+        mushafFontNote = "Страницы в новом шрифте скачиваются при чтении",
         zoomIn = "Увеличить", zoomOut = "Уменьшить", zoomReset = "Вернуть масштаб", mushafZoomSwitch = "Масштаб", zoomOff = "Убрать масштаб",
         memoryMode = "По памяти", memoryIntro = "Аяты скрыты. Читайте вслух по памяти: аят откроется, когда вы его прочитаете, а ошибки будут отмечены.",
         memoryListeningPattern = "По памяти · аят {n}", memoryCleanPattern = "Аят {n} — без ошибок", memoryMistakesPattern = "Аят {n}: есть ошибки",
@@ -201,6 +209,8 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Repeat at once", plusBenefit3Body = "Read a hard place again right away",
         plusCheckNow = "Check now", plusLearnMore = "Learn more about Hifz+",
         limitTitle = "Today’s check is used", limitBody = "There will be another check without a subscription tomorrow. With Hifz+ you can check by voice as often as you like.", limitNotNow = "Not now",
+        mushafFontTitle = "Mushaf font", mushafFontV1 = "Madani 1405", mushafFontV2 = "Madani 1421", mushafFontTajweed = "Madani 1421 with tajweed",
+        mushafFontNote = "Pages in a new font download as you read",
         zoomIn = "Zoom in", zoomOut = "Zoom out", zoomReset = "Reset zoom", mushafZoomSwitch = "Zoom", zoomOff = "Turn off zoom",
         memoryMode = "From memory", memoryIntro = "The ayahs are hidden. Read aloud from memory: an ayah opens once you have read it, and mistakes are marked.",
         memoryListeningPattern = "From memory · ayah {n}", memoryCleanPattern = "Ayah {n} — no mistakes", memoryMistakesPattern = "Ayah {n}: mistakes",
@@ -236,6 +246,8 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Фавран такрор кунед", plusBenefit3Body = "Ҷойи душворро дубора хондан мумкин аст",
         plusCheckNow = "Ҳозир санҷед", plusLearnMore = "Дар бораи Hifz+ бештар",
         limitTitle = "Санҷиши имрӯза истифода шуд", limitBody = "Фардо боз як санҷиш бе обуна ҳаст. Бо Hifz+ бо овоз ҳар қадар хоҳед санҷида метавонед.", limitNotNow = "Не ҳозир",
+        mushafFontTitle = "Ҳуруфи мусҳаф", mushafFontV1 = "Мадина 1405", mushafFontV2 = "Мадина 1421", mushafFontTajweed = "Мадина 1421 бо таҷвид",
+        mushafFontNote = "Саҳифаҳо бо ҳуруфи нав ҳангоми хондан боргирӣ мешаванд",
         zoomIn = "Калон кардан", zoomOut = "Хурд кардан", zoomReset = "Баргардонидани андоза", mushafZoomSwitch = "Калон кардан", zoomOff = "Хомӯш кардани калонкунӣ",
         memoryMode = "Аз ёд", memoryIntro = "Оятҳо пинҳонанд. Аз ёд бо овоз хонед: оят баъди хондан кушода мешавад ва хатоҳо нишон дода мешаванд.",
         memoryListeningPattern = "Аз ёд · ояти {n}", memoryCleanPattern = "Ояти {n} — бе хато", memoryMistakesPattern = "Ояти {n}: хато ҳаст",
@@ -271,6 +283,8 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Darrov takrorlang", plusBenefit3Body = "Qiyin joyni yana o‘qish mumkin",
         plusCheckNow = "Hozir tekshirish", plusLearnMore = "Hifz+ haqida batafsil",
         limitTitle = "Bugungi tekshiruv ishlatildi", limitBody = "Ertaga obunasiz yana bitta tekshiruv bo‘ladi. Hifz+ bilan ovoz orqali istalgancha tekshirish mumkin.", limitNotNow = "Hozir emas",
+        mushafFontTitle = "Mushaf shrifti", mushafFontV1 = "Madina 1405", mushafFontV2 = "Madina 1421", mushafFontTajweed = "Madina 1421 tajvid bilan",
+        mushafFontNote = "Yangi shriftdagi sahifalar o‘qish paytida yuklanadi",
         zoomIn = "Kattalashtirish", zoomOut = "Kichraytirish", zoomReset = "Masshtabni qaytarish", mushafZoomSwitch = "Kattalashtirish", zoomOff = "Kattalashtirishni o‘chirish",
         memoryMode = "Yoddan", memoryIntro = "Oyatlar yashirilgan. Yoddan ovoz chiqarib o‘qing: oyat o‘qilgach ochiladi, xatolar belgilanadi.",
         memoryListeningPattern = "Yoddan · {n}-oyat", memoryCleanPattern = "{n}-oyat — xatosiz", memoryMistakesPattern = "{n}-oyat: xato bor",
@@ -306,6 +320,8 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         plusBenefit3Title = "Hemen tekrarlayın", plusBenefit3Body = "Zor yer hemen yeniden okunabilir",
         plusCheckNow = "Şimdi kontrol et", plusLearnMore = "Hifz+ hakkında daha fazla",
         limitTitle = "Bugünkü kontrol kullanıldı", limitBody = "Yarın abonelik olmadan bir kontrol daha var. Hifz+ ile istediğiniz kadar sesle kontrol edebilirsiniz.", limitNotNow = "Şimdi değil",
+        mushafFontTitle = "Mushaf yazı tipi", mushafFontV1 = "Medine 1405", mushafFontV2 = "Medine 1421", mushafFontTajweed = "Medine 1421 tecvidli",
+        mushafFontNote = "Yeni yazı tipindeki sayfalar okurken indirilir",
         zoomIn = "Yakınlaştır", zoomOut = "Uzaklaştır", zoomReset = "Yakınlaştırmayı sıfırla", mushafZoomSwitch = "Yakınlaştırma", zoomOff = "Yakınlaştırmayı kapat",
         memoryMode = "Ezberden", memoryIntro = "Ayetler gizli. Ezberden sesli okuyun: ayet okununca açılır, hatalar işaretlenir.",
         memoryListeningPattern = "Ezberden · {n}. ayet", memoryCleanPattern = "{n}. ayet — hatasız", memoryMistakesPattern = "{n}. ayet: hata var",
@@ -321,4 +337,11 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         micDeniedBody = "Uygulamanın okumanızı dinleyebilmesi için telefon ayarlarında Quran Hifz için mikrofona izin verin.",
         openSettings = "Ayarları aç", doneAction = "Bitti",
     )
+}
+
+/** The name of [edition] in the choice of the mushaf font. */
+fun ReaderVoiceCopy.mushafFont(edition: tj.app.quran_todo.common.mushaf.MushafEdition): String = when (edition) {
+    tj.app.quran_todo.common.mushaf.MushafEdition.V1 -> mushafFontV1
+    tj.app.quran_todo.common.mushaf.MushafEdition.V2 -> mushafFontV2
+    tj.app.quran_todo.common.mushaf.MushafEdition.TAJWEED -> mushafFontTajweed
 }

@@ -444,8 +444,9 @@ private struct FocusAyah: View {
                 VStack(alignment: .leading, spacing: QhSpacing.x2) {
                 if let letter {
                     Text(verbatim: letter).qhArabic(qh.type.quranInline(LessonArabic.face, size: size), color: qh.colors.primary)
-                        .environment(\.layoutDirection, .rightToLeft)
+                        // the frame too is right-to-left, so the letter stands at the start of the ayah (the right edge)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.layoutDirection, .rightToLeft)
                         .transition(.modifier(active: BlurIn(radius: 8, opacity: 0), identity: BlurIn(radius: 0, opacity: 1)))
                 }
                 QuranText(ayah: ayah, face: LessonArabic.face, readingSize: size, showTajweed: false, flaggedWords: flagged, veil: veil,

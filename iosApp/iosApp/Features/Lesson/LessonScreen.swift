@@ -73,7 +73,7 @@ struct LessonScreen: View {
             }
         }
         .sheet(isPresented: $settingsOpen) { ListenSettingsSheet(prefs: listenPrefs) }
-        .sheet(isPresented: $introOpen) { LessonIntroSheet { introOpen = false } }
+        .fullScreenCover(isPresented: $introOpen) { LessonIntroSheet { introOpen = false } }
         .alert(c.exitTitle, isPresented: $showExit) {
             Button(c.leave, role: .destructive) { Track.tap("lesson_leave");
                 model.vm.onLeaveConfirmed()

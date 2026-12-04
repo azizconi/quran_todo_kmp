@@ -159,6 +159,7 @@ import tj.app.quran_todo.ui.quiz.QuizScreen
 import tj.app.quran_todo.ui.similar.SimilarSheetHost
 import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.ui.reminder.ReminderOpenRequests
+import tj.app.quran_todo.ui.reminder.rememberReminderPermissionRequest
 import tj.app.quran_todo.ui.reminder.ReminderTarget
 import tj.app.quran_todo.ui.reader.ReaderScreen
 import tj.app.quran_todo.ui.settings.SettingsAboutPage
@@ -428,6 +429,8 @@ private fun AppNavigation() {
     // Every entrance of the app asks for a Dest.Reader and gets the reader of the mode the person chose: the text or the pages (F3a).
     val uiPrefs = koinInject<UiPrefs>()
     val openReader: (Dest.Reader) -> Unit = remember(navController, uiPrefs) { { dest -> navController.openReader(dest, uiPrefs) } }
+    // The reminders are on by default (owner 2026-12-02): Android 13+ asks the notification permission once, when the onboarding ends.
+    val askNotifications = rememberReminderPermissionRequest { ReminderSync.sync(context.applicationContext) }
 
     // The tab of Home (U14, phase 2). Saved by its key, never by position (a rotation, a process death); empty until the person or a
     // deep entry chose one, so the app opens on the first tab of the bar (Today by default). A saved Today while it is hidden is the Quran.
@@ -602,6 +605,7 @@ private fun AppNavigation() {
                     ProvideNavScope {
                         OnboardingScreen(
                             onFinished = { exit ->
+                                askNotifications()
                                 navController.navigateOnce(Dest.Home) {
                                     popUpTo<Dest.Onboarding> { inclusive = true }
                                 }

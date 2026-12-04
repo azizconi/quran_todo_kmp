@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Таравих со мной — концепция «Фонарь ночи»</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+@font-face { font-family: 'AmiriQuran'; src: url('../../../composeApp/src/commonMain/composeResources/font/amiri_quran.ttf'); font-display: block; }
+:root {
+  --night: #050E0C; --night2: #0A1A16; --ivory: #F6F0E2; --gold: #A97B2C; --lamp: #E8C47E; --soft: #DDB76A;
+  --green: #0E6B52; --mint: #58CDA2; --paper: #FAF7F1; --ink: #14201C; --ink2: #5E6B66;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1f1e; font-family: 'Manrope', sans-serif; color: var(--ivory); }
+.row { display: flex; gap: 36px; padding: 40px; align-items: flex-start; }
+.cap { width: 390px; font-size: 15px; line-height: 1.4; color: #c9cfcc; margin-top: 14px; }
+.cap b { color: #fff; }
+.phone {
+  width: 390px; height: 844px; border-radius: 48px; overflow: hidden; position: relative;
+  background: radial-gradient(120% 70% at 50% 30%, #0D221C 0%, #06120F 55%, #030908 100%);
+  box-shadow: 0 0 0 10px #000, 0 30px 80px rgba(0,0,0,.6);
+}
+.phone.paper { background: var(--paper); color: var(--ink); }
+.status { display: flex; justify-content: space-between; padding: 18px 30px 0; font-weight: 700; font-size: 15px; opacity: .9; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px 0; font-size: 15px; font-weight: 600; color: var(--soft); }
+.nav .x { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; color: var(--ivory); }
+.serif { font-family: 'Cormorant Garamond', serif; font-weight: 700; letter-spacing: -.5px; }
+.arabic { font-family: 'AmiriQuran', serif; direction: rtl; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); margin-left: 4px;
+  box-shadow: 0 0 10px 2px var(--lamp); vertical-align: baseline; }
+svg.arch { display: block; margin: 0 auto; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 16px;
+  font-weight: 700; font-size: 17px; margin: 0 20px; }
+.btn.gold { background: linear-gradient(180deg, #EBCB86, #C99A48); color: #1E1405; box-shadow: 0 8px 30px rgba(232,196,126,.25); }
+.btn.ghost { background: rgba(255,255,255,.07); color: var(--ivory); }
+.btn.green { background: var(--green); color: #fff; }
+.small { font-size: 13px; color: rgba(246,240,226,.55); text-align: center; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgba(232,196,126,.1);
+  color: var(--soft); font-size: 13px; font-weight: 600; }
+.card { margin: 0 20px; border-radius: 22px; background: rgba(255,255,255,.05); border: 1px solid rgba(232,196,126,.14); padding: 18px; }
+.paper .card { background: #fff; border: none; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(20,32,28,.05); }
+.colonnade { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px 4px; padding: 0 22px; }
+.colonnade i { display: block; height: 34px; border-radius: 13px 13px 2px 2px; border: 1.2px solid rgba(221,183,106,.35); }
+.colonnade i.lit { background: linear-gradient(180deg, rgba(255,227,170,.85), rgba(185,128,47,.5)); border-color: #FFE3AA;
+  box-shadow: 0 0 10px rgba(240,203,132,.35); }
+.colonnade i.now { border-color: var(--lamp); box-shadow: 0 0 0 2px rgba(232,196,126,.25), 0 0 16px rgba(232,196,126,.45); }
+.colonnade i.miss { border-style: dashed; opacity: .55; }
+.colonnade i.fut { opacity: .45; }
+.stepper { display: flex; align-items: center; justify-content: space-between; margin: 0 20px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.05); }
+.stepper .b { width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+h6 { margin: 0 0 8px; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--soft); font-weight: 700; }
+.paper h6 { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div class="row">
+  <!-- 1. Вечер: ночь до намаза -->
+  <div>
+    <div class="phone">
+      <div class="status"><span>20:41</span><span>100%</span></div>
+      <div class="nav"><span>Рамадан</span><span class="x">✕</span></div>
+      <div style="padding: 26px 24px 0;">
+        <div class="serif" style="font-size: 56px; line-height: .95;">Ночь 14<span class="dot"></span></div>
+        <div style="margin-top: 10px; font-size: 16px; color: var(--soft); font-weight: 600;">Сегодня обычно читают джуз 14</div>
+      </div>
+      <svg class="arch" width="390" height="300" viewBox="0 0 390 300" id="arch1"></svg>
+      <div style="text-align:center; margin-top: -8px;">
+        <div style="font-size: 20px; font-weight: 700;">Аль-Хиджр — Ан-Нахль</div>
+        <div style="font-size: 14px; color: rgba(246,240,226,.6); margin-top: 4px;">15:1 – 16:128 · 20 страниц</div>
+      </div>
+      <div style="display:flex; gap: 8px; justify-content:center; margin: 18px 0 22px;">
+        <span class="chip">Перед намазом · 3 мин</span>
+      </div>
+      <div class="btn gold">Иду на таравих</div>
+      <div style="height: 10px"></div>
+      <div class="btn ghost">Отметить после</div>
+      <div class="small" style="margin-top: 14px;">Имам читает иначе? Поправите после намаза</div>
+    </div>
+    <div class="cap"><b>1 · Вечер.</b> Один герой: номер ночи и что, скорее всего, прочитают. Михраб с полумесяцем — тот же язык, что у баннера «Фонарь». «Перед намазом» — короткое знакомство с джузом (о чём он, одна-две известные строки). Одна главная кнопка.</div>
+  </div>
+
+  <!-- 2. В мечети -->
+  <div>
+    <div class="phone" style="background:#000;">
+      <div class="status" style="opacity:.35"><span>21:12</span><span>96%</span></div>
+      <svg class="arch" width="390" height="430" viewBox="0 0 390 430" id="arch2" style="margin-top: 70px;"></svg>
+      <div style="text-align:center; margin-top: -6px; opacity: .8">
+        <div style="font-size: 15px; color: rgba(246,240,226,.55);">Имам читает</div>
+        <div style="font-size: 22px; font-weight: 700; margin-top: 6px;">Аль-Хиджр · 9</div>
+        <div style="font-size: 14px; color: rgba(246,240,226,.45); margin-top: 6px;">прочитано 4 страницы</div>
+      </div>
+      <div style="position:absolute; bottom: 40px; left:0; right:0;">
+        <div class="btn ghost" style="background: rgba(255,255,255,.06); color: rgba(246,240,226,.8)">Закончить</div>
+        <div class="small" style="margin-top: 12px; opacity:.6">Положите телефон. Звук не записывается.</div>
+      </div>
+    </div>
+    <div class="cap"><b>2 · В мечети.</b> Почти чёрный экран, яркость приглушена, ничего не мигает. Свет внутри михраба тихо дышит от голоса имама: видно, что приложение слышит. Место — мелко, чтобы не отвлекать от намаза. Без слушания — экрана нет совсем: человек просто идёт молиться.</div>
+  </div>
+
+  <!-- 3. После намаза -->
+  <div>
+    <div class="phone">
+      <div class="status"><span>22:18</span><span>81%</span></div>
+      <div class="nav"><span>Ночь 14</span><span class="x">✕</span></div>
+      <div style="padding: 22px 24px 0;">
+        <h6>Имам прочитал</h6>
+        <div class="serif" style="font-size: 44px; line-height: 1;">15:1 — 16:50<span class="dot"></span></div>
+        <div style="margin-top: 8px; font-size: 15px; color: rgba(246,240,226,.6);">Аль-Хиджр, Ан-Нахль · 13 страниц</div>
+      </div>
+      <div style="height: 26px"></div>
+      <div class="stepper">
+        <span class="b">−</span>
+        <div style="text-align:center"><div style="font-size: 13px; color: rgba(246,240,226,.55)">Последний аят</div><div style="font-size: 20px; font-weight: 700">Ан-Нахль · 50</div></div>
+        <span class="b">+</span>
+      </div>
+      <div style="display:flex; gap: 8px; margin: 14px 20px 0; flex-wrap: wrap;">
+        <span class="chip">до конца страницы</span><span class="chip">весь джуз</span><span class="chip">другое место…</span>
+      </div>
+      <div style="height: 28px"></div>
+      <div class="card" style="display:flex; gap: 14px; align-items:center;">
+        <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(221,183,106,.2)" stroke-width="4"/><circle cx="22" cy="22" r="19" fill="none" stroke="#E8C47E" stroke-width="4" stroke-dasharray="119.4" stroke-dashoffset="62" transform="rotate(-90 22 22)" stroke-linecap="round"/></svg>
+        <div><div style="font-weight: 700; font-size: 16px;">277 из 604 страниц</div><div style="font-size: 13px; color: rgba(246,240,226,.55); margin-top: 2px">услышано за Рамадан</div></div>
+      </div>
+      <div style="position:absolute; bottom: 40px; left:0; right:0;">
+        <div class="btn gold">Сохранить ночь</div>
+      </div>
+    </div>
+    <div class="cap"><b>3 · После намаза.</b> Приложение уже знает ответ (услышало или предположило по джузу). Поправить — кнопками ± и готовыми вариантами, без двух выборов сур. Кольцо — сколько Корана человек услышал за месяц.</div>
+  </div>
+
+  <!-- 4. Месяц: колоннада -->
+  <div>
+    <div class="phone">
+      <div class="status"><span>22:19</span><span>81%</span></div>
+      <div class="nav"><span>Таравих</span><span class="x">✕</span></div>
+      <svg class="arch" width="390" height="210" viewBox="0 0 390 210" id="arch4"></svg>
+      <div style="text-align:center; margin-top: -4px;">
+        <div class="serif" style="font-size: 34px;">Ночь 14 сохранена</div>
+        <div style="font-size: 15px; color: rgba(246,240,226,.6); margin-top: 6px;">Пусть Аллах примет</div>
+      </div>
+      <div style="height: 28px"></div>
+      <div class="colonnade" id="col"></div>
+      <div style="display:flex; justify-content: space-between; padding: 10px 24px 0; font-size: 12px; color: rgba(246,240,226,.45)"><span>1</span><span>последние десять</span><span>30</span></div>
+      <div style="height: 24px"></div>
+      <div class="card">
+        <h6>Утром</h6>
+        <div style="font-size: 16px; font-weight: 600; line-height: 1.35">Вспомнить, что читал имам: перевод, чтец, аят в урок</div>
+      </div>
+      <div style="position:absolute; bottom: 40px; left:0; right:0;">
+        <div class="btn ghost">Готово</div>
+      </div>
+    </div>
+    <div class="cap"><b>4 · Месяц.</b> 30 арок-ночей (колоннада, как в заставке). Сохранил — арка загорается. Пропущенная ночь не «провал»: пунктир, её можно дослушать. Звёзд и серий нет.</div>
+  </div>
+
+  <!-- 5. Утро: карточка на «Сегодня» -->
+  <div>
+    <div class="phone paper">
+      <div class="status" style="color: var(--ink)"><span>9:05</span><span>100%</span></div>
+      <div style="padding: 26px 24px 0;">
+        <div style="font-size: 34px; font-weight: 800;">Сегодня</div>
+        <div style="font-size: 15px; color: var(--ink2); margin-top: 4px">День 15 Рамадана</div>
+      </div>
+      <div style="height: 20px"></div>
+      <div class="card" style="background: radial-gradient(120% 90% at 80% 20%, #0D221C, #050E0C); color: var(--ivory); padding: 22px;">
+        <h6 style="color: var(--soft)">Ночью имам читал</h6>
+        <div class="arabic" style="font-size: 27px; line-height: 1.9; text-align: center; margin: 8px 0;">إِنَّا نَحْنُ نَزَّلْنَا ٱلذِّكْرَ وَإِنَّا لَهُۥ لَحَٰفِظُونَ</div>
+        <div style="font-size: 13px; color: rgba(246,240,226,.6); text-align:center">Аль-Хиджр · 9 &nbsp;·&nbsp; перевод по выбору (QuranEnc)</div>
+        <div style="display:flex; gap: 10px; margin-top: 16px;">
+          <div class="btn gold" style="margin:0; flex:1; height: 46px; font-size: 15px">Слушать</div>
+          <div class="btn ghost" style="margin:0; flex:1; height: 46px; font-size: 15px">В урок</div>
+        </div>
+      </div>
+      <div style="height: 14px"></div>
+      <div class="card"><div style="font-weight: 700; font-size: 17px">Повторение</div><div style="color: var(--ink2); margin-top: 4px">3 страницы на сегодня</div></div>
+      <div style="height: 14px"></div>
+      <div class="card"><div style="font-weight: 700; font-size: 17px">Хатм Рамадана</div><div style="color: var(--ink2); margin-top: 4px">Сегодня джуз 15</div></div>
+    </div>
+    <div class="cap"><b>5 · Утро.</b> Одна строка из прочитанного ночью — аят выбран из короткого курируемого списка «известных аятов джуза», текст — только из встроенного мусхафа и авторитетного перевода. Две кнопки: послушать и взять в урок.</div>
+  </div>
+</div>
+
+<script>
+// Mihrab arch with a crescent (no star), same construction as winner_lantern/banner.html, scaled down.
+function arch(svg, { cx, spring, floor, half, r, crescent = true, breathe = 0, glow = 1 }) {
+  const path = (off) => {
+    const L = cx - half - off, R = cx + half + off, rr = r + off;
+    const apex = spring - Math.sqrt(rr * rr - (rr - half - off) ** 2);
+    return `M${L},${floor} L${L},${spring} A${rr},${rr} 0 0 1 ${cx},${apex.toFixed(1)} A${rr},${rr} 0 0 1 ${R},${spring} L${R},${floor}`;
+  };
+  const id = svg.id;
+  const inner = path(0), outer = path(9);
+  const moonY = spring - half * 0.55;
+  svg.innerHTML = `
+  <defs>
+    <radialGradient id="${id}n" cx="${cx}" cy="${moonY + 20}" r="${half * 1.9}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3AA" stop-opacity="${.62 * glow}"/><stop offset=".35" stop-color="#F2C06A" stop-opacity="${.3 * glow}"/>
+      <stop offset=".75" stop-color="#B9802F" stop-opacity="${.12 * glow}"/><stop offset="1" stop-color="#6E4718" stop-opacity=".06"/>
+    </radialGradient>
+    <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <mask id="${id}m"><rect width="100%" height="100%" fill="#fff"/><circle cx="${cx + half * .22}" cy="${moonY - half * .1}" r="${half * .3}" fill="#000"/></mask>
+  </defs>
+  <path d="${inner} Z" fill="#140D05" opacity=".85"/>
+  <path d="${inner} Z" fill="url(#${id}n)"/>
+  ${breathe ? `<ellipse cx="${cx}" cy="${moonY + 30}" rx="${half * .9}" ry="${half * 1.1}" fill="#F2C06A" opacity=".18" filter="url(#${id}b)"><animate attributeName="opacity" values=".08;.26;.12;.2;.08" dur="3.2s" repeatCount="indefinite"/></ellipse>` : ''}
+  ${crescent ? `<circle cx="${cx}" cy="${moonY}" r="${half * .34}" fill="#FFF1D2" mask="url(#${id}m)" opacity=".95"/>
+                <circle cx="${cx}" cy="${moonY}" r="${half * .34}" fill="#FFE3AA" mask="url(#${id}m)" opacity=".5" filter="url(#${id}b)"/>` : ''}
+  <path d="${inner}" fill="none" stroke="#F0CB84" stroke-width="6" opacity=".45" filter="url(#${id}b)"/>
+  <path d="${inner}" fill="none" stroke="#FFF1D2" stroke-width="1.4" opacity=".95"/>
+  <path d="${outer}" fill="none" stroke="#DDB76A" stroke-width="1" opacity=".5"/>
+  <ellipse cx="${cx}" cy="${floor + 1}" rx="${half * 1.9}" ry="7" fill="#F0CB84" opacity=".45" filter="url(#${id}b)"/>
+  <rect x="24" y="${floor}" width="342" height="1" fill="#DDB76A" opacity=".35"/>`;
+}
+arch(document.getElementById('arch1'), { cx: 195, spring: 150, floor: 280, half: 72, r: 110 });
+arch(document.getElementById('arch2'), { cx: 195, spring: 220, floor: 400, half: 82, r: 125, crescent: false, breathe: 1, glow: .55 });
+arch(document.getElementById('arch4'), { cx: 195, spring: 100, floor: 196, half: 52, r: 80 });
+const col = document.getElementById('col');
+for (let n = 1; n <= 30; n++) {
+  const i = document.createElement('i');
+  i.className = n === 14 ? 'lit now' : n === 6 ? 'miss' : n < 14 ? 'lit' : 'fut';
+  col.appendChild(i);
+}
+</script>
+</body>
+</html>

@@ -84,19 +84,19 @@ internal class DemoTexts(private val measurer: TextMeasurer, private val family:
 
 /** The state of the clock of one demo: the place in the loop. Read only inside a draw block, so a tick redraws and never recomposes. */
 @Composable
-internal fun rememberDemoTime(demo: UpdateDemo, active: Boolean): FloatState {
+internal fun rememberDemoTime(durationMs: Int, posterT: Float, active: Boolean): FloatState {
     val reduced = LocalReducedMotion.current
     val resumed = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
-    val time = remember(demo) { mutableFloatStateOf(demo.posterT) }
+    val time = remember(durationMs, posterT) { mutableFloatStateOf(posterT) }
     val running = active && resumed && !reduced
-    LaunchedEffect(demo, running) {
+    LaunchedEffect(durationMs, posterT, running) {
         if (!running) {
-            time.floatValue = demo.posterT
+            time.floatValue = posterT
             return@LaunchedEffect
         }
         val start = withFrameNanos { it }
         while (true) {
-            withFrameNanos { now -> time.floatValue = DemoTimeline.at((now - start) / 1_000_000L, demo.durationMs) }
+            withFrameNanos { now -> time.floatValue = DemoTimeline.at((now - start) / 1_000_000L, durationMs) }
         }
     }
     return time
@@ -112,11 +112,23 @@ internal fun DemoPicture(
     active: Boolean,
     description: String,
     modifier: Modifier = Modifier,
+    anchorBottom: Boolean = true,
+    scene: Pen.() -> Unit,
+) = DemoPicture(demo.durationMs, demo.posterT, active, description, modifier, anchorBottom, scene)
+
+/** The same picture for any loop: a feature intro's demo ([tj.app.quran_todo.ui.features.FeatureDemo]). */
+@Composable
+internal fun DemoPicture(
+    durationMs: Int,
+    posterT: Float,
+    active: Boolean,
+    description: String,
+    modifier: Modifier = Modifier,
     /** The scene is a phone cut by the bottom of the stage: it sits on the bottom edge instead of floating in the middle. */
     anchorBottom: Boolean = true,
     scene: Pen.() -> Unit,
 ) {
-    val time = rememberDemoTime(demo, active)
+    val time = rememberDemoTime(durationMs, posterT, active)
     val colors = QhTheme.colors
     val measurer = rememberTextMeasurer()
     val family = getQuranFontFamily()

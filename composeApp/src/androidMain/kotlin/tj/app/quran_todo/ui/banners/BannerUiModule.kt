@@ -29,7 +29,7 @@ val bannerUiModule = module {
                 DebugToday.load(context)
                 DebugToday.override
             },
-            ticker = get(), calendar = get(), seasonPrefs = get(), hifz = get(),
+            ticker = get(), calendar = get(),
             repository = get(), state = get(), features = get(), app = get(),
         )
     }

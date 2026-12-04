@@ -72,6 +72,10 @@ struct TodayScreen: View {
                 Skeleton(shape: qh.shapes.lgShape).frame(height: 120).row()
             } else {
                 header(ui).row(top: QhSpacing.x2, bottom: QhSpacing.x2)
+                // The banners at the very top (owner 2026-12-03); not while editing the cards.
+                if !editing {
+                    BannerCarousel(model: banner, place: "today", onOpen: actions.openLink).row(bottom: QhSpacing.x3)
+                }
                 if !ui.strip.rings.isEmpty && editing {
                     EditCollapsedRow(title: copy.today.stripRowTitle, subtitle: copy.today.stripRowHint, icon: "circle.dashed", tile: .soft)
                         .padding(.leading, 6).padding(.top, 6)
@@ -126,7 +130,6 @@ struct TodayScreen: View {
                             .transition(.opacity)
                     }
                     seasonCard.row(bottom: QhSpacing.x3)
-                    BannerCard(model: banner, onOpen: actions.openLink).row(bottom: QhSpacing.x3)
                 } else {
                     editRows(ui)
                 }

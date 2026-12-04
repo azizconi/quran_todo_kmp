@@ -1,10 +1,14 @@
 package tj.app.quran_todo.ui.mushaf.data
 
+import tj.app.quran_todo.common.mushaf.MushafEdition
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.ui.downloads.PinnedPages
 
-/** A page that can be drawn: its layout and the path of the file of its font (KFGQPC, one font per page; iOS registers it with CoreText). */
-class LoadedPage(val page: MushafPage, val fontPath: String)
+/**
+ * A page that can be drawn: its layout and the path of the file of its font (KFGQPC, one font per page), in [edition] (a colour font
+ * picks its palette for the theme, [MushafEdition.palette]).
+ */
+class LoadedPage(val page: MushafPage, val fontPath: String, val edition: MushafEdition = MushafEdition.V1)
 
 /**
  * Where the pages of the mushaf come from: memory, the pinned copy, the cache, the network (see `MushafPageStore`).

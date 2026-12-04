@@ -12,6 +12,7 @@ struct TextSizeStep: View {
     var onHold: (Bool) -> Void = { _ in }
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.onboardingBottomInset) private var inset
     @State private var translation: String?
     @State private var index = 0
     @State private var pinchBase: CGFloat = 1
@@ -24,36 +25,60 @@ struct TextSizeStep: View {
         let c = copy.onboarding
         let f = copy.s7Settings.form
         let edition = TranslationChoiceModel.shared.edition(for: language)
-        // The ayah grows with the size, so it scrolls in its own area; the dial stays put under the finger at the bottom.
+        // The ayah grows with the size, so it scrolls in its own place on the iPhone's screen; the dial stays put under the finger at the bottom.
+        let words = ShowcaseWords(title: c.textTitle, line: c.textHint)
+        let dial = SizeDial(index: index, stops: TextPresets.shared.ladder.count,
+                            anchors: Dictionary(uniqueKeysWithValues: TextPresets.shared.ladderAnchors.map { (Int(truncating: $0.key), f.presetName(id: $0.value)) }),
+                            onChoose: choose, onHold: onHold)
+            .environment(\.dynamicTypeSize, dialType ?? typeSize)
         VStack(spacing: 0) {
-            Text(c.textTitle).qhText({ $0.display }).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                .padding(.bottom, QhSpacing.x2)
-            Text(c.textHint).qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
-                .padding(.bottom, QhSpacing.x4)
-            ScrollView {
-                ReadingPreview(uiSample: f.previewUiSample, arabic: ReadingPreviewSource.shared.ARABIC, face: reading.face,
-                               arabicSize: CGFloat(reading.size), translation: translation,
-                               translationSize: CGFloat(reading.translationSize))
-                    .qhAnimation(QhMotion.gentle, value: index)
-                    .simultaneousGesture(pinch)
+            if typeSize.isAccessibilitySize {
+                ScrollView {
+                    VStack(spacing: QhSpacing.x3) {
+                        words
+                        phone(edge: 14).frame(height: 360)
+                    }
+                }
+                .scrollIndicators(.hidden)
+            } else {
+                words.padding(.bottom, QhSpacing.x4)
+                phone(edge: 14).frame(maxHeight: .infinity)
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .padding(.bottom, QhSpacing.x4)
             // Nine fine steps (owner 2026-12-01: three are not enough); Normal, Large and Extra large are steps 2, 4 and 6.
-            SizeDial(index: index, stops: TextPresets.shared.ladder.count,
-                     anchors: Dictionary(uniqueKeysWithValues: TextPresets.shared.ladderAnchors.map { (Int(truncating: $0.key), f.presetName(id: $0.value)) }),
-                     onChoose: choose, onHold: onHold)
-                .environment(\.dynamicTypeSize, dialType ?? typeSize)
+            dial.padding(.top, QhSpacing.x2)
         }
         .padding(.horizontal, QhSpacing.screen)
-        .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
+        .padding(.top, QhSpacing.x3).padding(.bottom, max(inset, QhSpacing.x4))
         .onAppear {
             index = currentIndex()
             if dialType == nil { dialType = typeSize }
         }
         .task(id: edition.key) {
             translation = try? await ReadingPreviewSource.shared.translation(language: language)
+        }
+    }
+
+    /// The ayah on the big iPhone: its screen scrolls inside; the bottom of the phone fades into the page.
+    private func phone(edge: CGFloat) -> some View {
+        let f = copy.s7Settings.form
+        return GeometryReader { geo in
+            ShowcasePhone {
+                ScrollView {
+                    ReadingPreview(uiSample: f.previewUiSample, arabic: ReadingPreviewSource.shared.ARABIC, face: reading.face,
+                                   arabicSize: CGFloat(reading.size), translation: translation,
+                                   translationSize: CGFloat(reading.translationSize))
+                        .qhAnimation(QhMotion.gentle, value: index)
+                        .simultaneousGesture(pinch)
+                        .padding(.horizontal, edge).padding(.top, 6).padding(.bottom, 40)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .environment(\.qh, onboardingPhoneTheme(qh))
+            }
+            .frame(width: min(346, geo.size.width - 16), height: geo.size.height)
+            .frame(maxWidth: .infinity)
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.86),
+                                         .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
         }
     }
 
@@ -102,13 +127,14 @@ struct TextSizeStep: View {
 /// The size dial: a small «A» and a large «A» at the ends of a track with three stops, the stop names under it. The thumb follows the
 /// finger and springs to the nearest stop; crossing a stop chooses it. A tap on the track or a name jumps there.
 private struct SizeDial: View {
+    @Environment(\.showcase) private var sc
     let index: Int
     let stops: Int
     /// The names of the named steps (2, 4, 6), shown under their own stops.
     let anchors: [Int: String]
     let onChoose: (Int) -> Void
     let onHold: (Bool) -> Void
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingTint) private var tint
     @Environment(\.qhReduceMotion) private var reduced
     @State private var dragX: CGFloat?
     @ScaledMetric(relativeTo: .callout) private var labelRow: CGFloat = 56
@@ -118,23 +144,23 @@ private struct SizeDial: View {
     var body: some View {
         VStack(spacing: QhSpacing.x2) {
             HStack(spacing: QhSpacing.x2) {
-                Text("A").font(.system(size: 15, weight: .semibold)).foregroundStyle(qh.colors.inkSecondary).frame(width: 24)
+                Text("A").font(.system(size: 15, weight: .semibold)).foregroundStyle(sc.fg.opacity(0.75)).frame(width: 24)
                 GeometryReader { geo in
                     let travel = max(geo.size.width - thumb, 1)
                     let stopX = { (i: Int) -> CGFloat in travel * CGFloat(i) / CGFloat(stops - 1) }
                     let x = dragX ?? stopX(index)
                     let nearest = { (x: CGFloat) -> Int in min(max(Int((x / travel * CGFloat(stops - 1)).rounded()), 0), stops - 1) }
                     ZStack(alignment: .leading) {
-                        Capsule().fill(qh.colors.surfaceStrong).frame(height: 6).padding(.horizontal, thumb / 2)
-                        Capsule().fill(qh.colors.primary).frame(width: max(x, 0), height: 6).padding(.leading, thumb / 2)
+                        Capsule().fill(sc.glass(0.28)).frame(height: 6).padding(.horizontal, thumb / 2)
+                        Capsule().fill(sc.solid).frame(width: max(x, 0), height: 6).padding(.leading, thumb / 2)
                         ForEach(0..<stops, id: \.self) { i in
                             let dot: CGFloat = anchors[i] == nil ? 6 : 10
-                            Circle().fill(i <= index ? qh.colors.primary : qh.colors.inkTertiary)
+                            Circle().fill(i <= index ? sc.solid : sc.glass(0.45))
                                 .frame(width: dot, height: dot)
                                 .offset(x: stopX(i) + thumb / 2 - dot / 2)
                         }
-                        Circle().fill(qh.colors.surface)
-                            .overlay { Circle().fill(qh.colors.primary).frame(width: 12, height: 12) }
+                        Circle().fill(sc.solid)
+                            .overlay { Circle().fill(tint).frame(width: 12, height: 12) }
                             .frame(width: thumb, height: thumb)
                             .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
                             .scaleEffect(dragX == nil ? 1 : 1.12)
@@ -161,7 +187,7 @@ private struct SizeDial: View {
                     .animation(reduced ? nil : QhMotion.bouncy, value: index)
                 }
                 .frame(height: 48)
-                Text("A").font(.system(size: 26, weight: .semibold)).foregroundStyle(qh.colors.ink).frame(width: 28)
+                Text("A").font(.system(size: 26, weight: .semibold)).foregroundStyle(sc.fg).frame(width: 28)
             }
             // The names stand under their own stops; a tap on a name jumps there.
             GeometryReader { geo in
@@ -170,7 +196,8 @@ private struct SizeDial: View {
                 ForEach(anchors.keys.sorted(), id: \.self) { i in
                     let chosen = i == index
                     Text(anchors[i] ?? "")
-                        .qhText({ chosen ? $0.callout.weight("SemiBold") : $0.callout }, color: { chosen ? $0.primary : $0.inkSecondary })
+                        .font(.custom(chosen ? "Manrope-ExtraBold" : "Manrope-Medium", size: 14, relativeTo: .callout))
+                        .foregroundStyle(chosen ? sc.fg : sc.fg.opacity(0.75))
                         .multilineTextAlignment(.center)
                         // One word stays on one line (it shrinks a little instead of breaking); two words may take two lines.
                         .lineLimit((anchors[i] ?? "").contains(" ") ? 2 : 1).minimumScaleFactor(0.7)

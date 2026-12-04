@@ -65,6 +65,11 @@ val iosUiPlatformModule = module {
     single<tj.app.quran_todo.banners.BannerImageStore> { tj.app.quran_todo.banners.IosBannerImageStore }
     single {
         val version = platform.Foundation.NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
-        BannerAppInfo(BannerPlatform.IOS, version.orEmpty())
+        // The built-in Hifz+ banner's photos (iosApp/iosApp/Banners), found by name in the app bundle.
+        val bundled = tj.app.quran_todo.banners.BuiltInBanners.HIFZ_PLUS_LANGUAGES.mapNotNull { language ->
+            val name = "hifz_plus_$language"
+            platform.Foundation.NSBundle.mainBundle.pathForResource(name, "jpg")?.let { "${tj.app.quran_todo.banners.BannerRules.BUNDLE_PREFIX}$name" to it }
+        }.toMap()
+        BannerAppInfo(BannerPlatform.IOS, version.orEmpty(), bundled)
     }
 }

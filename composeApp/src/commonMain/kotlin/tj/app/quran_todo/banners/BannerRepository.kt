@@ -10,8 +10,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.random.Random
 import tj.app.quran_todo.ui.platform.KeyValueStore
 
 /** Where `banners.json` lives (next to `calendar.json`). After the repo is renamed, change it here and keep a copy at the old address. */
@@ -44,13 +47,16 @@ class BannerRepository(
     private fun readyImages(file: BannerFile?): Map<String, String> =
         file?.let(BannerRules::imageUrls).orEmpty().mapNotNull { url -> images.pathOf(BannerImageNames.of(url))?.let { url to it } }.toMap()
 
+    private val imagesLock = Mutex()
+
     /**
-     * Downloads the photos of the current file that are not on the device yet (a plain GET each, an image of at most
-     * [BannerRules.MAX_IMAGE_BYTES]), and deletes the photos of banners that left the file. Never throws.
+     * Downloads the photos of the current file for [language] (the interface language) that are not on the device yet (a plain GET
+     * each, an image of at most [BannerRules.MAX_IMAGE_BYTES]), and deletes every other photo. Never throws. The two screens of the
+     * carousel may call it together: one runs at a time.
      */
-    suspend fun ensureImages() {
-        val file = _file.value ?: return
-        val urls = BannerRules.imageUrls(file)
+    suspend fun ensureImages(language: String) = imagesLock.withLock {
+        val file = _file.value ?: return@withLock
+        val urls = BannerRules.imageUrls(file, language)
         for (imageUrl in urls) {
             val name = BannerImageNames.of(imageUrl)
             if (images.pathOf(name) != null) continue
@@ -110,31 +116,32 @@ class BannerRepository(
     }
 }
 
-/** [BannerMemory] kept on the device: what was closed, how many days each banner was shown, which one was on screen last. */
+/** [BannerMemory] kept on the device: the A/B seed and arms, and the last day each banner was logged as shown. */
 class BannerState(private val store: KeyValueStore) {
     @Serializable
     private data class Saved(
-        val dismissed: List<String> = emptyList(),
-        val shownDays: Map<String, Int> = emptyMap(),
-        val lastShownId: String? = null,
-        val lastShownDay: Int? = null,
+        /** Banner id → the last day it was on screen (so `banner_shown` goes once a day per banner). */
+        val shownOn: Map<String, Int> = emptyMap(),
         val firstDay: Int? = null,
+        val seed: Int? = null,
+        val variants: Map<String, String> = emptyMap(),
     )
 
     private var cache: Saved? = null
-    private val _memory = MutableStateFlow(toMemory(saved()))
+    private val _memory = MutableStateFlow(toMemory(withSeed(saved())))
 
-    /** [memory] as a flow: a dismissal or a new day on screen arrives here. */
+    /** [memory] as a flow: a new A/B arm arrives here. */
     val memories: StateFlow<BannerMemory> = _memory.asStateFlow()
 
     fun memory(): BannerMemory = _memory.value
 
-    /** Call when [id] is on screen on [epochDay]; a day is counted once. True when this is a new day of it. */
-    fun markShown(id: String, epochDay: Int): Boolean {
+    /** Call when [id] is on screen on [epochDay]. True once a day per banner (then `banner_shown` is logged). */
+    fun markShown(id: String, epochDay: Int, variant: String? = null): Boolean {
         val s = saved()
-        if (s.lastShownId == id && s.lastShownDay == epochDay) return false
-        val days = (s.shownDays[id] ?: 0) + 1
-        save(s.copy(shownDays = s.shownDays + (id to days), lastShownId = id, lastShownDay = epochDay))
+        if (s.shownOn[id] == epochDay) return false
+        // The A/B arm is kept from the first day on screen: a later change of the weights does not move this person.
+        val variants = if (variant == null || s.variants[id] == variant) s.variants else s.variants + (id to variant)
+        save(s.copy(shownOn = s.shownOn + (id to epochDay), variants = variants))
         return true
     }
 
@@ -144,18 +151,18 @@ class BannerState(private val store: KeyValueStore) {
      */
     fun firstDay(today: Int): Int = saved().firstDay ?: today.also { save(saved().copy(firstDay = it)) }
 
-    /** Closed with the cross, or its button was tapped: it never comes back. */
-    fun dismiss(id: String) {
-        val s = saved()
-        if (id in s.dismissed) return
-        save(s.copy(dismissed = s.dismissed + id))
-    }
-
     private fun saved(): Saved = cache ?: (
         store.getString(KEY, null)?.let { runCatching { bannerJson.decodeFromString<Saved>(it) }.getOrNull() } ?: Saved()
         ).also { cache = it }
 
-    private fun toMemory(s: Saved) = BannerMemory(s.dismissed.toSet(), s.shownDays, s.lastShownId, s.lastShownDay)
+    /** The A/B seed is made on the first run and saved at once, so the bucket never changes. */
+    private fun withSeed(s: Saved): Saved = if (s.seed != null) s else s.copy(seed = Random.nextInt()).also {
+        cache = it
+        store.putString(KEY, bannerJson.encodeToString(Saved.serializer(), it))
+    }
+
+    private fun toMemory(s: Saved) =
+        BannerMemory(seed = s.seed ?: 0, variants = s.variants)
 
     private fun save(value: Saved) {
         cache = value

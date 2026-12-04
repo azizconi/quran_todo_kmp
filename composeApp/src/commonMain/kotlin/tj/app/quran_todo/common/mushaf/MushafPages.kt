@@ -109,6 +109,30 @@ object MushafPages {
         237, 237, 238, 238, 239, 239, 239, 240, 240, 240, 240, 240,
     )
 
+    /**
+     * The pages of the 1421 print ([MushafEdition.V2], the tajweed font) that begin at another ayah (page to the number of its first ayah):
+     * it moves 56 whole ayahs to the next or the previous page. From the `page_number` of every word of the 604 answers with `mushaf=1`
+     * (2026-12-03); the juz and the hizb of a page stay those of the table above.
+     */
+    private val firstAyahNumberV2: IntArray = firstAyahNumber.copyOf().also { table ->
+        mapOf(
+            121 to 747, 122 to 753, 123 to 760, 145 to 920, 532 to 4920, 533 to 4943, 534 to 4971, 565 to 5288, 568 to 5359, 570 to 5416,
+            576 to 5514, 584 to 5729, 586 to 5799, 588 to 5853, 589 to 5882, 590 to 5909, 592 to 5959, 593 to 5990, 594 to 6016,
+            595 to 6042, 596 to 6068, 597 to 6093, 598 to 6119, 599 to 6136, 600 to 6152,
+        ).forEach { (page, number) -> table[page - 1] = number }
+    }
+
+    @kotlin.concurrent.Volatile
+    private var starts: IntArray = firstAyahNumber
+
+    /**
+     * The print the page numbers follow: the chosen font of the mushaf ([tj.app.quran_todo.ui.state.UiPrefs.mushafEdition] sets it),
+     * so "page 120" and the page an ayah opens on are those of the pages the person reads.
+     */
+    fun usePrint(edition: MushafEdition) {
+        starts = if (edition == MushafEdition.V1) firstAyahNumber else firstAyahNumberV2
+    }
+
     fun isPage(page: Int): Boolean = page in 1..COUNT
 
     /** True for a surah/ayah pair that exists. */
@@ -121,14 +145,14 @@ object MushafPages {
         var high = COUNT - 1
         while (low < high) {
             val middle = (low + high + 1) ushr 1
-            if (firstAyahNumber[middle] <= number) low = middle else high = middle - 1
+            if (starts[middle] <= number) low = middle else high = middle - 1
         }
         return low + 1
     }
 
     /** The first ayah that starts on [page] (1..604). */
     fun firstAyahOf(page: Int): AyahKey {
-        val number = firstAyahNumber[page.coerceIn(1, COUNT) - 1]
+        val number = starts[page.coerceIn(1, COUNT) - 1]
         var surah = 1
         while (surah < QuranFacts.SURAH_COUNT && QuranFacts.firstAyahNumber(surah + 1) <= number) surah++
         return AyahKey(surah, number - QuranFacts.firstAyahNumber(surah) + 1)
@@ -137,8 +161,9 @@ object MushafPages {
     /** The numbers (in the whole Quran, 1..6236) of the first and the last ayah that start on [page] (1..604). */
     fun ayahNumbersOf(page: Int): IntRange {
         val index = page.coerceIn(1, COUNT) - 1
-        val first = firstAyahNumber[index]
-        val next = if (index + 1 < COUNT) firstAyahNumber[index + 1] else QuranFacts.AYAH_COUNT + 1
+        val table = starts
+        val first = table[index]
+        val next = if (index + 1 < COUNT) table[index + 1] else QuranFacts.AYAH_COUNT + 1
         return first until next
     }
 

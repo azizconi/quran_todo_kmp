@@ -1,6 +1,8 @@
 package tj.app.quran_todo.ui.state
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import tj.app.quran_todo.common.mushaf.MushafEdition
+import tj.app.quran_todo.common.mushaf.MushafPages
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
@@ -316,6 +318,18 @@ class UiPrefs(
         prefs.putBoolean(KEY_MUSHAF_ZOOM_ON, value)
         _mushafZoomOn.value = value
         SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_MUSHAF_ZOOM, previous, value)
+    }
+
+    /** The printed font of the mushaf pages ([MushafEdition]); the page store reads the same key ([mushafEditionOf]). */
+    private val _mushafEdition = MutableStateFlow(mushafEditionOf(prefs).also(MushafPages::usePrint))
+    val mushafEdition: StateFlow<MushafEdition> = _mushafEdition.asStateFlow()
+
+    fun setMushafEdition(value: MushafEdition) {
+        val previous = _mushafEdition.value
+        prefs.putString(KEY_MUSHAF_EDITION, value.key)
+        MushafPages.usePrint(value)
+        _mushafEdition.value = value
+        if (previous != value) SettingTelemetry.log(AnalyticsValues.SETTING_KEY_MUSHAF_FONT, value.key)
     }
 
     fun setMushafFocus(value: Boolean) {
@@ -736,11 +750,12 @@ class UiPrefs(
     }
 
     /**
-     * The daily lesson reminder (task B4). Off by default: the system permission is asked at the moment the person turns it on.
+     * The daily lesson reminder (task B4). On by default (owner 2026-12-02): the system permission is asked right after the onboarding
+     * (and on iOS by the planner for someone who updated); the switch asks it again when the person turns it on.
      * The alarm itself is planned by `common/reminder/ReminderSync` from these two values, which it reads straight from the
      * preferences file (see [Companion.readReminder]) because it also runs in receivers.
      */
-    private val _reminderEnabled = MutableStateFlow(prefs.getBoolean(KEY_REMINDER_ENABLED, false))
+    private val _reminderEnabled = MutableStateFlow(prefs.getBoolean(KEY_REMINDER_ENABLED, DEFAULT_REMINDER_ENABLED))
     val reminderEnabled: StateFlow<Boolean> = _reminderEnabled.asStateFlow()
 
     fun setReminderEnabled(value: Boolean) {
@@ -906,6 +921,11 @@ class UiPrefs(
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_MUSHAF_ZOOM_ON = "mushaf_zoom_on"
+        const val KEY_MUSHAF_EDITION = "mushaf_edition"
+
+        /** The chosen [MushafEdition] in [store] (the file of these preferences): for the page store, which has no [UiPrefs]. */
+        fun mushafEditionOf(store: KeyValueStore): MushafEdition = MushafEdition.of(store.getString(KEY_MUSHAF_EDITION, null))
+            .also(MushafPages::usePrint)
         const val KEY_HIGHLIGHT_WORDS = "highlight_words"
         const val KEY_FEED_INDEX = "feed_index"
         const val KEY_FEED_SHOW_ARABIC = "feed_show_arabic"
@@ -943,6 +963,8 @@ class UiPrefs(
         const val KEY_LISTEN_ECHO = "listen_echo"
         const val KEY_LAST_EXPORT_AT = "last_export_at"
         const val KEY_REMINDER_ENABLED = "reminder_enabled"
+        /** The lesson reminder, the ayah notifications and the seasonal ones are on until the person turns them off. */
+        const val DEFAULT_REMINDER_ENABLED = true
         const val KEY_REMINDER_MINUTE = "reminder_minute_of_day"
         const val KEY_REMINDER_ASKED = "reminder_asked"
         const val KEY_REMINDER_DAYS = "reminder_days"

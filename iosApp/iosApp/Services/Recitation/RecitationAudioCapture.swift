@@ -32,6 +32,9 @@ final class RecitationAudioCapture {
 
     func start() throws {
         guard !running else { return }
+        #if DEBUG
+        if startFromFile() { return }
+        #endif
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
         try session.setActive(true)
@@ -66,6 +69,9 @@ final class RecitationAudioCapture {
 
     func stop() {
         guard running else { return }
+        #if DEBUG
+        if let feeder { feeder.cancel(); self.feeder = nil; running = false; return }
+        #endif
         watchdog?.invalidate()
         watchdog = nil
         engine.inputNode.removeTap(onBus: 0)
@@ -151,4 +157,44 @@ final class RecitationAudioCapture {
         sampleLock.lock(); convertFailures = 0; lastSampleAt = Date(); restartedForSilence = false; sampleLock.unlock()
         onSamples?(Array(UnsafeBufferPointer(start: channel, count: Int(out.frameLength))))
     }
+
+    #if DEBUG
+    private var feeder: DispatchSourceTimer?
+    nonisolated(unsafe) private static var fileResume: [String: Int] = [:]
+
+    /// DEBUG demo videos (the Hifz+ showcase): `-qhVoiceFile /path/x.f32` feeds raw 16 kHz mono float32 samples (made with
+    /// `ffmpeg -i in.mp3 -ac 1 -ar 16000 -f f32le x.f32`) in real time instead of the microphone, then silence. Never in a release build.
+    private func startFromFile() -> Bool {
+        guard let path = UserDefaults.standard.string(forKey: "qhVoiceFile"),
+              let data = FileManager.default.contents(atPath: path) else { return false }
+        let samples: [Float] = data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+        let chunk = Int(Self.sampleRate / 10)
+        // A new start goes on with the next ayah after the one the last start reached (one ayah per start in the lesson): the
+        // file has runs of exact zeros between ayahs, so skip to the end of the next such run.
+        var at = 0
+        if let last = Self.fileResume[path], last > 0 {
+            var zeros = 0
+            at = last
+            while at < samples.count, zeros < 4000 { zeros = samples[at] == 0 ? zeros + 1 : 0; at += 1 }
+            while at < samples.count, samples[at] == 0 { at += 1 }
+        }
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "qh.voicefile"))
+        timer.schedule(deadline: .now() + 0.1, repeating: 0.1)
+        timer.setEventHandler { [weak self] in
+            let piece: [Float]
+            if at < samples.count {
+                piece = Array(samples[at..<min(at + chunk, samples.count)])
+                at += chunk
+                Self.fileResume[path] = at
+            } else {
+                piece = [Float](repeating: 0, count: chunk)
+            }
+            self?.onSamples?(piece)
+        }
+        feeder = timer
+        running = true
+        timer.resume()
+        return true
+    }
+    #endif
 }

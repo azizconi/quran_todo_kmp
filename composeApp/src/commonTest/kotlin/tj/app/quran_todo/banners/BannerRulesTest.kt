@@ -7,6 +7,7 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import tj.app.quran_todo.season.Season
+import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.navigation.DeepLink
 import tj.app.quran_todo.ui.navigation.DeepLinkKind
 import tj.app.quran_todo.ui.navigation.DeepLinkTarget
@@ -29,9 +30,8 @@ class BannerRulesTest {
         daysSinceInstall: Int? = 30,
         featuresSeen: Set<String> = emptySet(),
         seasons: Set<String> = emptySet(),
-        hasSeasonCard: Boolean = false,
         day: Int = today,
-    ) = BannerContext(day, platform, appVersion, language, hasPlus, daysSinceInstall, featuresSeen, seasons, hasSeasonCard)
+    ) = BannerContext(day, platform, appVersion, language, hasPlus, daysSinceInstall, featuresSeen, seasons)
 
     private val ru = mapOf("ru" to BannerText("Читайте по памяти", "Страница скрыта", "Попробовать"))
     private val en = mapOf("en" to BannerText("Recite from memory", "The page hides", "Try it"))
@@ -42,7 +42,7 @@ class BannerRulesTest {
     private fun file(vararg banners: Banner, killSwitch: Boolean = false) = BannerFile(version = 1, killSwitch = killSwitch, banners = banners.toList())
 
     private fun pick(file: BannerFile?, context: BannerContext = context(), memory: BannerMemory = BannerMemory(), images: Map<String, String> = emptyMap()) =
-        BannerRules.pick(file, context, memory, images)
+        BannerRules.pick(file, context, memory, images).firstOrNull()
 
     @Test
     fun picksTheBannerWithTextAndTarget() {
@@ -142,33 +142,19 @@ class BannerRulesTest {
     }
 
     @Test
-    fun oneBannerByPriorityAndTheCurrentOneStays() {
-        val f = file(banner("low", priority = 1), banner("high", priority = 50))
-        assertEquals("high", pick(f)?.banner?.id)
-        assertEquals("low", pick(f, memory = BannerMemory(lastShownId = "low", lastShownDay = today - 1))?.banner?.id)
+    fun theCarouselHasEveryBannerByPriority() {
+        val f = file(banner("low", priority = 1), banner("high", priority = 50), banner("mid", priority = 1), banner("high", priority = 9))
+        // priority first, then the order of the file; a repeated id counts once
+        assertEquals(listOf("high", "low", "mid"), BannerRules.pick(f, context(), BannerMemory()).map { it.banner.id })
+        val many = file(*Array(10) { banner("b$it") })
+        assertEquals(BannerRules.MAX_BANNERS, BannerRules.pick(many, context(), BannerMemory()).size)
     }
 
     @Test
-    fun dismissedAndUsedUpBannersDoNotComeBack() {
-        val f = file(banner("a"))
-        assertNull(pick(f, memory = BannerMemory(dismissed = setOf("a"))))
-        assertNull(pick(f, memory = BannerMemory(shownDays = mapOf("a" to BannerRules.MAX_SHOWN_DAYS), lastShownId = "a", lastShownDay = today - 1)))
-        // its fifth day is still today
-        assertNotNull(pick(f, memory = BannerMemory(shownDays = mapOf("a" to BannerRules.MAX_SHOWN_DAYS), lastShownId = "a", lastShownDay = today)))
-    }
-
-    @Test
-    fun aNewBannerWaitsAfterTheLastOneUnlessUrgent() {
-        val memory = BannerMemory(dismissed = setOf("old"), lastShownId = "old", lastShownDay = today - 1)
-        assertNull(pick(file(banner("new")), memory = memory))
-        assertNotNull(pick(file(banner("new")), memory = memory.copy(lastShownDay = today - BannerRules.GAP_DAYS)))
-        assertNotNull(pick(file(banner("news", priority = BannerRules.URGENT_PRIORITY)), memory = memory))
-    }
-
-    @Test
-    fun aSeasonCardDayHasOnlyUrgentBanners() {
-        assertNull(pick(file(banner()), context(hasSeasonCard = true)))
-        assertNotNull(pick(file(banner(priority = BannerRules.URGENT_PRIORITY)), context(hasSeasonCard = true)))
+    fun aBannerStaysWhileItsDatesHold() {
+        val f = file(banner("a"), banner("b"))
+        // no limit of days: the banner is there a year later while its dates hold
+        assertEquals(listOf("a", "b"), BannerRules.pick(f, context(day = today + 365), BannerMemory()).map { it.banner.id })
     }
 
     @Test
@@ -187,18 +173,15 @@ class BannerRulesTest {
     }
 
     @Test
-    fun stateCountsEachDayOnceAndRemembersDismissals() {
+    fun stateCountsEachDayOncePerBanner() {
         val store = MemoryKeyValueStore()
         val state = BannerState(store)
-        state.markShown("a", today)
-        state.markShown("a", today)
-        state.markShown("a", today + 1)
-        state.dismiss("b")
-        val memory = BannerState(store).memory()
-        assertEquals(2, memory.shownDays["a"])
-        assertEquals("a", memory.lastShownId)
-        assertEquals(today + 1, memory.lastShownDay)
-        assertEquals(setOf("b"), memory.dismissed)
+        assertTrue(state.markShown("a", today))
+        assertFalse(state.markShown("a", today))
+        // every banner of the carousel counts on its own
+        assertTrue(state.markShown("b", today))
+        assertTrue(BannerState(store).markShown("a", today + 1))
+        assertFalse(BannerState(store).markShown("a", today + 1))
     }
 
     @Test
@@ -242,6 +225,9 @@ class BannerRulesTest {
         assertEquals("$url?ru", BannerRules.imageUrlFor(byLanguage, "ru"))
         assertEquals("$url?en", BannerRules.imageUrlFor(byLanguage, "tg"))
         assertEquals(setOf(url, "$url?ru", "$url?en"), BannerRules.imageUrls(file(byLanguage)))
+        // a device downloads only its own language (then en, then the one for all)
+        assertEquals(setOf("$url?ru"), BannerRules.imageUrls(file(byLanguage), "ru"))
+        assertEquals(setOf("$url?en"), BannerRules.imageUrls(file(byLanguage), "tg"))
         // alt is what a screen reader says
         val alt = assertNotNull(pick(file(banner(text = mapOf("ru" to BannerText(alt = "Рамадан"))) { copy(image = url) }), images = mapOf(url to "/f")))
         assertEquals("Рамадан", alt.label)
@@ -264,10 +250,10 @@ class BannerRulesTest {
         val repo = BannerRepository(client, MemoryKeyValueStore(), nowMillis = { 1_000_000_000L }, images = images)
         assertTrue(repo.refresh())
         assertTrue(repo.imagesReady.value.isEmpty())
-        repo.ensureImages()
+        repo.ensureImages("ru")
         assertEquals(setOf(url), repo.imagesReady.value.keys)
         assertEquals(setOf(BannerImageNames.of(url)), images.files.keys)
-        repo.ensureImages()
+        repo.ensureImages("ru")
         assertEquals(1, requests)
     }
 
@@ -291,5 +277,139 @@ class BannerRulesTest {
         assertFalse(repo.refresh())
         val reopened = BannerRepository(HttpClient(MockEngine { respond("", HttpStatusCode.NotFound) }), store, nowMillis = { 1_000_000_000L })
         assertEquals("a", reopened.file()?.banners?.single()?.id)
+    }
+
+    private fun abBanner(vararg arms: BannerVariant) = banner { copy(variants = arms.toList()) }
+
+    @Test
+    fun variantsSplitInstallsByWeightAndStayPerInstall() {
+        val test = file(abBanner(BannerVariant("a", weight = 1), BannerVariant("b", weight = 3)))
+        val counts = (1..4000).groupingBy { seed -> pick(test, memory = BannerMemory(seed = seed * 7919))!!.variant }.eachCount()
+        val b = counts["b"] ?: 0
+        assertTrue(b in 2800..3200, "b got $b of 4000")
+        repeat(5) { assertEquals(pick(test, memory = BannerMemory(seed = 42))!!.variant, pick(test, memory = BannerMemory(seed = 42))!!.variant) }
+        // Two tests split people apart: the banner id salts the bucket.
+        val other = (0 until 200).count { BannerRules.bucket(it, "x", 2) != BannerRules.bucket(it, "y", 2) }
+        assertTrue(other in 60..140, "salted buckets differ $other of 200")
+    }
+
+    @Test
+    fun aVariantOverridesOnlyItsOwnFields() {
+        val other = mapOf("ru" to BannerText("Другой", "", "Открыть"))
+        val test = file(abBanner(BannerVariant("b", text = other, link = "quranhifz://tarawih")))
+        val choice = assertNotNull(pick(test))
+        assertEquals("b", choice.variant)
+        assertEquals("Другой", choice.text.title)
+        assertEquals("quranhifz://tarawih", choice.link)
+        assertEquals("a", choice.banner.id)
+        assertNull(assertNotNull(pick(file(banner()))).variant)
+    }
+
+    @Test
+    fun keptVariantWinsAndZeroWeightTakesNoNewPeople() {
+        val test = file(abBanner(BannerVariant("a", weight = 0), BannerVariant("b", weight = 1)))
+        repeat(50) { assertEquals("b", pick(test, memory = BannerMemory(seed = it))!!.variant) }
+        assertEquals("a", pick(test, memory = BannerMemory(variants = mapOf("a" to "a")))!!.variant)
+        // A removed arm: its people move to the others. No open arm at all: no banner.
+        assertEquals("b", pick(test, memory = BannerMemory(variants = mapOf("a" to "gone")))!!.variant)
+        assertNull(pick(file(abBanner(BannerVariant("a", weight = 0)))))
+    }
+
+    @Test
+    fun holdoutTakesTheSlotWithoutLinkOrPhoto() {
+        val test = file(abBanner(BannerVariant("control", holdout = true)), banner("z", priority = -1))
+        val choice = assertNotNull(pick(test))
+        assertTrue(choice.holdout)
+        assertEquals("control", choice.variant)
+        assertEquals("a", choice.banner.id)
+    }
+
+    @Test
+    fun variantPhotosAreDownloadedAndShownPerArm() {
+        val url = "https://azizconi.github.io/quran_todo_kmp/banners/b.png"
+        val test = file(abBanner(BannerVariant("a"), BannerVariant("b", image = url)))
+        assertEquals(setOf(url), BannerRules.imageUrls(test))
+        val inB = BannerMemory(variants = mapOf("a" to "b"))
+        assertNull(pick(test, memory = inB))
+        assertEquals("/p/b.png", pick(test, memory = inB, images = mapOf(url to "/p/b.png"))!!.imagePath)
+    }
+
+    @Test
+    fun stateKeepsTheSeedAndTheFirstVariant() {
+        val store = MemoryKeyValueStore()
+        val seed = BannerState(store).memory().seed
+        assertEquals(seed, BannerState(store).memory().seed)
+        val state = BannerState(store)
+        state.markShown("a", today, "b")
+        state.markShown("a", today + 1, "b")
+        assertEquals(mapOf("a" to "b"), BannerState(store).memory().variants)
+    }
+
+    @Test
+    fun aFeatureBannerHidesForPeopleWhoUseIt() {
+        val f = file(banner { copy(feature = FeatureKeys.MEMORY_MODE) })
+        assertNotNull(pick(f))
+        assertNull(pick(f, context(featuresSeen = setOf(FeatureKeys.MEMORY_MODE))))
+        // new marks: a finished lesson, a shared report
+        val seen = FeaturesSeen(MemoryKeyValueStore())
+        FeatureMarks.attach(seen)
+        FeatureMarks.event("lesson_completed")
+        FeatureMarks.event("report_shared")
+        assertEquals(setOf(FeatureKeys.LESSON, FeatureKeys.REPORT), seen.all())
+    }
+
+    @Test
+    fun theIntroIsAKnownFeature() {
+        assertEquals(FeatureId.MEMORY_MODE, pick(file(banner { copy(intro = "memory_mode") }))?.intro)
+        assertNull(pick(file(banner { copy(intro = "nothing") }))?.intro)
+        assertNull(pick(file(banner()))?.intro)
+    }
+
+    // -- The built-in Hifz+ banner (owner 2026-12-03: always on sale) ------------------------------------------------------------
+
+    private val bundled = BuiltInBanners.HIFZ_PLUS_LANGUAGES.associate { "bundle:hifz_plus_$it" to "/app/hifz_plus_$it.jpg" }
+
+    private fun ids(file: BannerFile?, context: BannerContext = context()) = BannerRules.pick(file, context, BannerMemory(), bundled).map { it.banner.id }
+
+    @Test
+    fun hifzPlusIsThereWithoutAnyFileForIosWithoutPlus() {
+        val choice = BannerRules.pick(null, context(), BannerMemory(), bundled).single()
+        assertEquals(BuiltInBanners.HIFZ_PLUS_ID, choice.banner.id)
+        assertEquals(DeepLinkKind.PAYWALL, choice.target?.kind)
+        assertEquals("/app/hifz_plus_ru.jpg", choice.imagePath)
+        assertTrue(choice.label.startsWith("Hifz+"))
+        // A newer file format the app cannot read still leaves it.
+        assertEquals(listOf("hifz_plus"), ids(BannerFile(version = 2, banners = listOf(banner()))))
+    }
+
+    @Test
+    fun hifzPlusNeverForPlusOrAndroidOrWithoutItsPhoto() {
+        assertEquals(emptyList(), ids(null, context(hasPlus = true)))
+        assertEquals(emptyList(), ids(null, context(platform = BannerPlatform.ANDROID)))
+        assertEquals(emptyList(), BannerRules.pick(null, context(), BannerMemory()).map { it.banner.id })
+    }
+
+    @Test
+    fun hifzPlusGoesFirstButAfterASeason() {
+        assertEquals(listOf("hifz_plus", "a"), ids(file(banner(priority = 90))))
+        assertEquals(listOf("ramadan", "hifz_plus"), ids(file(banner(id = "ramadan", priority = 100))))
+    }
+
+    @Test
+    fun theFileTakesItsPlaceOrHidesIt() {
+        val offer = banner(id = "plus_offer", link = "quranhifz://paywall")
+        assertEquals(listOf("plus_offer"), ids(file(offer)))
+        val tested = banner(id = "t") { copy(variants = listOf(BannerVariant(id = "b", link = "quranhifz://paywall"))) }
+        assertFalse("hifz_plus" in ids(file(tested)))
+        val same = banner(id = "hifz_plus", priority = 1)
+        assertEquals(listOf("hifz_plus"), ids(file(same)))
+        assertEquals(1, BannerRules.pick(file(same), context(), BannerMemory(), bundled).single().banner.priority)
+        assertEquals(emptyList(), ids(file(banner(), killSwitch = true)))
+    }
+
+    @Test
+    fun bundledPhotosAreNeverDownloaded() {
+        val f = file(BuiltInBanners.HIFZ_PLUS.copy(id = "copy"))
+        assertEquals(emptySet(), BannerRules.imageUrls(f, "ru"))
     }
 }

@@ -6,14 +6,19 @@ import UIKit
 /// A swipeable carousel of short looping demos of what is new (one page each; nothing advances by itself), then the goals, the first
 /// tab and a ready page. «Оставить как есть» on every page, and closing it (swipe down) means the same. Nothing is written until the
 /// last button. The state lives in Kotlin (`UpdateWelcomeViewModel`); the pictures are `DemoPicture`s (see `DemoKit.swift`).
+/// The look is the showcase of the Hifz+ tour (`ShowcaseKit.swift`, owner 2026-12-03) in the colours of the person's theme
+/// (`ShowcaseStyle`, light or dark): the words on top, each demo playing in the big iPhone under them, the capsule button on a fade.
 struct UpdateWelcomeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.showcase) private var sc
     @Environment(\.qhReduceMotion) private var reduced
     @LazyModel private var model = UpdateWelcomeModel()
     /// The demo page on the screen (the id of the page in the carousel).
     @State private var demoPage: Int? = 0
+    /// How far the carousel is scrolled, in pages (0...count-1): the gradient follows it.
+    @State private var scrollPos: Double = 0
 
     /// Three demos only (the tabs, Today, the lesson's listening); a shorter shared list is taken as it is.
     private let demos: [UpdateDemo] = {
@@ -25,28 +30,50 @@ struct UpdateWelcomeView: View {
 
     private var page: Int { demoPage ?? 0 }
 
+    /// Where the flow is on the line of the gradients: a demo page, then the goals, the tab and the ready page.
+    private func position(_ ui: UpdateWelcomeUi) -> Double {
+        switch ui.step {
+        case .changes: return scrollPos
+        case .goals: return Double(demos.count)
+        case .screen: return Double(demos.count + 1)
+        case .ready: return Double(demos.count + 2)
+        }
+    }
+
     var body: some View {
         let ui = model.ui.value
         let c = copy.updateWelcome
-        VStack(spacing: 0) {
-            topRow(ui, c)
+        let tint = sc.onSolid
+        GeometryReader { geo in
             ZStack {
+                ShowcasePageBackground()
                 Group {
                     switch ui.step {
-                    case .changes: DemoCarousel(demos: demos, copy: c, page: $demoPage, visible: ui.step == .changes)
-                    case .goals: GoalsPage(model: model, ui: ui, copy: c)
-                    case .screen: ScreenPage(model: model, ui: ui, copy: c)
-                    case .ready: ReadyPage(model: model, ui: ui, copy: c)
+                    case .changes:
+                        DemoCarousel(demos: demos, copy: c, page: $demoPage, position: $scrollPos, visible: ui.step == .changes,
+                                     topInset: geo.safeAreaInsets.top + 60)
+                    case .goals: GoalsPage(model: model, ui: ui, copy: c, tint: tint)
+                    case .screen: ScreenPage(model: model, ui: ui, copy: c, tint: tint)
+                    case .ready: ReadyPage(model: model, ui: ui, copy: c, tint: tint)
                     }
                 }
                 .id(ui.step)
                 .transition(.welcomeMove(forward: model.forward, reduced: reduced))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 0) {
+                    topRow(ui, c)
+                    Spacer(minLength: 0)
+                }
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    footer(ui, c, tint: tint)
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            footer(ui, c)
         }
-        .background(qh.colors.bg.ignoresSafeArea())
+        // the pages below set `\.qh` to the glass theme: they keep the style of the person's theme
+        .environment(\.showcaseOverride, sc)
+        .environment(\.colorScheme, sc.scheme)
+        .preferredColorScheme(sc.scheme)
         .qhAnimation(QhMotion.enter(0.38), value: ui.step)
         .onAppear {
             model.vm.shown()
@@ -96,7 +123,7 @@ struct UpdateWelcomeView: View {
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
-                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { Track.tap("update_back_label"); goBack(ui) }
+                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false, tint: sc.fg) { Track.tap("update_back_label"); goBack(ui) }
                         .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
@@ -104,7 +131,7 @@ struct UpdateWelcomeView: View {
             HStack(spacing: 6) {
                 ForEach(0..<total, id: \.self) { i in
                     Capsule()
-                        .fill(i == index ? qh.colors.primary : (i < index ? qh.colors.primary.opacity(0.4) : qh.colors.surfaceStrong))
+                        .fill(sc.fg.opacity(i == index ? 1 : (i < index ? 0.55 : 0.3)))
                         .frame(width: i == index ? 20 : 7, height: 7)
                         .qhAnimation(QhMotion.snappy, value: index)
                 }
@@ -129,14 +156,20 @@ struct UpdateWelcomeView: View {
         }
     }
 
-    private func footer(_ ui: UpdateWelcomeUi, _ c: UpdateWelcomeCopy) -> some View {
+    /// The capsule on a fade of the page's bottom colour, and «keep as it is» under it as plain text.
+    private func footer(_ ui: UpdateWelcomeUi, _ c: UpdateWelcomeCopy, tint: Color) -> some View {
         let last = ui.step == .ready
-        return VStack(spacing: QhSpacing.x3) {
+        return VStack(spacing: QhSpacing.x1) {
             if model.failed {
-                Text(copy.onboarding.finishFailed).qhText({ $0.callout }, color: { $0.danger }).multilineTextAlignment(.center)
+                Text(copy.onboarding.finishFailed)
+                    .font(.custom("Manrope-SemiBold", size: 15, relativeTo: .callout))
+                    .foregroundStyle(sc.fg)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            QhButton(last ? c.done : c.next, loading: ui.finishing, fullWidth: true, haptic: last ? .success : nil) { Track.tap("update_tap");
+            ShowcaseButton(title: last ? c.done : c.next, enabled: ui.canContinue && !ui.finishing) { Track.tap("update_tap");
                 if last {
+                    QhHaptics.shared.perform(.success)
                     Task {
                         if await model.finish() { dismiss() }
                     }
@@ -144,17 +177,64 @@ struct UpdateWelcomeView: View {
                     goNext(ui)
                 }
             }
-            .disabled(!ui.canContinue || ui.finishing)
-            QhButton(c.keepAsIs, variant: .text, size: .m, fullWidth: true) { Track.tap("update_keep_as_is");
+            Button(c.keepAsIs) { Track.tap("update_keep_as_is");
                 model.keepAsIs()
                 dismiss()
             }
+            .font(.custom("Manrope-SemiBold", size: 16, relativeTo: .body))
+            .foregroundStyle(sc.fg.opacity(0.75))
             .frame(minHeight: 44)
             .disabled(ui.finishing)
         }
-        .padding(.horizontal, QhSpacing.screen)
-        .padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x2)
-        .background(qh.colors.bg)
+        .padding(.horizontal, QhSpacing.x5)
+        .padding(.top, 44)
+        .padding(.bottom, QhSpacing.x3)
+        .background(alignment: .bottom) { ShowcaseBottomFade().allowsHitTesting(false) }
+    }
+}
+
+private extension QhTheme {
+    /// For the content on the gradient of a dark page: white words, white 0.14 cards (the steppers, the cards' texts) and a white accent.
+    /// On a light page (a light theme): the app's own paper colours, with a clear background.
+    static func showcaseGlass(_ base: QhTheme) -> QhTheme {
+        if !base.isDark {
+            var c = QhColors.resolve(dark: false, palette: base.palette)
+            c.bg = .clear
+            c.bgGrouped = .clear
+            return QhTheme(colors: c, palette: base.palette)
+        }
+        var c = QhColors.resolve(dark: true, palette: base.palette)
+        c.bg = .clear
+        c.bgGrouped = .clear
+        c.surface = .white.opacity(0.14)
+        c.surfaceMuted = .white.opacity(0.2)
+        c.surfaceStrong = .white.opacity(0.3)
+        c.hairline = .white.opacity(0.2)
+        c.ink = .white
+        c.inkSecondary = .white.opacity(0.85)
+        c.inkTertiary = .white.opacity(0.6)
+        c.primary = .white
+        c.onPrimary = .black
+        c.primaryContainer = .white.opacity(0.24)
+        c.onPrimaryContainer = .white
+        c.isDark = true
+        return QhTheme(colors: c, palette: base.palette)
+    }
+
+    /// For what draws the app itself (the demos, the mini screens): the light paper, as on the screen of the big iPhone.
+    static func showcaseLight(_ base: QhTheme) -> QhTheme { QhTheme.resolve(dark: false, palette: base.palette) }
+}
+
+/// A card on the gradient: the style's glass.
+private extension View {
+    func glassCard(radius: CGFloat = 18) -> some View { modifier(GlassCard(radius: radius)) }
+}
+
+private struct GlassCard: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.showcase) private var sc
+    func body(content: Content) -> some View {
+        content.background(sc.glass(0.14), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
 
@@ -184,27 +264,19 @@ private struct DemoCarousel: View {
     let demos: [UpdateDemo]
     let copy: UpdateWelcomeCopy
     @Binding var page: Int?
+    @Binding var position: Double
     let visible: Bool
+    /// The room the dots take at the top (the safe area and the row): the words start under it.
+    let topInset: CGFloat
 
     @Environment(\.qhReduceMotion) private var reduced
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// How tall the picture is: all the room that is left at normal text, 130 pt at AX3 and AX4, none at AX5 (the shared rule of `InkMotion`).
-    private func pictureHeight(_ available: CGFloat) -> CGFloat? {
-        switch InkIllustration.size(for: typeSize) {
-        case .full: return min(max(available, 210), 420)
-        case .hidden: return nil
-        default: return 130
-        }
-    }
 
     var body: some View {
         GeometryReader { geo in
-            let height = pictureHeight(geo.size.height - 190)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(Array(demos.enumerated()), id: \.offset) { index, demo in
-                        DemoPage(demo: demo, copy: copy, active: visible && (page ?? 0) == index, pictureHeight: height, reduced: reduced)
+                        DemoPage(demo: demo, copy: copy, active: visible && (page ?? 0) == index, topInset: topInset, reduced: reduced)
                             .containerRelativeFrame([.horizontal, .vertical])
                             .id(index)
                     }
@@ -214,76 +286,137 @@ private struct DemoCarousel: View {
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $page)
             .scrollIndicators(.hidden)
+            .onScrollGeometryChange(for: CGFloat.self) { abs($0.contentOffset.x) } action: { _, x in
+                let width = max(geo.size.width, 1)
+                position = Double(min(max(x / width, 0), CGFloat(max(demos.count - 1, 0))))
+            }
         }
+        .ignoresSafeArea()
+        .onAppear { position = Double(page ?? 0) }
     }
 }
 
 private struct DemoPage: View {
+    @Environment(\.showcase) private var sc
     let demo: UpdateDemo
     let copy: UpdateWelcomeCopy
     let active: Bool
-    let pictureHeight: CGFloat?
+    let topInset: CGFloat
     let reduced: Bool
     @Environment(\.qh) private var qh
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(Copy.self) private var appCopy: Copy?
 
     var body: some View {
         let words = copy.demo(demo: demo)
-        ScrollView {
-            VStack(alignment: .leading, spacing: QhSpacing.x5) {
-                if let pictureHeight {
-                    DemoPicture(demo: demo, active: active, label: words.spoken, anchorBottom: demo != .offline, scene: Pen.scene(for: demo))
-                        .frame(height: pictureHeight)
-                        // The picture travels a little faster than the text, and fades towards the edges.
-                        .visualEffect { content, proxy in
-                            let minX = proxy.frame(in: .scrollView(axis: .horizontal)).minX
-                            let far = min(1, abs(minX) / max(proxy.size.width, 1))
-                            return content
-                                .offset(x: reduced ? 0 : minX * 0.16)
-                                .opacity(reduced ? 1 : 1 - far * 0.5)
+        let light = QhTheme.showcaseLight(qh)
+        ZStack(alignment: .top) {
+            // At accessibility sizes the words take the room of the phone (it is only a picture; the spoken words stay).
+            if !typeSize.isAccessibilitySize {
+                Group {
+                    if let clip = ShowcaseClips.name(demo.analyticsName, language: appCopy?.language) {
+                        // The real app, recorded (screen.py); its own 9:41 and island.
+                        ShowcasePhoneStage(top: typeSize > .xLarge ? 0.46 : 300.0 / 874, statusBar: false) {
+                            ShowcaseScreenVideo(name: clip, playing: active)
                         }
+                    } else {
+                        ShowcasePhoneStage(top: typeSize > .xLarge ? 0.46 : 300.0 / 874) {
+                            DemoPicture(demo: demo, active: active, label: "", anchorBottom: demo != .offline, bare: demo != .offline, scene: Pen.scene(for: demo))
+                                .padding(QhSpacing.x3)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .environment(\.qh, light)
+                        }
+                    }
                 }
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(copy.whatsNew).qhText({ $0.callout }, color: { $0.primary })
-                    Text(words.title).qhText({ $0.headline }).accessibilityAddTraits(.isHeader)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(words.caption).qhText({ $0.body }, color: { $0.inkSecondary })
-                        .fixedSize(horizontal: false, vertical: true)
+                // The phone travels a little faster than the text, and fades towards the edges.
+                .visualEffect { content, proxy in
+                    let minX = proxy.frame(in: .scrollView(axis: .horizontal)).minX
+                    let far = min(1, abs(minX) / max(proxy.size.width, 1))
+                    return content
+                        .offset(x: reduced ? 0 : minX * 0.16)
+                        .opacity(reduced ? 1 : 1 - far * 0.5)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            wordsBlock(words)
+                .padding(.horizontal, QhSpacing.x5)
+                .padding(.top, topInset)
                 .visualEffect { content, proxy in
                     let minX = proxy.frame(in: .scrollView(axis: .horizontal)).minX
                     return content.opacity(reduced ? 1 : max(0, 1 - min(1, abs(minX) / max(proxy.size.width, 1)) * 1.4))
                 }
-            }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
         }
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder private func wordsBlock(_ words: UpdateDemoCopy) -> some View {
+        let block = VStack(spacing: QhSpacing.x2) {
+            Text(copy.whatsNew)
+                .font(.custom("Manrope-ExtraBold", size: 12, relativeTo: .caption))
+                .tracking(1.2)
+                .foregroundStyle(sc.fg)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(sc.fg.opacity(0.2), in: Capsule())
+            ShowcaseWords(title: words.title, line: words.caption)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(copy.whatsNew). \(words.title). \(words.caption). \(words.spoken)")
+        .accessibilityAddTraits(.isHeader)
+        if typeSize.isAccessibilitySize {
+            ScrollView { block.padding(.bottom, 200) }.scrollIndicators(.hidden)
+        } else {
+            block
+        }
     }
 }
 
 // MARK: - A page after the demos
 
-/// The title, one line, then the pictures to choose from. Scrolls at large text.
+/// The title, one line, then the cards to choose from, on the gradient. Scrolls at large text; the room under it is for the button.
 private struct PageColumn<Content: View>: View {
     let title: String
     let hint: String?
     @ViewBuilder var content: () -> Content
+    @Environment(\.qh) private var qh
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: QhSpacing.x5) {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(title).qhText({ $0.headline }).accessibilityAddTraits(.isHeader).fixedSize(horizontal: false, vertical: true)
-                    if let hint { Text(hint).qhText({ $0.body }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true) }
-                }
-                content()
+            VStack(spacing: QhSpacing.x5) {
+                ShowcaseWords(title: title, line: hint)
+                    .padding(.horizontal, QhSpacing.x2)
+                VStack(spacing: QhSpacing.x3) { content() }
+                    .environment(\.qh, QhTheme.showcaseGlass(qh))
             }
-            .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, QhSpacing.x5)
+            .padding(.top, 60).padding(.bottom, 210)
+            .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+    }
+}
+
+/// A switch with its title, white on a glass card (the switch is the app's gold: a white one would vanish).
+private struct GlassToggleRow: View {
+    @Environment(\.showcase) private var sc
+    let title: String
+    @Binding var isOn: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let label = Text(title).font(.custom("Manrope-SemiBold", size: 16, relativeTo: .body)).foregroundStyle(sc.fg)
+            .fixedSize(horizontal: false, vertical: true)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: QhSpacing.x2) {
+                label
+                Toggle(title, isOn: $isOn).labelsHidden().tint(sc.dark ? Color(argb: 0xFFDDB76A) : sc.solid)
+            }
+            .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
+            .padding(.vertical, QhSpacing.x2)
+            .accessibilityElement(children: .combine)
+        } else {
+            Toggle(isOn: $isOn) { label }
+                .tint(sc.dark ? Color(argb: 0xFFDDB76A) : sc.solid)
+                .frame(minHeight: QhSpacing.minTouch)
+        }
     }
 }
 
@@ -299,10 +432,11 @@ private struct TileStyle: ButtonStyle {
     }
 }
 
-/// The round check that pops into the corner of a chosen tile.
+/// The round check that pops into the corner of a chosen tile: the page colour with a white tick on the white card.
 private struct CheckBadge: View {
+    @Environment(\.showcase) private var sc
     let visible: Bool
-    @Environment(\.qh) private var qh
+    let tint: Color
     @Environment(\.qhReduceMotion) private var reduced
 
     var body: some View {
@@ -310,9 +444,9 @@ private struct CheckBadge: View {
             if visible {
                 Image(systemName: "checkmark")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(qh.colors.onPrimary)
+                    .foregroundStyle(sc.solid)
                     .frame(width: 24, height: 24)
-                    .background(qh.colors.primary, in: Circle())
+                    .background(tint, in: Circle())
                     .transition(reduced ? .opacity : .scale(scale: 0.4).combined(with: .opacity))
             }
         }
@@ -325,11 +459,12 @@ private struct CheckBadge: View {
 // MARK: Goals: big icon tiles, several can be on
 
 private struct GoalsPage: View {
+    @Environment(\.showcase) private var sc
     let model: UpdateWelcomeModel
     let ui: UpdateWelcomeUi
     let copy: UpdateWelcomeCopy
+    let tint: Color
     @Environment(Copy.self) private var all
-    @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let order: [Goal] = [.read, .meaning, .memorize]
@@ -359,7 +494,7 @@ private struct GoalsPage: View {
             let titles = Self.order.map { title($0, c) }
             let stacked = typeSize <= .large && (rowWidth == 0 || Self.fitsInRow(titles, rowWidth: rowWidth))
             let tiles = ForEach(Self.order, id: \.self) { goal in
-                GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: stacked) {
+                GoalTile(icon: icon(goal), title: title(goal, c), selected: ui.goals.contains(goal), stacked: stacked, tint: tint) {
                     Track.tap("update_goal")
                     QhHaptics.shared.perform(.segment)
                     model.vm.toggleGoal(goal: goal)
@@ -381,15 +516,20 @@ private struct GoalsPage: View {
                     step(goal, up: up)
                 }
                 .padding(.horizontal, QhSpacing.card)
-                .background(qh.colors.surface, in: qh.shapes.lgShape)
+                .glassCard()
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }
             if ui.goals.isEmpty {
-                Text(c.goalsNeedOne).qhText({ $0.callout }, color: { $0.inkSecondary })
+                Text(c.goalsNeedOne)
+                    .font(.custom("Manrope-Medium", size: 14, relativeTo: .callout)).foregroundStyle(sc.fg.opacity(0.85))
+                    .multilineTextAlignment(.center)
             }
             // Memorize off with a plan in place: the cards go, the plan stays.
             if ui.showKeepPlanNote {
-                Text(copy.keepPlanNote).qhText({ $0.callout }, color: { $0.inkSecondary }).fixedSize(horizontal: false, vertical: true)
+                Text(copy.keepPlanNote)
+                    .font(.custom("Manrope-Medium", size: 14, relativeTo: .callout)).foregroundStyle(sc.fg.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
         }
@@ -441,22 +581,25 @@ private struct GoalsPage: View {
 }
 
 private struct GoalTile: View {
+    @Environment(\.showcase) private var sc
     let icon: String
     let title: String
     let selected: Bool
     /// An icon over the title (three in a row); false is a full-width row (large text).
     let stacked: Bool
+    let tint: Color
     let action: () -> Void
-    @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
 
     var body: some View {
-        let shape = qh.shapes.lgShape
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let ink: Color = selected ? tint : sc.fg
         let badge = Image(systemName: icon)
-            .qhIcon(26, weight: .semibold, relativeTo: .title2)
-            .foregroundStyle(selected ? qh.colors.onPrimary : qh.colors.inkSecondary)
+            .font(.system(size: 26, weight: .semibold))
+            .imageScale(.medium)
+            .foregroundStyle(selected ? sc.solid : ink)
             .frame(width: 56, height: 56)
-            .background(selected ? qh.colors.primary : qh.colors.surfaceMuted, in: Circle())
+            .background(selected ? tint : sc.glass(0.2), in: Circle())
             .accessibilityHidden(true)
         Button(action: action) {
             Group {
@@ -464,22 +607,23 @@ private struct GoalTile: View {
                     VStack(spacing: QhSpacing.x3) {
                         badge
                         // Room on both sides (the word never touches the edge of the tile) and two lines if it ever needs them; no shrinking.
-                        Text(title).qhText({ $0.body }).fontWeight(.semibold).multilineTextAlignment(.center).lineLimit(2)
+                        Text(title).font(.custom("Manrope-Bold", size: 16, relativeTo: .body)).foregroundStyle(ink)
+                            .multilineTextAlignment(.center).lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x5)
                 } else {
                     HStack(spacing: QhSpacing.x4) {
                         badge
-                        Text(title).qhText({ $0.title1 }).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                        Text(title).font(.custom("Manrope-ExtraBold", size: 20, relativeTo: .title2)).foregroundStyle(ink)
+                            .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(QhSpacing.cardLarge)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: stacked ? .infinity : nil, alignment: stacked ? .top : .center)
-            .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
-            .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 2.5 : 1) }
-            .overlay(alignment: .topTrailing) { CheckBadge(visible: selected).padding(QhSpacing.x2) }
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: stacked ? .infinity : nil, alignment: stacked ? .top : .center)
+            .background(selected ? sc.solid : sc.glass(0.14), in: shape)
+            .overlay(alignment: .topTrailing) { CheckBadge(visible: selected, tint: tint).padding(QhSpacing.x2) }
             .contentShape(shape)
         }
         .buttonStyle(TileStyle(selected: selected, reduced: reduced))
@@ -495,6 +639,7 @@ private struct ScreenPage: View {
     let model: UpdateWelcomeModel
     let ui: UpdateWelcomeUi
     let copy: UpdateWelcomeCopy
+    let tint: Color
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -505,17 +650,21 @@ private struct ScreenPage: View {
         // Without Today on the bar the Quran is the main tab whatever the choice says.
         let todayMain = ui.todayVisible && ui.todayFirst
         PageColumn(title: copy.screenTitle, hint: nil) {
-            let quran = ScreenTile(kind: .quran, title: copy.tabQuran, hint: copy.tabQuranHint, selected: !todayMain, enabled: true) { setFirst(false) }
-            let today = ScreenTile(kind: .today, title: copy.tabToday, hint: copy.tabTodayHint, selected: todayMain, enabled: ui.todayVisible) { setFirst(true) }
+            let quran = ScreenTile(kind: .quran, title: copy.tabQuran, hint: copy.tabQuranHint, selected: !todayMain, enabled: true, tint: tint) { setFirst(false) }
+            let today = ScreenTile(kind: .today, title: copy.tabToday, hint: copy.tabTodayHint, selected: todayMain, enabled: ui.todayVisible, tint: tint) { setFirst(true) }
             if typeSize.isAccessibilitySize {
                 VStack(spacing: QhSpacing.x3) { quran; today }
             } else {
                 HStack(spacing: QhSpacing.x3) { quran; today }
             }
+            // A picture of the bar, as the app draws it: on a white card, in the light paper.
             TabBarPreview(tabs: ui.preview.tabs)
-            AdaptiveToggleRow(title: copy.showToday, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "update_show_today"))
+                .environment(\.qh, QhTheme.showcaseLight(qh))
+                .padding(QhSpacing.x2)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            GlassToggleRow(title: copy.showToday, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "update_show_today"))
                 .padding(.horizontal, QhSpacing.card)
-                .background(qh.colors.surface, in: qh.shapes.lgShape)
+                .glassCard()
         }
         .qhAnimation(spring, value: ui.todayVisible)
         .qhAnimation(spring, value: ui.todayFirst)
@@ -536,27 +685,33 @@ private struct ScreenPage: View {
 private enum TileKind { case quran, today }
 
 private struct ScreenTile: View {
+    @Environment(\.showcase) private var sc
     let kind: TileKind
     let title: String
     let hint: String
     let selected: Bool
     let enabled: Bool
+    let tint: Color
     let action: () -> Void
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
 
     var body: some View {
-        let shape = qh.shapes.xlShape
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button(action: action) {
             VStack(spacing: QhSpacing.x3) {
-                TilePicture(kind: kind, floor: selected ? qh.colors.primaryContainer : qh.colors.surface).frame(width: 120, height: 112)
-                Text(title).qhText({ $0.title1 }).multilineTextAlignment(.center).minimumScaleFactor(0.8).lineLimit(2)
+                // The picture melts into the card at its foot: a mask, as the card is glass or white.
+                TilePicture(kind: kind, floor: .clear)
+                    .environment(\.qh, QhTheme.showcaseLight(qh))
+                    .frame(width: 120, height: 112)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                Text(title).font(.custom("Manrope-ExtraBold", size: 20, relativeTo: .title2)).foregroundStyle(selected ? tint : sc.fg)
+                    .multilineTextAlignment(.center).minimumScaleFactor(0.8).lineLimit(2)
             }
             .padding(QhSpacing.x3)
-            .frame(maxWidth: .infinity)
-            .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
-            .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 3 : 1) }
-            .overlay(alignment: .topTrailing) { CheckBadge(visible: selected).padding(QhSpacing.x3) }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(selected ? sc.solid : sc.glass(0.14), in: shape)
+            .overlay(alignment: .topTrailing) { CheckBadge(visible: selected, tint: tint).padding(QhSpacing.x3) }
             .contentShape(shape)
         }
         .buttonStyle(TileStyle(selected: selected, reduced: reduced))
@@ -634,9 +789,11 @@ private struct TilePicture: View {
 // MARK: Ready: the screen as a small phone, the translation and the statistics
 
 private struct ReadyPage: View {
+    @Environment(\.showcase) private var sc
     let model: UpdateWelcomeModel
     let ui: UpdateWelcomeUi
     let copy: UpdateWelcomeCopy
+    let tint: Color
     @Environment(Copy.self) private var all
     @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -652,6 +809,7 @@ private struct ReadyPage: View {
                         MiniQuran(readingStarted: ui.readingStarted)
                     }
                 }
+                .environment(\.qh, QhTheme.showcaseLight(qh))
             }
             if let offer = ui.translation { translationBlock(offer) }
         }
@@ -660,17 +818,19 @@ private struct ReadyPage: View {
     /// One short line about the translation and, where the platform allows the previous edition, a switch to keep it.
     @ViewBuilder private func translationBlock(_ offer: TranslationUpgradeOffer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(copy.translationNow(name: offer.newEditionName)).qhText({ $0.body }).fixedSize(horizontal: false, vertical: true)
+            Text(copy.translationNow(name: offer.newEditionName))
+                .font(.custom("Manrope-Medium", size: 15, relativeTo: .body)).foregroundStyle(sc.fg)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, QhSpacing.x3)
             if offer.canKeepPrevious, let previous = offer.previousEditionName {
-                AdaptiveToggleRow(title: copy.keepPrevious(name: previous),
-                                  isOn: Track.bind(Binding(get: { ui.keepPreviousTranslation },
+                GlassToggleRow(title: copy.keepPrevious(name: previous),
+                               isOn: Track.bind(Binding(get: { ui.keepPreviousTranslation },
                                                 set: { QhHaptics.shared.perform(.tick); model.vm.keepPreviousTranslation(keep: $0) }), "update_binding"))
             }
         }
         .padding(.horizontal, QhSpacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(qh.colors.surface, in: qh.shapes.lgShape)
+        .glassCard()
         .accessibilityElement(children: .contain)
     }
 }

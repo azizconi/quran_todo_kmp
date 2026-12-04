@@ -33,7 +33,7 @@ struct ReaderScreen: View {
     var body: some View {
         let model = model
         Group {
-            if model.surah == nil {
+            if !model.ready {
                 ReaderLoading(model: model)
             } else {
                 // Keyed by the model: the next surah in place of this one is a new list with its own state.
@@ -53,6 +53,8 @@ struct ReaderScreen: View {
             if phase == .active { model.vm.reloadPrefs(); model.vm.ensureTranslations() }
         }
         .onDisappear { model.vm.flushReadingPosition() }
+        // The surah is here: its rows are built now, whatever the model's own task on the flow got.
+        .onChange(of: model.surah == nil, initial: true) { _, missing in if !missing { model.buildDisplays() } }
     }
 }
 
@@ -404,6 +406,7 @@ private struct ReaderContent: View {
         if phase == .interacting {
             // The person took the list in their hand: a jump no longer decides which ayah is read, and the audio is no longer followed.
             tracker.pin = nil
+            tracker.arriving = nil
             if following { following = false }
         } else if phase == .idle {
             releasePinIfAway()
@@ -412,7 +415,7 @@ private struct ReaderContent: View {
 
     /// A jump that ended somewhere else (the list could not move there) no longer holds the reading.
     private func releasePinIfAway() {
-        guard let pin = tracker.pin else { return }
+        guard let pin = tracker.pin, tracker.arriving == nil else { return }
         let m = tracker.metrics
         if let f = tracker.frames[pin + 1], f.maxY > m.visibleTop, f.minY < m.visibleBottom { return }
         tracker.pin = nil
@@ -495,13 +498,31 @@ private struct ReaderContent: View {
         if initialIndex > 0 {
             // The place the reader opened on is the ayah that is read until the person scrolls, whatever the ayahs around it are like.
             tracker.pin = initialIndex
+            tracker.arriving = initialIndex
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if tracker.pin == initialIndex { releasePinIfAway() } }
             DispatchQueue.main.async { proxy.scrollTo(initialIndex, anchor: .top) }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { proxy.scrollTo(initialIndex, anchor: .top) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { settle(proxy, tries: 14) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + (initialIndex > 0 ? 0.2 : 0.12)) {
             withAnimation(reduced ? .easeOut(duration: 0.15) : QhMotion.enter(QhMotion.long)) { enter = 1 }
         }
+    }
+
+    /// The first jump of a lazy list lands by the estimated heights of the rows above, which are not measured yet, and the list stopping
+    /// released the pin before the ayah came: in a long surah the reader opened some ayahs early (2:255 on 246). Until the asked ayah
+    /// stands at the top (by its measured frame), it is asked again every 0.1 s, at most `tries` times; meanwhile the pin holds
+    /// (`tracker.arriving`), and a hand on the list stops it all.
+    private func settle(_ proxy: ScrollViewProxy, tries: Int) {
+        guard tracker.arriving == initialIndex else { return }
+        let m = tracker.metrics
+        if let f = tracker.frames[initialIndex + 1], abs(f.minY - m.visibleTop) <= 12 || tries <= 1 {
+            tracker.arriving = nil
+            tracker.pin = initialIndex
+            refreshReading()
+            return
+        }
+        proxy.scrollTo(initialIndex, anchor: .top)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { settle(proxy, tries: tries - 1) }
     }
 
     private func followTarget(_ playingHere: Bool) -> Int? {

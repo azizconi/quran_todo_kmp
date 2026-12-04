@@ -92,7 +92,6 @@ import tj.app.quran_todo.common.mushaf.AyahKey
 import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.common.mushaf.MushafPages
-import tj.app.quran_todo.common.theme.LocalReadingFontStyle
 import tj.app.quran_todo.common.theme.ReadingFontStyle
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import org.koin.compose.koinInject
@@ -167,7 +166,7 @@ fun MushafScreen(
     onOpenText: (Dest.Reader) -> Unit,
     /** UX26-J: «Смыслы с этого аята» in the sheet of an ayah opens `Dest.Feed(surah, ayah)`. */
     onOpenFeed: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
-    /** Stage 3: «Шрифт и оформление» of «Aa» opens `Dest.TextSize` (the host wires it; the default does nothing). */
+    /** Not used since 2026-12-03: the page is printed in its own font, «Aa» has no font link (kept so the host's call stays valid). */
     onOpenTextSize: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<MushafViewModel>(parameters = { parametersOf(route) })
@@ -337,6 +336,7 @@ fun MushafScreen(
     var zoom by remember { mutableStateOf(MushafZoom()) }
     // The zoom is a switch of the view sheet, off by default: off means no control, no pinch, no double tap.
     val zoomOn by uiPrefs.mushafZoomOn.collectAsState()
+    val mushafEdition by uiPrefs.mushafEdition.collectAsState()
     LaunchedEffect(zoomOn) { if (!zoomOn) zoom = MushafZoom() }
     LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
@@ -452,12 +452,10 @@ fun MushafScreen(
         else -> 0.dp
     }
     val bottomReserve by animateDpAsState(reserved, label = "mushaf-bottom-reserve")
-    val fonts = remember { PageFonts() }
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val fonts = remember { PageFonts(File(appContext.cacheDir, "mushaf_palette")) }
     val layouts = remember { PageLayouts() }
     val hafs = getQuranFontFamily(ReadingFontStyle.MADINAH_MUSHAF)
-    // The reading font of the settings, the Madinah one too: the page is drawn in the very font of the list reader.
-    val readingStyle = LocalReadingFontStyle.current
-    val textFont = getQuranFontFamily(readingStyle)
     val resolver = LocalFontFamilyResolver.current
 
     val colors = QhTheme.colors
@@ -506,8 +504,6 @@ fun MushafScreen(
                         fonts = fonts,
                         layouts = layouts,
                         hafs = hafs,
-                        textFont = textFont,
-                        textFontName = readingStyle.storageValue,
                         wordTexts = viewModel::wordTexts,
                         resolver = resolver,
                         arabicNames = arabicNames,
@@ -765,6 +761,9 @@ fun MushafScreen(
             zoomLabel = voice.mushafZoomSwitch,
             zoomOn = zoomOn,
             onZoomChange = uiPrefs::setMushafZoomOn,
+            voice = voice,
+            edition = mushafEdition,
+            onEdition = uiPrefs::setMushafEdition,
             onPick = { picked ->
                 viewSheetOpen = false
                 if (picked != ReaderView.PAGES) {
@@ -778,7 +777,6 @@ fun MushafScreen(
                 val first = MushafPages.firstAyahOf(currentPage)
                 onOpenFeed(first.surah, first.ayah)
             },
-            onOpenTextSize = onOpenTextSize,
             onDismiss = { viewSheetOpen = false },
         )
     }
@@ -904,8 +902,6 @@ private fun ReadyPage(
     fonts: PageFonts,
     layouts: PageLayouts,
     hafs: FontFamily,
-    textFont: FontFamily,
-    textFontName: String,
     wordTexts: (MushafPage) -> Map<AyahKey, List<String>>,
     resolver: FontFamily.Resolver,
     arabicNames: Map<Int, String>,
@@ -932,15 +928,18 @@ private fun ReadyPage(
     val density = LocalDensity.current
     // The digits of the ayah-end circle are those of the number ring of the list.
     val markerStyle = QhTheme.type.label.tabular().copy(fontWeight = FontWeight.Bold)
-    val family = remember(loaded.page.number, loaded.font) { fonts.familyFor(loaded.page.number, loaded.font) }
+    // A colour font (the tajweed one) in the palette of the theme: its file is a copy whose first palette is the chosen one.
+    val palette = loaded.edition.palette(QhTheme.colors.isDark)
+    val fontFile = remember(loaded.font, palette) { fonts.fileFor(loaded.font, palette) }
+    val family = remember(loaded.page.number, fontFile) { fonts.familyFor(loaded.page.number, fontFile) }
     // A page that comes back (the pager lets go of the pages away from the one on screen) finds its measured layout again.
     // The words of the bundled text, for a page in the reading font (empty while the text is loading: the page then shows the skeleton).
-    val texts = remember(loaded.page, textFont, arabicNames) { wordTexts(loaded.page) }
-    // The Madinah face draws the round zero (U+06DF) as a dotted circle: it takes the sukun in its place, as the iOS page does.
-    val madinah = textFontName == ReadingFontStyle.MADINAH_MUSHAF.storageValue
+    // The page is printed: the glyphs of its own KFGQPC font, as on paper (owner 2026-12-03: the reading font left wide gaps on the
+    // mushaf lines and small letters; the font of the settings is for the list reader only). The bundled text only feeds the
+    // first-letter veil of «По памяти», drawn in the Madinah face.
+    val texts = remember(loaded.page, arabicNames) { wordTexts(loaded.page) }
     val layoutKey = PageLayouts.Key(
-        loaded.page.number, blockWidth, glyphSize, System.identityHashCode(arabicNames), loaded.font.path,
-        textFont = textFontName,
+        loaded.page.number, blockWidth, glyphSize, System.identityHashCode(arabicNames), fontFile.path,
     )
     val layout by produceState<PageLayout?>(layouts.get(layoutKey), layoutKey, family) {
         val known = layouts.get(layoutKey)
@@ -955,8 +954,8 @@ private fun ReadyPage(
             withContext(Dispatchers.Default) {
                 buildPageLayout(
                     loaded.page, family, hafs, glyphSize, blockWidth, { arabicNames[it].orEmpty() }, density, resolver,
-                    textFont = textFont,
-                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { if (madinah) displayQuranText(it, ReadingFontStyle.MADINAH_MUSHAF) else it } },
+                    // The Madinah face draws the round zero (U+06DF) as a dotted circle: it takes the sukun in its place, as the iOS page does.
+                    wordText = { word -> texts[word.key]?.getOrNull(word.position - 1)?.let { displayQuranText(it, ReadingFontStyle.MADINAH_MUSHAF) } },
                     markerStyle = markerStyle,
                 )
             }.also { layouts.put(layoutKey, it) }
@@ -986,6 +985,7 @@ private fun ReadyPage(
     ) {
         PageBody(
             layout = ready,
+            colored = loaded.edition.colored,
             marks = marks,
             slot = slot,
             modifier = Modifier
@@ -1001,9 +1001,40 @@ private fun ReadyPage(
     }
 }
 
-/** The last few fonts of pages as `FontFamily` objects, so turning back to a page does not make its family again. */
-internal class PageFonts(private val limit: Int = 6) {
+/**
+ * The last few fonts of pages as `FontFamily` objects, so turning back to a page does not make its family again. The copies of a
+ * colour font in another palette ([fileFor]) are kept in [paletteDir], the last [paletteFiles] of them.
+ */
+internal class PageFonts(private val paletteDir: File? = null, private val limit: Int = 6, private val paletteFiles: Int = 24) {
     private val families = LinkedHashMap<Int, Pair<String, FontFamily>>()
+
+    /**
+     * The file that draws [font] in [palette]: the file itself for palette 0, else a copy made once ([MushafFontPalette.select]; the
+     * glyphs are untouched). The file itself when the copy cannot be made (the page is then drawn in the light colours).
+     */
+    @Synchronized
+    fun fileFor(font: File, palette: Int): File {
+        val dir = paletteDir
+        if (palette == 0 || dir == null) return font
+        val copy = File(dir, "${font.nameWithoutExtension}_pal$palette.ttf")
+        if (copy.isFile && copy.lastModified() >= font.lastModified()) {
+            copy.setLastModified(System.currentTimeMillis())
+            return copy
+        }
+        return try {
+            val bytes = tj.app.quran_todo.common.mushaf.MushafFontPalette.select(font.readBytes(), palette) ?: return font
+            dir.mkdirs()
+            val part = File(dir, copy.name + ".part")
+            part.writeBytes(bytes)
+            copy.delete()
+            if (!part.renameTo(copy)) return font
+            dir.listFiles { f -> f.isFile && f.name.endsWith(".ttf") }?.sortedByDescending { it.lastModified() }
+                ?.drop(paletteFiles)?.forEach { it.delete() }
+            copy
+        } catch (_: Exception) {
+            font
+        }
+    }
 
     @Synchronized
     fun familyFor(page: Int, file: File): FontFamily {

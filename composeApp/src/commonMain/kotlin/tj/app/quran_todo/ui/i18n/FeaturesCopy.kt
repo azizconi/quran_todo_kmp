@@ -178,6 +178,13 @@ private val russianTexts: Map<FeatureId, FeatureText> = mapOf(
         "Нажмите «Стоп», когда закончите.",
         note = "Слушает, пока вы читаете, и показывает, до какого слова вы дошли. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
     ),
+    FeatureId.MEMORY_MODE to f(
+        "По памяти", "Аяты скрыты. Читайте вслух по памяти: аят откроется, когда вы его прочитаете.",
+        "Откройте страницу в мусхафе.",
+        "Нажмите «По памяти».",
+        "Читайте вслух: аят открывается, ошибки отмечены.",
+        note = "Слушает, пока вы читаете. Может пропустить или ошибочно отметить слово, особенно в шуме. Огласовки и правила таджвида не проверяет и не заменяет учителя. Голос не покидает телефон и не сохраняется.",
+    ),
     FeatureId.VOICE_CHECK to f(
         "Проверьте себя голосом", "Текст скрыт, вы читаете по памяти вслух, и слова проступают по мере чтения.",
         "Откройте суру и включите «Проверьте себя».",
@@ -375,6 +382,13 @@ private val englishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Read aloud: the word you have reached is highlighted.",
         "Tap Stop when you are done.",
         note = "It listens while you read and shows the word you have reached. It may miss a word or mark one wrongly, especially in noise. It does not check vowel marks or tajweed rules and does not replace a teacher. Your voice never leaves the phone and is not saved.",
+    ),
+    FeatureId.MEMORY_MODE to f(
+        "From memory", "The ayahs are hidden. Read aloud from memory: an ayah opens once you have read it.",
+        "Open a page in the mushaf.",
+        "Tap From memory.",
+        "Read aloud: each ayah opens, mistakes are marked.",
+        note = "It listens while you read. It may miss a word or mark one wrongly, especially in noise. It does not check vowel marks or tajweed rules and does not replace a teacher. Your voice never leaves the phone and is not saved.",
     ),
     FeatureId.VOICE_CHECK to f(
         "Check yourself by voice", "The text is hidden, you recite from memory aloud, and words appear as you read.",
@@ -574,6 +588,13 @@ private val tajikTexts: Map<FeatureId, FeatureText> = mapOf(
         "Вақте тамом кардед, «Қатъ»-ро пахш кунед.",
         note = "Ҳангоми хондани шумо гӯш мекунад ва нишон медиҳад, ки ба кадом калима расидед. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
     ),
+    FeatureId.MEMORY_MODE to f(
+        "Аз ёд", "Оятҳо пинҳонанд. Аз ёд бо овоз хонед: оят баъди хондан кушода мешавад.",
+        "Саҳифаро дар мусҳаф кушоед.",
+        "«Аз ёд»-ро пахш кунед.",
+        "Бо овоз хонед: оят кушода мешавад, хатоҳо нишон дода мешаванд.",
+        note = "Ҳангоми хондани шумо гӯш мекунад. Метавонад калимаеро нодида гирад ё нодуруст қайд кунад, хусусан дар шовқин. Ҳаракатҳо ва қоидаҳои таҷвидро намесанҷад ва ҷои устодро намегирад. Овоз аз телефон берун намеравад ва нигоҳ дошта намешавад.",
+    ),
     FeatureId.VOICE_CHECK to f(
         "Худро бо овоз санҷед", "Матн пинҳон аст, шумо аз ёд бо овози баланд мехонед ва калимаҳо ҳангоми хондан падид меоянд.",
         "Сураро кушоед ва «Худро санҷед»-ро фаъол кунед.",
@@ -772,6 +793,13 @@ private val uzbekTexts: Map<FeatureId, FeatureText> = mapOf(
         "Tugatganingizda “To‘xtatish”ni bosing.",
         note = "O‘qiyotganingizda tinglaydi va qaysi so‘zga yetganingizni ko‘rsatadi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
     ),
+    FeatureId.MEMORY_MODE to f(
+        "Yoddan", "Oyatlar yashirilgan. Yoddan ovoz chiqarib o‘qing: oyat o‘qilgach ochiladi.",
+        "Mushafda sahifani oching.",
+        "“Yoddan”ni bosing.",
+        "Ovoz chiqarib o‘qing: oyat ochiladi, xatolar belgilanadi.",
+        note = "O‘qiyotganingizda tinglaydi. So‘zni o‘tkazib yuborishi yoki xato belgilashi mumkin, ayniqsa shovqinda. Harakatlar va tajvid qoidalarini tekshirmaydi va ustozning o‘rnini bosmaydi. Ovozingiz telefondan chiqmaydi va saqlanmaydi.",
+    ),
     FeatureId.VOICE_CHECK to f(
         "O‘zingizni ovoz bilan tekshiring", "Matn yashirin, siz yoddan ovoz chiqarib o‘qiysiz, so‘zlar o‘qigan sari ko‘rinib boradi.",
         "Surani oching va “O‘zingizni tekshiring”ni yoqing.",
@@ -969,6 +997,13 @@ private val turkishTexts: Map<FeatureId, FeatureText> = mapOf(
         "Sesli okuyun: ulaştığınız kelime vurgulanır.",
         "Bitirince Durdur’a dokunun.",
         note = "Siz okurken dinler ve hangi kelimeye ulaştığınızı gösterir. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
+    ),
+    FeatureId.MEMORY_MODE to f(
+        "Ezberden", "Ayetler gizli. Ezberden sesli okuyun: ayet okununca açılır.",
+        "Mushafta bir sayfa açın.",
+        "Ezberden’e dokunun.",
+        "Sesli okuyun: ayet açılır, hatalar işaretlenir.",
+        note = "Siz okurken dinler. Bir kelimeyi atlayabilir ya da yanlış işaretleyebilir, özellikle gürültüde. Harekeleri ve tecvid kurallarını denetlemez, hocanın yerini tutmaz. Sesiniz telefondan çıkmaz ve kaydedilmez.",
     ),
     FeatureId.VOICE_CHECK to f(
         "Kendinizi sesle sınayın", "Metin gizli, ezberden sesli okursunuz, okudukça kelimeler belirir.",

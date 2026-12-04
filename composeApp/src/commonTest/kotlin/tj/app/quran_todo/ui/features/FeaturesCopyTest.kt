@@ -35,7 +35,7 @@ class FeaturesCopyTest {
     fun theVoiceFeaturesCarryTheHonestNote() {
         AppLanguage.entries.forEach { language ->
             val copy = featuresCopy(language)
-            listOf(FeatureId.FOLLOW, FeatureId.VOICE_CHECK, FeatureId.RECITE_ALOUD).forEach {
+            listOf(FeatureId.FOLLOW, FeatureId.VOICE_CHECK, FeatureId.RECITE_ALOUD, FeatureId.MEMORY_MODE).forEach {
                 assertNotNull(copy.note(it), "$language $it")
             }
         }

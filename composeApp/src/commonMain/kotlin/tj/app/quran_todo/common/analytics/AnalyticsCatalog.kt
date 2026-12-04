@@ -101,6 +101,9 @@ object AnalyticsScreens {
     /** The iOS paywall cover (wallpaper and Taraweeh above serve both apps). */
     val PAYWALL = registered.register("paywall")
 
+    /** The iOS Hifz+ showcase the Hifz+ banner opens before the paywall. */
+    val PLUS_TOUR = registered.register("plus_tour")
+
     /** The debug catalog of components: only debug builds open it, and they never reach Firebase. */
     val CATALOG = registered.register("catalog")
 }
@@ -915,6 +918,7 @@ object AnalyticsValues {
     val SETTING_KEY_REMINDER_OFF = registered.registerOnce("reminder_off")
     val SETTING_KEY_MUSHAF_ZOOM = registered.registerOnce("mushaf_zoom")
     val SETTING_KEY_MUSHAF_FOCUS = registered.registerOnce("mushaf_focus")
+    val SETTING_KEY_MUSHAF_FONT = registered.registerOnce("mushaf_font")
     val SETTING_KEY_TRANSLATION_TEXT_SIZE = registered.registerOnce("translation_text_size")
     val SETTING_KEY_FEED_SHOW_ARABIC = registered.registerOnce("feed_show_arabic")
     val SETTING_KEY_HIGHLIGHT_WORDS = registered.registerOnce("highlight_words")

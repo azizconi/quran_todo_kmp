@@ -10,9 +10,6 @@ struct GoalsStep: View {
     var body: some View {
         let c = copy.onboarding
         StepColumn(title: c.goalsTitle, subtitle: c.goalsSubtitle) {
-            // The rehal under a mihrab arch (a line drawing, no stars); it gives way to the text at large sizes.
-            InkIllustration(.rehalArch, animate: false)
-                .frame(maxWidth: .infinity)
             GoalCards(goals: ui.goals) { model.vm.toggleGoal(goal: $0) }
         }
     }
@@ -66,32 +63,36 @@ struct GoalCards: View {
     }
 }
 
-/// A multi-select card: tinted with a primary outline and a bouncing check when chosen. Only the press shrinks it (0.97); an unchosen card
-/// rests at full size. At accessibility sizes the icon and the check sit above the text so words are never broken.
+/// A multi-select card on the gradient: glass; chosen, solid (white or the brand) with `onboardingTint` for its words and check. Only the press
+/// shrinks it (0.97). At accessibility sizes the icon and the check sit above the text so words are never broken.
 private struct GoalChoiceCard: View {
+    @Environment(\.showcase) private var sc
     let icon: String
     let title: String
     let hint: String
     let selected: Bool
     let action: () -> Void
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingTint) private var tint
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shape = MockCard.shape
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         let texts = VStack(alignment: .leading, spacing: 4) {
-            Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            Text(hint).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(title).font(.custom("Manrope-ExtraBold", size: 18, relativeTo: .title3))
+                .foregroundStyle(selected ? tint : sc.fg)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Text(hint).font(.custom("Manrope-Medium", size: 14, relativeTo: .callout))
+                .foregroundStyle(selected ? tint.opacity(0.75) : sc.fg.opacity(0.8))
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The tile: 48 with a radius of 14; solid green when the goal is chosen.
+        // The tile: 48 with a radius of 14; the page colour when the goal is chosen.
         let symbol = Image(systemName: icon)
             .qhIcon(24, weight: .semibold, relativeTo: .title2)
-            .foregroundStyle(selected ? qh.colors.onPrimary : qh.colors.primary)
+            .foregroundStyle(selected ? sc.solid : tint)
             .frame(width: 48, height: 48)
-            .background(selected ? qh.colors.primary : qh.colors.primaryContainer, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(selected ? tint : sc.solid, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityHidden(true)
         Button(action: action) {
             Group {
@@ -106,8 +107,7 @@ private struct GoalChoiceCard: View {
             }
             .padding(QhSpacing.card)
             .frame(maxWidth: .infinity, minHeight: QhSpacing.minTouch, alignment: .leading)
-            .background(qh.colors.surface, in: shape)
-            .overlay { shape.strokeBorder(selected ? qh.colors.primary : Color.clear, lineWidth: 2) }
+            .onboardingCard(selected: selected, radius: 20)
             .contentShape(shape)
         }
         .buttonStyle(PressScaleStyle(reduced: reduced))
@@ -118,7 +118,7 @@ private struct GoalChoiceCard: View {
     @ViewBuilder private var check: some View {
         let symbol = Image(systemName: selected ? "checkmark.circle.fill" : "circle")
             .font(.title2)
-            .foregroundStyle(selected ? qh.colors.primary : qh.colors.inkTertiary)
+            .foregroundStyle(selected ? tint : sc.fg.opacity(0.6))
             .accessibilityHidden(true)
         if reduced {
             symbol

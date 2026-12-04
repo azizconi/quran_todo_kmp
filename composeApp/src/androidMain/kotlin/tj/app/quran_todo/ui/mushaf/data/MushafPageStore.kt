@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import tj.app.quran_todo.common.audio.CacheEntry
 import tj.app.quran_todo.common.audio.DownloadStorage
+import tj.app.quran_todo.common.mushaf.MushafEdition
 import tj.app.quran_todo.common.mushaf.MushafLayoutFormat
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.common.mushaf.MushafPages
@@ -58,7 +59,8 @@ internal interface PagesSource {
  *  3. the cache: pages that reading fetched (`mushaf_cache/`, [cacheLimitBytes], the least recently used file goes first);
  *  4. the network ([MushafLayoutSource]): one request for the layout and one for the font, written to the cache.
  *
- * A page is two files, `mushaf_p{page}.json` (the compact copy of [MushafLayoutFormat]) and `mushaf_f{page}.ttf` (the font); they are
+ * A page is two files, `mushaf_p{page}.json` (the compact copy of [MushafLayoutFormat]) and `mushaf_f{page}.ttf` (the font), with
+ * the prefixes of the chosen [MushafEdition] ([edition], read at every call: the person may change it while reading); they are
  * written as `*.part` and renamed, so a file that is there is whole. The fonts are not kept in memory (a `FontFamily` is cheap for the
  * screen to make from the file; the screen keeps the last few).
  *
@@ -70,13 +72,16 @@ internal class MushafPageStore(
     private val pinned: File,
     private val cache: File,
     private val source: MushafLayoutSource,
+    /** The font the pages are drawn in now (the preference of the mushaf); the tests keep V1. */
+    private val edition: () -> MushafEdition = { MushafEdition.V1 },
     private val throttle: FailureThrottle = FailureThrottle(),
     private val memoryPages: Int = MEMORY_PAGES,
     private val cacheLimitBytes: Long = CACHE_LIMIT_BYTES,
     private val now: () -> Long = System::currentTimeMillis,
 ) : MushafPageProvider, PagesSource {
-    // The most recently used page is the last entry.
+    // The most recently used page is the last entry; the layouts of one edition only ([memoryPrefix]).
     private val memory = LinkedHashMap<Int, MushafPage>()
+    private var memoryPrefix = MushafEdition.V1.layoutPrefix
 
     private val _revision = MutableStateFlow(0L)
 
@@ -88,17 +93,29 @@ internal class MushafPageStore(
         cache.mkdirs()
     }
 
-    fun layoutName(page: Int): String = "mushaf_p$page.json"
+    fun layoutName(page: Int, e: MushafEdition = edition()): String = "${e.layoutPrefix}$page.json"
 
-    fun fontName(page: Int): String = "mushaf_f$page.ttf"
+    fun fontName(page: Int, e: MushafEdition = edition()): String = "${e.fontPrefix}$page.ttf"
 
-    private fun recall(page: Int): MushafPage? = synchronized(memory) {
+    /** Memory holds the layouts of one edition: another one empties it. Called inside `synchronized(memory)`. */
+    private fun memoryFor(e: MushafEdition): Boolean {
+        if (e.layoutPrefix != memoryPrefix) {
+            memory.clear()
+            memoryPrefix = e.layoutPrefix
+        }
+        return true
+    }
+
+    private fun recall(page: Int, e: MushafEdition): MushafPage? = synchronized(memory) {
+        memoryFor(e)
         val found = memory.remove(page) ?: return@synchronized null
         memory[page] = found
         found
     }
 
-    private fun remember(page: Int, value: MushafPage) = synchronized(memory) {
+    private fun remember(page: Int, value: MushafPage, e: MushafEdition) = synchronized(memory) {
+        // A page of the edition that was left while it was on the way is not kept.
+        if (e.layoutPrefix != memoryPrefix) return@synchronized
         memory.remove(page)
         memory[page] = value
         while (memory.size > memoryPages) memory.remove(memory.keys.first())
@@ -107,15 +124,15 @@ internal class MushafPageStore(
     // -- On the device ---------------------------------------------------------------------------------------
 
     /** The layout of [page] from memory, the pinned copies or the cache; never the network. */
-    fun localPage(page: Int): MushafPage? {
-        recall(page)?.let { return it }
+    fun localPage(page: Int, e: MushafEdition = edition()): MushafPage? {
+        recall(page, e)?.let { return it }
         for (directory in listOf(pinned, cache)) {
-            val file = File(directory, layoutName(page))
+            val file = File(directory, layoutName(page, e))
             if (!file.isFile) continue
             val decoded = readLayout(file, page)
             if (decoded != null) {
                 if (directory == cache) file.setLastModified(now())
-                remember(page, decoded)
+                remember(page, decoded, e)
                 return decoded
             }
             // Damaged or of another version: gone, it is fetched again.
@@ -125,9 +142,9 @@ internal class MushafPageStore(
     }
 
     /** The font file of [page] from the pinned copies or the cache; never the network. */
-    fun localFont(page: Int): File? {
+    fun localFont(page: Int, e: MushafEdition = edition()): File? {
         for (directory in listOf(pinned, cache)) {
-            val file = File(directory, fontName(page))
+            val file = File(directory, fontName(page, e))
             if (!file.isFile) continue
             if (isFont(file)) {
                 if (directory == cache) file.setLastModified(now())
@@ -139,41 +156,41 @@ internal class MushafPageStore(
     }
 
     /** Both files of [page] are on the phone (in memory counts for the layout). */
-    fun isLocal(page: Int): Boolean = localPage(page) != null && localFont(page) != null
+    fun isLocal(page: Int, e: MushafEdition = edition()): Boolean = localPage(page, e) != null && localFont(page, e) != null
 
     // -- Reading ---------------------------------------------------------------------------------------------
 
     /** The layout of [page]: from the device, else from the network (cached). Null when neither works. */
-    suspend fun page(page: Int, force: Boolean = false): MushafPage? = withContext(Dispatchers.IO) {
-        localPage(page)?.let { return@withContext it }
-        val key = "layout-$page"
+    suspend fun page(page: Int, force: Boolean = false, e: MushafEdition = edition()): MushafPage? = withContext(Dispatchers.IO) {
+        localPage(page, e)?.let { return@withContext it }
+        val key = "layout-${e.layoutPrefix}$page"
         if (force) throttle.clear(key) else if (throttle.isBlocked(key)) return@withContext null
         mutexFor(key).withLock {
-            localPage(page)?.let { return@withLock it }
-            val fetched = fetchLayout(page)
+            localPage(page, e)?.let { return@withLock it }
+            val fetched = fetchLayout(page, e)
             if (fetched == null) {
                 throttle.markFailed(key)
                 null
             } else {
                 throttle.clear(key)
-                writeLayout(cache, fetched)
-                File(cache, layoutName(page)).setLastModified(now())
-                remember(page, fetched)
-                evictFromCache(keep = setOf(layoutName(page)))
+                writeLayout(cache, fetched, e)
+                File(cache, layoutName(page, e)).setLastModified(now())
+                remember(page, fetched, e)
+                evictFromCache(keep = setOf(layoutName(page, e)))
                 fetched
             }
         }
     }
 
     /** The font file of [page]: from the device, else from the network (cached). Null when neither works. */
-    suspend fun font(page: Int, force: Boolean = false): File? = withContext(Dispatchers.IO) {
-        localFont(page)?.let { return@withContext it }
-        val key = "font-$page"
+    suspend fun font(page: Int, force: Boolean = false, e: MushafEdition = edition()): File? = withContext(Dispatchers.IO) {
+        localFont(page, e)?.let { return@withContext it }
+        val key = "font-${e.fontPrefix}$page"
         if (force) throttle.clear(key) else if (throttle.isBlocked(key)) return@withContext null
         mutexFor(key).withLock {
-            localFont(page)?.let { return@withLock it }
-            val target = File(cache, fontName(page))
-            if (fetchFont(page, target)) {
+            localFont(page, e)?.let { return@withLock it }
+            val target = File(cache, fontName(page, e))
+            if (fetchFont(page, e, target)) {
                 throttle.clear(key)
                 // "Used" is the modification time, as in the cache of the audio.
                 target.setLastModified(now())
@@ -188,11 +205,13 @@ internal class MushafPageStore(
 
     /** The page and its font, fetched together; null unless both are there. */
     override suspend fun load(page: Int, force: Boolean): LoadedPage? = coroutineScope {
-        val layout = async { page(page, force) }
-        val font = async { font(page, force) }
+        // One edition for both files, even when the person changes it while they are on the way.
+        val e = edition()
+        val layout = async { page(page, force, e) }
+        val font = async { font(page, force, e) }
         val loadedLayout = layout.await()
         val loadedFont = font.await()
-        if (loadedLayout != null && loadedFont != null) LoadedPage(loadedLayout, loadedFont.path) else null
+        if (loadedLayout != null && loadedFont != null) LoadedPage(loadedLayout, loadedFont.path, e) else null
     }
 
     /** Fetches [pages] that are not on the device yet, one after the other (a quiet look ahead; a failure is ignored). */
@@ -206,13 +225,13 @@ internal class MushafPageStore(
     // -- Pinned copies (the downloads) --------------------------------------------------------------------------
 
     /** The page is pinned: both files are in the pinned folder (checked by size, the way [pinnedSnapshot] counts). */
-    fun isPinned(page: Int): Boolean = pinnedBytes(page) > 0
+    fun isPinned(page: Int, e: MushafEdition = edition()): Boolean = pinnedBytes(page, e) > 0
 
     override fun has(page: Int): Boolean = isPinned(page)
 
-    private fun pinnedBytes(page: Int): Long {
-        val layout = File(pinned, layoutName(page))
-        val font = File(pinned, fontName(page))
+    private fun pinnedBytes(page: Int, e: MushafEdition): Long {
+        val layout = File(pinned, layoutName(page, e))
+        val font = File(pinned, fontName(page, e))
         return if (layout.length() >= MIN_LAYOUT_BYTES && font.length() >= MIN_FONT_BYTES) layout.length() + font.length() else 0L
     }
 
@@ -221,48 +240,50 @@ internal class MushafPageStore(
      * when the page is pinned afterwards. A failure is not remembered: the download work retries with its own backoff.
      */
     override suspend fun pin(page: Int): Boolean = withContext(Dispatchers.IO) {
-        if (isPinned(page)) return@withContext true
-        mutexFor("pin-$page").withLock {
+        val e = edition()
+        if (isPinned(page, e)) return@withContext true
+        mutexFor("pin-${e.fontPrefix}$page").withLock {
             try {
-                pinLayout(page) && pinFont(page)
+                pinLayout(page, e) && pinFont(page, e)
             } finally {
                 changed()
             }
         }
     }
 
-    private suspend fun pinLayout(page: Int): Boolean {
-        val target = File(pinned, layoutName(page))
+    private suspend fun pinLayout(page: Int, e: MushafEdition): Boolean {
+        val target = File(pinned, layoutName(page, e))
         if (target.length() >= MIN_LAYOUT_BYTES && readLayout(target, page) != null) return true
-        val cached = File(cache, layoutName(page))
+        val cached = File(cache, layoutName(page, e))
         if (cached.isFile && readLayout(cached, page) != null) return copy(cached, target)
-        val fetched = fetchLayout(page) ?: return false
-        writeLayout(pinned, fetched)
-        remember(page, fetched)
+        val fetched = fetchLayout(page, e) ?: return false
+        writeLayout(pinned, fetched, e)
+        remember(page, fetched, e)
         return true
     }
 
-    private suspend fun pinFont(page: Int): Boolean {
-        val target = File(pinned, fontName(page))
+    private suspend fun pinFont(page: Int, e: MushafEdition): Boolean {
+        val target = File(pinned, fontName(page, e))
         if (isFont(target)) return true
-        val cached = File(cache, fontName(page))
+        val cached = File(cache, fontName(page, e))
         if (isFont(cached)) return copy(cached, target)
-        return fetchFont(page, target)
+        return fetchFont(page, e, target)
     }
 
     /** The pinned pages: page to the bytes of its two files. Only pages that are whole are in it. */
     override fun pinnedSnapshot(): Map<Int, Long> {
-        val files = pinned.listFiles { file -> file.isFile && (file.name.startsWith("mushaf_p") || file.name.startsWith("mushaf_f")) }
+        val e = edition()
+        val files = pinned.listFiles { file -> file.isFile && (file.name.startsWith(e.layoutPrefix) || file.name.startsWith(e.fontPrefix)) }
             ?: return emptyMap()
         val layouts = HashMap<Int, Long>()
         val fonts = HashMap<Int, Long>()
         for (file in files) {
             val name = file.name
             when {
-                name.startsWith("mushaf_p") && name.endsWith(".json") ->
-                    name.removePrefix("mushaf_p").removeSuffix(".json").toIntOrNull()?.let { layouts[it] = file.length() }
-                name.startsWith("mushaf_f") && name.endsWith(".ttf") ->
-                    name.removePrefix("mushaf_f").removeSuffix(".ttf").toIntOrNull()?.let { fonts[it] = file.length() }
+                name.startsWith(e.layoutPrefix) && name.endsWith(".json") ->
+                    name.removePrefix(e.layoutPrefix).removeSuffix(".json").toIntOrNull()?.let { layouts[it] = file.length() }
+                name.startsWith(e.fontPrefix) && name.endsWith(".ttf") ->
+                    name.removePrefix(e.fontPrefix).removeSuffix(".ttf").toIntOrNull()?.let { fonts[it] = file.length() }
             }
         }
         val whole = HashMap<Int, Long>()
@@ -273,11 +294,20 @@ internal class MushafPageStore(
         return whole
     }
 
-    /** Deletes the pinned copies of [pages]; returns the bytes that were freed. */
-    fun deletePinned(pages: Collection<Int>): Long {
+    /**
+     * Deletes the pinned copies of [pages] in [editions] (the chosen one by default: the downloads show its pages); returns the bytes
+     * that were freed. A layout that another kept edition shares (V2 and the tajweed font) goes with it only when both go.
+     */
+    fun deletePinned(pages: Collection<Int>, editions: Collection<MushafEdition> = listOf(edition())): Long {
         var freed = 0L
+        val kept = MushafEdition.entries.filter { it !in editions }
         for (page in pages) {
-            for (name in listOf(layoutName(page), fontName(page))) {
+            val fonts = editions.map { fontName(page, it) }
+            // The layout stays while a kept edition that shares it still has the font of this page.
+            val layouts = editions.map { layoutName(page, it) }.distinct().filter { name ->
+                kept.none { layoutName(page, it) == name && File(pinned, fontName(page, it)).exists() }
+            }
+            for (name in fonts + layouts) {
                 val file = File(pinned, name)
                 val size = file.length()
                 if (file.delete()) freed += size
@@ -288,20 +318,22 @@ internal class MushafPageStore(
         return freed
     }
 
-    /** Deletes every pinned page; returns the bytes that were freed. */
-    fun deleteAllPinned(): Long = deletePinned(pinnedSnapshot().keys + partialPages())
+    /** Deletes every pinned page of every edition; returns the bytes that were freed. */
+    fun deleteAllPinned(): Long = deletePinned(partialPages(), MushafEdition.entries)
 
-    /** The pages that have only one of their two files or an unfinished file (after an interrupted download). */
+    /** The pages that have any file of any edition in the pinned folder (whole, one of two, or unfinished). */
     private fun partialPages(): Set<Int> {
-        val files = pinned.listFiles { file -> file.isFile && file.name.startsWith("mushaf_") } ?: return emptySet()
+        val prefixes = MushafEdition.entries.flatMap { listOf(it.layoutPrefix, it.fontPrefix) }.distinct()
+        val files = pinned.listFiles { file -> file.isFile && file.name.startsWith("mushaf") } ?: return emptySet()
         return files.mapNotNull { file ->
-            file.name.removePrefix("mushaf_").drop(1).takeWhile { it.isDigit() }.toIntOrNull()
+            val prefix = prefixes.firstOrNull { file.name.startsWith(it) } ?: return@mapNotNull null
+            file.name.removePrefix(prefix).takeWhile { it.isDigit() }.toIntOrNull()
         }.toSet()
     }
 
     /** Removes the unfinished files of interrupted downloads (the process died or the work was stopped). */
     override fun deleteUnfinished() {
-        pinned.listFiles { file -> file.isFile && file.name.startsWith("mushaf_") && file.name.endsWith(PART_SUFFIX) }
+        pinned.listFiles { file -> file.isFile && file.name.startsWith("mushaf") && file.name.endsWith(PART_SUFFIX) }
             ?.forEach { it.delete() }
     }
 
@@ -335,7 +367,7 @@ internal class MushafPageStore(
     }
 
     private fun cacheFiles(): List<File> =
-        cache.listFiles { file -> file.isFile && file.name.startsWith("mushaf_") && !file.name.endsWith(PART_SUFFIX) }?.toList().orEmpty()
+        cache.listFiles { file -> file.isFile && file.name.startsWith("mushaf") && !file.name.endsWith(PART_SUFFIX) }?.toList().orEmpty()
 
     private fun evictFromCache(keep: Set<String>) {
         val files = cacheFiles()
@@ -349,8 +381,8 @@ internal class MushafPageStore(
     // A quick swipe through many pages must not open dozens of connections at once.
     private val network = Semaphore(NETWORK_PARALLELISM)
 
-    private suspend fun fetchLayout(page: Int): MushafPage? = try {
-        network.withPermit { source.layout(page)?.takeIf { it.number == page } }
+    private suspend fun fetchLayout(page: Int, e: MushafEdition): MushafPage? = try {
+        network.withPermit { source.layout(page, e)?.takeIf { it.number == page } }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {
@@ -358,12 +390,12 @@ internal class MushafPageStore(
     }
 
     /** Fetches the font into [target] through a `.part` file; true when a whole font is there afterwards. */
-    private suspend fun fetchFont(page: Int, target: File): Boolean {
+    private suspend fun fetchFont(page: Int, e: MushafEdition, target: File): Boolean {
         target.parentFile?.mkdirs()
         val part = File(target.parentFile, target.name + PART_SUFFIX)
         part.delete()
         return try {
-            if (!network.withPermit { source.font(page, part) } || !isFont(part)) return false
+            if (!network.withPermit { source.font(page, e, part) } || !isFont(part)) return false
             target.delete()
             part.renameTo(target)
         } catch (cancelled: CancellationException) {
@@ -375,9 +407,9 @@ internal class MushafPageStore(
         }
     }
 
-    private fun writeLayout(directory: File, page: MushafPage) {
+    private fun writeLayout(directory: File, page: MushafPage, e: MushafEdition) {
         directory.mkdirs()
-        val target = File(directory, layoutName(page.number))
+        val target = File(directory, layoutName(page.number, e))
         val part = File(directory, target.name + PART_SUFFIX)
         part.writeText(MushafLayoutFormat.encode(page), Charsets.UTF_8)
         target.delete()
@@ -439,11 +471,14 @@ internal class MushafPageStore(
 
         /** The store the app uses: pinned pages beside the downloads, the cache in its own folder. */
         val shared: MushafPageStore by lazy {
-            val base = AndroidContextHolder.context.noBackupFilesDir
+            val context = AndroidContextHolder.context
+            val base = context.noBackupFilesDir
+            val prefs = tj.app.quran_todo.ui.platform.SharedPreferencesStore(context, tj.app.quran_todo.ui.state.UiPrefs.PREFS_NAME)
             MushafPageStore(
                 pinned = DownloadStorage.shared.directory,
                 cache = File(base, "mushaf_cache"),
                 source = QuranComMushafSource(scratch = File(base, "mushaf_cache")),
+                edition = { tj.app.quran_todo.ui.state.UiPrefs.mushafEditionOf(prefs) },
             )
         }
 

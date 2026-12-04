@@ -165,7 +165,7 @@ struct AppRoot: View {
             try? await Task.sleep(for: .milliseconds(500))
             showUpdateWelcome = true
         }
-        .sheet(isPresented: $showUpdateWelcome, onDismiss: { Track.coverClosed() }) {
+        .fullScreenCover(isPresented: $showUpdateWelcome, onDismiss: { Track.coverClosed() }) {
             // Its steps report themselves (Kotlin); closing it puts the time back on the screen below.
             UpdateWelcomeView()
                 .onAppear { Track.coverOpened(AnalyticsScreens.shared.UPDATE_WELCOME_CHANGES) }

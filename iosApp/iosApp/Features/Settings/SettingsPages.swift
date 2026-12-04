@@ -45,6 +45,8 @@ struct SettingsPageScreen: View {
     @Environment(\.requestReview) private var requestReview
     @State private var model = SettingsModel()
     @State private var sheet: SettingsSheetKind?
+    /// «Как устроен урок»: a full page, as every intro (owner 2026-12-03: no bottom sheets for them).
+    @State private var lessonIntroOpen = false
     @State private var backupAction: BackupAction?
     @State private var exportIntent: ExportIntent = .share
     @State private var showImporter = false
@@ -83,6 +85,7 @@ struct SettingsPageScreen: View {
             case .lessonIntro: lessonIntro
             }
         }
+        .fullScreenCover(isPresented: $lessonIntroOpen) { lessonIntro }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .plainText, .data]) { result in
             guard case let .success(url) = result else { return }
             if let location = TransferAccess.stage(url) {
@@ -207,7 +210,7 @@ struct SettingsPageScreen: View {
     private func about(_ s: SettingsCopy, _ f: SettingsFormCopy) -> some View {
         let trust = copy.trust
         return SettingsSection(title: "") {
-            QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { Track.tap("settings_lesson_how_row"); sheet = .lessonIntro }
+            QhNavRow(title: f.lessonHowRow, icon: "graduationcap", iconTint: qh.colors.gold) { Track.tap("settings_lesson_how_row"); lessonIntroOpen = true }
             QhNavRow(title: s.privacyPolicy, icon: "hand.raised", iconTint: qh.colors.gold) { Track.tap("settings_privacy_policy");
                 router.push(.privacy)
             }
@@ -234,7 +237,7 @@ struct SettingsPageScreen: View {
     private var lessonIntro: some View {
         let features = copy.s7Features
         return FeatureIntroSheet(icon: "graduationcap", title: features.title(id: .lesson), oneLine: features.oneLine(id: .lesson),
-                                 steps: features.steps(id: .lesson), startLabel: features.gotIt) { sheet = nil }
+                                 steps: features.steps(id: .lesson), startLabel: features.gotIt) { lessonIntroOpen = false }
     }
 
     // MARK: Bindings

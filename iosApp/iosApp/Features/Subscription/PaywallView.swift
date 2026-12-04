@@ -16,9 +16,14 @@ struct PaywallView: View {
         let shown = pending ? PaywallOffers.placeholder(ramadan: false) : store.offers
         ZStack {
             qh.colors.bg.ignoresSafeArea()
-            ViewThatFits(in: .vertical) {
-                column(t, shown, pending: pending)
-                ScrollView { column(t, shown, pending: pending) }
+            // Always a scroll view: ViewThatFits could pick the bare column and clip the Terms/Privacy links
+            // (iPhone app on iPad, large text). Fills the height so it looks unscrolled when it fits.
+            GeometryReader { geo in
+                ScrollView {
+                    column(t, shown, pending: pending)
+                        .frame(minHeight: geo.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .trackCover(AnalyticsScreens.shared.PAYWALL)

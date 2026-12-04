@@ -1,6 +1,18 @@
 package tj.app.quran_todo.ui.banners
 
 import android.content.ActivityNotFoundException
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.koin.compose.koinInject
+import tj.app.quran_todo.ui.features.FeatureDetailSheet
+import tj.app.quran_todo.ui.state.UiPrefs
+import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import android.content.Intent
 import android.net.Uri
 import android.graphics.BitmapFactory
@@ -12,27 +24,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Info
@@ -43,7 +49,6 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,155 +65,132 @@ import tj.app.quran_todo.banners.BannerCopy
 import tj.app.quran_todo.banners.BannerViewModel
 import tj.app.quran_todo.common.analytics.tracked
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.ui.components.QhButton
-import tj.app.quran_todo.ui.components.QhButtonSize
-import tj.app.quran_todo.ui.components.QhButtonVariant
-import tj.app.quran_todo.ui.components.QhCard
 import tj.app.quran_todo.ui.navigation.DeepLinkRequests
 import tj.app.quran_todo.ui.theme.QhSpacing
 import tj.app.quran_todo.ui.theme.QhTheme
 
 /**
- * The banner of Today (PROMO_BANNERS_PLAN): an icon of the app, the title, one line, one button, the cross. The text comes from
- * `banners.json`; the icon is always one of ours (`art`), never an image from the network. Android has no Hifz+, so `hasPlus` is false.
+ * The carousel of banners (PROMO_BANNERS_PLAN, owner 2026-12-03): at the very top of Today and of the Quran tab. Every page has the
+ * same 2:1 frame: a photo banner fills it, a banner without a photo is drawn as a card in it. A tap opens the link and the banner
+ * stays; there is no cross (owner 2026-12-03). More than one banner: dots under it and a turn to the next page while nobody touches it.
+ * Android has no Hifz+, so `hasPlus` is false. [place] names the screen in the tap analytics (`today`, `quran`).
  */
 @Composable
-internal fun TodayBannerCard(modifier: Modifier = Modifier) {
+internal fun BannerCarousel(place: String, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<BannerViewModel>()
     val language = LocalAppLanguage.current
     LaunchedEffect(language) { viewModel.bind(BannerCopy.code(language), hasPlus = false) }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
-    val choice = ui.choice ?: return
-    LaunchedEffect(choice.banner.id) { viewModel.shown() }
+    val banners = ui.banners
+    if (banners.isEmpty()) return
     val context = LocalContext.current
     val colors = QhTheme.colors
-    val open: () -> Unit = {
-        viewModel.tapped()?.let { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
+    val pager = rememberPagerState { banners.size }
+    val reducedMotion = LocalReducedMotion.current
+    val dragged by pager.interactionSource.collectIsDraggedAsState()
+    // The page on screen counts as shown (once a day per banner).
+    LaunchedEffect(pager, banners) {
+        snapshotFlow { pager.settledPage }.collect { page -> banners.getOrNull(page)?.let { viewModel.shown(it.banner.id) } }
     }
-    if (choice.hasPhoto) {
-        BannerPhotoCard(choice, showText = true, onOpen = tracked("banner_open", open), onDismiss = tracked("banner_dismiss", viewModel::dismiss), modifier = modifier)
-        return
+    LaunchedEffect(banners.size, dragged, reducedMotion) {
+        if (banners.size < 2 || dragged || reducedMotion) return@LaunchedEffect
+        while (true) {
+            delay(AUTO_TURN_MS)
+            pager.animateScrollToPage((pager.currentPage + 1) % banners.size)
+        }
     }
-    QhCard(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = QhSpacing.card, top = QhSpacing.card, end = QhSpacing.x1, bottom = QhSpacing.card),
-    ) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
-            Box(
-                Modifier.size(40.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(iconOf(choice.banner.art), contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+    // A banner whose feature intro is open; «Начать» opens its link.
+    var intro by remember { mutableStateOf<BannerChoice?>(null) }
+    val uiPrefs = koinInject<UiPrefs>()
+    val openLink: (BannerChoice) -> Unit = { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
+    intro?.let { shown ->
+        val id = shown.intro ?: return@let
+        val hero = remember(shown.imagePath) { shown.imagePath?.let { runCatching { BitmapFactory.decodeFile(it)?.asImageBitmap() }.getOrNull() } }
+        FeatureDetailSheet(
+            id = id,
+            hero = hero,
+            onDismiss = { intro = null },
+            onStart = tracked("${place}_banner_intro_start") {
+                uiPrefs.markFeatureIntroSeen(id.key)
+                intro = null
+                openLink(shown)
+            },
+        )
+    }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        HorizontalPager(
+            state = pager,
+            pageSpacing = QhSpacing.x3,
+            key = { banners.getOrNull(it)?.banner?.id ?: it },
+            modifier = Modifier.fillMaxWidth().aspectRatio(FRAME_RATIO),
+        ) { page ->
+            val choice = banners.getOrNull(page) ?: return@HorizontalPager
+            val open = tracked("${place}_banner_open") {
+                // The feature intro first when this person has not seen it, then the feature.
+                viewModel.tapped(choice.banner.id)?.let { tapped ->
+                    val id = tapped.intro
+                    if (id != null && !uiPrefs.isFeatureIntroSeen(id.key)) intro = tapped else openLink(tapped)
+                }
             }
-            Column(Modifier.weight(1f)) {
-                Text(choice.text.title, style = QhTheme.type.title2, color = colors.ink)
-                if (choice.text.body.isNotBlank()) Text(choice.text.body, style = QhTheme.type.callout, color = colors.inkSecondary)
-                Spacer(Modifier.height(QhSpacing.x3))
-                QhButton(
-                    text = choice.text.button,
-                    onClick = tracked("banner_open", open),
-                    variant = QhButtonVariant.Tonal,
-                    size = QhButtonSize.M,
-                )
-            }
-            IconButton(onClick = tracked("banner_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
-                Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
+            BannerPage(choice, onOpen = open)
+        }
+        if (banners.size > 1) {
+            Row(Modifier.padding(top = QhSpacing.x2), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(banners.size) { index ->
+                    val on = index == pager.currentPage
+                    Box(
+                        Modifier
+                            .size(width = if (on) 16.dp else 6.dp, height = 6.dp)
+                            .clip(CircleShape)
+                            .background(if (on) colors.primary else colors.inkTertiary.copy(alpha = 0.35f)),
+                    )
+                }
             }
         }
     }
 }
 
-/**
- * The banner as one thin row over the surah list, while the Today tab is hidden: the icon, the title, a chevron, the cross. The whole
- * row is the button. The same banner, rules and memory as [TodayBannerCard].
- */
+/** One page: the photo (or the card of a banner without a photo) in the 2:1 frame; the whole page is the button. */
 @Composable
-internal fun QuranBannerStrip(modifier: Modifier = Modifier) {
-    val viewModel = koinViewModel<BannerViewModel>()
-    val language = LocalAppLanguage.current
-    LaunchedEffect(language) { viewModel.bind(BannerCopy.code(language), hasPlus = false) }
-    val ui by viewModel.ui.collectAsStateWithLifecycle()
-    val choice = ui.choice ?: return
-    LaunchedEffect(choice.banner.id) { viewModel.shown() }
-    val context = LocalContext.current
+private fun BannerPage(choice: BannerChoice, onOpen: () -> Unit) {
     val colors = QhTheme.colors
-    val open: () -> Unit = {
-        viewModel.tapped()?.let { tapped -> openBannerLink(tapped) { url -> openWeb(context, url) } }
-    }
-    if (choice.hasPhoto) {
-        // A photo banner keeps its photo here too, without the words under it.
-        BannerPhotoCard(choice, showText = false, onOpen = tracked("quran_banner_open", open), onDismiss = tracked("quran_banner_dismiss", viewModel::dismiss), modifier = modifier)
-        return
-    }
-    QhCard(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = QhSpacing.x3, top = QhSpacing.x1, end = QhSpacing.x1, bottom = QhSpacing.x1),
-        onClick = tracked("quran_banner_open", open),
-    ) {
-        Row(Modifier.heightIn(min = QhSpacing.minTouch), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(32.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(iconOf(choice.banner.art), contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-            }
-            Spacer(Modifier.width(QhSpacing.x3))
-            Text(
-                choice.text.title,
-                style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.ink,
-                maxLines = 2,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = choice.text.button, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
-            IconButton(onClick = tracked("quran_banner_dismiss", viewModel::dismiss), modifier = Modifier.size(QhSpacing.minTouch)) {
-                Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = colors.inkTertiary, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
-
-/**
- * A photo banner: the photo (its own width / height, so nothing jumps), the cross on it, and under it the title, a line and the button
- * when the file has them. The photo itself opens the link too. The photo is a file on the device (downloaded before the banner shows).
- */
-@Composable
-private fun BannerPhotoCard(choice: BannerChoice, showText: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = QhTheme.colors
-    val language = LocalAppLanguage.current
-    val path = choice.imagePath ?: return
-    val bitmap = remember(path) { runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull() } ?: return
-    val text = choice.text
     val shape = RoundedCornerShape(26.dp)
-    Column(modifier.fillMaxWidth().clip(shape).background(colors.surface)) {
-        Box {
+    val path = choice.imagePath
+    val bitmap = remember(path) { path?.let { runCatching { BitmapFactory.decodeFile(it)?.asImageBitmap() }.getOrNull() } }
+    Box(Modifier.fillMaxSize().clip(shape).background(colors.surface).clickable(role = Role.Button, onClick = onOpen)) {
+        if (bitmap != null) {
             Image(
                 bitmap = bitmap,
                 contentDescription = choice.label.ifBlank { null },
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(choice.banner.imageRatio.coerceAtLeast(0.5f))
-                    .clickable(role = Role.Button, onClick = onOpen),
+                modifier = Modifier.fillMaxSize(),
             )
-            IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(QhSpacing.x1).size(QhSpacing.minTouch)) {
-                Box(Modifier.size(30.dp).background(Color.Black.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Close, contentDescription = BannerCopy.hide(language), tint = Color.White, modifier = Modifier.size(18.dp))
+        } else {
+            Column(Modifier.fillMaxSize().padding(QhSpacing.card)) {
+                Box(
+                    Modifier.size(40.dp).background(colors.primary.copy(alpha = 0.12f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(iconOf(choice.banner.art), contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
                 }
-            }
-        }
-        if (showText && text.title.isNotBlank()) {
-            Column(Modifier.padding(QhSpacing.card)) {
-                Text(text.title, style = QhTheme.type.title2, color = colors.ink)
-                if (text.body.isNotBlank()) Text(text.body, style = QhTheme.type.callout, color = colors.inkSecondary)
-                if (text.button.isNotBlank()) {
-                    Spacer(Modifier.height(QhSpacing.x3))
-                    QhButton(text = text.button, onClick = onOpen, variant = QhButtonVariant.Tonal, size = QhButtonSize.M)
+                Spacer(Modifier.weight(1f))
+                Text(choice.text.title, style = QhTheme.type.title2, color = colors.ink, maxLines = 2)
+                if (choice.text.body.isNotBlank()) {
+                    Text(choice.text.body, style = QhTheme.type.callout, color = colors.inkSecondary, maxLines = 2)
+                }
+                if (choice.text.button.isNotBlank()) {
+                    Row(Modifier.padding(top = QhSpacing.x1), verticalAlignment = Alignment.CenterVertically) {
+                        Text(choice.text.button, style = QhTheme.type.callout.copy(fontWeight = FontWeight.SemiBold), color = colors.primary)
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                    }
                 }
             }
         }
     }
 }
+
+private const val FRAME_RATIO = 2f
+private const val AUTO_TURN_MS = 3_500L
 
 /** A `quranhifz://` link goes to the navigation (as a link from outside would); an `https://` page opens in the browser. */
 private fun openBannerLink(choice: BannerChoice, web: (String) -> Unit) {

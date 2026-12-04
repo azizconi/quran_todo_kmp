@@ -1,0 +1,353 @@
+{
+  "lesson": {
+    "ru": {
+      "word": "Урок",
+      "sub1": "Готов каждый день:",
+      "sub2": "новое, недавнее, повторение."
+    },
+    "en": {
+      "word": "Lesson",
+      "sub1": "Ready every day:",
+      "sub2": "new, recent, review."
+    },
+    "tg": {
+      "word": "Дарс",
+      "sub1": "Ҳар рӯз тайёр аст:",
+      "sub2": "нав, нав ёдгирифта, такрор."
+    },
+    "uz": {
+      "word": "Dars",
+      "sub1": "Har kuni tayyor:",
+      "sub2": "yangi, yaqinda, takror."
+    },
+    "tr": {
+      "word": "Ders",
+      "sub1": "Her gün hazır:",
+      "sub2": "yeni, yakın zamanda, tekrar."
+    }
+  },
+  "memory_mode": {
+    "ru": {
+      "word": "По памяти",
+      "sub1": "Читайте вслух —",
+      "sub2": "слова открываются голосом."
+    },
+    "en": {
+      "word": "From memory",
+      "sub1": "Read aloud —",
+      "sub2": "words open with your voice."
+    },
+    "tg": {
+      "word": "Аз ёд",
+      "sub1": "Бо овоз хонед —",
+      "sub2": "калимаҳо кушода мешаванд."
+    },
+    "uz": {
+      "word": "Yoddan",
+      "sub1": "Ovoz chiqarib o‘qing —",
+      "sub2": "so‘zlar ovozda ochiladi."
+    },
+    "tr": {
+      "word": "Ezberden",
+      "sub1": "Sesli okuyun —",
+      "sub2": "kelimeler sesinizle açılır."
+    }
+  },
+  "plan": {
+    "ru": {
+      "word": "План",
+      "sub1": "Ваш темп —",
+      "sub2": "и дата, когда закончите."
+    },
+    "en": {
+      "word": "Plan",
+      "sub1": "Your pace —",
+      "sub2": "and the day you finish."
+    },
+    "tg": {
+      "word": "Нақша",
+      "sub1": "Суръати шумо —",
+      "sub2": "ва санаи хатм."
+    },
+    "uz": {
+      "word": "Reja",
+      "sub1": "Sizning sur’atingiz —",
+      "sub2": "va tugatish sanasi."
+    },
+    "tr": {
+      "word": "Plan",
+      "sub1": "Sizin hızınız —",
+      "sub2": "ve bitirme tarihiniz."
+    }
+  },
+  "follow": {
+    "ru": {
+      "word": "Вслух",
+      "sub1": "Читайте сами —",
+      "sub2": "приложение следит за вами."
+    },
+    "en": {
+      "word": "Aloud",
+      "sub1": "Read it yourself —",
+      "sub2": "the app follows you."
+    },
+    "tg": {
+      "word": "Овоз",
+      "sub1": "Худатон хонед —",
+      "sub2": "барнома шуморо пайгирӣ мекунад."
+    },
+    "uz": {
+      "word": "Ovoz",
+      "sub1": "O‘zingiz o‘qing —",
+      "sub2": "ilova sizni kuzatadi."
+    },
+    "tr": {
+      "word": "Sesli",
+      "sub1": "Kendiniz okuyun —",
+      "sub2": "uygulama sizi izler."
+    }
+  },
+  "listen": {
+    "ru": {
+      "word": "Чтецы",
+      "sub1": "9 голосов —",
+      "sub2": "и ваша очередь повторить."
+    },
+    "en": {
+      "word": "Reciters",
+      "sub1": "9 voices —",
+      "sub2": "and your turn to repeat."
+    },
+    "tg": {
+      "word": "Қориён",
+      "sub1": "9 овоз —",
+      "sub2": "ва навбати шумо барои такрор."
+    },
+    "uz": {
+      "word": "Qorilar",
+      "sub1": "9 ta ovoz —",
+      "sub2": "va takrorlash navbati sizda."
+    },
+    "tr": {
+      "word": "Kâriler",
+      "sub1": "9 ses —",
+      "sub2": "ve tekrar sırası sizde."
+    }
+  },
+  "tajweed": {
+    "ru": {
+      "word": "Таджвид",
+      "sub1": "Правила чтения —",
+      "sub2": "цветом прямо в тексте."
+    },
+    "en": {
+      "word": "Tajweed",
+      "sub1": "Reading rules —",
+      "sub2": "in colour, right in the text."
+    },
+    "tg": {
+      "word": "Таҷвид",
+      "sub1": "Қоидаҳои қироат —",
+      "sub2": "бо ранг дар худи матн."
+    },
+    "uz": {
+      "word": "Tajvid",
+      "sub1": "O‘qish qoidalari —",
+      "sub2": "matnning o‘zida rang bilan."
+    },
+    "tr": {
+      "word": "Tecvid",
+      "sub1": "Okuma kuralları —",
+      "sub2": "metnin içinde renkle."
+    }
+  },
+  "meaning": {
+    "ru": {
+      "word": "Тафсир",
+      "sub1": "Перевод и тафсир —",
+      "sub2": "на 24 языках."
+    },
+    "en": {
+      "word": "Tafsir",
+      "sub1": "Translation and tafsir —",
+      "sub2": "in 24 languages."
+    },
+    "tg": {
+      "word": "Тафсир",
+      "sub1": "Тарҷума ва тафсир —",
+      "sub2": "бо 24 забон."
+    },
+    "uz": {
+      "word": "Tafsir",
+      "sub1": "Tarjima va tafsir —",
+      "sub2": "24 tilda."
+    },
+    "tr": {
+      "word": "Tefsir",
+      "sub1": "Meal ve tefsir —",
+      "sub2": "24 dilde."
+    }
+  },
+  "report": {
+    "ru": {
+      "word": "Отчёт",
+      "sub1": "Для устаза —",
+      "sub2": "за неделю или месяц."
+    },
+    "en": {
+      "word": "Report",
+      "sub1": "For your ustaz —",
+      "sub2": "for a week or a month."
+    },
+    "tg": {
+      "word": "Ҳисобот",
+      "sub1": "Барои устод —",
+      "sub2": "барои ҳафта ё моҳ."
+    },
+    "uz": {
+      "word": "Hisobot",
+      "sub1": "Ustoz uchun —",
+      "sub2": "hafta yoki oy uchun."
+    },
+    "tr": {
+      "word": "Rapor",
+      "sub1": "Hocanız için —",
+      "sub2": "hafta veya ay için."
+    }
+  },
+  "wallpaper": {
+    "ru": {
+      "word": "Обои",
+      "sub1": "Аят на экране —",
+      "sub2": "каждый день."
+    },
+    "en": {
+      "word": "Wallpaper",
+      "sub1": "An ayah on screen —",
+      "sub2": "every day."
+    },
+    "tg": {
+      "word": "Замина",
+      "sub1": "Оят дар экран —",
+      "sub2": "ҳар рӯз."
+    },
+    "uz": {
+      "word": "Fon rasmi",
+      "sub1": "Ekranda oyat —",
+      "sub2": "har kuni."
+    },
+    "tr": {
+      "word": "Duvar kağıdı",
+      "sub1": "Ekranda ayet —",
+      "sub2": "her gün."
+    }
+  },
+  "feed": {
+    "ru": {
+      "word": "Листать",
+      "sub1": "Листайте Коран —",
+      "sub2": "аят за аятом, с переводом."
+    },
+    "en": {
+      "word": "Scroll",
+      "sub1": "Scroll the Quran —",
+      "sub2": "ayah by ayah, with meaning."
+    },
+    "tg": {
+      "word": "Варақ задан",
+      "sub1": "Қуръонро варақ занед —",
+      "sub2": "оят ба оят, бо тарҷума."
+    },
+    "uz": {
+      "word": "Varaqlash",
+      "sub1": "Qur’onni varaqlang —",
+      "sub2": "oyatma-oyat, tarjima bilan."
+    },
+    "tr": {
+      "word": "Kaydır",
+      "sub1": "Kur’an’ı kaydırın —",
+      "sub2": "ayet ayet, mealiyle."
+    }
+  },
+  "quiz": {
+    "ru": {
+      "word": "Тест",
+      "sub1": "Вопросы и похожие аяты —",
+      "sub2": "чтобы не путать."
+    },
+    "en": {
+      "word": "Test",
+      "sub1": "Questions and similar ayahs —",
+      "sub2": "so you never mix them up."
+    },
+    "tg": {
+      "word": "Тест",
+      "sub1": "Саволҳо ва оятҳои шабеҳ —",
+      "sub2": "то омехта нашавад."
+    },
+    "uz": {
+      "word": "Test",
+      "sub1": "Savollar va o‘xshash oyatlar —",
+      "sub2": "adashmaslik uchun."
+    },
+    "tr": {
+      "word": "Test",
+      "sub1": "Sorular ve benzer ayetler —",
+      "sub2": "karıştırmamak için."
+    }
+  },
+  "hifz_plus": {
+    "ru": {
+      "word": "Hifz+",
+      "sub1": "Получите больше от хифза:",
+      "sub2": "приложение слушает и отмечает ошибки."
+    },
+    "en": {
+      "word": "Hifz+",
+      "sub1": "Get more from your hifz:",
+      "sub2": "the app listens and marks mistakes."
+    },
+    "tg": {
+      "word": "Hifz+",
+      "sub1": "Аз ҳифз бештар гиред:",
+      "sub2": "барнома гӯш медиҳад ва хатоҳоро қайд мекунад."
+    },
+    "uz": {
+      "word": "Hifz+",
+      "sub1": "Hifzdan ko‘proq oling:",
+      "sub2": "ilova tinglaydi va xatolarni belgilaydi."
+    },
+    "tr": {
+      "word": "Hifz+",
+      "sub1": "Hıfzınızdan daha fazlasını alın:",
+      "sub2": "uygulama dinler, hataları işaretler."
+    }
+  },
+  "ramadan": {
+    "ru": {
+      "word": "Рамадан близко",
+      "sub1": "Подготовьтесь к Рамадану",
+      "sub2": ""
+    },
+    "en": {
+      "word": "Ramadan is near",
+      "sub1": "Get ready for Ramadan",
+      "sub2": ""
+    },
+    "tg": {
+      "word": "Рамазон наздик",
+      "sub1": "Ба Рамазон омода шавед",
+      "sub2": ""
+    },
+    "uz": {
+      "word": "Ramazon yaqin",
+      "sub1": "Ramazonga tayyorlaning",
+      "sub2": ""
+    },
+    "tr": {
+      "word": "Ramazan yaklaşıyor",
+      "sub1": "Ramazan’a hazırlanın",
+      "sub2": ""
+    }
+  }
+}

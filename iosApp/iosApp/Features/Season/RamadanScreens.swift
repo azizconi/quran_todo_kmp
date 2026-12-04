@@ -58,7 +58,7 @@ struct RamadanHubScreen: View {
                     }
                     if SeasonWindows.tarawihIsOpen() {
                         // All of Tarawih is free, listening to the imam included.
-                        entry(c.tarawihTitle, c.tarawihRowSubtitle) { router.showTarawih = true }
+                        entry(c.tarawihTitle, c.tarawihRowSubtitle) { Track.tap("ramadan_tarawih"); router.showTarawih = true }
                     }
                     // The sections stay reachable all year: out of the month each opens with a clear state of its own.
                     entry(c.nightsRow, c.nightsRowBody) { router.push(.ramadanNights) }

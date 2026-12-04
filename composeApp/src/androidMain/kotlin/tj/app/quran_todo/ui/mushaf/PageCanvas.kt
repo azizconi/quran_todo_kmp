@@ -98,6 +98,8 @@ private const val GlyphCenter = 0.5f
 @Composable
 internal fun PageBody(
     layout: PageLayout,
+    /** The page font draws its own colours (the tajweed font): a word in another ink or faded is drawn through a layer. */
+    colored: Boolean = false,
     marks: PageMarks,
     slot: State<Float>,
     modifier: Modifier = Modifier,
@@ -180,7 +182,7 @@ internal fun PageBody(
             if (fade.cur.veil && fade.cur.level == MemoryVeil.Outline && BlurSupported) drawVeil(layout, fade, colors, left, top, slot.value)
             drawHeaders(layout, colors, left, top, slot.value)
             drawBismillahs(layout, colors, left, top, slot.value)
-            drawWords(layout, fade, colors, left, top, slot.value, hidden = false)
+            drawWords(layout, fade, colors, left, top, slot.value, hidden = false, colored = colored)
             if (fade.cur.level == MemoryVeil.FirstLetters) drawFirstLetters(layout, fade, colors, measurer, letters, left, top, slot.value)
             if (!BlurSupported && fade.cur.level == MemoryVeil.Outline) drawBars(layout, fade, colors, left, top, slot.value)
         }
@@ -195,7 +197,7 @@ internal fun PageBody(
             ) {
                 val left = (size.width - layout.blockWidth) / 2f
                 val top = pageTop(size.height, slot.value, lineCount)
-                drawWords(layout, fade, colors, left, top, slot.value, hidden = true)
+                drawWords(layout, fade, colors, left, top, slot.value, hidden = true, colored = colored)
             }
         }
     }
@@ -351,6 +353,7 @@ private fun DrawScope.drawWords(
     top: Float,
     slot: Float,
     hidden: Boolean,
+    colored: Boolean = false,
 ) {
     val now = fade.cur
     val was = fade.prev
@@ -375,8 +378,32 @@ private fun DrawScope.drawWords(
             drawAyahEnd(placed, colors, base, alpha, left, lineCenter(top, slot, placed.lineNumber))
             continue
         }
+        if (colored) {
+            // A colour font keeps its own colours whatever the paint says: a mistake, a hint or a faded word is the word drawn into a
+            // layer that takes the ink (tinted) and the alpha. The ayah-end medallion of the font is never tinted (it would be a blot).
+            val tint = base.takeIf { it != colors.ink && !word.isAyahEnd }
+            if (tint != null || alpha < 0.999f) {
+                drawTintedWord(placed, tint, base.alpha * alpha, Offset(left + placed.x, y), layout.glyphSize)
+                continue
+            }
+        }
         drawText(placed.layout, color = base.copy(alpha = base.alpha * alpha), topLeft = Offset(left + placed.x, y))
     }
+}
+
+private fun DrawScope.drawTintedWord(placed: PlacedWord, tint: Color?, alpha: Float, at: Offset, glyphSize: Float) {
+    if (alpha <= 0f) return
+    val pad = glyphSize * 0.6f
+    val bounds = androidx.compose.ui.geometry.Rect(
+        at.x - pad, at.y - pad, at.x + placed.layout.size.width + pad, at.y + placed.layout.size.height + pad,
+    )
+    val paint = androidx.compose.ui.graphics.Paint().apply {
+        this.alpha = alpha.coerceIn(0f, 1f)
+        if (tint != null) colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint.copy(alpha = 1f), androidx.compose.ui.graphics.BlendMode.SrcIn)
+    }
+    drawContext.canvas.saveLayer(bounds, paint)
+    drawText(placed.layout, topLeft = at)
+    drawContext.canvas.restore()
 }
 
 /** «По памяти», first letters: only the first letter of every hidden word, at the right edge of its place (the words run right to left). */
@@ -397,8 +424,11 @@ private fun DrawScope.drawFirstLetters(
         val word = placed.word
         if (placed.isMarker || word.isAyahEnd || !wordHidden(now, word)) continue
         val letter = cache.getOrPut(placed) {
+            // A printed page draws glyph codes: the letter comes from the bundled text ([PlacedWord.veilText]).
             val input = placed.layout.layoutInput
-            MemoryVeils.firstLetter(input.text.text).takeIf { it.isNotEmpty() }?.let { measurer.measure(it, input.style) }
+            val text = placed.veilText ?: input.text.text
+            val style = placed.veilStyle ?: input.style
+            MemoryVeils.firstLetter(text).takeIf { it.isNotEmpty() }?.let { measurer.measure(it, style) }
         } ?: continue
         val look = if (now.lookOf(word.key) == AyahLook.Waiting) LetterWaitingAlpha else LetterAlpha
         val come = if (animating && !wordHidden(was, word)) fade.veil.value else 1f

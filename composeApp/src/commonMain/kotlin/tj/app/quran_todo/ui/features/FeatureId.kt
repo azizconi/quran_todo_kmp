@@ -19,6 +19,9 @@ enum class FeatureId(val key: String) {
     MUSHAF("mushaf"),
     FOLLOW("follow"),
     VOICE_CHECK("voice_check"),
+
+    /** «По памяти» on the mushaf: the ayahs hide and open by voice (banners 2026-12-03). */
+    MEMORY_MODE("memory_mode"),
     MEANINGS("meanings"),
     TAFSIR("tafsir"),
     TAJWEED("tajweed"),

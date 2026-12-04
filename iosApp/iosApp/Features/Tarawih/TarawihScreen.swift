@@ -17,6 +17,9 @@ struct TarawihScreen: View {
     @State private var picking: Picking?
     @State private var listening = false
     @State private var showIntro = false
+    /// The intro sheet was answered with «Continue»: the listening view opens once the sheet is gone (presenting a full-screen cover
+    /// while a sheet is still closing is dropped by SwiftUI, so the first «Listen» used to land back on the form).
+    @State private var listenAfterIntro = false
     @State private var fromListening = false
     @LazyModel private var ramadan = RamadanModel()
     /// The range was set from the log, the night of Ramadan or by hand, so a late load does not move it again.
@@ -75,14 +78,20 @@ struct TarawihScreen: View {
                     from = GoToPlace(surah: found.from.surah, ayah: found.from.ayah)
                     to = GoToPlace(surah: found.to.surah, ayah: found.to.ayah)
                     fromListening = true
+                } else {
+                    env.toaster.show(s.tarawihNotHeard, kind: .info)
                 }
             }
         }
-        .sheet(isPresented: $showIntro) {
-            VoiceIntroSheet(copy: t, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
+        .sheet(isPresented: $showIntro, onDismiss: {
+            guard listenAfterIntro else { return }
+            listenAfterIntro = false
+            listening = true
+        }) {
+            VoiceIntroSheet(copy: t, bodyText: s.tarawihIntroBody, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {
                 VoiceIntro.markSeen()
+                listenAfterIntro = true
                 showIntro = false
-                listening = true
             }
         }
     }
@@ -132,7 +141,8 @@ struct TarawihScreen: View {
             } else {
                 let ordered = Array(log.nights.reversed().enumerated())
                 ForEach(Array(ordered.reversed()), id: \.element.id) { index, night in
-                    nightRow(s, night, number: index + 1)
+                    // The night of Ramadan when the evening is one; otherwise (Shaaban, Eid) the count of the log.
+                    nightRow(s, night, number: Self.ramadanNight(evening: night.day) ?? index + 1)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
@@ -211,17 +221,20 @@ struct TarawihScreen: View {
     /// read. Called again once the Ramadan state has loaded.
     private func preset() {
         guard !fromListening, !presetDone else { return }
+        // The night to plan: tonight's, or the next one when tonight's is already saved (in the morning, before noon).
+        let evening = log.latest?.day == tonightEvening ? tonightEvening + 1 : tonightEvening
+        let tonight = Self.ramadanNight(evening: evening)
         if let next = log.continuation {
             from = GoToPlace(surah: next.surah, ayah: next.ayah)
-            to = Self.endOfJuzStartingAt(from) ?? from
+            to = Self.plannedEnd(from, night: tonight)
             presetDone = true
             return
         }
         let ramadanUi = ramadan.ui.value
-        if ramadanUi.loaded, let juz = Self.juzOfTonight(ramadanUi, hour: Calendar.current.component(.hour, from: Date())) {
-            let range = JuzIndex.shared.range(juz: Int32(juz))
-            from = GoToPlace(surah: Int(range.startSurah), ayah: Int(range.startAyah))
-            to = GoToPlace(surah: Int(range.endSurah), ayah: Int(range.endAyah))
+        if let tonight {
+            let start = TarawihNights.shared.plannedStart(night: Int32(tonight))
+            from = GoToPlace(surah: Int(truncating: start.first!), ayah: Int(truncating: start.second!))
+            to = Self.plannedEnd(from, night: tonight)
             presetDone = true
             return
         }
@@ -232,34 +245,38 @@ struct TarawihScreen: View {
         if ramadanUi.loaded { presetDone = true }
     }
 
-    /// One juz a night: the first tarawih is on the eve of 1 Ramadan (juz 1), so from midday of day N it is night N + 1. Nil outside
-    /// Ramadan and after the 30th night.
-    static func juzOfTonight(_ ui: RamadanUi, hour: Int) -> Int? {
-        switch ui.phase {
-        case .before: return ui.daysUntil == 1 && hour >= 12 ? 1 : nil
-        case .during:
-            let night = Int(ui.day) + (hour >= 12 ? 1 : 0)
-            return night <= 30 ? night : nil
-        default: return nil
-        }
+    /// The evening tonight's prayer belongs to (`TarawihNights`: from noon to noon), over the plan's day (a debug build may move it).
+    private var tonightEvening: Int {
+        let today = Int(model.khatm.ui.value.today)
+        let day = today > 0 ? today : Int(Date().timeIntervalSince1970 / 86_400)
+        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return Int(TarawihNights.shared.eveningOf(epochDay: Int32(day), minuteOfDay: Int32((now.hour ?? 0) * 60 + (now.minute ?? 0))))
     }
 
-    /// The last ayah of the juz when [place] is the first ayah of a juz (a night that ended on a juz boundary goes on with the next).
-    static func endOfJuzStartingAt(_ place: GoToPlace) -> GoToPlace? {
-        let juz = JuzIndex.shared.juzOf(surah: Int32(place.surah), ayah: Int32(place.ayah))
-        let range = JuzIndex.shared.range(juz: juz)
-        guard Int(range.startSurah) == place.surah, Int(range.startAyah) == place.ayah else { return nil }
-        return GoToPlace(surah: Int(range.endSurah), ayah: Int(range.endAyah))
+    /// The night of Ramadan of [evening] (1...30), nil when that evening is not a night of Ramadan.
+    static func ramadanNight(evening: Int) -> Int? {
+        TarawihNights.shared.night(calendar: IosUi.shared.seasonCalendar, evening: Int32(evening)).map { Int(truncating: $0) }
+    }
+
+    /// Where a night that starts at [place] most likely ends: the end of the juz of [night], or of the juz the start is in.
+    static func plannedEnd(_ place: GoToPlace, night: Int?) -> GoToPlace {
+        let end = TarawihNights.shared.plannedEnd(fromSurah: Int32(place.surah), fromAyah: Int32(place.ayah),
+                                                  night: night.map { KotlinInt(int: Int32($0)) })
+        return GoToPlace(surah: Int(truncating: end.first!), ayah: Int(truncating: end.second!))
     }
 
     private func saveNight() {
-        let today = Int(model.khatm.ui.value.today)
-        let day = today > 0 ? today : Int(Date().timeIntervalSince1970 / 86_400)
+        // Keyed by the evening, so a night saved after midnight stays the night of the evening before.
+        let day = tonightEvening
         log.save(day: day, from: (from.surah, from.ayah), to: (to.surah, to.ayah), source: fromListening ? "voice" : "manual")
         QhHaptics.shared.perform(.success)
         env.toaster.show(copy.season.tarawihSavedToast, kind: .success)
         fromListening = false
-        if let next = log.continuation { from = GoToPlace(surah: next.surah, ayah: next.ayah); to = Self.endOfJuzStartingAt(from) ?? from }
+        if let next = log.continuation {
+            // The next night: the one after this evening's.
+            from = GoToPlace(surah: next.surah, ayah: next.ayah)
+            to = Self.plannedEnd(from, night: Self.ramadanNight(evening: day + 1))
+        }
     }
 
     private func startListening() {
@@ -318,6 +335,8 @@ private struct TarawihListeningView: View {
     let names: FlowState<[KotlinInt: ChapterNameModel]>
     let language: AppLanguage
     let onClose: (((from: (surah: Int, ayah: Int), to: (surah: Int, ayah: Int))?) -> Void)
+    /// Still looking for the place after a while: a hint on what helps (closer to the imam, a louder broadcast).
+    @State private var slowToFind = false
 
     var body: some View {
         let c = qh.colors
@@ -338,10 +357,19 @@ private struct TarawihListeningView: View {
             if listener.phase == .idle, let start = listener.pending { await listener.begin(surah: start.surah, ayah: start.ayah) }
         }
         .onDisappear { if listener.isBusy { listener.end() } }
-        // The microphone never listens when the app is not in front: the night so far goes back to the screen to be checked.
-        .onChange(of: scenePhase) { _, phase in if phase != .active, listener.isBusy { onClose(listener.end()) } }
+        .task(id: listener.locating) {
+            slowToFind = false
+            guard listener.locating, (try? await Task.sleep(for: .seconds(Self.hintAfterSeconds))) != nil else { return }
+            slowToFind = listener.locating
+        }
+        // The microphone never listens when the app is not in front: the night so far goes back to the screen to be checked. Only on
+        // `.background`: the system's microphone prompt (and Control Center) make the scene `.inactive`, and closing then sent the
+        // first «Listen» straight back to the form.
+        .onChange(of: scenePhase) { _, phase in if phase == .background, listener.isBusy { onClose(listener.end()) } }
         .tint(c.primary)
     }
+
+    static let hintAfterSeconds = 15
 
     @ViewBuilder
     private var content: some View {
@@ -355,7 +383,10 @@ private struct TarawihListeningView: View {
             Image(systemName: "mic.fill").font(.system(size: 28, weight: .semibold)).foregroundStyle(white.opacity(0.9))
                 .scaleEffect(reduced ? 1 : 1 + CGFloat(listener.level) * 0.3)
                 .animation(reduced ? nil : .easeOut(duration: 0.18), value: listener.level)
-            Text(listener.locating ? copy.locating : season.tarawihListening).qhText({ $0.callout }, color: { _ in white.opacity(0.8) })
+            Text(listener.locating ? season.tarawihLocating : season.tarawihListening).qhText({ $0.callout }, color: { _ in white.opacity(0.8) })
+            if listener.locating, slowToFind {
+                Text(season.tarawihLocatingHint).qhText({ $0.callout }, color: { _ in white.opacity(0.7) }).multilineTextAlignment(.center)
+            }
             if !listener.locating, let current = listener.current {
                 let name = names.value[KotlinInt(int: Int32(current.surah))]
                 Text(name?.arabic ?? "").font(.system(size: 44)).foregroundStyle(white).multilineTextAlignment(.center)

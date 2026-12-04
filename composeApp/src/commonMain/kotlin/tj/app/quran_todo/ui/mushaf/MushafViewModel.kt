@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -147,6 +148,19 @@ class MushafViewModel(
         }
     }
 
+    /**
+     * The font of the mushaf was changed (the «Aa» sheet): the pages in the state are fetched again in the new one. A page keeps what it
+     * shows until its new font is there, so the switch has no blank moment; a page that cannot be had in it becomes the placeholder.
+     */
+    private fun reloadPages() {
+        for (page in _loads.value.keys) {
+            viewModelScope.launch {
+                val loaded = store.load(page, force = false)
+                _loads.update { it + (page to (if (loaded != null) PageLoad.Ready(loaded) else PageLoad.Missing)) }
+            }
+        }
+    }
+
     // -- The words of the text under the pages (read page by page, never the whole Quran) -----------------------------------
 
     private val _texts = MutableStateFlow<Map<Int, Map<AyahKey, String>>>(emptyMap())
@@ -166,7 +180,9 @@ class MushafViewModel(
             try {
                 val own = textsOf(page)
                 val before = if (page > 1) textsOf(page - 1) else emptyMap()
-                _texts.update { it + (page to (before + own)) }
+                // The 1421 print moves a few ayahs to the page before theirs in the text (MushafPages.usePrint): the next page too.
+                val after = if (page < MushafPages.COUNT) textsOf(page + 1) else emptyMap()
+                _texts.update { it + (page to (before + own + after)) }
                 _textPages.update { it + page }
             } catch (e: CancellationException) {
                 throw e
@@ -210,6 +226,7 @@ class MushafViewModel(
         markPageShown(initialPage)
         loadText(initialPage)
         viewModelScope.launch { settled.debounce(READING_POSITION_DELAY_MS).collect { commitPage(it) } }
+        viewModelScope.launch { uiPrefs.mushafEdition.drop(1).collect { reloadPages() } }
         viewModelScope.launch {
             // Audio sounded during the visit (the page follows it): `played_audio`.
             playback.state

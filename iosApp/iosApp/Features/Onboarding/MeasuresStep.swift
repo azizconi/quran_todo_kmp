@@ -6,10 +6,10 @@ import SwiftUI
 /// the list of known surahs in a sheet) and the note «This is a guide, not a promise». The old menu «What to learn» is gone: the list starts
 /// with Juz Amma and is changed in «My plan».
 struct MeasuresStep: View {
+    @Environment(\.showcase) private var sc
     let model: OnboardingModel
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
     @State private var knownOpen = false
 
     private static let order: [Goal] = todayGoalOrder
@@ -26,29 +26,43 @@ struct MeasuresStep: View {
             if ui.goals.contains(.memorize) {
                 Button { Track.tap("onboarding_known_open"); knownOpen = true } label: {
                     HStack(spacing: QhSpacing.x2) {
-                        Text(c.knownTitle).qhText({ $0.body }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(c.knownTitle).font(.custom("Manrope-Bold", size: 16, relativeTo: .body)).foregroundStyle(sc.fg)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: QhSpacing.x2)
                         Text(ui.selection.known.isEmpty ? c.knownNone : c.knownCount(count: Int32(ui.selection.known.count)))
-                            .qhText({ $0.body }, color: { $0.inkSecondary }).multilineTextAlignment(.trailing)
+                            .font(.custom("Manrope-Medium", size: 15, relativeTo: .body)).foregroundStyle(sc.fg.opacity(0.8))
+                            .multilineTextAlignment(.trailing)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .background(qh.colors.surface, in: MockCard.shape)
-                    .contentShape(MockCard.shape)
+                    .onboardingCard(radius: 20)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ShowcasePressStyle())
                 .accessibilityAddTraits(.isButton)
             }
-            Text(c.measuresNote).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
+            Text(c.measuresNote).font(.custom("Manrope-Medium", size: 13, relativeTo: .footnote)).foregroundStyle(sc.fg.opacity(0.65))
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, QhSpacing.x2)
         }
-        .sheet(isPresented: $knownOpen) {
+        // A full page like the rest of the onboarding (owner 2026-12-03: no bottom sheets in it).
+        .fullScreenCover(isPresented: $knownOpen) {
             NavigationStack {
                 KnownStep(model: model, ui: ui)
-                    .navigationTitle(c.knownTitle).navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.today.done) { Track.tap("onboarding_done"); knownOpen = false } } }
+                    // the page has its own big title: no second one in the bar; «Готово» in the page's words colour
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button { Track.tap("onboarding_done"); knownOpen = false } label: {
+                                Text(copy.today.done).font(.custom("Manrope-ExtraBold", size: 16, relativeTo: .body)).foregroundStyle(sc.fg)
+                            }
+                        }
+                    }
+                    .toolbarBackground(.hidden, for: .navigationBar)
+                    .background { ShowcasePageBackground() }
             }
-            .presentationDetents([.large])
+            .toolbarColorScheme(sc.scheme, for: .navigationBar)
+            .preferredColorScheme(sc.scheme)
+            .environment(\.onboardingBottomInset, QhSpacing.x4)
             .trackDismiss()
         }
     }
@@ -62,14 +76,15 @@ struct MeasuresStep: View {
     }
 }
 
-/// One measure card (mockup): tile, name, the value in green and the segmented control of the usual amounts. The control picks the amount
-/// nearest to the saved value; a tap steps along the shared scale until it reaches the amount.
+/// One measure card: tile, name, the amount and a row of the usual amounts (white pills; the chosen one solid white). The row picks the
+/// amount nearest to the saved value; a tap steps along the shared scale until it reaches the amount.
 private struct MeasureCardView: View {
+    @Environment(\.showcase) private var sc
     let goal: Goal
     let value: Int32
     let onStep: (Bool) -> Void
     @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingTint) private var tint
 
     var body: some View {
         let c = copy.onboarding
@@ -82,22 +97,44 @@ private struct MeasureCardView: View {
         }()
         let amount = line.hasPrefix("\(name): ") ? String(line.dropFirst(name.count + 2)) : line
         let nearest = segments.indices.min(by: { abs(segments[$0] - value) < abs(segments[$1] - value) }) ?? 0
-        let selection = Binding<Int>(get: { nearest }, set: { index in moveTo(segments[index]) })
-        MockSurface(padding: EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)) {
+        VStack(spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body).foregroundStyle(qh.colors.primary)
-                    .frame(width: 36, height: 36).background(qh.colors.primaryContainer, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                Image(systemName: icon).qhIcon(18, weight: .semibold, relativeTo: .body).foregroundStyle(tint)
+                    .frame(width: 36, height: 36).background(sc.solid, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                     .accessibilityHidden(true)
-                Text(name).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Text(name).font(.custom("Manrope-ExtraBold", size: 17, relativeTo: .title3)).foregroundStyle(sc.fg)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Text(amount).qhText({ $0.title2 }, color: { $0.primary }).multilineTextAlignment(.trailing)
+                Text(amount).font(.custom("Manrope-ExtraBold", size: 17, relativeTo: .title3)).foregroundStyle(sc.fg)
+                    .multilineTextAlignment(.trailing)
                     .contentTransition(.numericText(value: Double(value)))
                     .qhAnimation(QhMotion.snappy, value: value)
             }
-            QhSegmentedControl(options: segments.map { String($0) }, selection: Track.bind(selection, "onboarding_selection"))
-                .padding(.top, 12)
-                .accessibilityLabel(name)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
+                ForEach(Array(segments.enumerated()), id: \.offset) { index, amount in
+                    let chosen = index == nearest
+                    Button {
+                        guard index != nearest else { return }
+                        Track.tap("onboarding_selection")
+                        QhHaptics.shared.perform(.segment)
+                        moveTo(segments[index])
+                    } label: {
+                        Text(String(amount)).font(.custom("Manrope-ExtraBold", size: 16, relativeTo: .body))
+                            .foregroundStyle(chosen ? tint : sc.fg)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(chosen ? sc.solid : sc.glass(0.16), in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(ShowcasePressStyle())
+                    .accessibilityAddTraits(chosen ? [.isSelected] : [])
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(name)
         }
+        .padding(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
+        .frame(maxWidth: .infinity)
+        .onboardingCard(radius: 20)
     }
 
     /// Steps along the scale of the goal until [target] is reached.

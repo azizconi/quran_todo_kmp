@@ -49,6 +49,6 @@ fun InitKoinIos() {
     }
     // The banners of Today: the feature marks start, and banners.json is fetched once a day (a plain GET), failures ignored.
     CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-        runCatching { KoinPlatform.getKoin().let { startBanners(it.get<BannerRepository>(), it.get<FeaturesSeen>()) } }
+        runCatching { KoinPlatform.getKoin().let { startBanners(it.get<BannerRepository>(), it.get<FeaturesSeen>(), always = Platform.isDebugBinary) } }
     }
 }

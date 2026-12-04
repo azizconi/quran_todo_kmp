@@ -216,10 +216,12 @@ class AyahNotifTest {
     // -- settings and the offer ---------------------------------------------------------------------------------------------
 
     @Test
-    fun thePrefsAreOffByDefaultAndKeepTheChoices() {
+    fun thePrefsAreOnByDefaultAndKeepTheChoices() {
         val store = MemoryKeyValueStore()
         val prefs = AyahNotifPrefs(store)
-        assertEquals(AyahNotifSettings(), prefs.settings.value)
+        assertEquals(AyahNotifSettings(enabled = true), prefs.settings.value)
+        prefs.setEnabled(false)
+        assertEquals(false, AyahNotifPrefs(store).settings.value.enabled)
         prefs.setEnabled(true)
         prefs.setFrequency(AyahFrequency.DAILY)
         prefs.setSlot(AyahSlot.EVENING)

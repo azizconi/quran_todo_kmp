@@ -2,6 +2,7 @@ package tj.app.quran_todo.banners
 
 import kotlinx.datetime.LocalDate
 import tj.app.quran_todo.season.Season
+import tj.app.quran_todo.ui.features.FeatureId
 import tj.app.quran_todo.ui.navigation.DeepLink
 import tj.app.quran_todo.ui.navigation.DeepLinkKind
 import tj.app.quran_todo.ui.navigation.DeepLinkTarget
@@ -20,18 +21,14 @@ data class BannerContext(
     val featuresSeen: Set<String>,
     /** [BannerSeasons.keys] of today. */
     val seasons: Set<String>,
-    /** Today's screen already shows a season card. */
-    val hasSeasonCard: Boolean,
 )
 
 /** What this device remembers about banners ([BannerState]). */
 data class BannerMemory(
-    val dismissed: Set<String> = emptySet(),
-    /** Banner id → the days it was on screen. */
-    val shownDays: Map<String, Int> = emptyMap(),
-    /** The banner on screen last, and its day. */
-    val lastShownId: String? = null,
-    val lastShownDay: Int? = null,
+    /** A random number of this install, made once: the A/B bucket of every banner test ([BannerRules.bucket]). Never leaves the device. */
+    val seed: Int = 0,
+    /** Banner id → the A/B variant this install was in when the banner was first on screen: it stays, even if the weights change. */
+    val variants: Map<String, String> = emptyMap(),
 )
 
 /** The banner to show: its text in the person's language and where the button leads. */
@@ -45,6 +42,12 @@ data class BannerChoice(
     val imagePath: String? = null,
     /** What a screen reader says for the photo. */
     val label: String = text.alt.ifBlank { text.title },
+    /** The A/B variant ([Banner.variants]), or null when the banner has no test. */
+    val variant: String? = null,
+    /** The control arm of a test: the slot is taken (nothing else shows that day), but nothing is drawn. */
+    val holdout: Boolean = false,
+    /** The feature intro to show on a tap before [link] opens ([Banner.intro], a known key), or null. */
+    val intro: FeatureId? = null,
 ) {
     val hasPhoto: Boolean get() = imagePath != null
 }
@@ -83,16 +86,16 @@ object BannerSeasons {
 }
 
 /**
- * Which banner, if any, the home screen shows today (PROMO_BANNERS_PLAN). One banner at a time; a banner the person closed or
- * tapped never comes back; each banner lives at most [MAX_SHOWN_DAYS] days on screen; a new banner waits [GAP_DAYS] after the last one;
- * a day with a season card has no banner unless it is urgent ([URGENT_PRIORITY]). Pure: no clock, no storage.
+ * The banners of the carousel today (PROMO_BANNERS_PLAN, owner 2026-12-03): every banner for this person today, the highest
+ * [Banner.priority] first. A banner stays as long as the file keeps it and its dates hold: a tap does not hide it and there is no
+ * cross (owner 2026-12-03); to take a banner away, remove it from the file or end its dates. Pure: no clock, no storage.
  */
 object BannerRules {
     const val SUPPORTED_VERSION = 1
     const val DEFAULT_MIN_DAYS_SINCE_INSTALL = 3
-    const val MAX_SHOWN_DAYS = 5
-    const val GAP_DAYS = 2
-    const val URGENT_PRIORITY = 100
+
+    /** At most this many banners in the carousel. */
+    const val MAX_BANNERS = 6
 
     /** The key of `minApp` / `maxApp` / `appVersions` that holds for every platform without its own key. */
     const val ALL_PLATFORMS = "all"
@@ -102,6 +105,9 @@ object BannerRules {
 
     const val DEFAULT_IMAGE_RATIO = 2f
 
+    /** A photo inside the app (`bundle:hifz_plus_ru`), never downloaded: its path comes from [BannerAppInfo.bundledImages]. */
+    const val BUNDLE_PREFIX = "bundle:"
+
     /** A photo bigger than this is not downloaded (and its banner never shows). */
     const val MAX_IMAGE_BYTES = 1_500_000
 
@@ -109,38 +115,48 @@ object BannerRules {
     val ALLOWED_WEB_HOSTS = setOf("quranenc.com", "azizconi.github.io")
 
     /** [images]: photo url → its downloaded file ([BannerRepository.images]); a banner whose photo is not there yet is skipped. */
-    fun pick(file: BannerFile?, context: BannerContext, memory: BannerMemory, images: Map<String, String> = emptyMap()): BannerChoice? {
-        if (file == null || file.version != SUPPORTED_VERSION || file.killSwitch) return null
-        val eligible = file.banners
-            .filter { it.id.isNotBlank() && it.id !in memory.dismissed && it.id !in seenEnough(memory, context.epochDay) }
-            .mapNotNull { choiceOf(it, context, images) }
-            .filter { it.banner.priority >= URGENT_PRIORITY || !context.hasSeasonCard }
-        if (eligible.isEmpty()) return null
-        // The banner already on screen stays (no flicker between two of the same priority); otherwise the most important.
-        val current = eligible.firstOrNull { it.banner.id == memory.lastShownId }
-        val best = current ?: eligible.sortedWith(compareByDescending<BannerChoice> { it.banner.priority }.thenBy { it.banner.id }).first()
-        val lastDay = memory.lastShownDay
-        val waiting = best.banner.id != memory.lastShownId && lastDay != null && context.epochDay - lastDay in 0 until GAP_DAYS
-        if (waiting && best.banner.priority < URGENT_PRIORITY) return null
-        return best
+    /**
+     * The banners for today, in carousel order (priority, then the order of the file), at most [MAX_BANNERS]; A/B control arms
+     * ([BannerChoice.holdout]) are in the list too, the caller draws only the others.
+     */
+    fun pick(
+        file: BannerFile?,
+        context: BannerContext,
+        memory: BannerMemory,
+        images: Map<String, String> = emptyMap(),
+        builtIn: List<Banner> = BuiltInBanners.keptBy(file),
+    ): List<BannerChoice> {
+        if (file?.killSwitch == true) return emptyList()
+        // No file yet (first start, offline) or a file of a newer format: the built-in banners alone ([BuiltInBanners]).
+        val own = if (file == null || file.version != SUPPORTED_VERSION) emptyList() else file.banners
+        return (own + builtIn)
+            .filter { it.id.isNotBlank() }
+            .distinctBy { it.id }
+            .mapNotNull { choiceOf(it, context, images, memory) }
+            .sortedByDescending { it.banner.priority }
+            .take(MAX_BANNERS)
     }
 
-    /** The banners that have used up their days (today still counts for the one on screen today). */
-    private fun seenEnough(memory: BannerMemory, today: Int): Set<String> =
-        memory.shownDays.filter { (id, days) ->
-            days >= MAX_SHOWN_DAYS && !(id == memory.lastShownId && memory.lastShownDay == today)
-        }.keys
-
     /** [banner] as it would show in [context], or null when it is not for this person today. */
-    internal fun choiceOf(banner: Banner, context: BannerContext, images: Map<String, String> = emptyMap()): BannerChoice? {
-        if (context.platform.key !in banner.platforms && ALL_PLATFORMS !in banner.platforms) return null
-        if (!inDates(banner, context.epochDay)) return null
-        if (banner.season != null && banner.season !in context.seasons) return null
-        if (!inVersions(banner, context)) return null
-        if (!forAudience(banner.audience, context)) return null
+    internal fun choiceOf(
+        base: Banner,
+        context: BannerContext,
+        images: Map<String, String> = emptyMap(),
+        memory: BannerMemory = BannerMemory(),
+    ): BannerChoice? {
+        if (context.platform.key !in base.platforms && ALL_PLATFORMS !in base.platforms) return null
+        if (!inDates(base, context.epochDay)) return null
+        if (base.season != null && base.season !in context.seasons) return null
+        if (!inVersions(base, context)) return null
+        if (!forAudience(base.audience, context)) return null
+        if (base.feature != null && base.feature in context.featuresSeen) return null
+        val tested = !base.variants.isNullOrEmpty()
+        val variant = if (tested) variantFor(base, memory) ?: return null else null
+        if (variant?.holdout == true) return BannerChoice(base, BannerText(), "", null, variant = variant.id, holdout = true)
+        val banner = if (variant == null) base else withVariant(base, variant)
         val imageUrl = imageUrlFor(banner, context.language)
         val imagePath = if (imageUrl == null) null else {
-            if (!isAllowedImage(imageUrl)) return null
+            if (!isAllowedImage(imageUrl) && !imageUrl.startsWith(BUNDLE_PREFIX)) return null
             images[imageUrl] ?: return null
         }
         val text = textFor(banner, context.language, photo = imagePath != null) ?: return null
@@ -152,16 +168,70 @@ object BannerRules {
             DeepLink.parse(link) ?: return null
         }
         if (target?.kind == DeepLinkKind.PAYWALL && (context.platform != BannerPlatform.IOS || context.hasPlus)) return null
-        return BannerChoice(banner, text, link, target, imagePath)
+        val intro = banner.intro?.let(FeatureId::fromKey)
+        return BannerChoice(banner, text, link, target, imagePath, variant = variant?.id, intro = intro)
+    }
+
+    /**
+     * The A/B variant of [banner] for this install: the one it was already in (while that arm is in the file), else one by weight
+     * from [BannerMemory.seed]. Null when no arm takes people (every weight 0): then the banner does not show.
+     */
+    internal fun variantFor(banner: Banner, memory: BannerMemory): BannerVariant? {
+        val arms = banner.variants.orEmpty().filter { it.id.isNotBlank() }
+        memory.variants[banner.id]?.let { kept -> arms.firstOrNull { it.id == kept }?.let { return it } }
+        val open = arms.filter { it.weight > 0 }
+        val total = open.sumOf { it.weight }
+        if (total <= 0) return null
+        var roll = bucket(memory.seed, banner.id, total)
+        for (arm in open) {
+            if (roll < arm.weight) return arm
+            roll -= arm.weight
+        }
+        return open.last()
+    }
+
+    /** 0 until [size], the same for the same install and banner; the banner id salts it, so two tests split people apart. */
+    internal fun bucket(seed: Int, bannerId: String, size: Int): Int {
+        var hash = 0x811C9DC5.toInt()
+        for (byte in "$seed:$bannerId".encodeToByteArray()) {
+            hash = hash xor (byte.toInt() and 0xFF)
+            hash *= 0x01000193
+        }
+        // A last mix so neighbouring seeds spread over every bucket.
+        hash = hash xor (hash ushr 16)
+        hash *= 0x45D9F3B
+        hash = hash xor (hash ushr 16)
+        return ((hash.toLong() and 0xFFFFFFFFL) % size).toInt()
+    }
+
+    /** The banner as its [variant] shows it: each field the variant sets wins. */
+    private fun withVariant(banner: Banner, variant: BannerVariant): Banner {
+        val ownPhoto = variant.image != null || variant.imageByLanguage != null
+        return banner.copy(
+            image = if (ownPhoto) variant.image else banner.image,
+            imageByLanguage = if (ownPhoto) variant.imageByLanguage else banner.imageByLanguage,
+            imageRatio = variant.imageRatio ?: banner.imageRatio,
+            link = variant.link ?: banner.link,
+            text = variant.text ?: banner.text,
+        )
     }
 
     /** The photo of [banner] for [language] (its own, then `en`, then the one for all), or null. */
     fun imageUrlFor(banner: Banner, language: String): String? =
         (banner.imageByLanguage?.get(language.lowercase()) ?: banner.imageByLanguage?.get("en") ?: banner.image)?.trim()?.takeIf { it.isNotEmpty() }
 
-    /** Every photo [file] may show, in any language: what the app downloads and keeps. */
-    fun imageUrls(file: BannerFile): Set<String> = file.banners.flatMap { banner ->
-        listOfNotNull(banner.image) + banner.imageByLanguage?.values.orEmpty()
+    /**
+     * The photos [file] may show: for [language] only what that language shows (its own photo, else `en`, else the one for all; every
+     * A/B arm), or with null every photo in every language. The app downloads only its language's photos.
+     */
+    fun imageUrls(file: BannerFile, language: String? = null): Set<String> = file.banners.flatMap { banner ->
+        if (language == null) {
+            listOfNotNull(banner.image) + banner.imageByLanguage?.values.orEmpty() +
+                banner.variants.orEmpty().flatMap { listOfNotNull(it.image) + it.imageByLanguage?.values.orEmpty() }
+        } else {
+            val arms = banner.variants.orEmpty().filter { !it.holdout }.map { withVariant(banner, it) }
+            (listOf(banner) + arms).mapNotNull { imageUrlFor(it, language) }
+        }
     }.map { it.trim() }.filter { it.isNotEmpty() && isAllowedImage(it) }.toSet()
 
     fun isAllowedImage(url: String): Boolean {

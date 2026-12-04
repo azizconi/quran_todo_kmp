@@ -41,12 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
-import tj.app.quran_todo.season.RamadanPhase
-import tj.app.quran_todo.season.RamadanUi
+import tj.app.quran_todo.season.IslamicCalendar
 import tj.app.quran_todo.season.RamadanViewModel
 import tj.app.quran_todo.season.SeasonSurahNames
+import tj.app.quran_todo.season.TarawihNights
 import tj.app.quran_todo.ui.about.AboutScaffold
-import tj.app.quran_todo.ui.common.JuzIndex
 import tj.app.quran_todo.ui.components.LocalToaster
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.components.QhButtonSize
@@ -94,6 +93,7 @@ fun TarawihScreen(onBack: () -> Unit) {
     val ramadanViewModel = koinViewModel<RamadanViewModel>()
     val ramadan by ramadanViewModel.ui.collectAsStateWithLifecycle()
     val uiPrefs = koinInject<UiPrefs>()
+    val calendar = koinInject<IslamicCalendar>()
     val language = LocalAppLanguage.current
     val copy = rememberSeasonUiCopy()
     val khatmCopy = rememberKhatmCopy()
@@ -116,27 +116,37 @@ fun TarawihScreen(onBack: () -> Unit) {
     fun setFrom(surah: Int, ayah: Int) { fromSurah = surah; fromAyah = ayah }
     fun setTo(surah: Int, ayah: Int) { toSurah = surah; toAyah = ayah }
 
+    // The evening tonight's prayer belongs to (noon to noon, `TarawihNights`), over the plan's day (the debug build may move it).
+    fun tonightEvening(): Int {
+        val day = if (khatm.today > 0) khatm.today else (System.currentTimeMillis() / 86_400_000L).toInt()
+        val now = Calendar.getInstance()
+        return TarawihNights.eveningOf(day, now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))
+    }
+    fun ramadanNight(evening: Int): Int? = TarawihNights.night(calendar, evening)
+    fun presetEnd(night: Int?) {
+        val (surah, ayah) = TarawihNights.plannedEnd(fromSurah, fromAyah, night)
+        setTo(surah, ayah)
+    }
+
     // The night starts where the last one ended; otherwise, in Ramadan, it is the juz of tonight; otherwise where the person last read.
     // Called again once the Ramadan state has loaded.
     fun preset() {
         if (presetDone) return
+        // The night to plan: tonight's, or the next one when tonight's is already saved (in the morning, before noon).
+        val evening = tonightEvening().let { if (store.nights.value.firstOrNull()?.day == it) it + 1 else it }
+        val tonight = ramadanNight(evening)
         store.continuation?.let { (surah, ayah) ->
             setFrom(surah, ayah)
-            val end = endOfJuzStartingAt(surah, ayah)
-            setTo(end?.first ?: surah, end?.second ?: ayah)
+            presetEnd(tonight)
             presetDone = true
             return
         }
-        if (ramadan.loaded) {
-            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            val juz = juzOfTonight(ramadan, hour)
-            if (juz != null) {
-                val range = JuzIndex.range(juz)
-                setFrom(range.startSurah, range.startAyah)
-                setTo(range.endSurah, range.endAyah)
-                presetDone = true
-                return
-            }
+        if (tonight != null) {
+            val (surah, ayah) = TarawihNights.plannedStart(tonight)
+            setFrom(surah, ayah)
+            presetEnd(tonight)
+            presetDone = true
+            return
         }
         val last = uiPrefs.lastReadPosition.value
         if (last != null && last.surah >= 1) setFrom(last.surah, last.ayahInSurah ?: 1)
@@ -173,16 +183,16 @@ fun TarawihScreen(onBack: () -> Unit) {
                 )
                 QhButton(
                     text = copy.tarawihSave,
-                    onClick = tracked("preset_day") {
-                        val day = if (khatm.today > 0) khatm.today else (System.currentTimeMillis() / 86_400_000L).toInt()
+                    onClick = tracked("tarawih_save_night") {
+                        // Keyed by the evening, so a night saved after midnight stays the night of the evening before.
+                        val day = tonightEvening()
                         store.save(day, fromSurah, fromAyah, toSurah, toAyah)
                         haptics.perform(HapticKind.Success)
                         toaster.show(copy.tarawihSavedToast, ToastKind.Success)
                         // The next night starts where this one ended.
                         store.continuation?.let { (surah, ayah) ->
                             setFrom(surah, ayah)
-                            val end = endOfJuzStartingAt(surah, ayah)
-                            setTo(end?.first ?: surah, end?.second ?: ayah)
+                            presetEnd(ramadanNight(day + 1))
                         }
                         presetDone = true
                     },
@@ -214,7 +224,8 @@ fun TarawihScreen(onBack: () -> Unit) {
                                     NightCard(
                                         copy = copy,
                                         night = night,
-                                        number = nights.size - index,
+                                        // The night of Ramadan when the evening is one; otherwise (Shaaban, Eid) the count of the log.
+                                        number = ramadanNight(night.day) ?: (nights.size - index),
                                         hasPlan = hasPlan,
                                         onMarkKhatm = { khatmViewModel.markUpTo(night.lastPage) },
                                         onDelete = {
@@ -263,19 +274,6 @@ fun TarawihScreen(onBack: () -> Unit) {
 private operator fun Pair<Int, Int>.compareTo(other: Pair<Int, Int>): Int =
     if (first != other.first) first.compareTo(other.first) else second.compareTo(other.second)
 
-/** One juz a night: the first tarawih is on the eve of 1 Ramadan (juz 1), so from midday of day N it is night N + 1. Null outside Ramadan and after the 30th night. */
-internal fun juzOfTonight(ui: RamadanUi, hour: Int): Int? = when (ui.phase) {
-    RamadanPhase.BEFORE -> if (ui.daysUntil == 1 && hour >= 12) 1 else null
-    RamadanPhase.DURING -> (ui.day + if (hour >= 12) 1 else 0).takeIf { it <= 30 }
-    else -> null
-}
-
-/** The last ayah of the juz when ([surah], [ayah]) is the first ayah of a juz (a night that ended on a juz boundary goes on with the next). */
-internal fun endOfJuzStartingAt(surah: Int, ayah: Int): Pair<Int, Int>? {
-    val range = JuzIndex.range(JuzIndex.juzOf(surah, ayah))
-    return if (range.startSurah == surah && range.startAyah == ayah) range.endSurah to range.endAyah else null
-}
-
 @Composable
 private fun PlaceRow(label: String, value: String, onClick: () -> Unit) {
     val colors = QhTheme.colors
@@ -320,7 +318,7 @@ private fun NightCard(
             if (hasPlan) {
                 QhButton(
                     text = copy.tarawihMarkKhatm,
-                    onClick = tracked("night_card_mark_khatm", onMarkKhatm),
+                    onClick = tracked("tarawih_mark_up_to", onMarkKhatm),
                     modifier = Modifier.weight(1f),
                     variant = QhButtonVariant.Tonal,
                     size = QhButtonSize.M,
@@ -330,7 +328,7 @@ private fun NightCard(
             }
             QhButton(
                 text = copy.tarawihDelete,
-                onClick = tracked("night_card_delete", onDelete),
+                onClick = tracked("tarawih_delete_night", onDelete),
                 modifier = Modifier.weight(1f),
                 variant = QhButtonVariant.Ghost,
                 size = QhButtonSize.M,

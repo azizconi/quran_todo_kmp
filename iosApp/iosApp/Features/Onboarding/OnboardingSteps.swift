@@ -1,48 +1,80 @@
 import ComposeApp
 import SwiftUI
 
-// MARK: - Shared pieces
+// MARK: - Shared pieces (the Showcase look on the theme's gradient: `ShowcaseStyle`)
+
+private struct OnboardingInsetKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+
+extension EnvironmentValues {
+    /// The height of the button area at the bottom: the scrolling content leaves this room so its end is never under the button.
+    var onboardingBottomInset: CGFloat {
+        get { self[OnboardingInsetKey.self] }
+        set { self[OnboardingInsetKey.self] = newValue }
+    }
+    /// The words and marks on a chosen (solid) card and on the button: the theme's `ShowcaseStyle.onSolid`.
+    var onboardingTint: Color { showcase.onSolid }
+}
+
+extension View {
+    /// A choice card on the gradient: quiet glass; chosen, solid (its words and mark then take `onboardingTint`).
+    func onboardingCard(selected: Bool = false, radius: CGFloat = 20) -> some View {
+        modifier(OnboardingCard(selected: selected, radius: radius))
+    }
+}
+
+private struct OnboardingCard: ViewModifier {
+    let selected: Bool
+    let radius: CGFloat
+    @Environment(\.showcase) private var sc
+
+    func body(content: Content) -> some View {
+        content.background(selected ? sc.solid : sc.glass(0.14), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// The theme of the iPhone's screen: the light paper palette, whatever the flow itself draws in.
+func onboardingPhoneTheme(_ qh: QhTheme) -> QhTheme { QhTheme.resolve(dark: false, palette: qh.palette, chrome: true) }
 
 /// A scrolling column of one step with its title and subtitle.
 struct StepColumn<Content: View>: View {
     let title: String
     let subtitle: String
     @ViewBuilder var content: () -> Content
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingBottomInset) private var inset
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: QhSpacing.x3) {
-                VStack(alignment: .leading, spacing: QhSpacing.x2) {
-                    Text(title).qhText({ $0.headline }).accessibilityAddTraits(.isHeader)
-                    if !subtitle.isEmpty { Text(subtitle).qhText({ $0.body }, color: { $0.inkSecondary }) }
-                }
-                .padding(.bottom, QhSpacing.x2)
-                content()
+            VStack(spacing: QhSpacing.x4) {
+                ShowcaseWords(title: title, line: subtitle.isEmpty ? nil : subtitle)
+                    .padding(.horizontal, QhSpacing.x2)
+                VStack(spacing: QhSpacing.x3) { content() }
             }
             .padding(.horizontal, QhSpacing.screen)
-            .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x4)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, QhSpacing.x3).padding(.bottom, QhSpacing.x4)
+            .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+        .contentMargins(.bottom, inset, for: .scrollContent)
     }
 }
 
 /// A chip with a remove button.
 struct RemovableChip: View {
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingTint) private var tint
+    @Environment(\.showcase) private var sc
     let label: String
     let removeLabel: String
     let onRemove: () -> Void
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(label).qhText({ $0.label }, color: { $0.onPrimaryContainer }).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(qh.colors.onPrimaryContainer)
+            Text(label).font(.custom("Manrope-Bold", size: 14, relativeTo: .callout)).foregroundStyle(tint)
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(tint)
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 36)
-        .background(qh.colors.primaryContainer, in: qh.shapes.full)
+        .background(sc.solid, in: Capsule())
         .padding(.vertical, 6)
         .pressable(haptic: .segment, shape: Capsule(), highlight: false, action: onRemove)
         .accessibilityLabel(removeLabel)
@@ -86,8 +118,8 @@ struct KnownStep: View {
     let model: OnboardingModel
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
-    @Environment(\.qh) private var qh
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.showcase) private var sc
     @State private var adding = false
 
     /// Al-Fatihah, then the last juz from the shortest surah to the longest (114 down to 78).
@@ -106,7 +138,15 @@ struct KnownStep: View {
                     }
                 }
             }
-            QhButton(c.knownOther, variant: .tonal, size: .m, icon: "plus", fullWidth: true) { Track.tap("onboarding_known_other"); adding = true }
+            Button { Track.tap("onboarding_known_other"); adding = true } label: {
+                Label(c.knownOther, systemImage: "plus")
+                    .font(.custom("Manrope-Bold", size: 16, relativeTo: .body))
+                    .foregroundStyle(sc.fg)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .onboardingCard(radius: 20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(ShowcasePressStyle())
             if !extras.isEmpty {
                 WrapChips {
                     ForEach(extras, id: \.self) { surah in
@@ -123,23 +163,28 @@ struct KnownStep: View {
 }
 
 private struct SurahTile: View {
-    @Environment(\.qh) private var qh
+    @Environment(\.onboardingTint) private var tint
+    @Environment(\.showcase) private var sc
     let number: Int32
     let name: String
     let selected: Bool
     let action: () -> Void
 
     var body: some View {
-        let shape = qh.shapes.mdShape
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         HStack(spacing: QhSpacing.x2) {
-            SurahNumberBadge(number: Int(number), status: selected ? .learned : .notStarted, size: 32)
-            Text(name).qhText({ $0.callout.weight("SemiBold") }).lineLimit(2).multilineTextAlignment(.leading)
+            Text("\(number)").font(.custom("Manrope-ExtraBold", size: 13, relativeTo: .caption))
+                .foregroundStyle(selected ? sc.solid : tint)
+                .frame(width: 32, height: 32)
+                .background(selected ? tint : sc.solid, in: Circle())
+                .accessibilityHidden(true)
+            Text(name).font(.custom("Manrope-Bold", size: 15, relativeTo: .callout)).foregroundStyle(selected ? tint : sc.fg)
+                .lineLimit(2).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, QhSpacing.x3).padding(.vertical, QhSpacing.x2)
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-        .background(selected ? qh.colors.primaryContainer : qh.colors.surface, in: shape)
-        .overlay { shape.stroke(selected ? qh.colors.primary : qh.colors.hairline, lineWidth: selected ? 1.5 : 1) }
+        .onboardingCard(selected: selected, radius: 18)
         .pressable(haptic: .segment, shape: shape, highlight: false, action: action)
         .qhAnimation(QhMotion.snappy, value: selected)
         .accessibilityElement(children: .ignore)

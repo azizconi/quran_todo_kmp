@@ -174,9 +174,10 @@ class DownloadsViewModel(
      * audio by its cache key, and next to it the pinned pages of the mushaf by [PageKeys] (task F3a).
      */
     private val files: Flow<Map<String, Long>> = combine(
-        combine(manager.storage.revision, manager.pages.revision) { audio, pages -> audio xor pages }
+        // The pinned pages are those of the chosen font of the mushaf: another font is another set.
+        combine(manager.storage.revision, manager.pages.revision, uiPrefs.mushafEdition) { audio, pages, edition -> Triple(audio, pages, edition) }
             .sample(FILES_SAMPLE_MS)
-            .onStart { emit(0L) }
+            .onStart { emit(Triple(-1L, -1L, uiPrefs.mushafEdition.value)) }
             .mapLatest { filesNow() }
             .flowOn(Dispatchers.IO),
         deletion.hiddenKeys,
@@ -295,7 +296,7 @@ class DownloadsViewModel(
                 firstSurah = 0,
                 lastSurah = 0,
                 keys = pages.map(PageKeys::of),
-                estimate = PagesSize.estimateBytes(pages),
+                estimate = PagesSize.estimateBytes(pages, uiPrefs.mushafEdition.value),
                 pages = pages,
             )
         }
@@ -412,7 +413,7 @@ class DownloadsViewModel(
                 total = keys.size,
                 waiting = queue.waiting,
                 remainingBytes = metrics?.let {
-                    DownloadSize.remainingBytes(pending, files, it) + PagesSize.remainingBytes(pending, files) + translationBytes(pending)
+                    DownloadSize.remainingBytes(pending, files, it) + PagesSize.remainingBytes(pending, files, uiPrefs.mushafEdition.value) + translationBytes(pending)
                 },
                 paused = queue.paused,
                 phase = status.phase,

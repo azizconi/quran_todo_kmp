@@ -27,7 +27,7 @@ class AyahNotifPrefs(private val store: KeyValueStore) {
     }
 
     private fun readSettings() = AyahNotifSettings(
-        enabled = store.getBoolean(KEY_ENABLED, false),
+        enabled = store.getBoolean(KEY_ENABLED, true),
         frequency = AyahFrequency.entries.firstOrNull { it.analyticsName == store.getString(KEY_FREQUENCY, null) }
             ?: AyahFrequency.THREE_A_WEEK,
         slot = AyahSlot.entries.firstOrNull { it.analyticsName == store.getString(KEY_SLOT, null) } ?: AyahSlot.MORNING,

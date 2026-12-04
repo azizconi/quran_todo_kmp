@@ -11,7 +11,7 @@ private fun uiPrefsFile(context: Context) = context.getSharedPreferences(UiPrefs
 internal fun UiPrefs.Companion.readReminder(context: Context): ReminderPrefs {
     val prefs = uiPrefsFile(context)
     return ReminderPrefs(
-        enabled = prefs.getBoolean(UiPrefs.KEY_REMINDER_ENABLED, false),
+        enabled = prefs.getBoolean(UiPrefs.KEY_REMINDER_ENABLED, UiPrefs.DEFAULT_REMINDER_ENABLED),
         minuteOfDay = prefs.getInt(UiPrefs.KEY_REMINDER_MINUTE, DEFAULT_REMINDER_MINUTE_OF_DAY).coerceIn(REMINDER_MINUTE_RANGE),
         days = prefs.getInt(UiPrefs.KEY_REMINDER_DAYS, ALL_REMINDER_DAYS).and(ALL_REMINDER_DAYS).takeIf { it != 0 } ?: ALL_REMINDER_DAYS,
     )

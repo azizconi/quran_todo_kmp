@@ -292,6 +292,10 @@ final class HifzPlusStore {
     private func apply(_ info: CustomerInfo) {
         let entitlement = info.entitlements[Self.entitlementID]
         isPlus = entitlement?.isActive == true
+        #if DEBUG
+        // `-qhPlus YES` keeps the subscriber state even after RevenueCat answers (demo videos, QA).
+        if UserDefaults.standard.bool(forKey: "qhPlus") { isPlus = true }
+        #endif
         hasActiveSubscription = !info.activeSubscriptions.isEmpty
         expiresAt = entitlement?.expirationDate
         appUserID = Purchases.shared.appUserID

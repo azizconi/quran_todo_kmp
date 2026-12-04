@@ -27,7 +27,7 @@ struct KhatmScreen: View {
                 if ui.loaded {
                     // Taraweeh with me is offered in Shaaban, in Ramadan and for the three days of Eid only.
                     if SeasonWindows.tarawihIsOpen() {
-                        TarawihRow(onOpen: { Track.tap("khatm_open"); router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)
+                        TarawihRow(onOpen: { Track.tap("tarawih_row_open"); router.showTarawih = true }).staggeredEnter(index: 0, state: stagger)
                     }
                     if let state = ui.state {
                         let info = KhatmDayInfo(state: state, today: Int(ui.today))

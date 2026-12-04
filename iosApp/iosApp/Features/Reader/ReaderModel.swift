@@ -51,6 +51,9 @@ final class ReaderModel {
 
     var vm: ReaderViewModel { holder.vm }
     var surah: SurahWithAyahs? { surahState.value }
+    /// The surah is there AND its rows are drawn: `surahState` and `displays` are filled by two tasks, and the list must not be built in
+    /// between (a cold start by a link: the rows came up empty and, equatable, never drew again).
+    var ready: Bool { surahState.value != nil && !displays.isEmpty }
     /// The ayahs of the surah, bridged from Kotlin ONCE per surah (a bridged list copies on every access: a row asked for it per frame).
     var ayahs: [AyahEntity] {
         if let hit = ayahCache, let current = surahState.value, hit.surah === current { return hit.list }
@@ -109,7 +112,9 @@ final class ReaderModel {
     /// sukun that stands for it in the same text (same length, so the word ranges stay).
     func rebuildDisplays() { displays = []; buildDisplays() }
 
-    private func buildDisplays() {
+    /// Builds the rows once the surah is there (a no-op before, and after it is done). Called by the task on the surah flow and by the
+    /// screen when it sees the surah: on a cold start by a link the task sometimes did not get the surah, and the rows never came.
+    func buildDisplays() {
         guard displays.isEmpty, let surah = surahState.value else { return }
         let madinah = ReadingPrefs.shared.face == .madinah
         let n = Int(surah.surah.number)

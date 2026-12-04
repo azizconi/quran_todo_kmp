@@ -65,10 +65,29 @@ object MushafLayoutRules {
     )
 
     /**
-     * The lines of [page] from its lines of text [wordLines] (line number to words, in reading order): the same lines plus the header
-     * and the Bismillah of every surah that starts on the page, in the places of the rule above, sorted by line number.
+     * The same for the 1421 print ([MushafEdition.V2] and the tajweed font): the pages near the end hold a few ayahs more or less, so
+     * surahs 82, 86 and 91 start lower on their page and their header is above them, not at the bottom of the page before. Checked on
+     * the answers of all 604 pages with `mushaf=1` (2026-12-03): with this list every line without words is a header or a Bismillah.
      */
-    fun arrange(page: Int, wordLines: Map<Int, List<MushafWord>>): List<MushafLine> {
+    val headerAtBottomV2: Map<Int, Int> = headerAtBottom - setOf(586, 590, 594)
+
+    /**
+     * The 1421 print moves 56 whole ayahs to the page next to their page in the 1405 print, but the API groups its answer by the pages
+     * of 1405 (each word has its own `page_number`). A page of the 1421 print is therefore the words with its number in the answer of
+     * its own page and of the pages here (page to the other answers it needs; checked on all 604 pages, 2026-12-03).
+     */
+    val v2NeighbourAnswers: Map<Int, Int> = mapOf(
+        120 to 121, 121 to 122, 122 to 123, 145 to 144, 531 to 532, 532 to 533, 533 to 534, 564 to 565, 567 to 568, 569 to 570,
+        575 to 576, 583 to 584, 586 to 585, 588 to 587, 589 to 588, 590 to 589, 592 to 591, 593 to 592, 594 to 593, 595 to 594,
+        596 to 595, 597 to 596, 598 to 597, 599 to 598, 600 to 599,
+    )
+
+    /**
+     * The lines of [page] from its lines of text [wordLines] (line number to words, in reading order): the same lines plus the header
+     * and the Bismillah of every surah that starts on the page, in the places of the rule above, sorted by line number. [atBottom] is
+     * the list of the print ([headerAtBottom] or [headerAtBottomV2]).
+     */
+    fun arrange(page: Int, wordLines: Map<Int, List<MushafWord>>, atBottom: Map<Int, Int> = headerAtBottom): List<MushafLine> {
         val count = lineCount(page)
         val lines = HashMap<Int, MushafLine>()
         for ((number, words) in wordLines) lines[number] = MushafLine.Words(number, words)
@@ -84,14 +103,14 @@ object MushafLayoutRules {
             when {
                 !hasBismillahLine(surah) -> put(MushafLine.SurahHeader(number - 1, surah))
                 // The header stayed on the last line of the previous page; only the Bismillah is here.
-                headerAtBottom[page - 1] == surah -> put(MushafLine.Bismillah(number - 1, surah))
+                atBottom[page - 1] == surah -> put(MushafLine.Bismillah(number - 1, surah))
                 else -> {
                     put(MushafLine.SurahHeader(number - 2, surah))
                     put(MushafLine.Bismillah(number - 1, surah))
                 }
             }
         }
-        headerAtBottom[page]?.let { surah -> put(MushafLine.SurahHeader(count, surah)) }
+        atBottom[page]?.let { surah -> put(MushafLine.SurahHeader(count, surah)) }
         return lines.values.sortedBy { it.number }
     }
 }

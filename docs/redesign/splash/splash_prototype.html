@@ -1,0 +1,314 @@
+<title>Quran Hifz Splash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one phone on stage, controls above, a haptic timeline under it, notes below. */
+:root {
+  --bg: #F3F0E8; --fg: #16201C; --muted: #5D6862; --line: #DDD6C8; --card: #FBF9F4;
+  --accent: #0E6B52; --gold: #A97B2C;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916;
+  --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916;
+  --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0 0 4px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 62ch; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.controls button { font: 500 13px var(--body); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--fg); cursor: pointer; }
+.controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Phone */
+.phone { position: relative; width: 300px; max-width: 100%; aspect-ratio: 300 / 640; border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #111, 0 0 0 11px #333, 0 30px 60px -20px rgba(0,0,0,.45); cursor: pointer; user-select: none;
+  --p-bg: #FAF7F1; --p-ink: #16201C; --p-ink2: #5D6862; --p-surface: #FFFFFF; --p-line: #E6E0D4; --p-primary: #0E6B52; --p-gold: #A97B2C; --p-cont: #D5EBDF; }
+.phone.dark { --p-bg: #0D1311; --p-ink: #ECF2EE; --p-ink2: #A7B3AC; --p-surface: #141C19; --p-line: #27322D; --p-primary: #58CDA2; --p-gold: #DDB76A; --p-cont: #10392C; }
+.phone.buzz { animation: buzz .14s linear; }
+@keyframes buzz { 25% { transform: translateX(-1px) } 75% { transform: translateX(1px) } }
+
+.app { position: absolute; inset: 0; background: var(--p-bg); color: var(--p-ink); padding: 54px 18px 0; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+.app .t { font: 600 26px var(--display); letter-spacing: -.01em; }
+.app .card { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.app .card .k { color: var(--p-ink2); font-size: 12px; }
+.app .card .v { font-weight: 600; font-size: 16px; }
+.app .bar { height: 6px; border-radius: 6px; background: var(--p-cont); overflow: hidden; }
+.app .bar i { display: block; height: 100%; width: 62%; background: var(--p-primary); border-radius: 6px; }
+.app .btn { height: 48px; border-radius: 14px; background: var(--p-primary); color: var(--p-bg); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--p-line); }
+.app .row b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--p-cont); color: var(--p-primary); }
+.app .row span { flex: 1; }
+.app .row em { font: 700 17px "Aref Ruqaa", serif; font-style: normal; color: var(--p-ink2); }
+
+.splash { position: absolute; inset: 0; background: var(--p-bg); display: grid; place-items: center; }
+.splash svg { width: 74%; overflow: visible; transform-origin: 50% 50%; margin-top: -6%; }
+.hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 11px; color: var(--p-ink2); opacity: .7; pointer-events: none; }
+
+.haptic-chip { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -8px); background: rgba(20,28,25,.86); color: #ECF2EE;
+  font: 500 11px var(--body); padding: 6px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; pointer-events: none; z-index: 5; }
+.haptic-chip.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Timeline */
+.tl { margin-top: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tl h2, .notes h2 { font: 600 14px var(--display); margin: 0 0 12px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.lanes { position: relative; display: grid; gap: 6px; }
+.lane { position: relative; height: 22px; }
+.lane .seg { position: absolute; top: 0; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--fg); font-size: 11px; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.lane.h .seg { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+.lane .tick { position: absolute; top: 3px; width: 4px; height: 16px; border-radius: 2px; background: var(--gold); transform: translateX(-2px); }
+.playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); border-radius: 2px; left: 0; }
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+.notes { margin-top: 20px; display: grid; gap: 14px; }
+.notes ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; max-width: 65ch; }
+.notes p { margin: 0; line-height: 1.5; max-width: 65ch; color: var(--muted); }
+.notes code { font-size: 12px; background: var(--card); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) { .phone.buzz { animation: none; } }
+</style>
+
+<div class="wrap">
+  <h1>Сплэш-скрин Quran Hifz</h1>
+  <p class="sub">Знак из иконки собирается за секунду: кольцо прорисовывается, проявляется «حفظ», золотая точка скатывается в разрыв с толчком в ладонь, и кольцо раскрывается порталом прямо в приложение. Нажмите на телефон, чтобы пропустить.</p>
+
+  <div class="grid">
+    <div>
+      <div class="controls">
+        <button id="replay">Повторить</button>
+        <button id="slow" aria-pressed="false">Медленно ×4</button>
+        <button id="theme" aria-pressed="false">Тёмная тема</button>
+        <button id="rm" aria-pressed="false">Меньше движения</button>
+      </div>
+      <div class="phone" id="phone" role="img" aria-label="Анимация сплэш-скрина">
+        <div class="app" aria-hidden="true">
+          <div class="t">Сегодня</div>
+          <div class="card">
+            <div class="k">Урок · Аль-Мульк, 1–10</div>
+            <div class="v">Повторить 3 страницы</div>
+            <div class="bar"><i></i></div>
+            <div class="btn">Начать урок</div>
+          </div>
+          <div class="row"><b>1</b><span>Аль-Фатиха</span><em>الفاتحة</em></div>
+          <div class="row"><b>67</b><span>Аль-Мульк</span><em>الملك</em></div>
+          <div class="row"><b>112</b><span>Аль-Ихлас</span><em>الإخلاص</em></div>
+        </div>
+        <div class="splash" id="splash">
+          <svg id="mark" viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="40" y1="200" x2="260" y2="200">
+                <stop offset="0" stop-color="#46DA96"/>
+                <stop offset=".5" stop-color="#A9CE6E"/>
+                <stop offset="1" stop-color="#F2C450"/>
+              </linearGradient>
+              <radialGradient id="diskGrad" cx=".5" cy=".45" r=".6">
+                <stop offset="0" stop-color="#12403A"/>
+                <stop offset="1" stop-color="#0A1F1D"/>
+              </radialGradient>
+              <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+              <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur id="wordBlur" stdDeviation="0"/></filter>
+              <clipPath id="wordClip"><rect id="wordRect" x="230" y="60" width="0" height="180"/></clipPath>
+            </defs>
+            <g id="emblem">
+              <circle id="disk" cx="150" cy="150" r="82" fill="url(#diskGrad)"/>
+              <circle id="track" cx="150" cy="150" r="104" fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="22"/>
+              <path id="ringGlow" fill="none" stroke="url(#ringGrad)" stroke-width="26" stroke-linecap="round" filter="url(#glow)" pathLength="1"/>
+              <path id="ring" fill="none" stroke="url(#ringGrad)" stroke-width="22" stroke-linecap="round" pathLength="1"/>
+              <circle id="head" r="12" fill="#FFFBEA" filter="url(#glow)"/>
+              <g clip-path="url(#wordClip)">
+                <text id="word" x="150" y="172" text-anchor="middle" font-family="Aref Ruqaa, serif" font-weight="700" font-size="74" fill="#F6EFDD" filter="url(#soft)">حفظ</text>
+              </g>
+              <circle id="ripple" r="14" fill="none" stroke="#F2C450" stroke-width="2"/>
+              <circle id="dotGlow" r="16" fill="#F2C450" filter="url(#glow)"/>
+              <circle id="dot" r="14" fill="#F2C450"/>
+            </g>
+          </svg>
+          <div class="hint" id="hint">нажмите, чтобы пропустить</div>
+        </div>
+        <div class="haptic-chip" id="chip"></div>
+      </div>
+    </div>
+
+    <div style="min-width:0">
+      <div class="tl">
+        <h2>Тайминг и отклик</h2>
+        <div class="lanes" id="lanes">
+          <div class="lane"><div class="seg" style="left:0%;width:20%">медальон</div></div>
+          <div class="lane"><div class="seg" style="left:6.3%;width:36.8%">кольцо</div></div>
+          <div class="lane"><div class="seg" style="left:25.3%;width:27.4%">حفظ</div></div>
+          <div class="lane"><div class="seg" style="left:41%;width:15.8%">точка</div></div>
+          <div class="lane"><div class="seg" style="left:68.4%;width:31.6%">портал</div></div>
+          <div class="lane h"><div class="seg" style="left:6.3%;width:36.8%">нарастание</div><div class="tick" style="left:56.8%"></div><div class="tick" style="left:68.4%"></div></div>
+          <div class="playhead" id="ph"></div>
+        </div>
+        <div class="scale"><span>0</span><span>0,5 с</span><span>1,0 с</span><span>1,5 с</span><span>1,9 с</span></div>
+      </div>
+
+      <div class="notes">
+        <h2>Как это ощущается</h2>
+        <ol>
+          <li><b>Медальон</b> (0–0,38 с) мягко проступает из фона экрана запуска: первый кадр совпадает с системным, без вспышки.</li>
+          <li><b>Кольцо</b> (0,12–0,82 с) прорисовывается от зелёного края к золотому, с яркой «головкой». В ладони в это время нарастает тихая непрерывная вибрация.</li>
+          <li><b>حفظ</b> (0,48–1,0 с) проявляется справа налево, как пишется арабское слово, из лёгкого размытия.</li>
+          <li><b>Точка</b> (0,78–1,08 с) отрывается от золотого конца кольца и с пружиной скатывается в разрыв. В момент посадки короткий плотный толчок и золотая волна.</li>
+          <li><b>Портал</b> (1,3–1,9 с) кольцо разлетается за края, а внутренний круг становится окном, в котором уже видна главная. Последний лёгкий «тик».</li>
+        </ol>
+        <p>Сплэш показывается только при холодном запуске и лежит поверх уже загружающейся главной, так что ничего не ждёт. Касание сразу запускает портал. При «Уменьшении движения» знак просто проявляется и растворяется, без вибрации.</p>
+        <p>iOS: Core Haptics (непрерывное событие с кривой силы 0,15→0,45, затем transient 0,8 и мягкий 0,4). Android 12+: <code>VibrationEffect.Composition</code> (SLOW_RISE, затем THUD или CLICK, затем TICK), на старых версиях один <code>CLICK</code>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TOTAL = 1900;
+  const C = 150, R = 104, A0 = 123, A1 = 417, DOT_A = 90; // degrees, y-down, clockwise
+  const $ = id => document.getElementById(id);
+  const phone = $("phone"), splash = $("splash"), mark = $("mark");
+  const ring = $("ring"), ringGlow = $("ringGlow"), head = $("head"), disk = $("disk"), track = $("track");
+  const word = $("word"), wordRect = $("wordRect"), wordBlur = $("wordBlur");
+  const dot = $("dot"), dotGlow = $("dotGlow"), ripple = $("ripple"), emblem = $("emblem");
+  const chip = $("chip"), ph = $("ph"), hint = $("hint");
+
+  const pt = a => { const r = a * Math.PI / 180; return [C + R * Math.cos(r), C + R * Math.sin(r)]; };
+  const [sx, sy] = pt(A0), [ex, ey] = pt(A1);
+  const d = `M ${sx} ${sy} A ${R} ${R} 0 1 1 ${ex} ${ey}`;
+  ring.setAttribute("d", d); ringGlow.setAttribute("d", d);
+
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const outCubic = x => 1 - Math.pow(1 - x, 3);
+  const inOutCubic = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const inCubic = x => x * x * x;
+  const outBack = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const lerp = (a, b, x) => a + (b - a) * x;
+
+  let speed = 1, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, start = 0, offset = 0, fired = new Set(), raf = 0;
+  $("rm").setAttribute("aria-pressed", reduce);
+
+  const haptics = [
+    { at: 120, label: "Нарастающая вибрация", ms: [10, 30, 14, 30, 18, 30, 24] },
+    { at: 1080, label: "Толчок: точка на месте", ms: [28] },
+    { at: 1300, label: "Лёгкий тик: портал", ms: [10] },
+  ];
+  function fire(h) {
+    chip.textContent = h.label; chip.classList.add("on");
+    clearTimeout(fire.t); fire.t = setTimeout(() => chip.classList.remove("on"), 650 * speed);
+    if (!reduce) { phone.classList.remove("buzz"); void phone.offsetWidth; phone.classList.add("buzz"); }
+    try { navigator.vibrate && navigator.vibrate(h.ms); } catch (e) {}
+  }
+
+  function setHole(r) {
+    if (r <= 0) { splash.style.webkitMaskImage = splash.style.maskImage = "none"; return; }
+    const m = `radial-gradient(circle at 50% ${centerY()}px, transparent ${r}px, #000 ${r + 1}px)`;
+    splash.style.webkitMaskImage = splash.style.maskImage = m;
+  }
+  function centerY() { const pr = phone.getBoundingClientRect(), mr = mark.getBoundingClientRect(); return (mr.top + mr.height / 2) - pr.top; }
+  function unitPx() { return phone.clientWidth * 0.74 / 300; }
+
+  function render(t) {
+    ph.style.left = (Math.min(t, TOTAL) / TOTAL * 100) + "%";
+    if (reduce) return renderReduced(t);
+    // medallion
+    const pd = outCubic(prog(t, 0, 380));
+    disk.style.opacity = pd; track.style.opacity = pd;
+    // emblem base scale (settle) - set later with exit
+    // ring sweep
+    const pr = inOutCubic(prog(t, 120, 820));
+    ring.style.strokeDasharray = `${pr} 1`; ringGlow.style.strokeDasharray = `${pr} 1`;
+    ring.style.opacity = pr > 0 ? 1 : 0;
+    const [hx, hy] = pt(lerp(A0, A1, pr));
+    head.setAttribute("cx", hx); head.setAttribute("cy", hy);
+    head.style.opacity = pr > 0 && pr < 1 ? .85 : Math.max(0, 1 - prog(t, 820, 980)) * (pr > 0 ? .85 : 0);
+    // bloom
+    const b = prog(t, 1000, 1360);
+    const bloom = .3 + .55 * Math.sin(Math.PI * b) + (b >= 1 ? 0 : 0);
+    ringGlow.style.opacity = pr > 0 ? Math.min(1, .3 + pr * .1 + (b > 0 ? .55 * Math.sin(Math.PI * b) : 0)) : 0;
+    // word
+    const pw = outCubic(prog(t, 480, 1000));
+    wordRect.setAttribute("x", 230 - 160 * pw); wordRect.setAttribute("width", 160 * pw);
+    wordBlur.setAttribute("stdDeviation", (1 - pw) * 5);
+    word.setAttribute("transform", `translate(0 ${(1 - pw) * 6})`);
+    // dot
+    const pdt = prog(t, 780, 1080);
+    const ang = lerp(A1 - 360, DOT_A, outBack(pdt));
+    const [dx, dy] = pt(ang);
+    const ds = pdt <= 0 ? 0 : lerp(.55, 1, outCubic(pdt));
+    for (const el of [dot, dotGlow]) { el.setAttribute("cx", dx); el.setAttribute("cy", dy); }
+    dot.setAttribute("r", 14 * ds); dotGlow.setAttribute("r", 16 * ds);
+    dotGlow.style.opacity = pdt > 0 ? .5 + .4 * Math.sin(Math.PI * prog(t, 1080, 1400)) : 0;
+    // ripple
+    const prp = prog(t, 1080, 1420);
+    const [rx, ry] = pt(DOT_A);
+    ripple.setAttribute("cx", rx); ripple.setAttribute("cy", ry);
+    ripple.setAttribute("r", 14 + 26 * outCubic(prp));
+    ripple.style.opacity = prp > 0 && prp < 1 ? .7 * (1 - prp) : 0;
+    // exit: portal
+    const px = inCubic(prog(t, 1300, 1820));
+    const settle = 0.94 + 0.06 * outCubic(prog(t, 0, 600));
+    const s = settle * lerp(1, 11, px);
+    mark.style.transform = `scale(${s})`;
+    const fadeInner = 1 - prog(t, 1300, 1460);
+    word.style.opacity = fadeInner; dot.style.opacity = fadeInner; dotGlow.style.opacity *= fadeInner;
+    disk.style.opacity = pd * (1 - prog(t, 1300, 1420));
+    track.style.opacity = pd * fadeInner;
+    ring.style.opacity = (pr > 0 ? 1 : 0) * (1 - prog(t, 1600, 1820));
+    const hole = t >= 1300 ? 80 * unitPx() * s : 0;
+    setHole(hole);
+    hint.style.opacity = t < 1300 ? .7 * prog(t, 900, 1100) : 0;
+    splash.style.visibility = t >= TOTAL ? "hidden" : "visible";
+  }
+
+  function renderReduced(t) {
+    ring.style.strokeDasharray = "1 1"; ringGlow.style.strokeDasharray = "1 1"; ringGlow.style.opacity = .35;
+    head.style.opacity = 0; ripple.style.opacity = 0;
+    wordRect.setAttribute("x", 70); wordRect.setAttribute("width", 160); wordBlur.setAttribute("stdDeviation", 0);
+    word.setAttribute("transform", "");
+    const [dx, dy] = pt(DOT_A);
+    for (const el of [dot, dotGlow]) { el.setAttribute("cx", dx); el.setAttribute("cy", dy); }
+    dot.setAttribute("r", 14); dotGlow.setAttribute("r", 16); dotGlow.style.opacity = .5;
+    mark.style.transform = "scale(1)"; setHole(0);
+    const a = prog(t, 0, 250) * (1 - prog(t, 700, 950));
+    for (const el of [disk, track, ring, word, dot]) el.style.opacity = 1;
+    emblem.style.opacity = a;
+    splash.style.opacity = 1 - prog(t, 700, 950);
+    splash.style.visibility = t >= 950 ? "hidden" : "visible";
+    hint.style.opacity = 0;
+  }
+
+  function frame(now) {
+    const t = (now - start) / speed + offset;
+    if (!reduce) for (const h of haptics) if (t >= h.at && !fired.has(h)) { fired.add(h); fire(h); }
+    render(t);
+    if (t < (reduce ? 950 : TOTAL) + 50) raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    cancelAnimationFrame(raf); fired = new Set(); offset = 0;
+    emblem.style.opacity = 1; splash.style.opacity = 1;
+    start = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  phone.addEventListener("click", () => {
+    const now = performance.now(), t = (now - start) / speed + offset;
+    if (t >= (reduce ? 950 : TOTAL)) return play();
+    if (!reduce && t < 1300) { // skip straight to the portal
+      for (const h of haptics) if (h.at < 1300) fired.add(h);
+      offset = 1300; start = now;
+    }
+  });
+  $("replay").onclick = play;
+  $("slow").onclick = e => { speed = speed === 1 ? 4 : 1; e.currentTarget.setAttribute("aria-pressed", speed !== 1); play(); };
+  $("theme").onclick = e => { const on = phone.classList.toggle("dark"); e.currentTarget.setAttribute("aria-pressed", on); play(); };
+  $("rm").onclick = e => { reduce = !reduce; e.currentTarget.setAttribute("aria-pressed", reduce); play(); };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(play, 300));
+})();
+</script>

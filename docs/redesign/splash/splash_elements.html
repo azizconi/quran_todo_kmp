@@ -1,0 +1,563 @@
+<title>Quran Hifz Splash Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: 13 concept tabs, phone on the left, short description + haptics on the right. */
+:root {
+  --bg: #F3F0E8; --fg: #16201C; --muted: #5D6862; --line: #DDD6C8; --card: #FBF9F4; --accent: #0E6B52; --gold: #A97B2C;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916; --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916; --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 28px 48px; display: grid; gap: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 68ch; line-height: 1.5; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tabs button { font: 600 14px var(--display); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; text-align: left; display: flex; gap: 8px; align-items: baseline; }
+.tabs button small { font: 500 11px var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tabs button[aria-selected="true"] small { color: var(--bg); opacity: .7; }
+.grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; max-width: 320px; }
+.controls button { font: 500 13px var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.phone { position: relative; width: 300px; max-width: 100%; aspect-ratio: 300 / 640; border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #111, 0 0 0 11px #333, 0 30px 60px -20px rgba(0,0,0,.45); cursor: pointer; user-select: none;
+  --p-bg: #FAF7F1; --p-ink: #16201C; --p-ink2: #5D6862; --p-surface: #FFFFFF; --p-line: #E6E0D4; --p-primary: #0E6B52; --p-cont: #D5EBDF; }
+.phone.dark { --p-bg: #0D1311; --p-ink: #ECF2EE; --p-ink2: #A7B3AC; --p-surface: #141C19; --p-line: #27322D; --p-primary: #58CDA2; --p-cont: #10392C; }
+.phone.buzz { animation: buzz .14s linear; }
+@keyframes buzz { 25% { transform: translateX(-1px) } 75% { transform: translateX(1px) } }
+.app { position: absolute; inset: 0; background: var(--p-bg); color: var(--p-ink); padding: 54px 18px 0; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+.app .t { font: 600 26px var(--display); letter-spacing: -.01em; }
+.app .card { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.app .k { color: var(--p-ink2); font-size: 12px; }
+.app .v { font-weight: 600; font-size: 16px; }
+.app .bar { height: 6px; border-radius: 6px; background: var(--p-cont); overflow: hidden; }
+.app .bar i { display: block; height: 100%; width: 62%; background: var(--p-primary); }
+.app .btn { height: 48px; border-radius: 14px; background: var(--p-primary); color: var(--p-bg); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--p-line); }
+.app .row b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--p-cont); color: var(--p-primary); }
+.app .row span { flex: 1; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chip { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -8px); background: rgba(20,28,25,.86); color: #ECF2EE;
+  font: 500 11px var(--body); padding: 6px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; pointer-events: none; }
+.chip.on { opacity: 1; transform: translate(-50%, 0); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.panel h2 { font: 600 22px var(--display); margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.panel h2 .tag { font: 500 11px var(--body); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; }
+.panel .lead { margin: 0; line-height: 1.55; max-width: 62ch; }
+.panel h3 { font: 600 12px var(--display); margin: 4px 0 0; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.panel li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; line-height: 1.45; }
+.panel li span { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+.panel p { margin: 0; line-height: 1.5; color: var(--muted); max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) { .phone.buzz { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Сплэш: 13 идей без текста</h1>
+    <p class="sub">Только элементы и движение, ни одного слова и ни одной буквы, поэтому один сплэш на все языки. Без звёзд и без логотипа. Три первых из прошлого раунда, теперь без надписей. Нажмите на телефон, чтобы пропустить.</p>
+  </header>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="grid">
+    <div>
+      <div class="controls">
+        <button id="replay">Повторить</button>
+        <button id="mode" aria-pressed="false">Каждый день (коротко)</button>
+        <button id="slow" aria-pressed="false">Медленно ×4</button>
+        <button id="theme" aria-pressed="false">Тёмная тема</button>
+        <button id="rm" aria-pressed="false">Меньше движения</button>
+      </div>
+      <div class="phone" id="phone" role="img" aria-label="Анимация сплэш-скрина">
+        <div class="app" aria-hidden="true">
+          <div class="t">Сегодня</div>
+          <div class="card"><div class="k">Урок · Аль-Мульк, 1–10</div><div class="v">Повторить 3 страницы</div><div class="bar"><i></i></div><div class="btn">Начать урок</div></div>
+          <div class="row"><b>1</b><span>Аль-Фатиха</span></div>
+          <div class="row"><b>67</b><span>Аль-Мульк</span></div>
+          <div class="row"><b>112</b><span>Аль-Ихлас</span></div>
+        </div>
+        <svg id="stage" viewBox="0 0 300 640" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="chip" id="chip"></div>
+      </div>
+    </div>
+    <div class="panel" id="panel" style="min-width:0"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const phone = $("phone"), stage = $("stage"), chip = $("chip"), panel = $("panel");
+  const clamp = x => Math.max(0, Math.min(1, x)), prog = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, x) => a + (b - a) * x;
+  const outCubic = x => 1 - Math.pow(1 - x, 3), inCubic = x => x * x * x, inOut = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2;
+  const outBack = x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const CX = 150;
+  let dark = false;
+  const pal = () => dark
+    ? { bg: "#0D1311", paper: "#101714", line: "#DDB76A", ink: "#EDE3C8", gold: "#E2BF74", soft: "#A7B3AC", leaf: "#7FCBA8", noor: "#F3D99A", cover: "#1E5A48", inner: "#1A221E" }
+    : { bg: "#FAF7F1", paper: "#F6F0E3", line: "#A97B2C", ink: "#1C2420", gold: "#A97B2C", soft: "#5D6862", leaf: "#1F6B55", noor: "#FFE2A0", cover: "#1F6B55", inner: "#ECE3D0" };
+  const set = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
+  const tf = (x, y, s, r = 0) => `translate(${x} ${y}) rotate(${r}) scale(${s}) translate(${-x} ${-y})`;
+  const GLOW = `<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>`;
+  const HOLE = inner => `<mask id="hole" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="640"><rect width="300" height="640" fill="#fff"/><g id="holeG" style="display:none">${inner}</g></mask>`;
+  const rhombus = (x, y, r) => `M ${x} ${y - r} L ${x + r * .8} ${y} L ${x} ${y + r} L ${x - r * .8} ${y} Z`;
+  function archD(hw, base, sh, apex, closed) {
+    const l = CX - hw, r = CX + hw, k = sh - apex;
+    const d = `M ${l} ${base} L ${l} ${sh} C ${l} ${sh - k * .62}, ${CX - hw * .22} ${apex + k * .22}, ${CX} ${apex} C ${CX + hw * .22} ${apex + k * .22}, ${r} ${sh - k * .62}, ${r} ${sh} L ${r} ${base}`;
+    return closed ? d + " Z" : d;
+  }
+  const dash = (el, p) => { el.style.strokeDasharray = `${p} 1`; };
+
+  /* 1. Mihrab */
+  const mihrab = {
+    name: "Михраб", old: true, total: 1800, exitAt: 1250, hero: 1200,
+    lead: "Одна тонкая золотая линия рисует арку михраба, вторая идёт следом. В своде разгорается мягкий свет, в центре зажигается маленький ромб-нукта. Потом мы делаем шаг сквозь арку, и через её проём видна главная.",
+    haptics: [{ at: 0, label: "Тихое нарастание: линия рисуется", ms: [6, 40, 8, 40, 12] }, { at: 1000, label: "Мягкий тик: зажёгся свет", ms: [12] }, { at: 1250, label: "Лёгкий толчок: шаг в арку", ms: [20] }],
+    build(P) {
+      const base = 470, sh = 250, apex = 150, hw = 104;
+      return `<defs>${GLOW}
+          <radialGradient id="noorG" cx="150" cy="210" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${P.noor}" stop-opacity=".95"/><stop offset=".55" stop-color="${P.noor}" stop-opacity=".25"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></radialGradient>
+          <clipPath id="archClip"><path d="${archD(hw, base, sh, apex, true)}"/></clipPath>
+          ${HOLE(`<path d="${archD(hw, base, sh, apex, true)}" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="world">
+          <g clip-path="url(#archClip)"><rect id="inside" width="300" height="640" fill="${P.bg}"/><rect id="noor" width="300" height="640" fill="url(#noorG)"/></g>
+          <line id="floor" y1="${base}" y2="${base}" stroke="${P.line}" stroke-width="1" stroke-linecap="round"/>
+          <path id="a1" d="${archD(hw, base, sh, apex)}" fill="none" stroke="${P.line}" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+          <path id="a2" d="${archD(hw - 9, base, sh + 4, apex + 16)}" fill="none" stroke="${P.line}" stroke-width=".8" stroke-linecap="round" pathLength="1" opacity=".7"/>
+          <circle id="tip" r="3" fill="${P.noor}" filter="url(#glow)"/>
+          <g id="gem"><path d="${rhombus(150, 330, 11)}" fill="${P.noor}" filter="url(#glow)" opacity=".8"/><path d="${rhombus(150, 330, 9)}" fill="${P.gold}"/></g>
+        </g>`;
+    },
+    draw(t) {
+      const a1 = $("a1"), p1 = inOut(prog(t, 0, 760));
+      dash(a1, p1); dash($("a2"), inOut(prog(t, 220, 900)));
+      const pt = a1.getPointAtLength(a1.getTotalLength() * p1); set($("tip"), { cx: pt.x, cy: pt.y }); $("tip").style.opacity = p1 > 0 && p1 < 1 ? 1 : 0;
+      const pf = outCubic(prog(t, 520, 980)); set($("floor"), { x1: CX - 104 - 40 * pf, x2: CX + 104 + 40 * pf }); $("floor").style.opacity = pf * .6;
+      $("noor").style.opacity = .85 * outCubic(prog(t, 300, 1100)) * (1 - prog(t, 1350, 1650));
+      $("gem").setAttribute("transform", tf(150, 330, Math.max(0, outBack(prog(t, 800, 1100)))));
+      $("gem").style.opacity = 1 - prog(t, 1250, 1350);
+      const s = lerp(1, 9, inCubic(prog(t, 1300, 1800))), w = tf(CX, 330, s);
+      $("world").setAttribute("transform", w); $("holeG").setAttribute("transform", w); $("holeG").style.display = t >= 1250 ? "" : "none";
+      $("inside").style.opacity = 1 - prog(t, 1250, 1450);
+      $("world").style.opacity = 1 - prog(t, 1600, 1800);
+    },
+  };
+
+  /* 2. Noor */
+  const noor = {
+    name: "Нур", old: true, total: 1600, exitAt: 1100, hero: 1080,
+    lead: "Лист рукописи в полутени: двойная рамка и орнамент в центре едва видны. Сквозь экран наискосок проходит мягкий луч, и всё, чего он коснулся, загорается золотом. Потом рамка листа расходится до краёв телефона, и лист становится приложением.",
+    haptics: [{ at: 60, label: "Мягкое нарастание: проходит свет", ms: [6, 50, 8, 50, 10] }, { at: 700, label: "Тик: свет на орнаменте", ms: [12] }, { at: 1100, label: "Лёгкий тик: лист становится экраном", ms: [8] }],
+    build(P) {
+      const curl = `M141 320 C 122 320, 108 304, 94 310 C 80 316, 84 336, 98 334 C 106 333, 108 325, 102 322`;
+      const leaf = `M 94 310 C 88 298, 92 288, 102 284 C 104 296, 100 304, 94 310 Z`;
+      return `<defs>
+          <linearGradient id="litG" gradientUnits="userSpaceOnUse" x1="330" y1="90" x2="-30" y2="560"><stop offset="0" stop-color="#fff"/><stop id="l1" offset="0" stop-color="#fff"/><stop id="l2" offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+          <mask id="lit" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="640"><rect width="300" height="640" fill="url(#litG)"/></mask>
+          <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${P.noor}" stop-opacity="0"/><stop offset=".5" stop-color="${P.noor}" stop-opacity=".9"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></linearGradient>
+          <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+        <rect id="bgR" width="300" height="640" fill="${P.paper}"/>
+        <g mask="url(#lit)">
+          <rect id="f1" fill="none" stroke="${P.gold}" stroke-width="1.4"/><rect id="f2" fill="none" stroke="${P.gold}" stroke-width=".6"/>
+          <g id="inner" fill="none" stroke="${P.gold}" stroke-width="1.2" stroke-linecap="round">
+            <path d="${curl}"/><path d="${curl}" transform="matrix(-1 0 0 1 300 0)"/>
+            <path d="${leaf}" fill="${P.gold}" stroke="none"/><path d="${leaf}" fill="${P.gold}" stroke="none" transform="matrix(-1 0 0 1 300 0)"/>
+            <path d="M118 282 Q 150 268, 182 282 M118 358 Q 150 372, 182 358" stroke-width=".8"/>
+            <path d="${rhombus(150, 320, 8)}" fill="${P.gold}" stroke="none"/>
+          </g>
+        </g>
+        <g id="beamWrap" style="mix-blend-mode:${dark ? "screen" : "soft-light"}"><rect id="beam" x="-140" y="-200" width="140" height="1100" fill="url(#beamG)" filter="url(#blur)"/></g>`;
+    },
+    draw(t) {
+      const p = lerp(-.12, 1.15, inOut(prog(t, 60, 1050)));
+      set($("l1"), { offset: clamp(p - .02) }); set($("l2"), { offset: clamp(p + .12) });
+      $("beam").setAttribute("transform", `translate(${lerp(330, -30, p) + 70} ${lerp(90, 560, p)}) rotate(37) translate(-70 -550)`);
+      $("beamWrap").style.opacity = (p > -.1 && p < 1.1 ? .9 : 0) * (1 - prog(t, 950, 1100));
+      const e = inOut(prog(t, 1100, 1550));
+      const fr = i => ({ x: lerp(34 + i, 0, e), y: lerp(170 + i, 0, e), width: lerp(232 - 2 * i, 300, e), height: lerp(300 - 2 * i, 640, e), rx: lerp(4, 44, e) });
+      set($("f1"), fr(0)); set($("f2"), fr(6));
+      $("f1").style.opacity = $("f2").style.opacity = 1 - prog(t, 1350, 1550);
+      $("inner").style.opacity = 1 - prog(t, 1100, 1220);
+      $("bgR").style.opacity = 1 - prog(t, 1250, 1600);
+    },
+  };
+
+  /* 3. Sprout */
+  const STEM = "M 150 560 C 112 500, 186 440, 150 380 S 122 290, 150 250";
+  const LEAVES = [[.22, -1], [.38, 1], [.54, -1], [.68, 1], [.82, -1]];
+  const sprout = {
+    name: "Росток", old: true, total: 1750, exitAt: 1300, hero: 1260,
+    lead: "Хифз растёт как растение. Из нижнего края поднимается тонкий стебель, на нём по очереди раскрываются пять листьев ислими, а на верхушке распускается золотой тюльпан. Потом растение поднимается и тает.",
+    haptics: [...LEAVES.map(([f], i) => ({ at: Math.round(160 + f * 760), label: `Лист ${i + 1}: едва заметный тик`, ms: [5] })), { at: 1000, label: "Мягкий: тюльпан раскрылся", ms: [14] }, { at: 1300, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      const petal = "M150 250 C 140 232, 142 212, 150 198 C 158 212, 160 232, 150 250 Z";
+      return `<rect id="bgR" width="300" height="640" fill="${P.paper}"/>
+        <g id="plant"><path id="stem" d="${STEM}" fill="none" stroke="${P.leaf}" stroke-width="2" stroke-linecap="round" pathLength="1"/><g id="leaves"></g>
+          <g id="tulip"><path d="${petal}" fill="${P.gold}" transform="rotate(-30 150 250)" opacity=".85"/><path d="${petal}" fill="${P.gold}" transform="rotate(30 150 250)" opacity=".85"/><path d="${petal}" fill="${P.gold}"/></g></g>`;
+    },
+    after(P) {
+      const stem = $("stem"), L = stem.getTotalLength(), g = $("leaves");
+      this.leaves = LEAVES.map(([f, side]) => {
+        const a = stem.getPointAtLength(L * f), b = stem.getPointAtLength(L * Math.min(1, f + .01));
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + side * 52;
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        el.innerHTML = `<path d="M0 0 C 9 -8, 26 -8, 36 0 C 26 8, 9 8, 0 0 Z" fill="${P.leaf}" opacity=".9"/><path d="M2 0 L 30 0" stroke="${P.paper}" stroke-width=".7" opacity=".6"/>`;
+        g.appendChild(el); return { el, x: a.x, y: a.y, ang, f };
+      });
+    },
+    draw(t) {
+      dash($("stem"), inOut(prog(t, 120, 880)));
+      for (const l of this.leaves) { const st = 120 + l.f * 760; l.el.setAttribute("transform", `translate(${l.x} ${l.y}) rotate(${l.ang}) scale(${Math.max(0, outBack(prog(t, st, st + 320)))})`); }
+      $("tulip").setAttribute("transform", tf(150, 250, Math.max(0, outBack(prog(t, 820, 1150)))));
+      const e = prog(t, 1300, 1750);
+      $("plant").setAttribute("transform", `translate(0 ${-26 * inCubic(e)})`); $("plant").style.opacity = 1 - prog(t, 1300, 1550);
+      $("bgR").style.opacity = 1 - prog(t, 1400, 1750);
+    },
+  };
+
+  /* 4. Colonnade */
+  const CS = [1, .64, .41, .26];
+  const colonnade = {
+    name: "Колоннада", total: 1750, exitAt: 1000, hero: 980,
+    lead: "Анфилада арок, как галерея старой мечети. Арки рисуются от ближней к дальней, в самой дальней загорается свет. Затем мы летим вперёд сквозь арки, и в проёме последней уже приложение.",
+    haptics: [...CS.map((_, i) => ({ at: 450 + i * 150, label: `Арка ${i + 1} готова: тик`, ms: [6] })), { at: 1000, label: "Мягкое нарастание: полёт", ms: [6, 30, 8, 30, 10] }, { at: 1480, label: "Тик: проход арки", ms: [8] }, { at: 1620, label: "Толчок: внутри", ms: [16] }],
+    build(P) {
+      const A = closed => archD(110, 520, 300, 190, closed);
+      const f3x = 150 - 110 * CS[3], f3y = 400 + 120 * CS[3];
+      return `<defs>${GLOW}
+          <radialGradient id="cg" cx="150" cy="380" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${P.noor}" stop-opacity="1"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></radialGradient>
+          <clipPath id="farClip"><path d="${A(true)}" transform="${tf(150, 400, CS[3])}"/></clipPath>
+          ${HOLE(`<path d="${A(true)}" transform="${tf(150, 400, CS[3])}" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="world">
+          <g clip-path="url(#farClip)"><rect id="farIn" width="300" height="640" fill="${P.bg}"/><rect id="farGlow" width="300" height="640" fill="url(#cg)"/></g>
+          <path id="fl" d="M 40 520 L ${f3x} ${f3y} M 260 520 L ${300 - f3x} ${f3y}" stroke="${P.line}" stroke-width=".8" fill="none" pathLength="1" opacity=".6" vector-effect="non-scaling-stroke"/>
+          ${CS.map((s, i) => `<path id="c${i}" d="${A(false)}" transform="${tf(150, 400, s)}" fill="none" stroke="${P.line}" stroke-width="${1.2 + .8 * s}" stroke-linecap="round" pathLength="1" vector-effect="non-scaling-stroke"/>`).join("")}
+        </g>`;
+    },
+    draw(t) {
+      CS.forEach((_, i) => dash($("c" + i), inOut(prog(t, i * 150, i * 150 + 450))));
+      dash($("fl"), inOut(prog(t, 200, 800)));
+      $("farGlow").style.opacity = .9 * outCubic(prog(t, 500, 1000)) * (1 - prog(t, 1300, 1600));
+      const e = inCubic(prog(t, 1000, 1700)), k = Math.pow(1 / CS[3] * 1.8, e), w = tf(150, 400, k);
+      $("world").setAttribute("transform", w); $("holeG").setAttribute("transform", w); $("holeG").style.display = t >= 1000 ? "" : "none";
+      CS.forEach((s, i) => { $("c" + i).style.opacity = 1 - prog(s * k, 1.5, 3); });
+      $("fl").style.opacity = .6 * (1 - prog(t, 1000, 1300));
+      $("farIn").style.opacity = 1 - prog(t, 1000, 1250);
+    },
+  };
+
+  /* 5. Mushaf */
+  const PG = { x: 40, y: 230, w: 110, h: 160 };
+  const pageLines = (x, P) => Array.from({ length: 9 }, (_, i) => `<rect x="${x + 12 + (i === 8 ? 40 : 0)}" y="${PG.y + 22 + i * 15}" width="${PG.w - 24 - (i === 8 ? 40 : 0)}" height="2" rx="1" fill="${P.ink}" opacity=".35"/>`).join("");
+  const mushaf = {
+    name: "Мусхаф", total: 1750, exitAt: 1250, hero: 1220,
+    lead: "Закрытый Мусхаф в зелёном переплёте с золотой рамкой. Обложка открывается, как в арабской книге, корешком справа, и три страницы перелистываются одна за другой с тиком на каждую. Потом разворот приближается и становится экраном.",
+    haptics: [{ at: 700, label: "Мягкий: обложка легла", ms: [14] }, { at: 930, label: "Тик: страница", ms: [6] }, { at: 1060, label: "Тик: страница", ms: [6] }, { at: 1190, label: "Тик: страница", ms: [6] }, { at: 1250, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      const page = id => `<g id="${id}"><rect x="${PG.x}" y="${PG.y}" width="${PG.w}" height="${PG.h}" rx="2" fill="${P.paper}" stroke="${P.soft}" stroke-opacity=".3" stroke-width=".6"/>${pageLines(PG.x, P)}</g>`;
+      return `<rect id="bgR" width="300" height="640" fill="${P.bg}"/>
+        <g id="wrapM"><g id="world">
+          ${page("stack")}${page("pg0")}${page("pg1")}${page("pg2")}
+          <g id="cover"><rect id="covR" x="${PG.x - 2}" y="${PG.y - 2}" width="${PG.w + 2}" height="${PG.h + 4}" rx="4" fill="${P.cover}"/>
+            <g id="covB" fill="none" stroke="${P.gold}"><rect x="${PG.x + 8}" y="${PG.y + 8}" width="${PG.w - 18}" height="${PG.h - 16}" rx="2" stroke-width="1"/><rect x="${PG.x + 13}" y="${PG.y + 13}" width="${PG.w - 28}" height="${PG.h - 26}" rx="2" stroke-width=".5"/><path d="${rhombus(PG.x + PG.w / 2 - 1, PG.y + PG.h / 2, 12)}" stroke-width="1"/></g></g>
+        </g></g>`;
+    },
+    after() { this.moved = new Set(); },
+    flip(el, p, extra) {
+      const sx = Math.cos(Math.PI * p);
+      el.setAttribute("transform", `translate(150 ${PG.y + PG.h / 2}) scale(${sx} ${1 + .05 * Math.sin(Math.PI * p)}) translate(-150 ${-(PG.y + PG.h / 2)})`);
+      if (sx < 0 && !this.moved.has(el)) { this.moved.add(el); $("world").appendChild(el); if (extra) extra(); }
+    },
+    draw(t) {
+      const P = pal(), pc = inOut(prog(t, 250, 700));
+      this.flip($("cover"), pc, () => { $("covR").setAttribute("fill", P.inner); $("covB").style.display = "none"; });
+      [0, 1, 2].forEach(j => { const st = 650 + j * 130; this.flip($("pg" + (2 - j)), inOut(prog(t, st, st + 280))); });
+      const tx = 55 * (1 - outCubic(pc)), ty = 12 * (1 - outCubic(prog(t, 0, 300)));
+      $("world").setAttribute("transform", `translate(${tx} ${ty})`);
+      $("world").style.opacity = prog(t, 0, 220);
+      const s = lerp(1, 3.4, inCubic(prog(t, 1250, 1750)));
+      $("wrapM").setAttribute("transform", tf(150, 310, s)); $("wrapM").style.opacity = 1 - prog(t, 1450, 1720);
+      $("bgR").style.opacity = 1 - prog(t, 1450, 1750);
+    },
+  };
+
+  /* 6. Rehal */
+  const rehal = {
+    name: "Рехель", total: 1750, exitAt: 1250, hero: 1220,
+    lead: "Подставка для Мусхафа. Сложенная, она раскрывается крестом с пружинкой, на верхних плечах раскрывается книга, а над ней мягко загорается свет. Потом всё поднимается и тает.",
+    haptics: [{ at: 560, label: "Толчок: рехель раскрылась", ms: [22] }, { at: 1050, label: "Тик: книга легла", ms: [8] }, { at: 1250, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      const board = id => `<rect id="${id}" x="145" y="250" width="10" height="310" rx="5" fill="none" stroke="${P.line}" stroke-width="1.6"/>`;
+      return `<defs>${GLOW}<radialGradient id="rg" cx="150" cy="300" r="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${P.noor}" stop-opacity=".9"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></radialGradient></defs>
+        <rect id="bgR" width="300" height="640" fill="${P.bg}"/>
+        <g id="rw"><circle id="rglow" cx="150" cy="300" r="120" fill="url(#rg)"/>${board("b1")}${board("b2")}
+          <circle cx="150" cy="405" r="4" fill="${P.gold}"/>
+          <g fill="none" stroke="${P.ink}" stroke-width="1.3" stroke-linecap="round">
+            <path id="bk1" d="M150 382 C 130 344, 100 304, 66 296" pathLength="1"/><path id="bk2" d="M150 382 C 170 344, 200 304, 234 296" pathLength="1"/>
+            <path id="bk3" d="M150 382 C 128 334, 96 294, 60 286" pathLength="1" opacity=".55"/><path id="bk4" d="M150 382 C 172 334, 204 294, 240 286" pathLength="1" opacity=".55"/></g></g>`;
+    },
+    draw(t) {
+      const th = 32 * outBack(prog(t, 150, 600));
+      $("b1").setAttribute("transform", `rotate(${th} 150 405)`); $("b2").setAttribute("transform", `rotate(${-th} 150 405)`);
+      ["bk1", "bk2"].forEach(id => dash($(id), inOut(prog(t, 650, 1000))));
+      ["bk3", "bk4"].forEach(id => dash($(id), inOut(prog(t, 720, 1060))));
+      $("rglow").style.opacity = .8 * outCubic(prog(t, 900, 1250));
+      const e = inCubic(prog(t, 1250, 1700));
+      $("rw").setAttribute("transform", `translate(0 ${-30 * e + 10 * (1 - outCubic(prog(t, 0, 250)))})`);
+      $("rw").style.opacity = prog(t, 0, 160) * (1 - prog(t, 1250, 1500));
+      $("bgR").style.opacity = 1 - prog(t, 1400, 1750);
+    },
+  };
+
+  /* 7. Tasbih */
+  const N = 33, BR = 95, BC = { x: 150, y: 310 };
+  const bead = i => { const a = (100 + i * 340 / (N - 1)) * Math.PI / 180; return [BC.x + BR * Math.cos(a), BC.y + BR * Math.sin(a)]; };
+  const tasbih = {
+    name: "Чётки", total: 1800, exitAt: 1250, hero: 1220,
+    lead: "Тридцать три бусины одна за другой нанизываются по кругу, каждая с микроскопическим тиком в ладони, как настоящие чётки под пальцем. Последней ложится вытянутая бусина-имам с кисточкой. Потом круг поворачивается и раскрывается окном в приложение.",
+    haptics: [{ at: 80, label: "33 микротика, по одному на бусину", ms: Array.from({ length: 33 }, (_, i) => i % 2 ? 18 : 3) }, { at: 980, label: "Мягкий толчок: бусина-имам", ms: [18] }, { at: 1250, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      const [sx, sy] = bead(0), [ex, ey] = bead(N - 1);
+      return `<defs>${HOLE(`<circle id="hc" cx="${BC.x}" cy="${BC.y}" r="0" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="tw"><path id="thread" d="M ${sx} ${sy} A ${BR} ${BR} 0 1 1 ${ex} ${ey}" fill="none" stroke="${P.soft}" stroke-width=".8" pathLength="1" opacity=".6"/>
+          ${Array.from({ length: N }, (_, i) => { const [x, y] = bead(i); return `<g id="bd${i}"><circle cx="${x}" cy="${y}" r="5.6" fill="${P.gold}"/><circle cx="${x - 1.6}" cy="${y - 1.8}" r="1.6" fill="#fff" opacity=".45"/></g>`; }).join("")}
+          <ellipse id="imam" cx="150" cy="${BC.y + BR + 13}" rx="5.5" ry="9.5" fill="${P.gold}"/>
+          <path id="tas" d="M150 ${BC.y + BR + 23} L150 ${BC.y + BR + 48} M150 ${BC.y + BR + 34} L144 ${BC.y + BR + 52} M150 ${BC.y + BR + 34} L156 ${BC.y + BR + 52} M150 ${BC.y + BR + 34} L147 ${BC.y + BR + 54} M150 ${BC.y + BR + 34} L153 ${BC.y + BR + 54}" stroke="${P.gold}" stroke-width="1" stroke-linecap="round" fill="none" pathLength="1"/></g>`;
+    },
+    draw(t) {
+      dash($("thread"), inOut(prog(t, 60, 900)));
+      for (let i = 0; i < N; i++) { const [x, y] = bead(i); $("bd" + i).setAttribute("transform", tf(x, y, Math.max(0, outBack(prog(t, 80 + i * 24, 260 + i * 24))))); }
+      $("imam").setAttribute("transform", tf(150, BC.y + BR + 13, Math.max(0, outBack(prog(t, 880, 1080)))));
+      dash($("tas"), outCubic(prog(t, 1000, 1200)));
+      const e = inCubic(prog(t, 1250, 1800)), s = lerp(1, 8, e);
+      $("tw").setAttribute("transform", tf(BC.x, BC.y, s, 35 * e)); $("tw").style.opacity = 1 - prog(t, 1500, 1800);
+      $("holeG").style.display = t >= 1250 ? "" : "none"; $("hc").setAttribute("r", (BR - 14) * s);
+    },
+  };
+
+  /* 8. Lines of a page */
+  const ROWS = 15, RX = 250, RW = 200, RY = i => 166 + i * 22;
+  const MARK = { 2: 170, 6: 96, 10: 210, 13: 128 };
+  const rows = {
+    name: "Строки", total: 1750, exitAt: 1300, hero: 1260,
+    lead: "Страница Мусхафа без букв: пятнадцать строк пишутся справа налево одна за другой, между ними появляются кольца концов аятов. Потом одна строка подсвечивается золотом, как аят, который вы сейчас учите. Страница растворяется в главную.",
+    haptics: [{ at: 60, label: "Мелкая текстура: строки пишутся", ms: [3, 40, 3, 40, 3, 40, 3, 40, 3, 40, 3, 40, 3] }, { at: 1000, label: "Мягкий тик: строка подсвечена", ms: [14] }, { at: 1300, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      let s = `<rect id="bgR" width="300" height="640" fill="${P.paper}"/><g id="rowsW"><rect id="hl" x="${RX}" y="${RY(7) - 9}" width="0" height="18" rx="4" fill="${P.gold}" opacity=".24"/>`;
+      for (let i = 0; i < ROWS; i++) {
+        const w = i === ROWS - 1 ? 110 : RW;
+        s += `<g id="r${i}"><rect id="rl${i}" x="${RX}" y="${RY(i) - 1.3}" width="0" height="2.6" rx="1.3" fill="${P.ink}" opacity=".7"/>`;
+        if (MARK[i]) s += `<circle id="rm${i}" cx="${MARK[i]}" cy="${RY(i)}" r="4.6" fill="${P.paper}" stroke="${P.gold}" stroke-width="1.1"/>`;
+        s += `</g>`; this["w" + i] = w;
+      }
+      return s + `</g>`;
+    },
+    draw(t) {
+      for (let i = 0; i < ROWS; i++) {
+        const p = outCubic(prog(t, 60 + i * 45, 360 + i * 45)), w = this["w" + i] * p;
+        set($("rl" + i), { x: RX - w, width: w });
+        if (MARK[i]) {
+          const f = clamp((RX - MARK[i]) / this["w" + i]), tPass = 60 + i * 45 + 300 * (1 - Math.cbrt(1 - f));
+          $("rm" + i).setAttribute("transform", tf(MARK[i], RY(i), Math.max(0, outBack(prog(t, tPass, tPass + 200)))));
+        }
+        $("r" + i).style.opacity = 1 - prog(t, 1300 + i * 14, 1450 + i * 14);
+        $("r" + i).setAttribute("transform", `translate(0 ${-8 * prog(t, 1300 + i * 14, 1500 + i * 14)})`);
+      }
+      const ph = inOut(prog(t, 1000, 1250)); set($("hl"), { x: RX + 4 - (RW + 8) * ph, width: (RW + 8) * ph });
+      $("hl").style.opacity = .24 * (1 - prog(t, 1300, 1450));
+      $("bgR").style.opacity = 1 - prog(t, 1450, 1750);
+    },
+  };
+
+  /* 9. Moon */
+  const MC = { x: 150, y: 300, r: 46 };
+  const moon = {
+    name: "Луна", total: 1700, exitAt: 1150, hero: 1100,
+    lead: "Тонкий молодой месяц растёт до полной луны: месяцы хиджры, время, в течение которого заучивается Коран. В момент полнолуния мягкий свет и толчок, затем луна становится окном, которое раскрывается на весь экран.",
+    haptics: [{ at: 100, label: "Медленное нарастание: луна растёт", ms: [4, 60, 6, 60, 8, 60, 10] }, { at: 1000, label: "Толчок: полнолуние", ms: [22] }, { at: 1150, label: "Лёгкий тик: открытие", ms: [8] }],
+    build(P) {
+      return `<defs>${GLOW}<radialGradient id="mg" cx="${MC.x}" cy="${MC.y}" r="140" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="${P.noor}" stop-opacity=".7"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></radialGradient>
+          <clipPath id="mclip"><circle cx="${MC.x}" cy="${MC.y}" r="${MC.r}"/></clipPath>
+          ${HOLE(`<circle id="hc" cx="${MC.x}" cy="${MC.y}" r="0" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="mw"><circle id="halo" cx="${MC.x}" cy="${MC.y}" r="140" fill="url(#mg)"/>
+          <circle cx="${MC.x}" cy="${MC.y}" r="${MC.r}" fill="none" stroke="${P.gold}" stroke-width=".6" id="ghost"/>
+          <g id="disk" clip-path="url(#mclip)"><circle cx="${MC.x}" cy="${MC.y}" r="${MC.r}" fill="${P.gold}"/><circle id="shade" cx="${MC.x}" cy="${MC.y}" r="${MC.r + 1}" fill="${P.bg}"/></g>
+          <circle id="rim" cx="${MC.x}" cy="${MC.y}" r="${MC.r}" fill="none" stroke="${P.noor}" stroke-width="2" filter="url(#glow)"/></g>`;
+    },
+    draw(t) {
+      const d = lerp(7, 2.4 * MC.r, inOut(prog(t, 100, 1000)));
+      $("shade").setAttribute("cx", MC.x + d);
+      $("ghost").style.opacity = .3 * prog(t, 0, 300) * (1 - prog(t, 900, 1100));
+      const pulse = Math.sin(Math.PI * prog(t, 1000, 1350));
+      $("halo").style.opacity = lerp(.15, .7, prog(t, 100, 1000)) + .3 * pulse;
+      $("rim").style.opacity = prog(t, 1000, 1150) * (1 - prog(t, 1450, 1700));
+      const s = lerp(1, 14, inCubic(prog(t, 1150, 1700)));
+      $("mw").setAttribute("transform", tf(MC.x, MC.y, s));
+      $("disk").style.opacity = 1 - prog(t, 1150, 1320);
+      $("halo").style.opacity *= 1 - prog(t, 1300, 1600);
+      $("holeG").style.display = t >= 1150 ? "" : "none"; $("hc").setAttribute("r", MC.r * s);
+    },
+  };
+
+  /* 10. Breath */
+  const BRC = { x: 150, y: 320 }, BRR = [38, 66, 94];
+  const breath = {
+    name: "Дыхание", total: 1700, exitAt: 1100, hero: 1050,
+    lead: "Пауза перед чтением. Три мягких круга медленно делают вдох, расширяясь вместе с нарастающей вибрацией, держат его мгновение, а на выдохе круги расходятся, и внутренний становится окном в приложение.",
+    haptics: [{ at: 0, label: "Вибрация растёт вместе со вдохом", ms: [4, 50, 6, 50, 8, 50, 10, 50, 12] }, { at: 1100, label: "Мягкий выдох: открытие", ms: [14] }],
+    build(P) {
+      return `<defs>${HOLE(`<circle id="hc" cx="${BRC.x}" cy="${BRC.y}" r="0" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="bw">${BRR.map((r, i) => `<circle id="br${i}" cx="${BRC.x}" cy="${BRC.y}" r="${r}" fill="${P.leaf}" fill-opacity="${[.14, .08, .05][i]}" stroke="${P.leaf}" stroke-opacity=".5" stroke-width=".8" vector-effect="non-scaling-stroke"/>`).join("")}
+          <circle id="bdot" cx="${BRC.x}" cy="${BRC.y}" r="3.2" fill="${P.gold}"/></g>`;
+    },
+    draw(t) {
+      const b = .5 + .5 * inOut(prog(t, 0, 900)), e = inCubic(prog(t, 1100, 1700)), s = b * lerp(1, 9, e);
+      BRR.forEach((r, i) => { $("br" + i).style.opacity = prog(t, i * 120, 300 + i * 120) * (1 - prog(t, 1400, 1700)); });
+      $("bw").setAttribute("transform", tf(BRC.x, BRC.y, s));
+      $("bdot").style.opacity = 1 - prog(t, 1100, 1200);
+      $("holeG").style.display = t >= 1100 ? "" : "none"; $("hc").setAttribute("r", BRR[0] * s);
+    },
+  };
+
+  /* 11. Bookmark ribbon */
+  const ribbon = {
+    name: "Закладка", total: 1700, exitAt: 1150, hero: 1100,
+    lead: "Шёлковая лента-закладка из Мусхафа падает сверху, мягко пружинит и покачивается, затихая. Потом за неё как будто тянут вверх, и вместе с ней уходит лист, открывая приложение, как занавес.",
+    haptics: [{ at: 480, label: "Толчок: лента натянулась", ms: [22] }, { at: 640, label: "Едва заметный тик: качнулась", ms: [5] }, { at: 1150, label: "Лёгкий тик: потянули", ms: [8] }],
+    build(P) {
+      return `<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+        <g id="sheet"><rect width="300" height="640" fill="${P.paper}"/><rect y="640" width="300" height="26" fill="url(#sh)"/></g>
+        <g id="rib"><g id="ribS">
+          <path d="M139 -10 L161 -10 L161 420 L150 404 L139 420 Z" fill="${P.cover}"/>
+          <path d="M143 -10 L143 412 M157 -10 L157 412" stroke="${P.gold}" stroke-width=".7" opacity=".8"/></g></g>`;
+    },
+    draw(t) {
+      const p = prog(t, 0, 480), dy = -440 * (1 - inCubic(p));
+      const tt = Math.max(0, t - 480), ang = t > 480 ? 7 * Math.exp(-tt / 260) * Math.sin(tt / 85) : 0;
+      const stretch = t > 480 ? 1 + .035 * Math.exp(-tt / 120) * Math.cos(tt / 40) : 1;
+      const e = inCubic(prog(t, 1150, 1650));
+      $("ribS").setAttribute("transform", `rotate(${ang} 150 0) scale(1 ${stretch})`);
+      $("rib").setAttribute("transform", `translate(0 ${dy - 720 * e})`);
+      $("sheet").setAttribute("transform", `translate(0 ${-720 * inCubic(prog(t, 1200, 1700))})`);
+    },
+  };
+
+  /* 12. Nuqta */
+  const NY = k => 400 - k * 17, PIV = { x: 150, y: 366 };
+  const nuqta = {
+    name: "Нукта", total: 1800, exitAt: 1350, hero: 1320,
+    lead: "Ромб-нукта, единица меры каллиграфа. Пять точек падают одна на другую столбиком, каждая с тиком. Они сливаются в один штрих, штрих поворачивается и вытягивается в линию горизонта, а потом экран раскрывается по этой линии, как веки.",
+    haptics: [...[0, 1, 2, 3, 4].map(k => ({ at: 300 + k * 150, label: `Точка ${k + 1}: тик`, ms: [7] })), { at: 1050, label: "Мягкий: штрих поворачивается", ms: [6, 30, 10] }, { at: 1350, label: "Толчок: экран раскрылся", ms: [18] }],
+    build(P) {
+      return `<rect id="topS" width="300" height="${PIV.y}" fill="${P.bg}"/><rect id="botS" y="${PIV.y - 1}" width="300" height="${641 - PIV.y}" fill="${P.bg}"/>
+        ${[0, 1, 2, 3, 4].map(k => `<path id="nd${k}" d="${rhombus(150, 0, 8)}" fill="${P.ink}"/>`).join("")}
+        <rect id="nbar" x="145" y="${NY(4) - 8}" width="10" height="${NY(0) - NY(4) + 16}" rx="5" fill="${P.ink}"/>`;
+    },
+    draw(t) {
+      for (let k = 0; k < 5; k++) {
+        const p = inCubic(prog(t, 60 + k * 150, 300 + k * 150));
+        $("nd" + k).setAttribute("transform", `translate(0 ${lerp(-20, NY(k), p)})`);
+        $("nd" + k).style.opacity = (t >= 60 + k * 150 ? 1 : 0) * (1 - prog(t, 850, 1000));
+      }
+      const r = 90 * inOut(prog(t, 1050, 1300)), len = lerp(1, 4, inOut(prog(t, 1150, 1350))), thin = lerp(1, .25, prog(t, 1100, 1350));
+      $("nbar").setAttribute("transform", `translate(${PIV.x} ${PIV.y}) rotate(${r}) scale(${lerp(.6, 1, prog(t, 850, 1000)) * thin} ${len}) translate(${-PIV.x} ${-PIV.y})`);
+      $("nbar").style.opacity = prog(t, 850, 1000) * (1 - prog(t, 1350, 1500));
+      const e = inOut(prog(t, 1350, 1800));
+      $("topS").setAttribute("transform", `translate(0 ${-PIV.y * e})`); $("botS").setAttribute("transform", `translate(0 ${(640 - PIV.y) * e})`);
+    },
+  };
+
+  /* 13. Tree rings */
+  const RC = { x: 150, y: 330 }, NR = 9;
+  const ringD = i => { const r = 16 + i * 13; let d = ""; for (let a = 0; a <= 72; a++) { const th = a / 72 * Math.PI * 2, rr = r + 1.6 * Math.sin(3 * th + i) + 1.1 * Math.sin(5 * th + 2 * i); d += `${a ? "L" : "M"} ${(RC.x + rr * Math.cos(th - Math.PI / 2)).toFixed(1)} ${(RC.y + rr * Math.sin(th - Math.PI / 2)).toFixed(1)} `; } return d + "Z"; };
+  const rings = {
+    name: "Кольца", total: 1800, exitAt: 1250, hero: 1220,
+    lead: "Годовые кольца дерева: знание растёт слоями, как ствол. Девять неровных колец одно за другим расходятся от золотой сердцевины, каждое с тихим тиком. Потом кольца уходят за края, и сердцевина раскрывается окном в приложение.",
+    haptics: [{ at: 440, label: "9 тихих тиков, по одному на кольцо", ms: Array.from({ length: 17 }, (_, i) => i % 2 ? 80 : 4) }, { at: 1250, label: "Мягкий толчок: открытие", ms: [14] }],
+    build(P) {
+      return `<defs>${HOLE(`<circle id="hc" cx="${RC.x}" cy="${RC.y}" r="0" fill="#000"/>`)}</defs>
+        <rect width="300" height="640" fill="${P.paper}" mask="url(#hole)"/>
+        <g id="rgw">${Array.from({ length: NR }, (_, i) => `<path id="rg${i}" d="${ringD(i)}" fill="none" stroke="${i % 3 === 2 ? P.gold : P.leaf}" stroke-width="${i % 3 === 2 ? 1.5 : 1}" stroke-opacity=".85" pathLength="1" vector-effect="non-scaling-stroke"/>`).join("")}
+          <circle id="core" cx="${RC.x}" cy="${RC.y}" r="5" fill="${P.gold}"/></g>`;
+    },
+    draw(t) {
+      for (let i = 0; i < NR; i++) dash($("rg" + i), inOut(prog(t, 60 + i * 85, 440 + i * 85)));
+      $("core").setAttribute("transform", tf(RC.x, RC.y, Math.max(0, outBack(prog(t, 0, 300)))));
+      $("core").style.opacity = 1 - prog(t, 1250, 1350);
+      const s = lerp(1, 10, inCubic(prog(t, 1250, 1800)));
+      $("rgw").setAttribute("transform", tf(RC.x, RC.y, s)); $("rgw").style.opacity = 1 - prog(t, 1550, 1800);
+      $("holeG").style.display = t >= 1250 ? "" : "none"; $("hc").setAttribute("r", 14 * s);
+    },
+  };
+
+  const LIST = [mihrab, noor, sprout, colonnade, mushaf, rehal, tasbih, rows, moon, breath, ribbon, nuqta, rings];
+  let cur = 0, speed = 1, short = false, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, start = 0, base = 0, fired = new Set(), raf = 0, done = false;
+  $("rm").setAttribute("aria-pressed", reduce);
+  const SHORT_HOLD = 300, SHORT_EXIT = 450;
+  const length = v => reduce ? 950 : short ? SHORT_HOLD + SHORT_EXIT : v.total;
+  const mapT = (v, t) => (reduce || !short) ? t : t < SHORT_HOLD ? v.hero : v.exitAt + (t - SHORT_HOLD) * (v.total - v.exitAt) / SHORT_EXIT;
+  const hapticsFor = v => reduce ? [] : short ? [{ at: SHORT_HOLD, label: "Один лёгкий тик", ms: [10] }] : v.haptics;
+  const fmt = ms => (ms / 1000).toFixed(2).replace(".", ",") + " с";
+
+  $("tabs").innerHTML = LIST.map((v, i) => `<button role="tab" data-i="${i}" aria-selected="${i === 0}">${v.name} <small>${fmt(v.total)}</small></button>`).join("");
+  function renderPanel() {
+    const v = LIST[cur];
+    panel.innerHTML = `<h2>${v.name}${v.old ? '<span class="tag">из прошлого раунда, без текста</span>' : ""}</h2><p class="lead">${v.lead}</p>
+      <h3>Отклик в ладони · ${short ? "каждый день" : reduce ? "меньше движения" : "полная версия, " + fmt(v.total)}</h3>
+      <ul>${hapticsFor(v).map(h => `<li><span>${fmt(h.at)}</span>${h.label}</li>`).join("") || "<li><span>—</span>Без вибрации</li>"}</ul>
+      <p>Полная версия: первый запуск и после обновления. Каждый день: готовый кадр и короткое открытие за 0,75 с с одним тиком. Возврат в открытое приложение: без сплэша. Касание сразу открывает. «Меньше движения»: кадр проявляется и тает.</p>`;
+  }
+  function fire(h) {
+    chip.textContent = h.label; chip.classList.add("on");
+    clearTimeout(fire.t); fire.t = setTimeout(() => chip.classList.remove("on"), 600 * speed);
+    phone.classList.remove("buzz"); void phone.offsetWidth; phone.classList.add("buzz");
+    try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(h.ms); } catch (e) {}
+  }
+  function frame(now) {
+    const v = LIST[cur], t = (now - start) / speed + base, T = length(v);
+    for (const h of hapticsFor(v)) if (t >= h.at && !fired.has(h)) { fired.add(h); fire(h); }
+    try {
+      if (reduce) { v.draw(v.hero); stage.style.opacity = prog(t, 0, 250) * (1 - prog(t, 700, 950)); }
+      else { stage.style.opacity = short ? prog(t, 0, 200) : 1; v.draw(mapT(v, Math.min(t, T))); }
+    } catch (e) { console.error(v.name, e); }
+    stage.style.visibility = t >= T ? "hidden" : "visible";
+    if (t < T + 30) raf = requestAnimationFrame(frame); else done = true;
+  }
+  function play() {
+    cancelAnimationFrame(raf); fired = new Set(); base = 0; done = false;
+    const v = LIST[cur], P = pal();
+    stage.style.visibility = "visible"; stage.style.opacity = 1;
+    stage.innerHTML = v.build(P); if (v.after) v.after(P);
+    renderPanel(); start = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  phone.addEventListener("click", () => {
+    if (done) return play();
+    const v = LIST[cur], now = performance.now(), t = (now - start) / speed + base;
+    if (reduce || short) return;
+    if (t < v.exitAt) { for (const h of v.haptics) if (h.at < v.exitAt) fired.add(h); base = v.exitAt; start = now; }
+  });
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    cur = +b.dataset.i; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); play();
+  });
+  $("replay").onclick = play;
+  $("mode").onclick = e => { short = !short; e.currentTarget.setAttribute("aria-pressed", short); play(); };
+  $("slow").onclick = e => { speed = speed === 1 ? 4 : 1; e.currentTarget.setAttribute("aria-pressed", speed !== 1); play(); };
+  $("theme").onclick = e => { dark = phone.classList.toggle("dark"); e.currentTarget.setAttribute("aria-pressed", dark); play(); };
+  $("rm").onclick = e => { reduce = !reduce; e.currentTarget.setAttribute("aria-pressed", reduce); play(); };
+  setTimeout(play, 200);
+})();
+</script>

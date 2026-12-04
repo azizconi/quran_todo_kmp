@@ -28,6 +28,10 @@ struct PlacedWordS {
     let marker: Int
     /// The place of the word in its ayah (1-based, as the page data numbers it).
     let position: Int
+    /// The word as letters, for the first-letter veil of «По памяти»: `text` itself in a reading face; on a printed page (glyphs of the
+    /// page font, `text` is then a glyph code) the bundled text, drawn in the Madinah face. Empty when the text is not known.
+    var reading: String = ""
+    var readingFont: String = ""
 }
 
 struct AyahSpanS { let key: AyahRef; let line: Int; let left: CGFloat; let right: CGFloat }
@@ -81,14 +85,14 @@ final class MushafLayout {
         var glyphSize = inputGlyph
         let isText = textFace != nil
 
-        func uifont(_ name: String, _ size: CGFloat) -> UIFont { UIFont(name: name, size: size) ?? UIFont.systemFont(ofSize: size) }
+        func uifont(_ name: String, _ size: CGFloat) -> UIFont { MushafFonts.uiFont(name: name, size: size) ?? UIFont.systemFont(ofSize: size) }
         func width(_ text: String, _ font: UIFont) -> CGFloat {
             let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
             return CTLineGetTypographicBounds(line, nil, nil, nil).rounded(.up)
         }
 
         // Words as drawn: the glyph of the page font, or the text of the reading face.
-        struct Raw { let word: MushafWord; let text: String; let font: String; let isText: Bool; let isMarker: Bool }
+        struct Raw { let word: MushafWord; let text: String; let font: String; let isText: Bool; let isMarker: Bool; var reading = "" }
         var lines: [(number: Int, raws: [Raw])] = []
         for line in page.lines {
             if case .words(let w) = onEnum(of: line) {
@@ -100,7 +104,9 @@ final class MushafLayout {
                             return Raw(word: word, text: texts[Int(word.position) - 1], font: face.postScriptName, isText: true, isMarker: false)
                         }
                     }
-                    return Raw(word: word, text: word.glyph, font: data.fontName, isText: false, isMarker: false)
+                    // The printed page: the glyph of the page font; the bundled text is kept for the first-letter veil.
+                    let reading = word.isAyahEnd ? "" : (wordTexts[key].flatMap { $0.indices.contains(Int(word.position) - 1) ? $0[Int(word.position) - 1] : nil } ?? "")
+                    return Raw(word: word, text: word.glyph, font: data.fontName, isText: false, isMarker: false, reading: reading)
                 }
                 lines.append((Int(w.number), raws))
             }
@@ -167,7 +173,9 @@ final class MushafLayout {
             for (i, raw) in line.raws.enumerated() {
                 placed.append(PlacedWordS(key: AyahRef(Int(raw.word.surah), Int(raw.word.ayah)), line: line.number, x: xs[i], width: ws[i],
                                           text: raw.text, fontName: raw.font, size: raw.isText ? glyphSize * 0.8 : glyphSize, isEnd: raw.word.isAyahEnd,
-                                          marker: raw.isMarker ? Int(raw.word.ayah) : 0, position: Int(raw.word.position)))
+                                          marker: raw.isMarker ? Int(raw.word.ayah) : 0, position: Int(raw.word.position),
+                                          reading: raw.isText ? raw.text : raw.reading,
+                                          readingFont: raw.isText ? raw.font : QhQuranFace.madinah.postScriptName))
             }
         }
         words = placed
@@ -272,6 +280,8 @@ struct WordSprite {
     /// The word's left edge inside the image (glyphs overhang their advance) and the image height (centred on the line).
     let pad: CGFloat
     let isMarker: Bool
+    /// Drawn in the colours of a colour font: shown as it is unless the word is tinted (a mistake, a hint, a hard ayah).
+    var isColored = false
 }
 
 struct PageSprites {
@@ -291,7 +301,7 @@ struct LineArt {
 }
 
 extension MushafRenderer {
-    static func sprites(_ layout: MushafLayout, ink: PageInk, scale: CGFloat) -> [WordSprite] {
+    static func sprites(_ layout: MushafLayout, ink: PageInk, scale: CGFloat, colored: Bool = false) -> [WordSprite] {
         let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = false
         let pad = (layout.glyphSize * 0.45).rounded(.up)
         return layout.words.map { w in
@@ -302,13 +312,14 @@ extension MushafRenderer {
                 }
                 return WordSprite(image: image, pad: pad, isMarker: true)
             }
-            let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
+            let font = MushafFonts.uiFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
             let height = (font.lineHeight + 2 * pad).rounded(.up)
             let image = UIGraphicsImageRenderer(size: CGSize(width: w.width + 2 * pad, height: height), format: format).image { _ in
                 let text = NSAttributedString(string: w.text, attributes: [.font: font, .foregroundColor: UIColor.black])
                 text.draw(at: CGPoint(x: pad, y: (height - font.lineHeight) / 2))
-            }.withRenderingMode(.alwaysTemplate)
-            return WordSprite(image: image, pad: pad, isMarker: false)
+            }
+            // A colour font (the tajweed one) keeps its colours: the screen tints the image only for a mistake or a hint.
+            return WordSprite(image: colored ? image : image.withRenderingMode(.alwaysTemplate), pad: pad, isMarker: false, isColored: colored)
         }
     }
 

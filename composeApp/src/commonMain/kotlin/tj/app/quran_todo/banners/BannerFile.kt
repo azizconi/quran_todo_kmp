@@ -18,7 +18,7 @@ data class BannerFile(
 data class Banner(
     /** Unique for good: "closed", the days shown and the analytics go by it. */
     val id: String = "",
-    /** Higher goes first; [BannerRules.URGENT_PRIORITY] and up also shows on a day with a season card. */
+    /** Higher goes first in the carousel; equal ones keep the order of the file. */
     val priority: Int = 0,
     /** First and last local day (`2026-12-15`), both included; null is open. */
     val start: String? = null,
@@ -49,8 +49,43 @@ data class Banner(
     val imageRatio: Float = BannerRules.DEFAULT_IMAGE_RATIO,
     /** `quranhifz://…`, or `https://` on a host of [BannerRules.ALLOWED_WEB_HOSTS]. */
     val link: String = "",
+    /**
+     * The feature the banner promotes ([FeatureKeys]): someone who has already used it does not see the banner (owner 2026-12-03).
+     * The same as listing it in [BannerAudience.notUsed]; null for news and offers.
+     */
+    val feature: String? = null,
+    /**
+     * The intro shown on a tap before the feature opens ([tj.app.quran_todo.ui.features.FeatureId] key, e.g. `memory_mode`): its
+     * title, line and three steps, then «Начать» opens [link]. Shown once per feature: someone who has seen it goes straight in.
+     * An unknown key is ignored.
+     */
+    val intro: String? = null,
     /** By interface language; `en` is the fallback. */
     val text: Map<String, BannerText> = emptyMap(),
+    /**
+     * An A/B test of this banner ([BannerVariant]): each install gets one variant for good (a random number of the device, never sent
+     * anywhere, salted with the banner id), by [BannerVariant.weight]. Null or empty = no test. The analytics events carry the variant.
+     */
+    val variants: List<BannerVariant>? = null,
+)
+
+/**
+ * One arm of a banner's A/B test. Every field left null takes the banner's own; so a test of two photos only sets [image]. A
+ * [holdout] arm shows nothing (the control group: does the banner change what people do?), and its "would have shown" is logged.
+ * To stop an arm, remove it (people in it move to the others); to end the test, remove [Banner.variants] or give the banner a new id.
+ */
+@Serializable
+data class BannerVariant(
+    /** Short and unique inside the banner (`a`, `b`, `glass`): the `banner_variant` of the analytics. */
+    val id: String = "",
+    /** Share of the installs; 0 takes no new people. */
+    val weight: Int = 1,
+    val holdout: Boolean = false,
+    val image: String? = null,
+    val imageByLanguage: Map<String, String>? = null,
+    val imageRatio: Float? = null,
+    val link: String? = null,
+    val text: Map<String, BannerText>? = null,
 )
 
 @Serializable

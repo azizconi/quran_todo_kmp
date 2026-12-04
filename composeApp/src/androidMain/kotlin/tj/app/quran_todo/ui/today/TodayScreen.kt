@@ -213,6 +213,8 @@ fun TodayScreen(
                 }
                 return@LazyColumn
             }
+            // The banners first, at the very top (owner 2026-12-03); not while editing the cards.
+            if (!editing) item(key = "banner") { tj.app.quran_todo.ui.banners.BannerCarousel(place = "today") }
             item(key = "strip") {
                 if (editing) {
                     EditRow(
@@ -309,7 +311,6 @@ fun TodayScreen(
                     item(key = "ayah-notif-offer") { AyahNotifOfferCard(onDone = { ayahNotifOffer = false }) }
                 }
                 item(key = "season") { TodaySeasonCard(actions) }
-                item(key = "banner") { tj.app.quran_todo.ui.banners.TodayBannerCard() }
             }
         }
 

@@ -18,6 +18,8 @@ final class MushafModel {
     let check: FlowState<PageCheck?>
     let exitPrompt: FlowState<KotlinBoolean>
     let saving: FlowState<KotlinBoolean>
+    /// The printed font of the pages (the «Aa» sheet); a page loads again when it changes.
+    let edition = FlowState(IosUi.shared.uiPrefs.mushafEdition)
     var vm: MushafViewModel { holder.vm }
 
     init(route: Route) {

@@ -251,6 +251,8 @@ final class ReaderScrollTracker {
     var metrics = ReadingLine.Metrics()
     /// The ayah a jump asked for; reported while it is in view, until the person scrolls by hand.
     var pin: Int?
+    /// The opening jump is still on its way to this ayah (`settle`): the pin is not released meanwhile, though the ayah is not in view yet.
+    var arriving: Int?
     /// Distance read since the bar last changed direction (`HeaderAutoHide`).
     var scrollDy: CGFloat = 0
     var phase = ScrollPhase.idle

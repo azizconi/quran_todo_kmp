@@ -1,0 +1,381 @@
+<title>Quran Hifz Calligraphy Splash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: research summary on top, variant tabs, phone left, timing + steps right. */
+:root {
+  --bg: #F3F0E8; --fg: #16201C; --muted: #5D6862; --line: #DDD6C8; --card: #FBF9F4; --accent: #0E6B52; --gold: #A97B2C;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916; --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0B100E; --fg: #ECF2EE; --muted: #A7B3AC; --line: #26302C; --card: #121916; --accent: #58CDA2; --gold: #DDB76A; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); }
+.wrap { max-width: 1020px; margin: 0 auto; padding-block: 28px 48px; display: grid; gap: 22px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 66ch; line-height: 1.5; }
+.research { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 10px; }
+.research h2, .panel h3 { font: 600 12px var(--display); margin: 0; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.research ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; columns: 2; column-gap: 32px; }
+.research li { break-inside: avoid; margin-bottom: 6px; }
+@media (max-width: 760px) { .research ul { columns: 1; } }
+.research a { color: var(--accent); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { font: 600 14px var(--display); padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; max-width: 320px; }
+.controls button { font: 500 13px var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.phone { position: relative; width: 300px; max-width: 100%; aspect-ratio: 300 / 640; border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #111, 0 0 0 11px #333, 0 30px 60px -20px rgba(0,0,0,.45); cursor: pointer; user-select: none;
+  --p-bg: #FAF7F1; --p-ink: #16201C; --p-ink2: #5D6862; --p-surface: #FFFFFF; --p-line: #E6E0D4; --p-primary: #0E6B52; --p-cont: #D5EBDF; }
+.phone.dark { --p-bg: #0D1311; --p-ink: #ECF2EE; --p-ink2: #A7B3AC; --p-surface: #141C19; --p-line: #27322D; --p-primary: #58CDA2; --p-cont: #10392C; }
+.phone.buzz { animation: buzz .14s linear; }
+@keyframes buzz { 25% { transform: translateX(-1px) } 75% { transform: translateX(1px) } }
+.app { position: absolute; inset: 0; background: var(--p-bg); color: var(--p-ink); padding: 54px 18px 0; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+.app .t { font: 600 26px var(--display); letter-spacing: -.01em; }
+.app .card { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.app .k { color: var(--p-ink2); font-size: 12px; }
+.app .v { font-weight: 600; font-size: 16px; }
+.app .bar { height: 6px; border-radius: 6px; background: var(--p-cont); overflow: hidden; }
+.app .bar i { display: block; height: 100%; width: 62%; background: var(--p-primary); }
+.app .btn { height: 48px; border-radius: 14px; background: var(--p-primary); color: var(--p-bg); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.app .row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--p-line); }
+.app .row b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--p-cont); color: var(--p-primary); }
+.app .row span { flex: 1; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chip { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -8px); background: rgba(20,28,25,.86); color: #ECF2EE;
+  font: 500 11px var(--body); padding: 6px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; pointer-events: none; }
+.chip.on { opacity: 1; transform: translate(-50%, 0); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.panel h2 { font: 600 20px var(--display); margin: 0; }
+.panel .lead { margin: 0; line-height: 1.55; max-width: 62ch; }
+.panel ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; line-height: 1.5; max-width: 62ch; }
+.panel p { margin: 0; line-height: 1.5; color: var(--muted); max-width: 62ch; }
+.lanes { position: relative; display: grid; gap: 5px; }
+.lane { position: relative; height: 20px; }
+.seg { position: absolute; top: 0; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, transparent); font-size: 11px; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.tick { position: absolute; top: 3px; width: 4px; height: 14px; border-radius: 2px; background: var(--gold); transform: translateX(-2px); }
+.playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); left: 0; }
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .phone.buzz { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Сплэш: каллиграфия и иллюстрация</h1>
+    <p class="sub">Три концепта по итогам исследования. У каждого две версии: полная (первый запуск и после обновления) и короткая на каждый день. Нажмите на телефон, чтобы пропустить.</p>
+  </header>
+
+  <section class="research">
+    <h2>Что показало исследование</h2>
+    <ul>
+      <li><b>Коротко и с пропуском.</b> Google советует анимацию сплэша не дольше 1 с, Apple просит «запускаться мгновенно». Длинная версия уместна только на первом запуске. <a href="https://developer.android.com/develop/ui/views/launch/splash-screen" target="_blank" rel="noopener">Android</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/launching" target="_blank" rel="noopener">HIG</a></li>
+      <li><b>Анимация сокращает ощущаемое ожидание</b> (исследование Google), но фиксированные задержки на 3–5 с, прыгающие и вращающиеся логотипы и спиннеры сейчас выглядят устаревшими.</li>
+      <li><b>Исламские приложения.</b> Сильнейший пример: Nusuk, где мягкий свет (Нур) проявляет знак из темноты. Muslim Pro строит переходы на колоннах мечети и открытии Мусхафа. <a href="https://asimbawa.squarespace.com/work/nusuk" target="_blank" rel="noopener">Nusuk</a></li>
+      <li><b>Премиально:</b> тонкая линия михраба, чернила на бумаге рукописи, растительный орнамент ислими, свет. <b>Штамп:</b> силуэты мечетей, фонари, полумесяц над ночным пейзажем, тяжёлое золото.</li>
+      <li><b>Уважение к тексту.</b> Аяты не искажать, не растягивать, не делать фоном. Басмалу показывать целиком. Перед «влётом» текст гаснет, а не масштабируется.</li>
+      <li><b>Техника.</b> Свой оверлей поверх главной, системный сплэш только цветом фона. Рисуется векторно: обрезка пути (Compose PathMeasure, SwiftUI trim) и маска, без Lottie и Rive (Rive добавил бы 2–3 МБ). Шрифты Amiri Quran и Aref Ruqaa уже в приложении (OFL).</li>
+    </ul>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="arch" aria-selected="true">Михраб</button>
+    <button role="tab" data-v="noor" aria-selected="false">Нур</button>
+    <button role="tab" data-v="vine" aria-selected="false">Росток</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="controls">
+        <button id="replay">Повторить</button>
+        <button id="mode" aria-pressed="false">Каждый день (коротко)</button>
+        <button id="slow" aria-pressed="false">Медленно ×4</button>
+        <button id="theme" aria-pressed="false">Тёмная тема</button>
+        <button id="rm" aria-pressed="false">Меньше движения</button>
+      </div>
+      <div class="phone" id="phone" role="img" aria-label="Анимация сплэш-скрина">
+        <div class="app" aria-hidden="true">
+          <div class="t">Сегодня</div>
+          <div class="card"><div class="k">Урок · Аль-Мульк, 1–10</div><div class="v">Повторить 3 страницы</div><div class="bar"><i></i></div><div class="btn">Начать урок</div></div>
+          <div class="row"><b>1</b><span>Аль-Фатиха</span></div>
+          <div class="row"><b>67</b><span>Аль-Мульк</span></div>
+          <div class="row"><b>112</b><span>Аль-Ихлас</span></div>
+        </div>
+        <svg id="stage" viewBox="0 0 300 640" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="chip" id="chip"></div>
+      </div>
+    </div>
+    <div class="panel" id="panel" style="min-width:0"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const phone = $("phone"), stage = $("stage"), chip = $("chip"), panel = $("panel");
+  const clamp = x => Math.max(0, Math.min(1, x)), prog = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, x) => a + (b - a) * x;
+  const outCubic = x => 1 - Math.pow(1 - x, 3), inCubic = x => x * x * x, inOut = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2;
+  const outBack = x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  const W = 300, H = 640, CX = 150;
+  let dark = false;
+  const pal = () => dark
+    ? { bg: "#0D1311", paper: "#101714", line: "#DDB76A", ink: "#EDE3C8", gold: "#E2BF74", soft: "#A7B3AC", leaf: "#7FCBA8", noor: "#F3D99A" }
+    : { bg: "#FAF7F1", paper: "#F6F0E3", line: "#A97B2C", ink: "#1C2420", gold: "#9C7128", soft: "#5D6862", leaf: "#1F6B55", noor: "#FFE7B0" };
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  // Fit Arabic text by font size only (the text itself is never stretched).
+  function fit(textEl, maxW, startSize) {
+    let fs = startSize; textEl.setAttribute("font-size", fs);
+    const w = textEl.getComputedTextLength(); if (w > maxW) { fs = fs * maxW / w; textEl.setAttribute("font-size", fs); }
+    return textEl.getComputedTextLength();
+  }
+  // RTL ink edge: a gradient mask whose soft edge travels from right to left.
+  const inkMask = (id) => `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="640"><rect width="300" height="640" fill="url(#${id}g)"/></mask>`;
+  const moveInk = (id, edge, soft = 18) => set($(id + "g"), { x1: edge, x2: edge + soft });
+
+  /* ---------- 1. Mihrab ---------- */
+  function archD(hw, base, sh, apex, closed) {
+    const l = CX - hw, r = CX + hw, k = sh - apex;
+    const d = `M ${l} ${base} L ${l} ${sh} C ${l} ${sh - k * .62}, ${CX - hw * .22} ${apex + k * .22}, ${CX} ${apex} C ${CX + hw * .22} ${apex + k * .22}, ${r} ${sh - k * .62}, ${r} ${sh} L ${r} ${base}`;
+    return closed ? d + " Z" : d;
+  }
+  const arch = {
+    total: 1800, exitAt: 1250, hero: 1200,
+    haptics: [{ at: 0, label: "Тихое нарастание: линия рисуется", ms: [6, 40, 8, 40, 10, 40, 14] }, { at: 1150, label: "Мягкий тик: надпись дописана", ms: [12] }, { at: 1250, label: "Лёгкий толчок: шаг в арку", ms: [20] }],
+    build() {
+      const P = pal(), base = 470, sh = 250, apex = 150, hw = 104;
+      stage.innerHTML = `<defs>
+          <radialGradient id="noorG" cx="150" cy="190" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${P.noor}" stop-opacity=".95"/><stop offset=".55" stop-color="${P.noor}" stop-opacity=".25"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></radialGradient>
+          <clipPath id="archClip"><path id="archClipPath" d="${archD(hw, base, sh, apex, true)}"/></clipPath>
+          <mask id="hole" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="640"><rect width="300" height="640" fill="#fff"/><g id="holeG"><path d="${archD(hw, base, sh, apex, true)}" fill="#000"/></g></mask>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+          ${inkMask("bm")}
+        </defs>
+        <rect width="300" height="640" fill="${P.bg}" mask="url(#hole)"/>
+        <g id="world">
+          <g clip-path="url(#archClip)"><rect id="inside" x="0" y="0" width="300" height="640" fill="${P.bg}"/><rect id="noor" x="0" y="0" width="300" height="640" fill="url(#noorG)"/></g>
+          <line id="floor" y1="${base}" y2="${base}" stroke="${P.line}" stroke-width="1" stroke-linecap="round"/>
+          <path id="a1" d="${archD(hw, base, sh, apex)}" fill="none" stroke="${P.line}" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+          <path id="a2" d="${archD(hw - 9, base, sh + 4, apex + 16)}" fill="none" stroke="${P.line}" stroke-width=".8" stroke-linecap="round" pathLength="1" opacity=".7"/>
+          <circle id="tip" r="3" fill="${P.noor}" filter="url(#glow)"/>
+        </g>
+        <text id="bas" x="150" y="330" text-anchor="middle" direction="rtl" font-family="Amiri Quran, Amiri, serif" fill="${P.ink}" mask="url(#bm)">${BASMALA}</text>
+        <text id="cap" x="150" y="364" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" letter-spacing=".08em" fill="${P.soft}">С ИМЕНЕМ АЛЛАХА</text>`;
+      this.bw = fit($("bas"), 170, 26);
+      this.a1 = $("a1"); this.a2 = $("a2"); this.pts = this.a1.getTotalLength();
+    },
+    draw(t) {
+      const a1 = this.a1, a2 = this.a2;
+      const p1 = inOut(prog(t, 0, 760)), p2 = inOut(prog(t, 220, 900));
+      a1.style.strokeDasharray = `${p1} 1`; a2.style.strokeDasharray = `${p2} 1`;
+      const pt = a1.getPointAtLength(this.pts * p1); set($("tip"), { cx: pt.x, cy: pt.y }); $("tip").style.opacity = p1 > 0 && p1 < 1 ? 1 : 0;
+      const pf = outCubic(prog(t, 520, 980)); set($("floor"), { x1: CX - 104 - 40 * pf, x2: CX + 104 + 40 * pf }); $("floor").style.opacity = pf * .6;
+      $("noor").style.opacity = .85 * outCubic(prog(t, 300, 1100));
+      const xr = CX + this.bw / 2, xl = CX - this.bw / 2;
+      moveInk("bm", lerp(xr + 4, xl - 22, inOut(prog(t, 480, 1150))));
+      const fadeText = 1 - prog(t, 1250, 1360);
+      $("bas").style.opacity = fadeText; $("cap").style.opacity = prog(t, 950, 1200) * fadeText;
+      // exit: walk through the arch
+      const px = inCubic(prog(t, 1300, 1800)), s = lerp(1, 9, px), oy = 330;
+      const tf = `translate(${CX} ${oy}) scale(${s}) translate(${-CX} ${-oy})`;
+      $("world").setAttribute("transform", tf); $("holeG").setAttribute("transform", tf);
+      $("inside").style.opacity = 1 - prog(t, 1250, 1450);
+      $("noor").style.opacity *= 1 - prog(t, 1350, 1650);
+      $("world").style.opacity = 1 - prog(t, 1600, 1800);
+    },
+    panel: {
+      name: "Михраб",
+      lead: "Одна тонкая золотая линия рисует арку михраба, внутри неё загорается мягкий свет, и перо выводит Басмалу. Потом надпись гаснет, а мы делаем шаг сквозь арку прямо в приложение.",
+      steps: ["Линия (0–0,76 с) рисует арку одним штрихом, с тёплой искрой на конце. Вторая, тонкая, идёт следом. В ладони тихое нарастание.",
+        "Свет (0,3–1,1 с) разгорается в своде арки, на полу проводится линия.",
+        "Басмала (0,48–1,15 с) проявляется за пером справа налево, под ней мелкая подпись. Мягкий тик.",
+        "Шаг (1,25–1,8 с): текст гаснет первым, затем арка надвигается, и через её проём видна главная. Лёгкий толчок."],
+      tech: "Арка: два кубических Безье, обрезка пути (PathMeasure.getSegment / Shape.trim). Проём: тот же путь как маска (BlendMode.Clear / .destinationOut). Басмала: Amiri Quran, проявление маской.",
+      lanes: [["линия арки", 0, 900], ["свет", 300, 1100], ["Басмала", 480, 1150], ["шаг в арку", 1250, 1800]],
+    },
+  };
+
+  /* ---------- 2. Noor ---------- */
+  const noor = {
+    total: 1600, exitAt: 1100, hero: 1080,
+    haptics: [{ at: 60, label: "Мягкое нарастание: проходит свет", ms: [6, 50, 8, 50, 10] }, { at: 760, label: "Тик: свет на надписи", ms: [12] }, { at: 1100, label: "Лёгкий тик: лист становится экраном", ms: [8] }],
+    build() {
+      const P = pal();
+      stage.innerHTML = `<defs>
+          <linearGradient id="litG" gradientUnits="userSpaceOnUse" x1="330" y1="90" x2="-30" y2="560">
+            <stop id="l0" offset="0" stop-color="#fff"/><stop id="l1" offset="0" stop-color="#fff"/><stop id="l2" offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+          <mask id="lit" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="640"><rect width="300" height="640" fill="url(#litG)"/></mask>
+          <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${P.noor}" stop-opacity="0"/><stop offset=".5" stop-color="${P.noor}" stop-opacity=".9"/><stop offset="1" stop-color="${P.noor}" stop-opacity="0"/></linearGradient>
+          <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <rect id="bgR" width="300" height="640" fill="${P.paper}"/>
+        <g id="content" mask="url(#lit)">
+          <rect id="f1" fill="none" stroke="${P.gold}" stroke-width="1.4"/>
+          <rect id="f2" fill="none" stroke="${P.gold}" stroke-width=".6"/>
+          <g id="inner">
+            <text id="bas" x="150" y="300" text-anchor="middle" direction="rtl" font-family="Amiri Quran, Amiri, serif" fill="${P.gold}">${BASMALA}</text>
+            <path d="M 112 330 L 144 330 M 156 330 L 188 330" stroke="${P.gold}" stroke-width=".8" stroke-linecap="round"/>
+            <circle cx="150" cy="330" r="2.2" fill="${P.gold}"/>
+            <text x="150" y="358" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" letter-spacing=".08em" fill="${P.soft}">С ИМЕНЕМ АЛЛАХА</text>
+          </g>
+        </g>
+        <g id="beamWrap" style="mix-blend-mode:${dark ? "screen" : "soft-light"}"><rect id="beam" x="-140" y="-200" width="140" height="1100" fill="url(#beamG)" filter="url(#blur)"/></g>`;
+      fit($("bas"), 200, 30);
+    },
+    draw(t) {
+      const P = pal();
+      const p = lerp(-.12, 1.15, inOut(prog(t, 60, 1050)));
+      set($("l1"), { offset: clamp(p - .02) }); set($("l2"), { offset: clamp(p + .12) });
+      const bx = lerp(330, -30, p), by = lerp(90, 560, p);
+      $("beam").setAttribute("transform", `translate(${bx + 70} ${by}) rotate(37) translate(-70 -550)`);
+      $("beamWrap").style.opacity = (p > -.1 && p < 1.1 ? .9 : 0) * (1 - prog(t, 950, 1100));
+      // frame: from a manuscript page to the phone's own edge
+      const e = inOut(prog(t, 1100, 1550));
+      const fr = (inset) => ({ x: lerp(34 + inset, 0, e), y: lerp(170 + inset, 0, e), width: lerp(232 - 2 * inset, 300, e), height: lerp(300 - 2 * inset, 640, e), rx: lerp(4, 44, e) });
+      set($("f1"), fr(0)); set($("f2"), fr(6));
+      $("f1").style.opacity = $("f2").style.opacity = 1 - prog(t, 1350, 1550);
+      $("inner").style.opacity = 1 - prog(t, 1100, 1220);
+      $("bgR").style.opacity = 1 - prog(t, 1250, 1600);
+    },
+    panel: {
+      name: "Нур",
+      lead: "Лист рукописи в полутени: рамка и Басмала едва видны. Сквозь экран наискосок проходит мягкий луч света, и всё, чего он коснулся, загорается золотом и остаётся светлым. Потом рамка листа расходится до краёв телефона, и лист становится приложением.",
+      steps: ["Полутень (0 с): страница уже на месте, но тусклая, как в тёмной комнате.",
+        "Луч (0,06–1,05 с) идёт сверху справа вниз налево и оставляет за собой свет. В ладони мягкое нарастание, тик в момент, когда луч проходит по надписи.",
+        "Лист → экран (1,1–1,55 с): надпись гаснет, двойная рамка расходится до краёв телефона и скругляется по его углам.",
+        "Фон тает (1,25–1,6 с), под ним главная."],
+      tech: "Освещение: маска с градиентом, край которой едет по диагонали. Луч: размытая полоса со screen или soft-light. Рамка: два прямоугольника, интерполяция геометрии. Идея света по мотивам Nusuk, но без логотипа.",
+      lanes: [["луч света", 60, 1050], ["рамка расходится", 1100, 1550], ["фон тает", 1250, 1600]],
+    },
+  };
+
+  /* ---------- 3. Vine ---------- */
+  const STEM = "M 150 560 C 112 500, 186 440, 150 380 S 122 290, 150 250";
+  const LEAVES = [[.22, -1], [.38, 1], [.54, -1], [.68, 1], [.82, -1]];
+  const vine = {
+    total: 1800, exitAt: 1350, hero: 1300,
+    haptics: [...LEAVES.map(([f], i) => ({ at: Math.round(120 + f * 760) + 40, label: `Лист ${i + 1}: едва заметный тик`, ms: [5] })), { at: 900, label: "Мягкий: слово «Читай»", ms: [14] }, { at: 1350, label: "Лёгкий тик: открытие", ms: [8] }],
+    build() {
+      const P = pal();
+      stage.innerHTML = `<defs>${inkMask("wm")}</defs>
+        <rect id="bgR" width="300" height="640" fill="${P.paper}"/>
+        <g id="plant">
+          <path id="stem" d="${STEM}" fill="none" stroke="${P.leaf}" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+          <g id="leaves"></g>
+          <circle id="bud" r="0" fill="${P.gold}"/>
+          <text id="word" x="150" y="200" text-anchor="middle" direction="rtl" font-family="Aref Ruqaa, serif" font-weight="700" font-size="78" fill="${P.ink}" mask="url(#wm)">اقرأ</text>
+          <text id="cap" x="150" y="600" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" letter-spacing=".08em" fill="${P.soft}">ЧИТАЙ · 96:1</text>
+        </g>`;
+      const stem = $("stem"), L = stem.getTotalLength(), g = $("leaves");
+      this.leaves = LEAVES.map(([f, side]) => {
+        const a = stem.getPointAtLength(L * f), b = stem.getPointAtLength(L * Math.min(1, f + .01));
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + side * 52;
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        el.innerHTML = `<path d="M0 0 C 9 -8, 26 -8, 36 0 C 26 8, 9 8, 0 0 Z" fill="${P.leaf}" opacity=".9"/><path d="M2 0 L 30 0" stroke="${P.paper}" stroke-width=".7" opacity=".6"/>`;
+        g.appendChild(el); return { el, x: a.x, y: a.y, ang, f };
+      });
+      const top = stem.getPointAtLength(L); set($("bud"), { cx: top.x, cy: top.y });
+      this.ww = $("word").getComputedTextLength();
+    },
+    draw(t) {
+      const ps = inOut(prog(t, 120, 880));
+      $("stem").style.strokeDasharray = `${ps} 1`;
+      for (const l of this.leaves) {
+        const st = 120 + l.f * 760, s = outBack(prog(t, st, st + 320));
+        l.el.setAttribute("transform", `translate(${l.x} ${l.y}) rotate(${l.ang}) scale(${Math.max(0, s)})`);
+      }
+      $("bud").setAttribute("r", 4 * outBack(prog(t, 860, 1060)));
+      const xr = 150 + this.ww / 2, xl = 150 - this.ww / 2;
+      moveInk("wm", lerp(xr + 4, xl - 22, inOut(prog(t, 820, 1300))), 22);
+      $("cap").style.opacity = .8 * prog(t, 1100, 1300);
+      const e = prog(t, 1350, 1800);
+      $("plant").setAttribute("transform", `translate(0 ${-26 * inCubic(e)})`);
+      $("plant").style.opacity = 1 - prog(t, 1350, 1600);
+      $("bgR").style.opacity = 1 - prog(t, 1450, 1800);
+    },
+    panel: {
+      name: "Росток",
+      lead: "Хифз растёт как растение. Из нижнего края поднимается тонкий стебель, на нём один за другим раскрываются пять листьев орнамента ислими, на верхушке завязывается золотой бутон, и над ним пером пишется первое ниспосланное слово «اقرأ» (Читай).",
+      steps: ["Стебель (0,12–0,88 с) поднимается S-образной линией.",
+        "Листья раскрываются по очереди, каждый с едва заметным тиком: как будто растение растёт в ладони.",
+        "Бутон и слово (0,82–1,3 с): золотая точка на верхушке, «اقرأ» проявляется справа налево. Мягкий толчок.",
+        "Открытие (1,35–1,8 с): растение поднимается и тает, под ним главная."],
+      tech: "Стебель: один путь с обрезкой; листья: одна форма, повёрнутая по касательной в точке стебля; пружинное раскрытие. «اقرأ»: Aref Ruqaa (OFL), проявление маской.",
+      lanes: [["стебель", 120, 880], ["листья", 160, 1100], ["слово", 820, 1300], ["открытие", 1350, 1800]],
+    },
+  };
+
+  const V = { arch, noor, vine };
+  let cur = "arch", speed = 1, short = false, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, start = 0, base = 0, fired = new Set(), raf = 0, done = false;
+  $("rm").setAttribute("aria-pressed", reduce);
+  const SHORT_HOLD = 300, SHORT_EXIT = 450;
+  const length = v => reduce ? 950 : short ? SHORT_HOLD + SHORT_EXIT : v.total;
+  // Short daily version: the finished frame fades in, then the exit plays compressed.
+  const mapT = (v, t) => {
+    if (reduce || !short) return t;
+    return t < SHORT_HOLD ? v.hero : v.exitAt + (t - SHORT_HOLD) * (v.total - v.exitAt) / SHORT_EXIT;
+  };
+  const hapticsFor = v => reduce ? [] : short ? [{ at: SHORT_HOLD, label: "Один лёгкий тик", ms: [10] }] : v.haptics;
+
+  function renderPanel() {
+    const v = V[cur], P = v.panel, T = length(v);
+    const lanes = short || reduce
+      ? `<div class="lane"><div class="seg" style="left:0;width:${(reduce ? 250 : SHORT_HOLD) / T * 100}%">проявление</div></div><div class="lane"><div class="seg" style="left:${(reduce ? 700 : SHORT_HOLD) / T * 100}%;width:${(reduce ? 250 : SHORT_EXIT) / T * 100}%">${reduce ? "растворение" : "открытие"}</div></div>`
+      : P.lanes.map(([n, a, b]) => `<div class="lane"><div class="seg" style="left:${a/T*100}%;width:${(b-a)/T*100}%">${n}</div></div>`).join("");
+    const ticks = hapticsFor(v).map(h => `<div class="tick" style="left:${h.at/T*100}%" title="${h.label}"></div>`).join("");
+    const fmt = ms => (ms / 1000).toFixed(2).replace(".", ",") + " с";
+    panel.innerHTML = `<h2>${P.name}</h2><p class="lead">${P.lead}</p>
+      <h3>Тайминг и отклик · ${short ? "каждый день" : reduce ? "меньше движения" : "полная версия"}</h3>
+      <div><div class="lanes">${lanes}<div class="lane">${ticks}</div><div class="playhead" id="ph"></div></div><div class="scale"><span>0</span><span>${fmt(T / 2)}</span><span>${fmt(T)}</span></div></div>
+      <h3>По шагам</h3><ol>${P.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+      <h3>Как сделать</h3><p>${P.tech}</p>
+      <p>Полная версия: первый запуск и первый запуск после обновления. Каждый день: готовый кадр и короткое открытие, 0,75 с, один тик. Тёплый запуск: без сплэша. Касание сразу открывает. «Меньше движения»: кадр проявляется и тает, без вибрации.</p>`;
+  }
+
+  function fire(h) {
+    chip.textContent = h.label; chip.classList.add("on");
+    clearTimeout(fire.t); fire.t = setTimeout(() => chip.classList.remove("on"), 600 * speed);
+    phone.classList.remove("buzz"); void phone.offsetWidth; phone.classList.add("buzz");
+    try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(h.ms); } catch (e) {}
+  }
+
+  function frame(now) {
+    const v = V[cur], t = (now - start) / speed + base, T = length(v);
+    for (const h of hapticsFor(v)) if (t >= h.at && !fired.has(h)) { fired.add(h); fire(h); }
+    if (reduce) { v.draw(v.hero); stage.style.opacity = prog(t, 0, 250) * (1 - prog(t, 700, 950)); }
+    else { stage.style.opacity = short ? prog(t, 0, 200) || (t > 0 ? 1 : 0) : 1; v.draw(mapT(v, Math.min(t, T))); }
+    stage.style.visibility = t >= T ? "hidden" : "visible";
+    const ph = $("ph"); if (ph) ph.style.left = Math.min(100, t / T * 100) + "%";
+    if (t < T + 30) raf = requestAnimationFrame(frame); else done = true;
+  }
+  function play() {
+    cancelAnimationFrame(raf); fired = new Set(); base = 0; done = false;
+    stage.style.visibility = "visible"; stage.style.opacity = 1;
+    V[cur].build(); renderPanel(); start = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  phone.addEventListener("click", () => {
+    if (done) return play();
+    const v = V[cur], now = performance.now(), t = (now - start) / speed + base;
+    if (reduce || short) return;
+    if (t < v.exitAt) { for (const h of v.haptics) if (h.at < v.exitAt) fired.add(h); base = v.exitAt; start = now; }
+  });
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); cur = b.dataset.v; play();
+  });
+  $("replay").onclick = play;
+  $("mode").onclick = e => { short = !short; e.currentTarget.setAttribute("aria-pressed", short); play(); };
+  $("slow").onclick = e => { speed = speed === 1 ? 4 : 1; e.currentTarget.setAttribute("aria-pressed", speed !== 1); play(); };
+  $("theme").onclick = e => { dark = phone.classList.toggle("dark"); e.currentTarget.setAttribute("aria-pressed", dark); play(); };
+  $("rm").onclick = e => { reduce = !reduce; e.currentTarget.setAttribute("aria-pressed", reduce); play(); };
+  const fontsReady = document.fonts ? Promise.all([document.fonts.load('30px "Amiri Quran"'), document.fonts.load('700 78px "Aref Ruqaa"')]).catch(() => {}) : Promise.resolve();
+  fontsReady.then(() => setTimeout(play, 250));
+})();
+</script>

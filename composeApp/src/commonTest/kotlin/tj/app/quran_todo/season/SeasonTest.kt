@@ -294,13 +294,13 @@ class SeasonNotificationsTest {
     }
 
     @Test
-    fun onlyRamadanIsOnByDefault() {
+    fun allAreOnByDefault() {
         val store = MemoryKeyValueStore()
         val prefs = SeasonPrefs(store)
-        assertEquals(setOf(SeasonNotifyKind.RAMADAN), prefs.notify.value)
-        prefs.setNotify(SeasonNotifyKind.FRIDAY, true)
+        assertEquals(SeasonNotifyKind.entries.toSet(), prefs.notify.value)
+        prefs.setNotify(SeasonNotifyKind.FRIDAY, false)
         prefs.setNotify(SeasonNotifyKind.RAMADAN, false)
-        assertEquals(setOf(SeasonNotifyKind.FRIDAY), SeasonPrefs(store).notify.value)
+        assertEquals(SeasonNotifyKind.entries.toSet() - SeasonNotifyKind.FRIDAY - SeasonNotifyKind.RAMADAN, SeasonPrefs(store).notify.value)
     }
 
     @Test

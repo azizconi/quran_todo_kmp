@@ -14,6 +14,9 @@ struct MainTabs: View {
     @State private var prefs = FlowState(IosUi.shared.todayPrefs.settings)
     @State private var tabs: [AppTab] = MainTabs.order(of: IosUi.shared.todayPrefs.settings.value)
     @State private var launched = false
+    #if DEBUG
+    @State private var debugTour = false
+    #endif
     @Namespace private var zoomNamespace
 
     private static func order(of settings: TodaySettings) -> [AppTab] {
@@ -68,18 +71,26 @@ struct MainTabs: View {
                 TarawihScreen()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(VoiceCopy.of(copy.language).close) { Track.tap("shell_show_tarawih"); router.showTarawih = false }
+                            Button(VoiceCopy.of(copy.language).close) { Track.tap("tarawih_close"); router.showTarawih = false }
                         }
                     }
             }
+            // The app's toast host sits under this cover: «Night saved» and «The imam wasn't heard» need their own.
+            .qhToastHost(env.toaster)
             .trackCover(AnalyticsScreens.shared.TARAWIH)
         }
         .fullScreenCover(isPresented: $router.showPaywall) { PaywallView() }
+        #if DEBUG
+        // `-plusTour YES` at launch opens the Hifz+ showcase (checks without the banner carousel).
+        .fullScreenCover(isPresented: $debugTour) { HifzPlusTour { debugTour = false } }
+        #endif
         .onChange(of: router.showLesson) { _, _ in log(currentScreen) }
         .onChange(of: router.pendingListen) { _, request in if request != nil { consumeListen() } }
         .onAppear {
             IosAyahNotif.shared.recordOpenDay()
             #if DEBUG
+            if UserDefaults.standard.bool(forKey: "plusTour") { debugTour = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { TouchShow.attachIfAsked() }
             if let url = UserDefaults.standard.string(forKey: "s5route").flatMap(URL.init(string:)) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { _ = router.open(url: url) }
             }

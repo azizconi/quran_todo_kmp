@@ -70,11 +70,19 @@ struct MushafPageView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(copy.pages.pageOf(page: Int32(page)))
-        .task(id: "\(page)-\(attempt)-\(active)") {
+        .task(id: "\(page)-\(attempt)-\(active)-\(model.edition.value.key)") {
             guard active else { return }
             model.vm.ensureText(page: Int32(page))
-            if case .ready = state { return }
-            if let data = await MushafPageService.shared.load(page, force: attempt > 0) { state = .ready(data) } else { state = .missing }
+            // Another font of the mushaf (the «Aa» sheet): the page keeps what it shows until the new font is there.
+            if case .ready(let shown) = state, shown.edition == model.edition.value { return }
+            if let data = await MushafPageService.shared.load(page, force: attempt > 0) {
+                state = .ready(data)
+            } else if case .ready = state {
+                // Not reachable in the new font: the placeholder, as for any page that cannot be had.
+                state = .missing
+            } else {
+                state = .missing
+            }
         }
     }
 
@@ -86,7 +94,7 @@ struct MushafPageView: View {
         let textReady = !model.arabicNames.value.isEmpty && model.textPages.value.contains(KotlinInt(int: Int32(page)))
         let sharp = zoom >= 1.5 && looks.isEmpty
         // The looks of the ayahs are not in the key: hiding, opening and colouring a word are SwiftUI changes of its image.
-        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(sharp)"
+        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(sharp)-\(data.fontPath)"
         let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: sprites?.layout.glyphSize ?? glyph, lineCount: Int(data.page.lineCount))
         ZStack(alignment: .topLeading) {
             if let sprites {
@@ -171,7 +179,7 @@ struct MushafPageView: View {
                 let center = areaTop + CGFloat(w.line - 1) * slot + slot * 0.5
                 ZStack(alignment: .topLeading) {
                     Image(uiImage: sprite.image)
-                        .renderingMode(sprite.isMarker ? .original : .template)
+                        .renderingMode(sprite.isMarker || (sprite.isColored && !(look == .hard || isWrong || isHinted)) ? .original : .template)
                         .resizable()
                         .foregroundStyle(color)
                         .frame(width: sprite.image.size.width, height: sprite.image.size.height)
@@ -183,8 +191,10 @@ struct MushafPageView: View {
                         .offset(x: left + w.x - sprite.pad, y: center - sprite.image.size.height / 2)
                     if letters {
                         // Only the first letter, in ink, at the size and face of the page, at the right edge of the word's place.
-                        let font = UIFont(name: w.fontName, size: w.size) ?? .systemFont(ofSize: w.size)
-                        Text(MemoryVeils.shared.firstLetter(word: w.text))
+                        // A printed page draws glyph codes: the letter comes from the bundled text, in the Madinah face, at the reading size.
+                        let size = w.readingFont == w.fontName ? w.size : w.size * 0.8
+                        let font = UIFont(name: w.readingFont, size: size) ?? .systemFont(ofSize: size)
+                        Text(MemoryVeils.shared.firstLetter(word: w.reading))
                             .font(Font(font as CTFont))
                             .foregroundStyle(c.ink)
                             .frame(width: w.width, height: font.lineHeight, alignment: .trailing)
@@ -199,19 +209,22 @@ struct MushafPageView: View {
     }
 
     private func render(data: MushafPageData, size: CGSize, bodyHeight: CGFloat, block: CGFloat, glyph: CGFloat, sharp: Bool) async {
-        let prefs = ReadingPrefs.shared
         let ink = PageInk(qh.colors)
         let dark = qh.isDark
+        // A colour font (the tajweed one) in the palette of the theme.
+        let colored = data.edition.colored
+        let data = data.with(fontName: data.fontName(dark: dark))
         // Zoomed in, the one page in view is drawn at twice the pixel density (never more); the images are scaled up on the screen.
         let scale = UIScreen.main.scale * (sharp ? 2 : 1)
         var texts: [AyahRef: [String]] = [:]
-        // The Madinah face has no usable glyph for U+06DF: draw the sukun that stands for it, as the list reader does (ReaderModel).
-        let madinah = prefs.face == .madinah
+        // The page is printed: the glyphs of its own KFGQPC font, as on paper (owner 2026-12-03: the reading face left wide gaps on the
+        // mushaf lines and small letters; the font of the settings is for the list reader only). The bundled text only feeds the
+        // first-letter veil, drawn in the Madinah face, which has no usable glyph for U+06DF: the sukun that stands for it (ReaderModel).
         for (k, v) in model.vm.wordTexts(page: data.page) {
-            texts[AyahRef(k)] = madinah ? v.map { $0.replacingOccurrences(of: "\u{06DF}", with: "\u{0652}") } : v
+            texts[AyahRef(k)] = v.map { $0.replacingOccurrences(of: "\u{06DF}", with: "\u{0652}") }
         }
         let names = model.arabicNames.value
-        let face = prefs.face
+        let face: QhQuranFace? = nil
         let old = sprites
         let oldArt = lineArt
         // Measured and drawn off the main thread, so turning focus on or off never stalls the animation of the lines.
@@ -229,7 +242,7 @@ struct MushafPageView: View {
                 let art = oldArt ?? MushafRenderer.lineArt(built, width: size.width, ink: ink, scale: scale)
                 return (PageSprites(layout: built, words: old.words, scale: scale, isDark: dark, version: old.version), art, true)
             }
-            let words = MushafRenderer.sprites(built, ink: ink, scale: scale)
+            let words = MushafRenderer.sprites(built, ink: ink, scale: scale, colored: colored)
             let art = MushafRenderer.lineArt(built, width: size.width, ink: ink, scale: scale)
             return (PageSprites(layout: built, words: words, scale: scale, isDark: dark, version: (old?.version ?? 0) + 1), art, false)
         }.value

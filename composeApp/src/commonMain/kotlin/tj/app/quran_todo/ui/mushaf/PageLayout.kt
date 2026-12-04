@@ -24,6 +24,12 @@ class PlacedWord(
     val width: Float,
     /** The sign of an ayah end drawn as a plain circle round the number ([layout] is the number): [width] is the diameter of the circle. */
     val isMarker: Boolean = false,
+    /**
+     * The word as letters for the first-letter veil of «По памяти» on a printed page ([layout] is then a glyph of the page font, not
+     * letters): the bundled text and the style to draw it in (the Madinah face at the reading size). Null when [layout] is the text itself.
+     */
+    val veilText: String? = null,
+    val veilStyle: TextStyle? = null,
 )
 
 /** A text that stands alone on its line, centred: the name in a header, the Bismillah. */
@@ -132,6 +138,8 @@ fun buildPageLayout(
     val measurer = TextMeasurer(resolver, density, LayoutDirection.Ltr, 0)
     val glyphStyle = TextStyle(fontFamily = pageFont, fontSize = with(density) { glyphSize.toSp() })
     val textStyle = textFont?.let { TextStyle(fontFamily = it, fontSize = with(density) { (glyphSize * TEXT_FONT_SCALE).toSp() }) }
+    // A printed page (no [textFont]): [wordText] only gives the letters of the first-letter veil, drawn in [hafs].
+    val veilStyle = if (textFont == null) TextStyle(fontFamily = hafs, fontSize = with(density) { (glyphSize * TEXT_FONT_SCALE).toSp() }) else null
     val unbounded = Constraints()
 
     val glyphs = HashMap<String, TextLayoutResult>()
@@ -207,6 +215,8 @@ fun buildPageLayout(
             placed += PlacedWord(
                 word, item.line.number, item.layouts[index], xs[index], item.widths[index],
                 isMarker = textStyle != null && word.isAyahEnd,
+                veilText = if (veilStyle != null && !word.isAyahEnd) wordText(word) else null,
+                veilStyle = veilStyle,
             )
         }
     }

@@ -1,0 +1,502 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lantern mix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'AmiriQuran';
+  src: url('file:///Users/azizjon/projects/quran_todo_kmp/composeApp/src/commonMain/composeResources/font/amiri_quran.ttf');
+  font-display: block;
+}
+:root { --accent: #E8C47E; --accent-soft: #DDB76A; --ivory: #F6F0E2; }
+html, body { margin: 0; padding: 0; background: #040C0A; }
+#stage { position: relative; width: 1200px; height: 600px; overflow: hidden; background: #040C0A; }
+#art, #grain { position: absolute; inset: 0; }
+#grain { mix-blend-mode: overlay; opacity: .55; pointer-events: none; }
+#copy { position: absolute; left: 78px; bottom: 128px; width: 604px; }
+h1 {
+  margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  font-size: 148px; line-height: .9; letter-spacing: -1.5px; color: var(--ivory);
+  text-shadow: 0 0 40px rgba(255, 235, 190, .10); white-space: nowrap;
+}
+.dot {
+  display: inline-block; width: .15em; height: .15em; border-radius: 50%;
+  background: var(--accent); margin-left: .06em; vertical-align: baseline;
+  box-shadow: 0 0 18px 2px var(--accent), 0 0 46px 6px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.sub { margin: 30px 0 0; font-family: 'Manrope', sans-serif; font-weight: 600;
+  font-size: 46px; line-height: 1.12; letter-spacing: -.5px; text-wrap: balance; }
+.sub span { display: block; }
+.s1 { color: var(--ivory); }
+.s2 { color: var(--accent-soft); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="art" width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg id="grain" width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+    <filter id="g" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  1.2 0 0 0 -.35"/>
+    </filter>
+    <rect width="1200" height="600" filter="url(#g)"/>
+  </svg>
+  <div id="copy"><h1 id="h"></h1><div class="sub" id="s"></div></div>
+</div>
+<script src="copy.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const key = q.get('k') || 'lesson';
+const lang = q.get('l') || 'ru';
+const C = window.COPY[key][lang];
+const GOLD = key === 'ramadan' || key === 'hifz_plus';
+const th = GOLD
+  ? { accent: '#F0CB84', soft: '#DDB76A', light: '255,214,150' }
+  : { accent: '#6FE0B5', soft: '#58CDA2', light: '110,222,178' };
+document.documentElement.style.setProperty('--accent', th.accent);
+document.documentElement.style.setProperty('--accent-soft', th.soft);
+// DAWN: the daytime sibling (ivory paper, morning light, deep-green ink arch). MIRROR: arch left, words right.
+const DAWN = ['lesson', 'feed', 'report'].includes(key);
+const MIRROR = key === 'report';
+if (DAWN) {
+  const st = document.createElement('style');
+  st.textContent = `#stage{background:#F7F1E4} h1{color:#13241E;text-shadow:none} .s1{color:#34433C} .s2{color:#0E6B52}
+    .dot{background:#B8862F;box-shadow:0 0 10px 1px rgba(214,160,70,.55),0 0 26px 4px rgba(240,190,100,.35)}
+    #grain{opacity:.32}`;
+  document.head.appendChild(st);
+}
+if (MIRROR) document.getElementById('copy').style.left = '520px';
+
+// ---------- copy + fitting ----------
+const hEl = document.getElementById('h'), sEl = document.getElementById('s'), copy = document.getElementById('copy');
+sEl.innerHTML = `<span class="s1">${C.sub1}</span>` + (C.sub2 ? `<span class="s2">${C.sub2}</span>` : '');
+const MAXW = MIRROR ? 1122 - 520 : 730 - 48 - 78;   // 48px air from the arch's outer hairline
+const TOP = 58;                       // highest point the copy block may reach
+function setHead(lines) {
+  hEl.innerHTML = lines.map((t, i) => `<span class="ln">${t}${i === lines.length - 1 ? '<span class="dot"></span>' : ''}</span>`).join('<br>');
+}
+function headW() { return Math.max(...[...hEl.querySelectorAll('.ln')].map(e => e.getBoundingClientRect().width)); }
+function shrinkHead(min) {
+  let fs = 148; hEl.style.fontSize = fs + 'px';
+  while (fs > min && headW() > MAXW) { fs -= 2; hEl.style.fontSize = fs + 'px'; }
+  return headW() <= MAXW;
+}
+function fit() {
+  const words = C.word.split(' ');
+  setHead([C.word]);
+  if (!shrinkHead(112) && words.length > 1) {
+    // two lines, balanced at the space nearest the middle
+    let best = 1, bd = 1e9;
+    for (let i = 1; i < words.length; i++) {
+      const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
+      if (d < bd) { bd = d; best = i; }
+    }
+    setHead([words.slice(0, best).join(' '), words.slice(best).join(' ')]);
+    shrinkHead(112);
+  }
+  let ss = 46; sEl.style.fontSize = ss + 'px'; sEl.style.whiteSpace = 'nowrap';
+  const subW = () => Math.max(...[...sEl.querySelectorAll('span')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));
+  while (subW() > MAXW && ss > 40) { ss -= 1; sEl.style.fontSize = ss + 'px'; }
+  if (subW() > MAXW) sEl.style.whiteSpace = 'normal';
+  const tooTall = () => copy.getBoundingClientRect().top < TOP;
+  while (tooTall() && ss > 40) { ss -= 1; sEl.style.fontSize = ss + 'px'; }
+  let fs = parseFloat(hEl.style.fontSize);
+  while (tooTall() && fs > 112) { fs -= 2; hEl.style.fontSize = fs + 'px'; }
+  document.title = `fit h=${hEl.style.fontSize} s=${ss}`;
+  window.FIT = { h: parseFloat(hEl.style.fontSize), s: ss, top: copy.getBoundingClientRect().top,
+    hw: headW(), sw: Math.max(...[...sEl.querySelectorAll('span')].map(e => e.getBoundingClientRect().width)) };
+}
+fit(); document.fonts.ready.then(fit);
+
+// ---------- the room and the mihrab (identical in every banner) ----------
+const CX = MIRROR ? 325 : 875, SPRING = 318, FLOOR = 520, HALF = 130, R = 200;
+function arch(off) {
+  const L = CX - HALF - off, Rt = CX + HALF + off, r = R + off;
+  const apex = SPRING - Math.sqrt(r * r - (r - HALF - off) ** 2);
+  return { d: `M${L},${FLOOR} L${L},${SPRING} A${r},${r} 0 0 1 ${CX},${apex.toFixed(2)} A${r},${r} 0 0 1 ${Rt},${SPRING} L${Rt},${FLOOR}`, apex, L, Rt };
+}
+const inner = arch(0), outer = arch(15);
+const rgb = th.light;
+const IV = '#F6F0E2';
+let s = `
+<defs>
+  <radialGradient id="room" cx="${CX}" cy="380" r="560" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1F19"/><stop offset=".55" stop-color="#06120F"/><stop offset="1" stop-color="#030908"/>
+  </radialGradient>
+  <radialGradient id="wall" cx="${CX}" cy="400" r="380" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".2"/><stop offset=".6" stop-color="rgb(${rgb})" stop-opacity=".04"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="niche" cx="${CX}" cy="${GOLD ? 290 : 330}" r="${GOLD ? 250 : 240}" gradientUnits="userSpaceOnUse">
+    ${GOLD
+      ? '<stop offset="0" stop-color="#FFE3AA" stop-opacity=".62"/><stop offset=".3" stop-color="#F2C06A" stop-opacity=".3"/><stop offset=".7" stop-color="#B9802F" stop-opacity=".12"/><stop offset="1" stop-color="#6E4718" stop-opacity=".08"/>'
+      : `<stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".40"/><stop offset=".45" stop-color="rgb(${rgb})" stop-opacity=".13"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity=".02"/>`}
+  </radialGradient>
+  <linearGradient id="fall" x1="0" y1="${SPRING}" x2="0" y2="${FLOOR}" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="${GOLD ? '#F2C06A' : `rgb(${rgb})`}" stop-opacity="0"/><stop offset="1" stop-color="${GOLD ? '#F6CB7C' : `rgb(${rgb})`}" stop-opacity="${GOLD ? '.16' : '.07'}"/>
+  </linearGradient>
+  <linearGradient id="refl" x1="0" y1="${FLOOR}" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".22"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="horizon" x1="78" y1="0" x2="1116" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#DDB76A" stop-opacity="0"/>
+    <stop offset=".35" stop-color="#DDB76A" stop-opacity=".22"/>
+    <stop offset=".72" stop-color="rgb(${rgb})" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#DDB76A" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="trail" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity="0"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity=".28"/>
+  </linearGradient>
+  <linearGradient id="slab" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".34"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity=".10"/>
+  </linearGradient>
+  <radialGradient id="vig" cx="600" cy="320" r="760" gradientUnits="userSpaceOnUse">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>
+  </radialGradient>
+  <radialGradient id="corner" cx="1200" cy="0" r="300" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#020706" stop-opacity=".9"/><stop offset="1" stop-color="#020706" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipArch"><path d="${inner.d} Z"/></clipPath>
+  <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<rect width="1200" height="600" fill="url(#room)"/>
+<rect width="1200" height="600" fill="url(#wall)"/>
+${GOLD ? `<path d="${inner.d} Z" fill="#140D05" opacity=".85"/>` : ''}
+<path d="${inner.d} Z" fill="url(#niche)"/>
+<rect x="${inner.L}" y="${SPRING}" width="${HALF * 2}" height="${FLOOR - SPRING}" fill="url(#fall)" clip-path="url(#clipArch)"/>
+<path d="${inner.d}" fill="none" stroke="rgb(${rgb})" stroke-width="8" opacity=".55" filter="url(#blur14)"/>
+<path d="${inner.d}" fill="none" stroke="rgb(${rgb})" stroke-width="3" opacity=".7" filter="url(#blur3)"/>
+<path d="${inner.d}" fill="none" stroke="#FFF1D2" stroke-width="1.6" opacity=".95"/>
+<path d="${outer.d}" fill="none" stroke="#DDB76A" stroke-width="1.2" opacity=".55"/>
+<ellipse cx="${CX}" cy="${FLOOR + 2}" rx="250" ry="16" fill="rgb(${rgb})" opacity=".45" filter="url(#blur14)"/>
+<ellipse cx="${CX}" cy="${FLOOR + 1}" rx="140" ry="5" fill="rgb(${rgb})" opacity=".6" filter="url(#blur6)"/>
+<rect x="78" y="${FLOOR}" width="1036" height="1.4" fill="url(#horizon)"/>
+<path d="M${inner.L},${FLOOR + 2} L${inner.Rt},${FLOOR + 2} L${inner.Rt + 40},600 L${inner.L - 40},600 Z" fill="url(#refl)" filter="url(#blur14)"/>
+`;
+if (DAWN) s = dawnRoom();
+function dawnRoom() {
+  const hx0 = MIRROR ? 1 : 0, hx1 = MIRROR ? 0 : 1;
+  return `
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#F1E8D6"/>
+  </linearGradient>
+  <radialGradient id="morning" cx="${CX}" cy="330" r="560" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFE2A6" stop-opacity=".55"/><stop offset=".45" stop-color="#FCE8C4" stop-opacity=".22"/><stop offset="1" stop-color="#FCE8C4" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="nicheD" x1="0" y1="${inner.apex}" x2="0" y2="${FLOOR}" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFFBF2"/><stop offset=".55" stop-color="#FDF0D6"/><stop offset="1" stop-color="#F9DDA6"/>
+  </linearGradient>
+  <radialGradient id="sunD" cx="${CX}" cy="${FLOOR}" r="240" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFD58A" stop-opacity=".85"/><stop offset=".5" stop-color="#FFE3AE" stop-opacity=".35"/><stop offset="1" stop-color="#FFF3DA" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="horizon" x1="78" y1="0" x2="1122" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="${hx0}" stop-color="#A97B2C" stop-opacity="0"/>
+    <stop offset="${MIRROR ? .72 : .28}" stop-color="#A97B2C" stop-opacity=".35"/>
+    <stop offset="${MIRROR ? .28 : .72}" stop-color="#A97B2C" stop-opacity=".9"/>
+    <stop offset="${hx1}" stop-color="#A97B2C" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="vig" cx="600" cy="300" r="760" gradientUnits="userSpaceOnUse">
+    <stop offset=".6" stop-color="#C9B48C" stop-opacity="0"/><stop offset="1" stop-color="#C9B48C" stop-opacity=".35"/>
+  </radialGradient>
+  <radialGradient id="corner" cx="1200" cy="0" r="10"><stop offset="0" stop-opacity="0"/></radialGradient>
+  <clipPath id="clipArch"><path d="${inner.d} Z"/></clipPath>
+  <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<rect width="1200" height="600" fill="url(#paper)"/>
+<rect width="1200" height="600" fill="url(#morning)"/>
+<!-- the arch is a window of morning: paper relief shadow, warm light inside, ink + gold lines -->
+<path d="${outer.d} Z" fill="#0E4A3A" opacity=".10" transform="translate(6,8)" filter="url(#blur14)"/>
+<path d="${inner.d} Z" fill="url(#nicheD)"/>
+<path d="${inner.d} Z" fill="url(#sunD)"/>
+<path d="${inner.d}" fill="none" stroke="#FFFFFF" stroke-width="7" opacity=".7" filter="url(#blur6)"/>
+<path d="${inner.d}" fill="none" stroke="#0E4A3A" stroke-width="2.4"/>
+<path d="${outer.d}" fill="none" stroke="#A97B2C" stroke-width="1.3" opacity=".85"/>
+<!-- light spilling onto the floor toward us, and the horizon hairline -->
+<ellipse cx="${CX}" cy="${FLOOR + 4}" rx="260" ry="18" fill="#F6C46E" opacity=".38" filter="url(#blur14)"/>
+<ellipse cx="${CX}" cy="${FLOOR + 1}" rx="140" ry="4" fill="#FFE2A0" opacity=".9" filter="url(#blur3)"/>
+<rect x="78" y="${FLOOR}" width="1044" height="1.4" fill="url(#horizon)"/>
+<path d="M${inner.L},${FLOOR + 2} L${inner.Rt},${FLOOR + 2} L${inner.Rt + 50},600 L${inner.L - 50},600 Z" fill="#F6CF88" opacity=".22" filter="url(#blur14)"/>
+`;
+}
+
+// ---------- helpers for the inner motifs ----------
+const glow = (inner, op = .9, f = 'blur6') => `<g filter="url(#${f})" opacity="${op}">${inner}</g>${inner}`;
+const halo = (cx, cy, rx, ry, op = .28) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgb(${rgb})" opacity="${op}" filter="url(#blur30)"/>`;
+const bar = (x, y, w, h, fill, op = 1) => `<rect x="${x.toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${fill}" opacity="${op}"/>`;
+const arabic = (word, y = 470, size = 72) => `<text x="${CX}" y="${y}" text-anchor="middle" font-family="AmiriQuran" font-size="${size}" fill="${GOLD ? '#F7DFA8' : '#B4F0D8'}">${word}</text>`;
+const LIGHT = `rgb(${rgb})`, CORE = GOLD ? '#FFF4DC' : '#EFFFF8';
+// a "line of words": deterministic segments
+function wordsLine(x0, x1, y, h, seed, fill, op) {
+  let out = '', x = x1, k = seed;
+  const ws = [34, 22, 46, 18, 30, 26, 40, 14, 28];
+  while (x > x0 + 8) {
+    const w = Math.min(ws[k % ws.length], x - x0);
+    out += bar(x - w, y, w, h, fill, op); x -= w + 9; k++;
+  }
+  return out;
+}
+
+const M = {
+  ramadan() {
+    const cx = CX, cy = 280, r = 54;
+    return `<defs><mask id="moon"><rect width="1200" height="600" fill="#000"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/><circle cx="${cx + 19}" cy="${cy - 12}" r="${r - 3}" fill="#000"/></mask></defs>
+      <circle cx="${cx}" cy="${cy}" r="88" fill="${LIGHT}" opacity=".26" filter="url(#blur30)"/>
+      <g mask="url(#moon)" filter="url(#blur6)" opacity=".9"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${LIGHT}"/></g>
+      <g mask="url(#moon)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${CORE}"/></g>
+      ${arabic('رمضان', 452)}`;
+  },
+  memory_mode() {
+    const x0 = CX - 88, x1 = CX + 88, yW = 304;
+    let o = '';
+    for (const [y, op, broken] of [[224, .5, 0], [254, .55, 1], [354, .34, 1], [384, .18, 0]]) {
+      if (broken) {
+        let x = x0, k = 0; const segs = [38, 24, 16, 30, 12, 22, 10, 18];
+        while (x < x1 - 2) { const w = Math.min(segs[k % 8], x1 - x); o += bar(x, y, w, 4, LIGHT, op); x += w + 7 + (k % 3) * 3; k++; }
+      } else o += bar(x0, y, x1 - x0, 4, IV, op);
+    }
+    let bars = ''; const n = 27, gap = (x1 - x0) / (n - 1);
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), env = Math.sin(Math.PI * t) ** .8, rp = .55 + .45 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .63));
+      const h = Math.max(5, 76 * env * rp);
+      bars += `<rect x="${(x0 + i * gap - 2.25).toFixed(2)}" y="${(yW - h / 2).toFixed(2)}" width="4.5" height="${h.toFixed(2)}" rx="2.25"/>`;
+    }
+    return o + halo(CX, yW, 125, 52, .3) + `<g fill="${LIGHT}" filter="url(#blur6)" opacity=".9">${bars}</g><g fill="${CORE}">${bars}</g>` + arabic('حفظ');
+  },
+  lesson() {
+    // three stacked light bars: new (bright), recent, review
+    const x0 = CX - 92, w = 184, h = 46;
+    const rows = [[226, 1, .62], [296, .62, .45], [366, .36, .8]];
+    let o = halo(CX, 230, 110, 40, .3);
+    rows.forEach(([y, op, fillFrac], i) => {
+      o += `<rect x="${x0}" y="${y - h / 2}" width="${w}" height="${h}" rx="16" fill="${LIGHT}" opacity="${.10 * op + .04}" stroke="${LIGHT}" stroke-opacity="${.55 * op + .15}" stroke-width="1.4"/>`;
+      const inner = bar(x0 + 16, y, (w - 32) * fillFrac, 8, i === 0 ? CORE : LIGHT, i === 0 ? 1 : op);
+      o += i === 0 ? glow(inner) : inner;
+    });
+    return o + arabic('درس', 474);
+  },
+  plan() {
+    // a ring of 30 days, two thirds walked, a rhombus marker at the finish
+    const cx = CX, cy = 290, r = 82, n = 30, span = 300, start = -90 - span / 2 + 180; // gap at the top
+    let done = '', todo = '';
+    for (let i = 0; i < n; i++) {
+      const a = (start + i * span / (n - 1)) * Math.PI / 180;
+      const x1 = cx + Math.cos(a) * (r - 9), y1 = cy + Math.sin(a) * (r - 9), x2 = cx + Math.cos(a) * (r + 9), y2 = cy + Math.sin(a) * (r + 9);
+      const seg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke-linecap="round" stroke-width="4"/>`;
+      if (i < 20) done += seg; else todo += seg;
+    }
+    const ae = (start + span) * Math.PI / 180, mx = cx + Math.cos(ae) * r, my = cy + Math.sin(ae) * r;
+    const rh = `<path d="M${mx},${my - 13} L${mx + 9},${my} L${mx},${my + 13} L${mx - 9},${my} Z" fill="${CORE}"/>`;
+    return halo(cx, cy, 110, 100, .22)
+      + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${LIGHT}" stroke-opacity=".18" stroke-width="1"/>`
+      + glow(`<g stroke="${CORE}">${done}</g>`, .8)
+      + `<g stroke="${IV}" opacity=".16">${todo}</g>`
+      + glow(rh, 1) + arabic('ختم', 446, 64);
+  },
+  follow() {
+    // a page; one line lit, its light trailing down the page
+    const x0 = CX - 88, x1 = CX + 88, ys = [232, 266, 300, 334, 368, 402], lit = 3;
+    let o = '';
+    ys.forEach((y, i) => {
+      if (i === lit) return;
+      o += wordsLine(x0, x1, y, 5, i * 2, IV, i < lit ? .5 : .2);
+    });
+    const y = ys[lit];
+    o += `<rect x="${x0 - 12}" y="${ys[0] - 10}" width="${x1 - x0 + 24}" height="${y - ys[0] - 4}" rx="10" fill="url(#trail)" opacity=".55"/>`;
+    o += halo(CX, y, 120, 26, .4);
+    o += `<rect x="${x0 - 12}" y="${y - 16}" width="${x1 - x0 + 24}" height="32" rx="12" fill="${LIGHT}" opacity=".22" stroke="${LIGHT}" stroke-opacity=".7" stroke-width="1.4"/>`;
+    o += glow(wordsLine(x0, x1, y, 6, lit * 2, CORE, 1));
+    return o + arabic('اقرأ', 482, 56);
+  },
+  listen() {
+    // a voice and its echo: rings around a small source, and a short wave beneath
+    const cx = CX, cy = 296;
+    let rings = '';
+    [26, 50, 76, 102].forEach((r, i) => {
+      rings += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i === 0 ? CORE : LIGHT}" stroke-width="${i === 0 ? 2.4 : 1.6}" opacity="${[1, .7, .42, .2][i]}"/>`;
+    });
+    let wv = '';
+    for (let i = 0; i < 15; i++) {
+      const t = i / 14, h = Math.max(5, 34 * Math.sin(Math.PI * t) * (.5 + .5 * Math.abs(Math.sin(i * 1.3))));
+      wv += `<rect x="${(cx - 63 + i * 9 - 2).toFixed(1)}" y="${(450 - h / 2).toFixed(1)}" width="4" height="${h.toFixed(1)}" rx="2"/>`;
+    }
+    return halo(cx, cy, 120, 110, .3) + `<g clip-path="url(#clipArch)">${glow(rings, .8)}</g>`
+      + glow(`<circle cx="${cx}" cy="${cy}" r="9" fill="${CORE}"/>`, 1)
+      + `<g fill="${LIGHT}" opacity=".75">${wv}</g>`;
+  },
+  tajweed() {
+    // abstract lines of strokes, right to left, a few strokes in tajweed colours
+    const x0 = CX - 92, x1 = CX + 92, ys = [226, 278, 330, 382];
+    const col = { g: '#7FD99A', b: '#7FB6F2', r: '#F28B5E', y: '#9AA39F' };
+    const marks = [[0, 1, 'g'], [1, 3, 'r'], [2, 0, 'b'], [2, 4, 'y'], [3, 2, 'g']];
+    let o = halo(CX, 304, 115, 100, .22);
+    ys.forEach((y, li) => {
+      let x = x1, k = li * 3, wi = 0;
+      const ws = [40, 26, 52, 20, 34, 30, 44];
+      while (x > x0 + 10) {
+        const w = Math.min(ws[k % ws.length], x - x0);
+        const m = marks.find(m => m[0] === li && m[1] === wi);
+        const fill = m ? col[m[2]] : IV;
+        const seg = bar(x - w, y, w, 7, fill, m ? 1 : .55)
+          + ((k % 3 === 0 && w > 24) ? bar(x - 14, y - 12, 4, 24, fill, m ? 1 : .55) : ''); // an upright stroke at the word's start (right end)
+        o += m ? glow(seg, .7) : seg;
+        x -= w + 12; k++; wi++;
+      }
+    });
+    return o + arabic('تجويد', 474, 64);
+  },
+  meaning() {
+    // an Arabic word over two thin translation lines
+    return halo(CX, 270, 120, 70, .34)
+      + `<g filter="url(#blur6)" opacity=".7">${arabic('تفسير', 296, 84)}</g>` + arabic('تفسير', 296, 84)
+      + `<rect x="${CX - 60}" y="328" width="120" height="1.2" fill="${LIGHT}" opacity=".5"/>`
+      + bar(CX - 88, 362, 176, 5, IV, .55) + bar(CX - 64, 392, 128, 5, IV, .32)
+      + bar(CX - 78, 422, 156, 5, IV, .2);
+  },
+  report() {
+    // a sheet with a rising bar chart
+    const x0 = CX - 78, y0 = 208, w = 156, h = 252;
+    let o = halo(CX, 330, 110, 130, .22);
+    o += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14" fill="${LIGHT}" opacity=".07" stroke="${LIGHT}" stroke-opacity=".55" stroke-width="1.4"/>`;
+    o += bar(x0 + 22, y0 + 32, 70, 6, IV, .6) + bar(x0 + 22, y0 + 52, 44, 4, IV, .3);
+    const base = y0 + h - 30, hs = [34, 56, 48, 88, 120], bw = 16, gap = (w - 44 - bw * 5) / 4;
+    hs.forEach((bh, i) => {
+      const x = x0 + 22 + i * (bw + gap);
+      const r = `<rect x="${x.toFixed(1)}" y="${base - bh}" width="${bw}" height="${bh}" rx="5" fill="${i === 4 ? CORE : LIGHT}" opacity="${i === 4 ? 1 : .35 + i * .1}"/>`;
+      o += i === 4 ? glow(r) : r;
+    });
+    o += `<rect x="${x0 + 18}" y="${base + 6}" width="${w - 36}" height="1.2" fill="${IV}" opacity=".35"/>`;
+    return o;
+  },
+  wallpaper() {
+    // a glowing phone slab with one word of calligraphy
+    const w = 128, h = 252, x0 = CX - w / 2, y0 = 196;
+    return halo(CX, 320, 110, 140, .3)
+      + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="24" fill="url(#slab)" stroke="${LIGHT}" stroke-width="1.6" stroke-opacity=".9"/>`
+      + `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="24" fill="none" stroke="${LIGHT}" stroke-width="6" opacity=".35" filter="url(#blur6)"/>`
+      + bar(CX - 18, y0 + 16, 36, 6, IV, .5)
+      + `<text x="${CX}" y="${y0 + 64}" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="26" fill="${IV}" opacity=".7">9:41</text>`
+      + `<g filter="url(#blur6)" opacity=".8"><text x="${CX}" y="${y0 + 160}" text-anchor="middle" font-family="AmiriQuran" font-size="56" fill="${LIGHT}">آية</text></g>`
+      + `<text x="${CX}" y="${y0 + 160}" text-anchor="middle" font-family="AmiriQuran" font-size="56" fill="${CORE}">آية</text>`
+      + bar(CX - 30, y0 + 200, 60, 4, IV, .35);
+  },
+  feed() {
+    // three ayah cards sliding upward
+    const w = 180, h = 66, x0 = CX - w / 2;
+    const cards = [[252, .3, .9], [334, .6, .96], [416, 1, 1]];
+    let o = halo(CX, 416, 115, 50, .3);
+    cards.forEach(([y, op, sc], i) => {
+      const ww = w * sc, xx = CX - ww / 2;
+      o += `<g opacity="${op}"><rect x="${xx}" y="${y - h / 2}" width="${ww}" height="${h}" rx="16" fill="${LIGHT}" fill-opacity="${i === 2 ? .2 : .1}" stroke="${i === 2 ? CORE : LIGHT}" stroke-opacity=".8" stroke-width="1.4"/>`
+        + wordsLine(xx + 18, xx + ww - 18, y - 11, 6, i * 3, i === 2 ? CORE : IV, .9)
+        + bar(xx + 18, y + 13, ww * .55, 4, LIGHT, .7) + `</g>`;
+    });
+    // a quiet upward chevron above the stack
+    o += `<path d="M${CX - 16},${200} L${CX},${186} L${CX + 16},${200}" fill="none" stroke="${LIGHT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`;
+    return o + arabic('', 0);
+  },
+  quiz() {
+    // two near-identical lines; one word lit differently
+    const x0 = CX - 92, x1 = CX + 92;
+    const line = (y, op) => wordsLine(x0, x1, y, 8, 1, IV, op);
+    // segment geometry of wordsLine with seed 1: we highlight the 2nd word from the right
+    const ws = [34, 22, 46, 18, 30, 26, 40, 14, 28];
+    const xR = x1 - ws[1] - 9, wHi = ws[2];
+    let o = halo(CX, 330, 115, 90, .26);
+    o += line(262, .5) + line(398, .5);
+    o += `<rect x="${xR - wHi - 8}" y="${262 - 18}" width="${wHi + 16}" height="36" rx="12" fill="none" stroke="#DDB76A" stroke-opacity=".75" stroke-width="1.4"/>`;
+    o += bar(xR - wHi, 262, wHi, 8, '#F0CB84', 1);
+    o += `<rect x="${xR - wHi - 8}" y="${398 - 18}" width="${wHi + 16}" height="36" rx="12" fill="${LIGHT}" fill-opacity=".18" stroke="${LIGHT}" stroke-opacity=".9" stroke-width="1.4"/>`;
+    o += glow(bar(xR - wHi, 398, wHi, 8, CORE, 1));
+    // the question between them: two hairlines meeting in a small rhombus
+    o += `<rect x="${x0}" y="330" width="${(x1 - x0) / 2 - 18}" height="1.2" fill="${LIGHT}" opacity=".35"/>`
+      + `<rect x="${CX + 18}" y="330" width="${(x1 - x0) / 2 - 18}" height="1.2" fill="${LIGHT}" opacity=".35"/>`
+      + glow(`<path d="M${CX},${320} L${CX + 9},${330.6} L${CX},${341} L${CX - 9},${330.6} Z" fill="none" stroke="${CORE}" stroke-width="1.6"/>`, .8);
+    return o + arabic('', 0);
+  },
+  hifz_plus() {
+    // a 12-lobed medallion of gold light with a small plus
+    const cx = CX, cy = 300;
+    const lobed = (Rb, rl) => {
+      let d = '';
+      for (let i = 0; i <= 12; i++) {
+        const a = (i * 30 - 90) * Math.PI / 180, x = cx + Math.cos(a) * Rb, y = cy + Math.sin(a) * Rb;
+        d += i === 0 ? `M${x.toFixed(2)},${y.toFixed(2)}` : ` A${rl},${rl} 0 0 1 ${x.toFixed(2)},${y.toFixed(2)}`;
+      }
+      return d + ' Z';
+    };
+    const outerM = lobed(84, 23), innerM = lobed(62, 17);
+    const plus = bar(cx - 22, cy, 44, 8, CORE) + `<rect x="${cx - 4}" y="${cy - 22}" width="8" height="44" rx="4" fill="${CORE}"/>`;
+    return halo(cx, cy, 120, 120, .34)
+      + `<path d="${outerM}" fill="${LIGHT}" fill-opacity=".10"/>`
+      + glow(`<path d="${outerM}" fill="none" stroke="${CORE}" stroke-width="1.8"/>`, .8)
+      + `<path d="${innerM}" fill="none" stroke="#DDB76A" stroke-width="1.2" opacity=".7"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#DDB76A" stroke-width="1" opacity=".45"/>`
+      + glow(plus, 1) + arabic('حفظ', 470);
+  },
+};
+const INK = '#0E4A3A', GRN = '#0E6B52', GLD = '#B8862F', PAPER = '#FFFDF8';
+const shadow = (x, y, w, h, rx, op = .16) => `<rect x="${x + 3}" y="${y + 7}" width="${w}" height="${h}" rx="${rx}" fill="${INK}" opacity="${op}" filter="url(#blur6)"/>`;
+const MD = {
+  lesson() {
+    // three cards: new (solid ink-green), recent (tinted), review (gold outline)
+    const x0 = CX - 92, w = 184, h = 48;
+    let o = '';
+    const rows = [
+      [226, GRN, 1, '#F7E3B0', .64, 'none'],
+      [298, GRN, .13, GRN, .46, GRN],
+      [370, PAPER, .9, GLD, .82, GLD],
+    ];
+    rows.forEach(([y, fill, fop, bar_, frac, stroke]) => {
+      o += shadow(x0, y - h / 2, w, h, 16, fop === 1 ? .22 : .1);
+      o += `<rect x="${x0}" y="${y - h / 2}" width="${w}" height="${h}" rx="16" fill="${fill}" fill-opacity="${fop}" stroke="${stroke}" stroke-opacity=".7" stroke-width="1.4"/>`;
+      o += `<rect x="${x0 + 18}" y="${y - 5}" width="${w - 36}" height="10" rx="5" fill="${fop === 1 ? '#FFFFFF' : INK}" opacity="${fop === 1 ? .18 : .08}"/>`;
+      o += bar(x0 + 18, y, (w - 36) * frac, 10, bar_, 1);
+    });
+    return o + `<text x="${CX}" y="476" text-anchor="middle" font-family="AmiriQuran" font-size="70" fill="${INK}">درس</text>`;
+  },
+  feed() {
+    // ayah cards on paper, sliding up and fading into the morning light
+    const w = 184, h = 70;
+    let o = '';
+    [[252, .38, .9], [334, .7, .96], [416, 1, 1]].forEach(([y, op, sc], i) => {
+      const ww = w * sc, xx = CX - ww / 2;
+      o += `<g opacity="${op}">` + shadow(xx, y - h / 2, ww, h, 16, i === 2 ? .2 : .1)
+        + `<rect x="${xx}" y="${y - h / 2}" width="${ww}" height="${h}" rx="16" fill="${PAPER}" stroke="${i === 2 ? GLD : INK}" stroke-opacity="${i === 2 ? .9 : .25}" stroke-width="1.4"/>`
+        + wordsLine(xx + 20, xx + ww - 20, y - 12, 7, i * 3, INK, i === 2 ? .9 : .6)
+        + bar(xx + 20, y + 14, ww * .52, 4, GRN, .75) + `</g>`;
+    });
+    o += `<path d="M${CX - 16},200 L${CX},186 L${CX + 16},200" fill="none" stroke="${GLD}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return o;
+  },
+  report() {
+    // a paper sheet with a rising bar chart; the latest week in gold
+    const x0 = CX - 80, y0 = 206, w = 160, h = 256;
+    let o = shadow(x0, y0, w, h, 14, .2);
+    o += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14" fill="${PAPER}" stroke="${INK}" stroke-opacity=".3" stroke-width="1.3"/>`;
+    o += bar(x0 + 22, y0 + 32, 72, 7, INK, .85) + bar(x0 + 22, y0 + 52, 46, 4, INK, .35);
+    const base = y0 + h - 30, hs = [34, 58, 48, 90, 124], bw = 17, gap = (w - 44 - bw * 5) / 4;
+    hs.forEach((bh, i) => {
+      const x = x0 + 22 + i * (bw + gap);
+      o += `<rect x="${x.toFixed(1)}" y="${base - bh}" width="${bw}" height="${bh}" rx="5" fill="${i === 4 ? GLD : GRN}" opacity="${i === 4 ? 1 : .3 + i * .15}"/>`;
+    });
+    o += `<rect x="${x0 + 18}" y="${base + 6}" width="${w - 36}" height="1.2" fill="${INK}" opacity=".35"/>`;
+    return o;
+  },
+};
+s += DAWN ? MD[key]() : (M[key] || M.lesson)();
+s += DAWN ? `<rect width="1200" height="600" fill="url(#vig)"/>` : `<rect width="1200" height="600" fill="url(#vig)"/><rect width="1200" height="600" fill="url(#corner)"/>`;
+document.getElementById('art').innerHTML = s;
+</script>
+</body>
+</html>

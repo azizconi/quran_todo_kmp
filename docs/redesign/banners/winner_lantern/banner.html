@@ -1,0 +1,202 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lantern Nocturne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'AmiriQuran';
+  src: url('file:///Users/azizjon/projects/quran_todo_kmp/composeApp/src/commonMain/composeResources/font/amiri_quran.ttf');
+  font-display: block;
+}
+:root { --accent: #E8C47E; --accent-soft: #DDB76A; --ivory: #F6F0E2; }
+html, body { margin: 0; padding: 0; background: #040C0A; }
+#stage { position: relative; width: 1200px; height: 600px; overflow: hidden; background: #040C0A; }
+#art, #grain { position: absolute; inset: 0; }
+#grain { mix-blend-mode: overlay; opacity: .55; pointer-events: none; }
+#copy {
+  position: absolute; left: 78px; bottom: 140px; width: 640px;
+}
+h1 {
+  margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 700;
+  font-size: 148px; line-height: .9; letter-spacing: -1.5px; color: var(--ivory);
+  text-shadow: 0 0 40px rgba(255, 235, 190, .10);
+}
+.dot {
+  display: inline-block; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); margin-left: 9px; vertical-align: baseline;
+  box-shadow: 0 0 18px 2px var(--accent), 0 0 46px 6px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+p {
+  margin: 34px 0 0; font-family: 'Manrope', sans-serif; font-weight: 600;
+  font-size: 46px; line-height: 1.15; letter-spacing: -.5px; color: var(--accent-soft); white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="art" width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg"></svg>
+  <svg id="grain" width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+    <filter id="g" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  1.2 0 0 0 -.35"/>
+    </filter>
+    <rect width="1200" height="600" filter="url(#g)"/>
+  </svg>
+  <div id="copy"><h1 id="h"></h1><p id="s"></p></div>
+</div>
+<script>
+const T = {
+  A: {
+    ru: ['Рамадан<br>близко', 'Подготовьтесь к Рамадану'],
+    en: ['Ramadan<br>is near', 'Get ready for Ramadan'],
+    tg: ['Рамазон<br>наздик', 'Ба Рамазон омода шавед'],
+  },
+  B: {
+    ru: ['По памяти', 'Читайте — приложение слушает'],
+    en: ['From<br>memory', 'Recite — the app listens'],
+    tr: ['Ezberden', 'Okuyun — uygulama dinler'],
+  },
+};
+const THEME = {
+  A: { accent: '#F0CB84', soft: '#DDB76A', light: '255,214,150', word: 'رمضان' },
+  B: { accent: '#6FE0B5', soft: '#7FD9B6', light: '120,226,184', word: 'حفظ' },
+};
+const q = new URLSearchParams(location.search);
+const b = (q.get('b') || 'A').toUpperCase();
+const l = q.get('l') || 'ru';
+const th = THEME[b];
+const [head, sub] = (T[b][l] || T[b].ru);
+document.documentElement.style.setProperty('--accent', th.accent);
+document.documentElement.style.setProperty('--accent-soft', th.soft);
+const hEl = document.getElementById('h'), sEl = document.getElementById('s');
+hEl.innerHTML = head.split('<br>').map((t, i, a) => `<span class="ln">${t}${i === a.length - 1 ? '<span class="dot"></span>' : ''}</span>`).join('<br>');
+sEl.innerHTML = `<span class="ln">${sub}</span>`;
+// keep every line clear of the arch: copy starts at 78, arch outer hairline at 730, 48px air
+const MAXW = 730 - 48 - 78;
+function fit() {
+  const lines = [...hEl.querySelectorAll('.ln')];
+  let fs = 148;
+  while (fs > 112 && Math.max(...lines.map(e => e.getBoundingClientRect().width)) > MAXW) { fs -= 2; hEl.style.fontSize = fs + 'px'; }
+  if (sEl.firstChild.getBoundingClientRect().width > MAXW) sEl.innerHTML = sub.replace(' — ', ' —<br>');
+}
+fit(); document.fonts.ready.then(fit);
+
+// ---------- geometry: the mihrab ----------
+const CX = 875, SPRING = 318, FLOOR = 520, HALF = 130, R = 200;
+function arch(off) {
+  const L = CX - HALF - off, Rt = CX + HALF + off, r = R + off;
+  const apex = SPRING - Math.sqrt(r * r - (r - HALF - off) ** 2);
+  return { d: `M${L},${FLOOR} L${L},${SPRING} A${r},${r} 0 0 1 ${CX},${apex.toFixed(2)} A${r},${r} 0 0 1 ${Rt},${SPRING} L${Rt},${FLOOR}`, apex, L, Rt };
+}
+const inner = arch(0), outer = arch(15);
+const rgb = th.light;
+let s = `
+<defs>
+  <radialGradient id="room" cx="${CX}" cy="380" r="560" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#0B1F19"/><stop offset=".55" stop-color="#06120F"/><stop offset="1" stop-color="#030908"/>
+  </radialGradient>
+  <radialGradient id="wall" cx="${CX}" cy="400" r="380" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".2"/><stop offset=".6" stop-color="rgb(${rgb})" stop-opacity=".04"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="niche" cx="${CX}" cy="${b === 'A' ? 290 : 340}" r="${b === 'A' ? 250 : 240}" gradientUnits="userSpaceOnUse">
+    ${b === 'A'
+      ? '<stop offset="0" stop-color="#FFE3AA" stop-opacity=".62"/><stop offset=".3" stop-color="#F2C06A" stop-opacity=".3"/><stop offset=".7" stop-color="#B9802F" stop-opacity=".12"/><stop offset="1" stop-color="#6E4718" stop-opacity=".08"/>'
+      : `<stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".42"/><stop offset=".45" stop-color="rgb(${rgb})" stop-opacity=".14"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity=".02"/>`}
+  </radialGradient>
+  <linearGradient id="fall" x1="0" y1="${SPRING}" x2="0" y2="${FLOOR}" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="${b === 'A' ? '#F2C06A' : `rgb(${rgb})`}" stop-opacity="0"/><stop offset="1" stop-color="${b === 'A' ? '#F6CB7C' : `rgb(${rgb})`}" stop-opacity="${b === 'A' ? '.16' : '.07'}"/>
+  </linearGradient>
+  <linearGradient id="refl" x1="0" y1="${FLOOR}" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="rgb(${rgb})" stop-opacity=".22"/><stop offset="1" stop-color="rgb(${rgb})" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="horizon" x1="84" y1="0" x2="1116" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#DDB76A" stop-opacity="0"/>
+    <stop offset=".35" stop-color="#DDB76A" stop-opacity=".22"/>
+    <stop offset=".72" stop-color="rgb(${rgb})" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#DDB76A" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="vig" cx="600" cy="320" r="760" gradientUnits="userSpaceOnUse">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>
+  </radialGradient>
+  <radialGradient id="corner" cx="1200" cy="0" r="300" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#020706" stop-opacity=".9"/><stop offset="1" stop-color="#020706" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="clipArch"><path d="${inner.d} Z"/></clipPath>
+  <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<rect width="1200" height="600" fill="url(#room)"/>
+<rect width="1200" height="600" fill="url(#wall)"/>
+<!-- light inside the niche -->
+${b === 'A' ? `<path d="${inner.d} Z" fill="#140D05" opacity=".85"/>` : ''}
+<path d="${inner.d} Z" fill="url(#niche)"/>
+<rect x="${inner.L}" y="${SPRING}" width="${HALF * 2}" height="${FLOOR - SPRING}" fill="url(#fall)" clip-path="url(#clipArch)"/>
+<!-- arch: glow + double hairline -->
+<path d="${inner.d}" fill="none" stroke="rgb(${rgb})" stroke-width="8" opacity=".55" filter="url(#blur14)"/>
+<path d="${inner.d}" fill="none" stroke="rgb(${rgb})" stroke-width="3" opacity=".7" filter="url(#blur3)"/>
+<path d="${inner.d}" fill="none" stroke="#FFF1D2" stroke-width="1.6" opacity=".95"/>
+<path d="${outer.d}" fill="none" stroke="#DDB76A" stroke-width="1.2" opacity=".55"/>
+<!-- floor: pool of light, horizon, reflection -->
+<ellipse cx="${CX}" cy="${FLOOR + 2}" rx="250" ry="16" fill="rgb(${rgb})" opacity=".45" filter="url(#blur14)"/>
+<ellipse cx="${CX}" cy="${FLOOR + 1}" rx="140" ry="5" fill="rgb(${rgb})" opacity=".6" filter="url(#blur6)"/>
+<rect x="78" y="${FLOOR}" width="1036" height="1.4" fill="url(#horizon)"/>
+<path d="M${inner.L},${FLOOR + 2} L${inner.Rt},${FLOOR + 2} L${inner.Rt + 40},600 L${inner.L - 40},600 Z" fill="url(#refl)" filter="url(#blur14)"/>
+`;
+
+if (b === 'A') {
+  // the slim crescent, alone in the arch
+  const cx = CX, cy = 280, r = 54;
+  s += `
+  <defs><mask id="moon"><rect width="1200" height="600" fill="#000"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>
+    <circle cx="${cx + 19}" cy="${cy - 12}" r="${r - 3}" fill="#000"/></mask></defs>
+  <circle cx="${cx}" cy="${cy}" r="88" fill="rgb(${rgb})" opacity=".26" filter="url(#blur30)"/>
+  <g mask="url(#moon)" filter="url(#blur6)" opacity=".9"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgb(${rgb})"/></g>
+  <g mask="url(#moon)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF4DC"/></g>
+  <text x="${CX}" y="452" text-anchor="middle" font-family="AmiriQuran" font-size="72" fill="#F7DFA8">${th.word}</text>
+  `;
+} else {
+  // a page whose lines dissolve into a wave of light
+  const x0 = CX - 88, x1 = CX + 88, yW = 304;
+  // four hidden lines: recited above (brighter), still hidden below (dim); the two nearest the voice break up
+  const rows = [[224, .5, 0], [254, .55, 1], [354, .34, 1], [384, .18, 0]];
+  for (const [y, op, broken] of rows) {
+    if (broken) {
+      let x = x0, k = 0;
+      const segs = [38, 24, 16, 30, 12, 22, 10, 18];
+      while (x < x1 - 2) {
+        const w = Math.min(segs[k % segs.length], x1 - x);
+        s += `<rect x="${x}" y="${y - 2}" width="${w}" height="4" rx="2" fill="rgb(${rgb})" opacity="${op}"/>`;
+        x += w + 7 + (k % 3) * 3; k++;
+      }
+    } else {
+      s += `<rect x="${x0}" y="${y - 2}" width="${x1 - x0}" height="4" rx="2" fill="#F6F0E2" opacity="${op}"/>`;
+    }
+  }
+  let bars = '';
+  const n = 27, gap = (x1 - x0) / (n - 1);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const env = Math.sin(Math.PI * t) ** 0.8;
+    const ripple = 0.55 + 0.45 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.63));
+    const h = Math.max(5, 76 * env * ripple);
+    bars += `<rect x="${(x0 + i * gap - 2.25).toFixed(2)}" y="${(yW - h / 2).toFixed(2)}" width="4.5" height="${h.toFixed(2)}" rx="2.25"/>`;
+  }
+  s += `
+  <ellipse cx="${CX}" cy="${yW}" rx="125" ry="52" fill="rgb(${rgb})" opacity=".3" filter="url(#blur30)"/>
+  <g fill="rgb(${rgb})" filter="url(#blur6)" opacity=".9">${bars}</g>
+  <g fill="#EFFFF8">${bars}</g>
+  <text x="${CX}" y="470" text-anchor="middle" font-family="AmiriQuran" font-size="72" fill="#B4F0D8">${th.word}</text>
+  `;
+}
+s += `<rect width="1200" height="600" fill="url(#vig)"/><rect width="1200" height="600" fill="url(#corner)"/>`;
+document.getElementById('art').innerHTML = s;
+</script>
+</body>
+</html>

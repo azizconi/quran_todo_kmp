@@ -204,8 +204,6 @@ fun QuranTab(
     HomeContent(
         ui = ui,
         stripRows = stripRows,
-        // The banner moves here from Today while Today is hidden (PROMO_BANNERS_PLAN).
-        bannerStrip = !todayUi.tabs.todayVisible,
         translation = translationUi,
         player = player,
         copy = copy,
@@ -245,7 +243,6 @@ private data class Celebration(val surah: Int = 0, val token: Int = 0)
 private fun HomeContent(
     ui: HomeUi,
     stripRows: List<QuranStripRow>,
-    bannerStrip: Boolean,
     translation: TranslationSearchUi,
     player: MiniPlayerUi?,
     copy: HomeCopy,
@@ -483,6 +480,16 @@ private fun HomeContent(
                         )
                     }
 
+                    // The banners at the top of the tab (owner 2026-12-03), folded away while searching.
+                    item(key = "banners", contentType = "banners") {
+                        FoldableSection(visible = !searchMode, trailingSpace = QhSpacing.x1) {
+                            tj.app.quran_todo.ui.banners.BannerCarousel(
+                                place = "quran",
+                                modifier = Modifier.padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2),
+                            )
+                        }
+                    }
+
                     // "Today's lesson", compact: on top of the hero, folded away while searching.
                     stripRows.forEachIndexed { index, row ->
                         item(key = "strip-$index", contentType = "lesson-strip") {
@@ -504,13 +511,6 @@ private fun HomeContent(
                                         .staggeredEnter(0, stagger),
                                 )
                             }
-                        }
-                    }
-                    if (bannerStrip && !searchMode) {
-                        item(key = "banner-strip", contentType = "banner-strip") {
-                            tj.app.quran_todo.ui.banners.QuranBannerStrip(
-                                modifier = Modifier.padding(start = QhSpacing.screen, end = QhSpacing.screen, top = QhSpacing.x2),
-                            )
                         }
                     }
                     item(key = "scroll-entry", contentType = "scroll-entry") {

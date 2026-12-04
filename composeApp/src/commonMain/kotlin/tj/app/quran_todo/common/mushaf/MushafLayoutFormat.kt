@@ -31,14 +31,29 @@ object MushafLayoutFormat {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Reads the answer of quran.com for [page]; null when it is not that answer or has no usable words. */
-    fun parseQuranCom(text: String, page: Int): MushafPage? {
-        val root = try {
-            json.parseToJsonElement(text) as? JsonObject
-        } catch (_: Exception) {
-            null
-        } ?: return null
-        val verses = root["verses"] as? JsonArray ?: return null
+    /**
+     * Reads the answer of quran.com for [page]; null when it is not that answer or has no usable words. [glyphField] is the field of
+     * the glyph codes of the font ([MushafEdition.glyphField]: `code_v1`, or `code_v2` for the 1421 print, asked with `mushaf=1` so that
+     * `line_number` is its line).
+     */
+    fun parseQuranCom(text: String, page: Int, glyphField: String = MushafEdition.V1.glyphField): MushafPage? =
+        parseQuranCom(listOf(text), page, MushafEdition.entries.first { it.glyphField == glyphField })
+
+    /**
+     * Reads the answers [texts] of quran.com for [page] in [edition], in the order of their pages (the 1421 print needs the answer of
+     * a neighbour page for some pages, [MushafLayoutRules.v2NeighbourAnswers]); only the words with [page] as their `page_number` are
+     * taken. Null when one answer is not understood or no word is usable.
+     */
+    fun parseQuranCom(texts: List<String>, page: Int, edition: MushafEdition): MushafPage? {
+        val verses = texts.flatMap { text ->
+            val root = try {
+                json.parseToJsonElement(text) as? JsonObject
+            } catch (_: Exception) {
+                null
+            } ?: return null
+            root["verses"] as? JsonArray ?: return null
+        }
+        val glyphField = edition.glyphField
         val count = MushafLayoutRules.lineCount(page)
         val byLine = LinkedHashMap<Int, MutableList<MushafWord>>()
         for (element in verses) {
@@ -53,14 +68,15 @@ object MushafLayoutFormat {
                 if (onPage != null && onPage != page) continue
                 val line = word.int("line_number") ?: return null
                 val position = word.int("position") ?: return null
-                val glyph = word.string("code_v1")?.takeIf { it.isNotEmpty() }
+                val glyph = word.string(glyphField)?.takeIf { it.isNotEmpty() }
                     ?.let { MushafLayoutRules.withoutRubSign(key.surah, key.ayah, position, it) } ?: return null
                 if (line !in 1..count) return null
                 byLine.getOrPut(line) { ArrayList() } += MushafWord(key.surah, key.ayah, position, glyph, isAyahEnd = type == "end")
             }
         }
         if (byLine.isEmpty()) return null
-        return MushafPage(page, MushafLayoutRules.arrange(page, byLine))
+        val atBottom = if (edition == MushafEdition.V1) MushafLayoutRules.headerAtBottom else MushafLayoutRules.headerAtBottomV2
+        return MushafPage(page, MushafLayoutRules.arrange(page, byLine, atBottom))
     }
 
     /** The compact copy of the app, see the class comment. */

@@ -1,0 +1,219 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Measured Gold mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@500;600&display=block&subset=cyrillic,cyrillic-ext,latin-ext" rel="stylesheet">
+<style>
+@font-face{font-family:'AmiriQ';src:url('file:///Users/azizjon/projects/quran_todo_kmp/composeApp/src/commonMain/composeResources/font/amiri_quran.ttf');}
+html,body{margin:0;padding:0;background:#000;}
+#c{position:relative;width:1200px;height:600px;overflow:hidden;}
+svg{position:absolute;left:0;top:0;}
+#txt{position:absolute;display:flex;flex-direction:column;}
+h1{margin:0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:140px;line-height:.9;letter-spacing:-1.5px;color:#FAF7F1;white-space:nowrap;}
+h1 .acc{color:#DDB76A;}
+p{margin:0;font-family:'Manrope',sans-serif;font-weight:600;font-size:44px;line-height:1.2;letter-spacing:-.6px;white-space:nowrap;}
+#s1{color:rgba(250,247,241,.88);margin-top:34px;}
+#s2{color:#DDB76A;}
+</style></head>
+<body><div id="c"><svg id="s" width="1200" height="600" viewBox="0 0 1200 600"></svg>
+<div id="txt"><h1 id="h"></h1><p id="s1"></p><p id="s2"></p></div></div>
+<script>
+const COPY={
+hifz_plus:{ru:["Hifz+","Получите больше от хифза:","приложение слушает и отмечает ошибки."],en:["Hifz+","Get more from your hifz:","the app listens and marks mistakes."],tg:["Hifz+","Аз ҳифз бештар гиред:","барнома гӯш медиҳад ва хатоҳоро қайд мекунад."],uz:["Hifz+","Hifzdan ko‘proq oling:","ilova tinglaydi va xatolarni belgilaydi."],tr:["Hifz+","Hıfzınızdan daha fazlasını alın:","uygulama dinler, hataları işaretler."]},
+meaning:{ru:["Тафсир","Перевод и тафсир —","на 24 языках."],en:["Tafsir","Translation and tafsir —","in 24 languages."],tg:["Тафсир","Тарҷума ва тафсир —","бо 24 забон."],uz:["Tafsir","Tarjima va tafsir —","24 tilda."],tr:["Tefsir","Meal ve tefsir —","24 dilde."]},
+plan:{ru:["План","Ваш темп —","и дата, когда закончите."],en:["Plan","Your pace —","and the day you finish."],tg:["Нақша","Суръати шумо —","ва санаи хатм."],uz:["Reja","Sizning sur’atingiz —","va tugatish sanasi."],tr:["Plan","Sizin hızınız —","ve bitirme tarihiniz."]}
+};
+const Q=new URLSearchParams(location.search);
+const K=Q.get('k')||'hifz_plus', L=Q.get('l')||'ru';
+const FIELD={hifz_plus:{base:'#0B1B3B',lift:'#1B3466',deep:'#050D20'},
+             meaning:{base:'#062A20',lift:'#0E4634',deep:'#021510'},
+             plan:{base:'#2A0E27',lift:'#47193F',deep:'#140511'}}[K];
+const GOLD='#DDB76A';
+const t=COPY[K][L];
+const H=document.getElementById('h');
+H.innerHTML = K==='hifz_plus' ? 'Hifz<span class="acc">+</span>' : t[0]+'<span class="acc">.</span>';
+document.getElementById('s1').textContent=t[1];
+document.getElementById('s2').textContent=t[2];
+
+// layout per key: text box + motif
+const LAY={
+ hifz_plus:{x:84,y:0,w:1032,h:600,mode:'stacked'},
+ meaning:{x:548,y:0,w:592,h:600,mode:'center'},
+ plan:{x:84,y:0,w:560,h:600,mode:'center'}
+}[K];
+const TX=document.getElementById('txt');
+Object.assign(TX.style,{left:LAY.x+'px',top:LAY.y+'px',width:LAY.w+'px',height:LAY.h+'px',
+  justifyContent:LAY.mode==='stacked'?'flex-start':'center'});
+
+const f=n=>(+n).toFixed(2), rad=d=>d*Math.PI/180;
+
+// ---------- primitives ----------
+function scallop(cx,cy,r){
+  const k=.70,R0=k*r,lr=r-R0,h=rad(15);
+  const tt=R0*Math.cos(h)+Math.sqrt(lr*lr-R0*R0*Math.sin(h)**2);
+  let d='';
+  for(let i=0;i<12;i++){
+    const a0=rad(-90+30*i-15),a1=rad(-90+30*i+15);
+    const p0=[cx+tt*Math.cos(a0),cy+tt*Math.sin(a0)],p1=[cx+tt*Math.cos(a1),cy+tt*Math.sin(a1)];
+    const c=[cx+R0*Math.cos(rad(-90+30*i)),cy+R0*Math.sin(rad(-90+30*i))];
+    let sp=Math.atan2(p1[1]-c[1],p1[0]-c[0])-Math.atan2(p0[1]-c[1],p0[0]-c[0]); while(sp<0)sp+=2*Math.PI;
+    if(i==0)d+=`M${f(p0[0])} ${f(p0[1])}`;
+    d+=`A${f(lr)} ${f(lr)} 0 ${sp>Math.PI?1:0} 1 ${f(p1[0])} ${f(p1[1])}`;
+  }
+  return d+'Z';
+}
+const circ=(cx,cy,r)=>`M${f(cx-r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2*r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2*r)} 0Z`;
+function ogee(x0,y0,x1,y1,w,h){
+  const dd=.36*h;let d='';
+  for(let j=Math.floor(y0/h)-1;j<=y1/h+1;j++)for(let i=Math.floor(x0/w)-1;i<=x1/w+1;i++)for(const o of[0,.5]){
+    const cx=i*w+o*w,cy=j*h+o*h,T=[cx,cy-h/2],B=[cx,cy+h/2];
+    for(const s of[1,-1]){const S=[cx+s*w/2,cy];
+      d+=`M${f(T[0])} ${f(T[1])}C${f(T[0])} ${f(T[1]+dd)} ${f(S[0])} ${f(S[1]-dd)} ${f(S[0])} ${f(S[1])}C${f(S[0])} ${f(S[1]+dd)} ${f(B[0])} ${f(B[1]-dd)} ${f(B[0])} ${f(B[1])}`;}
+  }
+  return d;
+}
+const rhomb=(x,y,a,lw,hw)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M${-lw} 0L0 ${-hw}L${lw} 0L0 ${hw}Z"/>`;
+
+// Illuminated medallion. s = scale (1 => outer ring 222). Gold is matte leaf with painted lattice, centre is ground with a gold word.
+let uid=0;
+function medallion(cx,cy,s,word,wsize){
+  const id='m'+(uid++);
+  const r=v=>v*s;
+  const beads=[...Array(12)].map((_,i)=>{const a=-90+30*i;return rhomb(cx+r(222)*Math.cos(rad(a)),cy+r(222)*Math.sin(rad(a)),a+90,r(10),r(4.2));}).join('');
+  return `
+  <defs><clipPath id="${id}rim"><path d="${scallop(cx,cy,r(204))} ${circ(cx,cy,r(172))}" clip-rule="evenodd"/></clipPath>
+  <clipPath id="${id}ann"><path d="${circ(cx,cy,r(160))} ${circ(cx,cy,r(132))}" clip-rule="evenodd"/></clipPath></defs>
+  <circle cx="${cx}" cy="${cy}" r="${r(204)}" fill="${FIELD.deep}" fill-opacity=".55"/>
+  <circle cx="${cx}" cy="${cy}" r="${r(222)}" fill="none" stroke="url(#leaf)" stroke-width="${f(1.4*Math.max(s,.8))}" stroke-opacity=".8"/>
+  <g fill="url(#leaf)" filter="url(#leafTex)">${beads}</g>
+  <g filter="url(#leafTex)">
+    <path d="${scallop(cx,cy,r(204))} ${circ(cx,cy,r(172))}" fill-rule="evenodd" fill="url(#leaf)"/>
+  </g>
+  <g clip-path="url(#${id}rim)" fill="none" stroke="${FIELD.deep}" stroke-opacity=".42" stroke-width="${f(1.1)}"><path d="${ogee(cx-r(220),cy-r(220),cx+r(220),cy+r(220),r(26),r(38))}"/></g>
+  <path d="${scallop(cx,cy,r(204))}" fill="none" stroke="#3A2A0E" stroke-opacity=".55" stroke-width="1"/>
+  <circle cx="${cx}" cy="${cy}" r="${r(172)}" fill="none" stroke="#3A2A0E" stroke-opacity=".55" stroke-width="1"/>
+  <circle cx="${cx}" cy="${cy}" r="${r(164)}" fill="none" stroke="${GOLD}" stroke-width="${f(1.6*Math.max(s,.75))}"/>
+  <g clip-path="url(#${id}ann)" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.1"><path d="${ogee(cx-r(170),cy-r(170),cx+r(170),cy+r(170),r(30),r(44))}"/></g>
+  <circle cx="${cx}" cy="${cy}" r="${r(128)}" fill="${FIELD.base}"/>
+  <g filter="url(#leafTex)"><path d="${circ(cx,cy,r(128))} ${circ(cx,cy,r(117))}" fill-rule="evenodd" fill="url(#leaf)"/></g>
+  <circle cx="${cx}" cy="${cy}" r="${r(106)}" fill="none" stroke="${GOLD}" stroke-opacity=".6" stroke-width="1"/>
+  <text class="ar" x="${cx}" y="${cy}" text-anchor="middle" font-family="AmiriQ" font-size="${wsize}" fill="url(#leaf)" filter="url(#leafTex)" direction="rtl">${word}</text>`;
+}
+
+// ---------- motifs ----------
+let motif='', mc=[0,0], glowR=440;
+if(K==='hifz_plus'){
+  const cx=856,cy=238,s=.78; mc=[cx,cy];
+  motif=medallion(cx,cy,s,'حفظ',64);
+  // the small «+»: a gilded roundel on the ring at 135°
+  const a=rad(135), px=cx+222*s*Math.cos(a)+4, py=cy+222*s*Math.sin(a)+4, pr=30;
+  motif+=`<circle cx="${f(px)}" cy="${f(py)}" r="${pr+7}" fill="${FIELD.base}"/>
+  <g filter="url(#leafTex)"><circle cx="${f(px)}" cy="${f(py)}" r="${pr}" fill="url(#leaf)"/></g>
+  <path d="M${f(px-13)} ${f(py)}H${f(px+13)}M${f(px)} ${f(py-13)}V${f(py+13)}" stroke="${FIELD.base}" stroke-width="6.5" stroke-linecap="round"/>`;
+}
+if(K==='meaning'){
+  // illuminated folio: cetvel frame, gold cartouche with the Arabic word, translation lines below
+  const x0=112,y0=96,x1=468,y1=504; mc=[(x0+x1)/2,(y0+y1)/2]; glowR=380;
+  const cx=(x0+x1)/2, cy=200, w=290, hh=104;
+  const Lt=[cx-w/2,cy],Rt=[cx+w/2,cy],A=[cx-w/2+64,cy-hh/2],B=[cx+w/2-64,cy-hh/2],C=[cx+w/2-64,cy+hh/2],D=[cx-w/2+64,cy+hh/2];
+  const cart=`M${Lt[0]} ${Lt[1]}C${Lt[0]+26} ${cy} ${A[0]-36} ${A[1]} ${A[0]} ${A[1]}L${B[0]} ${B[1]}C${B[0]+36} ${B[1]} ${Rt[0]-26} ${cy} ${Rt[0]} ${Rt[1]}C${Rt[0]-26} ${cy} ${C[0]+36} ${C[1]} ${C[0]} ${C[1]}L${D[0]} ${D[1]}C${D[0]-36} ${D[1]} ${Lt[0]+26} ${cy} ${Lt[0]} ${Lt[1]}Z`;
+  motif=`
+  <rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="${FIELD.deep}" fill-opacity=".5"/>
+  <defs><clipPath id="panel"><rect x="${x0+12}" y="${y0+12}" width="${x1-x0-24}" height="${y1-y0-24}"/></clipPath></defs>
+  <g clip-path="url(#panel)" fill="none" stroke="${GOLD}" stroke-opacity=".10" stroke-width="1"><path d="${ogee(x0,y0,x1,y1,38,56)}"/></g>
+  <g filter="url(#leafTex)" fill="none" stroke="url(#leaf)">
+   <rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" stroke-width="3"/>
+   <rect x="${x0+12}" y="${y0+12}" width="${x1-x0-24}" height="${y1-y0-24}" stroke-width="1.2"/>
+  </g>
+  <path d="${cart}" transform="translate(0 0)" fill="${FIELD.base}"/>
+  <g filter="url(#leafTex)"><path d="${cart}" fill="url(#leaf)"/></g>
+  <path d="${cart}" fill="none" stroke="#3A2A0E" stroke-opacity=".6" stroke-width="1"/>
+  <path d="${cart}" transform="translate(${cx} ${cy}) scale(.9 .8) translate(${-cx} ${-cy})" fill="none" stroke="${FIELD.base}" stroke-opacity=".55" stroke-width="1.3"/>
+  <text class="ar" x="${cx}" y="${cy}" text-anchor="middle" font-family="AmiriQ" font-size="56" fill="${FIELD.base}" direction="rtl">تفسير</text>`;
+  // side finials of the cartouche: small rhombi
+  motif+=`<g fill="url(#leaf)">${rhomb(Lt[0]-16,cy,0,8,5)}${rhomb(Rt[0]+16,cy,0,8,5)}</g>`;
+  const lens=[1,.86,.94,.62];
+  lens.forEach((k,i)=>{const yy=316+i*44, xa=cx-w/2+6, xb=xa+(w-12)*k;
+    motif+=`<line x1="${xa}" y1="${yy}" x2="${f(xb)}" y2="${yy}" stroke="${i==0?GOLD:'#FAF7F1'}" stroke-opacity="${i==0?.95:.34}" stroke-width="7" stroke-linecap="round"/>`;});
+}
+if(K==='plan'){
+  // arc of days rising to a finish medallion, over a ruled baseline
+  const cx=900, cy=468, R=222; mc=[cx,cy-110]; glowR=420;
+  const a0=180, a1=322, N=19, done=11;
+  let days='';
+  for(let i=0;i<N;i++){const a=a0+(a1-a0)*i/(N-1)*0.93, x=cx+R*Math.cos(rad(a)), y=cy+R*Math.sin(rad(a));
+    days+= i<done ? `<g fill="url(#leaf)" filter="url(#leafTex)">${rhomb(x,y,a+90,9,4.6)}</g>`
+                  : `<g fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="1.3">${rhomb(x,y,a+90,9,4.6)}</g>`;}
+  const ad=a0+(a1-a0)*(done-1)/(N-1)*0.93;
+  const fx=cx+R*Math.cos(rad(a1)), fy=cy+R*Math.sin(rad(a1));
+  const tdx=cx+R*Math.cos(rad(ad)), tdy=cy+R*Math.sin(rad(ad));
+  const arcIn=(r)=>`M${f(cx-r)} ${cy}A${r} ${r} 0 0 1 ${f(cx+r*Math.cos(rad(a1-8)))} ${f(cy+r*Math.sin(rad(a1-8)))}`;
+  motif=`
+  <defs><clipPath id="arch"><path d="M${cx-R+28} ${cy}A${R-28} ${R-28} 0 0 1 ${cx+R-28} ${cy}Z"/></clipPath></defs>
+  <g clip-path="url(#arch)" fill="none" stroke="${GOLD}" stroke-opacity=".13" stroke-width="1"><path d="${ogee(cx-R,cy-R,cx+R,cy,40,58)}"/></g>
+  <path d="${arcIn(R-28)}" fill="none" stroke="${GOLD}" stroke-opacity=".45" stroke-width="1.2"/>
+  <path d="${arcIn(R+22)}" fill="none" stroke="${GOLD}" stroke-opacity=".25" stroke-width="1"/>
+  <line x1="${cx-R-30}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.4"/>
+  ${days}
+  <line x1="${f(tdx)}" y1="${f(tdy+16)}" x2="${f(tdx)}" y2="${cy}" stroke="${GOLD}" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="2 5"/>
+  <circle cx="${f(tdx)}" cy="${cy}" r="5" fill="${GOLD}"/>
+  ${medallion(fx,fy,.34,'ختم',30)}`;
+}
+
+// ---------- field ----------
+document.getElementById('s').innerHTML=`
+<defs>
+ <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="600">
+  <stop offset="0" stop-color="#E6C77F"/><stop offset=".5" stop-color="#D4AC5E"/><stop offset="1" stop-color="#C39A4C"/></linearGradient>
+ <linearGradient id="leafH" x1="0" x2="1"><stop offset="0" stop-color="#E6C77F"/><stop offset="1" stop-color="#C9A052"/></linearGradient>
+ <filter id="leafTex" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="9" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .08  0 0 0 -2.2 1.25" result="sp"/>
+  <feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="2" result="b"/>
+  <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .75  0 0 0 1.4 -.62" result="bh"/>
+  <feComposite in="bh" in2="SourceAlpha" operator="in" result="bh2"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="bh2"/><feMergeNode in="sp2"/></feMerge>
+ </filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  0 0 0 .9 -.38"/></filter>
+ <filter id="cloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0016 .0024" numOctaves="2" seed="${K.length*7}"/>
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.4"/></filter>
+ <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="${mc[0]}" cy="${mc[1]}" r="${glowR}">
+  <stop offset="0" stop-color="${FIELD.lift}" stop-opacity=".85"/><stop offset="1" stop-color="${FIELD.lift}" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="${FIELD.deep}" stop-opacity="0"/><stop offset="1" stop-color="${FIELD.deep}" stop-opacity=".7"/></radialGradient>
+ <radialGradient id="latFade" gradientUnits="userSpaceOnUse" cx="${mc[0]}" cy="${mc[1]}" r="${glowR+60}"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+ <linearGradient id="corner" gradientUnits="userSpaceOnUse" x1="1200" y1="0" x2="960" y2="220"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <mask id="latM"><rect width="1200" height="600" fill="url(#latFade)"/></mask>
+ <mask id="cornerM"><rect width="1200" height="600" fill="url(#corner)"/></mask>
+</defs>
+<rect width="1200" height="600" fill="${FIELD.base}"/>
+<rect width="1200" height="600" fill="url(#glow)"/>
+<rect width="1200" height="600" filter="url(#cloud)" opacity=".035"/>
+<g mask="url(#cornerM)"><g mask="url(#latM)" fill="none" stroke="${GOLD}" stroke-opacity=".09" stroke-width="1.1"><path d="${ogee(-100,-100,1300,700,108,156)}"/></g></g>
+<rect width="1200" height="600" fill="url(#vig)"/>
+${motif}
+<rect width="1200" height="600" filter="url(#grain)" opacity=".07"/>`;
+
+// ---------- fit + centre ----------
+document.fonts.ready.then(()=>{
+  const W=LAY.w, log=[];
+  let fs=K==='hifz_plus'?168:140; H.style.fontSize=fs+'px';
+  while(H.scrollWidth>W && fs>112){fs-=2;H.style.fontSize=fs+'px';}
+  log.push('h1:'+fs);
+  for(const id of['s1','s2']){const p=document.getElementById(id);let z=44;p.style.fontSize=z+'px';
+    while(p.scrollWidth>W && z>40){z-=1;p.style.fontSize=z+'px';}
+    if(p.scrollWidth>W){p.style.whiteSpace='normal';log.push(id+':WRAP@'+z);} else log.push(id+':'+z);}
+  if(LAY.mode==='stacked'){
+    // headline centred on the medallion's axis; sublines in a band at the bottom
+    const hb=H.getBoundingClientRect();
+    H.style.marginTop=(238 - hb.height/2 - 4)+'px';
+    document.getElementById('s1').style.marginTop='0px';
+    const s1=document.getElementById('s1'), s2=document.getElementById('s2');
+    const used=H.getBoundingClientRect().bottom;
+    s1.style.marginTop=(452 - used)+'px';
+  }
+  document.querySelectorAll('text.ar').forEach(w=>{const bb=w.getBBox(), y=+w.getAttribute('y');
+    w.setAttribute('y',f(y-(bb.y+bb.height/2-y)));});
+  document.body.setAttribute('data-fit',log.join(' '));
+});
+</script></body></html>

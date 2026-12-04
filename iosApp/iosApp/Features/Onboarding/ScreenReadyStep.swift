@@ -5,12 +5,14 @@ import SwiftUI
 /// Quran tab with its strip while Today is off, the tab bar, the «Показывать вкладку «Сегодня»» switch and a caption. The one button of the
 /// first action lives in the footer of `OnboardingView`.
 struct ScreenReadyStep: View {
+    @Environment(\.showcase) private var sc
     let model: OnboardingModel
     let ui: OnboardingUi
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.onboardingBottomInset) private var inset
 
     private var spring: Animation { reduced ? .easeInOut(duration: QhMotion.short) : QhMotion.snappy }
 
@@ -18,17 +20,41 @@ struct ScreenReadyStep: View {
         let c = copy.onboarding
         // The Today subtitle points at the mini screen, which is hidden at accessibility sizes: the bar-only subtitle then.
         let subtitle = ui.todayVisible ? (typeSize.isAccessibilitySize ? c.screenSubtitleNoPreview : c.screenSubtitle) : c.screenSubtitleQuran
-        StepColumn(title: c.screenTitle, subtitle: subtitle) {
-            if !typeSize.isAccessibilitySize {
-                miniScreen.frame(maxWidth: .infinity)
+        let toggle = AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "onboarding_screen_today_toggle"))
+            .environment(\.qh, QhTheme.resolve(dark: true, palette: qh.palette, chrome: true))
+            .padding(.horizontal, QhSpacing.card)
+            .onboardingCard(radius: 20)
+        let footer = Text(c.screenFooter).font(.custom("Manrope-Medium", size: 13, relativeTo: .footnote)).foregroundStyle(sc.fg.opacity(0.65))
+            .multilineTextAlignment(.center)
+        Group {
+            if typeSize.isAccessibilitySize {
+                StepColumn(title: c.screenTitle, subtitle: subtitle) {
+                    TabBarPreview(tabs: ui.preview.tabs)
+                        .environment(\.qh, onboardingPhoneTheme(qh))
+                        .padding(QhSpacing.x2)
+                        .background(Color(argb: 0xFFF6F4EC), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    toggle
+                    footer
+                }
             } else {
-                TabBarPreview(tabs: ui.preview.tabs)
+                // The words and the switch on top; the mini screen stands in the big iPhone under them, past the button.
+                VStack(spacing: 0) {
+                    ShowcaseWords(title: c.screenTitle, line: subtitle)
+                        .padding(.horizontal, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
+                    toggle.padding(.bottom, QhSpacing.x2)
+                    footer.padding(.bottom, QhSpacing.x3)
+                    GeometryReader { geo in
+                        ShowcasePhone {
+                            ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible, lessonMinutes: Int(ui.minutes), phone: true)
+                                .environment(\.qh, onboardingPhoneTheme(qh))
+                        }
+                        .frame(width: min(346, geo.size.width - 8), height: geo.size.height + 60)
+                        .frame(maxWidth: .infinity, alignment: .top)
+                    }
+                    .clipped()
+                }
+                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x3)
             }
-            AdaptiveToggleRow(title: c.screenTodayToggle, isOn: Track.bind(Binding(get: { ui.todayVisible }, set: setVisible), "onboarding_screen_today_toggle"))
-                .padding(.horizontal, QhSpacing.card)
-                .background(qh.colors.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            Text(c.screenFooter).qhText({ $0.label }, color: { $0.inkTertiary }).fontWeight(.regular)
-                .padding(.horizontal, QhSpacing.x2)
         }
         .qhAnimation(spring, value: ui.todayVisible)
     }
@@ -36,12 +62,6 @@ struct ScreenReadyStep: View {
     private func setVisible(_ value: Bool) {
         QhHaptics.shared.perform(.tick)
         withQhAnimation(spring) { model.vm.setTodayVisible(value: value) }
-    }
-
-    // MARK: The small screen
-
-    @ViewBuilder private var miniScreen: some View {
-        ScreenPreviewPanel(preview: ui.preview, todayVisible: ui.todayVisible, lessonMinutes: Int(ui.minutes))
     }
 }
 
@@ -55,12 +75,37 @@ struct ScreenPreviewPanel: View {
     var firstCardTitle: String? = nil
     /// The minutes of the first lesson, the value of the lesson row (0: none).
     var lessonMinutes = 0
+    /// On the screen of the big iPhone: no frame of its own, drawn at phone width and scaled to the width it is given; its bottom bar
+    /// stands above the button area.
+    var phone = false
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.onboardingBottomInset) private var inset
 
     var body: some View {
+        if phone { onPhone } else { framed }
+    }
+
+    private var onPhone: some View {
+        GeometryReader { geo in
+            let scale = geo.size.width / 390
+            // The visible part of the phone ends at the button area; the bar goes up to it.
+            let visible = max(geo.size.height - inset - 60, 200)
+            miniContent
+                .frame(width: 390, height: visible / scale, alignment: .topLeading)
+                .scaleEffect(scale, anchor: .topLeading)
+                .frame(width: geo.size.width, height: visible, alignment: .topLeading)
+                .id(todayVisible)
+                .transition(.opacity)
+        }
+        .background(qh.colors.bg)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(copy.onboarding.screenTitle)
+    }
+
+    private var framed: some View {
         let frame = MockCard.shape
-        ZStack(alignment: .topLeading) {
+        return ZStack(alignment: .topLeading) {
             miniContent
                 .frame(width: 390, height: 660, alignment: .topLeading)
                 .scaleEffect(0.55, anchor: .topLeading)
@@ -108,7 +153,7 @@ struct ScreenPreviewPanel: View {
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 60)
+            .padding(.horizontal, 16).padding(.top, phone ? 18 : 60)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             glassBar
                 .padding(.horizontal, 22).padding(.bottom, 26)

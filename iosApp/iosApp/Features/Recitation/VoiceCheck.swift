@@ -128,6 +128,8 @@ struct VoiceIntroSheet: View {
     let copy: VoiceCopy
     /// One line before the explanation: what this feature does ("Follow my reading": you read, the highlight follows).
     var lead: String?
+    /// Replaces the general explanation, which speaks to the reader ("listens while you recite"), e.g. for «Listen to the imam».
+    var bodyText: String? = nil
     let needsDownload: Bool
     let onContinue: () -> Void
 
@@ -138,7 +140,9 @@ struct VoiceIntroSheet: View {
                 .padding(.top, QhSpacing.x4)
             Text(copy.introTitle).qhText({ $0.title1 })
             if let lead { Text(lead).qhText({ $0.body }) }
-            Text(copy.introBody).qhText({ $0.body }, color: { $0.inkSecondary })
+            // Never cut with "…" (it was, in the medium detent): the lines grow, the sheet scrolls.
+            Text(bodyText ?? copy.introBody).qhText({ $0.body }, color: { $0.inkSecondary })
+                .fixedSize(horizontal: false, vertical: true)
             if needsDownload {
                 Text(copy.introDownload(megabytes: RecitationModel.megabytes)).qhText({ $0.callout }, color: { $0.inkSecondary })
             }

@@ -48,7 +48,7 @@ private final class QuranStripModel {
 struct QuranStripSection: View {
     let ui: HomeUi
     @LazyModel private var model = QuranStripModel()
-    /// The banner moves here from Today while Today is hidden (PROMO_BANNERS_PLAN).
+    /// The banner carousel at the top of the tab (PROMO_BANNERS_PLAN).
     @LazyModel private var banner = BannerModel()
     @Environment(Router.self) private var router
     @Environment(Copy.self) private var copy
@@ -59,6 +59,9 @@ struct QuranStripSection: View {
         // never be made and the strip would never appear.
         VStack(spacing: 0) {
             Color.clear.frame(height: 0)
+            // The banners at the top of the tab (owner 2026-12-03).
+            BannerCarousel(model: banner, place: "quran", onOpen: router.openBannerLink)
+                .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
             if hidden, let today = model.today?.value {
                 let rows = QuranStrip.shared.of(continueItem: ui.continueItem, lessonCard: ui.lesson, goals: today.goals.enabled, todayVisible: false)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -67,10 +70,6 @@ struct QuranStripSection: View {
                             .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
                     }
                 }
-            }
-            if hidden {
-                BannerStrip(model: banner, onOpen: router.openBannerLink)
-                    .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2)
             }
         }
         .task(id: hidden) { if hidden { model.ensureToday() } }

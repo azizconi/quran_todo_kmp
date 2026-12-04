@@ -8,13 +8,13 @@ import tj.app.quran_todo.common.prayer.PrayerName
 import tj.app.quran_todo.ui.platform.KeyValueStore
 import tj.app.quran_todo.ui.reminder.ReminderPlanner
 
-/** The seasonal notifications, each with its own switch. [defaultOn]: only Ramadan is on before the person chooses. */
+/** The seasonal notifications, each with its own switch. [defaultOn]: all are on before the person chooses (owner 2026-12-02). */
 enum class SeasonNotifyKind(val key: String, val defaultOn: Boolean) {
     RAMADAN("ramadan", true),
-    SHAABAN("shaaban", false),
-    DHUL_HIJJAH("dhul_hijjah", false),
-    MUHARRAM("muharram", false),
-    FRIDAY("friday", false),
+    SHAABAN("shaaban", true),
+    DHUL_HIJJAH("dhul_hijjah", true),
+    MUHARRAM("muharram", true),
+    FRIDAY("friday", true),
 }
 
 /**

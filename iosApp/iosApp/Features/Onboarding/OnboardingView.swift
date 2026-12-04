@@ -19,7 +19,13 @@ final class OnboardingModel {
         guard events == nil else { return }
         events = FlowEvents(vm.eventFlow) { event in
             switch onEnum(of: event) {
-            case .finished(let done): onFinished(done.exit)
+            case .finished(let done):
+                onFinished(done.exit)
+                // The reminders are on by default: the system asks once now, then everything is planned (lesson, ayahs, seasons).
+                Task {
+                    if await NotificationPermission.status() == .undetermined { _ = await NotificationPermission.request() }
+                    IosAyahNotif.shared.replan()
+                }
             case .finishFailed: onFailed()
             }
         }
@@ -54,7 +60,7 @@ struct OnboardingView: View {
 
     @Environment(Copy.self) private var copy
     @Environment(AppEnvironment.self) private var env
-    @Environment(\.qh) private var qh
+    @Environment(\.showcase) private var sc
     @Environment(\.qhReduceMotion) private var reduced
     @LazyModel private var model = OnboardingModel()
     @State private var forward = true
@@ -64,12 +70,17 @@ struct OnboardingView: View {
     @State private var pageWidth: CGFloat = 1
     /// The dial or a pinch of the text-size page holds the finger: no page swipe then.
     @State private var held = false
+    /// The height of the button area: the steps leave this room at their bottom.
+    @State private var footerHeight: CGFloat = 96
 
     var body: some View {
         let ui = model.ui.value
         let step = ui.position.step
         let c = copy.onboarding
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
+            // The theme's gradient (owner 2026-12-03: the background by the app's themes, light and dark).
+            ShowcasePageBackground().accessibilityHidden(true)
+            VStack(spacing: 0) {
             topRow(ui)
             ZStack {
                 Group {
@@ -91,9 +102,12 @@ struct OnboardingView: View {
             .clipped()
             .background { GeometryReader { geo in Color.clear.onAppear { pageWidth = max(geo.size.width, 1) } } }
             .simultaneousGesture(swipe(ui: ui, step: step))
+            }
             footer(ui: ui, step: step, c: c)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 }
         }
-        .background(qh.colors.bg.ignoresSafeArea())
+        .environment(\.onboardingBottomInset, footerHeight)
+        .preferredColorScheme(sc.scheme)
         .qhAnimation(QhMotion.enter(0.38), value: step)
         .qhHaptic(.step, trigger: step)
         .onAppear {
@@ -180,23 +194,32 @@ struct OnboardingView: View {
         return HStack(spacing: QhSpacing.x3) {
             ZStack {
                 if index > 0 {
-                    QhIconButton(icon: "chevron.backward", label: backLabel, filled: false) { Track.tap("onboarding_back_label"); goBack() }
+                    Button { Track.tap("onboarding_back_label"); goBack() } label: {
+                        Image(systemName: "chevron.backward")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(sc.fg)
+                            .frame(width: 32, height: 32)
+                            .background(sc.glass(0.18), in: Circle())
+                            .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(backLabel)
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
             }
             .frame(width: QhSpacing.minTouch, height: QhSpacing.minTouch)
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 // Filled up to the page index minus the swipe in pages: a drag toward the next page fills its segment with the finger.
                 let progress = CGFloat(index) - max(min(dragX / pageWidth, 1), -1)
                 ForEach(0..<total, id: \.self) { i in
                     let fill = min(max(progress + 1 - CGFloat(i), 0), 1)
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(qh.colors.surfaceStrong)
-                            Capsule().fill(qh.colors.primary).frame(width: geo.size.width * fill)
+                            Capsule().fill(sc.glass(0.3))
+                            Capsule().fill(sc.solid).frame(width: geo.size.width * fill)
                         }
                     }
-                    .frame(height: 4)
+                    .frame(height: 3)
                     .animation(swiping == true || reduced ? nil : QhMotion.gentle, value: fill)
                 }
             }
@@ -260,14 +283,17 @@ struct OnboardingView: View {
         }
         return VStack(spacing: QhSpacing.x2) {
             if let note {
-                Text(note).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.center)
+                Text(note).font(.custom("Manrope-Medium", size: 14, relativeTo: .callout)).foregroundStyle(sc.fg.opacity(0.85))
+                    .multilineTextAlignment(.center)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
-            QhButton(primary, loading: loading, fullWidth: true, action: { Track.tap("onboarding_primary"); onPrimary() }).disabled(!enabled)
+            ShowcaseButton(title: primary, enabled: enabled && !loading) { Track.tap("onboarding_primary"); onPrimary() }
+                .overlay { if loading { ProgressView().tint(sc.onSolid) } }
         }
         .padding(.horizontal, QhSpacing.screen)
         .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x2)
-        .background(qh.colors.bg)
+        // The page's bottom colour fades in under the button, from above it.
+        .background(alignment: .bottom) { ShowcaseBottomFade().padding(.top, -44) }
         .qhAnimation(QhMotion.gentle, value: note)
     }
 }

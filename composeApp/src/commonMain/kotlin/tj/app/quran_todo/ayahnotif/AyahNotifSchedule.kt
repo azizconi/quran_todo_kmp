@@ -20,7 +20,7 @@ enum class AyahSlot(val analyticsName: String) {
     EVENING("evening"),
 }
 
-/** The settings of the ayah notifications: off until the person turns them on. */
+/** The settings of the ayah notifications. The stored default is on (`AyahNotifPrefs`, owner 2026-12-02). */
 data class AyahNotifSettings(
     val enabled: Boolean = false,
     val frequency: AyahFrequency = AyahFrequency.THREE_A_WEEK,

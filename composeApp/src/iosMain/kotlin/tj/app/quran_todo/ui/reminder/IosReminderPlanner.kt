@@ -222,7 +222,10 @@ class IosReminderPlanner(
         center.setNotificationCategories(setOf(category, IosAyahNotifPlanner.category(language), season, trial))
     }
 
-    /** True when notifications are allowed; asks once when the person was not asked yet (the reminder was just turned on). */
+    /**
+     * True when notifications are allowed; asks once when the person was not asked yet. The reminder is on by default, so during the
+     * onboarding nothing is asked (the onboarding asks at its end, `OnboardingModel`); someone who updated is asked at the next start.
+     */
     private suspend fun authorized(center: UNUserNotificationCenter): Boolean {
         val status = suspendCancellableCoroutine { continuation ->
             center.getNotificationSettingsWithCompletionHandler { settings ->
@@ -230,6 +233,7 @@ class IosReminderPlanner(
             }
         }
         if (status == UNAuthorizationStatusNotDetermined) {
+            if (!iosPrefs(UiPrefs.PREFS_NAME).getBoolean(UiPrefs.KEY_ONBOARDING_COMPLETED, false)) return false
             return suspendCancellableCoroutine { continuation ->
                 center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
                     if (continuation.isActive) continuation.resume(granted)
