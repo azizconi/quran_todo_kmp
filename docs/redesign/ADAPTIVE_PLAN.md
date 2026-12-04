@@ -111,3 +111,14 @@ Mockups: design canvas https://claude.ai/artifact/BwrcCsWY1fVA67vWDnypCV (rows 1
 
 Packages: E Android mushaf modes · F iOS mushaf modes · G Android shell/screens (list-detail, Today, Lesson, fold postures,
 keys) · H iOS shell/screens (same for iPad).
+
+### Stage 2 status (2026-12-04)
+- E, F, G, H merged on develop (local, not pushed). Fixes after merge: mushaf in a Quran pane shows «Суры» instead of a dead back
+  arrow; the banner carousel keeps a card width on tablets; iOS `Route.surahNumber` matches `.mushaf` by payload.
+- Android checked on the emulator (2560x1600 / 1600x2560): Today two columns, Quran list | mushaf with «Страница и смыслы»,
+  portrait «Суры» slide-in, «По памяти» pane. Open: Settings panes, lesson wide, fold postures, keys, divider drag.
+- iPad: builds; only Today portrait seen (a notification prompt blocks the simulator without UI access). Open: everything else
+  on screen, rotation, Split View, iPhone 1:1.
+- Owner: tg/uz/tr wording of the new strings; whether the Quran tab in landscape should open the last surah instead of
+  «Выберите суру» (today empty on purpose so opening the tab does not count as reading).
+- Later: iOS uses Swift `MushafModeCopy`, Android Kotlin `MushafViewCopy` — move iOS to the Kotlin copy.
