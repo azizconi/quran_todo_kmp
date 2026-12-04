@@ -53,7 +53,7 @@ class OnboardingScreenPreviewTest {
             assertTrue(preview.cards.none { it == TodayCardId.MY_SURAHS || it == TodayCardId.LISTEN })
         }
         assertEquals(
-            listOf(TodayCardId.LESSON, TodayCardId.CONTINUE),
+            listOf(TodayCardId.LESSON, TodayCardId.CONTINUE, TodayCardId.DAY_AYAH),
             OnboardingPreview.of(setOf(Goal.MEMORIZE), 2, 5, 6, true).cards,
         )
     }

@@ -68,6 +68,7 @@ struct SeasonHomeCard: View {
     private func planRow(_ card: SeasonCard) -> some View {
         let c = copy.season
         let title = c.cardTitle(card: card)
+        let line = "\(c.cardBody(card: card)) · \(copy.today.stepOptional)"
         let tappable = c.cardAction(card: card) != nil
         return HStack(alignment: .center, spacing: 0) {
             Button { Track.tap("today_season_row"); act(card) } label: {
@@ -80,7 +81,7 @@ struct SeasonHomeCard: View {
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title).qhText({ $0.title2 }).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        Text(copy.today.stepOptional).qhText({ $0.callout }, color: { $0.inkSecondary })
+                        Text(line).qhText({ $0.callout }, color: { $0.inkSecondary }).multilineTextAlignment(.leading)
                     }
                     .padding(.vertical, 10)
                     Spacer(minLength: 0)
@@ -95,7 +96,7 @@ struct SeasonHomeCard: View {
             .buttonStyle(.plain)
             .disabled(!tappable)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(title). \(copy.today.stepOptional)")
+            .accessibilityLabel("\(title). \(line)")
             .accessibilityAddTraits(tappable ? .isButton : [])
             Button { Track.tap("season_dismiss"); model.vm.dismiss() } label: {
                 Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(qh.colors.inkTertiary)

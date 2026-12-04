@@ -7,7 +7,8 @@ enum class TodayCardId(val key: String, val goal: Goal?) {
     CONTINUE("continue", null),
     KHATM("khatm", Goal.READ),
     MEANING_FEED("meaning_feed", Goal.MEANING),
-    DAY_AYAH("day_ayah", Goal.MEANING),
+    /** For everyone since Today v2 (it was a card of the goal Understand before). */
+    DAY_AYAH("day_ayah", null),
     LESSON("lesson", Goal.MEMORIZE),
     PLAN("plan", Goal.MEMORIZE),
     REVIEW("review", Goal.MEMORIZE),
@@ -56,7 +57,8 @@ object TodayLayout {
         } else {
             listOf(TodayCardId.CONTINUE, TodayCardId.KHATM, TodayCardId.MEANING_FEED, TodayCardId.DAY_AYAH)
         }
-        return list.filter { allowed(it, goals) }
+        // The old lists were cut by the old rule, when the ayah of the day was a card of the goal Understand.
+        return list.filter { if (it == TodayCardId.DAY_AYAH) Goal.MEANING in goals else allowed(it, goals) }
     }
 
     /**

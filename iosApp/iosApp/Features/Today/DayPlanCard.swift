@@ -23,6 +23,13 @@ struct DayPlanCard<Season: View>: View {
         VStack(alignment: .leading, spacing: QhSpacing.x2) {
             if folded {
                 foldedRow(c, steps.count)
+                // The season stays open after the day is done (Friday Al-Kahf is still worth doing).
+                if hasSeason {
+                    season()
+                        .padding(.horizontal, QhSpacing.card)
+                        .padding(.vertical, 6)
+                        .background(qh.colors.surface, in: MockCard.shape)
+                }
             } else {
                 titleRow(c, steps.count)
                 VStack(spacing: 0) {

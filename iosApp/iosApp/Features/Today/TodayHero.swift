@@ -28,6 +28,8 @@ struct DayStepText {
         switch step.kind {
         case .theNew:
             let place = surahPlace(step)
+            // The hero shows the minutes in its label row: the line under the title is the place only.
+            if !inRow { return place }
             return c.stepSubtitleNew(place: place, minutes: step.minutes)
         case .review:
             return c.stepSubtitleReview(passages: max(step.target - step.current, 1), minutes: step.minutes)

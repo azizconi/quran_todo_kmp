@@ -22,7 +22,7 @@ class TodayLayoutTest {
         assertNull(n.goal)
         assertEquals(Goal.READ, k.goal)
         assertEquals(Goal.MEANING, f.goal)
-        assertEquals(Goal.MEANING, d.goal)
+        assertNull(d.goal)
         assertEquals(listOf(Goal.MEMORIZE), listOf(l, p, r, g).map { it.goal }.distinct())
         assertEquals(TodayCardId.entries.size, TodayCardId.entries.map { it.key }.toSet().size)
     }
@@ -30,11 +30,11 @@ class TodayLayoutTest {
     @Test
     fun defaultsPerGoalSet() {
         assertEquals(listOf(c, d), TodayLayout.default(setOf(Goal.READ, Goal.MEANING)))
-        assertEquals(listOf(c), TodayLayout.default(setOf(Goal.READ)))
+        assertEquals(listOf(c, d), TodayLayout.default(setOf(Goal.READ)))
         assertEquals(listOf(c, d), TodayLayout.default(setOf(Goal.MEANING)))
-        assertEquals(listOf(l, c), TodayLayout.default(setOf(Goal.MEMORIZE)))
+        assertEquals(listOf(l, c, d), TodayLayout.default(setOf(Goal.MEMORIZE)))
         assertEquals(listOf(l, c, d), TodayLayout.default(Goal.entries.toSet()))
-        assertEquals(listOf(c), TodayLayout.default(emptySet()))
+        assertEquals(listOf(c, d), TodayLayout.default(emptySet()))
     }
 
     @Test
@@ -76,8 +76,8 @@ class TodayLayoutTest {
     fun enablingAGoalInsertsItsMissingCardsAtTheirPlaces() {
         // the person removed the lesson card and re-enabled the goal later
         assertEquals(listOf(l, c, d), TodayLayout.enable(listOf(c, d), Goal.MEMORIZE))
-        // the ayah of the day goes back after the others
-        assertEquals(listOf(c, d), TodayLayout.enable(listOf(c), Goal.MEANING))
+        // the ayah of the day belongs to no goal: switching Understand on does not bring it back
+        assertEquals(listOf(c), TodayLayout.enable(listOf(c), Goal.MEANING))
         // a goal whose cards are all there changes nothing
         assertEquals(listOf(c, k, f, d), TodayLayout.enable(listOf(c, k, f, d), Goal.READ))
         // the cards that are only in the "+" sheet do not come back by themselves
@@ -132,9 +132,9 @@ class TodayLayoutTest {
         val groups = TodayLayout.addable(listOf(c), setOf(Goal.READ, Goal.MEANING))
         assertEquals(listOf<Goal?>(null, Goal.READ, Goal.MEANING), groups.map { it.goal })
         // Phase 4: the card "Listen" is offered to everyone, and only here
-        assertEquals(listOf(n, TodayCardId.LISTEN), groups[0].cards)
+        assertEquals(listOf(d, n, TodayCardId.LISTEN), groups[0].cards)
         assertEquals(listOf(k), groups[1].cards)
-        assertEquals(listOf(f, d), groups[2].cards)
+        assertEquals(listOf(f), groups[2].cards)
         // nothing of a disabled goal is offered, and a group without cards is left out
         val none = TodayLayout.addable(TodayLayout.default(setOf(Goal.READ)) + n, setOf(Goal.READ))
         assertEquals(listOf(AddableGroup(null, listOf(TodayCardId.LISTEN)), AddableGroup(Goal.READ, listOf(k))), none)

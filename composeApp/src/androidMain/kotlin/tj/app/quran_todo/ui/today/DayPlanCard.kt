@@ -125,8 +125,9 @@ internal fun DayPlanCard(
                     onClick = onStep,
                 )
             }
-            SeasonPlanRow(actions, copy, hasSteps = plan.steps.isNotEmpty())
         }
+        // The season stays open after the day is done (Friday Al-Kahf is still worth doing).
+        SeasonPlanRow(actions, copy, hasSteps = plan.steps.isNotEmpty())
     }
 }
 
@@ -267,6 +268,7 @@ private fun SeasonPlanRow(actions: TodayActions, copy: TodayCopy, hasSteps: Bool
     LaunchedEffect(card.id) { viewModel.track("season_card_shown") }
     val colors = QhTheme.colors
     val title = seasonCopy.cardTitle(card)
+    val line = "${seasonCopy.cardBody(card)} · ${copy.stepOptional}"
     val act: (() -> Unit)? = if (card.action == SeasonActionKind.NONE) null else {
         {
             viewModel.track("season_card_action")
@@ -281,7 +283,7 @@ private fun SeasonPlanRow(actions: TodayActions, copy: TodayCopy, hasSteps: Bool
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .then(if (open != null) Modifier.pressable(onClick = open, shape = MockCardShape) else Modifier)
-            .semantics(mergeDescendants = false) { contentDescription = "$title. ${copy.stepOptional}" }
+            .semantics(mergeDescendants = false) { contentDescription = "$title. $line" }
             .padding(start = RowPad, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -289,7 +291,7 @@ private fun SeasonPlanRow(actions: TodayActions, copy: TodayCopy, hasSteps: Bool
         SeasonTile()
         Column(Modifier.weight(1f)) {
             Text(title, style = QhTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
-            Text(copy.stepOptional, style = QhTheme.type.callout, color = colors.inkSecondary)
+            Text(line, style = QhTheme.type.callout, color = colors.inkSecondary)
         }
         if (open != null) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(20.dp))

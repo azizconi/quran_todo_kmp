@@ -541,7 +541,7 @@ class TodayCopy(val language: AppLanguage) {
     fun heroMinutes(minutes: Int): String = "≈" + minutesShort(minutes)
 
     val heroContinueLabel: String get() = t("Сейчас", "Now", "Ҳозир", "Hozir", "Şimdi")
-    val heroContinueTitle: String get() = t("Продолжить", "Continue", "Идома додан", "Davom etish", "Devam et")
+    val heroContinueTitle: String get() = t("Продолжить", "Continue", "Давом додан", "Davom etish", "Devam et")
 
     val stepTitleNew: String get() = t("Урок", "Lesson", "Дарс", "Dars", "Ders")
     val stepTitleReview: String get() = t("Повторить", "Repeat", "Такрор", "Takrorlash", "Tekrar")
@@ -592,7 +592,7 @@ class TodayCopy(val language: AppLanguage) {
 
     val buttonStartLesson: String get() = t("Начать урок", "Start the lesson", "Оғози дарс", "Darsni boshlash", "Derse başla")
     val buttonRepeat: String get() = t("Повторить", "Repeat", "Такрор кардан", "Takrorlash", "Tekrar et")
-    val buttonContinueReading: String get() = t("Продолжить чтение", "Continue reading", "Хондани идома", "O‘qishni davom ettirish", "Okumaya devam et")
+    val buttonContinueReading: String get() = t("Продолжить чтение", "Continue reading", "Давоми хониш", "O‘qishni davom ettirish", "Okumaya devam et")
     val buttonRead: String get() = t("Читать", "Read", "Хондан", "O‘qish", "Oku")
     val buttonMeaningNext: String get() = t("Понимать дальше", "Understand more", "Фаҳмидан", "Anglashda davom", "Anlamaya devam")
     val buttonMakePlan: String get() = t("Составить план", "Make a plan", "Нақша тартиб додан", "Reja tuzish", "Plan yap")
@@ -613,7 +613,7 @@ class TodayCopy(val language: AppLanguage) {
     val weekTitle: String get() = t("Неделя", "Week", "Ҳафта", "Hafta", "Hafta")
 
     val moreEdit: String get() = t("Изменить экран", "Edit screen", "Тағйири экран", "Ekranni o‘zgartirish", "Ekranı düzenle")
-    val moreGoals: String get() = t("Мои цели", "My goals", "Ҳадафҳои ман", "Maqsadlarim", "Hedeflerim")
+    val moreGoals: String get() = t("Мои цели", "My goals", "Мақсадҳои ман", "Maqsadlarim", "Hedeflerim")
     val moreDescription: String get() = t("Ещё", "More", "Боз", "Yana", "Daha")
 
     /** Initials of the week circles; [weekday] is 0 for Monday up to 6 for Sunday. */

@@ -73,13 +73,12 @@ internal fun stepTitle(step: DayStepUi, copy: TodayCopy): String = when (step.ki
     DayStepKind.MAKE_PLAN -> copy.stepTitleMakePlan
 }
 
-internal fun stepSubtitle(step: DayStepUi, copy: TodayCopy, surahName: (Int) -> String): String = when (step.kind) {
+/** [inHero]: the hero shows the minutes in its label row, so the NEW line is the place only. */
+internal fun stepSubtitle(step: DayStepUi, copy: TodayCopy, surahName: (Int) -> String, inHero: Boolean = false): String = when (step.kind) {
     DayStepKind.NEW -> {
         val surah = step.surah
-        if (surah == null) "" else copy.stepSubtitleNew(
-            copy.lessonPlace(surahName(surah), step.startAyah ?: 1, step.endAyah ?: step.startAyah ?: 1),
-            step.minutes,
-        )
+        val place = surah?.let { copy.lessonPlace(surahName(it), step.startAyah ?: 1, step.endAyah ?: step.startAyah ?: 1) }
+        if (place == null) "" else if (inHero) place else copy.stepSubtitleNew(place, step.minutes)
     }
     DayStepKind.REVIEW -> copy.stepSubtitleReview((step.target - step.current).coerceAtLeast(1), step.minutes)
     DayStepKind.READ -> {
@@ -163,7 +162,7 @@ private fun StepHero(hero: DayHeroUi, step: DayStepUi, copy: TodayCopy, surahNam
     val label = if (hero.index == hero.count) copy.heroLastStep else copy.heroLabel(hero.index, hero.count)
     val minutes = if (step.minutes > 0) copy.heroMinutes(step.minutes) else null
     val title = stepTitle(step, copy)
-    val subtitle = stepSubtitle(step, copy, surahName)
+    val subtitle = stepSubtitle(step, copy, surahName, inHero = true)
     val button = stepButton(step, copy)
     val tap = tracked("today_hero_${step.kind.analyticsName()}") { onStep(step.kind) }
     Column(
