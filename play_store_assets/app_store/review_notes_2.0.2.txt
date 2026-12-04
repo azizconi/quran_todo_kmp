@@ -1,0 +1,28 @@
+HOW TO FIND THE IN-APP PURCHASES (Hifz+)
+1. Launch the app and finish the short onboarding (language, text size, goal, pace, then "Start the first lesson"; the lesson can be closed with the X).
+2. Open the Settings tab (third tab at the bottom).
+3. The Hifz+ card is the first item at the top of Settings. Tap it: the purchase screen opens with the products of this submission:
+   - Hifz+ Annual (hifz_plus_annual, auto-renewable, 7-day free trial for new subscribers)
+   - Hifz+ Monthly (hifz_plus_monthly, auto-renewable)
+   - Hifz+ Lifetime (hifz_plus_lifetime, non-consumable)
+   "Restore" and "Redeem code" are on the same screen. The purchase screen is also offered once after the first finished lesson, and from the voice check buttons (Quran reader and the lesson's Recall step) after the free daily check is used.
+The seasonal product "Hifz+ Annual Ramadan" (annual_ramadan) is NOT part of this submission: it is shown only during Ramadan, so we removed it and will submit it separately before Ramadan with steps to reach it.
+Purchases use StoreKit through RevenueCat (anonymous app user ID, no account). The Paid Apps Agreement is active.
+
+NO LOGIN NEEDED
+The app has no account, registration or login and no user-generated content.
+
+PURPOSE
+Quran Hifz helps Muslims memorize the Quran (hifz) and keep it. Each day it prepares one lesson in the order used by Quran teachers: new (sabaq), recent (sabqi) and review (manzil). Tabs: Today (day plan, lesson, week), Quran (read by text or mushaf pages, listen to a reciter, translation and tafsir), Settings.
+
+WHAT HIFZ+ UNLOCKS
+Voice checking of recitation beyond one free check per day, the voice version of the lesson's Recall step, the mistake history and smart review, iCloud backup. The Quran text, translations, tafsir, audio, mushaf, the daily lesson, plan, widget and notifications are never locked. Cancelling returns the user to the free version without losing progress.
+
+MICROPHONE
+Requested only when the user starts a voice check. Recognition runs fully on the device with an open model downloaded once from huggingface.co; audio is not sent anywhere and not saved.
+
+EXTERNAL SERVICES
+No own server. Public Quran content is downloaded on demand from api.alquran.cloud, cdn.islamic.network, quranenc.com, api.quran.com, verses.quran.com, quranicaudio.com. RevenueCat handles purchases; iCloud only if the user turns on sync. Sources and licenses: Settings > Sources.
+
+REGIONAL DIFFERENCES
+None in features. Interface in English, Russian, Turkish, Tajik, Uzbek and more; prices follow local App Store price points.
