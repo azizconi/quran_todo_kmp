@@ -84,3 +84,7 @@ the app is not full-screen-only.
 
 ## Status
 - 2026-12-04: foundation done; packages A, B, C given to agents. iPad foundation done; package D next.
+- 2026-12-04: A, B, C, D merged into develop (local). Android checked on the emulator at phone, tablet landscape/portrait and unfolded-fold
+  sizes (`wm size`): rail, columns and the mushaf spread work; the spread was capped by height so 15 lines fit. iPad (13" simulator,
+  portrait): floating tab bar, centred columns, onboarding OK. Open: iPad landscape spread, Split View/Stage Manager, a real fold
+  (half-opened hinge), the iPhone 1:1 look, 13" iPad store screenshots before the next iOS submission.
