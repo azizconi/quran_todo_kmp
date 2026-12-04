@@ -215,7 +215,7 @@ extension MushafContent {
                     .transition(.opacity)
                 }
             }
-            .ignoresSafeArea()
+            .ignoresSafeArea(edges: bleedEdges)
         }
     }
 

@@ -165,20 +165,21 @@ struct TodayScreen: View {
             Group {
                 if landscape {
                     HStack(alignment: .top, spacing: QhSpacing.x6) {
+                        // Left: the day (date, lesson, banners, the rings when there is no lesson); right: the rings and the other cards.
                         VStack(spacing: QhSpacing.x3) {
                             header(ui)
-                            if lessons.isEmpty {
-                                wideTop(ui)
-                            } else {
-                                wideGroups(lessons, all: cards, ui: ui)
-                            }
+                            wideGroups(lessons, all: cards, ui: ui)
+                            BannerCarousel(model: banner, place: "today", onOpen: actions.openLink)
+                            if lessons.isEmpty { wideRings(ui) }
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         VStack(spacing: QhSpacing.x3) {
-                            if !lessons.isEmpty { wideTop(ui) }
+                            if !lessons.isEmpty { wideRings(ui) }
                             wideGroups(cards.filter { $0 != .lesson }, all: cards, ui: ui)
                             wideBottom
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(width: 460)
                     }
                     .frame(maxWidth: 1180)
@@ -196,6 +197,9 @@ struct TodayScreen: View {
             .padding(.horizontal, QhSpacing.screen)
             .padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x6)
         }
+        // `qhNavigationStyle` caps lists at 640 pt with content margins; the wide body sets its own columns, so no margins here
+        // (else the landscape columns shared 640 pt and the lesson card broke letter by letter).
+        .contentMargins(.horizontal, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let undo {
@@ -208,6 +212,11 @@ struct TodayScreen: View {
     /// The banners and the rings (or the link to the goals).
     @ViewBuilder private func wideTop(_ ui: TodayUi_) -> some View {
         BannerCarousel(model: banner, place: "today", onOpen: actions.openLink)
+        wideRings(ui)
+    }
+
+    /// The rings, or the link to the goals when no goal is set.
+    @ViewBuilder private func wideRings(_ ui: TodayUi_) -> some View {
         if !ui.strip.rings.isEmpty {
             GoalStripView(strip: ui.strip, allDoneCelebrated: ui.allDoneCelebrated,
                           onCelebrated: { Track.tap("today_celebrated_wide"); model.vm.markAllDoneCelebrated() }, onTap: { Track.tap("today_open_goals_wide"); openGoals() },

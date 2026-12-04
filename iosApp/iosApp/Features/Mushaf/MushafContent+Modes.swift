@@ -56,7 +56,7 @@ extension MushafContent {
                     Rectangle().fill(qh.colors.hairline).frame(width: 0.5)
                     pane(mode, page: page, playing: playing).padding(.top, top).padding(.bottom, bottom).frame(maxWidth: .infinity)
                 }
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: bleedEdges)
             } else {
                 let fraction = min(max(splitFraction, 0.25), 0.7)
                 VStack(spacing: 0) {
@@ -65,7 +65,7 @@ extension MushafContent {
                     splitHandle(total: height)
                     pane(mode, page: page, playing: playing).padding(.bottom, bottom).frame(maxHeight: .infinity)
                 }
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: bleedEdges)
             }
         } else {
             pager(page: page, playing: playing, spread: arr.spread, mode: arr.mode)

@@ -16,6 +16,9 @@ struct QhBottomBar<Content: View>: View {
                     .padding(QhSpacing.x3)
                     .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
+            // On an iPad the bar keeps a reading width in the middle instead of stretching across the window.
+            .frame(maxWidth: QhAdaptive.panel)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, QhSpacing.x4)
             .padding(.bottom, QhSpacing.x2)
         } else {

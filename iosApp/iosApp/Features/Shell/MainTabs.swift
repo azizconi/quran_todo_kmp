@@ -53,6 +53,8 @@ struct MainTabs: View {
                     .navigationDestination(for: Route.self) { route in route.screen().toolbar(.hidden, for: .tabBar) }
             }
             .environment(\.qhZoomNamespace, zoomNamespace)
+            // A cover does not see the shell's layout (it is presented outside it): it reads its own, so the lesson goes two-pane.
+            .qhLayoutProvider()
             .qhZoomCover(sourceID: router.lessonZoomSource)
             .onChange(of: router.lessonSessionPath.count) { old, new in if new < old { Track.gesture("back", "nav") } }
         }
@@ -150,8 +152,11 @@ struct MainTabs: View {
     @ViewBuilder private func root(of tab: AppTab) -> some View {
         switch tab {
         case .today: stack(.today) { TodayScreen(actions: router.todayActions()).qhNavigationStyle().miniPlayerInset(home) }
-        case .quran: stack(.quran) { QuranTabRoot(home: home) }
-        case .settings: stack(.settings) { SettingsTabRoot(home: home) }
+        // Wide windows: a list-detail of its own (not nested in the tab's stack); phones and narrow windows: the stack as before.
+        case .quran:
+            WideSwitch(isWide: { $0.isWide }) { QuranSplitView(home: home) } narrow: { stack(.quran) { QuranTabView(home: home) } }
+        case .settings:
+            WideSwitch(isWide: { $0 == .landscape }) { SettingsSplitView() } narrow: { stack(.settings) { SettingsScreen().miniPlayerInset(home) } }
         }
     }
 

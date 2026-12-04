@@ -30,12 +30,22 @@ extension EnvironmentValues {
 /// from the width the list really has (so Split View and Stage Manager windows are right). No margin when the list is narrower than [max].
 private struct QhListColumn: ViewModifier {
     let max: CGFloat
-    @State private var width: CGFloat = 0
+    @State private var frame = Frame()
+
+    struct Frame: Equatable { var width: CGFloat = 0; var leading: CGFloat = 0; var trailing: CGFloat = 0 }
 
     func body(content: Content) -> some View {
+        // A sidebar floating over the list (iPadOS 26) is a side safe area: the column is centred in what is left, and the margins
+        // count from the edges of the list (a content margin does not add to the safe area, the larger of the two wins).
+        let room = frame.width - frame.leading - frame.trailing
+        let extra = Swift.max(0, (room - max) / 2)
         content
-            .contentMargins(.horizontal, Swift.max(0, (width - max) / 2), for: .scrollContent)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .contentMargins(.leading, extra > 0 ? frame.leading + extra : 0, for: .scrollContent)
+            .contentMargins(.trailing, extra > 0 ? frame.trailing + extra : 0, for: .scrollContent)
+            .onGeometryChange(for: Frame.self) {
+                Frame(width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
+                      leading: $0.safeAreaInsets.leading, trailing: $0.safeAreaInsets.trailing)
+            } action: { frame = $0 }
     }
 }
 

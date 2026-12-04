@@ -1,34 +1,28 @@
 import ComposeApp
 import SwiftUI
 
-/// The root of the Settings tab. Phones and portrait windows keep the list that pushes its pages. A landscape wide window shows the list
-/// (360 pt) with the open page beside it; the row of that page is tinted. The page is kept in `router.settingsDetail`, so a rotation or a
-/// Split View resize does not lose it (portrait ignores it and pushes, as before).
-struct SettingsTabRoot: View {
-    let home: HomeModel
-    @Environment(\.qhLayout) private var layout
-
-    var body: some View {
-        if layout == .landscape { SettingsSplitView() } else { SettingsScreen().miniPlayerInset(home) }
-    }
-}
-
-private struct SettingsSplitView: View {
+/// The Settings tab on a landscape wide window: the list in the sidebar, the open page beside it (its row is tinted). The page is kept
+/// in `router.settingsDetail`, so a rotation or a Split View resize does not lose it; portrait and phones keep the list that pushes its
+/// pages (`MainTabs`). A `NavigationSplitView`, not two stacks in the tab's stack, so both columns keep their own bars.
+struct SettingsSplitView: View {
     @Environment(Router.self) private var router
     @Environment(\.qh) private var qh
+    @State private var visibility: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        HStack(spacing: 0) {
-            NavigationStack { SettingsScreen() }
-                .frame(width: 360)
-            Rectangle().fill(qh.colors.hairline).frame(width: 1).ignoresSafeArea()
-            NavigationStack {
+        NavigationSplitView(columnVisibility: $visibility) {
+            SettingsScreen()
+                .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 400)
+        } detail: {
+            NavigationStack(path: router.binding(for: .settings)) {
                 (router.settingsDetail ?? .myGoals).screen()
+                    .navigationDestination(for: Route.self) { route in
+                        route.screen().toolbar(route.hidesTabBar ? .hidden : .automatic, for: .tabBar)
+                    }
             }
-            .frame(maxWidth: .infinity)
         }
-        .background(qh.colors.bg.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationSplitViewStyle(.balanced)
+        .background(qh.colors.bgGrouped.ignoresSafeArea())
         .onAppear { if router.settingsDetail == nil { router.settingsDetail = .myGoals } }
     }
 }

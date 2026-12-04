@@ -1,57 +1,56 @@
 import ComposeApp
 import SwiftUI
 
-/// The root of the Quran tab. An iPhone (and a narrow window) keeps the list as it is. A wide window shows a list-detail:
-/// landscape puts the surah list (360 pt) beside the opened surah; portrait shows the surah full screen and slides the list in from the
-/// left (the «Суры» button, an edge swipe, ⌘[) over a dimmed scrim. A surah is chosen the usual way (`router.openReader` puts it in the
-/// detail pane while `router.splitQuran` is on); the choice lives in the router, so rotation and window resizes keep it.
-struct QuranTabRoot: View {
-    let home: HomeModel
+/// Picks the root of a tab by the window: [wide] when [isWide] says so, else [narrow] (the phone layout in its `NavigationStack`).
+/// A list-detail root is a `NavigationSplitView` of its own, never nested in the tab's stack: a stack inside a stack loses the bars of
+/// the inner screens (the mushaf had no toolbar, the surah list no title and no search).
+struct WideSwitch<Wide: View, Narrow: View>: View {
+    let isWide: (QhLayout) -> Bool
+    @ViewBuilder let wide: () -> Wide
+    @ViewBuilder let narrow: () -> Narrow
     @Environment(\.qhLayout) private var layout
 
     var body: some View {
-        if layout.isWide { QuranSplitView(home: home) } else { QuranTabView(home: home) }
+        if isWide(layout) { wide() } else { narrow() }
     }
 }
 
-private struct QuranSplitView: View {
+/// The Quran tab on a wide window: the surah list in the sidebar, the opened surah in the detail. Landscape shows both (the system
+/// balanced style); portrait shows the surah alone and brings the list in beside it (the sidebar button of the
+/// bar, an edge swipe, «Суры» in the reader, ⌘[). A surah is chosen the usual way (`router.openReader` puts it in the detail while
+/// `router.splitQuran` is on); the choice lives in the router, so rotation and window resizes keep it. Other screens opened from the
+/// surah push in the detail column (the tab's path).
+struct QuranSplitView: View {
     let home: HomeModel
     @Environment(Router.self) private var router
-    @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
     @Environment(\.qhLayout) private var layout
-    @Environment(\.qhReduceMotion) private var reduced
-
-    private static let listWidth: CGFloat = 360
+    /// Landscape: the person may fold the list away with the sidebar button.
+    @State private var landscapeListHidden = false
 
     var body: some View {
         let landscape = layout == .landscape
-        let overlayOpen = !landscape && router.showSurahList
-        ZStack(alignment: .leading) {
-            HStack(spacing: 0) {
-                if landscape {
-                    listColumn.frame(width: Self.listWidth)
-                    Rectangle().fill(qh.colors.hairline).frame(width: 1).ignoresSafeArea()
+        NavigationSplitView(columnVisibility: visibility(landscape: landscape)) {
+            QuranTabView(home: home)
+                .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 400)
+        } detail: {
+            NavigationStack(path: router.binding(for: .quran)) {
+                Group {
+                    if let route = router.quranDetail {
+                        route.screen()
+                    } else {
+                        Color.clear.overlay { ProgressView() }
+                    }
                 }
-                detail(landscape: landscape)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .navigationDestination(for: Route.self) { route in
+                    route.screen().toolbar(route.hidesTabBar ? .hidden : .automatic, for: .tabBar)
+                }
             }
-            if overlayOpen {
-                Color.black.opacity(0.32).ignoresSafeArea()
-                    .onTapGesture { Track.tap("quran_list_scrim"); close() }
-                    .transition(.opacity)
-                    .accessibilityHidden(true)
-                listColumn
-                    .frame(width: Self.listWidth)
-                    .background(qh.colors.bg.ignoresSafeArea())
-                    .shadow(color: .black.opacity(0.25), radius: 18, x: 4)
-                    .transition(.move(edge: .leading))
-                    .gesture(DragGesture(minimumDistance: 24).onEnded { if $0.translation.width < -60 { close() } })
-            }
+            .environment(\.qhReaderPane, landscape ? .landscape : .portrait)
         }
+        // Balanced: the list stands beside the surah, never over it (portrait starts with the list folded away).
+        .navigationSplitViewStyle(.balanced)
         .background(qh.colors.bg.ignoresSafeArea())
-        .toolbar(.hidden, for: .navigationBar)
-        .animation(reduced ? QhMotion.fade : QhMotion.snappy, value: overlayOpen)
         .task(id: home.ui.value.phase == .content) { selectFirst() }
         .onChange(of: layout) { _, now in if now == .landscape { router.showSurahList = false } }
         // ⌘[ opens the list in portrait (the detail has no back); the shell's shortcut handles the pushed screens.
@@ -62,37 +61,14 @@ private struct QuranSplitView: View {
         }
     }
 
-    private func close() { router.showSurahList = false }
-
-    private var listColumn: some View {
-        NavigationStack { QuranTabView(home: home) }
-    }
-
-    private func detail(landscape: Bool) -> some View {
-        NavigationStack {
-            Group {
-                if let route = router.quranDetail {
-                    route.screen()
-                } else {
-                    Color.clear.overlay { ProgressView() }
-                }
-            }
-            .overlay(alignment: .topLeading) {
-                // The mushaf has no bar of ours: the list button floats over it (the reader has it in its own glass bar).
-                if !landscape, case .mushaf = router.quranDetail {
-                    Button { Track.tap("quran_list_open"); router.showSurahList = true } label: {
-                        Label(copy.mushaf.tabSurahs, systemImage: "sidebar.leading").padding(.horizontal, QhSpacing.x3)
-                            .frame(minHeight: QhSpacing.minTouch).qhGlass(in: Capsule(), interactive: true)
-                    }
-                    .buttonStyle(.plain).padding(.leading, QhSpacing.x3).padding(.top, QhSpacing.x2)
-                }
-            }
-        }
-        .environment(\.qhReaderPane, landscape ? .landscape : .portrait)
-        // The edge swipe of portrait: from the left edge pulls the list in.
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24).onEnded { value in
-                if !landscape, value.startLocation.x < 28, value.translation.width > 70 { Track.gesture("edge_swipe", "quran_list"); router.showSurahList = true }
+    private func visibility(landscape: Bool) -> Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: {
+                if landscape { return landscapeListHidden ? .detailOnly : .all }
+                return router.showSurahList ? .all : .detailOnly
+            },
+            set: { now in
+                if landscape { landscapeListHidden = now == .detailOnly } else { router.showSurahList = now != .detailOnly }
             }
         )
     }

@@ -9,6 +9,7 @@ struct MushafScreen: View {
     @State private var box = LazyModelBox<MushafModel>()
     @Environment(Copy.self) private var copy
     @Environment(\.qh) private var qh
+    @Environment(\.qhReaderPane) private var pane
 
     private var model: MushafModel {
         if let made = box.value { return made }
@@ -21,7 +22,8 @@ struct MushafScreen: View {
         MushafContent(model: model)
             .qhReadingSurface()
             .background(qh.colors.readerBg.ignoresSafeArea())
-            .toolbar(.hidden, for: .tabBar)
+            // In the Quran tab's detail pane of a wide window the tab bar stays (it is the way to the other tabs).
+            .toolbar(pane == .none ? .hidden : .automatic, for: .tabBar)
             .ownsMiniPlayer()
             .navigationBarTitleDisplayMode(.inline)
             .task(id: copy.language.name) { model.vm.onLanguage(next: copy.language) }
@@ -37,6 +39,9 @@ struct MushafSheetKey: Identifiable {
 struct MushafContent: View {
     let model: MushafModel
     @Environment(\.qh) var qh
+    /// In the Quran tab's detail pane the side safe area is the sidebar: the pages keep out of it (full screen they run edge to edge).
+    @Environment(\.qhReaderPane) var pane
+    var bleedEdges: Edge.Set { pane == .none ? .all : .vertical }
     @Environment(\.qhReduceMotion) var reduced
     @Environment(Copy.self) var copy
     @Environment(Router.self) var router
