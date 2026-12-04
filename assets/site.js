@@ -1,7 +1,7 @@
 (function () {
   var LANGS = window.QH_LANGS, T = window.QH_T, H1 = window.QH_H1, LS = window.QH_LS;
   var CODES = LANGS.map(function (l) { return l.code; });
-  function track(n, p) { if (window.qhTrack) window.qhTrack(n, p); }
+  function ga(n, p) { if (window.qhTrack) window.qhTrack(n, p); }
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var APPSTORE = "https://apps.apple.com/app/id6797550498";
   var PLAY = "https://play.google.com/store/apps/details?id=tj.app.quran_todo&referrer=utm_source%3Dlanding%26utm_medium%3Dweb";
@@ -52,7 +52,7 @@
             v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
             v.src = BASE + "assets/video/" + vl + "/" + el.dataset.video + ".mp4";
             v.addEventListener("playing", function () { v.classList.add("on"); });
-            v.addEventListener("playing", function () { track("video_play", { clip: el.dataset.video }); }, { once: true });
+            v.addEventListener("playing", function () { ga("video_play", { clip: el.dataset.video }); }, { once: true });
             el.querySelector(".scr").appendChild(v);
           }
           var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
@@ -81,7 +81,7 @@
   lmenu.querySelectorAll("button").forEach(function (b) {
     b.onclick = function () {
       try { localStorage.setItem("qh_lang", b.dataset.l); } catch (e) {}
-      track("lang_change", { from: lang, to: b.dataset.l });
+      ga("lang_change", { from: lang, to: b.dataset.l });
       if (b.dataset.l !== lang) location.href = BASE + (b.dataset.l === "en" ? "" : b.dataset.l + "/") + location.hash;
     };
   });
@@ -138,18 +138,18 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a.store, [data-get]");
     if (!a) return;
-    if (a.classList.contains("store")) track("store_click", { store: a.href.indexOf("apple.com") >= 0 ? "app_store" : "google_play", place: place(a) });
-    else track("get_click", { place: place(a), to: a.getAttribute("href").indexOf("#") === 0 ? "store_block" : (a.href.indexOf("apple.com") >= 0 ? "app_store" : "google_play") });
+    if (a.classList.contains("store")) ga("store_click", { store: a.href.indexOf("apple.com") >= 0 ? "app_store" : "google_play", place: place(a) });
+    else ga("get_click", { place: place(a), to: a.getAttribute("href").indexOf("#") === 0 ? "store_block" : (a.href.indexOf("apple.com") >= 0 ? "app_store" : "google_play") });
   });
   document.querySelectorAll(".qs details, details").forEach(function (d) {
-    d.addEventListener("toggle", function () { if (d.open) { var q = d.querySelector("summary [data-i], summary"); track("faq_open", { q: (q && q.dataset && q.dataset.i) || "faq" }); } });
+    d.addEventListener("toggle", function () { if (d.open) { var q = d.querySelector("summary [data-i], summary"); ga("faq_open", { q: (q && q.dataset && q.dataset.i) || "faq" }); } });
   });
   var seen = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { track("section_view", { section: e.target.id }); seen.unobserve(e.target); } });
+    es.forEach(function (e) { if (e.isIntersecting) { ga("section_view", { section: e.target.id }); seen.unobserve(e.target); } });
   }, { threshold: 0.4 });
   document.querySelectorAll("section[id]").forEach(function (el) { seen.observe(el); });
-  prev.addEventListener("click", function () { track("cards_arrow", { dir: "back" }); });
-  next.addEventListener("click", function () { track("cards_arrow", { dir: "next" }); });
+  prev.addEventListener("click", function () { ga("cards_arrow", { dir: "back" }); });
+  next.addEventListener("click", function () { ga("cards_arrow", { dir: "next" }); });
 
   apply(lang); frame(); arrows();
 })();
