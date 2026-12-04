@@ -970,7 +970,7 @@ fun MushafScreen(
         if (sidePane && paneWidth > 0.dp) {
             Box(
                 Modifier
-                    .align(Alignment.Absolute.TopRight)
+                    .align(androidx.compose.ui.AbsoluteAlignment.TopRight)
                     .padding(top = paneTopSpace, bottom = bodyBottom)
                     .width(paneWidth)
                     .fillMaxHeight(),
