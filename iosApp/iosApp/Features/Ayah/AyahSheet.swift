@@ -33,6 +33,7 @@ struct AyahSheet: View {
     @State private var box = LazyModelBox<AyahSheetStateModel>()
     @State private var shown = [false, false, false]
     @State private var learnOpen = false
+    @State private var compareOpen = false
     @State private var memoryEnds = false
     @State private var noteOpen = false
     @State private var note = ""
@@ -78,6 +79,9 @@ struct AyahSheet: View {
                            checkIsMemory: actions.checkFromHereIsMemory,
                            learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
         }
+        .sheet(isPresented: $compareOpen) {
+            CompareTranslationsSheet(surah: surah, ayah: ayah, onUsed: { dismiss() })
+        }
         .confirmationDialog(copy.readerVoice.memoryMode, isPresented: $memoryEnds, titleVisibility: .visible) {
             let rv = copy.readerVoice
             if let start = actions.memoryFromHere {
@@ -121,6 +125,8 @@ struct AyahSheet: View {
     private func rows(_ ui: AyahSheetUi, _ r: ReadingCopy, _ reader: ReaderCopy) -> some View {
         VStack(spacing: 0) {
             AyahSheetRow(icon: "book.pages", tile: qh.colors.primary, title: r.meaningTafsir) { later { actions.openTafsir(surah, ayah) } }
+            AyahSheetDivider()
+            AyahSheetRow(icon: "character.book.closed", tile: qh.colors.primary, title: copy.ayahActions.compareTranslations) { compareOpen = true }
             AyahSheetDivider()
             AyahSheetRow(icon: "graduationcap", tile: qh.colors.primary, title: r.learnThis, trailing: learnLabel(ui)) { learnOpen = true }
             AyahSheetDivider()

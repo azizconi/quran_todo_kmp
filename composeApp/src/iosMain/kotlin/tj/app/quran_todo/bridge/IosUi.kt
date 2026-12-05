@@ -99,6 +99,11 @@ object IosUi {
     /** Stage 3: the one sheet of the ayah [surah]:[ayah], for every screen. */
     fun ayahSheet(surah: Int, ayah: Int): AyahSheetViewModel =
         create(AyahSheetViewModel::class) { koin.get { parametersOf(surah, ayah) } }
+    /** The page "Compare translations" of the ayah sheet. */
+    fun compareTranslations(surah: Int, ayah: Int): tj.app.quran_todo.ui.ayah.CompareTranslationsViewModel =
+        create(tj.app.quran_todo.ui.ayah.CompareTranslationsViewModel::class) {
+            tj.app.quran_todo.ui.ayah.CompareTranslationsViewModel(surah, ayah)
+        }
     /** Stage 3: the one mini player and the sheet of the player. */
     fun player(): PlayerViewModel = create(PlayerViewModel::class) { koin.get() }
     /** Stage 3: «Закладки». */

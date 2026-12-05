@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.Visibility
@@ -68,6 +69,7 @@ import tj.app.quran_todo.ui.haptics.LocalHaptics
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.i18n.readerCopy
 import tj.app.quran_todo.ui.i18n.rememberReaderAaCopy
+import tj.app.quran_todo.ui.i18n.rememberAyahActionsCopy
 import tj.app.quran_todo.ui.motion.LocalReducedMotion
 import tj.app.quran_todo.ui.navigation.LocalWallpaperOpener
 import tj.app.quran_todo.ui.quran.displayQuranText
@@ -81,7 +83,7 @@ import tj.app.quran_todo.ui.theme.QhTheme
 import tj.app.quran_todo.ui.theme.rememberArabicSize
 
 /** The pages of the sheet: the ayah with its actions, «Учить этот аят» and the note. */
-private enum class AyahPage { Main, Learn, Note }
+private enum class AyahPage { Main, Learn, Note, Compare }
 
 /**
  * The ONE sheet of an ayah for the text, the pages and «Листать» (stage 3): «Аль-Бакара · 255» with one line of the Arabic, three round buttons — «Слушать отсюда», «Закладка» (the ribbon fills, a success tick) and «Поделиться» (text, link) — and the
@@ -113,6 +115,7 @@ fun AyahSheet(
     var shareOpen by remember { mutableStateOf(false) }
     var cardOpen by rememberSaveable { mutableStateOf(false) }
     val aa = rememberReaderAaCopy()
+    val compare = rememberAyahActionsCopy()
     val openWallpaper = LocalWallpaperOpener.current
 
     val arabicSize = rememberArabicSize(24f)
@@ -235,6 +238,7 @@ fun AyahSheet(
                             actions.onOpenTafsir(surah, ayah)
                             close()
                         })
+                        ColorRow(Icons.Rounded.Translate, compare.compareTranslations, onClick = tracked("ayah_sheet_compare") { page = AyahPage.Compare })
                         ColorRow(
                             Icons.Rounded.School, copy.learnThis,
                             detail = ui.stateLine.takeIf { ui.learn != LearnState.NOT_IN_PLAN },
@@ -296,14 +300,20 @@ fun AyahSheet(
                             modifier = Modifier.offset(x = (-12).dp),
                         )
                         Text(
-                            text = if (current == AyahPage.Learn) copy.learnThis else copy.note,
+                            text = when (current) {
+                                AyahPage.Learn -> copy.learnThis
+                                AyahPage.Compare -> compare.compareTranslations
+                                else -> copy.note
+                            },
                             style = QhTheme.type.title1,
                             color = colors.ink,
                             modifier = Modifier.semantics { heading() },
                         )
                     }
                     Spacer(Modifier.height(QhSpacing.x2))
-                    if (current == AyahPage.Learn) {
+                    if (current == AyahPage.Compare) {
+                        CompareTranslationsPage(surah = surah, ayah = ayah, copy = compare, onUsed = close)
+                    } else if (current == AyahPage.Learn) {
                         AyahLearnPage(
                             ui = ui,
                             copy = copy,
