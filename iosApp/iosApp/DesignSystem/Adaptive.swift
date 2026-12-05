@@ -37,11 +37,12 @@ private struct QhListColumn: ViewModifier {
     func body(content: Content) -> some View {
         // A sidebar floating over the list (iPadOS 26) is a side safe area: the column is centred in what is left, and the margins
         // count from the edges of the list (a content margin does not add to the safe area, the larger of the two wins).
+        // No extra room (phones): nil keeps the system margins of an inset-grouped Form; a 0 would stretch its sections edge to edge.
         let room = frame.width - frame.leading - frame.trailing
         let extra = Swift.max(0, (room - max) / 2)
         content
-            .contentMargins(.leading, extra > 0 ? frame.leading + extra : 0, for: .scrollContent)
-            .contentMargins(.trailing, extra > 0 ? frame.trailing + extra : 0, for: .scrollContent)
+            .contentMargins(.leading, extra > 0 ? frame.leading + extra : nil, for: .scrollContent)
+            .contentMargins(.trailing, extra > 0 ? frame.trailing + extra : nil, for: .scrollContent)
             .onGeometryChange(for: Frame.self) {
                 Frame(width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
                       leading: $0.safeAreaInsets.leading, trailing: $0.safeAreaInsets.trailing)
