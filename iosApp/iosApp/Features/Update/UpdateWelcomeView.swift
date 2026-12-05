@@ -187,6 +187,7 @@ struct UpdateWelcomeView: View {
             .disabled(ui.finishing)
         }
         .padding(.horizontal, QhSpacing.x5)
+        .qhReadableWidth(QhAdaptive.panel)
         .padding(.top, 44)
         .padding(.bottom, QhSpacing.x3)
         .background(alignment: .bottom) { ShowcaseBottomFade().allowsHitTesting(false) }
@@ -339,6 +340,7 @@ private struct DemoPage: View {
             }
             wordsBlock(words)
                 .padding(.horizontal, QhSpacing.x5)
+                .qhReadableWidth(QhAdaptive.panel)
                 .padding(.top, topInset)
                 .visualEffect { content, proxy in
                     let minX = proxy.frame(in: .scrollView(axis: .horizontal)).minX

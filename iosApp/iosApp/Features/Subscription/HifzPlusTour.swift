@@ -147,7 +147,13 @@ struct HifzPlusTour: View {
             PlusPageColor.gradient(page, count: count)
                 .animation(reduced ? nil : .easeInOut(duration: 0.45), value: page)
             if let clip = clip(page) {
-                LoopingVideo(url: clip.url, playing: !held)
+                // The recording is the whole 402 x 874 screen: on a wider window it keeps that shape in the middle (the gradient shows around).
+                GeometryReader { geo in
+                    let w = min(geo.size.width, geo.size.height * 402 / 874)
+                    LoopingVideo(url: clip.url, playing: !held)
+                        .frame(width: w, height: w * 874 / 402)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
                     .id(page)
                     .transition(.opacity)
             } else if page > 0, page < count - 1 {
@@ -180,6 +186,7 @@ struct HifzPlusTour: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .qhReadableWidth(QhAdaptive.panel)
         .accessibilityElement(children: .combine)
     }
 
@@ -269,6 +276,7 @@ struct HifzPlusTour: View {
             }
         }
         .padding(.horizontal, QhSpacing.x5)
+        .qhReadableWidth(QhAdaptive.panel)
         .padding(.top, 44)
         .padding(.bottom, QhSpacing.x3)
         .background(alignment: .bottom) {

@@ -182,10 +182,15 @@ struct ShowcasePhoneStage<Content: View>: View {
 
     var body: some View {
         GeometryReader { geo in
-            let h = geo.size.height * (1 - top) + 60
+            // A phone-shaped screen of 402 : 874 fitted in the window: on an iPhone that is the whole window; on an iPad the phone
+            // keeps its aspect and sits in the middle instead of stretching.
+            let w = min(geo.size.width, geo.size.height * 402 / 874)
+            let screenH = w * 874 / 402
+            let originY = (geo.size.height - screenH) / 2
+            let h = screenH * (1 - top) + 60
             ShowcasePhone(statusBar: statusBar, content: content)
-                .frame(width: geo.size.width * 346 / 402, height: h)
-                .position(x: geo.size.width / 2, y: geo.size.height * top + h / 2)
+                .frame(width: w * 346 / 402, height: h)
+                .position(x: geo.size.width / 2, y: originY + screenH * top + h / 2)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)

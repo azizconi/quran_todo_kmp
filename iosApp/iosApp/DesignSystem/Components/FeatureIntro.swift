@@ -48,6 +48,7 @@ struct FeatureIntroSheet: View {
                 stepsList
             }
             .padding(.horizontal, QhSpacing.x4)
+            .qhReadableWidth(QhAdaptive.panel)
             .padding(.top, demo == nil && hero == nil ? QhSpacing.x8 * 2 : QhSpacing.x8)
             .padding(.bottom, QhSpacing.x4)
         }
@@ -66,6 +67,7 @@ struct FeatureIntroSheet: View {
                 }
             }
             .padding(.horizontal, QhSpacing.x4)
+            .qhReadableWidth(QhAdaptive.panel)
             .padding(.top, QhSpacing.x5)
             .padding(.bottom, QhSpacing.x2)
             .background(ShowcaseBottomFade())
@@ -104,7 +106,7 @@ struct FeatureIntroSheet: View {
                         }
                     }
                 }
-                .frame(width: geo.size.width * 0.78, height: 360)
+                .frame(width: min(geo.size.width * 0.78, 360 * 346 / 402 * 0.9), height: 360)
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [style.page[1].opacity(0), style.page[1]], startPoint: .top, endPoint: .bottom)
                         .frame(height: 96)
