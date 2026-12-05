@@ -46,12 +46,27 @@ object PageGeometry {
     const val MIN_SLOT = 1.5f
     const val MAX_SLOT = 2.3f
 
+    /** The side margin of the «compact» print (1421 tight): glyphs of the same font, drawn larger because the block is wider (dp). */
+    const val COMPACT_SIDE_MARGIN_DP = 6f
+
+    /** The compact print leaves no spare room on the widest line (the lines already stand nearly touching, so this is the only gap to take). */
+    const val COMPACT_FIT_MARGIN = 1.0f
+
+    /** The side margin (dp) of the block: none for [fullWidth] (owner 2026-12-05: lines to the edges of the screen), a narrow one for [compact]. */
+    fun sideMarginDp(compact: Boolean = false, fullWidth: Boolean = false): Float =
+        if (fullWidth) 0f else if (compact) COMPACT_SIDE_MARGIN_DP else SIDE_MARGIN_DP
+
     /** The glyph size (px) for a block [blockWidth] px wide. */
-    fun glyphSize(blockWidth: Float): Float = blockWidth / (MAX_LINE_EM * FIT_MARGIN)
+    fun glyphSize(blockWidth: Float, compact: Boolean = false): Float =
+        blockWidth / (MAX_LINE_EM * if (compact) COMPACT_FIT_MARGIN else FIT_MARGIN)
 
     /** The width of the block (px): the width of the screen without margins, at most [MAX_BLOCK_DP]. */
-    fun blockWidth(screenWidth: Float, density: Float): Float =
-        (screenWidth - 2 * SIDE_MARGIN_DP * density).coerceAtMost(MAX_BLOCK_DP * density).coerceAtLeast(1f)
+    fun blockWidth(screenWidth: Float, density: Float, compact: Boolean = false, fullWidth: Boolean = false): Float =
+        (screenWidth - 2 * sideMarginDp(compact, fullWidth) * density).coerceAtMost(MAX_BLOCK_DP * density).coerceAtLeast(1f)
+
+    /** How much larger the glyphs of the compact print are than the plain one on a phone [screenDp] wide (for the sample of the picker). */
+    fun compactGain(screenDp: Float = 390f): Float =
+        glyphSize(blockWidth(screenDp, 1f, compact = true), compact = true) / glyphSize(blockWidth(screenDp, 1f))
 
     /** The height of one line place (px) for a body [bodyHeight] px high and glyphs [glyphSize] px big. */
     fun slotHeight(bodyHeight: Float, glyphSize: Float, lineCount: Int = MushafLayoutRules.FULL_LINES): Float =

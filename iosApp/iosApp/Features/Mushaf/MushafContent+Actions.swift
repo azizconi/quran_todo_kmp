@@ -81,6 +81,15 @@ extension MushafContent {
             .sheet(isPresented: $appearanceSheet) {
                 MushafAppearanceSheet(onView: chooseView, onOneByOne: { Track.tap("mushaf_one_by_one"); openOneByOne() })
             }
+            .sheet(isPresented: $fontPickerSheet) {
+                MushafFontPickerSheet()
+            }
+            .onAppear {
+                if IosUi.shared.uiPrefs.mushafPickerPending() {
+                    IosUi.shared.uiPrefs.markMushafPickerShown()
+                    fontPickerSheet = true
+                }
+            }
             .sheet(isPresented: $gotoSheet) {
                 GoToSheetContent(surahs: goToRows(), currentSurah: Int(MushafPages.shared.firstAyahOf(page: Int32(page)).surah)) { surah, ayah in
                     let target = Int(MushafPages.shared.pageOf(surah: Int32(surah), ayah: Int32(ayah)))
@@ -150,8 +159,9 @@ extension MushafContent {
             // One page on an iPad grows with the height: a page is about 1.75 block widths tall (15 lines at 1.9 glyphs).
             let maxBlock: CGFloat = fitted ? max(MushafLayout.maxBlock, (fullHeight - topInset - reserve) / 1.75) : MushafLayout.maxBlock
             // «Крупно»: the page as wide as the window (at most 1100), as tall as that makes it.
-            let largeBlock = min(max(proxy.size.width - 2 * MushafLayout.sideMargin, 1), 1100)
-            let largeHeight = topInset + 15 * 2 * MushafLayout.glyphSize(block: largeBlock) + reserve
+            let compact = model.compact.value.boolValue, wide = model.fullWidth.value.boolValue
+            let largeBlock = min(max(proxy.size.width - 2 * MushafLayout.sideMargin(compact: compact, fullWidth: wide), 1), 1100)
+            let largeHeight = topInset + 15 * 2 * MushafLayout.glyphSize(block: largeBlock, compact: compact) + reserve
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     if spread {

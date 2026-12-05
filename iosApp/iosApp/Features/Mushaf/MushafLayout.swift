@@ -60,8 +60,20 @@ final class MushafLayout {
     static let textGapEm: CGFloat = 0.12
     static let fullLineShare: CGFloat = 0.9, minSlot: CGFloat = 1.5, maxSlot: CGFloat = 2.3, sideMargin: CGFloat = 14, maxBlock: CGFloat = 520
 
-    static func glyphSize(block: CGFloat) -> CGFloat { block / (maxLineEm * fitMargin) }
-    static func blockWidth(screen: CGFloat, maxBlock limit: CGFloat = maxBlock) -> CGFloat { min(max(screen - 2 * sideMargin, 1), limit) }
+    /// The compact 1421 print (`MushafFontChoice.v2Compact`): the same glyphs with a narrow margin and no spare room on the widest line, so
+    /// they come out larger (`PageGeometry` of the shared module has the same numbers).
+    static let compactSideMargin: CGFloat = 6, compactFitMargin: CGFloat = 1.0
+
+    /// The side margin of the block: none for the full width (the lines go to the edges of the screen), a narrow one for the compact print.
+    static func sideMargin(compact: Bool, fullWidth: Bool) -> CGFloat { fullWidth ? 0 : (compact ? compactSideMargin : sideMargin) }
+    static func glyphSize(block: CGFloat, compact: Bool = false) -> CGFloat { block / (maxLineEm * (compact ? compactFitMargin : fitMargin)) }
+    static func blockWidth(screen: CGFloat, maxBlock limit: CGFloat = maxBlock, compact: Bool = false, fullWidth: Bool = false) -> CGFloat {
+        min(max(screen - 2 * sideMargin(compact: compact, fullWidth: fullWidth), 1), limit)
+    }
+    /// How much larger the compact glyphs are than the plain ones on a phone `screen` points wide (for the samples of the picker).
+    static func compactGain(screen: CGFloat = 390) -> CGFloat {
+        glyphSize(block: blockWidth(screen: screen, compact: true), compact: true) / glyphSize(block: blockWidth(screen: screen))
+    }
     static func slotHeight(body: CGFloat, glyph: CGFloat, lineCount: Int = 15) -> CGFloat {
         min(max(body / CGFloat(lineCount), minSlot * glyph), maxSlot * glyph)
     }

@@ -222,6 +222,14 @@ internal class MushafPageStore(
         if (loadedLayout != null && loadedFont != null) LoadedPage(loadedLayout, loadedFont.path, e) else null
     }
 
+    override suspend fun sample(edition: MushafEdition): LoadedPage? = coroutineScope {
+        val layout = async { page(tj.app.quran_todo.common.mushaf.MushafFontChoice.SAMPLE_PAGE, e = edition) }
+        val font = async { font(tj.app.quran_todo.common.mushaf.MushafFontChoice.SAMPLE_PAGE, e = edition) }
+        val loadedLayout = layout.await()
+        val loadedFont = font.await()
+        if (loadedLayout != null && loadedFont != null) LoadedPage(loadedLayout, loadedFont.path, edition) else null
+    }
+
     /** Fetches [pages] that are not on the device yet, one after the other (a quiet look ahead; a failure is ignored). */
     override suspend fun prefetch(pages: Collection<Int>) {
         for (page in pages) {

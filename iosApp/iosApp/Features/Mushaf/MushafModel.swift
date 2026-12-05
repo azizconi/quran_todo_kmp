@@ -20,6 +20,9 @@ final class MushafModel {
     let saving: FlowState<KotlinBoolean>
     /// The printed font of the pages (the «Aa» sheet); a page loads again when it changes.
     let edition = FlowState(IosUi.shared.uiPrefs.mushafEdition)
+    /// The 1421 pages drawn tight, and the lines to the edges of the screen (the font picker); the pages are laid out again when they change.
+    let compact = FlowState(IosUi.shared.uiPrefs.mushafCompact)
+    let fullWidth = FlowState(IosUi.shared.uiPrefs.mushafFullWidth)
     var vm: MushafViewModel { holder.vm }
 
     init(route: Route) {
