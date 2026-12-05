@@ -2,7 +2,7 @@ import ComposeApp
 import SwiftUI
 import UIKit
 
-/// "Follow my reading" over the mushaf while it listens: a round floating button with a voice pulse (soft blobs that swell with the
+/// The one floating mic of every voice session over the mushaf («Текст виден» and «По памяти»): a round floating button with a voice pulse (soft blobs that swell with the
 /// voice, as in voice-message apps). It can be dragged anywhere and settles at the nearer side; a tap opens it into the slim panel at
 /// the bottom (what it hears, (i), collapse, stop) with one morphing motion, and «Свернуть» folds it back to where it was.
 /// When the ayah being read comes under the button, the button moves off it by itself.
@@ -10,7 +10,15 @@ struct FloatingListening: View {
     @Environment(\.qh) private var qh
     @Environment(\.qhReduceMotion) private var reduced
     @Environment(Copy.self) private var copy
-    let readAlong: ReadAlong
+    /// 0...1 loudness of the voice (read inside the body, so only this control is redrawn as it changes).
+    let level: () -> Float
+    /// What the session says now (the place, or that it looks for it).
+    let title: () -> String
+    /// A line that replaces the title when there is something to tell: read louder, the place was not heard.
+    let hint: () -> String?
+    let stop: () -> Void
+    /// «Текст виден» opens into the slim panel here; «По памяти» hands the open state to the screen, which shows its own panel.
+    var opensPill = true
     /// Where the ayah being read is on the screen.
     let spot: ReadingSpot
     @Binding var expanded: Bool
@@ -37,16 +45,17 @@ struct FloatingListening: View {
             let home = center ?? Self.saved(in: screen, insets: insets)
             let wide = CGSize(width: min(screen.width - 24, 560), height: Self.pillHeight)
             let small = CGSize(width: Self.bubbleSize, height: Self.bubbleSize)
-            let at = expanded ? CGPoint(x: screen.width / 2, y: screen.height - Self.panelBottom(insets) - Self.pillHeight / 2)
+            let open = expanded && opensPill
+            let at = open ? CGPoint(x: screen.width / 2, y: screen.height - Self.panelBottom(insets) - Self.pillHeight / 2)
                 : CGPoint(x: home.x + drag.width, y: home.y + drag.height)
             ZStack {
                 // The pulse rings the round button only; it fades as the button opens.
-                VoicePulse(level: CGFloat(readAlong.level), color: qh.colors.primary, still: reduced)
+                VoicePulse(level: CGFloat(level()), color: qh.colors.primary, still: reduced)
                     .frame(width: Self.bubbleSize * 1.75, height: Self.bubbleSize * 1.75)
-                    .opacity(expanded ? 0 : 1)
-                    .scaleEffect(expanded ? 0.6 : 1)
+                    .opacity(open ? 0 : 1)
+                    .scaleEffect(open ? 0.6 : 1)
                     .allowsHitTesting(false)
-                MorphCapsule(expanded: expanded, small: small, wide: wide,
+                MorphCapsule(expanded: open, small: small, wide: wide,
                              smallFill: qh.colors.primary, wideFill: qh.colors.surface, wideStroke: qh.colors.hairline) {
                     bubble(rv, voice)
                 } wideContent: {
@@ -54,7 +63,7 @@ struct FloatingListening: View {
                 }
             }
             .position(at)
-            .gesture(dragGesture(home: home, screen: screen, insets: insets), including: expanded ? .subviews : .all)
+            .gesture(dragGesture(home: home, screen: screen, insets: insets), including: open ? .subviews : .all)
             .frame(width: screen.width, height: screen.height)
             // Only once the ayah has settled (not on every frame of a scroll), so the button does not dance while the text moves.
             .task(id: spot.rect) {
@@ -79,7 +88,7 @@ struct FloatingListening: View {
             .contentShape(Circle())
             .onTapGesture { Track.tap("floating_listening_open"); setExpanded(true) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(title(rv, voice))
+            .accessibilityLabel(title())
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { Track.tap("floating_listening_open"); setExpanded(true) }
     }
@@ -90,22 +99,22 @@ struct FloatingListening: View {
         let c = qh.colors
         return HStack(spacing: QhSpacing.x2) {
             ZStack {
-                VoicePulse(level: CGFloat(readAlong.level), color: c.primary, still: reduced).frame(width: 52, height: 52)
+                VoicePulse(level: CGFloat(level()), color: c.primary, still: reduced).frame(width: 52, height: 52)
                 Circle().fill(c.primary).frame(width: 34, height: 34)
                 Image(systemName: "mic.fill").qhIcon(15).foregroundStyle(c.onPrimary)
             }
             .frame(width: 44, height: 44)
             .accessibilityHidden(true)
-            Text(readAlong.quiet && !readAlong.locating ? rv.louder : title(rv, voice))
+            Text(hint() ?? title())
                 .qhText({ $0.label })
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(title(rv, voice))
+                .accessibilityLabel(title())
             iconButton("info.circle", tint: c.inkSecondary, label: rv.followInfoLabel) { Track.tap("floating_listening_info"); info = true }
             iconButton("chevron.down", tint: c.inkSecondary, label: rv.collapse) { Track.tap("floating_listening_collapse"); setExpanded(false) }
-            Button { Track.tap("floating_listening_stop"); readAlong.stop() } label: {
+            Button { Track.tap("floating_listening_stop"); stop() } label: {
                 Image(systemName: "stop.fill").qhIcon(14).foregroundStyle(c.primary)
                     .frame(width: 40, height: 40)
                     .background(c.primaryContainer, in: Circle())
@@ -125,10 +134,6 @@ struct FloatingListening: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-    }
-
-    private func title(_ rv: ReaderVoiceCopy, _ voice: VoiceCopy) -> String {
-        readAlong.locating ? voice.locating : rv.listening(ayah: Int32(readAlong.ayah))
     }
 
     private func setExpanded(_ on: Bool) {
@@ -157,7 +162,7 @@ struct FloatingListening: View {
 
     /// The ayah being read went under the button: the button slides to the free side of it (above or below), staying at its edge.
     private func moveOff(_ rect: CGRect?, home: CGPoint, screen: CGSize, insets: UIEdgeInsets) {
-        guard !expanded, drag == .zero, let rect else { return }
+        guard !(expanded && opensPill), drag == .zero, let rect else { return }
         let r = Self.bubbleSize / 2 + 10
         let mine = CGRect(x: home.x - r, y: home.y - r, width: 2 * r, height: 2 * r)
         guard mine.intersects(rect) else { return }

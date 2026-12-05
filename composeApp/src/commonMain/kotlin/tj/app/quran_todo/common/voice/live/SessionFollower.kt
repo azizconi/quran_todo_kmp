@@ -23,6 +23,12 @@ class SessionState(
     val locating: Boolean = false,
     /** True when the place was found by listening (not the one the session was started from). */
     val located: Boolean = false,
+    /** While [locating]: false until the first speech was heard (the panel then says to read louder). Always true after it. */
+    val speechSeen: Boolean = true,
+    /** True when the locating phase ended without an answer: the session follows from the place it was started from. */
+    val fellBack: Boolean = false,
+    /** How many words the ayah being read has in the phonetic script ([wordInAyah] counts in these; the page may draw another number). */
+    val ayahWords: Int = 0,
 )
 
 /**
@@ -52,7 +58,22 @@ class SessionFollower(
     private val endSurah: Int? = null,
     startWord: Int = 0,
     locate: LocatePlan? = null,
+    /** With [endSurah]: the last ayah of that surah to follow (the page or the juz may end inside it); null = to the end of the surah. */
+    private val endAyah: Int? = null,
 ) {
+    /** The constructor of the previous shape, for Swift (it passes every argument). */
+    constructor(
+        hearing: PhonemeHearing,
+        scripts: PhoneticScripts,
+        startSurah: Int,
+        startAyah: Int,
+        windowWords: Int,
+        rollWords: Int,
+        endSurah: Int?,
+        startWord: Int,
+        locate: LocatePlan?,
+    ) : this(hearing, scripts, startSurah, startAyah, windowWords, rollWords, endSurah, startWord, locate, null)
+
     /** The constructor without an end surah, for Swift (it passes every argument): the text goes on to the end of the Quran. */
     constructor(
         hearing: PhonemeHearing,
@@ -61,7 +82,7 @@ class SessionFollower(
         startAyah: Int,
         windowWords: Int,
         rollWords: Int,
-    ) : this(hearing, scripts, startSurah, startAyah, windowWords, rollWords, null, 0, null)
+    ) : this(hearing, scripts, startSurah, startAyah, windowWords, rollWords, null, 0, null, null)
 
     /** The words of the ayah before the first one heard are left out of the first slot. */
     private class Slot(val surah: Int, val ayah: Int, val firstWord: Int, val words: Int, val skipped: Int = 0)
@@ -76,6 +97,7 @@ class SessionFollower(
     private var follower: LiveFollower?
     private var stage: LocatingStage? = locate?.let { LocatingStage(hearing, scripts, it) }
     private var located = false
+    private var fellBack = false
     private var rolls = 0
     private var reached = 0
     private var lastAyahOfSurah = 0
@@ -131,7 +153,7 @@ class SessionFollower(
                 restart(found.surah, found.ayah, found.word)
                 begin(outcome.audio)
             }
-            is LocatingStage.Outcome.TimedOut -> begin(outcome.audio)
+            is LocatingStage.Outcome.TimedOut -> { fellBack = true; begin(outcome.audio) }
             LocatingStage.Outcome.Searching -> {}
         }
         state = describe(state.live)
@@ -187,6 +209,9 @@ class SessionFollower(
             finished = endSurah != null && exhausted && words >= allWords.size,
             locating = stage != null,
             located = located,
+            speechSeen = stage?.speechSeen ?: true,
+            fellBack = fellBack,
+            ayahWords = current.words + current.skipped,
         )
     }
 
@@ -207,7 +232,11 @@ class SessionFollower(
                 lastAyahFor = nextSurah
                 lastAyahOfSurah = scripts.ayahs(nextSurah).lastOrNull() ?: 0
             }
-            if (lastAyahOfSurah > 0 && nextAyah >= lastAyahOfSurah) {
+            if (endAyah != null && nextSurah == lastSurah && nextAyah >= endAyah) {
+                // the last ayah of the scope: nothing after it is listed
+                nextSurah = lastSurah + 1
+                nextAyah = 1
+            } else if (lastAyahOfSurah > 0 && nextAyah >= lastAyahOfSurah) {
                 nextSurah++
                 nextAyah = 1
             } else {

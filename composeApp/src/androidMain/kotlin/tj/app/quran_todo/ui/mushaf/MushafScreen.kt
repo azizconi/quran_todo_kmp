@@ -36,6 +36,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -96,6 +98,7 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import tj.app.quran_todo.voice.FollowSession
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -235,6 +238,19 @@ fun MushafScreen(
     val memoryState = memory.stateOf(voiceState)
     val memoryOn = memory.isOn
     DisposableEffect(memory) { onDispose { memory.stop() } }
+    // «Текст виден»: the voice goes with the text that stays on the page; one voice session at a time (it stops «По памяти» and back).
+    val follow = remember { FollowSession(scope) }
+    val followState by follow.state.collectAsState()
+    val followLevel by follow.level.collectAsState()
+    // The open panel of the voice session (else the one floating mic over the page).
+    var voiceOpen by remember { mutableStateOf(false) }
+    DisposableEffect(follow) { onDispose { follow.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { follow.stop() }
+    val followKey = followState.takeIf { it.phase == FollowSession.Phase.Listening && !it.locating }?.key
+    val followPage = followKey?.let { MushafPages.pageOf(it.surah, it.ayah) }
+    var followLast by remember { mutableStateOf<Triple<AyahKey, FollowScope, Boolean>?>(null) }
+    var followRequest by remember { mutableStateOf<Triple<AyahKey, FollowScope, Boolean>?>(null) }
+    LaunchedEffect(followState.isOn, memoryOn) { if (!followState.isOn && !memoryOn) voiceOpen = false }
     // The microphone is let go when the screen is left for another app (it is never kept in the background).
     // Leaving the mode (or the app) with at least one ayah judged writes what was done; a finished session was written already.
     fun stopMemory() {
@@ -252,12 +268,23 @@ fun MushafScreen(
     fun beginMemory(pageNumber: Int, from: AyahKey?, end: MemoryEnd) {
         val page = (viewModel.loads.value[pageNumber] as? PageLoad.Ready)?.loaded?.page ?: return
         playerViewModel.stop()
+        follow.stop()
+        voiceOpen = false
         memory.start(pageNumber, from, end, viewModel.wordTexts(page), micGranted())
     }
     fun beginRange(from: AyahKey, last: AyahKey) {
         val page = (viewModel.loads.value[MushafPages.pageOf(from.surah, from.ayah)] as? PageLoad.Ready)?.loaded?.page ?: return
         playerViewModel.stop()
+        follow.stop()
+        voiceOpen = false
         memory.startRange(from, last, viewModel.wordTexts(page), micGranted())
+    }
+    fun beginFollow(from: AyahKey, followScope: FollowScope, locate: Boolean) {
+        stopMemory()
+        playerViewModel.stop()
+        voiceOpen = false
+        followLast = Triple(from, followScope, locate)
+        follow.start(micGranted(), from, followScope, locate)
     }
     // An ayah with a mistake, played once with the current reciter (only when the listening is over: the mic is off).
     fun listenOne(key: AyahKey) {
@@ -269,6 +296,8 @@ fun MushafScreen(
         memoryRequest = null
         memoryRangeRequest?.let { (from, last) -> beginRange(from, last) }
         memoryRangeRequest = null
+        followRequest?.let { (from, followScope, locate) -> beginFollow(from, followScope, locate) }
+        followRequest = null
     }
     fun requestRange(from: AyahKey, last: AyahKey) {
         if (micGranted()) {
@@ -298,6 +327,16 @@ fun MushafScreen(
             micLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
+    fun requestFollow(from: AyahKey, followScope: FollowScope, locate: Boolean) {
+        if (micGranted()) {
+            beginFollow(from, followScope, locate)
+        } else {
+            followRequest = Triple(from, followScope, locate)
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+    // Sound that really starts (an ayah plays) ends the voice: the two never run together.
+    LaunchedEffect(playing) { if (playing != null && followState.isOn) follow.stop() }
     // An ayah opened: a light tick, or the reject haptic when it has a mistake; the end of the page says how it went.
     val lastOpened = memoryPass?.lastRevealed
     LaunchedEffect(lastOpened) {
@@ -346,7 +385,7 @@ fun MushafScreen(
     val similarStore = koinInject<SimilarStore>()
     val openTafsir = LocalTafsirOpener.current
     val keepScreenOnPref by uiPrefs.keepScreenOn.collectAsState()
-    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null || memoryOn)
+    KeepScreenOnEffect(enabled = keepScreenOnPref || anythingPlaying || check != null || memoryOn || followState.isOn)
 
     // -- The pager -----------------------------------------------------------------------------------------------
     // Adaptive layout: on a wide landscape window (a tablet, an unfolded fold) the pager turns spreads of two printed pages: spread k
@@ -476,6 +515,29 @@ fun MushafScreen(
         if (lastTurnAt != 0L && SystemClock.uptimeMillis() - lastTurnAt < FollowIdleMillis) return@LaunchedEffect
         if (reduced) pagerState.scrollToPage(pagerIndexOf(target)) else pagerState.animateScrollToPage(pagerIndexOf(target))
     }
+    // «Текст виден»: the same turn; when the five seconds after a manual turn are not over, it waits for them and turns then.
+    LaunchedEffect(followPage) {
+        val target = followPage ?: return@LaunchedEffect
+        while (pagerState.settledPage != pagerIndexOf(target)) {
+            val idle = SystemClock.uptimeMillis() - lastTurnAt
+            if (lastTurnAt != 0L && idle < FollowIdleMillis) {
+                delay(FollowIdleMillis - idle + 50)
+                continue
+            }
+            if (reduced) pagerState.scrollToPage(pagerIndexOf(target)) else pagerState.animateScrollToPage(pagerIndexOf(target))
+            break
+        }
+    }
+    // The word the voice is on, for the page that draws that ayah (the phonetic word index scaled to the words the page has).
+    fun voiceWordFor(page: MushafPage): Pair<AyahKey, Int>? {
+        val key = followKey ?: return null
+        val at = followPage ?: return null
+        if (page.number != at && page.number != at - 1) return null
+        val n = viewModel.wordTexts(page)[key]?.size ?: 0
+        val of = followState.ayahWords
+        val index = if (n == 0 || of == 0 || n == of) followState.wordInAyah else followState.wordInAyah * n / of
+        return key to (index + 1)
+    }
 
     BackHandler(enabled = check != null) { viewModel.requestExit() }
     BackHandler(enabled = memoryOn) { stopMemory() }
@@ -509,8 +571,13 @@ fun MushafScreen(
     // The body of a page ends above the margin, the mini player and the check panel; it gives way to them with a spring, not a jump.
     // In «Заучивание» the panels of the check and «По памяти» live in the pane, so the page does not give them room at the foot.
     val memorizePane = viewMode == MushafViewMode.MEMORIZE
+    // The open panel of the voice session; listening folded into the round mic takes no room at the foot.
+    val memoryPanelShown = memoryOn && !(memoryState == MemoryRecital.State.Listening && !voiceOpen && !memorizePane)
+    val followPanelShown = followState.phase != FollowSession.Phase.Idle &&
+        !(followState.phase == FollowSession.Phase.Listening && !voiceOpen)
     val reserved = when {
-        memoryOn -> if (memorizePane) 0.dp else MemoryPanelReserve
+        memoryOn -> if (memorizePane || !memoryPanelShown) 0.dp else MemoryPanelReserve
+        followPanelShown -> FollowPanelReserve
         checkShown -> if (memorizePane) 0.dp else CheckPanelReserve
         playerShown -> miniPlayerHeight(fontScale) + MiniPlayerGap
         else -> 0.dp
@@ -642,9 +709,9 @@ fun MushafScreen(
                         glyphSize = pageGlyph,
                         slot = pageSlot,
                         bodyHeightPx = bodyHeightPx,
-                        marks = remember(selected, flash, playing, check, memoryPass, memoryVeil, load.loaded.page) {
+                        marks = remember(selected, flash, playing, check, memoryPass, memoryVeil, load.loaded.page, followKey, followState.wordInAyah, followState.ayahWords) {
                             memoryPass?.takeIf { it.covers(number) }?.let { memoryMarksFor(load.loaded.page, it, playing, memoryVeil) }
-                                ?: marksFor(load.loaded.page, selected ?: flash, playing, check)
+                                ?: marksFor(load.loaded.page, selected ?: flash, playing ?: followKey, check, voiceWordFor(load.loaded.page))
                         },
                         interactive = !checkShown || memoryState == MemoryRecital.State.Done,
                         copy = pages,
@@ -708,6 +775,7 @@ fun MushafScreen(
                     memoryPrefs.veil = level
                 },
                 onHint = { memory.hint(voiceState) },
+                onCollapse = if (memorizePane) null else ({ voiceOpen = false }),
                 onListen = ::listenOne,
                 onRepeatHard = {
                     playerViewModel.stop()
@@ -804,6 +872,27 @@ fun MushafScreen(
                 zoomLabel = voice.mushafZoomSwitch,
                 zoomOn = zoomOn,
                 onZoomToggle = { uiPrefs.setMushafZoomOn(!zoomOn) },
+                followLabel = voice.textVisible,
+                followEnds = FollowScope.entries.map { scope ->
+                    scope to when (scope) {
+                        FollowScope.Page -> voice.memoryEndPage
+                        FollowScope.Surah -> voice.memoryEndSurah
+                        FollowScope.Juz -> voice.memoryEndJuz
+                        FollowScope.UntilStop -> voice.untilStop
+                    }
+                },
+                onFollow = { scope ->
+                    // Exactly where the person points: the picked ayah, else the first one of the page (nothing is listened for first).
+                    val from = selected ?: MushafPages.firstAyahOf(currentPage)
+                    selectedText = null
+                    requestFollow(from, scope, false)
+                },
+                locateLabel = voice.locateStart,
+                onLocate = {
+                    val from = selected ?: MushafPages.firstAyahOf(currentPage)
+                    selectedText = null
+                    requestFollow(from, FollowScope.UntilStop, true)
+                },
                 memoryLabel = voice.memoryMode,
                 memoryEnds = listOf(
                     MemoryEnd.Page to voice.memoryEndPage,
@@ -912,7 +1001,7 @@ fun MushafScreen(
 
         // -- «По памяти» on the page -------------------------------------------------------------------------------
         AnimatedVisibility(
-            visible = memoryOn && !memorizePane,
+            visible = memoryPanelShown && !memorizePane,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 8.dp),
@@ -920,6 +1009,50 @@ fun MushafScreen(
             exit = fadeOut() + slideOutVertically { it },
         ) {
             MemoryPanelHere(Modifier)
+        }
+
+        // -- «Текст виден»: its panel, and the one floating mic of both voice sessions ----------------------------------
+        AnimatedVisibility(
+            visible = followPanelShown && check == null,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = navInset + 8.dp),
+            enter = fadeIn() + slideInVertically { it },
+            exit = fadeOut() + slideOutVertically { it },
+        ) {
+            FollowPanel(
+                state = followState,
+                level = followLevel,
+                downloadProgress = modelProgress,
+                copy = voice,
+                reduced = reduced,
+                onCollapse = { voiceOpen = false },
+                onStop = { follow.stop() },
+                onOpenSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                onAgain = { followLast?.let { (from, followScope, locate) -> beginFollow(from, followScope, locate) } },
+            )
+        }
+        val micFolded = !voiceOpen && check == null && !memorizePane &&
+            (followState.phase == FollowSession.Phase.Listening || (memoryOn && memoryState == MemoryRecital.State.Listening))
+        AnimatedVisibility(
+            visible = micFolded,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 8.dp, bottom = navInset + 72.dp),
+            enter = fadeIn() + scaleIn(initialScale = 0.6f),
+            exit = fadeOut() + scaleOut(targetScale = 0.6f),
+        ) {
+            VoiceMic(
+                level = if (memoryOn) voiceLevel else followLevel,
+                description = if (memoryOn) voice.memoryMode else followTitle(followState, voice),
+                reduced = reduced,
+                onOpen = { voiceOpen = true },
+            )
         }
 
         // -- The pane of the view modes (wide windows) ---------------------------------------------------------------
@@ -1165,6 +1298,7 @@ private const val GradeDelayMillis = 480L
 
 /** Room the panel of «По памяти» takes at the foot of the body. */
 private val MemoryPanelReserve = 190.dp
+private val FollowPanelReserve = 150.dp
 
 /**
  * The marks of «По памяти» on [page]: the ayahs of the passage hidden until read (the current one with the underlay), the words
@@ -1210,8 +1344,8 @@ private val MiniPlayerGap = 16.dp
  * What marks the ayahs of [page]: the picked ayah, the ayah that sounds, and the looks of the check when it runs on this page (the
  * ayahs it did not take are dimmed, the ones it did are hidden until their turn).
  */
-private fun marksFor(page: MushafPage, picked: AyahKey?, playing: AyahKey?, check: PageCheck?): PageMarks {
-    val running = check?.takeIf { it.page == page.number } ?: return PageMarks(selected = picked, playing = playing)
+private fun marksFor(page: MushafPage, picked: AyahKey?, playing: AyahKey?, check: PageCheck?, voiceWord: Pair<AyahKey, Int>? = null): PageMarks {
+    val running = check?.takeIf { it.page == page.number } ?: return PageMarks(selected = picked, playing = playing, voiceWord = voiceWord)
     val looks = HashMap<AyahKey, AyahLook>()
     for (key in page.ayahs) {
         looks[key] = when (running.phaseOf(key)) {

@@ -36,6 +36,16 @@ data class ReaderVoiceCopy(
     val listeningPattern: String,
     val stop: String,
     val louder: String,
+    /** One voice mode: the text stays visible (reading along), the level that comes before the veil levels of «По памяти». */
+    val textVisible: String,
+    /** The end of a voice session: it goes on over the pages and surahs until the person stops it. */
+    val untilStop: String,
+    /** The place could not be heard, so reading along started from the chosen ayah. */
+    val locateFallback: String,
+    /** The menu entry that listens first and works out where in the Quran the person reads. */
+    val locateStart: String,
+    /** While the app listens for where the person reads. */
+    val findingPlace: String,
     /** The floating listening control over the mushaf: fold the open panel back into the round button. */
     val collapse: String,
     val surahDone: String,
@@ -171,6 +181,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         repeatPattern = "Повтор {n} из {total}",
         followIntro = "Вы читаете вслух, а подсветка идёт за вашим голосом.",
         listeningPattern = "Слушаю · аят {n}", stop = "Стоп", collapse = "Свернуть", louder = "Не слышно? Читайте громче и ближе к телефону",
+        textVisible = "Текст виден", untilStop = "Пока не остановлю", locateFallback = "Не расслышал, где вы. Иду с выбранного аята", locateStart = "Определить, откуда я читаю", findingPlace = "Ищу, где вы читаете…",
         surahDone = "Сура прочитана", nextSurahAction = "Следующая сура",
         followInfo = "Сверяет слова, а не таджвид. Лучше в тихой комнате. Не заменяет учителя.", followInfoLabel = "Как это работает",
         resumeAction = "Продолжить",
@@ -208,6 +219,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         repeatPattern = "Repeat {n} of {total}",
         followIntro = "You read aloud and the highlight follows your voice.",
         listeningPattern = "Listening · ayah {n}", stop = "Stop", collapse = "Collapse", louder = "Can't hear you? Read louder and closer to the phone",
+        textVisible = "Text visible", untilStop = "Until I stop", locateFallback = "Could not tell where you are. Following from the chosen ayah", locateStart = "Find where I am reading", findingPlace = "Finding where you are reading…",
         surahDone = "Surah finished", nextSurahAction = "Next surah",
         followInfo = "It matches words, not tajweed. Best in a quiet room. It does not replace a teacher.", followInfoLabel = "How it works",
         resumeAction = "Continue",
@@ -245,6 +257,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         repeatPattern = "Такрор {n} аз {total}",
         followIntro = "Шумо бо овози баланд мехонед ва равшангардонӣ аз паси овози шумо меравад.",
         listeningPattern = "Гӯш мекунам · оят {n}", stop = "Қатъ", collapse = "Печондан", louder = "Садо намеояд? Баландтар ва наздиктар ба телефон хонед",
+        textVisible = "Матн намоён", untilStop = "То қатъ кардан", locateFallback = "Ҷойро нашунидам. Аз ояти интихобшуда мераванд", locateStart = "Ҷои хондани маро ёфтан", findingPlace = "Ҷои хондани шуморо меҷӯям…",
         surahDone = "Сура хонда шуд", nextSurahAction = "Сураи навбатӣ",
         followInfo = "Калимаҳоро муқоиса мекунад, на таҷвидро. Дар ҳуҷраи ором беҳтар аст. Муаллимро иваз намекунад.",
         followInfoLabel = "Чӣ тавр кор мекунад",
@@ -283,6 +296,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         repeatPattern = "Takror {n} / {total}",
         followIntro = "Siz ovoz chiqarib o‘qiysiz, ajratib ko‘rsatish ovozingiz ortidan boradi.",
         listeningPattern = "Tinglayapman · {n}-oyat", stop = "To‘xtatish", collapse = "Yig‘ish", louder = "Eshitilmayaptimi? Balandroq va telefonga yaqinroq o‘qing",
+        textVisible = "Matn ko‘rinadi", untilStop = "To‘xtatgunimcha", locateFallback = "Qayerdaligingiz eshitilmadi. Tanlangan oyatdan boryapman", locateStart = "Qayerdan o‘qiyotganimni topish", findingPlace = "Qayerdan o‘qiyotganingizni qidiryapman…",
         surahDone = "Sura o‘qib bo‘lindi", nextSurahAction = "Keyingi sura",
         followInfo = "So‘zlarni solishtiradi, tajvidni emas. Sokin xonada yaxshiroq. Ustozning o‘rnini bosmaydi.",
         followInfoLabel = "Qanday ishlaydi",
@@ -321,6 +335,7 @@ fun readerVoiceCopy(language: AppLanguage): ReaderVoiceCopy = when (language) {
         repeatPattern = "Döngü {n} / {total}",
         followIntro = "Siz sesli okursunuz, vurgu sesinizi izler.",
         listeningPattern = "Dinliyorum · ayet {n}", stop = "Durdur", collapse = "Küçült", louder = "Sesiniz duyulmuyor mu? Daha yüksek sesle ve telefona yakın okuyun",
+        textVisible = "Metin görünür", untilStop = "Ben durdurana kadar", locateFallback = "Yeriniz anlaşılmadı. Seçilen ayetten gidiyorum", locateStart = "Nereden okuduğumu bul", findingPlace = "Nerede okuduğunuzu arıyorum…",
         surahDone = "Sure okundu", nextSurahAction = "Sonraki sure",
         followInfo = "Kelimeleri karşılaştırır, tecvidi değil. Sessiz odada daha iyi. Hocanın yerini tutmaz.",
         followInfoLabel = "Nasıl çalışır",

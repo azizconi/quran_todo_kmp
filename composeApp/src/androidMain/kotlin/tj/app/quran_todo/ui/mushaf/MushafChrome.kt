@@ -138,6 +138,12 @@ internal fun MushafTopBar(
     onZoomToggle: () -> Unit,
     /** «По памяти»: read aloud from memory, the ayahs hidden (null: not offered); the ends to choose from, with their labels. */
     memoryLabel: String? = null,
+    /** «Текст виден»: the voice goes with the text that stays (null: not offered); the ends to choose from, and the entry that first finds the place. */
+    followLabel: String? = null,
+    followEnds: List<Pair<FollowScope, String>> = emptyList(),
+    onFollow: (FollowScope) -> Unit = {},
+    locateLabel: String? = null,
+    onLocate: () -> Unit = {},
     memoryEnds: List<Pair<MemoryEnd, String>> = emptyList(),
     onMemory: (MemoryEnd) -> Unit = {},
     /** «Без голоса» under the ends: starts the tap check ([onCheck]); null hides it. */
@@ -308,6 +314,30 @@ internal fun MushafTopBar(
                             modifier = Modifier.semantics { selected = zoomOn },
                             onClick = tracked("mushaf_top_bar_menu_open_4") { menuOpen = false; onZoomToggle() },
                         )
+                        if (followLabel != null) {
+                            Row(
+                                Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(Icons.Rounded.Mic, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
+                                Text(followLabel, style = QhTheme.type.label, color = colors.inkSecondary)
+                            }
+                            for ((scope, label) in followEnds) {
+                                DropdownMenuItem(
+                                    text = { Text(label, style = QhTheme.type.body, color = colors.ink) },
+                                    modifier = Modifier.padding(start = 32.dp),
+                                    onClick = tracked("mushaf_start_follow_" + scope.name.lowercase()) { menuOpen = false; onFollow(scope) },
+                                )
+                            }
+                            if (locateLabel != null) {
+                                DropdownMenuItem(
+                                    text = { Text(locateLabel, style = QhTheme.type.body, color = colors.ink) },
+                                    modifier = Modifier.padding(start = 32.dp),
+                                    onClick = tracked("mushaf_start_follow_locate") { menuOpen = false; onLocate() },
+                                )
+                            }
+                        }
                         if (memoryLabel != null) {
                             // A header and the ends to choose from under it.
                             Row(

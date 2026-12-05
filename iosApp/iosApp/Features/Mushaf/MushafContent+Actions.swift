@@ -37,15 +37,16 @@ extension MushafContent {
             }
             .onChange(of: model.anything.value.boolValue) { _, on in
                 IdleLock.set(on || ReadingPrefs.shared.keepScreenOn, owner: model)
-                // The audio and the voice never run together: sound that starts ends the listening.
-                if on, readAlong.isActive { readAlong.stop() }
+                // The audio and the voice never run together: sound that really starts (an ayah is playing) ends the listening. A change of
+                // the state of the player around the start of the voice (it stops the player first) or a pause is not that.
+                guard on, model.playing.value != nil, readAlong.state != .preparing, memory.state != .preparing else { return }
+                if readAlong.isActive { readAlong.stop() }
                 // The result of «По памяти» stays up while one of its ayahs with a mistake is played.
-                if on, memory.isOn, memory.state != .done { memory.stop() }
+                if memory.isOn, memory.state != .done { memory.stop() }
             }
-            .onChange(of: readAlong.state) { _, state in if state != .idle, memory.isOn { memory.stop() } }
-            .onChange(of: memory.isOn) { _, on in
-                if on { if readAlong.state != .idle { readAlong.stop() }; selected = nil }
-            }
+            // One voice session at a time is `VoiceExclusive`; the screen only tidies up after them.
+            .onChange(of: memory.isOn) { _, on in if on { selected = nil } }
+            .onChange(of: memory.isOn || readAlong.isActive) { _, on in if !on { listenExpanded = false } }
             .onChange(of: scenePhase) { _, phase in if phase == .background { readAlong.stop(); memory.stop() } }
             .onDisappear { IdleLock.set(false, owner: model); readAlong.stop(); memory.stop() }
             .readAlongHost(readAlong)
@@ -104,12 +105,14 @@ extension MushafContent {
     /// One printed page of the pager (the zoom host around it when zoom is on and a single page is shown).
     @ViewBuilder func pageCell(_ n: Int, page: Int, playing: AyahRef?, topInset: CGFloat, reserve: CGFloat, open: Bool, spread: Bool,
                   maxBlock: CGFloat = MushafLayout.maxBlock, zoomable: Bool = true) -> some View {
+        let voiceWord: FollowWord? = followWord(page: n)
+        let hintedOpen: Int = n == memory.currentPage ? memory.hintedOpen : 0
         let pageView = MushafPageView(
             page: n, model: model, selected: selected, playing: playing, flash: flash,
             looks: memory.looks(page: n) ?? model.looks(page: n),
             memoryCurrent: n == memory.currentPage ? memory.current?.ref : nil, memoryProgress: memory.currentProgress,
             memoryFlagged: memory.flagged(page: n),
-            memoryHinted: memory.hinted(page: n), memoryHintedOpen: n == memory.currentPage ? memory.hintedOpen : 0, memoryVeil: memory.veil,
+            memoryHinted: memory.hinted(page: n), memoryHintedOpen: hintedOpen, followWord: voiceWord, memoryVeil: memory.veil,
             top: topInset, bottom: reserve, maxBlock: maxBlock, showsNumber: !open,
             onReadingRect: n == page ? { readingSpot.rect = $0 } : nil,
             active: spread ? abs((n - 1) / 2 - (page - 1) / 2) <= 1 : abs(n - page) <= 1,
@@ -255,11 +258,32 @@ extension MushafContent {
         if viewMode?.hasPane != true || openSheet { sheet = ref }
     }
 
-    /// The page follows the sound; not within five seconds of a manual turn.
+    /// The page follows the sound or the voice; not within five seconds of a manual turn: when that time is not over, the turn is tried
+    /// again when it is (the sound or the voice may well have stayed on that ayah).
     func followSound(_ playing: AyahRef?) {
-        guard let playing, model.check.value == nil, Date().timeIntervalSince(lastManualTurn) > 5 else { return }
+        guard let playing, model.check.value == nil else { return }
+        let waited = Date().timeIntervalSince(lastManualTurn)
+        guard waited > 5 else {
+            let wait = 5.05 - waited
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                if playingRef == playing { followSound(playing) }
+            }
+            return
+        }
         let target = Int(MushafPages.shared.pageOf(surah: Int32(playing.surah), ayah: Int32(playing.ayah)))
         if target != (current ?? initial) { withQhAnimation(.smooth(duration: 0.4)) { current = target } }
+    }
+
+    /// The word the voice is on in the ayah being read along (for the highlight on `page`): the word index scaled to the words the page
+    /// draws for that ayah (the same count in practice).
+    func followWord(page n: Int) -> FollowWord? {
+        guard readAlong.state == .listening, !readAlong.locating, model.playing.value == nil, readAlong.ayahWords > 0 else { return nil }
+        let ref = AyahRef(readAlong.surah, readAlong.ayah)
+        // An ayah starts on its page and may run on to the next one.
+        let start = Int(MushafPages.shared.pageOf(surah: Int32(ref.surah), ayah: Int32(ref.ayah)))
+        guard start == n || start == n - 1 else { return nil }
+        return FollowWord(ref: ref, index: readAlong.wordInAyah, of: readAlong.ayahWords)
     }
 
     /// «По памяти»: the pager turns to the page that shows the ayah being read; not within five seconds of a manual turn.

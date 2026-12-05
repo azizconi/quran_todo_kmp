@@ -30,7 +30,7 @@ extension MushafContent {
             if !typeSize.isAccessibilitySize {
                 // The voice: «Следить за чтением» (the text stays) or «По памяти» (the ayahs are hidden and open as they are read).
                 Menu {
-                    Button { Track.tap("mushaf_start_follow"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    followMenu(page: page, rv, suffix: "")
                     if memory.isOffered { memoryMenu(page: page, rv, suffix: "") }
                 } label: {
                     // The icon alone: a hidden title still took room in the bar and pushed «Aa» and «⋯» apart.
@@ -49,7 +49,7 @@ extension MushafContent {
                           systemImage: model.anything.value.boolValue ? "pause.fill" : "play.fill")
                 }
                 if typeSize.isAccessibilitySize {
-                    Button { Track.tap("mushaf_start_follow_2"); startFollow(page: page) } label: { Label(rv.follow, systemImage: "mic") }
+                    followMenu(page: page, rv, suffix: "_2")
                     if memory.isOffered { memoryMenu(page: page, rv, suffix: "_2") }
                 }
                 // One mode: where the voice is offered, the tap check is «Без голоса» in the «По памяти» menu.
@@ -110,10 +110,26 @@ extension MushafContent {
         } label: { Label(rv.memoryMode, systemImage: "eye.slash") }
     }
 
-    /// "Follow my reading" from the ayah that is selected or the first one of the page.
-    func startFollow(page: Int) {
+    /// «Текст виден»: the voice goes with the text that stays on the page; the end to choose (the same four as «По памяти» has three of),
+    /// and «откуда я читаю» to let the app find the place by listening.
+    @ViewBuilder func followMenu(page: Int, _ rv: ReaderVoiceCopy, suffix: String) -> some View {
+        Menu {
+            ForEach(VoiceScope.allCases, id: \.self) { scope in
+                Button { Track.tap("mushaf_start_follow_" + scope.rawValue + suffix); startFollow(page: page, scope: scope) } label: { Text(scope.title(rv)) }
+            }
+            Divider()
+            Button { Track.tap("mushaf_start_follow_locate" + suffix); startFollow(page: page, scope: .untilStop, locate: true) } label: {
+                Label(rv.locateStart, systemImage: "location.magnifyingglass")
+            }
+        } label: { Label(rv.textVisible, systemImage: "mic") }
+    }
+
+    /// «Текст виден» from the ayah that is selected or the first one of the page, exactly there (no listening first), to the end of
+    /// [scope]; with [locate] the app first works out where the person reads.
+    func startFollow(page: Int, scope: VoiceScope = .untilStop, locate: Bool = false) {
         let first = MushafPages.shared.firstAyahOf(page: Int32(page))
         let ref = selected ?? AyahRef(Int(first.surah), Int(first.ayah))
-        readAlong.request(surah: ref.surah, ayah: ref.ayah)
+        lastManualTurn = .distantPast
+        readAlong.request(surah: ref.surah, ayah: ref.ayah, locate: locate, scope: scope)
     }
 }

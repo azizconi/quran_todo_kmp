@@ -91,8 +91,10 @@ struct MushafContent: View {
     @State var listenOne: AyahRef?
 
     let total = 604
-    /// Listening over the pages shows the slim pill instead of the full panel.
-    var pillListening: Bool { readAlong.state == .listening && !memory.isOn && model.check.value == nil }
+    /// «По памяти» is listening and folded into the round button (the panel opens with a tap; it opens by itself for a hint).
+    var memoryBubble: Bool { memory.state == .listening && !listenExpanded && !memory.hintReady && model.check.value == nil }
+    /// Any voice session that listens shows the one floating mic instead of its panel («Текст виден»: the slim pill when it is opened).
+    var pillListening: Bool { (readAlong.state == .listening && !memory.isOn && model.check.value == nil) || memoryBubble }
     let initial: Int
 
     init(model: MushafModel) {
@@ -105,8 +107,25 @@ struct MushafContent: View {
 
     /// The sounding ayah, or the one being read aloud.
     var playingRef: AyahRef? {
-        let reading: AyahRef? = readAlong.state == .listening ? AyahRef(readAlong.surah, readAlong.ayah) : nil
+        let reading: AyahRef? = readAlong.state == .listening && !readAlong.locating ? AyahRef(readAlong.surah, readAlong.ayah) : nil
         return model.playing.value.map { AyahRef($0) } ?? reading
+    }
+
+    /// The one floating mic of the voice session that is on: the same control and the same place for «Текст виден» and «По памяти».
+    @ViewBuilder var voiceBubble: some View {
+        let rv = copy.readerVoice
+        let voice = VoiceCopy.of(copy.language)
+        if memory.isOn {
+            FloatingListening(
+                level: { memory.level },
+                title: { memory.listeningTitle(rv) },
+                hint: { nil }, stop: { memory.stop() }, opensPill: false, spot: readingSpot, expanded: $listenExpanded)
+        } else {
+            FloatingListening(
+                level: { readAlong.level },
+                title: { readAlong.locating ? voice.locating : rv.listening(ayah: Int32(readAlong.ayah)) },
+                hint: { readAlong.hint(rv) }, stop: { readAlong.stop() }, spot: readingSpot, expanded: $listenExpanded)
+        }
     }
 
     /// The page the bar, the progress, the bookmarks and the audio talk about. One page: the page in view. A spread: the right page, unless the
@@ -156,8 +175,9 @@ struct MushafContent: View {
                 if memory.isOn, check == nil, arr.mode == .memorize {
                     // «Заучивание»: the panel lives in the pane.
                     EmptyView()
-                } else if memory.isOn, check == nil {
-                    MemoryPanel(recital: memory, onContinue: { continueMemory() }, onListen: { listenMistake($0) }, onRepeat: { repeatHard($0) })
+                } else if memory.isOn, check == nil, !memoryBubble {
+                    MemoryPanel(recital: memory, onContinue: { continueMemory() }, onListen: { listenMistake($0) }, onRepeat: { repeatHard($0) },
+                                onCollapse: { withQhAnimation(QhMotion.snappy) { listenExpanded = false } })
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if readAlong.state != .idle, check == nil, !pillListening {
                     ListeningPanel(readAlong: readAlong, onNextSurah: readAlong.surah < 114 ? { nextSurahReadAlong() } : nil)
@@ -186,7 +206,7 @@ struct MushafContent: View {
             // While it listens: a floating round button over the page (dragged anywhere, moves off the ayah being read); opened, it is
             // a slim panel in the free room under the last line, so the page keeps its size either way.
             if pillListening {
-                FloatingListening(readAlong: readAlong, spot: readingSpot, expanded: $listenExpanded)
+                voiceBubble
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
         }

@@ -32,6 +32,11 @@ internal class LocatingStage(
     private var loudRun = 0
     private var speechStart = -1
     private var heardAt = 0
+    /** The level of the room: follows the quietest frames down quickly and up slowly, so a loud voice does not become the "noise". */
+    private var floor = -1.0
+
+    /** True once speech was heard (the first stretch louder than the room). */
+    val speechSeen: Boolean get() = speechStart >= 0
     private val locator: Locator by lazy { Locator(scripts.index) }
 
     fun push(samples: FloatArray, count: Int) {
@@ -86,7 +91,11 @@ internal class LocatingStage(
         while (checked + frame <= size) {
             var sum = 0.0
             for (i in checked until checked + frame) sum += audio[i].toDouble() * audio[i]
-            loudRun = if (sqrt(sum / frame) > Gate) loudRun + 1 else 0
+            val rms = sqrt(sum / frame)
+            // The gate is relative to the noise floor (a quiet phone mic with no gain control still passes, a noisy room does not trip it).
+            floor = if (floor < 0 || rms < floor) (if (floor < 0) rms else floor * 0.7 + rms * 0.3) else floor + (rms - floor) * FloorRise
+            val gate = maxOf(MinGate, floor * GateFactor)
+            loudRun = if (rms > gate || rms > ClearVoice) loudRun + 1 else 0
             checked += frame
             if (loudRun >= LoudFrames) {
                 speechStart = checked - loudRun * frame
@@ -96,8 +105,17 @@ internal class LocatingStage(
     }
 
     companion object {
-        /** The loudness of a frame (RMS of samples in -1..1) above which it can be a voice. */
-        const val Gate = 0.006
+        /** The loudness of a frame (RMS of samples in -1..1) below which it is never a voice, whatever the room: a quiet mic still passes. */
+        const val MinGate = 0.0012
+
+        /** A frame this loud is a voice whatever the noise floor says (someone who starts reading at once would otherwise set the floor). */
+        const val ClearVoice = 0.03
+
+        /** A voice is this many times louder than the noise floor of the room. */
+        const val GateFactor = 2.6
+
+        /** How fast the floor follows louder frames up (per frame of 20 ms). */
+        const val FloorRise = 0.004
 
         /** ... for this many frames of 20 ms in a row. */
         const val LoudFrames = 5

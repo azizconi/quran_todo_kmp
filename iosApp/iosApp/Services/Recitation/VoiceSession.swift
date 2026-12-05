@@ -78,8 +78,13 @@ final class VoiceSession {
     var isBusy: Bool { phase == .preparing || phase == .listening || phase == .finishing }
 
     init() {
+        // After a call, Siri or a change of headphones the same follower goes on by itself (the button of the panel is the way back).
+        mic.resumesByItself = true
         mic.onStateChange = { [weak self] state in self?.micChanged(state) }
     }
+
+    /// Starts the capture again after an interruption (the button of the panel).
+    func resume() { mic.resume() }
 
     /// Starts listening for [words]. Asks for the microphone when it was never asked; ends in `.permissionDenied` when refused.
     func start(words wanted: @escaping (RecitationEngine) -> [String]) async {

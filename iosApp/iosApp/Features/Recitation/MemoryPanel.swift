@@ -14,6 +14,8 @@ struct MemoryPanel: View {
     var onListen: ((AyahRef) -> Void)?
     /// Starts a new session over only the hard ayahs (Hifz+).
     var onRepeat: (([AyahRef]) -> Void)?
+    /// Folds the panel into the floating mic (while it listens).
+    var onCollapse: (() -> Void)?
 
     var body: some View {
         let rv = copy.readerVoice
@@ -46,7 +48,7 @@ struct MemoryPanel: View {
             HStack(spacing: QhSpacing.x3) {
                 pulse
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(recital.current.map { label($0.ref, rv.memoryListening) } ?? rv.memoryMode)
+                    Text(recital.listeningTitle(rv))
                         .qhText({ $0.title2 }).contentTransition(.numericText())
                     if recital.state == .interrupted {
                         Text(voice.interrupted).qhText({ $0.label }, color: { $0.inkSecondary })
@@ -60,6 +62,17 @@ struct MemoryPanel: View {
             .accessibilityElement(children: .contain)
             HStack(spacing: QhSpacing.x2) {
                 stopButton(rv)
+                if recital.state == .interrupted {
+                    QhButton(rv.resumeAction, variant: .tonal, size: .l, icon: "mic") { Track.tap("memory_resume"); recital.resume() }.fixedSize()
+                }
+                if let onCollapse, recital.state == .listening {
+                    Button { Track.tap("memory_collapse"); onCollapse() } label: {
+                        Image(systemName: "chevron.down").qhIcon(18).foregroundStyle(qh.colors.inkSecondary)
+                            .frame(minWidth: QhSpacing.minTouch, minHeight: QhSpacing.minTouch)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(rv.collapse)
+                }
                 // «Подсказка» comes after a quiet moment and goes when the next word is heard.
                 if recital.hintReady, recital.state == .listening {
                     QhButton(rv.memoryHint, variant: .tonal, size: .l, icon: "lightbulb") { Track.tap("memory_hint"); recital.hint() }

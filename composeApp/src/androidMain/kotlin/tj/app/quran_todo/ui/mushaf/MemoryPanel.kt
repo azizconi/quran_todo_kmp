@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
@@ -92,6 +93,8 @@ internal fun MemoryPanel(
     onRepeatHard: () -> Unit,
     /** What the finished session was written as (a quiet line in the end panel); null: nothing to say. */
     saved: CheckSaved? = null,
+    /** Folds the panel into the floating mic (while it listens); null: no such button. */
+    onCollapse: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = QhTheme.colors
@@ -167,6 +170,14 @@ internal fun MemoryPanel(
                                 )
                             }
                             StopButton(copy, onStop, Modifier.weight(1f))
+                            if (onCollapse != null && shown == MemoryRecital.State.Listening) {
+                                Box(
+                                    Modifier.size(48.dp).clickable(onClick = tracked("memory_collapse", onCollapse)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.ExpandMore, contentDescription = copy.collapse, tint = colors.inkSecondary)
+                                }
+                            }
                         }
                     }
                     MemoryRecital.State.MicDenied -> {

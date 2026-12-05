@@ -37,6 +37,8 @@ final class MemoryRecital {
     enum Prompt: Equatable { case intro, limit }
 
     let session = VoiceSession()
+
+    init() { VoiceExclusive.register(self) }
     private(set) var active = false
     /// The page the passage starts on.
     private(set) var page = 0
@@ -131,6 +133,7 @@ final class MemoryRecital {
     }
 
     private func begin(_ request: Request) {
+        VoiceExclusive.claim(self)
         endSession()
         session.cancel()
         IosUi.shared.playback.stop()
@@ -341,6 +344,14 @@ final class MemoryRecital {
     /// More than one surah in the passage: the labels read "S:A".
     var spansSurahs: Bool { Set(items.map(\.ref.surah)).count > 1 }
 
+    /// «По памяти · аят N» for the ayah being read (the title of the panel and of the floating mic).
+    func listeningTitle(_ rv: ReaderVoiceCopy) -> String {
+        guard let ref = current?.ref else { return rv.memoryMode }
+        guard spansSurahs else { return rv.memoryListening(ayah: Int32(ref.ayah)) }
+        let marker: Int32 = 987_654_321
+        return rv.memoryListening(ayah: marker).replacingOccurrences(of: String(marker), with: "\(ref.surah):\(ref.ayah)")
+    }
+
     /// The shared pass of what was read so far: the ayahs that opened are judged (the rules of «parts» are shared with Android).
     private func sharedPass() -> MemoryPass {
         let built = items.map { MemoryItem(key: $0.ref.kotlin, start: Int32($0.start), count: Int32($0.count), texts: $0.texts, page: Int32($0.page)) }
@@ -370,8 +381,8 @@ final class MemoryRecital {
     }
 
     func resume() {
-        // The mic loop resumes by itself after a call; a failed resume starts the page again.
-        if session.phase == .failed { again() }
+        // The mic loop resumes by itself after a call or a change of headphones; the button does it by hand, and a failure starts again.
+        if session.phase == .failed { again() } else if session.phase == .interrupted { session.resume() }
     }
 
     /// The free check of the day is spent when the first word is heard, not when the microphone opens: a refused microphone, a model

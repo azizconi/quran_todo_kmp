@@ -22,6 +22,8 @@ struct MushafPageView: View {
     /// The words opened by «Подсказка» that are not mistakes (drawn in gold), and how many words of the current ayah the hints have opened.
     var memoryHinted: [AyahRef: (words: Set<Int>, count: Int)] = [:]
     var memoryHintedOpen = 0
+    /// «Текст виден»: the word the voice is on (the words before it are as they were, the word itself is in the accent colour).
+    var followWord: FollowWord?
     /// How the hidden words look: blurred, only their first letter, or not at all.
     var memoryVeil: MemoryVeil = .outline
     let top: CGFloat
@@ -158,6 +160,13 @@ struct MushafPageView: View {
             gilded[ref] = Set(hinted.words.map { $0 + 1 })
         }
         let veil = memoryVeil
+        // The word index of the voice, scaled to the words the page draws for the ayah (they are the same count in practice).
+        var voiceAt: (ref: AyahRef, position: Int)?
+        if let f = followWord {
+            let count = max(layout.wordCount(of: f.ref), 1)
+            let index = f.of == count ? f.index : Int((Double(f.index) / Double(max(f.of, 1)) * Double(count)).rounded(.down))
+            voiceAt = (f.ref, min(max(index, 0), count - 1) + 1)
+        }
         var wrong: [AyahRef: Set<Int>] = [:]
         for (ref, flagged) in memoryFlagged where layout.wordCount(of: ref) == flagged.count {
             wrong[ref] = Set(flagged.words.map { $0 + 1 })
@@ -173,7 +182,8 @@ struct MushafPageView: View {
                 let veiled = look == .hidden || look == .waiting
                 let isWrong = !w.isEnd && wrong[w.key]?.contains(w.position) == true
                 let isHinted = !w.isEnd && !isWrong && gilded[w.key]?.contains(w.position) == true
-                let color: Color = w.isEnd ? c.primary : (look == .hard || isWrong ? c.due : isHinted ? c.gold : c.ink)
+                let isVoice = !w.isEnd && voiceAt.map { $0.ref == w.key && $0.position == w.position } == true
+                let color: Color = w.isEnd || isVoice ? c.primary : (look == .hard || isWrong ? c.due : isHinted ? c.gold : c.ink)
                 // The first letters and the blank take the place of the blur (the ayah-end markers stay as they are).
                 let letters = veiled && !w.isEnd && veil == .firstLetters
                 let blank = veiled && !w.isEnd && veil == .blank
@@ -182,7 +192,7 @@ struct MushafPageView: View {
                 let center = areaTop + CGFloat(w.line - 1) * slot + slot * 0.5
                 ZStack(alignment: .topLeading) {
                     Image(uiImage: sprite.image)
-                        .renderingMode(sprite.isMarker || (sprite.isColored && !(look == .hard || isWrong || isHinted)) ? .original : .template)
+                        .renderingMode(sprite.isMarker || (sprite.isColored && !(look == .hard || isWrong || isHinted || isVoice)) ? .original : .template)
                         .resizable()
                         .foregroundStyle(color)
                         .frame(width: sprite.image.size.width, height: sprite.image.size.height)

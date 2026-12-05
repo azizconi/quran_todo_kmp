@@ -164,4 +164,25 @@ class SessionFollowerTest {
         assertEquals(4, follower.state.ayah)
         assertTrue(!follower.state.finished)
     }
+
+    @Test
+    fun anEndAyahStopsInsideTheSurah() {
+        // the scope is the first 3 ayahs of surah 1 (12 words): finished when the last of them is reached
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 1, windowWords = 12, rollWords = 8, endSurah = 1, endAyah = 3)
+        val states = run(follower, recitation(12) + FloatArray(16_000 * 2))
+        val last = states.last()
+        assertTrue(last.finished, "finished at ${last.words} words")
+        assertEquals(12, last.words)
+        assertEquals(3, last.ayahsDone)
+        assertTrue(states.dropLast(1).none { it.finished && it.words < 12 })
+    }
+
+    @Test
+    fun withoutAnEndTheVoiceGoesOverTheSurahBoundary() {
+        val follower = SessionFollower(PhonemeHearing(ToneHearing(), mel()), scripts, 1, 1, windowWords = 12, rollWords = 8)
+        val states = run(follower, recitation(36) + FloatArray(16_000 * 2))
+        // surah 1 has 32 words, then surah 2 begins
+        assertTrue(states.any { it.surah == 2 }, "reached surah 2")
+        assertTrue(states.none { it.finished })
+    }
 }

@@ -28,6 +28,7 @@ struct ListeningPanel: View {
         .qhAnimation(QhMotion.gentle, value: readAlong.state)
         .qhAnimation(QhMotion.gentle, value: readAlong.quiet)
         .qhAnimation(QhMotion.gentle, value: readAlong.locating)
+        .qhAnimation(QhMotion.gentle, value: readAlong.fellBack)
         .accessibilityElement(children: .contain)
         .alert(rv.followInfoLabel, isPresented: $info) {
             Button(voice.done, role: .cancel) { Track.tap("recitation_done");}
@@ -66,9 +67,9 @@ struct ListeningPanel: View {
         case .surahDone:
             HStack(spacing: QhSpacing.x2) {
                 Image(systemName: "checkmark.circle.fill").qhIcon(22).foregroundStyle(qh.colors.primary).accessibilityHidden(true)
-                Text(rv.surahDone).qhText({ $0.title2 })
+                Text(readAlong.scope == .surah ? rv.surahDone : rv.memoryDone).qhText({ $0.title2 })
             }
-            if let onNextSurah {
+            if let onNextSurah, readAlong.scope == .surah {
                 QhButton(rv.nextSurahAction, size: .l, icon: "chevron.forward", fullWidth: true, action: onNextSurah)
             }
             QhButton(voice.done, variant: .tonal, size: .l, fullWidth: true) { Track.tap("recitation_done_2"); readAlong.stop() }
@@ -83,8 +84,8 @@ struct ListeningPanel: View {
                 pulse
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).qhText({ $0.title2 }).contentTransition(.numericText())
-                    if readAlong.quiet && !readAlong.locating {
-                        Text(rv.louder).qhText({ $0.label }, color: { $0.inkSecondary }).transition(.opacity)
+                    if let hint = readAlong.hint(rv) {
+                        Text(hint).qhText({ $0.label }, color: { $0.inkSecondary }).transition(.opacity)
                     }
                 }
                 Spacer(minLength: 0)

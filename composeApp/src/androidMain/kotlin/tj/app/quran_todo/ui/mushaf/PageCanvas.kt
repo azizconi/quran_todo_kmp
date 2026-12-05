@@ -71,6 +71,8 @@ internal class PageMarks(
     val level: MemoryVeil = MemoryVeil.Outline,
     /** «По памяти»: the words «Подсказка» opened and that were not mistakes (positions from 1): drawn in gold. */
     val hinted: Map<AyahKey, Set<Int>> = emptyMap(),
+    /** «Текст виден»: the word the voice is on (its ayah and its position from 1): drawn in the accent colour. */
+    val voiceWord: Pair<AyahKey, Int>? = null,
 ) {
     fun lookOf(key: AyahKey): AyahLook = looks[key] ?: AyahLook.Normal
 
@@ -255,7 +257,7 @@ private class MarksFade(initial: PageMarks) {
 @Composable
 private fun rememberMarksFade(marks: PageMarks, reduced: Boolean): MarksFade {
     val fade = remember { MarksFade(marks) }
-    LaunchedEffect(marks.looks, marks.openWords, marks.flagged, marks.hinted, marks.level, marks.veil, reduced) {
+    LaunchedEffect(marks.looks, marks.openWords, marks.flagged, marks.hinted, marks.level, marks.veil, marks.voiceWord, reduced) {
         if (fade.cur === marks) return@LaunchedEffect
         if (reduced) {
             fade.cur = marks
@@ -299,6 +301,7 @@ private fun wordInk(marks: PageMarks, word: MushafWord, colors: QhColors): Color
     val wrong = marks.flagged[word.key]?.contains(word.position) == true && !word.isAyahEnd
     return when {
         word.isAyahEnd -> colors.primary
+        marks.voiceWord?.let { it.first == word.key && it.second == word.position } == true -> colors.primary
         marks.lookOf(word.key) == AyahLook.Hard || wrong -> colors.due
         marks.hinted[word.key]?.contains(word.position) == true -> colors.gold
         else -> colors.ink
