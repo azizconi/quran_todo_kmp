@@ -51,17 +51,20 @@ class CompareTranslationsViewModel internal constructor(
 
     init {
         log(AnalyticsValues.AYAH_COMPARE_TRANSLATIONS)
-        viewModelScope.launch {
-            val interfaceLanguage = language()
-            val rows = try {
-                CompareTranslationsModel.rows(interfaceLanguage, store.editionFor(interfaceLanguage), editions(), textOf)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                emptyList()
-            }
-            state.value = CompareUi(true, rows)
+        // Built again after every choice: the view model outlives the sheet (it is kept by ayah), so "Reading now" must follow.
+        viewModelScope.launch { store.revision.collect { load() } }
+    }
+
+    private suspend fun load() {
+        val interfaceLanguage = language()
+        val rows = try {
+            CompareTranslationsModel.rows(interfaceLanguage, store.editionFor(interfaceLanguage), editions(), textOf)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyList()
         }
+        state.value = CompareUi(true, rows)
     }
 
     /** Reads with [key] from now on. False when the edition is unknown or retired (nothing changes). */

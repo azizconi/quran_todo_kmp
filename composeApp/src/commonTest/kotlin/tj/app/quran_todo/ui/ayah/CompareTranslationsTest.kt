@@ -99,4 +99,22 @@ class CompareTranslationsTest {
         assertEquals("qe:tajik_arifi", store.editionFor(AppLanguage.RU).key)
         assertEquals(2, logged.size) // opened + switched
     }
+
+    @Test
+    fun readingNowFollowsTheNewChoice() = runTest {
+        var saved: String? = null
+        val store = TranslationChoiceStore(read = { saved }, write = { saved = it })
+        val vm = CompareTranslationsViewModel(
+            language = { AppLanguage.RU },
+            store = store,
+            textOf = { "text" },
+            editions = { TranslationCatalog.offered() },
+            log = {},
+        )
+        testScheduler.advanceUntilIdle()
+        assertEquals("ru.muntahab", vm.ui.value.rows.first { it.current }.key)
+        vm.useEdition("qe:tajik_arifi")
+        testScheduler.advanceUntilIdle()
+        assertEquals("qe:tajik_arifi", vm.ui.value.rows.first { it.current }.key)
+    }
 }
