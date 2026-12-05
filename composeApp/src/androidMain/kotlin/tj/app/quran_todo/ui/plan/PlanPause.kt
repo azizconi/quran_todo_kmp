@@ -183,7 +183,7 @@ internal fun PauseSheet(
     val resumeDate = formatDay(PauseSheetMath.resumeDay(today, days), language)
     val shift = PauseSheetMath.shiftDays(pause, today, days)
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_PAUSE_PLAN) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_PAUSE_PLAN, scrollable = true) {
         Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x4)) {
             Text(
                 text = if (extending) copy.extendTitle else copy.sheetTitle,

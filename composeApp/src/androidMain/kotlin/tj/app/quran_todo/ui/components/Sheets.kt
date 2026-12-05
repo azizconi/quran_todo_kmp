@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -56,6 +58,9 @@ import tj.app.quran_todo.ui.theme.QhTheme
  * [halfExpanded] opens it at the medium detent (half height, drag up for full) instead of full content height. A [title] draws
  * the header of the app's sheets (title in the middle, a round close button at the end; [onClose] defaults to [onDismiss]).
  *
+ * [scrollable] makes the content scroll when it is taller than the window (a phone on its side, a tabletop fold). Use it only for
+ * content with no lazy list and no weighted child directly in the column.
+ *
  * Lay the [content] out like a screen section: it already has the 20dp screen inset and bottom room.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +73,7 @@ fun QhSheet(
     analyticsName: String? = null,
     title: String? = null,
     onClose: (() -> Unit)? = null,
+    scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // One `sheet_opened` per opening (not `screen_view`: a sheet does not change the screen). The saved flag keeps a rotation of
@@ -110,6 +116,7 @@ fun QhSheet(
         Column(
             Modifier
                 .animateContentSize(QhMotion.gentle<IntSize>().orSnap())
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(horizontal = QhSpacing.screen)
                 .padding(bottom = QhSpacing.x6),
             content = {

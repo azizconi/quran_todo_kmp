@@ -96,6 +96,7 @@ import tj.app.quran_todo.common.theme.LocalReadingFontStyleSetter
 import tj.app.quran_todo.common.theme.ReadingFontStyle
 import tj.app.quran_todo.common.utils.getQuranFontFamily
 import tj.app.quran_todo.data.translation.TranslationChoice
+import tj.app.quran_todo.ui.adaptive.AdaptiveWidths
 import tj.app.quran_todo.ui.components.QhIconButton
 import tj.app.quran_todo.ui.components.QhSlider
 import tj.app.quran_todo.ui.haptics.HapticKind
@@ -256,7 +257,11 @@ fun TextSizeScreen(onBack: () -> Unit) {
                         .padding(horizontal = QhSpacing.card, vertical = QhSpacing.x2),
                 ) {
                     ReaderPreviewCard(
-                        modifier = Modifier.heightIn(min = pageMinHeight),
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .widthIn(max = AdaptiveWidths.reading)
+                            .fillMaxWidth()
+                            .heightIn(min = pageMinHeight),
                         caption = "Al-Fātiḥah · 1:2",
                         ayahs = listOf(FatihaSecondAyah),
                         fontStyle = fontStyle,
@@ -285,6 +290,8 @@ fun TextSizeScreen(onBack: () -> Unit) {
             val panelShape = QhTheme.shapes.xlTop
             Column(
                 Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = AdaptiveWidths.content)
                     .fillMaxWidth()
                     .then(
                         if (colors.isDark) {

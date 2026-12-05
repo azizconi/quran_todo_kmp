@@ -42,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -162,7 +161,7 @@ internal fun PlayerSurface(
     val scope = rememberCoroutineScope()
     val reduced = LocalReducedMotion.current
     val colors = QhTheme.colors
-    val containerHeight = LocalConfiguration.current.screenHeightDp.dp * ExpandedFraction
+    val containerHeight = tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current.height * ExpandedFraction
     val marginPx = with(density) { (PlayerBarMargin + bottomInset).roundToPx() }
     val sidePx = with(density) { PlayerBarMargin.roundToPx() }
     var headerPx by remember { mutableIntStateOf(with(density) { 64.dp.roundToPx() }) }
@@ -215,7 +214,7 @@ internal fun PlayerSurface(
     Column(
         modifier
             .fillMaxWidth()
-            .widthIn(max = 640.dp)
+            .widthIn(max = tj.app.quran_todo.ui.adaptive.AdaptiveWidths.sheet)
             .height(containerHeight)
             .offset {
                 val offset = state.draggable.offset

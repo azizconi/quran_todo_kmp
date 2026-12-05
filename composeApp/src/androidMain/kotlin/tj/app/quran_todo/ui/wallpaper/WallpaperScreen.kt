@@ -252,8 +252,8 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
 
     /** The picture at the resolution of this screen. */
     suspend fun fullImage(c: ShareCardContent): ImageBitmap {
-        val metrics = context.resources.displayMetrics
-        return renderLook(context, c, template, quranLabel, arabicFont, metrics.widthPixels, metrics.heightPixels)
+        val (width, height) = portraitWallpaperSize(context)
+        return renderLook(context, c, template, quranLabel, arabicFont, width, height)
     }
 
     fun launchWork(block: suspend (ShareCardContent) -> Unit) {
@@ -483,7 +483,7 @@ fun WallpaperScreen(surah: Int, ayah: Int, onBack: () -> Unit) {
     }
 
     if (choosing) {
-        QhSheet(onDismiss = { choosing = false }, title = copy.chooseTitle) {
+        QhSheet(onDismiss = { choosing = false }, title = copy.chooseTitle, scrollable = true) {
             Column(Modifier.padding(top = QhSpacing.x3), verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                 listOf(
                     copy.home to WallpaperOutput.Target.Home,
@@ -580,4 +580,21 @@ private fun LookTile(look: ShareTemplate, name: String, image: ImageBitmap?, sel
             maxLines = 2,
         )
     }
+}
+
+/**
+ * The size of a phone wallpaper, always upright: the physical display of the device (not the window, which a rotation, split screen or
+ * a tablet window change), the long side as the height. The wallpaper the system keeps is cropped from this shape anyway.
+ */
+private fun portraitWallpaperSize(context: Context): Pair<Int, Int> {
+    val bounds = runCatching {
+        context.getSystemService(android.view.WindowManager::class.java).maximumWindowMetrics.bounds
+    }.getOrNull()
+    val (a, b) = if (bounds != null && !bounds.isEmpty) {
+        bounds.width() to bounds.height()
+    } else {
+        val metrics = context.resources.displayMetrics
+        metrics.widthPixels to metrics.heightPixels
+    }
+    return minOf(a, b) to maxOf(a, b)
 }

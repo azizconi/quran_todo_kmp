@@ -118,7 +118,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import tj.app.quran_todo.ui.components.QhButton
 import tj.app.quran_todo.ui.quran.displayQuranText
@@ -189,7 +188,7 @@ fun AppearanceSheet(
         if (shownView != ReaderView.PAGES || shownView == view) close()
     }
     // One fixed height that holds every control, so the sheet never jumps when the draft changes.
-    val sheetHeight = (LocalConfiguration.current.screenHeightDp * 0.88f).dp
+    val sheetHeight = (tj.app.quran_todo.ui.adaptive.LocalWindowLayout.current.height * 0.88f)
 
     QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_APPEARANCE) {
         Column(Modifier.height(sheetHeight)) {

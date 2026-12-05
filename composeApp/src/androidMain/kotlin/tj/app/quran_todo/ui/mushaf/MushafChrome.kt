@@ -481,7 +481,7 @@ internal fun MushafViewSheet(
     onOneByOne: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    tj.app.quran_todo.ui.components.QhSheet(onDismiss = onDismiss) {
+    tj.app.quran_todo.ui.components.QhSheet(onDismiss = onDismiss, scrollable = true) {
         Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x3)) {
             tj.app.quran_todo.ui.reader.components.SheetTitle(copy.viewTitle)
             tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {

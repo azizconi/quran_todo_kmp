@@ -144,7 +144,7 @@ internal fun ShareCardSheet(
         }
     }
 
-    QhSheet(onDismiss = onDismiss) {
+    QhSheet(onDismiss = onDismiss, scrollable = true) {
         Column(
             Modifier
                 .fillMaxWidth()

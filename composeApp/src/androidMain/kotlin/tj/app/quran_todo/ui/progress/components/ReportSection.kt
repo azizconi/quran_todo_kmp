@@ -135,7 +135,7 @@ internal fun ReportSheet(
         }
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_REPORT) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_REPORT, scrollable = true) {
         val colors = QhTheme.colors
         Text(
             text = copy.reportAction,

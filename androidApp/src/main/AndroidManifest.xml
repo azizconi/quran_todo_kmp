@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- The microphone for "Recite aloud" and the live follow mode: the sound is heard on the phone and never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:name=".QuranTodoApplication"

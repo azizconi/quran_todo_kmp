@@ -124,7 +124,7 @@ fun SurahSheet(
     val close = rememberSheetCloser(sheetState, onDismiss)
     var page by remember { mutableStateOf(initialPage) }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_SURAH_ACTIONS, scrollable = true) {
         AnimatedContent(
             targetState = page,
             transitionSpec = {

@@ -96,7 +96,7 @@ private fun LeaveSheet(mode: HifzMode, session: HifzSession) {
     val viewModel = mode.viewModel
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val hideThen = rememberHideThen(sheetState)
-    QhSheet(onDismiss = viewModel::dismissExitPrompt, sheetState = sheetState) {
+    QhSheet(onDismiss = viewModel::dismissExitPrompt, sheetState = sheetState, scrollable = true) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = copy.exitTitle,
