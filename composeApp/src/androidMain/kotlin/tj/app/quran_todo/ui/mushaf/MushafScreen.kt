@@ -105,6 +105,7 @@ import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.i18n.LocalAppLanguage
 import tj.app.quran_todo.common.mushaf.AyahKey
+import tj.app.quran_todo.common.mushaf.MushafFontChoice
 import tj.app.quran_todo.debug.DemoScreenshot
 import tj.app.quran_todo.common.mushaf.MushafPage
 import tj.app.quran_todo.common.mushaf.MushafPages
@@ -378,6 +379,9 @@ fun MushafScreen(
     // The zoom is a switch of the view sheet, off by default: off means no control, no pinch, no double tap.
     val zoomOn by uiPrefs.mushafZoomOn.collectAsState()
     val mushafEdition by uiPrefs.mushafEdition.collectAsState()
+    val mushafCompact by uiPrefs.mushafCompact.collectAsState()
+    val mushafFullWidth by uiPrefs.mushafFullWidth.collectAsState()
+    var pickerOpen by rememberSaveable { mutableStateOf(uiPrefs.mushafPickerPending()) }
     LaunchedEffect(zoomOn) { if (!zoomOn) zoom = MushafZoom() }
     LaunchedEffect(pagerState) { snapshotFlow { pagerState.settledPage }.collect { zoom = MushafZoom() } }
     LaunchedEffect(pagerState, viewModel) {
@@ -600,11 +604,11 @@ fun MushafScreen(
         val fitBlock = bodyHeightPx / (tj.app.quran_todo.common.mushaf.MushafLayoutRules.FULL_LINES * PageGeometry.MIN_SLOT) * PageGeometry.MAX_LINE_EM * PageGeometry.FIT_MARGIN
         val blockWidth = when {
             viewMode == MushafViewMode.LARGE ->
-                (widthPx - 2 * PageGeometry.SIDE_MARGIN_DP * density.density).coerceAtMost(LargeMaxBlockDp * density.density).coerceAtLeast(1f)
-            viewMode != null && !spread -> minOf(PageGeometry.blockWidth(widthPx, density.density), fitBlock)
-            else -> PageGeometry.blockWidth(widthPx, density.density)
+                (widthPx - 2 * PageGeometry.sideMarginDp(mushafCompact, mushafFullWidth) * density.density).coerceAtMost(LargeMaxBlockDp * density.density).coerceAtLeast(1f)
+            viewMode != null && !spread -> minOf(PageGeometry.blockWidth(widthPx, density.density, mushafCompact, mushafFullWidth), fitBlock)
+            else -> PageGeometry.blockWidth(widthPx, density.density, mushafCompact, mushafFullWidth)
         }
-        val glyphSize = PageGeometry.glyphSize(blockWidth)
+        val glyphSize = PageGeometry.glyphSize(blockWidth, mushafCompact)
         val slot = PageGeometry.slotHeight(bodyHeightPx, glyphSize)
         val slotState = rememberUpdatedState(slot)
         // A turned phone is another page width: the zoom goes back to 1x with it.
@@ -720,8 +724,8 @@ fun MushafScreen(
         val rightSide = (maxWidth - leftSide - hingeGap).coerceAtLeast(0.dp)
         val halfWidth = if (spread) minOf(leftSide, rightSide) else maxWidth
         // A landscape half is wide but short: the block is also capped so that the 15 lines fit the height at the tightest slot (fitBlock).
-        val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density).let { if (spread) minOf(it, fitBlock) else it }
-        val halfGlyph = PageGeometry.glyphSize(halfBlock)
+        val halfBlock = PageGeometry.blockWidth(with(density) { halfWidth.toPx() }, density.density, mushafCompact, mushafFullWidth).let { if (spread) minOf(it, fitBlock) else it }
+        val halfGlyph = PageGeometry.glyphSize(halfBlock, mushafCompact)
         val halfSlot = rememberUpdatedState(PageGeometry.slotHeight(bodyHeightPx, halfGlyph))
         val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
 
@@ -1048,6 +1052,20 @@ fun MushafScreen(
             onDismiss = { goToOpen = false },
         )
     }
+    if (pickerOpen) {
+        LaunchedEffect(Unit) { uiPrefs.markMushafPickerShown() }
+        MushafFontPickerSheet(
+            voice = voice,
+            choice = MushafFontChoice.of(mushafEdition, mushafCompact),
+            fullWidth = mushafFullWidth,
+            onDone = { picked, wide ->
+                uiPrefs.setMushafChoice(picked)
+                uiPrefs.setMushafFullWidth(wide)
+                pickerOpen = false
+            },
+            onDismiss = { pickerOpen = false },
+        )
+    }
     if (viewSheetOpen) {
         MushafViewSheet(
             copy = reading,
@@ -1055,8 +1073,10 @@ fun MushafScreen(
             zoomOn = zoomOn,
             onZoomChange = uiPrefs::setMushafZoomOn,
             voice = voice,
-            edition = mushafEdition,
-            onEdition = uiPrefs::setMushafEdition,
+            choice = MushafFontChoice.of(mushafEdition, mushafCompact),
+            onChoice = uiPrefs::setMushafChoice,
+            fullWidth = mushafFullWidth,
+            onFullWidth = uiPrefs::setMushafFullWidth,
             onPick = { picked ->
                 viewSheetOpen = false
                 if (picked != ReaderView.PAGES) {

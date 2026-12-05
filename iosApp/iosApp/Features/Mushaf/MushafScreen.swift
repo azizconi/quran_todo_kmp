@@ -65,6 +65,8 @@ struct MushafContent: View {
     @State var chrome = true
     @State var sheet: AyahRef?
     @State var appearanceSheet = false
+    /// The first-open choice of the printed font (only for someone who never chose).
+    @State var fontPickerSheet = false
     @State var lastManualTurn = Date.distantPast
     @State var gotoSheet = false
     @State var focusHint = false

@@ -2,16 +2,19 @@ package tj.app.quran_todo.ui.state
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import tj.app.quran_todo.common.mushaf.MushafEdition
+import tj.app.quran_todo.common.mushaf.MushafFontChoice
 import tj.app.quran_todo.ui.mushaf.MushafViewMode
 import tj.app.quran_todo.common.mushaf.MushafPages
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tj.app.quran_todo.common.analytics.AnalyticsEvents
 import tj.app.quran_todo.common.analytics.AnalyticsParams
+import tj.app.quran_todo.common.analytics.AnalyticsScreens
 import tj.app.quran_todo.common.analytics.AnalyticsUserProps
 import tj.app.quran_todo.common.analytics.AnalyticsValues
 import tj.app.quran_todo.common.analytics.AppTelemetry
 import tj.app.quran_todo.common.analytics.SettingTelemetry
+import tj.app.quran_todo.common.analytics.UiTelemetry
 import tj.app.quran_todo.common.settings.ReadingSizes
 import tj.app.quran_todo.common.audio.Reciter
 import tj.app.quran_todo.common.audio.Reciters
@@ -331,6 +334,41 @@ class UiPrefs(
         MushafPages.usePrint(value)
         _mushafEdition.value = value
         if (previous != value) SettingTelemetry.log(AnalyticsValues.SETTING_KEY_MUSHAF_FONT, value.key)
+    }
+
+    /** The 1421 pages drawn tight ([MushafFontChoice.V2_COMPACT]): same files as V2, a narrow margin. */
+    private val _mushafCompact = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_COMPACT, false))
+    val mushafCompact: StateFlow<Boolean> = _mushafCompact.asStateFlow()
+
+    /** The lines go to the edges of the screen, no margin (any edition). */
+    private val _mushafFullWidth = MutableStateFlow(prefs.getBoolean(KEY_MUSHAF_FULL_WIDTH, false))
+    val mushafFullWidth: StateFlow<Boolean> = _mushafFullWidth.asStateFlow()
+
+    fun setMushafFullWidth(value: Boolean) {
+        val previous = _mushafFullWidth.value
+        prefs.putBoolean(KEY_MUSHAF_FULL_WIDTH, value)
+        _mushafFullWidth.value = value
+        SettingTelemetry.logIfChanged(AnalyticsValues.SETTING_KEY_MUSHAF_FULL_WIDTH, previous, value)
+    }
+
+    /** Picks a card of the font picker: the edition and the compact flag together. The edition key is always written (the choice is made). */
+    fun setMushafChoice(choice: MushafFontChoice) {
+        val previous = MushafFontChoice.of(_mushafEdition.value, _mushafCompact.value)
+        prefs.putBoolean(KEY_MUSHAF_COMPACT, choice.compact)
+        _mushafCompact.value = choice.compact
+        prefs.putString(KEY_MUSHAF_EDITION, choice.edition.key)
+        MushafPages.usePrint(choice.edition)
+        _mushafEdition.value = choice.edition
+        if (previous != choice) SettingTelemetry.log(AnalyticsValues.SETTING_KEY_MUSHAF_FONT, choice.key)
+    }
+
+    /** True until the person has seen the font picker once, and only for someone who never chose (a stored edition means they did). */
+    fun mushafPickerPending(): Boolean = !prefs.contains(KEY_MUSHAF_EDITION) && !prefs.getBoolean(KEY_MUSHAF_PICKER_SEEN, false)
+
+    /** The picker is on screen: it is not offered again, whatever the person does with it. */
+    fun markMushafPickerShown() {
+        prefs.putBoolean(KEY_MUSHAF_PICKER_SEEN, true)
+        UiTelemetry.tap(AnalyticsScreens.MUSHAF, "mushaf_font_picker_shown")
     }
 
     /**
@@ -944,6 +982,9 @@ class UiPrefs(
         const val KEY_MUSHAF_FOCUS = "mushaf_focus"
         const val KEY_MUSHAF_ZOOM_ON = "mushaf_zoom_on"
         const val KEY_MUSHAF_EDITION = "mushaf_edition"
+        const val KEY_MUSHAF_COMPACT = "mushaf_compact"
+        const val KEY_MUSHAF_FULL_WIDTH = "mushaf_full_width"
+        const val KEY_MUSHAF_PICKER_SEEN = "mushaf_font_picker_seen"
         const val KEY_MUSHAF_MODE_LANDSCAPE = "mushaf_mode_landscape"
         const val KEY_MUSHAF_MODE_PORTRAIT = "mushaf_mode_portrait"
 

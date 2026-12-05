@@ -475,8 +475,10 @@ internal fun MushafViewSheet(
     zoomOn: Boolean,
     onZoomChange: (Boolean) -> Unit,
     voice: tj.app.quran_todo.ui.i18n.ReaderVoiceCopy,
-    edition: tj.app.quran_todo.common.mushaf.MushafEdition,
-    onEdition: (tj.app.quran_todo.common.mushaf.MushafEdition) -> Unit,
+    choice: tj.app.quran_todo.common.mushaf.MushafFontChoice,
+    onChoice: (tj.app.quran_todo.common.mushaf.MushafFontChoice) -> Unit,
+    fullWidth: Boolean,
+    onFullWidth: (Boolean) -> Unit,
     onPick: (tj.app.quran_todo.ui.reader.ReaderView) -> Unit,
     onOneByOne: () -> Unit,
     onDismiss: () -> Unit,
@@ -498,16 +500,7 @@ internal fun MushafViewSheet(
             }
             Column(verticalArrangement = Arrangement.spacedBy(QhSpacing.x2)) {
                 tj.app.quran_todo.ui.components.QhSectionHeader(voice.mushafFontTitle, Modifier.padding(horizontal = QhSpacing.x1))
-                tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-                    tj.app.quran_todo.common.mushaf.MushafEdition.entries.forEachIndexed { index, option ->
-                        if (index > 0) tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
-                        tj.app.quran_todo.ui.reader.components.ViewRow(
-                            text = voice.mushafFont(option),
-                            selected = option == edition,
-                            onClick = tracked("mushaf_font_" + option.key) { onEdition(option) },
-                        )
-                    }
-                }
+                MushafFontCards(voice, choice, onChoice)
                 androidx.compose.material3.Text(
                     voice.mushafFontNote,
                     style = QhTheme.type.callout,
@@ -517,6 +510,8 @@ internal fun MushafViewSheet(
             }
             tj.app.quran_todo.ui.components.QhCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                 tj.app.quran_todo.ui.components.QhSwitchRow(title = zoomLabel, checked = zoomOn, onCheckedChange = trackedValue("mushaf_view_sheet_zoom_change", onZoomChange))
+                tj.app.quran_todo.ui.components.QhRowDivider(startIndent = QhSpacing.card)
+                tj.app.quran_todo.ui.components.QhSwitchRow(title = voice.mushafFullWidth, checked = fullWidth, onCheckedChange = trackedValue("mushaf_full_width", onFullWidth))
             }
         }
     }

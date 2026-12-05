@@ -32,6 +32,13 @@ actor MushafPageService {
         return MushafPageData(page: loaded.page, fontName: name, fontPath: loaded.fontPath, edition: loaded.edition)
     }
 
+    /// Page 1 in `edition`, whatever edition is chosen: the sample of the font picker. Nil while it cannot be had.
+    func sample(_ edition: MushafEdition) async -> MushafPageData? {
+        guard let loaded = try? await IosReaderBridge.shared.mushafPages.sample(edition: edition) else { return nil }
+        guard let name = MushafFonts.register(path: loaded.fontPath) else { return nil }
+        return MushafPageData(page: loaded.page, fontName: name, fontPath: loaded.fontPath, edition: loaded.edition)
+    }
+
     func prefetch(_ pages: [Int]) async {
         _ = try? await IosReaderBridge.shared.mushafPages.prefetch(pages: pages.filter { (1...604).contains($0) }.map { KotlinInt(int: Int32($0)) })
     }

@@ -12,7 +12,8 @@ struct MushafAppearanceSheet: View {
     let onView: (ReaderView) -> Void
     let onOneByOne: () -> Void
     @State private var draft: ReaderView = .pages
-    @State private var font: MushafEdition = IosUi.shared.uiPrefs.mushafEdition.value
+    @State private var font: MushafFontChoice = MushafFontPickerSheet.current()
+    @State private var wide = IosUi.shared.uiPrefs.mushafFullWidth.value.boolValue
 
     var body: some View {
         ScrollView {
@@ -40,37 +41,16 @@ struct MushafAppearanceSheet: View {
                 .padding(.horizontal, QhSpacing.screen).padding(.top, QhSpacing.x2).padding(.bottom, QhSpacing.x3)
                 .background(qh.colors.surface)
         }
-        .qhSheetStyle([.fraction(0.8)])
+        .qhSheetStyle([.large])
     }
 
     private var fontPicker: some View {
         let rv = copy.readerVoice
-        let names: [MushafEdition: String] = [.v1: rv.mushafFontV1, .v2: rv.mushafFontV2, .tajweed: rv.mushafFontTajweed]
         return VStack(alignment: .leading, spacing: QhSpacing.x2) {
             QhSectionHeader(rv.mushafFontTitle).accessibilityAddTraits(.isHeader)
+            MushafFontCards(selected: font) { font = $0 }
             QhCard(padding: 0) {
-                ForEach(Array(MushafEdition.allCases.enumerated()), id: \.offset) { offset, value in
-                    if offset > 0 { QhRowDivider(startIndent: QhSpacing.card) }
-                    HStack(spacing: QhSpacing.x3) {
-                        QhIconTile(icon: value.colored ? "paintpalette" : "book.closed")
-                        Text(names[value] ?? value.key).qhText({ $0.title2 }).lineLimit(2)
-                        Spacer(minLength: 0)
-                        if value == font {
-                            Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(qh.colors.primary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .padding(.horizontal, QhSpacing.card)
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .pressable(shape: Rectangle()) {
-                        guard value != font else { return }
-                        Track.tap("mushaf_font_\(value.key)")
-                        QhHaptics.shared.perform(.segment)
-                        font = value
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(value == font ? [.isButton, .isSelected] : .isButton)
-                }
+                QhSwitchRow(title: rv.mushafFullWidth, isOn: Binding(get: { wide }, set: { Track.tap("mushaf_full_width"); wide = $0 }))
             }
             Text(rv.mushafFontNote).qhText({ $0.callout }, color: { $0.inkSecondary }).padding(.horizontal, QhSpacing.x1)
         }
@@ -80,7 +60,8 @@ struct MushafAppearanceSheet: View {
     private func apply() {
         let value = draft
         let open = onView
-        if font != IosUi.shared.uiPrefs.mushafEdition.value { IosUi.shared.uiPrefs.setMushafEdition(value: font) }
+        if font != MushafFontPickerSheet.current() { IosUi.shared.uiPrefs.setMushafChoice(choice: font) }
+        if wide != IosUi.shared.uiPrefs.mushafFullWidth.value.boolValue { IosUi.shared.uiPrefs.setMushafFullWidth(value: wide) }
         dismiss()
         guard value != .pages else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { open(value) }

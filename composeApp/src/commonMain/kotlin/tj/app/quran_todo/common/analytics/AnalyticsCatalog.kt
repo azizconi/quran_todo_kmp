@@ -921,6 +921,7 @@ object AnalyticsValues {
     val SETTING_KEY_MUSHAF_ZOOM = registered.registerOnce("mushaf_zoom")
     val SETTING_KEY_MUSHAF_FOCUS = registered.registerOnce("mushaf_focus")
     val SETTING_KEY_MUSHAF_FONT = registered.registerOnce("mushaf_font")
+    val SETTING_KEY_MUSHAF_FULL_WIDTH = registered.registerOnce("mushaf_full_width")
     val SETTING_KEY_TRANSLATION_TEXT_SIZE = registered.registerOnce("translation_text_size")
     val SETTING_KEY_FEED_SHOW_ARABIC = registered.registerOnce("feed_show_arabic")
     val SETTING_KEY_HIGHLIGHT_WORDS = registered.registerOnce("highlight_words")

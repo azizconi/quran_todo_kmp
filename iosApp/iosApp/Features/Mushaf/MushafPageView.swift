@@ -89,14 +89,15 @@ struct MushafPageView: View {
     }
 
     @ViewBuilder private func pageBody(size: CGSize, bodyHeight: CGFloat, data: MushafPageData) -> some View {
-        let block = MushafLayout.blockWidth(screen: size.width, maxBlock: maxBlock)
-        let glyph = MushafLayout.glyphSize(block: block)
+        let compact = model.compact.value.boolValue, wide = model.fullWidth.value.boolValue
+        let block = MushafLayout.blockWidth(screen: size.width, maxBlock: maxBlock, compact: compact, fullWidth: wide)
+        let glyph = MushafLayout.glyphSize(block: block, compact: compact)
         let prefs = ReadingPrefs.shared
         // The Quran text arrives after a cold start; the page is drawn again (in the reading face) once it is there.
         let textReady = !model.arabicNames.value.isEmpty && model.textPages.value.contains(KotlinInt(int: Int32(page)))
         let sharp = zoom >= 1.5 && looks.isEmpty
         // The looks of the ayahs are not in the key: hiding, opening and colouring a word are SwiftUI changes of its image.
-        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(sharp)-\(data.fontPath)"
+        let key = "\(page)-\(Int(size.width))-\(Int(bodyHeight))-\(prefs.style.storageValue)-\(qh.isDark)-\(textReady)-\(sharp)-\(data.fontPath)-\(compact)-\(wide)"
         let slot = MushafLayout.slotHeight(body: bodyHeight, glyph: sprites?.layout.glyphSize ?? glyph, lineCount: Int(data.page.lineCount))
         ZStack(alignment: .topLeading) {
             if let sprites {

@@ -19,6 +19,12 @@ interface MushafPageProvider : PinnedPages {
     /** The layout and the font of [page] (1..604), or null when neither on the phone nor reachable. [force]: retry after a failure. */
     suspend fun load(page: Int, force: Boolean = false): LoadedPage?
 
+    /**
+     * Page 1 (Al-Fatihah) with its font in [edition], whatever edition is chosen: the sample of the font picker. Null when it cannot be had
+     * (offline, not downloaded yet). The files go to the cache like any page.
+     */
+    suspend fun sample(edition: MushafEdition): LoadedPage? = null
+
     /** Fetches pages that are not on the device yet, one after the other (a quiet look ahead). */
     suspend fun prefetch(pages: Collection<Int>)
 }
