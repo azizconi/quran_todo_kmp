@@ -33,6 +33,7 @@ struct AyahSheet: View {
     @State private var box = LazyModelBox<AyahSheetStateModel>()
     @State private var shown = [false, false, false]
     @State private var learnOpen = false
+    @State private var memoryEnds = false
     @State private var noteOpen = false
     @State private var note = ""
     @State private var saved = ""
@@ -77,6 +78,15 @@ struct AyahSheet: View {
                            checkIsMemory: actions.checkFromHereIsMemory,
                            learnFromSurah: { model.vm.learnFromSurah() }, markKnown: { model.vm.markKnown() }, forget: { model.vm.forget() })
         }
+        .confirmationDialog(copy.readerVoice.memoryMode, isPresented: $memoryEnds, titleVisibility: .visible) {
+            let rv = copy.readerVoice
+            if let start = actions.memoryFromHere {
+                Button(rv.memoryEndPage) { Track.tap("ayah_memory_page"); later { start(surah, ayah, .page) } }
+                Button(rv.memoryEndSurah) { Track.tap("ayah_memory_surah"); later { start(surah, ayah, .surah) } }
+                Button(rv.memoryEndJuz) { Track.tap("ayah_memory_juz"); later { start(surah, ayah, .juz) } }
+            }
+            Button(VoiceCopy.of(copy.language).cancel, role: .cancel) {}
+        }
         .qhSheetStyle([.fraction(0.75), .large])
     }
 
@@ -118,6 +128,11 @@ struct AyahSheet: View {
             AyahSheetDivider()
             AyahSheetRow(icon: "mic", tile: qh.colors.primary, title: VoiceCopy.of(copy.language).readFromHere) { readAloudHere() }
             AyahSheetDivider()
+            // «По памяти отсюда»: the pages only. The sheet closes, then the session starts at this ayah (the end is the person's pick).
+            if actions.memoryFromHere != nil {
+                AyahSheetRow(icon: "eye.slash", tile: qh.colors.primary, title: copy.readerVoice.memoryFromHere) { memoryEnds = true }
+                AyahSheetDivider()
+            }
             AyahSheetRow(icon: "note.text", tile: qh.colors.primary, title: r.note,
                          trailing: noteOpen || trimmed(note).isEmpty ? nil : trimmed(note),
                          chevron: noteOpen ? "chevron.up" : "chevron.down") {

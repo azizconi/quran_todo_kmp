@@ -83,7 +83,6 @@ final class MemoryRecital {
     @ObservationIgnored private var counted = false
 
     private var plus: Bool { HifzPlusStore.shared.isPlus }
-    private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
 
     var state: State {
         guard active else { return .idle }
@@ -115,7 +114,7 @@ final class MemoryRecital {
         // DEBUG screenshots: `-qhDemoState memory` shows a frozen picture instead of listening.
         if DemoState.isOn(.memory) { debugFreeze(page: request.page, texts: request.texts); return }
         #endif
-        if !plus, !allowance.canUse(today: VoiceDay.today) { prompt = .limit; return }
+        if !plus, !VoiceLimit.canUse { prompt = .limit; return }
         guard VoiceIntro.seen else { pending = request; prompt = .intro; return }
         begin(request)
     }
@@ -375,12 +374,17 @@ final class MemoryRecital {
         if session.phase == .failed { again() }
     }
 
-    /// The free check of the day is spent when the microphone is really on (a refused microphone does not cost it).
-    func phaseChanged(_ phase: VoiceSession.Phase) {
-        if phase == .listening, !counted {
+    /// The free check of the day is spent when the first word is heard, not when the microphone opens: a refused microphone, a model
+    /// still downloading, or a start that hears nothing do not cost it (IOS_PRO_PLAN §4: «1 проверка в день»).
+    func wordsChanged() {
+        if session.shown > 0, !counted {
             counted = true
-            if !plus { allowance.use(today: VoiceDay.today) }
+            if !plus { VoiceLimit.spend() }
         }
+        heard()
+    }
+
+    func phaseChanged(_ phase: VoiceSession.Phase) {
         if phase == .listening { heard() } else { stopHintClock() }
         if phase == .finished { endSession(); IdleLock.set(false, owner: self); QhHaptics.shared.perform(mistakeCount == 0 ? .success : .reject) }
     }

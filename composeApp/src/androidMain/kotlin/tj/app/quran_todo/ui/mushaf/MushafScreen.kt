@@ -143,6 +143,7 @@ import tj.app.quran_todo.ui.reader.MushafPlace
 import tj.app.quran_todo.ui.reader.ayahShareText
 import tj.app.quran_todo.ui.ayah.AyahSheet
 import tj.app.quran_todo.ui.ayah.AyahSheetActions
+import tj.app.quran_todo.ui.ayah.MemoryFromHere
 import tj.app.quran_todo.ui.bookmarks.BookmarkStore
 import tj.app.quran_todo.ui.i18n.rememberReadingCopy
 import tj.app.quran_todo.ui.navigation.LocalTafsirOpener
@@ -1087,6 +1088,18 @@ fun MushafScreen(
                     selectedText = null
                     requestMemory(MushafPages.pageOf(s, a), AyahKey(s, a), MemoryEnd.Surah)
                 },
+                memoryFromHere = MemoryFromHere(
+                    label = voice.memoryFromHere,
+                    ends = listOf(
+                        MemoryEnd.Page to voice.memoryEndPage,
+                        MemoryEnd.Surah to voice.memoryEndSurah,
+                        MemoryEnd.Juz to voice.memoryEndJuz,
+                    ),
+                    start = { s, a, end ->
+                        selectedText = null
+                        requestMemory(MushafPages.pageOf(s, a), AyahKey(s, a), end)
+                    },
+                ),
                 checkFromHereLabel = voice.memoryFromHere,
                 checkFromHereEvent = "ayah_memory_from_here",
             ),

@@ -19,6 +19,8 @@ struct LessonRecallStage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
     @State private var voiceTapped = false
+    /// The free check of the day was spent for this voice check (at its first heard word).
+    @State private var voiceSpent = false
     @State private var rc = RecallCopy.en
     @State private var markedHard = false
     @State private var rating: PassageRating?
@@ -29,8 +31,6 @@ struct LessonRecallStage: View {
     @State private var showLimit = false
     @State private var showIntro = false
     private var store: HifzPlusStore { HifzPlusStore.shared }
-    private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
-    private var today: Int64 { Int64(LessonToday.epochDay) }
 
     var body: some View {
         let range = work.card.range
@@ -51,6 +51,12 @@ struct LessonRecallStage: View {
         // A new ayah of the session ends the voice check of the one before.
         .onChange(of: work.progress.recall?.index) { _, _ in voice.reset() }
         .onDisappear { voice.reset() }
+        // The free check of the day is spent when the first word is heard, not when the button is tapped (nothing heard: nothing spent).
+        .onChange(of: voice.session.shown) { _, shown in
+            guard shown > 0, !voiceSpent else { return }
+            voiceSpent = true
+            if !store.isPlus { VoiceLimit.spend() }
+        }
         // The microphone never listens in the background.
         .onChange(of: scenePhase) { _, phase in if phase != .active { voice.reset() } }
         .fullScreenCover(isPresented: $showPaywall) { PaywallView() }
@@ -115,7 +121,7 @@ struct LessonRecallStage: View {
                     }
                     // «Hifz+ без замков» under the first ayah, before the check has started, for a person who does not have Hifz+ yet.
                     if HifzPlusModule.isRelevant, index == 0, !session.revealed, !session.finished, voice.session.phase == .idle {
-                        HifzPlusModule(freeCheckLeft: allowance.canUse(today: today),
+                        HifzPlusModule(freeCheckLeft: VoiceLimit.canUse,
                                        checkNow: { voiceTapped = true; startVoice(session: session, displays: displays, surah: surah) },
                                        learnMore: { showPaywall = true })
                             .padding(.horizontal, QhSpacing.screen).padding(.vertical, QhSpacing.x3)
@@ -179,7 +185,7 @@ struct LessonRecallStage: View {
         let compact = typeSize.isAccessibilitySize
         let finished = recallVoice?.phase == .finished
         let voiceNote: String? = recallVoice == nil || store.isPlus ? nil
-            : (allowance.canUse(today: today) ? copy.lessonCopy.voiceFreePerDay : copy.lessonCopy.voiceUsedUp)
+            : (VoiceLimit.canUse ? copy.lessonCopy.voiceFreePerDay : copy.lessonCopy.voiceUsedUp)
         // After the voice check: what it heard and the answer it suggests (the person still taps it).
         if let recallVoice, let summary = recallVoice.summary {
             RecallVoiceSummaryLine(summary: summary, voice: recallVoice.copy, recall: rc, redWordHint: recallVoice.redWordHint)
@@ -314,7 +320,7 @@ struct LessonRecallStage: View {
     private func makeVoice(_ t: VoiceCopy, session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) -> RecallVoice? {
         guard !session.finished, store.isAvailable else { return nil }
         // Without Hifz+ the free check of the day counts (`VoiceAllowance`); the button is locked only when it is used up.
-        let locked = !store.isPlus && !allowance.canUse(today: today)
+        let locked = !store.isPlus && !VoiceLimit.canUse
         let engine = voice.session
         var control = RecallVoice(phase: voice.phase(locked: locked), copy: t)
         control.shown = engine.shown
@@ -333,14 +339,14 @@ struct LessonRecallStage: View {
     private func startVoice(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) {
         guard session.current != nil else { return }
         // Recite aloud: Hifz+ without a limit, one free check a day without it; when that is used up the button opens the paywall.
-        guard store.isPlus || allowance.canUse(today: today) else { showLimit = true; return }
+        guard store.isPlus || VoiceLimit.canUse else { showLimit = true; return }
         guard VoiceIntro.seen else { showIntro = true; return }
         beginVoice(session: session, displays: displays, surah: surah)
     }
 
     private func beginVoice(session: ComposeApp.HifzSession, displays: [QuranAyahDisplay], surah: Int) {
         guard let current = session.current else { return }
-        if !store.isPlus { allowance.use(today: today) }
+        voiceSpent = false
         // The recitation of the ayah being recalled replaces the reciter's audio.
         model.vm.stopAudio()
         let words = displays.first { $0.ayah == Int(current.inSurah) }?.wordCount ?? 0

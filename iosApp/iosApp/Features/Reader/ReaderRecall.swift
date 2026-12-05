@@ -198,7 +198,7 @@ struct RecallRowView: View {
                     // «Hifz+ без замков»: under the first ayah, before the check has started, for a person who does not have Hifz+ yet.
                     if HifzPlusModule.isRelevant, session.index == 0, !session.revealed, session.current?.inSurah == ayah.ayah,
                        recall.voice.session.phase == .idle {
-                        HifzPlusModule(freeCheckLeft: IosUi.shared.voiceAllowance.canUse(today: VoiceDay.today),
+                        HifzPlusModule(freeCheckLeft: VoiceLimit.canUse,
                                        checkNow: { recall.startVoice() }, learnMore: { recall.voicePrompt = .learnMore })
                             .padding(.vertical, QhSpacing.x2)
                     }

@@ -311,6 +311,10 @@ extension MushafContent {
                 if memory.isOffered { startMemory(page: MemoryRecital.page(of: ref), from: ref, end: .surah) } else { startCheck(from: ref) }
             },
             checkFromHereIsMemory: memory.isOffered,
+            // The ayah chosen by hand is where the session starts; the person picks how far it goes (page, surah, juz).
+            memoryFromHere: memory.isOffered ? { surah, ayah, end in
+                startMemory(page: MemoryRecital.page(of: ref), from: AyahRef(surah, ayah), end: end)
+            } : nil,
             readAloudFrom: { surah, ayah in readAlong.request(surah: surah, ayah: ayah) })
     }
 

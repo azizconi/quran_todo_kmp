@@ -13,15 +13,43 @@ enum VoiceDay {
     }
 }
 
+/// The free check of the day (one a day without Hifz+; IOS_PRO_PLAN §4, APP_SPEC §10). One door for every voice check, so the rule is in
+/// one place: a check is spent when the first word is heard (`spend`), not when the microphone opens, and «Следить за чтением» never spends
+/// it (it is free and unlimited).
+@MainActor
+enum VoiceLimit {
+    private static var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
+
+    /// The check of today may still be spent.
+    static var canUse: Bool {
+        #if DEBUG
+        if lifted { return true }
+        #endif
+        return allowance.canUse(today: VoiceDay.today)
+    }
+
+    /// Spends today's check (nothing with Hifz+, nothing when the limit is lifted for QA).
+    static func spend() {
+        #if DEBUG
+        if lifted { return }
+        #endif
+        allowance.use(today: VoiceDay.today)
+    }
+
+    #if DEBUG
+    /// DEBUG QA and screenshots: `-qhVoiceUnlimited YES` lifts the limit (like `-qhPaywall` and `-qhDemoState`); the counter is not touched.
+    static let lifted = UserDefaults.standard.bool(forKey: "qhVoiceUnlimited")
+    #endif
+}
+
 extension ReaderRecall {
     private var plus: Bool { HifzPlusStore.shared.isPlus }
-    private var allowance: VoiceAllowance { IosUi.shared.voiceAllowance }
 
     /// The mic of the check controls under the ayah being recalled. Without Hifz+ it says first: "One check today, no subscription".
     func recallVoice(rv: ReaderVoiceCopy, copy: VoiceCopy) -> RecallVoice? {
         // No store, no Hifz+ entry point (the free daily check is part of it).
         guard HifzPlusStore.shared.isAvailable else { return nil }
-        let locked = !plus && !allowance.canUse(today: VoiceDay.today)
+        let locked = !plus && !VoiceLimit.canUse
         let engine = voice.session
         var control = RecallVoice(phase: voice.phase(locked: locked), copy: copy)
         control.shown = engine.shown
@@ -42,7 +70,7 @@ extension ReaderRecall {
     /// The gate: Hifz+ or the free check of the day; the first time the sheet about privacy and the model comes first.
     func startVoice() {
         guard session?.current != nil else { return }
-        if !plus, !allowance.canUse(today: VoiceDay.today) { voicePrompt = .paywall; return }
+        if !plus, !VoiceLimit.canUse { voicePrompt = .paywall; return }
         guard VoiceIntro.seen else { voicePrompt = .intro; return }
         beginVoice()
     }
@@ -59,12 +87,16 @@ extension ReaderRecall {
         voice.begin(surah: model.number, inSurah: current.inSurah, position: session.index, wordCount: words)
     }
 
-    /// The free check of the day is spent when the microphone is really on (a refused microphone does not cost it).
+    /// The free check of the day is spent when the first word is heard (`voiceHeard`): a refused microphone, a model that is still
+    /// downloading or a start that hears nothing do not cost it.
+    func voiceHeard(_ shown: Int) {
+        guard shown > 0, !voiceCounted else { return }
+        voiceCounted = true
+        if !plus { VoiceLimit.spend() }
+    }
+
     func voicePhaseChanged(_ phase: VoiceSession.Phase) {
         switch phase {
-        case .listening:
-            if !voiceCounted, !plus { allowance.use(today: VoiceDay.today) }
-            voiceCounted = true
         case .finished:
             // The check is over: open the ayah, the wrong words are red and the answer is suggested above the two buttons.
             if session?.revealed == false { reveal() }
@@ -93,6 +125,9 @@ struct ReaderVoiceHost: ViewModifier {
         content
             .onChange(of: recall?.voice.session.phase) { _, phase in
                 if let phase { recall?.voicePhaseChanged(phase) }
+            }
+            .onChange(of: recall?.voice.session.shown) { _, shown in
+                if let shown { recall?.voiceHeard(shown) }
             }
             .sheet(isPresented: Binding(get: { recall?.voicePrompt == .intro }, set: { if !$0, recall?.voicePrompt == .intro { recall?.voicePrompt = nil } })) {
                 VoiceIntroSheet(copy: voiceCopy, lead: nil, needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) {

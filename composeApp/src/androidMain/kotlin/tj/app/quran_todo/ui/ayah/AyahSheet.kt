@@ -32,6 +32,9 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -241,6 +244,25 @@ fun AyahSheet(
                             actions.onScrollFrom(surah, ayah)
                             close()
                         })
+                        actions.memoryFromHere?.let { memory ->
+                            // «По памяти отсюда»: starts at exactly this ayah; the end (page, surah, juz) is the person's pick.
+                            var endsOpen by remember { mutableStateOf(false) }
+                            Box {
+                                ColorRow(Icons.Rounded.VisibilityOff, memory.label, onClick = tracked("ayah_memory_from_here") { endsOpen = true })
+                                DropdownMenu(expanded = endsOpen, onDismissRequest = { endsOpen = false }) {
+                                    memory.ends.forEach { (end, label) ->
+                                        DropdownMenuItem(
+                                            text = { Text(label) },
+                                            onClick = tracked("ayah_memory_" + end.name.lowercase()) {
+                                                endsOpen = false
+                                                memory.start(surah, ayah, end)
+                                                close()
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         ColorRow(
                             icon = Icons.AutoMirrored.Rounded.StickyNote2,
                                             title = copy.note,

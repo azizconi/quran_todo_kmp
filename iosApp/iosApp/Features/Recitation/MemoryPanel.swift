@@ -239,7 +239,7 @@ struct MemoryPanel: View {
 }
 
 /// The sheets in front of «По памяти»: the first-time intro and the limit of the free check (then the paywall); and the bookkeeping of
-/// the session's phase (the free check is spent when the microphone is on, a haptic when an ayah opens).
+/// the session's phase (the free check is spent when the first word is heard, a haptic when an ayah opens).
 struct MemoryRecitalHost: ViewModifier {
     @Environment(Copy.self) private var copy
     let recital: MemoryRecital
@@ -249,7 +249,7 @@ struct MemoryRecitalHost: ViewModifier {
         content
             .onChange(of: recital.session.phase) { _, phase in recital.phaseChanged(phase) }
             .onChange(of: recital.lastRevealed) { _, _ in recital.revealedChanged() }
-            .onChange(of: recital.session.shown) { _, _ in recital.heard() }
+            .onChange(of: recital.session.shown) { _, _ in recital.wordsChanged() }
             .sheet(isPresented: Binding(get: { recital.prompt == .intro }, set: { if !$0, recital.prompt == .intro { recital.promptDismissed() } })) {
                 VoiceIntroSheet(copy: VoiceCopy.of(copy.language), lead: copy.readerVoice.memoryIntro,
                                 needsDownload: !VoiceEngineHost.shared.modelIsOnPhone) { recital.introContinued() }

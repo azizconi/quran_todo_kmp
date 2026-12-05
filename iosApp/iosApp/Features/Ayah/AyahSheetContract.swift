@@ -1,3 +1,4 @@
+import ComposeApp
 import Foundation
 
 /// What the one ayah sheet asks the screen that shows it to do (stage 3, FROZEN contract: the screens that host the sheet and the sheet
@@ -17,6 +18,9 @@ struct AyahSheetActions {
     var checkFromHere: ((Int, Int) -> Void)?
     /// The pages start «По памяти» (voice) from here instead of the tap check: the button reads «По памяти отсюда».
     var checkFromHereIsMemory = false
+    /// «По памяти отсюда»: the pages start «По памяти» (voice) at exactly this ayah, to the chosen end (page, surah, juz); nil where the host
+    /// has no such mode (the reader, «Листать»). The ayah sheet shows the row only when this is set.
+    var memoryFromHere: ((Int, Int, MemoryEnd) -> Void)?
     /// «Учить этот аят» when the ayah is in the plan: opens today's lesson.
     var openLesson: () -> Void
     /// «Читать голосом отсюда»: starts reading along from exactly this ayah on the host's own `ReadAlong`; nil where the host has none
@@ -30,6 +34,7 @@ struct AyahSheetActions {
         openSimilar: @escaping (Int, Int) -> Void,
         checkFromHere: ((Int, Int) -> Void)? = nil,
         checkFromHereIsMemory: Bool = false,
+        memoryFromHere: ((Int, Int, MemoryEnd) -> Void)? = nil,
         openLesson: @escaping () -> Void = {},
         readAloudFrom: ((Int, Int) -> Void)? = nil
     ) {
@@ -39,6 +44,7 @@ struct AyahSheetActions {
         self.openSimilar = openSimilar
         self.checkFromHere = checkFromHere
         self.checkFromHereIsMemory = checkFromHereIsMemory
+        self.memoryFromHere = memoryFromHere
         self.openLesson = openLesson
         self.readAloudFrom = readAloudFrom
     }

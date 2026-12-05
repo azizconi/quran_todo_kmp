@@ -89,6 +89,11 @@ final class RecitationAudioCapture {
     private func startEngine() throws {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
+        // `installTap` raises an Objective-C exception (not a Swift error: the app aborts) for a format without a rate or channels. That is
+        // what the input node reports while the session is not recording (another category took it, a route is gone, a call): refuse here.
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            throw NSError(domain: "Recitation", code: 2, userInfo: [NSLocalizedDescriptionKey: "the microphone has no input format (\(format))"])
+        }
         guard let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Self.sampleRate, channels: 1, interleaved: false),
               let converter = AVAudioConverter(from: format, to: target) else {
             throw NSError(domain: "Recitation", code: 1, userInfo: [NSLocalizedDescriptionKey: "no audio converter for \(format)"])
@@ -106,7 +111,10 @@ final class RecitationAudioCapture {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         do {
-            try AVAudioSession.sharedInstance().setActive(true)
+            // Something else (the player, a sheet that plays an ayah) may have changed the category since: take the microphone back first.
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+            try session.setActive(true)
             try startEngine()
             markSample()
         } catch {
