@@ -54,15 +54,15 @@ class LiveFollowerTest {
     }
 
     @Test
-    fun aTickWithLessThanASecondOfNewAudioIsSkipped() {
+    fun aTickWithLessThanFourTenthsOfASecondOfNewAudioIsSkipped() {
         val fake = FakeHearing(words)
         val follower = follower(fake)
         follower.push(tone(2.0))
         assertEquals(1, follower.tick().ticks)
-        follower.push(tone(0.6))
+        follower.push(tone(0.3))
         assertEquals(1, follower.tick().ticks)
         assertEquals(1, fake.calls)
-        follower.push(tone(0.5))
+        follower.push(tone(0.2))
         assertEquals(2, follower.tick().ticks)
     }
 
@@ -91,8 +91,8 @@ class LiveFollowerTest {
         follower.push(tone(30.0))
         val state = follower.tick()
         assertEquals(1, state.ticks)
-        // forced pieces of at most 10 s, cut near their end, and the open tail
-        assertTrue(fake.calls in 3..4, "calls ${fake.calls}")
+        // forced pieces of at most 4 s, cut near their end, and the open tail
+        assertTrue(fake.calls in 7..9, "calls ${fake.calls}")
         val before = fake.calls
         follower.push(tone(1.0))
         follower.tick()

@@ -118,6 +118,13 @@ class MainActivity : ComponentActivity() {
                     "first frame ${SystemClock.uptimeMillis() - Process.getStartUptimeMillis()} ms after the process started"
                 }
                 BackgroundWarmup.start(homeViewModel)
+                // Idle: when the recitation model is already on the phone, open its session now (no download is started here).
+                if (tj.app.quran_todo.voice.VoiceEngineHost.shared.modelIsOnPhone) {
+                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        delay(4_000)
+                        runCatching { tj.app.quran_todo.voice.VoiceEngineHost.shared.load() }
+                    }
+                }
                 return true
             }
         })

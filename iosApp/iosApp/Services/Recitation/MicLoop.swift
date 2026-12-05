@@ -219,16 +219,16 @@ final class MicLoop {
         }
     }
 
-    /// The pause between two runs: 1.5 s, twice that when the phone is hot. The shared follower skips a run that has less than a second
+    /// The pause between two runs: 0.5 s, three times that when the phone is hot. The shared follower skips a run that has less than a second
     /// of new audio, and a run that took long is never followed at once by another (at least `minimumGap`).
     private var tickInterval: Duration {
         switch ProcessInfo.processInfo.thermalState {
-        case .serious, .critical: return .seconds(3)
-        default: return .milliseconds(1500)
+        case .serious, .critical: return .milliseconds(1500)
+        default: return .milliseconds(500)
         }
     }
 
-    private let minimumGap: Duration = .milliseconds(500)
+    private let minimumGap: Duration = .milliseconds(150)
 
     private func runLoop() {
         loop?.cancel()
@@ -239,7 +239,11 @@ final class MicLoop {
                 await step()
                 if Task.isCancelled { return }
                 let spent = ContinuousClock.now - started
-                try? await Task.sleep(for: max(self.minimumGap, self.tickInterval - spent))
+                // Back-off: a run that took longer than the interval is followed by a rest of half its time (at most a second).
+                let interval = self.tickInterval
+                let rest: Duration = spent > interval ? min(.seconds(1), spent / 2) : max(self.minimumGap, interval - spent)
+                NSLog("MICLOOP tick took \(Int(spent / .milliseconds(1))) ms, rest \(Int(rest / .milliseconds(1))) ms")
+                try? await Task.sleep(for: rest)
             }
         }
     }

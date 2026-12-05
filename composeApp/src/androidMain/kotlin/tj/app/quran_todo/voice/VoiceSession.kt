@@ -226,8 +226,11 @@ class VoiceSession(private val scope: CoroutineScope) {
                 return
             }
             handle(ticked)
-            // A slow tick must not be followed at once by the next one: at least half a second of rest.
-            wait = maxOf(TickMinGap, interval - started.elapsedNow().inWholeMilliseconds)
+            // Back-off: a tick that took longer than the interval is followed by a rest of half its time (at most a second), so a slow
+            // phone is not kept at full load; a quick one by the rest of the interval (at least TickMinGap).
+            val spent = started.elapsedNow().inWholeMilliseconds
+            wait = if (spent > interval) minOf(1_000L, spent / 2) else maxOf(TickMinGap, interval - spent)
+            android.util.Log.d("VoiceTick", "tick ${ticked.tickMillis} ms (mel ${ticked.melMillis}, model ${ticked.modelMillis}, follow ${ticked.followMillis}), audio ${ticked.audioSeconds} s, wait $wait")
             if (finishedByItself()) return
         }
     }
@@ -258,9 +261,9 @@ class VoiceSession(private val scope: CoroutineScope) {
     }
 
     private companion object {
-        const val TickNormal = 1_500L
-        const val TickHot = 3_000L
-        const val TickMinGap = 500L
+        const val TickNormal = 500L
+        const val TickHot = 1_500L
+        const val TickMinGap = 150L
 
         // PowerManager.THERMAL_STATUS_SEVERE and _CRITICAL (API 29), as numbers so that the class loads on older phones too.
         const val THERMAL_SEVERE = 3

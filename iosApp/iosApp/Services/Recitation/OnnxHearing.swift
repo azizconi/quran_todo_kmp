@@ -18,7 +18,7 @@ final class OnnxHearing: NSObject, ProbHearing {
     private let lock = NSLock()
     private var failures = 0
 
-    init(modelPath: String, threads: Int = min(2, max(1, ProcessInfo.processInfo.activeProcessorCount))) throws {
+    init(modelPath: String, threads: Int = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount))) throws {
         guard let base = OrtGetApiBase(), let apiPointer = base.pointee.GetApi(UInt32(ORT_API_VERSION)) else {
             throw OrtError(description: "ONNX Runtime API \(ORT_API_VERSION) is not available")
         }

@@ -67,6 +67,7 @@ class OnnxHearing(modelFile: File) : ProbHearing, AutoCloseable {
     }
 
     companion object {
-        const val Threads = 2
+        /** Four threads on a phone that has them (the tail is short now: the model run is the part that scales). */
+        val Threads = minOf(4, Runtime.getRuntime().availableProcessors()).coerceAtLeast(1)
     }
 }

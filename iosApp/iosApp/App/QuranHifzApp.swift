@@ -100,6 +100,13 @@ struct QuranHifzApp: App {
             .task {
                 // The first screen is up: the background queue (the chosen translation, then the whole Quran) starts a second later.
                 IosStartup.shared.startBackgroundWarmup()
+                // Idle: when the recitation model is already on the phone, open its session now so the first recitation starts at once.
+                if VoiceEngineHost.shared.modelIsOnPhone {
+                    Task(priority: .utility) {
+                        try? await Task.sleep(for: .seconds(4))
+                        _ = try? await VoiceEngineHost.shared.load()
+                    }
+                }
                 if scenePhase == .active {
                     AppSessionTelemetry.shared.foreground()
                     NotificationAnalytics.countDelivered()

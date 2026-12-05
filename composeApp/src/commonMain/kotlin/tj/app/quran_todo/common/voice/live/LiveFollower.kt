@@ -102,7 +102,7 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
     /** One run: finishes the pieces before the last pause, hears the open tail, matches. Blocking. Returns the new state. */
     fun tick(): LiveState {
         if (size - finishedEnd < MinTailSamples) return state
-        // Less than a second of new audio since the last run is not worth the model (heat: the open tail is heard again each run).
+        // Less than 0.4 s of new audio since the last run is not worth the model (heat: the open tail is heard again each run).
         if (size - lastTickSize < MinNewSamples) return state
         lastTickSize = size
         val started = TimeSource.Monotonic.markNow()
@@ -284,11 +284,11 @@ class LiveFollower(private val hearing: PhonemeHearing, private val words: List<
          * length is the cost of a tick (a 25 s tail kept the phone at full load). The cut is made at the quietest moment of the last
          * [CutSearchSeconds], so no audio is heard twice and no word is split when there is a breath to cut at.
          */
-        const val MaxTailSeconds = 10
-        const val CutSearchSeconds = 2
+        const val MaxTailSeconds = 4
+        const val CutSearchSeconds = 1
 
-        /** A run needs at least a second of audio that was not heard yet. */
-        const val MinNewSamples = Hearing.SampleRate
+        /** A run needs at least 0.4 s of audio that was not heard yet (the tick is 0.5 s: the highlight follows the voice at once). */
+        const val MinNewSamples = Hearing.SampleRate * 2 / 5
 
         /** Less than half a second of new audio is not worth a run. */
         const val MinTailSamples = Hearing.SampleRate / 2
