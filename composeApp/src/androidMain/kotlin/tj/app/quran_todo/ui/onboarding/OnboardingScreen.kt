@@ -117,6 +117,8 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
 
     val language = LocalAppLanguage.current
     val setLanguage = LocalAppLanguageSetter.current
+    // The footer keeps the first [next] it was given, so [leave] must read the language of now, not of the first frame.
+    val latestLanguage by rememberUpdatedState(language)
 
     val copy = rememberOnboardingCopy(language)
     val settingsCopy = rememberSettingsCopy(language)
@@ -147,7 +149,7 @@ internal fun OnboardingScreen(onFinished: (OnboardingExit) -> Unit) {
     /** What is saved when a step is left: even a kept default counts as a choice (the old install check reads these). */
     fun leave() {
         when (step) {
-            OnboardingStep.Language -> setLanguage(language)
+            OnboardingStep.Language -> setLanguage(latestLanguage)
             else -> Unit
         }
     }
