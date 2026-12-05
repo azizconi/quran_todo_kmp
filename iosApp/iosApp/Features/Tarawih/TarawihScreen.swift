@@ -351,6 +351,7 @@ private struct TarawihListeningView: View {
             }
             .padding(.horizontal, QhSpacing.screen)
             .padding(.bottom, QhSpacing.x4)
+            .qhReadableWidth(QhAdaptive.content)
         }
         .environment(\.colorScheme, .dark)
         .task {

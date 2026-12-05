@@ -26,7 +26,7 @@ struct QhBottomBar<Content: View>: View {
                 .environment(\.qhInBar, true)
                 .padding(.horizontal, QhSpacing.x4)
                 .padding(.vertical, QhSpacing.x3)
-                .frame(maxWidth: .infinity)
+                .qhReadableWidth(QhAdaptive.panel)
                 .background(.bar)
                 .overlay(alignment: .top) { Divider() }
         }

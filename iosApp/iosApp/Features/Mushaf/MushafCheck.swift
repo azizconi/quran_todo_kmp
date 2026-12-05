@@ -39,7 +39,9 @@ struct CheckPanel: View {
         .background(qh.colors.surface, in: qh.shapes.lgShape)
         .overlay { qh.shapes.lgShape.stroke(qh.colors.hairline, lineWidth: 1) }
         .qhSoftShadow()
+        .frame(maxWidth: QhAdaptive.panel)
         .padding(.horizontal, QhSpacing.x3)
+        .frame(maxWidth: .infinity)
         .animation(QhMotion.reduced ? nil : QhMotion.snappy, value: check.revealed)
     }
 }

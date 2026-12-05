@@ -166,6 +166,8 @@ struct MushafContent: View {
                     MiniPlayerPill(player: mini, progress: model.player.progressValue,
                                    onToggle: { Track.tap("mushaf_toggle"); model.player.vm.toggle() }, onStop: { Track.tap("mushaf_stop"); model.player.vm.stop() })
                         .padding(.horizontal, 12)
+                        .frame(maxWidth: QhAdaptive.panel)
+                        .frame(maxWidth: .infinity)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
