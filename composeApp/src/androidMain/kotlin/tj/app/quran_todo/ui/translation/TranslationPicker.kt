@@ -1,5 +1,7 @@
 package tj.app.quran_todo.ui.translation
 
+import androidx.activity.compose.BackHandler
+
 import android.content.res.Resources
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -44,8 +46,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -132,7 +134,7 @@ fun TranslationEditionRow(surah: Int = TranslationPicker.DEFAULT_SURAH, ayah: In
     val edition = rememberChosenEdition(language)
     var open by remember { mutableStateOf(false) }
     QhNavRow(title = copy.row(edition.name.of(language)), onClick = tracked("translation_edition_row_open") { open = true })
-    if (open) TranslationSheet(onDismiss = { open = false }, surah = surah, ayah = ayah)
+    if (open) TranslationSheet(onDismiss = { open = false }, readerSurah = surah, readerAyah = ayah)
 }
 
 private sealed interface PickerPage {
@@ -150,9 +152,10 @@ private sealed interface PickerPage {
 @Composable
 fun TranslationSheet(
     onDismiss: () -> Unit,
-    surah: Int = TranslationPicker.DEFAULT_SURAH,
-    ayah: Int = TranslationPicker.DEFAULT_AYAH,
+    readerSurah: Int = TranslationPicker.DEFAULT_SURAH,
+    readerAyah: Int = TranslationPicker.DEFAULT_AYAH,
 ) {
+    val (surah, ayah) = remember(readerSurah, readerAyah) { TranslationPicker.previewAyah(readerSurah, readerAyah) }
     val language = LocalAppLanguage.current
     val copy = rememberTranslationPickerCopy(language)
     val chosen = rememberChosenEdition(language)
@@ -203,7 +206,11 @@ fun TranslationSheet(
         page = PickerPage.Main
     }
 
-    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TRANSLATION_PICKER) {
+    QhSheet(onDismiss = onDismiss, sheetState = sheetState, analyticsName = AnalyticsValues.SHEET_TRANSLATION_PICKER,
+        backPressDismisses = false,
+    ) {
+        // System back on "All languages" or "About" returns to the list; on the list it closes the sheet.
+        BackHandler { if (page is PickerPage.Main) onDismiss() else page = PickerPage.Main }
         AnimatedContent(
             targetState = page,
             modifier = Modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT),
@@ -424,7 +431,10 @@ private fun PreviewCard(
             when (text) {
                 null -> Text(text = " ", style = QhTheme.type.body, color = colors.ink)
                 OFFLINE -> Text(text = copy.noNetwork, style = QhTheme.type.body, color = colors.inkSecondary)
-                else -> Text(text = text, style = QhTheme.type.body, color = colors.ink)
+                else -> Text(
+                    text = text, style = QhTheme.type.body, color = colors.ink,
+                    maxLines = TranslationPicker.PREVIEW_MAX_LINES, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -565,7 +575,7 @@ private fun StateLine(loading: Boolean, stored: Boolean, text: String) {
             Text(text, style = QhTheme.type.callout.copy(fontSize = 12.sp), color = colors.learned, maxLines = 1)
         }
         else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Download, contentDescription = null, tint = colors.inkTertiary, modifier = Modifier.size(14.dp))
             Text(text, style = QhTheme.type.callout.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal), color = colors.inkTertiary, maxLines = 1)
         }
     }

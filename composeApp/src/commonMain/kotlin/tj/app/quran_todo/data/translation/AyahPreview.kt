@@ -109,6 +109,16 @@ object TranslationPicker {
     const val DEFAULT_SURAH = 1
     const val DEFAULT_AYAH = 5
 
+    /** Lines of the example before it is cut with "…": a long ayah or commentary must not push the editions off the screen. */
+    const val PREVIEW_MAX_LINES = 5
+
+    /**
+     * The ayah the example shows for the reader's [surah]:[ayah]. The basmala of Al-Fatiha (1:1) gives 1:5 instead: some editions
+     * have no text under it (ru.kalam does not count it as an ayah) and others put a long introduction to the surah there.
+     */
+    fun previewAyah(surah: Int, ayah: Int): Pair<Int, Int> =
+        if (surah == 1 && ayah == 1) DEFAULT_SURAH to DEFAULT_AYAH else surah to ayah
+
     private val downloadingKeys = MutableStateFlow<Set<String>>(emptySet())
 
     /** The keys of the editions that are being downloaded now. */

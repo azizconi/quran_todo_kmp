@@ -63,7 +63,8 @@ struct TranslationEditionSheet: View {
 
     /// The example is the ayah the reader is on (`surah`, `ayah`), else Al-Fatiha 1:5.
     init(surah: Int = Int(TranslationPicker.shared.DEFAULT_SURAH), ayah: Int = Int(TranslationPicker.shared.DEFAULT_AYAH)) {
-        _state = State(initialValue: TranslationPickerState(surah: surah, ayah: ayah))
+        let shown = TranslationPicker.shared.previewAyah(surah: Int32(surah), ayah: Int32(ayah))
+        _state = State(initialValue: TranslationPickerState(surah: Int(truncating: shown.first!), ayah: Int(truncating: shown.second!)))
     }
 
     var body: some View {
@@ -190,6 +191,7 @@ private struct TranslationPickerMain: View {
             Group {
                 if let text = state.previewText {
                     Text(TranslationPickerText.plain(text)).qhText({ $0.body }).translationAlignment(text)
+                        .lineLimit(Int(TranslationPicker.shared.PREVIEW_MAX_LINES)).truncationMode(.tail)
                         .id(state.previewKey).transition(.opacity)
                 } else if state.previewOffline {
                     Text(p.noNetwork).qhText({ $0.body }, color: { $0.inkSecondary }).frame(maxWidth: .infinity, alignment: .leading)
