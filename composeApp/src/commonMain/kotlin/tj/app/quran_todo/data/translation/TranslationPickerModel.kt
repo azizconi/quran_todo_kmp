@@ -28,6 +28,15 @@ data class PickerSections(
     val results: List<PickerLanguage>?,
 )
 
+/** One chip of the row of languages of the new picker: the name of the language in itself and how many editions it has. */
+data class PickerChip(val language: TextLanguage, val editionCount: Int)
+
+/**
+ * The row of chips (docs/redesign/TRANSLATION_PICKER_PLAN.md section 4): the interface language, the language of the chosen edition,
+ * the languages of the phone and its region, then "All languages" ([allCount] languages). [active] is the chip that is open at the start.
+ */
+data class PickerChips(val chips: List<PickerChip>, val allCount: Int, val active: TextLanguage)
+
 object TranslationPickerModel {
     /** More languages than this and the picker shows its search field. */
     const val SEARCH_FROM = 7
@@ -134,6 +143,30 @@ object TranslationPickerModel {
         val firstSet = first.map { it.language }.toSet()
         return PickerSections(first, groups.filter { it.language !in firstSet }, null)
     }
+
+    /** The chips of the new picker; the same order as [PickerSections.forYou]. */
+    fun chips(
+        ui: AppLanguage,
+        chosen: TranslationEdition?,
+        deviceTags: List<String>,
+        region: String?,
+        languages: List<TextLanguage> = TranslationCatalog.textLanguages(),
+        editionsIn: (TextLanguage) -> List<TranslationEdition> = TranslationCatalog::editionsIn,
+    ): PickerChips {
+        val sections = sections(ui, chosen, deviceTags, region, "", languages, editionsIn)
+        val chips = sections.forYou.map { PickerChip(it.language, it.editions.size) }
+        val all = sections.forYou.size + sections.others.size
+        val chosenLanguage = chosen?.language
+        val active = chips.firstOrNull { it.language == chosenLanguage }?.language ?: chips.firstOrNull()?.language ?: TextLanguage.of(ui)
+        return PickerChips(chips, all, active)
+    }
+
+    /** [chips] with the catalog of this phone (Swift sees no default arguments). */
+    fun forChips(ui: AppLanguage, chosen: TranslationEdition?, deviceTags: List<String>, region: String?): PickerChips =
+        chips(ui, chosen, deviceTags, region)
+
+    /** The editions of the open chip (the main one first). */
+    fun editionsOfChip(language: TextLanguage): List<TranslationEdition> = TranslationCatalog.editionsIn(language)
 
     /** [sections] with the catalog of this phone (Swift sees no default arguments). */
     fun forPicker(ui: AppLanguage, chosen: TranslationEdition?, deviceTags: List<String>, region: String?, query: String): PickerSections =

@@ -27,6 +27,7 @@ extension Copy {
     var tafsir: TafsirCopy { ReaderCopies.cached(self, "tafsir") { IosCopy.shared.tafsirCopy() } }
     var tajweed: TajweedCopy { ReaderCopies.cached(self, "tajweed") { IosCopy.shared.tajweedCopy() } }
     var translation: TranslationCopy { ReaderCopies.cached(self, "translation") { IosCopy.shared.translationCopy() } }
+    var translationPicker: TranslationPickerCopy { ReaderCopies.cached(self, "translationPicker") { IosCopy.shared.translationPickerCopy() } }
     var footnote: FootnoteCopy { ReaderCopies.cached(self, "footnote") { IosCopy.shared.footnoteCopy() } }
     var similar: SimilarCopy { ReaderCopies.cached(self, "similar") { IosCopy.shared.similarCopy() } }
     var pages: PagesCopy { ReaderCopies.cached(self, "pages") { IosCopy.shared.pagesCopy() } }

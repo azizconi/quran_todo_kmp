@@ -441,7 +441,14 @@ struct AppearanceSheetContent: View {
             FontCarousel()
         }
         if showTranslation {
-            QhCard(padding: 0) { TranslationEditionRow() }
+            QhCard(padding: 0) {
+                if model.ayahs.indices.contains(previewIndex) {
+                    let ayah = model.ayahs[previewIndex]
+                    TranslationEditionRow(surah: Int(ayah.surahNumber), ayah: Int(ayah.numberInSurah))
+                } else {
+                    TranslationEditionRow()
+                }
+            }
         }
         QhCard(padding: 0) {
             QhNavRow(title: copy.reading.fontLink, icon: "textformat.size") { Track.tap("reader_font_link"); textAndFont = true }

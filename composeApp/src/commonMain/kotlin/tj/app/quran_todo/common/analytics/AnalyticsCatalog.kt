@@ -208,6 +208,9 @@ object AnalyticsParams {
     /** The language of the app as its code (`translation_migrated`, `translation_kept_previous`): `ru`, `tg`, `uz`, `en`, `tr`. */
     val LANGUAGE = registered.register("language")
 
+    /** The key of a translation edition in the catalog (`qe:tajik_arifi`, `ru.muntahab`): a fixed list, never typed by a person. */
+    val EDITION = registered.register("edition")
+
     /** Where a translation came from before the migration: `legacy_default` or `chosen`. */
     val FROM_ORIGIN = registered.register("from_origin")
 
@@ -321,6 +324,19 @@ object AnalyticsEvents {
     val DOWNLOADS_DELETED = event("downloads_deleted")
 
     val TRANSLATION_OFFER_ANSWER = event("translation_offer_answer", AnalyticsParams.ANSWER)
+
+    // The sheet "Translation" (docs/redesign/TRANSLATION_PICKER_PLAN.md section 4). `edition` is a catalog key, `language` the code of the text language.
+    /** The live example showed another edition (a tap on a card). */
+    val TRANSLATION_PREVIEW = event("translation_preview", AnalyticsParams.EDITION, AnalyticsParams.LANGUAGE)
+
+    /** An edition was chosen. */
+    val TRANSLATION_SELECT = event("translation_select", AnalyticsParams.EDITION, AnalyticsParams.LANGUAGE)
+
+    /** "About the translation" was opened. */
+    val TRANSLATION_INFO_OPEN = event("translation_info_open", AnalyticsParams.EDITION, AnalyticsParams.LANGUAGE)
+
+    /** A language chip, or a language of the full list, was opened. */
+    val TRANSLATION_LANGUAGE_OPEN = event("translation_language_open", AnalyticsParams.LANGUAGE)
 
     // Wave C1: the funnel events (docs/redesign/ANALYTICS_SCREENS_PLAN.md, 3.5). All values come from the closed lists of
     // [AnalyticsValues] or from a bucket helper; never an ayah, a surah, a note or an id.
