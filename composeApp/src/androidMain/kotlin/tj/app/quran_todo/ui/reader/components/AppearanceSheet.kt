@@ -278,7 +278,7 @@ fun AppearanceSheet(
 
                 // The edition of the translation (F4a): "Translation: Kuliev" opens the sheet of editions.
                 QhCard(contentPadding = PaddingValues(0.dp)) {
-                    TranslationEditionRow()
+                    if (previewSurah > 0 && previewAyah > 0) TranslationEditionRow(surah = previewSurah, ayah = previewAyah) else TranslationEditionRow()
                 }
 
                 // The one place where the text of the whole app is set (E): the same sizes, the three quick choices, the font.

@@ -85,6 +85,8 @@ import tj.app.quran_todo.ui.i18n.tafsirCopy
 import tj.app.quran_todo.ui.i18n.tajweedCopy
 import tj.app.quran_todo.ui.i18n.transferCopy
 import tj.app.quran_todo.ui.i18n.translationCopy
+import tj.app.quran_todo.ui.i18n.TranslationPickerCopy
+import tj.app.quran_todo.ui.i18n.translationPickerCopy
 import tj.app.quran_todo.ui.i18n.FootnoteCopy
 import tj.app.quran_todo.ui.i18n.footnoteCopy
 import tj.app.quran_todo.ui.i18n.trustCopyIos
@@ -156,6 +158,7 @@ object IosCopy {
         AppLanguage.TR -> "İlerleme bu iPhone’da saklanır. Başka bir telefona taşımak için kopyayı bir dosyaya kaydedin veya aşağıdan iCloud eşzamanlamasını açın."
     }
     fun translationCopy(): TranslationCopy = translationCopy(language.value)
+    fun translationPickerCopy(): TranslationPickerCopy = translationPickerCopy(language.value)
     fun trustCopy(): TrustCopy = trustCopyIos(language.value)
     fun welcomeBackCopy(): WelcomeBackCopy = welcomeBackCopy(language.value)
     /** Phase 5: the words of the empty, offline and error states, the bar of "Undo" and the loading line. */
