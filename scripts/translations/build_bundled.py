@@ -3,6 +3,9 @@
 
 Editions of QuranEnc (`qe:`), quran.com (`qc:84`) and alquran.cloud (`ru.muntahab`) are bundled; the last two as the app
 downloads them (text of alquran.cloud unchanged, quran.com with footnote markers and tags removed, no footnotes).
+An edition that only tanzil.net has (`ru.kalam`, in TANZIL_ONLY: a plain file `sura|aya|text`, no API, not on alquran.cloud) is
+bundled the same way, in the numbering of its source file; where that differs from the standard one (Kalam Sharif: Al-Fatiha) the
+app declares the mapping in the catalog (AyahRemap), the file keeps the text exactly as Tanzil has it.
 
 For every edition of EDITIONS from QuranEnc it downloads the 114 surahs
 (https://quranenc.com/api/v1/translation/sura/{key}/{sura}, the same address the app uses), checks them (114 surahs, 6236 ayahs,
@@ -58,7 +61,11 @@ EDITIONS = {
     "qe:turkish_shahin": "tr",
     "qe:tajik_arifi": "tg",
     "qe:uzbek_sadiq": "uz",
+    "ru.kalam": "ru",
 }
+# Editions that only tanzil.net has (https://tanzil.net/trans/?transID={id}&type=txt-2).
+TANZIL_ONLY = {"ru.kalam"}
+TANZIL = "https://tanzil.net/trans/?transID={id}&type=txt-2"
 OUT = Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources/files/translations"
 
 
@@ -137,7 +144,34 @@ def fetch_quran_com(key):
     return lines_from_texts(key, [clean_quran_com(verse["text"]) for verse in verses])
 
 
+def fetch_tanzil(key):
+    """A tanzil.net text file: `sura|aya|text` lines after `#` comments. The 6236 lines are kept in the order and numbering of the
+    source (the surah has as many lines as the standard one; the app maps the places where a source counts differently)."""
+    request = urllib.request.Request(TANZIL.format(id=key), headers={"User-Agent": "quran-hifz-build/1.0"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        raw = response.read().decode("utf-8")
+    rows = {}
+    for line in raw.split("\n"):
+        line = line.rstrip("\r")
+        if not line.strip() or line.startswith("#"):
+            continue
+        sura, aya, text = line.split("|", 2)
+        rows[(int(sura), int(aya))] = text
+    lines = []
+    for sura in range(1, SURAH_COUNT + 1):
+        for index in range(1, AYAHS[sura - 1] + 1):
+            text = rows.get((sura, index), "")
+            if not text.strip():
+                raise RuntimeError(f"{key} {sura}:{index}: empty text")
+            lines.append("\t".join([str(sura), str(index), escape(text), ""]))
+    if len(rows) != AYAH_COUNT:
+        raise RuntimeError(f"{key}: {len(rows)} lines, expected {AYAH_COUNT}")
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
 def fetch_edition(key):
+    if key in TANZIL_ONLY:
+        return fetch_tanzil(key)
     if key.startswith("qc:"):
         return fetch_quran_com(key)
     if not key.startswith("qe:"):
@@ -162,6 +196,8 @@ def fetch_edition(key):
 
 
 def source_of(key):
+    if key in TANZIL_ONLY:
+        return "https://tanzil.net/trans/?transID=" + key
     if key.startswith("qe:"):
         return "https://quranenc.com/en/browse/" + key.split(":", 1)[1]
     if key.startswith("qc:"):
