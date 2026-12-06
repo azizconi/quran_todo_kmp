@@ -184,6 +184,8 @@ class QuranReferenceRepositoryImpl(
                 TranslationOrigin.QURAN_COM -> fetchQuranComChapter(surahNumber, edition)
                 TranslationOrigin.QURAN_ENC -> fetchQuranEncSurah(surahNumber, edition)
                 TranslationOrigin.ALQURAN_CLOUD -> fetchSurahEdition(surahNumber, edition)
+                // Tanzil has no request for one surah: its editions ship inside the app (see [TranslationOrigin.TANZIL]).
+                TranslationOrigin.TANZIL -> throw IllegalStateException("${edition.key}: a Tanzil edition is only read from the file inside the app")
             }
             if (translations.isEmpty()) throw IllegalStateException("empty translation of surah $surahNumber")
             ayahTranslationDao.insertAll(translations)
@@ -311,6 +313,8 @@ class QuranReferenceRepositoryImpl(
      */
     override suspend fun downloadWholeTranslation(edition: TranslationEdition): WholeDownloadResult {
         if (edition.origin == TranslationOrigin.QURAN_ENC) return downloadWholeQuranEnc(edition)
+        // A Tanzil edition is bundled, so it never counts as "not on the phone"; there is nothing to download.
+        if (edition.origin == TranslationOrigin.TANZIL) return WholeDownloadResult.FAILED
         val url = when (edition.origin) {
             TranslationOrigin.ALQURAN_CLOUD -> Constants.QURAN_API_BASE_URL + "quran/${edition.remoteId}"
             else -> Constants.QURAN_COM_API_BASE_URL + "quran/translations/${edition.remoteId}"

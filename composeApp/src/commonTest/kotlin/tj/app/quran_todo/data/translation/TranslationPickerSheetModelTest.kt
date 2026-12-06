@@ -55,7 +55,7 @@ class TranslationPickerSheetModelTest {
     @Test
     fun theFiveBundledEditionsHaveEntriesOfTheirOwn() {
         val green = 0xFF0E6B52L
-        TranslationCatalog.bundledKeys.forEach { key ->
+        TranslationCatalog.defaultKeys.forEach { key ->
             assertEquals(green, TranslationPresentation.of(TranslationCatalog.byKey(key)!!).cover, key)
         }
         // A catalog edition without an entry gets the same cover every time.

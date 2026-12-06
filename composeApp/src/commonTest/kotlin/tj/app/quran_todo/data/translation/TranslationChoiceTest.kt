@@ -35,11 +35,13 @@ class TranslationChoiceTest {
     @Test
     fun aSavedChoiceOfALegacyDefaultShowsTheDefaultSinceTheyAreRetired() {
         // "ru" is the cache key of Kuliev: retired on 2026-12-01 together with the other old defaults, a choice that names it shows
-        // the bundled edition of the language (the migration moves it once and the welcome says so).
+        // the bundled edition of the language (the migration moves it once and the welcome says so). The exception since 2026-12-06 is
+        // "tr", the key of Elmalili: it passed the checks and is offered as the second Turkish edition.
         stored = """{"ru":"ru","en":"en","tr":"tr","uz":"uz","tg":"tg"}"""
-        AppLanguage.entries.forEach { language ->
+        AppLanguage.entries.filter { it != AppLanguage.TR }.forEach { language ->
             assertEquals(TranslationCatalog.defaultFor(language).key, store.editionFor(language).key, "$language")
         }
+        assertEquals("tr", store.editionFor(AppLanguage.TR).key)
     }
 
     @Test

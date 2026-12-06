@@ -351,6 +351,7 @@ internal fun translationSourceLine(language: AppLanguage): String {
     val origin = when (edition.origin) {
         TranslationOrigin.QURAN_ENC -> translationCopy(language).quranEnc(null)
         TranslationOrigin.ALQURAN_CLOUD -> "alquran.cloud"
+        TranslationOrigin.TANZIL -> "tanzil.net"
         TranslationOrigin.QURAN_COM -> "quran.com"
     }
     return "${edition.name.of(language)} · $origin"

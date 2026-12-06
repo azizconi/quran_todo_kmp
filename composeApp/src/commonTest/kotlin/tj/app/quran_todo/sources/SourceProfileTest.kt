@@ -111,7 +111,8 @@ class SourceProfileTest {
         assertTrue(offered.any { it.origin == TranslationOrigin.QURAN_COM && it.key == "qc:84" })
         DataSources.configure(releaseNoKeys)
         AppLanguage.entries.forEach { language ->
-            assertEquals(listOf(TranslationCatalog.defaultFor(language).key), TranslationCatalog.editionsOf(language).map { it.key })
+            // The default of the language is the first one offered (second editions follow it since 2026-12-06), the same on both platforms.
+            assertEquals(TranslationCatalog.defaultFor(language).key, TranslationCatalog.editionsOf(language).first().key)
         }
         assertTrue(TranslationCatalog.bundledKeys.all { key -> offered.any { it.key == key } })
     }

@@ -40,7 +40,9 @@ class TranslationCatalogTest {
             assertEquals(1, TranslationCatalog.editionsOf(language).count { it.isDefault })
             assertTrue(edition.key in TranslationCatalog.bundledKeys)
         }
-        assertEquals(expected.values.toSet(), TranslationCatalog.bundledKeys)
+        assertEquals(expected.values.toSet(), TranslationCatalog.defaultKeys)
+        // Kalam Sharif is only at Tanzil (no API for one surah): it ships inside the app too, and is no default.
+        assertEquals(expected.values.toSet() + "ru.kalam", TranslationCatalog.bundledKeys)
         // The Cyrillic Uzbek edition is marked in the sheet.
         assertEquals(TranslationScript.CYRILLIC, TranslationCatalog.defaultFor(AppLanguage.UZ).script)
         assertEquals(TranslationOrigin.QURAN_COM, TranslationCatalog.defaultFor(AppLanguage.EN).origin)
@@ -48,26 +50,70 @@ class TranslationCatalogTest {
     }
 
     @Test
-    fun theFiveInterfaceLanguagesOfferExactlyOneEditionEach() {
-        // Owner decision 2026-12-01: no edition with a Salafi reading of the attributes of Allah; one edition per interface language.
+    fun theDefaultComesFirstAndTheSecondEditionsThatPassedTheChecksFollow() {
+        // Owner decision 2026-12-01: no edition with a Salafi reading of the attributes of Allah. 2026-12-06: second editions that passed
+        // the four gates of AGENTS.md (docs/redesign/TRANSLATION_QUALITY.md) are offered after the default; Tajik has only one.
+        val expected = mapOf(
+            AppLanguage.EN to listOf("qc:84", "qc:85", "en.yusufali"),
+            AppLanguage.RU to listOf("ru.muntahab", "ru.kalam"),
+            AppLanguage.TR to listOf("qe:turkish_shahin", "tr"),
+            AppLanguage.TG to listOf("qe:tajik_arifi"),
+            AppLanguage.UZ to listOf("qe:uzbek_sadiq", "qe:uzbek_mansour"),
+        )
         AppLanguage.entries.forEach { language ->
-            assertEquals(
-                listOf(TranslationCatalog.defaultFor(language).key),
-                TranslationCatalog.editionsOf(language).map { it.key },
-                "$language",
-            )
+            assertEquals(expected.getValue(language), TranslationCatalog.editionsOf(language).map { it.key }, "$language")
+            assertEquals(TranslationCatalog.defaultFor(language).key, TranslationCatalog.editionsOf(language).first().key, "$language: default first")
         }
+    }
+
+    @Test
+    fun germanAndFrenchHaveASecondEditionAfterTheFirstAndTheDefaultsDoNotChange() {
+        fun keys(code: String) = TranslationCatalog.editionsIn(TextLanguage.byCode(code)!!).map { it.key }
+        assertEquals(listOf("qe:german_bubenheim", "de.zaidan"), keys("de"))
+        assertEquals(listOf("qe:french_hameedullah", "qe:french_rashid"), keys("fr"))
+        // Not added: Mita (ja) has scan artifacts and Ma Zhonggang (zh) has misplaced blocks of text (TRANSLATION_QUALITY.md, 2026-12-06).
+        assertEquals(listOf("qe:japanese_saeedsato"), keys("ja"))
+        assertEquals(listOf("qe:chinese_suliman"), keys("zh"))
+        assertNull(TranslationCatalog.byKey("ja.japanese"))
+        assertNull(TranslationCatalog.byKey("zh.mazhonggang"))
+    }
+
+    @Test
+    fun theSecondEditionsComeFromTheirOwnSourcesAndHaveCoversOfTheirOwnInTheLanguage() {
+        mapOf(
+            "qc:85" to TranslationOrigin.QURAN_COM, "en.yusufali" to TranslationOrigin.ALQURAN_CLOUD, "tr" to TranslationOrigin.ALQURAN_CLOUD,
+            "qe:uzbek_mansour" to TranslationOrigin.QURAN_ENC, "ru.kalam" to TranslationOrigin.TANZIL,
+            "de.zaidan" to TranslationOrigin.ALQURAN_CLOUD, "qe:french_rashid" to TranslationOrigin.QURAN_ENC,
+        ).forEach { (key, origin) -> assertEquals(origin, TranslationCatalog.byKey(key)?.origin, key) }
+        // No two editions of a language share a cover.
+        TranslationCatalog.offered().groupBy { it.language }.forEach { (language, editions) ->
+            val covers = editions.map { TranslationPresentation.of(it).cover }
+            assertEquals(covers.size, covers.toSet().size, "${language.code}: $covers")
+        }
+    }
+
+    @Test
+    fun kalamShowsTheFatihaOfItsSourceUnderTheStandardAyahs() {
+        // docs/redesign/TRANSLATION_PICKER_PLAN.md section 7: standard 1:1 has no text, 1:2..1:6 are its 1:1..1:5, 1:7 is its 1:6 and 1:7.
+        val remap = assertNotNull(TranslationCatalog.byKey("ru.kalam")?.ayahRemap)
+        assertEquals(1, remap.surah)
+        assertEquals(emptyList(), remap.sourcesOf(1))
+        assertEquals((2..6).map { listOf(it - 1) }, (2..6).map { remap.sourcesOf(it) })
+        assertEquals(listOf(6, 7), remap.sourcesOf(7))
+        assertEquals(listOf(1), remap.emptyAyahs(7))
+        // Only this edition and this surah are mapped.
+        assertEquals(listOf("ru.kalam"), TranslationCatalog.all.filter { it.ayahRemap != null }.map { it.key })
     }
 
     @Test
     fun everyRetiredEditionOfTheFiveLanguagesIsKnownAndMovesToTheDefaultOfItsLanguage() {
         val retired = listOf(
             "qe:russian_rwwad", "ru", "ru.abuadel", "ru.osmanov", "ru.porokhova", "ru.krachkovsky", "ru.sablukov",
-            "qe:english_saheeh", "en", "en.hilali", "qc:85", "en.yusufali", "en.pickthall", "en.itani", "en.asad",
-            "tr", "tr.diyanet", "tr.ozturk", "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel",
+            "qe:english_saheeh", "en", "en.hilali", "en.pickthall", "en.itani", "en.asad",
+            "tr.diyanet", "tr.ozturk", "tr.vakfi", "tr.ates", "tr.bulac", "tr.golpinarli", "tr.yildirim", "tr.yuksel",
             "qc:210", "qc:124", "qe:turkish_shaban", "qe:turkish_rwwad",
             "tg", "qc:139",
-            "uz", "qe:uzbek_mansour", "qe:uzbek_rwwad",
+            "uz", "qe:uzbek_rwwad",
         )
         retired.forEach { key ->
             val edition = assertNotNull(TranslationCatalog.byKey(key), "$key still resolves")
@@ -78,9 +124,32 @@ class TranslationCatalogTest {
             assertEquals(mapOf(edition.appLanguage!!.code to key), moved, key)
             assertEquals(TranslationCatalog.defaultFor(edition.appLanguage!!).key, store.editionFor(edition.appLanguage!!).key, key)
         }
-        // Everything of the five languages that is not retired is a default.
+        // Everything of the five languages that is not retired is a default or a second edition that passed the checks (2026-12-06).
         val kept = TranslationCatalog.all.filter { it.appLanguage != null && !TranslationCatalog.isRetired(it) }.map { it.key }.toSet()
-        assertEquals(AppLanguage.entries.map { TranslationCatalog.defaultFor(it).key }.toSet(), kept)
+        assertEquals(
+            AppLanguage.entries.map { TranslationCatalog.defaultFor(it).key }.toSet() +
+                setOf("qc:85", "en.yusufali", "tr", "qe:uzbek_mansour", "ru.kalam"),
+            kept,
+        )
+    }
+
+    @Test
+    fun theSecondEditionsAreOutOfTheRetiredListAndOtherMigrationsStillWork() {
+        listOf("qc:85", "en.yusufali", "tr", "qe:uzbek_mansour").forEach { key ->
+            assertTrue(key !in TranslationCatalog.retiredKeys, key)
+            val edition = assertNotNull(TranslationCatalog.byKey(key), key)
+            assertTrue(!TranslationCatalog.isRetired(edition), key)
+            assertTrue(edition in TranslationCatalog.offered(), key)
+            // A saved choice of it is kept, not moved to the default.
+            var stored: String? = """{"${edition.appLanguage!!.code}":"$key"}"""
+            val store = TranslationChoiceStore(read = { stored }, write = { stored = it })
+            assertTrue(store.moveRetiredChoices().isEmpty(), key)
+            assertEquals(key, store.editionFor(edition.appLanguage!!).key)
+        }
+        // The retired ones next to them are moved as before.
+        listOf("en.pickthall", "tr.diyanet", "uz", "ru.osmanov").forEach { key ->
+            assertTrue(key in TranslationCatalog.retiredKeys, key)
+        }
     }
 
     @Test
@@ -88,7 +157,8 @@ class TranslationCatalogTest {
         AppLanguage.entries.forEach { language ->
             val legacy = TranslationCatalog.legacyDefaultFor(language)
             assertEquals(language.code, legacy.key)
-            assertTrue(TranslationCatalog.isRetired(legacy), "${legacy.key} is retired")
+            // Elmalili ("tr") passed the checks of 2026-12-06 and is offered again as the second Turkish edition.
+            assertEquals(language != AppLanguage.TR, TranslationCatalog.isRetired(legacy), legacy.key)
             assertTrue(!legacy.isDefault)
         }
     }
@@ -140,6 +210,7 @@ class TranslationCatalogTest {
                 TranslationOrigin.ALQURAN_CLOUD -> edition.remoteId
                 TranslationOrigin.QURAN_COM -> "qc:${edition.remoteId}"
                 TranslationOrigin.QURAN_ENC -> "qe:${edition.remoteId}"
+                TranslationOrigin.TANZIL -> edition.remoteId
             }
             assertEquals(expected, edition.key)
         }
@@ -173,10 +244,12 @@ class TranslationCatalogTest {
         val legacy = TranslationCatalog.legacyDefaultFor(AppLanguage.UZ)
         assertEquals(TranslationScript.LATIN, legacy.script)
         assertTrue(legacy.scriptDiffersFromInterface.not())
-        val offered = TranslationCatalog.editionsOf(AppLanguage.UZ).single()
-        assertEquals("qe:uzbek_sadiq", offered.key)
-        assertEquals(TranslationScript.CYRILLIC, offered.script)
-        assertTrue(offered.scriptDiffersFromInterface, "the sheet says \"Cyrillic\" next to it")
+        val editions = TranslationCatalog.editionsOf(AppLanguage.UZ)
+        assertEquals(listOf("qe:uzbek_sadiq", "qe:uzbek_mansour"), editions.map { it.key })
+        editions.forEach { offered ->
+            assertEquals(TranslationScript.CYRILLIC, offered.script, offered.key)
+            assertTrue(offered.scriptDiffersFromInterface, "the sheet says \"Cyrillic\" next to ${offered.key}")
+        }
         // quran.com 101 and 127 are Cyrillic too, and 101 is uzbek_mansour of QuranEnc: they are not offered a second time.
         assertNull(TranslationCatalog.byKey("qc:101"))
         assertNull(TranslationCatalog.byKey("qc:127"))
@@ -196,7 +269,7 @@ class TranslationCatalogTest {
         assertEquals(
             setOf(
                 "tajik_arifi", "uzbek_rwwad", "uzbek_mansour", "uzbek_sadiq", "turkish_rwwad", "turkish_shaban", "turkish_shahin",
-                "russian_rwwad", "english_saheeh",
+                "russian_rwwad", "english_saheeh", "french_rashid",
             ),
             quranEnc.map { it.remoteId }.toSet(),
         )
@@ -219,12 +292,12 @@ class TranslationCatalogTest {
     }
 
     @Test
-    fun theDefaultsAreTheOnlyEditionsOfTheFiveLanguages() {
-        assertEquals(listOf("ru.muntahab"), TranslationCatalog.editionsOf(AppLanguage.RU).map { it.remoteId })
-        assertEquals(listOf("turkish_shahin"), TranslationCatalog.editionsOf(AppLanguage.TR).map { it.remoteId })
+    fun theRemoteIdsOfTheOfferedEditionsAreTheOnesTheSourcesKnow() {
+        assertEquals(listOf("ru.muntahab", "ru.kalam"), TranslationCatalog.editionsOf(AppLanguage.RU).map { it.remoteId })
+        assertEquals(listOf("turkish_shahin", "tr.yazir"), TranslationCatalog.editionsOf(AppLanguage.TR).map { it.remoteId })
         assertEquals(listOf("tajik_arifi"), TranslationCatalog.editionsOf(AppLanguage.TG).map { it.remoteId })
-        assertEquals(listOf("uzbek_sadiq"), TranslationCatalog.editionsOf(AppLanguage.UZ).map { it.remoteId })
-        assertEquals(listOf("84"), TranslationCatalog.editionsOf(AppLanguage.EN).map { it.remoteId })
+        assertEquals(listOf("uzbek_sadiq", "uzbek_mansour"), TranslationCatalog.editionsOf(AppLanguage.UZ).map { it.remoteId })
+        assertEquals(listOf("84", "85", "en.yusufali"), TranslationCatalog.editionsOf(AppLanguage.EN).map { it.remoteId })
     }
 
     @Test

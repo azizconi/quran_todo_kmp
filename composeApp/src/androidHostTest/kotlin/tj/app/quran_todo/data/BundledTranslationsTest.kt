@@ -34,12 +34,38 @@ class BundledTranslationsTest {
         assertEquals(TranslationCatalog.bundledKeys, manifest.keys)
         manifest.values.forEach { entry ->
             assertEquals(entry.key.replace(':', '_') + ".tsvgz", entry.file, "not .gz: the Android build unpacks assets with that extension")
-            val sources = listOf("https://quranenc.com/", "https://api.quran.com/", "https://api.alquran.cloud/")
+            val sources = listOf("https://quranenc.com/", "https://api.quran.com/", "https://api.alquran.cloud/", "https://tanzil.net/")
             assertTrue(entry.language.isNotBlank() && sources.any { entry.source.startsWith(it) }, entry.key)
             assertEquals(TranslationCatalog.byKey(entry.key)?.language?.code, entry.language, entry.key)
         }
         // The version of the catalog (the fallback of the "update available" check) is the one the files were built from.
         manifest.values.forEach { assertEquals(TranslationCatalog.byKey(it.key)?.version, it.version, it.key) }
+    }
+
+    @Test
+    fun kalamIsShownUnderTheStandardAyahsOfAlFatihaAndNothingElseMoves() = runBlocking {
+        // The file keeps the lines of Tanzil as they are; the declared mapping (TranslationAyahRemap.kt) puts them under the ayahs.
+        val raw = gunzip(File(dir, "ru.kalam.tsvgz").readBytes()).decodeToString().split('\n').filter { it.isNotEmpty() }
+            .map { it.split('\t') }.associate { (it[0].toInt() to it[1].toInt()) to TsvText.unescape(it[2]) }
+        val fatiha = bundled.surah("ru.kalam", 1)
+        assertEquals(listOf(2, 3, 4, 5, 6, 7), fatiha.map { it.ayah }, "1:1 (the basmala) has no text")
+        assertEquals(raw.getValue(1 to 1), fatiha.first { it.ayah == 2 }.text)
+        assertEquals(raw.getValue(1 to 5), fatiha.first { it.ayah == 6 }.text)
+        assertEquals(raw.getValue(1 to 6) + " " + raw.getValue(1 to 7), fatiha.first { it.ayah == 7 }.text)
+        assertEquals(listOf(2, 3, 4, 5, 6, 7), fatiha.map { it.ayahNumber }, "global numbers: the basmala is ayah 1")
+        assertTrue(fatiha.first { it.ayah == 2 }.text.startsWith("Хвала Аллаху"))
+        // Every other surah: line for line.
+        for (surah in listOf(2, 7, 19, 20, 112, 114)) {
+            val rows = bundled.surah("ru.kalam", surah)
+            assertEquals(QuranFacts.ayahCount(surah), rows.size, "surah $surah")
+            rows.forEach { assertEquals(raw.getValue(surah to it.ayah), it.text, "$surah:${it.ayah}") }
+        }
+        val all = bundled.all("ru.kalam")
+        assertEquals(QuranFacts.AYAH_COUNT - 1, all.size)
+        assertTrue(1 !in all.keys)
+        assertEquals(fatiha.first { it.ayah == 7 }.text, all.getValue(7))
+        assertEquals(raw.getValue(2 to 1), all.getValue(8))
+        assertTrue(bundled.footnotes("ru.kalam").isEmpty())
     }
 
     @Test
