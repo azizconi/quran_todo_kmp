@@ -67,10 +67,13 @@ class TranslationCatalogTest {
     }
 
     @Test
-    fun germanAndFrenchHaveASecondEditionAfterTheFirstAndTheDefaultsDoNotChange() {
+    fun germanAndFrenchKeepOneEditionAfterTheOwnerDecision() {
         fun keys(code: String) = TranslationCatalog.editionsIn(TextLanguage.byCode(code)!!).map { it.key }
-        assertEquals(listOf("qe:german_bubenheim", "de.zaidan"), keys("de"))
-        assertEquals(listOf("qe:french_hameedullah", "qe:french_rashid"), keys("fr"))
+        // Owner decision 2026-12-06: Zaidan and Rashid Maach are in the catalog (their keys resolve) but not offered.
+        assertEquals(listOf("qe:german_bubenheim"), keys("de"))
+        assertEquals(listOf("qe:french_hameedullah"), keys("fr"))
+        assertTrue(TranslationCatalog.isRetired(TranslationCatalog.byKey("de.zaidan")!!))
+        assertTrue(TranslationCatalog.isRetired(TranslationCatalog.byKey("qe:french_rashid")!!))
         // Not added: Mita (ja) has scan artifacts and Ma Zhonggang (zh) has misplaced blocks of text (TRANSLATION_QUALITY.md, 2026-12-06).
         assertEquals(listOf("qe:japanese_saeedsato"), keys("ja"))
         assertEquals(listOf("qe:chinese_suliman"), keys("zh"))

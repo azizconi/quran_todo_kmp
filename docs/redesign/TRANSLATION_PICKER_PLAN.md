@@ -99,3 +99,5 @@
 ## 8. Что сделано (2026-12-06, этап A)
 
 Проверка и добавление изданий по §3: записи репутации и результаты проверки — в [TRANSLATION_QUALITY.md](TRANSLATION_QUALITY.md), раздел 7; чтение образца — в [TRANSLATION_AI_REVIEW_2026-12-06.md](TRANSLATION_AI_REVIEW_2026-12-06.md). Добавлены Abdel Haleem, Yusuf Ali, Elmalılı, Mansour, Kalam Sharif (вшит, сопоставление Фатихи), Zaidan, Rashid Maach. **Не добавлены:** Mita (`ja.japanese`, следы распознавания скана) и Ma Zhonggang (`zh.mazhonggang`, блоки текста стоят не под своими аятами в сурах 38 и 71). Языки ja и zh остаются с одним изданием.
+
+**2026-12-06, после проверки вторых изданий:** `qe:french_rashid` (20:5 «s'est élevé sur le Trône», сноска к 2:255 про «подставку для ног») и `de.zaidan` (нет внешних отзывов о переводчике) не показываются: добавлены в `retiredKeys`. У французского и немецкого остаётся по одному изданию. Японский Mita и китайский Ma Zhonggang не прошли проверку (TRANSLATION_QUALITY.md §7).

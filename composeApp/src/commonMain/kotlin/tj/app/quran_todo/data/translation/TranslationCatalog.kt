@@ -459,6 +459,8 @@ object TranslationCatalog {
         "qc:139",
         // Uzbek
         "uz",
+        // Owner decision 2026-12-06: Rashid Maach (20:5 "s'est élevé", 2:255 footstool note) and Zaidan (no outside review) not shown.
+        "qe:french_rashid", "de.zaidan",
     )
 
     fun isRetired(edition: TranslationEdition): Boolean = edition.key in retiredKeys
